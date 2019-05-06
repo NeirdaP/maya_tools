@@ -7,11 +7,32 @@ from qtpy import QtWidgets, QtCore, QtGui
 from maya import OpenMayaUI as omui
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
-import shiboken2
+try:
+    from shiboken import wrapInstance
+except ImportError:
+    from shiboken2 import wrapInstance
 
 import resources
 import resources.icons
 from layout import FlowLayout
+
+
+def rreload(module, level=-1):
+    from types import ModuleType
+    from tools import Tool
+    import imp
+
+    if level == 0:
+        return
+
+    """Recursively reload modules."""
+    imp.reload(module)
+    for attribute_name in dir(module):
+        attribute = getattr(module, attribute_name)
+        if type(attribute) is ModuleType:
+            rreload(attribute, level-1)
+        elif isinstance(attribute, Tool):
+            reload(attribute_name)
 
 
 def get_html_from_value(value):
@@ -75,9 +96,10 @@ class ToolItem(QtWidgets.QWidget):
     }
 
     def __init__(self, parent, tool):
-        super(ToolItem, self).__init__(parent)
+        super(ToolItem, self).__init__(parent.widget())
 
         self.tool = tool
+        self.parent = parent
 
         layout = QtWidgets.QVBoxLayout()
         layout.setSpacing(0)
@@ -101,12 +123,15 @@ class ToolItem(QtWidgets.QWidget):
         font.setPointSize(6)
         self.label.setFont(font)
 
-        if tool.color():
+        back_color = tool.color()
+        if back_color:
             font_color = (60, 60, 50)
             if sum(tool.color()) < 100:
                 font_color = (220, 220, 230)
-            self.label.setStyleSheet("QLabel{background-color: rgb(%s, %s, %s);\n" % tool.color() +
+            self.label.setStyleSheet("QLabel{background-color: rgb(%s, %s, %s);\n" % back_color +
                                      "color: rgb(%s, %s, %s);\n}" % font_color)
+        else:
+            back_color = (100, 180, 200)
 
         layout.addWidget(self.thumb)
         layout.addWidget(self.label)
@@ -116,27 +141,25 @@ class ToolItem(QtWidgets.QWidget):
         except ValueError:
             self.pixmap = self.get_missing_pixmap()
         self.thumb.setIcon(QtGui.QIcon(self.pixmap))
-        self.thumb.setIconSize(self.size())
-
 
         tooltip = tool.tooltip()
-        tooltip = ["<p><font color='#FED0AF' style='font-weight:bold;'>%s</font></p>" % tooltip]
-
-        self.setToolTip('\n'.join(tooltip))
+        if tooltip:
+            tooltip = tooltip.replace("<h3>", "<h3 style='font-weight:bold; color:rgb(%s, %s, %s);'>"
+                            % (back_color[0], back_color[1], back_color[2]))
+            self.setToolTip(tooltip)
 
         # Context Menu
         self.menu = QtWidgets.QMenu()
 
         self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.context_menu)
-        self.setMouseTracking(True)
-
-        self.installEventFilter(self)
+        self.label.setMouseTracking(True)
+        self.label.installEventFilter(self)
 
         self.thumb.setAutoFillBackground(True)
         self.label.setAutoFillBackground(True)
 
-        self.thumb.clicked.connect(self.tool.run)
+        self.thumb.clicked.connect(lambda _tool=self.tool: self.parent.run_tool(_tool))
 
     @classmethod
     def get_missing_pixmap(cls):
@@ -154,16 +177,25 @@ class ToolItem(QtWidgets.QWidget):
 
     def build_menu(self):
         self.menu.clear()
+        
+    def eventFilter(self, source, event):
+        if event.type() == QtCore.QEvent.MouseButtonPress:
+            self.thumb.mousePressEvent(event)
+        elif event.type() == QtCore.QEvent.MouseButtonRelease:
+            self.thumb.mouseReleaseEvent(event)
+        elif event.type() == QtCore.QEvent.Enter:
+            self.thumb.enterEvent(event)
+        elif event.type() == QtCore.QEvent.Leave:
+            self.thumb.leaveEvent(event)
+        return super(ToolItem, self).eventFilter(source, event)
 
-    def run_action(self, action_oid):
-        k_view = self.tools.view
-        session = k_view.session
+    def resizeEvent(self, event):
+        super(ToolItem, self).resizeEvent(event)
+        self.thumb.setIconSize(self.size()*0.8)
 
-        if not session.cmds.Flow.action_needs_dialog(action_oid):
-            session.cmds.Flow.run_action(action_oid, None)
-            return
-
-        k_view.show_action_dialog(action_oid)
+    def showEvent(self, event):
+        super(ToolItem, self).showEvent(event)
+        self.thumb.setIconSize(self.size()*0.8)
 
 
 class ToolsList(ScrollArea):
@@ -172,6 +204,7 @@ class ToolsList(ScrollArea):
         super(ToolsList, self).__init__(parent)
         self.name = name
         self.tools = tools
+        self.view = parent.view
 
         self.flowLayout = FlowLayout()
         self.flowLayout.setContentsMargins(5, 5, 5, 5)
@@ -224,6 +257,9 @@ class ToolsList(ScrollArea):
 
         self.rebuild()
 
+    def run_tool(self, tool):
+        self.view.run_tool(tool)
+
     def rebuild(self):
         self.clear()
 
@@ -244,63 +280,15 @@ class ToolsList(ScrollArea):
     def load_tool_items(self):
         for tool in self.tools:
             # Tool Thumbnail
-            imageBtn = ToolItem(self.widget(), tool)
-            self.flowLayout.addWidget(imageBtn)
-
-    def select(self, item, behavior=SelectionBehavior.CLEAR | SelectionBehavior.SELECT |
-                                    SelectionBehavior.CHANGE_CURRENT):
-        if behavior & SelectionBehavior.CLEAR:
-            self.deselect()
-        if behavior & SelectionBehavior.SELECT_RANGE and self._current_item:
-            start = self.flowLayout.indexOf(self._current_item)
-            end = self.flowLayout.indexOf(item)
-            if start > end:
-                tmp = end
-                end = start
-                start = tmp
-            for i in range(start+1, end):
-                self.select_item(self.flowLayout.itemAt(i).widget())
-
-        self.select_item(item)
-
-        if behavior & SelectionBehavior.CHANGE_CURRENT:
-            self._current_item = item
-            self.current_changed.emit()
-
-    def select_item(self, item):
-        self._selected.add(item)
-
-        item.setStyleSheet(
-            "QLabel[thumb=\"false\"] {"
-            " background-color: palette(highlight);"
-            "}"
-            "QLabel{"
-            " border: 1px solid palette(highlight);"
-            " color: palette(highlighted-text);"
-            "}"
-        )
-
-    def deselect(self):
-        if self._selected:
-            for item in self._selected:
-                item.setStyleSheet("")
-            self._selected = set()
-            self._current_item = None
-            self.current_changed.emit()
-
-    def is_selected(self, item):
-        return item in self._selected
-
-    def selected_items(self):
-        return self._selected
-
-    def current_item(self):
-        return self._current_item
+            tool_btn = ToolItem(self, tool)
+            self.flowLayout.addWidget(tool_btn)
 
     def rebuild_menu(self):
         self.context_menu.clear()
         self.context_menu.addAction('Refresh', self.refresh)
-        self.context_menu.addMenu(self.view.object_menu)
+
+    def refresh(self):
+        self.view.refresh()
 
     def popup_context_menu(self, pos):
         self.rebuild_menu()
@@ -317,50 +305,12 @@ class ToolsList(ScrollArea):
         else:
             self.setCursor(QtCore.Qt.ArrowCursor)
 
-    def dragEnterEvent(self, event):
-        md = {}
-        mime_data = event.mimeData()
-        for format in mime_data.formats():
-            md[format] = mime_data.data(format).data()
-
-    def dropEvent(self, event):
-        if self.drag_action:
-            self.drag_position = None
-            self.drag_action = None
-        md = {}
-        mime_data = event.mimeData()
-        for format in mime_data.formats():
-            md[format] = mime_data.data(format).data()
-
-    def item_pressed(self, item):
-        self._pressed_item = item
-
-    @classmethod
-    def build_pixmap(cls, tools):
-        surplus = 10 * len(tools)-1
-        pixmap_size = 0
-        for item in tools:
-            pixmap_size = max(pixmap_size, item.pixmap.size().width())
-        size = (pixmap_size+surplus) * 0.5
-        pixmap = QtGui.QPixmap(QtCore.QSize(size, pixmap_size))
-        pixmap.fill(QtGui.QColor(0, 0, 0, 0))
-        painter = QtGui.QPainter()
-        painter.begin(pixmap)
-        x, y = 0, 0
-        for item in tools:
-            pix = item.pixmap.scaled(item.pixmap.size() * 0.5)
-            target_rect = pix.rect()
-            painter.drawPixmap(QtCore.QRect(x, y, target_rect.width(), target_rect.height()), pix, target_rect)
-            x += 10
-            y += 10
-        painter.end()
-        return pixmap
-    
 
 class ToolsTab(QtWidgets.QTabWidget):
 
-    def __init__(self, parent):
+    def __init__(self, view, parent):
         super(ToolsTab, self).__init__(parent)
+        self.view = view
 
     def rebuild(self):
         import tools
@@ -369,27 +319,21 @@ class ToolsTab(QtWidgets.QTabWidget):
             self.removeTab(0)
 
         for toolbox, tools in tools.get_tools():
-            print(toolbox)
             self.addTab(ToolsList(self, toolbox, tools), toolbox)
 
 
 class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
 
-    @classmethod
-    def view_type_name(cls):
-        return 'ToolsView'
-
-    @classmethod
-    def get_context_oid(cls):
-        return os.environ.get('KABARET_CONTEXT_OID')
-
-    def __init__(self, parent=None):
+    def __init__(self, session, environment_oid, kabaret_context_oid, parent=None):
         super(ToolsView, self).__init__(parent)
         self._tools_tabs = None
         self._block_refresh = False
-        self.modules = ['bcs', 'common']
+        self.modules = ['bcs', 'common', 'anim', 'setup', 'lighting']
         self.setObjectName("Supa Tools")
         self.setWindowTitle(self.objectName())
+        self.session = session
+        self.environment_oid = environment_oid
+        self.context_oid = kabaret_context_oid
         self._build()
 
     def showEvent(self, event):
@@ -407,7 +351,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
         layout = QtWidgets.QVBoxLayout(self)
         main_widget.setLayout(layout)
 
-        self._tools_tabs = ToolsTab(main_widget)
+        self._tools_tabs = ToolsTab(self, main_widget)
         self._tools_tabs.rebuild()
 
         layout.addWidget(self._tools_tabs)
@@ -424,11 +368,19 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
         self.allow_drag = False
 
     def refresh(self):
+        import tools
+        import importlib
+
         if self._block_refresh:
             return
         self._block_refresh = False
-        if self._tool_list:
-            self._tool_list.rebuild()
+
+        rreload(tools, 1)
+        for module in self.modules:
+            module = importlib.import_module("tools" + "." + module)
+            rreload(module, 2)
+        if self._tools_tabs:
+            self._tools_tabs.rebuild()
         self._block_refresh = False
 
     def on_current_change(self):
@@ -442,17 +394,29 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
     def goto_request(self, oid):
         self._navigator.goto(oid, new_view=False)
 
-    def run_action(self, action_oid):
-        pass
+    def run_tool(self, tool):
+        tool.run(self.session, self.environment_oid, self.context_oid)
 
     def show_action_dialog(self, action_oid):
         pass
 
 
-def install():
-    print("-" * 6 + " INSTALL TOOLS " + "-" * 6)
+def install(session, environment_oid, kabaret_context_oid):
+    import logging
+    import sys
+
+    try:
+        from shiboken import wrapInstance
+    except ImportError:
+        from shiboken2 import wrapInstance
+
+    logger = logging.getLogger("maya_tools")
+    log_handler = logging.StreamHandler(sys.stdout)
+    log_handler.setFormatter(logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
+    logger.addHandler(log_handler)
+
     mayaMainWindowPtr = omui.MQtUtil.mainWindow()
-    mayaMainWindow = shiboken2.wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)
-    view = ToolsView(mayaMainWindow)
+    mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)
+    view = ToolsView(session, environment_oid, kabaret_context_oid, mayaMainWindow)
     mayaMainWindow.addDockWidget(QtCore.Qt.TopDockWidgetArea, view)
     view.show()
