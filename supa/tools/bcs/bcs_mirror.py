@@ -1,11 +1,7 @@
-from tools import Tool, get_toolbox
+from supa.tools import Tool, get_toolbox
 
 
 class BCSMirror(Tool):
-
-    def run(self):
-        import maya.mel
-        maya.mel.eval("DPK_mirrorGeoUI;")
 
     def title(self):
         return "Mirror"
@@ -16,5 +12,8 @@ class BCSMirror(Tool):
     def icon(self):
         return "bcs"
 
+    def run(self, session, environment, context_oid):
+        import maya.mel
+        maya.mel.eval("DPK_mirrorGeoUI;")
 
 BCSMirror(get_toolbox("BCS"))

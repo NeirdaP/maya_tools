@@ -1,6 +1,8 @@
 from __future__ import print_function
 
 import os
+import logging
+import sys
 
 
 from qtpy import QtWidgets, QtCore, QtGui
@@ -12,14 +14,14 @@ try:
 except ImportError:
     from shiboken2 import wrapInstance
 
-import resources
-import resources.icons
+from supa import resources
+from supa.resources import icons
 from layout import FlowLayout
 
 
 def rreload(module, level=-1):
     from types import ModuleType
-    from tools import Tool
+    from supa.tools import Tool
     import imp
 
     if level == 0:
@@ -75,7 +77,6 @@ class ScrollArea(QtWidgets.QScrollArea):
         QtWidgets.QScrollArea.__init__(self, *args, **kwargs)
         self.setMouseTracking(True)
 
-        self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
         self.verticalScrollBar().valueChanged.connect(self.check_scroll_position)
 
     def check_scroll_position(self):
@@ -108,28 +109,24 @@ class ToolItem(QtWidgets.QWidget):
 
         self.thumb = QtWidgets.QPushButton()
         self.thumb.setProperty("thumb", True)
-        self.thumb.setFixedSize(55, 45)
+        self.thumb.setFixedSize(55, 40)
 
         text = tool.title()
-        text = os.path.splitext(text)[0]
-        if len(text) > 15:
-            text = text[:15] + '...'
         self.label = QtWidgets.QLabel(text)
         self.label.setMargin(0)
         self.label.setAlignment(QtCore.Qt.AlignCenter)
         self.label.setProperty("thumb", False)
-        self.label.setMaximumSize(55, 45)
-        font = self.label.font()
-        font.setPointSize(6)
-        self.label.setFont(font)
+        self.label.setMaximumSize(55, 40)
+
+        self.label.setStyleSheet("QLabel{font: bold 7pt \"New Century Schoolbook\";}")
 
         back_color = tool.color()
         if back_color:
             font_color = (60, 60, 50)
-            if sum(tool.color()) < 100:
-                font_color = (220, 220, 230)
-            self.label.setStyleSheet("QLabel{background-color: rgb(%s, %s, %s);\n" % back_color +
-                                     "color: rgb(%s, %s, %s);\n}" % font_color)
+            if sum(tool.color()) / 3 < 100:
+                font_color = (180, 180, 190)
+            self.label.setStyleSheet(self.label.styleSheet() + "\nQLabel{background-color: rgb(%s, %s, %s);\n"
+                                     % back_color + "color: rgb(%s, %s, %s);\n}" % font_color)
         else:
             back_color = (100, 180, 200)
 
@@ -234,7 +231,6 @@ class ToolsList(ScrollArea):
             "}"
             "QLabel {"
             " background-color: rgb(230,220,220); color: #483335;"
-            " font: bold large 'New Century Schoolbook';"
             "}"
             "QLabel[thumb=\"true\"] {"
             " background-color: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 0.5, "
@@ -253,7 +249,7 @@ class ToolsList(ScrollArea):
         self.customContextMenuRequested.connect(self.popup_context_menu)
         self.setAutoFillBackground(True)
 
-        self.setMinimumSize(50, 50)
+        self.setMinimumSize(40, 55)
 
         self.rebuild()
 
@@ -313,7 +309,7 @@ class ToolsTab(QtWidgets.QTabWidget):
         self.view = view
 
     def rebuild(self):
-        import tools
+        from supa import tools
 
         while self.count():
             self.removeTab(0)
@@ -328,7 +324,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
         super(ToolsView, self).__init__(parent)
         self._tools_tabs = None
         self._block_refresh = False
-        self.modules = ['bcs', 'common', 'anim', 'setup', 'lighting']
+        self.modules = ['bcs', 'common', 'anim', 'setup', 'lighting', 'mod', 'shading']
         self.setObjectName("Supa Tools")
         self.setWindowTitle(self.objectName())
         self.session = session
@@ -336,16 +332,21 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
         self.context_oid = kabaret_context_oid
         self._build()
 
-    def showEvent(self, event):
-        super(ToolsView, self).showEvent(event)
-        self.resize(500, 80)
+        self.setWindowFlags(QtCore.Qt.Tool)
+        self.setAttribute(QtCore.Qt.WA_DeleteOnClose, False)
+        self.dockLocationChanged.connect(self.handle_dock_area_changed)
+
+    def handle_dock_area_changed(self, area):
+        default_size = 240
+        if not area:
+            self.setMaximumSize(default_size*4, default_size*4)
+        elif area in (QtCore.Qt.LeftDockWidgetArea, QtCore.Qt.RightDockWidgetArea):
+            self.setMaximumSize(default_size, 9999)
+        else:
+            self.setMaximumSize(9999, default_size)
+        self.setMaximumSize(9999, 9999)
 
     def _build(self):
-        import importlib
-
-        for module in self.modules:
-            importlib.import_module("tools" + "." + module)
-
         main_widget = QtWidgets.QWidget(self)
         self.setWidget(main_widget)
         layout = QtWidgets.QVBoxLayout(self)
@@ -366,19 +367,40 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
         self.addAction(a)
 
         self.allow_drag = False
+        self.refresh()
 
     def refresh(self):
-        import tools
+        from supa import tools
         import importlib
+        import fnmatch
 
+        logger = logging.getLogger("maya_tools")
         if self._block_refresh:
             return
         self._block_refresh = False
 
         rreload(tools, 1)
         for module in self.modules:
-            module = importlib.import_module("tools" + "." + module)
+            module = importlib.import_module("supa.tools" + "." + module)
             rreload(module, 2)
+
+        project_tool_path = os.path.join(os.getenv("SMKS_PROJECT_TOOLS_PATH", ""), "MAYA", "SCRIPTS")
+        if os.path.isdir(project_tool_path):
+            for root, _, files in os.walk(project_tool_path):
+                if root.startswith(".") or root.startswith("_"):
+                    continue
+                sys.path.append(root)
+                for file in files:
+                    if file.startswith(".") or file.startswith("_"):
+                        continue
+                    if fnmatch.fnmatch(file, "*.py"):
+                        module_name = file.rsplit(".", 1)[0]
+                        try:
+                            module = importlib.import_module(module_name)
+                            rreload(module, 2)
+                        except Exception as e:
+                            logger.warn("Cannot import %r from %r: %r" % (module_name, root, e))
+
         if self._tools_tabs:
             self._tools_tabs.rebuild()
         self._block_refresh = False
@@ -402,8 +424,6 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
 
 
 def install(session, environment_oid, kabaret_context_oid):
-    import logging
-    import sys
 
     try:
         from shiboken import wrapInstance
@@ -418,5 +438,6 @@ def install(session, environment_oid, kabaret_context_oid):
     mayaMainWindowPtr = omui.MQtUtil.mainWindow()
     mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)
     view = ToolsView(session, environment_oid, kabaret_context_oid, mayaMainWindow)
-    mayaMainWindow.addDockWidget(QtCore.Qt.TopDockWidgetArea, view)
+    mayaMainWindow.addDockWidget(QtCore.Qt.AllDockWidgetAreas, view)
+    view.setFloating(True)
     view.show()
