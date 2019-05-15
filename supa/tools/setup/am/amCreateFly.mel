@@ -1,0 +1,38 @@
+// Librairies
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+// Scripts
+amSrc(amPath()+"amCreateObject.mel");
+amSrc(amPath()+"amGetLimbItems.mel");
+
+
+global proc string amCreateFly(string $jnts[], string $trajAnim){
+	string $rootJnt = $jnts[0];
+
+	string $flyPositionRef = $rootJnt;
+	float $pelvisHeight;
+	if( `objExists $rootJnt` )
+	{																// check if pelvis joint1 exists
+		vector $rootJntPos = `xform -q -ws -t $rootJnt`;										// get root world position
+		$pelvisHeight = ($rootJntPos.y);														// use root joint Y position to determine pelvis height
+	}
+
+	string $spineJnts[] = amExtractSpecificLimbItems( "c", "spine", "", "", $jnts );								// get spine joints
+	if(`size $spineJnts`)
+	{
+		string $spineTip = lastStr($spineJnts);													// get last spine joint's name
+		$flyPositionRef = $spineTip;
+	}
+
+	float $flyRad 		= flyRad($pelvisHeight);											// get fly controller size from $pelvisHeigth
+	string $flyAnim 	= amCreateObject( "fly", <<0,1,0>>, $flyRad, flyAnim() );				// create a fly controller
+	string $flyAnimNull = amNull($flyAnim);													// create a null above fly controller
+
+	amAddLimbAttrsFromName( $flyAnim );
+	//amAddLimbAttrs( $flyAnim, "c", "fly", "", "", "", "");
+	
+	parent $flyAnimNull $trajAnim;															// parent fly under traj	
+	amSnap($flyPositionRef, $flyAnimNull, 1, 0, 0);												// snap flyAnimNull to spineTip's position
+	parent $rootJnt $flyAnim;
+
+	return $flyAnim;
+}

@@ -1,0 +1,457 @@
+// amMath_lib.mel
+
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+
+global proc int equalFloats(float $a, float $b, float $tolerance)
+{
+	int $debug = 0;
+	if($debug) print("Comparing:\n"+$a+"\n"+$b+"\nwith a tolerance of "+$tolerance+"\n");
+	if(abs($a-$b)<$tolerance) return 1;
+	else return 0;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// getCenter returns a vector value of the position, in world space, of the center of a given selection (single object, vertices, edges or faces, then converted to vertices anyway)
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+global proc vector getCenter(string $selection[])
+{
+	if(size($selection))
+	{
+		select -r $selection;
+		ConvertSelectionToVertices;
+		string $vertices[] = `ls -selection -flatten`;
+		int $totalVertices = size($vertices);
+		 
+		float $xPosSum = 0;
+		float $yPosSum = 0;
+		float $zPosSum = 0;
+		 
+		for ($vertex in $vertices)
+		{
+			float $worldSpacePos[] = `xform -q -worldSpace -translation $vertex`;
+	 
+			$xPosSum += $worldSpacePos[0];
+			$yPosSum += $worldSpacePos[1];
+			$zPosSum += $worldSpacePos[2];
+		}
+		 
+		float $xAvgPos = $xPosSum / $totalVertices;
+		float $yAvgPos = $yPosSum / $totalVertices;
+		float $zAvgPos = $zPosSum / $totalVertices;
+		
+		select -cl;
+		
+		vector $centerPos = <<$xAvgPos, $yAvgPos, $zAvgPos>>;
+		return $centerPos;
+	}
+	else error ("No selection detected");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// absoluteVal()
+//----------------------------------------------------------------------------------------------
+// returns Absolute Value
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc float absoluteVal(float $inVal)
+{
+	int $debug = amDebug();
+	float $outVal = (pow(($inVal*$inVal),0.5));
+	return $outVal;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// getAxis()
+//----------------------------------------------------------------------------------------------
+// Allow to get the main Axis and sign ( + / - ) of a joint
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc vector getAxis(string $joint)
+{
+	if(`objExists $joint`)
+	{
+		int $debug = amDebug();
+		float $tolerance = 0.001;
+		float $x = 0;
+		float $y = 0;
+		float $z = 0;
+		
+		vector $pos = `xform -q -t $joint`;    
+		sPrint (("\n"+$pos),$debug);
+		
+		vector $absPos = << (absoluteVal($pos.x)) , (absoluteVal($pos.y)) , (absoluteVal($pos.z)) >>;
+		sPrint (("\n"+$absPos),$debug);
+		
+		if(($absPos.x)>$tolerance)
+		{
+			sPrint (("\n"+($pos.x)),$debug);
+			$x = ($pos.x)/($absPos.x);
+		}
+		else if(($absPos.y)>$tolerance)
+		{
+			sPrint (("\n"+($pos.y)),$debug);
+			$y = ($pos.y)/($absPos.y);
+		}
+		else if(($absPos.z)>$tolerance)
+		{
+			sPrint (("\n"+($pos.z)),$debug);
+			$z = ($pos.z)/($absPos.z);
+		}
+		$pos = << $x,$y,$z >>;
+		sPrint (("\n"+$pos),$debug);
+		sPrint ("\n", $debug);
+		return $pos;
+	}
+	else error("Joint ("+$joint+") could not be found");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global proc vector[] positiveAxes(){ return {<<1,0,0>>,     <<0,1,0>>,      <<0,0,1>>}; }
+global proc vector[] negativeAxes(){ return {<<-1,0,0>>,    <<0,-1,0>>,     <<0,0,-1>>}; }
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Check if $mainAxisVec is either +x, -x, +y, -y, +z or -z. If so, return 1, or return 0
+global proc int validAxis( vector $mainAxisVec )
+{
+	vector $validAxes[] = {<<1,0,0>>, <<0,1,0>>, <<0,0,1>>, <<-1,0,0>>, <<0,-1,0>>, <<0,0,-1>>};
+	int $valid = 0;
+	for($validAxis in $validAxes){ if($mainAxisVec == $validAxis) $valid = 1;}
+	return $valid;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc vector getBoundingBoxCenter(float $coordinates[])
+{
+	float $xMin = $coordinates[0];
+	float $yMin = $coordinates[1];
+	float $zMin = $coordinates[2];
+	float $xMax = $coordinates[3];
+	float $yMax = $coordinates[4];
+	float $zMax = $coordinates[5];
+
+	float $xAvg = ( ($xMax-$xMin)/2 )+$xMin;
+	float $yAvg = ( ($yMax-$yMin)/2 )+$yMin;
+	float $zAvg = ( ($zMax-$zMin)/2 )+$zMin;
+
+	return <<$xAvg, $yAvg, $zAvg>>;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Vector mult
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc vector vectorMult(vector $a, vector $b)
+{
+	vector $c = <<(($a.x)*($b.x)),(($a.y)*($b.y)),(($a.z)*($b.z)) >>;
+	return $c;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// vector mask
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc float vectorMask(vector $input, vector $mask)
+{
+	vector $result = <<(($input.x)*($mask.x)),(($input.y)*($mask.y)),(($input.z)*($mask.z)) >>;
+
+	float $outFloat;
+	// Filter
+	if((($result.x)!=0)&&(($result.y)==0)&&(($result.z)==0))        $outFloat = ($input.x);
+	else if((($result.y)!=0)&&(($result.x)==0)&&(($result.z)==0))   $outFloat = ($input.y);
+	else if((($result.z)!=0)&&(($result.x)==0)&&(($result.y)==0))   $outFloat = ($input.z);
+
+	return $outFloat;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// vector mask
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc vector revertMask(vector $inMask)
+{
+	vector $outMask = <<1-($inMask.x),1-($inMask.y),1-($inMask.z)>>;
+
+	return $outMask;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//vectorDist
+// Returns distance between two points, given their coordinates
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc float dist(vector $a, vector $b)
+{
+	vector $c = $a-$b; 
+	float $dist= `mag $c`;
+	return $dist;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global proc float amDist(string $objectA, string $objectB)
+{
+	if(  (`objExists $objectA`)&&(`objExists $objectB`) )
+	{
+		vector $posA = `xform -q -ws -t $objectA`;
+		vector $posB = `xform -q -ws -t $objectB`;
+		return dist($posA, $posB);
+	}
+	else    error("Given objects don't exist");
+}
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//biggerVal
+// Returns biggest value among vector components
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc vector biggerVal(vector $values)
+{
+	int $debug =  0;
+	if($debug) print (amIndent(1)+"$values: "+$values+"\n");
+	float $valX = absoluteVal($values.x);
+	float $valY = absoluteVal($values.y);
+	float $valZ = absoluteVal($values.z);
+	vector $absoluteValues = << $valX, $valY, $valZ >>;
+	if($debug) print (amIndent(1)+"$absoluteValues: "+$absoluteValues+"\n");
+
+	vector $bigger;
+	if      ((($absoluteValues.x)>($absoluteValues.y))&&(($absoluteValues.x)>($absoluteValues.z)))   $bigger = << ($values.x), 0, 0 >>;
+	else if ((($absoluteValues.y)>($absoluteValues.x))&&(($absoluteValues.y)>($absoluteValues.z)))   $bigger = << 0, ($values.y), 0 >>;
+	else if ((($absoluteValues.z)>($absoluteValues.x))&&(($absoluteValues.z)>($absoluteValues.y)))   $bigger = << 0, 0, ($values.z) >>;
+
+	return $bigger;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// vectorToString
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string vectorToString(vector $axis)
+{
+	string $x = "X";
+	string $y = "Y";
+	string $z = "Z";
+	string $outString = "";
+	
+	if      ($axis.x!=0)    $outString = ($outString+$x);
+	else if ($axis.y!=0)    $outString = ($outString+$y);
+	else if ($axis.z!=0)    $outString = ($outString+$z);
+
+	return $outString;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// stringToVector
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string stringToVector(string $axisStr)
+{
+	$axisStr = toupper($axisStr);
+	vector $axisVec;
+	switch ($axisStr) {
+		case "X":
+			$axisVec = <<1,0,0>>;
+			break;
+		case "Y":
+			$axisVec = <<0,1,0>>;
+			break;
+		case "Z":
+			$axisVec = <<0,0,1>>;
+			break;
+		case "-X":
+			$axisVec = <<-1,0,0>>;
+			break;
+		case "-Y":
+			$axisVec = <<0,-1,0>>;
+			break;
+		case "-Z":
+			$axisVec = <<0,0,-1>>;
+			break;
+	
+		default:
+			$axisVec = <<0,0,0>>;
+			break;
+	}
+	return $axisVec;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+global proc vector getMiddle(vector $a, vector $b)
+{
+	vector $result = <<(($a.x+$b.x)/2),(($a.y+$b.y)/2),(($a.z+$b.z)/2)>>;
+	return $result;
+}
+
+global proc float orthoCenter(vector $a, vector $b, vector $c)
+{
+	// calculate fourth orthogonal point (perfect pv)
+	// Equation (Merci PEL!!)
+	// t = dot( C - A , B - A )/ norm( A - C );
+	// D = (1-t)A + tC ;
+	int $debug = amDebug();
+	
+	float $dot = dotProduct({(($c.x)-($a.x)),(($c.y)-($a.y)),(($c.z)-($a.z))},{(($b.x)-($a.x)),(($b.y)-($a.y)),(($b.z)-($a.z))},0);   
+	vector $AmoinsC = << (($a.x)-($c.x)),(($a.y)-($c.y)),(($a.z)-($c.z)) >>;    
+	float $norm2_AmoinsC = dotProduct({($AmoinsC.x),($AmoinsC.y),($AmoinsC.z)},{($AmoinsC.x),($AmoinsC.y),($AmoinsC.z)},0);
+	float $t = $dot/$norm2_AmoinsC;
+	vector $d = <<((1-$t)*($a.x)) + ($t*($c.x)), ((1-$t)*($a.y)) + ($t*($c.y)), ((1-$t)*($a.z)) + ($t*($c.z))>>;
+	
+	if($debug)
+	{
+		print ("\na: "+$a);
+		print ("\nb: "+$b);
+		print ("\nc: "+$c);
+		print ("\n\n\ndot = "+$dot);
+		print ("\n_____________________");
+		print ("\n\nA - C = "+$AmoinsC);
+		print ("\nt = "+$t);
+		print ("\nD = "+$d);
+	}
+	
+	return $t;
+}
+
+// Procedures that returns the extreme value (minimum or maximum) found in the given list of values
+global proc float getExtreme(float $values[], string $extremeAsked){
+	float $min = $max = $values[0];
+	for($val in $values)
+	{
+		if($val < $min){
+			$min = $val;
+		}
+		if($val > $max){
+			$max = $val;
+		}
+	}
+
+	if($extremeAsked == "min")          return $min;
+	else if($extremeAsked == "max")     return $max;
+}
+
+
+// Procedures that returns the range between the minimum and the maximum values of the given list of values
+global proc float getRange(float $values[])
+{
+	return (getExtreme($values, "max") - getExtreme($values, "min"));
+}
+
+
+// Procedures that returns the closest index of points' coordinates from $refPoint coordinates
+global proc int getClosestIndex(vector $refPoint, vector $points[])
+{
+	int $closestIdx = 0;
+	if(size($points))
+	{
+		float $closest = dist($refPoint, $points[0]);
+		int $i = 0;
+
+		for($point in $points)
+		{
+			float $dist = dist($refPoint, $point);
+			if($dist < $closest){
+				$closest = $dist;
+				$closestIdx = $i;                       // store closest index (so far)
+			}
+			$i++;
+		}
+	}
+	else                error ("Error: not enough $points coordinates given");
+	return $closestIdx;
+}
+
+
+
+
+// Detects if given $object is centered on the 0 of X axis
+global proc int amCentered(string $object)
+{
+	int $debug = amDebug();
+
+	if(`objExists $object` == 0) error("$object ("+$object+") doesn't exist");
+	if($debug) print(amIndent(1)+"$object: "+$object+"\n");
+
+	float $tolerance = 0.0001;
+	vector $position = `xform -q -ws -t $object`;
+	string $positionXMessage = ("position.X: "+($position.x));
+	if($debug) print (amIndent(1)+$positionXMessage+"\n\n");
+
+	int $centered;
+	if( ( ($position.x)<$tolerance ) && ( ($position.x)>(-1*$tolerance) ) ) $centered = 1;
+	else
+	{
+		string $amSideAttr = ($object+".amSide");
+		if(`objExists $amSideAttr`) $side = `getAttr $amSideAttr`;
+		else error("Attribute $amSideAttr ("+$amSideAttr+") doesn't exist");
+
+		if($side == "c")
+		{
+			string $message = ("Object:                           "+$object+"\nhas a centered side:       "+$side+"\nBut its X position is:        "+($position.x)+"\n\nDo you want to declare it as a centered joint anyway?");
+			if($debug) print(amIndent(2)+ $message +"\n");
+
+			string $userChoice = `confirmDialog -title "Centered Item Clash" -message ($message)
+				-button "Yes" 
+				-button "No" 
+				-defaultButton "No"
+				-cancelButton "No" 
+				-dismissString "No"
+			`;
+
+
+			if($userChoice=="Yes")  $centered = 1;
+			else                    $centered = 0;
+		}
+		else                        $centered = 0;
+	}
+
+	return $centered;
+}
+
+// Get the orient of $a aiming at $b with $c as an up object
+global proc amVectorAim(vector $a, vector $b, vector $c){
+	
+}
+
+proc float shallower(float $value1, float $value2){
+	return ( abs($value1) < abs($value2) ) ? ($value1) : ($value2);
+}
+
+proc float steeper(float $value1, float $value2){
+	return ( abs($value1) > abs($value2) ) ? ($value1) : ($value2);
+}

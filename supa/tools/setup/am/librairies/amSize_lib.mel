@@ -1,0 +1,108 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+global proc int amSize_debug(){
+    return 0;
+}
+
+
+
+
+
+//################################################################################################## amSize ##################################################################################################
+// Detect skeleton's size from object's hierarchy boundingBox or (if object has a null bounding box, like a joint) it's position from world center
+global proc float amSize(string $object)
+{
+    int $debug = amSize_debug();
+
+    float $size = 10.0;                                                             // default size
+
+    if($debug) print (amIndent(1)+"Detecting Size from $object ("+$object+")...\n");
+    if(`objExists $object`)
+    {
+        float $bBox[]       = `exactWorldBoundingBox $object`;                      // get $object's boundingBox
+        float $minX         = $bBox[0];
+        float $maxX         = $bBox[3];
+        float $minY         = $bBox[1];
+        float $maxY         = $bBox[4];
+        float $minZ         = $bBox[2];
+        float $maxZ         = $bBox[5];
+
+        float $sizeX = $maxX - $minX;
+        float $sizeY = $maxY - $minY;
+        float $sizeZ = $maxZ - $minZ;
+
+        $size = $sizeX;
+        if($sizeY>$size) $size = $sizeY;
+        if($sizeZ>$size) $size = $sizeZ;
+
+        if($debug) print (amIndent(2)+"from bounding box: "+$size+"\n");
+    }
+    float $position[] = `xform -q -ws -t $object`;
+    float $positionAverageSize = ($position[0]+$position[1]+$position[2])/3;
+    if($debug) print (amIndent(2)+"Detected Size from $object ("+$object+")'s position: "+$positionAverageSize+"\n");
+
+    if($size < 0.0001)  $size = $positionAverageSize;
+    else                $size = 10;
+
+    if($debug) amPrintEnd("amSize");
+    return $size;
+}
+
+
+global proc float positionRad(float $pelvisHeight){return ($pelvisHeight*0.8);}
+
+global proc float trajRad(float $pelvisHeight){return ($pelvisHeight*0.8);}
+
+global proc float flyRad(float $pelvisHeight){return ($pelvisHeight*0.5);}
+
+global proc float amArmRad(string $lastSpine, string $baseArm)
+{
+	vector $lastSpinePos 	= `xform -q -ws -t $lastSpine`;
+    vector $baseArmPos 		= `xform -q -ws -t $baseArm`;
+    float $radius 			= dist(<<0,($lastSpinePos.y),0>>,<<0,($baseArmPos.y),0>>);            // Calculation based on the vertical distance between spine 3 and base arm
+    return $radius;
+}
+
+
+global proc float amSpineRad(string $baseArm)
+{
+	//vector $lastSpinePos 	= `xform -q -ws -t $lastSpine`;
+    vector $baseArmPos 		= `xform -q -ws -t $baseArm`;
+    float $radius 			= dist(<<0,0,0>>,<<($baseArmPos.x),0,0>>);            // Calculation based on the horizontal distance between spine 3 and base arm
+    return $radius;
+}
+
+
+global proc float amHeadRad(string $earBase)
+{
+	//vector $headBasePos 	= `xform -q -ws -t $headBase`;
+    vector $earBasePos 		= `xform -q -ws -t $earBase`;
+    float $radius 			= dist(<<0,0,0>>,<<($earBasePos.x),0,0>>);            // Calculation based on the horizontal distance between head 1 and base ear
+    return $radius;
+}
+
+
+
+global proc float amFingerRad(string $finger, string $fingerBases[] )
+{
+    float $radiuses[];
+	for($fingerBase in $fingerBases)
+    {
+		if($finger != $fingerBase) $radiuses[`size $radiuses`] = dist(`xform -q -ws -t $finger`,`xform -q -ws -t $fingerBase`);            // Calculation based on the vertical distance between spine 3 and base arm
+	}
+	float $smallerRadius = $radiuses[0];
+	for($radius in $radiuses)
+    {
+		if( ($radius>0) && ($radius<$smallerRadius) ) $smallerRadius = $radius;
+	}
+    return ($smallerRadius)*0.6;
+}
+
+
+global proc float amLegRad(string $baseLeg)
+{
+	vector $baseLegPos 	= `xform -q -ws -t $baseLeg`;
+	float $radius 		= (($baseLegPos.x)*1.2);            							// Calculation based on the horizonal distance between baseLeg and World's center
+    return $radius; 
+}

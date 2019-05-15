@@ -1,0 +1,110 @@
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+
+global proc addAdditionnalBs(string $additionnalBs[], string $lBrowMasterFrame, string $rBrowMasterFrame, string $lLidHighFrame , string $rLidHighFrame, string $lLidLowFrame , string $rLidLowFrame, string $lCheekboneFrame, string $rCheekboneFrame, string $lLipCornerFrame, string $rLipCornerFrame, string $mouthMasterFrame){
+	int $debug = amDebug();
+
+	int $attrMax 		= 1;
+	string $masterAnim;
+	string $sourceObject;
+	string $bsAttr;
+
+	if($debug) amPrintTitle("addAdditionnalBs");
+
+
+	if($debug) amPrint(1, "$additionnalBs", $additionnalBs);
+	if($debug) print (amIndent(1)+"$lBrowMasterFrame:"+$lBrowMasterFrame+"\n");
+	if($debug) print (amIndent(1)+"$rBrowMasterFrame:"+$rBrowMasterFrame+"\n");
+	if($debug) print (amIndent(1)+"$lLidHighFrame:"+$lLidHighFrame+"\n");
+	if($debug) print (amIndent(1)+"$rLidHighFrame:"+$rLidHighFrame+"\n");
+	if($debug) print (amIndent(1)+"$lLidLowFrame:"+$lLidLowFrame+"\n");
+	if($debug) print (amIndent(1)+"$rLidLowFrame:"+$rLidLowFrame+"\n");
+	if($debug) print (amIndent(1)+"$lCheekboneFrame:"+$lCheekboneFrame+"\n");
+	if($debug) print (amIndent(1)+"$rCheekboneFrame:"+$rCheekboneFrame+"\n");
+	if($debug) print (amIndent(1)+"$lLipCornerFrame:"+$lLipCornerFrame+"\n");
+	if($debug) print (amIndent(1)+"$rLipCornerFrame:"+$rLipCornerFrame+"\n");
+	if($debug) print (amIndent(1)+"$mouthMasterFrame:"+$mouthMasterFrame+"\n");
+
+	string $defaultMasterAnim = `getAttr ($mouthMasterFrame+".anim")`;
+
+	for($bs in $additionnalBs)
+	{
+		string $parts[] = stringToStringArray($bs, ".");
+
+		string $niceName;
+		if(`size $parts`>1){
+			$sourceObject = $parts[0];
+			$bsAttr = $parts[1];
+
+			string $subParts[] = stringToStringArray($bsAttr, "_");
+			sPrint("\n$subParts",$debug);
+			slPrint($subParts,$debug);
+
+			string $pureParts[] = stringArrayRemoveExact( amBsLimbs(), $subParts ); 		// remove limb name from subParts
+			//$pureParts 			= stringArrayRemoveExact( {"l","r","c","bs"}, $pureParts ); 		// remove side and bs from subParts
+			$pureParts 			= stringArrayRemoveExact( {"bs"}, $pureParts ); 		// remove side and bs from subParts
+
+			sPrint("\n$pureParts",$debug);
+			slPrint($pureParts,$debug);
+
+			$niceName = stringArrayToString($pureParts, "_");
+
+
+			if( stringArrayContains( "brow", $subParts ) || stringArrayContains( "browInFurrow", $subParts ) || stringArrayContains( "browOutFurrow", $subParts ) ){
+				if(stringArrayContains( "l", $subParts )){
+					$masterAnim = `getAttr ($lBrowMasterFrame+".anim")`;
+				}
+				else if(stringArrayContains( "r", $subParts )){
+					$masterAnim = `getAttr ($rBrowMasterFrame+".anim")`;
+				}
+			}
+			else if( stringArrayContains( "lidHigh", $subParts ) || stringArrayContains( "lidHighIn", $subParts ) || stringArrayContains( "lidHighMid", $subParts ) || stringArrayContains( "lidHighOut", $subParts ) ){
+				if(stringArrayContains( "l", $subParts )){
+					$masterAnim = `getAttr ($lLidHighFrame+".anim")`;
+				}
+				else if(stringArrayContains( "r", $subParts )){
+					$masterAnim = `getAttr ($rLidHighFrame+".anim")`;
+				}
+			}
+			else if( stringArrayContains( "lidLow", $subParts ) || stringArrayContains( "lidLowIn", $subParts ) || stringArrayContains( "lidLowMid", $subParts ) || stringArrayContains( "lidLowOut", $subParts ) || stringArrayContains( "lidInCorner", $subParts ) || stringArrayContains( "lidOutCorner", $subParts ) ){
+				if(stringArrayContains( "l", $subParts )){
+					$masterAnim = `getAttr ($lLidLowFrame+".anim")`;
+				}
+				else if(stringArrayContains( "r", $subParts )){
+					$masterAnim = `getAttr ($rLidLowFrame+".anim")`;
+				}
+			}
+
+			else if( stringArrayContains( "cheekbone", $subParts ) ){
+				if(stringArrayContains( "l", $subParts )){
+					$masterAnim = `getAttr ($lCheekboneFrame+".anim")`;
+				}
+				else if(stringArrayContains( "r", $subParts )){
+					$masterAnim = `getAttr ($rCheekboneFrame+".anim")`;
+				}
+			}
+
+
+
+			else if( stringArrayContains( "mouth", $subParts ) || stringArrayContains( "expressions", $subParts ) || stringArrayContains( "phonems", $subParts ) || stringArrayContains( "cheek", $subParts ) || stringArrayContains( "jaw", $subParts ) ){
+				$masterAnim = `getAttr ($mouthMasterFrame+".anim")`;
+			}
+			else if( stringArrayContains( "lipCorner", $subParts ) || stringArrayContains( "lipCornerHigh", $subParts ) || stringArrayContains( "lipCornerLow", $subParts ) ){
+				if(stringArrayContains( "l", $subParts )){
+					$masterAnim = `getAttr ($lLipCornerFrame+".anim")`;
+				}
+				else if(stringArrayContains( "r", $subParts )){
+					$masterAnim = `getAttr ($rLipCornerFrame+".anim")`;
+				}
+			}
+			else{
+				$masterAnim = $defaultMasterAnim;
+			}
+		}
+		if($debug) print ("\n"+amIndent(2)+"$masterAnim: ("+$masterAnim+")");
+		string $transferedAttr = amTransfertScaledAttr($masterAnim, $sourceObject, $bsAttr, $niceName, $attrMax);
+		sPrint( ("\n$transferedAttr: "+$transferedAttr), 1);
+	}
+	//error("test");
+}

@@ -1,0 +1,21 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+//amSrc(amPath()+"librairies/amAttr_lib.mel");
+//amSrc(amPath()+"librairies/amName_lib.mel");
+//amSrc(amPath()+"amCreateObject.mel");
+
+global proc float amFingersSpread( string $finger )
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amFingersSpread");
+	float $spreadRatio;
+	if 		($finger == "thumb") 	$spreadRatio = 1;
+	else if ($finger == "index") 	$spreadRatio = .5;
+	else if ($finger == "middle") 	$spreadRatio = -.1;
+	else if ($finger == "ring") 	$spreadRatio = -.5;
+	else if ($finger == "little") 	$spreadRatio = -1;
+	else 							$spreadRatio = -1;
+
+	if($debug) amPrintEnd("amFingersSpread");
+
+	return $spreadRatio;
+}

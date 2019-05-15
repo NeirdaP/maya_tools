@@ -1,0 +1,200 @@
+// Librairies
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amShapes_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amString_lib.mel");
+
+// Scripts
+amSrc(amPath()+"amCreateObject.mel");
+
+global proc string[] amReplaceObjectShape(string $refShapeTransform, string $object){
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amReplaceObjectShape");
+
+	//////////////////////////////////////// Check Inputs ////////////////////////////////////////
+	if($debug) print ("\n"+amIndent(1)+"$refShapeTransform: "+$refShapeTransform);
+	if(`objExists $refShapeTransform` == 0) error("$newShapeTransform can't be found");
+	
+	if($debug) print ("\n"+amIndent(1)+"$object: "+$object);
+	if(`objExists $object` == 0) error("$object \""+$object+"\" can't be found");
+	//////////////////////////////////////// ------------ ////////////////////////////////////////
+
+
+	string $sel[] = `ls -sl`;		// Remember selection
+	select -cl;						// clear selection
+
+
+	string $existingShapes[] = amGetShapes($object);
+	if($debug) amPrint (3,"$existingShapes", $existingShapes);
+
+	if(amCheckShapes($existingShapes) == 0)
+	{
+		amPrint (3,"$existingShapes", $existingShapes);
+		error("amCheckShapes() on $existingShapes failed");
+	}
+	string $duplicates[] = `duplicate $refShapeTransform`;
+	if($debug) amPrint (4,"$duplicates", $duplicates);
+
+	int $dupliAmounts = `size $duplicates`;
+	if($dupliAmounts<1) 		error("No object was duplicated: ("+arrayAsList($duplicates)+")");
+	else if($dupliAmounts>1)
+	{
+		warning("Too much objects were duplicated: ("+arrayAsList($duplicates)+")");
+		string $children[] = `listRelatives -c -type "transform"  -f $duplicates[0]`;
+		delete $children;
+		clear $children;
+		
+		string $children[] = `listRelatives -c -type "transform"  -f $duplicates[0]`;
+		if(`size $children`>1) error("Too much objects were duplicated: ("+arrayAsList($duplicates)+")");
+	}
+
+	
+
+
+	string $newShapeTransform = $duplicates[0];
+	if(`objExists $newShapeTransform` == 0) error("$newShapeTransform ("+$newShapeTransform+") doesn't exist");
+
+
+	string $newShapes[] = amGetShapes($newShapeTransform);
+	if($debug) amPrint (6, "$newShapes", $newShapes);
+	if(`size $newShapes` == 0)
+	{
+		amPrint (6, "$newShapes", $newShapes);
+		error("No new shape found!");
+	}
+
+	// get existing shapes properties
+	string $overrideEnAttr 		= ($existingShapes[0] + ".overrideEnabled");
+	string $overrideColorAttr 	= ($existingShapes[0] + ".overrideColor");
+	int $override, $colorIdx;
+
+	if(`objExists $overrideEnAttr`)
+	{
+		print ("\n"+amIndent(7)+"$overrideEnAttr: "+$overrideEnAttr);
+		$override = `getAttr $overrideEnAttr`;
+		if( ($override)&&(`objExists $overrideColorAttr`) )
+		{
+			$colorIdx = `getAttr $overrideColorAttr`;
+			print ("\n"+amIndent(5)+"$overrideColorAttr: "+$overrideColorAttr);
+		}
+	}
+	
+	if($debug) print ("\n"+amIndent(3)+"Deleting $existingShapes...");
+	select -cl;
+	for($existingShape in $existingShapes)
+	{
+		delete $existingShapes;
+		if($debug) print ("\n"+amIndent(4)+$existingShape+" deleted.");
+	}
+
+	
+
+
+	string $returnShapes[];
+	for($newShape in $newShapes)
+	{
+		if($debug) print ("\n"+amIndent(4)+"$newShape: "+$newShape);
+		string $newShapeName;
+		if(`size $newShapes`>1) $newShapeName = ($object+"Shape#");
+		else 					$newShapeName = ($object+"Shape");
+		if($debug) print ("\n"+amIndent(4)+"$newShapeName: "+$newShapeName);
+
+
+		if(`objExists $newShape`){
+			if($newShapeName != "") $newShapeName = `rename $newShape $newShapeName`;
+			else 					error("$newShapeName is not valid name");
+		}
+		else error("$newShape ("+$newShape+") doesn't exists!");
+		
+		$returnShapes = `parent -r -s $newShapeName  $object`;
+
+		setAttr ($newShapeName + ".overrideEnabled") $override;
+		setAttr ($newShapeName + ".overrideColor") $colorIdx;
+	}
+
+
+	if($debug) print ("\n"+amIndent(6)+"Deleting $newShapeTransform ("+$newShapeTransform+")...");
+	select -cl;
+	delete $newShapeTransform;
+	if($debug) print ("Deleted.");
+
+	select -r $sel;
+
+	if($debug) amPrintEnd("amReplaceObjectShape");
+
+	return $returnShapes;
+}
+
+global proc string[] amReplaceObjectsShape(string $refShapeTransform, string $objects[]){
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amReplaceObjectsShape");
+
+	string $sel[] = `ls -sl`;
+	select -cl;
+
+	string $returnShapes[];
+	for($object in $objects)
+	{
+		string $newShapes[] = amReplaceObjectShape( $refShapeTransform, $object);
+		$returnShapes = stringArrayCatenate($returnShapes, $newShapes);
+	}
+
+	select -r $sel;
+
+	if($debug) amPrintEnd("amReplaceObjectsShape");
+
+	return $returnShapes;
+}
+
+
+global proc string[] amReplaceShapeFromType(string $newShapeType, vector $axisVec, string $objects[]){
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amReplaceShapeFromType");
+
+	string $recognizedShapes[] = amShapes();
+	if($debug) amPrint(1, "$recognizedShapes", $recognizedShapes);
+
+	string $returnShapes[];
+	if( stringArrayContains($newShapeType, $recognizedShapes) ){
+		for($object in $objects){
+			string $radiusAttr 			= ($object+".radius");
+			float $radius;
+
+			if(`objExists $radiusAttr`) 	$radius = `getAttr $radiusAttr`;
+			else 							$radius = 1.0;		// WIP use bounding box?
+
+			string $newShapeTransform = amCreateObject( $newShapeType, $axisVec, $radius, "tmp#");
+			if($debug) print ("\n"+amIndent(3)+"$newShapeTransform: "+$newShapeTransform);
+
+			if($debug) print ("\n"+amIndent(3)+"Replacing Shape...");
+			$returnShapes = amReplaceObjectShape( $newShapeTransform , $object );
+			if($debug) amPrint (3,"$returnShapes", $returnShapes);
+
+			if($debug) print ("\n"+amIndent(3)+"Deleting $newShapeTransform ("+$newShapeTransform+")...");
+			select -cl;
+			delete $newShapeTransform;
+			if($debug) print ("Deleted.");
+		}
+	}
+	else error("Unregonized $newShapeType ("+$newShapeType+")");
+
+	
+	if($debug) amPrintEnd("amReplaceShapeFromType");
+
+	return $returnShapes;
+}
+
+
+
+global proc string[] amReplaceShapeFromSel( string $objects[] ){
+	int $lastIdx = (`size $objects`-1);
+	string $newShapeTransform, $objectsToReplace[];
+	if($lastIdx)
+	{																		// if more than one object is given
+		$newShapeTransform 	= $objects[$lastIdx];											// isolate last object a newShapeTransform
+		if( stringArrayRemoveAtIndex($lastIdx, $objects) ) $objectsToReplace = $objects; 		// declare the rest of the objects as objects to replace		
+	}
+	else amError("$lastIdx is negative: Need more than one object to replace first selected objects' shape(s) from last selected's!");
+	return amReplaceObjectsShape( $newShapeTransform,  $objectsToReplace);
+}

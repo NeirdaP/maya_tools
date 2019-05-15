@@ -1,0 +1,28 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+// Scripts
+amSrc(amPath()+"amSelectShapes.mel");
+
+global proc string[] amGetCVs(string $items[])
+{
+    int $debug = amDebug();
+
+    if($debug) amPrintTitle("amGetCVs");
+    if($debug) amPrint(1, "$items", $items);
+
+    string $cvs[], $shapes[] = amSelectShapes($items);
+    if($debug) amPrint(1, "$shapes", $shapes);
+
+
+    for($shape in $shapes)
+    {
+        if($debug) print (amIndent(2)+"$shape ("+$shape+")\n");
+        string $newCvs[] = `ls -sn -fl ($shape+".cv[0:*]")`;
+        if($debug) amPrint(2, "$newCvs", $newCvs);
+        $cvs = stringArrayCatenate( $cvs, $newCvs);
+    }
+    if($debug) amPrint(1, "$cvs", $cvs);
+
+    if($debug) amPrintEnd("amGetCVs");
+    return $cvs;
+}

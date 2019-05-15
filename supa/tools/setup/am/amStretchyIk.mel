@@ -1,0 +1,368 @@
+// stretchyIk.mel
+//
+// version: 14/10/2014
+// by: Simon REYNAUD
+
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"amSnap.mel");
+
+
+global proc string amDistanceTool(string $start_loc, string $end_loc, string $name, string $parent){
+	int $debug = amDebug();
+
+	if($debug) print (amIndent(1) + "start_loc: " + $start_loc + "\n");
+	if($debug) print (amIndent(1) + "end_loc: " + $end_loc + "\n");
+
+	vector $start_pos = `xform -q -ws -t $start_loc`;
+	vector $end_pos = `xform -q -ws -t $end_loc`;
+
+	// Create distance tool
+	string $distance_tool = `distanceDimension -sp ($start_pos.x) ($start_pos.y) ($start_pos.z) -ep ($end_pos.x) ($end_pos.y) ($end_pos.z)`;
+	if($debug) print (amIndent(2) + "distance_tool: " + $distance_tool + "\n");
+
+	// Get Transform
+	string $distance_tool_relatives[] = `listRelatives -p $distance_tool`;
+	string $distance_transform = $distance_tool_relatives[0];
+	if($debug) print (amIndent(2) + "distance_transform: " + $distance_transform + "\n");
+
+	// Rename
+	if($debug) print (amIndent(2) + "Renaming $distNode " + $distance_transform + " into " + $name + "...\n");
+	$distance_transform = `rename $distance_transform $name`;
+
+	// Get Shapes
+	string $shapes[] = `listRelatives -s $distance_transform`;
+	string $distance_shape = $shapes[0];
+
+	// Get distance attr
+	string $distance_attr = ($distance_shape + ".distance");
+	if($debug) print (amIndent(2)+ " Created: "+$distance_transform+" (distance_attr:"+$distance_attr+")\n");
+
+	if( ($parent != "") && (`objExists($parent)`) ) parent $distance_transform $parent;
+
+	return $distance_attr;
+}
+
+global proc string amDivide(string $input1_attr, string $input2_attr, string $name){
+	// Function that creates a divide node to devide input1 by input 2 and then returns an output attribute to get the result
+	string $md_name = ($name + "_md");
+	string $md = `createNode multiplyDivide -n $md_name`;
+	setAttr ($md + ".operation") 2;
+	connectAttr $input1_attr ($md + ".input1X");
+	connectAttr $input2_attr ($md + ".input2X");
+	string $output_attr = ($md + ".outputX");
+	return $output_attr;
+}
+
+
+global proc string amStretchyIk(string $start_jnt, string $end_jnt, int $sign, string  $systemGrp, string $switchAnim, string $ikPvAnim, string $scaleNull){
+	//Ajout d'une fonction stretch aux joints (3 ou 4 joints) selectionnés
+	int $debug = amDebug();                                                         // global state of debug from amDebug_lib.mel
+
+	if($debug) amPrintTitle ("amStretchyIk");
+
+	//                                  Errors (absolutely necessary objects check)
+	if(`objExists $start_jnt`    == 0 )  error("$start_jnt ("+$start_jnt+") doesn't exist");
+	if(`objExists $end_jnt`      == 0 )  error("$end_jnt ("+$end_jnt+") doesn't exist");
+	if(`objExists $systemGrp`   == 0 )  error("$systemGrp ("+$systemGrp+") doesn't exist");
+	if(`objExists $switchAnim`  == 0 )  error("$switchAnim ("+$switchAnim+") doesn't exist");
+	if(`objExists $ikPvAnim`    == 0 )  error("$ikPvAnim ("+$ikPvAnim+") doesn't exist");
+	//                                  Warnings (not absolutely necessary objects check)
+	if(`objExists $scaleNull`   == 0 )  warning("$scaleNull ("+$scaleNull+") doesn't exist");
+
+
+	//Declaration des variables
+		//Settings
+	int $addSlider = 0;                                                             // Add Slider Mode
+	int $addLength = 1;                                                             // Add Length Mode
+	string $masterAxisStr = "X";                                                    // main axis to scale during stretch
+
+
+	if($debug) print(amIndent(1)+"Getting all descendant hierarchy of $start_jnt ("+$start_jnt+")...");
+	select -hi $start_jnt;                                                           // select startJnt's hierarchy
+	string $ikJoints[] = `ls -sl`;                                                  // get all ik joint's list
+	select -cl;
+	if($debug) amPrint(1, "$ikJoints", $ikJoints);
+
+
+	if($debug) print(amIndent(1)+"Detecting $end_jnt ("+$end_jnt+")'s index in the hierarchy...");
+	int $lastIdx;                                                                   // Last Joints's index variable
+	for($i=0; $i<`size $ikJoints`; $i++)                                            // for each joint in $ikJoints
+	{
+		if($ikJoints[$i] == $end_jnt)    $lastIdx = $i;                              // if current joint is end joint: Get his Index as lastIdx for the ikChain
+	}
+	if($debug) print(amIndent(1)+"$lastIdx ("+$lastIdx+")");
+
+
+
+	string $jnt1 = $ikJoints[0];                // nom du premier joint
+	string $jnt2 = $ikJoints[1];                // nom du deuxieme joint
+	string $jnt3 = $ikJoints[2];                // nom du troisieme joint
+	string $jnt4;
+	if($lastIdx==3) $jnt4 = $ikJoints[3];       // nom du quatrieme joint (si il existe)
+
+	// Debut
+	if($debug) print (amIndent(2)+"StartJoint: "+$jnt1+"\n");
+	if($debug) print (amIndent(2)+"EndJoint: "+$end_jnt+"\n");
+
+	// Member Name Detection
+	string $parts[] = stringToStringArray($jnt1, (sep()+"0123456789"));        // name detection variable
+	string $side = $parts[0];
+	string $limb = $parts[1];
+	string $baseName = getBaseName($jnt1, "");                  // first joint's base name not ignoring digits such as l_foot1_1_skin ---> l_foot1)
+
+	if($debug) print (amIndent(2)+"BaseName: "+$baseName+"\n");
+
+	// Naming convention
+	string $increment	= "";                                           // Optionnal Increment
+	string $stretchName	= "_ikStrch";
+	string $mdSx	= "_md";
+	string $cndSx 	= "_cnd";
+	string $multSx	= "_mult";
+	string $locSx 	= "_loc";
+
+	string $ikHandle			= ($baseName + "_ikHandle");                      // nom de l'ikHandle
+	string $scale_mult			= ($baseName + $increment + "_scale" + $multSx);
+	string $twistMd				= ($baseName + "_twist" + $mdSx);
+	string $fullName			= ($baseName + $increment + $stretchName);
+
+	string $masterNull			= ($fullName + "master_null");
+	string $strtchMd			= ($fullName + $mdSx);
+	string $cnd					= ($fullName + $cndSx);
+	string $stretch_blend		= ($fullName + "_blend");
+		// Locators
+	string $start_loc			= ($baseName + "_start" + $locSx);                     //nom par défaut des locators qui seront créés avec le distance tool
+	string $pv_loc				= ($baseName + "_pv" + $locSx);
+	string $end_loc				= ($baseName + "_end" + $locSx);
+	string $ikSystemGrp_name 	= ($fullName + "_system_grp");
+	string $pinMdName			= ($fullName + "_pin");
+	string $slideMdName			= ($fullName + "_slide");
+	string $slideRange			= ($fullName + "_slide_setRange");
+
+	// Add limb attributes
+	if($debug) print "\n";
+	string $stretchAttr		= addAtDoubleLimited($switchAnim, "stretch", "", 0, 1, 1);
+	string $pinAttr			= addAtDoubleLimited($switchAnim, "pin", "", 0, 1, 0);
+	string $massCompAttr	= addAtDoubleLimited($switchAnim, "massCompensation", "", 0, 1, 0);
+	string $twistAttr		= addAtDoubleLimited($switchAnim, "twist", "", -180, 180, 0);
+	string $globaScaleAttr  = addAtDoubleLimited($switchAnim, "globalScale", "", "", "", 1);
+
+	// Create system_grp
+	string $ikSystemGrp = `group -em -n $ikSystemGrp_name`;
+	parent $ikSystemGrp $systemGrp;                                                         // Parenting ikSystemGrp to systemGrp
+
+	// Create master_null
+	$masterNull = `group -em -n $masterNull`;
+	amParentSnap($end_jnt, $masterNull);
+	parent $masterNull $systemGrp;
+
+	// Create Locators for measureTools
+	if($debug) print (amIndent(2)+"Creating Measure Tool Locators...\n");
+		// Start Loc
+	python("from supa_python.maya import create_items");
+	$start_loc = python("create_items.create_locator(name='"+$start_loc+"', transform_reference='"+$start_jnt+"', parent='"+$ikSystemGrp+"')");
+	pointConstraint $switchAnim $start_loc;
+	if($debug) print (amIndent(2)+"Created $start_loc: "+$start_loc+"\n");
+		// End Loc
+	$end_loc = python("create_items.create_locator(name='"+$end_loc+"', transform_reference='"+$end_jnt+"', parent=None)");
+	if($debug) print (amIndent(2)+"Created $end_loc: "+$end_loc+"\n");
+		// Pv Loc
+	$pv_loc = python("create_items.create_locator(name='"+$pv_loc+"', transform_reference='"+$ikPvAnim+"', parent='"+$ikSystemGrp+"')");
+	pointConstraint $ikPvAnim $pv_loc;
+	if($debug) print (amIndent(2)+"Created $pv_loc: "+$pv_loc+"\n");
+		// Create Measure Tool
+	string $total_distance_attr = amDistanceTool($start_loc, $end_loc, ($baseName + $increment + $stretchName + "_dist"), $ikSystemGrp);
+
+
+
+	// Creation de la chaine IK
+	string $solver = "ikRPsolver";
+	if($lastIdx>2)
+	{
+		eval("ikSpringSolver");
+		$solver = "ikSpringSolver";                                                            // solver type setting
+	}
+
+	if($debug) print (amIndent(1)+"Creating a "+$solver+ " ikSolver...\n");
+
+	// Creating Ik Handle /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print (amIndent(1)+"Creating ikHandle...\n");
+	string $ikHandleCmd = ("ikHandle -sol "+$solver+" -n "+$ikHandle+" -sj "+$start_jnt+" -ee "+$end_jnt);
+	if($debug) print (amIndent(1)+"$ikHandleCmd\n");
+	string $ikHandleNodes[] = `eval($ikHandleCmd)`;
+	if($debug) amPrint(2, "$ikHandleNodes", $ikHandleNodes);
+	$ikHandle = $ikHandleNodes[0];                         // ikHandle name variable
+	if(`objectType -i "ikHandle" $ikHandle` == 0) error("$ikHandle '"+$ikHandle+"'' is not of type ikHandle!");
+	parent $ikHandle $end_loc $masterNull;
+	if($debug) print (amIndent(1)+"ikHandle"+$ikHandle+"\n");
+
+	//Creation et configuration de nodes
+	if($debug) print (amIndent(2)+"Creating operation nodes...\n");
+
+	//-------------------------------------------------
+	// Alt Dist calculation
+	if($debug) print (amIndent(2)+"Calculating totale joint chain length...\n");
+	float $lengths[], $total_length;
+	string $default_length_attrs[], $pin_distance_attrs[], $jnt_locs[], $pin_scale_attrs[], $length_scale_mults[];
+	for($i=0; $i < $lastIdx; $i++)
+	{
+		string $jnt = $ikJoints[$i];			// current joint
+		string $next_jnt = $ikJoints[$i+1];		// child joint
+
+		// Get current bone Length (distance from current joint to child joint)
+		float $length = dist( `xform -q -ws -t $jnt` , `xform -q -ws -t $next_jnt`);     // calculating the distance between consecutive joints
+
+		// Store current bone's default length in a new custom attribute
+		string $default_length_attr = addAtDoubleLimited($switchAnim, ($jnt + "_default_length"), "", 0.05, "", $length);
+
+		// Scale Mult
+		string $length_scale_mult    = `createNode multDoubleLinear	-n ($jnt + "_length_scale_mult")`;
+		connectAttr $default_length_attr ($length_scale_mult + ".input1");			// Input 1
+		setAttr ($length_scale_mult + ".input2") 1;									// Input 2
+		if(`objExists ($scaleNull+".scaleX")`)	connectAttr -f ($scaleNull+".scaleX") ($length_scale_mult+".input2");
+		if($debug) print (amIndent(2) + "$length_scale_mult:	(" + $length_scale_mult+")\n");
+		$length_scale_mults[`size $length_scale_mults`] = $length_scale_mult;
+
+		// Create a pin distance tool (distance from joint to pole vector)
+		string $pin_start_loc = $start_loc;
+		string $pin_end_loc = $pv_loc;
+		if($i)
+		{
+			$pin_start_loc = $pv_loc;
+			$pin_end_loc = $end_loc;
+		}
+		string $pin_distance_attr = amDistanceTool($pin_start_loc, $pin_end_loc, ($jnt + $increment + "_pin_dist"), $ikSystemGrp);
+
+		// dividing pin_distance by default distance to get the pin_scale value
+		string $pin_scale_attr = amDivide($pin_distance_attr, ($length_scale_mult + ".output"), ($jnt + $increment + "_pin_scale"));
+
+		$total_length += $length;
+
+		$default_length_attrs[`size $default_length_attrs`] = $default_length_attr;
+		$lengths[`size $lengths`] = $length;
+		$pin_scale_attrs[`size $pin_scale_attrs`] = $pin_scale_attr;
+	}
+	if($debug) amPrintFloatArray(1, "$lengths (of each bones)", $lengths);
+	if($debug) amPrint(1, "$pin_scale_attrs (for each bone)", $pin_scale_attrs);
+	if($debug) print (amIndent(1)+"$total_length (of the joint chain):"+$total_length+"\n");
+	//-------------------------------------------------
+
+	// total Length Add
+	string $total_length_add    = `createNode addDoubleLinear	-n ($baseName + "_default_length_add")`;
+	connectAttr ($length_scale_mults[0] + ".output") ($total_length_add + ".input1");	// Input 1
+	connectAttr ($length_scale_mults[1] + ".output") ($total_length_add + ".input2");	// Input 2
+
+	// Stretch MultiplyDivide
+	$strtchMd   = `createNode multiplyDivide	-n $strtchMd`;
+	setAttr ($strtchMd + ".operation") 2;									// divide
+	connectAttr -f $total_distance_attr ($strtchMd + ".input1X");			// Input 1  (total distance)
+	connectAttr -f ($total_length_add + ".output") ($strtchMd + ".input2X");		// Input 2	(global scaled total chain length)
+	if($debug) print (amIndent(2)+"$strtchMd:   ("+$strtchMd+")\n");
+
+	// Stretch Condition (only stretch when the limb is tense)
+	$cnd	= `createNode condition	-n $cnd`;
+	setAttr ($cnd + ".operation") 2;
+	connectAttr -f $total_distance_attr ($cnd + ".firstTerm");				// First Term
+	connectAttr -f ($total_length_add + ".output") ($cnd + ".secondTerm");		// Second Term
+	connectAttr -f ($strtchMd + ".outputX") ($cnd + ".colorIfTrueR");		// Color If True
+	if($debug) print (amIndent(2)+"$cnd:        ("+$cnd+")\n");
+
+	// Stretch blendColors (to avoid stretch disableing)
+	$stretch_blend      = `createNode blendColors       -n $stretch_blend`;
+	setAttr ($stretch_blend + ".blender") 1;								// Blender
+	connectAttr -f ($cnd + ".outColorR") ($stretch_blend + ".color1R");		// Color 1 R
+	setAttr ($stretch_blend + ".color2") 1 1 1;								// Color 2
+	string $blended_stretch_scale_attr = ($stretch_blend + ".outputR");		// Out Color (-> $blended_stretch_scale_attr)
+	if($debug) print (amIndent(2)+"$stretch_blend:      ("+$stretch_blend+")\n");
+
+	// add Length Control
+	string $lengthMults[];
+	if($addLength)
+	{
+		for($i=0; $i<($lastIdx); $i++)
+		{
+			int $segment = ($i+1);
+			$lengthAttr = addAtDoubleLimited($switchAnim,("length" + $segment), "", 0.05, 10, 1);
+
+			string $joint = $ikJoints[$i]; 			// current joint
+
+			string $pin_scale_attr = $pin_scale_attrs[$i];
+			if($debug) print("$pin_scale_attr : " + $pin_scale_attr);
+
+			// Pin blendColors (to avoid pin disableing)
+			string $pin_blend	= `createNode blendColors -n ($joint + "_pin_blend")`;	// create pin multDoubleLinear nodes
+			connectAttr -f $pinAttr ($pin_blend + ".blender");							// Blender
+			connectAttr $pin_scale_attr ($pin_blend + ".color1R");						// Input 1
+			connectAttr $blended_stretch_scale_attr ($pin_blend + ".color2R");			// Input 2
+			string $blended_pin_scale_attr = ($pin_blend + ".outputR");					// Output
+
+			// Create Length mult
+			string $lengthMult  = `createNode multDoubleLinear -n ($joint + "_length" + $multSx)`;	// create lenght multDoubleLinear nodes
+			connectAttr -f $lengthAttr ($lengthMult + ".input1");									// Input 1
+			connectAttr -f $blended_pin_scale_attr ($lengthMult + ".input2");						// Input 2
+			connectAttr -f ($lengthMult + ".output") ($joint + ".scale" + $masterAxisStr);			// Output
+			$lengthMults[$i] = $lengthMult;
+		}
+	}
+	else
+	{
+		connectAttr -f ($stretch_blend + ".outputR") ($jnt1 + ".scale" + $masterAxisStr);
+		connectAttr -f ($stretch_blend + ".outputR") ($jnt2 + ".scale" + $masterAxisStr);
+	}
+	if($lastIdx == 3) connectAttr -f ($stretch_blend + ".outputR") ($jnt3 + ".scale"+$masterAxisStr);
+
+
+	// add Slider Control
+	if($addSlider)
+	{
+		string $sliderAttr	= addAtDoubleLimited($switchAnim,"slide","",.1,1.9, 1);		// Add slider Attribute
+
+		$slideRange = `createNode setRange -n $slideRange`;
+		setAttr ($slideRange+".value.value"+$masterAxisStr) 0;
+		setAttr ($slideRange+".min") 0 0 0;
+		setAttr ($slideRange+".max") 2 2 2;
+		setAttr ($slideRange+".oldMin") -1 -1 -1;
+		setAttr ($slideRange+".oldMax") 1 1 1 ;
+
+		string $slideMds[];
+		for($i=0; $i<($lastIdx); $i++)
+		{
+			$slideMds[$i]	= ($slideMdName+($i+1)+$mdSx);
+			$slideMds[$i]	= `createNode multiplyDivide -n $slideMds[$i]`;
+			setAttr ($slideMds[$i]+".input1") 1 1 1;
+			setAttr ($slideMds[$i]+".operation") 1;
+
+			// setRange Output   []->
+			connectAttr -f ($slideRange+".outValue.outValueX") ($slideMds[$i]+".input1"+$masterAxisStr);
+			amBlend($sliderAttr, ($slideRange+".value.value"+$masterAxisStr));
+
+			connectAttr -f ($lengthMults[$i]+".output"+$masterAxisStr) ($slideMds[$i]+".input2"+$masterAxisStr);
+
+			connectAttr -f ($slideMds[$i]+".output"+$masterAxisStr) ($ikJoints[$i] + ".scale"+$masterAxisStr);
+			connectAttr -f $sliderAttr ($slideMds[$i]+".input1"+$masterAxisStr);
+		}
+	}
+
+	connectAttr -f $stretchAttr ($stretch_blend+".blender");
+
+	// Externalize Twist Control
+	$twistMd = `createNode multiplyDivide -n $twistMd`;
+	setAttr ($twistMd+".operation") 1;
+	connectAttr -f ($switchAnim+".twist") ($twistMd+".input1X");
+
+	setAttr ($twistMd+".input2X") $sign;
+	connectAttr -f ($twistMd+".outputX") ($ikHandle+".twist");
+
+	// Create Pole Vector Constraint
+	poleVectorConstraint $ikPvAnim $ikHandle;
+
+	// Lock and Hide default length attributes
+	setAttr -lock true -keyable false -channelBox false $default_length_attrs;
+
+	if($debug) amPrintEnd ("amStretchyIk");
+
+	return $masterNull;
+
+}

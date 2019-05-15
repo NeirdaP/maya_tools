@@ -1,0 +1,42 @@
+// librairies
+amSrc(amPath()+"librairies/amSelect_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+// scripts
+amSrc(amPath()+"amUpdateSizeFromLineup.mel");
+amSrc(amPath()+"amCleanDisplay.mel");
+amSrc(amPath()+"anim/amDeleteAnimCrvs.mel");
+
+
+// set rig scene to anim mode (before publishing it for animators)
+global proc amRigMode(int $rigMode){
+	
+	string $state = "Active";
+	if($rigMode==0)
+	{
+		amCleanDisplay();		// hide rig items
+		amDeleteAnimCrvs();		// delete every anim curve in the scene
+
+		string $controllers[] = `ls -sn "*_anim" "facial:*_anim"`;
+		amLockConnectedAttrsOnObjects($controllers);					// lock every connected but not locked attribute
+		
+		
+		$state = "Disabled";
+	}
+
+	amUpdateSizeFromLineup($rigMode);		// make sure that size is correct
+
+
+	//////////////////////////////////////////// animUI_grp ////////////////////////////////////////////
+	string $animUIGrps[] = `ls -sn "*_animUI_grp"`;
+	if(`size $animUIGrps`)
+	{
+		string $animUIGrp = $animUIGrps[0];
+		if(`objExists $animUIGrp`) setAttr ($animUIGrp+".scale") 1 1 1; 										//set animUIGrp to scale 1 1 1;
+	}
+	else amWarning("Unable to find any \"*animUI_grp\" in the scene");
+	////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+	headsUpMessage ("Rig Mode "+$state);
+}

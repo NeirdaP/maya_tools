@@ -1,0 +1,158 @@
+// Librairies
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amShapes_lib.mel");
+// Scripts
+amSrc(amPath()+"amSnap.mel");
+amSrc(amPath()+"amGetExistingGuides.mel");
+
+
+global proc amLockGuide(string $guide, int $lockState)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amLockGuide");
+
+	if(`objExists $guide` == 0) error("Guide: "+$guide+" doesn't exist");
+
+	if($debug) print(amIndent(1)+"$guide: "+$guide+"\n" );
+	if($debug) print(amIndent(1)+"$lockState: "+$lockState+"\n" );
+
+
+	string $defaultAttrs[] = {"tx","ty","tz","rx","ry","rz"}, $defaultAxes[] = {"x","y","z","x","y","z"} ;
+	if($lockState)
+	{
+		/////////////////////////////////////////////////////////////////////////////////////// LOCK MODE ////////////////////////////////////////////////////////////////////////////////////////////////
+		int $lockedAttrs = 0;
+		if(`objExists ($guide+".jntName")`)
+		{
+			string $skipTranslate = " -skipTranslate ";
+			string $skipRotate = " -skipRotate ";
+			for($a = 0; $a<`size $defaultAttrs`; $a++)
+			{
+				string $fullNameAttr = ($guide+"."+$defaultAttrs[$a]);
+				if( `getAttr -l $fullNameAttr`)
+				{
+					$lockedAttrs++;
+					if($a<3) 	$skipTranslate += (" "+$defaultAxes[$a]+" ");
+					else 		$skipRotate += (" "+$defaultAxes[$a]+" ");
+				}
+			}
+			if($debug) print ("lockedAttrs: "+$lockedAttrs+"\n");
+			if($lockedAttrs<6)
+			{
+				string $locatorNodes[] = `spaceLocator -p 0 0 0 -n ($guide+"_loc")`;			// create a locator to lock the guide in position and rotation
+				string $locator = $locatorNodes[0];
+				float $radius = `getAttr ($guide+".radius")`;
+				amSnap( $guide, $locator, 1, 1, 1);
+				if($skipTranslate == " -skipTranslate ") $skipTranslate = "";
+				if($skipRotate == " -skipRotate ") $skipRotate = "";
+
+				string $parentConstraintCmd = ("parentConstraint "+$skipTranslate+" "+$skipRotate+" -weight 1 "+$locator+" "+$guide+"\n");
+				if($debug) 	evalEcho 	$parentConstraintCmd;
+				else 		eval 		$parentConstraintCmd;
+
+				string $scaleConstraintCmd = ("scaleConstraint -mo -weight 1 "+$locator+" "+$guide+"\n");
+				if($debug) 	evalEcho 	$scaleConstraintCmd;
+				else 		eval 		$scaleConstraintCmd;
+
+				string $locatorLockColor = "red";
+				print(amIndent(4)+"Setting $locator ("+$locator+")'s color to \""+$locatorLockColor+"\"\n");
+				setColor($locator, $locatorLockColor);
+
+				string $guideLockedColor = "light grey";
+				print(amIndent(4)+"Setting $guide ("+$guide+")'s color to \""+$guideLockedColor+"\"\n");
+				setColor($guide, $guideLockedColor);
+
+				lockAttrs( {$guide},  {"tx","ty","tz","rx","ry","rz","sx","sy","sz"});
+			}
+			else 	warning("Guide: "+$guide+" can't be locked");
+		}
+	}
+	else
+	{
+		/////////////////////////////////////////////////////////////////////////////////////// UNLOCK MODE //////////////////////////////////////////////////////////////////////////////////////////////
+		if($debug) print(amIndent(2)+"Guide: "+$guide+" is locked. Unlocking it...\n");
+
+		if($debug) print(amIndent(2)+"Listing $guide ("+$guide+") parentConstraints...\n");
+		string $connections[] = `listConnections -t parentConstraint $guide`;
+		if($debug) amPrint(2, "$connections", $connections);
+
+		string $pureConnections[] = stringArrayRemoveDuplicates($connections);
+
+		if(`size $pureConnections`)
+		{
+			for($connection in $pureConnections)
+			{
+				string $parentConstraints[] = `ls -sn -typ parentConstraint $connection`;
+				if($debug) amPrint(4, "$parentConstraints", $parentConstraints);
+
+				if(`size $parentConstraints`)
+				{
+					$shortNameParentConstraints = `ls -sn $parentConstraints`;
+					if($debug) amPrint(5, "$shortNameParentConstraints", $shortNameParentConstraints);
+
+					for($parentConstraint in $shortNameParentConstraints)
+					{
+						if($debug) print(amIndent(6)+"$parentConstraint ("+$parentConstraint+")\n");
+						string $constraintTargets[] = `parentConstraint -q -tl $parentConstraint`;
+						if($debug) amPrint(6, "$constraintTargets", $constraintTargets);
+
+						string $locatorsNodes[];
+						for($constraintTarget in $constraintTargets)
+						{
+							string $constraintTaramGetShapes[] = amGetShapes($constraintTarget);
+							int $locatorFound = 0;
+							for($constraintTargetShape in $constraintTaramGetShapes)
+							{
+								if($debug) print (amIndent(8)+"$constraintTargetShape: "+$constraintTargetShape+"\n");
+
+								string $constraintTargetShapeType = `objectType $constraintTargetShape`;
+								if($debug) print (amIndent(8)+"$constraintTargetShapeType: "+$constraintTargetShapeType+"\n");
+
+								if($constraintTargetShapeType == "locator") $locatorFound = 1;
+							}
+
+							if($locatorFound) $locatorsNodes[`size $locatorsNodes`] = $constraintTarget;
+						}
+						if($debug) amPrint(6, "$locatorsNodes", $locatorsNodes);
+
+						if(`size $locatorsNodes`)
+						{
+							if($debug) print(amIndent(7)+"deleting $parentConstraint ("+$parentConstraint+")...\n");
+							delete $parentConstraint;
+
+							if($debug) print(amIndent(7)+"deleting $locatorsNodes...\n");
+							if($debug) amPrint(7, "$locatorsNodes", $locatorsNodes);
+							delete $locatorsNodes;
+
+							string $guideDefaultColorAttr = ($guide+".amColor");
+							string $guideDefaultColor = `getAttr $guideDefaultColorAttr`;
+							if($debug) print(amIndent(7)+"Setting $guide ("+$guide+")'s color to \""+$guideDefaultColor+"\"\n");
+							setColor($guide, $guideDefaultColor);
+
+							unlockAttrs( {$guide},  {"tx","ty","tz","rx","ry","rz","sx","sy","sz"});
+						}
+					}
+				}
+			}
+		}
+		else{ 		if($debug) print(amIndent(2)+"Guide: "+$guide+" not locked\n");}
+	}
+
+	if($debug) amPrintEnd("amLockGuide");
+}
+
+global proc amLockGuides(string $guides[], int $lockState)
+{
+	for($guide in $guides)
+	{
+		amLockGuide( $guide, $lockState);
+	}
+}
+
+global proc amLockSelectedGuides(int $lockState)
+{
+	string $sel[] = `ls -sl`;
+	amLockGuides( $sel, $lockState );
+	select -r $sel;
+}

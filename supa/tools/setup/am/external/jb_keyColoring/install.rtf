@@ -1,0 +1,36 @@
+{\rtf1\ansi\ansicpg1252\cocoartf1187\cocoasubrtf390
+{\fonttbl\f0\fswiss\fcharset0 ArialMT;\f1\fmodern\fcharset0 CourierNewPSMT;}
+{\colortbl;\red255\green255\blue255;\red26\green26\blue26;\red83\green83\blue83;}
+\margl1440\margr1440\vieww16220\viewh10240\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural
+
+\f0\fs26 \cf2 Installation instructions:\
+\pard\pardeftab720
+\cf2 Copy the content of the scripts folder into your script directory.\'a0\
+Copy the\'a0jb_keyColoring.tif icon into your icon folder\
+\
+If you dont know where your scripts\'a0directory\'a0or your icon folder is, paste this script in the mel command line and press enter. The path will be displayed in the field to the right.\
+\
+internalVar -upd;\
+\
+Once you have put the files into their respective folders, open your script editor and in a blank Python tab paste in  this script and hit enter. A new icon will appear in your current shelf.\'a0\
+Single clicking on the new shelf icon will open a floating window and double clicking on the icon will open a docked window\'a0\
+\
+\
+\pard\pardeftab720
+
+\f1 \cf3 #-------------------------
+\f0 \cf2 \
+import maya.cmds as cmds\
+import maya.mel as mel\
+\
+gShelfTopLevel = mel.eval('$temp1=$gShelfTopLevel')\
+currentShelf = cmds.tabLayout(gShelfTopLevel, query=True, st=True)\
+\
+cmds.shelfButton(annotation='JB Key Coloring', image1='jb_keyColoring.tif', sourceType = 'python', \\\
+c = 'import jb_keyColoring as kc\\nreload(kc)\\nUI = kc.KeyColoringWindow()\\n', \\\
+dcc = 'import jb_keyColoring as kc\\nreload(kc)\\nUI = kc.KeyColoring()\\n', p=currentShelf)\
+
+\f1 \cf3 #-------------------------
+\f0 \cf2 \
+}

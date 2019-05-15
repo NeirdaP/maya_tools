@@ -1,0 +1,69 @@
+amSrc(amPath()+"amMirror.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+
+// Procedure that mirrors given uncenteredJoints only if they haven't any "noMirror" attribute
+global proc string[] amSmartMirror(string $uncenteredJnts[], string $centeredJnts[])
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amSmartMirror");
+
+	string $jntsToMirror[];
+
+	if(`size $uncenteredJnts` == 0 ) 	error("No $uncenteredJnt to mirror were provided");
+	if($debug>1) amPrint(1, "$uncenteredJnts", $uncenteredJnts);
+
+
+	if(`size $centeredJnts` == 0 ) 		error("No $centeredJnts were provided");
+	if($debug>1) amPrint(1, "$centeredJnts", $centeredJnts);
+
+
+	for($uncenteredJnt in $uncenteredJnts)					// For each joint in uncenteredJnts[]
+	{
+		if($debug) print(amIndent(2)+"$uncenteredJnt ("+$uncenteredJnt+")\n" );											// Print uncenteredJnt (only in debug mode)
+
+		string $parent = amGetParent($uncenteredJnt);													// detect parent of uncentered joint
+		if($debug) print(amIndent(2)+"$parent ("+$parent+")\n");													// Print parent's name (only in debug mode)
+
+		if($debug) print(amIndent(2)+"Checking if $parent ("+$parent+") is a part of $centeredJnts...\n");
+		if(stringArrayContains($parent, $centeredJnts))
+		{												// if that parent exists among the centered joints list (means it's a limb base to be mirrored)
+			if($debug) print(amIndent(3)+$uncenteredJnt+" is a base limb\n");					// Print that uncenteredJnt is a baseMember joint (only in debug mode)
+			
+			string $noMirrorAttr = ($uncenteredJnt+".noMirror");
+			if(`objExists $noMirrorAttr`)			// if noMirror attribute exists
+			{													
+				if($debug) print(amIndent(4)+$uncenteredJnt+" has a noMirror attribute ("+$noMirrorAttr+")!\n");	// Print that noMirror attribute has been found (only in debug mode)
+				if( `getAttr $noMirrorAttr` )
+				{
+					if($debug) print(amIndent(5)+$uncenteredJnt+"'s' noMirror attribute ("+$noMirrorAttr+") is On! Mirroring of $uncenteredJnt ("+$uncenteredJnt+") will be skipped...\n");
+				} 
+				else
+				{
+					if($debug) print(amIndent(5)+$uncenteredJnt+"'s' noMirror attribute ("+$noMirrorAttr+") is Off.\n");
+					$jntsToMirror[`size $jntsToMirror`] = $uncenteredJnt;											// add uncentered joint to the jointsToMirror list
+				}
+			}
+			else
+			{																							// if noMirror attribute doesn't exist
+				if($debug) print(amIndent(4)+$uncenteredJnt+" doesn't have any noMirror attribute.\n");		// Print that noMirror attribute doesn't exist (only in debug mode)
+				$jntsToMirror[`size $jntsToMirror`] = $uncenteredJnt;											// add uncentered joint to the jointsToMirror list
+			}
+		}
+	}
+	if($debug) amPrint(1, "$jntsToMirror", $jntsToMirror);			// Print joints to mirror
+
+	
+	string $allMirroredJoints[];
+	for($jntToMirror in $jntsToMirror)
+	{																// for each joint to mirror in jntsToMirror
+		string $mirroredJoints[] = amMirror($jntToMirror);										// mirror jntToMirror
+		$allMirroredJoints = stringArrayCatenate( $allMirroredJoints, {$mirroredJoints[0]} );			// add mirroredJoints to allMirroredJoints
+	}
+	if($debug) amPrint(1, "$allMirroredJoints", $allMirroredJoints);			// Print joints to mirror
+
+	if($debug) amPrintEnd("amSmartMirror");
+
+	return $allMirroredJoints;
+}

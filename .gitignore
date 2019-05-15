@@ -1,2 +1,5 @@
 .idea
 *.pyc
+*.db
+*.json
+supa/tools/lib

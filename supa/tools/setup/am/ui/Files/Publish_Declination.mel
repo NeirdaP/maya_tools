@@ -1,0 +1,307 @@
+// amPublishDeclination_UI.mel
+//
+// version:27/10/2016
+// by: Simon REYNAUD
+
+// librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amUi_lib.mel");
+// scripts
+amSrc(amPath()+"amUiField.mel");
+amSrc(amPath()+"amGetAssetName.mel");
+
+global proc amUpdateDeclinationAssetNameTextField( string $declinationAssetName, string $declinationAssetNameTextField )
+{
+    int $debug = amDebug();
+    if($debug) amPrintTitle("amUpdateDeclinationAssetNameTextField");
+
+    textField -e -text $declinationAssetName $declinationAssetNameTextField;
+
+    if($debug) amPrintEnd("amUpdateDeclinationAssetNameTextField");
+
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amGetDeclinationAssetDirectory( string $genericAssetDirectory, string $genericAssetName, string $declinationAssetName )
+{
+    int $debug = amDebug();
+    if($debug) amPrintTitle("amGetDeclinationAssetDirectory");
+
+    string $declinationAssetDirectory = amDeclinateAssetDirectory($genericAssetDirectory, $genericAssetName, $declinationAssetName);
+    print (amIndent(1)+"$declinationAssetDirectory: "+$declinationAssetDirectory+"\n");
+
+
+    if($debug) amPrintEnd("amGetDeclinationAssetDirectory");
+
+    return $declinationAssetDirectory;
+}
+global proc amUpdateDeclinationAssetDirectoryTextField( string $declinationAssetDirectory, string $declinationAssetDirectoryTextField )
+{
+    int $debug = amDebug();
+    if($debug) amPrintTitle("amUpdateDeclinationAssetDirectoryTextField");
+
+    print (amIndent(1)+"$declinationAssetDirectory: "+$declinationAssetDirectory+"\n");
+    textField -e -text $declinationAssetDirectory $declinationAssetDirectoryTextField;
+
+    if($debug) amPrintEnd("amUpdateDeclinationAssetDirectoryTextField");
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amGetDeclinationFilePath( string $declinationAssetDirectory, string $declinationAssetName )
+{
+    int $debug = amDebug();
+    if($debug) amPrintTitle("amGetDeclinationFilePath");
+
+    string $declinationFilePath = amDeclinateFileName( $declinationAssetDirectory, $declinationAssetName );
+
+    if($debug) amPrintEnd("amGetDeclinationFilePath");
+
+    return $declinationFilePath;
+}
+global proc amUpdateDeclinationFilePathTextField( string $declinationFilePath, string $declinationFilePathTextField )
+{
+    int $debug = amDebug();
+    if($debug) amPrintTitle("amUpdateDeclinationFilePathTextField");
+
+    if($debug) print(amIndent(1)+"Updating $declinationFilePathTextField with $declinationFilePath ("+$declinationFilePath+")...\n");
+
+    textField -e -text $declinationFilePath $declinationFilePathTextField;
+    string $newTextValue = `textField -q -text  $declinationFilePathTextField`;
+
+    if($debug) print(amIndent(1)+"Updated $declinationFilePathTextField: "+$declinationFilePathTextField+"\n");
+    if($debug) print(amIndent(1)+"New Text Value: "+$newTextValue+"\n\n");
+
+    if(`filetest -e $newTextValue`)     $bgc = <<0,1,0>>;
+    else
+    {
+        $bgc = <<1,0,0>>;
+        warning("File "+$newTextValue+" doesn't exist");
+    }
+    textField -e -bgc ($bgc.r) ($bgc.g) ($bgc.b) $declinationFilePathTextField;
+
+
+    if($debug) amPrintEnd("amUpdateDeclinationFilePathTextField");
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+global proc amUpdatePathTextField(string $declinationFileName, string $declinationFilePathTextField)
+{
+    vector $bgc = <<0,1,0>>;
+    if(`filetest -e $declinationFileName` == 0 )
+    {
+        print("File: "+$declinationFileName+" doesn't exist\n");
+        $bgc = <<1,0,0>> ;
+    }
+    string $text = $declinationFileName;
+    // update text and bgc
+    textField -e -text $text -bgc ($bgc.r) ($bgc.g) ($bgc.b) $declinationFilePathTextField;
+}
+
+
+global proc amPublishAllDeclinations(string $genericFilePath, string $genericAssetDirectory, string $genericAssetName, string $declinations[])
+{
+    print(amIndent(2)+"$genericFilePath:        "+$genericFilePath+"...\n");
+    print(amIndent(2)+"$genericAssetDirectory:  "+$genericAssetDirectory+"...\n");
+    print(amIndent(2)+"$genericAssetName:       "+$genericAssetName+"...\n");
+    amPrint(2, "$declinations", $declinations);
+
+    for($declination in $declinations)
+    {
+        print(amIndent(2)+"$declination: "+$declination+"...\n");
+
+        string $declinationAssetDirectory  = amGetDeclinationAssetDirectory( $genericAssetDirectory, $genericAssetName, $declination );        //
+
+        print(amIndent(2)+"$declinationAssetDirectory: "+$declinationAssetDirectory+"...\n");
+
+
+        print (amIndent(2)+"renaming scene into: "+$genericFilePath+"\n");
+        file -rename $genericFilePath;
+
+        print(amIndent(2)+"Saving $declination: "+$declination+"...\n");
+        amPublishDeclination($declinationAssetDirectory, $genericAssetName, $declination);
+
+
+        print(amIndent(2)+"ReSaving Back: "+$declination+"...\n");
+        amPublishDeclination($genericAssetDirectory, $declination, $genericAssetName);
+
+        /*
+        undo;
+
+        $userChoice = `confirmDialog -title "Did Undo Work?" -message ("Has the Undo command been effective?")
+            -button "Yes" -button "No" -defaultButton "Yes"
+            -cancelButton "No" -dismissString "No"`;
+
+        if($userChoice=="No") error("Undo failed");
+        */
+
+
+    }
+}
+
+
+// Entries
+string $function    = "amPublishDeclination";
+string $windowName  = ($function+"_"+ui());
+string $borderStyle   = borderStyle();
+string $frameStyle  = frameStyle();
+string $align       = "center";
+
+string $currentUiPath = "ui/files/Publish_Declination.mel";
+string $updateListCmd = "print \"Update List...\"; clear $declinationAssetNames; amSrc(amPath()+$currentUiPath);";
+
+
+int $debug = amDebug();
+string $genericAssetName = amGetAssetName();
+string $genericFilePath = amGetFilePath();
+string $genericAssetDirectory = amGetAssetDirectory();
+
+vector $greenVec    = amMenuColor( "green" );
+vector $redVec      = amMenuColor( "red" );
+vector $orangeVec   = amMenuColor( "orange" );
+
+string $publishSets[];
+clear $publishSets;
+$publishSets = `ls -sn "*_publish_set"`;
+
+string $declinationAssetNames[];
+for($i = 0; $i<`size $publishSets`; $i++)
+{
+    string $publishSet = $publishSets[$i];
+    if($debug) print(amIndent(1)+"$publishSet: "+$publishSet+"\n");
+
+    string $publishSetNameParts[] = stringToStringArray( $publishSet, "_");
+    if($debug) amPrint(1, "$publishSetNameParts", $publishSetNameParts);
+
+
+    string $purePublishSetNameParts[];
+    for($publishSetNamePart in $publishSetNameParts)
+    {
+        if      ($publishSetNamePart == "publish")
+        {
+            if($debug) print (amIndent(3)+"removing publish from $publishSetNameParts\n");
+        }
+        else if ($publishSetNamePart == "set")
+        {
+            if($debug) print (amIndent(3)+"removing set from $publishSetNameParts\n");
+        }
+        else
+        {
+            if($debug) print (amIndent(3)+"Keeping part ("+$publishSetNamePart+") $publishSetNameParts\n");
+            $purePublishSetNameParts[`size $purePublishSetNameParts`] = $publishSetNamePart;
+        }
+    }
+    if($debug) amPrint(1, "$purePublishSetNameParts", $purePublishSetNameParts);
+
+    $declinationAssetNames[$i] = stringArrayToString( $purePublishSetNameParts , "_");
+    clear $purePublishSetNameParts;
+
+    if($debug) print("\n");
+}
+if($debug) amPrint(1, "$declinationAssetNames", $declinationAssetNames);
+
+
+
+global string $gAmPublishDeclination_UI;
+if(`window -exists $gAmPublishDeclination_UI`) deleteUI $gAmPublishDeclination_UI;
+
+////////////////////////////////////////////////////// WINDOW DEFINITION //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+$gAmPublishDeclination_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0  $windowName`;
+
+    // MENU
+    string $amPublishDeclinationMenu = `menu -label "Publish sets" -en 1 -p $gAmPublishDeclination_UI`;
+        for($i = 0; $i<`size $declinationAssetNames`; $i++)
+        {
+            string $updateDeclinationFieldsCmd  =   "$genericAssetDirectory = `textField -q -text $genericAssetDirectoryTextField`; ";                                                                       // get $genericAssetDirectory
+            $updateDeclinationFieldsCmd         +=  "$genericAssetName = `textField -q -text $genericAssetNameTextField`; ";                                                                                 // get $genericAssetName
+            $updateDeclinationFieldsCmd         +=  "$declinationAssetDirectory = amGetDeclinationAssetDirectory( $genericAssetDirectory, $genericAssetName, $declinationAssetNames["+$i+"] ); ";            // get $declinationAssetDirectory
+            $updateDeclinationFieldsCmd         +=  "$declinationFilePath = amGetDeclinationFilePath( $declinationAssetDirectory, $declinationAssetNames["+$i+"] ); ";
+
+            $updateDeclinationFieldsCmd         +=  "amUpdateDeclinationAssetNameTextField( $declinationAssetNames["+$i+"], $declinationAssetNameTextField ); ";
+            $updateDeclinationFieldsCmd         +=  "amUpdateDeclinationAssetDirectoryTextField( $declinationAssetDirectory, $declinationAssetDirectoryTextField ); ";
+            $updateDeclinationFieldsCmd         +=  "amUpdateDeclinationFilePathTextField( $declinationFilePath, $declinationFilePathTextField ); ";
+
+            print($updateDeclinationFieldsCmd);
+            menuItem
+            -label $declinationAssetNames[$i]
+            -c ($updateDeclinationFieldsCmd);
+        }
+
+        menuItem -label "^ [Update list] ^" -c $updateListCmd;
+    setParent -menu ..;
+
+    // LAYOUTS
+    columnLayout -adj 1;
+        frameLayout -label "Add/Remove Declination";
+            rowColumnLayout -nc 3;
+                string $addDelcinationTextField = `textField -text "" -width 300`;
+                button  -ann "Create a publish set with declination name" -label "Create new declination" -bgc ($greenVec.r) ($greenVec.g) ($greenVec.b) -c ( "print \"Creating new publish_set...\"; sets -n (`textField -q -text $addDelcinationTextField`+\"_publish_set\"); amSrc(amPath()+$currentUiPath);"+$updateListCmd );
+                button -label "Remove current declination" -bgc ($redVec.r) ($redVec.g) ($redVec.b) -command ("delete (`textField -q -text $declinationAssetNameTextField`+\"_publish_set\"); print \"Removing Delcination...\";"+$updateListCmd);
+            setParent ..;
+        setParent ..;
+
+
+        frameLayout -label "Source Scene" -borderStyle $borderStyle  -cll 1 -cl 1 ;
+            columnLayout -adj 1;
+                button
+                    -align $align
+                    -bgc 0.5 1 1
+                    -label "Get Current Scene Asset Name"
+                    -ann "First select amSrc(master) object then destination (slave)"
+                    -command ( "amSrc(amPath()+\"amGetAssetName.mel\"); textField -e -text (amGetAssetDirectory()) $genericAssetDirectoryTextField; textField -e -text (amGetAssetName()) $genericAssetNameTextField" );
+
+                rowColumnLayout -nc 2;
+                    text -align "left" -l "Generic File Path";
+                    string $genericFilePathTextField                = `textField    -text $genericFilePath  -ed 0`;
+
+                    text -align "left" -l "Generic Asset Directory";
+                    string $genericAssetDirectoryTextField          = `textField   -text $genericAssetDirectory  -ed 0`;
+
+                    text -align "left" -label "Generic Asset Name" ;
+                    string $genericAssetNameTextField               = `textField   -text $genericAssetName         -ed 0  -w 650`;                                 // Create Text Field
+                setParent ..;
+
+                button
+                    -align $align
+                    -bgc 0.5 1 1
+                    -label "Rename Current Scene from Generic Asset Name"
+                    -ann "First select amSrc(master) object then destination (slave)"
+                    -command ( "print (\"renaming scene into: \"+$genericFilePath); file -rename $genericFilePath;" );
+            setParent ..;
+        setParent ..;
+
+        frameLayout -label "Publish Scene" -borderStyle $borderStyle  -cll 1 -cl 0 ;
+            columnLayout -adj 1;
+                rowColumnLayout -nc 2;
+                    text -align "left" -l "Declination Asset Name";
+                    string $declinationAssetNameTextField  = `textField     -text "" -ed 0 `;                                                       // Create Text Field
+                    amUpdateDeclinationAssetNameTextField( $declinationAssetNames[0], $declinationAssetNameTextField );                                    // Update TextField
+
+                    text -align "left" -l "Declination Asset Directory";
+                    string $declinationAssetDirectoryTextField  = `textField     -text ""  -ed 0`;                                                       // Create Text Field
+                    $declinationAssetDirectory = amGetDeclinationAssetDirectory( $genericAssetDirectory, $genericAssetName, $declinationAssetNames[0] );
+                    amUpdateDeclinationAssetDirectoryTextField( $declinationAssetDirectory, $declinationAssetDirectoryTextField );     // Update TextField
+
+
+                    text -align "left" -l "Declination File Path";
+                    string $declinationFilePathTextField  = `textField      -text ""   -ed 0  -w 650`;                                              // Create Text Field
+                    $declinationFilePath = amGetDeclinationFilePath( $declinationAssetDirectory, $declinationAssetNames[0] );
+                    amUpdateDeclinationFilePathTextField( $declinationFilePath, $declinationFilePathTextField );      // Update TextField
+                setParent ..;
+
+                button
+                        -align $align
+                        -bgc ($orangeVec.r) ($orangeVec.g) ($orangeVec.b)
+                        -label "amPublishDeclination..."
+                        -ann "First select amSrc(master) object then destination (slave)"
+                        -command ( "amSrc(amPath()+\"amPublishDeclination.mel\"); amPublishDeclination(`textField -q -text $declinationAssetDirectoryTextField`, `textField -q -text $genericAssetNameTextField`, `textField -q -text $declinationAssetNameTextField`);" );
+            setParent ..;
+        setParent ..;
+    setParent ..;
+showWindow $gAmPublishDeclination_UI;
+
+resizeCmd($gAmPublishDeclination_UI);

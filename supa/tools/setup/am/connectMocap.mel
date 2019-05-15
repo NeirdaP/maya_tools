@@ -1,0 +1,52 @@
+global proc connectMocap(string $rootJnt){
+    int $debug = amDebug();
+    select -r -hi $rootJnt;                     // select hierarchy of given root joint
+    string $jnts[] = `ls -sl`;                  // get list in $jnts[] array
+    slPrint($jnts, $debug);                     // in debug mode: print $jnts array
+
+    for($jnt in $jnts){                         // for each joint in $jnts
+        //$newName = amNameReplace( $jnt, {"mocap"}, {"anim"} );
+        if($jnt == "c_pelvis_1_mocap"){
+
+
+        }
+        else{
+            string $nameParts[] = stringToStringArray($jnt, "_");           // parse joint name
+            string $side        = $nameParts[0];                            // use first part (prefix) as side
+            string $limb      = $nameParts[1];                            // use second part as limb
+            string $suffix      = $nameParts[`size $nameParts`-1];          // use last part (suffix) as suffix
+            string $beforeLast  = $nameParts[`size $nameParts`-2];          // use before last part as beforeLast
+
+            if($suffix == "mocap"){                                         // if suffix is mocap (expected behavior)
+                $nameParts[`size $nameParts`-1] = "anim";                       // change last namePart to "anim"
+            }
+            string $newName = stringArrayToString($nameParts, "_");             //         
+            if(amCheckObject($newName) == 0 ){
+                if( ($limb == "pelvis") ){
+                    clear $nameParts;
+                }
+                else{
+                    if(  (isValidString($beforeLast, "[0-9]") ) && ($beforeLast==1) && ($limb == "arm")||($limb =="leg")  ){
+                        $nameParts[`size $nameParts`-2] = "switch";
+                        $newName = stringArrayToString($nameParts, "_");
+                    }
+                    else{
+                        $nameParts[`size $nameParts`-1] = "fk";
+                        $nameParts[`size $nameParts`] = "anim";
+                    }
+                }
+            }
+
+            $nameParts[`size $nameParts`] = "null";                                 // adding "null" at the end of the name
+            $newName = stringArrayToString($nameParts, "_");
+
+            sPrint(("\n"+$jnt+" "),$debug);
+            if( amCheckObject($newName) ){
+                sPrint(($newName),$debug);
+                $newNull = amNamedNull($newName, "connected");
+                connectAttr -f ($jnt+".translate") ($newNull+".translate");
+                connectAttr -f ($jnt+".rotate") ($newName+".rotate");
+            }   
+        }
+    }
+}

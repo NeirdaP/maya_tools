@@ -1,0 +1,48 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+// Scripts
+amSrc(amPath()+"amGetAssetName.mel");
+
+
+global proc string amGetSceneTypeFilePath(string $sceneType)
+{
+	int $debug = 1;
+
+	if($debug) amPrintTitle("amGetSceneTypeFilePath");
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//															Get Asset name
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	string $assetName = amGetAssetName();													// get Asset name
+	if($assetName == "") error("$assetName ("+$assetName+") is empty");
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//															Parse file path
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	string $sceneTypeFilePathParts[] = amGetFilePathParts();
+	if($debug) amPrint(1, "$sceneTypeFilePathParts", $sceneTypeFilePathParts);
+
+	string $sceneTypeFile = ("VALID="+$assetName+"_"+$sceneType+".ma");									// sceneType name convention
+
+	int $lastIdx = `size $sceneTypeFilePathParts`;
+	for($i=0; $i<$lastIdx; $i++)
+	{
+		if( $i==($lastIdx-1) ) $sceneTypeFilePathParts[$i] = $sceneTypeFile;
+		if( ($sceneTypeFilePathParts[$i] == "setup")||($sceneTypeFilePathParts[$i] == "facial") ) $sceneTypeFilePathParts[$i] = $sceneType;
+	}
+	if($debug) amPrint(1, "$sceneTypeFilePathParts", $sceneTypeFilePathParts);
+
+	string $sceneTypeFilePath = stringArrayToString($sceneTypeFilePathParts, "/");
+
+	string $overridePath = ""; 																			// P:/PROJECTS/QUICK/AWAY/Users/flex/new_lucas_facial.ma
+	if($overridePath!="") $sceneTypeFilePath = $overridePath;
+
+	if($debug) print(amIndent(1)+"$sceneTypeFilePath: "+ $sceneTypeFilePath+"\n");						// print the file to be imported's path
+	if(`filetest -e $sceneTypeFilePath` == 0) warning("File ( "+$sceneTypeFilePath+" ) doesn't exist");	// check if file to import exists
+	//-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	if($debug) amPrintEnd("amGetSceneTypeFilePath");
+
+	return $sceneTypeFilePath;
+}

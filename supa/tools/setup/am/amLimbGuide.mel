@@ -1,0 +1,626 @@
+// Librairies
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+// Scripts
+amSrc(amPath()+"amBlend.mel");
+amSrc(amPath()+"amGuidedJnt.mel");
+amSrc(amPath()+"amNull.mel");
+amSrc(amPath()+"amGuide.mel");
+amSrc(amPath()+"amShader.mel");
+amSrc(amPath()+"amCheckRots.mel");
+//amSrc(amPath()+"amCheckTwist.mel");
+//amSrc(amPath()+"amCheckFlat.mel");
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Funcion that creates a limb guide, which is composed of 1 or more guides, 
+// connected in a way that every additionnal guide of the limb, is, by default, aligned between the first and the last guide, with an up vector aiming at up guide
+global proc string[] amLimbGuide(string $type, string $parentGuide, string $side, string $limbNames[], string $limbNumber , int $segments, vector $limbOffset, vector $limbUp, vector $limbLength, float $radius, string $linesDisplayGrp, string $upGuide)
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amLimbGuide");
+
+	
+	/////////////////////////////////////////////////////////////////////////////////////////////// Check inputs ////////////////////////////////////////////////////////////////////////////////////////////
+	if( ($type != "limb") && ($type != "extra") ) error("Unexpected value of $type ("+$type+")! Should be either \"limb\" or \"extra\".");
+	if($debug) print( amIndent(1)+"$type ("+$type+")\n" );
+
+	if(`objExists $parentGuide` == 0) 
+
+	if(amConfirm("$parentGuide \""+$parentGuide+"\" doesn't exist. Do you want to create the new guide without parent?") == 0 ) error("$parentGuide ("+$parentGuide+") doesn't exist! Aborted by User.");
+
+	if($debug) print( amIndent(1)+"$parentGuide ("+$parentGuide+")\n" );
+
+	if( ($side == "c") || ($side == "l") || ($side == "r") )
+	{
+		if($debug) print( amIndent(1)+"$side ("+$side+")\n" );
+	}
+	else error("Unexpected $side ("+$side+")! Should be either \"c\", \"l\" or \"r\".");
+	if($debug)amPrint( 1, "$limbNames", $limbNames );
+	if($debug) print( amIndent(1)+"$limbNumber 		 	("+$limbNumber 		+")\n" );
+	if($debug) print( amIndent(1)+"$segments 		 	("+$segments 		+")\n" );
+	if($debug) print( amIndent(1)+"$limbOffset: 	 	("+$limbOffset 		+")\n" );
+	if($debug) print( amIndent(1)+"$limbUp: 		 	("+$limbUp 			+")\n" );
+	if($debug) print( amIndent(1)+"$limbLength: 	 	("+$limbLength 		+")\n" );
+	if($debug) print( amIndent(1)+"$radius: 		 	("+$radius 			+")\n" );
+	if($debug) print( amIndent(1)+"$linesDisplayGrp: 	("+$linesDisplayGrp +")\n" );
+	if($debug) print( amIndent(1)+"$upGuide: 		 	("+$upGuide 		+")\n" );
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	
+	float $guideRadius = $radius;						// default radius value
+	float $splitRadius = $guideRadius*0.6;				// radius used to draw split guides (so they appear smaller than the extremities guides)
+
+
+
+	string $guide, $guides[];														// nulls variable
+	string $null, $rootNull, $orientNull, $nulls[], $lastGuide;						// guides variable
+
+	int $lastIdx = $segments-1;
+	int $actualSegments = $segments;
+	if($debug) print( amIndent(1)+"$actualSegments: ("+$actualSegments+")\n\n" );
+
+
+	////////////////////////////////////////////////////////////////////////////////////////// root limb detection //////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print( amIndent(1)+"Detecting $parentLimb name...\n" );
+	string $parentLimb, $parentLimbNameAttr = ($parentGuide+".amLimb");
+	if(`objExists $parentLimbNameAttr`) 	$parentLimb = `getAttr $parentLimbNameAttr`;									// detect root limb Name from $parentGuide
+	else 									$parentLimb = getBaseName($parentGuide,"limb");									// isolate baseName of $parentGuide
+	if($debug) print (amIndent(1)+"$parentLimb: "+$parentLimb+"\n\n");
+
+
+	////////////////////////////////////////////////////////////////////////////////////////// root exists detection //////////////////////////////////////////////////////////////////////////////////////////
+	int $rootExists;
+	if($debug) print( amIndent(1)+"Detecting if $parentGuide needs to be used as first guide (if its limbName is the same as first limbName in $limbNames)..." );
+	if($parentLimb == $limbNames[0])							// detect if parentLimb is same as $limbNames[0] and if it already exists
+	{
+		if($debug) print( "Yes\n\n" );
+
+		if($debug) print( amIndent(2)+"Skipping $firstGuide creation and using $parentGuide as first $guide instead\n\n" );
+		$guides[0] = $parentGuide;												// declare $parentGuide as first guide	
+		$rootExists = 1;														// declare that root exists or further detection
+	}
+	else
+	{
+		if($debug) print( "No\n\n" );
+	}
+	if($debug) print (amIndent(1)+"$rootExists: "+$rootExists+"\n");
+
+	// get amNumberInheritance object (grand parent) from parent
+    if($debug) print("Querying $amNumberInheritance from $parentGuide ("+$parentGuide+")...\n");
+    string $amNumberInheritanceObject, $amNumberInheritanceAttr = ($parentGuide+".amNumberInheritance");
+	if(`objExists $amNumberInheritanceAttr`)
+    {
+    	$amNumberInheritanceObject = `getAttr $amNumberInheritanceAttr`;
+    	if($amNumberInheritanceObject != "")
+        {
+            if(`objExists $amNumberInheritanceObject` == 0 ) error("$amNumberInheritanceObject ("+$amNumberInheritanceObject+") doesn't exist");
+        }
+    }
+
+
+    string $limbNumberSource;
+    if($amNumberInheritanceObject != "") 	$limbNumberSource = $amNumberInheritanceObject;
+    else 									$limbNumberSource = $parentGuide;
+
+
+	// get $parentLimbNumber from parent
+    if($debug) print("Querying $parentLimbNumber from $limbNumberSource ("+$limbNumberSource+")...\n");
+    string $parentLimbNumber, $limbNumberInheritanceGuide, $parentLimbNumberAttr = ($limbNumberSource+".amLimbNumber");
+    if(`objExists $parentLimbNumberAttr`)
+    {
+        $parentLimbNumber = `getAttr $parentLimbNumberAttr`;
+        if($parentLimbNumber != "")
+        {
+            if(isValidString($parentLimbNumber, "[0-9]*") == 0) error("$parentLimbNumber ("+$parentLimbNumber+") should only contain numbers");
+            $parentLimbNumber = $parentLimbNumber;
+            $limbNumberInheritanceGuide = $limbNumberSource;
+        }
+    }
+    else print("Attribute $parentLimbNumberAttr ("+$parentLimbNumberAttr+") doesn't exist\n");
+    if($debug) print("$parentLimbNumber: ("+$parentLimbNumber+")\n\n");
+
+
+
+    
+
+
+	////////////////////////////////////////////////////////////////////////////////////////// tip detection //////////////////////////////////////////////////////////////////////////////////////////
+	int $tip;
+	string $actualMemberNames[] = $limbNames;
+	if($debug) print( amIndent(1)+"Detecting if $limbNames array contains \"tip\"..." );
+	if( stringArrayContains("tip", $limbNames) )
+	{
+		$tip = 1;
+		if($debug) print( "Yes. $tip: "+$tip+"\n");	// declare that tip is required
+
+		if($debug) print( amIndent(2)+"Removing \"tip\" from $limbNames...\n" );
+		$actualMemberNames = stringArrayRemove({"tip"}, $limbNames);
+
+		if($debug) print( amIndent(2)+"Decreasing the amount of $actualSegments...\n" );
+		$actualSegments -= 1;
+		if($debug) print( amIndent(2)+"$actualSegments: ("+$actualSegments+")\n\n" );											
+	}
+	
+	if($debug) amPrint( 1, "$actualMemberNames", $actualMemberNames);
+	
+
+	if($debug) print( amIndent(1)+"Guides creation..." );
+	if($segments)												// if $segment is positive (need to add segments)
+	{
+		//if(stringArrayContains("foot", $limbNames)) $debug = 1;				// Tmp debug foot
+		/////////////////////////////////////////////////////////////////////////////////////// ROOT GUIDE CREATION ///////////////////////////////////////////////////////////////////////////////////////
+		/////////////// SMART NAMING //////////////////////////////////////////////////////////////////////////////////
+		int $segment = 1;
+
+		string $colorStr = "green";								// root guide color
+		if( $rootExists == 0 )									// if root doesn't exist
+		{													
+			string $guideLimbName 		= amGuideParameter( $limbNames, $segments, $segment, "limbName");
+			string $guideSegmentNumber 	= amGuideParameter( $limbNames, $segments, $segment, "segmentNumber");
+			string $guideColor 			= amGuideParameter( $limbNames, $segments, $segment, "color");
+
+			if($debug) print( amIndent(3)+"Creating first $guide...\n" );
+			if($debug) print( amIndent(3)+"$parentGuide: \""+$parentGuide+"\"\n");
+			if($debug) print( amIndent(3)+"$side: \""+$side+"\"\n");
+			if($debug) print( amIndent(3)+"$guideLimbName: \""+$guideLimbName+"\"\n");
+			if($debug) print( amIndent(3)+"$parentLimbNumber: \""+$parentLimbNumber+"\"\n");
+			if($debug) print( amIndent(3)+"$limbNumberInheritanceGuide: \""+$limbNumberInheritanceGuide+"\"\n");
+			if($debug) print( amIndent(3)+"$limbNumber: \""+$limbNumber+"\"\n");
+			if($debug) print( amIndent(3)+"$guideSegmentNumber: \""+$guideSegmentNumber+"\"\n");
+			if($debug) print( amIndent(3)+"$limbOffset: \""+$limbOffset+"\"\n");
+			if($debug) print( amIndent(3)+"$guideRadius: \""+$guideRadius+"\"\n");
+			if($debug) print( amIndent(3)+"$guideColor: \""+$guideColor+"\"\n\n");
+
+
+			string $guide = amGuide($parentGuide, $side, $guideLimbName, $parentLimbNumber, $limbNumberInheritanceGuide, $limbNumber, $guideSegmentNumber, <<($limbOffset.x),($limbOffset.y),($limbOffset.z)>>, $guideRadius, $guideColor);	// create $guides[0]
+			if($debug) print (amIndent(3)+"Created $guide: "+$guide+"\n");
+
+			$guides[0] = $guide;
+
+			if($debug) amDebugPoint("$guides[0]: "+$guides[0]);
+			$segment++;																					// increment segment
+		}
+
+		if(`objExists $guides[0]` == 0)
+		{
+			print (amIndent(3)+"$guides[0]: "+$guides[0]+"\n");
+			error("First Guide should already exist");
+		}
+
+		
+
+
+		if($debug) print( amIndent(2)+"Creating an $orientNull for $guides[0]...\n" );
+		string $orientNullName = amNameReplace( $guides[0], {"guide"}, {"guide_orient_null"});
+		$orientNull = `group -em -n $orientNullName`;
+		if($orientNull != $orientNullName) error("Created $orientNull has an uxpected name ("+$orientNull+") instead of ("+$orientNullName+")");
+		if($debug) print( amIndent(2)+"Created $orientNull ("+$orientNull+")\n\n" );
+
+		if($debug) print( amIndent(2)+"Parenting $orientNull ("+$orientNull+") to $guides[0] ("+$guides[0]+")...\n\n" );
+		parent -r $orientNull $guides[0];																// Parenting Orient Null to first Guide
+
+
+		/////////////// $parentGuide detection //////////////////////////////////////////////////////////////////////////////////
+		if($debug) print (amIndent(2)+"Detecting $parentGuide: "+$parentGuide+"...\n");
+		if(`objExists $parentGuide`)
+		{
+			if($debug) print (amIndent(3)+"$parentGuide: "+$parentGuide+"\n");
+			if( (`objectType -i joint $parentGuide`)&&($parentGuide!=$guides[0]) ){						// if $parentGuide is a joint and different from $guides[0], then create a line between $parentGuide and $guides[0]
+				if($debug) print( amIndent(4)+"Creating a line (NURBs) to link $parentGuide ("+$parentGuide+") with $guides[0] ("+$guides[0]+")...\n" );
+				string $line = linkJnts($parentGuide , $guides[0]);
+				select -cl;
+				$linesDisplayGrp = parentUnique( $line, $linesDisplayGrp);								// parent line to linesDisplayGrp
+				parentUnique( $linesDisplayGrp, amGrp() );								// parent line to linesDisplayGrp
+			}
+		}
+		else warning("$parentGuide doesn't exist. Skipped line creation.");
+
+
+
+		/////////////////////////////////////////////////////////////////////////////////////// SPLITS GUIDE CREATION ///////////////////////////////////////////////////////////////////////////////////////
+		for( $i=1; $i<$segments; $i++ )																	// starting from 1 (since root is already created above)
+		{																			
+			// Parameters setting ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			string $guideLimbName 		= amGuideParameter( $limbNames, $segments, $segment, "limbName");
+			string $guideSegmentNumber 	= amGuideParameter( $limbNames, $segments, $segment, "segmentNumber");
+			string $guideColor 			= amGuideParameter( $limbNames, $segments, $segment, "color");
+
+
+			vector $guidePosition = << (($limbLength.x)/($lastIdx) )*$i, (($limbLength.y)/($lastIdx))*$i, (($limbLength.z)/($lastIdx))*$i>>;
+			// End of parameters setting  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+			if($debug) print( amIndent(3)+"$guides[0]: 			"+$guides[0]+"\n" );
+			if($debug) print( amIndent(3)+"$side: 				"+$side+"\n" );
+			if($debug) print( amIndent(3)+"$guideLimbName: 		"+$guideLimbName+"\n" );
+			if($debug) print( amIndent(3)+"$limbNumber: 		"+$limbNumber+"\n" );
+			if($debug) print( amIndent(3)+"$guideSegmentNumber: "+$guideSegmentNumber+"\n" );
+			if($debug) print( amIndent(3)+"$guidePosition: 		"+$guidePosition+"\n" );
+			if($debug) print( amIndent(3)+"$guideRadius: 		"+$guideRadius+"\n" );
+
+			$guide = amGuide($guides[0], $side, $guideLimbName, $parentLimbNumber, $limbNumberInheritanceGuide, $limbNumber, $guideSegmentNumber, $guidePosition, $guideRadius, $guideColor );	// create Split guide
+
+			if($debug) print( amIndent(3)+"Setting guide color...\n" );
+			if($debug) print( amIndent(3)+"$colorStr: 		"+$colorStr+"\n" );
+			
+
+			if($debug) print( amIndent(3)+"Adding $guide ("+$guide+") to $guides[]...\n" );
+			$guides[`size $guides`] = $guide;
+
+			if($debug) print( amIndent(3)+"Creating a line (NURBs) to link ("+$guides[$i-1]+") with ("+$guides[$i]+")...\n" );
+			string $line = linkJnts($guides[$i-1] , $guides[$i]);										// create line between last and current guides
+			select -cl;
+
+			$linesDisplayGrp = parentUnique( $line, $linesDisplayGrp );									// parent line to display Grp
+			$segment++;																					// increment
+		}
+		if($debug) amPrint(2, "$guides", $guides);
+
+		$lastGuide = lastStr($guides);
+
+
+		for($i=1; $i<$lastIdx&&$segments>2; $i++)
+		{
+			$null = amNull($guides[$i]);																// creating null for current in between guide
+			
+			int $mayaPointConstraint	= 1;
+			int $amPointConstraint		= 0;
+
+			string $controlWeight;
+			if($mayaPointConstraint)
+			{
+				string $ptConst[]	= `pointConstraint $guides[0] $guides[$lastIdx] $null`;					// pointConstraining null's position
+				string $ptWeights[]	= `pointConstraint -q -wal $null`;										// pointConstraint weights query
+				string $ptWeight0	= ($ptConst[0]+"."+$ptWeights[0]);										// pointConstraint weight0
+				string $ptWeight1	= ($ptConst[0]+"."+$ptWeights[1]);										// pointConstraint weight1
+				amBlend($ptWeight1, $ptWeight0);															// blending point constraint weights so  W0 = 1-W1;
+				$controlWeight = $ptWeight1;
+			}
+			else if($amPointConstraint)
+			{
+				string $rootJnt;
+				string $midJnt;
+				string $lastJnt;
+				string $midLoc;
+				string $weight;
+				string $baseName;
+				string $amPointConstraintGrp = amPointConstraint( $rootJnt, $midJnt, $lastJnt, $midLoc, $weight, $baseName );
+				string $controlWeight;
+			}
+
+			
+
+			// orientConstraint
+			string $orientConst[] = `orientConstraint $orientNull $null`;								// orientConstraining null's orient
+			catchQuiet(`parent $null $parentGuide`);
+			$nulls[`size $nulls`] = $null;													
+
+
+			// slide Attr
+			float $ctrlMin = -10.0;				// was 0, then extended to -10 for overshoot
+			float $ctrlMax = 20.0;				// was 10, then extended to 20 for overshoot
+			float $ctrlDefaultRange = 10.0;		// set to 10 to make sure that defaut split position if between root and tip guides
+			string $slideAttr = addAtDoubleLimited( $guides[$i], "slide" , "", $ctrlMin, $ctrlMax, ( ($ctrlDefaultRange*$i)/($lastIdx) ) );	// add a slide attribute
+			string $mult = `createNode multDoubleLinear -n ($guides[$i]+"_slide_mult#")`;											// create a mult node to get a new ergonomic range of  [0:10] to match the constraint weight's [0:1] range
+			connectAttr -f	$slideAttr ($mult+".input1");																			// connect $slideAttr[0:10] into input1
+			setAttr ($mult+".input2")	.1;																							// set input 2 to 0.1 (so that output = $slideAttr*0.1)
+			connectAttr -f ($mult+".output") $controlWeight;																			// connect setRange output
+			
+
+			// slide offset Attr
+
+
+
+			// offset Attr
+			float $defaultOffset = 0.0;
+			string $limb			= `getAttr ($guides[$i]+".amLimb")`;
+			if( ($limb == "arm")||($limb == "leg") ) $defaultOffset = 0.2;
+
+			string $offsetAttr = addAtDouble( $guides[$i], "offset" , "", $defaultOffset);											// add an offset attribute
+			catch(`connectAttr -f ($offsetAttr) ($guides[$i]+".ty")`) ;																// connect the offsetAttr to translateY
+			
+
+			// break Attr
+			string $breakAttr = addAtDouble( $guides[$i], "breakOffset" , "", 0);													// add an offset attribute
+			catch(`connectAttr -f ($breakAttr) ($guides[$i]+".tz")`) ;																// connect the offsetAttr to translateY
+			
+			// lock Attrs
+			lockAttr( $guides[$i],  {"tx","ty","tz","rx","ry","rz", "sx", "sy", "sz"}); 
+		}
+	}
+	else error("No guide creation needed ($segments == "+$segments+").");
+
+
+	if($debug) print (amIndent(1)+"Checking if an $upGuide already exists...\n");
+	if(`objExists $upGuide`)
+	{
+		if($debug) print (amIndent(2)+"Using already existing $upGuide: ("+$upGuide+")\n\n");
+	}
+	else
+	{
+		if($debug) print (amIndent(2)+"No $upGuide found. Creating $upGuide...\n");
+		/////////////// UP GUIDE CREATION //////////////////////////////////////////////////////////////////////////////////
+
+		string $colorStr = "orange";																								// up guide color
+		$upGuide = amLimbUpGuide($guides 	, $parentLimbNumber, $limbNumberInheritanceGuide, <<($limbUp.x), ($limbUp.y), ($limbUp.z)>> 	, $radius/5, $colorStr, $linesDisplayGrp);
+		if($debug) print (amIndent(2)+"Created $upGuide: "+$upGuide+"\n\n");
+	}
+	if( `objExists $upGuide` == 0 ) error("$upGuide ("+$upGuide+") doesn't exist");
+	$guides[`size $guides`] = $upGuide;
+	
+
+	/////////////// GUIDES ORIENTATION //////////////////////////////////////////////////////////////////////////////////
+	vector $aimAxisVec = <<1,0,0>>;
+	vector $upAxisVec = <<0,1,0>>;
+	
+	
+
+	if($debug) print (amIndent(2)+"Checking objects before performing aimConstraint...\n");
+	if($debug) print (amIndent(2)+"$upGuide: "+$upGuide+"\n");
+	if($debug) print (amIndent(2)+"$lastGuide: "+$lastGuide+"\n");
+	if($debug) print (amIndent(2)+"$orientNull: "+$orientNull+"\n");
+
+	
+	if(`objExists $lastGuide` == 0) 	error("$lastGuide ("+$lastGuide+") doesn't exist");
+	if(`objExists $orientNull` == 0) 	error("$orientNull ("+$orientNull+") doesn't exist");
+
+	// Perform aimConstraint
+	string $aimConstCmd = ("aimConstraint -offset 0 0 0 -weight 1 -aimVector "+($aimAxisVec.x)+" "+($aimAxisVec.y)+" "+($aimAxisVec.z)+" -upVector "+($upAxisVec.x)+" "+($upAxisVec.y)+" "+($upAxisVec.z)+" -worldUpType \"object\" -worldUpObject "+$upGuide+" "+$lastGuide+" "+$orientNull);
+	if($debug) 	print ( "\n"+amIndent(3) );
+
+	if($debug) 	evalEcho($aimConstCmd);
+	else 		eval($aimConstCmd);
+
+
+	
+	////////////// NULLS LOCK ATTRIBUTES ///////////////////////////////////////////////////////////////////////////////
+	lockAttrs( $nulls,  {"tx","ty","tz","rx","ry","rz"});
+	if(`objExists ($guides[0]+".guideType")` == 0) 	addAtString($guides[0], "guideType", $type);
+	if(`objExists ($guides[0]+".segments")` == 0) 	addAtInt($guides[0], "segments", "", $segments);
+	if(`objExists ($guides[0]+".jntName")` == 0) 	addAtString($guides[0], "jntName", "");
+
+	if($debug) amPrintEnd("amLimbGuide");
+
+	return $guides;
+}
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amLimbUpGuide(string $limbGuides[], string $parentLimbNumber, string $limbNumberInheritanceGuide, vector $upOffset, float $upRadius, string $color, string $linesDisplayGrp)
+{
+	int $debug = amDebug();
+	
+	string $upGuide;
+	if(amCheckObjects($limbGuides)){
+		
+		string $firstGuide 		= $limbGuides[0];																// find first guide
+		string $baseName 		= $firstGuide;
+		string $side 			= `getAttr ($firstGuide+".amSide")`;
+		string $limb 			= `getAttr ($firstGuide+".amLimb")`;
+		string $limbNumber 		= `getAttr ($firstGuide+".amLimbNumber")`;
+		string $segmentNumber 	= `getAttr ($firstGuide+".amSegmentNumber")`;
+
+		
+		$upGuide = amGuide($firstGuide, $side, $limb, $parentLimbNumber, $limbNumberInheritanceGuide, $limbNumber, "up" , << 0,0,0 >>, $upRadius, $color );		// create UpGuide
+		if($debug) print (amIndent(2)+"Created $upGuide: "+$upGuide+"\n");
+
+		if($debug) print (amIndent(2)+"Moving $upGuide: "+$upGuide+" to "+floatArrayAsList({($upOffset.x), ($upOffset.y), ($upOffset.z)})+"\n");
+		setAttr ($upGuide+".t") ($upOffset.x) ($upOffset.y) ($upOffset.z);
+		
+		
+		string $lines[];
+		$lines[`size $lines`] = linkJnts($firstGuide , $upGuide);												// create line from first guide to up guide
+
+		string $lastGuide;
+		if(`size $limbGuides`>1)											// if there are more than 1 limbGuide
+		{
+			$lastGuide = lastStr($limbGuides);								// find last limbGuide
+			$lines[`size $lines`] = linkJnts($lastGuide , $upGuide);		// Create a second line from last guide to up guide
+		}
+		
+		parent $lines $linesDisplayGrp;
+	}
+	return $upGuide;
+}
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amLimbGuidedJnt(string $parentJnt, string $allLimbGuides[], string $aim[], string $up[], string $limbBaseName[])
+{
+	int $debug 		= amDebug();
+	int $checkRots 	= 0;				// if set to 1, procedure will add a scirptJob to check joints rotates constantly and warn user if all rotations are 0 to avoid miss orientation of elbows and knees
+
+	if($debug) amPrintTitle("amLimbGuidedJnt");
+
+	if(`objExists $parentJnt` == 0 )
+    {
+        string $defaultParent = `group -em -n "new_guidedJnt_grp"`;
+        warning("$new guide's given parentJnt ("+$parentJnt+") doesn't exist. Using default parentJnt \""+$defaultParent+"\"");
+        $parentJnt = $defaultParent;
+    }
+	if($debug) print( amIndent(1)+"$parentJnt: "+$parentJnt+"\n");
+
+	if($debug) amPrint(1, "$allLimbGuides", $allLimbGuides);
+	int $allLimbGuidesAmount = `size $allLimbGuides`;
+	if($allLimbGuidesAmount)
+	{
+		if($debug) amPrint(1, "$aim", $aim);
+		if($debug) amPrint(1, "$up", $up);
+		if($debug) amPrint(1, "$limbBaseName", $limbBaseName);
+
+
+		string $rootBaseName = amNameRemove($parentJnt, {"jnt"});									// isolate baseName of $parentJnt
+		int $increment = 1;												
+		int $rootExists = 0;												
+		string $parents[] = {$parentJnt};
+		if($debug) print(amIndent(2)+"Detecting if $rootBaseName ("+$rootBaseName+") is same as $limbBaseName[0] ("+$limbBaseName[0]+")...");
+		if( ($rootBaseName == $limbBaseName[0]) && (`objExists $parentJnt`) )					// detect if rootBaseName is same as $limbBaseName[0]
+		{							
+			if($debug) print("Yes\n\n");
+			$rootExists = 1;																				// declare that root already exists
+			string $rootFather = amGetParent($parentJnt);
+			$parents = {$rootFather};
+			delete $parentJnt;
+		}
+		else
+		{
+			if($debug) print("No\n\n");
+		}
+		
+
+		if($debug) print(amIndent(2)+"Isolating actual $limbGuides from $upGuide...\n");
+		string $upGuide;
+		string $limbGuides[], $guidedJnts[];
+		for($i=0; $i<`size $allLimbGuides`; $i++)
+		{
+			$limbGuide = $allLimbGuides[$i];
+
+			string $segmentNumberAttr = ($limbGuide+".amSegmentNumber");
+
+			if(`objExists $segmentNumberAttr` == 0) error("$segmentNumberAttr ("+$segmentNumberAttr+") doesn't exist");
+			string $segmentNumber = `getAttr $segmentNumberAttr`;
+			if(`getAttr ($limbGuide+".amSegmentNumber")` == "up") 
+			{
+				$upGuide = $limbGuide;
+				if($debug) print(amIndent(4)+"Found an $upGuide ("+$upGuide+")... Ignoring it.\n");
+			}
+			else
+			{
+				$limbGuides[$i] = $limbGuide;
+				if($debug) print(amIndent(4)+"Added  $limbGuide ("+$limbGuide+") to $limbGuides...\n");
+			}
+		}
+		if($debug) amPrint(2, "$limbGuides", $limbGuides);
+
+
+		if($upGuide != "")
+		{
+			if($debug) print(amIndent(3)+"$upGuide detected ("+$upGuide+").\n");
+		}
+		else
+		{
+			if($debug) print(amIndent(3)+"No $upGuide detected.\n");
+		}
+		
+		
+		string $firstGuide 		= $limbGuides[0];
+		if($firstGuide == "") error("$firstGuide's name is empty: \""+$firstGuide+"\"");
+		
+		if($debug) print(amIndent(2)+"Checking if $firstGuide exists...\n");
+		if(`objExists $firstGuide`)
+		{
+			if($debug) print(amIndent(3)+"$firstGuide does exist!\n");
+
+			int $segments 			= `getAttr ($firstGuide+".segments")`;						// getting segments amount from firstGuide's attribute "Segments"
+		
+			if($debug) print(amIndent(3)+"GuidedJnt creation...\n");
+			
+			if($debug) print(amIndent(4)+"Creating guided joints for each $limbGuides...\n");
+			for( $i=0; $i<`size $limbGuides`; $i++ )
+			{															// for each guide
+				if($debug) print(amIndent(4)+"$i: "+$i+"\n");
+
+				string $parent = $parents[$i];
+				if($debug) print(amIndent(4)+"$parent: "+$parent+"\n");
+
+				string $aimSlaveLimbGuide = $limbGuides[$i];
+				if($debug) print(amIndent(4)+"$aimSlaveLimbGuide ("+$aimSlaveLimbGuide+")\n");
+				
+				int $j = $i+1;
+				
+				string $aimMasterLimbGuide;
+
+				if(`objExists $limbGuides[$j]`)
+				{
+					if($debug) print(amIndent(5)+"Declaring $limbGuides[$j] ("+$limbGuides[$j]+") as $aimMasterLimbGuide...\n");
+				 	$aimMasterLimbGuide = $limbGuides[$j]; 			// if exists, aim at next Guide in the list
+				}
+				else if (`objExists $aim[0]`)
+				{
+					if($debug) print(amIndent(5)+"Declaring $aim[0] ("+$aim[0]+") as $aimMasterLimbGuide...\n");
+					$aimMasterLimbGuide = $aim[0]; 					// else if exists, aim at given last Guide
+				}	
+				else
+				{
+					if($debug) print(amIndent(5)+"Disabeling $aimMasterLimbGuide...\n");
+					$aimMasterLimbGuide = "";
+				}
+				if($debug) print(amIndent(5)+"$aimMasterLimbGuide is now ("+$aimMasterLimbGuide+")\n");
+
+
+				int $singleAxis = 0;							// if set to 1, forces limb joints to be oriented on a single axis
+
+				int $forceSingleAxisOnSplits = 0;
+				if( $forceSingleAxisOnSplits && (($i!=0) && ($i!=(`size $limbGuides`-1)) ) )
+				{
+					if($debug) print(amIndent(5)+"Split guidedJnt detected: Setting $singleAxis to ("+$singleAxis+")\n");
+					$singleAxis = 1;																	// set single axis to 1 if it's a split
+				}
+				if($debug) print(amIndent(4)+"$singleAxis: "+$singleAxis+"\n");
+				
+
+				string $upMaster = $up[0];
+				if($debug) print(amIndent(4)+"$upMaster ("+$upMaster+")\n");
+				if($upMaster == $aimMasterLimbGuide)
+				{
+					if($debug) print(amIndent(5)+"$aimMasterLimbGuide is ("+$aimMasterLimbGuide+")\n");
+					if($debug) print(amIndent(5)+"$upMaster is ("+$upMaster+")\n");
+					error("$upMaster and $aimMasterLimbGuide are the same");
+				}
+
+				
+				if($debug) print(amIndent(4)+"$aimSlaveLimbGuide: "+$aimSlaveLimbGuide+"\n");
+				if($debug) amPrint( 4, "{$aimMasterLimbGuide, $aim[1]}" , {$aimMasterLimbGuide, $aim[1]} );
+				if($debug) amPrint( 4, "$up" , $up );
+				if($debug) print(amIndent(4)+"$singleAxis: "+$singleAxis+"\n");
+				string $joint = amGuidedJnt($parent, $aimSlaveLimbGuide, {$aimMasterLimbGuide, $aim[1]}, $up, $singleAxis);
+				if($debug) print(amIndent(4)+"Created guided joint ("+$joint+")\n");
+				
+
+				if($checkRots)
+				{
+					if($debug) print(amIndent(4)+"Detecting $limb from $aimSlaveLimbGuide ("+$aimSlaveLimbGuide+")...\n");
+					string $limb 			= `getAttr ($aimSlaveLimbGuide+".amLimb")`;
+					if($debug) print(amIndent(4)+"Checking if $limb is either arm or leg...\n");
+					if(  ( ($limb == "arm")||($limb == "leg") ) && ($i<$segments)  )
+					{
+						if($debug) print(amIndent(5)+"$limb is ("+$limb+")\n");
+						string $color 			= `getAttr ($aimSlaveLimbGuide+".amColor")`;
+						if($color == "light blue")
+						{
+							if($debug>1) 		amDebugPoint("About to add script job on $joint "+$joint+" and $aimSlaveLimbGuide "+$aimSlaveLimbGuide );
+							scriptJob -ac ($joint+".r") ("amCheckRots( \""+$joint+".r\", \""+$aimSlaveLimbGuide+"\" )");
+						}
+					}
+					else
+					{
+						if($debug) print(amIndent(5)+"$limb is ("+$limb+")\n");
+					}
+				}
+				
+				if($debug) print(amIndent(4)+"storing $joint ("+$joint+") as $guidedJnts[$i] ( $i: "+$i+").\n");
+				$guidedJnts[$i] = $joint;	// storing joint name as guided joint
+
+				if($debug) print(amIndent(4)+"storing $joint ("+$joint+") as $parents[$j] ( ($j = $i++) $j: "+$j+"). Parent of next guidedJnt.\n");
+				$parents[$j] 	= $joint;	// storing joint name as parent of next item ($j = $i++)
+			}
+
+			if($debug) amPrintEnd("amLimbGuidedJnt");
+
+			return $guidedJnts;
+		}
+		else error("$firstGuide ("+$firstGuide+") doesn't exist");
+	}
+	else
+	{
+		print(amIndent(2)+"size $limbGuides == "+$allLimbGuidesAmount+"\n");
+		error("No $limbGuides to create joints for. Aborted.");
+	}
+}
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,58 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+global proc string[] amGetExistingGuides()
+{
+	int $debug = amDebug();
+	
+	string $bodyTemplateHierarchy[];
+	string $guides[] = `ls -sn "*_guide"`;		// get all frames and guides in the scene
+	if($debug) amPrint(1, "$guides", $guides);
+	if(`size $guides`)
+	{
+		//////////////////////////////////////// Get Frames ////////////////////////////////////////////////////////////////////////////////////////////
+		string $framesHierarchy[];
+
+		string $sizeFrames[] = `ls -sn -tr (amSizeFrame())`;				// get only frame transforms
+		if(`size $sizeFrames` == 0 ) warning("No SizeFrame found");
+		else
+		{
+			if(`size $sizeFrames` > 1 ) error("No more than one item found for $sizeFrame");
+			string $sizeFrame = $sizeFrames[0];
+
+			if($debug) print(amIndent(1)+"Getting $framesHierarchy from $sizeFrame...\n");
+			select -r -hi $sizeFrame;
+			$framesHierarchy = `ls -sl -typ "transform"`;
+			if($debug) amPrint(1, "$framesHierarchy", $framesHierarchy);
+			select -cl;
+		}
+		
+
+		//////////////////////////////////////// Get Guides ////////////////////////////////////////////////////////////////////////////////////////////
+		string $guidesHierarchy[];
+		string $templateGuideGrp 	= templateGuideGrp();
+		if(`objExists $templateGuideGrp` == 0) warning("$templateGuideGrp ("+$templateGuideGrp+") doesn't exist");
+		else
+		{
+			if($debug) print(amIndent(1)+"Getting $guidesHierarchy from $templateGuideGrp...\n");
+			select -r -hi $templateGuideGrp;
+			$guidesHierarchy = `ls -sl -typ "transform"`;
+			if($debug) amPrint(1, "$guidesHierarchy", $guidesHierarchy);
+			select -cl;
+		}
+
+
+		string $bodyTemplateDirtyHierarchy[] = stringArrayCatenate($framesHierarchy, $guidesHierarchy);
+		if($debug) amPrint(1, "$bodyTemplateDirtyHierarchy", $bodyTemplateDirtyHierarchy);
+		
+		
+		for($item in $bodyTemplateDirtyHierarchy)
+		{
+			if($debug) print(amIndent(2) +"$item: ("+$item+")\n");
+			if( (stringArrayContains($item, $guides)) || (stringArrayContains($item, $framesHierarchy)) ) 	$bodyTemplateHierarchy[`size $bodyTemplateHierarchy`] = $item;
+		}
+		if($debug) amPrint(1, "$bodyTemplateHierarchy", $bodyTemplateHierarchy);
+	}
+	
+	return $bodyTemplateHierarchy;
+}

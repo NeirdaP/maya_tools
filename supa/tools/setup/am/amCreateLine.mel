@@ -1,0 +1,46 @@
+;
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amCreateLine(string $obj0 , string $obj1){  
+    string $jnt[] , $obj[] = {$obj0,$obj1};
+
+    string $lineGrp = ( "line"+sep()+jnt()+sep()+grp() );
+    if(`objExists $lineGrp`==0){
+        $lineGrp = `group -em -n $lineGrp`;
+    }
+    parentUnique( $lineGrp, setupGrp());                       // parent lineGrp to setupGrp (and create it if doesn't exist yet)
+    parentUnique( setupGrp(), amGrp());                         // parent setupGrp to amGrp (and create it if doesn't exist yet)
+
+    select -r $lineGrp;
+    for($i=0; $i<`size $obj`; $i++){
+        
+        string $jntName[];
+        vector $posObj[], $posJnt[];
+
+        $posObj[$i]     = `xform -q -ws -t $obj[$i]`;
+        $jntName[$i]    = ($obj[$i]+sep()+jnt());
+
+        if(`objExists $jntName[$i]`){
+            $posJnt[$i] = `xform -q -ws -t $jntName[$i]`;
+            if($posJnt[$i] == $posObj[$i]){
+                $jnt[$i] = $jntName[$i];
+                select -r $jnt[$i];
+            }
+        }
+
+        if(`objExists $jnt[$i]` == 0){
+            $jnt[$i] = `joint -p 0 0 0 -n $jntName[$i]`;                            // Create Joint
+            if($i>0){                                                               // If it's not the first joint
+                joint -e -zso -oj xyz -sao yup $jnt[($i-1)];                            // orient previous joint toward newly created joint 
+            }
+        }
+        pointConstraint $obj[$i] $jnt[$i];                                          // Create point Constraint
+        setAttr ($jnt[$i]+".drawStyle") 2;                                          // Set joint Display Mode to "None"
+    }
+
+    return linkJnts($jnt[0] , $jnt[1]);
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -1,0 +1,48 @@
+amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+
+// Function
+// $coordinates[] must be of the form {xCoordinate1, yCoordinate1, zCoordinate1, xCoordinate2, yCoordinate2, zCoordinate2, etc...}
+global proc vector amGetCoordinatesCenter(float $coordinates[])
+{
+    int $debug = amDebug();
+
+    float $pointsAmount = (`size $coordinates`/3);              // divide size of $coordinates by 3 (x,y,z) to get the number of points defined by the coordinates list
+    if($debug) print(amIndent(1)+"Identifided ("+ $pointsAmount+") points from given coordinates\n");
+    
+    float $centerPosition[];
+    for($i=0; $i<`size $coordinates`; $i+=3)
+    {
+        int $point = ($i/3)+1;
+
+        float $xVal = $coordinates[$i];
+        float $yVal = $coordinates[$i+1];
+        float $zVal = $coordinates[$i+2];
+
+        print(amIndent(2)+"\nPoint ("+$point+") coordinates:\n"+amIndent(2)+$xVal+"\n"+$yVal+"\n"+$zVal);
+
+        /*
+        $centerPosition[0] += $xVal;
+        $centerPosition[1] += $yVal;
+        $centerPosition[2] += $zVal;
+        */
+    }
+
+    /*
+    print(amIndent(2)+"Dividing the sum values by the amount of points...\n");
+    $centerPosition[0] = $coordinates[0]/$pointsAmount;
+    $centerPosition[1] = $coordinates[1]/$pointsAmount;
+    $centerPosition[2] = $coordinates[2]/$pointsAmount;
+
+    if($debug)
+    {
+        string $newLocators[] = `spaceLocator -p 0 0 0 -n "amGetFaceCenter_tmp_loc#"`;
+        string $locator = $newLocators[0];
+        if($debug) print(amIndent(3)+"Created locator ("+ $locator+")\n");
+        xform -ws -t $centerPosition[0] $centerPosition[1] $centerPosition[2] $locator;
+    }
+    */
+
+    return $centerPosition;
+}

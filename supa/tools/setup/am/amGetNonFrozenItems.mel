@@ -1,0 +1,89 @@
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+// Function that checks the translation, rotations and scales of selected items, and adds them into a selection set called "nonFrozenItems_set" if they are not by default
+global proc string[] amGetNonFrozenItems(string $items[])
+{
+	int $debug = amDebug();
+
+	int $createSet = 1;
+
+	float $epsilon = 0.0001;
+
+	string $nonFrozenItems[];
+	for($item in $items)
+	{
+		if($debug>1) print("\n\n"+amIndent(2)+"$item: "+$item+" ...\n");
+		if(stringArrayContains($item, $nonFrozenItems) == 0) 		// if $item is not already in the nonFrozenItems, check it...
+		{
+			string $testedAttrs[] = defaultAttrs();
+			for($testedAttr in $testedAttrs)
+			{
+				if(stringArrayContains($item, $nonFrozenItems) == 0) 		// if $item is not already in the nonFrozenItems, check it...
+				{
+					string $attr = ($item+"."+$testedAttr);
+					if($debug>1) print(amIndent(4)+"Testing $attr: "+$attr+" ...\n");
+					float $value = `getAttr $attr`;
+					float $absValue = abs($value);
+
+					if($debug>1) print(amIndent(5)+"Value: 				"+$value+"\n");
+					if($debug>1) print(amIndent(5)+"Absolute Value: 	"+$absValue+"\n");
+
+					if( ($testedAttr == "sx") || ($testedAttr == "sy") || ($testedAttr == "sz") )				// if attribute is one of the scales
+					{
+						if($debug>1) print(amIndent(5)+"Type: Scale attribute\n");
+						
+						float $testValue = abs($value - 1);
+						if(   $testValue > $epsilon )
+						{
+							if($debug>1) print(amIndent(5)+"testValue ("+$testValue+") > epsilon ("+($epsilon)+")\n");
+
+							if($debug>1) print(amIndent(5)+"Status: Non-Frozen\n");
+
+							if($debug) warning(amIndent(5)+"$attr ("+$attr+") is Non-Frozen. Adding $item ("+$item+") to $nonFrozenItems\n");
+						 	$nonFrozenItems[`size $nonFrozenItems`] = $item;			// if it's value is different from 1.0, then add item to the nonFrozenItems
+						}
+						else
+						{
+							if($debug>1) print(amIndent(5)+"testValue ("+$testValue+") <= epsilon ("+$epsilon+")\n");
+
+							if($debug>1) print(amIndent(5)+"Status: Frozen\n");
+						}
+					}
+					else 																						// else
+					{
+						if($debug>1) print(amIndent(5)+"Type: Non-Scale attribute\n");
+
+						if( $absValue > $epsilon )
+						{
+							if($debug>1) print(amIndent(5)+"absValue ("+$absValue+") > epsilon ("+$epsilon+")\n");
+
+							if($debug>1) print(amIndent(5)+"Status: Non-Frozen\n");
+
+							if($debug) warning(amIndent(5)+"$attr ("+$attr+") is Non-Frozen. Adding $item ("+$item+") to $nonFrozenItems\n ");
+							$nonFrozenItems[`size $nonFrozenItems`] = $item;			// if it's value is different from 0.0, then add item to the nonFrozenItems
+						}
+						else
+						{
+							if($debug>1) print(amIndent(5)+"absValue ("+$absValue+") <= epsilon ("+($epsilon)+")\n");
+
+							if($debug>1) print(amIndent(5)+"Status: Frozen\n");
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if($debug) print( "("+`size $nonFrozenItems`+") items out of ("+`size $items`+") are Non-Frozen" );
+	if($debug>1) amPrint(1, "$nonFrozenItems", $nonFrozenItems);
+
+	if($createSet)
+	{
+		string $nonFrozenItemsSet = `sets -n "nonFrozenItems_set" $nonFrozenItems`;
+	}
+
+	//if($createSet) string $nonFrozenItemsSet = `sets /*-n "nonFrozenItems_set"*/ $nonFrozenItems`;
+
+	return $nonFrozenItems;
+}

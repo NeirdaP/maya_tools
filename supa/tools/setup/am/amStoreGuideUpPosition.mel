@@ -1,0 +1,60 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+// Scripts
+amSrc(amPath()+"amGetLimbInfo.mel");
+amSrc(amPath()+"amGetLimbItems.mel");
+
+global proc amStoreGuideUpPosition(string $rootGuide)
+{
+	int $debug = amDebug();
+
+	////// Check inputs //////
+	string $limbSide = amGetItemLimbInfo( $rootGuide, "amSide" );
+	if($limbSide == "") error("$limbSide ("+$limbSide+") doesn't exist");
+	if($debug) print(amIndent(1)+"$limbSide ("+$limbSide+")\n");                                                                            // Get Side
+
+	string $limbName = amGetItemLimbInfo( $rootGuide, "amLimb" );
+	if($limbName == "") error("$limbName ("+$limbName+") doesn't exist");
+	if($debug) print(amIndent(1)+"$limbName ("+$limbName+")\n");                                                                            // Get Limb
+
+	string $limbNumber = amGetItemLimbInfo( $rootGuide, "amLimbNumber" );
+	if($debug) print(amIndent(1)+"$limbNumber ("+$limbNumber+")\n");                                                                         // Get Number
+
+	string $inheritedLimbNumber = amGetItemLimbInfo( $rootGuide, "amInheritedLimbNumber" );
+	if($debug) print(amIndent(1)+"$inheritedLimbNumber ("+$inheritedLimbNumber+")\n");                                                        // Get Inherited Number
+
+	string $rootJntName = amGetItemLimbInfo( $rootGuide, "jntName" );
+	if($debug) print(amIndent(1)+"$rootJntName ("+$rootJntName+")\n");                                                        // Get Inherited Number
+
+	////// Check if rootJnt exists //////
+	string $rootJnt;
+	if(`objExists $rootJntName`) $rootJnt = $rootJntName;
+
+
+	////// Create new upPos attribute //////
+	string $upPosAttrName = "upPos";
+	string $upPosAttrNiceName = "Up Pos";
+
+	string $upPosAttr = ($rootJnt+"."+$upPosAttrName);		// Compute upPos attribute full name
+	if(`objExists $upPosAttr` == 0) addAtVector($rootJnt, $upPosAttrName, $upPosAttrNiceName, "X Y Z", 0);		// add upPos attribute
+	if(`objExists $upPosAttr` == 0) error("No "+$upPosAttrName+" attribute found on given $rootGuide ("+$rootGuide+")");
+	
+	////// Get upGuide //////
+	string $guides[] = `ls -sn "*_guide"`;
+	string $limbUpGuide = amExtractSpecificLimbUpItem($limbSide, $limbName, $inheritedLimbNumber, $limbNumber, $guides);
+	if($debug) print(amIndent(1)+"$limbUpGuide ("+$limbUpGuide+")\n");                                                        				// Get Inherited Number
+
+	////// Set upPos attr's value //////
+	vector $limbUpPos = `xform -q -ws -t $limbUpGuide`;		// get world position of the limb up guide
+	setAttr $upPosAttr ($limbUpPos.x) ($limbUpPos.y) ($limbUpPos.z);
+}
+
+global proc amStoreGuidesUpPosition(string $limb)
+{
+	string $rootGuides[] = amGetLimbRootItems( $limb, "*", "guide");
+	for($rootGuide in $rootGuides)
+	{
+		amStoreGuideUpPosition($rootGuide);
+	}
+}

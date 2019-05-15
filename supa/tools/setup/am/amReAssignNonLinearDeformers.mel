@@ -1,0 +1,31 @@
+amSrc(amPath()+"amGetNonLinearDeformers.mel");
+
+global proc amReAssignNonLinearDeformers( string $oldObjLong,  string $newObjLong){
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amReAssignNonLinearDeformers");
+
+	if($debug) print("\n"+amIndent(1)+"$oldObjLong: "+$oldObjLong);
+	if($debug) print("\n"+amIndent(1)+"$newObjLong: "+$newObjLong);
+
+	if(`objExists $oldObjLong`)														// make sure that $oldObjLong exists
+	{
+		if(`objExists $newObjLong`)														// make sure that $newObjLong exists
+		{
+			string $nonLinearDeformers[] = amGetNonLinearDeformers($oldObjLong); 			// get non linear deformers affecting $oldObjLong
+			if($debug) amPrint(3, "$nonLinearDeformers", $nonLinearDeformers);				// print non-linear Deformers found
+			if(`size $nonLinearDeformers`)														// make that $oldObjLong is affected by nonLinear deformer(s)
+			{
+				for($deformer in $nonLinearDeformers)												// for each non linear deformer
+				{
+					if($debug) print("\n"+amIndent(2)+"$deformer: "+$deformer);												// print deformer name
+				}
+			}
+			else error("No non-linear deformer found on $oldObjLong ("+$oldObjLong+")");
+		}
+		else error("$newObjLong ("+$newObjLong+" doesn't exist");
+	}
+	else error("$oldObjLong ("+$oldObjLong+" doesn't exist");
+
+
+	if($debug) amPrintEnd("amReAssignNonLinearDeformers");
+}

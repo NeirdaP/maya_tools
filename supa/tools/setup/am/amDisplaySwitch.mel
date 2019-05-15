@@ -1,0 +1,18 @@
+global proc amDisplaySwitch(string $baseName, string $autoHideAttr, string $attr1, string $attr2, string $objDisplay1[], string $objDisplay2[]){
+    
+
+    // Create Visibility blender and connect it
+    string $vBlend = `createNode blendColors -n ($baseName+"_v_blend")`;
+    setAttr ($vBlend+".color2R") 1;
+    setAttr ($vBlend+".color2G") 1;
+    connectAttr -f $autoHideAttr ($vBlend+".blender");          // autoHide Attr
+    connectAttr -f $attr1 ($vBlend+".color1R");                 // ik Attr
+    connectAttr -f $attr2 ($vBlend+".color1G");                 // fk Attr
+
+    for($obj1 in $objDisplay1){
+        connectAttr -f ($vBlend+".outputR") ($obj1+".visibility");
+    }
+    for($obj2 in $objDisplay2){
+        connectAttr -f ($vBlend+".outputG") ($obj2+".visibility");
+    }
+}

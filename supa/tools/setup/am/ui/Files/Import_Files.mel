@@ -1,0 +1,212 @@
+
+// Source external scripts
+// Librairies
+amSrc(amPath()+"librairies/amFile_lib.mel");
+amSrc(amPath()+"librairies/amUi_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+// Scripts
+amSrc(amPath()+"amGetSceneTypeFilePath.mel");
+amSrc(amPath()+"amFacialRig.mel");
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amUpdateFilePathTextFieldColor(string $filePathTextField)
+{
+	int $debug = 0;
+
+	if(`textField -exists $filePathTextField`==0) error("Given textField (\""+$filePathTextField+"\") doesn't exist.");
+
+	string $filePath = `textField -q -text  $filePathTextField`;		// get currentText value of the field
+
+	vector $bgc;
+	if(`filetest -e $filePath`)											// check if filePath exists
+	{
+		$bgc = <<0,1,0>>;												// set $bgc variable to Green
+		print("File Path \""+$filePath+"\" exists.\n");					// print a message
+	}
+	else if($filePath == "")
+	{
+		$bgc = <<0.1647058824, 0.1647058824, 0.1647058824>>;
+		textField -e -placeholderText "Please enter a file path..." $filePathTextField;
+		
+		print("Type a File Path.\n");					// print a message
+	}    
+	else
+	{
+		$bgc = <<1,0,0>>;												// set $bgc variable to Red
+		warning("File Path \""+$filePath+"\" doesn't exist!");			// print a warning
+	}
+	textField -e -bgc ($bgc.r) ($bgc.g) ($bgc.b) $filePathTextField;	// Update textField's background color with $bgc
+	
+	if($debug) print("Updated  textField (\""+$filePathTextField+"\")'s color to: "+$bgc);
+}
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amUpdateFilePathTextField( string $filePath, string $filePathTextField )
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amUpdateFilePathTextField");
+
+	if($debug) print(amIndent(1)+"Updating $filePathTextField with $filePath ("+$filePath+")...\n");
+
+	textField -e -text $filePath $filePathTextField;
+	string $newTextValue = `textField -q -text  $filePathTextField`;
+
+	if($debug) print(amIndent(1)+"Updated $filePathTextField: "+$filePathTextField+"\n");
+	if($debug) print(amIndent(1)+"New Text Value: "+$newTextValue+"\n\n");
+
+	amUpdateFilePathTextFieldColor($filePathTextField);
+
+	if($debug) amPrintEnd("amUpdateFilePathTextField");
+}
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amFilePipeImportOptions(string $sceneType, int $importMode, string $overrideCheckBox, string $defaultFilePathTextField, string $overrideFilePathTextField)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amFilePipeImportOptions");
+
+
+	string $selectedField = $defaultFilePathTextField;
+	if(`checkBox -q -v $overrideCheckBox`) $selectedField = $overrideFilePathTextField;
+
+	string $importPath = `textField -q -text $selectedField`;
+	int $importMode = 1;
+	
+	if($sceneType == "mod")				amFilePipeImport($sceneType, $importPath, $importMode);
+	else if($sceneType == "facial")		amFacialRigImport($importPath, $importMode);
+	else error("Unrecognized $sceneType \""+$sceneType+"\"");
+	
+	if($debug) amPrintEnd("amFilePipeImportOptions");
+
+}
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+// Check for similar existing window
+global string $gAmFiles_UI;
+if(`window -exists $gAmFiles_UI`) deleteUI $gAmFiles_UI;
+
+
+// Window Definition
+string $version		=	"version: 27/10/2015";
+string $function	=	"amFiles";
+string $windowName	=	($function+"_"+ui());
+string $borderStyle	=	borderStyle();
+
+string $overrideFilePath;
+vector $default_bgc = <<0.1647058824, 0.1647058824, 0.1647058824>>;
+vector $greenVec	= amMenuColor( "green" );
+vector $orangeVec	= amMenuColor( "orange" );
+
+
+
+int $w1 = 60;
+int $w2 = 80;
+int $w3 = $w1;
+int $importMode;
+int $overridePath;
+string $sceneType = "facial";
+string $filePath;
+
+$gAmFiles_UI = `window -rtf 1 -s 1 -menuBar 1 -mnb 0 -mxb 0 $windowName`;
+	 
+string $path, $extention;
+frameLayout -label "amFileMainLayout"  -lv 0 -cll 0 -cl 0 -borderStyle $borderStyle "amFileMainLayout";
+	columnLayout -adj 1;
+		rowColumnLayout -nc 2;
+			////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			frameLayout -label "SceneType"  -lv 1 -cll 0 -cl 0 -borderStyle $borderStyle;
+				rowColumnLayout -nc 2;
+					string $sceneTypeRadioCollection = `radioButtonGrp
+						-cw1 20
+						-numberOfRadioButtons 2 
+						-labelArray2 "Mod" "Facial"
+						-sl 2
+						-an1 "Will import the mod file"
+						-an2 "Will import the facial file"
+						-on1 ("$sceneType = \"mod\"")
+						-on2 ("$sceneType = \"facial\"")
+						-cc ("$filePath = amGetSceneTypeFilePath($sceneType); textField	-e -text $filePath $defaultFilePathTextField; amUpdateFilePathTextFieldColor( $defaultFilePathTextField );")
+					`;
+				setParent ..;
+			setParent ..;
+			//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+			////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			frameLayout -label "Import Mode"  -lv 1 -cll 0 -cl 0 -borderStyle $borderStyle;
+				rowColumnLayout -nc 2;
+					string $importModeRadioCollection = `radioButtonGrp
+						-ed 0
+						-cw1 20
+						-numberOfRadioButtons 3 
+						-labelArray3 "None" "Import" "Reference"
+						-sl 2
+						-an2 "Will import the facial file directly into the current scene"
+						-an3 "Will import the facial file as a reference in the current scene"
+						-on1 ("$importMode = 0")
+						-on2 ("$importMode = 1")
+						-on3 ("$importMode = 2")
+					`;
+				setParent ..;
+			setParent ..;
+			//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+		setParent ..;
+
+
+		////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		frameLayout -label "Import Pipe File"  -lv 1 -cll 1 -cl 1 -borderStyle $borderStyle;
+			columnLayout -adj 1;
+				text -align "left" -l "Default File Path";
+				$filePath = amGetSceneTypeFilePath($sceneType);
+				string $defaultFilePathTextField  = `textField	-text $filePath	-ed 0	-w 650 "default_facial_file_path"`;	// Create Text Field
+				amUpdateFilePathTextFieldColor( $defaultFilePathTextField );			// Update TextField
+
+				text -l "";
+
+				string $overrideCheckBox = `checkBox 
+				-l "Override File Path (if you want to use a different path than Default File Path)" 
+				-v $overridePath
+				-onc ("textField -e -en 1 -ed 1 -bgc ($default_bgc.r) ($default_bgc.g) ($default_bgc.b) $overrideFilePathTextField; amUpdateFilePathTextFieldColor($overrideFilePathTextField); textField -e -en 0 -ed 0 $defaultFilePathTextField;") 
+				-ofc ("textField -e -en 0 -ed 0 $overrideFilePathTextField; textField -e -en 1 -ed 1 -bgc ($default_bgc.r) ($default_bgc.g) ($default_bgc.b) $defaultFilePathTextField; amUpdateFilePathTextFieldColor($defaultFilePathTextField);") 
+				-cc ("$overridePath=`checkBox -q -v $overrideCheckBox`;")
+				"override_checkBox"
+				`;
+				string $overrideFilePathTextField  = `textField	-text $overrideFilePath -en $overridePath	-ed $overridePath	-w 650 -cc ("$overrideFilePath = `textField -q -text $overrideFilePathTextField`; amUpdateFilePathTextFieldColor($overrideFilePathTextField);") "override_facial_file_path"`;		// Create Text Field
+				amUpdateFilePathTextFieldColor( $overrideFilePathTextField );	// Update TextField
+
+
+
+				print ("$importModeRadioCollection: "+`radioButtonGrp -q -da3 $importModeRadioCollection`);
+
+				button  -label "Import File"	-bgc ($greenVec.r)	($greenVec.g)	($greenVec.b)	-command  ("amSrc(amPath()+\"amFilePipeImport.mel\");	amFilePipeImportOptions($sceneType, $importMode, $overrideCheckBox, $defaultFilePathTextField, $overrideFilePathTextField);") -ann ("Import facial file");
+				button  -label "Remove File"	-bgc ($orangeVec.r)	($orangeVec.g)	($orangeVec.b)	-command  ("amSrc(amPath()+\"amFilePipeImport.mel\");	amFilePipeRemove($sceneType);") -ann ("Remove facial file");
+
+			setParent ..;
+		setParent ..;
+		//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+		////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		frameLayout -label "Import All Items From Folder"  -lv 1 -cll 1 -cl 1 -borderStyle $borderStyle;
+			columnLayout -adj 1;
+				string $folderPathField		= `textFieldGrp -label "Folder Path"		-text $path			-ed 1 -cw 1 $w1 -pht "Please enter a folder path..."`;
+				string $extentionField	= `textFieldGrp -label "Items Extention"	-text $extention	-ed 1 -cw 1 $w1 -pht "Please enter a file extention..."`;
+				button  -label "amFolderImport"	-bgc ($greenVec.r)	($greenVec.g)	($greenVec.b)	-command  ("$path = `textFieldGrp -q -text $folderPathField`; $extention = `textFieldGrp -q -text $extentionField`; amFolderImport($path,$extention);");
+			setParent ..;
+		setParent ..;
+		//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	setParent ..;
+setParent ..;
+
+showWindow $gAmFiles_UI;

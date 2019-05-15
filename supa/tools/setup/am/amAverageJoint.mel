@@ -1,0 +1,334 @@
+// Auto Average
+
+// by Simon REYNAUD
+// version: 09/05/2016
+
+// Create an average system for shoulders, elbows, knees, etc...
+// tooltip: first select the joint to average and then a reference objet to average with
+
+
+//-------------------------------------------
+// Include external script...
+;
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+// External scripts loaded
+//-----------------------------------------
+
+global proc string amAverageJoint(string $mainJoint, string $refJoint)
+{
+	
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amAverageJoint");
+	
+	// print inputs
+	if($debug) print (amIndent(1)+"$mainJoint: "+$mainJoint+"\n");
+	if($debug) print (amIndent(1)+"$refJoint: "+$refJoint+"\n");
+
+	if($debug) print (amIndent(1)+"Getting $masterAxisVec from $mainJoint...\n");
+	vector $masterAxisVec = getAxis($mainJoint);
+	int $reparent = 0;
+	if(validAxis( $masterAxisVec ) == 0 )
+	{
+		if($debug) print (amIndent(2)+"Getting $mainJointParent...\n");
+		string $mainJointParent = amGetParent($mainJoint);
+		string $mainJoint_duplicates[] = `duplicate -po $mainJoint -n ($mainJoint + "_duplicate")`;
+		string $mainJoint_duplicate = $mainJoint_duplicates[0];
+		if($debug) print (amIndent(2)+"$mainJointParent: "+$mainJointParent+"\n");
+		parent $mainJoint_duplicate $refJoint;
+		$masterAxisVec = getAxis($mainJoint_duplicate);
+		if($debug) print (amIndent(1)+"$masterAxisVec: "+$masterAxisVec+"\n");
+		delete $mainJoint_duplicate;
+	}
+
+	if(validAxis( $masterAxisVec ) == 0 ) error("$masterAxisVec is not valid: ("+$masterAxisVec+")");
+	if($debug) print (amIndent(1)+"$masterAxisVec: "+$masterAxisVec+"\n");
+
+	float $sign = vectorMask($masterAxisVec, $masterAxisVec);				// sign to use for revere purpose later
+	if($debug) print (amIndent(1)+"$sign: "+$sign+"\n");
+	
+	// Variables
+	string $axes[] = amAxes();
+	string $majAxes[] = amMajAxes();
+
+	string $baseName = getBaseName($mainJoint, "");
+
+	// joints name
+	string $baseJnt 			= ($baseName+"_avg_base_jnt");
+	string $centerJnt 			= ($baseName+"_avg_center_skin");
+	// group name
+	string $skinGrp 			= ($baseName+"_avg_skin_grp");
+	// nodes name
+	string $md 					= ($baseName+"_avg_md");
+
+	float $radius = 1.0;
+	/////////////////////////////////////////////// Create baseJnt
+	if(`nodeType $mainJoint` == "joint"){									// if $mainJoint is a joint
+		string $baseJnts[] = `duplicate -po -n $baseJnt $mainJoint`;			// duplicate $mainJoint
+		$baseJnt = $baseJnts[0];												// declare this duplicate as $baseJnt
+		$radius = `getAttr ($baseJnt+".radius")`;
+	}
+	else{
+		error("$mainJoint("+$mainJoint+") is not detected as a joint");
+		$baseJnt = `joint -p 0 0 0 -n $baseJnt`;
+		parent -r $baseJnt $mainJoint;
+	}
+
+	amHideObject($baseJnt);														// add $baseJnt to the amRigHide_set
+
+	if($debug) print ("\n"+amIndent(2)+"Created $baseJnt: ("+$baseJnt+")");
+
+	// Folding everything in a new $skinGrp
+	$skinGrp = `group -em -n $skinGrp`;									// Create $skinGrp
+	parent -r $skinGrp $mainJoint;
+	parent -w $skinGrp;
+	select -cl;
+	parentConstraint 	$baseJnt $skinGrp;
+	scaleConstraint 	$baseJnt $skinGrp;
+	parentUnique($skinGrp, setupGrp());
+
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Adding Attributes to control average factor (default 0.5)
+	string $attributesHolder = $skinGrp;
+	string $axesEnumList = stringArrayToString($majAxes, ":");
+
+	float $posMinT 	= $radius;
+	float $posMaxT 	= 0;
+	float $negMinT 	= $radius*-1;
+	float $negMaxT 	= 0;
+	float $posOff 	= $radius;
+	float $negOff 	= $radius*-1;
+
+	if($debug) print ("\n"+amIndent(2)+"Adding Attributes on $attributesHolder ("+$attributesHolder+")");
+
+	addAtSeparator($attributesHolder, "offset_settings");																	// Separator for Offset Settings
+	string $rotOffsetAttrs[] 			= addAtVector($attributesHolder, "rotationOffset","","rotationOffsetX rotationOffsetY rotationOffsetZ", "0.0");
+	string $rotOffsetAttr 				= ($attributesHolder+"."+`addAttr -q -p $rotOffsetAttrs[0]`);
+	string $positiveOffsetAttr 			= addAtDouble($attributesHolder, "positiveOffset","", $posOff);
+	string $negativeOffsetAttr 			= addAtDouble($attributesHolder, "negativeOffset","", $negOff);
+
+	addAtSeparator($attributesHolder, "rotation_settings");																// Separator for Rotation Settings
+	string $masterRotateAxisAttr 		= addAtEnum($attributesHolder, ("masterRotateAxis"), "", $axesEnumList, "Y");       	// add an enum attribute to size frame to set joints display mode (normal, template, reference or none)    
+	string $factorAttrs[] 				= addAtVector($attributesHolder, "rotationFactor","","rotationFactorX rotationFactorY rotationFactorZ", "0.5");
+	setAttr $factorAttrs[1] 0.5;
+	string $factorAttr 					= ($attributesHolder+"."+`addAttr -q -p $factorAttrs[0]`);
+	string $posMinRAttr 				= addAtDouble($attributesHolder, "posMinRotate","", -45);
+	string $posMaxRAttr 				= addAtDouble($attributesHolder, "posMaxRotate","", 0);
+	string $negMinRAttr 				= addAtDouble($attributesHolder, "negMinRotate","", -45);
+	string $negMaxRAttr 				= addAtDouble($attributesHolder, "negMaxRotate","", 0);
+
+	addAtSeparator($attributesHolder, "translate_settings");																// Separator for Translate Settings
+	string $translateAxisAttr 			= addAtEnum($attributesHolder, ("translateAxis"), "", $axesEnumList, "Z");       		// add an enum attribute to size frame to set joints display mode (normal, template, reference or none)
+	//string $posMinTAttr 				= addAtDouble($attributesHolder, "posMinTranslate","", 0);
+	string $positiveMinTranslateAttr 	= addAtDouble($attributesHolder, "positiveMinTranslate","", $posMinT);
+	string $positiveMaxTranslateAttr 	= addAtDouble($attributesHolder, "positiveMaxTranslate","", $posMaxT);
+	//string $negMinTAttr 				 addAtDouble($attributesHolder, "negMinTranslate","", 0);
+	string $negativeMinTranslateAttr 	= addAtDouble($attributesHolder, "negativeMinTranslate","", $negMinT);
+	string $negativeMaxTranslateAttr 	= addAtDouble($attributesHolder, "negativeMaxTranslate","", $negMaxT);
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+	/////////////////////////////////////////////// Create centerJnt
+	string $centerJnts[] = `duplicate -po -n $centerJnt $baseJnt`;
+	$centerJnt = $centerJnts[0];
+	if($debug) print ("\n"+amIndent(2)+"Created $centerJnt: ("+$centerJnt+")");
+	parent $centerJnt $skinGrp;
+
+	/////////////////////////////////////////////// Create centerOffsetJnt
+	select -cl;
+	string $centerOffsetJnts[] = `duplicate -n ($baseName+"_avg_center_offset_jnt") $centerJnt`;
+	string $centerOffsetJnt = $centerOffsetJnts[0];
+	if($debug) print ("\n"+amIndent(2)+"Created $centerOffsetJnt: "+$centerOffsetJnt);
+	
+
+	connectAttr -f $rotOffsetAttr ($centerOffsetJnt+".rotate"); 							// Connect offset orient
+
+	// Creating multiplyDivide node
+	$md = `createNode  multiplyDivide -n $md`;
+	connectAttr -f ($mainJoint+".rotate") ($md+".input1");
+	connectAttr -f $factorAttr ($md+".input2");
+	connectAttr -f ($md+".output") ($baseJnt+".rotate");
+
+	
+
+	/////////////////////////////////////////////// Starting direction factorisations
+	string $directions[] 	= {"positive","negative"};
+	string $limits[] 		= {"min","max"};
+	
+	string $offsetAttrs[] 			= { $positiveOffsetAttr, $negativeOffsetAttr };
+	string $minTranslateAttrs[] 	= { $positiveMinTranslateAttr, $negativeMinTranslateAttr };
+	string $maxTranslateAttrs[] 	= { $positiveMaxTranslateAttr, $negativeMaxTranslateAttr };
+
+	if($debug) amPrint(2, "$offsetAttrs", $offsetAttrs);
+
+	string $offsetJnts[], $skinJnts[], $setRanges[];
+
+	string $offsetSignMults[], $minTranslateSignMults[], $maxTranslateSignMults[];
+	for($n=0;$n<`size $directions`; $n++)
+	{
+		
+		string $direction 		= $directions[$n];
+		if($debug) print("\n"+amIndent(3)+"$direction ("+$direction+")");
+
+		string $offsetAttr 		= $offsetAttrs[$n];
+		if($debug) print("\n"+amIndent(3)+"$offsetAttr ("+$offsetAttr+")");
+
+		string $minTranslateAttr 	= $minTranslateAttrs[$n];
+		if($debug) print("\n"+amIndent(3)+"$minTranslateAttr ("+$minTranslateAttr+")");
+
+		string $maxTranslateAttr 	= $maxTranslateAttrs[$n];
+		if($debug) print("\n"+amIndent(3)+"$maxTranslateAttr ("+$maxTranslateAttr+")");
+
+		select -cl;
+		string $offsetDuplicates[] = `duplicate -n ($baseName+"_avg_"+$direction+"_jnt") $centerJnt`;							// Duplicate $centerJnt to create offset joint
+		string $offsetJnt = $offsetDuplicates[0];
+		if($debug) print ("\n"+amIndent(3)+"Created $offsetJnt: ("+$offsetJnt+")");
+		setAttr ($offsetJnt+ ".radius") (.25*$radius);
+
+		parent $offsetJnt 	$centerOffsetJnt;
+		$offsetJnts[`size $offsetJnts`] = $offsetJnt;
+
+
+
+		string $skinDuplicates[] = `duplicate -n ($baseName+"_avg_"+$direction+"_skin") $centerJnt`;							// Duplicate $centerJnt to create skin joint
+		string $skinJnt = $skinDuplicates[0];
+		if($debug) print ("\n"+amIndent(3)+"Created $skinJnt: ("+$skinJnt+")");
+		$skinJnts[`size $skinJnts`] = $skinJnt;
+		setAttr ($skinJnt+ ".radius") (.5*$radius);
+		parent $skinJnt 	$offsetJnt;
+
+
+		string $offsetSignMult = `createNode multDoubleLinear -n ($baseName+"_"+$direction+"_offset_sign_mult")`;				// Create a mult node to reverse offset value between left and right side
+		if($debug) print("\n"+amIndent(3)+"Connecting ("+$offsetAttr+") ---> ("+$offsetSignMult+".input1)");
+		connectAttr -f $offsetAttr ($offsetSignMult+".input1");
+		setAttr ($offsetSignMult+".input2") $sign;
+		$offsetSignMults[`size $offsetSignMults`] = $offsetSignMult;
+
+		string $minTranslateSignMult, $maxTranslateSignMult;
+		for($limit in $limits)
+		{
+			string $translateSignMult = `createNode multDoubleLinear -n ($baseName+"_"+$direction+"_"+$limit+"Translate_sign_mult")`;			// Create a mult node to reverse translate value between left and right side
+			setAttr ($translateSignMult+".input2") $sign;
+			
+
+			string $translateAttr;	
+			if($limit == "min")
+			{
+				$translateAttr = $minTranslateAttr;
+				$minTranslateSignMult = $translateSignMult;
+			}		
+			else if($limit == "max")
+			{
+				$translateAttr = $maxTranslateAttr;
+				$maxTranslateSignMult = $translateSignMult;
+			}
+			if($debug) print("\n"+amIndent(3)+"Connecting ("+$translateAttr+") ---> ("+$translateSignMult+".input1)");
+			connectAttr -f $translateAttr ($translateSignMult+".input1");
+		}
+		$minTranslateSignMults[`size $minTranslateSignMults`] = $minTranslateSignMult;
+		$maxTranslateSignMults[`size $maxTranslateSignMults`] = $maxTranslateSignMult;
+
+
+		//string $maxTranslateSignMult = `createNode multDoubleLinear -n ($baseName+"_"+$direction+"_translate_sign_mult")`;			// Create a mult node to reverse translate value between left and right side
+		//if($debug) print("\n"+amIndent(3)+"Connecting ("+$translateAttr+") ---> ("+$maxTranslateSignMult+".input1)");
+		//connectAttr -f $translateAttr ($maxTranslateSignMult+".input1");
+		//setAttr ($maxTranslateSignMult+".input2") $sign;
+		//$maxTranslateSignMults[`size $maxTranslateSignMults`] = $maxTranslateSignMult;
+
+
+		// Creating setRange nodes
+		string $setRange = `createNode setRange -n ($baseName+"_"+$direction+"_setRange#")`;												// create a setRange node to get a new ergonomic range of  [0:10] to match the constraint weight's [0:1] range
+		connectAttr -f   ($mainJoint+".r") ($setRange+".value");																			// connect setRange input
+		
+		connectAttr -f   ($minTranslateSignMult+".output") ($setRange+".minX");
+		connectAttr -f   ($minTranslateSignMult+".output") ($setRange+".minY");
+		connectAttr -f   ($minTranslateSignMult+".output") ($setRange+".minZ");
+
+		connectAttr -f   ($maxTranslateSignMult+".output") ($setRange+".maxX");
+		connectAttr -f   ($maxTranslateSignMult+".output") ($setRange+".maxY");
+		connectAttr -f   ($maxTranslateSignMult+".output") ($setRange+".maxZ");
+
+		connectAttr -f   $posMinRAttr ($setRange+".oldMinX");
+		connectAttr -f   $posMinRAttr ($setRange+".oldMinY");
+		connectAttr -f   $posMinRAttr ($setRange+".oldMinZ");
+
+		connectAttr -f   $posMaxRAttr ($setRange+".oldMaxX");
+		connectAttr -f   $posMaxRAttr ($setRange+".oldMaxY");
+		connectAttr -f   $posMaxRAttr ($setRange+".oldMaxZ");
+		$setRanges[`size $setRanges`] = $setRange;
+
+
+	}
+	parent $centerOffsetJnt 	$centerJnt;
+
+
+	for($i=0;$i<`size $axes`; $i++){																			// for each axis
+		string $axis = $axes[$i];
+		string $majAxis = $majAxes[$i];
+
+		string $masterRotateAxisCnds[];
+		$masterRotateAxisCnds[$i] 	= `createNode condition -n ($baseName+"_rotate"+$majAxis+"_cnd")`;							// Create a Condition Node
+		connectAttr -f $masterRotateAxisAttr ($masterRotateAxisCnds[$i]+".firstTerm");												// set second term equal to current axis index
+		setAttr ($masterRotateAxisCnds[$i]+".secondTerm") $i;																		// set second term equal to current axis index
+		setAttr ($masterRotateAxisCnds[$i]+".operation") 0;																			// Set Operation mode to Equal
+		
+		connectAttr -f ($mainJoint+".r"+$axis) ($masterRotateAxisCnds[$i]+".colorIfTrueR");
+		connectAttr -f ($mainJoint+".r"+$axis) ($masterRotateAxisCnds[$i]+".colorIfTrueG");
+		connectAttr -f ($mainJoint+".r"+$axis) ($masterRotateAxisCnds[$i]+".colorIfTrueB");
+
+		string $offsetAxisCnd 	= `createNode condition -n ($baseName+"_offset"+$majAxis+"_cnd")`;									// Create a Condition Node
+		connectAttr -f $translateAxisAttr ($offsetAxisCnd+".firstTerm");
+		setAttr ($offsetAxisCnd+".secondTerm") $i;																					// set second term equal to current axis index
+		setAttr ($offsetAxisCnd+".operation") 0;																					// Set Operation mode to Equal
+		setAttr ($offsetAxisCnd+".colorIfFalse") 0 0 0;																				// Set Color if False
+
+		string $translateAxisCnd 	= `createNode condition -n ($baseName+"_translate"+$majAxis+"_cnd")`;									// Create a Condition Node
+		connectAttr -f $translateAxisAttr ($translateAxisCnd+".firstTerm");
+		setAttr ($translateAxisCnd+".secondTerm") $i;																					// set second term equal to current axis index
+		setAttr ($translateAxisCnd+".operation") 0;																					// Set Operation mode to Equal
+		setAttr ($translateAxisCnd+".colorIfFalse") 0 0 0;																				// Set Color if False
+		
+		if($i){
+			connectAttr -f ($masterRotateAxisCnds[$i-1]+".outColor") ($masterRotateAxisCnds[$i]+".colorIfFalse");
+			if($i==2){
+				for($setRange in $setRanges){
+					connectAttr -f ($masterRotateAxisCnds[$i]+".outColor") ($setRange+".value");
+				}
+			}
+		}
+		else setAttr ($masterRotateAxisCnds[$i]+".colorIfFalse") 0 0 0;																	// Set Color if False only for first condition node
+
+		
+
+		string $colorChannels[] = {"R","G"};
+		for($n=0;$n<`size $offsetJnts`; $n++)
+		{
+			string $direction 				= $directions[$n];
+			string $colorChannel 			= $colorChannels[$n];
+			string $offsetJnt 				= $offsetJnts[$n];
+			string $skinJnt 				= $skinJnts[$n];
+			string $offsetSignMult 			= $offsetSignMults[$n];
+			string $maxTranslateSignMult 	= $maxTranslateSignMults[$n];
+			string $minTranslateSignMult 	= $minTranslateSignMults[$n];
+			string $setRange 				= $setRanges[$n];
+
+			if($debug) print("\n"+amIndent(4)+"Connecting ("+$offsetSignMult+".output) ---> ("+$offsetAxisCnd+".colorIfTrue"+$colorChannel+")");
+			connectAttr -f ($offsetSignMult+".output") ($offsetAxisCnd+".colorIfTrue"+$colorChannel);												// connect setRange output to cnd colorIfTrue
+			if($debug) print("\n"+amIndent(4)+"Connecting ("+$offsetAxisCnd+".outColor"+$colorChannel+") ---> ("+$offsetJnt+".t"+$axis+")");
+			connectAttr -f ($offsetAxisCnd+".outColor"+$colorChannel) ($offsetJnt+".t"+$axis);
+
+			if($debug) print("\n"+amIndent(4)+"Connecting ("+$maxTranslateSignMult+".output) ---> ("+$translateAxisCnd+".colorIfTrue"+$colorChannel+")");
+			//connectAttr -f ($maxTranslateSignMult+".output") ($translateAxisCnd+".colorIfTrue"+$colorChannel);												// connect setRange output to cnd colorIfTrue
+			connectAttr -f ($setRange+".outValue"+$majAxis) ($translateAxisCnd+".colorIfTrue"+$colorChannel);												// connect setRange output to cnd colorIfTrue
+
+			if($debug) print("\n"+amIndent(4)+"Connecting ("+$translateAxisCnd+".outColor"+$colorChannel+") ---> ("+$skinJnt+".t"+$axis+")");
+			connectAttr -f ($translateAxisCnd+".outColor"+$colorChannel) ($skinJnt+".t"+$axis);
+		}
+	}
+
+	if($debug) amPrintEnd("amAverageJoint");
+	return $centerJnt;
+}

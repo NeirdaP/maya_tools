@@ -1,0 +1,208 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amShapes_lib.mel");
+// Scripts
+amSrc(amPath()+"amAddCircleShapeOnTransform.mel");
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string skipList(vector $axis)
+{
+    string $skipX, $skipY, $skipZ;
+    if($axis.x==0){
+        $skipX = " -skip x ";
+    }
+    if($axis.y==0){
+        $skipY = " -skip y ";
+    }
+    if($axis.z==0){
+        $skipZ = " -skip z ";
+    }
+    string $outSkip = ($skipX + $skipY + $skipZ);
+    return $outSkip;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amGuidedJnt(string $parent, string $referenceGuide, string $aim[], string $up[], int $singleAxis)
+{
+    int $debug = amDebug();                                                             // debug variable
+    
+    if($debug) amPrintTitle("amGuidedJnt");
+    if($debug) print(amIndent(1)+"$aim: "+arrayAsList($aim)+"\n");
+    if($debug) print(amIndent(1)+"$up: "+arrayAsList($up)+"\n");
+    
+    int $expectedAmount = 6;            // value to update if the function amLimbAttrs() returns a different amount of informations
+
+    string $limbAttrs[] = amLimbAttrs();
+    int $attrsAmount = `size $limbAttrs`;
+    if($attrsAmount != $expectedAmount) error("Expected $attrsAmount amount should be 6 instead of actual: ("+$attrsAmount+")");
+
+
+    string $limbAttrValues[];
+    for( $attr in $limbAttrs )
+    {
+        if($debug) print(amIndent(2)+"$attr: ("+$attr+")\n");
+
+        string $fullNameAttr = ($referenceGuide+"."+$attr);
+        if($debug) print(amIndent(2)+"$fullNameAttr: ("+$fullNameAttr+")\n");
+
+        if(`objExists $fullNameAttr` == 0 ) error("$fullNameAttr ("+$fullNameAttr+") doesn't exist");
+        string $limbAttrValue = `getAttr $fullNameAttr`;
+        if($debug) print(amIndent(2)+"$limbAttrValue: ("+$limbAttrValue+")\n");
+
+        $limbAttrValues[`size $limbAttrValues`] = $limbAttrValue;
+    }
+
+    int $valuesAmount = `size $limbAttrValues`;
+    if($valuesAmount != $expectedAmount) error("Expected $limbAttrValues amount should be 6 instead of actual: ("+$valuesAmount+")");
+    string $limbSide                = $limbAttrValues[0];
+    string $limbName                = $limbAttrValues[1];
+    string $limbNumber              = $limbAttrValues[2];
+    string $segmentNumber           = $limbAttrValues[3];
+    string $limbNumberInheritance   = $limbAttrValues[4];           // useless here
+    string $inheritedLimbNumber     = $limbAttrValues[5];
+
+    string $segmentNumberName;
+    if($segmentNumber!="")  $segmentNumberName = ("_"+$segmentNumber);
+
+    string $baseName    = amComputeName( $limbSide, $limbName, $inheritedLimbNumber, $limbNumber, $segmentNumber);    // getting baseName
+    string $jointName   = ($baseName+"_jnt");                                                                       // adding jnt suffix
+    string $circleName  = ($baseName+"_crv");                                                                       // adding crv suffix
+
+    
+    if($parent == $jointName )              // if given $parent is named like $jointName 
+    {
+        string $clone = $parent;            // $parent becomes a $clone
+        $parent = amGetParent($clone);      // $parent will now be the actual parent of the $clone
+        delete $clone;                      // delete clone
+    }
+
+    if($debug) print (amIndent(1)+"Looking for $parent ("+$parent+")...\n");
+
+    if(`objExists $parent`)                         // if parent exists
+    {                                
+        if($debug) print (amIndent(1)+"Selecting: $parent ("+$parent+")\n");             // if debug mode, display the name of the parent to be selected
+        select -r $parent;                                                                  // Select (replace) the parent before creating joint (so that the new created joint gets automatically parented to it)
+    }
+    else
+    {                                                                               // if parent doesn't exist
+        warning("Parent ("+$parent+") doesn't exist!");                                  // Display a Warning
+        select -cl;                                                                         // Clear Selection before creating joint
+    }
+    
+    if($debug) print(amIndent(1)+"Create a joint named "+$jointName+"...\n");
+    string $joint           = `joint -p 0 0 0  -rad 1.0 -n $jointName`;                       // Create joint
+
+
+    if($debug) print(amIndent(1)+"Result: ("+$joint+")\n");
+
+    setAttr ($joint+".preferredAngle") 0 0 1;                                           // setting preferred angle to Z
+    jOrient({$joint});                                      // display $joint's jointOrient attributes
+    showAxis($joint);                                       // display $joint's localRotationAxes
+    
+    string $referenceGuideRadiusAttr    = ($referenceGuide+".radius");
+    float $animRatio = 1.5;
+    float $referenceGuideRadius        = (`getAttr $referenceGuideRadiusAttr`)*$animRatio;
+    string $color = `getAttr ($referenceGuide+".amColor")`;
+    setColor($joint, $color);                               // set joint's color
+
+
+    string $animRadiusAttr = amAddCircleShapeOnTransform( $joint, $circleName);
+
+    
+
+    if(`objExists $animRadiusAttr`)
+    {
+        amTransfertAttrs($referenceGuide, $joint, {"animRadius"});
+        connectAttr -f $animRadiusAttr ($joint+".radius");                                                          // if $referenceGuide has an animRadiusAttr attribute Connect it to new joint's radius        
+    }
+    string $guideAnimRadiusAttr = ($referenceGuide+".animRadius");
+
+    if($debug) print(amIndent(1)+"Setting $guideAnimRadiusAttr ("+$guideAnimRadiusAttr+") to value $referenceGuideRadius ("+$referenceGuideRadius+")...");
+    setAttr $guideAnimRadiusAttr $referenceGuideRadius;
+
+    
+    string $jntNameAttr = ($referenceGuide+".jntName");
+
+    if(`objExists $jntNameAttr`)    setAttr -type "string" $jntNameAttr $joint;                 // if string attribute "jntName" already exists on guide, set it to hold the associated "$joint" name
+    else                            addAtString($referenceGuide, "jntName", $joint);            // else, add the string attribute and set $joint name as default value for it
+    
+
+    if($debug) print(amIndent(1)+"Transfering $limbAttrs from $referenceGuide ("+$referenceGuide+") to $joint ("+$joint+")...");
+    if($debug) amPrint(1, "$limbAttrs", $limbAttrs);
+    amTransfertAttrs($joint, $referenceGuide, $limbAttrs);                  // transfert $referenceGuide's limb Attributes to $joint
+
+
+    pointConstraint $referenceGuide $joint;                                                  // create pointConstraint
+
+    vector $aimAxisVec = stringToVector($aim[1]);
+    string $upMaster, $tmpNull;
+
+    if(`objExists $up[0]`)      $upMaster = $up[0];
+    else
+    {
+        // create tmp up object
+        $tmpNull = `group -em -n "tmpUp_null"`;
+        parent -r $tmpNull $referenceGuide;
+        move -r (10*($aimAxisVec.x)) (10*($aimAxisVec.y)) (10*($aimAxisVec.z))  $tmpNull;
+        $upMaster = $tmpNull;
+    }
+
+    vector $upAxisVec = stringToVector($up[1]);                                         // getting upAxis from inputs
+    vector $foldAxis  = << 1,1,1 >>;
+    $foldAxis = vectorMult($foldAxis, revertMask($aimAxisVec) );
+    $foldAxis = vectorMult($foldAxis, revertMask($upAxisVec) );
+    
+
+    if( `objExists $aim[0]` )                                                        // if $aimMaster exists
+    {                                                       
+        string $aimMaster = $aim[0];                                                        // getting $aimMaster from inputs
+        if($debug) print(amIndent(2)+"$aimMaster found: ("+$aimMaster+").\n");
+        if($debug) print(amIndent(2)+"Applying aimConstraint...\n");
+        
+        string $skip;
+        if($singleAxis)
+        {
+            if($debug) print("\n"+amIndent(3)+"$singleAxis detected.\nEvaluating skipList from $foldAxis"+floatArrayAsList($foldAxis)+"...\n");
+            $skip = skipList($foldAxis);
+            if($debug) print(amIndent(3)+"$skip list is now: ("+$skip+")\n");
+        }
+        if($upMaster == $aimMaster) error("$upMaster and $aimMaster are the same");
+        string $aimConstCmd = ("aimConstraint -offset 0 0 0 -weight 1 -aimVector "+floatArrayAsList($aimAxisVec)+" -upVector "+floatArrayAsList($upAxisVec)+" -worldUpType \"object\" -worldUpObject "+$upMaster+" "+$skip+" "+$aimMaster+" "+$joint);
+
+        if($debug)  evalEcho($aimConstCmd);                         // create aimConstraint
+        else        eval($aimConstCmd);                             // create aimConstraint      
+    }
+    else
+    {
+        if($debug) print(amIndent(2)+"No $aimMaster found.\n"+amIndent(2)+"Resetting and Freezing Rotations...\n");
+
+        string $attrs[] = {"r", "jo"};
+        for($attr in $attrs)
+        {
+            string $fullNameAttr = ($joint+".r");
+            if($debug) print(amIndent(2)+"Resetting "+$fullNameAttr+"...");
+            setAttr $fullNameAttr 0 0 0;
+            float $values[] = `getAttr $fullNameAttr`;
+            if($debug) print(amIndent(2)+$fullNameAttr+" set to: "+floatArrayAsList($values)+"\n");
+
+            if($attr == "r")
+            {
+                makeIdentity -apply true -t 0 -r 1 -s 0 -n 0 $joint;
+                if($debug) print(amIndent(2)+"Frozen "+$joint+"'s rotations\n");
+            }
+        }
+    }
+
+    if(`objExists $tmpNull`) delete $tmpNull;
+
+    if($debug) amPrintEnd("amGuidedJnt");
+    
+    return $joint;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

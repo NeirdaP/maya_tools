@@ -1,0 +1,852 @@
+/*
+ Copyright (C) 2009/2010 SUPAMONKS STUDIO
+
+ The information in this file is provided for the exclusive use of the
+ licensees of Trocadero Studio.  Such users have the right to use, modify,
+ and incorporate this code into other products for purposes authorized
+ by the Trocadero Studio license agreement, without fee.
+
+
+-----------------------------------------------------------------//
+-----------------------------------------------------------------//
+	SCRIPT:	"renameShader_V02.mel"
+	AUTHOR:	LE THANH LAM
+			E_Mail : LAM@SUPAMONKS.COM
+			SiteWeb : WWW.SUPAMONKS.COM
+	DATE:		17/05/2011
+
+	DESCRIPTION:	renameShader_V02();
+	
+	TO LAUNCH PROCEDURE: renameShader_V02();
+	
+	-VERSION 1: 
+	-----------
+	-
+	
+
+-----------------------------------------------------------------//
+-----------------------------------------------------------------//
+*/
+
+//renameShader_V02();
+
+global proc renameShader_V02()
+{
+
+
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renameShader_V02;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            global string $delete_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	
+ 		
+global string $renamShader_path;
+$renamShader_path = "T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/TEXTURE_SHADING/renameShader.bdd";
+
+    if (`window -exists renameShader_V02`) deleteUI renameShader_V02;
+	$renameShader_V02 =`window -menuBar true -title "renameShader_V02" -rtf true renameShader_V02` ;
+	
+	 		           
+    columnLayout -adjustableColumn true;
+        string $form = `formLayout -numberOfDivisions 100`;
+
+	//creation des elements de cet onglet:
+		//
+		string $name_textFieldGrp = `textFieldGrp -label "Name :" -tx "" -cw 1 50 -cw 2 250`;
+		string $rename_button = `button -label "rename" -c "renameShader_PROC()" -w 100 `;
+		string $close_button = `button -label "close" -c " if (`window -exists renameShader_V02`) deleteUI renameShader_V02; " -w 100 `;
+
+    formLayout -edit
+    
+    	//
+    	    -attachForm	$name_textFieldGrp	"top"	10
+    	    -attachForm	$name_textFieldGrp	"left"	20
+    
+    	    -attachControl	$rename_button	"top"	5 $name_textFieldGrp 
+    	    -attachForm	    $rename_button	"left"	100 
+
+    	    -attachControl	$close_button	"top"	5 $name_textFieldGrp 
+    	    -attachControl	$close_button	"left"	10 $rename_button 
+    	       	    
+    $form;  
+	setParent ..;
+	
+    columnLayout -adj 1;
+
+        //string $frameLayout = `frameLayout -label "ADD SHADERS" -labelAlign "top" -cll 1 -cl 1 -pcc "collapseFrameLayout()" -pec "collapseFrameLayout()"`;
+        
+	string $frameLayout = `frameLayout -label "ADD SHADERS" -labelAlign "top" -cll 1 -cl 1`; 
+	
+            columnLayout -adjustableColumn true;
+                string $form02 = `formLayout -numberOfDivisions 100`;
+                
+            	//creation des elements de cet onglet:
+            		//
+            		string $type_optionMenuGrp = `optionMenuGrp -label "TYPE" -cc "loadShortName()"`;
+            		string $edit_button = `button -label "edit" -c "editShortName()" -w 40 `; 
+            		string $shortName_textFieldGrp = `textFieldGrp -label "Short Name :" -tx "" -cw 1 70 -cw 2 100 -en 0`;
+            		string $ok_button = `button -label "ok" -c "change_shortName()" -w 30 -en 0 `; 
+            		
+            		string $delete_button = `button -label "Delete" -c "deleteType()" -w 40 -en 0 `;
+            		
+            	string $separator_01 = `separator -w 100`;
+            		
+            		//string $addType_text = `text -label "Add a new Type by :"`;
+            		string $add_button = `button -label "Add New Type" -c "typing_UI()" -w 100 `;          
+
+                formLayout -edit
+                
+                	//
+                	    -attachForm	$type_optionMenuGrp	"top"	10
+                	    -attachForm	$type_optionMenuGrp	"left"	-110
+                
+                	    -attachControl	$edit_button	"top"	5 $type_optionMenuGrp 
+                	    -attachForm	    $edit_button	"left"	10 
+            
+                	    -attachControl	$shortName_textFieldGrp	"top"	5 $type_optionMenuGrp 
+                	    -attachControl	$shortName_textFieldGrp	"left"	10 $edit_button 
+            
+                	    -attachControl	$ok_button	"top"	5 $type_optionMenuGrp 
+                	    -attachControl	$ok_button	"left"	10 $shortName_textFieldGrp 
+
+                	    -attachControl	$delete_button	"top"	5 $type_optionMenuGrp 
+                	    -attachControl	$delete_button	"left"	10 $ok_button 
+                	               
+                	    -attachControl	$separator_01	"top"	5 $ok_button 
+                	    -attachForm	$separator_01	"left"	10  
+             
+                	    -attachControl	$add_button	"top"	5 $separator_01 
+                	    -attachForm	$add_button	"left"	120  
+                	       
+                $form02;  
+            	//setParent ..;
+	                         
+	showWindow $renameShader_V02 ;
+	window -e -w 400 -h 100 $renameShader_V02;
+
+
+//loadFileType("S:/99_DEV/MAYA_2012/Scripts/TOOLS/RENDER/renameShader.bdd");
+
+loadFileType($renamShader_path);
+loadType_optionMenu();
+loadShortName();
+}
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc collapseFrameLayout()
+{
+      
+     global string $renameShader_V02;
+	window -e -w 400 -h 80 $renameShader_V02;
+	print "resize";
+}
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc loadFileType(string $renameShaderBDD_path)
+{
+// string $renameShaderBDD_path = "S:/99_DEV/MAYA_2012/Scripts/TOOLS/RENDER/renameShader.bdd"
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	
+ 		
+    int $fileId=`fopen $renameShaderBDD_path "r"`;
+
+    string $nextLine = `fgetline $fileId`;
+    
+    global string $stockFileType[];
+    clear $stockFileType;
+    
+    while ( size( $nextLine ) > 1 ) 
+    {
+        //print ( $nextLine );
+        $stockFileType[size($stockFileType)] = strip( $nextLine );
+        $nextLine = `fgetline $fileId`;
+    }
+    fclose $fileId;
+        // SORT LIST ITEMS
+        $stockFileType = sort($stockFileType);
+        //print $stockFileType;
+	
+}
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc loadType_optionMenu()
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	     
+ 		
+ 		for ($stockFileType_TPS in $stockFileType)
+ 		{
+            $decomp_stockFileType_TPS = stringToStringArray($stockFileType_TPS, "|");
+            menuItem -parent ($type_optionMenuGrp + "|OptionMenu") -label $decomp_stockFileType_TPS[0];   
+        }
+		
+		
+}
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc loadShortName()
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------		
+		
+		//$typeSelected = `optionMenuGrp -q -v $type_optionMenuGrp`;
+		
+		
+		int $typeSel = `optionMenuGrp -q -sl $type_optionMenuGrp`;
+		$decomp_stockFileType = stringToStringArray($stockFileType[$typeSel-1], "|");
+		
+        textFieldGrp -e -text $decomp_stockFileType[1]  $shortName_textFieldGrp;
+
+}
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc editShortName()
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            global string $delete_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	
+		
+		
+		textFieldGrp -e -en (!`textFieldGrp -q -en $shortName_textFieldGrp`) $shortName_textFieldGrp;
+        button -e -en (!`button -q -en $ok_button`) $ok_button;
+        button -e -en (!`button -q -en $delete_button`) $delete_button;
+}
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc change_shortName()
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	
+		
+		int $typeSel_query = `optionMenuGrp -q -sl $type_optionMenuGrp`;
+		$typeItem_query = `optionMenuGrp -q -v $type_optionMenuGrp`;
+		$shortName_query = `textFieldGrp -q -text $shortName_textFieldGrp`;
+		
+        $stockFileType[$typeSel_query-1] = $typeItem_query+"|"+$shortName_query;
+        print $stockFileType;
+        
+        writeToShortNameFile($stockFileType);
+        
+	if (`window -exists typing_UI`) deleteUI typing_UI;		
+	rebuiltFrameLayout_ADD_SHADER();
+	loadType_optionMenu();
+    loadShortName();     
+}
+
+
+
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc deleteType()
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	
+	
+
+
+		
+		int $typeSel_query = `optionMenuGrp -q -sl $type_optionMenuGrp`;
+		$typeItem_query = `optionMenuGrp -q -v $type_optionMenuGrp`;
+		$shortName_query = `textFieldGrp -q -text $shortName_textFieldGrp`;
+
+    string $result =`confirmDialog -title "Confirm" -message ("You are about to delete \""+$typeItem_query+"\" type \nAre U sure ???")
+        -button "Yes" -button "No" -defaultButton "Yes"
+        -cancelButton "No" -dismissString "No"`;
+        
+        if ($result == "Yes") 
+        {
+    		stringArrayRemoveAtIndex(($typeSel_query-1), $stockFileType);
+            print $stockFileType;
+            
+            writeToShortNameFile($stockFileType);
+            
+        	if (`window -exists typing_UI`) deleteUI typing_UI;		
+        	rebuiltFrameLayout_ADD_SHADER();
+        	loadType_optionMenu();
+            loadShortName();	
+        }
+	
+	
+}
+
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc typing_UI()
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------
+ 	
+
+        $nodeSel = `ls -sl`;
+        
+        if (size($nodeSel) > 1)
+        {
+            string $result =`confirmDialog -title "Confirm" -message ("More than one Node selected, it will take the first one")
+                -button "OK"  -defaultButton "OK"
+                -cancelButton "OK" -dismissString "OK"`;
+        }
+            
+            $nodeType = `nodeType $nodeSel[0]`;
+            print "\n";
+            print $nodeType;
+            
+		
+            if (`window -exists typing_UI`) deleteUI typing_UI;
+         		    
+        	string $typing_UI=`window -title "typing_UI" -rtf true typing_UI`;	
+        	
+        	columnLayout -cal center;
+        	        $typing_shaderType_textFieldGrp = `textFieldGrp -text $nodeType -cw 1 80 -cw 2 200 -label "Shader Type : " -tx "" `;
+        		    $typing_shortName_textFieldGrp = `textFieldGrp -cw 1 80 -cw 2 200  -label "Short Name : " -tx "" `;
+        	  //setParent ..;
+        	
+        	    rowLayout -numberOfColumns 2;
+        
+        	        button -label "ADD" -c "add_typing(`textFieldGrp -q -text $typing_shaderType_textFieldGrp` , `textFieldGrp -q -text $typing_shortName_textFieldGrp`)";
+                    button -label "Close" -c "if (`window -exists typing_UI`) deleteUI typing_UI;";
+             setParent ..;
+            //setParent ..;
+            
+        	showWindow typing_UI;				
+}
+
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc add_typing(string $shaderType , string $shortName)
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            global string $delete_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	
+            global string $typeTPS;
+        //----------------------------------- 
+	    
+	    //$shaderType = "anisotropic";
+	    //$shortName = "uyi"
+	    //$stockFileType_TPS = "blendColors|blCd";
+	    
+        int  $detectsshaderType = 0;
+        int  $detect_shortName = 0; 
+
+        if (size($shaderType)>0)
+        {
+           
+            if (size($shortName)>0)
+            {
+
+        	    for ( $stockFileType_TPS in $stockFileType)
+        	    {
+        	        if (`gmatch $stockFileType_TPS ("*"+$shaderType)` == 1 || `gmatch $stockFileType_TPS ("*"+$shortName+"*")` == 1)
+        	        //if (`gmatch $stockFileType_TPS ("*"+$shaderType+"*")` == 1 || `gmatch $stockFileType_TPS ("*"+$shortName+"*")` == 1)
+                    {
+        	               
+                            if (`gmatch $stockFileType_TPS ("*"+$shaderType+"*")` == 1)
+                            {
+                                    print "\n";
+                                    print "match shaderType";
+                                    print "\n";    
+                                    $detectsshaderType = 1;            
+                            }
+                            
+                            if (`gmatch $stockFileType_TPS ("*"+$shortName+"*")` == 1)
+                            {
+                                    print "\n";
+                                    print "match shortName";
+                                    print "\n";  
+                                    $detect_shortName = 1;                    
+                            }
+                    }        
+        	    }
+
+        	    if ($detectsshaderType == 0 && $detect_shortName==0)
+        	    {
+        	        $stockFileType[size($stockFileType)] = $shaderType+"|"+$shortName;
+        	        $stockFileType = sort($stockFileType);
+        	        
+        	        $typeTPS = $shaderType;
+
+        	    print $stockFileType;
+        	    writeToShortNameFile($stockFileType);
+        	
+        	
+        	    
+            	if (`window -exists typing_UI`) deleteUI typing_UI;		
+            	rebuiltFrameLayout_ADD_SHADER();
+            	loadType_optionMenu();
+            	optionMenuGrp -e -v $typeTPS $type_optionMenuGrp;
+                loadShortName();
+                
+                print $shaderType;
+                
+        	    } else {
+        	        
+                    confirmDialog -title "Confirm" -message "\"Shader Type\" or \"Short Name already Exist\""
+                        -button "Close" -defaultButton "Close"
+                        -cancelButton "Close" -dismissString "Close";       	        
+        	    }
+
+            }    else {
+                confirmDialog -title "Confirm" -message "You have to fill \"Short Name\" "
+                    -button "Ok" -defaultButton "Ok"
+                    -cancelButton "Ok" -dismissString "Ok";                
+            }
+
+        } else {
+            
+            confirmDialog -title "Confirm" -message "You have to fill \"Shader Type\" "
+                -button "Ok" -defaultButton "Ok"
+                -cancelButton "Ok" -dismissString "Ok";
+        }
+}
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc  writeToShortNameFile(string $listShortName[])
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	
+		
+       // $path = "S:/99_DEV/MAYA_2012/Scripts/TOOLS/RENDER/renameShader.bdd";
+        $path = $renamShader_path ;
+        $fileId=`fopen $path "w"`;
+        for ($stockFileType_TPS in $stockFileType)
+        {
+            $stockFileType_TPS=(strip($stockFileType_TPS)+"\n");
+            fprint  $fileId ($stockFileType_TPS);
+        }
+        fclose $fileId;  	
+}
+
+
+
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc rebuiltFrameLayout_ADD_SHADER()
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            global string $delete_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	
+	
+
+            deleteUI $type_optionMenuGrp;
+
+            string $type_optionMenuGrp = `optionMenuGrp -parent $form02 -label "TYPE" -cc "loadShortName()"`;
+
+                formLayout -edit
+                
+                	//
+                	    -attachForm	$type_optionMenuGrp	"top"	10
+                	    -attachForm	$type_optionMenuGrp	"left"	-110
+                
+                	    -attachControl	$edit_button	"top"	5 $type_optionMenuGrp 
+                	    -attachForm	    $edit_button	"left"	10 
+            
+                	    -attachControl	$shortName_textFieldGrp	"top"	5 $type_optionMenuGrp 
+                	    -attachControl	$shortName_textFieldGrp	"left"	10 $edit_button 
+            
+                	    -attachControl	$ok_button	"top"	5 $type_optionMenuGrp 
+                	    -attachControl	$ok_button	"left"	10 $shortName_textFieldGrp 
+
+                	    -attachControl	$delete_button	"top"	5 $type_optionMenuGrp 
+                	    -attachControl	$delete_button	"left"	10 $ok_button 
+                	             
+                	    -attachControl	$separator_01	"top"	5 $ok_button 
+                	    -attachForm	$separator_01	"left"	10  
+            
+                	    -attachControl	$add_button	"top"	5 $separator_01 
+                	    -attachForm	$add_button	"left"	120  
+             
+              	       	    
+                $form02;
+                
+}  
+
+//########################################
+//		
+//		#
+//########################################
+
+global proc renameShader_PROC()
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+		    global string $renamShader_path;
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	
+		
+	$nameGrShader = `textFieldGrp -q -text $name_textFieldGrp`;
+	$shader_sel = `ls -sl`;	
+	//print $shader_sel
+	
+	// $shader_sel_TPS = $shader_sel[2]
+    for ($shader_sel_TPS in $shader_sel)
+	{
+	    string $nodeType = `nodeType $shader_sel_TPS`;
+	    // print $stockFileType
+	    //size($stockFileType)
+	    
+	    // $stockFileType_TPS = $stockFileType[56]
+	    for ( $stockFileType_TPS in $stockFileType)
+	    {
+	        $decomp_stockFileType_TPS = stringToStringArray($stockFileType_TPS, "|");
+	        
+	        if (`gmatch $decomp_stockFileType_TPS[0] ($nodeType)` == 1)
+            {
+                print ($stockFileType_TPS+"\n");
+                
+                if (size($decomp_stockFileType_TPS) == 2 )
+                {
+                    rename $shader_sel_TPS ($nameGrShader+"_"+ $decomp_stockFileType_TPS[1]) ;     
+                }
+    	    }   
+    	}
+	}	
+}
+//################################################################################################################################################################################################################################################
+//################################################################################################################################################################################################################################################
+//################################################################################################################################################################################################################################################
+//################################################################################################################################################################################################################################################
+//################################################################################################################################################################################################################################################
+//################################################################################################################################################################################################################################################
+//################################################################################################################################################################################################################################################
+
+
+
+/*
+//########################################
+//		
+//		#
+//########################################
+
+global proc ()
+{
+
+		//DECLARATION DES VARIABLES GLOBALES:
+		//-----------------------------------
+            global string $name_textFieldGrp;
+            global string $rename_button;
+            global string $close_button;
+		//-----------------------------------
+            global string $form02 	;
+            global string $type_optionMenuGrp;
+            global string $edit_button;
+            global string $shortName_textFieldGrp;
+            global string $ok_button;
+            
+            global string $separator_01;
+            global string $addType_text;
+            global string $add_button;
+            global string $selectNode_button;         
+ 		//-----------------------------------
+            global string $stockFileType[];
+ 		//-----------------------------------	
+            global string $typing_shaderType_textFieldGrp;
+            global string $typing_shortName_textFieldGrp;
+ 		//-----------------------------------	
+		
+			
+}
+
+*/
+

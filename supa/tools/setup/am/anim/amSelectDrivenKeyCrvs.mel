@@ -1,0 +1,7 @@
+amSrc(amPath()+"librairies/amAnim_lib.mel");
+
+global proc amSelectDrivenKeyCrvs()
+{
+    string $drivenKeyCrvs[] = amDrivenKeyCrvs();
+    select -r $drivenKeyCrvs;
+}

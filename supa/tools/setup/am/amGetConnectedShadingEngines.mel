@@ -1,0 +1,55 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+
+global proc string[] amGetConnectedShadingEngines(string $objectShape){
+	int $debug = 2;
+	if($debug) amPrintTitle("amGetConnectedShadingEngines");
+
+	string $shadingEngines[];
+
+	string $validShapeTypes[] = {"mesh", "nurbsSurface"};
+	string $objectType = `objectType $objectShape`;
+	if(stringArrayContains($objectType, $validShapeTypes) ){
+		if( amDetectShapeOrig( $objectShape, 7 ) == 0 )
+		{																									// if it's not a shape orig
+			if($debug) print ("\n"+amIndent(4)+"Looking for connected Shading Engines on "+$objectShape+"... ");										// print (debug)
+			string $oldOutConnections[] = `listConnections -s 0 -d 1 -p 1  -sh 1  ($objectShape+".instObjGroups.objectGroups")`; // in case of multiple face shader assignations
+			
+			if( ($debug)&&(`objExists $oldOutConnections[0]`) )
+			{
+				if($debug>1) amPrint(5, "$oldOutConnections", $oldOutConnections);
+				
+				for($oldOutConnection in $oldOutConnections)
+				{
+					string $connectionNameParts[] = stringToStringArray( $oldOutConnection, "." );
+					
+					string $nodeName;
+					if(`objExists $connectionNameParts[0]`) $nodeName = $connectionNameParts[0];
+					else error("Wrong $nodeName ("+$nodeName+")");
+
+
+					if(`objectType -i "shadingEngine" $nodeName`)
+					{
+						$shadingEngines[`size $shadingEngines`] = $nodeName;
+					}
+					else
+					{
+						if($debug) print ("\n"+amIndent(7)+"$nodeName ("+$nodeName+") is not a shadingEngine (Skipped)");
+					}
+				}
+			}
+			else print("No connection found");
+		}
+		
+		if($debug) amPrint(2, "$shadingEngines", $shadingEngines );
+
+		if($debug) amPrintEnd("amGetConnectedShadingEngines");
+		return $shadingEngines;
+	}
+	else
+	{
+		print("\n"+amIndent(2)+"$objectType: "+$objectType);
+		amPrint(2, "$validShapeTypes", $validShapeTypes );
+		error("$objectShape ("+$objectShape+") is not of a valid Shape Type");
+	}
+}

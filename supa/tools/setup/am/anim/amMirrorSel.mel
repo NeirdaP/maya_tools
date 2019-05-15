@@ -1,0 +1,10 @@
+global proc amMirrorSel(){
+	//print "\namMirrorSel\n";
+
+	string $objects[] = `ls -sl`;
+	string $opposites[] = getOpposites( $objects );
+	select -add $opposites;
+
+	print "\nMirrored Selection";
+}
+amMirrorSel();

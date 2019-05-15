@@ -1,0 +1,135 @@
+// libriries
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+amSrc(amPath()+"librairies/amSize_lib.mel");
+// scripts
+amSrc(amPath()+"amGetAssetName.mel");
+amSrc(amPath()+"amCreateObject.mel");
+
+/*
+global proc minusculeAsk(string $project)
+{
+	//// Add Specific attribute for minuscule ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	global string $gAmMinuscule;
+	if(1) print (amIndent(1)+"Grabbing global variable gAmMinuscule: ("+$gAmMinuscule+")\n");
+	if($project == "")
+	{
+		// Ask user about hip orientation
+		string $message = ("Do you want to Add a \"masterScale\"  (Minuscule Specific) attribute on c_traj_anim?");
+		string $userChoice = `confirmDialog 
+			-title "Minuscule Hip Orient" 
+			-message ($message)
+			-button "Yes" 
+			-button "No" 
+			-defaultButton "No"
+			-cancelButton "No" 
+			-dismissString "No"
+		`;
+		if($userChoice=="Yes") $project = "minuscule";
+	}
+}
+*/
+
+global proc string addDefaultScaleAttributes(string $positionAnim)
+{
+	// Create Global Scale and Size Custom Attributes //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	string $globalScaleAttr = addAtDoubleLimited($positionAnim, "globalScale", 	"", 0.001, "", 1);	// global scale attribute
+	string $sizeAttr		= addAtDoubleLimited($positionAnim, "size", 		"", 0.001, "", 1);	// size 		attribute
+	string $globalScaleAttr = addAtDoubleLimited($positionAnim, "lineupSize", 	"", 0.001, "", 1);	// lineup size 	attribute
+
+	string $scaleComputeMult = `createNode "multDoubleLinear" -n ("scale_compute_mult")`;
+	connectAttr $sizeAttr ($scaleComputeMult+".input1");
+	connectAttr $globalScaleAttr ($scaleComputeMult+".input2");
+	
+
+	return ($scaleComputeMult+".output");
+}
+
+global proc string addMinusculeScaleAttributes(string $trajAnim)
+{
+	string $masterScaleAttr = addAtDoubleLimited($trajAnim, "masterScale", 	"", 0.001, "", 1);		// master scale attribute
+
+	return $masterScaleAttr;
+}
+
+
+global proc string[] amCreatePosition( float $sizeValue, string $globalScaleMinus )
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amCreatePosition");
+
+	string $trajAnimName		= trajAnim();
+	string $positionAnimName	= positionAnim();
+
+	float $trajRad				= trajRad($sizeValue);
+	float $positionRad			= positionRad($sizeValue);
+
+	string $trajAnim			= amCreateObject( "arrow4", <<0,1,0>>, $trajRad, $trajAnimName );			// create a traj controller
+	string $positionAnim		= amCreateObject( "square", <<0,1,0>>, $positionRad,  $positionAnimName );	// create a root controller called position
+
+	string $scaleMasterAttr, $scaleReceiver;
+	if($globalScaleMinus)
+	{
+		$scaleReceiver = $trajAnim;
+		$scaleMasterAttr = addMinusculeScaleAttributes($scaleReceiver);				// Add Minuscule scale attributes
+	}
+	else
+	{
+		$scaleReceiver = $positionAnim;
+		$scaleMasterAttr = addDefaultScaleAttributes($scaleReceiver);				// Add Default scale attributes
+	}
+
+	string $scales[] = {"scaleX", "scaleY", "scaleZ"};
+	for($scale in $scales)
+	{
+		connectAttr $scaleMasterAttr ($scaleReceiver+"."+$scale);
+	}
+	lockAttr( $trajAnim, $scales );
+
+	amAddLimbAttrsFromName( $positionAnim );
+	amAddLimbAttrsFromName( $trajAnim );
+	//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	parent $trajAnim $positionAnim;																// Parenting trajAnim to positionAnim
+	string $animGrp = parentUnique($positionAnim, animGrp());									// Anim Grp
+	
+	parentUnique($animGrp, amGrp() );															// Parenting animGrp to amGrp)
+
+	
+	string $assetName = amGetAssetName();
+	string $assetGrp = $assetName;
+	if($globalScaleMinus)
+	{
+		string $ASSET_NAME = toupper($assetName);
+		string $spaceLocators[] = `spaceLocator -n ("POS_"+$ASSET_NAME+"_LOC")`;
+		if(`size $spaceLocators`>1) error("Unexpected amount of locator were created");
+		$assetGrp = $spaceLocators[0];
+	}
+
+	
+	parentUnique(amGrp(), $assetGrp );															// Parenting amGrp to assetGrp)
+
+	if(`objExists $positionAnim` == 0)
+	if($positionAnim != $positionAnimName)
+
+	if($debug) amPrintEnd("amCreatePosition");
+
+	return {$positionAnim, $trajAnim};
+}
+
+
+global proc string[] amCreateDefaultPosition( float $sizeValue )
+{
+	int $globalScaleMinus = 0;
+	return amCreatePosition( $sizeValue, $globalScaleMinus );
+}
+
+
+global proc string[] amCreateMinusculePosition( float $sizeValue )
+{
+	int $globalScaleMinus = 1;
+	return amCreatePosition($sizeValue, $globalScaleMinus);
+}

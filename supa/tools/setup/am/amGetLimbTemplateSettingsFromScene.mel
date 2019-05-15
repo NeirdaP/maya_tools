@@ -1,0 +1,74 @@
+amSrc(amPath()+"amGetExistingGuides.mel"); 
+
+global proc int[] amGetLimbTemplateSettingsFromScene(string $queriedLimb){
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amGetLimbTemplateSettingsFromScene");
+	string $storedGuides[] = amGetExistingGuides();
+
+	int $numberOfGuidesStored = `size $storedGuides`;
+
+	int $limbSettings[];
+	if($numberOfGuidesStored)
+	{
+		if($debug) amPrint(2, "$storedGuides ("+$numberOfGuidesStored+")", $storedGuides);
+
+		string $uniqueLimbs[] = amGetUniqueLimbs($storedGuides);
+		if($debug) amPrint(2, "$uniqueLimbs ("+`size $uniqueLimbs`+")", $uniqueLimbs);
+
+		int $limbAmount, $limbSegments;
+		if(stringArrayContains($queriedLimb, $uniqueLimbs))				// queriedLimb must be of the form "c head" with a space that separates the side from the limb
+		{
+			
+			//int $queriedLimbIndex = stringArrayFind($queriedLimb, 0, $uniqueLimbs);
+			//if($debug) print ("\n"+amIndent(3)+"$queriedLimbIndex: "+$queriedLimbIndex);
+
+			
+			for($storedGuide in $storedGuides)
+			{
+				string $amSideAttr 			= ($storedGuide+".amSide");
+				string $amLimbAttr 			= ($storedGuide+".amLimb");
+				string $amLimbNumberAttr 	= ($storedGuide+".amLimbNumber");
+				string $amSegmentNumberAttr = ($storedGuide+".amSegmentNumber");
+				string $segmentsAttr		= ($storedGuide+".segments");
+
+				string  $amSide  			= `getAttr $amSideAttr`;
+				string  $amLimb  			= `getAttr $amLimbAttr`;
+
+
+				if( ($amSide+" "+$amLimb) == $queriedLimb)
+				{
+					if($debug) print ("\n"+amIndent(5)+"Recognized $queriedLimb ("+$queriedLimb+") from $storedGuide ("+$storedGuide+")");
+					string  $amLimbNumber  		= `getAttr $amLimbNumberAttr`;
+					
+					int $intLimbNumber;
+					if($amLimbNumber == "") $intLimbNumber = 1;
+					else $intLimbNumber = (int)$amLimbNumber;
+
+					if($intLimbNumber>$limbAmount) $limbAmount = $intLimbNumber;
+
+					string  $amSegmentNumber  	= `getAttr $amSegmentNumberAttr`;
+
+					if( ($amSegmentNumber == 1) || ($amSegmentNumber == "") )
+					{
+						string  $segments 			= `getAttr $segmentsAttr`;
+						if( (int)$segments > $limbSegments ) $limbSegments = (int)$segments;
+					}
+				}
+			}
+		}
+		else
+		{
+			if($debug) print ("\n"+amIndent(2)+"$queriedLimb ("+$queriedLimb+") doesn't exist among $storedGuides");
+		}
+
+		$limbSettings[0] = 1;//$limbAmount;
+		$limbSettings[1] = 3;//$limbSegments;
+		$limbSettings[2] = 0;
+	}
+	
+
+	if($debug) amPrintEnd("amGetLimbTemplateSettingsFromScene");
+	return $limbSettings;
+}
+

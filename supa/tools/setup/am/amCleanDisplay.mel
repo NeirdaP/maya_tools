@@ -1,0 +1,36 @@
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+global proc amCleanDisplay(){hide (amRigHideSet());} 	// hide the RigHideSet to clean display
+
+
+/*
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+global proc amCleanDisplay(){
+	// set joint display type to "None" an anim joint controllers
+	string $anims[] = `ls -type "joint" -sn ("*_anim")`;
+	jntsDrawNone($anims);
+
+
+	// set visibility off and lock attributes on skin joints
+	
+	string $skins[] = `ls -type "joint" -sn ("*_skin")`;
+	for($skin in $skins){
+		
+		string $visibilityAttr = ($skin+".v");
+		int $lockState = `getAttr -lock $visibilityAttr`;
+		if($lockState){
+			setAttr -lock 0 $visibilityAttr;
+		}
+		setAttr $visibilityAttr 0;
+		setAttr -lock $lockState $visibilityAttr;
+	}
+	
+	lockAttrs( $skins,  jointAttrs() );
+	hideAxes( stringArrayCatenate($anims, $skins) );
+}
+*/
+/*
+global proc amSetupMode(){
+
+}*/

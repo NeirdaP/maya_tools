@@ -1,0 +1,222 @@
+// Librairies
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"librairies/amSelect_lib.mel");
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+// Scripts
+amSrc(amPath()+"amSkinObject.mel");
+amSrc(amPath()+"amBreakObjectsIntoComponents.mel");
+
+
+
+
+
+global proc string amPlacedAndNamedJoint(string $selectedObjects[], string $baseName)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amPlacedAndNamedJoint");
+
+	if($debug) amPrint( 1, "$selectedObjects", $selectedObjects);
+
+	string $components[] = amBreakObjectsIntoComponents($selectedObjects);                          // get an atomic list of components (to get exact position, in order to average their positions properly)
+	if($debug) amPrint( 1, "$components", $components);
+	
+	if(`objExists $components[0]`==0) warning "No component could be found!";                      // detect if components could be found
+	
+	
+
+	int $totalComponents = size($components);
+
+	// calculate Average
+	vector $avgPos;
+	float $jntRad = 1.0;
+	jointDisplayScale -a 1.0;
+	if($totalComponents)
+	{
+		float $bBox[] = amObjectsBoundingBoxSize( $components, 1);           // get components boundingBox's size
+		
+		for($val in $bBox)
+		{
+			if($val>$jntRad) $jntRad = $val;
+		}
+		if($debug) print(amIndent(2)+"$jntRad: "+$jntRad+"\n");
+
+		string $parts[] = stringToStringArray($components[0],".");
+		if($baseName == "auto")
+		{
+			//$baseName = $parts[0];
+			$baseName  = amNameRemove( $parts[0], {"msh"} );                // define baseName out of selected object (removing "msh" particle if contained in the name)
+			$baseName += "_skin";
+		}
+		
+	
+		float $xPosSum = 0;
+		float $yPosSum = 0;
+		float $zPosSum = 0;
+
+		float $xPosBuffer[], $yPosBuffer[], $zPosBuffer[];
+		
+		int $noDouble = 1;
+		vector $storedCoordinates[];
+		int $i;
+		for($component in $components)
+		{
+			if($debug) print(amIndent(3)+"$component: "+$component+"...\n");
+			vector $position = `xform -q -worldSpace -translation $component`;
+			float $xPos = ($position.x);
+			float $yPos = ($position.y);
+			float $zPos = ($position.z);
+
+			if($i==0) $storedCoordinates[0] = $position;
+
+			if($i>0)
+			{
+				for($storedVec in $storedCoordinates)
+				{
+					float $coordinates[] = $storedVec;
+					$storedPosX = $coordinates[0];
+					$storedPosY = $coordinates[1];
+					$storedPosZ = $coordinates[2];
+
+					float $tolerance = 0.0000001;
+					if($debug) print (amIndent(5)+"Comparing $xPos ("+$xPos+") and $storedPosX ("+$storedPosX+")\n");
+					if($debug) print (amIndent(5)+"Comparing $yPos ("+$yPos+") and $storedPosY ("+$storedPosY+")\n");
+					if($debug) print (amIndent(5)+"Comparing $zPos ("+$zPos+") and $storedPosZ ("+$storedPosZ+")\n");
+
+					if( ( equalFloats($xPos, $storedPosX, $tolerance) )&&( equalFloats($yPos, $storedPosY, $tolerance) )&&( equalFloats($zPos, $storedPosZ, $tolerance) ) )
+					{
+						if($debug) print ("\n"+amIndent(6)+"Double found: Skipped");
+						$noDouble = 0;
+						$totalComponents--;
+					} 
+				}
+			}
+
+			if($noDouble)
+			{
+				$xPosSum += $xPos;
+				$yPosSum += $yPos;
+				$zPosSum += $zPos;
+
+				sPrint( ("\n"+amIndent(4)+"$xPosSum: "+$xPosSum),$debug);
+				sPrint( ("\n"+amIndent(4)+"$yPosSum: "+$yPosSum),$debug);
+				sPrint( ("\n"+amIndent(4)+"$zPosSum: "+$zPosSum),$debug);
+			}
+			else
+			{
+				if($debug) print "skipped!";
+			}
+
+			$i++;
+		}
+		 
+		float $xAvgPos = $xPosSum / $totalComponents;
+		float $yAvgPos = $yPosSum / $totalComponents;
+		float $zAvgPos = $zPosSum / $totalComponents;
+		
+		if($debug) print "\n";
+		if($debug) print ("\n"+amIndent(2)+"$xAvgPos: "+$xAvgPos);
+		if($debug) print ("\n"+amIndent(2)+"$yAvgPos: "+$yAvgPos);
+		if($debug) print ("\n"+amIndent(2)+"$zAvgPos: "+$zAvgPos);
+
+		//select -cl;
+
+		$avgPos = << $xAvgPos, $yAvgPos, $zAvgPos >>;
+	}
+	string $selection[] = `ls -sl -l`;
+	string $selectedJoint;
+	for($item in $selection)
+	{
+		string $selectedJoints[];
+		if(`objectType -i "joint" $item`) $selectedJoints[`size $selectedJoints`] = $item;
+
+		if(`size $selectedJoints`==1)
+		{
+			$selectedJoint = $selectedJoints[0];
+			select -r $selectedJoint;
+		}
+		else select -cl;
+	}
+	string $joint = `joint -p ($avgPos.x) ($avgPos.y) ($avgPos.z) -radius $jntRad -n $baseName`;
+	if(`objExists $selectedJoint`)      joint -e -zso -oj xyz -sao yup $selectedJoint;
+	jOrient({$joint});                                              // Display joint Orient Attributes
+	showAxis($joint);                                               // Display local rotation Axes
+	
+	if($debug) amPrintEnd("amPlacedAndNamedJoint");
+
+	return $joint;
+}
+
+global proc string amPlacedJoint(string $selectedObjects[])
+{
+	string $baseName = "joint";
+	string $joint = amPlacedAndNamedJoint($selectedObjects, $baseName);
+	return $joint; 
+}
+
+
+global proc string amPlacedAndNamedJointThenSkin(string $selectedObjects[], string $baseName)
+{
+	int $debug = amDebug();
+	amPrintTitle("amPlacedAndNamedJointThenSkin");
+
+	if($debug) amPrint(1, "$selectedObjects",$selectedObjects);
+	if($debug) print ("\n"+amIndent(1)+"$baseName: "+$baseName);
+
+	$baseName = "auto";
+	if($debug) print ("\n"+amIndent(1)+"$baseName: "+$baseName);
+
+	string $joint = amPlacedAndNamedJoint($selectedObjects, $baseName);
+	if($debug) print ("\n"+amIndent(1)+"$joint: "+$joint);
+
+	string $transforms[];
+	for($selectedObject in $selectedObjects){
+		if(`objectType -i "transform" $selectedObject` ) $transforms[`size $transforms`] = $selectedObject;
+		else{
+			string $shapes[] = `listRelatives -p -s $selectedObject`;
+			if($debug) amPrint(3, "$shapes",$shapes);
+			for($shape in $shapes){
+				$transforms = stringArrayCatenate($transforms, `listRelatives -p -f -typ "transform" $shapes`);
+			}
+		}
+	}
+	if($debug) amPrint(1, "$transforms",$transforms);
+
+	for($transform in $transforms){
+		string $transformSns[] = `ls -sn $transform`;
+		string $skinClusterName = ($transformSns[0]+"_skinCluster");
+		print ("\n"+$skinClusterName);
+		amSkinObject( $transform,  {$joint}, 3);
+	}
+
+	amPrintEnd("amPlacedAndNamedJointThenSkin");
+	return $joint; 
+}
+
+
+global proc amPlacedJointOnEachPointComponent(string $components[], string $nameRemove[])
+{
+	string $points[] = amBreakObjectsIntoComponents($components);   // break (if needed) given components into smaller point components
+	int $showAxis = 1;
+
+	if( (`size $points`)&&(`objExists $points[0]`) )
+	{
+		for($i=0; $i<`size $points`; $i++)
+		{
+			string $point = $points[$i];
+			string $nameParts[] = stringToStringArray($point, ".");
+			string $objectName = $nameParts[0];                                         // get object's name
+			float $pos[] = `xform -q -ws -t $point`;                                    // get point's position
+
+			select -cl;
+			string $jointName = amNameRemove( $objectName, $nameRemove );    // determine joint's name
+			string $joint = `joint -p $pos[0] $pos[1] $pos[2] -n ($jointName+"_"+($i+1)+"_skin")`;           // create a joint at point's position
+			if($showAxis) showAxis($joint);
+			normalConstraint -aim 1 0 0  -u 0 1 0 $objectName $joint;
+		}
+	}
+	else error("No point component could be found from given $components");
+}

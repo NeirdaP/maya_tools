@@ -1,0 +1,64 @@
+// librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+// Scripts
+amSrc(amPath()+"amRigFk.mel");
+amSrc(amPath()+"amLimbRibbon.mel");
+amSrc(amPath()+"amObjectFromLoops.mel");
+amSrc(amPath()+"librairies/amSkin_lib.mel");
+
+
+global proc amRigLoops( string $loops[], string $ups[], int $autoRigFk, int $autoRigRibbon[], int $autoSkin, int $autoRigIk, int $autoHide )
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amRigLoops");
+
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if(`size $loops` == 0 ) amError("No component loop were provided.\nYou need to select at least one vertex and add is as a loop.");																// Check Inputs
+	if(`size $ups` == 0 ) 	print(amIndent(1)+"No $ups were provided\n");
+	//------------------------------------------------------------------------------------------------------------------------------
+
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	amSrc(amPath()+"amJointsFromLoops.mel");
+	string $joints[] = amJointsFromLoops($loops, $ups);																				// Create Joints from Loops
+	//------------------------------------------------------------------------------------------------------------------------------
+
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	string $anims[];
+	if($autoRigFk)
+	{
+		print(amIndent(2)+"Auto Rigging FK...\n");
+		$anims = amRigFk($joints);																									// Add FK Controllers
+	}
+	if($debug) amPrint(1, "$anims", $anims);
+	//------------------------------------------------------------------------------------------------------------------------------
+
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($autoRigRibbon[0])
+	{
+		print(amIndent(2)+"Auto Rigging Ribbon...\n");
+		
+		string $limbSwitchAnim 			= $anims[0];				// using first anim as limbSwitch to hold ribbon attributes
+		string $globalScaleMasterAttr 	= globalScaleAttr();		// declare global scale attr
+		amLimbRibbon($joints, $autoRigRibbon[1], $autoRigRibbon[2], $limbSwitchAnim, $globalScaleMasterAttr);						// Add Ribbon
+	}
+	//------------------------------------------------------------------------------------------------------------------------------
+
+
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($autoSkin)
+	{
+		print(amIndent(2)+"Auto Skinning...\n");
+		string $geometries[] = amObjectFromLoops( $loops );
+		amSkinObjects($geometries, $joints);																						// Skin Objects from which loops are components
+	}
+	//------------------------------------------------------------------------------------------------------------------------------
+
+
+	if($debug) amPrintEnd("amRigLoops");
+}

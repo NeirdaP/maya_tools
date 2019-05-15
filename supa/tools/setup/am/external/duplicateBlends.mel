@@ -1,0 +1,315 @@
+/*  This file downloaded from Highend3d.com
+''  
+''  Highend3d.com File Information:
+''  
+''    Script Name: duplicate blend targets v1.8
+''    Author: Midget McKalliben
+''    Last Updated: June 21, 2001
+''    Update/Change this file at:
+''    http://www.highend3d.com/maya/mel/?section=animation#1117
+''  
+''  Please do not alter any information above this line
+''  it is generated dynamically by Highend3d.com and will
+''  be changed automatically on any updates.
+*/
+
+// Blend Shapes duplicator v1.8 ( next one to be a total makeover?)
+//
+// A Maya script to ease duplicating all the blend shapes and putting them nice and easy in the scene
+//
+// Select the object(transform only!) that u want 2 extract from the shapes, and execute :)
+//
+// Recently added also features to: replace current blend shape nodes with new targets; duplicating 
+//
+// the targets using different weights; and, of course, parenting the new targets to the world. Amen.
+//
+// Always check out MEL-scripts before USE !!!
+//
+// Writer: Commander Midget McKalliben
+//
+// Date: 14-6-2000
+//
+// Modification Date: 21-06-2001
+//
+// Thought of the Day: Honor His Name; His Name Will Honor You
+//
+
+///////////////////////duplicating proccess
+
+global proc DUPLICATE (){
+	//--finding the blenshape node to duplicate
+	string $selectedBlendNode1;
+
+	if (`columnLayout -q -vis listLayout` == 1)
+		{string $selectedBlendNodeList1[] = `textScrollList -q -si nodeList`;
+		$selectedBlendNode1 = $selectedBlendNodeList1[0];}
+	else {$selectedBlendNode1 = `text -q -l cheatText`;}
+
+	//--finding the object to duplicate
+
+	string $textTokenize = `text -q -l objectText`;
+	string $selected[];
+	tokenize $textTokenize ":" $selected;
+
+	//--checking if to (un)parent 
+
+	int $parent = `checkBox -q -value parentBox`;
+
+	//--duplication proccess
+	 
+	float $value = `textFieldGrp -q -tx valueField`;
+
+	float $offset = `textFieldGrp -q -tx offsetText`;
+	string $axis = `radioCollection -q -sl axisRadioButton`;
+	string $blendShape = ($selectedBlendNode1 +".w");
+	float $blendFloats[] = `getAttr $blendShape`;
+	int $size = `size $blendFloats`;
+	int $x;
+
+	string $newBlends[];
+
+	for ($x =0; $x<$size; $x++)
+		{
+
+		string $name = ($blendShape+"["+$x+"]");
+		string $alias = `aliasAttr -q $name`;
+		if (`objExists $alias` == 1) 
+			{$alias = ($alias+"_newTarget");}
+		setAttr $name $value;
+		string $newItem[] = `duplicate -name $alias $selected[1]`;
+		$newBlends[$x] = $newItem[0];
+		
+		//moving the created target
+		select $newItem[0];
+		if ($axis == "x")	{setAttr -l 0 ($newItem[0]+".tx");move -r -x ($offset*($x+1));}
+		else if ($axis == "y")	{setAttr -l 0 ($newItem[0]+".ty");move -r -y ($offset*($x+1));}
+		else if ($axis == "z")	{setAttr -l 0 ($newItem[0]+".tz");move -r -z ($offset*($x+1));}
+		
+		//(un)parenting the new target
+		if ($parent ==1)
+			{
+			
+			string $listParent[] = `listRelatives -p $newItem[0]`;
+			if (`size $listParent` > 0 )
+				{parent -w $newItem[0];}
+
+			}
+
+		select -cl; 
+		setAttr $name 0;
+		print ("duplicated "+$newItem[0]+".\n");
+
+		}
+
+	//creating a new blend node instead of existing one.
+
+	if (`checkBox -q -v attachBox` == 1)
+		{
+
+		int $history = `checkBox -q -v historyBox`;
+		
+		if ($history == 0)
+			{delete $selectedBlendNode1;}
+		else if ($history == 1)
+			{
+			select -r $selected[1];
+			DeleteHistory;
+			}	
+		print $newBlends;
+		blendShape $newBlends $selected[1];
+		
+		}
+
+
+	deleteUI -window Blend_Shapes;
+}
+////end of proc.
+///////////////////finding and quering blendshape nodes, and creating UI.
+
+
+//------small procs to mess up with the UI.
+
+global proc ENABLE (){
+
+	int $replace = `checkBox -q -v attachBox`;
+
+	if ($replace == 1)
+		{checkBox -e -en 1 historyBox;}
+	else 
+		{checkBox -e -en 0 historyBox;}
+
+}
+
+
+global proc duplicateBlends (){
+
+	string $selected[] = `ls -sl`;
+
+	//ERROR CHECK
+	if (`size $selected` == 0)
+		{error "Please select an object to evalute";}
+	else if ( `size $selected` >1)
+		{error "Please select only one object to evaluate";}
+	if (`objectType $selected[0]` != "transform" )
+		{error "Please select transform node";}
+
+	//------taking out all blendShape nodes and putting them in $blendNodes.
+
+	string $listChildren[] = `listRelatives -c -path -ad $selected[0]`;
+	string $node;
+	int $count = 0;
+	string $basicBlendNodes[];
+	clear $basicBlendNodes;
+	string $connections[] = `listHistory $listChildren`;
+	for ( $node in $connections){
+		string $type = `nodeType $node`;
+		if ( $type  == "blendShape"){
+			$basicBlendNodes[$count] = $node;
+			$count = $count+1;
+		}
+	}
+
+	//-----comparing all result from $blendNodes for doubles. result is $allNewNodes.
+
+	string $oneBlendNode;
+	string $finalBlendNodes[];
+	clear $finalBlendNodes;
+	string $oneNewNode;
+	int $count = 0;
+
+	for ($oneBlendNode in $basicBlendNodes){
+		string $intersector = `stringArrayIntersector`;
+		stringArrayIntersector -e -i $finalBlendNodes $intersector;
+		stringArrayIntersector -e -i $oneBlendNode $intersector;
+		string $checkNode[] = `stringArrayIntersector -q $intersector`;
+		if ($checkNode[0] == ""){
+			$finalBlendNodes[$count] = $oneBlendNode;
+			$count = $count+1;
+		}
+		stringArrayIntersector -e -r $intersector;
+	}
+
+	if (`size $finalBlendNodes` == 0){
+		error "no blendShapes detected on the selected object";
+	}
+
+	//-------creting basic UI.
+
+	string $node;
+	if ( `window -exists Blend_Shapes`){
+		deleteUI -window Blend_Shapes;
+	}
+	window Blend_Shapes;
+
+	columnLayout
+		-cat "left" 5
+		-rs 3 
+		masterLayout;
+
+		frameLayout
+			-lv 0
+			-borderStyle "in"
+			-w 391
+			titleLayout;
+
+			columnLayout -cat "left" 80;
+				text -l ("object to extract blend shapes from is:  " + $selected[0])objectText;
+
+	setParent masterLayout;
+		rowLayout
+			-nc 2
+			-cat 1 "left" 0
+			-cat 2 "left" 105
+			splitLayout;
+
+			frameLayout
+				-lv 0
+				-borderStyle "in"
+				-h 100
+				-w 200
+				leftLayout;
+
+				columnLayout
+					-cat "left" 3
+					-rs 4;
+					textFieldGrp 
+						-l "space between new shapes:"
+						-cat 1 "left" 0
+						-cw 2 50 
+						-tx 5
+						offsetText;
+
+						rowLayout 
+							-nc 2
+							axisLayout;
+
+							columnLayout textLayout;
+								text -l "choose duplication axis:" -h 40;
+
+						setParent axisLayout;
+							columnLayout
+								-cat "left" 40;
+								radioCollection axisRadioButton;
+									radioButton -l "axis X" x;
+									radioButton -l "axis Y" y;
+									radioButton -l "axis Z" z;
+							setParent textLayout;
+								checkBox -l "Parent to World" -h 20 -v 1 parentBox;
+
+						setParent masterLayout;
+							frameLayout
+								-l "Advanced Options"
+								-w 391
+								-borderStyle "in"
+								advancedLayout;
+									columnLayout -cat "left" 3;
+										textFieldGrp -l "change target value:" -tx 1 -h 20 -cw2 110 70 valueField;
+										checkBox -l "replace current blend node" -h 20 -cc "ENABLE" attachBox;
+										checkBox -l "delete history?" -h 20 -en 0  historyBox;
+
+
+
+		setParent splitLayout;
+			frameLayout
+				-lv 0
+				-borderStyle "in"
+				-h 100
+				-w 186
+				rightLayout;
+					columnLayout rightSecondLayout;
+						columnLayout 
+							-vis 0
+							-cat "left" 3
+							listLayout;
+								text -l "More than one blendShape detected.";
+								text -l "Please select node to duplicate:";
+								textScrollList
+									-h 64
+									-numberOfRows 4
+									-allowMultiSelection false
+									-dcc DUPLICATE
+								 	nodeList;
+								for ($node in $finalBlendNodes)
+									{textScrollList -e -append $node nodeList;
+									textScrollList -e -sii 1 nodeList;}
+	radioCollection -e -sl x axisRadioButton;
+		
+				setParent rightSecondLayout;
+					columnLayout -vis 1 noteLayout;
+						text 
+							-l "one blendShape detected." 
+							-en 0
+							-h 80
+							-w 190
+							-align "center";
+
+	setParent masterLayout;
+		button -l "Duplicate" -h 30 -w 392 -c DUPLICATE duplicateButton;
+		text -l $finalBlendNodes -vis 0 cheatText;			//note the cheating :)
+		showWindow;
+
+	if ( `size $finalBlendNodes`>1){
+		columnLayout -e -vis 1 listLayout;
+		columnLayout -e -vis 0 noteLayout;
+	}
+}

@@ -1,0 +1,215 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+global proc int amShapes_debug(){ return 0;}
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Returns every shape (ignoring intermediate shapes such as shapOrig)
+global proc string[] amGetShapes(string $object)
+{
+	string $shapes[];
+	$shapes = `listRelatives -s -pa -noIntermediate $object`;
+
+	return $shapes;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] hideShape(string $object)
+{
+	int $debug = amShapes_debug();
+	string $shapes[] = amGetShapes($object);
+	for($shape in $shapes)
+	{
+		if($debug) print ("\n$shape: "+$shape+"\n");
+		evalEcho("setAttr(\""+$object+"\|"+$shape + ".overrideEnabled\") 1");
+		evalEcho("setAttr(\""+$object+"\|"+$shape + ".overrideVisibility\") 0");
+	}
+	return $shapes;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] hideShapes(string $objects[])
+{
+	string $shapes[];
+	for($object in $objects)
+	{
+		$shapes = stringArrayCatenate($shapes, hideShape($object) );
+	}
+	return $shapes;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] templateShape(string $object)
+{
+	int $debug = amShapes_debug();
+	string $shapes[] = amGetShapes($object);
+	for($shape in $shapes)
+	{
+		if($debug) print ("\n$shape: "+$shape+"\n");
+		evalEcho("setAttr(\""+$object+"\|"+$shape + ".overrideEnabled\") 1");
+		evalEcho("setAttr(\""+$object+"\|"+$shape + ".overrideVisibility\") 0");
+	}
+	return $shapes;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] referenceShape(string $object)
+{
+	int $debug = amShapes_debug();
+	string $shapes[] = amGetShapes($object);
+	for($shape in $shapes)
+	{
+		if($debug) print ("\n$shape: "+$shape+"\n");
+		evalEcho("setAttr(\""+$object+"\|"+$shape + ".overrideEnabled\") 1");
+		evalEcho("setAttr(\""+$object+"\|"+$shape + ".overrideVisibility\") 0");
+	}
+	return $shapes;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// clean useless shapes
+global proc amCleanShapes(string $objects[])
+{
+	select -cl;
+	for($object in $objects)
+	{
+		string $shapes[] = amGetShapes($object);
+		for($shape in $shapes)
+		{
+			if(`getAttr ($shape+".intermediateObject")`)    delete $shape;
+		}
+	}
+}
+
+
+
+// get all ghost shapes of an object and remove all non connected shapes
+global proc string[] amGetGhostShapes(string $object)
+{
+	int $debug = amShapes_debug();
+	if($debug) amPrintTitle("amGhostShapes");
+
+	// initialize
+	$shapes = `listRelatives -type shape $object`;
+	if($debug) amPrint(1, "$shapes", $shapes);
+
+	string $ghostShapes[];					// look for ghost shapes (shapes without any connection)
+	for($shape in $shapes)
+	{
+		if($debug) print("\n"+amIndent(2)+"$shape: "+$shape+"\n");
+		//string $shapeLongName;      // WIP  
+		string $connections[] = `listConnections $shape`;
+		
+		
+		if(`size $connections`)
+		{
+			if($debug) amPrint(3, "$connections", $connections);
+			for($connection in $connections)
+			{
+				string $type = `objectType $connection`;
+				if($debug) print(amIndent(4)+"Connection: ("+$connection+")  $type: "+$type+"\n");
+			}
+		}
+		else
+		{
+			if($debug) print(amIndent(3)+"No connection found\n");
+			$ghostShapes[`size $ghostShapes`] = $shape;
+		}
+	}
+	int $ghostShapesAmount = `size $ghostShapes`;
+	if($ghostShapesAmount)
+	{
+		if($debug) print ($ghostShapesAmount+" ghost shapes found on $object ("+$object+")\n");
+	}
+	else
+	{
+		if($debug) print ("No ghost shape on $object ("+$object+")\n");
+	}
+
+	if($debug) amPrintEnd("amGhostShapes");
+
+	return $ghostShapes;
+}
+
+
+global proc string[] amGetCleanShapes(string $object)
+{
+	int $debug = amShapes_debug();
+	if($debug) amPrintTitle("amCleanShapes");
+
+	string $cleanShapes[];
+
+	if($debug) amPrintEnd("amCleanShapes");
+	return $cleanShapes;
+}
+
+global proc int amDetectShapeOrig(string $shape, int $indentation)
+{
+	int $debug = amShapes_debug();
+	if($debug) amPrintTitle("amDetectShapeOrig");
+
+	int $detected;
+	if( endString($shape, 4) == "Orig" )
+	{                                                                   // detect if it's a shape Orig
+		print ("\n"+amIndent(9)+$shape+" is a Shape Orig and will be ");                                                                                // print that a shape Orig has been found
+
+		int $deleteShapeOrig = 1;                                                                                   // set to 1 to automatically delete detected shape Orig from the new Objects
+		if($deleteShapeOrig)
+		{
+			select -cl;                                                                                             // clear selection to avoid innapropriate deletion
+			delete $shape;                                                                                  // delete shape Orig
+			print "Deleted.";
+		}
+		else print "Skipped.";
+
+		$detected = 1;
+	}
+	else $detected = 0;
+
+	if($debug) amPrintEnd("amDetectShapeOrig");
+
+	return $detected;
+}
+
+global proc string[] amSelectGhostShapes(string $items[]){
+	
+	string $allGhostShapes[];
+	for($item in $items)
+	{
+		string $ghostShapes[] = amGetGhostShapes($item);
+		if(`size $ghostShapes`)
+		{
+			print ("Ghost Shapes have been found on $item ("+$item+")\n");
+			$allGhostShapes = stringArrayCatenate($allGhostShapes, $ghostShapes);
+		}
+	}
+	amPrint(1, "$allGhostShapes", $allGhostShapes);
+	select -r $allGhostShapes;
+
+	return $allGhostShapes;
+}
+
+// Procedure that queries if the two given curves intersects at any point. Returns 1 if so, and 0 otherwise
+global proc int amCurveIntersect(string $curve1, string $curve2)
+{
+	string $intersection = `curveIntersect $curve1 $curve2`;
+	print (amIndent(1)+$intersection+"\n");
+	
+	if($intersection != "")
+	{
+		print(amIndent(2)+"Curves intersect.\n");
+		return 1;
+	}
+	else
+	{
+		print(amIndent(2)+"Curves don't intersect.\n");
+		return 0;
+	}
+}

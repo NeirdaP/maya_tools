@@ -1,0 +1,97 @@
+// Librairies
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+// Script
+amSrc(amPath()+"amBaseJnts.mel");
+amSrc(amPath()+"amDuplicate.mel");
+
+
+global proc amOasisRig(){
+	int $debug = 1;
+
+	string $rootItem = "fraise_skeleton_grp";
+
+	// get a clean hierarchy from root joint
+
+	string $originalItems[] 	= `duplicate $rootItem`;		//get List
+	delete $originalItems[0];
+	$originalItems[0] 			= $rootItem;
+	if($debug) amPrint(1, "$originalItems", $originalItems);
+
+	for($item in $originalItems)
+	{
+		if(`objExists $item`)
+		{
+			if($debug) print(amIndent(2)+"$item: ("+$item+") exists\n");
+		}
+		else error("$item: ("+$item+") doesn't exist!\n");
+	}
+	
+
+	string $connectedItems[] 	=	`duplicate -rc $rootItem`;	
+	string $duplicatedRootItem 	= 	$connectedItems[0];
+
+	string $animItems[] 	=	`duplicate -rc $rootItem`;	
+	string $animRootItem 	= 	$animItems[0];
+
+	amPrint(1, "$connectedItems", $connectedItems);
+	
+	for($i=0;$i<`size $originalItems`;$i++)
+	{
+		string $originalItem = $originalItems[$i];
+		print("\n$originalItem: 		"+$originalItem+"\n");
+
+		string $connectedItem = $connectedItems[$i];
+		$connectedItem = `rename $connectedItem ($originalItem+"_connected")`;
+		print("$connectedItem: 	"+$connectedItem+"\n");
+
+		string $animItem = $animItems[$i];
+		$animItem = `rename $animItem ($originalItem+"_anim")`;
+		print("$animItem: 			"+$animItem+"\n");
+
+
+		string $typesToDelete[] = {"pointConstraint" , "orientconstraint", "scaleConstraint"};			// contraintTypes
+		string $items[] = {$connectedItem, $animItem};													// check connected and anim Items
+
+		for($item in $items)
+		{
+			for($typeToDelete in $typesToDelete)
+			{
+				
+				if((`objExists $item`)&&(`objectType -i $typeToDelete $item` == 1))
+				{
+					print("\n$item: 	"+$item+" is a "+$typeToDelete+" and will be deleted...");							// Remove useless constraint node
+					delete $item;
+					print("Done.\n");
+				}
+			}
+		}
+
+		if( (`objExists $connectedItem`)&&(`objectType -i "joint" $connectedItem` == 1) )
+		{
+			string $Attrs[] = {"T", "R", "S"};
+			string $attrs[] = {"t", "r", "s"};
+			for($at=0; $at<`size $Attrs`; $at++)
+			{
+				string $inputsBlend = `createNode blendColors -n ($originalItem+"_"+$attrs[$at]+"_blend")`;			// create a blend Color to blend connections and add an input door
+				string $blendAttr = addAtDoubleLimited($originalItem, "blendInput", "", 0, 1, 0);
+				$blendAttr = ($originalItem+".blendInput");
+				connectAttr  $blendAttr	($inputsBlend+".blender");		// connect blender
+
+				string $axes[] 		= {"x","y","z"};
+				string $channels[] 	= {"R","G","B"};
+				for($ax=0; $ax<`size $channels`; $ax++)
+				{	
+					string $axis 	= $axes[$ax];
+					string $channel = $channels[$ax];
+					string $HIKAttr = ("HIKState2SK1."+$originalItem+$Attrs[$at]+$axis);
+					if(`objExists $HIKAttr`)
+					{
+						connectAttr $HIKAttr 								($inputsBlend+".color1"+$channel);		// connect initial HIK state into blendColors input 1
+						connectAttr ($animItem+"."+$attrs[$at]+$axis) 		($inputsBlend+".color2"+$channel);		// connect anim item into blendColors input 2
+						connectAttr -f ($inputsBlend+".output"+$channel) 	($originalItem+"."+$attrs[$at]+$axis);
+					}
+				}
+			}
+		}
+	}
+}

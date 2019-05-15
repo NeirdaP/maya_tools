@@ -1,0 +1,95 @@
+/* ----------------------------*/
+//        Switch Parent        //
+//       By pop up menu        //
+/* ----------------------------*/
+
+// Create popup
+global proc create_popup()
+{
+	if( `popupMenu -exists cly_contextualTrash` ) {
+		deleteUI cly_contextualTrash;
+	}
+	popupMenu 
+		-alt 1 
+		-sh 1
+		-button 3
+		-mm 1 
+		-p viewPanes 
+		-pmc "popup_select()"
+	cly_contextualTrash;
+}
+
+global proc popup_select()
+{
+    string $sel[] = `ls -preSelectHilite`; // ls return of pre-select hilite under cursor
+    if (`popupMenu -e -exists cly_contextualTrash`) 
+    {
+        popupMenu -e -deleteAllItems cly_contextualTrash;
+    	setParent -menu cly_contextualTrash;
+    }
+    if ( `dagObjectHit`)    // dag object Hit returns int if cursor is over an object
+    {
+    	find_parent_attr($sel);
+    }
+    else
+    	menuItem -label "";
+    if ( size( $sel ) )
+    { 
+    	for ( $b in $sel ) 
+    		menuItem -label $b;
+    }
+}
+
+// Create SubMenu if attribut "parent" exists
+global proc find_parent_attr(string $sel[])
+{
+    string $ctrl = $sel[0];
+    
+    if (`objExists ($ctrl + ".parent")`)
+    {
+        string $enumField = `addAttr -q -enumName ($ctrl + ".parent")`;
+        string $enumTokens[];
+        string $create_subM;
+        string $create_enumM;
+
+        tokenize $enumField ":" $enumTokens;
+        // Create SubMenu "Parent"
+        $create_subM = `menuItem -subMenu true 
+                                 -label "Parent" 
+                                 "ParentExistsPop"`;
+        // Create menuItem for each parent choice
+        for ($i=0; $i<(size($enumTokens)); $i++)
+        {
+            $create_subM = `menuItem -label $enumTokens[$i] 
+                                     -c ("change_parent(\"" + $enumTokens[$i] + "\"," + $i + ")")`;
+            
+        }
+    }
+}
+// Change parent when subMenu is hit
+global proc change_parent(string $na_p, int $wanted_val)
+{
+    string $selection[] = `ls -sl`;
+    string $controller = $selection[0];
+    
+    float $t_val[];
+    float $r_val[];
+    string $change_p;
+    
+    int $actual_p = `getAttr ($controller + ".parent")`;
+    
+    if ($actual_p == $wanted_val)
+        print ("\nSame parent was chosen for " + $controller);
+    else
+    {
+        $t_val = `xform -q -ws -t  $controller`;
+        $r_val = `xform -q -ws -ro $controller`;
+        $change_p = `setAttr ($controller + ".parent") $wanted_val`;
+        
+        xform -ws -t  $t_val[0] $t_val[1] $t_val[2] $controller;
+        xform -ws -ro $r_val[0] $r_val[1] $r_val[2] $controller;
+        
+        setKeyframe $controller;
+        print ("\nChanged parent to \"" + $na_p + "\" on " + $controller);
+    }
+}

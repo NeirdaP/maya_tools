@@ -1,0 +1,99 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+// Scripts
+amSrc(amPath()+"amFingersSpread.mel");
+
+
+
+global proc string amRigFingerParts(string $handJnt, string $fingersAnim, string $fingerPart)
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amRigFingerParts");
+
+	if($debug) print(amIndent(1)+"$handJnt ("+$handJnt+")\n");
+	if($debug) print(amIndent(1)+"$fingersAnim ("+$fingersAnim+")\n");
+	if($debug) print(amIndent(1)+"$fingerPart ("+$fingerPart+")\n");
+
+	string $side 				= `getAttr ($handJnt+".amSide")`;
+	string $limb 				= `getAttr ($handJnt+".amLimb")`;
+	string $limbNumber 			= `getAttr ($handJnt+".amLimbNumber")`;
+	string $inheritedLimbNumber = `getAttr ($handJnt+".amInheritedLimbNumber")`;
+	string $segmentNumber 		= `getAttr ($handJnt+".amSegmentNumber")`;
+
+
+	string $masterAttrNames[] 	= {"flex", "bend","twist", "spread"};		// explicit masterAttrNames
+	string $slaveAttrAxes[] 	= {"z","y","x", "y"};						// corresponding axes for masterAttrNames
+	
+	addAtSeparator($fingersAnim, (`toupper $fingerPart`+"S_CONTROLS") );							// Add a Separator named after Master Attribute Name
+	
+	string $side, $fingerJntsToParent[];
+    for($i=0; $i<`size $masterAttrNames`; $i++)
+    {
+    	string $masterAttrName 		= ($masterAttrNames[$i]);										// Define Master Attribute Name
+    	string $slaveAttrAxis 		= (".r"+$slaveAttrAxes[$i]);									// Define Slave Attribute Axis
+    	addAtSeparator($fingersAnim, (`toupper $masterAttrName`+"_"+`toupper $fingerPart`+"S") );	// Add a Separator named after Master Attribute Name
+    	
+    	string $fingerJnts[] 		= amFingersDetect( $handJnt, $fingerPart );						// detect finger joints
+    	
+    	for($fingerJnt in $fingerJnts)
+    	{
+			//string $fingerSide 		= `getAttr ($fingerJnt+".amSide")`;
+			string $fingerLimb 			= `getAttr ($fingerJnt+".amLimb")`;
+			string $fingerSegmentNumber = `getAttr ($fingerJnt+".amSegmentNumber")`;
+
+			
+			if(  ($fingerPart == "metacarpal")  ||  ( ($fingerPart == "finger")&&($fingerLimb == "fingerThumb")&&($fingerSegmentNumber == 1) )  )	$fingerJntsToParent[`size $fingerJntsToParent`] = $fingerJnt;
+
+			string $FingerNames[] = FingerNames();
+			for($FingerName in $FingerNames)
+			{
+				string $lightName = `match $FingerName $fingerLimb`;
+				if(`gmatch $FingerName $lightName`) 	$fingerLimb = `tolower $FingerName`;
+			}
+			
+			
+	    	string $masterAttr = ($fingerPart+$fingerLimb+"_"+$fingerSegmentNumber+"_"+capitalizeString($masterAttrName) );
+	    	if(   ($masterAttrName == "spread") && ( ($fingerSegmentNumber == 1)||($fingerSegmentNumber == "") )   )
+	    	{
+    			$masterAttr = addAtDouble($fingersAnim, $masterAttr, "", 0);									// Add master attribute
+    			string $spreadAttrAxis 		= (".rotateAxis"+capitalizeString($slaveAttrAxes[$i]) );			// Define Slave Attribute Axis
+	    		string $spreadMult = `createNode multDoubleLinear -n ($fingerLimb+$fingerSegmentNumber+"_spread_mult")`;
+	    		connectAttr $masterAttr ($spreadMult+".input1");												// Connect masterAttribute to slaveAttribute
+	    		float $spreadRatio = amFingersSpread($fingerLimb);
+	    		setAttr ($spreadMult+".input2") $spreadRatio;
+
+	    		connectAttr ($spreadMult+".output") ($fingerJnt+$spreadAttrAxis);								// Connect masterAttribute to slaveAttribute
+	    	}
+	    	else if($masterAttrName != "spread")
+	    	{
+	    		if($debug) print(amIndent(4)+"Adding $masterAttr ("+$masterAttr+") to $fingersAnim ("+$fingersAnim+")...\n");
+	    		$masterAttr = addAtDouble($fingersAnim, $masterAttr, "", 0);									// Add master attribute
+	    		if(`objExists $masterAttr`==0) error("$masterAttr ("+$masterAttr+") doesn't exist");
+
+	    		if($debug) print(amIndent(4)+"Connecting $masterAttr ("+$masterAttr+") ("+$fingerJnt+$slaveAttrAxis+")...\n");
+	    		connectAttr $masterAttr ($fingerJnt+$slaveAttrAxis);												// Connect masterAttribute to slaveAttribute
+	    	}
+    	}
+    }
+
+    //string $fkFingersDisplayGrp = ($side+"_fk_fingers_display_grp");
+    string $fkFingersDisplayGrp     = amComputeName($side, "fk_fingers", $inheritedLimbNumber, $limbNumber, $segmentNumber);
+    $fkFingersDisplayGrp += "_display_grp";
+
+    if($debug) print(amIndent(1)+"Looking for $fkFingersDisplayGrp...") ;
+	if( `objExists $fkFingersDisplayGrp` == 0 )
+	{
+		if($debug) print(amIndent(2)+"$fkFingersDisplayGrp doesn't exist yet. Creating it...") ;
+		$fkFingersDisplayGrp = `group -em -n $fkFingersDisplayGrp`;
+	}
+	
+	$fingerJntsToParent = stringArrayRemoveDuplicates($fingerJntsToParent);
+    for($fingerJnt in $fingerJntsToParent) parent $fingerJnt $fkFingersDisplayGrp;
+
+    if($debug) amPrintEnd("amRigFingerParts");
+
+    return $fkFingersDisplayGrp;
+}

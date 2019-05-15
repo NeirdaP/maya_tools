@@ -1,0 +1,10 @@
+// Scripts
+amSrc(amPath()+"amSelectCVs.mel");
+
+global proc amResizeShape( string $objects[], float $xScaleFactor, float $yScaleFactor, float $zScaleFactor)
+{
+    string $sel[] = `ls -sl`;
+    amSelectCVs($objects);
+    scale -r $xScaleFactor $yScaleFactor $zScaleFactor;
+    select -r $sel;
+}

@@ -1,0 +1,25 @@
+
+// Function that returns all running script Jobs as a list (single string)
+global proc string amScriptJobsList(){
+	string $scriptJobs[] = `scriptJob -listJobs`;
+	return stringArrayToString($scriptJobs, "");
+}
+
+// Function that kills a scriptJob given it's ID
+global proc amScriptJobKill(int $jobID){
+	print ("Killing ScriptJob number: "+$jobID+"\n");
+	scriptJob -kill $jobID -force;
+}
+
+// Function that kills all scriptJobs except permanent scriptJobs
+global proc amScriptJobKillAll()
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amScriptJobKillAll");
+
+	//amDebugPoint("Every ScriptJob is about to be killed");
+	if($debug) print(amIndent(1)+"Killing every scriptJob...\n");
+	scriptJob -ka -force;
+
+	if($debug) amPrintEnd("amScriptJobKillAll");
+}

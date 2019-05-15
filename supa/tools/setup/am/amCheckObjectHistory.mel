@@ -1,0 +1,14 @@
+
+
+// Function that checks objects' history to make sure it's only composed of deformers and tweak node (clean setupped mesh)
+global proc amCheckObjectHistory(string $object)
+{
+	print(amIndent(1)+"$object: "+$object+"\n");
+	if(`objExists $object` == 0 ) error("$object ("+$object+") doesn't exist");
+
+	string $historyItems[];						// get every $object's input in the history ( WIP )
+	for($item in $historyItems)
+	{
+		print(amIndent(2)+"$item: "+$item+"\n");
+	}
+}

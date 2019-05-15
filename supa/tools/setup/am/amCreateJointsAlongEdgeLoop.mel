@@ -1,0 +1,84 @@
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib./mel";
+
+amSrc(amPath()+"amGetClosestObject.mel");
+amSrc(amPath()+"amPlacedJoint.mel");
+amSrc(amPath()+"amSnap.mel");
+
+
+
+// create a joint chain along given edge loop, starting from given firstVertex
+global proc amCreateJointsAlongEdgeLoop(string $firstVtx , string $upObject, string $selectedObjects[], int $ctrlAmount){
+	int $debug = amDebug();
+	select -r $selectedObjects;							// select given $selectedObjects
+    ConvertSelectionToVertices;							// Convert Selection to vertices
+    string $vtx[] = `ls -sl -fl `;						// flatten the selection to get each vertex
+    
+    if($debug){											// debug prints
+    	print "\n$vtx:\n";
+	    print $vtx;
+	    print "\nEnd";
+    }
+
+    string $parts[] = stringToStringArray($firstVtx, ".");
+    string $baseName = $parts[0];
+    string $orderedVtx[] = {$firstVtx};
+    string $remainingVtx[] = stringArrayRemove({$firstVtx}, $vtx);			// remove first vertex from the list
+
+    for($i=0;$i<`size $orderedVtx`; $i++){
+		
+    	string $closestVtx = amGetClosestObject($orderedVtx[$i], $remainingVtx);		// look for the closest vertex from last created joint
+    	if(stringArrayContains($closestVtx, $orderedVtx)){
+    		warning("$closestVtx ("+$closestVtx+") already exists in $orderedVtx's list");
+		}
+		else if(`objExists $closestVtx`){
+			$orderedVtx[$i+1] = $closestVtx;
+			$remainingVtx = stringArrayRemove({$closestVtx}, $remainingVtx);			// remove closest vertex from the remainingVtx list
+		}
+    }
+
+    if($debug){											// debug prints
+    	print "\n$orderedVtx:\n";
+	    print $orderedVtx;
+	    print "\nEnd";
+    }
+    
+    string $jntGrp = `group -em -n ($baseName+"_skin_grp")`;		// create a jntGrp to hold the new joints
+    select -r $jntGrp;									// select this jntGrp
+    
+
+
+	int $ctrlIdx = $ctrlAmount/(`size $orderedVtx`);
+    string $jnts[];
+    int $a, $i, $j;
+    
+    for($v in $orderedVtx){									// for each vertex in $orderedVtx's list
+        $i = $j+1;
+        print ("\n$v:"+$v);
+        $jnts[$j] = amPlacedAndNamedJoint( {$v} , ($baseName+"_"+$i+"_skin") );							// create a joint at that position
+        if($j){
+        	parent $jnts[$j] $jnts[($j-1)];
+        	amReorient({$jnts[($j-1)], $jnts[$j], $upObject});
+        }
+        $j++;
+    }
+}
+
+/*
+float $createCtrl = 0.0;
+print ("\n$createCtrl:"+$createCtrl);
+if( $createCtrl > 1 ){
+        	$anims[`size $anims`] = amCreateObject( "circle", <<1,0,0>>, 10, "");							// create a controller snapped on joint
+        	$a = (`size $anims`-1);
+        	amSnap($jnts[$j], $anims[$a], 1,1,0);
+
+        	if($a>1){
+        		parent $anims[$a] $anims[($a-1)];
+        	}
+
+        	$createCtrl -= 1;
+        }
+            float $createCtrlStep = (`size $orderedVtx`/$ctrlAmount);
+
+       $createCtrl += $createCtrlStep;
+*/

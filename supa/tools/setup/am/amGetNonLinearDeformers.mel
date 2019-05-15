@@ -1,0 +1,18 @@
+
+
+global proc string[] amGetNonLinearDeformers(string $object){
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amGetNonLinearDeformers");
+
+	if($debug) print("\n"+amIndent(1)+"$object: "+$object);
+
+	if(`objExists $object`)														// make sure that $oldObjLong exists
+	{
+		string $nonLinearDeformers[];
+
+		if($debug) amPrintEnd("amGetNonLinearDeformers");
+
+		return $nonLinearDeformers;
+	}
+	else error("$object ("+$object+" doesn't exist");
+}

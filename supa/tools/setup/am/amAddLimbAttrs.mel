@@ -1,0 +1,19 @@
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that adds 4 string attribute to the given object, filled with given string values like: 
+// - object's side (l, r or c)
+// - object's limb name (arm, leg, head, spine...)
+// - object's limbNumber ( if more than one of this limb: arm1 , arm2, leg1, leg2, leg3, etc..)
+// - object's segmentNumber ( amount of segments the limb possesses)
+global proc string[] amAddLimbAttrs(string $item, string $limbSide, string $limbName, string $limbNumber, string $segmentNumber, string $limbNumberInheritanceGuide, string $inheritedLimbNumber)
+{
+
+    string $limbAttrs[];
+    string $parentAttr = "amLimb";
+    addAttr -longName $parentAttr -numberOfChildren 1 -attributeType compound $item;
+    addAttr -longName $limbName -at bool -parent $parentAttr $item;
+    
+    setAttr -e-keyable true ($item+"."+$parentAttr);
+    setAttr -e-keyable true ($item+"."+$limbName);
+
+    return $limbAttrs;
+}

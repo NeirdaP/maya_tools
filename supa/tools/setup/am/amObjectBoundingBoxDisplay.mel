@@ -1,0 +1,177 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+// Scripts
+amSrc(amPath()+"amCreateFromPositions.mel");
+
+
+
+
+global proc amDisplayObjectsBoundingBox(string $objects[], float $scale)
+{
+    int $debug = amDebug();
+
+    float $bBox[] = amObjectsBoundingBox( $objects,  $scale);
+    int $i = 0;
+    print(amIndent(3)+"$bBox:\n");
+    for($val in $bBox)
+    {
+        print(amIndent(4)+$i+": "+$val+"\n");
+        $i++;
+    }
+            
+    float $minX   = $bBox[0];
+    float $maxX   = $bBox[3];
+    float $minY   = $bBox[1];
+    float $maxY   = $bBox[4];
+    float $minZ   = $bBox[2];
+    float $maxZ   = $bBox[5];
+
+    if($debug) amPrint(1, "$objects", $objects);
+    //getBoundingBoxCenter($bBox);
+
+    if($debug) print(amIndent(1)+"Getting $objects boudingBox's size...\n");
+    vector $size = amObjectsBoundingBoxSize( $objects, $scale );
+
+    float $sizeX = ($size.x);
+    float $sizeY = ($size.y);
+    float $sizeZ = ($size.z);
+
+    if($debug) print(amIndent(1)+"$sizeX: "+$sizeX+"\n");
+    if($debug) print(amIndent(1)+"$sizeY: "+$sizeY+"\n");
+    if($debug) print(amIndent(1)+"$sizeZ: "+$sizeZ+"\n");
+
+
+    int $xUsed, $yUsed, $zUsed;
+
+    float $tolerance = 0.001;
+    float $toleranceNegative = -1*$tolerance;
+
+    if($debug) print "\n";
+
+    float $xExtremes[], $yExtremes[], $zExtremes[];
+    if( ($sizeX>$tolerance) || ($sizeX<$toleranceNegative) )
+    {
+        $xUsed = 1;
+        $xExtremes = {$minX, $maxX};
+    }
+    else
+    {
+        print(amIndent(1)+"X size is too small. Disabling X component\n");
+        $xExtremes = {$minX};
+    }
+
+
+    if( ($sizeY>$tolerance) || ($sizeY<$toleranceNegative) )
+    {
+        $yUsed = 1;
+        $yExtremes = {$minY, $maxY};
+    }
+    else
+    {
+        print(amIndent(1)+"Y size is too small. Disabling Y component\n");
+        $yExtremes = {$minY};
+    }
+
+
+    if( ($sizeZ>$tolerance) || ($sizeZ<$toleranceNegative) )
+    {
+        $zUsed = 1;
+        $zExtremes = {$minZ, $maxZ};
+    }
+    else
+    {
+        print(amIndent(1)+"Z size is too small. Disabling Z component\n");
+        $zExtremes = {$minZ};
+    }
+
+
+    if($debug) print "\n";
+    if($debug) print(amIndent(1)+"$xUsed: "+$xUsed+"\n");
+    if($debug) print(amIndent(1)+"$yUsed: "+$yUsed+"\n");
+    if($debug) print(amIndent(1)+"$zUsed: "+$zUsed+"\n");
+
+    //vector $axesUsed = << ($size.x)/($size.x), ($size.y)/($size.y), ($size.z)/($size.z) >>;
+    //print(amIndent(1)+"$axesUsed:"+$axesUsed+"\n");
+
+    int $pointsAmount = pow(2, ($xUsed + $yUsed + $zUsed) );
+
+    if($debug) print "\n";
+    if($debug) print(amIndent(1)+"$pointsAmount: "+$pointsAmount+"\n");
+    
+    
+
+    if($pointsAmount)
+    {
+        vector $pointPositions[];
+        float $x, $y ,$z;
+        int $i;
+
+        for($xExtreme in $xExtremes)
+        {
+            $x = $xExtreme;
+            if($debug) print(amIndent(3)+"$x:"+$x+"\n");
+            for($yExtreme in $yExtremes)
+            {
+                $y = $yExtreme;
+                if($debug) print(amIndent(4)+"$y:"+$y+"\n");
+                for($zExtreme in $zExtremes)
+                {
+                    $z = $zExtreme;
+                    if($debug) print(amIndent(5)+"$z:"+$z+"\n");
+
+                    if($debug) print "\n";
+                    $i = `size $pointPositions`;
+                    $pointPositions[$i] = <<$x,$y,$z>>;
+
+                    if($debug) print(amIndent(5)+"\nPoint ("+$i+"): \n");
+                    if($debug) print(amIndent(5)+$x+" "+$y+" "+$z+"\n"); 
+                }
+            }
+            $i++;
+        }
+        
+
+        int $createLocators = 0;
+
+        if($createLocators)         amCreateFromPositions($pointPositions, "locators", $objects[0]);
+
+        int $createCurve = 1;
+        if($createCurve)
+        {
+            string $curve = amCreateFromPositions($pointPositions, "curve", $objects[0]);
+            float $curveBBox[] = amObjectBoundingBox( $curve,  $scale);
+
+            int $i = 0;
+            print(amIndent(3)+"$bBox:\n");
+            for($val in $bBox)
+            {
+                print(amIndent(4)+$i+": "+$val+"\n");
+                $i++;
+            }
+
+            int $i = 0;
+            print(amIndent(3)+"$curveBBox:\n");
+            for($val in $curveBBox)
+            {
+                print(amIndent(4)+$i+": "+$val+"\n");
+                $i++;
+            }
+
+            for($i=0; $i<`size $bBox`; $i++)
+            {
+                print("$bBox["+$i+"]:       "+$bBox[$i]+"\n");
+                print("$curveBBox["+$i+"]:  "+$curveBBox[$i]+"\n");
+
+                if($bBox[$i] != $curveBBox[$i]) print("doesn't match!\n\n");
+            }
+        }
+    }
+    else amError("boundingBox is either null or too small");
+}
+
+global proc amDisplayObjectBoundingBox(string $object, float $scale)
+{
+    amDisplayObjectsBoundingBox( {$object}, $scale);
+}

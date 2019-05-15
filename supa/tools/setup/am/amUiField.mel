@@ -1,0 +1,202 @@
+//amSrc(amPath()+"librairies/amUI_lib.mel");
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"librairies/amShapes_lib.mel");
+amSrc(amPath()+"librairies/amString_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+
+
+
+global proc string amGetDeformerFromTransform(string $item){
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amGetDeformerFromTransform");
+
+	print ("\n"+amIndent(1)+"$item: "+$item);
+	string $deformer;
+	if(`objectType $item` == "transform")
+	{
+		string $deformerInput = ($item+".specifiedManipLocation");
+		
+		if( `objExists $deformerInput` )
+		{
+			string $inputConnections[] = lsAttrConnections($deformerInput, 1, 0);
+
+			if($debug) amPrint(2, "$inputConnections", $inputConnections);
+			for($inputConnection in $inputConnections)
+			{
+				string $nameParts[] = stringToStringArray($inputConnection, ".");
+				if(`size $nameParts`==2) $deformer = $nameParts[0];
+				else{
+					amPrint(8,"$nameParts", $nameParts);
+					error("Unexpected amount of $nameParts");
+				}
+			}
+		}
+
+		if(`objExists $deformer`)   print ("\n\n"+amIndent(1)+"$deformer: "+$deformer);
+		else                        print ("\n\n"+amIndent(1)+"No deformer found");
+	}
+	else amError("$item ("+$item+") is not a transform");
+	
+	
+
+	if($debug) amPrintEnd("amGetDeformerFromTransform");
+	return $deformer;
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Procedure that loads current selection into a given textFieldButtonGrp's field as a list
+global proc string[] amUiLoadTextFieldButtonGrp(string $textFieldButtonGrp, string $authorizedTypes[]){
+	int $debug = amDebug();
+
+	string $selection[] = `ls -sl`;
+	string $authorizedObjects[];
+	for($item in $selection)
+	{
+		if($debug) print("\n"+amIndent(2)+"$item: ("+$item+")");
+
+		string $type = `objectType $item`;
+		if($debug) print("\n"+amIndent(2)+"$type: ("+$type+")");
+		
+		if( stringArrayContains("transform", $authorizedTypes) && ($type == "transform") )
+		{
+			if(stringArrayContains($item, $authorizedObjects)) warning("Item "+$item+" has already been declared as an authorized object. Skipped");
+			else
+			{
+				if($debug) print("\n"+amIndent(4)+"Adding $item ("+$item+") to the authorizedObjects...");
+				$authorizedObjects[`size $authorizedObjects`] = $item;
+			}
+		}
+		else if( stringArrayContains($type, $authorizedTypes) || ($type == "transform") )
+		{
+			for($authorizedType in $authorizedTypes)
+			{
+				if($debug) print("\n"+amIndent(4)+"$authorizedType: ("+$authorizedType+")");
+				
+				string $itemsToTest[], $deformer;
+				if($type == "transform")
+				{
+					$deformer = amGetDeformerFromTransform($item);
+					if(`objExists $deformer`){
+						clear $itemsToTest;
+						$itemsToTest[0] = $deformer;
+					} 
+					else    $itemsToTest = amGetShapes($item);
+				}
+				else                        $itemsToTest = {$item};
+
+				if($debug) amPrint(4, "$itemsToTest", $itemsToTest);
+
+				for($itemToTest in $itemsToTest)
+				{
+					if($debug) print("\n"+amIndent(5)+"$itemToTest: ("+$itemToTest+")");
+					if($debug) print("\n"+amIndent(5)+"$item: ("+$item+")");
+					/*
+					if($authorizedType == "nonLinear"){
+						if($debug) print("\n"+amIndent(6)+"$authorizedType is ("+$authorizedType+")...");
+						$item = $itemToTest;
+						if($debug) print("\n"+amIndent(6)+"Changed $item: ("+$item+")");
+					}
+					*/
+					if(`objectType -i $authorizedType $itemToTest`)
+					{
+						string $outputItem = $item;
+						if(`objExists $deformer`) $outputItem = $deformer;
+						if(stringArrayContains($outputItem, $authorizedObjects)) warning("outputItem "+$outputItem+" has already been declared as an authorized object. Skipped");
+						else
+						{
+							if($debug) print("\n"+amIndent(7)+"Adding $outputItem ("+$outputItem+") to the authorizedObjects...");
+							$authorizedObjects[`size $authorizedObjects`] = $outputItem;
+						}
+						
+					}
+				}
+			}
+		}
+		else
+		{
+			if($debug) print("\n"+amIndent(3)+"$item ("+$item+") is not of an authorized type");
+		}
+	}
+	amPrint(1, "$authorizedObjects", $authorizedObjects);
+
+	string $selectionList = arrayAsList($authorizedObjects);
+	textFieldButtonGrp -edit -text $selectionList $textFieldButtonGrp;
+	
+	return $authorizedObjects;
+}
+///////////////////////////////////////////////////////////////////////////////////////////// JOINT /////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amUiLoadTransform(string $textFieldButtonGrp)
+{
+	string $authorizedTypes[] = {"transform"}; 
+	string $authorizedObjects[] = amUiLoadTextFieldButtonGrp( $textFieldButtonGrp,  $authorizedTypes);
+
+	return $authorizedObjects;
+}
+global proc string amUiLoadJoint(string $textFieldButtonGrp)
+{
+	string $joints[] = amUiLoadJoints($textFieldButtonGrp);
+	return $joints[0];
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////// JOINT /////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amUiLoadJoints(string $textFieldButtonGrp)
+{
+	string $authorizedTypes[] = {"joint"}; 
+	string $authorizedObjects[] = amUiLoadTextFieldButtonGrp( $textFieldButtonGrp,  $authorizedTypes);
+
+	return $authorizedObjects;
+}
+global proc string amUiLoadJoint(string $textFieldButtonGrp)
+{
+	string $joints[] = amUiLoadJoints($textFieldButtonGrp);
+	return $joints[0];
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////////////// MESH /////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amUiLoadMeshes(string $textFieldButtonGrp)
+{
+	string $authorizedTypes[] = {"mesh"}; 
+	string $authorizedObjects[] = amUiLoadTextFieldButtonGrp( $textFieldButtonGrp,  $authorizedTypes);
+
+	return $authorizedObjects;
+}
+global proc string amUiLoadMesh(string $textFieldButtonGrp)
+{
+	string $meshes[] = amUiLoadMeshes($textFieldButtonGrp);
+	return $meshes[0];
+}
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////// CONTROLLER /////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amUiLoadControllers(string $textFieldButtonGrp)
+{
+	string $authorizedTypes[] = {"nurbsCurve", "joint"}; 
+	string $authorizedObjects[] = amUiLoadTextFieldButtonGrp( $textFieldButtonGrp,  $authorizedTypes);
+	return $authorizedObjects;
+}
+global proc string amUiLoadController(string $textFieldButtonGrp)
+{
+	string $controllers[] = amUiLoadControllers($textFieldButtonGrp);
+	return $controllers[0];
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////////////// DEFORMER /////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amUiLoadDeformers(string $textFieldButtonGrp)
+{
+	string $authorizedTypes[] = {"nonLinear"}; 
+	//string $authorizedTypes[] = {"deformBend"}; // for the shapes 
+	string $authorizedObjects[] = amUiLoadTextFieldButtonGrp( $textFieldButtonGrp,  $authorizedTypes);
+
+	return $authorizedObjects;
+}
+
+global proc string amUiLoadDeformer(string $textFieldButtonGrp)
+{
+	string $deformers[] = amUiLoadDeformers($textFieldButtonGrp);
+	return $deformers[0];
+}

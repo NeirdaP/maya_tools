@@ -1,0 +1,46 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amString_lib.mel");
+// Scripts
+amSrc(amPath()+"amLimbGuide.mel");
+
+global proc string[] amAddBodyPart(string $rootObject, string $side, string $partBaseNames[], string $amount, int $segments, vector $partOffset, vector $partUpVec, vector $partLength ){
+	print ("amAddBodyPart( "+$rootObject+",  "+$side+",  "+arrayAsList($partBaseNames)+", "+$amount+", "+$segments+",  "+$partOffset+",  "+$partUpVec+",  "+$partLength+" )\n");
+	
+	if($segments<1) amError("New body parts must have at least one segment!");
+
+
+	print("Adding BodyPart \""+arrayAsList($partBaseNames)+"\"...\n");
+
+	float $partRadius = 1.0;
+	if(`objExists ($rootObject+".radius")`)
+	{
+		$partRadius = `getAttr ($rootObject+".radius")`*.8;
+	}
+
+	string $rootJntName = amNameReplace( $rootObject, {"guide", "anim"}, {"jnt", "skin"});
+	string $rootJnt;
+	if(`objExists ($rootObject+".jntName")`){
+		$rootJnt = `getAttr ($rootObject+".jntName")`;
+	}
+	if($rootJnt != $rootJntName) error("Unexpected Name for $rootJnt ("+$rootJnt+") instead of  $rootJntName ("+$rootJntName+")");
+
+
+	print ("$amount: "+$amount+"\n"); 
+
+	string $increment;
+	if(int($amount)>1) $increment = $amount;			 // if amount is greater than 1, add increment from amount
+	print ("$increment: "+$increment+"\n");
+
+	string $lineDisplayGrp 	= "lines_display_grp";
+	string $type 			= "extra";
+
+	string $partGuides[] 	= amLimbGuide( $type, $rootObject, $side, $partBaseNames, $increment, $segments,  $partOffset, $partUpVec, $partLength, $partRadius, $lineDisplayGrp, "");			// create Part 	Guide
+	string $partUp			= lastStr($partGuides);
+	
+	string $partJnts[]		= amLimbGuidedJnt( $rootJnt , $partGuides  	, {"", "x"}	, {$partUp, "-y"}	, $partBaseNames);
+	select -r $partGuides[0];
+	return $partGuides;
+}

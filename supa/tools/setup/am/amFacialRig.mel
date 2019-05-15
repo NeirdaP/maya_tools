@@ -1,0 +1,317 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+// Scripts
+amSrc(amPath()+"amFilePipeImport.mel");
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amFacialValid(string $namespace){
+	int $debug = 0;
+	if($debug) amPrintTitle("amFacialValid");
+
+	string $expectedObjects[] = amFacialExpectedNames($namespace);
+	string $missingObjects[];
+
+	for($expectedObject in $expectedObjects)
+	{
+		if(`objExists $expectedObject`)
+		{
+			if($debug) print ("\n"+amIndent(3)+"$expectedObject ("+$expectedObject+") exists");
+		}
+		else
+		{
+			if($debug) print ("\n"+amIndent(3)+"$expectedObject ("+$expectedObject+") is missing");
+			$missingObjects[`size $missingObjects`] = $expectedObject;
+			$valid = 0;
+		}
+	}
+
+	if(`size $missingObjects`)
+	{
+		amPrint(2, "$missingObjects", $missingObjects);
+		amWarning ("Some of the expected Object are missing (see script editor for the list)");
+	}
+	else
+	{
+		headsUpMessage ("amFacialValid OK !");
+	}
+
+	if($debug) amPrintEnd("amFacialValid");
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amGetFacialResults(string $namespace, string $optionnal)
+{
+	string $facialResultsSet; 		
+	if($optionnal == "optionnal") 	$facialResultsSet= amFacialOptionnalResultSet($namespace);	// get optionnal result set name
+	else if($optionnal == "") 		$facialResultsSet= amFacialResultSet($namespace);			// get result set name
+	else 							error("Unrecognized $optionnal argument value (\""+$optionnal+"\")");
+	
+	string $facialResults[];
+	if(`objExists $facialResultsSet` == 0)	warning("$facialResultsSet ("+$facialResultsSet+") doesn't exist");
+	else 									$facialResults = `sets -q $facialResultsSet`; 				// get facialResults set members
+
+	
+	return $facialResults;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amGetFacialReceivers( string $facialResults[], string $namespace )
+{
+	int $debug = 1;
+	string $receivers[];
+	for($facialResult in $facialResults)
+	{
+		print(amIndent(2)+"$facialResult ("+$facialResult+")\n");
+
+		string $nameParts[] = stringToStringArray( $facialResult, ":" );
+		if($debug) amPrint( 2, "$nameParts", $nameParts );
+
+		string $coreNameParts[] = stringArrayRemove( {$namespace} , $nameParts );			// removing namespace from name
+		if($debug) amPrint( 2, "$coreNameParts", $coreNameParts );
+
+		if(`size $coreNameParts`== 1 )
+		{
+			string $coreName = $coreNameParts[0];
+
+			string $coreNameParts[] = stringToStringArray( $coreName, "_" );
+			if($debug) amPrint( 2, "$coreNameParts", $coreNameParts );
+
+			string $receiverNameParts[] = stringArrayRemove( {"RESULT"} , $coreNameParts );			// removing namespace from name
+			if($debug) amPrint( 2, "$receiverNameParts", $receiverNameParts );
+
+			string $receiver = stringArrayToString($receiverNameParts , "_");
+
+			if ($receiver == "") error("Receiver name is empty");
+
+			if(`objExists $receiver`) $receivers[`size $receivers`] = $receiver;
+			else 
+			{
+				warning("$facialResult ("+$facialResult+") has no $receiver named: ("+$receiver+")");
+				if($receiver == "head_msh")
+				{
+					string $bodyMsh = "body_msh";			// body mesh naming convention
+					print("Looking for \""+$bodyMsh+"\" instead...");
+					if(`objExists $bodyMsh`)
+					{
+						$receiver = $bodyMsh;
+						$receivers[`size $receivers`] = $receiver;
+					}
+				}
+			}
+		}
+		else 	error("Wrong amount of $coreNameParts");
+	}
+	amPrint( 1, "$receivers", $receivers );
+
+	return $receivers;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amFacialRigImport(string $filePath, int $importMode)
+{
+	int $debug = 1;//amDebug();
+	if($debug) amPrintTitle("amFacialRigImport");
+
+	// Naming Convention 
+		// namespace
+	string $namespace			= ( facial() );						// namespace name convention
+	string $prefix				= ($namespace+":");					// prefix name convention (namespace)
+
+		// groups
+	string $resultGrp			= ($prefix + "RESULT_GRP");
+	string $notTouchGrp			= ($prefix + "not_touch_grp");
+	string $ctlAnim				= ($prefix + "ctrl_anim");
+	string $ctrlAnimGrp			= ($prefix + "ctrl_anim_offset");
+	string $headAnim			= "c_head_anim";
+
+		// controllers
+	string $lidHighPattern		= ($prefix + "?_lid_hi_anim");
+	string $lidLowPattern		= ($prefix + "?_lid_lo_anim");
+	string $facialUICenterNull	= "facialUI_center_null";
+
+	//------------------------------------------------------------------------------------	
+	print("Importing Facial Setup...\n");
+	amFilePipeImport( facial(), $filePath, $importMode );									// import facial scene
+
+	////////////////////////////////////////////////////////////////////////////////////////// Get Facial Results //////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Getting facial results from namespace ("+$namespace+")...\n");
+	string $facialResults[] = amGetFacialResults($namespace, "");								// get facialResults from facialResults_set
+	if($debug) amPrint(1, "$facialResults", $facialResults);
+	int $facialResultsAmount = `size $facialResults`;
+
+	if(`size $facialResults` == 0) amError("No facial result found from namespace ("+$namespace+").");
+	//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	////////////////////////////////////////////////////////////////////////////////////////// Get Receivers  //////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Getting receivers from facialResults...\n");
+	string $receivers[] 	= amGetFacialReceivers($facialResults, $namespace);				// get a list of existing shapes that should receive a blendshape connection from facialResults
+	int $receiversAmount = `size $receivers`;
+	//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	if($facialResultsAmount != $receiversAmount) amError("Amount of $facialResults items ("+$facialResultsAmount+") doesn't match the amount of receivers in current scene ("+$receiversAmount+")");
+
+	////////////////////////////////////////////////////////////////////////////////////////// Get Optionnal Facial Results //////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Getting optionnal facial results from namespace ("+$namespace+")...\n");
+	string $optionnalFacialResults[] = amGetFacialResults($namespace, "optionnal");								// get facialResults from facialResults_set
+	if($debug) amPrint(1, "$optionnalFacialResults", $optionnalFacialResults);
+	int $optionnalFacialResultsAmount = `size $optionnalFacialResults`;
+
+	string $optionnalReceivers[];
+	int $optionnalReceiversAmount;
+	if(`size $optionnalFacialResults`)
+	{
+		////////////////////////////////////////////////////////////////////////////////////////// Get Optionnal Receivers  //////////////////////////////////////////////////////////////////////////////////////////
+		if($debug) print(amIndent(2)+"Getting optionnalReceivers from optionnalFacialResults...\n");
+		$optionnalReceivers 		= amGetFacialReceivers($optionnalFacialResults, $namespace);				// get a list of existing shapes that should receive a blendshape connection from optionnalFacialResults
+		$optionnalReceiversAmount 	= `size $optionnalReceivers`;
+	}
+	else print(amIndent(1)+"No optionnal facial result found from namespace ("+$namespace+").");
+	//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	if($optionnalReceiversAmount)
+	{
+		print(amIndent(2)+"Some optionnal receivers have been found.");
+		if($optionnalFacialResultsAmount == $optionnalReceiversAmount)
+		{
+			print(amIndent(1)+"The Amount of $optionnalFacialResults ("+$optionnalFacialResultsAmount+") matches the amount of $optionnalReceivers ("+$optionnalReceiversAmount+"). Adding them to the facialResults and receivers...");
+			$facialResults	= stringArrayCatenate($facialResults, $optionnalFacialResults);
+			$receivers		= stringArrayCatenate($receivers, $optionnalReceivers);
+		}
+	}
+	else 	print("Amount of $optionnalFacialResultsAmount items ("+$optionnalFacialResultsAmount+") doesn't match the amount of $optionnalReceiversAmount in current scene ("+$optionnalReceiversAmount+")");
+
+
+	$facialResultsAmount = `size $facialResults`;
+	$receiversAmount = `size $receivers`;
+	if($facialResultsAmount != $receiversAmount) amError("Amount of $facialResults items ("+$facialResultsAmount+") doesn't match the amount of receivers in current scene ("+$receiversAmount+")");
+
+	if(`size $receivers`)
+	{
+		if($debug) amPrint(1, "$receivers", $receivers);
+
+		if($debug) amPrint(1, "$facialResults", $facialResults);
+
+		for($i=0; $i<`size $facialResults`; $i++)
+		{
+			string $facialResult	= $facialResults[$i];					// get the name of the $facialResult (that comes from facial scene and needs to be added as a blendshape of $receiver)
+			string $receiver		= $receivers[$i];						// get the name of the $receiver (that should exist in current scene and needs to receive $facialResult as a blendshape)
+			
+			if($receiver == "") warning("$receiver name is empty");
+			else
+			{
+				if( (`objExists $receiver`) &&(`objExists $facialResult`) )	// check if $facialResult exists
+				{
+					string $bsNode = ($prefix+$receiver+"_bsNode");													// define blendShape node name
+					print ("Adding blendshape "+$facialResult+" on "+$receiver+"...\n");
+					string $bsNodes[] = `blendShape -tc 0 -foc -n $bsNode $facialResult $receiver`;						// create blendShape node
+					$bsNode = $bsNodes[0];
+					print ("Created blendshape node: "+$bsNode+".\n\n");
+
+					string $headMasterBsAttrNameParts[] = stringToStringArray($facialResult ,":");
+
+					string $headMasterBsAttr = ($bsNode+"."+$headMasterBsAttrNameParts[1]);
+					setAttr $headMasterBsAttr 1;								// set blendShape weight to 1
+				}
+				else
+				{
+					if(`objExists $facialResult` == 0) 	amWarning("$facialResult ("+$facialResult+") doesn't exist");
+					if(`objExists $receiver` == 0) 		amWarning("$receiver ("+$receiver+") doesn't exist");
+				}
+			}
+		}
+		
+		
+
+		if(`objExists (setupGrp())`)
+		{
+			if(`objExists $resultGrp`) 		parent $resultGrp (setupGrp());													// parent result_grp to setup_grp
+			else 							amWarning("$resultGrp ("+$resultGrp+") doesn't exist");
+
+			if(`objExists $notTouchGrp`) 	parent $notTouchGrp (setupGrp());												// parent not_touch_grp to setup_grp
+			else 							amWarning("$notTouchGrp ("+$notTouchGrp+") doesn't exist");
+		}
+		else amWarning("setupGrp ("+(setupGrp())+") doesn't exist");
+
+		
+
+		if(`objExists (animGrp())`)
+		{
+			if(`objExists $headAnim`) 	parent $ctrlAnimGrp $headAnim;								// parent ctl_anim_grp to anim_grp
+			else{
+				amWarning("$headAnim ("+$headAnim+") doesn't exist");
+				if(`objExists $ctrlAnimGrp`) 	parent $ctrlAnimGrp (animGrp());					// parent ctl_anim_grp to anim_grp
+				else 							amWarning("$ctrlAnimGrp ("+$ctrlAnimGrp+") doesn't exist");
+			}
+		}
+		else amWarning("animGrp ("+( animGrp() )+") doesn't exist");
+
+
+		// Open Eyes
+		string $lidHighAnims[] = `ls -sn $lidHighPattern`;
+		string $lidLowAnims[] = `ls -sn $lidLowPattern`;
+
+		for($lidHighAnim in $lidHighAnims)
+		{
+			setAttr ($lidHighAnim+".rotateX") -35;
+		}
+
+		for($lidLowAnim in $lidLowAnims)
+		{
+			setAttr ($lidLowAnim+".rotateX") 25;
+		}
+
+		
+		if(`objExists $ctlAnim`)
+		{
+			/*
+			// FacialUI import
+			int $facialCamSetup = 0;
+			if($facialCamSetup)
+			{
+				if(`objExists $facialUICenterNull` == 0 ) python("execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/facialCamSetup.py')\nfacialUI_setupCam()"); 			// add facial UI setup;
+			
+				if(`objExists $facialUICenterNull` == 0 ) error("$facialUICenterNull ("+$facialUICenterNull+") doesn't exist");
+				else parentConstraint $ctlAnim $facialUICenterNull;
+
+				python("execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/animUI_select_creation.py')\nanimUISelect().AUIS()");
+			}
+			*/
+
+			select -r $ctlAnim;
+		}
+		else amWarning("$ctlAnim ("+$ctlAnim+") can't be found");
+	}
+	else
+	{
+		error("No receiver could be found in current scene");
+		amError("No receiver could be found in current scene");
+	}
+	
+
+
+	if($debug) amPrintEnd("amFacialRigImport");
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amFacialRigRemove(){
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amFacialRigRemove");
+
+	string $facial = facial();
+	amFilePipeRemove($facial);
+
+	if($debug) amPrintEnd("amFacialRigRemove");
+}

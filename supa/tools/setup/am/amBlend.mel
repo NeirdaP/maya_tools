@@ -1,0 +1,31 @@
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+//-------------------------------------------------------
+// create nodal Blend so that attr2 = 1-$attr1
+global proc amBlend(string $attr1, string $attr2){
+
+    if(`objExists $attr1`==0) error("$attr1 ("+$attr1+") doesn't exist");
+    if(`objExists $attr2`==0) error("$attr2 ("+$attr2+") doesn't exist");
+
+    // $attr2 = (1-$attr1);
+    string $sel[] = `ls -sl`;
+    string $parts[] = stringToStringArray($attr1,".");   
+    string $baseName = $parts[0]; 
+    string $inAttr = $parts[1];
+    $baseName = amNameReplace($baseName,{"anim"},{$inAttr});   
+
+    // Apply *-1 on $attr1
+    string $negMd = `createNode multiplyDivide -n ($baseName+"_negate_md")`;
+    setAttr ($negMd+".operation") 1;    // set to multiply
+    setAttr ($negMd+".input2X") -1;
+    connectAttr -f $attr1 ($negMd+".input1X");
+
+    // add $attr2+(-1*$attr1)
+    string $minusAdd = `createNode addDoubleLinear -n ($baseName+"_minus_add")`;
+    setAttr ($minusAdd+".input1") 1;
+    connectAttr -f ($negMd+".outputX") ($minusAdd+".input2");
+    connectAttr -f ($minusAdd+".output") ($attr2);
+
+    select -r $sel;
+}
+//-------------------------------------------------------

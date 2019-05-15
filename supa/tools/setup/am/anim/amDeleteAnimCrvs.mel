@@ -1,0 +1,15 @@
+amSrc(amPath()+"librairies/amAnim_lib.mel");
+
+
+global proc amDeleteAnimCrvs()
+{
+    string $animCrvs[] = amAnimCrvs();
+    if(`size $animCrvs`)
+    {
+        string $sel[] = `ls -sl`;
+        select -cl;
+
+        delete $animCrvs;
+        select -r $sel;
+    }
+}

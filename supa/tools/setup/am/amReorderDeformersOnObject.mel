@@ -1,0 +1,54 @@
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amDeformers_lib.mel");
+amSrc(amPath()+"librairies/amString_lib.mel");
+
+
+
+
+global proc amReorderDeformersOnObject(string $object, string $typesOrder[]){
+	int $debug = amDebug(); 
+
+	if($debug) amPrintTitle("amReorderDeformersOnObject");
+	
+
+	string $orderedDeformers[];				// order deformers
+	for($type in $typesOrder)
+	{
+		if($debug) print("\n"+amIndent(1)+"$type: "+$type);
+
+		string $typeDeformers[] = amGetTypeDeformers($object, $type);		// get all deformers of type $type affecting $object
+		if($debug) amPrint(1, "$typeDeformers", $typeDeformers);
+
+		for($typeDeformer in $typeDeformers)
+		{
+			$orderedDeformers[`size $orderedDeformers`] = $typeDeformer;
+		}
+	}
+	if($debug) amPrint(1, "$orderedDeformers", $orderedDeformers);		// print ordered deformers
+
+	// Reorder
+	for($i=0;$i<(`size $orderedDeformers`-1); $i++)
+	{
+		string $deformer1Shapes[] = `deformer -q -g $orderedDeformers[$i]`; // get deformed geometries
+		if($debug) amPrint(1, "$deformer1Shapes", $deformer1Shapes);
+
+		string $deformersCouple[] = {$orderedDeformers[$i], $orderedDeformers[$i+1]};
+		if($debug) amPrint(1, "$deformersCouple", $deformersCouple);
+		
+		string $reorderCmd = ("reorderDeformers "+arrayAsList($deformersCouple)+" "+arrayAsList($deformer1Shapes));
+		
+		if($debug) 	evalEcho($reorderCmd);
+		else 		eval($reorderCmd);
+	}
+	if($debug) amPrintEnd("amReorderDeformersOnObject");
+}
+
+global proc amReorderDeformersOnObjects(string $objects[], string $typesOrder[])
+{
+	for($object in $objects)
+	{
+		amReorderDeformersOnObject( $object, $typesOrder );
+	}
+	select -r $objects;
+}

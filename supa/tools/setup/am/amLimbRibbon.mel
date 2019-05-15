@@ -1,0 +1,178 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"librairies/amSize_lib.mel");
+amSrc(amPath()+"librairies/amUi_lib.mel");
+// Scripts
+amSrc(amPath()+"amRig.mel");
+amSrc(amPath()+"amRibbon.mel");
+
+
+
+global proc string[] amLimbRibbon(string $jnts[], int $single, int $attachedMid, string $limbSwitchAnim, string $globalScaleMasterAttr)
+{
+    int $debug  = amDebug();                            // variable that allows printing of certain steps for debug purposes
+
+    if($debug) amPrintTitle("amLimbRibbon");
+
+    ////////////////////////////////////////////////////////////////////////////// CHECK INPUTS /////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    if($debug) amPrint(1, "$jnts" , $jnts );
+    int $sizeJnts = `size $jnts`;
+    if( $sizeJnts<=1 )  error("Not enough joints provided ("+$sizeJnts+"). Require at least 2.");    // check amount of joints given
+
+    string $existingJnts[] = `ls -sn $jnts`;                                                         // get only existing joints
+    int $sizeExistingJnts = `size $existingJnts`;
+    if( $sizeExistingJnts != $sizeJnts )
+    {
+        warning("Amount of given joint seems different from existing joints");    // check amount of joints given
+        for($jnt in $jnts)
+        {
+            if(`objExists $jnt`) error("Joint ("+$jnt+") doesn't exist");      // check if each joint exists
+        }
+    }
+
+    if($debug) print(amIndent(1)+"$single:          "+$single+"\n" );
+    if($debug) print(amIndent(1)+"$attachedMid:     "+$attachedMid+"\n" );
+    if($debug) print(amIndent(1)+"$limbSwitchAnim:  "+$limbSwitchAnim+"\n" );
+
+
+    string $defaultGlobalScaleMasterAttr = "c_root_null.scaleY";
+    if($debug) print(amIndent(1)+"$globalScaleMasterAttr: "+$globalScaleMasterAttr+"\n" );
+    if(`objExists $globalScaleMasterAttr`== 0)
+    {
+        if($debug) print(amIndent(2)+"$globalScaleMasterAttr ("+$globalScaleMasterAttr+") doesn't exist\n" );
+
+        if($debug) print(amIndent(2)+"Looking for $defaultGlobalScaleMasterAttr ("+$defaultGlobalScaleMasterAttr+")...\n" );
+        if(`objExists $defaultGlobalScaleMasterAttr` == 0)
+        {
+            if($debug) print(amIndent(3)+"$defaultGlobalScaleMasterAttr ("+$defaultGlobalScaleMasterAttr+") doesn't exist neither.\n" );
+            if($globalScaleMasterAttr != "")
+            {
+                if($debug) print(amIndent(4)+"Disabling $globalScaleMasterAttr: "+$globalScaleMasterAttr+"\n" );
+                $globalScaleMasterAttr = "";
+            }
+        }
+        else
+        {
+            if($debug) print(amIndent(3)+"Using $defaultGlobalScaleMasterAttr ("+$defaultGlobalScaleMasterAttr+") as $globalScaleMasterAttr.\n" );
+            $globalScaleMasterAttr = $defaultGlobalScaleMasterAttr;   // default globalScaleAttr
+        }
+        if($debug) print(amIndent(1)+"$globalScaleMasterAttr: "+$globalScaleMasterAttr+"\n" );
+    }
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+    ////////////////////////////////////////////////////////////////////////////// SETTINGS /////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    int $echo                    = 1;
+    int $oldBaseNameDetection    = 0;                                   // set the default behavior concerning digits in names (if set to  1, all numbers will be ignored such as c_spine1_skin will return only c_spine as baseName)
+
+    
+
+    // Naming Conventions
+    string $grpSx           = "grp";                        // group suffix that is used to name every group
+    string $animSx          = "anim";                       // anim suffix that is used to name every animation controllers
+    string $autoMonkGrp     = ("autoMonk_"+$grpSx);         // first group that contains all the autoMonk
+    string $setupMasterGrp  = ("setup_"+$grpSx);            // setup grp that holds the rig's hidden system elements
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+    ////////////////////////////////////////////////////////////////////////////// DETECT BASE NAME /////////////////////////////////////////////////////////////////////////////////////////////////////////
+    if($oldBaseNameDetection)
+    {
+        int $ignoreDigit = 1;
+        string $remove = "_";                                               // default split string character used to decompose name
+
+        if($ignoreDigit) $remove = ($remove+"0123456789");                  // use every number as decompose character if ignore digit is required
+
+        string $parts[] = stringToStringArray($jnts[0],$remove);            // decomposing first given joint's name to get baseName parts
+        string $side = ($parts[0]);                                         // use first part as side prefix
+        string $limb = ($parts[1]);                                         // use second part as limb part
+        string $baseSuffix;
+
+        if(`size $parts`>0) $baseSuffix = $parts[(`size $parts`-1)];
+    }
+
+    string $baseName        = getBaseName($jnts[0], "");                // first joint's base name not ignoring digits such as l_arm1_1_skin ---> l_arm1)
+    string $systemGrp       = ($baseName+"_system_"+$grpSx);            // limb system grp name convention
+
+    if($echo) print (amIndent(1)+"$baseName: "+$baseName+"\n" );
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    
+
+    ////////////////////////////////////////////////////////////////////////////// SYSTEM GRP CREATION //////////////////////////////////////////////////////////////////////////////////////////////////////
+    int $resume = 0;
+    if(`objExists $systemGrp`)
+    {
+        if(amConfirm("$systemGrp ("+$systemGrp+") already exists.\n\nDo you want to use already existing "+$systemGrp+"?"))     $resume = 1;
+        else    error("Aborted by User");
+    }
+    else
+    {
+        if($echo) print (amIndent(2)+"$systemGrp ("+$systemGrp+") doesn't exists yet. Creating it...\n" );
+        $systemGrp = `group -em -n $systemGrp`;                 // create limb system grp
+        if($echo) print (amIndent(2)+"Created $systemGrp ("+$systemGrp+").\n" );
+        $resume = 1;
+    }
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    
+    ////////////////////////////////////////////////////////////////////////////// AM RIBBON /////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    string $jntsNewNames[];                                 // declaration of the output variable that will be returned
+    if($resume)
+    {
+        parentUnique( $systemGrp, $setupMasterGrp);         // parent animGrp to anim Master Group if setup master grp exists
+
+        
+        string $storedParents[] = amParentChain($jnts);               // force joints parenting (to avoid problem with Ribbon items' orientation)
+        if($debug) amPrint(2, "$storedParents", $storedParents);
+        
+        $jntsNewNames = amRibbon($jnts, $single, $attachedMid, $limbSwitchAnim, $globalScaleMasterAttr );      // Create ribbon
+
+        // check renaming result
+        int $parentError = 0;
+        for($i=0; $i<`size $jnts`; $i++)
+        {
+            string $jnt = $jnts[$i];
+            string $jntNewName = $jntsNewNames[$i];
+
+            if($jnts[$i] != $jntsNewNames[$i])
+            {
+                print("$jntNewName ("+$jntNewName+") is different from original $jnt's name: ("+$jnt+")\n");
+            }
+
+            string $storedParent = $storedParents[$i];
+            int $ignoreStoredParent = 0;
+            if(`objExists $storedParent` == 0)
+            {
+                warning("$storedParent ("+$storedParent+") doesn't exist");
+
+                print("Trying to find another name for $storedParent...\n");
+                $storedParent = amNameReplace( $storedParent, {"skin"}, {"ribbonJnt"});
+                if(`objExists $storedParent` == 0)
+                {
+                    if (amConfirm("Unable to find any $storedParent ("+$storedParent+").\nDo you want to continue anyway?")) $ignoreStoredParent = 1;
+                    else error("amLimbRibbon aborted by user because no $storedParent could be found.");
+                }
+            }
+
+            if($ignoreStoredParent == 0)
+            {
+                string $actualParent = amGetParent($jnt);
+                if(`objExists $actualParent` == 0) error("$actualParent ("+$actualParent+") doesn't exist");
+
+                if($actualParent != $storedParent)
+                {
+                    print(amIndent(5)+"Parenting $jnt ("+$jnt+") to $storedParent ("+$storedParent+")...\n");
+                    parent $jnt $storedParent;
+                }
+                else print(amIndent(5)+"$jnt ("+$jnt+") is already a child of $storedParent ("+$storedParent+").\n");
+            }  
+        }
+    }   
+
+
+    if($debug) amPrintEnd("amLimbRibbon");
+
+    return $jntsNewNames;
+}

@@ -1,0 +1,36 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+global proc amXformCopy(string $master,string $slave){
+
+    $debug = 0;
+    $echo = 1;
+
+    $doPosition =1;
+    $doOrient =1;
+    $doScale =0;
+
+    sPrint (("\n_____________\n Beginning ... \n\n"),$debug);
+
+    vector $Pos = (`xform -q -ws -t $master`);
+    vector $Rot = (`xform -q -ws -ro $master`);
+    vector $Scl = (`xform -q -r -s $master`);
+    
+    string $msg = ("\nCopy "+$master+"'s values to "+$slave+", in:");
+    if($doPosition){
+        xform -ws -t ($Pos.x) ($Pos.y) ($Pos.z) $slave;
+        $msg = ($msg+" Translates");
+    }
+    if($doOrient){
+        xform -ws -ro ($Rot.x) ($Rot.y) ($Rot.z) $slave;
+        $msg = ($msg+" Rotates");
+    }
+    if($doScale){
+        xform -ws -s ($Scl.x) ($Scl.y) ($Scl.z) $slave;
+    $msg = ($msg+" Scales");
+    }
+    sPrint ($msg,$echo);
+
+    sPrint ("\n",$debug);
+    sPrint (("\n End\n_____________\n"),$debug);
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

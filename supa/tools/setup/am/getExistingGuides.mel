@@ -1,0 +1,24 @@
+;
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+global proc string[] getExistingGuides(){
+	int $debug = amDebug();
+	string $guides[] = `ls -sn "*_frame" "*_frame?" "*_guide"`;
+
+	string $sizeFrames[] = `ls -sn -tr "size_frame"`;
+	select -r -hi $sizeFrames;
+	string $hierarchy[] = `ls -sl`;
+	
+	string $orderedGuides[];
+	for($item in $hierarchy){
+		sPrint(("\n$item: "+$item), $debug);
+		if(stringArrayContains($item, $guides)){
+			$orderedGuides[`size $orderedGuides`] = $item;
+		}
+	}
+	sPrint(( "\n$orderedGuides:\n"), $debug);
+	slPrint($orderedGuides, $debug);
+	
+	return $orderedGuides;
+}

@@ -1,0 +1,10 @@
+// amAutoSize
+
+
+global proc float amAutoSize(string $highestJoint){
+	vector $position = `xform $q $ws $t $highestJoint`;
+	float $height = $position.y;
+	float $scale = $height/10;
+
+	return $size;
+}

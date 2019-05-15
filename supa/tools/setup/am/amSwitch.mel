@@ -1,0 +1,78 @@
+// amSwitch
+// version: 15/08/2016
+// creates a transform switch between two joint chains (tpically, Ik - Fk) and a third one
+// returns the blend nodes
+
+global proc string[] amSwitch(string $baseName, string $baseJnts[], string $jnts1[] , string $jnts2[], string $blendMasterAttr)
+{
+    int $debug  = amDebug();
+    if($debug) amDebugPoint("Check point 1");
+    if($debug) amPrintTitle("amSwitch");
+
+    if($debug>1) print (amIndent(1)+"$baseName: "+$baseName+"\n");
+    if($debug>1) amPrint(1, "$baseJnts", $baseJnts);
+    if($debug>1) amPrint(1, "$jnts1", $jnts1);
+    if($debug>1) amPrint(1, "$jnts2", $jnts2);
+    if($debug>1) print (amIndent(1)+"$blendMasterAttr: "+$blendMasterAttr+"\n");
+    
+    if($baseName == "" ) error("$baseName ("+$baseName+") is empty");                                           // check baseName
+    
+    if(`objExists $blendMasterAttr` == 0 ) error("$blendMasterAttr ("+$blendMasterAttr+") doesn't exist");      // check blendMasterAttr
+
+    int $sBJ = `size $baseJnts`;
+    int $sJ1 = `size $jnts1`;
+    int $sJ2 = `size $jnts2`;
+    if( $sBJ == 0 ) error("$baseJnts ("+$sBJ+") is empty");                                        // check sBJ
+    if( $sJ1 == 0 ) error("$jnts1 ("+$sJ1+") is empty");                                           // check sJ1
+    if( $sJ2 == 0 ) error("$jnts2 ("+$sJ2+") is empty");                                           // check sJ2
+
+    if($debug) amDebugPoint("Check point 2");
+    if( ($sBJ == $sJ1) && ($sBJ == $sJ2)  )
+    {
+        string $switchBlends[];
+        for($i=0; $i<`size $baseJnts`; $i++)
+        {
+    
+            string $jnt1 = $jnts1[$i];
+            if($debug) print (amIndent(3)+"jnt1: "+$jnt1+"\n");
+            
+            string $jnt2 = $jnts2[$i];
+            if($debug) print (amIndent(3)+"jnt2: "+$jnt2+"\n");
+
+            string $baseJnt = $baseJnts[$i];
+            if($debug) print (amIndent(3)+"baseJnt: "+$baseJnt+"\n");
+
+            if(`objExists $baseJnt` == 0 ) error("$baseJnt ("+$baseJnt+") doesn't exist");                              // check baseJnt            
+            if(`objExists $jnt1` == 0 ) error("$jnt1 ("+$jnt1+") doesn't exist");                                       // check jnt1
+            if(`objExists $jnt2` == 0 ) error("$jnt2 ("+$jnt2+") doesn't exist");                                       // check jnt2
+            
+
+            string $channels[] = {"translate", "rotate", "scale"};
+            if($debug) amDebugPoint("Check point 3");
+            for($channel in $channels)
+            {
+                if($debug) print (amIndent(4)+"Defining $shortChan from $channel ("+$channel+")...\n");
+                string $shortChan = startString($channel, 1);                                           // Define short chan name (translate = t , rotate = r, scale = s);
+                if($debug) print (amIndent(4)+"$shortChan: ("+$shortChan+")\n\n");
+
+                if($debug) print (amIndent(4)+"Creating "+$channel+" blendColors node...\n");
+                string $blend = `createNode blendColors -n ($baseJnts[$i]+"_"+$shortChan+"_blend")`;                // create blendColors node
+                if($debug) print (amIndent(4)+"Created blendColors node $blend ("+$blend+")\n\n");
+
+
+                amSafeConnectAttrs( ($blendMasterAttr), ($blend+".blender") );       // connect jnt1 into color1
+                amSafeConnectAttrs( ($jnt1+"."+$shortChan), ($blend+".color1") );       // connect jnt1 into color1
+                amSafeConnectAttrs( ($jnt2+"."+$shortChan), ($blend+".color2") );       // connect jnt2 into color2
+                amSafeConnectAttrs( ($blend+".output"), ($baseJnt+"."+$shortChan) );    // connect the blendoutput into $baseJnt
+
+                $switchBlends = stringArrayCatenate($switchBlends, {$blend});
+            }
+            if($debug) amDebugPoint("Check point 4");
+        }
+
+        if($debug) amPrintEnd("amSwitch");
+    
+        return $switchBlends;
+    }
+    else error("Amount of joints given in $baseJnts ("+$sBJ+"), $jnts1 ("+$sJ1+") and $jnts2 ("+$sJ2+") doesn't match");
+}

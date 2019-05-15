@@ -1,0 +1,27 @@
+
+
+// Function that sets the proper size to current asset (1.0 when rig mode is on and $lineupSize when rig mode is disabled)
+global proc amUpdateSizeFromLineup(int $rigMode){
+	string $positionAnim 	= positionAnim(); 					//get position anim controller
+	string $lineupSizeAttr 	= ($positionAnim+".lineupSize"); 	// get lineupSizeAttr
+	string $sizeAttr 		= ($positionAnim+".size"); 			// get sizeAttr
+	string $globalScaleAttr = ($positionAnim+".globalScale"); 	// get sizeAttr
+
+	if(`objExists $positionAnim`==0) 	amError("$positionAnim ("+$positionAnim+") doesn't exist");
+	if(`objExists $lineupSizeAttr`==0) 	amError("$lineupSizeAttr ("+$lineupSizeAttr+") doesn't exist");
+	if(`objExists $sizeAttr`==0) 		amError("$sizeAttr ("+$sizeAttr+") doesn't exist");
+	if(`objExists $globalScaleAttr`==0) amError("$globalScaleAttr ("+$globalScaleAttr+") doesn't exist");
+
+	float $sizeValue;
+	if($rigMode) 	$sizeValue = 1;								// set size value to 1 for rig mode
+	else  			$sizeValue = `getAttr $lineupSizeAttr`;		// get lineup size value for anim mode
+
+	int $lockState = `getAttr -l $sizeAttr`;	// get attribute lockstate
+	if($lockState) setAttr -l 0 $sizeAttr;		// unlock $sizeAttr
+
+	setAttr $sizeAttr $sizeValue;	// set value
+	setAttr $globalScaleAttr 1;		// reset global scale to 1 (just in case)
+
+	setAttr -l 1 $sizeAttr;		// lock size attribute
+	setAttr -l 1 $sizeAttr;		// lock lineupSizeAttr attribute
+}

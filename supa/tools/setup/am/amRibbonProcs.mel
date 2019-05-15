@@ -1,0 +1,1012 @@
+// Ribbon Proc
+// version : 15/01/2015
+
+// Librairies
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amString_lib.mel");
+// Scripts
+amSrc(amPath()+"amSnap.mel" );
+amSrc(amPath()+"amBlend.mel" );
+amSrc(amPath()+"amGetSmartAxis.mel" );
+
+
+global proc vector amGetRibbonAxis( string $firstHolder, string $lastHolder )
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amGetRibbonAxis");
+
+	string $holder = $lastHolder;
+	//vector $masterAxisVec = getAxis($holder);
+	vector $masterAxisVec = amGetSmartAxis({$firstHolder, $lastHolder});
+	while($masterAxisVec == <<0,0,0>>){
+		$holder = amGetParent($holder);             // get parent
+		if($holder == $firstHolder) break;          // stop looping if parent is the same as $holder (meaning $holder has no parent)
+		$masterAxisVec = getAxis($holder);
+	}
+	if($debug) print ("\n"+amIndent(1)+"found value: <<"+($masterAxisVec.x)+", "+($masterAxisVec.y)+", "+($masterAxisVec.z)+">>");
+
+	if($debug) amPrintEnd("amGetRibbonAxis");
+	return $masterAxisVec;
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// used for smooth and round deformations
+global proc string ribbonNurbs(vector $mainAxis,vector $upAxisVec, int $sections, float $length, float $width, string $name)
+{
+	int $debug = amDebug();
+
+	int $displayPrint = amDebug();
+	if($debug) amPrintTitle("ribbonNurbs");                                         // print title (in debug mode)
+
+	vector $normalAxis = $mainAxis^$upAxisVec;
+	float $lr = ($width/$length);
+	//vector $rotateNurbs = vectorMult($normalAxis,<<90,90,90>>);
+	vector $rotateNurbs = vectorMult($normalAxis,<<0,0,0>>);
+	string $newNurbs[] = `nurbsPlane  -ax ($normalAxis.x) ($normalAxis.y) ($normalAxis.z)  -w $length -lr $lr -d 3 -u $sections -v 1 -ch 1 -n $name`;
+	string $newNurbsGeo = $newNurbs[0];
+	int $axisDirection = vectorMask($mainAxis,$mainAxis);
+	if($axisDirection>0){
+		reverseSurface -d 0 -ch 1 -rpo 1 $newNurbsGeo;
+	}
+	else{
+		
+	}
+	rotate -r -os ($rotateNurbs.x) ($rotateNurbs.y) ($rotateNurbs.z) $newNurbsGeo;
+	rebuildSurface -ch 1 -rpo 1 -rt 0 -end 1 -kr 2 -kcp 0 -kc 0 -su $sections -sv 1 -du 3 -dv 1 -tol 0.01 -fr 0  -dir 2 $newNurbsGeo;
+
+	if($debug) amPrintEnd("ribbonNurbs");                         // print that the procedure ends now (in debug mode)
+
+	return $newNurbsGeo;
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global proc string ribbonSkinProxy(vector $mainAxis, vector $upAxisVec, int $sections, float $length, float $width, string $name)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("ribbonSkinPoxy");                                      // print title (in debug mode)
+
+	vector $normalAxis      = $mainAxis^$upAxisVec;
+	string $newCubeNodes[]  = `polyCube -w $length -h $width -d $width -sx ($sections*2) -sy 1 -sz 1 -ax ($normalAxis.x) ($normalAxis.y) ($normalAxis.z) -cuv 4 -ch 1 -n $name`;
+	string $newCubeGeo      = $newCubeNodes[0];
+	string $newCubeNode     = $newCubeNodes[1];
+
+	polyDelEdge -cv true -ch 1 ($newCubeGeo+".e[42] ") ($newCubeGeo+".e[44] ") ($newCubeGeo+".e[46] ") ($newCubeGeo+".e[48] ") ($newCubeGeo+".e[53] ") ($newCubeGeo+".e[55] ") ($newCubeGeo+".e[57] ") ($newCubeGeo+".e[59] ") ($newCubeGeo+".e[64] ") ($newCubeGeo+".e[66] ") ($newCubeGeo+".e[68] ") ($newCubeGeo+".e[70] ") ($newCubeGeo+".e[75] ") ($newCubeGeo+".e[77] ") ($newCubeGeo+".e[79] ") ($newCubeGeo+".e[81]");
+
+
+	return $newCubeGeo;
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that attaches a hairSystem to the given NURBs geometry ($nurbsGeo) and keeps only the follicles from that hair system
+// Then returns the follicles list
+global proc string[] ribbonHair(string $nurbsGeo, int $length, int $width, string $folliclesGrpName, string $baseName, string $follicleSx)
+{
+	
+	int $debug = amDebug();
+	int $displayPrint = 1;
+	if($debug) amPrintTitle("ribbonHair");                                      // print title (in debug mode)
+	
+	// Get previously existing hairSystems
+	string $existingHairSystem[]            = `ls -type hairSystem`;               // check existing hairSystems             
+	string $existingHairSystemFollicles[]   = `ls -sn "hairSystem?Follicles"`;     // check existing HairSystemFollicles
+	string $existingOutputCurves[]          = `ls -sn "hairSystem?OutputCurves"`;  // check existing OutputCurves
+	string $existingNucleus[]               = `ls -type nucleus`;                  // check existing nucleus
+
+	
+	if(`objExists $nurbsGeo`)
+	{
+		select -r $nurbsGeo;                                                // select nurbs geometry
+
+		if($debug) print(amIndent(1)+"Creating hairSystem...\n");
+		createHair $length $width 2 0 0 0 0 5 0 2 1 1;                      // Create Hair system
+	
+		// finding newly created objects from hairsystem
+		string $newNucleus[] = `ls -type nucleus`;
+		select -r $newNucleus;
+		select -d $existingNucleus;
+		$newNucleus = `ls -sl`;
+		if($debug) amPrint(2, "$newNucleus", $newNucleus);
+			
+		string $newHairSystem[] = `ls -type hairSystem`;
+		select -r $newHairSystem;
+		select -d $existingHairSystem;
+		$newHairSystem = `ls -sl`;
+		$newHairSystem = `listRelatives -p $newHairSystem`;
+		if($debug) amPrint(2, "$newHairSystem", $newHairSystem);
+
+		select -r "hairSystem?OutputCurves";
+		string $newOutputCurves[] = `ls -sl`;
+		select -r $newOutputCurves;
+		select -d $existingOutputCurves;
+		$newOutputCurves = `ls -sl`;
+		if($debug) amPrint(2, "$newOutputCurves", $newOutputCurves);
+
+		
+		// finding newly created follicles from hairsystem
+		select -r "hairSystem?Follicles";
+		string $newHairSystemFollicles[] = `ls -sl`;
+		select -r $newHairSystemFollicles;
+		select -d $existingHairSystemFollicles;
+		$newHairSystemFollicles = `ls -sl`;
+		if($debug) amPrint(2, "$newHairSystemFollicles", $newHairSystemFollicles);
+		
+
+		if($debug) print(amIndent(2)+"Renaming "+$newHairSystemFollicles[0]+" into "+$folliclesGrpName+"...\n");
+		$folliclesGrpName = `rename $newHairSystemFollicles[0] $folliclesGrpName`;
+		string $skinFollicles[] = `listRelatives -c $folliclesGrpName`;
+		if($debug) amPrint(2, "$skinFollicles", $skinFollicles);
+		
+
+		if($debug) print( amIndent(2)+"Renaming follicles and Deleting useless curves...\n" );
+		for($i=0;$i<`size $skinFollicles`;$i++)
+		{
+			$skinFollicles[$i] = `rename $skinFollicles[$i] ($baseName+"_"+($i+1)+"_"+$follicleSx)`;        // rename current follicle
+			$hairCurves = `listRelatives -c -type transform $skinFollicles[$i]`;                            // get all hair curve transforms from current follicle
+			
+			if($debug) amPrint(3, "$hairCurves", $hairCurves);
+			delete $hairCurves;                                                                             // deleting hairCurves
+		}
+		$skinFollicles[`size $skinFollicles`] = $folliclesGrpName;
+		if($debug) amPrint(2, "$skinFollicles", $skinFollicles);
+		
+		
+		// Delete useless objects from hairsystem
+		if($debug) print( amIndent(2)+"Deleting useless nodes from hair system...\n" );
+		if($debug) amPrint(2, "$newNucleus", $newNucleus);
+		if($debug) amPrint(2, "$newHairSystem", $newHairSystem);
+		if($debug) amPrint(2, "$newOutputCurves", $newOutputCurves);
+
+		delete $newNucleus $newHairSystem $newOutputCurves;
+
+		if($debug) amPrintEnd("ribbonHair");                         // print that the procedure ends now (in debug mode)
+
+		return $skinFollicles;
+	}   
+	else error( "\n$nurbsGeo ("+$nurbsGeo+") doesn't exist!" );
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] ribbonSkinJnts(string $skinFollicles[], string $masterOrient, float $sknRad, int $showAxis, string $baseName, string $skinSx)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("ribbonSkinJnts");                                      // print title (in debug mode)
+
+	sPrint ("\n\nCreating Skin Joints...",$debug);
+	
+	string $skinJnts[];
+	for ($n=0;$n<`size $skinFollicles`; $n++)
+	{
+		select -cl;
+		$skinJnts[$n] = `joint -p 0 0 0 -rad $sknRad -n ($baseName+"_"+($n+1)+"_"+$skinSx)`;		// Create a joint per follicle
+		select -cl;
+		sPrint(("\n$skinFollicles["+$n+"]: "+$skinFollicles[$n]),$debug);
+		parent -r $skinJnts[$n] $skinFollicles[$n];
+		amSnap($masterOrient,$skinJnts[$n],0,1,0);
+	}
+
+	jOrient($skinJnts);
+	if($showAxis) toggle -la $skinJnts;
+
+	if($debug) amPrintEnd("ribbonSkinJnts");                         // print that the procedure ends now (in debug mode)
+
+	return $skinJnts;
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] ribbonCtrlJnts(vector $mainAxis, vector $orient, float $sections, float $length, float $ctrlRad, int $showAxis, string $baseName, string $jntSx)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("ribbonCtrlJnts");                                      // print title (in debug mode)
+
+	if($debug) print("\n"+amIndent(1)+"$mainAxis: " +$mainAxis);
+	if($debug) print("\n"+amIndent(1)+"$orient: "   +$orient);
+	if($debug) print("\n"+amIndent(1)+"$sections: " +$sections);
+	if($debug) print("\n"+amIndent(1)+"$ctrlRad: "  +$ctrlRad);
+	if($debug) print("\n"+amIndent(1)+"$showAxis: " +$showAxis);
+	if($debug) print("\n"+amIndent(1)+"$baseName: " +$baseName);
+	if($debug) print("\n"+amIndent(1)+"$jntSx: "    +$jntSx);
+
+	string $firstJnt        = ($baseName + "_first_"        + $jntSx);
+	string $midFirstJnt     = ($baseName + "_midFirst_"     + $jntSx);
+	string $midJnt          = ($baseName + "_mid_"          + $jntSx);
+	string $midLastJnt      = ($baseName + "_midLast_"      + $jntSx);
+	string $lastJnt         = ($baseName + "_last_"         + $jntSx);
+
+	vector $lastPos     = vectorMult($mainAxis,<<($length/2),($length/2),($length/2)>>);
+	vector $firstPos    = vectorMult($mainAxis,<<(-1*($length/2)),(-1*($length/2)),(-1*($length/2))>>);
+	
+	vector $midLastPos  = vectorMult($mainAxis,<<(($length/4)),(($length/4)),(($length/4))>>);
+	vector $midFirstPos = vectorMult($mainAxis,<<(-1*($length/4)),(-1*($length/4)),(-1*($length/4))>>);
+	
+	select -cl;
+	$firstJnt = `joint -p ($firstPos.x) ($firstPos.y) ($firstPos.z) -o ($orient.x) ($orient.y) ($orient.z) -rad $ctrlRad -n $firstJnt`;
+	select -cl;
+	$midJnt = `joint -p 0 0 0 -rad $ctrlRad -o ($orient.x) ($orient.y) ($orient.z) -n $midJnt`;
+	select -cl;
+	$lastJnt = `joint -p ($lastPos.x) ($lastPos.y) ($lastPos.z) -o ($orient.x) ($orient.y) ($orient.z) -rad $ctrlRad -n $lastJnt`;
+	select -cl;
+
+	if($sections == 10){
+		select -cl;
+		$midFirstJnt = `joint -p ($midFirstPos.x) ($midFirstPos.y) ($midFirstPos.z) -rad $ctrlRad -n $midFirstJnt`;
+		select -cl;
+		$midLastJnt = `joint -p ($midLastPos.x) ($midLastPos.y) ($midLastPos.z) -rad $ctrlRad -n $midLastJnt`;
+		select -cl;
+	}
+	
+	string $ctrlJnts[] = `ls -sn $lastJnt $midLastJnt $midJnt $midFirstJnt $firstJnt`;
+	jOrient($ctrlJnts);
+	if($showAxis ==1){
+		toggle -la $ctrlJnts;
+	}
+	if($debug) amPrint(1, "$ctrlJnts", $ctrlJnts);
+
+
+	if($debug) amPrintEnd("ribbonCtrlJnts");                         // print that the procedure ends now (in debug mode)
+
+	return $ctrlJnts;
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string smartAim(vector $aimAxis, vector $upAxis, string $parent, string $master, string $slave)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("smartAim");                                      // print title (in debug mode)
+
+	// print arguments
+	if($debug) print ("\n"+amIndent(1)+"$aimAxis: "+($aimAxis.x)+" "+($aimAxis.y)+" "+($aimAxis.z) );
+	if($debug) print ("\n"+amIndent(1)+"$upAxis: "+($upAxis.x)+" "+($upAxis.y)+" "+($upAxis.z) );
+	if($debug) print ("\n"+amIndent(1)+"$parent: "+$parent);
+	if($debug) print ("\n"+amIndent(1)+"$master: "+$master);
+	if($debug) print ("\n"+amIndent(1)+"$slave: "+$slave);
+
+
+	string $upParent    = ($parent+"_up");
+	string $upMaster    = ($master+"_up");
+	string $upSlave     = ($slave+"_up");
+	$upAxis = vectorMult($upAxis,<<10,10,10>>);
+
+
+/////////////////////////////////    
+	if(`objExists $upParent`) error("$upParent ("+$upParent+") already exists");
+	else{
+		$upParent = `group -em -n $upParent`;
+		amSnap($parent,$upParent,0,1,0);
+		setAttr ($upParent+".translate") ($upAxis.x) ($upAxis.y) ($upAxis.z);
+		parent -r $upParent $parent;
+	}
+	if($debug) print ("\n"+amIndent(1)+"$upParent: "+$upParent);
+
+/////////////////////////////////
+	if(`objExists $upMaster`) error("$upMaster ("+$upMaster+") already exists");
+	else
+	{
+		$upMaster = `group -em -n $upMaster`;
+		amSnap($master,$upMaster,0,1,0);
+		setAttr ($upMaster+".translate") ($upAxis.x) ($upAxis.y) ($upAxis.z);
+		parent -r $upMaster $master;
+	}
+	if($debug) print ("\n"+amIndent(1)+"$upMaster: "+$upMaster);
+
+/////////////////////////////////
+	if(`objExists $upSlave`) error("$upSlave ("+$upSlave+") already exists");
+	else
+	{
+		$upSlave = `group -em -n $upSlave`;
+		amSnap($slave,$upSlave,0,1,0);
+	}
+	if($debug) print ("\n"+amIndent(1)+"$upSlave: " +$upSlave);
+
+/////////////////////////////////
+
+
+	pointConstraint $upParent $upMaster $upSlave;
+	aimConstraint      -aimVector ($aimAxis.x) ($aimAxis.y) ($aimAxis.z)      -upVector ($upAxis.x) ($upAxis.y) ($upAxis.z)       -worldUpType "object"      -worldUpObject $upSlave        $master $slave;
+	
+	if($debug) amPrintEnd("smartAim");                         // print that the procedure ends now (in debug mode)
+	return $upSlave;
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string detectUvMode(string $nurbsGeo)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("detectUvMode");                                      // print title (in debug mode)
+	
+	//detect CVs
+	string $uCVs[] = `ls -fl ($nurbsGeo+".cv[*][0]")`;              // detect U CVs
+	sPrint(("\n$uCVs: "+`size $uCVs`),$debug);
+	string $vCVs[] = `ls -fl ($nurbsGeo+".cv[0][*]")`;              // detect V CVs
+	sPrint(("\n$vCVs: "+`size $vCVs`),$debug);
+	sPrint ("\n",$debug);
+	
+	string $mode;
+	int $uAmount = `size $uCVs`;
+	int $vAmount = `size $vCVs`;
+	if( ($uAmount<2&&$vAmount<2)||($uAmount>2&&$vAmount>2) ) error("Too much CVs on both U"+$uAmount+" and V"+$vAmount+" sides. One side should have only 2 CVs");
+	else if($uAmount>2)     $mode = "u";
+	else if($vAmount>2)     $mode = "v";
+	else                    error("Unable to determine UV mode");
+		
+
+	if($debug) amPrintEnd("detectUvMode");                         // print that the procedure ends now (in debug mode)
+	return $mode;
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc vector amRibbonAimTranslate(string $orientHolder)
+{
+	int $debug = amDebug();
+
+	if($debug) print ("\n"+amIndent(1)+"Getting $aimTranslate value from $orientHolder: ("+$orientHolder+")");
+	vector $aimTranslate    = `xform -q -r -t $orientHolder`;                                   // Determine aimTranslate's local coordinates
+
+	if($debug) print ("\n"+amIndent(1)+"$aimTranslate: "+($aimTranslate.x)+" "+($aimTranslate.y)+" "+($aimTranslate.z)   );
+
+	if($debug>1) print ("\n"+amIndent(1)+"$aimTranslate.x = "+($aimTranslate.x) );                // Check $aimTranslate X value
+	if($debug>1) print ("\n"+amIndent(1)+"$aimTranslate.y = "+($aimTranslate.y) );                // Check $aimTranslate Y value
+	if($debug>1) print ("\n"+amIndent(1)+"$aimTranslate.z = "+($aimTranslate.z) );                // Check $aimTranslate Z value
+
+	return $aimTranslate;    
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int amCheckRibbonAimTranslate(string $orientHolder)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amCheckRibbonAimTranslate");
+
+	// Settings
+	float $tolerance = 0.01;                                                                           // Tolerance used to check $aimTranslate
+
+	int $outState;
+	vector $aimTranslate = amRibbonAimTranslate( $orientHolder );
+	if( (abs($aimTranslate.x)<$tolerance ) && (abs($aimTranslate.y)<$tolerance ) && (abs($aimTranslate.z)<$tolerance ) )
+	{
+		if($debug) warning("$aimTranslate from $orientHolder ("+$orientHolder+") is near from 0 on every axis");
+		$outState = 0;
+	}
+	else $outState = 1;
+
+	if($debug) amPrintEnd("amCheckRibbonAimTranslate");
+	return $outState;
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// function that creates an average null between $orientHolder and $origHolder
+global proc string ribbonAvg(string $orientHolder, string $origHolder, int $occurence, float $single, vector $aimAxis, vector $upAxis, string $anim)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("ribbonAvg");
+
+
+	if($debug) print ("\n"+amIndent(1)+"$orientHolder: "+$orientHolder);                        // Holder that holds the maximum orientation to be reached by the average
+	if($debug) print ("\n"+amIndent(1)+"$origHolder: "+$origHolder);                            // Holder that holds the origin orientation to average from
+	if($debug) print ("\n"+amIndent(1)+"$occurence: "+$occurence);                              // for naming if several ribbons are created with same basename
+	if($debug) print ("\n"+amIndent(1)+"$single: "+$single);                                    // to determine the value of $blend and $twist
+	if($debug) print ("\n"+amIndent(1)+"$aimAxis: "+$aimAxis);                                  // to Determine aim axis (normally +x or -x)
+	if($debug) print ("\n"+amIndent(1)+"$upAxis: "+$upAxis);                                    // to Determine upTranslate's local coordinates
+	if($debug) print ("\n"+amIndent(1)+"$anim: "+$anim);                                        // to add custom attributes to it
+
+
+	float $blend = (1-$single);
+	float $twist = (1-$single);
+	if($debug) print ("\n"+amIndent(1)+"$blend vaut: "+$blend);
+
+	string $origNull    = `group -em -n ($orientHolder+"_orig_"+$origHolder+"_null#")`;         // Create Origin Null (that holds the $origHolders's orient)
+	string $orientNull  = `group -em -n ($orientHolder+"_orient_null#")`;                       // Create Orient Null (that holds the $orientHolder's orient)
+	string $twistNull   = `group -em -n ($orientHolder+"_twist_null#")`;                        // Create Twist Null (that holds the $twist's orient)
+	string $avgNull     = `group -em -n ($orientHolder+"_avg"+$occurence+"_null#")`;            // Create avg occurence null (that can either follow origin, orient, or blend between them)
+	
+	parent -r $origNull $avgNull $twistNull $origHolder;                                        // Parent (relative) $origNull , $twistNull and $avgNull as children of $origHolder    
+	parent -r $orientNull $orientHolder;                                                        // Parent (relative) $orientNull as children of $orientHolder
+	pointConstraint $orientHolder $orientNull;                                                  // Constraining $orientNull's position by $orientHolder
+	pointConstraint $orientHolder $twistNull;                                                   // Constraining $twistNull's position by $orientHolder
+	pointConstraint $orientHolder $origNull;                                                    // Constraining $origNull's position by $orientHolder
+
+	
+
+	string $blendAttr = ($anim+".blend");
+	if(checkCreateAttr($anim, "blend")) $blendAttr   = addAtDoubleLimited($anim, "blend", "", 0 , 1  , $blend);   // Create an attribute to set the avgNulls'    orientation
+	else
+	{
+		if($debug) warning("Skipping "+$anim+".blend");
+	}
+
+	if($debug) print("\n"+amIndent(1)+"$blendAttr: ("+$blendAttr+")");
+
+	string $twistAttr = ($anim+".twist");
+	if(checkCreateAttr($anim, "twist")) $twistAttr   = addAtDoubleLimited($anim, "twist", "", 0 , 1  , $twist);  // Create an attribute to set the avgNulls'    twist
+	else
+	{
+		if($debug) warning("Can't create "+$anim+".twist");
+	}
+
+	if($debug) print ("\n"+amIndent(1)+"Detecting $aimTranslate...");
+	vector $aimTranslate;
+	if( amCheckRibbonAimTranslate($orientHolder) )  $aimTranslate = amRibbonAimTranslate( $orientHolder );
+	else
+	{
+		string $orientHolderParent = amGetParent($orientHolder);                                                         // Detect $orientHolder's Parent
+		if($debug) print ("\n"+amIndent(2)+"Detected $orientHolder's ("+$orientHolder+") parent : $orientHolderParent ("+$orientHolderParent+")");
+		if($orientHolderParent != $origHolder)      $aimTranslate = amRibbonAimTranslate( $orientHolderParent );
+		else                                        error("Can't determine $aimTranslate properly");
+	} 
+
+	vector $upTranslate     = vectorMult($upAxis, <<10,10,10>>);                                // Determine upTranslate's local coordinates (should probably be indexed to limb length)
+	vector $twiceAim        = vectorMult($aimTranslate, <<2,2,2>>);                             // Determine twiceAim's local coordinates to make sure that the average the limb will point in the same direction as the original limb
+	string $aimNull         = `group -em -n ($orientHolder+"_aim_null#")`;                      // Create aim null (master)
+	string $aim0Null        = `group -em -n ($orientHolder+"_aim0_null#")`;                     // Create aim 0 null
+	string $aim1Null        = `group -em -n ($orientHolder+"_aim1_null#")`;                     // Create aim 1 null
+	string $upNull          = `group -em -n ($orientHolder+"_up_null#")`;                       // Create up null
+	
+	string $ptConst[] = `pointConstraint $aim0Null $aim1Null $aimNull`;                         // Create pointConstraint with aim0Null and aim1Null as Masters and aimNull as slave
+	string $wAl[] = `pointConstraint -q -wal $ptConst[0]`;                                      // Get pointConstraint's weights names
+	if($debug) amPrint(1, "$wAl", $wAl);
+
+	if($debug) print ("\n"+amIndent(2)+"Adding prefix ("+$ptConst[0]+".)...");
+	$wAl = stringArrayAddPrefix( $wAl, ($ptConst[0]+".") );                                     // Adding point constraint's name to attribute's name
+	if($debug) amPrint(1, "$wAl", $wAl);
+
+	amBlend($wAl[0], $wAl[1]);                                                                  // Creating an attribute blend between weight 0 and weight 1 of the point constraint
+	
+
+
+	if(`objExists $blendAttr`)
+	{
+		if(`objExists $wAl[0]`) connectAttr $blendAttr $wAl[0];                                          // Connecting $blendAttr to weight0 of the pointConstraint
+		else                    error("\n"+amIndent(2)+"$blendAttr: ("+$blendAttr+") doesn't exist");
+	}
+	else error("\n"+amIndent(2)+"$blendAttr: ("+$blendAttr+") doesn't exist");
+	
+
+	parent -r $aim0Null $origHolder;                                                            // parent (relative) $aim0Null to $origin holder
+	parent -r $aim1Null $aimNull $orientHolder;                                                 // parent (relative) $aim1Null to $orient holder
+
+
+	vector $aim0NullXformT = `xform -r -t (2*($aimTranslate.x)) (2*($aimTranslate.y)) (2*($aimTranslate.z)) $aim0Null`;    // move $aim0Null to 2*aimTranslate Value on appropriate axis
+	if($debug) print ("\n"+amIndent(1)+"$aim0Null xform t: "+$aim0NullXformT);                                          // WIP
+	vector $aim1NullXformT = `xform -r -t ($aimTranslate.x) ($aimTranslate.y) ($aimTranslate.z) $aim1Null`;
+	if($debug) print ("\n"+amIndent(1)+"$aim1Null xform t: "+$aim1NullXformT);                                          // WIP
+	parent $aim1Null $origHolder;                                                               // parent (absolute) $aim1Null to $origHolder
+
+
+	//amDebugPoint("xforms");              // TMP DEBUG
+
+	xform -r -t ($upTranslate.x) ($upTranslate.y) ($upTranslate.z) $upNull;
+	parent -r $upNull $origNull;                                                            // parent (relative) $upNull to $origin null
+	parent $upNull $orientHolder;
+	xform -r -t ($upTranslate.x) ($upTranslate.y) ($upTranslate.z) $upNull;
+	string $aimConst[] = `aimConstraint -offset 0 0 0 -weight 1 -aimVector ($aimAxis.x) ($aimAxis.y) ($aimAxis.z) -upVector ($upAxis.x) ($upAxis.y) ($upAxis.z) -worldUpType "object" -worldUpObject $upNull $aimNull $twistNull`;
+
+
+	//amDebugPoint("aimconstraint Done");              // TMP DEBUG
+
+
+	orientConstraint $orientHolder $orientNull;                                             // Create orient constraint between $orientHolder (master) to $orientNull (slave)
+	
+	//amDebugPoint("orientConstraint Done");              // TMP DEBUG
+
+	sPrint( ("\n$blendAttr: "+$blendAttr), $debug );                                                                                    // print $blendAttr (only in debug mode)
+
+	pointConstraint $orientHolder $avgNull;                                                                                            // point constraint $orientHolder (master) on $avgNull (slave)
+	parent $origNull $avgNull $twistNull $orientHolder;
+		
+	string $avgBlend = `createNode blendColors -n ($orientHolder+"_avg_blend")`;                                                        // create blendColor node to compute the holders orientation blending
+	sPrint( ("\nConnecting ("+$blendAttr+") to ("+$avgBlend+".blender)"), $debug) ;                                                     // print connection of $blendAttr into $avgBlend's blender attribute (only in debug mode)
+	connectAttr $blendAttr ($avgBlend+".blender");                                                                                      // connect $blendAttr (master) into $avgBlend's blender attribute (slave)
+	connectAttr ($origNull      +".rotate") ($avgBlend+".color1") ;                                                                     // connect origin null's rotations into input 1
+	connectAttr ($orientNull    +".rotate") ($avgBlend+".color2") ;                                                                     // connect orient null's rotations into input 2
+
+	string $twistBlend = `createNode blendColors -n ($orientHolder+"_twist_blend")`;                                                    // create blendColor node to compute the twist orientation blending
+	sPrint( ("\nConnecting ("+$twistAttr+") to ("+$twistBlend+".blender)"), $debug);                                                    // print connection of $twistAttr into $twistBlend's blender attribute (only in debug mode)
+	connectAttr $twistAttr ($twistBlend+".blender");                                                                                    // connect $blendAttr (master) into $avgBlend's blender attribute (slave)
+	
+	connectAttr ($twistNull    +".rotate")  ($twistBlend+".color1") ;                                                                   // connect orient null's rotations into input 1
+	connectAttr ($avgBlend+".output")       ($twistBlend+".color2") ;                                                                   // connect origin null's rotations into input 2
+	connectAttr ($twistBlend+".output")     ($avgNull+".rotate");                                                                       // connect $avgBlend output to $avgNull rotate (to get finall blended rotations)
+
+
+	if( ($single>0) && ($single<1) ){
+		setAttr -lock true $blendAttr;
+		setAttr -lock true $twistAttr;
+	}
+
+	//amDebugPoint("ribbonAvg End");              // TMP DEBUG
+
+	if($debug) amPrintEnd("ribbonAvg");                         // print that the procedure ends now (in debug mode)
+	return $avgNull;
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string ribbonSkin(vector $mainAxis, string $nurbsGeo, string $mode, string $jnts[], string $baseName)
+{
+	int $debug = amDebug();
+	int $displayPrint = 1;
+	if($debug) amPrintTitle("ribbonSkin");                                      // print title (in debug mode)
+
+	
+	int $forceReverse = 0;
+	// Naming Convention
+	string $skinCluster = ($baseName + "_skinCluster");
+	
+	string $uCVs[];
+	string $vCVs[];
+	string $newSkinCluster[];
+	string $cvTemplate1;
+	string $cvTemplate2;
+	string $bindMode;
+	int $max;
+	string $cv[];                               // CVs selection template
+	float $val[];                                 // skin values to assign
+		
+	
+	//detect CVs
+	sPrint (("\nDetecting CVs..."),$debug);
+	$uCVs = `ls -fl ($nurbsGeo+".cv[*][0]")`;
+	sPrint( ("\n$uCVs: "+`size $uCVs`), $debug);
+	$vCVs = `ls -fl ($nurbsGeo+".cv[0][*]")`;
+	sPrint( ("\n$vCVs: "+`size $vCVs`), $debug);
+	sPrint( "\n", $debug);
+	
+
+	//Smooth Bind Skin assignement
+	int $version = mayaVersion();
+	if($version<=2012){
+		$bindMode = "-ih";
+	}
+	else if($version>2012){
+		$bindMode = "-bm 1";
+	}
+	string $skinClusterCmd =  ("skinCluster "+$bindMode+" -dr 5.0 -mi 2 -omi 1 -n "+$skinCluster+" -tsb "+arrayAsList($jnts)+" "+$nurbsGeo);
+	if($debug)  $newSkinCluster = evalEcho($skinClusterCmd);
+	else        $newSkinCluster = eval($skinClusterCmd);
+
+	$skinCluster = $newSkinCluster[0];
+	sPrint (("\nCreated skinCluster: "+$skinCluster),$debug);
+	
+	// Detecting Uv Mode
+	sPrint(("\nUV mode: "+$mode),$debug);
+	if($mode == "u"){
+		$max = `size $uCVs`;
+		$cvTemplate1 = ($nurbsGeo +".cv[");
+		$cvTemplate2 = ("][0:1]");
+	}
+	else if($mode == "v"){
+		$max = `size $vCVs`;
+		$cvTemplate1 = ($nurbsGeo +".cv[0:1][");
+		$cvTemplate2 = ("]");
+	}
+	else{
+		
+	}
+	// Detecting side
+	sPrint(("\n\nSide Detection "),$debug);
+	sPrint(("\n$mainAxis: "+$mainAxis),$debug);
+	
+	sPrint(("\n$nurbsGeo.cv[0][0]: "+($nurbsGeo +".cv[0][0]")),$debug);
+	sPrint(("\n$jnts[0]: "+$jnts[0]),$debug);
+	vector $cv0Pos = `xform -q -ws -t ($nurbsGeo +".cv[0][0]")`;
+	vector $jnt0Pos = `xform -q -ws -t $jnts[0]`;
+	string $jntLast = $jnts[(`size $jnts`-1)];
+	vector $jntLastPos = `xform -q -ws -t $jntLast`;
+	sPrint(("\n$cv0Pos: "+$cv0Pos),$debug);
+	sPrint(("\n$jnt0Pos: "+$jnt0Pos),$debug);
+	sPrint(("\n$jntLastPos: "+$jntLastPos),$debug);
+	
+	float $cv0Val = vectorMask($cv0Pos,$mainAxis);
+	float $jnt0Val = vectorMask($jnt0Pos,$mainAxis);
+	float $jntLastVal = vectorMask($jntLastPos,$mainAxis);
+	sPrint(("\n$cv0Val: "+$cv0Val),$debug);
+	sPrint(("\n$jnt0Val: "+$jnt0Val),$debug);
+	sPrint(("\n$jntLastVal: "+$jntLastVal),$debug);
+	int $reverse = 0;
+	if(($cv0Val=$jnt0Val) ){
+		$reverse = 0;
+		sPrint(("\n$cv0Val =  $jnt0Val"),$debug);
+		sPrint(("\n$reverse: "+$reverse),$debug);
+	}
+	else{
+		if( ($cv0Val!=$jnt0Val) && ($cv0Val=$jntLastVal) ){
+			$reverse = 1;
+			sPrint(("\n($cv0Val !=  $jnt0Val) && ($cv0Val=$jntLastVal)"),$debug);
+			sPrint(("\n$reverse: "+$reverse),$debug);
+		}
+	}
+	if((($reverse == 1)&&($forceReverse == 0))||(($reverse == 0)&&($forceReverse == 1))){
+		sPrint(("\n"+amIndent(2)+"$reverse: "+$reverse),$debug);
+		sPrint( "\n\n"+amIndent(2)+"Reverse Start...",$debug);
+		if($debug) amPrint(2, "$jnts (before Reverse)", $jnts);
+
+		string $reverseList[];
+		for($i=(`size $jnts`-1);$i>=0;$i=$i-1){
+			$reverseList[`size $reverseList`] = $jnts[$i];
+		}
+		$jnts = $reverseList;
+		if($debug) amPrint(2, "$jnts (after Reverse)", $jnts);
+
+	}
+	else{
+		if($debug) print ("\n"+amIndent(2)+"$reverse: "+$reverse);
+		if($debug) print ( "\n"+amIndent(2)+"No Reverse Needed");
+	}
+
+	// Editing Skin
+	sPrint(("\n\nSkin Editing: "),$debug);        
+		int $extreme = 0;
+
+		// loop on Joints
+		int $j = 1;
+		while($j<(`size $jnts`)){
+			sPrint(("\n$j: "+$j),$debug);
+			string $lastJnt = $jnts[($j-1)];
+			string $currentJnt  = $jnts[$j];
+			string $nextJnt = $jnts[($j+1)];
+			sPrint(("\nLast Joint:  "+$lastJnt+"\nCurrent Joint:  "+$currentJnt+"\nNext Joint:  "+$nextJnt),$debug);
+			
+			// loop on CVs
+			//int $i = ($max-1);
+			int $i = 0;
+			while($i<$max-1){                
+				if(($j==1)&&($max==5)){
+					$val = {1.0,0.6,0.0};
+				}
+				else if( ($j==(`size $jnts`-1)) && ($max==5) ){
+					$val = {0.4,0.0};
+				}
+				else if(($j==1)&&($max>5)){
+					sPrint(("\nStart Extreme detected"),$debug);
+					$val = {1.0,0.8,0.5,0.25};
+				}
+				else if( ($j>1) && ($j<(`size $jnts`/2)) && ($max>5) ){
+					$val = {0.75,0.5,0.0};
+				}
+				else if( ($j>(`size $jnts`/2)) && ($j<(`size $jnts`-1)) && ($max>5) ){
+					$val = {0.5,0.25};
+				}
+				else if( ($j==(`size $jnts`-1)) && ($max>5) ){
+					sPrint(("\nEnd Extreme detected"),$debug);
+					$val = {0.75,0.5,0.2,0.0};
+				}
+				else{
+					$val = {0.75,0.5,0.0};
+				}
+				for($v in $val){
+					$cv = `ls -fl ($cvTemplate1+$i+$cvTemplate2)` ;
+					float $valLast = $v;
+					float $valCurrent = (1-$valLast);
+					sPrint(("\nSkinning:"),$debug);
+					sPrint(("\n"+$cv[0]+" at "+$valLast+" on "+$jnts[($j-1)]),$debug);
+					skinPercent -tv $jnts[($j-1)] $valLast $skinCluster $cv;
+					sPrint(("\n"+$cv[0]+" at "+$valCurrent+" on "+$jnts[$j]),$debug);
+					skinPercent -tv $jnts[$j] $valCurrent $skinCluster $cv;
+					$i++;
+				}
+				$j++;
+				sPrint(("\n$j: "+$j),$debug);
+			}
+		}
+	if($debug) amPrintEnd("ribbonSkin");
+	return $skinCluster;
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc ribbonStretchy(vector $mainAxis, string $mode, string $nurbsGeo, string $systemGrp, string $skinJnts[] , string $baseName, int $autoConnect, string $massCompMasterAttr, string $globalScaleMasterAttr)
+{
+	int $debug = amDebug();
+	int $displayPrint = 1;
+
+	if($debug) amPrintTitle("ribbonStretchy");                                      // print title (in debug mode)
+
+	//Ajout d'une fonction stretch au nurbsPlane selectionne
+	int $doCnd = 0; 
+
+	// Adding Attributes on SystemGrp
+	string $ribbonLengthAttr            = addAtDouble($systemGrp, "ribbonLength","", 1);
+	string $defaultLengthAttr           = addAtDouble($systemGrp, "defaultLength","", 1);
+	string $globalScaleAttr             = addAtDouble($systemGrp, "globalScale","", 1);
+	string $stretchAttr                 = addAtDouble($systemGrp, "stretch","", 0);
+	string $massCompensationAttr        = addAtDouble($systemGrp, "massCompensation","", 1);
+	string $stretchValueAttr            = addAtDouble($systemGrp, "stretchValue","", 1);
+	string $massCompensationValueAttr   = addAtDouble($systemGrp, "massCompensationValue","", 1);
+
+	//Detection de la longueur Max
+	sPrint (("\n$nurbsGeo: \n"+$nurbsGeo),$debug);
+	
+	string $masterAxis = vectorToString($mainAxis);
+	string $slaveAxis1;
+	string $slaveAxis2;
+	string $masterChannel;
+	string $slaveChannel1;
+	string $slaveChannel2;
+	
+	sPrint (("\nmasterAxis: "+$masterAxis+" ("+$mainAxis+")\n"),$debug);    
+	switch ($masterAxis) {
+		case "X":
+			$slaveAxis1 = "Y";
+			$slaveAxis2 = "Z";
+			$masterChannel = "R";
+			$slaveChannel1 = "G";
+			$slaveChannel2 = "B"; 
+			break;
+		case "Y":
+			$slaveAxis1 = "X";
+			$slaveAxis2 = "Z";
+			$masterChannel = "G";
+			$slaveChannel1 = "R";
+			$slaveChannel2 = "B"; 
+			break;
+		case "Z":
+			$slaveAxis1 = "X";
+			$slaveAxis2 = "Y";
+			$masterChannel = "B";
+			$slaveChannel1 = "R";
+			$slaveChannel2 = "G";
+			break;
+	
+		default:
+			$slaveAxis1 = "Y";
+			$slaveAxis2 = "Z";
+			$masterChannel = "R";
+			$slaveChannel1 = "G";
+			$slaveChannel2 = "B";
+			break;
+	}
+
+	// default length detection
+	sPrint(("\nUvMode: "+$mode),$debug);
+	if($mode=="u")          $mode = "v";
+	else if($mode=="v")     $mode = "u";
+	
+	select -r ($nurbsGeo+"."+$mode+"[0.5]") ;
+	string $newInfo = `arclen -ch 1 ($nurbsGeo+"."+$mode+"[0.5]")`;
+	string $info = `rename $newInfo ($baseName+"_curve_info")`;
+	sPrint (("\n$info: \n"+$info+"\n"),$debug);
+   
+	float $distMax = `getAttr ($info+".arcLength")` ;
+	sPrint (("\n$distMax: \n"+$distMax+"\n"),$debug);
+
+	// Node creation
+	sPrint (("\nOn cree: \n"),$debug);
+	
+	string $md = `createNode multiplyDivide -n ($baseName + "_ik_Strch_md")`;
+	setAttr ($md + ".operation") 2;
+	sPrint (($md +"\n"),$debug);
+	
+	string $mdScale = `createNode multiplyDivide -n ($baseName + "_ik_Scale_md")`;
+	setAttr ($mdScale + ".operation") 1;
+	setAttr ($mdScale + ".input1X") 1;
+	setAttr ($mdScale + ".input2X") $distMax;
+	sPrint (($mdScale +"\n"),$debug);
+	
+	
+	
+	//Connexion des Attributs entre eux
+	sPrint (("\nConnecting: \n"),$debug);
+	
+	sPrint (($info + ".arcLength ---> "+ $md + ".input1X \n"),$debug);
+	connectAttr -f ($info + ".arcLength") ($md + ".input1X");
+	
+	sPrint (($mdScale + ".outputX ---> "+ $md + ".input2X \n"),$debug);
+	connectAttr -f ($mdScale + ".outputX") ($md + ".input2X");   
+	
+	sPrint (($info + ".arcLength ---> "+ $ribbonLengthAttr + "\n"),$debug);
+	connectAttr -f ($info + ".arcLength") $ribbonLengthAttr;
+	
+	sPrint (($defaultLengthAttr + " ---> "+ $mdScale + ".input2X \n"),$debug);
+	connectAttr -f $defaultLengthAttr ($mdScale + ".input2X");
+		
+	sPrint (($globalScaleAttr + " ---> "+ $mdScale + ".input1X \n"),$debug);
+	connectAttr -f $globalScaleAttr ($mdScale + ".input1X");
+		
+	sPrint (($md + ".outputX ---> "+ $stretchValueAttr + "\n"),$debug);
+	connectAttr -f ($md + ".outputX") $stretchValueAttr;
+	
+
+	if($doCnd){
+		string $cnd = `createNode condition -n ($baseName + "_ik_Strch_cnd")`;
+		setAttr ($cnd + ".operation") 2;
+		setAttr ($cnd + ".secondTerm") $distMax;
+
+		if($debug) print ("\n"+amIndent(2)+"Setting $defaultLengthAttr to: ("+$distMax+")");
+		setAttr $defaultLengthAttr $distMax;
+		sPrint (($cnd+"\n"),$debug);
+		
+		sPrint (($mdScale + ".outputX ---> "+ $cnd + ".secondTerm \n"),$debug);
+		connectAttr -f ($mdScale + ".outputX") ($cnd + ".secondTerm");
+		
+		sPrint (($md + ".input1X ---> "+ $cnd + ".firstTerm \n"),$debug);
+		connectAttr -f ($md + ".input1X") ($cnd + ".firstTerm");
+		
+		sPrint (($md + ".outputX ---> "+ $cnd + ".colorIfTrueR \n"),$debug);
+		connectAttr -f ($md + ".outputX") ($cnd + ".colorIfTrueR");
+		
+		sPrint (($cnd + ".outColorR ---> "+ $stretchValueAttr + " \n"),$debug);
+		connectAttr -f ($cnd + ".outColorR") $stretchValueAttr;
+	}
+	  
+
+	sPrint (("\nAdded Stretch"),$debug);
+	// Fin Fonction Add Stretch
+	
+	//--------------------------------------------------------------------------------------------------------------------
+	// Add Mass Compensation
+	sPrint (("\nAdding Mass Compensation"),$debug);
+	sPrint (("\nMembre: \n"+$baseName),$debug);
+	
+	// Square Root MultiplyDivide
+	string $sqRtMd = `createNode multiplyDivide -n ($baseName+"_massComp_sqRt_md")`;     // Node Creation
+	setAttr ($sqRtMd+".operation") 3;                                                    // Operation: POW
+	connectAttr -f $stretchValueAttr ($sqRtMd+".input1"+$masterAxis);                    // Input1
+	setAttr ($sqRtMd+".input2"+$masterAxis) 0.5;                                         // Input2
+	sPrint (("\n$sqRtMd: "+$sqRtMd),$debug);                                        // Print Node Name
+	
+	
+	
+	// InverseMd
+	string $invMd =  `createNode multiplyDivide -n ($baseName+"_massComp_inv_md")`;
+	connectAttr -f ($sqRtMd+".output"+$masterAxis) ($invMd+".input2"+$masterAxis);
+	setAttr ($invMd+".operation") 2;  // DIVIDE
+	setAttr ($invMd+".input1"+$masterAxis) 1;
+	sPrint (("\n$invMd: "+$invMd),$debug);
+	
+	
+	
+	// massCompensation blend
+	string $massCompBlend = `createNode blendColors -n ($baseName+"_massComp_blend")`;
+	connectAttr -f $massCompensationAttr ($massCompBlend+".blender");
+	setAttr ($massCompBlend+".color2"+$masterChannel) 1 ;
+	sPrint (("\n$massCompBlend: "+$massCompBlend),$debug);
+	
+	sPrint (("\nConnecting: "+$invMd+".output"+$masterAxis+" "+$massCompensationValueAttr),$debug);
+	connectAttr -f ($invMd+".output"+$masterAxis) $massCompensationValueAttr;
+	
+	// Condition
+	if($doCnd){
+		string $cnd = `createNode condition -n ($baseName+"_massComp_cnd")`;
+		setAttr ($cnd+".operation") 0; // EQUAL
+		setAttr ($cnd+".secondTerm") 1;
+		setAttr ($cnd+".firstTerm") 1;
+		sPrint (("\nConnecting: "+$invMd+".output"+$masterAxis+" "+$cnd+".colorIfTrue"+$masterChannel+"\n"),$debug);
+		connectAttr -f ($invMd+".output"+$masterAxis) ($cnd+".colorIfTrue"+$masterChannel);
+		connectAttr -f ($cnd+".outColor"+$masterChannel) ($massCompBlend+".color1.color1"+$masterChannel);
+		sPrint (("\n$cnd: "+$cnd),$debug);
+	}
+	
+	
+	
+	// stretchBlend
+	string $stretchBlend = `createNode blendColors -n ($baseName+"_stretch_blend")`;
+	setAttr ($stretchBlend+".blender") 1;
+	setAttr ($stretchBlend+".color2"+$masterChannel) 1 ;
+	connectAttr -f $stretchAttr($stretchBlend+".blender");
+	connectAttr -f $stretchValueAttr ($stretchBlend+".color1"+$masterChannel);
+	connectAttr -f $massCompensationValueAttr ($massCompBlend+".color1.color1"+$masterChannel);
+	
+	
+	
+	// Connections
+	string $scaleBlends[];
+	string $blendAttrs[];
+	string $blendAttrsNN[];
+	if($autoConnect){
+		for($i=0;$i<`size $skinJnts`;$i++)
+		{    
+			$sJ = $skinJnts[$i];
+			// create scale blend for each joint
+			$scaleBlends[$i] = `createNode blendColors -n ($sJ+"_scale_blend")`;
+			// Add a blend scale  Attr to control scale blend from systemGrp
+			$blendAttrs[$i] =   ("j"+($i+1)+"ScaleBlend");
+			$blendAttrsNN[$i] = ("J"+($i+1)+" Scl Blend");
+			addAtDoubleLimited($systemGrp, $blendAttrs[$i],$blendAttrsNN[$i],0,1,1);
+			connectAttr ($systemGrp+"."+$blendAttrs[$i]) ($scaleBlends[$i]+".blender");
+			// connecting stretch and mass Comp blend Outputs to scaleBlend for each joint
+			connectAttr -f ($stretchBlend+".output"+$masterChannel) ($scaleBlends[$i]+".color1"+$masterChannel);
+			connectAttr -f ($massCompBlend+".output"+$masterChannel) ($scaleBlends[$i]+".color1"+$slaveChannel1);
+			connectAttr -f ($massCompBlend+".output"+$masterChannel) ($scaleBlends[$i]+".color1"+$slaveChannel2);
+			// Setting Default Scale to 1
+			setAttr ($scaleBlends[$i]+".color2") 1 1 1;
+			// Connecting to Joints
+			connectAttr -f ($scaleBlends[$i]+".output"+$masterChannel) ($sJ+".scale"+$masterAxis);
+			connectAttr -f ($scaleBlends[$i]+".output"+$slaveChannel1) ($sJ+".scale"+$slaveAxis1);
+			connectAttr -f ($scaleBlends[$i]+".output"+$slaveChannel2) ($sJ+".scale"+$slaveAxis2);
+			
+			string $father[] = `listRelatives -p $sJ`;
+			connectAttr -f $globalScaleAttr ($father[0]+".scale"+$masterAxis);
+			connectAttr -f $globalScaleAttr ($father[0]+".scale"+$slaveAxis1);
+			connectAttr -f $globalScaleAttr ($father[0]+".scale"+$slaveAxis2);
+		}
+
+		
+		if( amCheckObject( $massCompMasterAttr ) ){
+			if($debug) print("\n"+amIndent(3)+"Connecting mass compensation: ("+$massCompMasterAttr+") --> ("+$massCompensationAttr+")" );     // connecting mass compensation
+			connectAttr $massCompMasterAttr $massCompensationAttr;
+		}
+		else warning("$massCompMasterAttr ("+$massCompMasterAttr+") can't be found!");
+
+
+		if( `objExists $globalScaleMasterAttr` )
+		{
+			if( `objExists $globalScaleAttr`)
+			{
+				if($debug) print("\n"+amIndent(4)+"Connecting global scale: ("+$globalScaleMasterAttr+") --> ("+$globalScaleAttr+")" );            // connecting global scale value
+				connectAttr $globalScaleMasterAttr $globalScaleAttr;
+			}
+			else warning ("$globalScaleAttr ("+$globalScaleAttr+") can't be found!");
+		}
+		else warning ("$globalScaleMasterAttr ("+$globalScaleMasterAttr+") can't be found!");
+
+
+		// set default Length
+		float $ribbonLength     = `getAttr $ribbonLengthAttr`;
+		float $defaultLength    = `getAttr $defaultLengthAttr`;
+		if($debug) print ("\nSetting $defaultLengthAttr ("+$defaultLength+") to actual $ribbonLength value ("+ $ribbonLength+")");
+		setAttr $defaultLengthAttr $ribbonLength;
+	}
+	if($debug) amPrintEnd("ribbonStretchy");                         // print that the procedure ends now (in debug mode)
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global proc string ribbonSmartMidNull(string $firstHolder, string $midHolder, string $lastHolder, string $midMasterAnimNull, string $midMasterAnim, string $baseName)
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("ribbonSmartMidNull");
+
+	string $firstNull = ($baseName+"_smartMid_first_null" );
+	$firstNull = `group -em -n $firstNull`;
+	amSnap($firstHolder, $firstNull, 1,1,1);                // Placing $smartMidNull on $firstHolder
+	
+	// creating pelvis ik anim controller
+	string $pelvisIkAnim;
+
+	string $smartMidNull = ($baseName+"_smartMid_null" );
+	$smartMidNull = `group -em -n $smartMidNull`;
+	parent -r $smartMidNull $midMasterAnimNull;
+	parent -r $midMasterAnim $smartMidNull;
+
+	string $lastNull = ($baseName+"_smartMid_last_null" );
+	$lastNull = `group -em -n $lastNull`;
+	amSnap($lastHolder, $lastNull, 1,1,1);                  // Placing $smartMidNull on $lastHolder
+
+	// creating spine ik anim controller
+	string $spineIkAnim;
+
+
+
+	// create plusMinusAverage
+	string $plusMinusAverage = `createNode "plusMinusAverage" -n ($baseName+"_smartMid_pma")`;
+	setAttr ($plusMinusAverage+".operation") 3;
+
+	connectAttr -f ($plusMinusAverage+".output3D") ($smartMidNull+".translate");
+	connectAttr -f ($plusMinusAverage+".translate") ($smartMidNull+".input3D[0]");
+	connectAttr -f ($plusMinusAverage+".translate") ($smartMidNull+".input3D[1]");
+
+	if($debug) amPrintEnd("ribbonSmartMidNull");
+	return $smartMidNull;
+}

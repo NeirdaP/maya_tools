@@ -1,0 +1,26 @@
+global proc amCheckIkJoint(string $attr, string $guide){
+	int $debug = amDebug();
+    float $negativeMin = -.001;
+    float $negativeMax = -100;
+    float $positiveMin = .001;
+    float $positiveMax = 100;
+    if($debug) amPrintTitle("\amCheckFlat");
+    if($debug) print ("\n"+amIndent(1)+"$attr: "+$attr);
+    float $val = `getAttr $attr`;
+    if($debug) print ("\n"+amIndent(1)+"$val: "+$val);
+    
+    if( ($val>$lowerTolerance) && ($val<$upperTolerance) ){
+        if($debug) print ("\n"+$attr+" is flat!");
+        
+        amLambertIncandescent("warning", $guide, <<1,0,0>> );
+        refresh;
+        confirmDialog -t "Twist Warning" -icn "warning" -m ($attr+" appears to be flat!\n\nYou need to Increase Offset value to resolve this problem") -button "OK";
+    }
+    else{
+        if($debug) print ("\n"+$attr+" is not flat!");
+        string $color = `getAttr ($guide+".amColor")`;
+        amLambertIncandescent($color, $guide, colorStringToVector($color) );
+        if($debug) confirmDialog -m ($attr+" is not flat anymore") -button "OK";
+    }
+    if($debug) amPrintEnd("\amCheckFlat");
+}
