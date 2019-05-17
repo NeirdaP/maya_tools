@@ -1,5 +1,5 @@
 // Librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
 
 
 // Function that returns an array containing as many unique limbs as can be computed from given limbInfo arrays

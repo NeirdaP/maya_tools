@@ -1,4 +1,4 @@
-amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
 
 
 // Function that move vertices couples at the center of each couple (just the same as a mergeToCenter except the vertices are not merged with this function)

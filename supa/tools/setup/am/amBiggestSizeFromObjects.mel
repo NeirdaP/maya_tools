@@ -1,4 +1,4 @@
-amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"libraries/amDisplay_lib.mel");
 
 
 global proc float amBiggestSizeFromObjects(string $objects[])

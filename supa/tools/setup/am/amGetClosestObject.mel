@@ -1,5 +1,5 @@
 ;
-amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
 //getClosest(vector $refPoint, vector $points[])
 
 // Procedures that returns the closest object (in $objects) from $refObject

@@ -1,5 +1,5 @@
 ;
-amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
 
 
 //  Script that detects blendShape nodes on given objects and connects identically named blendshapes from master to slave

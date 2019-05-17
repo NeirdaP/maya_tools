@@ -1,4 +1,6 @@
-_tools = dict()
+from collections import OrderedDict
+
+_tools = OrderedDict()
 
 
 class Tool(object):
@@ -12,15 +14,25 @@ class Tool(object):
         import os
         import maya.cmds as cmds
 
-        file_path = cmds.file(q=True, sn=True)
-        asset_name = os.path.basename(file_path).split('.')[0]
         worspace_path = cmds.workspace(q=True, rd=True)
-        path = os.path.join(worspace_path, "Users", getpass.getuser(), asset_name)
+        path = os.path.join(os.path.dirname(os.path.dirname(worspace_path)), "Users", getpass.getuser(), 'export')
         try:
             os.makedirs(path)
         except OSError:
             pass
-        return path
+        return str(path)
+
+    @classmethod
+    def compute_export_basename(cls):
+        import os
+        import maya.cmds as cmds
+
+        file_path = cmds.file(q=True, sn=True)
+        if not file_path:
+            asset_name = 'NewScene'
+        else:
+            asset_name = os.path.basename(file_path).split('.')[0]
+        return asset_name
 
     def id(self):
         return self.__class__.__name__
@@ -86,7 +98,6 @@ class RunMELTool(Tool):
     def run(self, session, environment, context_oid):
         import maya.mel
         mel_command = self.get_mel_commands()
-        # print ("EXECUTE:\n--------\n%s\n-------" % mel_command)
         maya.mel.eval(mel_command)
 
 
@@ -109,7 +120,6 @@ class RunPythonTool(Tool):
 
     def run(self, session, environment, context_oid):
         python_command = self.get_python_commands()
-        # print ("EXECUTE:\n--------\n%s\n-------" % mel_command)
         exec python_command
 
 
@@ -117,7 +127,7 @@ class Toolbox(object):
 
     def __init__(self, name):
         self.name = name
-        self.tools = dict()
+        self.tools = OrderedDict()
 
     def register_tool(self, tool):
         self.tools[tool.id()] = tool

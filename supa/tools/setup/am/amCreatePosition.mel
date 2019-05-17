@@ -1,8 +1,8 @@
 // libriries
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amCreate_lib.mel");
-amSrc(amPath()+"librairies/amHierarchy_lib.mel");
-amSrc(amPath()+"librairies/amSize_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amCreate_lib.mel");
+amSrc(amPath()+"libraries/amHierarchy_lib.mel");
+amSrc(amPath()+"libraries/amSize_lib.mel");
 // scripts
 amSrc(amPath()+"amGetAssetName.mel");
 amSrc(amPath()+"amCreateObject.mel");

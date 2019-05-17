@@ -1,9 +1,9 @@
 ;
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amCreate_lib.mel");
 amSrc(amPath()+"amBsObject.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amHierarchy_lib.mel");
 amSrc(amPath()+"amBsList.mel");
 amSrc(amPath()+"amBsOrder.mel");
 amSrc(amPath()+"amBsNodeAttr.mel");

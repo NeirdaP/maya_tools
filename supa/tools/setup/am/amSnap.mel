@@ -2,7 +2,7 @@
 // amSnap.mel - MEL Script
 // version: 15/08/2016
 //----------------------------------------------------------------------------
-// Copyright ©2016 Simon REYNAUD All Rights Reserved
+// Copyright ï¿½2016 Simon REYNAUD All Rights Reserved
 //
 // DESCRIPTION:	Snap one slave object onto a master
 //
@@ -14,8 +14,8 @@
 //
 //----------------------------------------------------------------------------
 
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
 
 // Snap Procedure
 

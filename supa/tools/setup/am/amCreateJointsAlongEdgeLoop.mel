@@ -1,5 +1,5 @@
-amSrc(amPath()+"librairies/amCreate_lib.mel");
-amSrc(amPath()+"librairies/amDebug_lib./mel";
+amSrc(amPath()+"libraries/amCreate_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib./mel";
 
 amSrc(amPath()+"amGetClosestObject.mel");
 amSrc(amPath()+"amPlacedJoint.mel");

@@ -3,13 +3,13 @@
 // version: 27/10/2016
 // by: Simon REYNAUD
 
-// librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amMath_lib.mel");
-amSrc(amPath()+"librairies/amAttr_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amSize_lib.mel");
-amSrc(amPath()+"librairies/amSettings_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amSize_lib.mel");
+amSrc(amPath()+"libraries/amSettings_lib.mel");
 //scripts
 amSrc(amPath()+"amRibbonProcs.mel");
 amSrc(amPath()+"amRig.mel");
@@ -61,7 +61,7 @@ global proc int amRibbonInputsCheck(string $holders[], int $single, int $attache
 	return $inputErrors;
 }
 
-//////////////////////////////////////////////////////////// création d'un master ribbon de $sections de long ////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////// crï¿½ation d'un master ribbon de $sections de long ////////////////////////////////////////////////////////////
 global proc string[] amRibbon(string $holders[], int $single, int $attachedMid, string $animDisplayMaster, string $globalScaleMasterAttr)
 {
 											   

@@ -1,5 +1,5 @@
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
 amSrc(amPath()+"amIkSwitch.mel");
 
 global proc amRigLeg(string $legJnts[], string $footJnts[], string $heelJnt, string $rfInJnt, string $rfOutJnt, int $footPivot, int $minuscule)

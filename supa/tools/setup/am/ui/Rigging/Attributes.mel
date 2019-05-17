@@ -4,10 +4,10 @@
 // by: Simon REYNAUD
 
 
-// librairies
-amSrc(amPath()+"librairies/amAttr_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amUi_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
 // scripts
 amSrc(amPath()+"amUiField.mel");
 
@@ -44,7 +44,7 @@ string $updateName_cmd = "$attrName = `textFieldGrp -query -text $nameField`;pri
 
 
 
-string $srcAttrLibCmd			= "amSrc(amPath()+\"librairies/amAttr_lib.mel\");";
+string $srcAttrLibCmd			= "amSrc(amPath()+\"libraries/amAttr_lib.mel\");";
 string $addAtSeparatorCmd		= ($srcAttrLibCmd + "string $sel[] = `ls -sl`; for($object in $sel){	addAtSeparator		($object, getTFG($nameField) );}");
 string $addAtDoubleLimitedCmd	= ($srcAttrLibCmd + "string $sel[] = `ls -sl`; for($object in $sel){	addAtDoubleLimited	($object, getTFG($nameField), getTFG($nnField), getTFG($minField), getTFG($maxField),	getTFG($dvField) );}");
 string $addAtIntCmd				= ($srcAttrLibCmd + "string $sel[] = `ls -sl`; for($object in $sel){	addAtInt			($object, getTFG($nameField), getTFG($nnField),											getTFG($dvField) );}");
@@ -125,7 +125,7 @@ $gAmAttr_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 						button -align $align -label "Connect Rotates"				-ann "First select amSrc(master) object then destination (slave)"	-command ( "string $sel[] = `ls -sl`; amConnectAttrMultSlaves(`ls -sl`, {\"r\"});" )  -bgc 0.2    0.2   1;
 						button -align $align -label "Connect Scales"				-ann "First select amSrc(master) object then destination (slave)"	-command ( "string $sel[] = `ls -sl`; amConnectAttrMultSlaves(`ls -sl`, {\"s\"});" )  -bgc 1      1     0.2;
 						button -align $align -label "Connect T, R and S"			-ann "First select amSrc(master) object then destination (slave)"	-command ( "string $sel[] = `ls -sl`; amConnectAttrMultSlaves(`ls -sl`, {\"t\"}); amConnectAttrMultSlaves(`ls -sl`, {\"r\"}); amConnectAttrMultSlaves(`ls -sl`, {\"s\"});" )  -bgc 0      1     0.2;
-						button -align $align -label "amTransfertSelectedAttr..."	-ann "First select amSrc(master) object then destination (slave)"	-command ( "amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amTransfertSelectedAttrs();" );
+						button -align $align -label "amTransfertSelectedAttr..."	-ann "First select amSrc(master) object then destination (slave)"	-command ( "amSrc(amPath()+\"libraries/amAttr_lib.mel\"); amTransfertSelectedAttrs();" );
 					setParent ..;
 				setParent ..;
 				
@@ -138,7 +138,7 @@ $gAmAttr_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 						-align $align 
 						-label "amReportDeformerAttrs..."
 						-ann "First select amSrc(master) object then destination (slave)"     
-						-command ( "amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amReportDeformerAttrs($deformer, $controller, getRemoveList($removeListField));" );
+						-command ( "amSrc(amPath()+\"libraries/amAttr_lib.mel\"); amReportDeformerAttrs($deformer, $controller, getRemoveList($removeListField));" );
 					setParent ..;
 				setParent ..;
 				
@@ -154,11 +154,11 @@ $gAmAttr_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 						-align $align 
 						-label "amReportBlendshapeAttrs..."
 						-ann "First select amSrc(master) object then destination (slave)"     
-						-command ( "amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amReportBlendshapeAttrs( $master, $blendShapedObject, `intFieldGrp -q -v $factorMultIntField` );" );
+						-command ( "amSrc(amPath()+\"libraries/amAttr_lib.mel\"); amReportBlendshapeAttrs( $master, $blendShapedObject, `intFieldGrp -q -v $factorMultIntField` );" );
 					setParent ..;    
 				setParent ..;
 
-				button -label "Get Connected Attributes on selected Objects"    -command ("amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amGetConnectedAttrsOnObjects(`ls -sl`)")  -bgc 0   1   1;
+				button -label "Get Connected Attributes on selected Objects"    -command ("amSrc(amPath()+\"libraries/amAttr_lib.mel\"); amGetConnectedAttrsOnObjects(`ls -sl`)")  -bgc 0   1   1;
 
 			setParent ..;
 		setParent ..;
@@ -179,7 +179,7 @@ $gAmAttr_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 			setParent ..;
 		setParent ..;
 
-		button -label "Reset Objects Attributes"	-ann ("Reset Selected objects attributes") 											-bgc	($blueVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amResetObjectsAllAttrs(`ls -sl`);");
+		button -label "Reset Objects Attributes"	-ann ("Reset Selected objects attributes") 											-bgc	($blueVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"libraries/amAttr_lib.mel\"); amResetObjectsAllAttrs(`ls -sl`);");
 		button -label "Reveal RotateOrder"			-ann ("adds rotateOrder attribute in channelBox for all selected items")			-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"amRevealRotateOrder.mel\"); amRevealRotateOrder(`ls -sl`);");
 		button -label "Add VrayAttributes"			-ann ("Add appropriate vrayUserAttributes to msh, hair and cloth groups")			-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"amVrayAttrs.mel\"); amVrayAttrs();");
 

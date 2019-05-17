@@ -1,6 +1,6 @@
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
 
 global proc addAdditionnalBs(string $additionnalBs[], string $lBrowMasterFrame, string $rBrowMasterFrame, string $lLidHighFrame , string $rLidHighFrame, string $lLidLowFrame , string $rLidLowFrame, string $lCheekboneFrame, string $rCheekboneFrame, string $lLipCornerFrame, string $rLipCornerFrame, string $mouthMasterFrame){
 	int $debug = amDebug();

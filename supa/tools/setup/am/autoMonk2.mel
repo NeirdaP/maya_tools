@@ -1,9 +1,9 @@
-// librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amAttr_lib.mel");
-amSrc(amPath()+"librairies/amMath_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amSize_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amSize_lib.mel");
 // scripts
 amSrc(amPath()+"amBaseJnts.mel");
 amSrc(amPath()+"amGetExistingGuides.mel");
@@ -209,8 +209,11 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 			if($debug) print(amIndent(3)+"$templateGrp ("+$templateGrp+") exists\n");
 			select -cl;
 
-			if($debug) print(amIndent(3)+"Deleting $templateGrp ("+$templateGrp+")...\n");
-			delete $templateGrp;
+			if(`objExists($templateGrp)`)
+			{
+				if($debug) print(amIndent(3)+"Deleting $templateGrp ("+$templateGrp+")...\n");
+				delete $templateGrp;
+			}
 			if(`objExists $templateGrp`) error("$templateGrp ("+$templateGrp+") should have been deleted but still exists");
 
 			if($debug) print(amIndent(3)+"Deleted\n\n");

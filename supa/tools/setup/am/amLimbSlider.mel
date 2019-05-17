@@ -1,6 +1,6 @@
 
 ;
-amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
 
 global proc amLimbslider(string $controller, string $l1Attr, string $l2Attr, string $sliderAttr, string $jnt1, string $jnt2){
 	string $baseName = "R_arm_";

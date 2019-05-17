@@ -1,4 +1,4 @@
-amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+amSrc(amPath()+"libraries/amHierarchy_lib.mel");
 
 global proc amHierarchySplit(string $hierachyObjects[], int $splits){
 	

@@ -1,6 +1,6 @@
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
 amSrc(amPath()+"amCreateObject.mel");
 amSrc(amPath()+"amFaceTemplate.mel");
 amSrc(amPath()+"amSliderCtrl.mel");

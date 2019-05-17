@@ -1,5 +1,5 @@
-amSrc(amPath()+"librairies/amAttr_lib.mel");
-amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
 
 // Function that checks the translation, rotations and scales of selected items, and adds them into a selection set called "nonFrozenItems_set" if they are not by default
 global proc string[] amGetNonFrozenItems(string $items[])

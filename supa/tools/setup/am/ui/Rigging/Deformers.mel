@@ -1,9 +1,9 @@
 
 // Source external scripts
-// librairies
-amSrc(amPath()+"librairies/amAttr_lib.mel"); 
-amSrc(amPath()+"librairies/amUi_lib.mel"); 
-amSrc(amPath()+"librairies/amDeformers_lib.mel"); 
+// libraries
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
+amSrc(amPath()+"libraries/amDeformers_lib.mel");
 // Scripts
 amSrc(amPath()+"amReorderDeformersOnObject.mel"); 
 
@@ -86,7 +86,7 @@ $gAmDeformers_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 $windowName`;
                 string $shapeField = `textFieldGrp -text $selectedDeformer -ed 0`;
             }
         setParent ..;
-        button -l "Reorder selected objects deformers" -bgc 0 1 0 -c ("amSrc(amPath()+\"librairies/amDeformers_lib.mel\"); amReorderDeformersOnObjects(`ls -sl`, queryDeformerNullAttrs());");
+        button -l "Reorder selected objects deformers" -bgc 0 1 0 -c ("amSrc(amPath()+\"libraries/amDeformers_lib.mel\"); amReorderDeformersOnObjects(`ls -sl`, queryDeformerNullAttrs());");
     setParent ..;    
 showWindow $gAmDeformers_UI;
 

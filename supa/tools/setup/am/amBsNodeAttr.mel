@@ -1,6 +1,6 @@
-amSrc(amPath()+"librairies/amAttr_lib.mel");
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
 
 // creates a null to control each blendShape of a blendShape null, allowing to specify a different range for blendShape control (default 0-10), using setRange nodes
 global proc string amBsNodeAttr(string $bsMesh, string $attrLists[]){

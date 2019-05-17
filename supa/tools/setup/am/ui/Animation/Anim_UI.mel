@@ -8,10 +8,10 @@
 
 
 // Librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amSelect_lib.mel");
-amSrc(amPath()+"librairies/amUI_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amSelect_lib.mel");
+amSrc(amPath()+"libraries/amUI_lib.mel");
 // Scripts
 amSrc(amPath()+"anim/amAnimSel.mel");
 
@@ -202,7 +202,7 @@ $frameLayout[0] = `frameLayout -label ""  -lv 0 -borderStyle "out"`;
                 setParent ..;
                 columnLayout -adjustableColumn true;
                     columnLayout -adjustableColumn true;
-                        iconTextButton -style "textOnly"  -label "Reset Sel" -bgc ($greyVec.r)   ($greyVec.g)   ($greyVec.b) -c ("amSrc(amPath()+\"librairies/amAttr_lib.mel\" ); amResetObjectsAllAttrs(`ls -sl`)");
+                        iconTextButton -style "textOnly"  -label "Reset Sel" -bgc ($greyVec.r)   ($greyVec.g)   ($greyVec.b) -c ("amSrc(amPath()+\"libraries/amAttr_lib.mel\" ); amResetObjectsAllAttrs(`ls -sl`)");
                     setParent ..;
                     columnLayout -adjustableColumn true;
                         iconTextButton -style "textOnly"  -label "Select all animations" -bgc ($greenVec.r)   ($greenVec.g)   ($greenVec.b) -c ("amSrc(amPath()+\"anim/amSelectAnimCrvs.mel\"); amSelectAnimCrvs();");

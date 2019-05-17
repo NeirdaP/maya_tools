@@ -1,5 +1,5 @@
 ;
-amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
 amSrc(amPath()+"amAddBodyPart.mel");
 
 

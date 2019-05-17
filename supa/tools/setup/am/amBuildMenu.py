@@ -1,113 +1,67 @@
 import os
-import pprint
-import pymel.core as pm
-import maya.mel as mel
+import logging
 
 
-def get_dir_name():
-	dirname = os.path.dirname(os.path.realpath('__file__'))
-	return dirname
-
-get_work_path = 0
-if get_work_path:
-	print 'dir_name: %s'  % get_dir_name()
-
-def srPrint(blocIndent, stringChain):
-	textIndent = ''
-	for i in range(0, blocIndent):
-		textIndent += '    '
-	print textIndent+stringChain
+def _exec_mel(path):
+	import maya.mel as mel
+	logger = logging.getLogger('automonk')
+	logger.info("exec %r", path)
+	mel.eval('source "%s";' % path)
 
 
-debug = 0
+def run():
+	import pymel.core as pm
+	import ui
 
-if debug:
-	print '\n__________________________________________\namBuildMenu.py\n------------------------------------------\n'
+	logger = logging.getLogger('automonk')
+	MainMayaWindow = pm.language.melGlobals['gMainWindow']
+	logger.debug('MainMayaWindow: %s', MainMayaWindow)
 
+	amMenu = 'amMenu'
 
+	if pm.menu(amMenu, q=True, exists=True):
+		logger.debug('amMenu already exists. Deleting it...')
+		pm.menu(amMenu, e=True, dai=True)
+		pm.deleteUI(amMenu, menu=True)
+		logger.debug('amMenu deleted')
 
-#----------------------------------------------------------------------------------------------------------- Get Maya Main Window Name
-# Name of the global variable for the Maya window
-if debug:
-	print 'Detecting Main Maya window...'
-MainMayaWindow = pm.language.melGlobals['gMainWindow']
-if debug:
-	print 'MainMayaWindow: '+MainMayaWindow+'\n'
-#-----------------------------------------------------------------------------------------------------------
+	amMenu = pm.menu(amMenu, parent=MainMayaWindow, to=True)
 
-#----------------------------------------------------------------------------------------------------------- Create amMenu
-if debug:
-	srPrint(0, "Creating amMenu...")
-amMenu = 'amMenu'
-if debug:
-	srPrint(0,'Checking for existing '+amMenu+'...\n')
-# Build a menu and parent under the Maya Window
-if pm.menu(amMenu, q=True, exists=True):
-	if debug:
-		srPrint(2,'amMenu already exists. Deleting it...')
-	pm.menu(amMenu, e=True, dai=True)
-	pm.deleteUI(amMenu, menu=True)
-	if debug:
-		srPrint(2,'amMenu deleted')
-if debug:
-	srPrint(1, "amMenu doesn't exist yet. Creating it...")
+	menus = dict()
 
-amMenu = pm.menu(amMenu, parent=MainMayaWindow, to=True)
-#----------------------------------------------------------------------------------------------------------- Read path to get content of amMenu
+	root_folder = os.path.dirname(ui.__file__)
+	logger.debug('root_folder: %r', root_folder)
+	for folder in os.listdir(root_folder):
+		folder_path = os.path.join(root_folder, folder)
+		if not os.path.isdir(folder_path):
+			continue
+		logger.debug('menu folder: %r', folder_path)
 
+		menus[folder_path] = pm.menuItem(folder, label=folder, parent=amMenu, sm=True, to=True)
+		for root, folders, files in os.walk(folder_path):
+			menu = menus.get(root)
+			if not menu:
+				parent = os.path.dirname(root)
+				to_create = [root]
+				while len(parent) > 2 and not menu.get(parent):
+					to_create.append(parent)
+					parent = os.path.dirname(parent)
+				menu = menu.get(parent) or amMenu
+				while to_create:
+					new_menu = to_create.pop(0)
+					label = os.path.basename(new_menu)
+					logger.debug('make menu: %r', new_menu)
+					menu = pm.menuItem(label, label=label.title(), parent=menu, sm=True, to=True)
+					menus[new_menu] = menu
 
+			files.sort()
+			for file in files:
+				file_path = os.path.join(root, file).replace("\\", "/")
 
-import maya.mel as mel
-path = mel.eval('amPath()')
-print 'path: '+path
-if path == '':
-	path = "E:/system/profiles/simonreynaud.SUPAMONKS/_scripts/automonk/mel/am/"
-
-uiPath = path+"ui/"
-print uiPath
-
-if debug:
-	print "Reading path: "+uiPath+"...\n"
-
-rootDict = {}
-foldersDict = {}
-filesDict = {}
-for root, folders, files in os.walk(uiPath):
-	rootname = os.path.basename(root)
-	
-	fullpath = uiPath+rootname
-	if rootname != '':
-		fullpath += '/'
-
-	if debug:
-		print 'fullpath: '+fullpath
-
-	if rootname == '':
-		parentMenu = amMenu
-	else:
-		parentMenu = rootname
-	
-	folders.sort()
-	for folder in folders: 
-		foldersDict[folder] = rootname
-		folderMenuItem = pm.menuItem(folder, label=folder, parent=parentMenu, sm=True, to=True)
-		if debug:
-			srPrint(2, 'folderMenuItem: '+folderMenuItem)
+				label = os.path.splitext(os.path.basename(file))[0]
+				pm.menuItem(label, label=label.title(), parent=menu, sm=False,
+							command=lambda *args: _exec_mel(file_path))
 
 
-	files.sort()
-	for file in files:
-		filesDict[file] = rootname
-
-		filepath = '"'+fullpath+file+'"'
-		command = "mel.eval( 'source "+filepath+"')"
-
-		if debug:
-			print 'command: '+command
-
-		item_label = file[:-4]						# Remove the last 4 characters of the string ('.mel')
-		item_label = item_label.replace('_', ' ')	# replace underscores ('_') by spaces (' ')
-
-		fileMenuItem = pm.menuItem(file, label=item_label, parent=parentMenu, sm=False, command=command)
-		if debug:
-			srPrint(2, 'fileMenuItem: '+fileMenuItem)
+if __name__ == '__main__':
+	run()

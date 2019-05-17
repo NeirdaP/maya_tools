@@ -1,7 +1,7 @@
 // Librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amShapes_lib.mel");
-amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amShapes_lib.mel");
+amSrc(amPath()+"libraries/amHierarchy_lib.mel");
 
 // Function that adds a Nurbs circle shape to a given transform
 global proc string amAddCircleShapeOnTransform(string $transform, string $circleName)

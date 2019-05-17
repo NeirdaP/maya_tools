@@ -1,8 +1,8 @@
-// librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amCreate_lib.mel");
-amSrc(amPath()+"librairies/amCreate_lib.mel");
-amSrc(amPath()+"librairies/amUi_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amCreate_lib.mel");
+amSrc(amPath()+"libraries/amCreate_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
 // scripts
 amSrc(amPath()+"amCreateObject.mel");
 amSrc(amPath()+"amSnap.mel");

@@ -2,12 +2,12 @@
 //Version: 02/09/2014
 
 // Librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amAttr_lib.mel");
-amSrc(amPath()+"librairies/amUi_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amHierarchy_lib.mel");
-amSrc(amPath()+"librairies/amString_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amHierarchy_lib.mel");
+amSrc(amPath()+"libraries/amString_lib.mel");
 // Scripts
 amSrc(amPath()+"amSnap.mel");
 amSrc(amPath()+"amGetLimbInfo.mel");
@@ -22,7 +22,7 @@ amSrc(amPath()+"amGetLimbItems.mel");
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 proc amConstraintSwitchesInputCheck(string $constrained_item, string $switchAnim, string $masters[], string $defaultMaster, string $constraintTypes[])
 {
-	int $debug = 1;//amDebug();
+	int $debug = amDebug();
 
 	if($debug) amPrintTitle("amConstraintSwitchesInputCheck");
 
@@ -73,7 +73,7 @@ proc amConstraintSwitchesInputCheck(string $constrained_item, string $switchAnim
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 global proc string[] amMasterItemsFromMasters( string $constrained_item, string $switchAnim, string $masters[], string $limbSide, string $limbNumber, string $inheritedLimbNumber)
 {
-	int $debug = 1; //amDebug();
+	int $debug = amDebug();
 
 	if($debug) amPrintTitle("amMasterItemsFromMasters");
 
@@ -562,7 +562,6 @@ global proc amConstraintSwitchesOptions(string $constrained_item, string $switch
 	string $missing_masters[], $missing_masters_print, $valid_masters[], $valid_master_items[];
 	int $force_master_item_creation = 0;
 
-	$debug = 1;
 	if($debug) amPrint(1,"$master_items", $master_items);
 	for($i=0;$i<`size $master_items`; $i++)
 	{

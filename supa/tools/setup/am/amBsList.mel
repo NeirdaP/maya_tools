@@ -1,6 +1,6 @@
 // Librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amHierarchy_lib.mel");
 
 
 

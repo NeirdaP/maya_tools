@@ -1,6 +1,6 @@
-// external scripts and librairies
+// external scripts and libraries
 // Librairies
-amSrc(amPath()+"librairies/amUi_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
 
 global string $gName_UI;
 if(`window -exists $gName_UI`) deleteUI $gName_UI;

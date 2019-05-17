@@ -1,6 +1,6 @@
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amDisplay_lib.mel" );
-amSrc(amPath()+"librairies/amShapes_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amDisplay_lib.mel" );
+amSrc(amPath()+"libraries/amShapes_lib.mel");
 
 print "Updating amJointsAlongCurve";
 

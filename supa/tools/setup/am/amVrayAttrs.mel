@@ -1,6 +1,6 @@
-// librairies
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amAttr_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
 // Scripts
 amSrc(amPath()+"amGetAssetName.mel");
 

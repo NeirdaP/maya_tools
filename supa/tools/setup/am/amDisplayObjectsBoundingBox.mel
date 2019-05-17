@@ -1,7 +1,7 @@
 // Librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amDisplay_lib.mel");
-amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amDisplay_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
 // Scripts
 amSrc(amPath()+"amCreateFromPositions.mel");
 

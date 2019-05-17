@@ -4,7 +4,7 @@ global proc visibilitySwitchFromSel(){
     for()
 }
 */
-amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
 
 
 global proc amVisibilitySwitch( string $enumName, string $ctrlObject, string $enumChoices[] , string $objects[] ){

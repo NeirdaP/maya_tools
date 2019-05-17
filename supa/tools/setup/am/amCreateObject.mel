@@ -1,6 +1,6 @@
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amSettings_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amSettings_lib.mel");
 // Scripts
 amSrc(amPath()+"amNull.mel");
 amSrc(amPath()+"amGetSpecificItem.mel");

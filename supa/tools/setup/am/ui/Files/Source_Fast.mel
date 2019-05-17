@@ -1,6 +1,6 @@
 //amSrcFast_UI
 
-amSrc(amPath()+"librairies/amUi_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
 
 // Window Definition
 string $function    =   "amSrcFast";

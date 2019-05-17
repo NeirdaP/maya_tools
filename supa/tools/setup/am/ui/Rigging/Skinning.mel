@@ -1,12 +1,12 @@
 
 // Source external scripts
-// librairies
-amSrc(amPath()+"librairies/amSkin_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amString_lib.mel");
-amSrc(amPath()+"librairies/amSelect_lib.mel");
-amSrc(amPath()+"librairies/amUi_lib.mel");
-amSrc(amPath()+"librairies/amString_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amSkin_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amString_lib.mel");
+amSrc(amPath()+"libraries/amSelect_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
+amSrc(amPath()+"libraries/amString_lib.mel");
 
 
 // Check for similar existing window
@@ -41,7 +41,7 @@ $gAmSkin_UI = `window -rtf 1 -s 0 -menuBar 1 -width ($w1+$w2+$w3) -mnb 0 -mxb 0 
 			button -align "center" -label "amCopySkin"       -ann "Select all the objects you want to add a new skinCluster on, and last select the source skinned object"      -bgc 1   1   0  -command  ("amSrc(amPath()+\"amSkinObject.mel\"); string $sel[] = `ls -sl`; amCopySkin($sel[`size $sel`-1], $sel);");
 	        string $sourceField         = `textFieldButtonGrp -label "Source" 	-cw3 $w1 $w2 $w3 -text $source    -ed 1 -buttonLabel "<" -ann "Select the source skinned object" -bc ("string $sel[] = `ls -sl`; $source = $sel[0]; textFieldButtonGrp -edit -text $source $sourceField; print (\"$source: \"+$source)")`;
 	        string $destinationField    = `textFieldButtonGrp -label "Vertices"  	-cw3 $w1 $w2 $w3 -text $destVts   -ed 1 -buttonLabel "<" -bc ("string $sel[] = `ls -fl -sl`; $destVts = arrayAsList($sel); textFieldButtonGrp -edit -text $destVts $destinationField; print (\"\\n$destVts: \"+$destVts)")`;
-	        button -align "center" -label "amCopySkinVertices"     -bgc 0   1   1  -command  ("amSrc(amPath()+\"librairies/amSkin_lib.mel\"); string $sel[] = `ls -sl`; amCopySkinVertices($source, $destVts);");
+	        button -align "center" -label "amCopySkinVertices"     -bgc 0   1   1  -command  ("amSrc(amPath()+\"libraries/amSkin_lib.mel\"); string $sel[] = `ls -sl`; amCopySkinVertices($source, $destVts);");
 	        button  -label "yzWeightSave2"     -bgc 0.6   1   0  -command  ("amSrc(amPath()+\"external/yzWeightSave2.mel\");");
 	    setParent ..;
 	setParent ..;

@@ -1,4 +1,4 @@
-amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
 
 
 // function that creates an "amRigHide_set" (if not already existing) and includes given object to it

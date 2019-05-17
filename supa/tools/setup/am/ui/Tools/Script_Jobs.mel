@@ -1,5 +1,5 @@
-amSrc(amPath()+"librairies/amUi_lib.mel");
-amSrc(amPath()+"librairies/amScriptJobs_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
+amSrc(amPath()+"libraries/amScriptJobs_lib.mel");
 
 
 // Function that loads current running scriptJobs into given scrollField

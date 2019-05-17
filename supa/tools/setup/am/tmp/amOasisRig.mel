@@ -1,5 +1,5 @@
 // Librairies
-amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
 // Script
 amSrc(amPath()+"amBaseJnts.mel");
 amSrc(amPath()+"amDuplicate.mel");

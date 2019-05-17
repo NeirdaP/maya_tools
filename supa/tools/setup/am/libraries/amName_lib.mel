@@ -1,0 +1,1153 @@
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+
+global proc int amName_debug(){         return 0;}
+
+global proc string[] amAxes(){          return {"x", "y", "z"};}
+global proc string[] amMajAxes(){       return {"X", "Y", "Z"};}
+
+
+// AutoMonk Main ///////////////////////////////////////////////////////////////////////////////////////////////////////////  Sides
+global proc string l(){         return "l";}
+global proc string c(){         return "c";}
+global proc string r(){         return "r";}
+global proc string sep(){       return "_";}
+
+global proc string[] amSides(){         return {(l()), (c()), (r())};}
+
+
+// AutoMonk Main ///////////////////////////////////////////////////////////////////////////////////////////////////////////  Prefixes
+//global proc string cloth(){     return "cloth";}    // Group suffix name convention (mostly used to group several objects with a world based pivot group)
+global proc string hair(){      return "hair";}     // Group suffix name convention (mostly used to group several objects with a world based pivot group)
+
+
+// AutoMonk Main ///////////////////////////////////////////////////////////////////////////////////////////////////////////  Suffixes
+// Transforms
+global proc string grp(){       return "grp";}      // Group suffix name convention (mostly used to group several objects with a world based pivot group)
+global proc string null(){      return "null";}     // Null suffix name convention (mostly used to reset an object's value)
+// Helpers
+global proc string loc(){       return "loc";}      // Locator suffix name convention
+global proc string guide(){     return "guide";}    // Guide suffix name convention (mostly used to create limbTemplates)
+// Joints
+global proc string jnt(){       return "jnt";}      // Joint suffix name convention (mostly used for rigging and non skinning purposes)
+global proc string skin(){      return "skin";}     // Joint suffix name convention (only used for skinning purposes)
+global proc string mocap(){     return "mocap";}    // Null suffix name convention (mostly used to reset an object's value)
+// Geometries
+global proc string msh(){       return "msh";}      // Polygon mesh suffix name convention (mostly used for polygon mesh geometries that will be rendered)
+global proc string geo(){       return "geo";}      // Geometry suffix name convention (mostly used for rigging used geometries that will never be rendered directly)
+global proc string bs(){        return "bs";}       // in BlendShape Suffix (or Prefix)
+global proc string iBs(){       return "iBs";}      // in Beetwen BlendShape Suffix (or Prefix)
+// Controllers
+global proc string anim(){      return "anim";}     // Anim suffix name convention (should end the name of every animation controller)
+global proc string frame(){     return "frame";}    // Frames suffix name convention (mostly used to surround object(s) in order to display blendShape groups)
+
+global proc string amSizeFrame(){ return ("size"+sep()+frame() );}                // sizeFrame is a shifted square of 100 centimeters sides, used in bodyTemplate function to create a global size frame to quickly handle character's template size
+global proc string amFootFrame(string $inheritedLimbNumber, string $limbNumber)
+{ 
+	if( ($inheritedLimbNumber != "") && ($limbNumber != "") ) $limbNumber = ("_"+$limbNumber);
+	return ( l()+sep()+"foot"+$inheritedLimbNumber+$limbNumber+sep()+frame() ); // footFrame is a shifted square palced on the ground grid, used to constrain the bodyTemplate feet on the ground to quickly handle character's template legs position
+}
+
+
+// AutoMonk Main Limbs
+// Body Limbs
+global proc string[] headCenterLimbs(){ return  { "head", "noseCenter", "nose", "teethHighCenter", "teethHigh", "eyes", "ears", "eyebrows", "jaw", "jawTweak", "tongue", "teethLow"}; }
+global proc string[] bodyCenterLimbs(){ return  { "root","pelvis", "spine", "tail", "shoulders", "neck"}; }
+
+global proc string[] headSideLimbs(){   return  { "ear", "eye", "eyebrow" }; }
+global proc string[] bodySideLimbs(){   return  { "hip", "leg", "foot", "heel", "rfIn", "rfOut", "clavicle", "shoulderAverage", "arm", "hand", "metacarpalThumb", "metacarpalIndex", "metacarpalMiddle", "metacarpalRing", "metacarpalLittle", "fingerThumb", "fingerIndex", "fingerMiddle", "fingerRing", "fingerLittle" }; }
+
+
+global proc string[] centerLimbs(){ return  ( stringArrayCatenate(  bodyCenterLimbs()    , headCenterLimbs()     )  );}
+global proc string[] sideLimbs(){   return  ( stringArrayCatenate(  headSideLimbs()      , bodySideLimbs()       )  );}
+global proc string[] amLimbs(){     return  ( stringArrayCatenate(  centerLimbs()        , sideLimbs()           )  );}
+
+// Face Rig Limbs
+global proc string facial(){        return "facial";}
+////////////////////////////////////////////////// EYEBROWS
+global proc string brow(){          return "brow";}
+global proc string browIn(){        return "browIn";}
+global proc string browMid(){       return "browMid";}
+global proc string browOut(){       return "browOut";}
+////////////////////////////////////////////////// EYES
+global proc string lidHigh(){       return "lidHigh";}
+global proc string lidLow(){        return "lidLow";}
+////////////////////////////////////////////////// CHEEKBONE
+global proc string cheekbone(){     return "cheekbone";}
+////////////////////////////////////////////////// MOUTH
+global proc string mouth(){         return "mouth";}
+global proc string lipHigh(){       return "lipHigh";}
+global proc string lipCorner(){     return "lipCorner";}
+global proc string lipLow(){        return "lipLow";}
+
+
+// AutoMonk Main ///////////////////////////////////////////////////////////////////////////////////////////////////////////  Anim Controllers
+global proc string positionAnim(){              return ( c()+sep()+  "position"  +sep()+anim() );}
+global proc string trajAnim(){                  return ( c()+sep()+  "traj"  +sep()+anim() );}
+global proc string flyAnim(){                   return ( c()+sep()+  "fly"  +sep()+anim() );}
+
+
+// AutoMonk Main ///////////////////////////////////////////////////////////////////////////////////////////////////////////  Grps
+global proc string amGrp(){                     return ( "autoMonk"+sep()+grp() );}
+global proc string animGrp(){                   return ( anim()+sep()+grp() );}
+global proc string bsAnimGrp(){                 return ( bs()+sep()+anim()+sep()+grp() );}
+global proc string linesGrp(){                  return ( "lines"+sep()+grp() );}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////// msh groups
+global proc string mshGrp(){                    return ( msh()+sep()+grp() );}
+global proc string geoGrp(){                    return ( geo()+sep()+grp() );}
+global proc string clothMshGrp(){               return ( "cloth"+sep()+mshGrp() );}
+global proc string hairGeoGrp(){                return ( hair()+sep()+geoGrp() );}
+///////////////////////////////////////////////////////////////////////////////////////////////////// setup grps
+global proc string setupGrp(){                  return ( "setup"+sep()+grp() );}
+global proc string skinGrp(){                   return ( skin()+sep()+grp() );}
+global proc string skinProxyGrp(){              return ( skin()+sep()+"proxy"+sep()+grp() );}
+global proc string mocapGrp(){                  return ( mocap()+sep()+grp() );}
+global proc string systemGrp(){                 return ( "system"+sep()+grp() );}
+global proc string bsSystemGrp(){               return ( bs()+sep()+systemGrp() );}
+global proc string limbSystemGrp(string $limb){ return ( $limb+sep()+systemGrp() );}
+global proc string limbAnimGrp(string $limb){ 	return ( $limb+sep()+animGrp() );}
+global proc string templateJntGrp(){            return ( "template"+sep()+jnt()+sep()+grp() );}
+global proc string templateGuideGrp(){          return ( "template"+sep()+guide()+sep()+grp() );}
+global proc string templateLineGrp(){           return ("template"+sep()+"line"+sep()+grp() );}
+
+global proc string bankGrp(){                   return ( "bank"+sep()+grp() );}
+global proc string bsBankGrp(){                 return ( bs()+sep()+bankGrp() );}
+global proc string iBsBankGrp(){                return ( iBs()+sep()+bankGrp() );}
+
+global proc string bsFrameGrp(){                return ( bs()+sep()+frame()+sep()+grp() );}
+global proc string iBsFrameGrp(){               return ( iBs()+sep()+frame()+sep()+grp() );}
+global proc string bsInputFrameGrp(){           return ( bs()+sep()+"input"+sep()+frame()+sep()+grp() );}
+
+global proc string backupGrp(){                 return ("amUpdateBackup"+sep()+grp());}
+
+global proc string vrayAttr(){                  return "vrayUserAttributes";}
+
+// AutoMonk Main ///////////////////////////////////////////////////////////////////////////////////////////////////////////  Layers
+global proc string amAnimLayerName(){           return ( anim() );}
+
+global proc string globalScaleNull(){           return ("global"+sep()+"scale"+sep()+null() ); }
+global proc string globalScaleAttr(){           return (globalScaleNull()+".sy" ); }
+
+
+// AutoMonk Main ///////////////////////////////////////////////////////////////////////////////////////////////////////////  Sets
+global proc string amRigHideSet(){              return ( "amRigHide_set" ); }
+global proc string amTwistedJointsSetName(){    return "twistedJointsSet";}
+
+global proc string faceBsNull(){                return ( "face"+sep()+bs()+sep()+null() );}
+global proc string[] amConstraintTypes(){       return {"parent", "orient", "point", "scale"};}
+
+global proc string[] fingerNames(){             return {"thumb", "index", "middle", "ring", "little"};}
+global proc string[] FingerNames()
+{
+	string $fingers[] = fingerNames();
+	string $Fingers[];
+	for($finger in $fingers) $Fingers[`size $Fingers`] = capitalizeString($finger);
+
+	return $Fingers;
+}
+
+global proc string amFacialResultSet(string $namespace)
+{ 
+	string $prefix;
+	if($namespace!="") $prefix  = ($namespace+":");                 // prefix name convention (namespace)
+	return ($prefix+"results_set");                                 // define resultsSet's name
+}
+
+global proc string amFacialOptionnalResultSet(string $namespace)
+{ 
+	string $prefix;
+	if($namespace!="") $prefix  = ($namespace+":");                 // prefix name convention (namespace)
+	return ($prefix+"optionnal_results_set");                       // define optionnal_resultsSet's name
+}
+
+global proc string[] amFacialExpectedNames(string $namespace){
+	int $debug = amName_debug();
+	if($debug) amPrintTitle("amFacialExpectedNames");
+
+	string $facialResultsSet   = amFacialResultSet($namespace); // get result set name
+
+	/*
+	// controllers
+	string $lidHighPattern      = ($prefix+"?_lid_hi_anim");
+	string $lidLowPattern       = ($prefix+"?_lid_lo_anim");
+	*/
+	// Result: facial:c_browsglobal_rig_anim facial:c_jaw_anim facial:c_jaw_rig_anim facial:c_jawglobal_rig_anim facial:c_micro_lip_hi_corner_0_anim facial:c_micro_lip_lo_corner_0_anim facial:c_mouht_anim facial:ctl_anim facial:l_Lipcorner_anim facial:l_brows_l_rig_anim facial:l_brows_micro_in_anim facial:l_brows_micro_out_anim facial:l_brows_rot_up_anim facial:l_brows_up_anim facial:l_cheek_out_anim facial:l_chek_bone_in_anim facial:l_chek_bone_out_anim facial:l_lid_hi_anim facial:l_lid_lo_anim facial:l_lid_micro_ext_anim facial:l_lid_micro_hi_anim facial:l_lid_micro_in_anim facial:l_lid_micro_lo_anim facial:l_micro_lip_corner_anim facial:l_micro_lip_hi_corner_1_anim facial:l_micro_lip_hi_corner_2_anim facial:l_micro_lip_lo_corner_1_anim facial:l_micro_lip_lo_corner_2_anim facial:l_nose_anim facial:max_anim facial:r_Lipcorner_anim facial:r_brows_micro_in_anim facial:r_brows_micro_out_anim facial:r_brows_r_rig_anim facial:r_brows_rot_up_anim facial:r_brows_up_anim facial:r_cheek_out_anim facial:r_chek_bone_in_anim facial:r_chek_bone_out_anim facial:r_lid_hi_anim facial:r_lid_lo_anim facial:r_lid_micro_ext_anim facial:r_lid_micro_hi_anim facial:r_lid_micro_in_anim facial:r_lid_micro_lo_anim facial:r_micro_lip_corner_anim facial:r_micro_lip_hi_corner_1_anim facial:r_micro_lip_hi_corner_2_anim facial:r_micro_lip_lo_corner_1_anim facial:r_micro_lip_lo_corner_2_anim facial:r_nose_anim facial:tongue_ANIM_1_anim facial:tongue_ANIM_2_anim facial:tongue_ANIM_3_anim facial:tongue_ANIM_ribbon1_1_anim facial:tongue_ANIM_ribbon1_2_anim facial:tongue_ANIM_ribbon1_3_anim facial:tongue_ANIM_ribbon1_4_anim facial:tongue_ANIM_ribbon1_5_anim facial:tongue_ANIM_ribbon1_first_anim facial:tongue_ANIM_ribbon1_last_anim facial:tongue_ANIM_ribbon1_mid_anim // 
+
+
+	string $expectedObjects[] = {$facialResultsSet};
+
+	if($debug) amPrintEnd("amFacialExpectedNames");
+	return $expectedObjects;
+}
+
+// Automonk suffix remove list
+// Not used // global proc string[] removeList(){              return { (skin()), (jnt()), (null()), (loc()) };}
+
+
+// AutoMonk Main Joint
+// Not used // global proc string rootJnt(){                   return ( c()+sep()+  "root"  +sep()+jnt() );}
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that computes all different parameters from amLimbAttrs to produce the final (and unique) guideName
+global proc string amComputeName(string $limbSide, string $limbName, string $inheritedLimbNumber, string $limbNumber, string $segmentNumber)
+{
+	string $numberName;
+	if($segmentNumber!="") $numberName = ("_"+$segmentNumber);
+
+	string $guideName = ($limbSide+"_"+$limbName+$inheritedLimbNumber+$limbNumber+$numberName);
+
+	return $guideName;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that returns the proper guideName from a list of arguments:
+// - baseNames (string[]) (ex: {"spine"} ,  {"foot", "toes", "tip"}, etc ...)
+// - $totalLimbSegments (integer)
+global proc string amGuideParameter(string $limbNames[], int $totalLimbSegments, int $segmentId, string $queriedParameter)
+{
+	int $debug = amName_debug();
+	int $displayTitles = 0;
+
+	///////////////////////////////////////////// TMP DEBUG FOOT NAME /////////////////////////////////////////////
+	/*
+	if(stringArrayContains("foot", $limbNames))
+	{
+		$debug = 2;
+		$displayTitles = 1;
+	}
+	*/
+	////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	if($displayTitles) amPrintTitle("amGuideParameter");
+
+	if($segmentId < 1)					error("$segmentId ("+$segmentId+") can't be inferior to 1");
+	if($segmentId > $totalLimbSegments)	error("$segmentId ("+$segmentId+") can't be superior to $totalLimbSegments ("+$totalLimbSegments+")");
+	
+	if($debug>1)	print(amIndent(1)+"$totalLimbSegments: "+$totalLimbSegments+"\n");
+	
+
+	if($debug>1) amPrint(1, "$limbNames", $limbNames);
+	
+
+	string $essentialLimbNames[];
+	if( stringArrayContains("tip", $limbNames) )	$essentialLimbNames = stringArrayRemove({"tip"}, $limbNames);          // detect if a tip guide is required
+	else											$essentialLimbNames = $limbNames;
+	
+	if($debug>1) amPrint(1, "$essentialLimbNames", $essentialLimbNames);
+
+	int $sizeLimbNames = `size $limbNames`;
+	if($debug>1) print(amIndent(1)+"$sizeLimbNames: "+$sizeLimbNames+"\n");
+	
+
+	if($debug) print(amIndent(1)+"Defining $segmentNumber, limbName and $color ...\n\n");
+
+	string $segmentNumber;
+	if($sizeLimbNames == $totalLimbSegments)	$segmentNumber = "";
+	else										$segmentNumber = $segmentId;
+
+
+
+	string $limbName, $guideAlias, $color;
+	if( $segmentId == 1 )
+	{
+		$guideAlias = ("the First");												// detect if we are looking for the first guide
+		$limbName = firstStr($essentialLimbNames);
+		$color = "green";															// root guide color
+
+		if(($limbName == "foot")&&($segmentNumber != ""))	$segmentNumber = "";	// Exception for foot (no increment)
+	}
+	else if( ($segmentId < $totalLimbSegments) && ($segmentId > 1)  )
+	{
+		$guideAlias = ("a Split");								// detect if we are looking for a split guide
+		$limbName = lastStr($essentialLimbNames);
+		$color = "light blue";									// specific split guide color
+
+		if( ($limbName == "toes")&&($totalLimbSegments>3) )	$segmentNumber = $segmentId -1; 		// Exception for toes (when more than 3 segments)
+	}
+	else if( $segmentId == $totalLimbSegments )
+	{
+		$guideAlias = ("the Last");								// detect if we are looking for the last guide
+		$limbName = lastStr($limbNames);
+		if($limbName == "tip")
+		{
+			$limbName = lastStr($essentialLimbNames);
+			$segmentNumber = "tip";
+			$color = "turquoise";								// specific tip guide color 
+		}
+		else
+		{
+			$segmentNumber = $segmentId;
+			$color = "yellow";									// specific end (but not tip) guide color
+		}
+	}
+	else error("Unable to identify queried $guide's position");
+
+	
+	if($debug>1) print (amIndent(1)+"$limbName: "+$limbName+"\n");
+	if($debug>1) print (amIndent(1)+"$segmentNumber: "+$segmentNumber+"\n");
+	if($debug>1) print (amIndent(1)+"$color: "+$color+"\n\n");
+
+
+
+	if($debug>1) print(amIndent(1)+"Returning $queriedParameter: "+$guideAlias+" Guide's "+$queriedParameter+"...\n");
+	
+	string $result;
+	if		($queriedParameter == "limbName")		$result = $limbName;
+	else if	($queriedParameter == "segmentNumber")	$result = $segmentNumber;
+	else if	($queriedParameter == "color")			$result = $color;
+	
+	if($debug) print(amIndent(1)+"$queriedParameter ("+$queriedParameter+"): \""+$result+"\"\n");
+
+	if($displayTitles) amPrintEnd("amGuideParameter");
+
+	return $result;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amGetNamespace.mel
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amGetNamespace(string $object){
+	string $parts[] = stringToStringArray($object,":");
+	int $lastIdx = (`size $parts`-1);
+	string $namespace;
+	string $shortName;
+	if(`size $parts`==2)
+	{
+		$namespace = $parts[0];
+		$shortName = $parts[1];
+	}
+	else
+	{
+		for($i=0;$i<$lastIdx;$i++) $namespace = $namespace+$parts[$i];
+		$shortName = $parts[$lastIdx];
+	}
+	return $namespace;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//getBaseName
+// Function that returns the basic name components depending on queried mode
+// - side mode returns a side letter ("c" for center, "l" for left and "r" for right)
+// - limb mode returns a limb name (second part of the name)
+// - base mode returns full base name which is composed of both side (first) and limb (second) separated by a "_" (example: "l_arm")
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string getBaseName(string $name, string $mode)
+{
+	int $debug = amName_debug();
+
+	string $parts[]			= stringToStringArray($name, "_");
+	string $exceptions[]	= {"c","l","r",msh(),jnt(),"ik","fk","null","skin","anim"};
+	for($exception in $exceptions)
+	{
+		if( stringArrayContains($exception, $parts) && ($debug) ) print ("Found exception ("+$exception+") in name ("+$name+")\n");
+	}
+
+	//stringArrayRemove($items, $list)
+	string $side		= $parts[0];
+	string $limb		= $parts[1];				// limb name
+	string $baseName	= ($parts[0]+"_"+$parts[1]);
+
+	if      ($mode == "side")	return $side;
+	else if ($mode == "limb")	return $limb;
+	else						return $baseName;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amNameReplace
+// Function that replaces name parts identical to search strings (if found) by corresponding remove strings
+// For example:
+//					amNameReplace( "l_leg_1_skin_jnt", { "skin" , "jnt" }, { "anim", "null" })
+//					will return:     "l_leg_1_anim_null"
+//
+// But:				amNameReplace( "l_leg_1_skin_jnt", { "skin" , "jnt" }, { "anim", "" })
+//					will return:     "l_leg_1_anim_"
+//
+// And:
+//					amNameReplace( "l_leg_1_skin_jnt", { "skin" , "jnt" }, { "", "" })
+//					will return:     "l_leg_1__"
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amNameReplace(string $name, string $searchStrings[], string $replaceWith[])
+{
+	int $debug = amName_debug();
+	if($debug) amPrintTitle("amNameReplace");
+
+	string $parts[] = stringToStringArray($name,"_");
+	string $newParts[] = $parts;
+	for($i=0;$i<`size $parts`;$i++)
+	{
+		for($s=0;$s<`size $searchStrings`;$s++)
+		{
+			if($parts[$i] == $searchStrings[$s]) $newParts[$i] = $replaceWith[$s];
+		}
+	}
+	string $newName = stringArrayToString($newParts,"_");
+
+	if($debug) amPrintEnd("amNameReplace");
+	return $newName;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amNameRemove
+// Function that removes name parts identical to remove strings (if found) from the given string name
+// For example:
+//					amNameRemove( "l_leg_1_skin_jnt", { "skin" , "jnt" })
+//					will return:     "l_leg_1"
+//
+// And:				amNameRemove( "l_leg_1_skin_jnt", { "skin" })
+//					will return:     "l_leg_1_jnt"
+//
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amNameRemove(string $name, string $removeStrings[])
+{
+	int $debug = amName_debug();
+	if($debug) amPrintTitle("amNameRemove");
+
+	string $parts[]		= stringToStringArray($name,"_");
+	string $newParts[]	= stringArrayRemove($removeStrings, $parts);
+	string $newName		= stringArrayToString($newParts,"_");
+
+	if($debug) amPrintEnd("amNameRemove");
+	return $newName;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amAnimName
+// Function that allows generation of correct animation controller names for autoMonk rigging
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amAnimName(string $name, string $addName, string $removeList[], string $replaceList[], string $withList[])
+{
+	int $debug = amName_debug();
+
+	string $jntSx               = jnt();
+	string $skinSx              = skin();
+	string $switchSx            = "switch";    
+	string $animSx              = anim();
+	string $nullSx              = null();
+	
+	string $defaultShapeType    = "circle";
+	vector $defaultAxisVec      = <<1,0,0>>;
+	vector $mainAxisVec;
+
+	
+	string $animNullsList[];
+	
+	// removing $removeList from name of controller
+	string $animName            = amNameRemove($name, $removeList);
+	if($debug) print ("\n$animName: "+$animName);
+ 
+
+	// set up new name for controller
+	if( size($replaceList) )
+	{
+		if( `size $replaceList` == `size $withList` )   $animName = amNameReplace($animName, $replaceList, $withList);
+		else                                            warning("\n$replaceList and $withList are not the same size!");
+	}
+
+	
+	if($addName!="") $addName = ("_"+$addName);     // Compute Final Name for controller
+
+	$animName = ($animName+$addName+"_"+$animSx);
+	if($debug) print ("\n$animName: "+$animName);
+
+	return $animName;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amComputeBsNames
+// returns a proper attributeName for each item in the $list[], considering given $limb and $side strings
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amComputeBsNames(string $limb, string $variations[], string $sides[]){
+	string $attrNames[];
+	for($i=0;$i<`size $variations`;$i++)
+	{
+		for($side in $sides)
+		{
+			if($variations[$i] != "")   $attrNames[`size $attrNames`] = ($limb+"_"+$variations[$i]+"_"+$side+"_bs");
+			else                        $attrNames[`size $attrNames`] = "";
+		}
+	}
+	return $attrNames;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amBsLimbs(){ return { brow(), browIn(), browMid(), browOut(), lidHigh(), lidLow(), cheekbone(), mouth(), lipHigh(), lipCorner(), lipLow()};}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amBsLimbsGrp(string $limb){
+	string $group;
+	if( ($limb == brow())||($limb == browIn())||($limb == browMid())||($limb == browOut() ) ){
+
+	}
+	return $group;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amBsVaritations(string $limb){
+	string $variations[];
+	if($limb == brow()){
+		$variations = {"up", "down", "twistIn", "twistOut"};
+	}
+	else if( ($limb == browIn()) || ($limb == lipCorner() ) ){
+		$variations = {"up", "down", "in", "out" };
+	}
+	else if( ($limb == lipHigh() ) || ($limb == lipLow() ) ){
+		$variations = {"up", "down", "front", "back" };
+	}
+	else if($limb == mouth()){
+		$variations = {"up", "down", "slideR", "slideL", "twistR", "twistL" };
+	}
+	else if( ($limb == browMid()) || ($limb == browOut() ) || ($limb == lidHigh()) || ($limb == lidLow()) || ($limb == cheekbone()) ){
+		$variations = {"up", "down"};
+	}
+	return $variations;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amBsSides(string $limb)
+{
+	string $sides[];
+	if( ($limb == mouth()) )                                                                                                                                                                                        $sides = {"c"};
+	else if( ($limb == brow()) || ($limb == browIn()) || ($limb == browMid()) || ($limb == browOut() ) || ($limb == lidHigh() ) || ($limb == lidLow() ) || ($limb == lipCorner() ) || ($limb == cheekbone())  )     $sides = {"l", "r"};
+	else if(  ($limb == lipHigh() ) || ($limb == lipLow() ) )                                                                                                                                                       $sides = {"l", "c", "r"};
+
+	return $sides;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amBsLimbNames(string $limb){   return amComputeBsNames( $limb, amBsVaritations($limb), amBsSides($limb) );    }
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amBsLimbSliderNames( string $limb, string $side)
+{
+	string $variations[] = amBsVaritations($limb);
+	string $sliderVariations[] = {"","","",""};
+	for($variation in $variations)
+	{
+		if      (  ($variation == "in"          ) || ($variation == "slideL")   )   $sliderVariations[0] = $variation;
+		else if (  ($variation == "out"         ) || ($variation == "slideR")   )   $sliderVariations[1] = $variation;
+		else if (   $variation == "up"          )                                   $sliderVariations[2] = $variation;
+		else if (   $variation == "down"        )                                   $sliderVariations[3] = $variation;
+		else if (   $variation == "front"       )                                   $sliderVariations[4] = $variation;
+		else if (   $variation == "back"        )                                   $sliderVariations[5] = $variation;
+		else if (  ($variation == "twistOut"    ) || ($variation == "twistR")   )   $sliderVariations[6] = $variation;
+		else if (  ($variation == "twistIn"     ) || ($variation == "twistL")   )   $sliderVariations[7] = $variation;
+	}
+
+	string $bsLimbSliderNames[];
+	for($i=0;$i<`size $sliderVariations`;$i++)
+	{
+		if($sliderVariations[$i] != "")     $bsLimbSliderNames[$i] = ($limb+"_"+$sliderVariations[$i]+"_"+$side+"_bs");
+		else                                $bsLimbSliderNames[$i] = "";
+	}
+	return $bsLimbSliderNames;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Procedure that returns an exhaustive list of default valid blendshapes names
+global proc string[] amBsNames()
+{
+	string $limbs[] = amBsLimbs();
+	string $bsNames[];
+	for($limb in $limbs) $bsNames = stringArrayCatenate( $bsNames, amBsLimbNames($limb) );
+
+	return $bsNames;
+}
+
+// Procedure that returns $bsSliderNames base on amBsLimbs list
+global proc string[] amBsSliderNames()
+{
+	string $limbs[] = amBsLimbs();
+	string $bsSliderNames[];
+	for($limb in $limbs)
+	{
+		string $sides[] = amBsSides($limb);
+		for($side in $sides) $bsSliderNames = stringArrayCatenate( $bsSliderNames, amBsLimbSliderNames($limb, $side) );
+	}
+	return $bsSliderNames;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int[] amBsSliderIndexes(string $names[])
+{
+	string $amBsNames[] = amBsNames();                      // get default valid blendshapes names
+	string $amBsSliderNames[] = amBsSliderNames();
+	int $indexes[];
+	for($name in $names) $indexes[`size $indexes`] = stringArrayFind($name, 0, $amBsNames);
+
+	return $indexes;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/*
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amBsSlavesFromMasters(string $bsLimbMasters[], string $bsSlaveInputs[])
+{
+	int $debug = amName_debug();
+
+	int $indexes[] = amBsSliderIndexes($bsLimbMasters);
+	string $amBsSlaves[];
+	for($i=0;$i<`size $bsLimbMasters`; $i++)
+	{
+		if($indexes[$i]>-1)
+		{
+			int $idx = $indexes[$i];
+			if($debug) print ("\nFound $index: "+$idx);
+			$amBsSlaves[$i] = $bsSlaveInputs[$idx];
+		}
+		else    warning("\nNegative index for "+$bsLimbMasters[$i]);
+	}
+	return $amBsSlaves;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] gatherNameCouples(string $masters[], string $slaves[]){
+	string $connectAttrNames[];
+	if(`size $masters`==`size $slaves`){
+		
+	}
+	else{
+		warning("\nconnectAttrNames: Different number of master(s) ("+`size $masters`+") or slave(s) ("+`size $slaves`+")");
+	}
+	int $max = `size $masters`;
+	for($i=0;$i<$max;$i++){
+		$connectAttrNames[$i] = ($masters[$i] + " " + $slaves[$i]);
+	}
+	return $connectAttrNames;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+*/
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that returns an array containing every object found in the scene from given $template
+global proc string[] templateAsArray(string $template){ return `ls -sn $template`; }
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// remove every name part that exists and is separated by a "|" keeping only the last
+global proc string amShortName(string $longName){
+	int $debug = amName_debug();
+
+	if($debug) print ("\n$longName: "+$longName);
+
+	string $nameParts[];
+	$numNameParts = `tokenize $longName "|" $nameParts`;
+
+	string $shortName = $nameParts[$numNameParts-1];
+	if($debug) print ("\n$shortName: "+$shortName);
+
+	return $shortName;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// Function that returns all homonyms ($item (shape or transform) with same short name but different long name) of $item found
+global proc string[] amItemHomonyms(string $item, string $itemType)
+{
+	int $debug = amName_debug();
+	if($debug) amPrintTitle("amItemHomonyms");
+
+	if($debug) print(amIndent(1)+"$item ("+$item+")\n");
+
+	string $shortItemName = amShortName($item);
+	if($debug) print(amIndent(1)+"$shortItemName ("+$shortItemName+")\n");
+
+	string $longItemName  = shortNameOf($item);
+	if($debug) print(amIndent(1)+"$longItemName ("+$longItemName+")\n");
+
+	string $occurences[];
+	if      ($itemType == "transform")  $occurences   = `ls -l -transforms  $shortItemName`;    // List transforms
+	else if ($itemType == "shape")      $occurences   = `ls -l -shapes      $shortItemName`;    // List shapes
+	else if ($itemType == "")           $occurences   = `ls -l              $shortItemName`;    // List shapes
+
+	if($debug) amPrint(1, "$occurences", $occurences );
+	
+	if( (`size $occurences`>1) && $debug )
+	{
+		warning("More than one occurrence of $item ("+$item+") has been found!");
+		amPrint(2, "$occurences", $occurences);
+	}
+
+	if($debug) amPrintEnd("amItemHomonyms");
+	return $occurences;
+}
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that returns all homonyms ($objects with same short name but different long name) of $object found
+global proc string[] amObjectHomonyms(string $object){  return amItemHomonyms( $object,   "transform"    );}
+global proc string[] amShapeHomonyms(string $shape){    return amItemHomonyms( $shape,    "shape"        );}
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that returns the amount of occurrences of a short name found in the current scene
+global proc int amNameOccurrences(string $name)
+{
+	int $debug = amName_debug();
+
+	string $homonyms[]  = amItemHomonyms($name, "");
+	int $occurrences    = `size $homonyms`;
+
+	if      ( ( $occurrences == 0 )     && $debug )     warning("No occurrence of $name ("+$name+") exists yet in the scene");
+	else if ( ( $occurrences > 1 )      && $debug )
+	{
+		warning("More than one occurrence of $name ("+$name+") has been found");
+		amPrint(2, "$homonyms", $homonyms);
+	}
+	else if ( ( $occurrences < 0 )      && $debug )     error("Unexpected Negative result ("+$occurrences+")");
+
+	return $occurrences;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// function that returns a string array containing every objects' homonyms found
+global proc string[] amItemsHomonyms(string $objects[]){
+	int $debug = amName_debug();
+	if($debug) amPrintTitle("amItemsHomonyms");
+	if($debug) amPrint(1, "$objects", $objects);
+
+
+	string $homonyms[];
+	for($object in $objects)
+	{
+		if($debug) print ("\n"+amIndent(2)+"$object ("+$object+")...\n");
+
+		int $occurrences = amNameOccurrences($object);
+		if($occurrences)
+		{
+			
+			if( $occurrences == 1 ) 
+			{
+				if($debug) print(amIndent(4)+"- is unique\n");
+			}
+			else if( $occurrences > 1 )
+			{
+				if($debug) print(amIndent(4)+"- has "+$occurrences+" occurrences\n");
+				string $newHomonyms[] = amItemHomonyms($object, "");
+				if($debug) amPrint(4, "$newHomonyms", $newHomonyms );
+
+				for($newHomonym in $newHomonyms)
+				{
+					if($debug) print ("\n"+amIndent(5)+"$newHomonym ("+$newHomonym+") ");
+
+					if( stringArrayContains( $newHomonym, $homonyms )==0 )
+					{
+						if($debug) print("\n"+amIndent(6)+"Adding $newHomonym ("+$newHomonym+") to the homonyms array\n");
+						$homonyms[`size $homonyms`] = $newHomonym;
+					}
+				}
+			}
+			else error("$occurrences is ("+$occurrences+")\n");
+		}
+		else error("No occurrence of $object ("+$object+") could be found in current scene");
+	}
+	if($debug) amPrint(1, ("$homonyms ("+`size $homonyms`+")"), $homonyms );
+
+	return $homonyms;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that returns 1 if no homonyms at all exists for any of the given $objects and 0 otherwise
+global proc int amCheckObjectsName(string $objects[]){
+	int $debug = amName_debug();
+	if($debug) amPrintTitle("amCheckObjectsName");
+
+	if($debug) amPrint(1, "$objects", $objects);
+
+	string $homonyms[] = amItemsHomonyms($objects);
+	if(`size $homonyms`>1)
+	{
+		amPrint( 2, "$homonyms", $homonyms);        
+
+		amWarning("Please rename every homonym\nbefore running amActor :)\n\nYou can find them into selection set named:"+amIndent(1)+"\n\" homonymsSet \"");
+
+
+		string $homonymsSet = "homonymsSet";                                        // define homonymsSet name
+		if(`objExists $homonymsSet`)
+		{                                                   // check if homonymsSet already exists
+			select -cl;                                                                 // clear selection
+			delete $homonymsSet;                                                        // delete existing homonymsSet
+		}
+		$homonymsSet = `sets -name $homonymsSet $homonyms`;                         // create homonymsSet including all detected $homonyms
+		headsUpMessage ("Homonyms have been gathered in a selection set called:\n"+$homonymsSet);
+		return 0;
+	}
+	else
+	{
+		print "No Homonym found\n";                                             // display message
+		return 1;
+	}
+
+	if($debug) amPrintEnd("amCheckObjectsName");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global proc string amObjectRename(string $object, string $newObjectName, int $force)
+{
+	int $debug = amName_debug();
+	if($debug) amPrintTitle("amObjectRename");
+
+	string $newObjectName;
+
+	if($debug) print (amIndent(1)+"Renaming $object ("+$object+") into $newObjectName ("+$newObjectName+")...");
+	string $renamedObject = `rename $object $newObjectName`;
+
+	
+	if($renamedObject != $newObjectName)
+	{
+		string $message = ("$object has been renamed into: $renamedObject ("+$renamedObject+") instead of $newObjectName ("+$newObjectName+").");
+
+		if($force)  warning (   $message    );  // Display a warning
+		else        error   (   $message    );  // Return an error
+	}
+	
+
+
+	if($debug) amPrintEnd("amObjectRename");
+	return $renamedObject;
+}
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that returns 1 if item is valid ( exists and has an unique name )
+global proc int amCheckItem(string $item, string $type)
+{
+	int $debug = amName_debug();
+
+	if($debug) print(amIndent(1)+"$item ("+$item+") :\n");
+
+	string $warning, $homonyms[];
+	int $valid, $occurrences = amNameOccurrences( $item );;
+	if($occurrences> 0)
+	{
+		if($debug) print(amIndent(2)+"- exists\n");
+		if($occurrences == 1)
+		{
+			if($debug) print(amIndent(2)+"- is unique\n\n");
+			$valid = 1;
+		}
+		else if($occurrences > 1)
+		{
+			$homonyms = amItemHomonyms($item, "");
+			if(`size $homonyms`) $plural = "s";
+			$warning += (" has homonym"+$plural+":");
+		}
+		else error("Unexpected Result from amNameOccurrences() ("+$occurrences+")");
+	} 
+	else $warning += (" doesn't exist");
+
+	if($warning != "")
+	{
+		string $dashedHomonyms[] =  stringArrayAddPrefix($homonyms, "\n- " );
+		string $homonymsList = stringArrayToString($dashedHomonyms, "\n");
+		amWarning($item+$warning+"\n"+$homonymsList);
+	}
+	if(`size $homonyms`) amPrint( 2, ("$homonyms"), $homonyms );
+
+	return $valid;
+}
+global proc int amCheckObject(string $object){  return amCheckItem( $object, "transform"); }
+global proc int amCheckShape(string $shape){    return amCheckItem( $shape, "shape"); }
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that returns 1 if every object exists and has an unique name
+global proc int amCheckItems(string $objects[], string $type){
+	int $debug = amName_debug();
+	
+	int $size = `size $objects`;
+	if( ($size)&&($debug) ) amPrint( 1, ("$objects"), $objects );
+	else
+	{
+		if($debug) print("\n"+amIndent(1)+"No object");
+	} 
+
+	int $valid = 1;
+	for($object in $objects)
+	{
+		if( amCheckItem( $object, $type ) == 0 )
+		{
+			$valid = 0;
+			if($debug) print(amIndent(3)+"$object ("+$object+") failed\n");
+		}
+		else
+		{
+			if($debug) print(amIndent(3)+"$object ("+$object+") exists and has a unique name\n");
+		}
+	}
+
+	if($size && $valid)         return 1;
+	else                        return 0;
+}
+global proc int amCheckObjects(string $objects[]){ return amCheckItems( $objects,  "transform" ); }
+global proc int amCheckShapes(string $shapes[]){   return amCheckItems( $shapes,   "shape"     ); }
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amExisting(string $jnts[]){    return `ls -sn $jnts`;}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+// Function that only returns the $items contained by $namespace and are direct children of $superRoot (if you want world as a superRoot then just leave $superRoot blank: "")
+global proc amGetNamespaceRootObjects(string $namespace, string $superRoot)
+{
+	string $items[] = `namespaceInfo -ls  $namespace` ;        // get all namespace content
+	string $transforms[] = `ls -sn -tr $items`;                // keep only transforms
+	string $rootObjects[];
+	for($transform in $transforms)
+	{
+		if( (firstParentOf($transform)) == $superRoot) $rootObjects[`size $rootObjects`] = $transform;
+	}
+	print "\n$rootObjects:\n";
+	print $rootObjects;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* OBSOLETE ?
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amNames
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amNames(string $particleChecked){
+	string $validPrefixes[] = {"c","l","r"};
+	string $validBodies[] = {"root","spine","neck","leg","arm","clavicle","foot","paw","hand"};
+	string $validSuffixes[] = {"skin",jnt(),bs(),msh(),"geo","ik"};
+
+	string $outputList[];
+	clear $outputList;
+	switch($particleChecked){
+		case "prefix":
+			$outputList =  $validPrefixes;
+			break;
+		case "body":
+			$outputList =  $validBodies;
+			break;
+		case "suffix":
+			$outputList =  $validSuffixes;
+			break;
+	}
+	return $outputList;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amCheckNames
+// returns nothing if names are valid and returns wrong names as a list if not
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int amCheckNames(string $nameToCheck){
+	int $debug = amName_debug();
+
+	if($debug) print ("\n__________________________________________________________\namCheckNames...");
+	// decomposing Name to isolate parts ( prefix, limb/function/digit, suffix)
+	string $parts[] = stringToStringArray($nameToCheck,"_");
+	int $last = (`size $parts`-1);
+	int $valid = 0;
+
+	//check first particle as a single character that may be c (center), l (left) or r (right)
+	int $checkPrefix = 0;
+	string $validPrefixes[] = amNames("prefix");
+	for($prefix in $validPrefixes){
+		if($parts[0]==$prefix){
+			$checkPrefix = 1;
+		}
+	}
+	if($checkPrefix) if($debug) print ("\n"+amIdent(1)+"Prefix is Valid\n");
+
+
+	// check body
+	if($debug) print ("\n"+amIdent(1)+"Body Parts check...");
+	int $checkBodyParts[];
+	clear $checkBodyParts;
+	string $validBodies[] = amNames("body");
+	for($i=1;$i<$last;$i++){
+		string $bodyStrings[];
+		clear $bodyStrings;
+		$bodyStrings = stringToStringArray($parts[$i],"0123456789");
+		if($debug) print ("\n"+amIdent(2));
+		if($debug) print $bodyStrings;
+		for($s=0;$s<`size $bodyStrings`;$s++){
+			if($debug) print ("\n"+amIdent(3)+"$s: "+$s);
+			if($debug) print ("\n"+amIdent(3)+""+$bodyStrings[$s]);
+			for($body in $validBodies){
+				if($bodyStrings[$s]==$body){
+					if($debug) print (" is Valid");
+					$checkBodyParts[$s] = 1;
+				}
+			}
+			if($checkBodyParts[$s] == 1){
+
+			}
+			else{
+				$checkBodyParts[$s] = 0;
+			}
+		}
+	}
+	if($debug) print ("\n"+amIdent(1)+"$checkBodyParts:\n");
+	if($debug) print $checkBodyParts;
+	int $testValidity = intArrayContains(0, $checkBodyParts);
+	int $checkBody;
+	if($testValidity){
+		if($debug) print ("\n"+amIdent(2)+"Body is not Valid\n");
+	}
+	else{
+		$checkBody = 1;
+		if($debug) print ("\n"+amIdent(2)+"Body is Valid\n");
+	}
+
+
+	// check suffix
+	int $checkSuffix = 0;
+	string $validSuffixes[] = amNames("suffix");
+	for($suffix in $validSuffixes){
+		if($parts[$last]==$suffix)  $checkSuffix = 1;
+	} 
+	if($checkSuffix) if($debug) print ("\nSuffix is Valid\n");
+
+	if($checkPrefix&&$checkBody&&$checkSuffix){
+		if($debug) print ("\n"+amIdent(2)+"name: ( "+$nameToCheck+" ) is Valid\n");
+		$valid = 1;
+	}
+	else $valid = 0;
+
+	if($debug) print ("\namCheckNames Done\n------------------------------------------------------");
+	return $valid;
+}
+
+
+
+
+
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amGetBaseJnts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amGetBaseJnts(string $suffix, string $baseName){
+	string $baseJnts[]   = `ls -sn ($baseName+"_"+$suffix)  ($baseName+"?_"+$suffix)        ($baseName+"_1_"+$suffix)   ($baseName+"?_1_"+$suffix)`;        // baseJnts pattern
+
+	return $baseJnts;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amGetBaseJntsList
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amGetBaseJntsList(string $suffix, string $prefix, string $baseNameList[]){
+	string $baseJntsList[];
+	for($baseName in $baseNameList){
+		string $baseJnts[]   = amGetBaseJnts($suffix, ($prefix+$baseName) );
+		$baseJntsList[`size $baseJntsList`] = arrayAsList( $baseJnts );
+	}
+	return $baseJntsList;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amGetAllJnts
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amGetAllJnts(string $suffix, string $baseName){
+	string $allJnts[]    = `ls -sn ($baseName+"_"+$suffix)  ($baseName+"?_"+$suffix)        ($baseName+"_*_"+$suffix)   ($baseName+"?_*_"+$suffix)`;        // allJnts pattern
+	return $allJnts;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amGetAllJntsList
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amGetAllJntsList(string $suffix, string $prefix, string $baseNameList[]){
+	string $allJntsList[];
+	for($baseName in $baseNameList){
+		string $allJnts[]    = amGetAllJnts($suffix, ($prefix+$baseName) );        // allJnts pattern
+		if($allJnts[0]!=""){
+			$allJntsList[`size $allJntsList`] = arrayAsList( $allJnts );
+		}
+	}
+	return $allJntsList;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+*/

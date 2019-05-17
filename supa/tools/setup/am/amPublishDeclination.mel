@@ -1,6 +1,6 @@
 //            amPublishDeclination.mel
-// librairies
-amSrc(amPath()+"librairies/amName_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amName_lib.mel");
 
 
 global proc amPublishDeclination(string $projectPath, string $mainName, string $declination)

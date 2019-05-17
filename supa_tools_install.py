@@ -19,22 +19,42 @@ from supa.resources import icons
 from layout import FlowLayout
 
 
-def rreload(module, level=-1):
+def rreload(module, level=-1, loaded=None):
     from types import ModuleType
-    from supa.tools import Tool
+    import supa.tools
     import imp
 
     if level == 0:
         return
 
+    if loaded is None:
+        loaded = set()
+
     """Recursively reload modules."""
-    imp.reload(module)
+    if module != supa.tools:
+        try:
+            imp.reload(module)
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            return
+
     for attribute_name in dir(module):
         attribute = getattr(module, attribute_name)
+
         if type(attribute) is ModuleType:
-            rreload(attribute, level-1)
-        elif isinstance(attribute, Tool):
-            reload(attribute_name)
+            if attribute in loaded:
+                continue
+            rreload(attribute, level-1, loaded)
+        elif isinstance(attribute, supa.tools.Tool):
+            try:
+                reload(attribute)
+            except Exception:
+                import traceback
+                traceback.print_exc()
+        else:
+            continue
+        loaded.add(getattr(module, attribute_name))
 
 
 def get_html_from_value(value):
@@ -324,7 +344,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
         super(ToolsView, self).__init__(parent)
         self._tools_tabs = None
         self._block_refresh = False
-        self.modules = ['bcs', 'common', 'anim', 'setup', 'lighting', 'mod', 'shading']
+        self.modules = ['common', 'setup', 'bcs', 'anim', 'lighting', 'mod', 'shading']
         self.setObjectName("Supa Tools")
         self.setWindowTitle(self.objectName())
         self.session = session
@@ -379,10 +399,12 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
             return
         self._block_refresh = False
 
-        rreload(tools, 1)
+        loaded = set()
+        rreload(tools, 1, loaded)
         for module in self.modules:
             module = importlib.import_module("supa.tools" + "." + module)
-            rreload(module, 2)
+            rreload(module, 2, loaded)
+        print(loaded)
 
         project_tool_path = os.path.join(os.getenv("SMKS_PROJECT_TOOLS_PATH", ""), "MAYA", "SCRIPTS")
         if os.path.isdir(project_tool_path):

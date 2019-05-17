@@ -1,7 +1,7 @@
 // Librairies
-amSrc(amPath()+"librairies/amMath_lib.mel");  // using  dist() function
-amSrc(amPath()+"librairies/amDisplay_lib.mel");
-amSrc(amPath()+"librairies/amShapes_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");  // using  dist() function
+amSrc(amPath()+"libraries/amDisplay_lib.mel");
+amSrc(amPath()+"libraries/amShapes_lib.mel");
 
 
 global proc string[] amLocatorize()

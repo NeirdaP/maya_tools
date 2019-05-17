@@ -12,9 +12,9 @@
 //----------------------------------------------------------------------------
 
 // Librairies
-amSrc(amPath()+"librairies/amSelect_lib.mel");
-amSrc(amPath()+"librairies/amDisplay_lib.mel");
-amSrc(amPath()+"librairies/amUi_lib.mel");
+amSrc(amPath()+"libraries/amSelect_lib.mel");
+amSrc(amPath()+"libraries/amDisplay_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
 
 
 global string $gAmShapes_UI;
@@ -42,8 +42,8 @@ string $gAmShapes_UI = `window  -rtf 1 -s 0 -mnb 0 -mxb 0 $windowName`;
 					columnLayout -adj 1;
 						button -label "amScriptCurve"				-ann ("")																-bgc ($yellowVec.r) ($yellowVec.g) ($yellowVec.b)	-command	( "amSrc(amPath()+\"amScriptCurve.mel\"); string $sel[] = `ls -sl`; amScriptCurve($sel[0]);");
 						button -label "Locatorize"					-ann ("")																-bgc ($greenVec.r) ($greenVec.g) ($greenVec.b)		-command	( "amSrc(amPath()+\"amLocatorize.mel\"); amLocatorize();" );
-						button -label "hideShapes"					-ann ("")																-bgc ($blueVec.r) ($blueVec.g) ($blueVec.b)			-command 	( "amSrc(amPath()+\"librairies/amShapes_lib.mel\"); hideShapes(`ls -sl`);" );
-						button -label "Select Ghost Shapes"			-ann ("")																-bgc ($greyVec.r) ($greyVec.g) ($greyVec.b)			-command 	( "amSrc(amPath()+\"librairies/amShapes_lib.mel\"); amSelectGhostShapes(`ls -sl`);" );
+						button -label "hideShapes"					-ann ("")																-bgc ($blueVec.r) ($blueVec.g) ($blueVec.b)			-command 	( "amSrc(amPath()+\"libraries/amShapes_lib.mel\"); hideShapes(`ls -sl`);" );
+						button -label "Select Ghost Shapes"			-ann ("")																-bgc ($greyVec.r) ($greyVec.g) ($greyVec.b)			-command 	( "amSrc(amPath()+\"libraries/amShapes_lib.mel\"); amSelectGhostShapes(`ls -sl`);" );
 						button -label "UpdateModelFromSel"			-ann ("Update with selected objects")									-bgc ($greenVec.r) ($greenVec.g) ($greenVec.b) 		-command 	( "amSrc(amPath()+\"amUpdateObject.mel\"); amUpdateObjects(`ls -l -sl`);");
 						button -label "Display Objects BoundingBox"	-ann ("Creates a nurbsBox that reveals selected objects' boundingBox")	-bgc ($yellowVec.r) ($yellowVec.g) ($yellowVec.b) 	-command 	( "amSrc(amPath()+\"amDisplayObjectsBoundingBox.mel\"); amDisplayObjectsBoundingBox(`ls -sl`, 1.0);");
 						button -label "Unhide set member's shape"	-ann ("Function that sets $state value to each shape of a set members to hide every item that is a member of the set but prevent from hiding their children")	-bgc ($yellowVec.r) ($yellowVec.g) ($yellowVec.b) 	-command 	( "amSrc(amPath()+\"amSetMembersShapesVisibility.mel\"); string $sel[] = `ls -sl` ;amSetMembersShapesVisibility( $sel[0], 1);");

@@ -4,7 +4,7 @@
 //----------------------------------------------------------------------------
 // freezeTransform.mel - MEL Script
 //----------------------------------------------------------------------------
-// Copyright ©2013 Simon REYNAUD All Rights Reserved
+// Copyright ï¿½2013 Simon REYNAUD All Rights Reserved
 //
 // DESCRIPTION:	Freezes selected objects by adding a snaped null parent above
 //
@@ -21,8 +21,8 @@
 // Include external script...
 ;
 amSrc(amPath()+"amSnap.mel" );                //snap(string $master, string $slave)
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
 
 // External scripts loaded
 //-----------------------------------------

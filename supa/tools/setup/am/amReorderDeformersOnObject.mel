@@ -1,7 +1,7 @@
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amDeformers_lib.mel");
-amSrc(amPath()+"librairies/amString_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amDeformers_lib.mel");
+amSrc(amPath()+"libraries/amString_lib.mel");
 
 
 

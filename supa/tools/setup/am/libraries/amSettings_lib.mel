@@ -1,0 +1,530 @@
+// Librairies
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amString_lib.mel");
+
+global proc string[] amBodyPresets(){ return {"biped", "quadruped", "insect", "arachnid", "from scene"};}
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// get the default settings
+global proc int[] amDefaultSettings(string $limbName, string $preset)
+{
+	string $bodyPresets[] = amBodyPresets();
+	if(stringArrayContains($preset, $bodyPresets) == 0) error("$preset ("+$preset+") could not be found in $bodyPresets");
+
+	string $amount1[] 	= { "root", "pelvis", "spine", "neck", "head", "eyes", "eye", "leg", "foot", "heel", "rfIn", "rfOut" };
+	string $segments1[] = { "root", "hip", "neck", "clavicle", "noseCenter", "teethHighCenter", "ears", "jaw", "metacarpalThumb", "metacarpalIndex", "metacarpalMiddle", "metacarpalRing", "metacarpalLittle", "heel", "rfIn", "rfOut" };
+	string $segments2[]	= { "pelvis", "head", "ear", "nose", "teethHigh", "teethLow", "jawTweak", "eye", "hand"};
+	string $segments3[]	= {"tail", "spine", "eyebrow", "tongue", "arm", "leg"};
+	string $segments4[]	= {"fingerThumb", "fingerIndex", "fingerMiddle", "fingerRing", "fingerLittle", "headTweak"};
+	string $segments5[];
+	string $segments6[];
+	string $segments7[] = {"shoulderAverage"};
+
+	string $amount2[], $amount3[], $amount4[], $amount5[], $amount6[];
+	if 		($preset == "biped")
+	{
+		$amount1 	= stringArrayCatenate($amount1, { "shoulders", "clavicle", "tongue", "noseCenter", "teethHighCenter", "ears", "arm", "hand", "ear", "teethHigh", "jaw", "jawTweak", "teethLow", "nose", "metacarpalIndex", "metacarpalMiddle", "metacarpalRing", "metacarpalLittle", "fingerThumb", "fingerIndex", "fingerMiddle", "fingerRing", "fingerLittle" });
+		$segments3 	= stringArrayCatenate($segments3, {"foot"});
+	}
+	else if ($preset == "quadruped")
+	{
+		$amount1 	= stringArrayCatenate($amount1, {"tail", "tongue", "headTweak", "ear", "teethHigh", "jaw", "jawTweak", "teethLow", "nose"});
+		$amount2 	= stringArrayCatenate($amount2, {"hip"});
+		$segments3 	= stringArrayCatenate($segments3, {"foot"});
+	}
+	else if ($preset == "insect")
+	{
+		$amount3 	= stringArrayCatenate($amount3, {"hip"});
+		$segments6 	= stringArrayCatenate($segments6, {"foot"});
+	}
+	else if ($preset == "arachnid")
+	{
+		$amount4 	= stringArrayCatenate($amount4, {"hip"});
+		$segments6 	= stringArrayCatenate($segments6, {"foot"});
+	}
+
+
+	int $amount;
+	if 		( stringArrayContains($limbName, $amount1) ) 	$amount = 1;
+	else if ( stringArrayContains($limbName, $amount2) ) 	$amount = 2;
+	else if ( stringArrayContains($limbName, $amount3) ) 	$amount = 3;
+	else if ( stringArrayContains($limbName, $amount4) ) 	$amount = 4;
+	else if ( stringArrayContains($limbName, $amount5) ) 	$amount = 5;
+	else if ( stringArrayContains($limbName, $amount6) ) 	$amount = 6;
+	else 													$amount = 0;
+
+
+	int $segments;
+	if 		( stringArrayContains($limbName, $segments1) ) 	$segments = 1;
+	else if ( stringArrayContains($limbName, $segments2) ) 	$segments = 2;
+	else if ( stringArrayContains($limbName, $segments3) ) 	$segments = 3;
+	else if ( stringArrayContains($limbName, $segments4) ) 	$segments = 4;
+	else if ( stringArrayContains($limbName, $segments5) ) 	$segments = 5;
+	else if ( stringArrayContains($limbName, $segments6) ) 	$segments = 6;
+	else if ( stringArrayContains($limbName, $segments7) ) 	$segments = 7;
+	else 													$segments = 0;
+
+	int $limb[] = {$amount, $segments};
+	return $limb;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int defaultMocapState() 		{ 	return 0; }
+global proc int defaultRibbonDisplayState() { 	return 0; }
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int amDefaultRibbonState(string $limb)
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amDefaultRibbonState");
+
+	if($debug) print(amIndent(1)+"$limb: "+$limb+"\n");
+
+	int $state;
+	if 		($limb == "spine") 		$state = 1;
+	else if ($limb == "neck") 		$state = 1;
+	else if ($limb == "head") 		$state = 0;
+	else if ($limb == "nose") 		$state = 0;
+	else if ($limb == "tongue") 	$state = 1;
+	else if ($limb == "jaw") 		$state = 0;
+	else if ($limb == "clavicle") 	$state = 0;
+	else if ($limb == "arm") 		$state = 1;
+	else if ($limb == "leg") 		$state = 1;
+	else if ($limb == "eyebrow") 	$state = 1;
+	else if ($limb == "eye") 		$state = 0;
+	else if ($limb == "ear")		$state = 0;
+	else 							$state = 0;
+
+
+	if($debug) print(amIndent(1)+"Returning $state: "+$state+"\n");
+	if($debug) amPrintEnd("amDefaultRibbonState");
+
+	return $state;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int amDefaultAimState(string $limb)
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amDefaultAimState");
+
+	if($debug) print(amIndent(1)+"$limb: "+$limb+"\n");
+
+	int $state;
+	if 		($limb == "spine") 		$state = 0;
+	else if ($limb == "neck") 		$state = 0;
+	else if ($limb == "head") 		$state = 0;
+	else if ($limb == "nose") 		$state = 0;
+	else if ($limb == "tongue") 	$state = 0;
+	else if ($limb == "jaw") 		$state = 0;
+	else if ($limb == "clavicle") 	$state = 0;
+	else if ($limb == "arm") 		$state = 0;
+	else if ($limb == "leg") 		$state = 0;
+	else if ($limb == "eyebrow") 	$state = 0;
+	else if ($limb == "eye") 		$state = 1;
+	else if ($limb == "ear")		$state = 0;
+	else 							$state = 0;
+
+
+	if($debug) print(amIndent(1)+"Returning $state: "+$state+"\n");
+	if($debug) amPrintEnd("amDefaultAimState");
+
+	return $state;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Extra Members Presets
+global proc string defaultExtraFkCenterList(){ 		return "glasses beard";}
+global proc string defaultExtraFkSideList(){ 		return "hair bijoux feeler cloth";}
+global proc string defaultExtraRibbonCenterList(){	return "hair tail";}
+global proc string defaultExtraRibbonSideList(){ 	return "eyebrow boob";}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc float amDefaultHeight(){ 		return 100.0; 	} 				// default character size 
+global proc float amFootLength()
+{
+	float $defaultLength 	= amDefaultHeight(); 	// default character size 
+	float $footLength 		= $defaultLength * 0.146;
+	return $footLength;	
+} 				
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amDefaultLimbParent(string $limb)
+{
+	string $parent;
+	if     ($limb == "template") 			$parent = "world";
+	else if($limb == "root") 				$parent = "template";
+	else if($limb == "pelvis") 				$parent = "root";
+	else if($limb == "spine") 				$parent = "root";
+	else if($limb == "tail") 				$parent = "pelvis";
+	else if($limb == "shoulders") 			$parent = "spine";
+	else if($limb == "neck") 				$parent = "spine";
+	else if($limb == "head") 				$parent = "neck";
+	else if($limb == "headTweak") 			$parent = "head";
+	else if($limb == "jaw") 				$parent = "head";
+	else if($limb == "ears") 				$parent = "head";
+	else if($limb == "ear") 				$parent = "ears";
+	else if($limb == "eyebrows") 			$parent = "head";
+	else if($limb == "eyebrow") 			$parent = "eyebrows";
+	else if($limb == "eyes") 				$parent = "head";
+	else if($limb == "eye") 				$parent = "eyes";
+	else if($limb == "noseCenter") 			$parent = "head";
+	else if($limb == "nose") 				$parent = "noseCenter";
+	else if($limb == "teethHighCenter") 	$parent = "head";
+	else if($limb == "teethHigh") 			$parent = "teethHighCenter";
+	else if($limb == "jawTweak") 			$parent = "jaw";
+	else if($limb == "tongue") 				$parent = "jawTweak";
+	else if($limb == "teethLow") 			$parent = "jawTweak";
+	else if($limb == "clavicle") 			$parent = "shoulders";
+	else if($limb == "shoulderAverage") 	$parent = "clavicle";
+	else if($limb == "arm") 				$parent = "clavicle";
+	else if($limb == "hand") 				$parent = "arm";
+	else if($limb == "metacarpalThumb") 	$parent = "hand";
+	else if($limb == "metacarpalIndex") 	$parent = "hand";
+	else if($limb == "metacarpalMiddle") 	$parent = "hand";
+	else if($limb == "metacarpalRing") 		$parent = "hand";
+	else if($limb == "metacarpalLittle") 	$parent = "hand";
+	else if($limb == "fingerThumb") 		$parent = "metacarpalThumb";
+	else if($limb == "fingerIndex") 		$parent = "metacarpalIndex";
+	else if($limb == "fingerMiddle") 		$parent = "metacarpalMiddle";
+	else if($limb == "fingerRing") 			$parent = "metacarpalRing";
+	else if($limb == "fingerLittle") 		$parent = "metacarpalLittle";
+	else if($limb == "hip") 				$parent = "pelvis";
+	else if($limb == "leg") 				$parent = "hip";
+	else if($limb == "foot") 				$parent = "leg";
+	else if($limb == "heel") 				$parent = "foot";
+	else if($limb == "rfIn") 				$parent = "foot";
+	else if($limb == "rfOut") 				$parent = "foot";
+
+	else error("Unrecognized $limb ("+$limb+")");
+
+	return $parent;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////s
+
+
+
+
+global proc string amGetInheritedIncrement(string $parent)
+{
+	if(`objExists $parent` == 0) error("$parent ("+$parent+") doesn't exist"); 		// Check if given $parent exists
+	string $limbNumberAttr = ($parent +".amLimbNumber");
+
+	string $increment;
+	if(`objExists $limbNumberAttr` == 0) 	warning("$limbNumberAttr ("+$limbNumberAttr+") doesn't exist");
+	else 									$increment = `getAttr $limbNumberAttr`;
+
+	return $increment;
+}
+
+global proc float amDefaultFootLength()
+{
+	vector $footLengthVec = amDefaultLimbLength("foot");
+	return ($footLengthVec.z);
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc vector amDefaultLimbOffset( string $limbName, string $limbIncrement )
+{
+	
+	float $defaultHeight = amDefaultHeight();
+	float $footOffset;
+
+	float $defaultFootLength 		= ( (amDefaultFootLength())/$defaultHeight );
+	float $defaultHalfFootLength 	= ( $defaultFootLength/2 );
+	if($limbIncrement != "")
+	{
+		int $increment 			= (int)$limbIncrement;
+		$footOffset 			= ( -1 * ($increment-1) * $defaultFootLength );
+		$footOffset 		   -= ( ($increment-1) * $defaultFootLength/10 ); 							// Adding a small offset
+	}
+
+	vector $offset;
+	if 		($limbName == "root") 				$offset = <<  0.0	,  0.5	,  0.0		>> ;
+	else if	($limbName == "pelvis") 			$offset = <<  0.0	, -0.05 ,  0.0		>> ;
+	else if ($limbName == "tail") 				$offset = <<  0.0	,  0.0	,  0.0		>> ;
+	else if ($limbName == "spine") 				$offset = <<  0.0	,  0.05	,  0.0		>> ;
+	else if ($limbName == "neck") 				$offset = <<  0.0	,  0.1	,  0.0		>> ;
+	else if ($limbName == "head") 				$offset = <<  0.0	,  0.1	,  0.0		>> ;
+	else if ($limbName == "headTweak") 			$offset = <<  0.0	,  0.0	,  0.0		>> ;
+	else if ($limbName == "noseCenter") 		$offset = <<  0.0	,  0.05	,  0.0		>> ;
+	else if ($limbName == "nose") 				$offset = <<  0.0	,  0.0	,  0.05		>> ;
+	else if ($limbName == "teethHighCenter") 	$offset = <<  0.0	,  0.03	,  0.00		>> ;
+	else if ($limbName == "teethHigh") 			$offset = <<  0.0	,  0.0	,  0.05		>> ;
+	else if ($limbName == "tongue") 			$offset = <<  0.0	,  0.0225,  0.02	>> ;
+	else if ($limbName == "teethLow") 			$offset = <<  0.0	,  0.005,  0.05		>> ;
+	else if ($limbName == "jaw") 				$offset = <<  0.0	,  0.0	,  0.01		>> ;
+	else if ($limbName == "jawTweak") 			$offset = <<  0.0	, -0.01	,  0.01		>> ;
+	else if ($limbName == "ears") 				$offset = <<  0.0	,  0.0	,  0.0		>> ;			// ears height offset
+	else if ($limbName == "ear") 				$offset = <<  0.05	,  0.0	,  0.0		>> ;			// ears side offset
+	else if ($limbName == "eyes") 				$offset = <<  0.0	,  0.07	,  0.03		>> ;
+	else if ($limbName == "eye") 				$offset = <<  0.02	,  0.0	,  0.0		>> ;
+	else if ($limbName == "eyebrow") 			$offset = <<  0.0	,  0.0	,  0.0		>> ;
+	else if ($limbName == "shoulders") 			$offset = <<  0.0	,  0.05	,  0.0		>> ;
+	else if ($limbName == "clavicle") 			$offset = <<  0.01	,  0.0	,  0.0		>> ;
+	else if ($limbName == "shoulderAverage") 	$offset = <<  0.125	,  0.0	,  0.0		>> ;
+	else if ($limbName == "arm") 				$offset = <<  0.125	,  0.0	,  0.0		>> ;
+	else if ($limbName == "hand") 				$offset = <<  0.0	,  0.0	,  0.0		>> ;
+	else if ($limbName == "metacarpalThumb") 	$offset = <<  0.005	,  0.0	,  0.01		>> ;
+	else if ($limbName == "metacarpalIndex") 	$offset = <<  0.006	,  0.0	,  0.005	>> ;
+	else if ($limbName == "metacarpalMiddle") 	$offset = <<  0.007	,  0.0	,  0.000	>> ;
+	else if ($limbName == "metacarpalRing") 	$offset = <<  0.006	,  0.0	,  -0.005	>> ;
+	else if ($limbName == "metacarpalLittle") 	$offset = <<  0.005	,  0.0	,  -0.01	>> ;
+	else if ($limbName == "fingerThumb") 		$offset = <<  0.025	, -0.01	,  0.013	>> ;
+	else if ($limbName == "fingerIndex") 		$offset = <<  0.025	,  0.0	,  0.0		>> ;
+	else if ($limbName == "fingerMiddle") 		$offset = <<  0.025	,  0.0	,  0.0		>> ;
+	else if ($limbName == "fingerRing") 		$offset = <<  0.025	,  0.0	,  0.0		>> ;
+	else if ($limbName == "fingerLittle") 		$offset = <<  0.025	,  0.0	,  0.0		>> ;
+	else if ($limbName == "hip") 				$offset = <<  0.05	,  0.0	,  $footOffset	>> ;
+	else if ($limbName == "leg")				$offset = <<  0.10	,  0.0	,  $footOffset	>> ;
+	else if ($limbName == "foot") 				$offset = <<  0.0	,  0.0	,  0.0		>> ;
+	else if ($limbName == "heel") 				$offset = <<  0.00	, -0.05	,  0.0		>> ;
+	else if ($limbName == "rfIn") 				$offset = <<-$defaultHalfFootLength	, -0.05	,  $defaultHalfFootLength		>> ;
+	else if ($limbName == "rfOut") 				$offset = << $defaultHalfFootLength	, -0.05	,  $defaultHalfFootLength		>> ;
+	else 										error("Unrecognized $limbName ("+$limbName+")");
+
+	
+	$offset = << (($offset.x)*$defaultHeight) , (($offset.y)*$defaultHeight) , (($offset.z)*$defaultHeight) >>;
+
+	return $offset;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc vector amDefaultLimbUpOffset(string $limbName)
+{
+	vector $upOffset;
+
+	if 		($limbName == "root") 				$upOffset = <<  0.0		,  	0.0		,  	0.15	>> ;
+	else if	($limbName == "pelvis") 			$upOffset = <<  0.0		,  	0.0		,  	0.15	>> ;
+	else if ($limbName == "tail") 				$upOffset = <<  0.0		,  	0.15	,  	0.0		>> ;
+	else if ($limbName == "spine") 				$upOffset = <<  0.0		,  	0.0		,  	0.15	>> ;
+	else if ($limbName == "shoulders") 			$upOffset = <<  0.0		,  	0.0		,  	0.15	>> ;
+	else if ($limbName == "neck") 				$upOffset = <<  0.0		,  	0.0		,  	0.15	>> ;
+	else if ($limbName == "head") 				$upOffset = <<  0.0		,  	0.0		,  	0.15	>> ;
+	else if ($limbName == "headTweak")			$upOffset = <<  0.0		,  	0.0		,  	0.15	>> ;
+	else if ($limbName == "noseCenter") 		$upOffset = <<  0.0		,  	0.05	,  	0.0		>> ;
+	else if ($limbName == "nose") 				$upOffset = <<  0.0		,  	0.05	,  	0.0		>> ;
+	else if ($limbName == "teethHighCenter") 	$upOffset = <<  0.0		,  	0.0		,  	0.05	>> ;
+	else if ($limbName == "teethHigh") 			$upOffset = <<  0.0		,  	0.0		,  	0.05	>> ;
+	else if ($limbName == "tongue") 			$upOffset = <<  0.0		,  	0.15	,  	0.0		>> ;
+	else if ($limbName == "teethLow") 			$upOffset = <<  0.0		,  	0.0		,  	0.05	>> ;
+	else if ($limbName == "jaw") 				$upOffset = <<  0.0		,  	0.15	,  	0.0		>> ;
+	else if ($limbName == "jawTweak") 			$upOffset = <<  0.0		,  	0.15	,  	0.0		>> ;
+	else if ($limbName == "ears") 				$upOffset = <<  0.0		,  	0.15	,  	0.0		>> ;
+	else if ($limbName == "ear") 				$upOffset = <<  0.0		,  	0.15	,  	0.0		>> ;
+	else if ($limbName == "eyes") 				$upOffset = <<  0.0		,  	0.15	,  	0.0		>> ;
+	else if ($limbName == "eye") 				$upOffset = <<  0.0		,  	0.15	,  	0.0		>> ;
+	else if ($limbName == "eyebrows") 			$upOffset = <<  0.0		,  	0.0		,  	0.15	>> ;
+	else if ($limbName == "eyebrow") 			$upOffset = <<  0.0		,  	0.0		,  	0.15	>> ;
+	else if ($limbName == "clavicle") 			$upOffset = <<  0.0		,  	0.0		,  -0.15	>> ;
+	else if ($limbName == "shoulderAverage") 	$upOffset = <<  0.0		,  	0.00	,  -0.15	>> ;
+	else if ($limbName == "arm") 				$upOffset = <<  0.0		,  	0.00	,  -0.15	>> ;
+	else if ($limbName == "hand") 				$upOffset = <<  0.0		,  	0.0		,  -0.15	>> ;
+	else if ($limbName == "metacarpalThumb") 	$upOffset = <<  0.0		,  -0.05	,  	0.0		>> ;
+	else if ($limbName == "metacarpalIndex") 	$upOffset = <<  0.0		,  -0.05	,  	0.0		>> ;
+	else if ($limbName == "metacarpalMiddle") 	$upOffset = <<  0.0		,  -0.05	,  	0.0		>> ;
+	else if ($limbName == "metacarpalRing") 	$upOffset = <<  0.0		,  -0.05	,  	0.0		>> ;
+	else if ($limbName == "metacarpalLittle") 	$upOffset = <<  0.0		,  -0.05	,  	0.0		>> ;
+	else if ($limbName == "fingerThumb") 		$upOffset = <<  0.0		,  	0.025	,  -0.05	>> ;
+	else if ($limbName == "fingerIndex") 		$upOffset = <<  0.0		,  -0.05	,  	0.0		>> ;
+	else if ($limbName == "fingerMiddle") 		$upOffset = <<  0.0		,  -0.05	,  	0.0		>> ;
+	else if ($limbName == "fingerRing") 		$upOffset = <<  0.0		,  -0.05	,  	0.0		>> ;
+	else if ($limbName == "fingerLittle") 		$upOffset = <<  0.0		,  -0.05	,  	0.0		>> ;
+	else if ($limbName == "hip") 				$upOffset = <<  0.0		,  	0.00	, 	0.20	>> ;
+	else if ($limbName == "leg") 				$upOffset = <<  0.0		,  	0.00	, 	0.20	>> ;
+	else if ($limbName == "foot") 				$upOffset = <<  0.0		, 	0.10	,  	0.125	>> ;
+	else if ($limbName == "heel") 				$upOffset = <<  0.0		,  	0.05	,  	0.0		>> ;
+	else if ($limbName == "rfIn") 				$upOffset = <<	0.0		,  	0.05	,  	0.0		>> ;
+	else if ($limbName == "rfOut") 				$upOffset = <<  0.0		,  	0.05	,  	0.0		>> ;
+	else 										error("Unrecognized $limbName ("+$limbName+")");
+
+	float $defaultHeight = amDefaultHeight();
+	$upOffset = << (($upOffset.x)*$defaultHeight) , (($upOffset.y)*$defaultHeight) , (($upOffset.z)*$defaultHeight) >>;
+
+	return $upOffset;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc vector amDefaultLimbLength(string $limbName)
+{
+	vector $length;
+
+	if 		($limbName == "root") 				$length = <<  	0.0		,	0.5		,	0.0 	>> ;
+	else if	($limbName == "pelvis") 			$length = <<	0.0		,	-0.025	,	0.0 	>> ;
+	else if ($limbName == "tail") 				$length = <<	0.0		,	0.375	,	0.0 	>> ;
+	else if ($limbName == "spine") 				$length = <<	0.0		,	0.20	,	0.0 	>> ;
+	else if ($limbName == "shoulders") 			$length = <<	0.0		,	0.05	,	0.0 	>> ;
+	else if ($limbName == "neck") 				$length = <<	0.0		,	0.042	,	0.0 	>> ;
+	else if ($limbName == "head") 				$length = <<	0.0		,	0.084	,	0.0 	>> ;
+	else if ($limbName == "headTweak") 			$length = <<	0.0		,	0.084	,	0.0 	>> ;
+	else if ($limbName == "noseCenter") 		$length = <<	0.0		,	0.0		,	0.0		>> ;
+	else if ($limbName == "nose") 				$length = <<	0.0		,	0.0		,	0.01	>> ;
+	else if ($limbName == "teethHighCenter") 	$length = <<	0.0		,	0.0		,	0.0 	>> ;
+	else if ($limbName == "teethHigh") 			$length = <<	0.0		,	0.01	,	0.0 	>> ;
+	else if ($limbName == "tongue") 			$length = <<	0.0		,	0.0		,	0.03 	>> ;
+	else if ($limbName == "teethLow") 			$length = <<	0.0		,	0.01	,	0.0 	>> ;
+	else if ($limbName == "jaw") 				$length = <<	0.0		,	0.0		,	0.03 	>> ;
+	else if ($limbName == "jawTweak") 			$length = <<	0.0		,	0.0		,	0.03 	>> ;
+	else if ($limbName == "ears") 				$length = <<	0.04	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "ear") 				$length = <<	0.04	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "eyes") 				$length = <<	0.0		,	0.0		,	0.0 	>> ;
+	else if ($limbName == "eye") 				$length = <<	0.0		,	0.0		,	0.03 	>> ;
+	else if ($limbName == "eyebrows") 			$length = <<	0.03	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "eyebrow") 			$length = <<	0.03	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "clavicle") 			$length = <<	0.129	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "shoulderAverage") 	$length = <<	0.0		,	0.07	,	0.0 	>> ;
+	else if ($limbName == "arm") 				$length = <<	0.282	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "hand") 				$length = <<	0.05	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "metacarpalThumb") 	$length = <<	0.05	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "metacarpalIndex") 	$length = <<	0.05	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "metacarpalMiddle") 	$length = <<	0.05	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "metacarpalRing") 	$length = <<	0.05	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "metacarpalLittle") 	$length = <<	0.05	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "fingerThumb") 		$length = <<	0.035	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "fingerIndex") 		$length = <<	0.048	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "fingerMiddle") 		$length = <<	0.05	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "fingerRing") 		$length = <<	0.048	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "fingerLittle") 		$length = <<	0.04	,	0.0		,	0.0 	>> ;
+	else if ($limbName == "hip") 				$length = <<  	0.05	,  	0.00	, 	0.0		>> ;
+	else if ($limbName == "leg") 				$length = <<	0.0		,	-0.40	,	0.0 	>> ;
+	else if ($limbName == "foot") 				$length = <<	0.0		,	-0.05	,	0.125 	>> ;
+	else if ($limbName == "heel") 				$length = <<	0.0		,  	0.0		,  	0.0		>> ;
+	else if ($limbName == "rfIn") 				$length = <<	0.0		,  	0.0		,  	0.0		>> ;
+	else if ($limbName == "rfOut") 				$length = <<	0.0		,  	0.0		,  	0.0		>> ;
+	else 										error("Unrecognized $limbName ("+$limbName+")");
+
+	float $defaultHeight = amDefaultHeight();
+	$length = << (($length.x)*$defaultHeight) , (($length.y)*$defaultHeight) , (($length.z)*$defaultHeight) >>;
+
+	return $length;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc float amDefaultLimbRadius(string $limbName)
+{
+	float $radius;
+	if 		($limbName == "root") 				$radius = 40;
+	else if ($limbName == "pelvis") 			$radius = 50;
+	else if ($limbName == "tail") 				$radius = 80;
+	else if ($limbName == "spine") 				$radius = 60;
+	else if ($limbName == "shoulders") 			$radius = 60;
+	else if ($limbName == "neck") 				$radius = 90;
+	else if ($limbName == "head") 				$radius = 90;
+	else if ($limbName == "noseCenter") 		$radius = 290;
+	else if ($limbName == "nose") 				$radius = 300;
+	else if ($limbName == "teethHighCenter") 	$radius = 440;
+	else if ($limbName == "teethHigh") 			$radius = 450;
+	else if ($limbName == "tongue") 			$radius = 200;
+	else if ($limbName == "teethLow") 			$radius = 450;
+	else if ($limbName == "jaw") 				$radius = 200;
+	else if ($limbName == "jawTweak") 			$radius = 200;
+	else if ($limbName == "ears") 				$radius = 190;
+	else if ($limbName == "ear") 				$radius = 200;
+	else if ($limbName == "eyes") 				$radius = 190;
+	else if ($limbName == "eye") 				$radius = 200;
+	else if ($limbName == "eyebrows") 			$radius = 240;
+	else if ($limbName == "eyebrow") 			$radius = 250;
+	else if ($limbName == "clavicle") 			$radius = 90;
+	else if ($limbName == "shoulderAverage") 	$radius = 200;
+	else if ($limbName == "arm") 				$radius = 90;
+	else if ($limbName == "hand") 				$radius = 150;
+	else if ($limbName == "metacarpalThumb") 	$radius = 250;
+	else if ($limbName == "metacarpalIndex") 	$radius = 300;
+	else if ($limbName == "metacarpalMiddle") 	$radius = 250;
+	else if ($limbName == "metacarpalRing") 	$radius = 300;
+	else if ($limbName == "metacarpalLittle") 	$radius = 400;
+	else if ($limbName == "fingerThumb") 		$radius = 250;
+	else if ($limbName == "fingerIndex") 		$radius = 300;
+	else if ($limbName == "fingerMiddle") 		$radius = 250;
+	else if ($limbName == "fingerRing") 		$radius = 300;
+	else if ($limbName == "fingerLittle") 		$radius = 400;
+	else if ($limbName == "metacarpus") 		$radius = 400;
+	else if ($limbName == "hip") 				$radius = 60;
+	else if ($limbName == "leg") 				$radius = 80;
+	else if ($limbName == "foot") 				$radius = 200;
+	else if ($limbName == "heel") 				$radius = 250;
+	else if ($limbName == "rfIn") 				$radius = 250;
+	else if ($limbName == "rfOut") 				$radius = 250;
+	else 										error("Unrecognized $limbName ("+$limbName+")");
+
+	$radius = (amDefaultHeight()) / $radius;
+
+	return $radius;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amDefaultLimbBaseNames(string $limbName)
+{
+	string $baseNames[];
+	if 		($limbName == "root") 				$baseNames = { $limbName };
+	else if ($limbName == "pelvis") 			$baseNames = { $limbName , "tip" };
+	else if ($limbName == "tail") 				$baseNames = { $limbName };
+	else if ($limbName == "spine") 				$baseNames = { $limbName };
+	else if ($limbName == "shoulders") 			$baseNames = { $limbName };
+	else if ($limbName == "neck") 				$baseNames = { $limbName };
+	else if ($limbName == "head") 				$baseNames = { $limbName , "tip" };
+	else if ($limbName == "noseCenter") 		$baseNames = { $limbName };
+	else if ($limbName == "nose") 				$baseNames = { $limbName , "tip" };
+	else if ($limbName == "teethHighCenter") 	$baseNames = { $limbName };
+	else if ($limbName == "teethHigh") 			$baseNames = { $limbName , "tip" };
+	else if ($limbName == "tongue") 			$baseNames = { $limbName , "tip" };
+	else if ($limbName == "teethLow") 			$baseNames = { $limbName , "tip" };
+	else if ($limbName == "jaw") 				$baseNames = { $limbName };
+	else if ($limbName == "jawTweak") 			$baseNames = { $limbName , "tip" };
+	else if ($limbName == "ears") 				$baseNames = { $limbName };
+	else if ($limbName == "ear") 				$baseNames = { $limbName , "tip" };
+	else if ($limbName == "eyes") 				$baseNames = { $limbName };
+	else if ($limbName == "eye") 				$baseNames = { $limbName , "tip" };
+	else if ($limbName == "eyebrows") 			$baseNames = { $limbName };
+	else if ($limbName == "eyebrow") 			$baseNames = { $limbName };
+	else if ($limbName == "clavicle") 			$baseNames = { $limbName };
+	else if ($limbName == "shoulderAverage") 	$baseNames = { $limbName };
+	else if ($limbName == "arm") 				$baseNames = { $limbName };
+	//else if ($limbName == "arm") 				$baseNames = { $limbName , "hand" };
+	else if ($limbName == "hand") 				$baseNames = { $limbName , "tip" };
+	else if ($limbName == "metacarpalThumb") 	$baseNames = { $limbName , "tip" };
+	else if ($limbName == "metacarpalIndex") 	$baseNames = { $limbName , "tip" };
+	else if ($limbName == "metacarpalMiddle") 	$baseNames = { $limbName , "tip" };
+	else if ($limbName == "metacarpalRing") 	$baseNames = { $limbName , "tip" };
+	else if ($limbName == "metacarpalLittle") 	$baseNames = { $limbName , "tip" };
+	else if ($limbName == "fingerThumb") 		$baseNames = { $limbName , "tip" };
+	else if ($limbName == "fingerIndex") 		$baseNames = { $limbName , "tip" };
+	else if ($limbName == "fingerMiddle") 		$baseNames = { $limbName , "tip" };
+	else if ($limbName == "fingerRing") 		$baseNames = { $limbName , "tip" };
+	else if ($limbName == "fingerLittle") 		$baseNames = { $limbName , "tip" };
+	else if ($limbName == "metacarpus") 		$baseNames = { $limbName };
+	else if ($limbName == "hip") 				$baseNames = { $limbName };
+	else if ($limbName == "leg") 				$baseNames = { $limbName };
+	//else if ($limbName == "leg") 				$baseNames = { $limbName , "foot" };
+	else if ($limbName == "foot") 				$baseNames = { $limbName , "toes" , "tip"};
+	else if ($limbName == "heel") 				$baseNames = { $limbName };
+	else if ($limbName == "rfIn") 				$baseNames = { $limbName };
+	else if ($limbName == "rfOut") 				$baseNames = { $limbName };
+	else 										error("Unrecognized $limbName ("+$limbName+")");
+
+	return $baseNames;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -3,10 +3,10 @@
 // version: 14/10/2014
 // by: Simon REYNAUD
 
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amAttr_lib.mel");
-amSrc(amPath()+"librairies/amMath_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
 amSrc(amPath()+"amSnap.mel");
 
 
@@ -58,7 +58,7 @@ global proc string amDivide(string $input1_attr, string $input2_attr, string $na
 
 
 global proc string amStretchyIk(string $start_jnt, string $end_jnt, int $sign, string  $systemGrp, string $switchAnim, string $ikPvAnim, string $scaleNull){
-	//Ajout d'une fonction stretch aux joints (3 ou 4 joints) selectionnés
+	//Ajout d'une fonction stretch aux joints (3 ou 4 joints) selectionnï¿½s
 	int $debug = amDebug();                                                         // global state of debug from amDebug_lib.mel
 
 	if($debug) amPrintTitle ("amStretchyIk");
@@ -133,7 +133,7 @@ global proc string amStretchyIk(string $start_jnt, string $end_jnt, int $sign, s
 	string $cnd					= ($fullName + $cndSx);
 	string $stretch_blend		= ($fullName + "_blend");
 		// Locators
-	string $start_loc			= ($baseName + "_start" + $locSx);                     //nom par défaut des locators qui seront créés avec le distance tool
+	string $start_loc			= ($baseName + "_start" + $locSx);                     //nom par dï¿½faut des locators qui seront crï¿½ï¿½s avec le distance tool
 	string $pv_loc				= ($baseName + "_pv" + $locSx);
 	string $end_loc				= ($baseName + "_end" + $locSx);
 	string $ikSystemGrp_name 	= ($fullName + "_system_grp");

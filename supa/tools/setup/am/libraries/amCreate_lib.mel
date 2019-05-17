@@ -1,0 +1,676 @@
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amCreate_lib.mel
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+global proc int amCreateDebug(){
+	return 0;
+}
+
+global proc amCreateSizableSquare(){
+	string $sizableSquare      = `createNode "transform" -n ("sizableSquare_grp") `;
+
+	string $polyPlaneNodes[]    = `polyPlane -w 1 -h 1 -sx 1 -sy 1 -ax 0 1 0 -cuv 2 -ch 1`;     // Create a polyPlane
+	string $polyTransform       = $polyPlaneNodes[0];                                           // get the polyTransform
+	string $polyPlaneNode       = $polyPlaneNodes[1];                                           // get the polyPlaneNode (for later connection)
+
+	string $edges[]             = `ls -sn ($polyTransform+".e[0:*]")`;                          // get all edges from poly plane
+	string $outCurveNodes[]     = `polyToCurve -form 1 -degree 1 $edges`;                       // convert those edges into a periodic curve
+	string $curveTransform      = $outCurveNodes[0];                                            // get the curve transfrom's name
+	string $polyEdgeToCurveNode = $outCurveNodes[1];                                            // get the polyEdgeToCurveNode (no needed)
+
+	amPrint(1, "$outCurveNodes", $outCurveNodes);                                               // print $outCurveNodes
+	parent $curveTransform $sizableSquare;
+
+
+	//print ("\n"+amIndent(1)+"$outCurve: "+$outCurve);
+}
+
+// create snapped joint from a given position, orientation and baseName
+global proc string createJnt(vector $position, vector $orientation, string $baseName){
+	string $jntSuffix = "_jnt";
+	jointDisplayScale -a 1.0;
+	string $newJnt = `joint -p ($position.x) ($position.y) ($position.z) -n ($baseName) `;
+	//$newJnt = `rename $newJnt ($newJnt+$jntSuffix)`;
+	xform -ro ($orientation.x) ($orientation.y) ($orientation.z) $newJnt;
+	return $newJnt;
+}
+
+// create snapped null from a given position, orientation and baseName
+global proc string createNull(vector $position, vector $orientation, string $baseName){
+	string $newNull;
+	return $newNull;
+}
+
+// create snapped controller with a given shape, from a given position, orientation and baseName
+global proc string createCtrl(vector $position, vector $orientation, string $baseName, string $shape){
+	string $newCtrl;
+	return $newCtrl;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// create a Nurbs controller with a given axis, shape and size
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amShapes(){
+	return {"arrow", "roundArrow", "arrow2", "arrow4", "circle", "sphere", "halfMoon", "hand", "fingers", "square", "shiftedSquare","cube", "shiftedGoldenCube",  "pin", "pin4", "fly", "googles" };
+}
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// create a Nurbs straight line between two objects
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// version: 17/04/2015
+
+global proc string linkJnts(string $jnt0 , string $jnt1){
+	string $newCurve;
+	if( (`objExists $jnt0`) && (`objExists $jnt1`) ){
+		vector $pos0 = `xform -q -ws -t $jnt0`;
+		vector $pos1 = `xform -q -ws -t $jnt1`;
+		$newCurve = `curve -d 1 -p ($pos0.x) ($pos0.y) ($pos0.z) -p ($pos1.x) ($pos1.y) ($pos1.z) -k 0 -k 1 -n ($jnt0+"_line#")` ;
+
+		string $skinClusterCreate[] = `skinCluster -n ($newCurve+"_skinCluster#") -tsb $jnt0 $jnt1 $newCurve`;
+		string $skinCluster = $skinClusterCreate[0];
+
+		skinPercent -tv $jnt0 1 $skinCluster ($newCurve+".cv[0]");
+		skinPercent -tv $jnt1 1 $skinCluster ($newCurve+".cv[1]");
+
+		// Display
+		string $newShapes[] = `listRelatives -s $newCurve`;
+		for($shape in $newShapes){
+			// set shape's display to Template mode
+			setAttr ($shape+".overrideEnabled") 1;
+			setAttr ($shape+".overrideDisplayType") 1;
+		}
+	}
+	else{
+		warning("Can't link joint ("+$jnt0+") to joint ("+$jnt1+")");
+	}
+	return $newCurve;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// createSelSet
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string createSelSet(string $bodyPart, string $type){
+	int $debug = amCreateDebug();
+	if($debug) amPrintTitle("createSelSet");
+
+	string $setSx = "set";
+	string $setName = ("_"+$type+"_"+$setSx);
+	if($bodyPart!="*"){
+		$setName = ($bodyPart+$setName);
+	}
+	else{
+		$bodyPart = "?_*";
+		$setName = ("all"+$setName);
+	}
+
+	string $parts[] = stringToStringArray($bodyPart,"_");
+	string $side = $parts[0];
+	string $limb = $parts[1];
+	string $ribbonPart;
+	if(`size $parts`>2){
+		$ribbonPart = $parts[2];
+		if( ($ribbonPart == "ribbon")&&($bodyPart!="*") ){
+			$limb += ("_ribbon?");
+		}
+	}
+	string $limbs[] = {$limb};
+
+
+	if(`objExists $setName`) delete $setName;               // remove already existing set
+
+	string $objectsfound[];
+	if($limb == "finger") $limbs = {$limb, "metacarpus"};
+
+	if($limb == "foot") $limbs = {$limb, "toes"};
+
+	for($lmb in $limbs){
+		string $baseName = ($side+"_"+$lmb);
+		string $pattern;
+
+		if($bodyPart!="?_*") $pattern = ($baseName+"*_"+$type);
+		else $pattern = (" *"+$type);
+
+		if($debug) print ("\n$pattern: "+$pattern+"\n");
+		$objectsfound = stringArrayCatenate( $objectsfound, `ls -sn $pattern` );
+	}
+	if($debug){
+		print ("\n$objectsfound: \n");
+		print $objectsfound;
+	}
+	select -r $objectsfound;
+
+	string $set;
+	if(size(`ls -sl`)) $set = `sets -name $setName`;
+	else{
+		if($debug) warning( ("No object matches template \""+$bodyPart+"_"+$type+"\"") );
+	}
+
+	if($debug) amPrintEnd("createSelSet");
+	return $set;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amSets
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amSets()
+{
+	string $limbs[] = {"*","c_spine","c_head","l_arm","l_leg","l_finger","r_arm","r_leg","r_finger"};
+
+	string $animSets[], $skinSets[];
+	for($limb in $limbs){
+		$animSets[`size $animSets`] = createSelSet( ($limb)             ,"anim");
+		$animSets[`size $animSets`] = createSelSet( ($limb+"_ribbon")   ,"anim");
+		$skinSets[`size $skinSets`] = createSelSet( ($limb)             ,"skin");
+		$skinSets[`size $skinSets`] = createSelSet( ($limb+"_ribbon")   ,"skin");
+	}
+	// folding selection sets
+	$animSets = `ls -sn $animSets`;
+	$skinSets = `ls -sn $skinSets`;
+
+	string $sets[];
+	$sets[`size $sets`] = `sets -name "anim_sets" $animSets`;
+	$sets[`size $sets`] = `sets -name "skin_sets" $skinSets`;
+
+	return $sets;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+global proc string amAnimSet()
+{
+	string $animConstrollers[] = `ls -sn "*_anim"`;
+	string $set = `sets -name "anim_set" $animConstrollers`;
+
+	return $set;
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// create slave nulls from $object
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string createSlaveNullOptions(string $object, int $parentConstraint, int $scaleConstraint)
+{
+
+	$object = shortNameOf($object);
+	string $null_name = ($object+"_slave");
+	if(`objExists $null_name`) error("an object named "+$null_name+" already exist.");
+
+	string $null;
+	if(`objExists $null`==0)
+	{
+		$null = `group -em -n $null_name`;					// create null
+
+		// constraint it
+		if($parentConstraint) parentConstraint $object $null;
+		if($scaleConstraint) scaleConstraint $object $null;
+	}
+	return $null;
+}
+global proc string[] createSlaveNullsOptions(string $objects[], int $parentConstraint, int $scaleConstraint){
+	string $nulls[];
+	for($object in $objects)
+	{
+		$nulls[`size $nulls`] = createSlaveNullOptions($object, $parentConstraint, $scaleConstraint);
+	}
+	return $nulls;
+}
+
+global proc string createSlaveNull(string $object)
+{
+	string $null = createSlaveNullOptions($object, 1, 1);
+	return $null;
+}
+global proc string[] createSlaveNulls(string $objects[]){
+	string $nulls[];
+	for($object in $objects)
+	{
+		$nulls[`size $nulls`] = createSlaveNull($object);
+	}
+	return $nulls;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// createFrame for $object
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string createFrameOnObjects(string $name, string $objects[], int $title){
+	int $debug = amCreateDebug();
+
+	float $bBox[]   = `exactWorldBoundingBox $objects`;          // get $object's boundingBox
+	float $minX     = $bBox[0];
+	float $maxX     = $bBox[3];
+	float $minY     = $bBox[1];
+	float $maxY     = $bBox[4];
+	float $minZ     = $bBox[2];
+	float $maxZ     = $bBox[5];
+	float $sizeX    = $maxX-$minX;                              // get boundingBox X size
+	float $sizeY    = $maxY-$minY;                              // get boundingBox Y size
+	//float $surface  = pow(($sizeX*$sizeY),0.5);
+	float $marginX  = $sizeX*0.1;
+	float $marginY  = $sizeY*0.1;
+	float $marginZ;
+
+	float $margin = $marginY;
+	/*
+	if($marginX>$marginY){
+		$margin = $marginY;
+	}
+	else{
+		$margin = $marginX;
+	}
+	*/
+
+	// Creating frame
+	float $frameMinX    = ( $minX - $margin );
+	float $frameMaxX    = ( $maxX + $margin );
+	float $frameMinY    = ( $minY - $margin );
+	float $frameMaxY    = ( $maxY + $margin );
+
+	float $offsetX      = (0-($frameMinX));
+	float $offsetY      = (0-($frameMinY));
+
+	float $frameBuildMinX    = ( $frameMinX + $offsetX );
+	float $frameBuildMaxX    = ( $frameMaxX + $offsetX );
+	float $frameBuildMinY    = ( $frameMinY + $offsetY );
+	float $frameBuildMaxY    = ( $frameMaxY + $offsetY );
+
+	string $frameCrv = `curve -d 1 -p $frameBuildMinX $frameBuildMinY 0 -p $frameBuildMinX $frameBuildMaxY 0 -p $frameBuildMaxX $frameBuildMaxY 0 -p $frameBuildMaxX $frameBuildMinY 0 -p $frameBuildMinX $frameBuildMinY 0 -k 0 -k 1 -k 2 -k 3 -k 4 -n ($name+"_frame")`;
+	xform -ws -t $frameMinX $frameMinY 0 $frameCrv;
+	float $bBox[]   = `exactWorldBoundingBox $frameCrv`;          // get $object's boundingBox
+	float $frameMinX     = $bBox[0];
+	float $frameMaxX     = $bBox[3];
+	//float $frameMinY     = $bBox[1];
+	//float $frameMaxY     = $bBox[4];
+	//float $frameMinZ     = $bBox[2];
+	//float $frameMaxZ     = $bBox[5];
+	float $frameSizeX    = $frameMaxX-$frameMinX;                              // get boundingBox X size
+	//float $frameSizeY    = $frameMaxY-$frameMinY;                              // get boundingBox Y size
+
+	if($title)
+	{
+		// get frame size
+		float $frameHeigth = $frameBuildMaxY - $frameBuildMinY;
+		if($debug) print (amIndent(3)+"$frameHeigth: "+$frameHeigth+"\n");
+
+
+		// create text
+		// Creating Text
+		string $textNodes[] = `textCurves -ch 1 -f ("Times New Roman|h-"+$frameHeigth+"|w400|c0") -t ($name)`;
+		string $textGrp     = $textNodes[0];
+
+		float $textBBox[]   = `exactWorldBoundingBox $textGrp`;          // get $text's boundingBox
+		float $textMinX     = $textBBox[0];
+		float $textMaxX     = $textBBox[3];
+		float $textSizeX    = $textMaxX-$textMinX;                       // get boundingBox X size
+		float $scaleText    = $frameHeigth/$textSizeX;
+		parent $textGrp $frameCrv;
+
+		xform -a -t 0  ($frameBuildMaxY+$margin) 0 $textGrp;
+
+		int $autoSizeTitle = 1;
+		if($autoSizeTitle){
+			setAttr ($textGrp+".scale") $scaleText $scaleText $scaleText;
+			$textSizeX = ($textSizeX*$scaleText);
+			/*
+			if( ($textSizeX > $frameSizeX) ){
+				print "\nold Mode";
+			}
+			*/
+		}
+
+		// template display on title
+		setAttr ($textGrp+".overrideEnabled") 1;
+		setAttr ($textGrp+".overrideDisplayType") 1;
+	}
+	return $frameCrv;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string createFrameOnObject(string $name, string $object, int $title){
+	string $frameCrv = createFrameOnObjects($name, {$object}, $title);
+	return $frameCrv;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amRivet
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//
+//  Description:
+//  Use "Rivet" to constrain locator to polygon or NURBS surfaces
+//  Select two edges on polygon object and (optionnal) a locator
+//  or select one point on NURBS surface and call rivet
+//  Parent your rivets and buttons to this locator
+
+global proc string amRivet(string $name)
+{
+	int $debug = amCreateDebug();
+	if($debug) amPrintTitle("amRivet");
+
+	if($name == "") amError("Given $name \""+$name+"\" is empty!");
+
+	if($debug) print (amIndent(1)+"$name: "+$name+"\n");
+	if(`objExists $name`) amError("An object named \""+$name+"\" already exists!\nPlease choose another name.");
+
+	string $nameObject;
+	string $namePOSI;
+
+	string $parts[];
+	string $list[]      = `filterExpand -sm 32`;        // get edges
+	string $locators[]  = `filterExpand -sm 22`;        // get locators
+
+	if($debug) amPrint (1, "$list", $list);
+	if($debug) amPrint (1, "$locators", $locators);
+
+	int $createLoc = 1;
+	string $nameLocator;
+	if(`size $locators`)
+	{
+		$createLoc = 0;
+		$nameLocator = $locators[0];
+	}
+
+	int $size = size($list);
+	if ($size > 0)
+	{
+		if ($size != 2)
+		{
+			error("No two edges selected");
+			return "";
+		}
+
+		tokenize($list[0],".",$parts);
+		$nameObject = $parts[0];
+		tokenize($list[0],"[]",$parts);
+		float $e1 = $parts[1];
+		tokenize($list[1],"[]",$parts);
+		float $e2 = $parts[1];
+
+		string $nameCFME1 = `createNode curveFromMeshEdge -n "rivetCurveFromMeshEdge1"`;
+			setAttr ".ihi" 1;
+			setAttr ".ei[0]"  $e1;
+		string $nameCFME2 = `createNode curveFromMeshEdge -n "rivetCurveFromMeshEdge2"`;
+			setAttr ".ihi" 1;
+			setAttr ".ei[0]"  $e2;
+
+		connectAttr ($nameObject + ".w") ($nameCFME1 + ".im");
+		connectAttr ($nameObject + ".w") ($nameCFME2 + ".im");
+
+		string $nameLoft = `createNode loft -n "rivetLoft1"`;
+			setAttr -s 2 ".ic";
+			setAttr ".u" yes;
+			setAttr ".rsn" yes;
+
+		$namePOSI = `createNode pointOnSurfaceInfo -n "rivetPointOnSurfaceInfo1"`;
+			setAttr ".turnOnPercentage" 1;
+			setAttr ".parameterU" 0.5;
+			setAttr ".parameterV" 0.5;
+
+		connectAttr -f ($nameLoft + ".os") ($namePOSI + ".is");
+		connectAttr ($nameCFME1 + ".oc") ($nameLoft + ".ic[0]");
+		connectAttr ($nameCFME2 + ".oc") ($nameLoft + ".ic[1]");
+
+		int $checkTwist = 1;
+		if($checkTwist)
+		{
+			////////////////////////////////////////////////////////// check if loft is going to be twisted and reverse the second curve in that case //////////////////////////////////////////////////////////
+			string $curve1 = `curve -d 1 -p 0 0 0 -p 0 1 0 -n "tmp_rivet_curve1"`;
+
+			if($debug) print(amIndent(2)+"Getting Shapes from $curve1...\n");
+			string $curve1Shapes[] = `listRelatives -s $curve1`;
+			if($debug) amPrint(2, "$curve1Shapes", $curve1Shapes);
+
+
+
+			string $curve1_CVs[];
+			for($curve1Shape in $curve1Shapes)
+			{
+				if($debug) print(amIndent(3)+"Connecting \""+$nameCFME1+".outputCurve\" to $curve1Shape \""+$curve1Shape+".create\"...\n");
+				connectAttr ($nameCFME1+".outputCurve") ($curve1Shape+".create");
+
+
+				if($debug) print(amIndent(3)+"Listing  \""+$curve1Shape+"\" CVs...\n");
+				$curve1_CVs = `ls -fl -sn ($curve1Shape+".cv[*]")`;
+
+				if(`size $curve1_CVs` == 0) error("No CV could be found from $curve1Shape \""+$curve1Shape+"\".");
+				if($debug) amPrint(3, "$curve1_CVs", $curve1_CVs);
+			}
+
+			if($debug) amPrint(2, "$curve1_CVs", $curve1_CVs);
+
+
+			string $curve2 = `curve -d 1 -p 0 0 0 -p 0 1 0 -n "tmp_rivet_curve2"`;
+
+			if($debug) print(amIndent(2)+"Getting Shapes from $curve2...\n");
+			string $curve2Shapes[] = `listRelatives -s $curve2`;
+			if($debug) amPrint(2, "$curve2Shapes", $curve2Shapes);
+
+
+			string $curve2_CVs[];
+			for($curve2Shape in $curve2Shapes)
+			{
+				if($debug) print(amIndent(3)+"Connecting \""+$nameCFME2+".outputCurve\" to $curve2Shape \""+$curve2Shape+".create\"...\n");
+				connectAttr ($nameCFME2+".outputCurve") ($curve2Shape+".create");
+
+
+				$curve2_CVs = `ls -fl -sn ($curve2Shape+".cv[*]")`;
+				if($debug) amPrint(3, "$curve2_CVs", $curve2_CVs);
+
+
+
+				if($debug) print(amIndent(3)+"Getting $side0 distance...\n");
+				float $side0 = dist(`xform -q -ws -t $curve1_CVs[0]`, `xform -q -ws -t $curve2_CVs[0]`);
+				if($debug) print(amIndent(3)+"$side0: "+$side0+"\n\n");
+
+
+				if($debug) print(amIndent(3)+"Getting $diag0 distance...\n");
+				float $diag0 = dist(`xform -q -ws -t $curve1_CVs[0]`, `xform -q -ws -t $curve2_CVs[1]`);
+				if($debug) print(amIndent(3)+"$diag0: "+$diag0+"\n\n");
+
+
+				if($debug) print(amIndent(3)+"Getting $side1 distance...\n");
+				float $side1 = dist(`xform -q -ws -t $curve1_CVs[1]`, `xform -q -ws -t $curve2_CVs[1]`);
+				if($debug) print(amIndent(3)+"$side1: "+$side1+"\n\n");
+
+
+				if($debug) print(amIndent(3)+"Getting $diag1 distance...\n");
+				float $diag1 = dist(`xform -q -ws -t $curve1_CVs[1]`, `xform -q -ws -t $curve2_CVs[0]`);
+				if($debug) print(amIndent(3)+"$diag1: "+$diag1+"\n\n");
+
+				string $message;
+				if( $side0 > $diag0 ) print(amIndent(4)+"$side0 ("+$side0+") is longer than $diag0 ("+$diag0+").\n");
+				if( $side1 > $diag1 ) print(amIndent(4)+"$side1 ("+$side1+") is longer than $diag1 ("+$diag1+").\n");
+
+
+				if( ( $side0 > $diag0 ) || ( $side1 > $diag1 ) )
+				{
+					print(amIndent(5)+"One or more side is longer than its diagonal, which may result in a twisted loft. Reversing $curve2's direction...");
+					string $reverseCurve = `createNode reverseCurve -n ($nameCFME2+"_reverseCurve")`;
+					connectAttr ($nameCFME2 + ".oc") ($reverseCurve + ".ic");
+					connectAttr -f ($reverseCurve + ".oc") ($nameLoft + ".ic[1]");
+
+					reverseCurve -ch 1 -rpo 1 $curve2;						// Reverse $curve2's direction
+
+
+
+					//error("One or more side is longer than its diagonal, which may result in a twisted loft.");
+				}
+				int $remove_tmp_curves = 1;
+				if($remove_tmp_curves)
+				{
+					delete $curve1 $curve2;
+				}
+			}
+			if($debug) amPrint(2, "$curve2_CVs", $curve2_CVs);
+
+
+
+
+			int $checkIntersect = 0;
+			/*
+			if($checkIntersect)
+			{
+				float $curve1_CVs_amount = `size $curve1_CVs`;
+				float $curve2_CVs_amount = `size $curve1_CVs`;
+
+				if($curve1_CVs_amount != $curve2_CVs_amount) error("Different CVs amount");
+
+				vector $curve1_CV0_position = `xform -q -ws -t $curve1_CVs[0]`;
+				vector $curve1_CV1_position = `xform -q -ws -t $curve1_CVs[1]`;
+
+				vector $curve2_CV0_position = `xform -q -ws -t $curve2_CVs[0]`;
+				vector $curve2_CV1_position = `xform -q -ws -t $curve2_CVs[1]`;
+
+				if($debug) print(amIndent(3)+"Creating connection curves...\n");
+				string $connection_curve0 = `curve -d 1 -p ($curve1_CV0_position.x) ($curve1_CV0_position.y) ($curve1_CV0_position.z) -p ($curve2_CV0_position.x) ($curve2_CV0_position.y) ($curve2_CV0_position.z)`;
+				string $connection_curve1 = `curve -d 1 -p ($curve1_CV1_position.x) ($curve1_CV1_position.y) ($curve1_CV1_position.z) -p ($curve2_CV1_position.x) ($curve2_CV1_position.y) ($curve2_CV1_position.z)`;
+
+				amCurveIntersect($connection_curve0, $connection_curve1);		// check if curves intersect
+			}
+			*/
+
+
+			//connectAttr ($curve1Shapes[0] + ".oc") ($nameLoft + ".ic[0]");
+			//connectAttr ($curve2Shapes[0] + ".oc") ($nameLoft + ".ic[1]");
+
+			//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+		}
+
+
+
+
+
+
+	}
+	else
+	{
+		$list = `filterExpand -sm 41`;          // get Surface Parameter Points
+		$size = size($list);
+
+		if ($size > 0)
+		{
+			if ($size != 1)
+			{
+				error("No one point selected");
+				return "";
+			}
+			tokenize($list[0],".",$parts);
+			$nameObject = $parts[0];
+			tokenize($list[0],"[]",$parts);
+			float $u = $parts[1];
+			float $v = $parts[2];
+			$namePOSI = `createNode pointOnSurfaceInfo -n "rivetPointOnSurfaceInfo1"`;
+					setAttr ".turnOnPercentage" 0;
+					setAttr ".parameterU" $u;
+					setAttr ".parameterV" $v;
+			connectAttr -f ($nameObject + ".ws") ($namePOSI + ".is");
+		}
+		else
+		{
+			error("No edges or point selected");
+			return "";
+		}
+	}
+
+	if($createLoc)
+	{
+		print ("Creating locator with name \""+$name+"\"\n");
+		$nameLocator = `createNode transform -n $name`;
+		createNode locator -n ($nameLocator + "Shape") -p $nameLocator;
+	}
+
+	string $nameAC = `createNode aimConstraint -p $nameLocator -n ($nameLocator + "_rivetAimConstraint1")`;
+	setAttr ".tg[0].tw" 1;
+	setAttr ".a" -type "double3" 0 1 0;
+	setAttr ".u" -type "double3" 0 0 1;
+
+	string $lockList[] = {".tx",".ty",".tz",".rx",".ry",".rz",".sx",".sy",".sz",".v"};
+	for($attr in $lockList)
+	{
+		setAttr -k off $attr;
+	}
+
+	connectAttr ($namePOSI + ".position") ($nameLocator + ".translate");
+	connectAttr ($namePOSI + ".n") ($nameAC + ".tg[0].tt");
+	connectAttr ($namePOSI + ".tv") ($nameAC + ".wu");
+	connectAttr ($nameAC + ".crx") ($nameLocator + ".rx");
+	connectAttr ($nameAC + ".cry") ($nameLocator + ".ry");
+	connectAttr ($nameAC + ".crz") ($nameLocator + ".rz");
+
+	select -r $nameLocator;
+
+	if($debug) amPrintEnd("amRivet");
+
+
+	return ($nameLocator);
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+global proc string[] amDeformer(string $objects[], string $name, string $type ){
+
+	// check type exists
+	string $validTypes[] = {"bend"};
+	if( stringArrayContains($type, $validTypes) ){
+		//string $arguments = " -curvature 0 ";     // to add specific arguments depending on the requested type
+
+		string $newDeformerItems[]  = `nonLinear -type $type -lowBound -1 -highBound 1 $objects`;
+		string $bend                = `rename $newDeformerItems[0] ($name+"_bend")`;                               // WIP
+		string $bendHdl             = `rename $newDeformerItems[1] ($name+"_bendHandle")`;
+
+		$newDeformerItems = {$bend,$bendHdl };
+		return $newDeformerItems;
+	}
+	else    error("Requested type ("+$type+") is not a valid deformer type");
+}

@@ -11,17 +11,17 @@
 //
 //----------------------------------------------------------------------------
 
-// external scripts and librairies
+// external scripts and libraries
 // Librairies
-amSrc(amPath()+"librairies/amCreate_lib.mel");
-amSrc(amPath()+"librairies/amMath_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amAttr_lib.mel");
-amSrc(amPath()+"librairies/amDisplay_lib.mel");
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amUi_lib.mel");
-amSrc(amPath()+"librairies/amSkin_lib.mel");
-amSrc(amPath()+"librairies/amString_lib.mel");
+amSrc(amPath()+"libraries/amCreate_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amDisplay_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
+amSrc(amPath()+"libraries/amSkin_lib.mel");
+amSrc(amPath()+"libraries/amString_lib.mel");
 // Scripts
 amSrc(amPath()+"amJointsFromLoops.mel");
 amSrc(amPath()+"amJointsAlongCurve.mel");
@@ -179,28 +179,28 @@ $gAmJoints_UI 	= `window  -rtf true -s false -mnb 0 -mxb 0 $windowName`;
 		frameLayout -l "Re-Orient Joint" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmJoints_UI);") -cc ("resizeCmd($gAmJoints_UI);");
 			columnLayout -adj true;
 				button -label "Joint Orient"											-bgc 0.5	0.5		0.5		-command ( "jOrient(`ls -sl`)" );
-				button -label "Reorient"												-bgc 1		0.54	0		-command ( "amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amReorient(`ls -sl`);" );
+				button -label "Reorient"												-bgc 1		0.54	0		-command ( "amSrc(amPath()+\"libraries/amAttr_lib.mel\"); amReorient(`ls -sl`);" );
 				button -label "FreezeRot"												-bgc 0.55	1		1		-command ( "makeIdentity -apply true -t 0 -r 1 -s 0 -n 0" );
-				button -label "Add Limb Attributes\n From Name"							-bgc 0.9	0.9		0.9		-command ( "amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amAddLimbAttrsFromNames(`ls -sl`)" );
+				button -label "Add Limb Attributes\n From Name"							-bgc 0.9	0.9		0.9		-command ( "amSrc(amPath()+\"libraries/amAttr_lib.mel\"); amAddLimbAttrsFromNames(`ls -sl`)" );
 			setParent ..;
 		setParent ..;
 
 
 		frameLayout -l "Display Joint" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmJoints_UI);") -cc ("resizeCmd($gAmJoints_UI);");
 			columnLayout -adj true;
-				button -label "Display Bone"											-bgc 0		0		0.45	-command ( "amSrc(amPath()+\"librairies/amDisplay_lib.mel\"); jntsDrawBone(`ls -sl`)" );
-				button -label "Display None"											-bgc 0.7	0.7		1		-command ( "amSrc(amPath()+\"librairies/amDisplay_lib.mel\"); jntsDrawNone(`ls -sl`)" );
-				button -label "Show Local Axes"											-bgc 0.9	0.9		0.9		-command ( "amSrc(amPath()+\"librairies/amDisplay_lib.mel\"); showAxes(`ls -sl`)" );
-				button -label "Hide Local Axes"											-bgc 0.2	0.2		0.2		-command ( "amSrc(amPath()+\"librairies/amDisplay_lib.mel\"); hideAxes(`ls -sl`)" );
+				button -label "Display Bone"											-bgc 0		0		0.45	-command ( "amSrc(amPath()+\"libraries/amDisplay_lib.mel\"); jntsDrawBone(`ls -sl`)" );
+				button -label "Display None"											-bgc 0.7	0.7		1		-command ( "amSrc(amPath()+\"libraries/amDisplay_lib.mel\"); jntsDrawNone(`ls -sl`)" );
+				button -label "Show Local Axes"											-bgc 0.9	0.9		0.9		-command ( "amSrc(amPath()+\"libraries/amDisplay_lib.mel\"); showAxes(`ls -sl`)" );
+				button -label "Hide Local Axes"											-bgc 0.2	0.2		0.2		-command ( "amSrc(amPath()+\"libraries/amDisplay_lib.mel\"); hideAxes(`ls -sl`)" );
 			setParent ..;
 		setParent ..;
 
 
 		frameLayout -l "Joints Tools" -lv 1 -borderStyle $borderStyle  -cll 1-cl 1 -ec  ("resizeCmd($gAmJoints_UI);") -cc ("resizeCmd($gAmJoints_UI);");
 			columnLayout -adj true;
-				button -label "Select All Joints"										-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)	-command ( "amSrc(amPath()+\"librairies/amSelect_lib.mel\"); selectJoints()" );
+				button -label "Select All Joints"										-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)	-command ( "amSrc(amPath()+\"libraries/amSelect_lib.mel\"); selectJoints()" );
 				button -label "skin proxy for joints"									-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)	-command ( "amSrc(amPath()+\"amSkinProxy.mel\"); amSkinProxy(`ls -sl `)");
-				button -label "amParentChain..."	-ann ("Parent selected objects as a single Chain from tip to root")	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)	-command	( "amSrc(amPath()+\"librairies/amHierarchy_lib.mel\");amParentChain(`ls -sl`)");
+				button -label "amParentChain..."	-ann ("Parent selected objects as a single Chain from tip to root")	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)	-command	( "amSrc(amPath()+\"libraries/amHierarchy_lib.mel\");amParentChain(`ls -sl`)");
 
 			setParent ..;
 		setParent ..;

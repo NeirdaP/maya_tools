@@ -59,23 +59,28 @@ class UVSnapshot(UITool):
         self.max_u_field = ""
         self.max_v_field = ""
 
+    @classmethod
+    def compute_export_path(cls):
+        import os
+        return os.path.join(UITool.compute_export_path(), "UV", cls.compute_export_basename())
+
     def title(self):
         return "UV Snapshot"
 
     def color(self):
-        return 255, 200, 220
+        return 255, 48, 187
 
     def icon(self):
         return "uv_snapshot"
 
-    def snapshot(self):
+    def snapshot(self, *args):
         import maya.cmds as cmds
         import os
 
         size = cmds.optionMenuGrp(self.size_option_menu, q=True, v=True)
         format = cmds.optionMenuGrp(self.format_option_menu, q=True, v=True)
         export_path = cmds.textField(self.path_field, q=True, tx=True).strip() or self.compute_export_path()
-        export_file = os.path.join(export_path, cmds.textField(self.name_field, q=True, tx=True).strip())
+        export_file = os.path.join(export_path, cmds.textFieldGrp(self.name_field, q=True, tx=True).strip())
 
         cmds.select(hi=True)
         selected_shapes = cmds.ls(sl=True, s=True)
@@ -110,7 +115,7 @@ class UVSnapshot(UITool):
             cmds.uvSnapshot(aa=True, n='%s.%s' % (export_file, format), xr=int(size), yr=int(size), r=255, g=255, b=255,
                             o=True, ff=format)
 
-    def open_folder(self):
+    def open_folder(self, *args):
         import maya.cmds as cmds
         import os
 

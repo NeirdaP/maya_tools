@@ -44,8 +44,7 @@ proc string pathpart( string $path )
 
 global proc string amPath(){
 	$mel_path = `whereIs amPath`;
-	$mel_dir_path = `pathpart $mel_path`;
-	print $mel_dir_path;
+	$mel_dir_path = `pathpart $mel_path`+ "/";
 	return $mel_dir_path;
 }
 

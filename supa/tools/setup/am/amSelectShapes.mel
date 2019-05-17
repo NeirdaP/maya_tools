@@ -1,4 +1,4 @@
-amSrc(amPath()+"librairies/amShapes_lib.mel");
+amSrc(amPath()+"libraries/amShapes_lib.mel");
 
 global proc string[] amSelectShapes(string $objects[])
 {

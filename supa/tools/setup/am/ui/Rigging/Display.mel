@@ -1,8 +1,8 @@
 //color_UI
 
-// librairies
-amSrc(amPath()+"librairies/amDisplay_lib.mel");
-amSrc(amPath()+"librairies/amUi_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amDisplay_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
 
 
 global proc int updateSliderIndex(string $color){

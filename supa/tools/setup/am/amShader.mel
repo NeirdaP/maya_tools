@@ -1,5 +1,5 @@
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amHierarchy_lib.mel");
 
 global proc string amShader(string $baseName, string $object, string $shaderType, vector $color, vector $transparency, vector $incandescence, float $eccentricity, float $specRollOff, vector $specColor ){
 	int $debug = amDebug();

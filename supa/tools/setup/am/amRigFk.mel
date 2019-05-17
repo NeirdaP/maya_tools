@@ -1,6 +1,6 @@
-// librairies
-amSrc(amPath()+"librairies/amSize_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amSize_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
 //scripts
 amSrc(amPath()+"amCreateObject.mel");
 amSrc(amPath()+"amNull.mel");

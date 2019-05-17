@@ -1,4 +1,4 @@
-amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
 
 
 global proc amReorientTemplateJoints(string $items[])

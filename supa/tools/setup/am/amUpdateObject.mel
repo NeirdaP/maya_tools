@@ -1,10 +1,10 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amHierarchy_lib.mel");
-amSrc(amPath()+"librairies/amDisplay_lib.mel");
-//amSrc(amPath()+"librairies/amSkin_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amHierarchy_lib.mel");
+amSrc(amPath()+"libraries/amDisplay_lib.mel");
+//amSrc(amPath()+"libraries/amSkin_lib.mel");
 
 // scripts
 amSrc(amPath()+"amCleanObject.mel");

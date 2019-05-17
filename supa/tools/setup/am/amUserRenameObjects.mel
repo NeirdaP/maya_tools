@@ -1,6 +1,6 @@
 // Librairies
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amUi_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
 
 
 

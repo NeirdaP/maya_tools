@@ -1,9 +1,10 @@
 // amIkSwitch
 // version: 17/02/2015
 
-amSrc(amPath()+"librairies/amDebug_lib.mel" );
-amSrc(amPath()+"librairies/amName_lib.mel" );
-amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel" );
+amSrc(amPath()+"libraries/amName_lib.mel" );
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amString_lib.mel");
 amSrc(amPath()+"amFreeze.mel");
 amSrc(amPath()+"amSwitch.mel");
 amSrc(amPath()+"amPv.mel");
@@ -289,7 +290,10 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 			}
 		}
 
+		float $initial_orientation[] = `xform -q -ws -ro $lastIk`;
 		string $newIkHandle[] = `ikHandle  -sj $lastIk -ee $ikFixJnt -sol ikSCsolver -n $ikFixHandle`;
+		float $final_orientation[] = `xform -q -ws -ro $lastIk`;
+		if($debug) amDebugPoint("$initial_orientation:" + floatArrayAsList($initial_orientation) + "\n$final_orientation:" + floatArrayAsList($final_orientation));
 		$ikFixHandle = $newIkHandle[0];
 	}
 
@@ -467,6 +471,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	if($debug) print(amIndent(1)+"Switch has been successfully created.\n\n");                         // Print message
 
 	string $pvParents[];
+
 	if($leg)
 	{
 		if($debug) print(amIndent(2)+"$leg detected ("+$leg+"): Initializing Reverse Foot creation...\n");                         // Print message

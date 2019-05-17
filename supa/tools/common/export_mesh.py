@@ -16,6 +16,11 @@ class ExportMesh(UITool):
         super(ExportMesh, self).__init__(toolbox)
         self.path_field = ""
 
+    @classmethod
+    def compute_export_path(cls):
+        import os
+        return os.path.join(UITool.compute_export_path(), "Mesh", cls.compute_export_basename())
+
     def icon(self):
         return "export_mesh"
 

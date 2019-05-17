@@ -1,10 +1,10 @@
 
 // Source external scripts
 // Librairies
-amSrc(amPath()+"librairies/amCreate_lib.mel");
-amSrc(amPath()+"librairies/amSelect_lib.mel");
-amSrc(amPath()+"librairies/amSize_lib.mel");
-amSrc(amPath()+"librairies/amUi_lib.mel");
+amSrc(amPath()+"libraries/amCreate_lib.mel");
+amSrc(amPath()+"libraries/amSelect_lib.mel");
+amSrc(amPath()+"libraries/amSize_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
 // Scripts
 amSrc(amPath()+"amSkirtTemplate.mel");
 amSrc(amPath()+"amCreateObject.mel");
@@ -13,7 +13,11 @@ amSrc(amPath()+"resizeShapeSlider.mel");
 
 
 global string $gAmRigTools_UI;
-if(`window -exists $gAmRigTools_UI`) deleteUI $gAmRigTools_UI;
+if(`window -exists $gAmRigTools_UI`) 
+{
+	print("Windows " + $gAmRigTools_UI + " already exist");
+	deleteUI $gAmRigTools_UI;
+}
 
 
 // Window Definition
@@ -86,7 +90,7 @@ $gAmRigTools_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 $windowName`;
 				button	-label "Create Actor (Minuscule)"			-ann ("Creates appropriate groups and controllers with associated BKSN ")							-bgc ($redVec.r)	($redVec.g)		($redVec.b) 		-command ("amSrc(amPath()+\"amActor.mel\"); amActor(\"constraint\", \"minuscule\");");
 				button	-label "Create Actor and skin (Minuscule)"	-ann ("Creates appropriate groups and controllers with associated BKSN ")							-bgc ($redVec.r)	($redVec.g)		($redVec.b) 		-command ("amSrc(amPath()+\"amActor.mel\"); amActor(\"skin\", \"minuscule\");");
 				button	-label "Create BKSN Set"					-ann ("Creates appropriate BKSN set from msh_grp")													-bgc ($blueVec.r)	($blueVec.g)	($blueVec.b) 		-command ("amSrc(amPath()+\"amBksn.mel\"); amBksn();");
-				button	-label "Create Sets"						-ann ("Creates animation and skin Sets")															-bgc ($blueVec.r)	($blueVec.g)	($blueVec.b) 		-command ("amSrc(amPath()+\"librairies/amCreate_lib.mel\"); amSets();");
+				button	-label "Create Sets"						-ann ("Creates animation and skin Sets")															-bgc ($blueVec.r)	($blueVec.g)	($blueVec.b) 		-command ("amSrc(amPath()+\"libraries/amCreate_lib.mel\"); amSets();");
 
 
 				frameLayout -label "Create Specific Controller" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
@@ -161,7 +165,7 @@ $gAmRigTools_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 $windowName`;
 					string $scaleFactorSlider = `floatSliderGrp -l " - " -el " + " -cw 1 15 -f 0 -s 0.01 -min 0.01 -max 2 -fmx 10 -value $scaleFactor -dc ("sliderDragColor($scaleFactorSlider);") -cc ("resizeShapeSlider( `ls -sl`, $scaleFactorSlider, $resizeAxis ); ")`;
 				setParent ..;
 
-				button	-label "amColors"				-ann ("") -bgc ($yellowVec.r)   ($yellowVec.g)   ($yellowVec.b)    -command  ("amSrc(amPath()+\"librairies/amDisplay_lib.mel\"); amColors(`ls -sl`);");
+				button	-label "amColors"				-ann ("") -bgc ($yellowVec.r)   ($yellowVec.g)   ($yellowVec.b)    -command  ("amSrc(amPath()+\"libraries/amDisplay_lib.mel\"); amColors(`ls -sl`);");
 			setParent ..;
 		setParent ..;
 			
@@ -179,7 +183,7 @@ $gAmRigTools_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 $windowName`;
 				button									-label "amRigFk"					-ann ("") 	-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)	-command	("amSrc(amPath()+\"amRigFk.mel\");       amRigFk(`ls -sl`);");
 				button									-label "amRigs"						-ann ("") 	-bgc	($yellowVec.r)	($yellowVec.g)	($yellowVec.b)	-command	("amSrc(amPath()+\"amRig.mel\");         amRigsFull(`ls -sl`, $axisVec, \"\", {\"skin\"}, {}, {}, $selectedShape, 1);");
 																																																				//string $objects[], vector $mainAxisVec, string $addName, string $removeList[], string $replaceList[], string $withList[], string $shapeType, int $scale
-				button									-label "amTransfertConnections"		-ann ("") 	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)	-command	("amSrc(amPath()+\"librairies/amAttr_lib.mel\"); string $sel[] = `ls -sl`; amTransfertConnections($sel[0],$sel[1]);");
+				button									-label "amTransfertConnections"		-ann ("") 	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)	-command	("amSrc(amPath()+\"libraries/amAttr_lib.mel\"); string $sel[] = `ls -sl`; amTransfertConnections($sel[0],$sel[1]);");
 				
 				frameLayout -label "Teeth" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
 						columnLayout -adjustableColumn true;
@@ -207,7 +211,7 @@ $gAmRigTools_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 $windowName`;
 		frameLayout -label "Nulls" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
 			columnLayout -adjustableColumn true;
 				button	-label "amNulls"					-ann ("")														-bgc ($greyVec.r)   ($greyVec.g)   ($greyVec.b)	-command ("amSrc(amPath()+\"amNull.mel\"); amNulls(`ls -sl`);");
-				button	-label "createSlaveNull"			-ann ("")														-bgc ($blueVec.r)   ($blueVec.g)   ($blueVec.b)	-command ("amSrc(amPath()+\"librairies/amCreate_lib.mel\");createSlaveNulls(`ls -sl`);");
+				button	-label "createSlaveNull"			-ann ("")														-bgc ($blueVec.r)   ($blueVec.g)   ($blueVec.b)	-command ("amSrc(amPath()+\"libraries/amCreate_lib.mel\");createSlaveNulls(`ls -sl`);");
 				button	-label "amJntNulls"					-ann ("")														-bgc ($yellowVec.r)   ($yellowVec.g)   ($yellowVec.b)	-command ("amJntNulls(`ls -sl -l`);");
 				button	-label "Create Global Scale Null" 	-ann ("Creates a global_scale_null constrained by c_root_skin") -bgc ($blueVec.r)   ($blueVec.g)   ($blueVec.b)	-command ("amSrc(amPath()+\"amGlobalScaleNull.mel\"); string $sel[] = `ls -sl`; amGlobalScaleNull($sel[0])");
 			setParent ..;
@@ -218,7 +222,7 @@ $gAmRigTools_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 $windowName`;
 				button	-label "Create Rivet Plane"			-ann ("")	-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)	-command	("$rivetName = `textFieldButtonGrp -q -text $rivetField`; amSrc(amPath()+\"amRivetPlane.mel\");amRivetPlanes(`ls -sl`, $axisVec, $floatRadius, $rivetName);");
 				button	-label "Create Rivet On Plane"		-ann ("")	-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)	-command	("$rivetName = `textFieldButtonGrp -q -text $rivetField`; amSrc(amPath()+\"amRivetPlane.mel\");amRivetOnPlanes(`ls -sl`, $axisVec, $floatRadius);");
 				button	-label "Parent To Rivet On Plane"	-ann ("")	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)	-command	("$rivetName = `textFieldButtonGrp -q -text $rivetField`; amSrc(amPath()+\"amRivetPlane.mel\");amParentToRivetOnPlanes(`ls -sl`, $axisVec, $floatRadius);");
-				string $rivetField = `textFieldButtonGrp -adj 1 -cw 1 $width -label "New Rivet Name" -text $rivetName -ed 1 -buttonLabel "amRivet" -bc ("amSrc(amPath()+\"librairies/amCreate_lib.mel\"); $rivetName = `textFieldButtonGrp -q -text $rivetField`; amRivet($rivetName);")`;
+				string $rivetField = `textFieldButtonGrp -adj 1 -cw 1 $width -label "New Rivet Name" -text $rivetName -ed 1 -buttonLabel "amRivet" -bc ("amSrc(amPath()+\"libraries/amCreate_lib.mel\"); $rivetName = `textFieldButtonGrp -q -text $rivetField`; amRivet($rivetName);")`;
 			setParent ..;
 		setParent ..;
 
@@ -227,13 +231,13 @@ $gAmRigTools_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 $windowName`;
 			columnLayout -adjustableColumn true;
 				button	-label	"amHideObjects"				-ann ("Add selected objects to amRigHide_set") 								-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"amHideObject.mel\"); amHideObjects(`ls -sl`);");
 				button	-label	"amCleanDisplay"			-ann ("Lock Setup Nodes for Safer Animation Process") 						-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)		-command	("amSrc(amPath()+\"amCleanDisplay.mel\"); amCleanDisplay();");
-				button	-label	"lockSetup"					-ann ("Lock Setup Nodes for Safer Animation Process") 						-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"librairies/amAttr_lib.mel\"); lockSetup(1);");
-				button	-label	"unlockSetup"				-ann ("un-Lock Setup Nodes to allow setup modifications") 					-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)		-command	("amSrc(amPath()+\"librairies/amAttr_lib.mel\"); lockSetup(0);");
+				button	-label	"lockSetup"					-ann ("Lock Setup Nodes for Safer Animation Process") 						-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"libraries/amAttr_lib.mel\"); lockSetup(1);");
+				button	-label	"unlockSetup"				-ann ("un-Lock Setup Nodes to allow setup modifications") 					-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)		-command	("amSrc(amPath()+\"libraries/amAttr_lib.mel\"); lockSetup(0);");
 				button	-label	"amDeleteAnimCrvs"			-ann ("delete all anim curves in the scene (except for drivenKey curves)") 	-bgc	($redVec.r)		($redVec.g)		($redVec.b)			-command	("amSrc(amPath()+\"anim/amDeleteAnimCrvs.mel\"); amDeleteAnimCrvs();");
 				button	-label	"amRigMode"					-ann ("set rig scene to rig mode (before publishing it for animators)") 	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)		-command	("amSrc(amPath()+\"amRigMode.mel\"); amRigMode(1);");
 				button	-label	"Clean Rig"					-ann ("set rig scene to anim mode before publishing it for animators:\n - Deletes all anim curves in the scene\n -Sets correct size from lineupSize ")	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)		-command	("amSrc(amPath()+\"amRigMode.mel\"); amRigMode(0);");
 
-				//string $rivetField = `textFieldButtonGrp -cw 2 $width /*-label "Rivet Name"*/ -text $rivetName -ed 1 -buttonLabel "amRivet" -bc ("amSrc(amPath()+\"librairies/amCreate_lib.mel\"); $rivetName = `textFieldButtonGrp -q -text $rivetField`; amRivet($rivetName);")`;
+				//string $rivetField = `textFieldButtonGrp -cw 2 $width /*-label "Rivet Name"*/ -text $rivetName -ed 1 -buttonLabel "amRivet" -bc ("amSrc(amPath()+\"libraries/amCreate_lib.mel\"); $rivetName = `textFieldButtonGrp -q -text $rivetField`; amRivet($rivetName);")`;
 			setParent ..;
 		setParent ..;
 	setParent ..;

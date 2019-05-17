@@ -1,5 +1,5 @@
 // Librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
 
 
 // procedure that normalises all guides radiuses to make sure that radius is not biased by world space scale

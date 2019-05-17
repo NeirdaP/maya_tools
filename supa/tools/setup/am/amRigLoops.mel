@@ -1,11 +1,11 @@
-// librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
 // Scripts
 amSrc(amPath()+"amRigFk.mel");
 amSrc(amPath()+"amLimbRibbon.mel");
 amSrc(amPath()+"amObjectFromLoops.mel");
-amSrc(amPath()+"librairies/amSkin_lib.mel");
+amSrc(amPath()+"libraries/amSkin_lib.mel");
 
 
 global proc amRigLoops( string $loops[], string $ups[], int $autoRigFk, int $autoRigRibbon[], int $autoSkin, int $autoRigIk, int $autoHide )

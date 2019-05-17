@@ -1,4 +1,4 @@
-amSrc(amPath()+"librairies/amString_lib.mel");
+amSrc(amPath()+"libraries/amString_lib.mel");
 
 // Function that returns an object's strict name (without | )
 global proc string amStrictName(string $objectName)

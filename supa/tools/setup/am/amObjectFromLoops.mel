@@ -1,5 +1,5 @@
-// librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amDebug_lib.mel");
 
 // function that returns a list of objects base on a many loops List (for example:   {cube_msh.v[1], cube_msh.v[2]} will only return "cube_msh" )
 global proc string[] amObjectFromLoops(string $loopsList[]){

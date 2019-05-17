@@ -3,11 +3,11 @@
 // version:27/10/2016
 // by: Simon REYNAUD
 
-// librairies
-amSrc(amPath()+"librairies/amDebug_lib.mel");
-amSrc(amPath()+"librairies/amAttr_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amUi_lib.mel");
+// libraries
+amSrc(amPath()+"libraries/amDebug_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amUi_lib.mel");
 // scripts
 amSrc(amPath()+"amUiField.mel");
 amSrc(amPath()+"amGetAssetName.mel");

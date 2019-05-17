@@ -1,7 +1,7 @@
 ;
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amDisplay_lib.mel");
-amSrc(amPath()+"librairies/amSize_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amDisplay_lib.mel");
+amSrc(amPath()+"libraries/amSize_lib.mel");
 amSrc(amPath()+"amBaseJnts.mel");
 amSrc(amPath()+"amDuplicate.mel");
 amSrc(amPath()+"amGetClosestObject.mel");

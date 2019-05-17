@@ -1,4 +1,4 @@
-amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
 
 //-------------------------------------------------------
 // create nodal Blend so that attr2 = 1-$attr1

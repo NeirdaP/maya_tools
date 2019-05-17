@@ -1,4 +1,4 @@
-amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
 
 // Global procedures that defines default radius size for animation controllers based on skeletton joints
 global proc float amDefaultRad(string $objects[])

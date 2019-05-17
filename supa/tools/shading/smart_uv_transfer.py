@@ -53,7 +53,7 @@ class UVTransfer(UITool):
         return "UV Transfer"
 
     def color(self):
-        return 30, 75, 25
+        return 30, 125, 48
 
     def add_destination_object(self, *args):
         import maya.cmds as cmds

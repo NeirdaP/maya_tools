@@ -1,8 +1,8 @@
-//amSrc(amPath()+"librairies/amUI_lib.mel");
-amSrc(amPath()+"librairies/amDisplay_lib.mel");
-amSrc(amPath()+"librairies/amShapes_lib.mel");
-amSrc(amPath()+"librairies/amString_lib.mel");
-amSrc(amPath()+"librairies/amAttr_lib.mel");
+//amSrc(amPath()+"libraries/amUI_lib.mel");
+amSrc(amPath()+"libraries/amDisplay_lib.mel");
+amSrc(amPath()+"libraries/amShapes_lib.mel");
+amSrc(amPath()+"libraries/amString_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
 
 
 

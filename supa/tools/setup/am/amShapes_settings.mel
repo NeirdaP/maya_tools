@@ -1,5 +1,5 @@
 ;
-amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"libraries/amCreate_lib.mel");
 
 // Size Detection
 global proc string amShapes_settings(string $jnt){

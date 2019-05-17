@@ -1,4 +1,4 @@
-amSrc(amPath()+"librairies/amAnim_lib.mel");
+amSrc(amPath()+"libraries/amAnim_lib.mel");
 amSrc(amPath()+"external/trdprty_tungsethTangent.mel");
 
 

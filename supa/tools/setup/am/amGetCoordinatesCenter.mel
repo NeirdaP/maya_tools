@@ -1,5 +1,5 @@
-amSrc(amPath()+"librairies/amMath_lib.mel");
-amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"libraries/amMath_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
 
 
 // Function

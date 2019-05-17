@@ -1,6 +1,6 @@
-// Source external librairies
-amSrc(amPath()+"librairies/amUi_lib.mel");
-amSrc(amPath()+"librairies/amDebug_lib.mel");
+// Source external libraries
+amSrc(amPath()+"libraries/amUi_lib.mel");
+amSrc(amPath()+"libraries/amDebug_lib.mel");
 amSrc(amPath()+"amGuideHierarchy.mel");
 
 

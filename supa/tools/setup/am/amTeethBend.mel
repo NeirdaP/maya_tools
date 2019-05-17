@@ -1,7 +1,7 @@
-amSrc(amPath()+"librairies/amName_lib.mel");
-amSrc(amPath()+"librairies/amAttr_lib.mel");
-amSrc(amPath()+"librairies/amDisplay_lib.mel");
-amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"libraries/amName_lib.mel");
+amSrc(amPath()+"libraries/amAttr_lib.mel");
+amSrc(amPath()+"libraries/amDisplay_lib.mel");
+amSrc(amPath()+"libraries/amCreate_lib.mel");
 amSrc(amPath()+"amRigFk.mel");
 amSrc(amPath()+"amSkinObject.mel");
 amSrc(amPath()+"amDefaultRad.mel");
@@ -118,6 +118,7 @@ global proc amTeethBend(string $teethJnts[], string $meshes[], int $userDefinedN
 		setAttr ($anim + ".rotatePivot") $joint_translates[0] $joint_translates[1] $joint_translates[2];
 		setAttr ($anim + ".scalePivot") $joint_translates[0] $joint_translates[1] $joint_translates[2];
 		string $animNull = amNull($anim);
+		if(1) print("Parenting '" + $animNull + "' to '" + $joint_parent + "'...");
 		parent $animNull $joint_parent;
 		if($debug) print("\n"+amIndent(2)+"$animNull: ("+$animNull+")");
 		makeIdentity -apply true -t 1 -r 1 -s 1 $anim;				// Reset Transforms
