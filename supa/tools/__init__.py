@@ -71,11 +71,12 @@ class UITool(Tool):
 
     def close(self):
         import maya.cmds as cmds
-
-        if cmds.window(self.WINDOW_NAME, q=True, exists=True):
-            cmds.deleteUI(self.WINDOW_NAME, window=True)
         if self.win:
+            cmds.showWindow(self.win)
             cmds.deleteUI(self.win, window=True)
+        if cmds.window(self.WINDOW_NAME, q=True, exists=True):
+            cmds.showWindow(self.WINDOW_NAME)
+            cmds.deleteUI(self.WINDOW_NAME, window=True)
 
 
 class RunMELTool(Tool):
@@ -110,17 +111,16 @@ class RunPythonTool(Tool):
     def get_python_file(self):
         raise NotImplementedError()
 
-    def get_python_commands(self):
-        if not self.python_command:
-            mel_file = self.get_python_file()
-            with open(mel_file) as fp:
-                self.python_command = fp.read()
-            print "Running %r" % mel_file
-        return self.python_command
-
     def run(self, session, environment, context_oid):
-        python_command = self.get_python_commands()
-        exec python_command
+        import sys
+        import os
+        import importlib
+
+        python_file = self.get_python_file()
+        module_dir, module_name = os.path.split(python_file)
+        if module_dir not in sys.path:
+            sys.path.append(module_dir)
+        importlib.import_module(module_name)
 
 
 class Toolbox(object):
