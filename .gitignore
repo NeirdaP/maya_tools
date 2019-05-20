@@ -2,4 +2,4 @@
 *.pyc
 *.db
 *.json
-supa/tools/lib
+supa/tools
