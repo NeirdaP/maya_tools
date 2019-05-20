@@ -1,0 +1,151 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+// Scripts
+amSrc(amPath()+"amStrictName.mel");
+
+
+// Duplicate $object and create a blendShape node between $object and $duplicate with one or the other as blendshape accirding to the mode "out" to make $object the blendshape,
+// else $object will recieve the $duplicate as blendshape by default
+global proc string amBsObject( string $object, string $duplicateName, string $mode, int $frame )
+{
+    int $debug = amDebug();
+
+    if(`objExists $object`)                                                                 // if $object exists
+    {
+        string $duplicateList[] = `duplicate -rc -n $duplicateName $object`;                // duplicate $object with $duplicateName as a name
+        string $duplicate = $duplicateList[0];                                              // declare first duplicate as duplicate object
+
+        for($i=1; $i<`size $duplicateList`; $i++)
+        {
+            delete $duplicateList[$i];                 // delete every unexpected duplicate if more than one object has been duplicated
+        }
+
+        string $blendedObject = $object;                                                    // Declare $object as $blendedObject (by default)
+        if($debug) print (amIndent(2)+"$blendedObject: "+$blendedObject+"\n");
+
+        string $bs = $duplicate;                                                            // Declare $duplicate as $bs (by default)
+        if( $mode == "out")
+        {                                                                                   // if mode "out" is required
+            $blendedObject = $duplicate;                                                    // Declare $duplicate as $blendedObject
+            $bs = $object;                                                                  // Declare $object as $bs
+        }
+        if($debug) print (amIndent(2)+"$bs: "+$bs+"\n");
+        if($debug) print (amIndent(2)+"$blendedObject: "+$blendedObject+"\n");
+
+        string $strictObjectName    = amStrictName($blendedObject);
+        if($debug) print (amIndent(2)+"$strictObjectName: "+$strictObjectName+"\n");
+
+        string $bsName              = ($strictObjectName+"_bsNode");
+        if($debug) print (amIndent(2)+"$bsName: "+$bsName+"\n\n");
+
+        string $newBsNode[]         = `blendShape -n $bsName $bs $blendedObject`;               // Create bsNode
+        string $bsNode              = $newBsNode[0];
+
+        string $bsAttrList[]        = `listAttr -k -m $bsNode`;                                 // List BlendShapes in bsNode
+
+        for($attr in $bsAttrList)
+        {
+            setAttr ($bsNode+"."+$attr) 1;                            // Activate every BlendShape
+        }
+
+        string $parent              = firstParentOf($duplicate); 
+        if($parent != "") parent -w $duplicate;                                             // Unparent Master BlendShape
+
+        if($frame)
+        {
+            float $bBox[]           = `exactWorldBoundingBox $bs`;
+            float $inputBsMaxX      = $bBox[3];
+            float $inputBsMinX      = $bBox[0];
+            float $inputBsSizeX     = ( $inputBsMaxX-($inputBsMinX) );
+            
+            string $frameName       = ($object+"_input");
+            string $inputBsFrame    = createFrameOnObject( $frameName, $bs, 1);
+            unlockAttr($bs, defaultAttrs());
+            parentConstraint -mo $inputBsFrame $bs;
+
+            amOrderObjects({$inputBsFrame}, <<1,0,0>>, <<0.5,0,0>>);
+
+            string $bsInputFrameGrp = parentUnique($inputBsFrame, bsInputFrameGrp() );
+            string $bsSystemGrp = parentUnique($bsInputFrameGrp, bsSystemGrp() );
+        }
+
+        return $duplicate;
+    }
+    else error("Given object ("+$object+") doesn't exist!");   
+}
+
+global proc string[] amBsObjects( string $objects[], string $duplicateNames[], string $mode, int $frame )
+{
+    string $duplicates[];
+    for($i=0;$i<`size $duplicateNames`;$i++)
+    {
+        $object = $objects[$i];
+        $duplicateName = $duplicateNames[$i];
+        $duplicates[`size $duplicates`] = amBsObject( $object, $duplicateName, $mode, $frame );
+    }
+    return $duplicates;
+}
+
+
+
+global proc string amInputBsObject( string $object ){ 
+    string $duplicateName = ($object+"_input_bs");
+    return amBsObject( $object, $duplicateName, "", 0 );
+}
+
+global proc string[] amInputBsObjects( string $objects[] ){ 
+    string $duplicates[];
+    for($object in $objects){
+        string $duplicateName = ($object+"_input_bs");
+        $duplicates[`size $duplicates`] = amBsObject( $object, $duplicateName, "", 0 );
+    }
+    return $duplicates;
+}
+
+global proc string amOutputBsObject( string $object ){ 
+    string $duplicateName = ($object+"_input_bs");
+    return amBsObject( $object, $duplicateName, "out", 0 );
+}
+
+global proc string[] amOutputBsObjects( string $objects[] ){ 
+    string $duplicates[];
+    for($object in $objects){
+        string $duplicateName = ($object+"_input_bs");
+        $duplicates[`size $duplicates`] = amBsObject( $object, $duplicateName, "out", 0 );
+    }
+    return $duplicates;
+}
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amFramedInputBsObject( string $object ){
+    string $duplicateName = ($object+"_input_bs");
+    return amBsObject( $object, $duplicateName, "", 1 );
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amFramedInputBsObjects( string $objects[] ){
+    string $duplicates[];
+    for($object in $objects){
+        string $duplicateName = ($object+"_input_bs");
+        $duplicates[`size $duplicates`] = amBsObject( $object, $duplicateName, "", 1 );
+    }
+    return $duplicates;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+global proc string amFramedOutputBsObject( string $object ){ 
+    string $duplicateName = ($object+"_blended");
+    return amBsObject( $object, $duplicateName, "out", 1 );
+}
+
+global proc string[] amFramedOutputBsObjects( string $objects[] ){ 
+    string $duplicates[];
+    for($object in $objects){
+        string $duplicateName = ($object+"_blended");
+        $duplicates[`size $duplicates`] = amBsObject( $object, $duplicateName, "out", 1 );
+    }
+    return $duplicates;
+}

@@ -1,0 +1,118 @@
+// librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amSkin_lib.mel");
+// scripts
+amSrc(amPath()+"amObjectFromLoops.mel");
+
+global proc equalizeSkin(string $sourceVertex, string $destinationComponentsList)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("$equalizeSkin");
+
+	if($debug) print(amIndent(1)+"$sourceVertex: "+$sourceVertex+"\n");
+
+	string $nameParts[] = stringToStringArray( $sourceVertex, "." );
+	if($debug) amPrint(1, "$nameParts", $nameParts);
+
+	if( `size $nameParts` == 2 )
+	{
+		string $sourceObject = $nameParts[0]; 											// get source object from sourceVertex
+		if($debug) print(amIndent(2)+"$sourceObject: "+$sourceObject+"\n");
+
+		string $sourceSkinCluster = findRelatedSkinCluster($sourceObject);					// get skinCluster node name
+		if($debug) print(amIndent(2)+"$sourceSkinCluster: "+$sourceSkinCluster+"\n");
+
+		// get weights of the source vertex
+		skinPercent -prw 0.01 $sourceSkinCluster $sourceVertex;										// Prune weight first
+
+		string $influences[] 	= `skinPercent -q  -t $sourceSkinCluster $sourceVertex`; 			// query transforms
+		float $weights[] 		= `skinPercent -q  -v $sourceSkinCluster $sourceVertex`;			// query values
+
+		int $influencesAmount = `size $influences`;
+
+		print("\n\n"+amIndent(2)+"$influences ("+$influencesAmount+"):\n");
+
+		for($influence in $influences) setAttr ($influence+".liw")  0;		// unlock all influences
+		
+
+		// get the list of destination vertices from $destinationComponents
+		if($debug) 	evalEcho("select -r "+$destinationComponentsList);
+		else 		eval 	("select -r "+$destinationComponentsList);
+
+		string $destinationItems[] = `ls -sl`;
+		select -cl;
+
+		
+		
+		string $destinationFoldVertices[] = `polyListComponentConversion -tv $destinationItems`;							// store selection converted to vertices
+		if($debug) amPrint (2,"$destinationFoldVertices", $destinationFoldVertices);
+
+		print(amIndent(2)+"Detecting geometries from $destinationFoldVertices...\n");
+		string $geometries[] = amObjectFromLoops($destinationFoldVertices);						// getting geometries
+    	if(`size $geometries`>1) warning("more than one geometry detected");					// warning if more than one geometry has been found
+    	if($debug) amPrint (2,"$geometries", $geometries);										// printing geometries
+
+		string $destinationVertices[] = `ls -fl -sn $destinationFoldVertices`;
+		if($debug) amPrint (1,"$destinationVertices", $destinationVertices);
+
+		for($vertex in $destinationVertices)
+		{
+			if(`objExists $vertex`)
+			{
+				if($vertex != $sourceVertex)
+				{
+					string $nameParts[] = stringToStringArray( $vertex, "." );
+					if($debug) amPrint(3, "$nameParts", $nameParts);
+
+					if( `size $nameParts` == 2 )
+					{
+						string $destinationObject = $nameParts[0]; 											// get source object from sourceVertex
+						if($debug) print(amIndent(2)+"$destinationObject: "+$destinationObject+"\n");
+
+						string $destinationSkinCluster = findRelatedSkinCluster($destinationObject);					// get skinCluster node name
+						if($debug) print(amIndent(2)+"$destinationSkinCluster: "+$destinationSkinCluster+"\n");
+
+						amAddMissingInfluenceToSkinnedObject($influences, {$destinationObject});
+
+						for($i=0; $i<$influencesAmount; $i++)
+						{
+							string $padding 	= amPadding($influence, $influences);				// get padding if necessary
+							string $influence 	= $influences[$i];
+							float $weight 		= $weights[$i];
+							print(amIndent(3)+$padding+$i+" "+$influence+" "+$weight+"\n");
+							if($weight != 0)
+
+							print(amIndent(4)+"Setting $weight ("+$weight+") for $influence ("+$influence+") on $vertex ("+$vertex+"), deformed by $destinationSkinCluster ("+$destinationSkinCluster+")\n");
+
+							setAttr ($influence+".liw")  0;		// unlock influence
+							//skinPercent -nrm 0 -tv $influence $weight $destinationSkinCluster $vertex;	// TOO SLOW
+							int $influenceIndex = stringArrayFind($influence, 0, $influences);
+							setAttr ($destinationSkinCluster+".weightList["+$i+"].weights["+$influenceIndex+"]") $weight;
+
+							
+							float $checkWeights[] 		= `skinPercent -q  -v $destinationSkinCluster $vertex`;			// query values
+
+							if($checkWeights[$i] == $weight)
+							{
+								string $checkInfluences[] 	= `skinPercent -q  -t $destinationSkinCluster $vertex`;			// query influences
+								if($checkInfluences[$i] == $influence)
+								{
+								  	//setAttr ($influence+".liw")  1;		// lock influence
+								}
+								else error("Wrong influence matching: $checkInfluences[$i] ("+$checkInfluences[$i]+") is different from $weight ("+$weight+")");
+							}
+							else warning("Wrong value assigned: "+$checkWeights[$i]);
+						}
+
+					}
+					else error("Unexpected amount of name parts on $destinationVertex");
+				}
+				else warning("$vertex ("+$vertex+") is the same as $sourceVertex ("+$sourceVertex+")... Skipped");
+			}
+			else error("$vertex ("+$vertex+") doesn't exist");
+		}
+	}
+	else error("Unexpected amount of name parts on $sourceVertex");
+
+	if($debug) amPrintEnd("$equalizeSkin");
+}

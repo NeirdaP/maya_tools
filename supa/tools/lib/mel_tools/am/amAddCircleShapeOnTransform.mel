@@ -1,0 +1,60 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amShapes_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+
+// Function that adds a Nurbs circle shape to a given transform
+global proc string amAddCircleShapeOnTransform(string $transform, string $circleName)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amAddCircleShapeOnTransform");
+
+	if(`objExists $transform` == 0) 		error("$transform ("+$transform+") doesn't exist");
+	
+	string $radiusAttr = ($transform+".radius");
+	if(`objExists $radiusAttr` == 0) 		error("$radiusAttr ("+$radiusAttr+") doesn't exist");
+	float $radius = `getAttr $radiusAttr`;
+
+	
+
+	if($debug) print(amIndent(1)+"Creating nurbs circle...\n");
+	string $circleNodes[]   = `circle -nr 1 0 0 -n $circleName`;
+    string $circleTransform = $circleNodes[0];
+    string $circleNode      = $circleNodes[1]; 
+    string $circleShapes[]  = amGetShapes($circleTransform);
+
+    if($debug) print(amIndent(1)+"Parenting circle shape to the transform...\n");
+    parent -s -r $circleShapes $transform;
+
+    select -cl;
+    
+    if( amIsGrp($circleTransform) ) delete $circleTransform;
+    else error("$circleTransform is not an empty transform");
+
+
+    if($debug) print(amIndent(1)+"Adding new attribute to control the circle's radius...\n");
+	string $animRadiusAttrName = "animRadius";                                          // define new attribute name
+    string $fullNameAttr = ($transform+"."+$animRadiusAttrName);
+    string $animRadiusAttr;
+    if(checkCreateAttr($transform, $animRadiusAttrName) )
+    {
+        string $newAttr              = addAtDoubleLimited($transform, $animRadiusAttrName, "", "0.01", "", $radius);                 // adding an attribute that will control both the joint and the anim controller's radius
+        
+        if($newAttr == $fullNameAttr) $animRadiusAttr = $newAttr;
+        else error("Unexpected name for $animRadiusAttr ("+$animRadiusAttr+")");
+    }
+    else
+    {
+        print(amIndent(2)+"Can't create attribute "+$fullNameAttr+"\n");
+        $animRadiusAttr = $fullNameAttr;
+    }
+	if(`objExists $animRadiusAttr` == 0) error("$animRadiusAttr ("+$animRadiusAttr+") doesn't exist");
+
+	string $circleRadiusAttr = ($circleNode+".radius");
+    if($debug) print(amIndent(1)+"Connecting $animRadiusAttr ("+$animRadiusAttr+") into  $circleRadiusAttr ("+$circleRadiusAttr+") ...\n");
+	connectAttr -f $animRadiusAttr $circleRadiusAttr;                                                          // if $referenceGuide has an animRadiusAttr attribute Connect it to new joint's radius
+
+	if($debug) amPrintEnd("amAddCircleShapeOnTransform");
+
+	return $animRadiusAttr;
+}

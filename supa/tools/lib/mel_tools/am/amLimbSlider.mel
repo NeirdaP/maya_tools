@@ -1,0 +1,80 @@
+
+;
+amSrc(amPath()+"librairies/amMath_lib.mel");
+
+global proc amLimbslider(string $controller, string $l1Attr, string $l2Attr, string $sliderAttr, string $jnt1, string $jnt2){
+	string $baseName = "R_arm_";
+	//string $controller = "R_hand_ik_anim";
+	vector $masterAxisVec = getAxis($jnt2);
+	string $masterAxisStr = vectorToString($masterAxisVec);
+
+	// Nodes creation
+	string $squashCnd = `createNode condition -n ($baseName+"ik_Squash_cnd")`;
+	setAttr ($squashCnd+".secondTerm") 1;
+
+	string $squashBlnd = `createNode blendColors -n ($baseName+"ik_Squash_blend")`;
+
+	string $lengthMd = `createNode multiplyDivide -n ($baseName+"length_md")`;
+	setAttr ($lengthMd+".operation") 1;
+	setAttr ($lengthMd+".input2Z") -1;
+
+	string $sliderMd = `createNode multiplyDivide -n ($baseName+"slider_md")`;
+
+	string $minAddMd = `createNode addDoubleLinear -n ($baseName+"ik_minus_add")`;
+	setAttr ($minAddMd+".input1") 1;
+
+
+	string $setRange = `createNode setRange -n ($baseName+"setRange")`;
+	setAttr ($setRange+".maxZ") 2;
+	setAttr ($setRange+".maxX") 2;
+	setAttr ($setRange+".maxY") 2;
+	setAttr ($setRange+".oldMinZ") -1;
+	setAttr ($setRange+".oldMinX") -1;
+	setAttr ($setRange+".oldMinY") -1;
+	setAttr ($setRange+".oldMaxZ") 1;
+	setAttr ($setRange+".oldMaxX") 1;
+	setAttr ($setRange+".oldMaxY") 1;
+
+
+
+	//inner connections
+	connectAttr -f ($minAddMd+".output") ($sliderMd+".input2X");
+	connectAttr -f ($squashBlnd+".outputR") ($lengthMd+".input2X");
+	connectAttr -f ($squashBlnd+".outputR") ($lengthMd+".input2Y");
+
+	connectAttr -f ($squashCnd+".outColorR") ($squashBlnd+".color2R");
+	connectAttr -f  ($lengthMd+".outputZ") ($minAddMd+".input2");
+
+	connectAttr -f ($lengthMd+".outputX") ($sliderMd+".input1X");
+	connectAttr -f ($lengthMd+".outputY") ($sliderMd+".input1Z");
+
+	connectAttr -f ($setRange+".outValueY") ($sliderMd+".input2Z");
+
+
+	//outter connections
+	connectAttr -f ($baseName+"ik_Strch_blend.outputR") ($squashBlnd+".color1R");
+
+	connectAttr -f ($lengthMd+".outputX") ($baseName+"01_ik_massComp_sqRt_md.input1Y");
+
+	connectAttr -f ($baseName+"ik_Strch_md.outputX") ($squashCnd+".colorIfTrueR");
+
+
+	setAttr ($controller+"."+l1Attr) 1;
+	setAttr ($controller+"."+l2Attr) 1;
+
+	// entries Controller > [Slider]
+	
+	connectAttr -f ($controller+"."+l1Attr) ($lengthMd+".input1X");
+	connectAttr -f ($controller+"."+l2Attr) ($lengthMd+".input1Y");
+	connectAttr -f ($controller+"."+sliderAttr) ($lengthMd+".input1Z");
+	connectAttr -f ($controller+"."+sliderAttr) ($setRange+".valueY");
+
+	// Squash limit connections
+	//connectAttr -f ($controller+".Squash") ($squashCnd+".firstTerm");
+	//connectAttr -f ($controller+".Squash_Limit") ($squashBlnd+".blender");
+
+	//outputs [Slider] > Joints
+	connectAttr -f ($sliderMd+".outputX") ($baseName+"01_ik.scaleY");
+	connectAttr -f ($sliderMd+".outputZ") ($baseName+"02_ik.scaleY");
+
+}

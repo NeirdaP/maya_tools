@@ -1,0 +1,103 @@
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"amCreateObject.mel");
+amSrc(amPath()+"amDefaultRad.mel");
+
+global proc amRigAims(string $lAimAnimNulls[], string $rAimAnimNulls[]){
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amRigAims");
+	if($debug) amPrint(1, "$lAimAnimNulls", $lAimAnimNulls);
+	if($debug) amPrint(1, "$rAimAnimNulls", $rAimAnimNulls);
+
+	int $sizeL = `size $lAimAnimNulls`;
+	int $sizeR = `size $rAimAnimNulls`;
+
+	if( $sizeL != $sizeR ) error("The amount of $lAimAnimNulls doesn't match the amount $rAimAnimNulls!");
+
+
+	for($i=0; $i<$sizeL; $i++)
+	{
+		string $lAimAnimNull = $lAimAnimNulls[$i];
+		if(`objExists $lAimAnimNull`){
+			string $rAimAnimNull = $rAimAnimNulls[$i];
+			string $aimAnimNulls[] = {$lAimAnimNull,$rAimAnimNull};
+
+			
+			// Define baseName
+			// get limbType
+			string $limbType;
+			if($limbType =="")
+			{
+				string $parts[] = stringToStringArray($lAimAnimNull, "_");
+				$limbType = $parts[1];
+			}
+			if($debug) print(amIndent(3)+"$limbType: "+ $limbType+"\n");
+
+
+			string $limbNumber;
+			if($limbNumber =="")
+			{
+				string $parts[] = stringToStringArray($limbType, "abcdefghijklmnopqrstuvwxyz");
+				if(`size $parts`>1) $limbNumber = $parts[0];
+			}
+			if($debug) print(amIndent(3)+"$limbNumber: "+ $limbNumber+"\n");
+
+			string $baseName 	= (c()+sep()+$limbType+$limbNumber);												// determine baseName from $limbType and $limbNumber
+			if($debug) print(amIndent(3)+"$baseName: "+ $baseName+"\n");
+
+			// Get Eyes Radius
+			float $eyesRadius;
+			if(`objExists $rAimAnimNull`) 	$eyesRadius =  amDefaultRad( {$lAimAnimNull, $rAimAnimNull} );
+			else   							error("$rAimAnimNull ("+$rAimAnimNull+") doesn't exist");
+			if($eyesRadius < 0.00001)	error("$eyesRadius is lower than 0.00001: \""+$eyesRadius+"\". amRigAim Aborted.");
+			if($debug) 	print(amIndent(3)+"$eyesRadius: "+ $eyesRadius+"\n");					// print $eyesRadius (in debug mode)
+			
+			string $aimsAnim = amCreateObject("googles", <<1,0,0>>, $eyesRadius, ( $baseName+sep()+anim()) );
+			amAddLimbAttrsFromName( $aimsAnim );
+
+			string $aimsAnimNull = amNull($aimsAnim);									// create aim null
+			xform -a -ro 0 -90 0 $aimsAnimNull;
+
+			string $ptConst[] = `pointConstraint $aimAnimNulls $aimsAnimNull`;
+			delete $ptConst;
+			parent $aimAnimNulls $aimsAnim;
+
+
+			string $eyesCrossAttr, $eyesOffsetAttr;
+			if(`objExists $aimsAnim`&&`objExists $aimsAnimNull`)
+			{
+				$eyesCrossAttr  = addAtDoubleLimited($aimsAnim, "eyesCross", "", "", "", 1);					// Add an Eye Cross Attribute to control the Converging/Diverging aiming of each eye
+				$eyesOffsetAttr = addAtBool($aimsAnim, "eyesOffsetDisplay", "", 0);								// Add an eyesOffsetDisplay attribute to turn on (default is off) the visibility of eye position/scale offset anim. This controller does not affect the aim of the eyes
+
+				string $parentList[] = {"world","position", "traj", "root", "spine", "head"};					// define eyes parent List
+				string $defaultParent = "head";																	// define eyes default parent
+				amConstraintSwitch($aimsAnimNull, $aimsAnim, $parentList, $defaultParent, "parent");				// adding parentSwitch to the eyes center controller to define if it follows the head or any other controller
+			}
+			else error("Can't find "+$aimsAnim+" and/or "+$aimsAnimNull+"\n" );
+			
+			string $crossMd = `createNode multiplyDivide -n ($baseName+sep()+"md")`;
+			connectAttr $eyesCrossAttr ($crossMd+".input1X");
+			connectAttr $eyesCrossAttr ($crossMd+".input1Z");
+
+			string $mdInputs[] 	= {".input2X", ".input2Z"};
+			string $mdOutputs[] = {".outputX", ".outputZ"};
+			for($i=0; $i<`size $aimAnimNulls`; $i++)
+			{
+				string $crossSlaveAttr = ($aimAnimNulls[$i]+".translateZ");
+				setAttr ($crossMd+$mdInputs[$i]) `getAttr $crossSlaveAttr`;
+				connectAttr ($crossMd+$mdOutputs[$i]) $crossSlaveAttr;
+			}
+
+			for($aimAnimNull in $aimAnimNulls)
+			{
+				connectAttr $eyesOffsetAttr ($aimAnimNull+".v");
+			}
+			parentUnique($aimsAnimNull, positionAnim());
+		}
+		else error("Object "+$lAimAnimNull+" doesn't exist!");
+	}
+
+
+
+	if($debug) amPrintEnd("amRigAims");
+}

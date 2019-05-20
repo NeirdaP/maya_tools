@@ -1,0 +1,19 @@
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+global proc string amGlobalScaleNull(string $rootJnt)
+{
+	if(`objExists $rootJnt` == 0) error("$rootJnt ("+$rootJnt+") doesn't exist");
+
+	string $globalScaleNullName = globalScaleNull();
+	if(`objExists $globalScaleNullName`) error("$globalScaleNullName ("+$globalScaleNullName+") already exists");
+	string $globalScaleNull = `group -em -n $globalScaleNullName`;
+
+
+	parent -r $globalScaleNull $rootJnt;
+	parentConstraint $rootJnt $globalScaleNull;
+	scaleConstraint  $rootJnt $globalScaleNull;
+
+	parentUnique($globalScaleNull, setupGrp());
+	
+	return ($globalScaleNull+".sy");
+}

@@ -1,0 +1,23 @@
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+
+
+global proc float amBiggestSizeFromObjects(string $objects[])
+{
+	int $debug = 0;//1;
+	if($debug) amPrintTitle("amBiggestSizeFromObjects");
+
+	vector $size = amObjectsBoundingBoxSize( $objects, 1.0);
+	float $sizeX = ($size.x);
+	float $sizeY = ($size.y);
+	float $sizeZ = ($size.z);
+
+	float $biggestSize = 10.0; 															// default size
+	$biggestSize = $sizeX;
+    if( $sizeY > $biggestSize ) $biggestSize = $sizeY;
+    if( $sizeZ > $biggestSize ) $biggestSize = $sizeZ;
+
+    if($debug) print (amIndent(1)+"Detected Size from Selection: "+$biggestSize+"\n");
+
+    if($debug) amPrintEnd("amBiggestSizeFromObjects");
+    return $biggestSize;
+}

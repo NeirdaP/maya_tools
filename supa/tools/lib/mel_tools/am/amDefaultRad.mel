@@ -1,0 +1,34 @@
+amSrc(amPath()+"librairies/amMath_lib.mel");
+
+// Global procedures that defines default radius size for animation controllers based on skeletton joints
+global proc float amDefaultRad(string $objects[])
+{
+	int $debug = amSize_debug();
+	if($debug) amPrintTitle("amDefaultRad");
+
+	float $radius = 0.0;
+	if(`size $objects`<2)
+	{
+		amPrint(2, "$objects", $objects);
+		error ("Not enough objects given. There must be at least 2");
+		return $radius;
+	}
+
+	for($i=0; $i<`size $objects`; $i++)
+	{
+		string $object = $objects[$i];
+		if($debug) print (amIndent(2)+ "checking if $object \""+$object+"\" exists...\n");
+		if(`objExists $object` == 0 )  error( "Given object \""+$object+"\" doesn't exist");
+	}
+	if($debug) amPrint(1, "$objects", $objects);
+
+	
+
+	if(`objExists $objects[0]`&&`objExists $objects[1]`)
+	{
+		$radius = dist(`xform -q -ws -t $objects[0]`,`xform -q -ws -t $objects[1]`);   // calculating distance between first and second joints positions
+	}
+
+	if($debug) amPrintEnd("amDefaultRad");
+	return $radius;
+}

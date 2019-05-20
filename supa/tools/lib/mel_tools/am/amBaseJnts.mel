@@ -1,0 +1,189 @@
+// Librairies
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amScriptJobs_lib.mel");
+amSrc(amPath()+"librairies/amShapes_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+// Scripts
+amSrc(amPath()+"amObjectCleanOrient.mel");
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int amCheckItemScale(string $item)
+{
+	int $debug = amDebug();
+
+	// check $item's World Scale 
+	float $baseRootJntWorldScale[]	 	= `xform -q -ws -s $item`;
+	if($debug) amPrintFloatArray(1, "$baseRootJntWorldScale", $baseRootJntWorldScale);
+
+	float $baseRootJntRelativeScale[]	= `xform -q -r 	-s $item`;
+	if($debug) amPrintFloatArray(1, "$baseRootJntRelativeScale", $baseRootJntRelativeScale);
+
+
+	string $axes[] = amAxes();
+	int $differentScale = 0;
+	for($i=0 ; $i<`size $baseRootJntWorldScale`; $i++)
+	{
+		string $axis 			= $axes[$i];
+		string $worldScale 		= $baseRootJntWorldScale[$i];
+		string $relativeScale 	= $baseRootJntRelativeScale[$i];
+
+		if(equalFloats( $worldScale, $relativeScale, 0.0001) == 0 )
+		{
+			print (amIndent(3)+$axis+": (world) "+$worldScale+"    !=    "+$relativeScale+" (relative)\n");
+			$differentScale++;
+		}
+	}
+	if( $differentScale ) warning("$item ("+$item+")'s World Scale ("+floatArrayAsList($baseRootJntWorldScale)+") is different from it's Local Scale ("+floatArrayAsList($baseRootJntRelativeScale)+")");
+
+	return $differentScale;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amRemoveConstraints(string $item)
+{
+	int $debug = amDebug();
+
+	if($debug) print(amIndent(2)+"Deleting Constraints...\n");
+									
+	if($debug) print(amIndent(3)+"Deleting Constraints from $item ("+$item+")...\n");
+	select -r $item;
+
+	string $pointConst = `pointConstraint -q -n $item`;			// list pointConstraints
+	if(`objExists $pointConst`) delete $pointConst;				// delete pointConstraints
+
+	string $aimConst = `aimConstraint -q -n $item`;				// list aimConstraints
+	if(`objExists $aimConst`) delete $aimConst;					// delete aimConstraints
+
+	string $orientConst = `orientConstraint -q -n $item`;		// list orientConstraints
+	if(`objExists $orientConst`) delete $orientConst;			// delete aimConstraints
+
+	string $parentConst = `parentConstraint -q -n $item`;		// list orientConstraints
+	if(`objExists $parentConst`) delete $parentConst;			// delete aimConstraints
+
+	if($debug) print(amIndent(2)+"Constraints Deleted\n\n");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amRemoveShapes(string $item)
+{
+	string $shapes[] = amGetShapes($item);
+	if(`objExists $shapes[0]`) delete $shapes;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amRemoveConnections(string $item)
+{
+	int $debug = amDebug();
+
+	// Break $templateJntGrp's connections
+	string $attrs[] = {"t","r","s"};
+	string $axes[] = amAxes();
+	for($attr in $attrs)
+	{
+		for($axis in $axes)
+		{
+			string $fullNameAttr = ($item+"."+$attr+$axis);
+			if($debug) print(amIndent(3)+"Breaking $fullNameAttr ( "+$fullNameAttr+" )'s connections...");
+			amBreakConnection($fullNameAttr);
+		}
+	}
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amFreezeTransforms(string $item, int $translates, int $rotates, int $scales)
+{
+	int $debug = amDebug();
+
+	if($debug) print(amIndent(3)+"Freezing $item ("+$item+")'s Transforms...\n");
+	makeIdentity -apply true -t $translates -r $rotates -s $scales -n 0 $item;		// freeze transforms 
+
+	if(amCheckItemScale($item)) error("Error on $item ("+$item+")");			// check $item Scale
+
+	if($debug) print(amIndent(2)+"Rotations Frozen\n\n");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// procedure that removes point and aim constraints from given $baseRootJnt's hierarchy (no constraints or connexions on them, and frozen rotations)
+// Also check the orientation of a few important joints we could want to be snapped on world axes like Root, Spine 3, neck and head
+global proc string[] amBaseJnts(string $baseRootJnt)
+{
+	int $debug = amDebug();
+
+	if(`objExists $baseRootJnt` == 0 ) error("$baseRootJnt ("+$baseRootJnt+") doesn't exist");
+
+	string $templateJntGrp	=	templateJntGrp();							// get templateJntGrp name convention
+	string $defaultJntGrp	=	"new_guidedJnt_grp";
+
+	if(`objExists $templateJntGrp` == 0) warning("$templateJntGrp ("+$templateJntGrp+") doesn't exist");
+	if(`objExists $defaultJntGrp` == 0) warning("$defaultJntGrp ("+$defaultJntGrp+") doesn't exist");
+
+	if((`objExists $templateJntGrp` == 0) && (`objExists $defaultJntGrp` == 0)) amError("No $templateJntGrp ("+$templateJntGrp+") or $defaultJntGrp ("+$defaultJntGrp+") could be found!");
+	if( (`objExists $templateJntGrp`==0) && (`objExists $defaultJntGrp`) ) $templateJntGrp = $defaultJntGrp;
+
+	string $baseRootJntParent = amGetParent($baseRootJnt);
+	if($baseRootJntParent != $templateJntGrp ) warning("$baseRootJntParent ("+$baseRootJntParent+") should be a child of $templateJntGrp ("+$templateJntGrp+")");
+
+	//select -r -hi $baseRootJnt;											// select $baseRootJnt hierarchy
+	select -r -hi $templateJntGrp;											// select $templateJntGrp's hierarchy
+	string $hierarchy[] = `ls -sl`;											// get all $baseRootJnt's hierarchy
+	string $baseJnts[]  = `ls -type "joint" $hierarchy`;					// get all baseJnts from $baseRootJnt's hierarchy
+	if($debug) amPrint(1, "$baseJnts", $baseJnts);
+
+	string $templateJntGrpHierarchy[] = stringArrayCatenate({$templateJntGrp}, $baseJnts);
+	if($debug) amPrint(1, "$templateJntGrpHierarchy", $templateJntGrpHierarchy);
+
+	//string $extraJnts[] = `ls -type -sn ("*jnt")`;
+	//$baseJnts = stringArrayCatenate( $extraJnts, $baseJnts );
+
+	int $checkOrient 		= 0;											// Unstable (fatal errors in Maya...)
+
+	int $removeConstraints 	= 1;
+	int $removeShapes 		= 1;
+	int $removeConnections 	= 1;
+
+	int $freezeRotations 	= 1;
+	int $killScriptJobs 	= 1;
+
+	if($checkOrient) amCheckJointsOrient($templateJntGrpHierarchy);						// check joints orientations (unstable - WIP)
+
+	for($jnt in $templateJntGrpHierarchy)		// for each joint in the hierarchy
+	{
+		if($removeConstraints) 	amRemoveConstraints($jnt); 	// Remove contraints
+		if($removeShapes) 		amRemoveShapes($jnt);		// Remove Shapes
+	}
+
+	// Then
+	for($jnt in $templateJntGrpHierarchy)		// for each joint in the hierarchy
+	{
+		if($removeConnections)	amRemoveConnections($jnt);
+		if($freezeRotations) 	amFreezeTransforms($jnt, 0, 1, 1); 	// Freeze rotations
+	}
+
+	
+	
+
+	if($killScriptJobs)
+	{
+		if($debug) print(amIndent(2)+"Killing All ScriptJobs...\n");
+		amScriptJobKillAll();											// WIP - maybe better only to kill Jobs that concerns $baseJnts!
+		if($debug) print(amIndent(2)+"Killed\n\n");
+	}
+
+	return $baseJnts;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

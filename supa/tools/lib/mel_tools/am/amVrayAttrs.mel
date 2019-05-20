@@ -1,0 +1,22 @@
+// librairies
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+// Scripts
+amSrc(amPath()+"amGetAssetName.mel");
+
+
+global proc amVrayAttrs()
+{
+    if(`objExists (mshGrp())`)      addAtString( (mshGrp()),        (vrayAttr()), (amGetAssetName()+"=sel") );
+    else                            warning("mshGrp "+mshGrp()+" doesn't exist");
+
+    if(`objExists (clothMshGrp())`) addAtString( (clothMshGrp()),   (vrayAttr()), (clothMshGrp()+"=sel") );
+    else                            warning("clothMshGrp "+clothMshGrp()+" doesn't exist");
+
+    if(`objExists (hairGeoGrp())`)  addAtString( (hairGeoGrp()),    (vrayAttr()), (hairGeoGrp()+"=sel") );
+    else                            warning("hairGeoGrp "+hairGeoGrp()+" doesn't exist");
+    /*
+    if(`objExists (hairMshGrp())`)  addAtString( (hairMshGrp()),    (vrayAttr()), (hairMshGrp()) );
+    else                            warning("hairMshGrp "+hairMshGrp()+" doesn't exist");
+    */
+}

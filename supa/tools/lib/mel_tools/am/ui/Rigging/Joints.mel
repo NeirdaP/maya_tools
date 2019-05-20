@@ -1,0 +1,211 @@
+// amJoints_UI.mel
+// version: 01/10/2013
+//----------------------------------------------------------------------------
+// displayBox.mel - MEL Script
+//----------------------------------------------------------------------------
+//
+// DESCRIPTION:	Assign a color to the selected objet's shape node or allow to disable the drawing override for several nodes at the same time
+//
+// AUTHORS:
+//	Simon REYNAUD - reynaud.sim@gmail.com
+//
+//----------------------------------------------------------------------------
+
+// external scripts and librairies
+// Librairies
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amUi_lib.mel");
+amSrc(amPath()+"librairies/amSkin_lib.mel");
+amSrc(amPath()+"librairies/amString_lib.mel");
+// Scripts
+amSrc(amPath()+"amJointsFromLoops.mel");
+amSrc(amPath()+"amJointsAlongCurve.mel");
+
+
+global proc amRigLoopsOptionsFromCheckBoxes( string $loops[], string $ups[],  	string $autoRigFkBox, string $amRibbonCheckBoxGrp, string $autoSkinBox, string $autoRigIkBox, string $autoHideBox)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amRigLoopsOptionsFromCheckBoxes");
+
+	if(`checkBox -exists $autoRigFkBox` 	== 0 ) 			error("Given checkBox $autoRigFkBox ("			+$autoRigFkBox+			") doesn't exist");
+	if(`checkBoxGrp -exists $amRibbonCheckBoxGrp` == 0 ) 	error("Given checkBox $amRibbonCheckBoxGrp ("	+$amRibbonCheckBoxGrp+	") doesn't exist");
+	if(`checkBox -exists $autoSkinBox` 		== 0 ) 			error("Given checkBox $autoSkinBox ("			+$autoSkinBox+			") doesn't exist");
+	if(`checkBox -exists $autoRigIkBox` 	== 0 ) 			error("Given checkBox $autoRigIkBox ("			+$autoRigIkBox+			") doesn't exist");
+	if(`checkBox -exists $autoHideBox` 		== 0 ) 			error("Given checkBox $autoHideBox ("			+$autoHideBox+			") doesn't exist");
+
+	int $autoRigFk 			= `checkBox -q -v $autoRigFkBox`;
+
+	int $addRibbon 			= `checkBoxGrp -q -v1 $amRibbonCheckBoxGrp`;
+	int $ribbonSingle		= `checkBoxGrp -q -v2 $amRibbonCheckBoxGrp`;
+	int $ribbonAttachedMid	= `checkBoxGrp -q -v3 $amRibbonCheckBoxGrp`;
+	int $autoRigRibbon[] 	= { $addRibbon, $ribbonSingle, $ribbonAttachedMid};
+
+	int $autoSkin 			= `checkBox -q -v $autoSkinBox`;
+	int $autoRigIk 			= `checkBox -q -v $autoRigIkBox`;
+	int $autoHide 			= `checkBox -q -v $autoHideBox`;
+	 
+	
+
+	amSrc(amPath()+"amRigLoops.mel");
+	amRigLoops( $loops, $ups, $autoRigFk, $autoRigRibbon, $autoSkin, $autoRigIk, $autoHide);
+
+	if($debug) amPrintEnd("amRigLoopsOptionsFromCheckBoxes");
+}
+
+global string $gAmJoints_UI;
+if(`window -exists $gAmJoints_UI`) deleteUI $gAmJoints_UI;
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Window Definition
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+string $version     =   "version: 05/05/2015";
+string $function    =   "amJoints";
+string $windowName  = 	($function+"_UI");
+string $borderStyle = 	borderStyle();
+string $frameStyle 	= 	frameStyle();
+
+
+vector $greenVec    = amMenuColor( "green" );
+vector $yellowVec   = amMenuColor( "yellow" );
+vector $orangeVec   = amMenuColor( "orange" );
+vector $blueVec     = amMenuColor( "blue" );
+vector $greyVec     = amMenuColor( "lightGrey" );
+
+
+string $loops[], $ups[], $loopsBuffer[], $upsBuffer[], $curve, $jointsAmount, $jointsAlongCurvesGrp;
+int $defaultV1, $single, $attachedMid;
+clear $loops;
+clear $ups;
+
+int $loopsIdx		= `size $loops`;
+int $loopsBufferIdx	= `size $loopsBuffer`;
+int $upsIdx			= `size $ups`;
+int $upsBufferIdx	= `size $upsBuffer`;
+
+int $enableBuffer;
+
+int $debug = 0;
+string $storeLoopsBufferCmd		= ("clear $loopsBuffer;		$loopsBuffer = $loops;	$loopsBufferIdx = $loopsIdx;  $enableBuffer = 1; button -e -en $enableBuffer $bufferButton;");
+string $restoreLoopsBufferCmd	= ("clear $loops;			$loops = $loopsBuffer;	$loopsIdx = $loopsBufferIdx; setTextField( $loopsIdx, $loopsField );");
+string $resetLoopsBufferCmd		= ("clear $loopsBuffer;		$loopsBufferIdx = 0;");
+string $resetLoopsCmd			= ("clear $loops;			$loopsIdx = 0;			resetTextField( $loopsField );");
+
+string $storeUpsBufferCmd		= ("clear $upsBuffer;		$upsBuffer = $ups;		$upsBufferIdx = $upsIdx;");
+string $restoreUpsBufferCmd		= ("clear $ups; 			$ups = $upsBuffer;		$upsIdx = $upsBufferIdx; setTextField( $upsIdx, $upsField );");
+string $resetUpsBufferCmd		= ("clear $upsBuffer;		$upsBufferIdx = 0;");
+string $resetUpsCmd				= ("clear $ups; 			$upsIdx = 0;			resetTextField( $upsField );");
+if ($debug)
+{
+	$storeLoopsBufferCmd		= ("print \"\\nStoring LoopsBuffer\";"+$storeLoopsBufferCmd);
+	$restoreLoopsBufferCmd		= ("print \"\\nRestoring LoopsBuffer\";"+$restoreLoopsBufferCmd);
+	$resetLoopsBufferCmd		= ("print \"\\nResetting LoopsBuffer\";"+$resetLoopsBufferCmd);
+	$resetLoopsCmd				= ("print \"\\nReseting Loops\";"+$resetLoopsCmd);
+
+	$storeUpsBufferCmd			= ("print \"\\nStoring UpsBuffer\";"+$storeUpsBufferCmd);
+	$restoreUpsBufferCmd		= ("print \"\\nRestoring UpsBuffer\";"+$restoreUpsBufferCmd);
+	$resetUpsBufferCmd			= ("print \"\\nResetting UpsBuffer\";"+$resetUpsBufferCmd);
+	$resetUpsCmd				= ("print \"\\nReseting Ups\";"+$resetUpsCmd);
+}
+
+
+
+string $resetCmd		= ($storeLoopsBufferCmd+$resetLoopsCmd+$storeUpsBufferCmd+$resetUpsCmd+"  print (\"\\n$loopsBufferIdx: \"+$loopsBufferIdx+\"  ||  $upsBufferIdx: \"+$upsBufferIdx);     print (\"\\n$loopsIdx: \"+$loopsIdx+\"  ||  $upsIdx: \"+$upsIdx); $enableBuffer = bufferState($loopsBufferIdx, $upsBufferIdx); button -e -en $enableBuffer $bufferButton;");
+string $callBufferCmd	= ($restoreLoopsBufferCmd+$resetLoopsBufferCmd+$restoreUpsBufferCmd+$resetUpsBufferCmd+" print (\"\\n$loopsBufferIdx: \"+$loopsBufferIdx+\"  ||  $upsBufferIdx: \"+$upsBufferIdx); print (\"\\n$loopsIdx: \"+$loopsIdx+\"  ||  $upsIdx: \"+$upsIdx); $enableBuffer = bufferState($loopsBufferIdx, $upsBufferIdx); button -e -en $enableBuffer $bufferButton;");
+
+
+$gAmJoints_UI 	= `window  -rtf true -s false -mnb 0 -mxb 0 $windowName`;
+	columnLayout -adj true;
+		frameLayout -l "Create Joints"	-cll 1 -cl 1 -ec	("resizeCmd($gAmJoints_UI);")	-cc ("resizeCmd($gAmJoints_UI);");
+			columnLayout -adj true;
+
+
+				frameLayout -l "Create Single Joint"	-cll 1 -cl 1 -ec  ("resizeCmd($gAmJoints_UI);") -cc ("resizeCmd($gAmJoints_UI);");
+					columnLayout -adj true;
+						button -label "Create a joint at selection's center"						-bgc 0.55	1	0.48	-command ( "amSrc(amPath()+\"amPlacedJoint.mel\"); amPlacedJoint(`ls -sl`);" );
+						button -label "Create a joint at selection's center\n & Skin"				-bgc 0.55	1	0.48	-command ( "amSrc(amPath()+\"amPlacedJoint.mel\"); amPlacedAndNamedJointThenSkin(`ls -sl`, \"auto\");" );
+					setParent ..;
+				setParent ..;
+
+
+				frameLayout -l "Create Joint Chains"   -cll 1 -cl 1 -ec  ("resizeCmd($gAmJoints_UI);") -cc ("resizeCmd($gAmJoints_UI);");
+					columnLayout -adj true;
+						frameLayout -l "From Component Loops..."   -cll 1 -cl 1 -ec  ("resizeCmd($gAmJoints_UI);") -cc ("resizeCmd($gAmJoints_UI);");
+							columnLayout -adj true;
+								button -label "Reset" 													-bgc 0.6 	0.6 	0.6 	-command ($resetCmd);
+								string $bufferButton = `button -label "Call Buffer" -en $enableBuffer 	-bgc 0.45 	0.45 	0.45 	-command ($callBufferCmd)`;
+
+								rowColumnLayout -numberOfColumns 4 -cw 1 100 -cw 2 40;
+									string $addLoopButton	= `button -label "Add Loop"					-bgc 0.0 	0.7 	0.0 	-command ("$loops[`size $loops`] = arrayAsList(`ls -fl -os`);$loopsIdx = `size $loops`; textField -edit -text $loopsIdx $loopsField;print (\"\\n$loopsIdx: \"+$loopsIdx)")`; 
+									string $loopsField		= `textField -text $loopsIdx -ed 0`;
+									button -label "re-Select each Loop"									-bgc 1   	1   	0 		-command ("reSelectItems($loops)");
+									button -label "Reset Loops"											-bgc 1   	0   	0 		-command ($storeLoopsBufferCmd+$resetLoopsCmd);
+
+									string $addUpButton		= `button -label "Add Up" 					-bgc 0.9 	0.5 	0.0 	-command ("$ups[`size $ups`] = arrayAsList(`ls -fl -os`);$upsIdx = `size $ups`; textField -edit -text $upsIdx $upsField;print (\"\\n$upsIdx: \"+$upsIdx)")`; 
+									string $upsField		= `textField -text $upsIdx -ed 0`;
+									button -label "re-Select each Up" 									-bgc 1   	1   	0 		-command ("reSelectItems($ups)");
+									button -label "Reset Ups" 											-bgc 1   	0   	0  		-command ($storeUpsBufferCmd+$resetUpsCmd);
+								setParent ..;
+
+								string $autoRigFkBox		= `checkBox -label "Auto RigFk"`;
+								string $amRibbonCheckBoxGrp = amRibbonCheckBoxGrp();
+
+								print(amIndent(8)+"$amRibbonCheckBoxGrp: "+ $amRibbonCheckBoxGrp+"\n");
+
+								string $autoSkinBox			= `checkBox -label "Auto Skin"`;
+								string $autoRigIkBox		= `checkBox -label "Auto RigIk" 	-en 0`;
+								string $autoHideBox			= `checkBox -label "Auto Hide" 		-en 0`;
+
+								button -label "amRigLoops" 								-bgc 0.2	1		0.2		-command ( "amSrc(amPath()+\"amLimbRibbon.mel\"); amRigLoopsOptionsFromCheckBoxes($loops, $ups, $autoRigFkBox, $amRibbonCheckBoxGrp, $autoSkinBox, $autoRigIkBox, $autoHideBox) ;"+$storeLoopsBufferCmd+$resetLoopsCmd+$storeUpsBufferCmd+$resetUpsCmd);
+								button -label "amLimbGuideFromLoops" 					-bgc 0.2	1		0.2		-command ( "amSrc(amPath()+\"amLimbGuideFromLoops.mel\"); amLimbGuideFromLoops($loops, $ups ) ;"+$storeLoopsBufferCmd+$resetLoopsCmd+$storeUpsBufferCmd+$resetUpsCmd);
+
+							setParent ..;
+						setParent ..;
+
+						frameLayout -l "Along NURBs Curve..."	-cll 1 -cl 1 -ec	("resizeCmd($gAmJoints_UI);") -cc ("resizeCmd($gAmJoints_UI);");
+							string $jointsAmountSlider 		= `intSliderGrp -field 1	-label  "Create Joints\n Along Selected Curves"				/*-cw 1 $labelWidth -cw 2 $numberWidth -cw 3 $amountWidth*/		-min 2 -max 10 -fmx 1000 -s 1 -v 1 		-cc ("amSrc(amPath()+\"amJointsAlongCurve.mel\"); $jointsAlongCurvesGrp = amJointsAlongCurves(`ls -sl`, `intSliderGrp -q -v $jointsAmountSlider`);")`;
+						setParent ..;
+					setParent ..;
+				setParent ..;
+			setParent ..;
+		setParent ..;
+
+		
+		frameLayout -l "Re-Orient Joint" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmJoints_UI);") -cc ("resizeCmd($gAmJoints_UI);");
+			columnLayout -adj true;
+				button -label "Joint Orient"											-bgc 0.5	0.5		0.5		-command ( "jOrient(`ls -sl`)" );
+				button -label "Reorient"												-bgc 1		0.54	0		-command ( "amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amReorient(`ls -sl`);" );
+				button -label "FreezeRot"												-bgc 0.55	1		1		-command ( "makeIdentity -apply true -t 0 -r 1 -s 0 -n 0" );
+				button -label "Add Limb Attributes\n From Name"							-bgc 0.9	0.9		0.9		-command ( "amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amAddLimbAttrsFromNames(`ls -sl`)" );
+			setParent ..;
+		setParent ..;
+
+
+		frameLayout -l "Display Joint" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmJoints_UI);") -cc ("resizeCmd($gAmJoints_UI);");
+			columnLayout -adj true;
+				button -label "Display Bone"											-bgc 0		0		0.45	-command ( "amSrc(amPath()+\"librairies/amDisplay_lib.mel\"); jntsDrawBone(`ls -sl`)" );
+				button -label "Display None"											-bgc 0.7	0.7		1		-command ( "amSrc(amPath()+\"librairies/amDisplay_lib.mel\"); jntsDrawNone(`ls -sl`)" );
+				button -label "Show Local Axes"											-bgc 0.9	0.9		0.9		-command ( "amSrc(amPath()+\"librairies/amDisplay_lib.mel\"); showAxes(`ls -sl`)" );
+				button -label "Hide Local Axes"											-bgc 0.2	0.2		0.2		-command ( "amSrc(amPath()+\"librairies/amDisplay_lib.mel\"); hideAxes(`ls -sl`)" );
+			setParent ..;
+		setParent ..;
+
+
+		frameLayout -l "Joints Tools" -lv 1 -borderStyle $borderStyle  -cll 1-cl 1 -ec  ("resizeCmd($gAmJoints_UI);") -cc ("resizeCmd($gAmJoints_UI);");
+			columnLayout -adj true;
+				button -label "Select All Joints"										-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)	-command ( "amSrc(amPath()+\"librairies/amSelect_lib.mel\"); selectJoints()" );
+				button -label "skin proxy for joints"									-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)	-command ( "amSrc(amPath()+\"amSkinProxy.mel\"); amSkinProxy(`ls -sl `)");
+				button -label "amParentChain..."	-ann ("Parent selected objects as a single Chain from tip to root")	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)	-command	( "amSrc(amPath()+\"librairies/amHierarchy_lib.mel\");amParentChain(`ls -sl`)");
+
+			setParent ..;
+		setParent ..;
+		
+	setParent ..;
+showWindow $gAmJoints_UI;
+
+resizeCmd($gAmJoints_UI);

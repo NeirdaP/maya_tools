@@ -1,0 +1,27 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amSelect_lib.mel");
+
+global proc amCleanDeadDrivenKeyCurves(){
+    int $debug = amDebug();
+    if($debug) amPrintTitle("amCleanDeadDrivenKeyCurves");
+    string $drivenKeyCurves[] = amDrivenKeyCrvs();
+    string $deadCurves[];
+    for($curve in $drivenKeyCurves){
+        string $inputAttr = ($curve+".input");
+        string $inputConnections[] = lsAttrConnections( $inputAttr, 1, 0 );
+        if($debug) amPrint(2, "$inputConnections", $inputConnections);
+        if( (`size $inputConnections`)&&(`objExists $inputConnections[0]`) )
+        {
+        	if($debug) print ("\n"+amIndent(2)+"$inputAttr ("+$inputAttr+") had an input connexion: $inputConnection ("+$inputConnections[0]+")");
+        }
+        else
+        {
+        	print ("\n"+amIndent(2)+"$inputAttr ("+$inputAttr+") had no input connexion: $inputConnection");
+        	$deadCurves[`size $deadCurves`] = $curve;
+        }
+    }
+    amPrint(1, "deadCurves", $deadCurves);
+    select -r $deadCurves;
+
+    if($debug) amPrintEnd("amCleanDeadDrivenKeyCurves");
+}

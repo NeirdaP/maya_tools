@@ -1,0 +1,67 @@
+amSrc(amPath()+"amTwistedJointsSet.mel");
+
+
+// function that returns every twisted attritube of given joint
+// a twisted attribute is an attribute which has a value lower than -100 or higher than +100
+global proc string[] amCheckJointTwist(string $joint){
+	int $debug = 0;
+
+	string $attributes[] = {"rx","ry","rz","jox","joy","joz"};
+
+	string $twistedJointsSet = amTwistedJointsSet();
+	string $twistedAttrs[];
+	for($attr in $attributes)
+	{
+		string $fullNameAttr = ($joint+"."+$attr);
+		float $rotValue = `getAttr $fullNameAttr`;
+		if( ($rotValue<-100) || ($rotValue>100) ) 		$twistedAttrs[`size $twistedAttrs`] = $fullNameAttr; 
+	}
+
+	int $twistFound = `size $twistedAttrs`;
+	if($twistFound)
+	{
+		string $plural;
+		if( $twistFound>1 ) $plural = "s";
+
+		if($debug) print($twistFound+" twist"+$plural+" found on $joint ("+$joint+")\n");
+		sets -e -add $twistedJointsSet $joint;													// adding $joint to $twistedJointsSet
+
+		// create a red warning locator to spot twisted joints
+		string $warningLocators[] = `spaceLocator -p 0 0 0 -n ($joint+"_twist_loc")`;
+		string $warningLocator = $warningLocators[0];
+		amSnap($joint, $warningLocator, 1, 1, 0);												// snap flyAnimNull to spineTip's position
+
+		float $radius = (`getAttr ($joint+".radius")`*3);
+		setAttr ($warningLocator+".s") $radius $radius $radius;
+
+		setColors( {$warningLocator}, "red" );
+	}
+	else
+	{
+		if($debug) print("\nNo twist found on $joint ("+$joint+")\n");
+		sets -e -remove twistedJointsSet $joint;
+	}
+	
+	return $twistedAttrs;
+}
+
+// function that returns every twisted attritube of given joints
+// cf amCheckJointTwist
+global proc string[] amCheckJointsTwist(string $joints[]){
+	int $debug = amDebug();
+
+	string $twistedAttrs[];
+	for($joint in $joints){ $twistedAttrs =  stringArrayCatenate(amCheckJointTwist($joint), $twistedAttrs); }
+
+	int $twistFound = `size $twistedAttrs`;
+	if($twistFound)
+	{
+		string $plural;
+		if( $twistFound>1 ) $plural = "s";
+
+		if($debug) amPrint(2, "$twistedAttrs", $twistedAttrs);
+	}
+	else print("\nNo twist found\n");
+
+	return $twistedAttrs;
+}

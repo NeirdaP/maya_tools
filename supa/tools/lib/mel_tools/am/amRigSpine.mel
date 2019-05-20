@@ -1,0 +1,9 @@
+global proc amRigSpine(){
+	int $debug = 1;
+	if($debug) amPrintTitle("amRigSpine");
+
+
+
+
+	if($debug) amPrintEnd("amRigSpine");
+}

@@ -1,0 +1,1218 @@
+{
+	"auto_complete":
+	{
+		"selected_items":
+		[
+			[
+				"pelvis",
+				"pelvis_anim"
+			],
+			[
+				"spin",
+				"spine_first_ribbonJnt"
+			],
+			[
+				"text",
+				"textChanged\tinstance"
+			],
+			[
+				"dest",
+				"dest_item_line\tstatement"
+			],
+			[
+				"source_",
+				"source_max_influences"
+			],
+			[
+				"max",
+				"maximumInfluences"
+			],
+			[
+				"get",
+				"get_selected_items\tfunction"
+			],
+			[
+				"sel",
+				"self\tparam"
+			],
+			[
+				"destination",
+				"destination_skinClusters\tstatement"
+			],
+			[
+				"cop",
+				"_copy_skin_button_pushed"
+			],
+			[
+				"overri",
+				"overriding_file_path"
+			],
+			[
+				"QTab",
+				"QTabBar\tclass"
+			],
+			[
+				"default_file",
+				"default_file_path_line\tstatement"
+			],
+			[
+				"default",
+				"default_file_path"
+			],
+			[
+				"override",
+				"override_file_path_line"
+			],
+			[
+				"get_scene",
+				"get_scene_full_path"
+			],
+			[
+				"full",
+				"full_scene\tparam"
+			],
+			[
+				"select",
+				"select_found_items_button"
+			],
+			[
+				"sele",
+				"select_items\tfunction"
+			],
+			[
+				"item",
+				"item_type"
+			],
+			[
+				"chain",
+				"chain_state"
+			],
+			[
+				"centers",
+				"centers_selection_seq"
+			],
+			[
+				"ups",
+				"ups_selection_seq\tstatement"
+			],
+			[
+				"chec",
+				"CheckState\tclass"
+			],
+			[
+				"center",
+				"centers_selection_seq"
+			],
+			[
+				"state",
+				"chain_state\tstatement"
+			],
+			[
+				"QC",
+				"QCheckBox\tclass"
+			],
+			[
+				"skin_",
+				"skin_duplicates\tstatement"
+			],
+			[
+				"straight_",
+				"straight_duplicates\tstatement"
+			],
+			[
+				"run",
+				"RuntimeError\tclass"
+			],
+			[
+				"up",
+				"up_object"
+			],
+			[
+				"ce",
+				"cell_size"
+			],
+			[
+				"contr",
+				"controllers_groups\tstatement"
+			],
+			[
+				"controllers",
+				"controllers_dict\tparam"
+			],
+			[
+				"world",
+				"worldSpace"
+			],
+			[
+				"wo",
+				"world_mtx\tstatement"
+			],
+			[
+				"box",
+				"box_min\tstatement"
+			],
+			[
+				"output",
+				"output_size_y\tstatement"
+			],
+			[
+				"docka",
+				"dockable_ui\tmodule"
+			],
+			[
+				"unknown",
+				"unknownPlugins"
+			],
+			[
+				"visibili",
+				"visibility_connections"
+			],
+			[
+				"Delta",
+				"DeltaMushTest\tclass"
+			],
+			[
+				"delt",
+				"delta_mush_nodes\tstatement"
+			],
+			[
+				"patch_bs",
+				"patch_arms_blendshape\tfunction"
+			],
+			[
+				"sqn",
+				"sqn_md\tstatement"
+			],
+			[
+				"sq",
+				"sqscl_md\tstatement"
+			],
+			[
+				"sc",
+				"scale_md\tstatement"
+			],
+			[
+				"rot",
+				"rot_md\tstatement"
+			],
+			[
+				"Error",
+				"IndexError"
+			],
+			[
+				"attribute",
+				"attributeType"
+			],
+			[
+				"parent",
+				"item_parent"
+			],
+			[
+				"selected_",
+				"selected_data_file\tstatement"
+			],
+			[
+				"selected",
+				"selected_data_file\tstatement"
+			],
+			[
+				"qta",
+				"QTableWidgetItem"
+			],
+			[
+				"undo",
+				"undoInfo\tfunction"
+			],
+			[
+				"tem",
+				"template_joints\tstatement"
+			],
+			[
+				"min",
+				"negative_min_loc\tstatement"
+			],
+			[
+				"orient",
+				"orient_offset_loc\tstatement"
+			],
+			[
+				"base",
+				"base_name\tstatement"
+			],
+			[
+				"rota",
+				"rotation_axis_str\tstatement"
+			],
+			[
+				"dir_nt",
+				"direction_jnt\tstatement"
+			],
+			[
+				"master_",
+				"rot_master_axis_switch_output_attr"
+			],
+			[
+				"create",
+				"create_switch_attribute"
+			],
+			[
+				"rotatio",
+				"master_rotation_axis"
+			],
+			[
+				"loc",
+				"loc"
+			],
+			[
+				"rotation_factor",
+				"rotation_factor_attr"
+			],
+			[
+				"master_axis",
+				"master_rotation_axis"
+			],
+			[
+				"_",
+				"_init_logger"
+			],
+			[
+				"saved_data",
+				"saved_data_table_widget\tstatement"
+			],
+			[
+				"QS",
+				"QString"
+			],
+			[
+				"saved_data_widgt",
+				"saved_data_filter_widget"
+			],
+			[
+				"globalS",
+				"globalScaleDivideRatio"
+			],
+			[
+				"setMargin",
+				"setContentsMargins\tfunction"
+			],
+			[
+				"autho",
+				"author_info_style"
+			],
+			[
+				"saved_items",
+				"saved_items_info"
+			],
+			[
+				"public",
+				"public_data"
+			],
+			[
+				"sta",
+				"stateChanged\tinstance"
+			],
+			[
+				"add_project",
+				"add_project_button_style"
+			],
+			[
+				"_lim",
+				"_draw_limb_node\tfunction"
+			],
+			[
+				"input",
+				"input_connections"
+			],
+			[
+				"create_char",
+				"create_character_button\tstatement"
+			],
+			[
+				"default_node",
+				"default_node_width"
+			],
+			[
+				"chil",
+				"children_rect\tstatement"
+			],
+			[
+				"node",
+				"node_name\tparam"
+			],
+			[
+				"f",
+				"format\tfunction"
+			],
+			[
+				"cr",
+				"create_node\tfunction"
+			],
+			[
+				"h",
+				"handle_node_created\tfunction"
+			],
+			[
+				"_set",
+				"_set_selected_character\tfunction"
+			],
+			[
+				"non",
+				"none_value\tstatement"
+			],
+			[
+				"QGraphicsR",
+				"QGraphicsRectItem\tclass"
+			],
+			[
+				"setIn",
+				"setCurrentIndex\tfunction"
+			],
+			[
+				"update_character",
+				"update_characters_combo_box\tfunction"
+			],
+			[
+				"time",
+				"time_offset\tparam"
+			],
+			[
+				"update_com",
+				"update_user_combo_box"
+			],
+			[
+				"set",
+				"setCurrentIndex"
+			],
+			[
+				"update",
+				"update_saved_data_required\tstatement"
+			],
+			[
+				"asset_info",
+				"asset_info_widget\tstatement"
+			],
+			[
+				"in",
+				"index"
+			],
+			[
+				"saved_",
+				"saved_data_amount"
+			],
+			[
+				"windo",
+				"windowFlags\tfunction"
+			],
+			[
+				"N",
+				"NameError\tclass"
+			],
+			[
+				"Current",
+				"current_user"
+			],
+			[
+				"filter",
+				"filter_by_user\tparam"
+			],
+			[
+				"filtered",
+				"filtered_anim_data\tstatement"
+			],
+			[
+				"ik",
+				"ikSolver\tfunction"
+			],
+			[
+				"sh",
+				"show"
+			],
+			[
+				"log",
+				"logging_tool\tmodule"
+			],
+			[
+				"filter_by_",
+				"filter_by_user\tstatement"
+			],
+			[
+				"get_selected",
+				"get_selected_time_range_min"
+			],
+			[
+				"filter_by",
+				"filter_by_user\tstatement"
+			],
+			[
+				"set_item",
+				"set_item_space\tfunction"
+			],
+			[
+				"unlock",
+				"unlocked_color\tstatement"
+			],
+			[
+				"get_re",
+				"get_registered_users\tfunction"
+			],
+			[
+				"de",
+				"default_pixmap"
+			],
+			[
+				"current",
+				"current_data_item"
+			],
+			[
+				"admin",
+				"admin_users"
+			],
+			[
+				"and",
+				"and"
+			],
+			[
+				"Ope",
+				"OpenMayaUI\tmodule"
+			],
+			[
+				"w",
+				"wrapInstance\tfunction"
+			],
+			[
+				"asset_name",
+				"asset_name_and_id"
+			],
+			[
+				"setCheck",
+				"setChecked\tfunction"
+			],
+			[
+				"thumbnail",
+				"thumbnail_property\tstatement"
+			],
+			[
+				"anim_file",
+				"anim_file_property\tstatement"
+			],
+			[
+				"confirm",
+				"confirm_dialog\tstatement"
+			],
+			[
+				"export_name",
+				"export_name_line"
+			],
+			[
+				"line",
+				"time_min_line"
+			],
+			[
+				"min_time",
+				"min_time_property"
+			],
+			[
+				"space",
+				"space_combo_box"
+			]
+		]
+	},
+	"buffers":
+	[
+		{
+			"file": "am/amReverseFoot.mel",
+			"settings":
+			{
+				"buffer_size": 36147,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"contents": "Searching 268 files for \"amReverseFoot\" (case sensitive)\n\nE:\\system\\profiles\\simonreynaud.SUPAMONKS\\_scripts\\suparig\\supa_mel\\am\\amIkSwitch.mel:\n   15  amSrc(amPath()+\"amDuplicate.mel\");\n   16  amSrc(amPath()+\"amDisplaySwitch.mel\");\n   17: amSrc(amPath()+\"amReverseFoot.mel\");\n   18  amSrc(amPath()+\"amCreateLine.mel\");\n   19  amSrc(amPath()+\"amCreateObject.mel\");\n   ..\n  532  \t\telse error(\"$fkFootAnim (\"+$fkFootAnim+\") doesn't exist\");\n  533  \n  534: \t\tstring $ikFootAnimNull = amReverseFoot( $footIkJnts, $toesIkJnts, $heelJnt, $rfInJnt, $rfOutJnt, $legIkHandle, $switchAnim, $legIkAnim, $ikDisplayGrp, $fkFootAnim, $footPivot, $minuscule);\n  535  \n  536  \t\tstring $defaultParent = \"root\";\n\nE:\\system\\profiles\\simonreynaud.SUPAMONKS\\_scripts\\suparig\\supa_mel\\am\\amReverseFoot.mel:\n   25  \n   26  // Function that rigs the reverse foot from a set of given joints\n   27: global proc string amReverseFoot(string $footIkJnts[], string $toesIkJnts[], string $heelJnt, string $rfInJnt, string $rfOutJnt, string $legIkHandle, string $switchAnim, string $legIkAnim, string $ikDisplayGrp, string $fkFootAnim, int $footPivot, int $minuscule)\n   28  {\n   29  \tint $debug = 1;//amDebug();\n   30  \t//amDebugPoint(\"check start configuration\");\n   31  \t\n   32: \tif($debug) amPrintTitle(\"amReverseFoot\");\n   33  \tif($debug) print(\"\\n\"+amIndent(1)+\"CheckInputs:\\n\");\n   34  \n   ..\n  856  \tdelete $heelJnt $rfInJnt $rfOutJnt;\n  857  \n  858: \tif($debug) amPrintEnd(\"amReverseFoot\");\n  859  \n  860  \treturn $ikFootAnimNull;\n\n5 matches across 2 files\n\n\nSearching 268 files for \"arrayAsString\" (case sensitive)\n\n0 matches\n\nSearching 268 files for \"asString\" (case sensitive)\n\n0 matches\n\nSearching 268 files for \"After Reorient\" (case sensitive)\n\nE:\\system\\profiles\\simonreynaud.SUPAMONKS\\_scripts\\suparig\\supa_mel\\am\\amReverseFoot.mel:\n  315  \n  316  \n  317: \tif($debug)\tamDebugPoint(\"After Reorient\");\n  318  \n  319  \tselect -cl;\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t// Clear selection\n\n1 match in 1 file\n\n\nSearching 268 files for \"amTeethBend\" (case sensitive)\n\nE:\\system\\profiles\\simonreynaud.SUPAMONKS\\_scripts\\suparig\\supa_mel\\am\\amRigLimbs.mel:\n   18  amSrc(amPath()+\"amHeadOrient.mel\");\n   19  amSrc(amPath()+\"amGetCVs.mel\");\n   20: amSrc(amPath()+\"amTeethBend.mel\");\n   21  \n   22  \n   ..\n  181  \t\t\t\t\tif(`objExists($teethHighMesh)` && $teethHighMesh != \"\")\n  182  \t\t\t\t\t{\n  183: \t\t\t\t\t\tamTeethBend($teethHighJnts, {$teethHighMesh}, 0);\n  184  \t\t\t\t\t}\n  185  \t\t\t\t\t$excludeLimbs[`size $excludeLimbs`] = $shoulderAverageLimbs[0];\n  ...\n  201  \t\t\t\t\tif(`objExists($teethLowMesh)` && $teethLowMesh != \"\")\n  202  \t\t\t\t\t{\n  203: \t\t\t\t\t\tamTeethBend($teethLowJnts, {$teethLowMesh}, 0);\n  204  \t\t\t\t\t}\n  205  \t\t\t\t\t$excludeLimbs[`size $excludeLimbs`] = $shoulderAverageLimbs[0];\n\nE:\\system\\profiles\\simonreynaud.SUPAMONKS\\_scripts\\suparig\\supa_mel\\am\\amTeethBend.mel:\n   10  \n   11  \n   12: global proc amTeethBend(string $teethJnts[], string $meshes[], int $userDefinedName){\n   13  \t// Function that Rigs Teeth using given joints and objects\n   14  \t\n   15  \tint $debug = amDebug();\n   16: \tif($debug) amPrintTitle(\"amTeethBend\");\n   17  \n   18  \tif($debug) amPrint(1, \"$teethJnts\", $teethJnts);\n   ..\n  179  \telse error( \"$teethJnts don't exist\");\n  180  \n  181: \tif($debug) amPrintEnd(\"amTeethBend\");\n  182  }\n\nE:\\system\\profiles\\simonreynaud.SUPAMONKS\\_scripts\\suparig\\supa_mel\\am\\ui\\Rigging\\Rigging_Tools.mel:\n  186  \t\t\t\t\t\tstring $teethMeshesField\t=\t`textFieldButtonGrp\t-label \"Meshes\" -text \"\"\t-ed 0 -buttonLabel \"<-\"\t-bc (\"$meshes = amUiLoadMeshes( $teethMeshesField );\")`;\n  187  \t\t\t\t\t\tstring $teethJointsField\t=\t`textFieldButtonGrp\t-label \"Joints\" -text \"\"\t-ed 0 -buttonLabel \"<-\"\t-bc (\"$joints = amUiLoadJoints( $teethJointsField );\")`;\n  188: \t\t\t\t\t\tbutton  -label \"amTeethBend\"\t-bgc\t($orangeVec.r)\t($orangeVec.g)\t($orangeVec.b)\t-command\t(\"amSrc(amPath()+\\\"amTeethBend.mel\\\"); amTeethBend($joints, $meshes, 1);\");\n  189  \t\t\t\t\tsetParent ..;\n  190  \t\t\t\tsetParent ..;\n\n9 matches across 3 files\n",
+			"settings":
+			{
+				"buffer_size": 3952,
+				"line_ending": "Windows",
+				"name": "Find Results",
+				"scratch": true
+			}
+		},
+		{
+			"file": "am/ui/Rigging/Rigging_Tools.mel",
+			"settings":
+			{
+				"buffer_size": 18771,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "am/amTeethBend.mel",
+			"settings":
+			{
+				"buffer_size": 6815,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "am/amIkSwitch.mel",
+			"settings":
+			{
+				"buffer_size": 27798,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "am/amSwitch.mel",
+			"settings":
+			{
+				"buffer_size": 4068,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		}
+	],
+	"build_system": "",
+	"build_system_choices":
+	[
+	],
+	"build_varint": "",
+	"command_palette":
+	{
+		"height": 137.0,
+		"last_filter": "install",
+		"selected_items":
+		[
+			[
+				"install",
+				"Package Control: Install Package"
+			],
+			[
+				"Package Control: ",
+				"Package Control: Install Package"
+			]
+		],
+		"width": 412.0
+	},
+	"console":
+	{
+		"height": 126.0,
+		"history":
+		[
+			"import urllib.request,os,hashlib; h = '2915d1851351e5ee549c20394736b442' + '8bc59f460fa1548d1514676163dafc88'; pf = 'Package Control.sublime-package'; ipp = sublime.installed_packages_path(); urllib.request.install_opener( urllib.request.build_opener( urllib.request.ProxyHandler()) ); by = urllib.request.urlopen( 'http://packagecontrol.io/' + pf.replace(' ', '%20')).read(); dh = hashlib.sha256(by).hexdigest(); print('Error validating download (got %s instead of %s), please try manual install' % (dh, h)) if dh != h else open(os.path.join( ipp, pf), 'wb' ).write(by)"
+		]
+	},
+	"distraction_free":
+	{
+		"menu_visible": true,
+		"show_minimap": false,
+		"show_open_files": false,
+		"show_tabs": false,
+		"side_bar_visible": false,
+		"status_bar_visible": false
+	},
+	"expanded_folders":
+	[
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/librairies",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/ui",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/ui/Rigging"
+	],
+	"file_history":
+	[
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amConstraintSwitch.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amDuplicate.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amBaseJnts.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amRigLimbs.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/autoMonk2.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amMirror.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amStoreGuideUpPosition.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amRibbon.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/librairies/amAttr_lib.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amNurbsEye.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/ui/Rigging/Attributes.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amIkSwitch.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amReverseFoot.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amRig.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/librairies/amName_lib.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/ui/Rigging/Rigging_Tools.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/external/duplicateBlends.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/external/abSymMesh.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/ui/Rigging/AutoMonk.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amRigLeg.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amRigArm.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amCreatePosition.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/create_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/selection.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/automonk/ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amSkinObject.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/shapes.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/librairies/amSkin_lib.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/script_curve.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/skin_tools.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/shapes_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/skin.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/skin_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/create_placed_item.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/facial_tools.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/file_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/blendshapes.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/projects/oasis/oasis_hook_001.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/references.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/blendshapes_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/add_grouped_blendshapes.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/extract_blendshapes.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/attributes.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/remote_blendshapes.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/picker/ctrl_tools.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/switch_kinematics.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/mel_automonk/character_sets.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/create_items.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/librairies/amSelect_lib.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/scene.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/clean_scene.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/pipe/tools.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/facial_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/ui_bank/bodyTemplateEditTab.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/average_lib.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/caterpillar.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/mel_automonk/automonk_tools.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amScriptCurve.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python.sublime-project",
+		"/L/SCRIPTBANK/Maya/SetupLIB/Simonk/__init__.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/projects/entomon/entomon_hook_001.py",
+		"/L/SCRIPTBANK/Maya/SetupLIB/PEL/entomon/update_face_atlas_infos.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/average_system.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/deformers.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/blendshape_tools.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amGetCVs.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amSelectCVs.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/xforms.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/menu_content/Scene/Scene.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/menu_content/File/File.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/scene_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/amReplaceShape.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/picker/control_center.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/qt/qt_tools.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/external/yzWeightSave_lib.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/projects/entomon/setup_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/files.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/external/yzWeightSaveUI.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/librairies/amShapes_lib.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/menu_content/Rigging/BlendShapes.py",
+		"/P/KABARET_PROJECTS/LesMetiers/AWAY/_SCRIPT/_MAYA/setupAuto/LesMetiersSetup.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/supa_anim_bank/export_widget.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/qt/dialogs.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/dialogs.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/menu_content/Rigging/Skin.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/qt/__init__.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/picker/picker_graph.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/picker/grid_tools.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/ressources.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/math/supa_math.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/selection_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/automonk/control_center.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/automonk/picker.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/supa_anim_bank/ui.py",
+		"/P/KABARET_PROJECTS/YONA/WORK/banks/Bank/CHARS/Indian_Beginning/setup/Indian_Beginning_setup.ma",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/icons.qrc",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/create.py",
+		"/L/SCRIPTBANK/Maya/SetupLIB/Simonk/supa_python/projects/entomon/entomon_hook_001.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/pipe/generic_hook_001.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/projects/veggi/hook.py",
+		"/T/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/SETUP/amMenuButton.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/supa_menu.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/__init__.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/__init__.py",
+		"/L/SCRIPTBANK/Maya/SetupLIB/Simonk/supa_python/__init__.py",
+		"/L/SCRIPTBANK/Maya/SetupLIB/Simonk/supa_python/menu/__init__.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/menu_content/Rigging/facial_call.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/menu_content/Debug/sys_path_call.py",
+		"/M/KABARET_PROJECTS/MINUS/SYSTEM/TOOLS/SETUP/SCRIPTS/python/supa_python/supa_anim_bank/export_widget.py",
+		"/M/KABARET_PROJECTS/MINUS/SYSTEM/TOOLS/SETUP/SCRIPTS/python/supa_python/supa_maya/edges_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/edges_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/projects/minuscule2/ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/qt/base_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/qt/tools.py",
+		"/M/KABARET_PROJECTS/MINUS/SYSTEM/TOOLS/SETUP/SCRIPTS/python/supa_python/supa_anim_bank/ui.py",
+		"/M/KABARET_PROJECTS/MINUS/AWAY/_SCRIPT/_MAYA/ANIM/minus_animSceneForRender_call.py",
+		"/M/KABARET_PROJECTS/MINUS/SYSTEM/TOOLS/SETUP/SCRIPTS/python/utilities_lib/commands_utilities/minus_commands/minus_animSceneForRender_dialog.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/minuscule2_utilities_package/commands_utilities_package/minus_commands_package/minus_animSceneForRender_dialog_module.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/minuscule2_utilities_package/commands_utilities_package/minus_commands_package/minus_bindPose_preroll_module.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/menu_content/File/file_call.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/rigging/rig_ik_chain.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/maya/get_type_objects.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/reset_attributes_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/ui/rig_ik_chain_ui.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/am/external/craIcons.mel",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/menu_content/Selection/selection_call.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/menu/menu_content/Rigging/create_call.py",
+		"/E/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_python/projects/veggi/patch_veggi.py"
+	],
+	"find":
+	{
+		"height": 39.0
+	},
+	"find_in_files":
+	{
+		"height": 104.0,
+		"where_history":
+		[
+			"E:\\system\\profiles\\simonreynaud.SUPAMONKS\\_scripts\\suparig\\supa_mel\\am"
+		]
+	},
+	"find_state":
+	{
+		"case_sensitive": true,
+		"find_history":
+		[
+			"amTeethBend",
+			"debug = 1",
+			"After Reorient",
+			"asString",
+			"arrayAsString",
+			"footIkJnts",
+			"amReverseFoot",
+			"error",
+			"amConfirm",
+			"$debug = 1",
+			"amMasterItemsFromMasters",
+			"amStoreGuidesUpPosition",
+			"amStoreGuideUpPosition",
+			"upPos",
+			"Pos",
+			"upPos",
+			"amBaseJnts",
+			"amFreezeTransforms",
+			"channelBox",
+			"No $master_item(s) could be found for $master(s)",
+			"$debug =",
+			"lastAvgNulls",
+			"$lastAvgNulls",
+			"lastAvgNulls",
+			"lastConstraintHolder",
+			"User Choice:",
+			"lastAvgNulls",
+			"mshGrp",
+			"Vray",
+			"addVray",
+			"pelvis",
+			"outputHolders",
+			"Spine",
+			"spine",
+			"addAttrCmd",
+			"addAtt",
+			"amAddAttr",
+			"addAttr",
+			"ikAnimJntNull",
+			"$handIkAnim:",
+			"amCheckItems",
+			"amCheckItem",
+			"doesn't exist\"",
+			"amWarning",
+			"handIkAnim",
+			"scale",
+			"ikAnimJntNull",
+			"ikAnim",
+			"ik_anim",
+			"hand",
+			"currentProject",
+			"minusculeDialog",
+			"Do you want to Add a ",
+			"Do you want to add a ",
+			"minuscule",
+			"\"minuscule\"",
+			"globalScaleMinus",
+			"project",
+			"currentProject",
+			"minusculeDialog",
+			"Do you want to Add a \\\"masterScale\\\"",
+			"Do you want to ",
+			"$minuscule",
+			"minuscule",
+			"amReverseFoot",
+			"footPivot",
+			"amRigLimbs",
+			"minuscule",
+			"footPivot",
+			"amRigLeg",
+			"amIkSwitch",
+			"minusculeAsk",
+			"gAmMinuscule",
+			"userChoice",
+			"gAmReverseFootPivot",
+			"userChoice",
+			"Ankle",
+			"minuscule",
+			"gAmMinuscule",
+			"globalScaleMinus",
+			"gAmMinuscule",
+			"minuscule",
+			"gAmMinuscule",
+			"radioButton"
+		],
+		"highlight": true,
+		"in_selection": false,
+		"preserve_case": false,
+		"regex": false,
+		"replace_history":
+		[
+			"minuscule"
+		],
+		"reverse": false,
+		"show_context": true,
+		"use_buffer2": true,
+		"whole_word": false,
+		"wrap": true
+	},
+	"groups":
+	[
+		{
+			"selected": 3,
+			"sheets":
+			[
+				{
+					"buffer": 0,
+					"file": "am/amReverseFoot.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 36147,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1011,
+								1019
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 5,
+					"type": "text"
+				},
+				{
+					"buffer": 1,
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 3952,
+						"regions":
+						{
+							"match":
+							{
+								"flags": 112,
+								"regions":
+								[
+									[
+										256,
+										269
+									],
+									[
+										481,
+										494
+									],
+									[
+										892,
+										905
+									],
+									[
+										1276,
+										1289
+									],
+									[
+										1451,
+										1464
+									],
+									[
+										1867,
+										1881
+									],
+									[
+										2216,
+										2227
+									],
+									[
+										2352,
+										2363
+									],
+									[
+										2591,
+										2602
+									],
+									[
+										2853,
+										2864
+									],
+									[
+										3068,
+										3079
+									],
+									[
+										3240,
+										3251
+									],
+									[
+										3727,
+										3738
+									],
+									[
+										3818,
+										3829
+									],
+									[
+										3838,
+										3849
+									]
+								],
+								"scope": ""
+							}
+						},
+						"selection":
+						[
+							[
+								1968,
+								1968
+							]
+						],
+						"settings":
+						{
+							"detect_indentation": false,
+							"line_numbers": false,
+							"output_tag": 5,
+							"result_base_dir": "",
+							"result_file_regex": "^([^ \t].*):$",
+							"result_line_regex": "^ +([0-9]+):",
+							"scroll_past_end": true,
+							"syntax": "Packages/Default/Find Results.hidden-tmLanguage"
+						},
+						"translation.x": 0.0,
+						"translation.y": 785.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 2,
+					"type": "text"
+				},
+				{
+					"buffer": 2,
+					"file": "am/ui/Rigging/Rigging_Tools.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 18771,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								234,
+								234
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				},
+				{
+					"buffer": 3,
+					"file": "am/amTeethBend.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 6815,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								4491,
+								4503
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 210.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				},
+				{
+					"buffer": 4,
+					"file": "am/amIkSwitch.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 27798,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								8968
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 2520.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 3,
+					"type": "text"
+				},
+				{
+					"buffer": 5,
+					"file": "am/amSwitch.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 4068,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								3926,
+								3938
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 4,
+					"type": "text"
+				}
+			]
+		}
+	],
+	"incremental_find":
+	{
+		"height": 24.0
+	},
+	"input":
+	{
+		"height": 37.0
+	},
+	"layout":
+	{
+		"cells":
+		[
+			[
+				0,
+				0,
+				1,
+				1
+			]
+		],
+		"cols":
+		[
+			0.0,
+			1.0
+		],
+		"rows":
+		[
+			0.0,
+			1.0
+		]
+	},
+	"menu_visible": true,
+	"output.exec":
+	{
+		"height": 102.0
+	},
+	"output.find_results":
+	{
+		"height": 0.0
+	},
+	"pinned_build_system": "Anaconda Python Builder",
+	"project": "supa_mel.sublime-project",
+	"replace":
+	{
+		"height": 72.0
+	},
+	"save_all_on_build": true,
+	"select_file":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"select_project":
+	{
+		"height": 500.0,
+		"last_filter": "",
+		"selected_items":
+		[
+			[
+				"",
+				"E:\\system\\profiles\\simonreynaud.SUPAMONKS\\_scripts\\suparig\\supa_python.sublime-project"
+			]
+		],
+		"width": 380.0
+	},
+	"select_symbol":
+	{
+		"height": 392.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 392.0
+	},
+	"selected_group": 0,
+	"settings":
+	{
+	},
+	"show_minimap": true,
+	"show_open_files": false,
+	"show_tabs": true,
+	"side_bar_visible": true,
+	"side_bar_width": 288.0,
+	"status_bar_visible": true,
+	"template_settings":
+	{
+	}
+}

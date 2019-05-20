@@ -1,0 +1,115 @@
+amSrc(amPath()+"librairies/amAnim_lib.mel");
+amSrc(amPath()+"external/trdprty_tungsethTangent.mel");
+
+
+/*
+string $menuLabel = "[ AutoMonk ]";
+
+global string $gMainWindow;     // defined elsewhere by Maya
+
+
+// --------------------------------------------------------------------------
+// Get rid of existing menu in case it exists already...
+//
+if (`menu -q -exists ccAutoMonk`) menu -e -dai ccAutoMonk;
+else{
+	setParent $gMainWindow ;
+    menu -l $menuLabel -p MayaWindow -to true ccAutoMonk ;
+}
+setParent -menu ccAutoMonk ;
+*/
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///creation du bouton ZOOM CAMERA
+global proc zoom_camera_2D (){
+
+	if ( `window -exists mm_GET_win_zoom2DWindow` )	deleteUI mm_GET_win_zoom2DWindow;
+
+	string $active_camera = `lookThru -q`;
+	string $cameras[] = `listCameras -p`;
+	int $i;
+
+	window -title "zoom camera" -width 250 -resizeToFitChildren 1 mm_GET_win_zoom2DWindow;
+
+		columnLayout -columnOffset "left" 5 mm_GET_layout01_zoom2DWindow;
+
+			text -label ($active_camera) -align "left" -align "top"	-height 30	-width 250	-font "boldLabelFont" mm_GET_text_camActive;
+			checkBoxGrp -numberOfCheckBoxes 1 -label1 "film gate" -onCommand ("setAttr " + $active_camera + "Shape.displayFilmGate 1") -offCommand ("setAttr " + $active_camera + "Shape.displayFilmGate 0")  mm_GET_checkBox_filmGate;
+
+		columnLayout mm_GET_layout02_zoom2DWindow;
+			attrControlGrp -label "overscan" -hideMapButton 1 -a ($active_camera + "Shape.overscan ")  				mm_GET_control_overscan;
+			attrControlGrp -label "offset X" -hideMapButton 1 -a ($active_camera + "Shape.horizontalFilmOffset") 	mm_GET_control_offsetX;
+			attrControlGrp -label "offset Y" -hideMapButton 1 -a ($active_camera + "Shape.verticalFilmOffset") 		mm_GET_control_offsetY;
+			button -label "reset"  -width 100 -align "center" -command "reset_la_cam" mm_GET_butt_resetCam;
+
+	showWindow mm_GET_win_zoom2DWindow;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amMenuShortcuts(string $graphEditorWindow)
+{
+	if ( `popupMenu -exists mm_GET_menuRaccourcis` ) deleteUI mm_GET_menuRaccourcis;
+	popupMenu -shiftModifier true -button 3 -markingMenu true -parent $graphEditorWindow -allowOptionBoxes 1 mm_GET_menuRaccourcis;
+		///creation des menuItem du menu raccourcis
+		menuItem -label "flat" 				-command "keyTangent -itt flat -ott flat" 									-parent mm_GET_menuRaccourcis	-radialPosition "NW" 	mm_GET_mItem_flat;
+		menuItem -label "spline" 			-command "keyTangent -itt spline -ott spline" 								-parent mm_GET_menuRaccourcis	-radialPosition "N" 	mm_GET_mItem_spline;
+		menuItem -label "linear" 			-command "keyTangent -itt linear -ott linear" 								-parent mm_GET_menuRaccourcis 	-radialPosition "NE" 	mm_GET_mItem_linear;
+		menuItem -label "|<" 				-command "currentTime -edit `findKeyframe -timeSlider -which previous`;" 	-parent mm_GET_menuRaccourcis 	-radialPosition "W" 	mm_GET_mItem_prevKey;
+		menuItem -label ">|" 				-command "currentTime -edit `findKeyframe -timeSlider -which next`;" 		-parent mm_GET_menuRaccourcis 	-radialPosition "E" 	mm_GET_mItem_nextKey;
+		menuItem -label "set Key" 			-command "setToolTo setKeySuperContext;" 									-parent mm_GET_menuRaccourcis 	-radialPosition "SW" 	mm_GET_mItem_setKey;
+		menuItem -label "insert Key" 		-command "setToolTo insertKeySuperContext;" 								-parent mm_GET_menuRaccourcis 	-radialPosition "SE" 	mm_GET_mItem_insertKey;
+		menuItem -label "Smoother Curves" 	-command "trdprty_tungsethTangent" 											-parent mm_GET_menuRaccourcis 	-radialPosition "S"		mm_GET_mItem_amSmoothAnimCurve;
+		//menuItem -label "Zoom Camera" 		-command "zoom_camera_2D" 													-parent mm_GET_menuRaccourcis 							mm_GET_mItem_zoomCam;
+		//menuItem -label "camera" 			-subMenu 1 																	-parent mm_GET_menuRaccourcis 							mm_GET_mItem_menuCam;
+
+	print("\nCreated amMenuShortcuts");
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amMenuPresets(string $graphEditorWindow){
+	if ( `popupMenu -exists mm_GET_menuPreset` ) deleteUI mm_GET_menuPreset;
+	popupMenu -ctrlModifier true -button 3 -markingMenu true -parent $graphEditorWindow -allowOptionBoxes 1 mm_GET_menuPreset;
+		///creation des menuItem du menu pre-set
+		menuItem -label "= 0"  				-command "amSetKeyToZero" 													-parent mm_GET_menuPreset  -radialPosition "SW" 	mm_GET_mItem_miseZero;
+		menuItem -label "delete" 			-command "amDeleteKey"  													-parent mm_GET_menuPreset  -radialPosition "SE" 	mm_GET_mItem_supprime;
+		menuItem -label "= next" 			-command "amSetKeyToNext" 													-parent mm_GET_menuPreset  -radialPosition "NE" 	mm_GET_mItem_egalNext;
+		menuItem -label "= prev" 			-command "amSetKeyToPrevious" 												-parent mm_GET_menuPreset  -radialPosition "NW"  	mm_GET_mItem_egalPrev;
+		menuItem -label "move to current" 	-command "amMoveKeyToCurrentFrame" 											-parent mm_GET_menuPreset  -radialPosition "N" 		mm_GET_mItem_MoveToCurrent; 
+		menuItem -label "look at current" 	-command "animCurveEditor -edit -lookAt currentTime graphEditor1GraphEd;" 	-parent mm_GET_menuPreset  -radialPosition "S"  	mm_GET_mItem_LookAtCurrent; 
+
+	print("\nCreated amMenuPresets");
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///on check si les menu existent deja 
+global proc amGraphPopupMenus(){
+	string $graphEditors[] = `getPanel -scriptType graphEditor`;
+	for ( $graphEditor in $graphEditors ){
+		string $tokens[];
+		string $control = `scriptedPanel -q -ctl $graphEditor`;
+
+		if ( $control != "" ){
+			if ( 0 < `tokenize $control "|" $tokens` ){
+				string $graphEditorWindow = $tokens[0];
+				if(`window -exists $graphEditorWindow`){
+					print ( "Window for Graph Editor: " + $graphEditorWindow + "\n" );
+					amMenuShortcuts($graphEditorWindow);
+			    	amMenuPresets($graphEditorWindow);
+			    	print("\namGraphPopupMenus successfully Created\n");
+				}
+			}
+		}
+		else{
+			print ( "Could not determine Window for Graph Editor.\n" );
+			error("Please open a graph editor first");
+		} 
+	}
+}
+amGraphPopupMenus;
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

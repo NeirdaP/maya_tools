@@ -1,0 +1,78 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"librairies/amShapes_lib.mel");
+
+
+global proc string amDetectMesh(string $object){
+	int $debug = amDebug();
+
+	sPrint( (amIndent(1)+"$object: "+$object+"\n"), $debug);
+
+	string $shapes[] = amGetShapes($object);
+	if($debug) amPrint(1, "$shapes", $shapes );
+	
+	string $meshes[];
+	for($shape in $shapes){
+		sPrint( (amIndent(2)+"$shape: "+$shape+"\n"), $debug);
+		if(`objectType -i "mesh" $shape`){
+			sPrint( (amIndent(3)+"Found mesh: "+$shape+"\n"), $debug);
+			$meshes[`size $meshes`] = $object;
+		}
+	}
+	if($debug) amPrint(1, "$meshes", $meshes );
+
+
+	select -r $meshes;
+	clear $meshes;
+	$meshes = `ls -sl`;
+	$meshes = `ls -sn $meshes`;
+	if($debug) amPrint(1, "$meshes", $meshes );
+
+	string $mesh;
+	if(`size $meshes`>1) 	error("Wrong number of meshes detected");
+	else 					$mesh = $meshes[0];
+
+	return $mesh;
+}
+
+global proc string[] amDetectMeshes(string $objects[]){
+	string $meshes[];
+	for($object in $objects){
+		$meshes[`size $meshes`] = amDetectMesh($object);
+	}
+	return $meshes;
+}
+
+
+
+global proc string[] amChildrenMeshes(string $parentObject){
+	int $debug = amDebug();
+	string $childrenTransforms[] = `listRelatives -ad -typ "transform" $parentObject`;
+	string $meshes[];
+	for($transform in $childrenTransforms)
+	{
+		sPrint( (amIndent(2)+"$transform: "+$transform+"\n"), $debug);
+		string $detectedMesh = amDetectMesh($transform);
+		if($detectedMesh!="")
+		{
+			if($detectedMesh!=$transform) 	error("$detectedMesh is different from $transform");
+			else 							$meshes[`size $meshes`] = $detectedMesh;
+		}
+	}
+	select -r $meshes;
+	clear $meshes;
+	$meshes = `ls -sl`;
+	$meshes = `ls -sn $meshes`;
+	return $meshes;
+}
+
+
+global proc string[] amChildrenMeshesMult(string $parentObjects[]){
+	string $meshes[];
+	for($parentObject in $parentObjects)
+	{
+		string $childrenMeshes[] = amChildrenMeshes($parentObject);
+		$meshes = stringArrayCatenate( $meshes,  $childrenMeshes);
+	}
+	return $meshes;
+}

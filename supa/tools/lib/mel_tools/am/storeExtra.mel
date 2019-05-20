@@ -1,0 +1,8 @@
+global proc string[] storeExtra(string $extraGuide){
+	string $father 			= amGetParent($extraGuide);
+	string $side 			= `getAttr ($extraGuide+".amSide")`;
+	string $limb 			= `getAttr ($extraGuide+".amLimb")`;
+	string $limbNumber 	= `getAttr ($extraGuide+".amLimbNumber")`;
+	string $segments		= `getAttr ($extraGuide+".segments")`;
+	return {$father,$side,$limb,$limbNumber,$segments};
+}

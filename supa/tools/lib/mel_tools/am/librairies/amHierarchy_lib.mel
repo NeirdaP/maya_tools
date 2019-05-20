@@ -1,0 +1,301 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+
+global proc int amHierarchy_debug(){
+	return 0;
+}
+
+
+
+// amListChildren
+// Returns a list of the direct children transforms of the $parentObject
+global proc string[] amListChildren(string $parentObject){
+	int $debug = amHierarchy_debug();
+	if($debug) amPrintTitle("amListChildren");
+
+	string $allRelatives[] = `listRelatives -c $parentObject`;
+	if($debug) print("List all children transforms of $parentObject: \n");
+
+	string $transforms[] = `ls -tr $allRelatives`;
+	if($debug) amPrint( 1, "$transforms", $transforms);
+
+	if($debug) amPrintEnd("amListChildren");
+
+	return $transforms;
+}
+
+global proc string[] amListChildrenMesh(string $parentObject)
+{
+	// Function that lists all cihldren mesh of a given $parentObject (DAG)
+	int $debug = amHierarchy_debug();
+	if($debug) amPrintTitle("amListChildrenMesh");
+
+	// read children
+
+	string $transforms[] = amListChildren($parentObject);
+	string $returnList[];
+	string $seekType = "mesh";
+	if($debug) print(amIndent(1)+"Detecting meshes...\n");
+
+	for($tr in $transforms)
+	{
+		if($debug) print(amIndent(2)+"Listing $shapes...\n");
+		string $shapes[] = `listRelatives -s $tr`;
+		if($debug) amPrint(2,"$shapes", $shapes);
+
+		if(`size $shapes`> 0)
+		{
+			if($debug) amPrint( 3, "$shapes", $shapes);
+			if($debug) print(amIndent(3)+" (Else)\n");
+			if($debug) print(amIndent(3)+"$shapes[0]: "+$shapes[0]+"\n");
+
+			string $shapeType = `objectType $shapes[0]`;
+			if($shapeType == $seekType) $returnList[`size $returnList`] = $tr;
+		}
+	}
+	if($debug) amPrint( 1, "$returnList", $returnList);
+	if($debug) amPrintEnd("amListChildrenMesh");
+
+	return $returnList;
+}
+
+
+// amListAllHierarchy
+// Returns a list of all descendants transforms of the $parentObject
+global proc string[] amListAllHierarchy(string $parentObject){
+	int $debug = amHierarchy_debug();
+	if($debug) amPrintTitle("amListAllHierarchy");
+
+	string $allRelatives[] = `listRelatives -ad $parentObject`;
+	if($debug){
+		if($debug) print("\nList all children transforms of $parentObject: \n");
+	}
+	string $transforms[] = `ls -tr $allRelatives`;
+	if($debug) amPrint(1, "$transforms", $transforms);
+	if($debug) amPrintEnd("amListAllHierarchy");
+
+	return $transforms;
+}
+
+
+
+
+global proc string amGetParent(string $object){
+	int $debug = amHierarchy_debug();
+	if($debug) amPrintTitle("amGetParent");
+
+
+	string $father = firstParentOf($object);
+	string $shortFatherName[] = `ls -sn $father`;
+	$father = $shortFatherName[0];
+	if($debug) print("\n"+amIndent(1)+"Father: "+$father);
+	if($debug) amPrintEnd("amGetParent");
+
+
+	return $father;
+}
+
+
+/////////////////// Allows to safely parent a given child to a precise and unique parent (that may exists or not yet) //////////////////////////////
+global proc string parentUnique(string $child, string $parent)
+{
+	int $debug = amHierarchy_debug();
+
+	if($debug) amPrintTitle("parentUnique");
+
+	if( `objExists $child`	== 0 ) error(" Given $child ("+$child+") doesn't exist!");
+	if( `objExists $parent` == 0 )
+	{
+		if($debug) print(amIndent(2)+"Given $parent doesn't exist. Creating it...\n");
+		$parent = `group -em -n $parent`;
+		if($debug) print(amIndent(2)+"Succesfully created $parent ("+$parent+").\n\n");
+	}
+
+	string $father = amGetParent($child);
+	if($father == $parent)
+	{
+		if($debug) print(amIndent(2)+"Given $child ("+$child+") is already parented to $parent ("+$parent+"). Unparenting it.\n");
+		parent -w $child;
+	}
+
+	parent $child $parent;
+
+	if($debug) amPrintEnd("parentUnique");
+
+	return $parent;
+}
+/////////////////// Allows to safely parent a given child to a precise and unique parent (that may exists or not yet) in the very given order //////////////////////////////
+global proc string parentsUnique(string $children[], string $parent)
+{
+	int $debug = amHierarchy_debug();
+	if($debug) amPrintTitle("parentsUnique");
+
+	for($child in $children)
+	{
+		parentUnique($child, $parent);
+	}
+
+	if($debug) amPrintEnd("parentsUnique");
+	return $parent;
+}
+
+
+// amIsGrp
+// Returns 1 if $object is a shapeless transform and 0 if not
+global proc int amIsGrp(string $object)
+{
+	int $debug = amHierarchy_debug();
+	if($debug) amPrintTitle("amIsGrp");
+
+
+	string $shapes[] = `listRelatives -s $object`;
+	if($debug) amPrint(1,"$shapes", $shapes);
+
+	int $sizeShapes = `size $shapes`;
+	if($debug) print(amIndent(1)+"$sizeShapes: "+$sizeShapes+"\n");
+
+	int $foundGrp = 0;							// Variable that get 1 as a value if a group is found
+	if( $sizeShapes )
+	{
+		if($debug) print("Found shapes: Not a Group\n");
+		if($debug) amPrint(1,"$shapes", $shapes);
+
+		string $checkIfConstraint[] = `ls -typ "constraint" $object`;								// check of $tr is a constraint
+		if(`size $checkIfConstraint`) if($debug) warning(" The object ("+$object+") is a constraint, not a Group\n");
+		else
+		{
+			$foundGrp = 1;
+			if($debug) print("Found Grp!\n");
+		}
+	}
+	else $foundGrp = 1;
+	if($debug) print(amIndent(1)+"$foundGrp: "+$foundGrp+"\n");
+
+	if($debug) amPrintEnd("amIsGrp");
+
+	return $foundGrp;
+}
+
+
+
+// Parent object as a signle chain first item will be the root
+global proc string[] amParentChain(string $objects[])
+{
+	int $debug = amHierarchy_debug();
+	if($debug) amPrintTitle("amParentChain");
+
+
+	if($debug) amPrint(1, "$objects", $objects);
+	string $storedParents[], $chain[];
+
+	for($i=0; $i<(`size $objects`-1); $i++)
+	{
+
+		string $parent 	= $objects[$i];
+		string $child 	= $objects[$i+1];
+
+		if(`objExists $child` == 0) error("Joint $child ("+$child+") doesn't exist");
+		if(`objExists $parent` == 0) error("Joint $parent ("+$parent+") doesn't exist");
+		string $childParent = amGetParent( $child );
+
+		if($i==0) 	$storedParents[`size $storedParents`] = amGetParent( $parent );	// storing parent's parent name and return it at the end if needed to reverse the parenting process after
+		$storedParents[`size $storedParents`] = amGetParent( $child );	// storing child's parent name and return it at the end if needed to reverse the parenting process after
+
+		if($childParent != $parent )
+		{
+			if($debug) print(amIndent(2)+"Parenting $child ("+$child+") to $parent ("+$parent+")\n");
+			parent $child $parent;
+
+		}
+		else warning("$child ("+$child+") is already parented to $parent ("+$parent+")");
+
+		$chain[`size $chain`] = $parent;
+	}
+	if($debug) amPrint(1, "$storedParents", $storedParents);
+	if($debug) amPrint(1, "$chain", $chain);
+
+
+	if($debug) amPrintEnd("amParentChain");
+	return $storedParents;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amReplaceChild(string $previousChild, string $newChild)
+{
+	int $debug = amHierarchy_debug();
+	if($debug) amPrintTitle("amReparentNewInsteadOfOld");
+
+	///////////////////////////////////////////// Get previousParent's name //////////////////////////////////////////////////////////////////////////////////////////
+	string $previousParent = amGetParent( $previousChild );								// get previousObject's parent name
+
+	string $parentingResults[];
+
+
+
+	string $previousBackupGrp;
+	string $backupGrp = backupGrp();
+	$backupGrp = `group -em -n $backupGrp`;								// create an empty group to  contain evey old object
+	setAttr ($backupGrp+".v") 0;										// turn old grp's visibility off
+	///////////////////////////////////////////// Parent previousObject to backupGrp //////////////////////////////////////////////////////////////////////////////////////////
+	if(`objExists $previousChild`)
+	{
+		if(`objExists $backupGrp`)
+		{
+			if($debug) print (amIndent(3)+"Parenting $previousChild ("+$previousChild+") to $previousGrp ("+$backupGrp+")\n");
+			$parentingResults = `parent $previousChild $backupGrp`;													// parenting previousObject to backupGrp
+
+			if( size($parentingResults) == 1 )
+		{
+			$previousChild = $parentingResults[0];
+		}
+		else
+		{
+			print "$parentingResults:\n";
+			print $parentingResults;
+			error("More than one object were parented");
+		}
+		if($debug) print (amIndent(2)+"Result: "+$previousChild+"\n");
+		}
+	}
+	else error("$previousChild ("+$previousChild+") doesn't exist");
+
+
+
+
+	///////////////////////////////////////////// Parent newObject to previousParent //////////////////////////////////////////////////////////////////////////////////////////
+	if(`objExists $newChild`)
+	{
+		if(`objExists $previousParent`)
+		{
+			if($debug) print (amIndent(3)+"Parenting $newChild ("+$newChild+") to $previousParent ("+$previousParent+")\n");
+			$parentingResults = `parent $newChild $previousParent`;
+		}
+		else error ("$previousParent ("+$previousParent+") doesn't exist!");
+	}
+	else error ("$newChild ("+$newChild+") doesn't exist!");
+
+
+	if( size($parentingResults) == 1 )
+	{
+		$newChild = $parentingResults[0];
+	}
+	else
+	{
+		print "$parentingResults:\n";
+		print $parentingResults;
+		error("More than one object were parented");
+	}
+	if($debug) print (amIndent(1)+"Result: "+$newChild+"\n");
+
+	if($debug) amPrintEnd("amReparentNewInsteadOfOld");
+	return $newChild;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

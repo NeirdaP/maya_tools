@@ -1,0 +1,36 @@
+amSrc(amPath()+"amGetAllIdealParents.mel");
+amSrc(amPath()+"amGetLimbAmount.mel");
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int amGetBestParentAmount(string $limb)
+{
+	int $debug = amDebug();
+
+	if($debug>1) amPrintTitle("amGetBestParentAmount");
+	
+	if($debug) print(amIndent(1)+"Looking for $limb ("+$limb+")'s $bestParent...\n"); 		// Looking for $bestParent guide with type "guide"
+
+
+	string $idealParents[] = amGetAllIdealParents($limb);			// get a list of all potential parents, by priority order (first is best)
+	if($debug>1) amPrint(1, "$idealParents", $idealParents);		// print ideal parents
+
+	int $idealParentAmount;
+	if($debug) print(amIndent(1)+"Checking on each of $idealParents...\n");
+	for($idealParent in $idealParents)							// check on every $idealParent...
+	{
+		if($debug) print(amIndent(2)+"Getting $idealParent ("+$idealParent+")'s amount...\n");
+		$idealParentAmount = amGetLimbAmount($idealParent);
+
+		if($idealParentAmount != 0)
+		{
+			if($debug) print(amIndent(2)+"Found "+$idealParentAmount+" existing $idealParent ("+$idealParent+")\n\n");
+			return $idealParentAmount;
+		}
+		else
+		{
+			if($debug) print(amIndent(2)+"No existing $idealParent ("+$idealParent+") found\n\n");
+		}
+	}
+	if($idealParentAmount == 0) error( "Unable to find a proper parentAmount for $limb ("+$limb+")" );
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

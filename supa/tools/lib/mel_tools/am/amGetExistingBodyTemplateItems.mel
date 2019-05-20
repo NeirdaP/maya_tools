@@ -1,0 +1,30 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+global proc string[] amGetExistingBodyTemplateItems()
+{
+	int $debug = amDebug();
+
+	string $bodyTemplateItems[];
+
+	string $sizeFrame 			= amSizeFrame();
+	string $templateGuideGrp 	= templateGuideGrp();
+	string $templateLineGrp 	= templateLineGrp();
+	string $templateJntGrp 		= templateJntGrp();
+
+
+
+	
+	//string $guides[] = `ls -sn "*_frame" "*_frame?" "*_guide"`;		// get all frames and guides in the scene
+
+	
+	/*
+	if(`size $guides`)
+	{
+
+	}
+	*/
+	if($debug) amPrint(1, "$bodyTemplateItems", $bodyTemplateItems);
+		
+	return $bodyTemplateItems;
+}

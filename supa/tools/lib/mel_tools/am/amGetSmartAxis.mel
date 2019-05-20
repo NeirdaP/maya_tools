@@ -1,0 +1,33 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+
+global proc vector amGetSmartAxis(string $joints[]){
+	int $debug = amDebug();
+
+	string $storedParents[];													// used to store parent's list for further use (only if amParentChain is needed)
+	vector $mainAxisVec;
+	if(`objExists $joints[1]`)
+	{
+		$mainAxisVec = getAxis($joints[1]);			// get Axis from second joint
+		if($debug) print(amIndent(2)+"$mainAxisVec: "+$mainAxisVec+"\n");
+
+		if(validAxis($mainAxisVec) == 0) $storedParents = amParentChain($joints);
+		$mainAxisVec = getAxis($joints[1]);			// get Axis from second joint
+
+		if(validAxis($mainAxisVec) == 0) 
+		{
+			amPrint(3, "$joints", $joints);
+			amDebugPoint("can't get a proper $mainAxisVec. Found: "+$mainAxisVec);
+		}
+	}
+
+	if($debug) print(amIndent(1)+"Reparenting $joints back to their initial parents...\n");
+	for($i=1; $i<`size $storedParents`; $i++)
+	{
+		if($debug) print(amIndent(2)+"Parenting $joint ("+$joints[$i]+") to $storedParent ("+$storedParents[$i]+")\n");
+		parent $joints[$i] $storedParents[$i];
+	}
+
+	return $mainAxisVec;
+}

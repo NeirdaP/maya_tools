@@ -1,0 +1,85 @@
+//--------------------------------------------------------------------------------------------------------
+// Replace controller
+//
+// version: 23/04/2015
+// by: Simon REYNAUD
+//--------------------------------------------------------------------------------------------------------
+// first select the new shape, then the controller(s) you want to replace
+//--------------------------------------------------------------------------------------------------------
+;
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+
+global proc amAddShape(string $newShapesTransform, string $objects[], int $delete, int $hide){
+    select -cl;
+    int $debug = amDebug();
+
+    if(`objExists $newShapesTransform`){
+        if($debug) print ("\n"+amIndent(2)+"$newShapesTransform: "+$newShapesTransform);
+        if($debug) amPrint (2, "$objects", $objects);
+
+        for($obj in $objects){
+            if($debug) print ("\n"+amIndent(3)+"$obj: "+$obj);
+
+            string $objShort[] = `ls -sn $obj`;                                                         // get $obj's short name
+
+            string $shapeName = ($objShort[0]+"Shape#");                                                // Define shape name
+            if($debug) print ("\n"+amIndent(3)+"$shapeName: "+$shapeName);
+
+            string $oldShapes[] = `listRelatives -s $obj`;                                              // Detect old Shapes
+            int $colorIdx, $override;
+            for($oldShape in $oldShapes){
+                if(`objExists $oldShape`){
+                    if(catch($override =`getAttr ($oldShape + ".overrideEnabled")`)){                   // Detect Color settings
+                        int $getOverride[] = `getAttr ($oldShape + ".overrideEnabled")`;
+                        $override = $getOverride[0];
+                    }
+                    
+                    if($debug) print ("\n"+amIndent(5)+"$override: "+$override);
+                    if($override){
+                        if(catch($colorIdx = `getAttr ($oldShape + ".overrideColor")`)){
+                            string $getColorIdx[] = `getAttr ($oldShape + ".overrideColor")`;
+                            $colorIdx = $getColorIdx[0];
+                        }
+                    }
+                }
+            }
+            
+            
+            string $duplicates[] = `duplicate -rc -un -n ("tmpDuplicate#") $newShapesTransform`;            // Create duplicates by duplicating newShapesTransform
+            if($debug) amPrint(3, "$duplicates", $duplicates);
+            
+            string $father = amGetParent($obj);                                                         // Detect Father
+            if(`objExists $father`) parent -r $duplicates $father;
+            else                    print("\nNo parent to parent $duplicates to.");
+            
+            string $newShapes[] = `listRelatives -s $duplicates`;                                           // Detect new Shapes
+            
+            
+            for($i=0;$i<`size $newShapes`;$i++){
+                select -r $obj;
+                string $getNS[] = `parent -r -s $newShapes[$i]  $obj`;
+                if(`objectType -i "joint" $obj`) jntsDrawNone({$obj});
+                
+                $newShapes[$i] = `rename $newShapes[$i] $shapeName`;
+                if($override){
+                    setAttr ($newShapes[$i] + ".overrideEnabled") 1;
+                    setAttr ($newShapes[$i] + ".overrideColor") $colorIdx;
+                }
+            }
+            if($delete == 1) delete $oldShapes;
+            else if($hide == 1 ){
+                select -r $oldShapes;
+                HideSelectedObjects;
+                select -cl;
+            }
+            delete $duplicates;
+        }
+        delete $newShapesTransform;
+    }
+    else error("$newShapesTransform ("+$newShapesTransform+") doesn't exist");
+}
+//--------------------------------------------------------------------------------------------------------

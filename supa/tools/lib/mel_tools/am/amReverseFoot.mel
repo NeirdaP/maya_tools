@@ -1,0 +1,861 @@
+// auto ReverseFoot
+// version: 20/02/2015
+
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amSize_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+// Scripts
+amSrc(amPath()+"amFreeze.mel");
+amSrc(amPath()+"amNull.mel");
+amSrc(amPath()+"amBsObject.mel");
+amSrc(amPath()+"amConstraintSwitch.mel");
+amSrc(amPath()+"amCreateObject.mel");
+amSrc(amPath()+"amDefaultRad.mel");
+
+global proc amResetJointOrient(string $joint)
+{
+	setAttr ($joint+".r")   0 0 0;
+	setAttr ($joint+".jo")  0 0 0;
+}
+
+
+// Function that rigs the reverse foot from a set of given joints
+global proc string amReverseFoot(string $footIkJnts[], string $toesIkJnts[], string $heelJnt, string $rfInJnt, string $rfOutJnt, string $legIkHandle, string $switchAnim, string $legIkAnim, string $ikDisplayGrp, string $fkFootAnim, int $footPivot, int $minuscule)
+{
+	int $debug = amDebug();
+	//amDebugPoint("check start configuration");
+	
+	if($debug) amPrintTitle("amReverseFoot");
+	if($debug) print("\n"+amIndent(1)+"CheckInputs:\n");
+
+	if($debug) amPrint(1, "$footIkJnts", $footIkJnts);
+	if($debug) amPrint(1, "$toesIkJnts", $toesIkJnts);
+
+	if($debug) print(amIndent(1)+"Gathering all Ik Joints...\n");
+	string $allIkJnts[] = stringArrayCatenate($footIkJnts, $toesIkJnts);
+	if($debug) amPrint(1, "$allIkJnts", $allIkJnts);
+
+	string $tipJnt		= lastStr($allIkJnts);		// Use last toe as $tipJnt
+	string $ballJnt		= prevStr($allIkJnts);		// Use previous toe as $ballJnt
+	string $ankleJnt	= $allIkJnts[0];			// Use first foot toe as $ankleJnt
+
+	if($debug) print(amIndent(1)+"$tipJnt: "+$tipJnt+"\n");
+	if($debug) print(amIndent(1)+"$ballJnt: "+$ballJnt+"\n");
+	if($debug) print(amIndent(1)+"$ankleJnt: "+$ankleJnt+"\n");
+
+	// get $footUp from attributes
+	vector $footUpPos = `getAttr ($footIkJnts[0]+".upPos")`;
+
+	// create a $footUp
+	string $footUp = `group -em -n "tmp_foot_up"`;
+	int $deletefootUp = 1;
+	xform -ws -t ($footUpPos.x) ($footUpPos.y) ($footUpPos.z) $footUp; 
+
+	string $curlJnts[], $baseJnts[] = {$tipJnt, $ballJnt, $ankleJnt};
+	for($ikJnt in $allIkJnts)
+	{
+		if( stringArrayContains($ikJnt, $baseJnts) == 0 ) $curlJnts[`size $curlJnts`] = $ikJnt;
+	}
+	if($debug) amPrint(1, "$curlJnts", $curlJnts);
+
+	// check if inputs exists
+	if(`objExists $tipJnt`)
+	{
+		if($debug) print(amIndent(2)+"$tipJnt ("+$tipJnt+") exists\n");
+	}
+	else error("$tipJnt ("+$tipJnt+") doesn't exist");
+	
+
+	if(`objExists $ballJnt`)
+	{
+		if($debug) print(amIndent(2)+"$ballJnt ("+$ballJnt+") exists\n");
+	}
+	else error("$ballJnt ("+$ballJnt+") doesn't exist");
+	
+
+	if(`objExists $ankleJnt`)
+	{
+		if($debug) print(amIndent(2)+"$ankleJnt ("+$ankleJnt+") exists\n");
+	}
+	else error("$ankleJnt ("+$ankleJnt+") doesn't exist");
+	
+
+	if(`objExists $heelJnt`)
+	{
+		if($debug) print(amIndent(2)+"$heelJnt ("+$heelJnt+") exists\n");
+	}
+	else error("$heelJnt ("+$heelJnt+") doesn't exist");
+	
+
+	if(`objExists $rfInJnt`)
+	{
+		if($debug) print(amIndent(2)+"$rfInJnt ("+$rfInJnt+") exists\n");
+	}
+	else error("$rfInJnt ("+$rfInJnt+") doesn't exist");
+	
+
+	if(`objExists $rfOutJnt`)
+	{
+		if($debug) print(amIndent(2)+"$rfOutJnt ("+$rfOutJnt+") exists\n");
+	}
+	else error("$rfOutJnt ("+$rfOutJnt+") doesn't exist");
+	
+
+	if(`objExists $legIkHandle`)
+	{
+		if($debug) print(amIndent(2)+"$legIkHandle ("+$legIkHandle+") exists\n");
+	}
+	else error("$legIkHandle ("+$legIkHandle+") doesn't exist");
+	
+
+	if(`objExists $switchAnim`)
+	{
+		if($debug) print(amIndent(2)+"$switchAnim ("+$switchAnim+") exists\n");
+	}
+	else error("$switchAnim ("+$switchAnim+") doesn't exist");
+
+	if(`objExists $legIkAnim`)
+	{
+		if($debug) print(amIndent(2)+"$legIkAnim ("+$legIkAnim+") exists\n");
+	}
+	else error("$legIkAnim ("+$legIkAnim+") doesn't exist");
+	
+
+	if(`objExists $ikDisplayGrp`)
+	{
+		if($debug) print(amIndent(2)+"$ikDisplayGrp ("+$ikDisplayGrp+") exists\n");
+	}
+	else error("$ikDisplayGrp ("+$ikDisplayGrp+") doesn't exist");
+	
+
+	if(`objExists $fkFootAnim`)
+	{
+		if($debug) print(amIndent(2)+"$fkFootAnim ("+$fkFootAnim+") exists\n\n");
+	}
+	else error("$fkFootAnim ("+$fkFootAnim+") doesn't exist"); 
+	
+	//error("tmp");
+		
+	// Nomenclature
+	string $parts[] = stringToStringArray($ankleJnt,"_");
+	string $side = $parts[0];
+	//string $limb = $parts[1];
+	string $baseName = getBaseName($ankleJnt, "");				  // first joint's base name not ignoring digits such as l_foot1_1_skin ---> l_foot1)
+	
+	
+		// Anim Controllers Naming Convention
+	string $ikFootAnim			= ($baseName+"_ik_anim");
+	string $ikFootAnimNull		= ($ikFootAnim +  "_null");
+	string $footDisplay			= ($baseName+"_ik_display_crv");
+	string $fkFootSnap			= ($baseName+"_fk_snap");
+	string $ikFootSnap			= ($baseName+"_ik_snap");
+	//string $legIkAnim			= ($baseName+"_ik_anim");
+
+		// rfJnts Naming Convention
+	string $rfHeel				= ($baseName+"_rfHeel_jnt");
+	string $rfSwing				= ($baseName+"_rfSwing_jnt");
+	string $rfOut				= ($baseName+"_rfOut_jnt");
+	string $rfIn				= ($baseName+"_rfIn_jnt");
+	string $rfTip				= ($baseName+"_rfTip_jnt");
+	string $rfBall				= ($baseName+"_rfBall_jnt");
+	string $rfAnkle				= ($baseName+"_rfAnkle_jnt");
+	string $rfToes				= ($baseName+"_rfToes_jnt");
+	string $rfToesTip			= ($baseName+"_rfToesTip_jnt");
+		// skinJnts Naming Convention
+	string $inFrontJnt			= ($baseName+"_inFront_jnt");
+	string $inBackJnt			= ($baseName+"_inBack_jnt");
+	string $outBackJnt			= ($baseName+"_outBack_jnt");
+	string $outFrontJnt			= ($baseName+"_outFront_jnt");
+		// footShapeDisplayGrp Naming convention
+	string $footShapeDisplayGrp	= ($baseName+"_ik_display_grp");
+		// skinCluster Naming Convention
+	string $skinCluster			= ($baseName + "_skinCluster");
+		// nulls Naming Convention
+	string $tipFixNull			= ($baseName+"_rfTipFix_null");
+	string $tipXNull			= ($baseName+"_rfTipX_null");
+	string $tipZNull			= ($baseName+"_rfTipZ_null");
+		// ikHandles Naming Convention
+	string $ballIkHandle		= ($ballJnt+"_ikHandle");
+	string $tipIkHandle			= ($tipJnt+"_ikHandle");
+		// nodes Naming Convention
+	string $invMd				= ($baseName+"_rf_md");
+	string $add					= ($baseName+"_rf_add");
+
+	string $limbBaseName		= getBaseName($switchAnim, "");				  // ikSwitch's base name not ignoring digits such as l_arm1_switch_anim ---> l_arm1)
+	string $systemGrp			= ($limbBaseName+"_system_grp");	
+
+		// float Variables
+	float $sign = 0;
+	float $offsetScale = 1.25;
+	int $adaptativeShape = 0;
+
+
+	if(`objExists $legIkAnim` == 0) error("$legIkAnim ("+$legIkAnim+") doesn't exist");
+
+	
+	if($debug) print(amIndent(1)+"$side: "+$side+"\n");
+	if($side == "r")	$sign = -1;
+	else				$sign = 1;
+	if($debug) print(amIndent(1)+"$sign: "+$sign+"\n");
+
+	vector $posTip		= `xform -q -ws -t $tipJnt`;
+	vector $posBall		= `xform -q -ws -t $ballJnt`;
+	vector $posAnkle	= `xform -q -ws -t $ankleJnt`;
+	vector $posHeel		= `xform -q -ws -t $heelJnt`;
+	float $posRfIn[]	= `xform -q -ws -t $rfInJnt`;
+	float $posRfOut[]	= `xform -q -ws -t $rfOutJnt`;
+	$posSwing			= getMiddle($posRfIn,$posRfOut);
+
+	if($debug) print( amIndent(1)+"$posTip:		"+$posTip+		"\n"	);
+	if($debug) print( amIndent(1)+"$posBall:	"+$posBall+		"\n"	);
+	if($debug) print( amIndent(1)+"$posAnkle:	"+$posAnkle+	"\n"	);
+	if($debug) print( amIndent(1)+"$posHeel:	"+$posHeel+		"\n"	);
+	if($debug) print( amIndent(1)+"$posRfIn:	"+floatArrayAsList($posRfIn)+	"\n"	);
+	if($debug) print( amIndent(1)+"$posRfOut:	"+floatArrayAsList($posRfOut)+	"\n"	);
+	if($debug) print( amIndent(1)+"$posSwing:	"+floatArrayAsList($posSwing)+	"\n"	);
+
+	string $rfTipUpNull	= `group -em -n "rfTipUp_null#"`;												// Create a null above tip
+	float $toesLength	= dist(<<$posAnkle.x, 0 , $posAnkle.z>>, <<($posTip.x),		0 , ($posTip.z)>>);
+	float $footWidthIn  = dist(<<$posAnkle.x, 0 , $posAnkle.z>>, <<$posRfIn[0],		0 , $posRfIn[2]>>);
+	float $footWidthOut = dist(<<$posAnkle.x, 0 , $posAnkle.z>>, <<$posRfOut[0],	0 , $posRfOut[2]>>);
+	
+
+	float $footWidth = $footWidthOut;								// Setting $footWidth from $footWidthOut value
+	if($footWidthIn > $footWidthOut) $footWidth = $footWidthIn;		// But if $footWidthIn is greater, then set $footWidth from $footWidthIn value
+
+	float $footHeight   = ($posAnkle.y);							// Define $footHeight
+	float $footLength   = dist($posHeel, $posTip);					// Define footLength from the distance between $heel position and toes tip position
+	
+	xform -ws -t ($posTip.x) (($posTip.y)+$toesLength) ($posTip.z) $rfTipUpNull;	// place $rfTipNull
+
+	// detect size
+	float $sizeFactor = dist($posTip,$posHeel);
+
+	
+
+	///////////////////////////////////////////////////////////////////////////////////// Create reverse foot joints ////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Creating Joints...\n");
+	
+	select -cl;												// Clear selection
+	string 
+	////////////////////////////////////////////////////// Create $rfHeel ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	$rfHeel		= `joint -p ($posHeel.x)	0	($posHeel.z)  -n $rfHeel`;			// Creating rfHeel joint
+
+	////////////////////////////////////////////////////// Create $rfTip ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	$rfTip		= `joint -p ($posTip.x)	 ($posTip.y)	($posTip.z)   -n $rfTip`;	// Creating rfTip joint
+	joint -e -zso -oj xyz -sao yup $rfHeel;											// orienting rfHeel toward $rfTip
+	amResetJointOrient($rfTip);
+	vector $heelOrient = `xform -q -ws -ro $rfHeel`;								// get rfHeel's orientation
+
+	////////////////////////////////////////////////////// Create $rfHeel's children ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	select -r $rfHeel;
+	$rfSwing	= `joint -p ($posSwing.x)	0	($posSwing.z)	-n $rfSwing`;		// Creating $rfSwing joint
+	amResetJointOrient($rfSwing);													// Reorient $rfSwing
+	$rfOut		= `joint -p $posRfOut[0]	0	$posRfOut[2]	-n $rfOut`;			// Creating rfOut joint
+	amResetJointOrient($rfOut);														// Reorient $rfOut
+	$rfIn		= `joint -p $posRfIn[0]		0	$posRfIn[2] 	-n $rfIn`;			// Creating rfIn joint
+	amResetJointOrient($rfIn);														// Reorient $rfIn
+	select -cl;																		// Clear selection
+
+	parent $rfTip $rfIn;
+
+
+	////////////////////////////////////////////////////// Create $rfTip's children /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	string $allReversedIkJnts[] = amReverseStringArray( $allIkJnts );
+	string $rfJnts[] = {$rfTip};
+	for( $i=1; $i<`size $allReversedIkJnts`; $i++ )
+	{
+		string $reversedIkJnt = $allReversedIkJnts[$i];
+		if($debug) print (amIndent(2)+"$reversedIkJnt: "+$reversedIkJnt+"\n");
+
+		float $reversedIkJntPosition[] = `xform -q -ws -t $reversedIkJnt`;
+
+		//string $rfBall = ($baseName+"_rfBall_jnt");
+		string $rfJntName = ($baseName+"_rf"+$i+"_jnt");
+
+		string $previousRfJnt = $rfJnts[$i-1];
+		if($debug) print (amIndent(2)+"$previousRfJnt: "+$previousRfJnt+"\n");
+
+		select -r $previousRfJnt; 
+		string $rfJnt = `joint -p $reversedIkJntPosition[0]	$reversedIkJntPosition[1]	$reversedIkJntPosition[2]  -n $rfJntName`;
+		$rfJnts[$i] = $rfJnt;
+		joint -e -zso -oj xyz -sao yup $previousRfJnt;
+
+
+		if( $reversedIkJnt == $ballJnt )
+		{
+			if($debug) print(amIndent(3)+"$reversedIkJnt is detected as $ballJnt ("+$ballJnt+")\n");
+			$rfBall = $rfJnt;
+		}
+		else if ( $reversedIkJnt == $ankleJnt )
+		{
+			if($debug) print(amIndent(3)+"$reversedIkJnt is detected as $ankleJnt ("+$ankleJnt+") so \n");
+			$rfAnkle = $rfJnt;							// declare $targetJoint as $rfAnkle
+		}
+	}
+
+
+	for($i = 1; $i <`size $rfJnts`; $i++)
+	{
+		string $orientJoint = $rfJnts[$i-1];
+		string $targetJoint = $rfJnts[$i];
+
+		if($debug) print (amIndent(2)+"$orientJoint: "+$orientJoint+"\n");
+		if($debug) print (amIndent(2)+"$targetJoint: "+$targetJoint+"\n");
+
+		if($debug) print (amIndent(2)+"Reorienting joints...\n\n");
+		//amReorient({$orientJoint, $targetJoint, $rfTipUpNull});				// reorienting $rfBall toward $rfAnkle with $rfTipUpNull as an up object
+		if($debug) print (amIndent(2)+"Aiming "+$orientJoint+" toward "+$targetJoint+" with "+$footUp+" as an up object...\n");
+		amReorient({$orientJoint, $targetJoint, $footUp});					// reorienting $rfBall toward $rfAnkle with $footUp as an up object
+	}
+
+
+	if($debug)	amDebugPoint("After Reorient");
+
+	select -cl;																// Clear selection
+	delete $footUp $rfTipUpNull;											// Delete footUp and rfTipUpNull
+
+	amResetJointOrient($rfAnkle);
+
+
+	/////////////////////////////////////////////////////////////////////////////////////////////// Create some more $rfTip's children
+	select -r $rfTip;
+	$rfToes	 = `joint -p ($posBall.x) ($posBall.y) ($posBall.z) -n $rfToes`;
+	$rfToesTip  = `joint -p ($posTip.x) ($posTip.y) ($posTip.z) -n $rfToesTip`;
+	joint -e -zso -oj xyz -sao yup $rfToes;
+	
+	string $jnts[] = stringArrayCatenate( $rfJnts, {$rfHeel, $rfSwing, $rfIn, $rfOut, $rfToes, $rfToesTip} );
+	toggle -la $jnts;
+	jOrient($jnts);								// display joint orient in channelBox
+	jntsDrawNone($jnts);						// display joint orient in channelBox
+
+	//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	///////////////////////////////////////////////////////////////////////////////////// Creating $rfNull /////////////////////////////////////////////////////////////////////////////////////
+	string $rfNull = amNull($rfHeel);
+
+	///////////////////////////////////////////////////////////////////////////////////// Creating $footShapeDisplayGrp /////////////////////////////////////////////////////////////////////////////////////
+	if(`objExists $footShapeDisplayGrp`) error ("$footShapeDisplayGrp ("+$footShapeDisplayGrp+")already exists");		   // print if footDisplayGrp already exists
+
+	$footShapeDisplayGrp = `group -em -n $footShapeDisplayGrp`;								// create footDisplayGrp
+	parent -r $footShapeDisplayGrp $ankleJnt;												// parent with relative transform footDisplayGrp to rfNull
+
+	setAttr ($footShapeDisplayGrp+".v") 0;
+	$systemGrp = parentUnique($footShapeDisplayGrp, $systemGrp);
+
+
+	// Creating foot animNull controller
+	$ikFootAnimNull	= `group -em -n $ikFootAnimNull`;
+	
+	///////////////////////////////////////////////////////////////////////////////////// Creating $ikFootAnim controller /////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print (amIndent(1)+"Creating $ikFootAnim...\n");
+	$ikFootAnim = amCreateSizedObject("sizedCube", <<0,-1,0>>, $footWidth, $footHeight, $footLength, $ikFootAnim);
+	if($debug) print (amIndent(1)+"Created $ikFootAnim\n");
+
+	parent -r $ikFootAnim $ikFootAnimNull;
+
+	// Adding Attributes
+	if($debug) print (amIndent(1)+"Adding .isFootAnim attribute on $ikFootAnim...\n");
+	string $isFootAnimAttr = addAtBool($ikFootAnim, "isFootAnim", "", 1);						// Add an offsetDisplay Attribute to $ikAnim Controller
+	if(`objExists $isFootAnimAttr` == 0 ) error("isFootAnim attribute doesn't exist");
+	setAttr -lock true -keyable false -channelBox false $isFootAnimAttr;						// hide isAnim attribute
+
+	// Connecting Attributes
+	if($debug) print (amIndent(1)+"Connecting scale from $legIkAnim to $ikFootAnim...\n");
+	amSafeConnectAttrs( ($ikFootAnim+".s"), ($legIkAnim+".s") );								// connect $switchAnim scale to $ikAnim's scale
+	
+	string $legIkAnimNull = ($legIkAnim+"_null");
+	if(`objExists $legIkAnimNull` == 0 ) error("$legIkAnimNull ("+$legIkAnimNull+") doesn't exist");
+	
+	if($debug) print (amIndent(1)+"Connecting scale from $legIkAnimNull to $ikFootAnim...\n");
+	amSafeConnectAttrs( ($ikFootAnim+".s"), ($legIkAnimNull+".is") );							// connect $switchAnim scale to $ikAnim's scale
+
+
+	select -cl;
+	string $footInputBs, $offsetInputBs, $displayInputBs;
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($adaptativeShape)
+	{
+		$footDisplay = amCreateObject("square", <<0,1,0>>, $sizeFactor, $footDisplay);
+
+		// Creating input Bs
+		$footInputBs	=	amInputBsObject($ikFootAnim);
+		$offsetInputBs	=	amInputBsObject($footInputBs);
+		parent -r $footDisplay $ikFootAnim;
+
+		if($debug) print (amIndent(2)+"Creating $displayInputBs: from $footDisplay:"+$footDisplay);
+		$displayInputBs =	amInputBsObject($footDisplay);
+
+		parent -r $footInputBs $displayInputBs $offsetInputBs $footShapeDisplayGrp;
+	}
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	//amDebugPoint("Last_seek");
+
+	///////////////////////////////////////////////////////////////// Orient $ikFootAnim /////////////////////////////////////////////////////////////////
+	/*
+	global string $gAmReverseFootPivot;
+
+	string $userChoice = $gAmReverseFootPivot;
+	if($userChoice == "")
+	{
+		print (amIndent(1)+"Please Choose the Ik Foot Pivot Position...\n" );
+		$userChoice = `confirmDialog 
+			-title "User Choice" 
+			-icn "question"
+			-message ("Please Choose Ik Foot Pivot Position")
+			-button "Ankle" -ann "For most characters (Barth)"
+			-button "Heel" -ann "For most characters (Landouz)"
+			-button "Toes" -ann "For insects mostly (Minuscule)"
+			-defaultButton "Toes"
+			-cancelButton "Ankle" 
+			-dismissString "Ankle"
+		`;
+
+		print (amIndent(1)+"User Choice: "+$userChoice+"\n" );
+	}
+	$gAmReverseFootPivot = $userChoice;
+	*/
+	
+
+	///////////////////////////////////////////////////////////////// Position $ikFootAnim /////////////////////////////////////////////////////////////////
+	if($debug) print (amIndent(1)+"Positioning $ikFootAnim...\n");
+	
+	
+	if	  	($footPivot == 0)	amSnap($ankleJnt,	$ikFootAnimNull, 1, 0, 0);	// Snap (only in position) $ikFootAnimNull to ankleJnt
+	else if ($footPivot == 2)	amSnap($rfNull,		$ikFootAnimNull, 1, 0, 0);	// Snap (only in position) $ikFootAnimNull to rfNull
+	else if ($footPivot == 1)
+	{
+		amSnap($ballJnt,	$ikFootAnimNull, 1, 0, 0);	// Snap (only in position) $ikFootAnimNull to ballJnt
+		$minuscule = 1;
+	}
+	else error("Unrecognized pivot");
+	//-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+	int $smartOrient = 1;
+	if($smartOrient)
+	{
+		if($debug) print (amIndent(2)+"Orienting $ikFootAnim...\n");
+		amSnap($ballJnt, $ikFootAnim, 0, 1, 0);
+	
+		string $aimNull = `createNode "transform"	-n	($ikFootAnim+"_aim_null")`;
+		float $aimHeight;
+		if	  	($footPivot == 0)	$aimHeight = ($posAnkle.y);
+		else if ($footPivot == 2)	$aimHeight = ($posHeel.y);		// Note: Should probably better be 0
+		else if ($footPivot == 1)	$aimHeight = ($posBall.y);
+		xform -ws -t ($posTip.x) $aimHeight ($posTip.z) $aimNull;
+		
+		string $aConst[] = `aimConstraint -weight 1 -aimVector 0 0 1 -upVector 0 1 0 -worldUpType "scene" $aimNull $ikFootAnim`;		  // Create aimConstraint (using Z axis as aim and Y as up)
+		delete $aConst;
+		delete $aimNull;
+
+		int $reOrient = 0;
+		if($reOrient)
+		{
+			string $rfJntsToReorient[] = {$rfHeel, $rfSwing, $rfOut, $rfIn};
+			for($rfJntToReorient in $rfJntsToReorient)
+			{
+				if($debug) print (amIndent(3)+"Re-Orienting $rfJntToReorient ("+$rfJntToReorient+")...\n");
+				
+				// store parent
+				if($debug) print (amIndent(3)+"Storing parent...\n");
+				string $parent = amGetParent($rfJntToReorient);
+				if($debug) print (amIndent(3)+"$parent: "+$parent+"\n");
+
+				// store children
+				if($debug) print (amIndent(3)+"Storing children...\n");
+				string $children[] = `listRelatives -c $rfJntToReorient`;
+				if($debug) amPrint (3, "$children", $children);
+
+				// unparent
+				if($debug) print (amIndent(3)+"Un-parentig $rfJntToReorient ("+$rfJntToReorient+")...\n");
+				parent -w $rfJntToReorient;
+
+				if($debug) print (amIndent(3)+"Un-parentig children...\n");
+				for($child in $children) parent -w $child;
+				
+
+				if($debug) print (amIndent(3)+"Orient Constraining $rfJntToReorient ("+$rfJntToReorient+") with $ikFootAnim ("+$ikFootAnim+")...\n");
+				string $oConst[] = `orientConstraint $ikFootAnim $rfJntToReorient`;
+				delete $oConst;
+
+				// re-parent to parent
+				if($debug) print (amIndent(3)+"Re-parentig $rfJntToReorient ("+$rfJntToReorient+") underneath $parent ("+$parent+")...\n");
+				parent $rfJntToReorient $parent;
+
+				// re-parent children
+				if($debug) print (amIndent(3)+"Re-parentig $children to $rfJntToReorient ("+$rfJntToReorient+")...\n");
+				parent $children $rfJntToReorient;
+			}
+		}
+	}
+
+	
+	parent $rfNull $ikFootAnim;
+	setAttr ($rfNull+".v") 0;			// set $rfNull's visibility off
+
+	// transfering attributes on foot anim controller
+	string $massCtrlSeparator =	addAtSeparator($ikFootAnim, "massCtrls");
+	amTransfertAttrs($ikFootAnim,	$switchAnim,	{"massCompensation","stretch"});
+
+	string $kneeCtrlSeparator =	addAtSeparator($ikFootAnim, "kneeCtrls");
+	amTransfertAttrs($ikFootAnim,	$switchAnim,	{"pin", "twist","length1","length2","slide"});
+
+	amTransfertAttrs($ikFootAnim,	$ankleJnt,		(amLimbAttrs()) );
+
+	// Static Channels
+		// tipPos
+	string $tipPosAttrs[]	=	addAtVector($rfNull,	"tipPos","Tip Pos","X Y Z",0);
+	string $tipPosAttr		=	($rfNull+"."+`addAttr	-q	-p $tipPosAttrs[0]`);
+	setAttr	-type	double3	$tipPosAttr	($posTip.x)	($posTip.y) ($posTip.z);
+	setAttr	-e-keyable	true	-lock	true	$tipPosAttr;
+
+		// ballPos
+	string $ballPosAttrs[]	=	addAtVector($rfNull, "ballPos","Ball Pos","X Y Z",0);
+	string $ballPosAttr		=	($rfNull+"."+`addAttr	-q	-p	$ballPosAttrs[0]`);
+	setAttr -type double3 $ballPosAttr ($posBall.x)	($posBall.y)	($posBall.z);
+	setAttr -e-keyable true -lock true $ballPosAttr;
+
+		// anklePos
+	string $anklePosAttrs[] = addAtVector($rfNull, "anklePos","Ankle Pos","X Y Z",0);
+	string $anklePosAttr	= ($rfNull+"."+`addAttr -q -p $anklePosAttrs[0]`);
+	setAttr -type double3 $anklePosAttr ($posAnkle.x) ($posAnkle.y) ($posAnkle.z);
+	setAttr -e-keyable true -lock true $anklePosAttr;
+	
+	
+	////////////////////////////////////////////////////////////////////////// EDITABLE REVERSE FOOT ///////////////////////////////////////////////////////////////////////////////////////////////////
+	int $editableRf = 0;
+	if($editableRf)
+	{
+		// Auto Variable channels
+		string $rfOutPosAttr	=	addAtDouble($rfNull,	"rfOutPos",	"",	(`getAttr ($rfOut+".translateX")`));		// rfOutPos
+		string $rfInPosAttr		=	addAtDouble($rfNull,	"rfInPos",		"",	(`getAttr ($rfIn+".translateX")`));		// rfInPos
+		string $rfTipPosZAttr	=	addAtDouble($rfNull,	"rfTipPosZ",	"",	(`getAttr ($rfTip+".translateZ")`));	// rfTipPosZ
+		
+		
+		// Manual setting Channels
+			// swingPos
+		string $swingPosAttr = addAtDoubleLimited($rfNull,	"swingPos",	"", 0,	"",	(`getAttr ($rfSwing+".translateZ")`));
+		connectAttr	-f	$swingPosAttr	($rfSwing+".translateZ");
+		
+
+			// outPos
+		string $outPosAttr	=	addAtDouble($rfNull,	"outPos",	"",	(absoluteVal(`getAttr ($rfOut+".translateX")`)));
+		connectAttr -f $outPosAttr ($rfOut+".translateX");
+
+			// inPos
+		string $inPosAttr	=	addAtDouble($rfNull,	"inPos",	"",	(absoluteVal(`getAttr ($rfIn+".translateX")`)));
+		connectAttr	-f $inPosAttr ($rfIn+".translateX");
+
+		
+		connectAttr	-f	$rfOutPosAttr	($rfOut+".translateX");
+		connectAttr	-f	$rfInPosAttr	($rfIn+".translateX");
+		connectAttr	-f	$rfTipPosZAttr	($rfTip+".translateZ");
+
+			// tipPos Blend
+		string $tipPosBlend = `createNode blendColors -n ($baseName+"_rfTipPosX_blend")`;
+		
+			// autoRfTipPosX
+		string $autoRfTipPosXAttr = addAtDouble($rfNull, "autoRfTipPosX", "", (`getAttr ($rfTip+".translateX")`));
+		connectAttr -f $autoRfTipPosXAttr ($tipPosBlend+".color2R");
+
+		string $manualRfTipPosXAttr = addAtDouble($rfNull, "manualRfTipPosX", "", (`getAttr ($rfTip+".translateX")`));
+		connectAttr -f $manualRfTipPosXAttr ($tipPosBlend+".color1R");
+		
+			// manualWeight
+		string $manualWeightAttr = addAtDoubleLimited($rfNull, "manualWeight", "", 0, 1, 0);
+		connectAttr -f $manualWeightAttr ($tipPosBlend+".blender");
+		
+		connectAttr -f ($tipPosBlend+".outputR") ($rfTip+".translateX");  
+		
+		select -cl;
+		$tipXNull = `group -em -n $tipXNull`;
+		xform -ws -t  ($posTip.x) ($posTip.y) ($posTip.z) $tipXNull;
+		$tipFixNull = `group -em -n $tipFixNull`;
+		xform -ws -t  ($posTip.x) ($posTip.y) ($posTip.z) $tipFixNull;
+		parent $tipFixNull $rfNull;
+		
+		connectAttr -f ($tipXNull+".translateX") $autoRfTipPosXAttr;
+		pointConstraint $tipFixNull $tipXNull;
+		
+		$tipZNull = `group -em -n $tipZNull`;
+		xform -ws -t  ($posTip.x) ($posTip.y) ($posTip.z) $tipZNull;
+		parent $tipZNull $rfHeel;
+		
+		$invMd = `createNode multiplyDivide -n $invMd`;
+		setAttr ($invMd+".input2X") -1;
+		setAttr ($invMd+".input2Y") ($sign);
+		setAttr ($invMd+".input2Z") (-1*$sign);
+		connectAttr -f $swingPosAttr ($invMd+".input1X");
+		connectAttr -f $outPosAttr ($invMd+".input1Y");
+		connectAttr -f $inPosAttr ($invMd+".input1Z");
+		
+		connectAttr -f ($invMd+".outputY") $rfOutPosAttr;
+		connectAttr -f ($invMd+".outputZ") $rfInPosAttr;
+		parent $tipXNull $rfIn;
+		
+		$add = `createNode addDoubleLinear -n $add`;
+		connectAttr -f ($invMd+".outputX") ($add+".input2");
+		connectAttr -f ($tipZNull+".translateZ") ($add+".input1");
+		connectAttr -f ($add+".output") $rfTipPosZAttr;
+		
+		connectAttr -f  ($rfBall+".rotateZ") ($rfToes+".rotateAxisZ");
+		
+		// lock Attrs
+		string $atList[] = {"rfOutPos","rfInPos","rfTipPosZ","autoRfTipPosX"};
+		lockAttr($rfNull, $atList); 
+	}
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	
+
+	// New Attrs
+	string $footCtrlSeparator	= addAtSeparator($ikFootAnim, "footCtrls");
+	string $footRollAttr		= addAtDoubleLimited($ikFootAnim, "footRoll","Foot Roll",-180,180, 0);
+	
+	string $moveHeelAttr;
+	if($minuscule)	$moveHeelAttr		= addAtDoubleLimited($ikFootAnim, "upDown","Up Down",-180, 180, 0);		  // for minuscule (match original naming convention)
+	else			$moveHeelAttr		= addAtDoubleLimited($ikFootAnim, "moveHeel","Move Heel",-180, 0, 0);		// default
+	
+	string $curlAttr;
+	if($minuscule)  $curlAttr		= addAtDoubleLimited($ikFootAnim, "curl","Curl",-180, 180, 0);		  // for minuscule (match original naming convention)
+
+	string $tipToeAttr			= addAtDoubleLimited($ikFootAnim, "tipToe","Tip Toe",-180,180, 0);
+	string $toesFlexAttr		= addAtDoubleLimited($ikFootAnim, "toesFlex","Toes Flex",-180,180, 0);
+	string $toesBendAttr		= addAtDoubleLimited($ikFootAnim, "toesBend","Toes Bend",-180,180, 0);
+	string $toesTwistAttr		= addAtDoubleLimited($ikFootAnim, "toesTwist","Toes Twist",-180,180, 0);
+	string $swingAttr;
+	if($minuscule)  $swingAttr  = addAtDoubleLimited($ikFootAnim, "sides","Sides", -180, 180, 0);			 // for minuscule (match original naming convention)
+	else			$swingAttr  = addAtDoubleLimited($ikFootAnim, "swing","Swing", -180, 180, 0);			 // default
+
+	string $bankAttr			= addAtDoubleLimited($ikFootAnim, "bank","Bank",-180,180, 0);
+	
+
+	int $orientOffset = 0;
+	if($orientOffset)
+	{
+		vector $defaultOrient = `xform -q -ws -ro $ikFootAnim`;			   // store $ikFootAnim's orient as $defaultOrient
+
+		string $offsetNull				= amNamedNull($ikFootAnim,"offset");												   // create an offsetNull
+		string $orientCtrlSeparator		= addAtSeparator($ikFootAnim, "orientCtrls");
+		string $defaultOrientAttrs[]	= addAtVector($ikFootAnim, "defaultOrient","Default Orient","X Y Z",0);
+		string $worldOrientAttrs[]		= addAtVector($ikFootAnim, "worldOrient","World Orient","X Y Z",0);
+		string $useOffsetAttr			= addAtDoubleLimited($ikFootAnim, "useOffset","",0,1, 0);
+
+		string $offsetsBlend = `createNode blendColors -n ($ikFootAnim+"_offsets_blend")`;
+		connectAttr -f $useOffsetAttr ($offsetsBlend+".blender");
+		connectAttr -f ($ikFootAnim+".worldOrient") ($offsetsBlend+".color1");
+		setAttr ($offsetsBlend+".color2") 0 0 0;
+		connectAttr -f ($offsetsBlend+".output") ($offsetNull+".r");
+
+		
+		setAttr ($ikFootAnim+".defaultOrient") ($defaultOrient.x) ($defaultOrient.y) ($defaultOrient.z);
+		lockAttr($ikFootAnim, {"defaultOrientX","defaultOrientY","defaultOrientZ"});
+	}
+	
+
+
+	string $rfBallAdd = `createNode addDoubleLinear -n ($ikFootAnim+"_rfBall_add")`;
+	connectAttr -f	$moveHeelAttr ($rfBallAdd+".input1");
+	connectAttr -f	($rfBallAdd+".output") ($rfBall+".rotateZ") ;
+
+	//Add Driven Keys
+		//footRoll
+	addDrivenKey($footRollAttr, 0, 0, ($rfBallAdd+".input2"));
+	addDrivenKey($footRollAttr, 180, 180, ($rfBallAdd+".input2")); 
+	
+	addDrivenKey($footRollAttr, 0, 0, ($rfHeel+".rotateZ"));
+	addDrivenKey($footRollAttr, -180, 180, ($rfHeel+".rotateZ"));
+
+
+		//moveHeel
+	connectAttr -f	$moveHeelAttr ($rfBall+".rotateAxisZ"); 
+	
+		//tipToe
+	addDrivenKey($tipToeAttr, 180, -180, ($rfTip+".rotateZ"));
+	addDrivenKey($tipToeAttr, -180, 180, ($rfTip+".rotateZ")); 
+	
+	   //toesFlex
+	addDrivenKey($toesFlexAttr, 180, 180, ($rfToes+".rotateZ"));
+	addDrivenKey($toesFlexAttr, -180, -180, ($rfToes+".rotateZ"));
+
+	   //toesBend
+	addDrivenKey($toesBendAttr, 180, ($sign*180), ($rfToes+".rotateY"));
+	addDrivenKey($toesBendAttr, -180, ($sign*-180), ($rfToes+".rotateY"));
+	
+	   //toesTwist
+	addDrivenKey($toesTwistAttr, 180, ($sign*180), ($rfToes+".rotateX"));
+	addDrivenKey($toesTwistAttr, -180, ($sign*-180), ($rfToes+".rotateX"));
+	
+		//swing
+	addDrivenKey($swingAttr, -180, ($sign*-180), ($rfSwing+".rotateY"));
+	addDrivenKey($swingAttr, 180, ($sign*180), ($rfSwing+".rotateY"));
+	
+		//bank
+	addDrivenKey($bankAttr, 0, 0, ($rfOut+".rotateX"));
+	addDrivenKey($bankAttr, 180, ($sign*-180), ($rfOut+".rotateX"));
+	
+	addDrivenKey($bankAttr, 0, 0, ($rfIn+".rotateX"));
+	addDrivenKey($bankAttr, -180, ($sign*180), ($rfIn+".rotateX"));
+	
+	
+	// Add ikHandles
+	if($debug) print ("Adding ikHandles on foot and toes joints...\n");
+	
+
+	if($debug) amPrint( 1, "$allIkJnts", $allIkJnts );
+
+	//////////////////////////////////////////////// Creating IkHandles /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	string $ikHandles[], $ikHandlesToParent[];
+	int $toesIndexes[];
+	for($i=0; $i<(`size $allIkJnts`-1); $i++)
+	{
+		string $startJnt = $allIkJnts[$i];
+		string $endJnt = $allIkJnts[$i+1];
+
+		string $ikHandleName = ($endJnt+"_ikHandle");
+		string $ikHandleNullName = ($ikHandleName+"_null");
+
+
+		if($debug) print(amIndent(2)+"Adding ikHandle from $startJnt ("+$startJnt+") to $endJnt ("+$endJnt+")...\n");
+		string $newIkHandles[] = `ikHandle -sol ikSCsolver -sj $startJnt -ee $endJnt -n $ikHandleName`;
+		string $ikHandle = $newIkHandles[0];
+
+		if($debug) print(amIndent(2)+"Created $ikHandle ("+$ikHandle+").\n");
+
+		if		( $endJnt == $ballJnt )	$ballIkHandle 	= $ikHandle;
+		else if ( $endJnt == $tipJnt )	$tipIkHandle 	= $ikHandle;
+		else
+		{
+			$ikHandlesToParent[`size $ikHandlesToParent`]	=	$ikHandle;
+			$toesIndexes[`size $toesIndexes`]	=	$i;
+		}
+
+		if($debug) print(amIndent(2)+"adding $ikHandle to $ikHandles...\n");
+		$ikHandles[`size $ikHandles`] = $ikHandle;
+	}
+	if($debug) amPrint( 1, "$ikHandles", $ikHandles );
+	if($debug) amPrint( 1, "$ikHandlesToParent", $ikHandlesToParent );
+	if($debug) amPrintIntArray( 1, "$toesIndexes", $toesIndexes );
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+	//////////////////////////////////////////// parent $ikHandles to appropriate rfJnts ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	string $revertedIkHandlesToParent[] = amReverseStringArray($ikHandlesToParent);
+	for( $i=0; $i<`size $revertedIkHandlesToParent`; $i++ )
+	{
+		string $ikHandle	= $revertedIkHandlesToParent[$i];
+		if($debug) print(amIndent(2)+"$ikHandle ("+$ikHandle+")\n");
+
+		if($debug) print(amIndent(2)+"Looking for $ikHandle ("+$ikHandle+")'s appropriate parent joint...\n");
+		string $rfJnt		= $rfJnts[$i+2];
+		if($debug) print(amIndent(2)+"$rfJnt ("+$rfJnt+")\n");
+
+		if($debug) print(amIndent(2)+"Parenting $ikHandle ("+$ikHandle+") to $rfJnt ("+$rfJnt+")...\n\n");
+		parent $ikHandle $rfJnt;
+
+		if(`objExists $curlAttr`)
+		{
+			if($debug) print(amIndent(3)+"Connecting curl attribute to $rfJnt ("+$rfJnt+")'s rotate Z...\n\n");
+			connectAttr $curlAttr ($rfJnt+".rz");
+		}
+	}
+
+	for($ikHandle in $ikHandles)
+	{
+		setAttr ($ikHandle+".v") 0;			// Hide $ikHandles
+	}
+
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	// Parenting ikHandles to reverseFoot
+	parent $ballIkHandle	$rfBall;
+	parent $tipIkHandle		$rfToesTip;
+	parent $legIkHandle		$rfAnkle;
+
+	
+	// add Parent Switch Attribute
+	amConstraintSwitch($ikFootAnimNull, $ikFootAnim, {"world","position","traj","fly","root","pelvis"}, "fly", "parent");
+	
+
+	///////////////////////////////////////////////////////////// Adaptative Shape /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($adaptativeShape)
+	{
+		// Create skin joints for controllers
+		select -cl;
+		$outBackJnt		=	`joint -p (-1*$sizeFactor) 0 (-1*$sign*$sizeFactor) -n $outBackJnt` ;
+		$inBackJnt		=	`joint -p (-1*$sizeFactor) 0 ($sign*$sizeFactor) -n $inBackJnt` ;
+		select -cl;
+		$outFrontJnt	=	`joint -p $sizeFactor 0 (-1*$sign*$sizeFactor) -n $outFrontJnt` ;
+		$inFrontJnt		=	`joint -p $sizeFactor 0 ($sign*$sizeFactor) -n $inFrontJnt` ;
+		
+		select -cl;
+		parent -r $outBackJnt $outFrontJnt $footShapeDisplayGrp;
+
+
+		
+		// deparenting joint for better bindSkin assignation
+		parent $inFrontJnt $inBackJnt  $footShapeDisplayGrp;
+		setAttr ($footDisplay+".overrideEnabled") 1;
+		setAttr ($footDisplay+".overrideDisplayType") 1;
+
+		string $skinBs[] = {$footInputBs, $displayInputBs};
+		for($bs in $skinBs)
+		{
+			//Smooth Bind Skin assignement
+			int $version = mayaVersion();
+			string $bindMode;
+			if($version<=2012)	  $bindMode = "-ih";
+			else if($version>2012)  $bindMode = "-bm 0";
+
+			string $skinClusterCmd =  ("skinCluster "+$bindMode+" -dr "+$sizeFactor+" -mi 1 -omi 1 -n "+$skinCluster+" -tsb "+$inFrontJnt+" "+$inBackJnt+" "+$outBackJnt+" "+$outFrontJnt+" "+$bs);
+			$newSkinCluster = evalEcho($skinClusterCmd);
+			$skinCluster = $newSkinCluster[0];
+		}
+		// reparenting joints after bindSkin assignation
+		parent $inFrontJnt $outFrontJnt;
+		parent $inBackJnt $outBackJnt;
+
+		// Scaling InputBs Shape to get a nice offset of the shape from the foot joints
+		scale -r  $offsetScale $offsetScale $offsetScale ($offsetInputBs+".cv[*]");
+
+		
+		// place joints
+		float $outDist = amDefaultRad({$rfSwing,$rfOut});				// Get out Distance value from rfSwing and rfOut's distance
+
+		float $inDist = amDefaultRad({$rfSwing,$rfIn});					// Get out Distance value from rfSwing and rfIn's distance
+		setAttr	($outBackJnt+".t")		0	0	(-1*$sign*$outDist);
+		setAttr	($outFrontJnt+".tz")	(-1*$sign*$outDist);
+		setAttr	($inFrontJnt+".t")		0	0	($sign*($outDist+$inDist));
+		setAttr	($inBackJnt+".t")		0	0	($sign*($outDist+$inDist));
+	}
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	
+	
+	////////////////////////////////////  Prepare IkSwitch Snap targets ////////////////////////////////////
+	$fkFootSnap		= `group -em -n $fkFootSnap`;
+	parent -r $fkFootSnap $fkFootAnim;
+	parent $fkFootSnap $ikFootAnim;
+
+	$ikFootSnap		= `group -em -n $ikFootSnap`;
+	parent -r $ikFootSnap $ikFootAnim;
+	parent $ikFootSnap $fkFootAnim;
+
+	////////////////////////////////////  Display  ////////////////////////////////////
+	parent $ikFootAnimNull $ikDisplayGrp;
+
+
+	select -cl;
+	delete $heelJnt $rfInJnt $rfOutJnt;
+
+	if($debug) amPrintEnd("amReverseFoot");
+
+	return $ikFootAnimNull;
+}

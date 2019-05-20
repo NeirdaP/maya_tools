@@ -1,0 +1,123 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amSettings_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+// Scripts
+amSrc(amPath()+"amGetLimbItems.mel");
+
+global proc string[] amGetMinimalList( string $limbNumber, string $cleanLimbNumbers[] )
+{
+	int $debug = amDebug();
+
+	if( isValidString( $limbNumber, "[0-9]*" ) || ( $limbNumber == "") )
+	{
+		if($debug) print(amIndent(4)+"$limbNumber ("+$limbNumber+") appears to be either a valid string (containing only numbers) or an empty string...\"\"\n");
+		if( stringArrayContains($limbNumber, $cleanLimbNumbers) )
+		{
+			if($debug) print(amIndent(5)+"$cleanLimbNumbers already contains $limbNumber ("+$limbNumber+"). Ignored\n\n");
+		}
+		else
+		{
+			if($debug) print(amIndent(5)+"$cleanLimbNumbers doesn't contain $limbNumber ("+$limbNumber+") yet. Adding it...\n");
+			$cleanLimbNumbers[`size $cleanLimbNumbers`] = $limbNumber; 				// Check if $limbNumber is a number or not
+			if($debug) print(amIndent(5)+"Added $limbNumber ("+$limbNumber+") to $cleanLimbNumbers.\n\n");
+		}
+	}
+	else
+	{
+		if($debug) print(amIndent(4)+"$limbNumber ("+$limbNumber+") is not a valid string ( neither containing only numbers nor an empty string )\"\"\n");
+	}
+
+	return $cleanLimbNumbers;
+}
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int amGetLimbAmount(string $limb)
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amGetLimbAmount");
+
+	if($debug) print(amIndent(1)+"Getting $limb: \""+$limb+"\" amount...\n");
+	
+	if($debug) print(amIndent(1)+"Getting every guide in the scene...\n");
+	string $limbItems[] = amGetLimbItems($limb, "*", "guide");					// get all guides in the scene
+	if(`size $limbItems` == 0 ) $limbItems = amGetLimbItems($limb, "*", "grp");			// get all groups in the scene
+
+	if($debug) amPrint( 1, "$limbItems", $limbItems );
+
+
+
+	int $limbAmount;
+	if(`size $limbItems`)				// if some guides have been found...
+	{
+		//string $sides[] 					= amGetObjectsAttr( $limbItems, "amSide");
+		//string $limbs[] 					= amGetObjectsAttr( $limbItems, "amLimb");
+		string $segmentNumbers[]  			= amGetObjectsAttr( $limbItems, "amSegmentNumber");
+		string $limbNumbers[]  				= amGetObjectsAttr( $limbItems, "amLimbNumber");
+		string $inheritedLimbNumbers[]  	= amGetObjectsAttr( $limbItems, "amInheritedLimbNumber");
+		//string $segmentsAmounts[]			= amGetObjectsAttr( $limbItems, "segments");
+
+		int $segmentNumbersSize 		= `size $segmentNumbers`;
+		int $limbNumbersSize 			= `size $limbNumbers`;
+		int $inheritedLimbNumbersSize 	= `size $inheritedLimbNumbers`;
+		if( $segmentNumbersSize != $limbNumbersSize) 		error("Unexpected size of $segmentNumbers ("+$segmentNumbersSize+") and $limbNumbers ("+$limbNumbersSize+")");
+		if( $inheritedLimbNumbersSize != $limbNumbersSize) 	error("Unexpected size of $inheritedLimbNumbersSize ("+$inheritedLimbNumbersSize+") and $limbNumbers ("+$limbNumbersSize+")");
+
+		if($debug) amPrint( 2, "$segmentNumbers", $segmentNumbers );
+		if($segmentNumbersSize == 0) error("No $segmentNumbers values...");
+
+
+		if($debug) amPrint( 2, "$limbNumbers", $limbNumbers );
+		if($limbNumbersSize == 0) error("No $limbNumbers values...");
+
+		if($debug) amPrint( 2, "$inheritedLimbNumbers", $inheritedLimbNumbers );
+		if($limbNumbersSize == 0) error("No $inheritedLimbNumbers values...");
+
+
+		string $cleanLimbNumbers[], $cleanInheritedLimbNumbers[];
+		for($i=0; $i<$limbNumbersSize; $i++)
+		{
+			string $limbNumber 			= $limbNumbers[$i];
+			string $segmentNumber 		= $segmentNumbers[$i];
+			string $inheritedLimbNumber = $inheritedLimbNumbers[$i];
+
+			if($debug) print(amIndent(3)+"$limbNumber: "+$limbNumber+"\n");
+			if($debug) print(amIndent(3)+"$inheritedLimbNumber: "+$inheritedLimbNumber+"\n");
+			if($debug) print(amIndent(3)+"$i: "+$i+"\n");
+
+			$cleanLimbNumbers = amGetMinimalList( $limbNumber, $cleanLimbNumbers );
+			$cleanInheritedLimbNumbers = amGetMinimalList( $inheritedLimbNumber, $cleanInheritedLimbNumbers );
+		}
+		if($debug) amPrint( 2, "$cleanLimbNumbers", $cleanLimbNumbers );
+		if($debug) amPrint( 2, "$cleanInheritedLimbNumbers", $cleanInheritedLimbNumbers );
+
+
+		int $mainLimbAmount = `size $cleanLimbNumbers`;
+		if($debug) print(amIndent(1)+"$mainLimbAmount: \""+$mainLimbAmount+"\"\n");
+
+		int $inheritedLimbAmount = `size $cleanInheritedLimbNumbers`;
+		if($debug) print(amIndent(1)+"$inheritedLimbAmount: \""+$inheritedLimbAmount+"\"\n");
+
+		if( ($inheritedLimbAmount == 1)&&($mainLimbAmount == 1) ) $limbAmount = 1;
+		else
+		{
+			if($inheritedLimbAmount>1) $limbAmount += $inheritedLimbAmount;
+			if($mainLimbAmount>1) $limbAmount += $mainLimbAmount;
+		}
+
+		if($debug) print(amIndent(1)+"$limbAmount: \""+$limbAmount+"\"\n");
+	}
+	else
+	{
+		if($debug) print(amIndent(2)+"No item found for $limb ("+$limb+"): $limbAmount is set to 0\n");
+		$limbAmount = "0";
+	}
+
+	if($debug) amPrintEnd("amGetLimbAmount");
+
+	return $limbAmount;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

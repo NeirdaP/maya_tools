@@ -1,0 +1,38 @@
+amSrc(amPath()+"librairies/amUi_lib.mel");
+amSrc(amPath()+"librairies/amScriptJobs_lib.mel");
+
+
+// Function that loads current running scriptJobs into given scrollField
+global proc amUpdateScrollField(string $scrollFieldName)
+{
+	string $jobsList = amScriptJobsList();
+	scrollField -e -text $jobsList $scrollFieldName;
+}
+
+
+
+
+// Window Definition
+string $function    =   "amScriptJobs";
+string $windowName  =   ($function+"_"+ui());
+
+int $count 			=  	size(`ls -sl`);
+string $jobsList 	=  	amScriptJobsList();
+
+
+global string $gAmScriptJobs_UI;
+if(`window -exists $gAmScriptJobs_UI`) deleteUI $gAmScriptJobs_UI;
+
+$gAmScriptJobs_UI = `window  -menuBar 0 -mnb 0 -mxb 0 $windowName`;
+	columnLayout -adj 1;
+		string $jobsField = `scrollField -text $jobsList -height 500`;
+		amUpdateScrollField($jobsField);
+		button -label "Refresh Jobs" 	-command (" amUpdateScrollField($jobsField)");
+		text -label "Job ID";
+		string $idField = `intField`;
+		button -label "Kill Job by ID" 	-command ("amScriptJobKill(`intField -q -v $idField`); amUpdateScrollField($jobsField);") -bgc 1 0 0;
+		button -label "Kill All Jobs" 	-command ("amScriptJobKillAll(); amUpdateScrollField($jobsField);") -bgc 1 0 0;
+	setParent ..;
+showWindow $gAmScriptJobs_UI;
+
+resizeCmd($gAmScriptJobs_UI);

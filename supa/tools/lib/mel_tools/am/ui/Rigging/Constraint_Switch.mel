@@ -1,0 +1,214 @@
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amString_lib.mel");
+
+amSrc(amPath()+"librairies/amUi_lib.mel");
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc presetWindow()
+{
+	string $window = `window -rtf true -s false -title "Presets"`;
+	 
+rowColumnLayout -numberOfRows 3;    
+	rowColumnLayout -numberOfColumns 1;
+		textField	-width 380 -text "world position traj fly root hips spine shoulder elbow hand head knee foot" ;
+		textField	-width 380 -text "world root globalSRT fly cog hips" ;
+		textField	-width 380 -text "world root globalSRT fly cog spine_3 shoulder" ;
+		text -align "left" -height 20 -label "" ;
+showWindow $window;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc updateConstraintTypes(string $selectedType, string $constraintTypesTextFieldButtonGrp){
+	print ("Adding constraint type: "+$selectedType+"\n"); 
+
+	if(`textFieldGrp -exists $constraintTypesTextFieldButtonGrp` == 0 ) error("textFieldGrp ("+$constraintTypesTextFieldButtonGrp+") doesn't exist");
+
+	// get text
+	string $text = `textFieldGrp -q -text $constraintTypesTextFieldButtonGrp`;
+
+	// parse text
+	string $textParts[] = stringToStringArray( $text, " ");
+
+	// check that added type is not already in the list
+	if( stringArrayContains( $selectedType , $textParts) ) warning("Type: "+$selectedType+" has alread ybeen added.");
+	else
+	{
+		$textParts[`size $textParts`] = $selectedType;
+		textFieldGrp -edit -text (stringArrayToString($textParts, " ")) $constraintTypesTextFieldButtonGrp;
+	}
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+global proc string[] getList(string $textFieldGrp){
+	//stringToStringArray($mastersList,"");
+	string $list = `textFieldGrp -q -text $textFieldGrp`;
+	string $array[] = stringToStringArray( $list, " ");
+	return $array;
+}
+
+global proc string[] update_default_master_popup(string $defaultMasterButton, string $mastersListField, string $defaultMasterField)
+{
+	int $debug = 0;
+
+	if($debug) amPrintTitle("update_default_master_popup");
+
+	$masters = getList($mastersListField);
+	amPrint(1, "$masters", $masters);
+
+	string $attachedPopupMenus[] = `button -query -popupMenuArray $defaultMasterButton`;
+	string $defaultMasterPopup_name = "defaultMasterPopup";
+	for($attachedPopupMenu in $attachedPopupMenus)
+	{
+		if($debug) print ("Deleting "+$attachedPopupMenu+"...\n");
+		deleteUI -menu $attachedPopupMenu;
+	}
+	string $defaultMasterPopup = `popupMenu -parent $defaultMasterButton -button 1 $defaultMasterPopup_name`;
+
+	for($i=0; $i<`size $masters`; $i++)
+	{
+		string $command = ("textFieldGrp -e -text $masters["+$i+"] "+$defaultMasterField+";");
+		if($debug) print("Updating menuItem["+$i+"] with command: "+$command+"\n");
+		menuItem -label $masters[$i] -command ($command);
+	}
+
+	return $masters;
+
+	if($debug)amPrintEnd("update_default_master_popup");
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+string $version		=	"version: 15/03/2016";
+string $function	=	"amConstraintSwitch";
+string $windowName	=	($function+"_UI");
+string $borderStyle	=	borderStyle();
+string $separatorStyle = "in";
+
+int $textWidth = 100;
+int $bodyWidth = 500;
+int $buttonWidth = 100;
+int $helpButtonWidth = 15;
+
+// masters presets
+string $masters_preset1 = "world position traj fly root hips spine shoulder elbow hand head knee foot";
+string $masters_preset2 = "world root globalSRT fly cog hips";
+string $masters_preset3 = "world position traj fly root";
+string $masters_presets[] = {$masters_preset1, $masters_preset2, $masters_preset3};
+
+// Entries
+string $mastersList, $masters[], $defaultMaster, $constrainedObject, $controlObject, $sel[] = `ls -sl`;
+if(`size $sel`)
+{
+	string $constrainedObject = $sel[0];
+	string $controlObject = $sel[1];
+}
+
+if($mastersList == "")	
+{
+	$mastersList = $masters_preset1;	// set default $mastersList
+
+}
+if($defaultMaster == "")
+{
+	$defaultMaster = "world";			// set default $defaultMaster
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+string $constraintTypes[] = amConstraintTypes();
+string $selectedTypes[], $selectedType = "parent";
+string $selectedtypesList;
+$selectedTypes[0] = $selectedType;
+
+
+// Removing Previous occurence of the Window
+global string $gAmConstraintSwitch_UI;
+if(`window -exists $gAmConstraintSwitch_UI`) deleteUI $gAmConstraintSwitch_UI;
+
+
+// Window Definition
+$gAmConstraintSwitch_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 $windowName`; 
+	menu -label "Add Constraint Type";
+		for($i=0; $i<`size $constraintTypes[$i]`; $i++)
+		{
+			menuItem -label $constraintTypes[$i]	-c ("updateConstraintTypes($constraintTypes["+$i+"], $constraintTypesTextFieldButtonGrp);");
+		}
+	setParent -menu ..;
+	frameLayout -lv 0 -borderStyle $borderStyle;
+		columnLayout -adj 1;
+			rowColumnLayout -numberOfColumns 4;
+				text -label "Constraint Types:" -width $textWidth -align "left";
+				string $constraintTypesTextFieldButtonGrp	= `textFieldGrp -text $selectedTypes 			-cw1 $bodyWidth -ad2 1 -ed 0`;
+				button -width $buttonWidth -label "Reset types" -c ("print \"Reset\"; textFieldGrp -e -text \"\" $constraintTypesTextFieldButtonGrp;");
+				string $constraintTypesHelpButton = `button -width $helpButtonWidth -label "?" "constraintTypesHelpButton"`;
+					popupMenu -parent $constraintTypesHelpButton -button 1;
+            		menuItem -label "Constraint type(s) that will be applyied to Slave Object. Use the Add Constraint Type menu above to add different type(s).";
+			setParent ..;
+		separator -style $separatorStyle;
+			rowColumnLayout -numberOfColumns 4;
+				text -label "Constrained Object:" -width $textWidth -align "left";
+				string $constrainedObjectField			= `textFieldGrp	-text $constrainedObject	-cw1 $bodyWidth -ad2 1 -ed 0 -cc ("$constrainedObject= `textFieldGrp -query -text $constrainedObjectField`;print (\"$constrainedObject: \"+$constrainedObject)")`;
+				button -width $buttonWidth -label "Add Selected" -c ("string $sel[] = `ls -sl`;textFieldGrp -edit -text $sel[0] $constrainedObjectField;$constrainedObject= `textFieldGrp -query -text $constrainedObjectField`;");
+				string $slaveObjectHelpButton = `button -width $helpButtonWidth -label "?" "slaveObjectHelpButton"`;
+					popupMenu -parent $slaveObjectHelpButton -button 1;
+					menuItem -label "Slave Object that will recieve the constraint(s). Usually a null, parent of the controller";
+			setParent ..;
+		separator -style $separatorStyle;
+			rowColumnLayout -numberOfColumns 4;
+				text -label "Control Object:" -width $textWidth -align "left";
+				string $controlObjectField				= `textFieldGrp	-text $controlObject		-cw1 $bodyWidth -ad2 1 -ed 0 -cc ("$controlObject= `textFieldGrp -query -text $controlObjectField`;print (\"$controlObject: \"+$controlObject)")`;
+				button -width $buttonWidth -label "Add Selected" -c ("string $sel[] = `ls -sl`;$controlObject = $sel[0]; textFieldGrp -edit -text $controlObject $controlObjectField;");
+				string $controlObjectHelpButton = `button -width $helpButtonWidth -label "?" "controlObjectHelpButton"`;
+					popupMenu -parent $controlObjectHelpButton -button 1;
+					menuItem -label "Object that will hold the custom attribute that allows to switch from different masters. Usually a controller.";
+			setParent ..;
+		separator -style $separatorStyle;
+			rowColumnLayout -numberOfColumns 4;
+				text -label "Masters:" -width $textWidth -align "left";
+				string $mastersListField				= `textFieldGrp 	-text $mastersList			-cw1 $bodyWidth -ad2 1 -ed 1 -cc ("$mastersList= `textFieldGrp -query -text $mastersListField`;print (\"$mastersList: \"+$mastersList); $masters = update_default_master_popup($defaultMasterButton, $mastersListField, $defaultMasterField);")`;
+				string $mastersPresetsButton = `button -width $buttonWidth -label "Presets" -c ("presetWindow()") "mastersPresetsButton"`;
+					popupMenu -parent $mastersPresetsButton -button 1;
+					for($i=0; $i<`size $masters_presets`; $i++)
+					{
+						menuItem -label $masters_presets[$i] -command ("textFieldGrp -e -text $masters_presets["+$i+"] $mastersListField; $masters = update_default_master_popup($defaultMasterButton, $mastersListField, $defaultMasterField);");
+					}
+					
+					
+				string $mastersListHelpButton = `button -width $helpButtonWidth -label "?" "mastersListHelpButton"`;
+					popupMenu -parent $mastersListHelpButton -button 1;
+					menuItem -label "Master Objects that will apply a multiple constraint to Constrained Object. Usually a list of limbs (spine, head, arm, etc...).\nNote: Each limb must be separated by spaces \" \"";
+			setParent ..;
+
+		separator -style $separatorStyle;
+			rowColumnLayout -numberOfColumns 4;
+				text -label "Default Master:" -width $textWidth -align "left";
+				string $defaultMasterField				= `textFieldGrp	-text $defaultMaster		-cw1 $bodyWidth -ad2 1 -ed 1 -cc ("$defaultMaster= `textFieldGrp -query -text $defaultMasterField`;print (\"$defaultMaster: \"+$defaultMaster)")`;
+				string $defaultMasterButton = `button -width $buttonWidth -label "Choose" "$defaultMasterButton"`;
+					update_default_master_popup($defaultMasterButton, $mastersListField, $defaultMasterField);
+				string $defaultMasterHelpButton = `button -width $helpButtonWidth -label "?" "defaultMasterHelpButton"`;
+					popupMenu -parent $defaultMasterHelpButton -button 1;
+					menuItem -label "Default Master that will be set as default on the control attribute. Must obviously be a part of Master Objects' list";
+			setParent ..;
+
+		/*
+		separator -style $separatorStyle;
+			rowColumnLayout -numberOfColumns 4;
+				text -label "Force Parent" -width $textWidth;
+				string $freeParentMasterCheckBox = `checkBoxGrp -l "Force Master Creation" -v1 0 -cw 1 ($bodyWidth-15)`;
+				text -label "" -width $buttonWidth;
+				string $forceCreationHelpButton = `button -width $helpButtonWidth -label "?" "forceCreationHelpButton"`;
+					popupMenu -parent $forceCreationHelpButton -button 1;
+					menuItem -label "Tick this checkBox if you want to force the creation of a master null, even if no corresponding controller can be found for a given master.";
+				
+			setParent ..;
+		setParent ..;
+		*/
+		button -align "center" -height 40 -label "Add Parent Switch" -bgc .2 1 .2 -command ("amSrc(amPath()+\"amConstraintSwitch.mel\"); $mastersList= `textFieldGrp -query -text $mastersListField`; amConstraintSwitchesOptions($constrainedObject, $controlObject, (getList($mastersListField)), $defaultMaster, (getList($constraintTypesTextFieldButtonGrp)));");
+	setParent ..;
+showWindow $gAmConstraintSwitch_UI;
+// "none", "single", "double", "singleDash", "doubleDash", "in" and "out".

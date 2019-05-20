@@ -1,0 +1,84 @@
+// obj loader
+//print "\namFile_lib.mel";
+
+
+// return the current file's path
+global proc string amGetFilePath(){
+    string $fullPath = `file -q -exn`;  // get current file's path
+    return $fullPath;
+}
+
+// returns the current file's path parts (split with /)
+global proc string[] amGetFilePathParts(){
+    string $fullPath    = amGetFilePath();                                             // get current file's path
+    string $pathParts[] = stringToStringArray($fullPath, "/");
+    return $pathParts;
+}
+
+global proc amFileImport(string $filePath){
+    
+
+    string $pathParts[] = stringToStringArray($filePath,"/");    
+    string $file = $pathParts[(`size $pathParts`-1)];
+    
+    string $parts[] = stringToStringArray($file,".");
+    string $fileName = $parts[0];
+    string $extention = $parts[1];
+    if($extention == "ma"){
+    	$extention = "mayaAscii";
+    }
+    file -import -type $extention  -ignoreVersion /*-ra true*/ -mergeNamespacesOnClash false -rpr $fileName -options "mo=1;lo=0"  -pr -loadReferenceDepth "all" ($filePath);
+}
+
+global proc string[] amFolderRead(string $path){
+	string $files[] = `getFileList -folder $path`;
+	//print ("\n$All Files:\n");
+	//print $files;
+	return $files;
+}
+
+global proc amFolderSource(string $path){
+	
+	string $files[] = amFolderRead($path);
+	string $extentions[] = {"mel","py"};
+
+	for($file in $files){
+		//print ("\Treating: "+$file);
+		string $parts[] = stringToStringArray($file,".");
+	    string $name = $parts[0];
+	    for($extention in $extentions){
+	    	string $lowExt = `tolower $extention`;
+		    string $upExt = `toupper $extention`; 
+		    if(($parts[1]==$lowExt)||($parts[1]==$upExt)){
+				//string $test = "am/amFileImport.mel";
+				//source $test;
+				//print ("\nSourcing: "+$file+"\n");
+				evalEcho( "source \""+$path+"/"+$file+"\";" );
+			}
+	    }   
+	}
+}
+
+global proc amFolderImport(string $path,string $extention){
+	string $files[] = amFolderRead($path);
+
+	for($file in $files){
+	    string $parts[] = stringToStringArray($file,".");
+	    string $name = $parts[0];
+	    string $lowExt = `tolower $extention`;
+	    string $upExt = `toupper $extention`; 
+	    if(($parts[1]==$lowExt)||($parts[1]==$upExt)){
+	    	print ("\nobj Found:  "+$name);
+	    	file -import -type $extention  	-ignoreVersion -ra true -rpr $name -options "mo=1;lo=0"  -pr -loadReferenceDepth "all" ($path+"/"+$file);
+	    }
+	    else{
+	    }
+	}
+}
+
+global proc amRenameCurrentScene(string $sceneName)
+{
+
+
+	file -rename $sceneName;
+}
