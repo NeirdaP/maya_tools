@@ -11,7 +11,7 @@ class AMMenu(AMTool):
         return "AM Menu"
 
     def icon(self):
-        return "automonk"
+        return "am_menu"
 
     def run(self, session, environment, context_oid):
         import imp
