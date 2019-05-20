@@ -81,6 +81,8 @@ class SaveVFB(Tool):
                                         button=['OK'], defaultButton='OK')
 
     def run(self, session, environment, context_oid):
+        import maya.cmds as cmds
+        cmds.loadPlugin('vrayformaya.mll')
         self.save()
 
 
