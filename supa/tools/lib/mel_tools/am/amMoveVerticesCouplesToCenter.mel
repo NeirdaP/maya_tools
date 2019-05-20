@@ -1,0 +1,47 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+
+// Function that move vertices couples at the center of each couple (just the same as a mergeToCenter except the vertices are not merged with this function)
+global proc amMoveTwoVerticesToCenter(string $vertex1, string $vertex2){
+	int $debug = amDebug();
+    if($debug)amPrintTitle("amMoveTwoVerticesToCenter");
+
+    if($debug) print ("\nWelding $vertex1 ("+$vertex1+") with $vertex2 ("+$vertex2+")");
+
+	vector $pos1 = `xform -q -ws -t $vertex1`;
+    if($debug) print ("\n"+amIndent(1)+"$pos1: "+($pos1.x)+" "+($pos1.y)+" "+($pos1.z) );
+
+    vector $pos2 = `xform -q -ws -t $vertex2`; 
+    if($debug) print ("\n"+amIndent(1)+"$pos2: "+($pos2.x)+" "+($pos2.y)+" "+($pos2.z) );
+
+    vector $center = << (($pos1.x)+($pos2.x))/2, (($pos1.y)+($pos2.y))/2 , (($pos1.z)+($pos2.z))/2 >>;
+	if($debug) print ("\n"+amIndent(1)+"$center: "+($center.x)+" "+($center.y)+" "+($center.z) );
+    
+    select -cl;
+    scale -r -p ($center.x) ($center.y) ($center.z) 0 0 0 $vertex1 $vertex2;
+
+    $center = <<0,0,0>>;  
+}
+
+// Function that sorts selected vertices into couple sets for a good use of amMoveTwoVerticesToCenter()
+global proc amMoveVerticesCouplesToCenter(){
+	int $debug = amDebug();
+    if($debug) amPrintTitle("amMoveVerticesCouplesToCenter");
+
+    if(`selectPref -q -tso`)
+    {
+        string $sel[] = `ls -fl -os`;
+        if($debug) amPrint(2,  "$sel", $sel);
+
+        int $selectionSize = `size $sel`;
+        if($selectionSize%2== 0){
+            for($i=1; $i<$selectionSize; $i+=2){
+                string $vertex1 = $sel[$i-1];
+                string $vertex2 = $sel[$i];
+                amMoveTwoVerticesToCenter($vertex1, $vertex2);  
+            }
+        }
+        else amError("Please select an even amount of vertices!\nselected: "+$selectionSize+"\n(should be "+($selectionSize-1)+" or "+($selectionSize+1)+")");
+    }
+    else error("Order of your current selection can't be tracked. You need to turn (\"selectPref -tso 1\") first");
+}

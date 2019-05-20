@@ -1,0 +1,66 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+global proc string amPointConstraint(string $rootMaster, string $midMaster, string $lastMaster, string $slave, float $weight, string $baseName)
+{
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Create an improved point constraint that is not limited to $lastMaster's position (weight can overshoot 1)
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amPointConstraint");
+
+
+	print(amIndent(1)+"Creating joints...\n");
+	select -cl;
+	string $j0 = `joint -n "j0_tmp"`;
+	string $j1 = `joint -n "j1_tmp"`;
+	print(amIndent(1)+"$j0: "+$j0+"\n");
+	print(amIndent(1)+"$j1: "+$j1+"\n");
+
+
+	print(amIndent(1)+"Creating pointConstraints...\n");
+	string $ptConst0[] = `pointConstraint $rootMaster $j0`;
+	string $ptConst1[] = `pointConstraint $lastMaster $j1`;
+
+
+	print(amIndent(1)+"Creating aimConstraints...\n");
+	string $aimTarget 		= $lastMaster;
+	string $upObject 		= $midMaster;
+	string $aimingObject 	= $j0;
+	string $aimConst[] 		= `aimConstraint -offset 0 0 0 -weight 1 -aimVector 1 0 0  -upVector 0 1 0 -worldUpType "object" -worldUpObject $upObject $aimTarget $aimingObject`;
+
+
+	print(amIndent(1)+"Deleting pointConstraints...\n");
+	delete $ptConst1;										// delete point constraints
+
+	print(amIndent(1)+"Setting twice the length on $j1 translate X...\n");
+	string $j1Tx = ($j1+".tx");
+	float $j1TxValue = (2*`getAttr $j1Tx`);
+	setAttr $j1Tx $j1TxValue;
+
+	print(amIndent(1)+"Creating cursor joint...\n");
+	string $duplicates[] = `duplicate -po -n "slavePos_tmp" $j1`;
+	if(`size $duplicates`!=1) error("Unexpected amount of duplicates "+`size $duplicates`+". Should be only 1");
+	string $slavePos = $duplicates[0];
+	print(amIndent(1)+"$slavePos: "+$slavePos+"\n");
+
+	print(amIndent(1)+"Computing $slavePosTxValue...\n");
+	float $slavePosTxValue = (($j1TxValue/2) * $weight);
+
+	print(amIndent(1)+"Setting $slavePosTxValue: "+$slavePosTxValue+"...\n");
+	setAttr ($slavePos+".tx") $slavePosTxValue;
+
+	print(amIndent(1)+"Placing $slave $slavePosTxValue: "+$slavePosTxValue+"...\n");
+	string $newConstraints[] = `pointConstraint $slavePos $slave`;
+	if(`size $newConstraints` != 1) error ("Wrong amount of pointConstraint created ("+`size $newConstraints`+")");
+	string $pointConstraint = $newConstraints[0];
+
+	string $amPointConstraintGrp = `group -em -n ($baseName+"amPointConstraint_grp")`;
+
+	parent $j0 $amPointConstraintGrp;
+
+	if($debug) amPrintEnd("amPointConstraint");
+
+	return $amPointConstraintGrp;
+}

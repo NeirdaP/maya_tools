@@ -1,0 +1,363 @@
+// Librairies
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
+amSrc(amPath()+"librairies/amSize_lib.mel");
+amSrc(amPath()+"librairies/amShapes_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+// Scripts
+amSrc(amPath()+"amShader.mel");
+amSrc(amPath()+"amRig.mel");
+amSrc(amPath()+"optimizeSmooth.mel");
+
+amSrc(amPath()+"amDefaultRad.mel");
+amSrc(amPath()+"amGetLimbInfo.mel");
+
+
+amSrc(amPath()+"eye_aim_system.mel");
+amSrc(amPath()+"eye_build_system.mel");
+amSrc(amPath()+"eye_ffd_system.mel");
+
+amSrc(amPath() + "amVrayAttrs.mel"); 
+
+//amSrc(amPath()+"eye_msh_system.mel");
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Procedure that creates an eye setup from 2 given joints
+global proc string amNurbsEye(string $eye_skins[])
+{
+	//////////////////////////////////////////////////////////////////////////////////////////// Settings ///////////////////////////////////////////////////////////////////////////////////////////////////
+	int $debug = amDebug();                                                                                                                 // Get General state of Debug from amDebug_lib.mel
+
+	//int $autoConstraint = 1;
+	//int $addFfd = 1;																														// add blendshapes between skinGeos and mshs to deforme eyes shape
+	//int $applyUVs = 1;
+	//int $addAimConstraint = 1;
+	float $radius					= 1.0;                                                                                                  // Define Eye Radius to 1.0 (default)
+	float $eyeTargetRadiusSpacing	= 10;				// eyeTargetRadiusSpacing that defines the aim animation controller's factor of remoteness from the center of the eye (default is 10 times the eye radius)
+	float $eyeballRatio				= 0.97;                                                                                                 // Eyeball Ratio Value (default)
+	float $irisOutDepth				= 1.3;                                                                                                   
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	if($debug) amPrintTitle("amNurbsEye");
+
+
+	//////////////////////////////////////////////////////////////////////////////////////////// Check inputs ///////////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Checking inputs...\n\n");
+	if(`size $eye_skins`<2)	amError("Unable to get any eye radius and aim axis from a single joint.");		// Check the amount of given input items
+	if(`size $eye_skins`>2)	amWarning("More than 2 joints were provided as inputs. Only the first 2 will be used. The rest will be ignored.");	// Check the amount of given input items
+
+	for($skin in $eye_skins)
+	{
+		if(`objExists $skin`==0) amError("Given $skin \""+$skin+"\" doesn't exist.");						// Check if input exists
+		if(`objectType $skin` != "joint") amError("Given item \""+$skin+"\" is not a joint");				// Check if input item is a joint
+	}
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+	//////////////////////////////////////////////////////////////////////////////////////////// Get name and radius from given joints //////////////////////////////////////////////////////////////////////
+	string $eye_skin = $eye_skins[0];		// declare first given joint as eye_skin joint (a joint at the center of the eye which will deform the eye by skinning)
+	if($debug) print(amIndent(1)+"Getting $radius, $aimAxisVec and $sign from $eye_skins \""+amListAsArray($eye_skins)+"\"...\n");
+	vector $aimAxisVec = <<1,0,0>>;
+	float $sign = 1;
+	if(`size $eye_skins`>1)												// If more than 1 joint was given
+	{
+		string $tipJnt	= $eye_skins[1];
+		$radius			= amDefaultRad($eye_skins);						// Get radius value from first and last given joints' distance
+		$aimAxisVec		= getAxis($tipJnt);								// Get main Axis from $eye_skins[1]
+		$sign			= vectorMask( $aimAxisVec, $aimAxisVec );		// Get Sign from aimAxisVec
+	}
+	if($debug) print(amIndent(1)+"$radius: "+$radius+"\n");
+	if($debug) print(amIndent(1)+"$aimAxisVec: "+$aimAxisVec+"\n");
+	if($debug) print(amIndent(1)+"$sign: "+$sign+"\n\n");
+
+	string $eye_jnt_name = amNameReplace($eye_skin,{"skin"},{"aim_jnt"});
+	if($debug) print(amIndent(1)+"$eye_jnt_name: "+$eye_jnt_name+"\n\n");
+	string $eye_jnt = `rename $eye_skin $eye_jnt_name`;		// Rename eye_skin into eye_jnt_name to avoid mistakes during skinning process (this joint should not be used to skin the eye model)
+	if($debug) print(amIndent(1)+"$eye_jnt: "+$eye_jnt+"\n\n");
+
+	// Get $eye_jnt_parent ($eye_jnt's parent)
+	string $eye_jnt_parent = amGetParent($eye_jnt);
+	if((!`objExists($eye_jnt_parent)`) || ($eye_jnt_parent == "")) warning("$eye_jnt ("+$eye_jnt+") has no parent.");
+	if($debug) print(amIndent(1)+"$eye_jnt_parent: "+$eye_jnt_parent+"\n\n");
+
+	// Get $baseName from $eye_jnt
+	if($debug) print(amIndent(1)+"Getting $baseName from $eye_jnt \""+$eye_jnt+"\"...\n");
+	string $baseName            = amGetLimbBaseName( $eye_jnt);							// Get baseName
+	if($debug) print(amIndent(1)+"$baseName: "+$baseName+"\n\n");
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+	///////////////////////////////////////////////////////////////////// Names of items to be created //////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	string $eye_system_grp			= 	(	limbSystemGrp(	$baseName ) 																);	// $eye_system_grp
+	string $eye_anim_grp			= 	(	limbAnimGrp( 	$baseName ) 																);	// $eye_anim_grp
+	string $eye_offset_grp			=	(	$baseName	+	sep()	+	"aim"		+	sep()	+	"offset"	+	sep()	+	grp()	);	// eye_offset_grp name
+	string $eye_default_orient_null =	(	$baseName	+	sep()	+	"default"	+	sep()	+	"orient"	+	sep()	+	null()	);	// eye_default_orient_null that will hold the orientation of eye_skin
+	string $eye_aim_anim			=	(	$baseName	+	sep()	+	"anim"															);	// eye_aim_anim will be a controller that will be the aimConstraint's master (or target)
+	string $animCrv					=	(	$baseName	+	sep()	+	"anim"		+	sep()	+	"crv"								);	// animCrv
+	string $pupilAnimCrv			=	(	$baseName	+	sep()	+	"pupil"		+	sep()	+	"anim"		+	sep()	+	"crv"	);	// pupilAnimCrv
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+	///////////////////////////////////////////////////////////////////// Check for Names to be created to avoid name clashes ///////////////////////////////////////////////////////////////////////////////
+	string $already_existing_names[], $names_to_be_created[] = {$eye_offset_grp};
+	for($name in $names_to_be_created)
+	{
+		if(`objExists $name`) $already_existing_names[`size $already_existing_names`] = $name;
+	}
+	if(`size $already_existing_names`)
+	{
+		amPrint(1, "$already_existing_names", $already_existing_names);
+		error("Some name already exist in the scene. Aborted");
+	}
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+	///////////////////////////////////////////////////////////////////////////// Create Eye System Grp /////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Creating $eye_system_grp named after $baseName \""+$baseName+"\"...\n");
+	$eye_system_grp		= `group -em -n $eye_system_grp`;
+	parentUnique($eye_system_grp, setupGrp());
+	if($debug) print(amIndent(1)+"$eye_system_grp: "+$eye_system_grp+"\n\n");
+
+
+
+	///////////////////////////////////////////////////////////////////// Create eye_default_orient_null /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	$eye_default_orient_null 	= `group -em -n $eye_default_orient_null`;	// create eye_default_orient_null to hold the orientation of eye_skin
+	parent -r $eye_default_orient_null $eye_jnt;
+	parent -a $eye_default_orient_null $eye_system_grp;
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	// NEW #####################
+
+	///////////////////////////////////////////////////////////////////// Create  eye_aim_anim and eye_aim_anim_create_node /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////	
+	if($debug) print(amIndent(1)+"Creating $eye_aim_anim...\n");
+	string $animNode[]					= `circle -c 0 0 0 -nr ($aimAxisVec.x) ($aimAxisVec.y) ($aimAxisVec.z) -r 1.0 -d 3 -ut 0 -tol 0.00122048 -s 8 -ch 1 -n $eye_aim_anim`;	// Create eye_aim_anim - target controller
+	$eye_aim_anim						= $animNode[0];
+	string $eye_aim_anim_create_node	= $animNode[1];
+
+
+	///////////////////////////////////////////////////////////////////////////////////// $eye_aim_anim control attributes /////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Adding Eye control attributes on $eye_aim_anim "+$eye_aim_anim+"...\n");
+	
+
+
+	addAtSeparator( $eye_aim_anim, "eyeShapeControls");										//------------------------------------------- [eyeShapeControls]
+
+	string $eyeRadiusAttr			= addAtDoubleLimited($eye_aim_anim, "eyeRadius", "", "0.01", "", $radius);
+	if($debug) print(amIndent(1)+"$eyeRadiusAttr: "+$eyeRadiusAttr+"\n");
+
+	string $eyeballRatioAttr		= addAtDoubleLimited($eye_aim_anim, "eyeballRatio", "", "0.01", "1.0", $eyeballRatio);
+	if($debug) print(amIndent(1)+"$eyeballRatioAttr: "+$eyeballRatioAttr+"\n");
+
+	addAtSeparator( $eye_aim_anim, "drivenValues");										//------------------------------------------- [drivenValues]
+
+	string $eyeballRadiusAttr		= addAtDoubleLimited($eye_aim_anim, "eyeballRadius", "", "0.01", "", $radius);
+	if($debug) print(amIndent(1)+"$eyeballRadiusAttr: "+$eyeballRadiusAttr+"\n");
+
+	string $specularSphereRadiusAttr		= addAtDoubleLimited($eye_aim_anim, "specularSphereRadius", "", "0.01", "", $radius);
+	if($debug) print(amIndent(1)+"$specularSphereRadiusAttr: "+$specularSphereRadiusAttr+"\n");
+
+	string $irisRadiusDynAttr		= addAtDoubleLimited($eye_aim_anim, "irisRadiusDyn", "", "", "", $radius);
+	if($debug) print(amIndent(1)+"$irisRadiusDynAttr: "+$irisRadiusDynAttr+"\n");
+	
+
+	addAtSeparator( $eye_aim_anim, "irisControls");											//------------------------------------------- [irisControls]
+	
+	string $irisRadiusAttr			= addAtDoubleLimited($eye_aim_anim, "irisRadius", "", "0", "10", 3.3);
+	if($debug) print(amIndent(1)+"$irisRadiusAttr: "+$irisRadiusAttr+"\n");
+
+
+	string $irisInDepthAttr			= addAtDoubleLimited($eye_aim_anim, "irisInDepth", "", "-5", "5", -0.25);
+	if($debug) print(amIndent(1)+"$irisInDepthAttr: "+$irisInDepthAttr+"\n");
+
+	string $eyeballFadeLengthAttr	= addAtDoubleLimited($eye_aim_anim, "eyeballFadeLength", "", "0", "10", 3.3);
+	if($debug) print(amIndent(1)+"$eyeballFadeLengthAttr: "+$eyeballFadeLengthAttr+"\n");
+
+	string $irisOutDepthAttr		= addAtDoubleLimited($eye_aim_anim, "irisOutDepthOffset", "", "0", "10", $irisOutDepth);
+	if($debug) print(amIndent(1)+"$irisOutDepthAttr: "+$irisOutDepthAttr+"\n");
+
+	string $irisOutSizeOffsetAttr	= addAtDoubleLimited($eye_aim_anim, "irisOutSizeOffset", "", "0", "10", 0);
+	if($debug) print(amIndent(1)+"$irisOutSizeOffsetAttr: "+$irisOutSizeOffsetAttr+"\n");
+
+	string $irisHScaleAttr			= addAtDoubleLimited($eye_aim_anim, "irisHScale", "", "-10", "0", 0);
+	if($debug) print(amIndent(1)+"$irisHScaleAttr: "+$irisHScaleAttr+"\n");
+
+	string $irisVScaleAttr			= addAtDoubleLimited($eye_aim_anim, "irisVScale", "", "-10", "0", 0);
+	if($debug) print(amIndent(1)+"$irisVScaleAttr: "+$irisVScaleAttr+"\n");
+	
+
+
+	addAtSeparator( $eye_aim_anim, "pupilControls");										//------------------------------------------- [pupilControls]
+	
+	string $pupilRadiusAttr			= addAtDoubleLimited($eye_aim_anim, "pupilRadius", "", "0", "10", 3.3);
+	if($debug) print(amIndent(1)+"$pupilRadiusAttr: "+$pupilRadiusAttr+"\n");
+
+	string $pupilDepthAttr			= addAtDoubleLimited($eye_aim_anim, "pupilDepth", "", "-5", "5", -5);
+	if($debug) print(amIndent(1)+"$pupilDepthAttr: "+$pupilDepthAttr+"\n");
+
+	string $pupilHScaleAttr			= addAtDoubleLimited($eye_aim_anim, "pupilHScale", "", "-10", "0", 0);
+	if($debug) print(amIndent(1)+"$pupilHScaleAttr: "+$pupilHScaleAttr+"\n");
+
+	string $pupilVScaleAttr			= addAtDoubleLimited($eye_aim_anim, "pupilVScale", "", "-10", "0", 0);
+	if($debug) print(amIndent(1)+"$pupilVScaleAttr: "+$pupilVScaleAttr+"\n");
+
+
+	addAtSeparator( $eye_aim_anim, "specularControls");										//------------------------------------------- [specularControls]
+
+	string $specularRadiusAttr			= addAtDoubleLimited($eye_aim_anim, "specularRadius", "", "0", "10", 1.0);
+	if($debug) print(amIndent(1)+"$specularRadiusAttr: "+$specularRadiusAttr+"\n");
+
+	string $specularHOffsetAttr			= addAtDoubleLimited($eye_aim_anim, "specularHOffset", "", "-10", "10", 1.0);
+	if($debug) print(amIndent(1)+"$specularHOffsetAttr: "+$specularHOffsetAttr+"\n");
+
+	string $specularVOffsetAttr			= addAtDoubleLimited($eye_aim_anim, "specularVOffset", "", "-10", "10", 1.0);
+	if($debug) print(amIndent(1)+"$specularVOffsetAttr: "+$specularVOffsetAttr+"\n");
+
+	string $specularHScaleAttr			= addAtDoubleLimited($eye_aim_anim, "specularHScale", "", "-10", "0", 0);
+	if($debug) print(amIndent(1)+"$specularHScaleAttr: "+$specularHScaleAttr+"\n");
+
+	string $specularVScaleAttr			= addAtDoubleLimited($eye_aim_anim, "specularVScale", "", "-10", "0", 0);
+	if($debug) print(amIndent(1)+"$specularVScaleAttr: "+$specularVScaleAttr+"\n");
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+	///////////////////////////////////////////////////////////////////// Connect irisRadiusDynAttr to eye_aim_anim_create_node's radius /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////	
+	connectAttr -f $irisRadiusDynAttr ($eye_aim_anim_create_node+".radius");
+	if($debug) print(amIndent(1)+"$eye_aim_anim: "+$eye_aim_anim+"\n\n");
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+	
+
+	///////////////////////////////////////////////////////////////////////////// Create Eye Anim Grp /////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Creating $eye_anim_grp named after $baseName \""+$baseName+"\"...\n");
+	$eye_anim_grp		= `group -em -n $eye_anim_grp`;
+	parentUnique($eye_anim_grp, animGrp());
+	if($debug) print(amIndent(1)+"$eye_anim_grp: "+$eye_anim_grp+"\n\n");
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	///////////////////////////////////////////////////////////////////// Create  eye_aim_anim and eye_aim_anim_create_node /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////	
+	if($debug) print(amIndent(1)+"Creating $eye_aim_anim_null...\n");
+	string $eye_aim_anim_null		= amNull($eye_aim_anim);									// Create aim null
+	parent -r $eye_aim_anim_null $eye_default_orient_null;										// Parent eye_aim_anim_null to OrientNull
+	xform -r -t ($sign*$eyeTargetRadiusSpacing*$radius) 0 0 $eye_aim_anim_null;					// set $eye_aim_anim_null's xform to $sign*10*$radius
+	parent -a $eye_aim_anim_null $eye_anim_grp;													// parent $eye_aim_anim_null to World 
+	if($debug) print(amIndent(1)+"$eye_aim_anim_null: "+$eye_aim_anim_null+"\n\n");
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+	
+
+
+	///////////////////////////////////////////////////////////////////// Create  animCrv and animCrvNode /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////	
+	string $eyeNodes[]				= `circle -c 0 0 0 -nr ($aimAxisVec.x) ($aimAxisVec.y) ($aimAxisVec.z) -r 1.0 -d 3 -ut 0 -tol 0.00122048 -s 8 -ch 1 -n $animCrv`;
+	$animCrv						= $eyeNodes[0];
+	string $animCrvNode				= $eyeNodes[1];
+	parent -r $animCrv $eye_aim_anim;
+	connectAttr $eyeRadiusAttr ($animCrvNode+".radius");
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	
+	///////////////////////////////////////////////////////////////////// Create  pupilAnimCrv and pupilAnimCrvNode /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////	
+	string $pupilNodes[]			= `circle -c 0 0 0 -nr ($aimAxisVec.x) ($aimAxisVec.y) ($aimAxisVec.z) -r 1.0 -d 3 -ut 0 -tol 0.00122048 -s 8 -ch 1 -n $pupilAnimCrv`;
+	$pupilAnimCrv					= $pupilNodes[0];
+	string $pupilAnimCrvNode		= $pupilNodes[1];
+	parent -r $pupilAnimCrv $eye_aim_anim;
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+	
+	addAtSeparator( $eye_aim_anim, "helpersDisplayControls");										//------------------------------------------- [helpersDisplayControls]
+
+	///////////////////////////////////////////////////////////////////// Display Switch /////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Adding a display Switch on $shapesToSwitch...\n");
+	string $shapesToSwitch[] = amGetShapes($animCrv);								// get $animCrv's shapes and declare them as $shapesToSwitch
+	$shapesToSwitch[`size $shapesToSwitch`] = $pupilAnimCrv;						// declare $pupilAnimCrv as a $shape(s)ToSwitch
+	string $shapesDisplayAttr = addDisplaysSwitch($eye_aim_anim, $shapesToSwitch, "eyeRadii" );	// add a display Switch on $shapesToSwitch
+	setAttr $shapesDisplayAttr 1;
+	if($debug) print(amIndent(1)+"Added Display Switch: \""+$shapesDisplayAttr+"\"\n\n");
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	// NEW #####################
+
+
+
+
+
+	
+
+	///////////////////////////////////////////////////////////////////// Set x_offset value ///////////////////////////////////////////////////////////////////////////////////////////////
+	float $x_offset;
+	if($sign < 0) $x_offset = 180;			// Define the X axis offset (-180 for a regular right eye (when the look is aiming at -X and Y axis is pointing downward))
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	warning("CheckPoint 1");
+	
+
+	///////////////////////////////////////////////////////////////////////////// Create Eye Build System ////////////////////////////////////////////////////////////////////////////////////////////////////////
+	string $skinGeos[] = eye_build_system($baseName, $eye_system_grp, $radius, $eyeRadiusAttr, $irisRadiusAttr, $pupilDepthAttr, $pupilRadiusAttr, $irisInDepthAttr, $irisHScaleAttr, $irisVScaleAttr, $pupilHScaleAttr, $pupilVScaleAttr, $eyeballRatioAttr, $eyeballRadiusAttr, $eyeballFadeLengthAttr, $irisOutDepthAttr, $irisOutSizeOffsetAttr, $irisRadiusDynAttr, $specularSphereRadiusAttr, $specularRadiusAttr, $specularHOffsetAttr, $specularVOffsetAttr, $specularHScaleAttr, $specularVScaleAttr);
+	if($debug) amPrint(1, "$skinGeos", $skinGeos);
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	for($attr in {$eyeballRadiusAttr, $irisRadiusDynAttr})
+	{
+		setAttr -lock 1 $attr;
+	}
+	warning("CheckPoint 2");
+	///////////////////////////////////////////////////////////////////////////// Create Ffd System //////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print("\n"+amIndent(1)+"Creating Ffd System...\n");
+	string $mshs[] = eye_ffd_system($baseName, $eye_system_grp, $skinGeos, $eye_jnt, $sign, $x_offset);
+	if($debug) amPrint(1, "$mshs", $mshs);
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	///////////////////////////////////////////////////////////////////////////// Create Aim System /////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Creating Aim System...\n");
+	eye_aim_system($eye_jnt, $eye_jnt_parent, $baseName, $radius, $aimAxisVec, $sign, $x_offset, $eye_system_grp, $eye_anim_grp, $eye_aim_anim, $eye_default_orient_null);
+	if($debug) print(amIndent(3)+"eye_aim_anim_null: "+$eye_aim_anim_null+"\n\n");
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	
+	
+	////////////////////////////////////////////////////////////////////////////////////////////// Skin Geometries //////////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print(amIndent(1)+"Skinning Geometries...\n");
+	for( $skinGeo in $skinGeos )
+	{
+		if($debug) print(amIndent(2)+"skinGeo: "+$skinGeo+"...\n");
+		string $skinClusters[] = `skinCluster -mi 1 -omi 1 -n ( $skinGeo+"_skinCluster" ) -tsb $eye_jnt $skinGeo`;		// bind Skin Cluster to every skinGeo
+		if($debug) print(amIndent(3)+"Created skinCluster: "+arrayAsList($skinClusters)+"\n\n");
+	}
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	////////////////////////////////////////////////////////////////////////////////////////// Parenting ////////////////////////////////////////////////////////////////////////////////////////////////////
+	string $amGrp = amGrp();
+	string $animGrp = animGrp();
+	string $mshGrp = mshGrp();
+	string $setupGrp = setupGrp();
+
+	if($debug) print("\n"+amIndent(1)+"Parenting "+setupGrp()+" and "+animGrp()+" to "+amGrp()+"...\n");
+	parentsUnique( 	{$setupGrp, $animGrp},	$amGrp );		// Make sure that the base groups are properly parented
+	parentsUnique( 	{$mshGrp, $animGrp, $setupGrp},	$amGrp );		// Make sure that the base groups are properly parented
+	amVrayAttrs();
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	////////////////////////////////////////////////////////////////////////////////////////// Adding Parent constraint on eye aim nulls ////////////////////////////////////////////////////////////////////////////////////////////////////
+	if(`objExists $eye_jnt_parent`) parentConstraint -mo $eye_jnt_parent $eye_default_orient_null;
+
+	if($debug) print(amIndent(3)+"Returning $eye_aim_anim_null: "+$eye_aim_anim_null+"\n\n");
+
+	if($debug) amPrintEnd("amNurbsEye");
+	
+
+	return $eye_aim_anim_null;
+}

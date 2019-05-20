@@ -1,0 +1,100 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+// Scripts
+amSrc(amPath()+"amCreateObject.mel");
+amSrc(amPath()+"amFingersDetect.mel");
+amSrc(amPath()+"amRigFingerParts.mel");
+
+
+global proc string amRigFingers(string $handJnt, string $armJnts[])
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amRigFingers");
+
+	string $side 				= `getAttr ($handJnt+".amSide")`;
+	string $limb 				= `getAttr ($handJnt+".amLimb")`;
+	string $limbNumber 			= `getAttr ($handJnt+".amLimbNumber")`;
+	string $inheritedLimbNumber = `getAttr ($handJnt+".amInheritedLimbNumber")`;
+	string $segmentNumber 		= `getAttr ($handJnt+".amSegmentNumber")`;
+
+	if($segmentNumber != "") 	$segmentNumber = ("_"+$segmentNumber);
+
+	string $fingerJnts[] = amFingersDetect( $handJnt, "finger");
+    float $handRadius 	= `getAttr ($handJnt+".radius")`;
+
+    vector $masterAxisVec = getAxis($handJnt);										// Axis detection
+    if($masterAxisVec == <<0,0,0>>)
+    {
+    	//string $handParent = amGetParent($handJnt);
+    	//$masterAxisVec = getAxis($handParent);
+
+    	string $elbow_jnt = $armJnts[`size $armJnts` - 2];
+    	string $elbow_duplicates[] = `duplicate -po $elbow_jnt`;
+    	string $hand_duplicates[] = `duplicate -po $handJnt`;
+    	string $elbow_duplicate = $elbow_duplicates[0];
+    	string $hand_duplicate = $hand_duplicates[0];
+    	parent $hand_duplicate $elbow_duplicate;
+    	$masterAxisVec = getAxis($hand_duplicate);
+    }
+    if($debug) print("$masterAxisVec: " + $masterAxisVec + "\n");
+
+    vector $upAxisVec;
+    if( $masterAxisVec == <<0, 0, 0>> ) error("Unable to get $masterAxisVec");  // if main axis is none: return error
+	else if	( $masterAxisVec == <<1, 0, 0>> ) $upAxisVec = <<0, 0, 1>>;		// if main axis is +X, set up axis to +Y
+	else if	( $masterAxisVec == <<-1, 0, 0>> ) $upAxisVec = <<0, 0, -1>>;	// if main axis is -X, set up axis to -Y
+	else if	( $masterAxisVec == <<0, 0, 1>> ) $upAxisVec = <<0, 1, 0>>;		// if main axis is +Y, set up axis to +Z
+	else if	( $masterAxisVec == <<0, 0, -1>> ) $upAxisVec = <<0, -1, 0>>;	// if main axis is -Y, set up axis to -Z
+	else if	( $masterAxisVec == <<0, 1, 0>> ) $upAxisVec = <<1, 0, 0>>;		// if main axis is +Z, set up axis to +X
+	else if	( $masterAxisVec == <<0, -1, 0>> ) $upAxisVec = <<-1, 0, 0>>;	// if main axis is -Z, set up axis to -X
+	else
+	{
+		amDebugPoint( "$masterAxisVec is currently <<"+($masterAxisVec.x)+" "+($masterAxisVec.y)+" "+($masterAxisVec.z)+">> but will be replaced by default value: <<1,0,0>>" );
+		$masterAxisVec = <<1, 0, 0>>;
+		$upAxisVec = <<0, 0, 1>>;
+	}
+	if($debug) print("$upAxisVec: " + $upAxisVec + "\n");
+
+    // Object Creation
+    //string $fingersAnim 	= ($side+"_fingers"+$limbNumber+$segmentNumber+"_anim");
+    string $fingersAnim     = amComputeName($side, "fingers", $inheritedLimbNumber, $limbNumber, $segmentNumber);
+    $fingersAnim  			+= "_anim";
+
+    if($debug) print(amIndent(1)+"Creating $fingersAnim ("+$fingersAnim+")...\n");
+    $fingersAnim 			= amCreateObject("fingers", $upAxisVec, $handRadius, $fingersAnim);
+    if($upAxisVec == <<0, -1, 0>>) scale -r 1 1 -1 ($fingersAnim + ".cv[*]");
+    if($debug) print(amIndent(1)+"Created $fingersAnim ("+$fingersAnim+")\n\n");
+
+
+    if($debug) print(amIndent(1)+"Creating $fingersAnimNull on $fingersAnim ("+$fingersAnim+")...\n");
+    string $fingersAnimNull = amJntNull($fingersAnim);
+    if($debug) print(amIndent(1)+"Added a null ("+$fingersAnimNull+") as parent of $fingersAnim: "+$fingersAnim+"\n\n");
+    
+
+    string $fkFingersDisplayAttr = addAtBool($fingersAnim, "fkFingersDisplay", "", 0);          // Add a boolean attribute to control display of fk fingers controllers
+    lockAndHideAttr($fingersAnim,defaultAttrs());												// Lock and hide transform attributes
+
+    // Fingers
+    if($debug) print(amIndent(1)+"Rigging finger parts...\n");
+	amRigFingerParts( $handJnt, $fingersAnim, "finger");
+	if($debug) print(amIndent(1)+"Rigging finger parts done.\n\n");
+
+	// Metacarpals
+	if($debug) print(amIndent(1)+"Rigging metacarpal parts...\n");
+	string $fkFingersDisplayGrp = amRigFingerParts( $handJnt, $fingersAnim, "metacarpal");
+	if($debug) print(amIndent(1)+"Rigging metacarpal parts done.\n\n");
+
+	// connect fk fingers display
+	if($debug) print(amIndent(1)+"Connecting $fkFingersDisplayAttr ("+$fkFingersDisplayAttr+") with $fkFingersDisplayGrp's visibility ("+$fkFingersDisplayGrp+".v)...\n");
+	connectAttr $fkFingersDisplayAttr ($fkFingersDisplayGrp+".v");
+	if($debug) print(amIndent(1)+"Succesfully Connected $fkFingersDisplayAttr ("+$fkFingersDisplayAttr+") with $fkFingersDisplayGrp's visibility ("+$fkFingersDisplayGrp+".v)\n\n");
+	
+	parent -r $fingersAnimNull $handJnt;
+
+	parent $fkFingersDisplayGrp $fingersAnim;
+
+	if($debug) amPrintEnd("amRigFingers");
+
+	return $fingersAnim;
+}

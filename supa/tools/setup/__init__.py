@@ -5,4 +5,6 @@ import am_menu
 import clean_objects
 import am_reset_attrs
 import am_wipe_plugins
+
+import smks_menus
 import yzWeightSaveUI

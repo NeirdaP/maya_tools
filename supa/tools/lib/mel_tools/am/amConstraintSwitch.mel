@@ -1,0 +1,737 @@
+// Add parent switch
+//Version: 02/09/2014
+
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amUi_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+amSrc(amPath()+"librairies/amString_lib.mel");
+// Scripts
+amSrc(amPath()+"amSnap.mel");
+amSrc(amPath()+"amGetLimbInfo.mel");
+amSrc(amPath()+"amGetLimbItems.mel");
+
+
+// function that creates a constraintSwitch rig:
+// - adding a constraint of queried type ($constraintType: parent, orient, point or scale) on $constrained_item object
+// - adding a custom attribute on $switchAnim object to switch between different masters of the constraint
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+proc amConstraintSwitchesInputCheck(string $constrained_item, string $switchAnim, string $masters[], string $defaultMaster, string $constraintTypes[])
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amConstraintSwitchesInputCheck");
+
+	// Checking Input Arguments
+	// Checkin $constrained_item
+	if(`objExists $constrained_item` == 0 ) amError("Given $constrained_item \""+$constrained_item+"\" doesn't exist");
+	if($debug) print( amIndent(1)+"$constrained_item: "+$constrained_item+"\n");
+
+	// Checkin $switchAnim
+	if(`objExists $switchAnim` == 0 ) amError("Given $switchAnim \""+$switchAnim+"\" doesn't exist");
+	if($debug) print( amIndent(1)+"$switchAnim: "+$switchAnim+"\n");
+
+	// Checkin $masters
+	int $mastersAmount = `size $masters`;
+	if($mastersAmount == 0 )  $mastersError = ("$masters list is empty.");
+	else
+	{
+		string $mastersDuplicatesRemoved[] = stringArrayRemoveDuplicates($masters);
+
+		if( `size $mastersDuplicatesRemoved` != $mastersAmount ) $mastersError = ("$masters contains duplicates");
+	}
+	if($mastersError != "")
+	{
+		amPrint(1, "$masters", $masters);
+		error($mastersError);
+	}
+
+	// Checking $defaultMaster
+	if( $defaultMaster == "" ) error("$defaultMaster is empty");
+	if( stringArrayContains($defaultMaster, $masters) == 0)
+	{
+		amPrint(1, "$masters", $masters);
+		error( "$defaultMaster ("+$defaultMaster+") must be a part of given $masters");
+	}
+
+	// Checking constraintType
+	string $validConstraintTypes[] = {"parent", "orient", "point", "scale"};
+	if($debug) amPrint(1, "$validConstraintTypes", $validConstraintTypes);
+	for($constraintType in $constraintTypes)
+	{
+		if( stringArrayContains($constraintType, $validConstraintTypes) == 0) error( "Constraint type ("+$constraintType+") is not a valid constraint type.");
+	}
+
+	if($debug) amPrintEnd("amConstraintSwitchesInputCheck");
+}
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amMasterItemsFromMasters( string $constrained_item, string $switchAnim, string $masters[], string $limbSide, string $limbNumber, string $inheritedLimbNumber)
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amMasterItemsFromMasters");
+
+
+	/////////////////////////////////////////////////////////////// Create master item ///////////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print("\n"+amIndent(1)+"///////////////////////////////////////////////////////////////Creating $master_items...\n");
+	string $master_items[];
+	for( $master in $masters )
+	{
+		// current parent
+		if($debug) print( "\n"+amIndent(2)+"$master: "+$master+"\n");
+
+		string $master_item;
+		//////////////////////////////////////////////////////////////////// Defining $masterMaster ////////////////////////////////////////////////////////////////////
+		// auto detection of the actual parent to parent the null to
+		if($debug) print( amIndent(2)+"Looking for $masterMaster...\n");
+		string $masterMaster = "";
+		if($master == "world")
+		{
+			string $animGrp = animGrp();
+			if(`objExists $animGrp`)    $master_item = $animGrp;
+			//else if($force_master_item_creation)  $master_item = "";
+			else                        error("$animGrp ("+$animGrp+") doesn't exist");
+
+			if($debug) print( amIndent(3)+"Parent is World: $master_item is $animGrp ("+$animGrp+")\n");
+		}
+		else
+		{
+			string $template = ("*_"+$master+"*_anim");
+			//string $template = amComputeName("*", $master, $inheritedLimbNumber, $limbNumber, $segmentNumber);
+			if($debug) print(amIndent(3)+"Looking for $potential_master_items from template ("+$template+")...");
+			string $potential_master_items[] = `ls -sn -type "transform" $template`;
+			if($debug) amPrint(3, "$potential_master_items", $potential_master_items);
+
+			int $potential_master_itemsAmount = `size $potential_master_items`;
+
+			//if      ( ($potential_master_itemsAmount == 0) && ($force_master_item_creation==0) )
+			if($potential_master_itemsAmount == 0)
+			{
+
+				warning("No $potential_master_items found with template: "+$template);
+				$master_item = "";
+			}
+			else if ($potential_master_itemsAmount == 1)  $master_item = $potential_master_items[0];
+			else
+			{
+				warning("More than 1 ("+$potential_master_itemsAmount+") $potential_master_items was found with template: "+$template);
+				$master_item = "";
+				
+				if($debug) print( amIndent(4)+"Extracting $bestFoundParents from $potential_master_items...\n");
+				string $sidesToTry[] = {$limbSide, "c"};                                // first, check object's side, then, if nothing is found, check center side (l_leg to c_pelvis for instance)
+				string $limbNumbersToTry[] = {$limbNumber, $inheritedLimbNumber, ""};   // first, check object's limbNumber, then, if nothing is found, check with empty limbNumber and $limbNumber as $inheritedLimbNumber
+				string $inheritedLimbNumbersToTry[] = {$inheritedLimbNumber, ""};       // first, check object's limbNumber, then, if nothing is found, check with empty limbNumber
+
+				string $bestFoundParents[];
+				clear $bestFoundParents;
+
+				int $searchParent = 1;
+				string $hypotheses[];
+				for( $side in $sidesToTry )
+				{
+					for($limbNumb in $limbNumbersToTry)
+					{
+						for($inLimbNumb in $inheritedLimbNumbersToTry)
+						{
+							if($debug) print(amIndent(7)+"$hypothesis:\n");
+							if($debug) print(amIndent(8)+"$side: "+$side+"\n");
+							string $hypothese = ($side+"_"+$master);
+							if($limbNumb != "")
+							{
+								if($debug) print(amIndent(8)+"$limbNumb: "+$limbNumb+"\n");
+								$hypothese += ("_"+$limbNumb);
+							}
+							if($limbNumb != "")
+							{
+								if($debug) print(amIndent(8)+"$inLimbNumb: "+$inLimbNumb+"\n\n");
+								$hypothese += ("_"+$inLimbNumb);
+							}
+
+							if($debug) print(amIndent(8) + "Adding hypothese: " + $hypothese + "\n\n");
+							$hypotheses[`size $hypotheses`] = $hypothese;
+
+							if($searchParent)
+							{
+								if($debug) print(amIndent(9)+"amExtractPureSpecificLimbItems( \""+$side+"\", \""+$master+"\", \""+$inLimbNumb+"\", \""+$limbNumb+"\", \""+arrayAsList($potential_master_items)+"\")\n");
+								string $extractedParents[]  = amExtractPureSpecificLimbItems( $side, $master, $inLimbNumb, $limbNumb, $potential_master_items );
+
+								if( stringArrayContains ($switchAnim, $extractedParents) ) print(amIndent(10)+"$switchAnim ("+$switchAnim+") cannot be used as $master_item. Ignored\n");
+
+								string $validParents[] = stringArrayRemove( {$switchAnim} , $extractedParents );
+
+								if(`size $validParents`) $searchParent = 0;
+								$bestFoundParents = stringArrayCatenate($bestFoundParents, $validParents);
+							}
+						}
+					}
+
+				}
+				if($debug) amPrint(4, "$bestFoundParents", $bestFoundParents);
+
+				if($debug) print( amIndent(4)+"Removing duplicates from $bestFoundParents...\n");
+				string $bestParents[];
+				if(`size $bestFoundParents`) $bestParents = stringArrayRemoveDuplicates($bestFoundParents);
+				if($debug) amPrint(4, "$bestParents", $bestParents);
+
+				int $bestParentsAmount = `size $bestParents`;
+
+				if( $bestParentsAmount == 0)
+				{
+					//if ($force_master_item_creation == 0)
+					//{
+						amPrint(6, "$hypotheses:", $hypotheses);
+						error("No $bestParent found ("+$bestParentsAmount+") from $hypotheses.");
+					//}
+				}
+				else if ( $bestParentsAmount == 1)  $master_item = $bestParents[0];
+				else
+				{
+					if($debug) print (amIndent(5)+"Too much $bestParents found ("+$bestParentsAmount+"). Using last...\n");
+					$master_item = lastStr($bestParents);                                                // to take end of a limb (spine 3 for instance)
+				}
+
+				if($debug) print( amIndent(4)+"Checking if $master_item ("+$master_item+") exists...\n");
+				//if((`objExists $master_item` == 0)&&($force_master_item_creation == 0)) error("Can't find any $master_item for $master "+$master);
+				
+			}
+		}
+		if($debug) print(amIndent(2)+"$master_item ("+$master_item+")\n\n");
+		if($master_item == $switchAnim) error("Can't use $switchAnim ("+$switchAnim+") as $master_item");
+
+
+		//if( (`objExists $master_item` == 0) && ( $force_master_item_creation == 0 ) ) warning("$master_item ("+$master_item+") can't be found");
+		$master_items[`size $master_items`] = $master_item;
+	}
+	if($debug) amPrint(1, "$master_items", $master_items);
+
+	if($debug) amPrintEnd("amMasterItemsFromMasters");
+
+	return $master_items;
+}
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amMasterNullsFromMasters( string $constrained_item, string $switchAnim, string $valid_masters[], string $valid_master_items[], int $force_master_item_creation, string $limbSide)
+{
+
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amMasterNullsFromMasters");
+
+
+	if(`size $valid_masters` == 0 ) error("At least one valid_masters must be provided.");
+	if(`size $valid_master_items` == 0 ) error("At least one valid_master_items must be provided.");
+	if(`objExists $constrained_item` == 0) error("$constrained_item doesn't exist.");
+	if(`objExists $switchAnim` == 0) error("$switchAnim doesn't exist.");
+	if( ($force_master_item_creation!=1) && ($force_master_item_creation!=0) ) error("$force_master_item_creation should be either 1 or 0 (not "+$force_master_item_creation+")");
+
+
+
+	/////////////////////////////////////////////////////////////// Create master groups ///////////////////////////////////////////////////////////////////////////////////////////////
+	if($debug) print("\n"+amIndent(1)+"///////////////////////////////////////////////////////////////Creating $master_grps...\n");
+	string $master_grps[];
+
+	for($i=0; $i<`size $valid_masters`; $i++)
+	{
+		string $master = $valid_masters[$i];
+		string $master_item = $valid_master_items[$i];
+
+
+		string $master_grpBaseName = $master_item;
+		if($force_master_item_creation) $master_grpBaseName = $master;  // using parent for parent master name
+		string $master_grpName   = ($limbSide+"_"+$master_grpBaseName+"_parent_grp");
+		string $master_grp;
+
+		if(`objExists $master_grpName`)
+		{
+			if($debug) print(amIndent(3)+"$master_grpName ("+$master_grpName+") already exists. Checking its parent...\n");
+			$master_grp = $master_grpName;
+
+			string $master_grpParent = amGetParent($master_grp);
+			if($debug) print(amIndent(3)+"$master_grpName ("+$master_grpName+")'s parent is: $master_grpParent ("+$master_grpParent+").\n");
+
+			if($master_grpParent != $master_item)
+				if(amConfirm("$master_grpName ("+$master_grpName+")'s parent is: $master_grpParent ("+$master_grpParent+") instead of $master_item ("+$master_item+"). Would you like to use it anyway?")==0)
+				{
+					error("Unexpected $master_grpParent ("+$master_grpParent+") instead of $master_item ("+$master_item+")");
+				}
+
+			if($debug) print(amIndent(3)+"Using already existing $master_grpName \""+$master_grpName+"\"\n");
+		}
+		else
+		{
+			if($debug) print(amIndent(3)+"$master_grpName ("+$master_grpName+") doesn't exist. Creating it...\n");
+			$master_grp = `createNode "transform" -n $master_grpName`;																			// Create $master_grp
+
+			if( (`objExists $master_grp`)&&($debug) ) print(amIndent(5)+"$master_grp ("+$master_grp+") was successfully created\n");				// print that master_grp was successfully created
+
+
+			if(`objExists $master_item`)
+			{
+				if($debug) print(amIndent(4)+"Parenting $master_grp ("+$master_grp+") to $master_item ("+$master_item+")...\n");
+				parent -a $master_grp $master_item;
+			}
+		}
+
+		if($debug) print(amIndent(2)+"$master_grp ("+$master_grp+")\n");
+
+		if(`objExists $master_grp` == 0 ) error("Error during $master_grp ("+$master_grp+") creation");
+
+		if($debug) print(amIndent(2)+"Adding $master_grp ("+$master_grp+") to $master_grps...\n\n");
+		$master_grps[`size $master_grps`] = $master_grp;
+	}
+
+	if($debug) amPrint(1, "$master_grps", $master_grps);
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+	// check master_grps amount
+	int $master_grps_amount = `size $master_grps`;
+	int $valid_masters_amount = `size $valid_masters`;
+	if($master_grps_amount != $valid_masters_amount) error("$master_grps_amount ("+$master_grps_amount+") differs from masters_amount ("+$valid_masters_amount+")");
+
+
+	//////////////////////////////////////////////////////////////////// Creating $master_null ////////////////////////////////////////////////////////////////////
+	if($debug) print("\n"+amIndent(1)+"///////////////////////////////////////////////////////////////Creating $master_nulls...\n");
+
+	string $master_nulls[];
+
+	for($i=0;$i<`size $valid_masters`; $i++)
+	{
+		string $master = $valid_masters[$i];
+		string $master_grp = $master_grps[$i];
+
+		string $master_nullName  = ($switchAnim+"_"+$master+"_parent");
+
+		int $create_master_null = 1;
+		if(`objExists $master_nullName`)
+		{
+			print (amIndent(3)+"A $master_null with the same name ("+$master_nullName+") already exists. Checking it's xforms...\n");
+
+			vector $master_null_position = `xform -q -ws -t $master_nullName`;
+			vector $constrained_item_position = `xform -q -ws -t $constrained_item`;
+
+			vector $master_null_rotation = `xform -q -ws -t $master_nullName`;
+			vector $constrained_item_rotation = `xform -q -ws -t $constrained_item`;
+
+			vector $master_null_scale = `xform -q -ws -t $master_nullName`;
+			vector $constrained_item_scale = `xform -q -ws -t $constrained_item`;
+
+			if( ($master_null_position == $constrained_item_position) && ($master_null_rotation == $constrained_item_rotation) && ($master_null_scale == $constrained_item_scale) )
+			{
+				print (amIndent(3)+"Already existing $master_null ("+$master_nullName+") already has the same xforms as $constrained_item. Using it as $master_null\n");
+				$master_null = $master_nullName;
+				$create_master_null = 0;
+			}
+		}
+
+
+		string $master_null;
+		if($create_master_null)
+		{
+			if($debug) print(amIndent(3)+"Creating $master_null...\n");
+			$master_null = `createNode "transform" -n $master_nullName`;
+			if($master_null != $master_nullName) error("Unexpected Name for $master_null ("+$master_null+")");
+			if($debug) print(amIndent(3)+"Successfully Created $master_null ("+$master_null+")...\n\n");
+
+			if($debug) print(amIndent(3)+"Parenting $master_null ("+$master_null+") to $constrained_item ("+$constrained_item+") to align it...\n\n");
+			parent -r $master_null $constrained_item;                         // align $master_null with $constrained_item
+
+			if($debug) print(amIndent(3)+"Checking if $master_grp ("+$master_grp+") exists...");
+			if(`objExists $master_grp`)
+			{
+
+				if($debug) print("Yes\n\n");
+				if ($master_grp != $master_null)
+				{
+					if($debug) print(amIndent(5)+"Parenting $master_null ("+$master_null+") to $master_grp ("+$master_grp+")...\n\n");
+					parent -a $master_null $master_grp;                   // parent $newNull to $constrained_item's parent
+				}
+			}
+			else
+			{
+				if($debug) print("No\n\n");
+				if($debug) print(amIndent(4)+"Parenting $master_null ("+$master_null+") to world...\n\n");
+				parent -w $master_null;                                     // parent $newNull to world
+			}
+		}
+		if($debug) print(amIndent(2)+"$master_null ("+$master_null+")\n");
+		if(`objExists $master_null` == 0 ) error("$master_null ("+$master_null+") wasn't successfuly created");
+
+		if($debug) print(amIndent(2)+"Adding $master_null ("+$master_null+") to $master_nulls...\n");
+		if($master_null != "") $master_nulls[`size $master_nulls`] = $master_null;
+	}
+
+	if($debug) amPrint(1, "$master_nulls", $master_nulls);
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+	if($debug) amPrintEnd("amMasterNullsFromMasters");
+
+	return $master_nulls;
+}
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amAddConstraintSwitches(string $constraintTypes[], string $masters[], string $master_nulls[], string $defaultMaster, string $constrained_item, string $switchAnim)
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amAddConstraintSwitches");
+
+	if(`size $masters` == 0 ) error("At least one master must be provided.");
+	if(`size $master_nulls` == 0 ) error("At least one master_null must be provided.");
+	if($defaultMaster == "") error("Default Master should not be empty");
+	if(`objExists $constrained_item` == 0) error("$constrained_item doesn't exist.");
+	if(`objExists $switchAnim` == 0) error("$switchAnim doesn't exist.");
+
+	// Unlock and get every attribute's Lock state
+	string $attrLockList[] = {"tx","ty","tz","rx","ry","rz"};
+	int $attrLockStates[];
+	for($i = 0; $i<`size $attrLockList`; $i++)
+	{
+		string $attr = $attrLockList[$i];
+		if(`getAttr -lock ($constrained_item+"."+$attr)`)
+		{
+			if($debug) print (amIndent(3)+"Have to Unlock\n");
+			setAttr -lock $attrLockStates[$i] ($constrained_item+"."+$attr);
+			$attrLockStates[$i] = 1;
+		}
+	}
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	// Add master attribute
+	//////////////////////////////////////////////////// Add Attributes on controller ////////////////////////////////////////////////////
+
+	//////////////////////////////////////////////////////////////////// Get enumList from $masters ////////////////////////////////////////////////////////////////////
+	string $enumList;
+	for($master in $masters)
+	{
+		$enumList += ($master+":");
+	}
+	if($debug) print("\n"+amIndent(1)+"$enumList: \""+$enumList+"\"\n\n");
+	if($enumList == "") error("Enum List cannot be empty.");
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+	string $constraintTypesList = stringArrayToString($constraintTypes, "_");
+
+	addAtSeparator($switchAnim, ($constraintTypesList+"Ctrls") );                                                                   // add Separator
+
+	string $enumName = ($constraintTypesList+"Switch");
+	if($debug) print (amIndent(2)+"adding Enum Attribute named \""+ $enumName+"\" on $switchAnim ("+$switchAnim+")...\n");
+
+	string $switchAttr = addAtEnum($switchAnim, $enumName, "", $enumList, $defaultMaster);                                          // Add Enum Attribute
+	if(`objExists $switchAttr` == 0) error("Attribute was not created");
+	if($debug) print (amIndent(2)+"Added $switchAttr "+$switchAttr+"\n\n");
+
+	// Creating constraint(s) with new created nulls as masters
+	for($constraintType in $constraintTypes)
+	{
+		//////////////////////////////////////////////////// Create Constraint ////////////////////////////////////////////////////
+		if($debug) print (amIndent(2)+"Creating "+$constraintType+"Constraint...\n");
+		string $constraintCmd   = ($constraintType+"Constraint -w 1 "+arrayAsList($master_nulls)+" "+$constrained_item+";" );
+		string $constraints[];
+		if($debug)  $constraints    = evalEcho($constraintCmd);
+		else        $constraints    = eval($constraintCmd);
+
+		int $constraintsAmount = `size $constraints`;
+		if( $constraintsAmount != 1) error("Unexpected amount of constraint created ("+$constraintsAmount+")");
+		string $constraint = $constraints[0];
+		if($debug) print(amIndent(2)+"$constraint ("+$constraint+")\n\n");
+		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+		//////////////////////////////////////////////////// Query Constraint Weights Name ////////////////////////////////////////////////////
+		if($debug) print (amIndent(2)+"Querying "+$constraintType+"Constraint...\n");
+		string $queryWeightsCmd = ($constraintType+"Constraint -q -wal "+$constraint);
+
+		string $wAls[];
+		if($debug)  $wAls    = evalEcho($queryWeightsCmd);
+		else        $wAls    = eval($queryWeightsCmd);
+		if($debug) amPrint(2, "$wAls", $wAls);
+		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+		for($i=0; $i<`size $wAls`; $i++)
+		{
+			string $wAl = $wAls[$i];
+			string $constraintWeight = ( $constraint+"."+$wAl );
+
+			if($debug) print ( amIndent(3)+"Creating $constraintWeight ("+$constraintWeight+") condition node...\n");
+			string $cnd = `createNode condition -n ($switchAnim+"_"+$constraintType+"Constraint_"+$wAl+"_cnd")`;                                    // create condition
+			if($debug) print ( amIndent(3)+"$cnd ("+$cnd+") Created\n\n");
+
+			if($debug) print ( amIndent(3)+"Connecting $cnd ("+$cnd+")...\n");
+			connectAttr -f $switchAttr ($cnd+".firstTerm");                                                             // connect addOutput into condition's first term
+			setAttr ($cnd+".secondTerm") $i;
+			setAttr ($cnd+".colorIfTrueR") 1;
+			setAttr ($cnd+".colorIfFalseR") 0;
+			connectAttr -f ($cnd+".outColorR") $constraintWeight;                                                       // connect condition Output to appropriate constraint weight
+		}
+		//-------------------------------------------------------------------------------------------------------------------------------------------------------
+	}
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	// Re-lock attributes if needed
+	for($i = 0; $i <`size $attrLockList`; $i++ )
+	{
+		string $attr = $attrLockList[$i];
+		string $attrLockState = $attrLockStates[$i];
+
+		string $constrained_itemAttr = ($constrained_item+"."+$attr);
+		if(`objExists $constrained_itemAttr` == 0 ) error("$constrained_itemAttr ("+$constrained_itemAttr+") doesn't exist");
+
+		if($debug) print (amIndent(2)+"Setting $attrLockState ("+$attrLockState+") on $constrained_itemAttr ("+$constrained_itemAttr+")..\n");
+		//setAttr -lock $attrLockState $constrained_itemAttr;
+	}
+
+	if($debug) amPrintEnd("amAddConstraintSwitches");
+}
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amConstraintSwitchesOptions(string $constrained_item, string $switchAnim, string $masters[], string $defaultMaster, string $constraintTypes[] )
+{
+	int $debug = amDebug();
+
+	if($debug) amPrintTitle("amConstraintSwitchesOptions");
+
+
+	//////////////////////////////////////////////////////////////////// Checking Inputs ////////////////////////////////////////////////////////////////////
+	amConstraintSwitchesInputCheck($constrained_item, $switchAnim, $masters, $defaultMaster, $constraintTypes);       // Checking inputs
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	//////////////////////////////////////////////////////////////////// Getting Infos from $switchAnim ////////////////////////////////////////////////////////////////////
+	string $limbSide = amGetItemLimbInfo( $switchAnim, "amSide" );
+	if($limbSide == "") error("$limbSide ("+$limbSide+") doesn't exist");
+	if($debug) print(amIndent(1)+"$limbSide ("+$limbSide+")\n");                                                                            // Get Side
+
+	string $limbName = amGetItemLimbInfo( $switchAnim, "amLimb" );
+	if($limbName == "") error("$limbName ("+$limbName+") doesn't exist");
+	if($debug) print(amIndent(1)+"$limbName ("+$limbName+")\n");                                                                            // Get Limb
+
+	string $limbNumber = amGetItemLimbInfo( $switchAnim, "amLimbNumber" );
+	if($debug) print(amIndent(1)+"$limbNumber ("+$limbNumber+")\n");                                                                         // Get Number
+
+	string $inheritedLimbNumber = amGetItemLimbInfo( $switchAnim, "amInheritedLimbNumber" );
+	if($debug) print(amIndent(1)+"$inheritedLimbNumber ("+$inheritedLimbNumber+")\n");                                                        // Get Inherited Number
+
+	//print ("\n$force_master_item_creation: "+$force_master_item_creation+"\n");
+
+	string  $segmentNumber = "1";       																				// WIP using only first segment (default)
+	string $baseName = amComputeName( $limbSide, $limbName, $inheritedLimbNumber, $limbNumber, $segmentNumber);
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+	//////////////////////////////////////////////////////////////////// Get $master_items from $masters ////////////////////////////////////////////////////////////////////
+	string $master_items[] = amMasterItemsFromMasters($constrained_item, $switchAnim, $masters, $limbSide, $limbNumber, $inheritedLimbNumber);
+	if($debug) amPrint(1,"$master_items", $master_items);
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+	//////////////////////////////////////////////////////////////////// Check $master_items ////////////////////////////////////////////////////////////////////
+	int $master_items_amount = `size $master_items`;
+	int $masters_amount = `size $masters`;
+	if($master_items_amount != $masters_amount) error("$master_items_amount ("+$master_items_amount+") differs from masters_amount ("+$masters_amount+")");
+
+	string $missing_masters[], $missing_masters_print, $valid_masters[], $valid_master_items[];
+	int $force_master_item_creation = 0;
+
+	if($debug) amPrint(1,"$master_items", $master_items);
+	for($i=0;$i<`size $master_items`; $i++)
+	{
+		string $master_item = $master_items[$i];
+		string $master = $masters[$i];
+		if($debug) print(amIndent(2)+"$master ("+$master+")\n");
+		if($debug) print(amIndent(2)+"$master_item ("+$master_item+")\n");
+		if(`objExists $master_item` == 0)
+		{
+			if($debug) print(amIndent(3)+"Adding $master ("+$master+") to the $missing_masters...\n");
+			$missing_masters[`size $missing_masters`] = $master;
+			$missing_masters_print += ("\n-"+$master);
+		}
+	}
+
+	if(`size $missing_masters`)
+	{
+		error("tmp stop");
+		string $confirm_message = ("No $master_item(s) could be found for $master(s):"+$missing_masters_print+"\n\nDo you want to ignore them or force master_nulls' creation without any parent?");
+		print ("\n"+$confirm_message+"\n");
+		$userChoice = `confirmDialog
+			-title "Confirm"
+			-message $confirm_message
+			-button "Ignore"
+			-button "Force"
+			-button "Cancel"
+			-defaultButton "Ignore"
+			-cancelButton "Cancel"
+			-dismissString "Cancel"`;
+
+		print ("\nUser Choice: "+$userChoice + "\n");
+		if($userChoice=="Force")
+		{
+			$force_master_item_creation = 1;
+			$valid_masters = $masters;
+			$valid_master_items = $master_items;
+		}
+		else if($userChoice=="Ignore")
+		{
+			$force_master_item_creation = 0;
+			for($i=0;$i<`size $masters`; $i++)
+			{
+				if($master_items[$i] != "")
+				{
+					$valid_masters[`size $valid_masters`] = $masters[$i];
+					$valid_master_items[`size $valid_master_items`] = $master_items[$i];
+				}
+			}
+		}
+		else if($userChoice=="Cancel") error("Cancelled by user");
+	}
+	else
+	{
+		$valid_masters = $masters;
+		$valid_master_items = $master_items;
+	}
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------
+	if(`size $valid_masters` == 0) error("No $valid_masters could be identified");
+
+	//////////////////////////////////////////////////////////////////// Get $master_nulls from $masters ////////////////////////////////////////////////////////////////////
+	string $master_nulls[] = amMasterNullsFromMasters($constrained_item, $switchAnim, $valid_masters, $valid_master_items, $force_master_item_creation, $limbSide);
+	if($debug) amPrint(1,"$master_nulls", $master_nulls);
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	// check that there is as much masters as master nulls
+	int $mastersAmount      = `size $valid_masters`;
+	int $master_nullsAmount  = `size $master_nulls`;
+	if( $mastersAmount != $master_nullsAmount) error("The amount of $valid_masters ("+$mastersAmount+") differs from the amount of $master_nulls ("+$master_nullsAmount+")");
+
+
+
+
+
+
+	//////////////////////////////////////////////////////////////////// Get enumList from $master_nulls ////////////////////////////////////////////////////////////////////
+	amAddConstraintSwitches($constraintTypes, $valid_masters, $master_nulls, $defaultMaster, $constrained_item, $switchAnim);
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	if($debug) amPrintEnd("amConstraintSwitchesOptions");
+}
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amConstraintSwitches( string $constrained_item, string $switchAnim, string $masters[], string $defaultMaster, string $constraintTypes[] )
+{
+	amConstraintSwitchesOptions( $constrained_item, $switchAnim, $masters, $defaultMaster, $constraintTypes);
+}
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amConstraintSwitchesFree( string $constrained_item, string $switchAnim, string $masters[], string $defaultMaster, string $constraintTypes[] )
+{
+	amConstraintSwitchesOptions( $constrained_item, $switchAnim, $masters, $defaultMaster, $constraintTypes);
+}
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amConstraintSwitch(string $constrained_item, string $switchAnim, string $masters[], string $defaultMaster, string $constraintType)
+{
+	amConstraintSwitches( $constrained_item,  $switchAnim , $masters, $defaultMaster, {$constraintType} );
+}
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc faceRigSwitch( string $bsAnimNull, string $bsAnim, float $faceSize )
+{
+	string $headAnim = "c_head_1_anim";                              // WIP
+
+	float $bsAnimPos[] = `xform -q -ws -t $bsAnim`;
+	string $masters[] = {"face", "top", "left", "right"};
+
+	for($master in $masters)
+	{
+		string $masterName = amNameRemove( $bsAnim, {"anim", "null"} );
+		string $master_null = `group -em -n ($masterName+"_"+$master+"_parent")`;
+		amSnap($bsAnim, $master_null, 1 , 1 , 1 );
+		float $posX, $posY, $posZ = $bsAnimPos[2];
+		if      ($master == "face")
+		{
+			$posX = $bsAnimPos[0];
+			$posY = $bsAnimPos[1];
+		}
+		else if ($master == "top")
+		{
+			$posX = $bsAnimPos[0];
+			$posY = ($bsAnimPos[1]+$faceSize);
+		}
+		else if ($master == "left")
+		{
+			$posX = ($bsAnimPos[0]+$faceSize);
+			$posY = $bsAnimPos[1];
+		}
+		else if ($master == "right")
+		{
+			$posX = ($bsAnimPos[0]-$faceSize);
+			$posY = $bsAnimPos[1];
+		}
+		xform -ws -t $posX $posY $posZ $master_null;
+	}
+
+	string $defaultMaster = "left";
+	string $constraintType = "parent";
+	amConstraintSwitch( $bsAnimNull,  $bsAnim , $masters, $defaultMaster, $constraintType);
+
+	if(`objExists $headAnim`)   parent $bsAnimNull $headAnim;
+	else                        warning("Can't find $headAnim ("+$headAnim+")");
+}
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

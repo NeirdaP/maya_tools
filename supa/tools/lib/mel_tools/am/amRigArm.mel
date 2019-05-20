@@ -1,0 +1,44 @@
+amSrc(amPath()+"amIkSwitch.mel");
+amSrc(amPath()+"amRigFingers.mel");
+amSrc(amPath()+"amAverageJoint.mel");
+
+
+global proc amRigArm(string $clavicleJnts[], string $armJnts[], string $handJnts[], string $shoulderAverageJnts[], int $footPivot, int $minuscule)
+{
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amRigArm");
+	if($debug) amPrint(1,"$clavicleJnts", $clavicleJnts );
+	if($debug) amPrint(1,"$armJnts", $armJnts );
+	if($debug) amPrint(1,"$handJnts", $handJnts );
+	if( amCheckObjects($armJnts) == 0 ) warning("one or more arm joint(s) doesn't exist");
+	if( amCheckObjects($handJnts) == 0 ) warning("one or more hand joint(s) doesn't exist");
+	if( amCheckObjects($clavicleJnts) == 0 ) warning("one or more clavicle joint(s) doesn't exist");
+	string $firstArmJnt = $armJnts[0];
+	string $firstClavicleJnt = $clavicleJnts[0];
+	//string $amAverageAttr = $firstArmJnt+".amAverage";
+	//if(`objExists $amAverageAttr`) $avgOffsetJnts = `getAttr $amAverageAttr`;
+	if(`size $shoulderAverageJnts`)													// Getting Average Joint Settings
+	{
+		if($debug) print (amIndent(2)+"shoulderAverage joints detected on "+$firstArmJnt+" and "+$firstClavicleJnt+"...\n");
+
+		// Adding Average joint on shoulder (Python code)
+		string $import_cmd = "from supa_python.maya import average_system; from supa_python.maya import name;";
+		string $reload_cmd = "reload(average_system); reload(name);";
+		string $instance_cmd = "instance = average_system.AverageSystem('" + $firstArmJnt + "', '" + $firstClavicleJnt + "');";
+		string $print_cmd = "print instance;";
+		string $create_cmd = "instance.create();";
+		string $list_cmd = "list = name.get_list_from_mel_string_array('" + arrayAsList($shoulderAverageJnts) + "');";
+		string $set_cmd = "instance.set_from_template(list);";
+		python($import_cmd + $reload_cmd + $instance_cmd + $print_cmd + $create_cmd + $list_cmd + $set_cmd);
+	}
+	if($debug) print (amIndent(1)+"Getting last Arm joint...\n");
+	string $lastArmJnt = lastStr($armJnts);
+	if($debug) print (amIndent(1)+"$lastArmJnt("+$lastArmJnt+")\n\n");
+	string $limbSwitchAnim = amIkSwitch($armJnts[0], $lastArmJnt, "", "", "", $footPivot, $minuscule); 							// autoSwitch IK-FK on Arms
+	if(amCheckObjects($handJnts))
+	{
+		string $handJnt = $handJnts[0];
+		amRigFingers($handJnt, $armJnts);																						//autoRigHands Fingers
+	}
+	if($debug) amPrintEnd("amRigArm");
+}

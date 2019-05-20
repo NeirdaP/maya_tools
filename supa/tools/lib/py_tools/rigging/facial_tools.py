@@ -1,0 +1,195 @@
+import logging
+import maya.cmds
+from supa.tools.lib.py_tools.maya import blendshapes
+from supa.tools.lib.py_tools.pipe import tools
+reload(blendshapes)
+reload(tools)
+
+SPACE = ' ' * 4
+LOGGER = logging.getLogger(':')
+LOGGER.setLevel(logging.INFO)
+
+FACIAL = 'facial'
+RESULTS_SET_NAME = 'results_set'
+HIDE_SET_NAME = 'hide_set'
+HEAD_CHILDREN_SET_NAME = 'head_children_set'
+
+
+def connect_facial_result(result, reciever, facial_namespace=FACIAL):
+    maya.cmds.namespace(setNamespace=FACIAL)
+    blendshapes.add_input_blendshape(
+        [reciever, result], prefix='{}:'.format(facial_namespace),
+        topologyCheck=False)
+    maya.cmds.namespace(setNamespace=':')
+
+
+def connect_facial(facial_namespace=FACIAL, set_name=RESULTS_SET_NAME):
+    # Get items to connect
+    results_set_name = ':'.join((facial_namespace, set_name))
+    facial_results = maya.cmds.sets(results_set_name, q=True)
+    LOGGER.debug('facial_results ({}):'.format(len(facial_results)))
+
+    # Get Reciever items
+    recievers = {}
+    missing_recievers = {}
+    for result in facial_results:
+        LOGGER.debug('{}- {}'.format(SPACE, result))
+        reciever = result.split(':')[-1]
+        reciever = reciever.replace('_RESULT_', '_')
+        LOGGER.debug('{}reciever: {}'.format(SPACE * 2, reciever))
+
+        alt_reciever = reciever.replace('head', 'body')
+        LOGGER.debug('{}alt_reciever: {}'.format(SPACE * 2, alt_reciever))
+
+        # TMP Add a Variable Argument for namespace
+        ns_reciever = 'mod:{}'.format(reciever)
+        ns_alt_reciever = 'mod:{}'.format(alt_reciever)
+
+        reciever_exists = maya.cmds.objExists(reciever)
+        alt_reciever_exists = maya.cmds.objExists(alt_reciever)
+        ns_reciever_exists = maya.cmds.objExists(ns_reciever)
+        ns_alt_reciever_exists = maya.cmds.objExists(ns_alt_reciever)
+
+        if reciever_exists:
+            LOGGER.debug('{}Exist.'.format(SPACE * 3, reciever))
+            recievers[result] = reciever
+        elif not reciever_exists and alt_reciever_exists:
+            LOGGER.debug('{}Exist.'.format(SPACE * 3, alt_reciever_exists))
+            recievers[result] = alt_reciever
+        elif not reciever_exists and not alt_reciever_exists \
+                and ns_reciever_exists:
+            LOGGER.debug('{}Exist.'.format(SPACE * 3, ns_reciever))
+            recievers[result] = ns_reciever
+        elif not reciever_exists and not alt_reciever_exists \
+                and not ns_reciever_exists and ns_alt_reciever_exists:
+            LOGGER.debug('{}Exist.'.format(SPACE * 3, ns_alt_reciever))
+            recievers[result] = ns_alt_reciever
+        else:
+            LOGGER.debug('{}Does not exist.'.format(SPACE * 3, reciever))
+            reciever = ''
+            missing_recievers[result] = reciever
+
+    message = 'No recievers could be found.'
+    if recievers:
+        message = (
+            'Found {}/{} recievers:'
+            .format(len(recievers), len(facial_results)))
+        LOGGER.info(message)
+        for result, reciever in recievers.iteritems():
+            LOGGER.info("{}{}   -->   {}".format(SPACE, result, reciever))
+            connect_facial_result(result, reciever, facial_namespace)
+
+    if missing_recievers:
+        amount = len(missing_recievers)
+        LOGGER.warning('missing_recievers ({}):'.format(amount))
+        for key, value in missing_recievers.iteritems():
+            LOGGER.warning("{}{}   -->   {}".format(SPACE, key, value))
+        plural = ' is'
+        if amount > 1:
+            plural = 's are'
+        LOGGER.warning(
+            '{} {} reciever{} missing! (Check script editor for more details)'
+            .format(message, amount, plural))
+
+
+def parent_items(
+        parent_item='c_head_anim', facial_namespace=FACIAL,
+        set_name=HEAD_CHILDREN_SET_NAME):
+    '''
+    Function that parents every member of the given set as a child of given
+    parent_item
+    '''
+    # Get items to parent_item
+    head_children_set_name = ':'.join((facial_namespace, set_name))
+    if not maya.cmds.objExists(parent_item):
+        LOGGER.error(
+            "Given parent_item '{}' doesn't exist.".format(parent_item))
+        return
+
+    if not maya.cmds.objExists(head_children_set_name):
+        LOGGER.error(
+            "Given set '{}' doesn't exist.".format(head_children_set_name))
+        return
+
+    items_to_parent = maya.cmds.sets(head_children_set_name, q=True)
+    LOGGER.debug('items_to_parent ({}):'.format(len(items_to_parent)))
+
+    if not items_to_parent:
+        LOGGER.error(
+            "No member could be found from set '{}'."
+            .format(head_children_set_name))
+        return
+
+    for item in items_to_parent:
+        maya.cmds.parent(items_to_parent, parent_item)
+
+
+def hide_items(facial_namespace=FACIAL, set_name=HIDE_SET_NAME):
+    '''
+    Function that sets off the visibility of every member of the given set
+    '''
+    hide_set_name = ':'.join((facial_namespace, set_name))
+
+    if not maya.cmds.objExists(hide_set_name):
+        LOGGER.error("Given set '{}' doesn't exist.".format(hide_set_name))
+        return
+
+    # Get items to hide
+    items_to_hide = maya.cmds.sets(hide_set_name, q=True)
+    LOGGER.info('items_to_hide ({}):'.format(len(items_to_hide)))
+
+    if not items_to_hide:
+        LOGGER.error(
+            "No member could be found from set '{}'.".format(hide_set_name))
+        return
+
+    for item in items_to_hide:
+        maya.cmds.setAttr('{}.v'.format(item), 0)
+
+
+def check_facial_scene():
+    successes = []
+    warnings = []
+    output = ()
+    # Check scene name
+    if not tools.get_scene_info('scene_type') == FACIAL:
+        warnings.append(
+            "Scene_type is not '{}'.".format(FACIAL)
+            .format(RESULTS_SET_NAME))
+    else:
+        successes.append('Scene name is valid.')
+
+    # Check results_set_grp
+    if not maya.cmds.objExists(RESULTS_SET_NAME):
+        warnings.append(
+            "No set nammed '{}' could be found."
+            .format(RESULTS_SET_NAME))
+    else:
+        successes.append('results_set exists.')
+
+        # Check results_set content
+        set_members = maya.cmds.sets(RESULTS_SET_NAME, q=True)
+        if not set_members:
+            warnings.append(
+                "results set is empty."
+                .format(RESULTS_SET_NAME))
+        else:
+            successes.append(
+                'results_set contains {} members.'.format(len(set_members)))
+
+    if warnings:
+        plural = ' has'
+        if len(warnings) > 1:
+            plural = 's have'
+        for warning in warnings:
+            LOGGER.warning('{}- {}'.format(SPACE, warning))
+        LOGGER.warning(
+            '{} warning{} been found.'.format(len(warnings), plural))
+        output = (0, warnings)
+        return output
+
+    for success in successes:
+        LOGGER.info('{}- {}'.format(SPACE, success))
+    LOGGER.info('Facial Scene is clean!')
+    output = (1, successes)
+    return output

@@ -1,0 +1,2358 @@
+
+
+proc int amAttr_debug(){
+	return 0;
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int mayaVersion(){
+	string $versionStr = `about -v`;
+	string $parts[] = stringToStringArray($versionStr," ");
+	int $version = int($parts[0]);
+	return $version;
+}
+//int $version = mayaVersion();
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+// Returns a list default object Attributes
+global proc string[] defaultAttrs(){
+	return {"tx", "ty", "tz", "rx", "ry", "rz", "sx", "sy", "sz"};
+}
+
+global proc string[] jointAttrs(){
+	return stringArrayCatenate( defaultAttrs(), {"jox", "joy", "joz", "v"} );
+}
+//-------------------------------------------------------
+// lock a list of attributes on given object
+//-------------------------------------------------------
+global proc handleAttr(string $object, string $lockList[], int $hide){
+	for($l in $lockList){
+		string $attr = ( $object+"."+$l);
+		if(`objExists $attr`){
+			setAttr -lock true $attr;
+			if($hide) setAttr -keyable false -channelBox false $attr;
+		}
+	}
+}
+
+global proc nonKeyableAttr(string $object, string $attrs[]){
+	for($attr in $attrs){
+		string $fullAttr = ( $object+"."+$attr);
+		if(`objExists $fullAttr`) setAttr -keyable false -channelBox true $fullAttr;
+	}
+}
+global proc nonKeyableAttrs(string $objects[], string $attrs[]){
+	for($object in $objects){
+		nonKeyableAttr($object, $attrs);
+	}
+}
+
+
+global proc lockAttr(string $object, string $lockList[]){
+	handleAttr($object, $lockList, 0);
+}
+global proc lockAndHideAttr(string $object, string $lockList[]){
+	handleAttr($object, $lockList, 1);
+}
+
+
+
+//-------------------------------------------------------
+// lock a list of attributes on given objects
+//-------------------------------------------------------
+global proc lockAttrs(string $objects[], string $lockList[]){
+	for($object in $objects){
+		lockAttr($object, $lockList);
+	}
+}
+global proc lockAndHideAttrs(string $objects[], string $lockList[]){
+	for($object in $objects){
+		lockAndHideAttr($object, $lockList);
+	}
+}
+
+//-------------------------------------------------------
+// unlock a list of attributes on given object
+//-------------------------------------------------------
+global proc unlockAttr(string $object, string $atList[]){
+	for($at in $atList){
+		setAttr -k on -lock false ($object+"."+$at);
+	}
+}
+//-------------------------------------------------------
+//-------------------------------------------------------
+// unlock a list of attributes on given objects
+//-------------------------------------------------------
+global proc unlockAttrs(string $objects[], string $atList[]){
+	for($object in $objects){
+		unlockAttr($object, $atList);
+	}
+}
+//-------------------------------------------------------
+
+
+//-------------------------------------------------------
+//-------------------------------------------------------
+// unlock a list of attributes on given objects
+//-------------------------------------------------------
+global proc lockSetup(int $lockState){
+	if(`objExists "setup_grp.visibility"`) setAttr "setup_grp.visibility" (1-$lockState);
+
+	string $lockObjects[]   = `ls -sn "*_null" "*_parent" "*_grp" "*_slave"` ;
+	string $animUIGrps[]    = `ls -sn "*_animUI_offset_grp" "*_animUI_grp"` ;
+
+	// list exception objects (anim_UI)
+	string $exceptionsNotToLock[] = {
+		"animSet_select_grp",
+		"l_allArm_anim_select_grp",
+		"r_allArm_anim_select_grp",
+		"l_allLeg_anim_select_grp",
+		"r_allLeg_anim_select_grp",
+		"c_allHead_anim_select_grp",
+		"allFacial_anim_select_grp",
+		"c_allSpine_anim_select_grp",
+		"all_anim_select_grp",
+		"allCustoms_anim_select_grp"
+	};
+
+	$lockObjects = stringArrayRemove($animUIGrps, $lockObjects);
+	$lockObjects = stringArrayRemove($exceptionsNotToLock, $lockObjects);
+	string $lockList[] = defaultAttrs();
+	string $anims[] = `ls -sn "*_anim"` ;
+	string $skins[] = `ls -sn "*_skin"` ;
+	if($lockState){
+		lockAttrs($lockObjects, $lockList);
+		nonKeyableAttrs($lockObjects, {"visibility"});              // set visibility attribute to "non keyable"
+		nonKeyableAttrs($anims, {"visibility"});                    // set visibility attribute to "non keyable"
+		hideAxes(`ls -sn $anims`);
+
+		// hiding skin joints
+		for($skin in $skins){
+			setAttr ($skin+".v") 0;
+		}
+	}
+	else{
+		unlockAttrs($lockObjects, $lockList);
+
+		// un-hiding skin joints
+		for($skin in $skins){
+			setAttr ($skin+".v") 1;
+		}
+	}
+}
+//-------------------------------------------------------
+
+//-------------------------------------------------------
+//-------------------------------------------------------
+global proc string[] readUnlockedAttrs(string $object){
+	string $attrs[] = `listAttr -k -u $object`;          // list all (and only) keyable userDefined and unlocked attributes
+	//print ("\n\n\nReading Keyable, Uder Defined, unlocked Attributes: \n\n");
+	return $attrs;
+}
+//-------------------------------------------------------
+
+//-------------------------------------------------------
+//-------------------------------------------------------
+global proc string[] readAllUserAttrs(string $object){
+	string $attrs[] = `listAttr -ud $object`;          // list all (and only) keyable userDefined and unlocked attributes
+	//print ("\n\n\nReading Keyable, Uder Defined, unlocked Attributes: \n\n");
+	return $attrs;
+}
+//-------------------------------------------------------
+
+
+//-------------------------------------------------------
+//-------------------------------------------------------
+global proc string[] readUserAttrs(string $object){
+	string $attrs[] = `listAttr -k -ud -u $object`;          // list all (and only) keyable userDefined and unlocked attributes
+	//print ("\n\n\nReading Keyable, Uder Defined, unlocked Attributes: \n\n");
+	return $attrs;
+}
+//-------------------------------------------------------
+
+global proc string[] findRelatedBsNodes(string $object){
+	string $deformers[] = `findRelatedDeformer $object`;
+	return `ls -sn -type blendShape $deformers`;
+}
+
+
+//-------------------------------------------------------
+//-------------------------------------------------------
+global proc string[] readBlendShapes(string $object){
+	string $bsNodes[] = findRelatedBsNodes($object);
+
+	string $attrs[];
+	for($bsNode in $bsNodes){
+		print ("\nfound bsNode: "+$bsNode+"\n");
+		$attrs = stringArrayCatenate($attrs, `listAttr -k -u -m $bsNode`);          // list all (and only) keyable multiple and unlocked attributes
+	}
+	string $pureBlendShapes[] = stringArrayRemove({"envelope"}, $attrs);
+	return $pureBlendShapes;
+}
+//-------------------------------------------------------
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amGetObjectsAttr(string $items[], string $attrName)
+{
+	int $debug = amDebug();
+	string $values[];
+	for($item in $items)
+	{
+		if($debug) print(amIndent(2)+"$item: \""+$item+"\"\n");
+		string $fullNameAttr    = ($item+"."+$attrName);                    // identify the queried attribute
+		if(`objExists $fullNameAttr` == 0 ) error("Queried attribute ("+$item+"."+$attrName+") doesn't exist");
+		else
+		{
+			if($debug) print(amIndent(3)+"Querying ("+$item+"."+$attrName+") $fullNameAttr's value\n");
+			string $value = `getAttr $fullNameAttr`;                            // get amSegment attribute's value
+			if($debug) print(amIndent(3)+"$value: \""+$value+"\"\n");
+
+			//if($value != "") $values[`size $values`] = $value;                            // store value in values[] array
+			$values[`size $values`] = $value;                           // store value in values[] array
+		}
+	}
+
+	return $values;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//-------------------------------------------------------
+//-------------------------------------------------------
+global proc string[] readDeformerAttrs(string $deformer){
+	string $attrs[] = `listAttr -k -m $deformer`;
+	return $attrs;
+}
+//-------------------------------------------------------
+
+
+//-------------------------------------------------------
+//-------------------------------------------------------
+global proc getDV(string $attr){
+	print ("\n\n\nDefault Value for "+$attr+": "+`addAttr -q -dv  $attr`);
+}
+//-------------------------------------------------------
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amGetBsIndex()
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int amGetBsIndex(string $bsName, string $bsNode)
+{
+	string $bsList[] = `listAttr -sn ($bsNode+".weight[*]")`;
+	int $index;
+	$i = 0;
+	for($bs in $bsList){
+		if($bs == $bsName) $index = ($i);
+		$i++;
+	}
+	return $index;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amGetBsIndex()
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int amGetSelectedBsIndex()
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("amGetSelectedBsIndex");
+
+	string $selectedChannels[] = `channelBox -q -sha mainChannelBox`;
+	if($debug) amPrint (1, ((`size $selectedChannels`)+ " channel(s) selected: "), $selectedChannels) ;
+
+	string $bsName = $selectedChannels[0];
+
+	string $selection[] = `ls -sl`;
+	string $bsNode = $selection[0];
+	int $index = amGetBsIndex($bsName, $bsNode);
+
+	if($debug) amPrintEnd("amGetSelectedBsIndex");
+
+	return $index;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// getSelectedChans()
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] getSelectedChans()
+{
+
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("getSelectedChans");
+
+	string $mainChannels[]      =  `channelBox -q -sma mainChannelBox`;         // selected main attributes     (the top section of the channel box)
+	string $shapeChannels[]     =  `channelBox -q -ssa mainChannelBox`;         // selected shape attributes    (the shape section of the channel box)
+	string $historyChannels[]   =  `channelBox -q -sha mainChannelBox`;         // selected history attributes  (the INPUT section of the channel box)
+
+	string $mainObjects[]       =  `channelBox -q -mol mainChannelBox`;         // selected main objects        (the top section of the channel box)
+	string $shapeObjects[]      =  `channelBox -q -sol mainChannelBox`;         // selected shape objects       (the shape section of the channel box)
+	string $historyObjects[]    =  `channelBox -q -hol mainChannelBox`;         // selected history objects     (the INPUT section of the channel box)
+
+	string $mainAttrs[];
+	for($mainChannel in $mainChannels){
+		if($debug) amPrint(2, "$mainObjects", $mainObjects);
+		if(`size $mainObjects`!=1) warning("Toot much main objects select to identify full name attribute");
+
+		$mainObject = $mainObjects[0];
+		$mainAttrs[`size $mainAttrs`] = ($mainObject+"."+$mainChannel);
+	}
+
+	string $shapeAttrs[];
+	for($shapeChannel in $shapeChannels){
+		if(`size $shapeObjects`==1){
+			$shapeObject = $shapeObjects[0];
+			$shapeAttrs[`size $shapeAttrs`] = ($shapeObject+"."+$shapeChannel);
+		}
+		else error("Toot much shape objects select to identify full name attribute");
+	}
+
+	string $historyAttrs[];
+	for($historyChannel in $historyChannels){
+		if(`size $historyObjects`==1){
+			$historyObject = $historyObjects[0];
+			$historyAttrs[`size $historyAttrs`] = ($historyObject+"."+$historyChannel);
+		}
+		else error("Toot much history objects select to identify full name attribute");
+	}
+
+	// WIP
+	string $selectedChannels[]  = stringArrayCatenate($mainAttrs, $shapeAttrs);
+	$selectedChannels           = stringArrayCatenate($selectedChannels, $historyAttrs);
+
+	int $chanAmount = `size $selectedChannels`;
+	if($chanAmount){
+		if($chanAmount>1) $channel = "Channels";
+		if($debug) amPrint (2, ((`size $selectedChannels`)+" "+$channel+" Selected"), $selectedChannels);
+	}
+	else    print ("\n\nNothing Selected");
+
+	if($debug) amPrintEnd("getSelectedChans");
+	return $selectedChannels;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// getSelectedChan()
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string getSelectedChan(){
+	string $selectedChannels[] = getSelectedChans();
+	string $firstChannel;
+	if(`size $selectedChannels`){
+		$firstChannel = $selectedChannels[0];
+		print ("\n\n First Channel Selected: "+$firstChannel);
+	}
+	else print ("\n\nNothing Selected");
+
+	return $firstChannel;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global proc string getSelectedAttr(){
+	string $sel[] = `ls -sl`;
+	string $selectedObject = $sel[0];
+	string $selectedAttr = getSelectedChan();
+	print ("\n$selectedAttr: "+$selectedAttr);
+
+	if(`objExists $selectedAttr`)   return $selectedAttr;
+	else                            error("$selectedAttr ("+$selectedAttr+") doesn't exist");
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// lsConnections()
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] lsAttrConnections(string $attr, int $in, int $out){
+	int $debug = amAttr_debug();
+
+	if(`objExists $attr`)
+	{
+		string $inStr, $outStr, $inPrint, $outPrint;
+		if($in)     $inStr = "In";
+		if($out)    $outStr = "Out";
+		if($in&&$out){
+			$inStr = "In & Out";
+			$outStr = "";
+		}
+		if($debug) print ("\n"+amIndent(1)+$inStr+" "+$outStr+" Connections: \n");
+		string $sourcePlugs[], $list[];
+		if(`objExists $attr`){
+			$list = `listConnections -s $in -d $out -p 1 $attr`;
+			for($item in $list){
+				if($in)     $inPrint = ($item+"  -->  ");
+				if($out)    $outPrint = ("  -->  "+$item);
+				if($debug) print ("\n"+amIndent(3)+$inPrint+$attr+$outPrint);
+			}
+		}
+		$sourcePlugs = stringArrayCatenate($sourcePlugs, $list );
+
+		return $sourcePlugs;
+	}
+	else error("$attr ("+$attr+") doesn't exist");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// lsConnections()
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] lsConnections(int $in, int $out)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("lsConnections");
+
+	string $inStr, $outStr, $inPrint, $outPrint;
+	if($in)     $inStr = "In";
+	if($out)    $outStr = "Out";
+	if($in&&$out)
+	{
+		$inStr = "In & Out";
+		$outStr = "";
+	}
+	if($debug) print ("\n\n"+$inStr+" "+$outStr+" Connections: \n");
+	string $objects[] = `ls -sl -l`;
+	string $channels[] = getSelectedChans();
+	string $sourcePlugs[];
+	for($channel in $channels)
+	{
+		string $list[];
+		for($object in $objects)
+		{
+			string $fullChannel = ($object+"."+$channel);
+			if(`objExists $fullChannel`) $list = lsAttrConnections($fullChannel, $in, $out);
+		}
+		$sourcePlugs = stringArrayCatenate($sourcePlugs, $list );
+	}
+
+	if($debug) amPrintEnd("lsConnections");
+	return $sourcePlugs;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// setNewDV()
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc setNewDV(string $newValue, string $objAttr)
+{
+	print (amIndent(1)+"Changing default value: \n"+$objAttr+"\n"+$newValue+"\n\n");
+	addAttr -e -dv ((float)$newValue) $objAttr;
+	setAttr $objAttr ((float)$newValue);
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global proc setActualAsNewDV()
+{
+	string $attr    = getSelectedChan();
+	string $value   = `getAttr $attr`;
+	setNewDV($value,$attr);
+}
+global proc setActualsAsNewDVs()
+{
+	string $sel[] = `ls -sl`;
+	string $attrs[]    = getSelectedChans();
+	for($object in $sel)
+	{
+		for($attr in $attrs)
+		{
+			if(`objExists $attr`)
+			{
+				string $value   = `getAttr $attr`;
+				setNewDV($value,$attr);
+			}
+		}
+	}
+}
+
+
+
+//-------------------------------------------------------
+// amConnectAttr
+// connects a list of identical attributes ($attrList[]) from $master to $slave
+global proc amConnectAttr(string $master, string $slave, string $attrList[])
+{
+	int $debug = amAttr_debug();
+
+	for($attr in $attrList)
+	{
+		if( (`objExists ($master+"."+$attr)`) && (`objExists ($slave+"."+$attr)`) )
+		{
+			if($debug) print ("\nConnecting ("+$master+"."+$attr+") to ("+$slave+"."+$attr+")");
+			// get lock state
+			int $lock = `getAttr -lock ($slave+"."+$attr)`;
+			if($lock)   setAttr -lock false ($slave+"."+$attr);
+			connectAttr -f ($master+"."+$attr) ($slave+"."+$attr);
+			if($lock)   setAttr -lock true ($master+"."+$attr);
+			setAttr -lock true  -keyable false -channelBox false ($slave+"."+$attr);
+		}
+		else warning("  ("+$master+"."+$attr+")  and/or  ("+$slave+"."+$attr+")  doesn't exist!");
+	}
+}
+
+global proc amSafeConnectAttrs(string $masterAttr, string $slaveAttr )
+{
+	int $debug = amAttr_debug();
+
+	if(`objExists $masterAttr` == 0)    error("$masterAttr ("+$masterAttr+") doesn't exist");
+	if(`objExists $slaveAttr` == 0)     error("$slaveAttr ("+$slaveAttr+") doesn't exist");
+
+	string $masterNameParts[] = stringToStringArray($masterAttr, ".");
+	string $slaveNameParts[] = stringToStringArray($slaveAttr, ".");
+
+	if($debug) amPrint( 1, "$masterNameParts", $masterNameParts);
+	if($debug) amPrint( 1, "$slaveNameParts", $slaveNameParts);
+
+	if(`size $masterNameParts`>2)    error("There are too much $masterNameParts in ("+$masterAttr+")");
+	if(`size $slaveNameParts`>2)     error("There are too much $slaveNameParts in ("+$slaveAttr+")");
+
+	string $masterObject = $masterNameParts[0];
+	string $slaveObject = $slaveNameParts[0];
+
+	if($debug) print(amIndent(1)+"Found $masterObject ("+$masterObject+")\n");
+	if($debug) print(amIndent(1)+"Found $slaveObject ("+$slaveObject+")\n\n");
+
+	string $masterAttrElements[]    = `listAttr -m -sn $masterAttr`;    // get multi-attribute elements
+	string $slaveAttrElements[]     = `listAttr -m -sn $slaveAttr`;    // get multi-attribute elements
+
+	int $masterElementsAmount   = `size $masterAttrElements`;
+	int $slaveElementsAmount    = `size $slaveAttrElements`;
+
+	if($masterElementsAmount != $slaveElementsAmount) error("$masterElementsAmount ("+$masterElementsAmount+") doesn't match $slaveElementsAmount ("+$slaveElementsAmount+")");
+
+	for($i=0; $i<$masterElementsAmount; $i++)
+	{
+		$masterElement = $masterAttrElements[$i];
+		$slaveElement = $slaveAttrElements[$i];
+
+		string $fullMasterAttr = ($masterObject+"."+$masterElement);
+		string $fullSlaveAttr = ($slaveObject+"."+$slaveElement);
+
+		if( ( ($fullMasterAttr == $masterAttr)&&($masterElementsAmount>1) ) || ( ($fullSlaveAttr == $slaveAttr) && ($slaveElementsAmount>1) ) )
+		{
+			if( ($debug)&&($fullMasterAttr == $masterAttr) )    print(amIndent(2)+"Skipping $masterAttr ("+$masterAttr+")\n");
+			if( ($debug)&&($fullSlaveAttr == $slaveAttr) )      print(amIndent(2)+"Skipping $slaveAttr ("+$slaveAttr+")\n\n");
+		}
+		else
+		{
+			if($debug) print(amIndent(2)+"Defined $fullMasterAttr ("+$fullMasterAttr+")\n");
+			if($debug) print(amIndent(2)+"Defined $slaveAttr ("+$fullSlaveAttr+")\n\n");
+
+			if($debug) print(amIndent(2)+"Connecting $fullMasterAttr ("+$fullMasterAttr+") to $fullSlaveAttr ("+$fullSlaveAttr+")...\n");
+			string $result = `connectAttr -f $fullMasterAttr $fullSlaveAttr`;
+			if($debug) print(amIndent(2)+$result+"\n\n");
+		}
+	}
+}
+
+
+global proc amConnectAttrMultSlaves(string $objects[], string $attrList[])
+{
+	string $master = $objects[0];
+	string $slaves[] = stringArrayRemove( {$master} , $objects);
+
+	for($slave in $slaves)
+	{
+		amConnectAttr( $master, $slave, $attrList );
+	}
+}
+
+
+ global proc amConnectAttrs(string $masters[], string $slaves[], string $attrList[]){
+	$i = 0;
+	for($slave in $slaves)
+	{
+		string $master;
+		if( (size($masters)>1) && (size($masters)!=size($slaves)) )
+		{
+			warning ("\nFound more than 1 master but not as much masters as slaves");
+
+		}
+		else
+		{
+			if( (size($masters)) == (size($slaves)) )   $master = $masters[$i];
+			else if(size($masters)==1)                  $master = $masters[0];
+			amConnectAttr( $master, $slave, $attrList);
+			$i++;
+		}
+	}
+}
+
+
+
+//--------------------------------------
+// DRIVEN KEYS
+//--------------------------------------
+// Add flat DrivenKeyframe
+global proc addDrivenKey(string $driver, float $dv, float $v, string $driven){  setDrivenKeyframe -itt "linear" -ott "linear" -cd $driver -dv $dv -v $v $driven; }
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amDrivenAttr
+// Sets drivenKeyFrames to connect a list of identical attributes ($attrList[]) from $master to $slave (with clamping)
+global proc amDrivenAttr(string $master, string $slave, string $attrList[])
+{
+	int $min = 0;
+	int $max = 10;
+	for($attr in $attrList)
+	{
+		// min
+		addDrivenKey(($master+"."+$attr), $min, 0, ($slave+"."+$attr));
+		// max
+		addDrivenKey(($master+"."+$attr), $max, 1, ($slave+"."+$attr));
+	}
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// amRangeConnect
+global proc amRangeConnect(string $masterAttr, float $masterMin, float $masterMax, string $slaveAttr,  float $slaveMin, float $slaveMax)
+{
+	string $nameParts[] = stringToStringArray($masterAttr,".");
+	string $name = stringArrayToString($nameParts,"_");
+
+	string $setRange = `shadingNode -asUtility setRange -n $name`;
+
+	// set inputs
+	setAttr ($setRange+".oldMinX")  $masterMin;
+	setAttr ($setRange+".oldMaxX")  $masterMax;
+	// connect input
+	connectAttr $masterAttr ($setRange+".valueX");
+
+	// set output
+	setAttr ($setRange+".minX")     $slaveMin;
+	setAttr ($setRange+".maxX")     $slaveMax;
+	// Connect output
+	connectAttr ($setRange+".outValue.outValueX") $slaveAttr;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// CUSTOM ATTRIBUTES ADD
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addAttrCmd(string $object, string $attr, string $nn, string $dt, string $at, string $en, string $min, string $max, string $dv, string $parent)
+{
+
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("addAttrCmd");
+
+
+
+	if($debug) print(amIndent(1)+"$object: ("+$object+")\n");
+	if($debug) print(amIndent(1)+"$attr:   ("+$attr+")\n");
+	if($debug) print(amIndent(1)+"$nn:     ("+$nn+")\n");
+	if($debug) print(amIndent(1)+"$dt:     ("+$dt+")\n");
+	if($debug) print(amIndent(1)+"$at:     ("+$at+")\n");
+	if($debug) print(amIndent(1)+"$en:     ("+$en+")\n");
+	if($debug) print(amIndent(1)+"$min:    ("+$min+")\n");
+	if($debug) print(amIndent(1)+"$max:    ("+$max+")\n");
+	if($debug) print(amIndent(1)+"$dv:     ("+$dv+")\n");
+	if($debug) print(amIndent(1)+"$parent: ("+$parent+")\n\n");
+
+	if(`objExists $object` == 0)    error("$object: ("+$object+") doesn't exist");
+	if($attr == "")                 error("$attr: ("+$attr+") is empty");
+
+
+	string $hnv, $hxv, $addAttrCmd;
+
+	if(isValidString($attr, "[a-zA-Z][a-zA-Z0-9_]*"))
+	{
+		int $enum;
+
+		if($nn != "")       $nn = (" -nn \""+$nn+"\" ");         // Nice Name
+
+		if($dt == "string")
+		{
+							$at = "";                           // neutralizing attribute type (to avoid clash with datae type during attribute creation)
+							$dt = (" -dt \""+$dt+"\" ");        // declaring Data Type
+		}
+		else $dt = "";
+
+		if($at == "enum")   $enum = 1;                          // If attribute type is Enum
+
+		if($at != "")       $at = (" -at \""+$at+"\" ");        // declaring Attribute Type
+
+		if($enum)           $en = (" -en \""+$en+"\" ");        // If Enum
+		else                                                    // If not Enum
+		{
+			if($min!="")    $hnv = (" -hnv 1 -min "+$min+" ");  // Min Value
+			if($max!="")    $hxv = (" -hxv 1 -max "+$max+" ");  // Max Value
+			$en = "";
+		}
+
+		if($dv != "" ) $dv = (" -dv "+$dv+" ");                 // Default Value
+
+		if($parent != "") $parent = (" -p "+$parent+" ");       // Parent
+
+
+		if($debug) print("\n"+amIndent(1)+"$object: ("+$object+")\n");
+		if($debug) print(amIndent(1)+"$attr:   ("+$attr+")\n");
+		if($debug) print(amIndent(1)+"$nn:     ("+$nn+")\n");
+		if($debug) print(amIndent(1)+"$dt:     ("+$dt+")\n");
+		if($debug) print(amIndent(1)+"$at:     ("+$at+")\n");
+		if($debug) print(amIndent(1)+"$en:     ("+$en+")\n");
+		if($debug) print(amIndent(1)+"$min:    ("+$min+")\n");
+		if($debug) print(amIndent(1)+"$max:    ("+$max+")\n");
+		if($debug) print(amIndent(1)+"$dv:     ("+$dv+")\n");
+		if($debug) print(amIndent(1)+"$parent: ("+$parent+")\n\n");
+
+		$addAttrCmd = ("addAttr -ln \""+$attr+"\""+$nn+$dt+$at+$en+$hnv+$hxv+$dv+$parent+" "+$object );
+
+		//$newAttr = `addAttr -ln $attr  -dt "string"  $object`;
+
+	}
+	if($debug) print ($addAttrCmd+"\n\n");
+
+	if($debug) amPrintEnd("addAttrCmd");
+	return $addAttrCmd;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addAtBool(string $object, string $attr, string $nn, string $dv )
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("addAtBool");
+
+	string $fullNameAttr = ($object+"."+$attr);
+	string $at = "bool";
+	string $dt = "";
+	string $addAttrCmd = addAttrCmd($object, $attr, $nn, $dt, $at, "", "", "", $dv, "");
+	if($debug)  evalEcho($addAttrCmd);
+	else        eval($addAttrCmd);
+
+	if(`objExists $fullNameAttr`)
+	{
+		setAttr -e-keyable true $fullNameAttr;
+		if($debug) print("\n"+amIndent(2)+"Successfully added new attribute: ("+$fullNameAttr+")");
+	}
+	else error("new attribute ("+$fullNameAttr+") has not been created");
+
+
+	if($debug) amPrintEnd("addAtBool");
+	return $fullNameAttr;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+global proc string noFkAttr(){      return "noFk";      }
+global proc string noMirrorAttr(){  return "noMirror";  }
+global proc string amIkAttr(){      return "amIk";      }
+global proc string amRibbonAttr(){  return "amRibbon";  }
+global proc string amAimAttr(){     return "amAim";     }
+//global proc string amAverage(){     return "amAverage"; }
+global proc string[] amFlagTypes(){ return {noFkAttr(), noMirrorAttr(), amIkAttr(), amRibbonAttr(), amAimAttr()};}
+
+global proc int amDetectAttr( string $object, string $attr )
+{
+	int $debug = amAttr_debug();
+	string $fullNameAttr = ($object+"."+$attr);
+	if(`objExists  $fullNameAttr`) return `getAttr $fullNameAttr`;
+	else
+	{
+		if($debug) print( "$object ("+$object+") doesn't have any \""+$attr+"\" attribute\n");
+		return 0;
+	}
+}
+
+
+
+
+
+
+
+
+/////////////////////checkCreateAttr//////////////////////////////////////////////////////////////////////////////
+// function that returns 1 if an attribute can be created and 0 if it already exists
+global proc int checkCreateAttr(string $object, string $attr)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("checkCreateAttr");
+
+	string $fullNameAttr = ($object+"."+$attr);
+	int $create;
+	if( `objExists $object` )
+	{
+		if(isValidString($attr, "[a-zA-Z][a-zA-Z0-9_]*"))
+		{
+			if(`objExists $fullNameAttr`)
+			{
+				if($debug) warning("Attribute ("+$fullNameAttr+") Already Exists");
+			}
+			else                     $create = 1;
+		}
+		else error("Attribute \""+$attr+"\" is not a valid string for an attribute name.");
+	}
+	else error("Object ("+$object+") doesn't exist");
+
+	if($debug) amPrintEnd("checkCreateAttr");
+	return $create;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+/////////////////////fullNameAttr//////////////////////////////////////////////////////////////////////////////
+global proc string fullNameAttr(string $object, string $attr)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("fullNameAttr");
+
+	string $fullNameAttr = ($object+"."+$attr);
+
+	if($debug) amPrintEnd("fullNameAttr");
+	return $fullNameAttr;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addAtSeparator(string $object, string $attr)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("addAtSeparator");
+
+	string $fullNameAttr;
+	if(`objExists $fullNameAttr`) error("A separator named ("+$fullNameAttr+") already exists.");
+
+	if( checkCreateAttr($object, $attr) )
+	{
+		$fullNameAttr = fullNameAttr($object, $attr);
+		string $newAttr[];
+		addAttr -ln $attr -nn ("["+$attr+"]            ") -at "enum" -en " : "  $object;
+		setAttr -e-keyable true $fullNameAttr;
+		setAttr -lock true $fullNameAttr;
+	}
+
+	if(`objExists $fullNameAttr` == 0) error("new attribute ("+$fullNameAttr+") has not been created");
+
+	setAttr -e-keyable true $fullNameAttr;
+	if($debug) print(amIndent(2)+"Successfully added new attribute: ("+$fullNameAttr+")\n");
+
+
+
+	if($debug) amPrintEnd("addAtSeparator");
+	return $fullNameAttr;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addAtEnum(string $object, string $attr, string $nn, string $enumList, string $defaultItem)
+{
+	int $debug = amAttr_debug();
+	string $fullNameAttr;
+
+	if(`size $enumList` == 0)
+	{
+		print(amIndent(2)+"$enumList: ("+$enumList+")\n");
+		error("Given $enumList is empty");
+	}
+
+	string $items[] = stringToStringArray($enumList, " :,");        // WIP (removed _ from removeList)
+	$enumList = stringArrayToString($items,":");
+	if($debug) print(amIndent(1)+"$enumList: ("+$enumList+")\n");
+
+	string $dv;
+	if($debug) print (amIndent(1)+"defaultItem should be: ("+$defaultItem+")\n");
+	// setting of the default parent
+	if( stringArrayContains($defaultItem, $items) )
+	{
+		for($i=0; $i<`size $items`; $i++)
+		{
+			if($items[$i] == $defaultItem)
+			{
+				$dv = $i;
+				if($debug) print ("Reset $dv to: "+$dv+" ("+$items[$i]+")\n");
+			}
+		}
+	}
+	else
+	{
+		if($defaultItem != "") warning("$defaultItem ("+$defaultItem+") can't be found in $enumList ("+$enumList+"). Using Index 0 as default value.");
+	}
+
+	if( checkCreateAttr($object, $attr) ){
+		$fullNameAttr = fullNameAttr($object, $attr);
+		string $newAttr[];
+		string $at = "enum";
+		string $dt = "";
+		string $addAttrCmd = addAttrCmd($object, $attr, $nn, $dt, $at, $enumList, "", "", $dv, "");
+
+		if($debug)  evalEcho($addAttrCmd);
+		else        eval($addAttrCmd);
+		setAttr -e-keyable true $fullNameAttr;
+	}
+	return $fullNameAttr;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+/////////////////////addAtVector//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] addAtVector(string $object, string $attr,string $nn,string $increment, float $dv)
+{
+	int $debug = amAttr_debug();
+	string $fullNameAttr;
+	string $newAttrs[];
+	if( checkCreateAttr($object, $attr) ){
+		$fullNameAttr = fullNameAttr($object, $attr);
+		string $iLst[] = stringToStringArray($increment," ");
+		string $at = "double";
+		string $dt = "";
+		string $vAt = ($at+`size $iLst`);
+		string $addAttrCmd = addAttrCmd($object, $attr, $nn, $dt, $vAt, "", "", "", "", "");
+		if($debug){
+			evalEcho($addAttrCmd);
+		}
+		else{
+			eval($addAttrCmd);
+		}
+		for($i=0;$i<`size $iLst`;$i++){
+			string $addAttrCmd = addAttrCmd($object, ($attr+$iLst[$i]), ($nn+$iLst[$i]), $dt, $at, "", "", "", $dv, $attr);
+			if($debug){
+				evalEcho($addAttrCmd);
+			}
+			else{
+				eval($addAttrCmd);
+			}
+		}
+		setAttr -type ("double"+`size $iLst`) $fullNameAttr 0 0 0;
+		setAttr -e-keyable true $fullNameAttr;
+		for($i=0;$i<`size $iLst`;$i++){
+			setAttr -e-keyable true ($object+"."+($attr+$iLst[$i]));
+			$newAttrs[`size $newAttrs`] = ($object+"."+($attr+$iLst[$i]));
+		}
+		return $newAttrs;
+	}
+	else{
+		error("Can't Create Attribute ("+$attr+")");
+	}
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+///////////////////addNumericAttr/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addNumericAttr(string $object, string $at, string $attr, string $nn, string $min, string $max, float $dv){
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("addNumericAttr");
+
+	string $fullNameAttr;
+	if(`objExists $object`)
+	{
+		if($attr != "")
+		{
+			if( checkCreateAttr($object, $attr) )
+			{
+				$fullNameAttr = fullNameAttr($object, $attr);
+				if($debug) print ("\n"+amIndent(4)+"$fullNameAttr ("+$fullNameAttr+")");
+				if(`objExists $fullNameAttr`) error("$fullNameAttr ("+$fullNameAttr+") already exists!");
+
+				// check default value
+				if( ( ($min!="") && ( (float)$min>$dv ) )||( ( ($max!="")&&( $dv>(float)$max ) ) ) )  $dv = 0;
+				string $dt = "";
+				string $addAttrCmd = addAttrCmd($object, $attr, $nn, $dt, $at, "", $min, $max, $dv, "");
+
+				if($debug)  evalEcho($addAttrCmd);
+				else        eval($addAttrCmd);
+
+				if($debug) print("\n"+amIndent(4)+"Testing if attribute $fullNameAttr ("+$fullNameAttr+") has been created...") ;
+				if(`objExists $fullNameAttr` == 0) error("$fullNameAttr ("+$fullNameAttr+") doesn't exist (no attribute has been created)");
+				setAttr -e-keyable true $fullNameAttr;
+			}
+			else error("An attribute named $attr ("+$attr+") already exist on $object ("+$object+")");
+		}
+		else error("Given Attribute name ("+$attr+") is empty");
+	}
+	else error("Given $object ("+$object+") doesn't exist");
+
+	if(`objExists $fullNameAttr` == 0) error("Couldn't add attribute ("+$fullNameAttr+")");
+
+	if($debug) amPrintEnd("addNumericAttr");
+	return $fullNameAttr;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+///////////////////addAtInt//////////////////////////////////////////////////////////////////////
+global proc string addAtInt(string $object, string $attr,string $nn, float $dv)
+{
+	string $at = "long";
+	string $min = "";
+	string $max = "";
+	string $fullNameAttr = addNumericAttr($object, $at, $attr, $nn, $min, $max, $dv);
+	return $fullNameAttr;
+}
+///////////////////addAtIntLimited////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addAtIntLimited(string $object, string $attr,string $nn, string $min, string $max, float $dv)
+{
+	string $at = "long";
+	string $fullNameAttr = addNumericAttr($object, $at, $attr, $nn, $min, $max, $dv);
+	return $fullNameAttr;
+}
+///////////////////addAtDouble////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addAtDouble(string $object, string $attr,string $nn, float $dv)
+{
+	string $at = "double";
+	string $min = "";
+	string $max = "";
+	string $fullNameAttr = addNumericAttr($object, $at, $attr, $nn, $min, $max, $dv);
+
+	if(`objExists $fullNameAttr` == 0) error("Couldn't add attribute ("+$fullNameAttr+")");
+	return $fullNameAttr;
+}
+///////////////////addAtDoubleLimited/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addAtDoubleLimited(string $object, string $attr, string $nn, string $min, string $max, float $dv)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("addAtDoubleLimited");
+
+	string $fullNameAttr;
+	if(`objExists $object`)
+	{
+		if($attr != "")
+		{
+			if($debug) print("\n"+amIndent(1)+"$object: ("+$object+")");
+			if($debug) print("\n"+amIndent(1)+"$attr: ("+$attr+")");
+			if($debug) print("\n"+amIndent(1)+"$nn: ("+$nn+")");
+			if($debug) print("\n"+amIndent(1)+"$min: ("+$min+")");
+			if($debug) print("\n"+amIndent(1)+"$max: ("+$max+")");
+			if($debug) print("\n"+amIndent(1)+"$dv: ("+$dv+")");
+
+			string $at = "double";
+
+			$fullNameAttr = addNumericAttr($object, $at, $attr, $nn, $min, $max, $dv);
+		}
+		else amError("Given Attribute name ("+$attr+") is empty");
+	}
+	else amError("Given $object ("+$object+") doesn't exist");
+
+	if(`objExists ($object+"."+$attr)` && $debug) print("\nAttribute ("+$object+"."+$attr+") seems to exist");
+	if($fullNameAttr=="") warning("$fullNameAttr is empty (no attribute has been created)");
+
+	if($debug) amPrintEnd("addAtDoubleLimited");
+	return $fullNameAttr;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+///////////////////addAtString////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addAtString(string $object, string $attr, string $defaultString)
+{
+	string $newAttr;
+	if( checkCreateAttr($object, $attr) ){
+		$newAttr = `addAttr -ln $attr  -dt "string"  $object`;
+		setAttr -e-keyable true ($object+"."+$attr);
+		setAttr -type "string" ($object+"."+$attr) $defaultString;
+	}
+	if(amAttr_debug()) print("$newAttr: ("+$newAttr+")\n\n");
+	return $newAttr;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addObjectAttr(string $object, string $null)
+{
+	string $parts[] = stringToStringArray($object, "_");
+	string $childAttrName;
+	if( lastStr($parts)=="anim") 	$childAttrName = "anim";
+	else 							$childAttrName = "object";
+
+	string $childAttr = addAtString( $null, $childAttrName, $object );
+	return $childAttr;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////amCopyRenamedScaledAttr///////////////////////////////////////////////////////////////////
+global proc string amCopyRenamedScaledAttr(string $newMaster, string $sourceObject, string $attribute, string $attributeNameOverride, float $scaleFactor)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("amCopyRenamedScaledAttr");
+
+	if(`objExists $newMaster`){
+		string $fullAttr = fullNameAttr($sourceObject,$attribute);
+		// get niceName----------------------------------------------------
+		string $nn = `addAttr -q -nn $fullAttr`;
+
+		string $dt = "";
+
+		// get attr Type----------------------------------------------------
+		string $at = `addAttr -q -at $fullAttr`;
+
+		string $en, $dv;
+		if($at == "enum")   $en = `addAttr -q -en $fullAttr`;
+		else                $dv = (`addAttr -q -dv $fullAttr`*$scaleFactor);
+
+		//if min limit exists----------------------------------------------------
+		int $hnvVal = `addAttr -q -hnv $fullAttr`;
+		string $min;
+		if($hnvVal) $min = (`addAttr -q -min $fullAttr`*$scaleFactor);
+		if($debug) print ("\n"+amIndent(2)+"$max: "+$min);
+
+		//if max limit exists----------------------------------------------------
+		int $hxvVal = `addAttr -q -hxv $fullAttr`;
+		string $max;
+		if($hnvVal) $max = (`addAttr -q -max $fullAttr`*$scaleFactor);
+		if($debug) print ("\n"+amIndent(2)+"$max: "+$max);
+
+
+		string $attributeName = $attribute;
+		if($attributeNameOverride != ""){
+			$attributeName = $attributeNameOverride;
+			$nn = "";
+		}
+		if($debug) print ("\n"+amIndent(2)+"$attributeName: "+$attributeName);
+
+
+		string $addAttrCmd = addAttrCmd($newMaster, $attributeName, $nn, $dt, $at, $en, $min, $max, $dv, "");
+		if($debug) print ("\n"+amIndent(2)+$addAttrCmd);        string $newAttr;
+
+		string $newAttr;
+		if($debug)      $newAttr = `evalEcho($addAttrCmd)`;
+		else            $newAttr = `eval($addAttrCmd)`;
+		if($debug) print ("\n"+amIndent(2)+"Created new attribute $newAttr: "+$newAttr);
+
+		if($newAttr == ""){
+			if(`objExists ($newMaster+"."+$attributeName)`){
+				setAttr -e-keyable true ($newMaster+"."+$attributeName);
+				$newAttr = ($newMaster+"."+$attributeName);
+				select -r $newMaster;
+				return $newAttr;
+			}
+			else error("$newAttr is empty!") ;
+		}
+	}
+	else error("$newMaster ("+$newMaster+") doesn't exist");
+
+	if($debug) amPrintEnd("amCopyRenamedScaledAttr");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+////////////amCopyScaledAttr///////////////////////////////////////////////////////////////////
+global proc string amCopyScaledAttr(string $newMaster, string $sourceObject, string $attribute, float $scaleFactor)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("amCopyScaledAttr");
+
+
+	if( `objExists $newMaster` == 0 ) error("$newMaster ("+$newMaster+") doesn't exist");
+	if($debug) print (amIndent(1)+"$newMaster: ("+$newMaster+")\n");
+
+	string $fullAttr = fullNameAttr($sourceObject, $attribute);
+	if(`objExists $fullAttr` == 0) error("$fullAttr ("+$fullAttr+") doesn't exist");
+	if($debug) print (amIndent(1)+"$fullAttr: ("+$fullAttr+")\n");
+
+	string $nn      = `addAttr -q -nn $fullAttr`;                   // get niceName----------------------------------------------------
+	string $at      = `addAttr -q -at $fullAttr`;                   // get attr Type----------------------------------------------------
+	string $dts[]   = `addAttr -q -dt $fullAttr`;                   // get attr dataType----------------------------------------------------
+
+	int $dataTypesAmount = `size $dts`;
+	if($dataTypesAmount != 1) error("Unexpected $dataTypesAmount ("+$dataTypesAmount+")");
+	string $dt = $dts[0];
+
+	int $hnvVal, $hxvVal;
+	string $en, $dv, $min, $max, $defaultString;
+	if($dt == "string")
+	{
+		if($debug) print("String attribute detected\n");
+		$defaultString = `getAttr $fullAttr`;
+	}
+	else
+	{
+		if($at == "enum")   $en = `addAttr -q -en $fullAttr`;             // get enum list
+		else                $dv = (`addAttr -q -dv $fullAttr`*$scaleFactor);           // get default value----------------------------------------------------
+
+
+
+		$hnvVal = `addAttr -q -hnv $fullAttr`;
+		if($debug) print (amIndent(2)+"$hnvVal: ("+$hnvVal+")\n\n");
+		if($hnvVal) $min = (`addAttr -q -min $fullAttr`*$scaleFactor);  // get Min if min limit exists----------------------------------------------------
+
+
+		$hxvVal = `addAttr -q -hxv $fullAttr`;
+		if($debug) print (amIndent(2)+"$hxvVal: ("+$hxvVal+")\n\n");
+		if($hxvVal) $max = (`addAttr -q -max $fullAttr`*$scaleFactor);  // get Max if max limit exists----------------------------------------------------
+	}
+
+
+	if($debug) print (amIndent(1)+"Computing the addAttr command that will be used to add a new attribute to $newMaster item...\n");
+	string $addAttrCmd = addAttrCmd($newMaster, $attribute, $nn, $dt, $at, $en, $min, $max, $dv, "");
+	if($debug) print (amIndent(1)+"$addAttrCmd: ("+$addAttrCmd+")\n\n");
+
+	if($debug) print (amIndent(1)+"Adding a new attribute to $newMaster item...\n");
+	string $newAttr;
+	if($debug)  $newAttr = `evalEcho($addAttrCmd)`;
+	else        $newAttr = `eval($addAttrCmd)`;
+
+	if($debug) print(amIndent(1)+"");
+
+	if(`objExists $newAttr` == 0) $newAttr = ($newMaster+"."+$attribute);
+
+	if(`objExists $newAttr` == 0) error("$newAttr ("+$newAttr+") doesn't exist");
+
+
+
+	setAttr -e-keyable true ($newMaster+"."+$attribute);
+
+	if($dt == "string") setAttr -type "string" ($newMaster+"."+$attribute) $defaultString;
+
+	select -r $newMaster;
+
+	if($newAttr == "")
+	{
+		if(`objExists ($newMaster+"."+$attribute)`)
+		{
+			$newAttr = ($newMaster+"."+$attribute);
+
+			string $newNn = `addAttr -q -nn $newAttr`;                                                                                          // Check if new niceName is the same as sourc niceName
+			if( $newNn != $nn ) error("$newAttr's nice name parameter $newNn ("+$newNn+") is $different from $sourceAttr's ("+$nn+")");         // and return an error if not
+
+			string $newAt = `addAttr -q -at $newAttr`;                                                                                          // Check if new attribute type is the same as sourc attribute type
+			if( $newAt != $at ) error("$newAttr's attribute type parameter $newAt ("+$newAt+") is $different from $sourceAttr's ("+$at+")");    // and return an error if not
+
+			string $newDts[]   = `addAttr -q -dt $newAttr`;                                                                                     // Check if new data type is the same as sourc attribute type
+			int $newDataTypesAmount = `size $newDts`;
+			if($newDataTypesAmount != 1) error("Unexpected $newDataTypesAmount ("+$newDataTypesAmount+")");
+			string $newDt = $newDts[0];
+			if( $newDt != $dt ) error("$newAttr's data type parameter $newDt ("+$newDt+") is $different from $sourceAttr's ("+$dt+")");         // and return an error if not
+
+		}
+		else error("$newAttr is empty!") ;
+	}
+
+	return $newAttr;
+
+
+	if($debug) amPrintEnd("amCopyScaledAttr");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////amCopyAttr///////////////////////////////////////////////////////////////////
+global proc string[] amCopyScaledAttrs(string $newMaster, string $sourceObject, string $attributes[], float $scaleFactor)
+{
+	int $debug = amAttr_debug();
+	string $newAttrs[];
+	if(`objExists $newMaster`){
+		for($attribute in $attributes){
+			$newAttrs[`size $newAttrs`] = amCopyScaledAttr( $newMaster, $sourceObject, $attribute, $scaleFactor);
+		}
+		return $newAttrs;
+	}
+	else{
+		warning("$newMaster ("+$newMaster+") doesn't exist");
+	}
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////amCopyAttr///////////////////////////////////////////////////////////////////
+global proc amCopyAttr(string $newMaster, string $sourceObject, string $attribute)
+{
+	string $scaleFactor = 1.0;
+	amCopyScaledAttr( $newMaster, $sourceObject,  $attribute,  $scaleFactor );
+}
+////////////amCopyAttrs///////////////////////////////////////////////////////////////////
+global proc amCopyAttrs(string $newMaster, string $sourceObject, string $attributes[])
+{
+	string $scaleFactor = 1.0;
+	amCopyScaledAttrs( $newMaster, $sourceObject,  $attributes,  $scaleFactor );
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////amTransfertScaledAttr//////////////////////////////////////////////////////////////
+global proc amTransfertScaledAttr(string $newMaster, string $sourceObject, string $attr, string $attrNiceName , float $scaleFactor)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("amTransfertScaledAttr");
+
+	if($debug) print("\n"+amIndent(1)+"$newMaster:      ("+$newMaster+")");
+	if($debug) print("\n"+amIndent(1)+"$sourceObject:   ("+$sourceObject+")");
+	if($debug) print("\n"+amIndent(1)+"$attr:           ("+$attr+")");
+	if($debug) print("\n"+amIndent(1)+"$attrNiceName:   ("+$attrNiceName+")");
+	if($debug) print("\n"+amIndent(1)+"$scaleFactor:    ("+$scaleFactor+")");
+
+	string $fullNameAttr = ($sourceObject+"."+$attr);
+	if(`objExists $fullNameAttr`){
+		if($debug) print("\n"+amIndent(2)+"$fullNameAttr: "+$fullNameAttr);
+
+		string $copiedAttr = amCopyRenamedScaledAttr($newMaster, $sourceObject, $attr, $attrNiceName, $scaleFactor);
+		print ("\n$copiedAttr: "+$copiedAttr);
+
+		string $sourceAttr = ( $sourceObject+"."+$attr );
+		if( (`objExists $copiedAttr`)&&(`objExists $sourceAttr`) ){
+			sPrint(("\nConnecting "+$copiedAttr+ " ---> "+$sourceAttr), $debug);
+			//amConnectAttr($newMaster, $sourceObject, {$attr});
+			connectAttr $copiedAttr $sourceAttr;
+		}
+		else{
+			error("One of the attrs to connect doesn't exist!");
+		}
+	}
+	else{
+		warning("Attribute ("+$attr+") doesn't exist");
+	}
+	if($debug) amPrintEnd("amTransfertScaledAttr");
+}
+////////////amTransfertScaledAttrs//////////////////////////////////////////////////////////////
+global proc amTransfertScaledAttrs(string $newMaster, string $sourceObject, string $attrs[], string $attrsNiceNames[], float $scaleFactor)
+{
+	int $debug = amAttr_debug();
+
+	if($debug) amPrintTitle("amTransfertScaledAttrs");
+
+	if($debug) print("$newMaster: ("+$newMaster+")\n");
+	if(`objExists $newMaster` == 0) error("$newMaster ("+$newMaster+") doesn't exist");
+	if(`objExists $sourceObject` == 0) error("$sourceObject ("+$sourceObject+") doesn't exist");
+
+
+	int $i;
+	for($attr in $attrs)
+	{
+		sPrint(("\n"+$attr), $debug);
+		string $attrNiceName = $attrsNiceNames[$i];
+		amTransfertScaledAttr( $newMaster,  $sourceObject,  $attr,  $attrNiceName , $scaleFactor);
+		$i++;
+	}
+
+	if($debug) amPrintEnd("amTransfertScaledAttrs");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////amTransfertAttr//////////////////////////////////////////////////////////////
+global proc string amTransfertAttr(string $newMaster, string $sourceObject, string $attr)
+{
+	int $debug = amAttr_debug();
+
+	if($debug) amPrintTitle("amTransfertAttr");
+
+
+	if($debug) print(amIndent(1)+"$newMaster:       ("+$newMaster+")\n");
+	if($debug) print(amIndent(1)+"$sourceObject:    ("+$sourceObject+")\n");
+	if($debug) print(amIndent(1)+"$attr:            ("+$attr+")\n\n");
+
+	string $sourceAttr      = ($sourceObject+"."+$attr);
+	string $transferedAttr;
+	if(`objExists $sourceAttr` == 0 )
+	{
+		if($debug) warning("Attribute $sourceAttr ("+$sourceAttr+") doesn't exist");
+	}
+	else
+	{
+		$transferedAttr  = ($newMaster+"."+$attr);
+		if($debug>1) print (amIndent(2)+"Checking if $transferedAttr ("+$transferedAttr+") exists...\n");
+		if(`objExists $transferedAttr`) warning("$transferedAttr ("+$transferedAttr+") already exists. Skipping Attribute Copy.");
+		else
+		{
+			if($debug) print (amIndent(3)+"Copying Attribute...\n");
+			$transferedAttr = amCopyAttr($newMaster, $sourceObject, $attr);
+		}
+		if($debug) print (amIndent(2)+"Connecting Attributes...\n");
+		amConnectAttr($newMaster, $sourceObject, {$attr});
+
+
+	}
+	if($debug) amPrintEnd("amTransfertAttr");
+
+	return $transferedAttr;
+}
+////////////amTransfertAttrs//////////////////////////////////////////////////////////////
+global proc string[] amTransfertAttrs(string $newMaster, string $sourceObject, string $attrs[])
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("amTransfertAttrs");
+
+	if($debug) print ("\n"+amIndent(1)+"$newMaster:       ("+$newMaster+")");
+	if($debug) print ("\n"+amIndent(1)+"$sourceObject:    ("+$sourceObject+")");
+	if($debug) amPrint(1, "$attrs", $attrs);
+
+	string $transferedAttrs[];
+	for($attr in $attrs){
+		if($debug) print ("\n"+amIndent(2)+"$attr:            ("+$attr+")");
+		$transferedAttrs[`size $transferedAttrs`] = amTransfertAttr( $newMaster,  $sourceObject,  $attr);
+	}
+
+	if($debug) amPrintEnd("amTransfertAttrs");
+	return $transferedAttrs;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+////////////amConnectSelectedAttrs////////////////////////////////////////////////////////////////////////////////
+global proc amConnectSelectedAttrs()
+{
+	// first select a future master object that will receive the new attributes, then select the source object which holds the source attributes, and finally, select the attributes to transfert in channel box
+	// get selected objects----------------------------------------------------
+	string $sel[] = `ls -sl`;
+	string $newMaster = $sel[0];
+	string $sourceObject = $sel[1];
+	// get selected Attrs----------------------------------------------------
+	string $selectedAttrs[] = `channelBox -q -sma mainChannelBox`;
+
+	amTransfertAttrs($newMaster, $sourceObject, $selectedAttrs);
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////amTransfertSelectedAttrs////////////////////////////////////////////////////////////////////////////////
+global proc amTransfertSelectedAttrs()
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("amTransfertSelectedAttrs");
+
+
+
+	// first select a future master object that will receive the new attributes, then select the source object which holds the source attributes, and finally, select the attributes to transfert in channel box
+	// get selected objects----------------------------------------------------
+	string $sel[] = `ls -sl`;
+	if($debug) amPrint(1, "$sel", $sel);
+
+	string $newMaster = $sel[0];
+	string $sourceObject = $sel[1];
+	if($debug) print("\n"+amIndent(1)+"$newMaster: ("+$newMaster+")");
+	if($debug) print("\n"+amIndent(1)+"$sourceObject: ("+$sourceObject+")");
+
+	string $fullNameAttrs[] = getSelectedChans();                       // get selected Attrs
+	string $firstSourceObject = $sourceObject;
+	$sourceObject = "";
+	string $selectedAttrs[];
+	for($attr in $fullNameAttrs)
+	{
+		string $attrNameParts[] = stringToStringArray($attr, ".");
+		if($debug) amPrint(1, "$attrNameParts", $attrNameParts);
+
+		if($sourceObject=="")   $sourceObject = $attrNameParts[0];
+
+		if($debug) print("\n"+amIndent(1)+"$attrNameParts[0]: ("+$attrNameParts[0]+")");
+		if ($sourceObject != $attrNameParts[0])     error("more than one sourceObject has been found");
+
+		if(`size $attrNameParts`==2) $selectedAttrs[`size $selectedAttrs`] = $attrNameParts[1];
+		else error("Not taking multiAttribute yet");
+	}
+	if($debug) print("\n"+amIndent(1)+"$sourceObject: ("+$sourceObject+")");
+
+	if( ($firstSourceObject != $sourceObject)&&($newMaster==$sourceObject)&&($sourceObject == $sel[0]) )
+	{
+		$newMaster = $sel[1];
+	}
+	if($debug) print("\n"+amIndent(1)+"$newMaster: ("+$newMaster+")");
+
+
+
+	if($debug) print("\n"+amIndent(1)+"$newMaster: ("+$newMaster+")");
+	if($debug) print("\n"+amIndent(1)+"$sourceObject: ("+$sourceObject+")");
+	if($debug) amPrint(1, "$selectedAttrs", $selectedAttrs);
+
+	amTransfertAttrs($newMaster, $sourceObject, $selectedAttrs);
+
+	if($debug) amPrintEnd("amTransfertSelectedAttrs");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+////////////amReportDeformerAttrs////////////////////////////////////////////////////////////////////////////////
+global proc amReportDeformerAttrs(string $deformer, string $ctrl, string $removeList[])
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("amReportDeformerAttrs");
+
+	if($debug) print("\n"+amIndent(1)+"$deformer: "+$deformer);
+	if($debug) print("\n"+amIndent(1)+"$ctrl: "+$ctrl);
+	if($debug) amPrint(1,"$removeList", $removeList);
+
+
+	string $type = `objectType $deformer`;
+	if($deformer == "transform"){
+		print "\nError: selected deformer is a transform. Please select the deformer node";
+	}
+	else{
+		print ("\nDeformer is of type: "+$deformer);
+	}
+	string $attrList[] = readDeformerAttrs($deformer);
+	//string $attrList[] = `listAttr  -k -m  $deformer`;
+	string $parts[] = stringToStringArray($deformer, "_");
+	//string $removeList[] = {"l","r", "upTeeth", "lowTeeth"};
+	$parts = stringArrayRemove($removeList, $parts);
+	string $deformerName = stringArrayToString($parts, "_");
+
+	// Create Separator
+	string $separatorName = `toupper $deformerName`;
+	string $separator = addAtSeparator($ctrl, $separatorName);
+	for($attr in $attrList){
+		string $sourceAttr = ($deformer+"."+$attr);
+		float $dv = `getAttr $sourceAttr`;
+		print ("\n$dv:"+$dv);
+		select -r $ctrl;
+		string $newAttr = ($ctrl+"."+$deformerName+"_"+$attr);
+
+		if(`objExists $newAttr`)    $newAttr = ($deformerName+"_"+$attr+"1");
+		else                        $newAttr = ($deformerName+"_"+$attr);
+
+		$newAttr = addAtDouble($ctrl, $newAttr, $attr, $dv);
+		connectAttr $newAttr ($deformer+"."+$attr);
+		setAttr $newAttr $dv;
+	}
+
+	if($debug) amPrintEnd("amReportDeformerAttrs");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global proc amReportBlendshapeAttrs(string $master, string $blendshapedObject, float $multFactor)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("amReportDeformerAttrs");
+
+
+	if($debug) print("\n"+amIndent(1)+"$master: "+$master);
+	if($debug) print("\n"+amIndent(1)+"$blendshapedObject: "+$blendshapedObject);
+
+
+	if(`objExists $master`)
+	{
+		if(`objExists $blendshapedObject`)
+		{
+			if($multFactor >= 1)
+			{
+				string $bsNodes[] = findRelatedBsNodes($blendshapedObject);
+				if(`size $bsNodes`==1)
+				{
+					string $bsNode = $bsNodes[0];
+					string $newAttr = addAtSeparator( $master, $bsNode);
+					string $blendShapes[] = readBlendShapes($blendshapedObject);
+					for($blendShape in $blendShapes){
+						string $newAttr = addAtDoubleLimited( $master, $blendShape, "", 0, $multFactor, 0);
+						string $blendShapeAttr = ($bsNode+"."+$blendShape);
+
+						if($multFactor>1){
+							string $bsMult = `createNode multDoubleLinear -n ($bsNode+"_"+$blendShape+"_mult")`;
+							setAttr ($bsMult+".input1") (1/$multFactor);
+
+							connectAttr -f $newAttr ($bsMult+".input2");
+							connectAttr -f ($bsMult+".output") $blendShapeAttr;
+						}
+						else connectAttr -f $newAttr $blendShapeAttr;
+					}
+				}
+			}
+			else error("$multFactor ("+$multFactor+") can't be inferior to 1");
+		}
+		else error("$blendshapedObject ("+$blendshapedObject+") doesn't exist");
+	}
+	else error("$master ("+$master+") doesn't exist");
+
+	if($debug) amPrintEnd("amReportDeformerAttrs");
+}
+
+
+////////////jOrient///////////////////////////////////////////////////////
+// display jointOrient channels of the selected joints
+global proc jOrient(string $jnts[])
+{
+	for($j in $jnts)
+	{
+		for($axis in {"X","Y","Z"}) setAttr -k on ($j+".jointOrient"+$axis);
+	}
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+////////////reorient///////////////////////////////////////////////////////
+// version: 03/04/2015
+// DESCRIPTION: reorient $orientJoint to point toward $targetJoint on his X axis, based on $targetJoint's +Y axis as an Up vector
+//////////////////////////////////////////////////////////////////////////
+global proc amReorient(string $joints[])
+{
+	int $debug = 0;
+
+	if($debug) amPrintTitle("amReorient");
+
+	string $sel[] = `ls -sl`;
+	int $sizeJoints = `size $joints`;
+	if( ($sizeJoints)&&(`objExists $joints[0]`) )
+	{
+		string $orientJoint = $joints[0];
+		if($debug) print (amIndent(3)+"$orientJoint: "+$orientJoint+"\n");
+		if($sizeJoints>1)
+		{
+			string $targetJoint =  $joints[1];
+			if($debug) print (amIndent(3)+"$targetJoint: "+$targetJoint+"\n");
+
+			string $upObject, $upNull;
+			if($sizeJoints>2)
+			{
+				// Wip, check if object is a component
+
+				$upObject = $joints[2];
+			}
+			else
+			{
+				$upNull = `group -em -n ($targetJoint+"_upNull_tmp")`;
+				parent -r  $upNull $targetJoint;
+				xform -r -t 0 5 0 $upNull;
+				$upObject = $upNull;
+			}
+			if($debug) print (amIndent(3)+"$upObject: "+$upObject+"\n");
+
+			string $children[] = `listRelatives -c $orientJoint`;
+
+			for($child in $children) catch(`parent -a -w $children`);
+
+			if($debug) print (amIndent(3)+"Aiming "+$orientJoint+" toward "+$targetJoint+" on X axis, with "+$upObject+" as an up object (on Y)...\n");
+			string $aConst[] = `aimConstraint -weight 1 -aimVector 1 0 0 -upVector 0 1 0 -worldUpType "object" -worldUpObject $upObject $targetJoint $orientJoint`;
+			delete $aConst;
+
+			if(`objExists $upNull`) delete $upNull;
+
+			for($child in $children) if(`objExists $child`) parent $child $orientJoint;
+
+			makeIdentity -apply true -t 0 -r 1 -s 0 -n 0 $orientJoint;
+		}
+		else
+		{
+			setAttr ($orientJoint+".jointOrient") 0 0 0 ;
+		}
+		select -r $sel;
+	}
+	else
+	{
+		select -r $sel;
+		error("amReorient requires at leat one object to reorient");
+	}
+
+	if($debug) amPrintEnd("amReorient");
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+/*
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc int revertScaleDetect(string $object)
+{
+	if(`objExists $object`){
+		// Scale detection
+		vector $scale;
+		int $version = mayaVersion();
+		int $revertScale = 0;
+		switch($version){
+			case 2012:
+				//print "\nMaya version detected: 2012\n";
+
+				// duplicate object
+				string $duplicateObj[] = `duplicate -po $object`;
+				if(firstParentOf($object)!=""){                     // si $object a un parent
+					parent -w $duplicateObj[0];                     // parent to world
+					string $parent = firstParentOf($duplicateObj[0]);   // detect if a transform has been created to protect scale
+					if(`objExists $parent`){
+						$scale = `xform -q -r -s $parent`;              // and query its scale
+						delete $parent;
+					}
+					else{
+						$scale = `xform -q -r -s $duplicateObj[0]`;     // or query duplicate object's scale instead
+					}
+				}
+				else{                                               // sinon
+
+				}
+				if(`objExists $duplicateObj[0]`){
+					delete $duplicateObj;
+				}
+
+				break;
+
+			case 2015:
+				//print "\nMaya version detected: 2015\n";
+				$scale = `xform -q -ws -s $object`;
+				break;
+		}
+		if((($scale.x)<0)||(($scale.y)<0)||(($scale.z)<0)){
+			$revertScale = 1;
+		}
+		return $revertScale;
+	}
+	else error("Given object ("+$object+") doesn't exist");
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+*/
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addDisplaysSwitch(string $master, string $slaves[], string $namePrefix)
+{
+	int $debug = 0;
+
+	if($debug) amPrintTitle("addDisplaysSwitch");
+	if($debug) amPrint(1, "$master: ", {$master});
+	if($debug) amPrint(1, "$slaves: ", $slaves);
+	if($debug) amPrint(1, "$namePrefix: ", {$namePrefix});
+
+	string $attributeName = "display";
+	if($namePrefix != "") $attributeName = ($namePrefix+"Display");
+
+	string $displayAttr = addAtEnum($master, $attributeName, "", "Normal:Template:Reference:None:", "None");              // add an enum attribute to size frame to set joints display mode (normal, template, reference or none)    setAttr  ($slave+".overrideEnabled") 1;                                                                   // enable override on baseGrp to overrid joint's display
+	//setAttr $displayAttr 3;                                                                                             // set display mode to template by default
+
+	for($slave in $slaves)
+	{
+		setAttr ($slave+".overrideEnabled") 1;                                                                               // enable override on slave
+		connectAttr -f $displayAttr ($slave+".overrideDisplayType");                                                        // connect display attribute to baseGrp's override display type
+		string $add = `createNode addDoubleLinear -n ($slave+"Display_add")`;               // create addDoubleLinear
+		string $md = `createNode multiplyDivide -n ($slave+"Display_md")`;                  // create multiplyDivide
+		connectAttr -f ($displayAttr) ($md+".input1X");             // negate
+		setAttr ($md+".input2X") -1;
+
+		setAttr ($add+".input1") 3;                                 // set input 1 to 3 (so that 3-3 = 0 in the end)
+		connectAttr -f ($md+".outputX") ($add+".input2");           // inject negated value to add input2
+
+		connectAttr -f ($add+".output") ($slave+".overrideVisibility"); // connect addOutput into overrideVisibility
+	}
+
+	if($debug) amPrintEnd("addDisplaysSwitch");
+
+	return $displayAttr;
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string addDisplaySwitch(string $master, string $slave, string $namePrefix){     return addDisplaysSwitch( $master, {$slave}, $namePrefix ); }
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+//////////////////////////////////// amTransfertConnections /////////////////////////////////////////////////////////////
+// version: 27/08/2015
+// Transfert connections from an object to another
+// Select first the oldNode, then the new Node to recieve connections
+
+global proc amTransfertAttrConnections(string $oldAttr, string $newAttr)
+{
+	amPrintTitle("amTransfertConnections");
+	print ("\nOld Node: "+$oldAttr+"\nNew Node: "+$newAttr+"\n");
+	if( (`objExists $oldAttr`) && (`objExists $newAttr`) )      // Checking if given objects exists
+	{
+
+		// Checking all connections
+		string $connections[] = lsAttrConnections($oldAttr, 1, 1);                                              // getting list of connections
+		int $cns    = `size $connections`;                                                                      // getting number of connections
+
+		if($cns)
+		{
+			print "Connections found...\n";
+			//print $connections;
+
+			// Checking input connections
+			string $inConnections[] = lsAttrConnections($oldAttr, 1, 0);                                        // getting list of in connections
+			int $inCns  = `size $inConnections`;                                                                // getting number of in connections
+
+
+			// Checking output connections
+			string $outConnections[] = lsAttrConnections($oldAttr, 0, 1);                                       // getting list of out connections
+			int $outCns = `size $outConnections`;                                                               // getting number of out connections
+
+
+			int $in = 1;
+			if($in){
+				// Treating In Connections
+				print ("inConnections ("+$inCns+"):\n");
+				string $inConDestinations[];
+				for( $i=0; $i<`size $inConnections`; $i++ ){
+					string $destinations[] = lsAttrConnections($inConnections[$i], 0, 1);
+					$inConDestinations[$i] = $destinations[0];
+					print ( $inConnections[$i]+" ---> "+$inConDestinations[$i]+"\n" );
+
+					string $newInConDestination = ($newAttr);
+					print ( "Connecting: " );
+					print ( $inConnections[$i]+" ---> "+$newInConDestination+"\n" );
+					if(`objExists $newInConDestination`)
+					{
+						if(catch(`connectAttr -f $inConnections[$i] $newInConDestination`))
+						{
+
+						}
+						else
+						{
+							disconnectAttr $inConnections[$i] $inConDestinations[$i];
+						}
+
+					}
+					else error ("Attribute \""+$newInConDestination+"\" doesn't exist!");
+				}
+			}
+
+			int $out = 1;
+			if($out)
+			{
+				// Treating Out Connections - WIP
+				print ("outConnections ("+$outCns+"):\n");
+				print $outConnections;
+				for( $i=0; $i<`size $outConnections`; $i++ )
+				{
+					string $sources[] = lsAttrConnections($outConnections[$i], 1, 0);
+					$inConSources[$i] = $sources[0];
+					print ( $inConSources[$i]+" ---> "+$outConnections[$i]+"\n" );
+
+					string $newInConSources = ($newAttr);
+					print ( "\nConnecting: " );
+					print ( $newInConSources+" ---> "+$outConnections[$i]+"\n" );
+					if(`objExists $newInConSources`)
+					{
+						if(catch(`connectAttr -f $newInConSources $outConnections[$i]`)){}
+					}
+					else print ("ERROR: attribute \""+$newInConSources+"\" doesn't exist!");
+				}
+			}
+		}
+		else warning ("\nNo connection found");
+	}
+	else error ("Given nodes can't be found");
+
+	amPrintEnd("amTransfertConnections");
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+global proc amTransfertBsConnections(string $oldBsNode, string $newBsNode)
+{
+	string $oldBsAttrs[] = readDeformerAttrs($oldBsNode);
+	string $newBsAttrs[] = readDeformerAttrs($newBsNode);
+
+	int $size = `size $oldBsAttrs`;
+	if($size ==`size $newBsAttrs`)
+	{
+		for($i=0; $i<$size; $i++)
+		{
+			amTransfertAttrConnections(($oldBsNode+"."+$oldBsAttrs[$i]), ($newBsNode+"."+$newBsAttrs[$i]));
+		}
+	}
+	else
+	{
+		error("Size doesn't match! Using names\n");
+		int $size = `size $oldBsAttrs`;
+		for($i=0;$i<$size;$i++)
+		{
+			amTransfertAttrConnections(($oldBsNode+"."+$oldBsAttrs[$i]), ($newBsNode+"."+$oldBsAttrs[$i]));
+		}
+	}
+}
+
+
+global proc amBreakConnection(string $fullNameAttr)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("amBreakConnection");
+
+	if(`objExists $fullNameAttr`==0) error("$fullNameAttr ("+$fullNameAttr+") doesn't exist");
+
+	string $inputConnections[] = lsAttrConnections( $fullNameAttr, 1, 0 );
+	if(`size $inputConnections` == 0)
+	{
+		if($debug) print (amIndent(2)+"$fullNameAttr ("+$fullNameAttr+") has no input connection\n");
+	}
+	for($inputConnection in $inputConnections)
+	{
+		if($debug) print (amIndent(2)+"Disconnecting $inputConnection ("+$inputConnection+") from $fullNameAttr ("+$fullNameAttr+")...\n");
+		disconnectAttr $inputConnection $fullNameAttr;
+	}
+
+	if($debug) amPrintEnd("amBreakConnection");
+}
+global proc amBreakConnections(string $fullNameAttrs[])
+{
+	for($fullNameAttr in $fullNameAttrs)
+	{
+		amBreakConnection($fullNameAttr);
+	}
+}
+
+
+// derivateBs
+// version : 09/09/2014
+// select a master mesh, then a mesh to derivate blendshapes for
+
+global proc derivateBs(string $master,string $slave)
+{
+	int $debug = amAttr_debug();
+	int $doWrap = 1;
+	string $slaveModel = "c_mouth_interior_skin_bs";
+
+	//Get blendshape node associated to $master mesh
+	if($debug) print(amIndent(1)+"$master: "+$master+"\n");
+	string $masterBsNodes[] = findRelatedBsNodes($master);
+
+	for($masterBsNode in $masterBsNodes)
+	{
+		if($debug) print(amIndent(2)+"$masterBsNodes: "+$masterBsNode+"\n");
+
+		// Get blendShapes list (in correct order?)
+		string $bsList[] = `listAttr -m -st "weight"  $masterBsNode`;
+		if($debug) amPrint(3,"$bsList", $bsList);
+
+
+		if($debug) print (amIndent(2)+"$slave: "+$slave+"\n");
+
+		string $slaveDuplicate;
+		if(`objExists $slave`)
+		{
+			string $slaveDeformerList[]     = `findRelatedDeformer($slave)`;
+			for($deformer in $slaveDeformerList)
+			{
+				if(`objectType -i wrap $deformer`) $doWrap = 0;
+			}
+
+			// Duplicate $slave mesh
+			$slaveDuplicate = $slave;
+
+
+			if($doWrap == 1)
+			{
+				// wrap $slaveDuplicate on $master
+				string $wrap = `deformer -type wrap $slave  $master`;
+				if($debug) print(amIndent(4)+"$wrap: "+$wrap+"\n");
+			}
+		}
+		else $slaveDuplicate = $master;
+
+		if($debug) print(amIndent(2)+"$slaveDuplicate: "+$slaveDuplicate+"\n");
+
+		// extract blendShape from wrapped Geometry
+		string $derivateBsList[];
+		for($i=0;$i<`size $bsList`;$i++)
+		{
+			if($debug) print(amIndent(3)+"Extracting:  "+$bsList[$i]+"\n");
+			// set bsList[$i] to 1;
+			setAttr ($masterBsNode+"."+$bsList[$i]) 1;
+			// duplicate $slaveDuplicate to extract new Bs
+			string $duplicateTmp[] = `duplicate -rr -n ($bsList[$i]) $slaveDuplicate`;
+			$derivateBsList[$i] = $duplicateTmp[0];
+
+			// set bsList[$i] back to 0;
+			setAttr ($masterBsNode+"."+$bsList[$i]) 0;
+		}
+
+		// Create a clone of $slave mesh
+		string $slaveClone;
+		if($debug) print(amIndent(2)+"$slaveClone: "+$slaveClone+"\n");
+
+		// Blendshape node to be created
+		select -r  $derivateBsList;
+		select -add $slaveModel;
+		string $newBsNode[] = `blendShape -n ($slaveModel+"_bsNode")`;
+		string $slaveBsNode = $newBsNode[0];
+		if($debug) print(amIndent(2)+"$slaveBsNode: "+$slaveBsNode+"\n");
+		// WIP
+		$masterBsNode = "sym_head_blendShape";
+		// Connect the two Blendshape nodes together
+		for($i=0; $i<`size $bsList`; $i++)
+		{
+			if($debug) print(amIndent(3)+"Connecting:  "+$masterBsNode+"."+$bsList[$i]+" --> "+$slaveBsNode+"."+$derivateBsList[$i]+"\n");
+			connectAttr ($masterBsNode+"."+$bsList[$i]) ($slaveBsNode+"."+$derivateBsList[$i]);
+		}
+	}
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amRoll(string $radiusInputAttr, string $distanceInputAttr, string $angleOutputAttr){
+	string $rollNull        = `group -em -n "roll_system_null"`;
+	string $perimeterMd     = `createNode multiplyDivide -n "perimeter_md"`;
+	string $turnsMd         = `createNode multiplyDivide -n "turns_md"`;
+	string $angleMd         = `createNode multiplyDivide -n "angle_md"`;
+
+
+	string $radiusAttr     = addAtDouble($rollNull, "radius", "", 0);
+	string $perimeterAttr  = addAtDouble($rollNull, "perimeter", "", 0);
+	string $distanceAttr   = addAtDouble($rollNull, "distance", "", 0);
+	string $turnsAttr      = addAtDouble($rollNull, "turns", "", 0);
+	string $angleAttr      = addAtDouble($rollNull, "angle", "", 0);
+
+	// connect inputs
+	if(`objExists $radiusInputAttr`)    connectAttr -f $radiusInputAttr             $radiusAttr;
+	if(`objExists $distanceInputAttr`)  connectAttr -f $distanceInputAttr           $distanceAttr;
+
+
+	// Get Perimeter
+	connectAttr -f $radiusAttr                  ($perimeterMd+".input1X");
+	setAttr                                     ($perimeterMd+".input2X") 6.283185;            // 2Pi
+	connectAttr -f ($perimeterMd+".outputX")    $perimeterAttr;
+
+	connectAttr -f $distanceAttr                ($turnsMd+".input1X");
+	connectAttr -f $perimeterAttr               ($turnsMd+".input2X");
+	setAttr                                     ($turnsMd+".operation") 2;
+	connectAttr -f ($turnsMd+".outputX")        $turnsAttr;
+
+	connectAttr -f $turnsAttr                   ($angleMd+".input1X");
+	setAttr                                     ($angleMd+".input2X") 360;                     // one turn = 360°
+	connectAttr -f ($angleMd+".outputX")        $angleAttr;
+
+	if(`objExists $angleOutputAttr`) connectAttr -f $angleAttr  $angleOutputAttr;
+
+	return $angleAttr;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+global proc string[] amReadUvs(string $object)
+{
+	string $uvs[] = `ls -fl -sn   ($object+".map[*]")`;
+	return $uvs;
+}
+
+global proc float[] amReadUvValues(string $object, string $uvMode)
+{
+	string $uvs[] = amReadUvs($object);
+	float $outValues[];
+	for($uv in $uvs)
+	{
+		float $uvValues[] = `polyEditUV -q -u -v $uv`;
+		if($uvMode == "u")
+		{
+			$outValues[`size $outValues`] = $uvValues[0];
+		}
+		else if($uvMode == "v")
+		{
+			$outValues[`size $outValues`] = $uvValues[1];
+		}
+	}
+
+	return $outValues;
+}
+
+
+global proc amResetAttr(string $object, string $attr)
+{
+	if (`getAttr -lock ($object + "." + $attr)` == 0)
+	{
+		float $default[] = `attributeQuery -node $object -listDefault $attr`;
+		catchQuiet(`setAttr ($object + "." + $attr) $default[0]`);
+	}
+}
+global proc amResetAttrs(string $object, string $attrs[])
+{
+	for($attr in $attrs){
+		amResetAttr($object, $attr);
+	}
+}
+global proc amResetObjectsAttrs(string $objects[], string $attrs[])
+{
+	for($object in $objects){
+		amResetAttrs($object, $attrs);
+	}
+}
+
+global proc amResetObjectsAllAttrs(string $objects[])
+{
+	for($object in $objects){
+		string $attrs[] = `listAttr -k $object`;
+		amResetAttrs($object, $attrs);
+	}
+}
+
+global proc string[] amLimbAttrs(){ return {"amSide", "amLimb", "amLimbNumber", "amSegmentNumber", "amNumberInheritance", "amInheritedLimbNumber"}; }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that adds 4 string attribute to the given object, filled with given string values like:
+// - object's side (l, r or c)
+// - object's limb name (arm, leg, head, spine...)
+// - object's limbNumber ( if more than one of this limb: arm1 , arm2, leg1, leg2, leg3, etc..)
+// - object's segmentNumber ( amount of segments the limb possesses)
+global proc string[] amAddLimbAttrs(string $object, string $limbSide, string $limbName, string $limbNumber, string $segmentNumber, string $limbNumberInheritanceGuide, string $inheritedLimbNumber)
+{
+	int $debug = amAttr_debug();
+
+	string $newLimbAttrs[];
+	string $limbAttrs[]         = amLimbAttrs();
+	string $limbAttrValues[]    = {$limbSide, $limbName, $limbNumber, $segmentNumber, $limbNumberInheritanceGuide, $inheritedLimbNumber};
+
+	int $sizeLimbAttrs = `size $limbAttrs`;
+	int $sizeLimbAttrValues = `size $limbAttrValues`;
+
+	if($sizeLimbAttrValues != $sizeLimbAttrs) error("$sizeLimbAttrValues ("+$sizeLimbAttrValues+") is not the same size as $sizeLimbAttrs ("+$sizeLimbAttrs+")");
+
+	for( $i=0; $i<$sizeLimbAttrs; $i++ )
+	{
+		string $limbAttr        = $limbAttrs[$i];
+		string $limbAttrValue   = $limbAttrValues[$i];
+		$newLimbAttrs[`size $newLimbAttrs`] = addAtString(  $object, $limbAttr, $limbAttrValue );      // Add String Attribute;
+	}
+
+	string $amSideAttr                  = addAtString(  $object, "amSide", $limbSide );                                 // Add String Attribute
+	string $amLimbAttr                  = addAtString(  $object, "amLimb", $limbName );                                 // Add String Attribute
+	string $amLimbNumberAttr            = addAtString(  $object, "amLimbNumber", $limbNumber );                         // Add String Attribute
+	string $amSegmentNumberAttr         = addAtString(  $object, "amSegmentNumber", $segmentNumber );                   // Add String Attribute
+	string $amNumberInheritanceAttr     = addAtString(  $object, "amNumberInheritance", $limbNumberInheritanceGuide);   // add a custom attribute to store the name of the parent whom parentLimbNumberAttr has been inherited from
+	string $amInheritedLimbNumberAttr   = addAtString(  $object, "amInheritedLimbNumber", $inheritedLimbNumber);        // Store amComputedLimbNumber in a string attribute
+
+	//string $attrs[] = {$amSideAttr, $amLimbAttr, $amLimbNumberAttr, $amSegmentNumberAttr, $amNumberInheritanceAttr, $amInheritedLimbNumberAttr};
+	if($debug) amPrint(1, "$newLimbAttrs", $newLimbAttrs );
+
+	return $newLimbAttrs;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Procedure that updates joint label attributes according to given limbSide, limb name limbNumber and segmentNumber
+// for example:
+// $limbside = "l"
+// limbName = "arm"
+// $limbNumber = "3"
+// $segmentNumber = "1"
+// will set attribute .side to 1 (Left) and .type to 18 (Other) then fill ".otherType" with "arm3_1" (assuming that this character has 3 left arms, and that this joint is the first joint of the arm)
+global proc amJointLabel(string $object, string $limbSide, string $limbName, string $limbNumber, string $segmentNumber)
+{
+	if($limbSide == "c") setAttr ($object+".side") 0;                                           // center
+	if($limbSide == "l") setAttr ($object+".side") 1;                                           // left
+	if($limbSide == "r") setAttr ($object+".side") 2;                                           // right
+	else                 setAttr ($object+".side") 3;                                           // none
+
+	setAttr ($object+".type") 18;                                                               // Other
+	setAttr -type "string" ($object+".otherType") ($limbName+$limbNumber+" "+$segmentNumber);
+
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amLimbInfosFromName(string $object)
+{
+	int $debug = amAttr_debug();
+	string $parts[] = stringToStringArray($object, "_");
+
+	string $limbTypeParts[]     = stringToStringArray($parts[1], "0123456789");
+	string $limbNumberParts[]   = stringToStringArray($parts[1], "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
+
+	string $limbSide        = $parts[0];
+	string $limbName        = $limbTypeParts[0];
+	string $limbNumber      = $limbNumberParts[0];
+	string $segmentNumber   = $parts[2];
+
+
+	if($debug) print(amIndent(2)+"$limbSide: ("+$limbSide+")\n");
+	if($debug) print(amIndent(2)+"$limbName: ("+$limbName+")\n");
+	if($debug) print(amIndent(2)+"$limbNumber: ("+$limbNumber+")\n");
+	if($debug) print(amIndent(2)+"$segmentNumber: ("+$segmentNumber+")\n");
+
+	$limbInfos = {$limbSide, $limbName, $limbNumber, $segmentNumber};
+
+	return $limbInfos;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amAddLimbAttrsFromName(string $object)
+{
+	int $debug = amAttr_debug();
+	if($debug) amPrintTitle("amAddLimbAttrsFromName");
+
+	string $limbInfos[]                 = amLimbInfosFromName($object);
+
+	string $limbSide                    = $limbInfos[0];
+	string $limbName                    = $limbInfos[1];
+	string $limbNumber                  = $limbInfos[2];
+	string $segmentNumber               = $limbInfos[3];
+	string $limbNumberInheritanceGuide  = $limbInfos[4];
+	string $inheritedLimbNumber         = $limbInfos[5];
+
+	string $attrs[] = amAddLimbAttrs( $object, $limbSide,  $limbName, $limbNumber,  $segmentNumber,  $limbNumberInheritanceGuide, $inheritedLimbNumber );
+
+	if($debug) amPrint( 1, "$attrs", $attrs);
+
+	if($debug) amPrintEnd("amAddLimbAttrsFromName");
+
+	return $attrs;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amAddLimbAttrsFromNames(string $objects[]){
+	int $debug = amAttr_debug();
+	string $allAttrs[];
+	for($object in $objects)
+	{
+		print("Added Attrs on $object ("+$object+") :\n");
+		string $attrs[] = amAddLimbAttrsFromName($object);
+		if($debug)
+		{
+			for($attr in $attrs)
+			{
+				string $value = `getAttr ($object+"."+$attr)`;
+				print("$attr ("+$attr+") :"+$value+"\n");
+			}
+		}
+		$allAttrs = stringArrayCatenate($allAttrs, $attrs );
+	}
+	return $allAttrs;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amCheckLimbAttrs(string $object){
+	int $debug = amAttr_debug();
+	string $amSideAttr              = ($object+ ".amSide");                      //
+	string $amLimbAttr              = ($object+ ".amLimb");                      //
+	string $amLimbNumberAttr        = ($object+ ".amLimbNumber");                //
+	string $amSegmentNumberAttr     = ($object+ ".amSegmentNumber");             //
+
+	string $amSide                  = `getAttr $amSideAttr`;
+	string $amLimb                  = `getAttr $amLimbAttr`;
+	string $amLimbNumber            = `getAttr $amLimbNumberAttr`;
+	string $amSegmentNumber         = `getAttr $amSegmentNumberAttr`;
+
+	string $limbInfosFromName[]     = amLimbInfosFromName($object);
+	string $limbAttrs[]             = {$amSideAttr, $amLimbAttr, $amLimbNumberAttr, $amSegmentNumberAttr};
+	string $limbInfosFromAttrs[]    = {$amSide, $amLimb, $amLimbNumber, $amSegmentNumber};
+
+	if($debug){
+		print ("\n$limbInfosFromName: \n");
+		print $limbInfosFromName;
+		print ("\n$limbInfosFromAttrs: \n");
+		print $limbInfosFromAttrs;
+	}
+
+	for($i=0;$i<`size $limbInfosFromName`; $i++){
+		if($limbInfosFromName[$i] != $limbInfosFromAttrs[$i]){
+
+			string $nameInfo = $limbInfosFromName[$i];
+			string $attrInfo = $limbInfosFromAttrs[$i];
+			string $attr = $limbAttrs[$i];
+			warning("$nameInfo ("+$nameInfo+") doesn't match $attrInfo ("+$attrInfo+")");
+
+			string $nameChoice= ("From Name\n[ "+$nameInfo+" ]");
+			string $attrChoice= ("From Attr\n[ "+$attrInfo+" ]");
+
+			$userReplace = `confirmDialog -title "Information Clash" -message ("Information From Name clashes with information from Attributes.\n Which one do you prefer to use?")
+				-button $nameChoice -button $attrChoice -defaultButton $nameChoice
+				-cancelButton "No" -dismissString "No"`;
+			if($userReplace==$nameChoice){
+				print ("\nRename from Name\n");
+				setAttr -type "string" $attr $nameInfo;
+			}
+			else{
+				print ("\nRename from Attr\n");
+			}
+		}
+	}
+	return $limbInfosFromName;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amGetConnectedAttrsOnObject(string $object){
+	int $debug = 0;
+	string $attrs[] = `listAttr -se  -k -u $object`;
+
+	if($debug) amPrint(1, "$attrs", $attrs);
+
+	string $fullNameAttrs[] = stringArrayAddPrefix( $attrs , ($object+".") );
+	if($debug) amPrint(1, "$fullNameAttrs", $fullNameAttrs);
+
+
+	string $connectedAttrs[];
+	for($attr in $fullNameAttrs)
+	{
+		if($debug) print("\n"+amIndent(2)+"$attr: "+$attr);
+		string $inConnections[] = lsAttrConnections( $attr, 1, 0 );
+
+		if(`size $inConnections`)
+		{
+			string $plural;
+			if(`size $inConnections`>1) $plural = "s";
+			if($debug) print ("\n"+amIndent(3)+"Has input connection"+$plural);
+			if($debug) amPrint(3, "$inConnections", $inConnections);
+			$connectedAttrs[`size $connectedAttrs`] = $attr;
+		}
+	}
+	return $connectedAttrs;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string[] amGetConnectedAttrsOnObjects(string $objects[]){
+	int $debug = 0;
+
+	string $allConnectedAttrs[];
+	for($object in $objects)
+	{
+		if($debug) print ("\n"+amIndent(2)+"$object: "+$object);
+
+		string $connectedAttrs[] = amGetConnectedAttrsOnObject( $object );
+		if($debug) amPrint(2, "$connectedAttrs", $connectedAttrs);
+
+		$allConnectedAttrs = stringArrayCatenate( $allConnectedAttrs, $connectedAttrs);
+	}
+	if($debug) amPrint(1, "$allConnectedAttrs", $allConnectedAttrs);
+	return $allConnectedAttrs;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amLockConnectedAttrsOnObject( string $object ){
+	string $connectedAttrs[] = amGetConnectedAttrsOnObject( $object );
+	for($connectedAttr in $connectedAttrs)
+	{
+		setAttr -lock true $connectedAttr;
+	}
+}
+
+global proc amLockConnectedAttrsOnObjects(string $objects[]){ for($object in $objects){amLockConnectedAttrsOnObject( $object );} }
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

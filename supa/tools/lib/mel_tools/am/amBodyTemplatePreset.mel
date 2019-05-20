@@ -1,0 +1,14 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+// Script
+amSrc(amPath()+"amGetSettingsFromScene.mel");
+
+
+global proc int[] amBodyTemplatePreset( string $limbName, string $preset )
+{
+	int $limb[];
+	if($preset == "from scene") $limb = amGetSettingsFromScene( $limbName );
+	else 						$limb = amDefaultSettings( $limbName, $preset );
+
+	return $limb;
+}

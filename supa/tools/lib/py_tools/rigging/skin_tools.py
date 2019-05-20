@@ -1,0 +1,328 @@
+import os
+import logging
+import maya.cmds
+import pprint
+from supa.tools.lib.py_tools.maya import scene, skin, shapes
+from supa.tools.lib.py_tools.rigging import create_placed_item
+
+reload(scene)
+reload(skin)
+reload(shapes)
+reload(create_placed_item)
+
+
+LOGGER = logging.getLogger('TMP')
+LOGGER.setLevel(logging.INFO)
+
+SPACE = ' ' * 4
+
+
+def copy_skin(source_geo, destination_geo, component_selection=[]):
+    LOGGER.setLevel(logging.DEBUG)
+    LOGGER.debug('-' * 79)
+    LOGGER.debug('Copying skin...')
+
+    # Checking source_geo -----------------------------------------------------
+    if maya.cmds.objExists(source_geo) == 0:
+        LOGGER.error(
+            "{}source_geo '{}' doesn't exist".format(SPACE, source_geo))
+        return False
+    LOGGER.debug('{}source_geo: {}'.format(SPACE, source_geo))
+    # --------------------------------------------------------------------------
+
+    # Checking destination_geo ------------------------------------------------
+    if maya.cmds.objExists(destination_geo) == 0:
+        LOGGER.error(
+            "{}destination_geo '{}' doesn't exist"
+            .format(SPACE, destination_geo))
+        return False
+    LOGGER.debug('{}destination_geo: {}'.format(SPACE, destination_geo))
+    # --------------------------------------------------------------------------
+
+    # Getting source skinCluster ---------------------------------------------
+    LOGGER.debug(' ' * 79)
+    LOGGER.debug(
+        "{}Getting source_skinCluster from source_geo...".format(SPACE))
+    source_skinClusters = skin.get_relatedSkinClusters(source_geo)
+    LOGGER.debug(
+        "{}source_skinClusters: '{}'..."
+        .format(SPACE * 2, source_skinClusters))
+
+    if not source_skinClusters:
+        LOGGER.error(
+            "No skinCluster could be found from source_geo {}."
+            .format(source_geo))
+        return False
+
+    if len(source_skinClusters) > 1:
+        LOGGER.error(
+            "Too much skinCluster were found from source_geo {}."
+            .format(source_geo))
+        return False
+    source_skinCluster = source_skinClusters[0]
+    LOGGER.debug(
+        "{}source_skinCluster: '{}'...".format(SPACE * 2, source_skinCluster))
+    # --------------------------------------------------------------------------
+
+    # Getting source influences -----------------------------------------------
+    LOGGER.debug(' ' * 79)
+    LOGGER.debug(
+        "{}Checking the amount of influences from source_skinCluster..."
+        .format(SPACE * 3))
+    source_influences = maya.cmds.skinCluster(
+        source_skinCluster, q=True, inf=True)
+    LOGGER.debug(
+        "{}source_influences ({}): ".format(SPACE * 4, len(source_influences)))
+    if source_influences:
+        for source_influence in source_influences:
+            LOGGER.debug('{}{}'.format(SPACE * 5, source_influence))
+    # --------------------------------------------------------------------------
+
+    # Getting source maximumInfluences ----------------------------------------
+    LOGGER.debug(
+        "{}Getting the maximumInfluences parameter from source_skinCluster..."
+        .format(SPACE * 3))
+    source_max_influences = maya.cmds.skinCluster(
+        source_skinCluster, query=True, maximumInfluences=True)
+    LOGGER.debug(
+        "{}source_max_influences ({}): "
+        .format(SPACE * 4, source_max_influences))
+    # --------------------------------------------------------------------------
+
+    # Getting destination_skinCluster -----------------------------------------
+    LOGGER.debug(
+        "{}Getting destination_skinClusters from destination_geo..."
+        .format(SPACE))
+    destination_skinClusters = skin.get_relatedSkinClusters(destination_geo)
+    if not destination_skinClusters:
+        # Create a destination_skinCluster if none exists yet -----------------
+        LOGGER.debug(
+            "{}No skinCluster found on destination_geo.".format(SPACE * 2))
+
+        destination_geo_short_name = destination_geo.split('|')[-1]
+        new_skinClutser_name = (
+            '{}_skinCluster'.format(destination_geo_short_name))
+        LOGGER.debug(
+            "{}Creating one named {}...".format(
+                SPACE * 3, new_skinClutser_name))
+        new_skinCluster = maya.cmds.skinCluster(
+            source_influences, destination_geo, tsb=True,
+            name=new_skinClutser_name)[0]
+
+        destination_skinClusters.append(new_skinCluster)
+        LOGGER.debug(
+            "{}new_skinCluster: {}".format(SPACE * 4, new_skinCluster))
+        # ----------------------------------------------------------------------
+
+    LOGGER.debug(
+        "{}destination_skinClusters ({}): '{}'..."
+        .format(
+            SPACE * 2,
+            len(destination_skinClusters), destination_skinClusters))
+
+    if not destination_skinClusters:
+        LOGGER.error(
+            "No skinCluster could be created in destination_geo {}."
+            .format(destination_geo))
+        return False
+    # --------------------------------------------------------------------------
+
+    for destination_skinCluster in destination_skinClusters:
+        LOGGER.debug(
+            "{}Checking the amount of influences on each skinCluster ..."
+            .format(SPACE * 3))
+        destination_influences = maya.cmds.skinCluster(
+            destination_skinCluster, q=True, inf=True)
+        LOGGER.debug(
+            "{}destination_influences ({}): "
+            .format(SPACE * 4, len(destination_influences)))
+        for destination_influence in destination_influences:
+            LOGGER.debug('{}{}'.format(SPACE * 5, destination_influence))
+        # ---------------------------------------------------------------------
+
+        # Getting destination influences -------------------------------
+        for source_influence in source_influences:
+            if source_influence not in destination_influences:
+                LOGGER.debug(
+                    "{}Adding missing influence {} to skinCluster {}..."
+                    .format(
+                        SPACE * 5, source_influence,
+                        destination_skinCluster))
+
+                maya.cmds.skinCluster(
+                    destination_skinCluster, edit=True, lockWeights=True,
+                    weight=0, addInfluence=source_influence)
+        # ---------------------------------------------------------------------
+
+        # Getting destination maximumInfluences -------------------------------
+        LOGGER.debug(
+            "{}Getting the maximumInfluences parameter from "
+            "destination_skinCluster...".format(SPACE * 3))
+        dest_max_influences = maya.cmds.skinCluster(
+            destination_skinCluster, query=True, maximumInfluences=True)
+        LOGGER.debug(
+            "{}dest_max_influences: {}"
+            .format(SPACE * 4, dest_max_influences))
+        LOGGER.debug(
+            "{}source_max_influences: {}"
+            .format(SPACE * 4, source_max_influences))
+        # ---------------------------------------------------------------------
+
+        # Updating max influences if needed -----------------------------------
+        if source_max_influences > dest_max_influences:
+            LOGGER.debug(
+                "{}Increasing dest_max_influences ({}) to match higher value "
+                "({}) from source_max_influences..."
+                .format(SPACE * 5, dest_max_influences, source_max_influences))
+            maya.cmds.skinCluster(
+                destination_skinCluster, edit=True,
+                maximumInfluences=source_max_influences)
+        # ---------------------------------------------------------------------
+
+        # Copying skinWeights from source to destination skinCluster ----------
+        LOGGER.debug(
+            "{}Updating destination_skinCluster ({}) weights from "
+            "source_skinCluster ({})..."
+            .format(
+                SPACE * 3, destination_skinCluster, source_skinCluster))
+        if component_selection:
+            current_selection = maya.cmds.ls(sl=True)
+            LOGGER.debug(
+                "{}Selecting source_geo ({}) and "
+                "component_selection ({})..."
+                .format(
+                    SPACE * 3, source_geo, component_selection))
+            maya.cmds.select(source_geo, component_selection, replace=True)
+            LOGGER.debug(
+                "{}Copying skin weights from selection..."
+                .format(
+                    SPACE * 3, source_skinCluster, destination_skinCluster))
+            maya.cmds.copySkinWeights(
+                noMirror=True,
+                surfaceAssociation='closestPoint',
+                influenceAssociation=("oneToOne", "name"),
+                # sourceSkin=source_skinCluster,
+                # destinationSkin=destination_skinCluster
+            )
+            maya.cmds.select(current_selection, replace=True)
+        else:
+            LOGGER.debug(
+                "{}Copying skin weights from source_skinCluster ({}) to "
+                "destination_skinCluster ({})"
+                .format(
+                    SPACE * 3, source_skinCluster, destination_skinCluster))
+            maya.cmds.copySkinWeights(
+                noMirror=True,
+                surfaceAssociation='closestPoint',
+                influenceAssociation=("oneToOne", "name"),
+                sourceSkin=source_skinCluster,
+                destinationSkin=destination_skinCluster)
+        # ---------------------------------------------------------------------
+
+
+def copy_skin_vertices(source_geo, destination_items):
+    LOGGER.setLevel(logging.DEBUG)
+    destination_components = shapes.get_atomic_components(
+        destination_items)
+    destination_geos = {}
+    LOGGER.debug('destination_components:')
+    for component in destination_components:
+        LOGGER.debug('{}- {}'.format(SPACE, component))
+        geometry_name = component.split('.')[0]
+        if geometry_name not in destination_geos:
+            destination_geos[geometry_name] = []
+        destination_geos[geometry_name].append(component)
+
+    pprint.pprint(destination_geos)
+
+    for geo, components in destination_geos.iteritems():
+        copy_skin(source_geo, geo, component_selection=components)
+
+
+def store_skin(geometry):
+    maya.mel.eval('amSrc(amPath()+"external/yzWeightSaveUI.mel");')
+    maya.cmds.select(geometry, replace=True)
+    skin_backup = maya.mel.eval('yzwsStore(0);')
+    print skin_backup
+    return skin_backup
+
+
+def restore_skin(geometry, skin_backup):
+    maya.mel.eval('amSrc(amPath()+"external/yzWeightSaveUI.mel");')
+    maya.cmds.select(skin_backup, geometry, replace=True)
+    maya.mel.eval('yzwsRestore(0, 0);')
+    maya.cmds.select(clear=True)
+    return True
+
+
+def import_skin(item, stored_skin_file_path):
+    print 'looking for file at: {}'.format(stored_skin_file_path)
+    if not os.path.isfile(stored_skin_file_path):
+        LOGGER.error('No File Found')
+        return False
+
+    if not maya.cmds.objExists(item):
+        LOGGER.error('No item nammed {} exists in the scene.'.format(item))
+        return False
+
+    namespace = 'skin'
+    maya.cmds.file(stored_skin_file_path, i=True, namespace=namespace)
+
+    # Restore skin on body_msh from latest skin backup
+    namespace_content = maya.cmds.namespaceInfo(
+        namespace, listNamespace=True)
+    if not namespace_content:
+        LOGGER.error('Namespace {} is empty.'.format(namespace))
+        return False
+
+    namespace_transforms = maya.cmds.ls(namespace_content, et='transform')
+    if not namespace_transforms:
+        LOGGER.error('No transform found from namespace {}.'.format(namespace))
+        return False
+
+    if len(namespace_transforms) > 1:
+        LOGGER.error(
+            'More than 1 transform found from namespace {}.'.format(namespace))
+        return False
+
+    skin_backup = namespace_transforms[0]
+
+    if not maya.cmds.objExists(skin_backup):
+        LOGGER.error('No skin_backup {}.'.format(skin_backup))
+        return False
+
+    LOGGER.debug(
+        "Restoring skin on item '{}' from skin_backup '{}'..."
+        .format(item, skin_backup))
+
+    if restore_skin(item, skin_backup):
+        scene.delete_namespace(namespace)
+        return True
+    else:
+        return False
+
+
+def export_skin(item, store_destination_skin_file_path):
+    LOGGER.info("Storing item '{}' Weights...".format(item))
+    skin_backup = store_skin(item)
+    if not skin_backup:
+        LOGGER.error('Skin Export Failed.')
+        return ''
+    LOGGER.info('Successfully created skin_backup: {}'.format(skin_backup))
+
+    LOGGER.info(
+        'Saving skin_backup into file: {}...'
+        .format(store_destination_skin_file_path))
+
+    maya.cmds.select(skin_backup, replace=True)
+    dirname = os.path.split(store_destination_skin_file_path)[0]
+    basename = os.path.basename(store_destination_skin_file_path)
+    LOGGER.info('dirname: {}'.format(dirname))
+    LOGGER.info('basename: {}'.format(basename))
+    if not os.path.exists(dirname):
+        os.makedirs(dirname)
+    maya.cmds.file(
+        store_destination_skin_file_path, force=True, options='v=0',
+        type='mayaAscii', preserveReferences=True, exportSelected=True)
+
+    return skin_backup

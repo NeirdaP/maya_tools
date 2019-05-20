@@ -1,0 +1,104 @@
+// librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amUi_lib.mel");
+// scripts
+amSrc(amPath()+"amCreateObject.mel");
+amSrc(amPath()+"amSnap.mel");
+
+// amSquash
+
+global proc amSquash(string $joint)
+{
+	int $debug = amDebug();
+	if(`objExists $joint`)
+	{
+		if($debug) amPrintTitle("amSquash");
+
+		string $removeList[] = {"anim", "skin"};
+		string $baseName = amNameRemove($joint, $removeList);
+		$baseName = amBaseNameConfirm($baseName);                                           // ask user to confirm baseName
+
+
+		string $squashNull = `group -em -n ($baseName+"_squash_null")`;                     // create joint null
+		amSnap($joint, $squashNull, 1,1,1);
+
+		//string $squashAnim = `circle -n ($baseName+"_squash_anim")`;                      // create squash anim
+		string $squashAnim = amCreateObject("cube", <<1,0,0>>, 10, ($baseName+"_squash_anim")); // create squash anim
+		setColor($squashAnim, "orange");                                                    // Applying orange display color to the squashAnim's shape
+		parent -r $squashAnim $squashNull;
+		string $pvtNull = `group -em -n ($baseName+"_pvt_null")`;                           // create pivot null
+		parent -r $pvtNull $squashNull;
+
+		string $father = amGetParent($joint);                                                         // Detect Father
+		if( (`objExists $father`)&&($father != $joint) )	parent $squashNull $father;
+		else												print("\nCan't identify a parent for $joint ("+$joint+")");
+
+		connectAttr ($squashAnim+".rotate") ($pvtNull+".rotate");                           // connect squash anim rotate to pivot null rotate
+
+		string $jntNull = `group -em -n ($baseName+"_null")`;                               // create joint null
+
+		parent -r $jntNull $pvtNull;
+		parent $joint $jntNull;
+
+
+		string $rotMd = `createNode multiplyDivide -n ($baseName + "_rot_md")`;				// create rot multiplyDivide node
+		sPrint (($rotMd +"\n"),$debug);
+
+		setAttr ($rotMd + ".operation") 1;													// set multiplyDivide node to power mode
+		connectAttr ($squashAnim + ".rotate") ($rotMd + ".input1");							// connect joint scale into input1
+		connectAttr ($rotMd + ".output") ($jntNull + ".rotate");							// connect output into jntNull rotate
+
+
+		string $sclMd = `createNode multiplyDivide -n ($baseName + "_scl_md")`;				// create multiplyDivide node
+		sPrint (($sclMd +"\n"),$debug);
+		setAttr ($sclMd + ".operation") 1;													// set multiplyDivide node to power mode
+		connectAttr ($squashAnim+".scale") ($sclMd + ".input1");							// connect squashAnim scale into input1
+		connectAttr ($sclMd + ".output") ($pvtNull+".scale");                               // connect squashAnim scale into input1
+
+
+		string $sqsclMd = `createNode multiplyDivide -n ($baseName + "_sqscl_md")`;         // create multiplyDivide node
+		sPrint (($sqsclMd +"\n"),$debug);
+
+		setAttr ($sqsclMd + ".operation") 1;                                                // set multiplyDivide node to power mode
+		connectAttr ($joint+".scale") ($sqsclMd + ".input1");                               // connect joint scale into input1
+		setAttr ($sqsclMd + ".input2") -.5 -.5 -.5;                                         // set value of power -0.5 into each channel of input2
+
+		connectAttr ($sqsclMd + ".output") ($sclMd + ".input2");                            // connect joint scale into input1
+
+
+		string $sqnMd = `createNode multiplyDivide -n ($baseName + "_sqn_md")`;             // create multiplyDivide node
+		sPrint (($sqnMd +"\n"),$debug);
+		setAttr ($sqnMd + ".operation") 3;                                                  // set multiplyDivide node to power mode
+		connectAttr ($squashAnim+".scale") ($sqnMd + ".input1");                            // connect squashAnim scale into input1
+		setAttr ($sqnMd + ".input2") -.5 -.5 -.5;                                           // set value of power -0.5 into each channel of input2
+
+
+		connectAttr ($sqnMd + ".outputX") ($sqsclMd + ".input1Y");                          // connect sqnMd outputX into sqsclMd input1Y
+		connectAttr ($sqnMd + ".outputX") ($sqsclMd + ".input2Z");                          // connect sqnMd outputX into sqsclMd input2Z
+
+		connectAttr ($sqnMd + ".outputY") ($sqsclMd + ".input1X");                          // connect sqnMd outputY into sqsclMd input1Y
+		connectAttr ($sqnMd + ".outputY") ($sqsclMd + ".input1Z");                          // connect sqnMd outputY into sqsclMd input2Z
+
+		connectAttr ($sqnMd + ".outputZ") ($sqsclMd + ".input2X");                          // connect sqnMd outputZ into sqsclMd input1Y
+		connectAttr ($sqnMd + ".outputZ") ($sqsclMd + ".input2Y");                          // connect sqnMd outputZ into sqsclMd input2Z
+
+
+		string $pvtmvPmavg = `createNode plusMinusAverage -n ($baseName+"_pvtmv_pmavg")`;
+		setAttr ($pvtmvPmavg + ".operation") 1;
+		connectAttr ($squashAnim+".translate") ($pvtmvPmavg+".input3D[0]");
+		connectAttr ($squashAnim+".rotatePivot") ($pvtmvPmavg+".input3D[1]");
+		connectAttr ($squashAnim+".rotatePivotTranslate") ($pvtmvPmavg+".input3D[2]");
+
+
+		connectAttr ($pvtmvPmavg+".output3D") ($pvtNull+".rotatePivot") ;
+		connectAttr ($pvtmvPmavg+".output3D") ($pvtNull+".scalePivot") ;
+
+		connectAttr ($pvtmvPmavg+".output3D") ($jntNull+".rotatePivot") ;
+		connectAttr ($pvtmvPmavg+".output3D") ($jntNull+".scalePivot") ;
+
+		if($debug) amPrintEnd("amSquash");
+	}
+	else error("$joint ("+$joint+") doesn't exist");
+}

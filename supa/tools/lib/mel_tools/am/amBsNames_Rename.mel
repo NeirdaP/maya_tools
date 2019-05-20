@@ -1,0 +1,504 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+global proc string[] amBsNames_convert(string $objects[]){
+    int $debug = amDebugName();
+    
+    if($debug) print ("\n$objects ("+`size $objects`+"):\n");
+    if($debug) if($debug)  $objects;
+
+    string $newObjects[];
+    for($i=0; $i<`size $objects`; $i++){
+        string $object = $objects[$i];
+
+        if($object == "jaw_open"){
+            $newObjects[$i] = "jaw_down_c_bs";
+        }
+
+        else if($object == "jaw_r"){
+            $newObjects[$i] = "jaw_right_c_bs";
+        }
+        else if($object == "jaw_l"){
+            $newObjects[$i] = "jaw_left_c_bs";
+        }
+        else if($object == "jaw_open_X_jaw_l"){
+            $newObjects[$i] = "jaw_downLeft_c_bs";
+        }
+        else if($object == "jaw_open_X_jaw_r"){
+            $newObjects[$i] = "jaw_downRight_c_bs";
+        }
+
+        else if($object == "jaw_up"){
+            $newObjects[$i] = "jawRetain_up_c_bs";
+        }
+        else if($object == "retain"){
+            $newObjects[$i] = "jawRetain_down_c_bs";
+        }
+        else if($object == "retain_l"){
+            $newObjects[$i] = "jawRetain_left_c_bs";
+        }
+        else if($object == "retain_r"){
+            $newObjects[$i] = "jawRetain_right_c_bs";
+        }
+        
+
+        else if($object == "mouth_l_out"){
+            $newObjects[$i] = "lipCorner_out_l_bs";
+        }
+        else if($object == "mouth_r_out"){
+            $newObjects[$i] = "lipCorner_out_r_bs";
+        }
+        else if($object == "mouth_l_in"){
+            $newObjects[$i] = "lipCorner_in_l_bs";
+        }
+        else if($object == "mouth_r_in"){
+            $newObjects[$i] = "lipCorner_in_r_bs";
+        }
+        else if($object == "mouth_l_up"){
+            $newObjects[$i] = "lipCorner_up_l_bs";
+        }
+        else if($object == "mouth_r_up"){
+            $newObjects[$i] = "lipCorner_up_r_bs";
+        }
+        else if($object == "mouth_l_dn"){
+            $newObjects[$i] = "lipCorner_down_l_bs";
+        }
+        else if($object == "mouth_r_dn"){
+            $newObjects[$i] = "lipCorner_down_r_bs";
+        }
+        else if(($object == "loLid_l_close")||($object == "loLid_l_up")){
+            $newObjects[$i] = "lidLow_up_l_bs";
+        }
+        else if(($object == "upLid_l_close")||($object == "upLid_l_dn")){
+            $newObjects[$i] = "lidHigh_down_l_bs";
+        }
+        else if(($object == "loLid_r_close")||($object == "loLid_r_up")){
+            $newObjects[$i] = "lidLow_up_r_bs";
+        }
+        else if(($object == "upLid_r_close")||($object == "upLid_r_dn")){
+            $newObjects[$i] = "lidHigh_down_r_bs";
+        }
+        else if(($object == "upLid_l_open")||($object == "upLid_l_up")){
+            $newObjects[$i] = "lidHigh_up_l_bs";
+        }
+        else if(($object == "loLid_l_open")||($object == "loLid_l_dn")){
+            $newObjects[$i] = "lidLow_down_l_bs";
+        }
+        else if(($object == "upLid_r_open")||($object == "upLid_r_up")){
+            $newObjects[$i] = "lidHigh_up_r_bs";
+        }
+        else if(($object == "loLid_r_open")||($object == "loLid_r_dn")){
+            $newObjects[$i] = "lidLow_down_r_bs";
+        }
+        else if($object == "inLid_l"){
+            $newObjects[$i] = "lidInCorner_down_l_bs";
+        }
+        else if($object == "inLid_r"){
+            $newObjects[$i] = "lidInCorner_down_r_bs";
+        }
+        else if($object == "outLid_l"){
+            $newObjects[$i] = "lidOutCorner_down_l_bs";
+        }
+        else if($object == "outLid_r"){
+            $newObjects[$i] = "lidOutCorner_down_r_bs";
+        }
+        else if($object == "brow_l_up"){
+            $newObjects[$i] = "brow_up_l_bs";
+        }
+        else if($object == "brow_r_up"){
+            $newObjects[$i] = "brow_up_r_bs";
+        }
+        else if($object == "brow_l_dn"){
+            $newObjects[$i] = "brow_down_l_bs";
+        }
+        else if($object == "brow_r_dn"){
+            $newObjects[$i] = "brow_down_r_bs";
+        }
+        else if($object == "brow_l_in"){
+            $newObjects[$i] = "browIn_in_l_bs";
+        }
+        else if($object == "brow_r_in"){
+            $newObjects[$i] = "browIn_in_r_bs";
+        }
+        else if($object == "brow_l_out"){
+            $newObjects[$i] = "browIn_out_l_bs";
+        }
+        else if($object == "brow_r_out"){
+            $newObjects[$i] = "browIn_out_r_bs";
+        }
+        else if($object == "brow_l_rot_up"){
+            $newObjects[$i] = "brow_twistOut_l_bs";
+        }
+        else if($object == "brow_r_rot_up"){
+            $newObjects[$i] = "brow_twistOut_r_bs";
+        }
+        else if($object == "brow_l_rot_dn"){
+            $newObjects[$i] = "brow_twistIn_l_bs";
+        }
+        else if($object == "brow_r_rot_dn"){
+            $newObjects[$i] = "brow_twistIn_r_bs";
+        }
+        else if($object == "mouth_rot_up"){
+        	$newObjects[$i] = "mouth_up_c_bs";
+		}
+		else if($object == "mouth_rot_dn"){
+			$newObjects[$i] = "mouth_down_c_bs";
+		}
+		else if($object == "mouth_rot_l"){
+			$newObjects[$i] = "mouth_slideL_c_bs";
+		}
+		else if($object == "mouth_rot_r"){
+			$newObjects[$i] = "mouth_slideR_c_bs";
+		}
+		else if($object == "twist_r"){
+			$newObjects[$i] = "mouth_twistR_c_bs";
+		}
+		else if($object == "twist_l"){
+			$newObjects[$i] = "mouth_twistL_c_bs";
+		}
+
+
+
+		else if($object == "mouth_bw_top"){
+			$newObjects[$i] = "lipHigh_back_c_bs";
+		}
+		else if($object == "mouth_bw_bot"){
+			$newObjects[$i] = "lipLow_back_c_bs";
+		}
+		else if($object == "mouth_fw_top"){
+			$newObjects[$i] = "lipHigh_front_c_bs";
+		}
+		else if($object == "mouth_fw_bot"){
+			$newObjects[$i] = "lipLow_front_c_bs";
+		}
+		else if($object == "mouth_corner_l_up"){
+			$newObjects[$i] = "lipCorner_softUp_l_bs";
+		}
+		else if($object == "mouth_corner_r_up"){
+			$newObjects[$i] = "lipCorner_softUp_r_bs";
+		}
+		else if($object == "mouth_corner_l_dn"){
+			$newObjects[$i] = "lipCorner_softDown_l_bs";
+		}
+		else if($object == "mouth_corner_r_dn"){
+			$newObjects[$i] = "lipCorner_softDown_r_bs";
+		}
+		else if($object == "mouth_commissure_l_top_up"){
+			$newObjects[$i] = "lipCornerHigh_up_l_bs";
+		}
+		else if($object == "mouth_commissure_l_bot_up"){
+			$newObjects[$i] = "lipCornerLow_up_l_bs";	
+		}	
+		else if($object == "mouth_commissure_r_top_up"){
+			$newObjects[$i] = "lipCornerHigh_up_r_bs";	
+		}
+		else if($object == "mouth_commissure_r_bot_up"){
+			$newObjects[$i] = "lipCornerLow_up_r_bs";	
+		}
+		else if($object == "mouth_commissure_l_bot_dn"){
+			$newObjects[$i] = "lipCornerLow_down_l_bs";	
+		}
+		else if($object == "mouth_commissure_l_top_dn"){
+			$newObjects[$i] = "lipCornerHigh_down_l_bs";	
+		}
+		else if($object == "mouth_commissure_r_bot_dn"){
+			$newObjects[$i] = "lipCornerLow_down_r_bs";	
+		}
+		else if($object == "mouth_commissure_r_top_dn"){
+			$newObjects[$i] = "lipCornerHigh_down_r_bs";	
+		}
+		else if($object == "mouth_micro_l_bot_dn"){
+			$newObjects[$i] = "lipLow_down_l_bs";	
+		}
+		else if($object == "mouth_micro_l_top_dn"){
+			$newObjects[$i] = "lipHigh_down_l_bs";	
+		}
+		else if($object == "mouth_micro_mid_bot_dn"){
+			$newObjects[$i] = "lipLow_down_c_bs";	
+		}
+		else if($object == "mouth_micro_mid_top_dn"){
+			$newObjects[$i] = "lipHigh_down_c_bs";	
+		}
+		else if($object == "mouth_micro_mid_top_up"){
+			$newObjects[$i] = "lipHigh_up_c_bs";	
+		}
+		else if($object == "mouth_micro_mid_bot_up"){
+			$newObjects[$i] = "lipLow_up_c_bs";	
+		}
+		else if($object == "mouth_micro_l_top_up"){
+			$newObjects[$i] = "lipHigh_up_l_bs";	
+		}
+		else if($object == "mouth_micro_l_bot_up"){
+			$newObjects[$i] = "lipLow_up_l_bs";	
+		}
+		else if($object == "mouth_micro_r_top_dn"){
+			$newObjects[$i] = "lipHigh_down_r_bs";	
+		}
+		else if($object == "mouth_micro_r_bot_dn"){
+			$newObjects[$i] = "lipLow_down_r_bs";	
+		}
+		else if($object == "mouth_micro_r_top_up"){
+			$newObjects[$i] = "lipHigh_up_r_bs";	
+		}
+		else if($object == "mouth_micro_r_bot_up"){
+			$newObjects[$i] = "lipLow_up_r_bs";	
+		}
+		else if($object == "cheek_l_out"){
+			$newObjects[$i] = "cheek_out_l_bs";	
+		}
+		else if($object == "cheek_r_out"){
+			$newObjects[$i] = "cheek_out_r_bs";	
+		}
+		else if($object == "cheek_l_in"){
+			$newObjects[$i] = "cheek_in_l_bs";	
+		}
+		else if($object == "cheek_r_in"){
+			$newObjects[$i] = "cheek_in_r_bs";	
+		}
+		else if($object == "cheek_l_fw"){
+			$newObjects[$i] = "cheek_front_l_bs";	
+		}
+		else if($object == "cheek_r_fw"){
+			$newObjects[$i] = "cheek_front_r_bs";	
+		}
+		else if($object == "cheek_l_bw"){
+			$newObjects[$i] = "cheek_back_l_bs";	
+		}
+		else if($object == "cheek_r_bw"){
+			$newObjects[$i] = "cheek_back_r_bs";	
+		}
+		else if($object == "cheek_l_up"){
+			$newObjects[$i] = "cheek_up_l_bs";	
+		}
+		else if($object == "cheek_r_up"){
+			$newObjects[$i] = "cheek_up_r_bs";	
+		}
+		else if($object == "cheek_l_dn"){
+			$newObjects[$i] = "cheek_down_l_bs";	
+		}
+		else if($object == "cheek_r_dn"){
+			$newObjects[$i] = "cheek_down_r_bs";	
+		}
+		else if($object == "cheekbone_l_up"){
+			$newObjects[$i] = "cheekbone_up_l_bs";	
+		}
+		else if($object == "cheekbone_r_up"){
+			$newObjects[$i] = "cheekbone_up_r_bs";	
+		}
+		else if($object == "cheekbone_l_dn"){
+			$newObjects[$i] = "cheekbone_down_l_bs";	
+		}
+		else if($object == "cheekbone_r_dn"){
+			$newObjects[$i] = "cheekbone_down_r_bs";	
+		}
+		else if($object == "microlid_l_bot_mid_up"){
+			$newObjects[$i] = "lidLowMid_up_l_bs";	
+		}
+		else if($object == "microlid_l_bot_mid_dn"){
+			$newObjects[$i] = "lidLowMid_down_l_bs";	
+		}
+		else if($object == "microlid_r_bot_mid_up"){
+			$newObjects[$i] = "lidLowMid_up_r_bs";	
+		}
+		else if($object == "microlid_r_bot_mid_dn"){
+			$newObjects[$i] = "lidLowMid_down_r_bs";	
+		}
+		else if($object == "microlid_l_bot_out_up"){
+			$newObjects[$i] = "lidLowOut_up_l_bs";	
+		}
+		else if($object == "microlid_l_bot_out_dn"){
+			$newObjects[$i] = "lidLowOut_down_l_bs";	
+		}
+		else if($object == "microlid_r_bot_out_up"){
+			$newObjects[$i] = "lidLowOut_up_r_bs";	
+		}
+		else if($object == "microlid_r_bot_out_dn"){
+			$newObjects[$i] = "lidLowOut_down_r_bs";	
+		}
+		else if($object == "microlid_l_bot_in_up"){
+			$newObjects[$i] = "lidLowIn_up_l_bs";	
+		}
+		else if($object == "microlid_l_bot_in_dn"){
+			$newObjects[$i] = "lidLowIn_down_l_bs";	
+		}
+		else if($object == "microlid_r_bot_in_up"){
+			$newObjects[$i] = "lidLowIn_up_r_bs";	
+		}
+		else if($object == "microlid_r_bot_in_dn"){
+			$newObjects[$i] = "lidLowIn_down_r_bs";	
+		}
+		else if($object == "microlid_l_top_mid_dn"){
+			$newObjects[$i] = "lidHighMid_down_l_bs";	
+		}
+		else if($object == "microlid_l_top_mid_up"){
+			$newObjects[$i] = "lidHighMid_up_l_bs";	
+		}
+		else if($object == "microlid_l_top_out_dn"){
+			$newObjects[$i] = "lidHighOut_down_l_bs";	
+		}
+		else if($object == "microlid_l_top_out_up"){
+			$newObjects[$i] = "lidHighOut_up_l_bs";	
+		}
+		else if($object == "microlid_l_top_in_up"){
+			$newObjects[$i] = "lidHighIn_up_l_bs";	
+		}
+		else if($object == "microlid_l_top_in_dn"){
+			$newObjects[$i] = "lidHighIn_down_l_bs";	
+		}
+		else if($object == "microlid_r_top_mid_dn"){
+			$newObjects[$i] = "lidHighMid_down_r_bs";	
+		}
+		else if($object == "microlid_r_top_mid_up"){
+			$newObjects[$i] = "lidHighMid_up_r_bs";	
+		}
+		else if($object == "microlid_r_top_out_dn"){
+			$newObjects[$i] = "lidHighOut_down_r_bs";	
+		}
+		else if($object == "microlid_r_top_out_up"){
+			$newObjects[$i] = "lidHighOut_up_r_bs";	
+		}
+		else if($object == "microlid_r_top_in_up"){
+			$newObjects[$i] = "lidHighIn_up_r_bs";	
+		}
+		else if($object == "microlid_r_top_in_dn"){
+			$newObjects[$i] = "lidHighIn_down_r_bs";	
+		}
+		else if($object == "loLid_l_close_050"){
+			$newObjects[$i] = "lidLow_up_l_50iBs";	
+		}
+		else if($object == "upLid_l_close_050"){
+			$newObjects[$i] = "lidHigh_down_l_50iBs";	
+		}
+		else if($object == "upLid_r_close_05"){
+			$newObjects[$i] = "lidHigh_down_r_05iBs";	
+		}
+		else if($object == "loLid_r_close_05"){
+			$newObjects[$i] = "lidLow_up_r_05iBs";	
+		}
+		else if($object == "brow_furrow_l_up"){
+			$newObjects[$i] = "browInFurrow_up_l_bs";	
+		}
+		else if($object == "brow_furrow_r_up"){
+			$newObjects[$i] = "browInFurrow_up_r_bs";	
+		}
+		else if($object == "brow_furrow_l_dn"){
+			$newObjects[$i] = "browInFurrow_down_l_bs";	
+		}
+		else if($object == "brow_furrow_r_dn"){
+			$newObjects[$i] = "browInFurrow_down_r_bs";	
+		}
+		else if($object == "brow_furrowOut_l_up"){
+			$newObjects[$i] = "browOutFurrow_up_l_bs";	
+		}
+		else if($object == "brow_furrowOut_r_up"){
+			$newObjects[$i] = "browOutFurrow_up_r_bs";	
+		}
+		else if($object == "brow_furrowOut_l_dn"){
+			$newObjects[$i] = "browOutFurrow_down_l_bs";	
+		}
+		else if($object == "brow_furrowOut_r_dn"){
+			$newObjects[$i] = "browOutFurrow_down_r_bs";	
+		}
+		else if( ($object == "brow_micro_in_l_up") || ($object == "brow_micro_l_in_up") ){
+			$newObjects[$i] = "browIn_up_l_bs";	
+		}
+		else if( ($object == "brow_micro_in_r_up") || ($object == "brow_micro_r_in_up") ){
+			$newObjects[$i] = "browIn_up_r_bs";	
+		}
+		else if( ($object == "brow_micro_in_l_dn") || ($object == "brow_micro_l_in_dn") ){
+			$newObjects[$i] = "browIn_down_l_bs";	
+		}
+		else if( ($object == "brow_micro_in_r_dn") || ($object == "brow_micro_r_in_dn") ){
+			$newObjects[$i] = "browIn_down_r_bs";	
+		}
+		else if( ($object == "brow_micro_mid_l_up") || ($object == "brow_micro_l_mid_up") ){
+			$newObjects[$i] = "browMid_up_l_bs";	
+		}
+		else if( ($object == "brow_micro_mid_r_up") || ($object == "brow_micro_r_mid_up") ){
+			$newObjects[$i] = "browMid_up_r_bs";	
+		}
+		else if( ($object == "brow_micro_mid_l_dn") || ($object == "brow_micro_l_mid_dn") ){
+			$newObjects[$i] = "browMid_down_l_bs";	
+		}
+		else if( ($object == "brow_micro_mid_r_dn") || ($object == "brow_micro_r_mid_dn") ){
+			$newObjects[$i] = "browMid_down_r_bs";	
+		}
+		else if( ($object == "brow_micro_out_l_up") || ($object == "brow_micro_l_out_up") ){
+			$newObjects[$i] = "browOut_up_l_bs";	
+		}
+		else if( ($object == "brow_micro_out_r_up") || ($object == "brow_micro_r_out_up") ){
+			$newObjects[$i] = "browOut_up_r_bs";	
+		}
+		else if( ($object == "brow_micro_out_l_dn") || ($object == "brow_micro_l_out_dn") ){
+			$newObjects[$i] = "browOut_down_l_bs";	
+		}
+		else if( ($object == "brow_micro_out_r_dn") || ($object == "brow_micro_r_out_dn") ){
+			$newObjects[$i] = "browOut_down_r_bs";	
+		}
+		else if($object == "nose_l_out"){
+			$newObjects[$i] = "nose_out_l_bs";	
+		}
+		else if($object == "nose_l_in"){
+			$newObjects[$i] = "nose_in_l_bs";	
+		}
+		else if($object == "nose_l_up"){
+			$newObjects[$i] = "nose_up_l_bs";	
+		}
+		else if($object == "nose_l_dn"){
+			$newObjects[$i] = "nose_down_l_bs";	
+		}
+		else if($object == "nose_r_out"){
+			$newObjects[$i] = "nose_out_r_bs";	
+		}
+		else if($object == "nose_r_in"){
+			$newObjects[$i] = "nose_in_r_bs";	
+		}
+		else if($object == "nose_r_up"){
+			$newObjects[$i] = "nose_up_r_bs";	
+		}
+		else if($object == "nose_r_dn"){
+			$newObjects[$i] = "nose_down_r_bs";	
+		}
+
+
+		else if($object == "nose_l_dilate"){
+			$newObjects[$i] = "nose_dilate_l_bs";	
+		}
+		else if($object == "nose_l_contract"){
+			$newObjects[$i] = "nose_contract_l_bs";	
+		}
+		else if($object == "nose_r_dilate"){
+			$newObjects[$i] = "nose_dilate_r_bs";	
+		}
+		else if($object == "nose_r_contract"){
+			$newObjects[$i] = "nose_contract_r_bs";	
+		}
+    }
+
+
+    if($debug) print ("\n$objects ("+`size $newObjects`+"):\n");
+    if($debug) print $newObjects;
+    //select -r $newObjects;
+    return $newObjects;
+}
+
+
+global proc amBsNames_Rename(string $blendShapes[]){
+	int $debug = amDebug();
+	string $newNames[] = amBsNames_convert($blendShapes);
+	int $renamed, $renameMode = 1;
+	int $found = `size $blendShapes`;
+	select -cl;
+	for($i=0;$i<`size $blendShapes`; $i++){
+		if($newNames[$i]!=""){
+			if($renameMode){
+				rename $blendShapes[$i] $newNames[$i];
+				$renamed++;
+			}
+			else{
+				select -add $blendShapes[$i];
+			}
+		}
+	}
+	if($debug) print ("\nFound "+$found+", renamed "+$renamed+" blendshapes");
+}

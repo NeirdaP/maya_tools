@@ -1,0 +1,98 @@
+
+// Librairies
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+// Scripts
+amSrc(amPath()+"amJointsFromLoops.mel");
+amSrc(amPath()+"amGetLimbInfo.mel");
+amSrc(amPath()+"amLimbGuide.mel");
+
+
+
+global proc amLimbGuideFromLoops(string $loopsList[], string $upsList[])
+{
+	// Create a new LimbGuide from a list of loops and a list of ups
+
+	int $debug = amDebug();
+
+	string $skinJoints[] = amJointsFromLoops($loopsList, $upsList);
+	if($debug) amPrint( 1, "$skinJoints", $skinJoints );
+
+	string $ups[]		= amJointsFromList( $upsList, "tmp_up" );
+
+	string $joints[];
+	for($skinJoint in $skinJoints)
+	{
+		string $newName = amNameReplace($skinJoint, {"skin"}, {"parent_guide"});
+
+		$joints[`size $joints`] = `rename $skinJoint $newName`;
+	}
+	if($debug) amPrint( 1, "$joints", $joints );
+
+	string $firstJoint = $joints[0];
+	string $lastJoint = $joints[`size $joints`-1];
+
+
+	string $type = "extra";
+	string $parentGuide = $firstJoint;
+
+	amAddLimbAttrsFromName( $firstJoint );
+
+	string $limbSide = amGetItemLimbInfo( $firstJoint, "amSide" );
+	if($limbSide == "") error("$limbSide ("+$limbSide+") doesn't exist");
+	if($debug) print(amIndent(1)+"$limbSide ("+$limbSide+")\n");									// Get Side from first joint
+
+	string $limbName = amGetItemLimbInfo( $firstJoint, "amLimb" );
+	if($limbName == "") error("$limbName ("+$limbName+") doesn't exist");
+	if($debug) print(amIndent(1)+"$limbName ("+$limbName+")\n");									// Get Limb
+
+	string $limbNumber = amGetItemLimbInfo( $firstJoint, "amLimbNumber" );
+	if($debug) print(amIndent(1)+"$limbNumber ("+$limbNumber+")\n");								// Get Number
+
+	//string $inheritedLimbNumber = amGetItemLimbInfo( $firstJoint, "amInheritedLimbNumber" );
+	//if($debug) print(amIndent(1)+"$inheritedLimbNumber ("+$inheritedLimbNumber+")\n");			// Get Inherited Number
+
+	string $limbNames[] = {$limbName};
+	if($debug) amPrint( 1, "$limbNames", $limbNames );
+
+	if($debug) print(amIndent(1)+"Changing $limbName...\n");
+	setAttr -type "string" ( $firstJoint + ".amLimb" ) ($limbName+"_parent");
+
+
+	int $segments = `size $joints`;			// get segments amounbt from the amount of $joints 
+	if($debug) print(amIndent(1)+"$segments: "+$segments+"\n");
+
+	vector $limbOffset = <<0,0,0>>;
+	vector $limbUp = <<0,10,0>>;
+	vector $limbLength = <<10,0,0>>;		// default length
+	
+	int $calculateLengthWithNull = 1;
+	if($calculateLengthWithNull)
+	{
+		if($debug) print(amIndent(2)+"Calculating $limbLength with null...\n");
+
+		string $length_tmp_null = `group -em -n "length_tmp_null"`;
+		parent $length_tmp_null $firstJoint;
+		setAttr ($length_tmp_null+".t") 0 0 0;
+		parent -w $length_tmp_null;
+
+		parent $lastJoint $length_tmp_null;			// parent last joint to get it's relative coordinates
+		parent $ups[0] $length_tmp_null;			// parent first up to get it's relative coordinates
+
+		$limbLength = `getAttr ($lastJoint+".t")`;
+		$limbUp = `getAttr ($ups[0]+".t")`;
+
+		delete $length_tmp_null $ups;
+	}
+	if($debug) print(amIndent(2)+"$limbLength: "+$limbLength+"\n");
+	if($debug) print(amIndent(2)+"$limbUp: "+$limbUp+"\n");
+
+	
+	float $radius = `getAttr ($firstJoint+".radius")`;
+	string $linesDisplayGrp = templateLineGrp();							// generic name for $linesDisplayGrp
+	string $upGuide = "";
+
+	amLimbGuide($type, $parentGuide, $limbSide, $limbNames, $limbNumber , $segments, $limbOffset, $limbUp, $limbLength, $radius, $linesDisplayGrp, $upGuide);
+}

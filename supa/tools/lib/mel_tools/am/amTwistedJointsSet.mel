@@ -1,0 +1,10 @@
+global proc string amTwistedJointsSet(){
+    string $sel[] = `ls -sl`;
+    string $twistedJointsSet = amTwistedJointsSetName();
+    if(`objExists $twistedJointsSet`==0){
+    	select -cl;
+    	$twistedJointsSet = `sets -n $twistedJointsSet`;
+    }
+    select -r $sel;
+    return $twistedJointsSet;
+}

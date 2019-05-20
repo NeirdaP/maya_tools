@@ -1,0 +1,15 @@
+global proc int getStoredIndex(string $name, string $guides[]){
+	
+	int $index = 9999;
+	if( stringArrayCount($name, $guides) == 1 ){			// check if input $guides contains only once input $name
+		for($i=0; $i<`size $guides`; $i++){						// if yes, for each $guide in $guides
+			if($guides[$i] == $name){								// check if $guide[$i] is same as $name
+				$index = $i;											// get $index
+			}
+		}
+	}
+	else{
+		error("\n$name ("+$name+") can't be found in $guides list");
+	}
+	return $index;											// return $idnex
+}

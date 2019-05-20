@@ -1,0 +1,179 @@
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// 
+global proc int amCheckIfRootGuide(string $guide)
+{
+    if(`objExists $guide` == 0 ) error("$guide ("+$guide+") doesn't exist");
+
+    // check if selected item is a guide root
+    string $amSegmentsAttr = ($guide+".segments");
+    if(`objExists $amSegmentsAttr` == 0)
+    {
+            error("$amSegmentsAttr ("+$amSegmentsAttr+") doesn't exist. $selectedItem Is not a rootGuide");
+            return 0;
+    }
+    else    return 1;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Return the value of $queriedAttr on item
+global proc string amGetItemLimbInfo( string $item, string $queriedAttr )
+{
+    int $debug = amDebug();
+    if($debug) amPrintTitle ("amGetItemLimbInfo");
+
+    if($debug) print (amIndent(1)+"$item: "+$item+"\n");
+    if(`objExists $item` == 0 ) error("Queried item doesn't exist");
+
+    if($debug) print (amIndent(1)+"$queriedAttr: "+$queriedAttr+"\n");
+
+    string $itemLimbInfo = amGetSmartItemLimbInfo( $item, $queriedAttr );
+
+    if($debug) print(amIndent(1)+"$itemLimbInfo: ("+$itemLimbInfo+")");
+
+    if($debug) amPrintEnd ("amGetItemLimbInfo");
+
+    return $itemLimbInfo;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Return an array with the value of $queriedAttr for each item in the array
+global proc string[] amGetItemsLimbInfo(string $items[], string $queriedAttr ){
+    int $debug = amDebug();
+    
+    if($debug) amPrintTitle("amGetLimbsInfo");
+	/*
+    amPrint(1, "$items", $items);
+
+    if($debug) print("Looking for existing items in $items[]...\n");
+    $items = amExisting( $items );
+    if(`size $items` == 0) error("No existing $items found");
+	*/
+    string $itemsLimbInfo[];
+    for($item in $items)				// for each joint in given $items[]
+    {                                                         
+        if($debug) print (amIdent(2)+"$item: "+$item+"\n");
+        $itemsLimbInfo[`size $itemsLimbInfo`] = amGetItemLimbInfo( $item, $queriedAttr);
+    }
+
+    if($debug) amPrintEnd ("amGetLimbsInfo");
+
+    return $itemsLimbInfo;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// return full and unique limb name (example: "l_arm", l_arm1" , "c_nose", "r_leg2" )
+global proc string amGetLimbBaseName(string $item)
+{              
+    string $limbSide            = amGetItemLimbInfo( $item, "amSide");
+    string $limbName            = amGetItemLimbInfo( $item, "amLimb");
+    string $limbNumber          = amGetItemLimbInfo( $item, "amLimbNumber");
+    string $parentLimbNumber    = amGetItemLimbInfo( $item, "amInheritedLimbNumber");
+
+    string $limbBaseName        = amComputeName($limbSide, $limbName, $parentLimbNumber, $limbNumber, "");
+    return $limbBaseName;
+}            
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amGetLimb(string $jnt){
+    print ("\n$jnt: "+$jnt);
+    string $jntSide         = `getAttr ($jnt+".amSide")`;                   // get limb from joint amSide attribute
+    string $jntLimb         = `getAttr ($jnt+".amLimb")`;                   // get limb from joint amLimb attribute
+    string $limb = $jntLimb;
+
+    string $jntLimbNumber   = `getAttr ($jnt+".amLimbNumber")`;             // get limbNumber from joint amLimbNumber attribute
+    if(isValidString($jntSide, "[lrc]")){                                   // check if jntSide is really a single letter c, l or r
+        $limb = ($jntSide+" "+$limb);                                  // add the digit to the limb name (to have unique limb names for many arms for exaple)
+    }
+    if(isValidString($jntLimbNumber, "[0-9]*")){                            // check if limbNumber is really an integer digit
+        $limb = ($limb+" "+$jntLimbNumber);                                  // add the digit to the limb name (to have unique limb names for many arms for exaple)
+    }
+    print ("\nlimb: "+$limb);
+    return $limb;                                                       // return limbs array
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Function that returns all limbs represented into $jnts
+global proc string[] amGetLimbs(string $jnts[]){
+    int $debug = amDebug();
+    if($debug) amPrintTitle("amGetLimbs");
+
+    if($debug) amPrint(1, "$jnts", $jnts);
+
+    $jnts = amExisting( $jnts );
+    string $allLimbs[];
+    for($jnt in $jnts)
+    {                                                     // for each joint in given $jnts[]
+        if($debug) print("\n"+amIndent(2)+"jnt: ("+$jnt+")");
+        string $limb = amGetLimb($jnt);
+
+        if( (stringArrayContains($limb, $allLimbs)) && $debug ) print("\n"+amIndent(3)+"limb ("+$limb+") already in the list");                  // print that limb already exist in the array  if limb exists in the allLimbs array
+        else
+        {
+            if($debug) print("\n"+amIndent(3)+"Adding limb ("+$limb+") to the list");                   // else
+            $allLimbs[`size $allLimbs`] = $limb;                                                        // add limb to the allLimbs array
+        }
+    }
+
+    if($debug) amPrintEnd("amGetLimbs");
+    return $allLimbs;                                                       // return allLimbs array
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global proc string amGetSmartItemLimbInfo( string $item, string $queriedAttr )
+{
+    int $debug = amDebug();
+    if($debug) amPrintTitle ("amGetItemLimbInfo");
+
+    if($debug) print (amIndent(1)+"$item: "+$item+"\n");
+    if(`objExists $item` == 0 ) error("Queried item doesn't exist");
+
+    if($debug) print (amIndent(1)+"$queriedAttr: "+$queriedAttr+"\n");
+
+    string $fullNameAttr = ($item+"."+$queriedAttr);
+    if($debug) print (amIndent(1)+"$fullNameAttr: "+$fullNameAttr+"\n\n");
+
+    string $itemLimbInfo;
+    if(`objExists $fullNameAttr` == 0 )
+    {
+        if($debug) warning("Queried attribute ("+$fullNameAttr+") doesn't exist. Using item name...");
+        
+        string $nameParts[] = stringToStringArray($item, "_");
+        if      ($queriedAttr == "amSide")                      $itemLimbInfo = $nameParts[0];
+        else
+        {
+            if( ($queriedAttr == "amLimb") || ($queriedAttr == "amLimbNumber") || ($queriedAttr == "amInheritedLimbNumber") )
+            {
+                string $uniqueLimb  = $nameParts[1];                   // get limb from joint name
+                string $pureNumberParts[]  = stringToStringArray($uniqueLimb, "abcdefghijklmnopqrstuvwxyz");    // removing letters to keep only numbers
+                string $pureLimbParts[]    = stringToStringArray($uniqueLimb, "0123456789");                    // removing numbers to keep only letters
+
+                string $pureNumber = $pureNumberParts[0];
+                string $pureLimb = $pureLimbParts[0];
+                if($queriedAttr == "amLimb")                $itemLimbInfo       = $pureLimb;
+                if($queriedAttr == "amLimbNumber")          $itemLimbInfo       = $pureNumber;
+                if($queriedAttr == "amInheritedLimbNumber") $itemLimbInfo       = $pureNumber;
+            }
+            else error("Unrecognized $queriedAttr ("+$queriedAttr+")");
+        }
+    }
+    else   $itemLimbInfo                 = `getAttr $fullNameAttr`;                   // get limb from joint amSide attribute
+
+    if($debug) print(amIndent(1)+"$itemLimbInfo: ("+$itemLimbInfo+")");
+
+    if($debug) amPrintEnd ("amGetItemLimbInfo");
+
+    return $itemLimbInfo;
+}

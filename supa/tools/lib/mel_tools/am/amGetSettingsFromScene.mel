@@ -1,0 +1,50 @@
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+// Scripts
+amSrc(amPath()+"amGetLimbItems.mel");
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// get settings from scene
+global proc int[] amGetSettingsFromScene(string $limbName)
+{
+	int $debug = amDebug();
+	amPrintTitle("amGetSettingsFromScene");
+
+	if($debug) print(amIndent(1)+"Getting $limb settings from current scene...\n");
+
+	string $limbItems[] = amGetLimbItems( $limbName, "*", "guide");
+	if($debug) amPrint(1, "$limbItems", $limbItems);
+
+
+	string $rootItems[] = amGetLimbRootItems($limbName, "*", "guide");
+	if($debug) amPrint(1, "$rootItems", $rootItems);
+	
+	int $smartAmount, $amount = `size $rootItems`;
+	
+	int $segments;
+	if($amount) 
+	{
+		$segments = `getAttr ($rootItems[0]+".segments")`;
+		for($rootItem in $rootItems)
+		{
+			string $amLimbNumberAttr = ($rootItem+".amLimbNumber");
+			if(`objExists $amLimbNumberAttr` == 0 ) error("$amLimbNumberAttr ("+$amLimbNumberAttr+") doesn't exist");
+
+			string $limbNumber = `getAttr $amLimbNumberAttr`;
+			if($limbNumber == "") $smartAmount = 1;
+			else
+			{
+				int $limbNumberInt =  (int)$limbNumber;
+				if( $limbNumberInt > $smartAmount ) $smartAmount = $limbNumberInt;
+			}
+		}
+	}
+	print(amIndent(1)+"$smartAmount: "+$smartAmount+"\n");
+	print(amIndent(1)+"$segments: "+$segments+"\n");
+	int $limb[] = {$smartAmount, $segments};
+
+	amPrintEnd("amGetSettingsFromScene");
+
+	return $limb;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

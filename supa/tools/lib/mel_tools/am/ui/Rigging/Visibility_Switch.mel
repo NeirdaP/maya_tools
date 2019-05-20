@@ -1,0 +1,190 @@
+// Librairies
+//amSrc(amPath()+"librairies/amUi_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amString_lib.mel");
+// Scripts
+amSrc(amPath()+"amUiField.mel");
+
+
+// amVisibilitySwitch_UI
+
+string $version     =   "version: 11/12/2016";
+string $function    =   "amVisibilitySwitch";
+string $title       =   ($function+" UI         "+$version);
+
+/*
+global proc string amNiceEnumName(string $name, string $particlesToRemove[]){
+    string $nameParts[]         = stringToStringArray($name, "_");
+    string $cleanNameParts[]    = stringArrayRemove( $particlesToRemove, $nameParts );
+    
+
+    return $cleanName;
+}
+*/
+
+global proc string[] amUiLoadEnumChoices( string $names[], string $particlesToRemove[] , string $enumChoicesField){
+    int $debug = amDebug();
+    if($debug) amPrintTitle("amUiLoadEnumChoices");
+
+    string $cleanNames[];
+    for($name in $names)
+    {
+        //$cleanNames[`size $cleanNames`] = amNiceEnumName( $name,  $particlesToRemove[]);
+        $cleanNames[`size $cleanNames`] = amNameRemove( capitalizeString($name),  $particlesToRemove);
+    }
+    if($debug) amPrint(1, "$cleanNames", $cleanNames);
+
+    string $cleanNamesList = arrayAsList($cleanNames);
+    if($debug) print("\n"+amIndent(1)+"$cleanNamesList: "+$cleanNamesList);
+
+    if($debug) print("\n"+amIndent(1)+"Updating textFieldGrp ("+$cleanNamesList+") with -text $cleanNamesList ("+$cleanNamesList+")");
+    textFieldGrp -edit -text $cleanNamesList $enumChoicesField;
+    
+    string $enumList           = stringArrayToString($cleanNames, ":");
+    $enumList += ":";                                                                   // adding last : at the end
+    if($debug) print("\n"+amIndent(1)+"$enumList: "+$enumList);
+
+    //if($debug) print("\n"+amIndent(1)+"Updating textFieldGrp ("+$enumChoicesField+") with -text $enumList ("+$enumList+")");
+    //textFieldGrp -edit -text $enumList $enumChoicesField;
+
+    if($debug) amPrintEnd("amUiLoadEnumChoices");
+    return $cleanNames;
+}
+
+// Entries
+string $constrainedObjects[] = `ls -sl`;
+string $constrainedObjectsList = arrayAsList($constrainedObjects);
+string $controlObject;
+string $particles[] = {"msh", "grp"};
+string $particlesList = arrayAsList($particles);
+string $enumName;
+string $defaultObject;
+string $enumChoices[];
+string $authorizedTypes[] = {"nurbsCurve"};
+
+
+
+
+
+
+// Window Definition
+int $width1 = 100;
+int $width2 = 150;
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global string $gAmVisibilitySwitch_UI;
+if(`window -exists $gAmVisibilitySwitch_UI`){
+    deleteUI $gAmVisibilitySwitch_UI;
+}
+
+$gAmVisibilitySwitch_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 -title $title`; 
+    rowColumnLayout -numberOfColumns 1;
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        string $controlObjectField = `textFieldButtonGrp
+        -label "Control Object"
+        -cw 1 $width1
+        -cw 2 $width2
+        -text $controlObject
+        -ed 0 
+        -buttonLabel "<-"
+        -bc ("$controlObject = amUiLoadController( $controlObjectField);")
+        `;
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        string $enumNameField = `textFieldButtonGrp
+        -label "Enum Name"
+        -cw 1 $width1
+        -cw 2 $width2
+        -text $enumName 
+        -ed 1
+        -buttonLabel "<-"
+        -cc ("$controlObject= `textFieldGrp -query -text $controlObjectField`;print (\"$controlObject: \"+$controlObject)")
+        -bc ("string $sel[] = `ls -sl`;$controlObject = $sel[0]; textFieldButtonGrp -edit -text $controlObject $controlObjectField;")
+        `;
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        text -align "left" -height 20 -label "" ;
+
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        string $constrainedObjectsField = `textFieldButtonGrp
+        -cw 1 $width1
+        -cw 2 $width2
+        -label "Constrained Object"
+        -text $constrainedObjectsList
+        -ed 0
+        -buttonLabel "<-"
+        -bc ("$constrainedObjects = amUiLoadTransform( $constrainedObjectsField); $enumChoices = amUiLoadEnumChoices( $constrainedObjects, $particles , $enumChoicesField); amPrint(1,\"$enumChoices\",$enumChoices)") 
+        `;
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        string $enumChoicesField = `textFieldGrp
+        -cw 1 $width1
+        -cw 2 $width2
+        -label "Enum Choices"
+        -text ""/*$constrainedObjectsList*/
+        -ed 0
+        //-buttonLabel "<-"
+        //-bc ("$enumChoices = amUiLoadControllers( $constrainedObjectsField);") 
+        `;
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+        
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        string $particlesListField = `textFieldGrp
+        -label "particles List"
+        -cw 1 $width1
+        -cw 2 $width2
+        -text $particlesList
+        -ed 1
+        //-buttonLabel "Presets" -cc ("$parentList= `textFieldGrp -query -text $parentListField`;print (\"$parentList: \"+$parentList)") -bc ("presetWindow()")
+        `;
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        string $defaultObjectField = `textFieldButtonGrp
+        -en 0
+        -cw 1 $width1
+        -cw 2 $width2 -label "Default Object"   
+        -text $defaultObject
+        -ed 0
+        -buttonLabel "<-"
+        -cc ("$defaultObject = `textFieldGrp -query -text $defaultObjectField`;print (\"$defaultObject: \"+$defaultObject)")
+        `;
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+        text -align "left" -height 20 -label "" ;
+
+
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        button
+        -align "center"
+        -label "Add Parent Switch"
+        -bgc .2 1 .2 
+        //-command ("amSrc(amPath()+\"amConstraintSwitch.mel\");  print(\"\\n$enumName: \"+$enumName); amPrint(1,\"$constrainedObjects\",$constrainedObjects); print(\"\\n$controlObject: \"+$controlObject); amPrint(1,\"$enumChoices\",$enumChoices)")
+        -command ("amSrc(amPath()+\"amVisibilitySwitch.mel\");  amVisibilitySwitch(`textFieldGrp -q -tx $enumNameField`, $controlObject, $enumChoices , $constrainedObjects);");
+        ;
+        //
+        ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    setParent -menu ..;
+    
+showWindow $gAmVisibilitySwitch_UI;

@@ -1,0 +1,36 @@
+global proc amSkinKata(){
+	int $debug = 1;
+	if($debug) amPrintTitle("amSkinKata");
+
+
+	setAttr "r_arm_switch_anim.ik" 0;
+	setAttr "l_arm_switch_anim.ik" 0;
+
+	int $firstFrame = `playbackOptions -q -min`;
+	int $frame = $firstFrame;
+	string $objects[] = `ls -sn "*_anim"`;
+	if($debug) amPrint(2,"$objects", $objects);
+
+	string $attrs[] = {"tx", "ty", "tz", "rx", "ry", "rz"};
+	if($debug) amPrint(2,"$attrs", $attrs);
+
+	for($object in $objects)
+	{
+		if($debug) print("\n"+amIndent(1)+"$object: "+$object);
+
+		for($attr in $attrs)
+		{
+			if($debug) print("\n"+amIndent(3)+"$objects: "+$object);
+			if($debug) print("\n"+amIndent(3)+"$attr: "+$attr);
+			setKeyframe -t $firstFrame 	-breakdown 0 -hierarchy none -controlPoints 0 -shape 0 -v 0 	-rk 1 -at $attr $object;				// set a safety Key at first frame to 0 value first
+			setKeyframe -t $frame 		-breakdown 0 -hierarchy none -controlPoints 0 -shape 0 -v 0 	-rk 1 -at $attr $object;				// set Key to 0 first
+			setKeyframe -t ($frame+10) 	-breakdown 0 -hierarchy none -controlPoints 0 -shape 0 -v -90 	-rk 1 -at $attr $object;
+			setKeyframe -t ($frame+20) 	-breakdown 0 -hierarchy none -controlPoints 0 -shape 0 -v 90 	-rk 1 -at $attr $object;
+			setKeyframe -t ($frame+30) 	-breakdown 0 -hierarchy none -controlPoints 0 -shape 0 -v 0 	-rk 1 -at $attr $object;				// set Key to 0 first
+			playbackOptions  -max ($frame+30);
+			$frame += 30;
+		}
+	}
+	if($debug) amPrintEnd("amSkinKata");
+}
+amSkinKata();

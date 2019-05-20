@@ -1,0 +1,219 @@
+// amString_lib.mel
+
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+global proc int amString_debug(){         return 0;}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string 		arrayAsList(string $stringArray[]){ 		return stringArrayToString($stringArray, " "); 	} 		// Functions that returns a list (separated by " ") from a string array
+global proc string[] 	listAsArray(string $list){ 					return stringToStringArray($list, " "); 		}		// Functions that returns a string array from a single string (containing elements separated by " ")
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string      floatArrayAsList(float $floatArray[])                   // Functions that returns a list (separated by " ") from a float array
+{
+    string $stringArray[];
+    for($item in $floatArray)
+    {
+        $stringArray[`size $stringArray`] = (string)$item;
+    }
+
+    return arrayAsList($stringArray);
+}       
+
+
+global proc string[] purgeList(string $masterItems[], string $slaveItems[])
+{
+    string $itemsToRemove[];
+    for($slaveItem in $slaveItems)
+    {
+        if( stringArrayContains($slaveItem, $masterItems) )  		$itemsToRemove[`size $itemsToRemove`] = $slaveItem;
+    }
+    string $newSlaveItems[] = stringArrayRemove($itemsToRemove, $slaveItems);
+    return $newSlaveItems;
+}
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// prevStr
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amGetStringArrayIndex(string $stringArray[], string $item)
+{
+    int $debug = amString_debug();
+
+    int $arraySize = `size $stringArray`;
+    if($debug) print( amIndent(1)+"$arraySize: "+$arraySize+"\n" );
+    
+    if( ($arraySize)||($stringArray[0] != "") )
+    {
+        int $index;
+        if      ($item == "first")                      $index = 0;
+        else if ($item == "prev")
+        {
+            if($arraySize>1)    $index = (`size $stringArray`-2);
+            if($arraySize == 1)
+            {
+                amPrint(4, "$stringArray" , $stringArray);
+                warning("$stringArray is not big enough to have a \"prev\" index. Using $index [0] instead");
+                $index = 0;
+            }
+        }     
+        else if ($item == "last")                       $index = (`size $stringArray`-1);
+
+        if($index>=0)   return $stringArray[$index];
+        else            error ("Negative $index ("+$index+")");
+    }
+    else error("$arraySize is null ("+$arraySize+") and first index is empty");
+}
+
+global proc string firstStr (string $stringArray[]) 
+{   
+    int $debug = amDebug();
+
+    if($debug) amPrintTitle("firstStr");
+    return amGetStringArrayIndex($stringArray, "first");
+}
+global proc string prevStr  (string $stringArray[]) 
+{   
+    int $debug = amDebug();
+
+    if($debug) amPrintTitle("prevStr");
+    return amGetStringArrayIndex($stringArray, "prev") ;
+}
+global proc string lastStr  (string $stringArray[]) 
+{   
+    int $debug = amDebug();
+
+    if($debug) amPrintTitle("lastStr");
+    return amGetStringArrayIndex($stringArray, "last") ;
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// prevStr
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string prevStr(string $stringArray[])
+{
+    string $prevString;
+    if(`size $stringArray`>1) 	$prevString = $stringArray[`size $stringArray`-2];
+    else 						error ("\nprevStr: input stringArray is too short!");
+
+    return $prevString;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// lastStr
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string lastStr(string $stringArray[])
+{
+    int $debug = amName_debug();
+
+    if($debug) print("\nlastStr({ "+stringArrayToString($stringArray, " , ")+" })\n");
+
+    string $lastString;
+    if(`size $stringArray`) 	$lastString = $stringArray[`size $stringArray`-1];
+    else 						error ("lastStr: input stringArray is too short!");
+
+    return $lastString;
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/*
+global proc string amPadding(string $item, string $items[])
+{
+    int $debug = 1;
+    if($debug) amPrintTitle("amPadding");
+
+    string $paddingType = "-";
+
+    int $itemsAmount    = `size $items`;                             // get $items' size
+    if($debug) print(amIndent(1)+"$itemsAmount ("+$itemsAmount+")\n");
+
+    int $itemIndex      = stringArrayFind( $item, 0, $items);       // get item's index
+    if($debug) print(amIndent(1)+"$itemIndex ("+$itemIndex+")\n");
+
+    
+    int $range = 1;
+    int $nextRange = 10;
+    int $powerOfTen;
+    string $padding;
+    if($itemsAmount>$nextRange)
+    {
+        if($debug) print(amIndent(2)+"$range: \""+$range+"\"\n");       // print $powerOfTen in debug mode
+        while($itemsAmount>$nextRange)
+        {
+            if($debug) print(amIndent(3)+"$range: \""+$range+"\"\n");       // print $powerOfTen in debug mode
+            if($itemsAmount>$range)
+            {
+                if($debug) print(amIndent(4)+"$range: \""+$range+"\"\n");       // print $powerOfTen in debug mode
+
+                $powerOfTen++;
+                if($debug) print(amIndent(4)+"Incrementing $powerOfTen to: \""+$powerOfTen+"\"\n");       // print $powerOfTen in debug mode
+
+                $range = pow(10, $powerOfTen);
+                if($debug) print(amIndent(4)+"Raised $range to: \""+$range+"\"\n");       // print $powerOfTen in debug mode
+
+                $nextRange = pow(10, ($powerOfTen+1) );
+                if($debug) print(amIndent(4)+"Raised $nextRange to: \""+$nextRange+"\"\n");       // print $powerOfTen in debug mode
+            }
+        }
+
+        for($i=0;$i<$powerOfTen; $i++) $padding += $paddingType;
+        
+    }
+    if($debug) amPrintEnd("amPadding");
+
+    return $padding;
+}
+*/
+
+global proc string amPadding(string $item, string $items[])
+{
+    int $debug = amString_debug();
+    if($debug) amPrintTitle("amPadding");
+
+    string $paddingType = " ";                      // type of string to use as a padding blank
+
+    int $itemsAmount    = `size $items`;                                // get $items' size
+    if($debug) print(amIndent(1)+"$itemsAmount ("+$itemsAmount+")\n");
+
+    int $itemIndex      = stringArrayFind( $item, 0, $items);           // get item's index
+    if($debug) print(amIndent(1)+"$itemIndex ("+$itemIndex+")\n");
+
+    string $itemsAmountString = (string)$itemsAmount;                   // convert $itemsAmount into a string
+    if($debug) print(amIndent(1)+"$itemsAmountString ("+$itemsAmountString+")\n");
+    int $itemsPadding = `size $itemsAmountString`;                      // get the string character amount of the number $itemsAmount
+
+    string $itemIndexString = (string)$itemIndex;                       // convert $itemIndex into a string
+    if($debug) print(amIndent(1)+"$itemIndexString ("+$itemIndexString+")\n");
+    int $itemPadding = `size $itemIndexString`;                         // get the string character amount of the number $itemIndexString
+
+    int $blanks = ($itemsPadding - $itemPadding);
+
+    string $padding;
+    for($i=0;$i<$blanks; $i++) $padding += $paddingType;
+
+
+    if($debug) amPrintEnd("amPadding");
+    return $padding;
+}
+
+global proc string[] amReverseStringArray(string $stringArray[])
+{
+    int $debug = amDebug();
+    if($debug) amPrintTitle("amReverseStringArray");
+    
+    int $arraySize = `size $stringArray`;
+    int $lastItem = ($arraySize-1);
+    string $reversedStringArray[];
+    for( $i = $lastItem; $i > -1; $i-- )
+    {
+        if($debug) print ("$i: "+$i+"\n");
+        if($debug) print ("$stringArray[$i]: "+$stringArray[$i]+"\n");
+        
+        $reversedStringArray[`size $reversedStringArray`] = $stringArray[$i];
+    }
+
+    if($debug) amPrintEnd("amReverseStringArray");
+    return $reversedStringArray;
+}
