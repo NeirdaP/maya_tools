@@ -128,6 +128,7 @@ class CreateView(dockable_ui.DockableUi):
             label.setAlignment(QtCore.Qt.AlignCenter)
 
             combo_box = combo_box_class()
+            combo_box.activated.connect(callback)
             combo_box.setToolTip(callback.__doc__)
 
             if combo_box_class in hideable_class:
@@ -146,9 +147,6 @@ class CreateView(dockable_ui.DockableUi):
         self.shape_preset_combo_box = combo_boxes[2]
         self.shape_direction_combo_box = combo_boxes[3]
 
-        self.shape_type_combo_box.activated[unicode].connect(
-            self.shape_type_activated)
-
         h_layout.addStretch()
 
         layout.addLayout(h_layout)
@@ -162,23 +160,48 @@ class CreateView(dockable_ui.DockableUi):
         layout.addStretch()
         self.setLayout(layout)
 
-    def transform_type_activated(self, text):
-        self.model.transform_type = self.transform_type_combo_box.get()
+        self._initialize()
 
-    def shape_type_activated(self, text):
-        self.model.shape_type = self.shape_type_combo_box.get()
-        if text == 'nurbsCurve':
+    def _initialize(self):
+        logger = logging.getLogger('_initialize')
+        logger.setLevel(logging.DEBUG)
+        logger.debug(
+            'self.model.transform_type_index: {}'.format(
+                self.model.transform_type_index))
+        self.transform_type_combo_box.setCurrentIndex(
+            self.model.transform_type_index)
+        self.shape_type_combo_box.setCurrentIndex(
+            self.model.shape_type_index)
+        self.shape_preset_combo_box.setCurrentIndex(
+            self.model.shape_preset_index)
+        self.shape_direction_combo_box.setCurrentIndex(
+            self.model.shape_direction_index)
+
+    def transform_type_activated(self, index):
+        logger = logging.getLogger('transform_type_activated')
+        logger.setLevel(logging.DEBUG)
+        self.model.transform_type_index = index
+        logger.debug(
+            'self.model.transform_type_index: {}'.format(
+                self.model.transform_type_index))
+
+    def shape_type_activated(self, index):
+        self.model.shape_type_index = index
+        print(self.model.__dict__)
+        if self.shape_type_combo_box.get() == 'nurbsCurve':
             state = True
         else:
             state = False
         for widget in self.hideable_widgets:
             widget.setEnabled(state)
 
-    def shape_preset_activated(self, text):
-        self.model.shape_preset = self.shape_preset_combo_box.get()
+    def shape_preset_activated(self, index):
+        self.model.shape_preset_index = index
+        print(self.model.__dict__)
 
-    def shape_direction_activated(self, text):
-        self.model.shape_direction = self.shape_direction_combo_box.get()
+    def shape_direction_activated(self, index):
+        self.model.shape_direction_index = index
+        print(self.model.__dict__)
 
     def create_items(self):
         transform_type = self.transform_type_combo_box.get()
