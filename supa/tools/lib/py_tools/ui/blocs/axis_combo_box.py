@@ -85,3 +85,14 @@ class OptionnalAxisComboBox(AbstractAxisComboBox):
         logger.debug('self.colors: {}'.format(self.colors))
 
         self.fill()
+
+
+class ShapeDirectionComboBox(AxisComboBox):
+    '''
+        Shape Direction
+    '''
+    def __init__(self, parent=None):
+        super(ShapeDirectionComboBox, self).__init__(parent=parent)
+
+    def get(self):
+        return self.get_axis_vec()

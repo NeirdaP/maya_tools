@@ -4,7 +4,7 @@ from supa.tools.lib.py_tools.json import supa_json
 
 reload(supa_json)
 
-logger = logging.getLogger('|')
+logger = logging.getLogger(':')
 logger.setLevel(logging.INFO)
 
 current_file_path = os.path.abspath(__file__)
@@ -122,3 +122,7 @@ def get_shape_dicts(shape_name):
     if shape_name in shapes_lib:
         shape_dicts = shapes_lib.get(shape_name)
         return shape_dicts
+
+
+def get_shapes_name():
+    return get_shapes_lib.keys()

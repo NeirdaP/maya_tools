@@ -54,7 +54,8 @@ def get_maya_icons():
         'rivet': 'out_locator.png',
         'bind_pose': 'goToBindPose.png',
         'connect_mixamo': 'detachSkin.png',
-        'parent': 'parent.png'
+        'parent': 'parent.png',
+        'none': 'Mute_ON.png',
     }
 
 
@@ -88,3 +89,7 @@ def get_generic_icon(shape):
         LOGGER.debug(
             'Wrong file path for icon: {}'.format(icon_path))
     return icon_path
+
+
+def get_name_from_callback(callback):
+    return ' '.join([n.capitalize() for n in callback.__name__.split('_')])
