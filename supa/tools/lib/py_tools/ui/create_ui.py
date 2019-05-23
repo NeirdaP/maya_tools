@@ -1,8 +1,9 @@
 import logging
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets, QtCore, QtGui
 from supa.tools.lib.py_tools.ui.templates import extendable_model, dockable_ui
 from supa.tools.lib.py_tools.ui.tools import ui_tools
 from supa.tools.lib.py_tools.ui.blocs import type_combo_box, axis_combo_box
+from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import create
 
 reload(extendable_model)
@@ -10,7 +11,66 @@ reload(dockable_ui)
 reload(ui_tools)
 reload(type_combo_box)
 reload(axis_combo_box)
+reload(selection)
 reload(create)
+
+LOGGER = logging.getLogger('smart_create_items')
+LOGGER.setLevel(logging.DEBUG)
+
+
+class Dialog(QtWidgets.QDialog):
+    def __init__(self, amount, parent=None):
+        super(Dialog, self).__init__(parent=parent)
+
+        # self.setModal(True)
+
+        layout = QtWidgets.QVBoxLayout()
+
+        label_layout = QtWidgets.QHBoxLayout()
+
+        amount_label = QtWidgets.QLabel(str(amount))
+        amount_label.setStyleSheet('QLabel {color: yellow; font: bold}')
+
+        plural = ' is'
+        if amount > 1:
+            plural = 's are'
+        label = QtWidgets.QLabel(' item{} currently selected.'.format(plural))
+
+        label_layout.addStretch()
+        label_layout.addWidget(amount_label)
+        label_layout.addWidget(label)
+        label_layout.addStretch()
+
+        callbacks = (
+            (self.ignore_selection, 'lightblue'),
+            (self.create_at_center, 'lime'),
+            (self.create_for_each, 'yellow'),
+            (self.cancel, 'tomato')
+        )
+        h_layout = QtWidgets.QHBoxLayout()
+        for callback, color in callbacks:
+            button = QtWidgets.QPushButton(
+                ui_tools.get_name_from_callback(callback))
+            button.clicked.connect(callback)
+            button.setToolTip(callback.__doc__)
+            button.setStyleSheet('QPushButton {color: %s}' % (color))
+            h_layout.addWidget(button)
+
+        layout.addLayout(label_layout)
+        layout.addLayout(h_layout)
+        self.setLayout(layout)
+
+    def ignore_selection(self):
+        self.done(1)
+
+    def create_at_center(self):
+        self.done(2)
+
+    def create_for_each(self):
+        self.done(3)
+
+    def cancel(self):
+        self.reject()
 
 
 class CreateModel(extendable_model.ExtendableModel):
@@ -93,7 +153,7 @@ class CreateView(dockable_ui.DockableUi):
 
         layout.addLayout(h_layout)
 
-        for callback in (self.controller.create_items, ):
+        for callback in (self.create_items, ):
             button = QtWidgets.QPushButton(
                 ui_tools.get_name_from_callback(callback))
             button.clicked.connect(callback)
@@ -120,6 +180,28 @@ class CreateView(dockable_ui.DockableUi):
     def shape_direction_activated(self, text):
         self.model.shape_direction = self.shape_direction_combo_box.get()
 
+    def create_items(self):
+        transform_type = self.transform_type_combo_box.get()
+        shape_type = self.shape_type_combo_box.get()
+        shape_preset = self.shape_preset_combo_box.get()
+        shape_direction = self.shape_direction_combo_box.get()
+
+        logger = logging.getLogger('create_items')
+        logger.setLevel(logging.DEBUG)
+
+        logger.debug('-' * 80)
+        logger.debug('transform_type: {}'.format(transform_type))
+        logger.debug('shape_type: {}'.format(shape_type))
+        logger.debug('shape_preset: {}'.format(shape_preset))
+        logger.debug('shape_direction: {}'.format(shape_direction))
+        logger.debug('-' * 80)
+
+        self.controller.smart_create_items(
+            transform_type=transform_type,
+            shape_type=shape_type,
+            shape_preset=shape_preset,
+            shape_direction=shape_direction)
+
 
 class CreateController(object):
     def __init__(self, model):
@@ -127,21 +209,51 @@ class CreateController(object):
         self.model = model
         self.view = CreateView(self, self.model)
 
-    def create_items(self):
-        logger = logging.getLogger('create_items')
+    def smart_create_items(
+            self,
+            transform_type,
+            shape_type,
+            shape_preset,
+            shape_direction):
+        logger = logging.getLogger('smart_create_items')
         logger.setLevel(logging.DEBUG)
 
         logger.debug('-' * 80)
-        logger.debug(
-            'self.model.transform_type: {}'.format(self.model.transform_type))
-        logger.debug(
-            'self.model.shape_type: {}'.format(self.model.shape_type))
-        logger.debug(
-            'self.model.shape_preset: {}'.format(self.model.shape_preset))
-        logger.debug(
-            'self.model.shape_direction: {}'.format(
-                self.model.shape_direction))
+        logger.debug('transform_type: {}'.format(transform_type))
+        logger.debug('shape_type: {}'.format(shape_type))
+        logger.debug('shape_preset: {}'.format(shape_preset))
+        logger.debug('shape_direction: {}'.format(shape_direction))
         logger.debug('-' * 80)
+
+        selected_items = selection.get_selected_items()
+        callbacks = (
+            self.ignore_selection,
+            self.create_at_center,
+            self.create_for_each
+        )
+        if selected_items:
+            new_dialog = Dialog(len(selected_items))
+            print new_dialog
+            user_choice = new_dialog.exec_()
+            if not user_choice:
+                LOGGER.warning('Aborted by user')
+            else:
+                callbacks[user_choice - 1]()
+
+    def ignore_selection(self):
+        logger = logging.getLogger('ignore_selection')
+        logger.setLevel(logging.DEBUG)
+        logger.info('start')
+
+    def create_at_center(self):
+        logger = logging.getLogger('create_at_center')
+        logger.setLevel(logging.DEBUG)
+        logger.info('start')
+
+    def create_for_each(self):
+        logger = logging.getLogger('create_for_each')
+        logger.setLevel(logging.DEBUG)
+        logger.info('start')
 
     def show(self):
         self.view.show()

@@ -19,13 +19,16 @@ class TypeComboBox(QtWidgets.QComboBox):
         super(TypeComboBox, self).__init__()
         self.types = []
 
-    def fill(self, types):
-        self.types = list(types)
+    def fill(self):
         for _type in self.types:
             self.addItem(self.get_icon(_type), _type)
 
     def get(self):
-        return self.types[self.currentIndex()]
+        value = self.types[self.currentIndex()]
+        if value == 'none':
+            return None
+        else:
+            return value
 
 
 class TransformTypeComboBox(TypeComboBox):
@@ -34,9 +37,9 @@ class TransformTypeComboBox(TypeComboBox):
     '''
     def __init__(self, parent=None):
         super(TransformTypeComboBox, self).__init__()
-        types = list(create.TRANSFORM_TYPES)
-        types.insert(0, 'none')
-        self.fill(types)
+        self.types = list(create.TRANSFORM_TYPES)
+        self.types.insert(0, 'none')
+        self.fill()
 
 
 class ShapeTypeComboBox(TypeComboBox):
@@ -45,9 +48,9 @@ class ShapeTypeComboBox(TypeComboBox):
     '''
     def __init__(self, parent=None):
         super(ShapeTypeComboBox, self).__init__()
-        types = list(shapes.SHAPE_TYPES)
-        types.insert(0, 'none')
-        self.fill(types)
+        self.types = list(shapes.SHAPE_TYPES)
+        self.types.insert(0, 'none')
+        self.fill()
 
 
 class ShapePresetComboBox(TypeComboBox):
@@ -61,8 +64,9 @@ class ShapePresetComboBox(TypeComboBox):
 
     def __init__(self, parent=None):
         super(ShapePresetComboBox, self).__init__()
-        types = shapes_lib_manager.get_shapes_lib()
-        self.fill(types)
+        self.types = shapes_lib_manager.get_shapes_lib()
+        self.fill()
 
     def get(self):
-        return self.types.get(self.getCurrentText())
+        print self.types
+        return self.types.get(self.currentText())
