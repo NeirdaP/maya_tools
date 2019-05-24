@@ -72,7 +72,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         update_shapes_from_last_selected_button = QtWidgets.QPushButton(
             nice_name)
         update_shapes_from_last_selected_button.clicked.connect(callback)
-        update_shapes_from_last_selected_button.setToolTip(callback.__doc__)
+        update_shapes_from_last_selected_button.setToolTip(callback.__doc__.strip())
 
         update_from_selected_layout.addWidget(
             update_shapes_from_last_selected_button, 1, 0)

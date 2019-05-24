@@ -35,7 +35,7 @@ class SnapItemsUi(QtWidgets.QGroupBox):
         nice_name = ' '.join([n.capitalize() for n in name_parts])
         target_button = QtWidgets.QPushButton('{} >>'.format(nice_name))
         target_button.clicked.connect(callback)
-        target_button.setToolTip(callback.__doc__)
+        target_button.setToolTip(callback.__doc__.strip())
         target_button.setStyleSheet('QPushButton {color: cyan;}')
 
         layout.addWidget(target_button)

@@ -61,16 +61,16 @@ class RigWheelUi(QtWidgets.QWidget):
             nice_name = ' '.join([n.capitalize() for n in name_parts[2:]])
 
             label = QtWidgets.QLabel(nice_name)
-            label.setToolTip(callback.__doc__)
+            label.setToolTip(callback.__doc__.strip())
 
             line = QtWidgets.QLineEdit(str(model_variable))
             line.setEnabled(False)
             line.textChanged.connect(callback)
-            line.setToolTip(callback.__doc__)
+            line.setToolTip(callback.__doc__.strip())
 
             button = QtWidgets.QPushButton('<<')
             button.clicked.connect(callback)
-            button.setToolTip(callback.__doc__)
+            button.setToolTip(callback.__doc__.strip())
 
             grid_layout.addWidget(label, row, 0)
             grid_layout.addWidget(line, row, 1)
@@ -94,7 +94,7 @@ class RigWheelUi(QtWidgets.QWidget):
         name_parts = callback.__name__.split('_')
         nice_name = ' '.join([n.capitalize() for n in name_parts])
         button = QtWidgets.QPushButton(nice_name)
-        button.setToolTip(callback.__doc__)
+        button.setToolTip(callback.__doc__.strip())
         button.clicked.connect(callback)
         # ---------------------------------------------------------------------
 

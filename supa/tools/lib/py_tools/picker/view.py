@@ -65,7 +65,7 @@ class View(dockable_ui.DockableUi):
 
         callback = self.control_center.reset_name_pattern_button_clicked
         self.reset_name_pattern_button = QtWidgets.QPushButton('Name Pattern')
-        self.reset_name_pattern_button.setToolTip(callback.__doc__)
+        self.reset_name_pattern_button.setToolTip(callback.__doc__.strip())
         self.reset_name_pattern_button.clicked.connect(callback)
 
         name_pattern_layout.addWidget(self.reset_name_pattern_button)
@@ -95,7 +95,7 @@ class View(dockable_ui.DockableUi):
             self.control_center.load_character_controllers_button_clicked)
         load_character_controllers_button = QtWidgets.QPushButton(
             'Load Character Controllers')
-        load_character_controllers_button.setToolTip(callback.__doc__)
+        load_character_controllers_button.setToolTip(callback.__doc__.strip())
         load_character_controllers_button.setStyleSheet(
             style.Style.get_style(
                 bg_color='green', text_color='dark grey', font='bold'))
@@ -160,7 +160,7 @@ class View(dockable_ui.DockableUi):
             button = QtWidgets.QPushButton(nice_name)
             button.clicked.connect(callback)
             if callback.__doc__:
-                button.setToolTip(callback.__doc__)
+                button.setToolTip(callback.__doc__.strip())
             view_menu_layout.addWidget(button)
         # ----------------------------------------------------------------------
 
@@ -176,7 +176,7 @@ class View(dockable_ui.DockableUi):
             button = QtWidgets.QPushButton(nice_name)
             button.clicked.connect(callback)
             if callback.__doc__:
-                button.setToolTip(callback.__doc__)
+                button.setToolTip(callback.__doc__.strip())
             buttons_menu_layout.addWidget(button)
         # ----------------------------------------------------------------------
 
@@ -197,7 +197,7 @@ class View(dockable_ui.DockableUi):
         # )
         # for callback in callbacks:
         #     button = QtWidgets.QPushButton(callback.__name__)
-        #     button.setToolTip(callback.__doc__)
+        #     button.setToolTip(callback.__doc__.strip())
         #     button.clicked.connect(callback)
         #     dev_layout.addWidget(button)
 

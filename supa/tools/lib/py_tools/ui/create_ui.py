@@ -34,12 +34,20 @@ class Dialog(QtWidgets.QDialog):
         plural = ' is'
         if amount > 1:
             plural = 's are'
-        label = QtWidgets.QLabel(' item{} currently selected.'.format(plural))
+        label = QtWidgets.QLabel(
+            ' item{} currently selected.'.format(plural))
+        question_label = QtWidgets.QLabel(
+            'What do you want to do about the selection?')
 
         label_layout.addStretch()
         label_layout.addWidget(amount_label)
         label_layout.addWidget(label)
         label_layout.addStretch()
+
+        question_layout = QtWidgets.QHBoxLayout()
+        question_layout.addStretch()
+        question_layout.addWidget(question_label)
+        question_layout.addStretch()
 
         callbacks = (
             (self.ignore_selection, 'lightblue'),
@@ -52,24 +60,38 @@ class Dialog(QtWidgets.QDialog):
             button = QtWidgets.QPushButton(
                 ui_tools.get_name_from_callback(callback))
             button.clicked.connect(callback)
-            button.setToolTip(callback.__doc__)
+            button.setToolTip(callback.__doc__.strip())
             button.setStyleSheet('QPushButton {color: %s}' % (color))
             h_layout.addWidget(button)
 
         layout.addLayout(label_layout)
+        layout.addLayout(question_layout)
         layout.addLayout(h_layout)
         self.setLayout(layout)
 
     def ignore_selection(self):
+        '''
+            Ignore Selection and create a single item at the World's center
+        '''
         self.done(1)
 
     def create_at_center(self):
+        '''
+            Create a single item at the center of all selected items
+        '''
         self.done(2)
 
     def create_for_each(self):
+        '''
+            Create and place one new items for each of the currently selected
+            items
+        '''
         self.done(3)
 
     def cancel(self):
+        '''
+            Cancel items creation
+        '''
         self.reject()
 
 
@@ -129,7 +151,7 @@ class CreateView(dockable_ui.DockableUi):
 
             combo_box = combo_box_class()
             combo_box.activated.connect(callback)
-            combo_box.setToolTip(callback.__doc__)
+            combo_box.setToolTip(callback.__doc__.strip())
 
             if combo_box_class in hideable_class:
                 self.hideable_widgets.append(label)
