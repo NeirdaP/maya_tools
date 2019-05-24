@@ -3,7 +3,7 @@ import maya.cmds
 import maya.mel
 import supa.tools.lib.py_tools.maya.attributes as maya_attr
 from supa.tools.lib.py_tools.maya import bounding_boxes
-from supa.tools.lib.py_tools.math import supa_math
+from supa.tools.lib.py_tools import supa_math
 
 reload(maya_attr)
 reload(bounding_boxes)

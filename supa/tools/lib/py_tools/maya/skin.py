@@ -1,8 +1,8 @@
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import shapes as maya_shapes
+from supa.tools.lib.py_tools.maya import lib
 
-reload(maya_shapes)
+reload(lib)
 
 
 SPACE = ' ' * 4
@@ -38,7 +38,7 @@ def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
 
     logger.debug("{}Identifying shapes from source_input...".format(SPACE))
     shapes = []
-    if object_type in maya_shapes.DEFORMABLE_TYPES:
+    if object_type in lib.DEFORMABLE_TYPES:
         shapes.append([0])
     elif object_type == 'transform':
         logger.debug("{}Listing shapes...".format(SPACE))

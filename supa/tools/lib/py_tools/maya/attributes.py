@@ -3,7 +3,7 @@ import logging
 import maya.cmds
 import ast
 import random
-from supa.tools.lib.py_tools.generic_tools import list_tools
+from supa.tools.lib.py_tools import list_tools
 
 reload(list_tools)
 

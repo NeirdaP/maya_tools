@@ -3,7 +3,7 @@ import maya.cmds
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.maya import name
 from supa.tools.lib.py_tools.maya import display
-from supa.tools.lib.py_tools.math import supa_math as s_math
+from supa.tools.lib.py_tools import supa_math as s_math
 
 reload(display)
 reload(name)

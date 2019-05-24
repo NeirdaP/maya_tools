@@ -2,7 +2,7 @@ import os
 import maya.cmds
 import maya.mel
 import logging
-from supa.tools.lib.py_tools.json import supa_json
+from supa.tools.lib.py_tools import supa_json
 from supa.tools.lib.py_tools.maya import scene
 from supa.tools.lib.py_tools.maya import name
 from supa.tools.lib.py_tools.maya import animation

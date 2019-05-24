@@ -4,7 +4,7 @@ from supa.tools.lib.py_tools.ui.templates import dockable_ui
 from supa.tools.lib.py_tools.mixamo import mixamo_tools
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.maya import selection, hierarchy, skin, files
-from supa.tools.lib.py_tools.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import ui_tools
 
 
 reload(dockable_ui)

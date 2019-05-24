@@ -3,7 +3,7 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rivet, riveted_controllers
-from supa.tools.lib.py_tools.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import ui_tools
 
 reload(dialogs)
 reload(selection)

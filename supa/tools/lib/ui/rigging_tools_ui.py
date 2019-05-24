@@ -5,7 +5,7 @@ try:
 except ImportError:
     from shiboken2 import wrapInstance
 from supa.tools.lib.py_tools.ui.templates import extendable_model, dockable_ui
-from supa.tools.lib.py_tools.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.ui import rigging_ui_generate_widget, shape_tools_widget
 from supa.tools.lib.py_tools.ui import shape_aspect_widget, rigging_features_widget

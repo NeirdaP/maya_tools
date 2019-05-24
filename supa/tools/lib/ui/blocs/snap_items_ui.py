@@ -2,7 +2,7 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import snap_items
-from supa.tools.lib.py_tools.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import ui_tools
 
 reload(selection)
 reload(snap_items)

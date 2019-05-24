@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection, name as maya_name
-from supa.tools.lib.py_tools.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.py_tools.ui.blocs import axis_combo_box
 from supa.tools.lib.py_tools.rigging import skin_proxy, script_curve, shapes_lib_manager
 from supa.tools.lib.py_tools.maya import joints

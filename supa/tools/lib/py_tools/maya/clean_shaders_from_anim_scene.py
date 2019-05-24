@@ -1,6 +1,5 @@
 import maya.cmds
 import logging
-import debug_lib as dg
 
 SPACE = ' ' * 4
 

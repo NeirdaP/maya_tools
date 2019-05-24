@@ -1,5 +1,5 @@
 from supa.tools.lib.py_tools.automonk import builder
-from supa.tools.lib.py_tools.generic_tools import parentable_object
+from supa.tools.lib.py_tools import parentable_object
 import logging
 
 reload(parentable_object)

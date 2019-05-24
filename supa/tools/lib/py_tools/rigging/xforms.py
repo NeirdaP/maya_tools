@@ -1,6 +1,6 @@
 import maya.cmds
 import logging
-from supa.tools.lib.py_tools.math import supa_math
+from supa.tools.lib.py_tools import supa_math
 
 reload(supa_math)
 

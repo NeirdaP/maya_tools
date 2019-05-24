@@ -3,7 +3,7 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.ui.templates import dockable_ui
 from supa.tools.lib.py_tools.ui.blocs import facial_create_ui
-from supa.tools.lib.py_tools.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.py_tools.maya import create_items, selection
 from supa.tools.lib.py_tools.rigging import facial_tools
 

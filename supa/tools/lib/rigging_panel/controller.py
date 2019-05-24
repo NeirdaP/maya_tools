@@ -1,0 +1,75 @@
+import logging
+from supa.tools.lib.py_tools.maya import selection
+from supa.tools.lib.py_tools.rigging import create
+from . import view, dialogs
+
+reload(selection)
+reload(create)
+reload(dialogs)
+
+
+LOGGER = logging.getLogger('smart_create_items')
+LOGGER.setLevel(logging.DEBUG)
+
+
+class Controller(object):
+    def __init__(self, model):
+        super(Controller, self).__init__()
+        self.model = model
+        self.view = view.View(self, self.model)
+
+    def smart_create_items(
+            self,
+            transform_type,
+            shape_type,
+            shape_preset,
+            shape_direction):
+        logger = logging.getLogger('smart_create_items')
+        logger.setLevel(logging.DEBUG)
+
+        logger.debug('-' * 80)
+        logger.debug('transform_type: {}'.format(transform_type))
+        logger.debug('shape_type: {}'.format(shape_type))
+        logger.debug('shape_preset: {}'.format(shape_preset))
+        logger.debug('shape_direction: {}'.format(shape_direction))
+        logger.debug('-' * 80)
+
+        selected_items = selection.get_selected_items()
+        callbacks = (
+            self.ignore_selection,
+            self.create_at_center,
+            self.create_for_each
+        )
+        if selected_items:
+            new_dialog = dialogs.Dialog(len(selected_items))
+            print new_dialog
+            user_choice = new_dialog.exec_()
+            if not user_choice:
+                LOGGER.warning('Aborted by user')
+            else:
+                matrices = callbacks[user_choice - 1]()
+
+    def ignore_selection(self):
+        logger = logging.getLogger('ignore_selection')
+        logger.setLevel(logging.DEBUG)
+        logger.info('start')
+
+        return matrices
+
+    def create_at_center(self):
+        logger = logging.getLogger('create_at_center')
+        logger.setLevel(logging.DEBUG)
+        logger.info('start')
+
+        return matrices
+
+    def create_for_each(self):
+        logger = logging.getLogger('create_for_each')
+        logger.setLevel(logging.DEBUG)
+        logger.info('start')
+        for item in selection.get_selected_items():
+            matrices.append(matrix)
+        return matrices
+
+    def show(self):
+        self.view.show()

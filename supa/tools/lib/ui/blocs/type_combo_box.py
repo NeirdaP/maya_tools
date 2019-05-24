@@ -1,7 +1,7 @@
 from qtpy import QtWidgets, QtGui
 from supa.tools.lib.py_tools.maya import shapes
 from supa.tools.lib.py_tools.rigging import create, shapes_lib_manager
-from supa.tools.lib.py_tools.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import ui_tools
 
 reload(create)
 reload(shapes_lib_manager)

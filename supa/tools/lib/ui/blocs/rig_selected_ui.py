@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import rig_tools
 

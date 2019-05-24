@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs
-from supa.tools.lib.py_tools.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.py_tools.maya import selection, name, display
 from supa.tools.lib.py_tools.rigging import create_placed_item, rig_tools
 

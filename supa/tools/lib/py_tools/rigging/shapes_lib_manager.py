@@ -1,6 +1,6 @@
 import os
 import logging
-from supa.tools.lib.py_tools.json import supa_json
+from supa.tools.lib.py_tools import supa_json
 
 reload(supa_json)
 

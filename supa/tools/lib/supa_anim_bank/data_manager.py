@@ -1,7 +1,7 @@
 import os
 import logging
 from supa.tools.lib.py_tools.supa_anim_bank import model
-from supa.tools.lib.py_tools.json import supa_json
+from supa.tools.lib.py_tools import supa_json
 from supa.tools.lib.py_tools.supa_anim_bank import path
 
 reload(model)

@@ -2,7 +2,7 @@ import os
 import logging
 import pprint
 import maya.cmds
-from supa.tools.lib.py_tools.json import supa_json
+from supa.tools.lib.py_tools import supa_json
 from supa.tools.lib.py_tools.pipe import tools
 
 reload(supa_json)

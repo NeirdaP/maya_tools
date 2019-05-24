@@ -1,14 +1,12 @@
 import logging
 import maya.cmds
+from . import lib
+reload(lib)
+
 
 SPACE = ' ' * 4
 LOGGER = logging.getLogger('|')
 LOGGER.setLevel(logging.INFO)
-
-DEFORMABLE_TYPES = ['nurbsCurve', 'mesh', 'lattice']
-
-SHAPE_TYPES = list(DEFORMABLE_TYPES)
-SHAPE_TYPES.extend(('locator',))
 
 
 def get_shapes(item):
@@ -21,7 +19,7 @@ def get_shapes(item):
 
 def get_ghost_shapes(item):
     shapes = maya.cmds.listRelatives(item, c=True, s=True, fullPath=True)
-    if maya.cmds.objectType(item) in DEFORMABLE_TYPES:
+    if maya.cmds.objectType(item) in lib.DEFORMABLE_TYPES:
         shapes = [item]
     LOGGER.info('shapes: {}'.format(shapes))
 
@@ -56,7 +54,7 @@ def get_ghost_shapes(item):
 
 def get_deformable_items():
     deformable_items = []
-    items = maya.cmds.ls(type=DEFORMABLE_TYPES)
+    items = maya.cmds.ls(type=lib.DEFORMABLE_TYPES)
     for item in items:
         transforms = maya.cmds.listRelatives(item, parent=True)
         if len(transforms) != 1:

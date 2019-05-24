@@ -3,7 +3,7 @@ import maya.cmds
 import maya.mel
 from supa.tools.lib.py_tools.maya import scene, shapes, name as maya_name, joints
 from supa.tools.lib.py_tools.rigging import xforms
-from supa.tools.lib.py_tools.math import supa_math
+from supa.tools.lib.py_tools import supa_math
 
 reload(scene)
 reload(shapes)

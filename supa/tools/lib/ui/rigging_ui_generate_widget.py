@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.py_tools.ui.blocs import generate_from_loops_ui, generate_from_ffd_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_curve_ui as gen_from_curve_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_selected_ui, joints_ui, create_nulls_ui

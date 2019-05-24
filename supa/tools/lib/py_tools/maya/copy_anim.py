@@ -1,4 +1,4 @@
-import sys
+import logging
 import maya.cmds
 import maya.mel
 
@@ -8,6 +8,9 @@ def copy_anim(
         old_namespace='',
         new_namespace='',
         time_start=0, time_end=0, debug=0):
+
+    logger = logging.getLogger(':')
+    logger.setLevel(logging.INFO)
 
     for item in controllers_list:
         new_item = item.replace(old_namespace, new_namespace)
@@ -47,6 +50,6 @@ def copy_anim(
                 print ('    - {}'.format(not_found_item))
             print '\n'
 
-            sys.stdout.write(
+            logger.warning(
                 'Some items could not be found! '
-                '(see script editor for detail)\n')
+                '(see script editor for detail)')
