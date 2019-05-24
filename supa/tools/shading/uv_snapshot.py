@@ -62,7 +62,8 @@ class UVSnapshot(UITool):
     @classmethod
     def compute_export_path(cls):
         import os
-        return os.path.join(UITool.compute_export_path(), "UV", cls.compute_export_basename())
+        path = os.path.join(UITool.compute_export_path(), "UV", cls.compute_export_basename())
+        return path
 
     def title(self):
         return "UV Snapshot"
@@ -80,6 +81,10 @@ class UVSnapshot(UITool):
         size = cmds.optionMenuGrp(self.size_option_menu, q=True, v=True)
         format = cmds.optionMenuGrp(self.format_option_menu, q=True, v=True)
         export_path = cmds.textField(self.path_field, q=True, tx=True).strip() or self.compute_export_path()
+        try:
+            os.makedirs(export_path)
+        except OSError:
+            pass
         export_file = os.path.join(export_path, cmds.textFieldGrp(self.name_field, q=True, tx=True).strip())
 
         cmds.select(hi=True)

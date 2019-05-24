@@ -69,7 +69,7 @@ class UITool(Tool):
         self.win = cmds.window(self.WINDOW_NAME, titleBarMenu=True, retain=True, menuBar=True,
                                title=self.WINDOW_NAME, rtf=True)
 
-    def close(self):
+    def close(self, *args):
         import maya.cmds as cmds
 
         if cmds.window(self.WINDOW_NAME, q=True, exists=True):

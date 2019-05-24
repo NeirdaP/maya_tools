@@ -3,7 +3,7 @@ from supa.tools import Tool, get_toolbox_for
 
 class GoToFrame(Tool):
     """
-    <h3>Follicle Constraint</h3>
+    <h3>Go To Frame</h3>
     <h5>DESCRIPTION</h5>
     <p>
     </p>

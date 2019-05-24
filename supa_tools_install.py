@@ -129,14 +129,14 @@ class ToolItem(QtWidgets.QWidget):
 
         self.thumb = QtWidgets.QPushButton()
         self.thumb.setProperty("thumb", True)
-        self.thumb.setFixedSize(55, 40)
+        self.thumb.setFixedSize(60, 50)
 
         text = tool.title()
         self.label = QtWidgets.QLabel(text)
         self.label.setMargin(0)
         self.label.setAlignment(QtCore.Qt.AlignCenter)
         self.label.setProperty("thumb", False)
-        self.label.setMaximumSize(55, 40)
+        self.label.setMaximumSize(60, 50)
 
         self.label.setStyleSheet("QLabel{font: bold 7pt \"New Century Schoolbook\";}")
 
