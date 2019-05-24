@@ -1,7 +1,7 @@
 import traceback
 
 try:
-    from supa.tools.lib.py_tools.ui import rigging_tools_ui
+    from supa.tools.lib.ui import rigging_tools_ui
     reload(rigging_tools_ui)
 
     force_init_model = False

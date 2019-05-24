@@ -1,8 +1,8 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.ui.templates import dockable_ui
+from supa.tools.lib.ui.templates import dockable_ui
 from supa.tools.lib.ui.tools import ui_tools
-from supa.tools.lib.py_tools.ui.blocs import skin_proxy_ui
+from supa.tools.lib.ui.blocs import skin_proxy_ui
 from supa.tools.lib.py_tools.qt import qt_tools as qtl
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.pipe import tools

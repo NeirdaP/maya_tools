@@ -2,7 +2,7 @@ import traceback
 
 try:
     print 'Scene'
-    from supa.tools.lib.py_tools.ui import scene_ui
+    from supa.tools.lib.ui import scene_ui
     reload(scene_ui)
 
     print 'Creating SceneUi() instance...'

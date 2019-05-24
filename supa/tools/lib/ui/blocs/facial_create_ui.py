@@ -3,7 +3,7 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rig_tools
 from supa.tools.lib.ui.tools import ui_tools
-from supa.tools.lib.py_tools.ui.blocs import create_nulls_ui
+from supa.tools.lib.ui.blocs import create_nulls_ui
 
 reload(selection)
 reload(rig_tools)

@@ -9,7 +9,7 @@ LOGGER.setLevel(logging.INFO)
 
 am_path = maya.mel.eval('amPath()')
 LOGGER.debug('am_path: {}'.format(am_path))
-maya.mel.eval('source "{}/librairies/amCreate_lib.mel"'.format(am_path))
+# maya.mel.eval('source "{}/librairies/amCreate_lib.mel"'.format(am_path))
 
 
 def check_input():
@@ -33,8 +33,9 @@ def create(edges, name, item_ref_position=None):
     logger.debug('Selecting edges...')
     maya.cmds.select(edges, replace=True)
 
-    logger.debug('Creating rivet...')
-    rivet = maya.mel.eval('amRivet("{}_rivet")'.format(name))
+    logger.debug('Creating rivet...(Not Implemented yet.)')
+    rivet = None
+    # rivet = maya.mel.eval('amRivet("{}_rivet")'.format(name))
     logger.debug('rivet: {}'.format(rivet))
 
     if item_ref_position:

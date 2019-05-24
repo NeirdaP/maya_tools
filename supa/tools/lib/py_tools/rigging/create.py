@@ -17,20 +17,28 @@ def transform(transform_type, name='new_transform#'):
     return new_transform
 
 
-def shape(shape_type, transform, shape_preset={}, name='new_shape#'):
+def shape(shape_type, transform, shape_preset=[{}], name='new_shape#'):
     logger = logging.getLogger('create.shape')
     logger.setLevel(logging.DEBUG)
 
-    new_shape = maya.cmds.createNode(
-        shape_type, p=transform, name=name, **shape_preset)
-    logger.debug('new_shape: {}'.format(new_shape))
-    return new_shape
+    new_shapes = []
+    amount = 1
+    if shape_type == 'nurbscurve' and shape_preset:
+        amount = len(shape_preset)
+    for i in range(amount):
+        new_shape = maya.cmds.createNode(shape_type, p=transform, name=name)
+        if shape_type == 'nurbsCurve' and shape_preset:
+            new_shape = maya.cmds.curve(
+                new_shape, replace=True, name=name, **shape_preset[i])
+        new_shapes.append(new_shape)
+    logger.debug('new_shapes: {}'.format(new_shapes))
+    return new_shapes
 
 
 def items(
         transform_type=None,
         shape_type=None,
-        shape_preset={},
+        shape_preset=[{}],
         shape_direction=(1, 0, 0),
         ref_transforms=[],
         matrices=[lib.IDENTITY, ],
@@ -96,7 +104,11 @@ def items(
         if shape_type and transforms:
             for t in transforms:
                 shapes.append(
-                    shape(shape_type, transform=t, name='{}Shape'.format(t)))
+                    shape(
+                        shape_type,
+                        transform=t,
+                        shape_preset=shape_preset,
+                        name='{}Shape'.format(t)))
         logger.debug('shapes:')
         [logger.debug('{}- {}'.format(SPACE, s)) for s in shapes]
     except Exception:

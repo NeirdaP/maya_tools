@@ -1,6 +1,6 @@
 import pprint
 import logging
-from supa.tools.lib.py_tools.automonk import limbs
+from . import limbs
 
 
 def _init_logger(function_name):

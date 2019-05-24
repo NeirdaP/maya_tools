@@ -1,5 +1,5 @@
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.ui.templates import dockable_ui
+from supa.tools.lib.ui.templates import dockable_ui
 from supa.tools.lib.py_tools.maya import get_closest_edges, selection
 
 reload(get_closest_edges)

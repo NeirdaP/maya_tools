@@ -2,7 +2,7 @@ import math
 import pprint
 import logging
 from qtpy import QtGui, QtCore, QtWidgets
-from supa.tools.lib.py_tools.automonk.ui import graph_node, graph_edge
+from . import graph_node, graph_edge
 reload(graph_node)
 reload(graph_edge)
 

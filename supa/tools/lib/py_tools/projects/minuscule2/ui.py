@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.ui.templates import dockable_ui
+from supa.tools.lib.ui.templates import dockable_ui
 from supa.tools.lib.py_tools.projects.minuscule2 import eye_shader
 from supa.tools.lib.py_tools.maya import attributes as maya_attr
 

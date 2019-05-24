@@ -1,6 +1,6 @@
 import pprint
-from supa.tools.lib.py_tools.automonk import char
-from supa.tools.lib.py_tools.automonk import limbs
+from . import char
+from . import limbs
 
 reload(char)
 reload(limbs)

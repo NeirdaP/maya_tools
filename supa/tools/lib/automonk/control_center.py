@@ -1,8 +1,5 @@
 import logging
-from supa.tools.lib.py_tools.automonk import char
-from supa.tools.lib.py_tools.automonk import limbs
-from supa.tools.lib.py_tools.automonk import presets
-from supa.tools.lib.py_tools.automonk import ui
+from . import char, limbs, presets, ui
 
 reload(char)
 reload(limbs)

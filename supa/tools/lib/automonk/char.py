@@ -2,7 +2,7 @@ import os
 import json
 import logging
 import pprint
-from supa.tools.lib.py_tools.automonk import limbs
+from . import limbs
 reload(limbs)
 
 

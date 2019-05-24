@@ -1,11 +1,10 @@
 from qtpy import QtWidgets, QtGui
-from supa.tools.lib.py_tools.maya import shapes
-from supa.tools.lib.py_tools.rigging import create, shapes_lib_manager
+from supa.tools.lib.py_tools.maya import lib
+from supa.tools.lib.py_tools.rigging import shapes_lib_manager
 from supa.tools.lib.ui.tools import ui_tools
 
-reload(create)
+reload(lib)
 reload(shapes_lib_manager)
-reload(shapes)
 reload(ui_tools)
 
 
@@ -37,7 +36,7 @@ class TransformTypeComboBox(TypeComboBox):
     '''
     def __init__(self, parent=None):
         super(TransformTypeComboBox, self).__init__()
-        self.types = list(create.TRANSFORM_TYPES)
+        self.types = list(lib.TRANSFORM_TYPES)
         self.types.insert(0, 'none')
         self.fill()
 
@@ -48,7 +47,7 @@ class ShapeTypeComboBox(TypeComboBox):
     '''
     def __init__(self, parent=None):
         super(ShapeTypeComboBox, self).__init__()
-        self.types = list(shapes.SHAPE_TYPES)
+        self.types = list(lib.SHAPE_TYPES)
         self.types.insert(0, 'none')
         self.fill()
 

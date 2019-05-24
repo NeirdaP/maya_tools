@@ -1,6 +1,6 @@
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import display
+from supa.tools.lib.py_tools.maya import display
 
 # reload(dialogs)
 reload(selection)

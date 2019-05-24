@@ -1,6 +1,6 @@
 import logging
-from supa.tools.lib.py_tools.automonk import char, limb, limbs
-from supa.tools.lib.py_tools.automonk.ui import view
+from . import char, limb, limbs
+from .ui import view
 reload(view)
 reload(char)
 reload(limb)

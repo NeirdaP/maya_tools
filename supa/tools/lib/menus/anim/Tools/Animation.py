@@ -1,5 +1,5 @@
 import traceback
-from supa.tools.lib.py_tools.ui import animation_ui
+from supa.tools.lib.ui import animation_ui
 reload(animation_ui)
 
 try:

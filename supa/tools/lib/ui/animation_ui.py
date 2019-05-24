@@ -1,8 +1,8 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.ui.templates import extendable_model, dockable_ui
+from supa.tools.lib.ui.templates import extendable_model, dockable_ui
 from supa.tools.lib.ui.tools import ui_tools
-from supa.tools.lib.py_tools.ui.blocs import tangent_ui, time_offset_ui
+from supa.tools.lib.ui.blocs import tangent_ui, time_offset_ui
 from supa.tools.lib.py_tools.maya import animation, create_items, selection
 from supa.tools.lib.py_tools.rigging import rig_tools
 

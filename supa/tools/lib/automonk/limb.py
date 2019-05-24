@@ -1,4 +1,4 @@
-from supa.tools.lib.py_tools.automonk import builder
+from . import builder
 from supa.tools.lib.py_tools import parentable_object
 import logging
 

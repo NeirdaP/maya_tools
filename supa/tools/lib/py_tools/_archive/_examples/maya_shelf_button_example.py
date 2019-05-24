@@ -2,7 +2,7 @@ import traceback
 import maya.OpenMayaUI
 import shiboken
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.ui import name_ui
+from supa.tools.lib.ui import name_ui
 
 reload(name_ui)
 

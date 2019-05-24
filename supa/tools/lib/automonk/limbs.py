@@ -1,6 +1,6 @@
 import pprint
 import logging
-from supa.tools.lib.py_tools.automonk import limb, builder
+from . import limb, builder
 
 reload(builder)
 reload(limb)
