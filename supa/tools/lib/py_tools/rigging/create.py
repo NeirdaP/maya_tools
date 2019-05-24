@@ -1,28 +1,104 @@
 import logging
+import traceback
 import maya.cmds
 from supa.tools.lib.py_tools.maya import lib
 reload(lib)
 
 
+SPACE = ' ' * 4
+
+
 def transform(transform_type, name='new_transform#'):
-    pass
+    logger = logging.getLogger('create.transform')
+    logger.setLevel(logging.DEBUG)
+
+    new_transform = maya.cmds.createNode(transform_type, name=name)
+    logger.debug('new_transform: {}'.format(new_transform))
+    return new_transform
 
 
-def shape(name='new_shape#'):
-    pass
+def shape(shape_type, transform, shape_preset={}, name='new_shape#'):
+    logger = logging.getLogger('create.shape')
+    logger.setLevel(logging.DEBUG)
+
+    new_shape = maya.cmds.createNode(
+        shape_type, p=transform, name=name, **shape_preset)
+    logger.debug('new_shape: {}'.format(new_shape))
+    return new_shape
 
 
-def item(transform_type=None, shape_type=None, name='new_item#'):
+def items(
+        transform_type=None,
+        shape_type=None,
+        shape_preset={},
+        shape_direction=(1, 0, 0),
+        ref_transforms=[],
+        matrices=[lib.IDENTITY, ],
+        name='new_item#',
+):
+    logger = logging.getLogger('create.item')
+    logger.setLevel(logging.DEBUG)
+
+    logger.debug('-' * 80)
+    logger.debug('transform_type: {}'.format(transform_type))
+    logger.debug('shape_type: {}'.format(shape_type))
+    logger.debug('shape_preset: {}'.format(shape_preset))
+    logger.debug('shape_direction: {}'.format(shape_direction))
+    logger.debug('ref_transforms: {}'.format(ref_transforms))
+    logger.debug('matrices: {}'.format(matrices))
+    logger.debug('name: {}'.format(name))
+    logger.debug('-' * 80)
+
+    if not transform_type and not ref_transforms:
+        raise RuntimeError(
+            "Unable to create any shape without any specified transform_type "
+            "or ref_transform.")
+
     if transform_type:
-        if transform_type not in lib.TRANSFORM_TYPES:
-            logger.info('Valid types are:'.format(valid_type))
-            for type in lib.TRANSFORM_TYPES:
-                logger.info('{}- {}'.format(valid_type))
+        valid_types = list(lib.TRANSFORM_TYPES)
+        if transform_type not in valid_types:
+            logger.info('Valid types are:')
+            for valid_type in valid_types:
+                logger.info('{}- {}'.format(SPACE, valid_type))
             raise RuntimeError(
                 "specified transform_type '{}' is not valid.".format(
                     transform_type))
     if shape_type:
-        if shape_type not in lib.SHAPE_TYPES:
+        valid_types = list(lib.SHAPE_TYPES)
+        if shape_type not in valid_types:
+            logger.info('Valid types are:')
+            for valid_type in valid_types:
+                logger.info('{}- {}'.format(SPACE, valid_type))
             logger.info()
             raise RuntimeError(
                 "specified shape_type '{}' is not valid.".format(shape_type))
+
+    maya.cmds.undoInfo(openChunk=True)
+    try:
+        transforms = []
+        if transform_type:
+            for matrix in matrices:
+                t = transform(transform_type=transform_type, name=name)
+                length = len(matrix)
+                if length != 16:
+                    raise RuntimeError(
+                        'matrix had invalid size {}'.format(length))
+                maya.cmds.xform(ws=True, matrix=matrix)
+                transforms.append(t)
+            logger.debug(
+                'succesfully created {} transforms'.format(len(transforms)))
+        elif ref_transforms:
+            transforms = list(ref_transforms)
+        logger.debug('transforms:')
+        [logger.debug('{}- {}'.format(SPACE, _)) for _ in transforms]
+
+        shapes = []
+        if shape_type and transforms:
+            for t in transforms:
+                shapes.append(
+                    shape(shape_type, transform=t, name='{}Shape'.format(t)))
+        logger.debug('shapes:')
+        [logger.debug('{}- {}'.format(SPACE, s)) for s in shapes]
+    except Exception:
+        traceback.print_exc()
+    maya.cmds.undoInfo(closeChunk=True)

@@ -15,6 +15,12 @@ def get_distance_between_items(item_a, item_b):
     return supa_math.get_distance_between_positions(position_a, position_b)
 
 
+def get_item_position(item):
+    if len(maya.cmds.ls(item, fl=True)) != 1:
+        raise RuntimeError('Pleave provide only a single item')
+    return maya.cmds.xform(item, q=True, ws=True, t=True)
+
+
 def get_pivots_center(items, create_loc=False):
     '''
     Returns given item pivots average position

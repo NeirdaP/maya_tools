@@ -1,18 +1,34 @@
 import logging
+import pprint
 from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import create
+from supa.tools.lib.py_tools.maya import lib
+from supa.tools.lib.py_tools.rigging import create, xforms
 from . import view, dialogs
 
 reload(selection)
+reload(lib)
 reload(create)
+reload(xforms)
+reload(view)
 reload(dialogs)
 
 
 LOGGER = logging.getLogger('smart_create_items')
 LOGGER.setLevel(logging.DEBUG)
 
+IDENTITY = list(lib.IDENTITY)
+
 
 class Controller(object):
+    @staticmethod
+    def get_matrix_from_position(position):
+        matrix = list(IDENTITY)
+        matrix[12:15:1] = position
+        length = len(matrix)
+        if length != 16:
+            raise RuntimeError('matrix had invalid size {}'.format(length))
+        return matrix
+
     def __init__(self, model):
         super(Controller, self).__init__()
         self.model = model
@@ -40,6 +56,9 @@ class Controller(object):
             self.create_at_center,
             self.create_for_each
         )
+
+        matrices = [list(lib.IDENTITY), ]
+        ref_transforms = selection.get_selected_transforms()
         if selected_items:
             new_dialog = dialogs.Dialog(len(selected_items))
             print new_dialog
@@ -48,26 +67,50 @@ class Controller(object):
                 LOGGER.warning('Aborted by user')
             else:
                 matrices = callbacks[user_choice - 1]()
+        if matrices:
+            pprint.pprint(matrices)
+
+        if not transform_type and not ref_transforms:
+            LOGGER.error(
+                "Unable to create any shape without any specified "
+                "transform_type or ref_transform.")
+            return False
+
+        create.items(
+            transform_type=transform_type,
+            shape_type=shape_type,
+            shape_preset=shape_preset,
+            shape_direction=shape_direction,
+            ref_transforms=ref_transforms,
+            matrices=matrices)
 
     def ignore_selection(self):
+        '''
+            Return single matrix at the world's identity
+        '''
         logger = logging.getLogger('ignore_selection')
         logger.setLevel(logging.DEBUG)
         logger.info('start')
 
+        matrices = [list(IDENTITY), ]
         return matrices
 
     def create_at_center(self):
         logger = logging.getLogger('create_at_center')
         logger.setLevel(logging.DEBUG)
         logger.info('start')
-
-        return matrices
+        matrix = self.get_matrix_from_position(
+            xforms.get_pivots_center(selection.get_selected_items()))
+        return [matrix, ]
 
     def create_for_each(self):
         logger = logging.getLogger('create_for_each')
         logger.setLevel(logging.DEBUG)
         logger.info('start')
+        matrices = []
         for item in selection.get_selected_items():
+            matrix = self.get_matrix_from_position(
+                xforms.get_item_position(item))
             matrices.append(matrix)
         return matrices
 

@@ -11,7 +11,7 @@ reload(ui_tools)
 
 
 class View(dockable_ui.DockableUi):
-    ui_name = 'View'
+    ui_name = 'Rigging_Panel'
 
     def __init__(self, controller, model, parent=None):
         super(View, self).__init__(parent=parent)
