@@ -7,36 +7,22 @@ import pymel.core as pm
 SPACE = ' ' * 4
 
 
-def check_module(module_name=''):
-    module = module_name
-    if module in sys.modules:
-        print "Module '{}' had already been imported".format(module_name)
-        return 1
-    else:
-        print "Module '{}' had not been imported yet".format(module_name)
-        return 0
-
-
 def get_maya_main_window():
     '''
     Get Maya Main Window Name
     Name of the global variable for the Maya window
     '''
     logger = logging.getLogger('get_maya_main_window')
-    logger.setLevel(logging.DEBUG)
-
+    logger.setLevel(logging.INFO)
     logger.debug('Detecting Main Maya window...')
-
-    MainMayaWindow = pm.language.melGlobals['gMainWindow']
-
-    logger.debug('MainMayaWindow: {}'.format(MainMayaWindow))
-
-    return MainMayaWindow
+    main_maya_window = pm.language.melGlobals['gMainWindow']
+    logger.debug('{}main_maya_window: {}'.format(SPACE, main_maya_window))
+    return main_maya_window
 
 
 def create_menu(folder, callbacks=[]):
     logger = logging.getLogger('create_menu')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     ui_path = os.path.join(os.path.dirname(__file__), folder)
     logger.debug('{}ui_path: {}'.format(SPACE, ui_path))
@@ -45,47 +31,49 @@ def create_menu(folder, callbacks=[]):
     nice_name = '_'.join([n.capitalize() for n in name_parts])
     logger.debug('{}nice_name: {}'.format(SPACE, nice_name))
 
-    name = nice_name
+    menu_name = '__{}__'.format(nice_name)
+    logger.debug('{}menu_name: {}'.format(SPACE, menu_name))
 
     if not os.path.exists(ui_path):
         raise RuntimeError("Given path doesn't exist.")
 
-    # -------------------------------------------------------------------------
-    logger.debug('{}Creating menu {}...'.format(SPACE, name))
-
     # Create supa.tools.lib.py_tools_menu--------------------------------------
     logger.debug(
-        "{}Looking for existing menu nammed '{}'...".format(SPACE, name))
+        "{}Looking for existing menu nammed '{}'...".format(SPACE, menu_name))
     icon_path = os.path.join(
         'L', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', '_sab_data',
         '_config', 'anim_datum_default.png', )
-    if pm.menu(name, q=True, exists=True):
+    if pm.menu(menu_name, q=True, exists=True):
         logger.debug(
             "{}A menu nammed '{}' already exists. Deleting it...".format(
-                SPACE * 2, name))
-        pm.menu(name, e=True, dai=True)
-        pm.deleteUI(name, menu=True)
-        logger.debug('{}name deleted'.format(SPACE * 2))
-    logger.debug("{}reating name...".format(SPACE))
+                SPACE * 2, menu_name))
+        pm.menu(menu_name, e=True, dai=True)
+        pm.deleteUI(menu_name, menu=True)
+        logger.debug(
+            "{}Previous menu '{}' deleted.".format(SPACE * 3, menu_name))
+
+    logger.debug("{}Creating new menu '{}'...".format(SPACE, menu_name))
 
     # Build a menu and parent under the Maya Window
-    name = pm.menu(
-        name, parent=get_maya_main_window(), to=True, familyImage=icon_path)
-    logger.debug("{}Created: '{}'".format(SPACE, name))
-
-    logger.debug('{}ui_path: {}'.format(SPACE, ui_path))
+    menu_name = pm.menu(
+        menu_name,
+        parent=get_maya_main_window(),
+        to=True,
+        familyImage=icon_path)
+    logger.debug("{}Created: '{}'".format(SPACE * 2, menu_name))
     # -------------------------------------------------------------------------
 
     # Read path to get content of supa.tools.lib.py_tools_menu ----------------
     # Reading path directory --------------------------------------------------
     logger.debug("{}Reading ui_path: '{}'...".format(SPACE, ui_path))
-    rootMenu = name
+    rootMenu = menu_name
 
     # get menu path parts
     ui_path_parts = ui_path.split(os.path.sep)
     logger.debug('{}ui_path_parts:'.format(SPACE * 2))
     for part in ui_path_parts:
-        logger.debug('{}- {}'.format(SPACE * 2, part))
+        logger.debug('{}- {}'.format(SPACE * 3, part))
+
     for root, folders, files in os.walk(ui_path):
         logger.debug('{}root: {}'.format(SPACE * 3, root))
 
@@ -111,8 +99,7 @@ def create_menu(folder, callbacks=[]):
                 for part in root_path_parts:
                     logger.debug('{}- {}'.format(SPACE * 5, part))
                     if part not in ui_path_parts:
-                        parentMenu = '{}{}|{}'.format(
-                            SPACE * 6, parentMenu, part)
+                        parentMenu = '|'.join([parentMenu, part])
                         parent_path = os.path.join(ui_path, part)
 
             logger.debug('{}parentMenu: {}'.format(SPACE * 3, parentMenu))
@@ -195,19 +182,14 @@ def create_menu(folder, callbacks=[]):
                             '{}Extention exception found. Ignoring file: {}'
                             .format(SPACE * 6, file))
                     else:
-                        print_command = (
-                            'print "Importing module \'{}\'..."'.format(base))
-                        import_module_command = ('import {}'.format(base))
-                        reload_module_command = ('reload({})'.format(base))
-                        # launch_module_command = '{}.{}()'.format(base, base)
-
-                        commands = (
-                            print_command,
-                            import_module_command,
-                            reload_module_command,
+                        command = ';'.join(
+                            [
+                                'print "Importing module \'{}\'..."'.format(
+                                    base),
+                                'import {}'.format(base),
+                                'reload({})'.format(base)
+                            ]
                         )
-
-                        command = ';'.join(commands)
 
                         logger.debug(
                             '{}command: {}'.format(SPACE * 6, command))
@@ -216,11 +198,16 @@ def create_menu(folder, callbacks=[]):
                         logger.debug(
                             "{}objectTypeUI: {}".format(
                                 SPACE * 6, pm.objectTypeUI(parentMenu)))
+                        logger.debug(
+                            '{}parentMenu: {}'.format(SPACE * 6, parentMenu))
 
                         file_menu_item = pm.menuItem(
-                            file, label=item_label, parent=parentMenu,
-                            sm=False, command=command, image=icon_path)
-
+                            file,
+                            label=item_label,
+                            parent=parentMenu,
+                            sm=False,
+                            command=command,
+                        )
                         logger.debug(
                             '{}file_menu_item: {}'.format(
                                 SPACE * 6, file_menu_item))

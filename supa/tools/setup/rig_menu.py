@@ -2,10 +2,10 @@ from supa.tools import get_toolbox_for
 from .am.am_tool import AMTool
 
 
-class SmksMenus(AMTool):
+class RigMenu(AMTool):
 
     def __init__(self, toolbox):
-        super(SmksMenus, self).__init__(toolbox)
+        super(RigMenu, self).__init__(toolbox)
 
     def title(self):
         return self.__class__.__name__
@@ -14,9 +14,10 @@ class SmksMenus(AMTool):
         return "automonk"
 
     def run(self, session, environment, context_oid):
-        super(SmksMenus, self).run(session, environment, context_oid)
+        super(RigMenu, self).run(session, environment, context_oid)
         from supa.tools.lib.menus import rig
+        reload(rig)
         print "Done"
 
 
-SmksMenus(get_toolbox_for(__file__))
+RigMenu(get_toolbox_for(__file__))
