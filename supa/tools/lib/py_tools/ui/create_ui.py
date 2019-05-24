@@ -1,5 +1,5 @@
 import logging
-from qtpy import QtWidgets, QtCore, QtGui
+from qtpy import QtWidgets, QtCore
 from supa.tools.lib.py_tools.ui.templates import extendable_model, dockable_ui
 from supa.tools.lib.py_tools.ui.tools import ui_tools
 from supa.tools.lib.py_tools.ui.blocs import type_combo_box, axis_combo_box
@@ -60,7 +60,7 @@ class Dialog(QtWidgets.QDialog):
             button = QtWidgets.QPushButton(
                 ui_tools.get_name_from_callback(callback))
             button.clicked.connect(callback)
-            button.setToolTip(callback.__doc__.strip())
+            button.setToolTip(ui_tools.get_tool_tip(callback))
             button.setStyleSheet('QPushButton {color: %s}' % (color))
             h_layout.addWidget(button)
 
@@ -151,7 +151,7 @@ class CreateView(dockable_ui.DockableUi):
 
             combo_box = combo_box_class()
             combo_box.activated.connect(callback)
-            combo_box.setToolTip(callback.__doc__.strip())
+            combo_box.setToolTip(ui_tools.get_tool_tip(callback))
 
             if combo_box_class in hideable_class:
                 self.hideable_widgets.append(label)
@@ -184,6 +184,10 @@ class CreateView(dockable_ui.DockableUi):
 
         self._initialize()
 
+    def _update_hideable_widgets(self):
+        for widget in self.hideable_widgets:
+            widget.setEnabled(self.shape_type_combo_box.get() == 'nurbsCurve')
+
     def _initialize(self):
         logger = logging.getLogger('_initialize')
         logger.setLevel(logging.DEBUG)
@@ -198,6 +202,7 @@ class CreateView(dockable_ui.DockableUi):
             self.model.shape_preset_index)
         self.shape_direction_combo_box.setCurrentIndex(
             self.model.shape_direction_index)
+        self._update_hideable_widgets()
 
     def transform_type_activated(self, index):
         logger = logging.getLogger('transform_type_activated')
@@ -209,13 +214,7 @@ class CreateView(dockable_ui.DockableUi):
 
     def shape_type_activated(self, index):
         self.model.shape_type_index = index
-        print(self.model.__dict__)
-        if self.shape_type_combo_box.get() == 'nurbsCurve':
-            state = True
-        else:
-            state = False
-        for widget in self.hideable_widgets:
-            widget.setEnabled(state)
+        self._update_hideable_widgets()
 
     def shape_preset_activated(self, index):
         self.model.shape_preset_index = index

@@ -2,9 +2,11 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rig_wheel
+from supa.tools.lib.py_tools.ui.tools import ui_tools
 
 reload(selection)
 reload(rig_wheel)
+reload(ui_tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -61,16 +63,16 @@ class RigWheelUi(QtWidgets.QWidget):
             nice_name = ' '.join([n.capitalize() for n in name_parts[2:]])
 
             label = QtWidgets.QLabel(nice_name)
-            label.setToolTip(callback.__doc__.strip())
+            label.setToolTip(ui_tools.get_tool_tip(callback))
 
             line = QtWidgets.QLineEdit(str(model_variable))
             line.setEnabled(False)
             line.textChanged.connect(callback)
-            line.setToolTip(callback.__doc__.strip())
+            line.setToolTip(ui_tools.get_tool_tip(callback))
 
             button = QtWidgets.QPushButton('<<')
             button.clicked.connect(callback)
-            button.setToolTip(callback.__doc__.strip())
+            button.setToolTip(ui_tools.get_tool_tip(callback))
 
             grid_layout.addWidget(label, row, 0)
             grid_layout.addWidget(line, row, 1)
@@ -94,7 +96,7 @@ class RigWheelUi(QtWidgets.QWidget):
         name_parts = callback.__name__.split('_')
         nice_name = ' '.join([n.capitalize() for n in name_parts])
         button = QtWidgets.QPushButton(nice_name)
-        button.setToolTip(callback.__doc__.strip())
+        button.setToolTip(ui_tools.get_tool_tip(callback))
         button.clicked.connect(callback)
         # ---------------------------------------------------------------------
 

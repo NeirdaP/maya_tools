@@ -2,12 +2,12 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import snap_items
+from supa.tools.lib.py_tools.ui.tools import ui_tools
 
 reload(selection)
 reload(snap_items)
+reload(ui_tools)
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
 SPACE = ' ' * 4
 
@@ -35,7 +35,7 @@ class SnapItemsUi(QtWidgets.QGroupBox):
         nice_name = ' '.join([n.capitalize() for n in name_parts])
         target_button = QtWidgets.QPushButton('{} >>'.format(nice_name))
         target_button.clicked.connect(callback)
-        target_button.setToolTip(callback.__doc__.strip())
+        target_button.setToolTip(ui_tools.get_tool_tip(callback))
         target_button.setStyleSheet('QPushButton {color: cyan;}')
 
         layout.addWidget(target_button)
