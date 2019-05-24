@@ -1,0 +1,8 @@
+global proc amTrackSelectionOrder(){
+	if(`selectPref -q -tso`) print "\nSelection Order Tracking was already ON";
+	else
+	{
+		selectPref -tso 1;
+		print "\n Set Track Selection Order ON";
+	}
+}

@@ -1,0 +1,143 @@
+// amNull.mel
+
+// Librairies
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amHierarchy_lib.mel");
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+// Scripts
+amSrc(amPath()+"amSnap.mel");
+
+
+global proc string amNamedNull(string $object, string $name){
+	int $debug = amDebug();
+
+	if(($name!="")&&($name != "_"))
+	{
+		$name = ("_"+$name);
+	}
+
+	string $null = ($object+$name+"_null");
+	string $father = amGetParent($object);
+
+	if(`objExists $null`)
+	{
+		print ("\nNull: "+$null+" already exists");
+		parent $object $null;
+	}
+	else
+	{
+		if( amCheckObject($object) )
+		{
+			$null = `group -em -n $null`;
+			amSnap($object,$null,1,1,1);
+			parent $object $null;
+			if($father != ""){
+				parent $null $father;
+			}
+		}
+	}
+	addObjectAttr($object, $null);
+	return $null;
+}
+
+global proc string[] amNamedNulls(string $objects[], string $name){
+	string $nulls[];
+	for($object in $objects){
+		$nulls[`size $nulls`] = amNamedNull($object, $name);
+	}
+	return $nulls;
+}
+
+global proc string amNull(string $object){
+	string $null = amNamedNull($object, "");
+	return $null;
+}
+
+global proc string[] amNulls(string $objects[]){
+	string $nulls[];
+	for($object in $objects){
+		$nulls[`size $nulls`] = amNull($object);
+	}
+	return $nulls;
+}
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// create joint null for $object
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string amJntNull(string $object)
+{
+    // get $object's parent
+    string $parent = firstParentOf(shortNameOf($object));
+
+    // create jntNull
+    $object = shortNameOf($object);
+    string $jntNull = ($object+"_jnt_null");
+    if(`objExists $jntNull`) warning ("An Object Named "+$jntNull+" already exists! Joint null creation Aborted.");
+    else
+    {
+        select -cl;
+        $jntNull = `joint -p 0 0 0 -n $jntNull`;
+        
+        // constrain it
+        string $paConst[] = `parentConstraint $object $jntNull`;
+        string $scConst[] = `scaleConstraint $object $jntNull`;
+
+        delete $paConst $scConst;
+        select -cl;
+        if(`objExists $parent`) parent $jntNull $parent;
+        
+        select -cl;
+        parent $object $jntNull;
+        jntsDrawNone({$jntNull});
+    }
+    addObjectAttr($object, $jntNull);
+    
+    return $jntNull;
+}
+
+global proc string amNamedJntNull(string $object, string $name){
+	int $debug = amDebug();
+
+	if(($name!="")&&($name != "_"))
+	{
+		$name = ("_"+$name);
+	}
+
+	string $jntNull = ($object+$name+"_jnt_null");
+	string $father = amGetParent($object);
+
+	if(`objExists $jntNull`)
+	{
+		print ("\nNull: "+$jntNull+" already exists");
+		parent $object $jntNull;
+	}
+	else
+	{
+		if( amCheckObject($object) )
+		{
+			$jntNull = `joint -p 0 0 0 -n $jntNull`;
+			amSnap($object,$jntNull,1,1,1);
+			parent $object $jntNull;
+			if($father != ""){
+				parent $jntNull $father;
+			}
+		}
+	}
+	addObjectAttr($object, $jntNull);
+	return $jntNull;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+global proc string[] amJntNulls(string $objects[]){
+	string $jntNulls[];
+	for($object in $objects){
+		$jntNulls[`size $jntNulls`] = amJntNull($object);
+	}
+	return $jntNulls;
+}

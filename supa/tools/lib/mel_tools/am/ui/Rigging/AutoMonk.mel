@@ -1,0 +1,254 @@
+//autoMonk_UI
+
+// Source external librairies
+amSrc(amPath()+"librairies/amSettings_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amUi_lib.mel");
+// Source external scripts
+amSrc(amPath()+"amGetLimbTemplateSettingsFromScene.mel");
+amSrc(amPath()+"amBaseJnts.mel");
+amSrc(amPath()+"amAddBodyPart.mel");
+amSrc(amPath()+"amLockGuide.mel");
+amSrc(amPath()+"amGuideAttr.mel");
+amSrc(amPath()+"amBodyTemplatePreset.mel");
+
+amSrc(amPath()+"ui_bank/bodyTemplateEditTab.mel");
+
+
+
+global proc int[] amDefaultRibbonStates()
+{
+	int $ribbonStates[];
+	string $limbs[] = amLimbs();
+	for($i=0;$i<`size $limbs`; $i++) $ribbonStates[$i] = amDefaultRibbonState($limbs[$i]);
+	
+	return $ribbonStates;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+// Window Definition
+string $function	=   "autoMonk";
+string $windowName	= 	($function+"_UI");
+string $borderStyle	= 	borderStyle();
+string $frameStyle	= 	frameStyle();
+// Used to source ui again for update
+string $uiPath 		= "ui/Rigging/AutoMonk.mel";
+string $sourceUiCmd = "amSrc(amPath()+\""+$uiPath+"\");";
+
+
+// Parameters
+int $debug = amDebug();
+
+// Variables
+int $bodyTemplateSettingsCollapseState;										// variable that holds the collapse state in memory
+string $extraFkCenterList, $extraFkSideList, $extraRibbonCenterList, $extraRibbonSideList;
+string $presets[]	= amBodyPresets();
+
+// Presets
+string $guideGrp	= templateGuideGrp();
+
+
+int $mocap = defaultMocapState();
+
+global string $gAutoMonk_UI;
+if(`window -exists $gAutoMonk_UI`) deleteUI $gAutoMonk_UI;
+
+
+global string $gAutoMonk_preset;
+string $amPreset = $gAutoMonk_preset;
+if($amPreset == "") 	$amPreset = "biped";
+else 					print("$amPreset is: "+$amPreset+"\n");
+
+int $labelWidth			= labelWidth();
+int $emptyLabelWidth	= emptyLabelWidth();
+int $numberWidth		= numberWidth(); 
+int $amountWidth		= amountWidth(); 
+int $segmentWidth		= segmentWidth();
+
+vector $directionVec	= <<10,0,0>>;
+vector $lengthVec	 	= <<20,0,0>>;
+vector $upVec			= <<0,10,0>>;
+
+int $globalScaleMinus;
+int $footPivot;
+
+vector $pureGreen = amMenuColor("pureGreen");
+//vector $pureGreen = amMenuColor("pureGreen");
+
+int $buttonHeight = 50;
+
+
+////////////////////////////////////////////////////// WINDOW DEFINITION //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+$gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
+
+	// MENU
+	menu -label "Presets" -en 1 -p $gAutoMonk_UI;
+		for($i = 0; $i<`size $presets`; $i++)
+		{
+			menuItem -label (capitalizeString($presets[$i]))     -c ("$gAutoMonk_preset = \""+$presets[$i]+"\";"+$sourceUiCmd);
+		}
+	setParent -menu ..;
+
+	menu -label "Dev" -en 1 -p $gAutoMonk_UI;
+		menuItem -label "print amPath" -c ("print (\"\\namPath(): \"+amPath());");
+		menuItem -label ("window name: "+$gAutoMonk_UI);
+	setParent -menu ..;
+
+
+	// LAYOUTS
+	string $form = `formLayout`;
+	string $tabs = `tabLayout -innerMarginWidth 0 -innerMarginHeight 0`;
+	formLayout -edit
+		-attachForm $tabs "top"		0
+		-attachForm $tabs "left"	0
+		-attachForm $tabs "bottom"	0
+		-attachForm $tabs "right"	0
+		$form;
+
+	////////////////////////////////////////////////////////// FIRST TAB ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		string $bodyTemplateTab = `frameLayout -label "Body Template"  -lv 0 -borderStyle $borderStyle`;
+			columnLayout -adj 1;
+				rowColumnLayout -numberOfColumns 2;
+					text -label "Current Preset:  ";
+					textFieldGrp -tx (capitalizeString($amPreset)) -bgc ($pureGreen.x) ($pureGreen.y) ($pureGreen.z) -ebg 0 ;
+				setParent ..;
+				
+				columnLayout -adj 1;
+					
+					frameLayout -label ("Body Template Settings")  -lv 1 -borderStyle $borderStyle  -cll 1 -cl $bodyTemplateSettingsCollapseState -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+						scrollLayout -h 500;
+
+							rowColumnLayout -numberOfColumns 2 -cal 1 "center" ;
+
+								text -l "Amount" 	-align "center" -bgc 0.6 0.6 0.6;
+								text -l "Segments" 	-align "center" -bgc 0.5 0.5 0.5;
+
+								vector $templateSettings[];
+								clear $templateSettings;		// force reset of $templateSettings
+
+								string $slidersLists[], $limbAmountSliderGrps[], $limbSegmentsSliderGrps[];
+								$i = 0;
+
+								string $centerLimbs[] 	= centerLimbs();			// get the center limbs list from amName_lib.mel library
+								string $sideLimbs[] 	= sideLimbs();				// get the side limbs list from amName_lib.mel library
+								string $limbs[] = amLimbs(); //stringArrayCatenate($centerLimbs, $sideLimbs);
+								for($limb in $limbs)
+								{
+									if($debug) print(amIndent(6)+"$limb ("+$limb+")\n");
+
+									string $side;
+									if(stringArrayContains($limb, $centerLimbs) )
+									{
+										if($debug) print("is a center limb\n");
+										$side = "c";
+									}
+									else if(stringArrayContains($limb, $sideLimbs))
+									{
+										if($debug) print("is a side limb\n");
+										$side = "l";
+									}
+									else error("can't determine $limb's alignment\n");
+
+									int $limbSettings[] = amBodyTemplatePreset($limb, $amPreset);
+									$templateSettings[`size $templateSettings`] = <<$limbSettings[0], $limbSettings[1], $limbSettings[2]>>;
+
+									string $limbAmountSliderGrp 	= `intSliderGrp -field 1 -en 1	-label  $limb	-cw 1 $labelWidth -cw 2 $numberWidth -cw 3 $amountWidth		-min 0 -max 1 -fmx 100 -s 1 -v $limbSettings[0]  ("limbAmount_sliderGrp"+$i)`;
+									if((`intSliderGrp -exists $limbAmountSliderGrp`)&&($debug))		print(amIndent(6)+"Successfully created $limbAmountSliderGrp: "+$limbAmountSliderGrp+"\n");
+									string $limbSegmentsSliderGrp 	= `intSliderGrp -field 1 -en $limbSettings[0] -label  ""	-cw 1 $emptyLabelWidth -cw 2 $numberWidth -cw 3 $segmentWidth	-min 1 -max 4 -fmx 100 -s 1 -v $limbSettings[1] ("limbSegments_sliderGrp"+$i)`;
+									if((`intSliderGrp -exists $limbSegmentsSliderGrp`)&&($debug))	print(amIndent(6)+"Successfully created $limbSegmentsSliderGrp: "+$limbSegmentsSliderGrp+"\n");
+
+									$limbAmountSliderGrps[$i] = $limbAmountSliderGrp;
+									$limbSegmentsSliderGrps[$i] = $limbSegmentsSliderGrp;
+
+									slidersCoupleUpdate($limbAmountSliderGrps[$i], $limbSegmentsSliderGrps[$i]);
+									
+									intSliderGrp -e -cc ( "slidersCoupleUpdate($limbAmountSliderGrps["+$i+"], $limbSegmentsSliderGrps["+$i+"])" ) $limbAmountSliderGrp;
+									intSliderGrp -e -cc ( "slidersCoupleUpdate($limbAmountSliderGrps["+$i+"], $limbSegmentsSliderGrps["+$i+"])" ) $limbSegmentsSliderGrp;
+
+									$slidersLists[$i]	=	($limbAmountSliderGrp+" "+$limbSegmentsSliderGrp+" "+$side);
+									if($debug) print(amIndent(6)+"$slidersLists[$i]: "+$slidersLists[$i]+"\n");
+									$i++;
+								}
+
+								if($debug) amPrintVectorArray( 5, "$templateSettings", $templateSettings);
+							setParent ..;
+						setParent ..;
+					setParent ..;
+
+					button -align "center"	-label "Create Body Template"	-height	$buttonHeight	-bgc	($pureGreen.r)	($pureGreen.g)	($pureGreen.b)	-command ("amSrc(amPath()+\"amBodyTemplate2.mel\"); amBodyTemplate2($slidersLists);");
+				setParent ..;
+			setParent ..;
+		setParent ..;
+	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+	////////////////////////////////////////////////////// SECOND TAB ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		string $bodyTemplateEditTab = bodyTemplateEditTab();
+		setParent ..;
+	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+	////////////////////////////////////////////////////// THIRD TAB ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		string $rigGenerationTab = `frameLayout -label "Rig Generation"  -lv 0 -borderStyle $borderStyle`;
+			columnLayout -adj 1;
+				frameLayout -label "Motion Capture (WIP)"  -en 0 -lv 1 -borderStyle $borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+					string $mocapCheckBox = `checkBoxGrp
+						-l ""
+						-cw 1 $labelWidth -numberOfCheckBoxes 1
+						-v1 $mocap
+						-l1 "Generate Motion Capture Input Skeleton"
+
+						-on1 ("$mocap = 1;")
+						-of1 ("$mocap = 0;")
+						`;
+				setParent ..;
+
+				frameLayout -label "AutoMonk Build";
+					rowColumnLayout -numberOfColumns 3 -cal 1 "center" ;
+						text -l " teethHigh Mesh " -align "right";
+						string $teethHighMesh;
+						string $teethHighMeshField		= `textFieldGrp -text $teethHighMesh -ed 0 -nbg 0 -ebg 0 "teethHighMeshField"`;
+						button -label "Load Selected" -c ("string $sel[] = `ls -sl`; $teethHighMesh = $sel[0]; textFieldGrp -edit -text $teethHighMesh $teethHighMeshField");
+
+						text -l " teethLow Mesh " -align "right";
+						string $teethLowMesh;
+						string $teethLowMeshField		= `textFieldGrp -text $teethLowMesh -ed 0 -nbg 0 -ebg 0 "teethLowMeshField"`;
+						button -label "Load Selected" -c ("string $sel[] = `ls -sl`; $teethLowMesh = $sel[0]; textFieldGrp -edit -text $teethLowMesh $teethLowMeshField");
+
+					setParent ..;
+						rowColumnLayout -numberOfColumns 2 -cal 1 "center" ;
+							text -l "Global Scale Attr Type:    ";
+							checkBox -label "Minuscule" -value $globalScaleMinus -onc ("$globalScaleMinus = \"minuscule\";") -ofc ("$globalScaleMinus = \"\";") -cc ("print (\"$globalScaleMinus: \"+$globalScaleMinus+\"\\n\");");
+						setParent ..;
+						rowColumnLayout -numberOfColumns 2 -cal 1 "center" ;
+							text -label  "Foot Pivot:    ";
+							string $footPivotRadioCollection = `radioButtonGrp 
+								-numberOfRadioButtons 3 
+								-labelArray3 "Ankle" "Toes" "Heel"
+								-sl 1
+								-on1 "$footPivot=0;"
+								-on2 "$footPivot=1;"
+								-on3 "$footPivot=2;"
+								-cc "print (\"\\n\"+$footPivot);"
+							`;
+						setParent ..;
+					button -label ($function) -height $buttonHeight -bgc ($pureGreen.r) ($pureGreen.g) ($pureGreen.b) -command ("amSrc(amPath()+\"autoMonk2.mel\"); autoMonk2(\"c_root_jnt\", 0, $teethHighMesh, $teethLowMesh, $footPivot, $globalScaleMinus);");
+				setParent ..;
+			setParent ..;
+		setParent ..;
+	///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		tabLayout -edit
+		-tabLabel $bodyTemplateTab 		"Body Template"
+		-tabLabel $bodyTemplateEditTab 	"Body Template Editing"
+		-tabLabel $rigGenerationTab 	"Rig Generation"
+		$tabs;
+
+showWindow $gAutoMonk_UI;
+
+resizeCmd($gAutoMonk_UI);

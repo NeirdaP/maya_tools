@@ -1,0 +1,249 @@
+
+// Source external scripts
+// Librairies
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amSelect_lib.mel");
+amSrc(amPath()+"librairies/amSize_lib.mel");
+amSrc(amPath()+"librairies/amUi_lib.mel");
+// Scripts
+amSrc(amPath()+"amSkirtTemplate.mel");
+amSrc(amPath()+"amCreateObject.mel");
+amSrc(amPath()+"amSelectCVs.mel");
+amSrc(amPath()+"resizeShapeSlider.mel");
+
+
+global string $gAmRigTools_UI;
+if(`window -exists $gAmRigTools_UI`) 
+{
+	print("Windows " + $gAmRigTools_UI + " already exist");
+	deleteUI $gAmRigTools_UI;
+}
+
+
+// Window Definition
+string $version		=	"version: 23/04/2015";
+string $function	=	"amRigTools";
+string $borderStyle	=	borderStyle();
+string $windowName	=	($function+"_"+ui());
+
+int $width = 50;
+
+// Shape Variable
+string $name, $rivetName, $eyeName , $meshes[], $joints[];
+float $floatRadius	= 1.0;
+float $scaleFactor	= 1.0;
+vector $axisVec		= <<1,0,0>>;
+vector $resizeAxis	= <<1,1,1>>;
+
+int $x = 1;
+int $y = 0;
+int $z = 0;
+
+vector $greenVec	= amMenuColor( "green" );
+vector $yellowVec	= amMenuColor( "yellow" );
+vector $orangeVec	= amMenuColor( "orange" );
+vector $redVec		= amMenuColor( "red" );
+vector $blueVec		= amMenuColor( "blue" );
+vector $greyVec		= amMenuColor( "lightGrey" );
+
+
+
+int $defaultRibbon = 1;
+
+string $shapes[] = amShapes();
+
+if(`size $shapes`>17) error("too many shapes ("+`size $shapes`+") to display in one single menu!");
+
+string $geos[] = {"polyPlane"};
+string $selectedShape = "circle";
+string $limbSwitchAnim;
+
+$gAmRigTools_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 $windowName`; 
+	menu -label "Shape";
+		menuItem -label $shapes[0]			-c ("$selectedShape =	$shapes[0];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[1]			-c ("$selectedShape =	$shapes[1];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[2]			-c ("$selectedShape =	$shapes[2];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[3]			-c ("$selectedShape =	$shapes[3];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[4]			-c ("$selectedShape =	$shapes[4];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[5]			-c ("$selectedShape =	$shapes[5];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[6]			-c ("$selectedShape =	$shapes[6];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[7]			-c ("$selectedShape =	$shapes[7];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[8]			-c ("$selectedShape =	$shapes[8];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[9]			-c ("$selectedShape =	$shapes[9];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[10]			-c ("$selectedShape =	$shapes[10];	print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[11]			-c ("$selectedShape =	$shapes[11];	print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[12]			-c ("$selectedShape =	$shapes[12];	print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[13]			-c ("$selectedShape =	$shapes[13];	print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[14]			-c ("$selectedShape =	$shapes[14];	print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[15]			-c ("$selectedShape =	$shapes[15];	print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+		menuItem -label $shapes[16]			-c ("$selectedShape =	$shapes[16];	print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+	setParent -menu ..;
+	menu -label "geo";
+		menuItem -label $geos[0]			-c ("$selectedShape = $geos[0];		print (\"$selectedShape: \"+$selectedShape);	updateShape($selectedShape,$shapeField);");
+	setParent -menu ..;
+
+	columnLayout -adjustableColumn true;
+		frameLayout -label "Create controllers" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
+			columnLayout -adjustableColumn true;
+				button	-label "Create Actor"						-ann ("Creates appropriate groups and controllers with associated BKSN ")							-bgc ($greenVec.r)	($greenVec.g)	($greenVec.b)		-command ("amSrc(amPath()+\"amActor.mel\"); amActor(\"\", \"\");");
+				button	-label "Create Actor and skin"				-ann ("Creates appropriate groups and controllers with associated BKSN and skins it on a joint")	-bgc ($yellowVec.r)	($yellowVec.g)	($yellowVec.b)		-command ("amSrc(amPath()+\"amActor.mel\"); amActor(\"skin\", \"\");");
+				button	-label "Create Actor (Minuscule)"			-ann ("Creates appropriate groups and controllers with associated BKSN ")							-bgc ($redVec.r)	($redVec.g)		($redVec.b) 		-command ("amSrc(amPath()+\"amActor.mel\"); amActor(\"constraint\", \"minuscule\");");
+				button	-label "Create Actor and skin (Minuscule)"	-ann ("Creates appropriate groups and controllers with associated BKSN ")							-bgc ($redVec.r)	($redVec.g)		($redVec.b) 		-command ("amSrc(amPath()+\"amActor.mel\"); amActor(\"skin\", \"minuscule\");");
+				button	-label "Create BKSN Set"					-ann ("Creates appropriate BKSN set from msh_grp")													-bgc ($blueVec.r)	($blueVec.g)	($blueVec.b) 		-command ("amSrc(amPath()+\"amBksn.mel\"); amBksn();");
+				button	-label "Create Sets"						-ann ("Creates animation and skin Sets")															-bgc ($blueVec.r)	($blueVec.g)	($blueVec.b) 		-command ("amSrc(amPath()+\"librairies/amCreate_lib.mel\"); amSets();");
+
+
+				frameLayout -label "Create Specific Controller" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
+					string $shapeField = `textField -bgc ($orangeVec.r)	($orangeVec.g)	($orangeVec.b) -text $selectedShape -ed 0 -cc ("$selectedShape = `textField -query -text $shapeField`;print (\"$selectedShape: \"+$selectedShape)")`;
+
+					string $axisRadioCollection = `radioButtonGrp 
+						-numberOfRadioButtons 3 
+						-labelArray3 "x" "y" "z"
+						-sl 1
+						-on1 "$x=1;$y=0;$z=0;"
+						-of1 "$x=0"
+						-on2 "$y=1;$z=0;$x=0;"
+						-of2 "$y=0"
+						-on3 "$z=1;$x=0;$y=0;"
+						-of3 "$z=0"
+						-cc "$axisVec = <<$x,$y,$z>>; print (\"\\n\"+$axisVec)"
+					`;
+
+					string $negativeAxisRadioCollection = `radioButtonGrp 
+						-numberOfRadioButtons 3 
+						-labelArray3 "-x" "-y" "-z" 
+						-scl $axisRadioCollection
+						-on1 "$x= -1 ;$y=0;$z=0;"
+						-of1 "$x=0"
+						-on2 "$y= -1 ;$z=0;$x=0;"
+						-of2 "$y=0"
+						-on3 "$z= -1 ;$x=0;$y=0;"
+						-of3 "$z=0"
+						-cc "$axisVec = <<$x,$y,$z>>; print (\"\\n\"+$axisVec);"
+					`;
+
+					string $floatRadiusField = `floatSliderGrp
+						-field true
+						-min 0.001 -max 10 -fmx 999 
+						-value $floatRadius
+						-cc ("$floatRadius = `floatSliderGrp -q -v $floatRadiusField`; print (\"\\n\"+$floatRadius)")
+					`;
+
+					string $nameField = `textFieldButtonGrp 
+						-cw 2 $width 
+						-text $name 
+						-ed 1 
+						-buttonLabel "<-" 
+						-bc ("string $sel[] = `ls -sl`; $name = $sel[0]; textFieldButtonGrp -edit -text $name $nameField; print (\"\\n$name: \"+$name)")
+					`;
+					button  -label "Create Shape"	-ann ("amCreateObject")	-bgc ($orangeVec.r)   ($orangeVec.g)   ($orangeVec.b)	-command ("amSrc(amPath()+\"amCreateObject.mel\"); amCreateObject($selectedShape, $axisVec, $floatRadius, `textFieldButtonGrp -q -text $nameField`);");
+				setParent ..;
+			setParent ..;
+		setParent ..;
+		
+
+		frameLayout -label "Edit controllers" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
+			columnLayout -adjustableColumn true;
+				button	-label "replace Shape"						-ann ("")	-bgc ($yellowVec.r)	($yellowVec.g)	($yellowVec.b)	-command	("amSrc(amPath()+\"amReplaceShape.mel\");   amReplaceShapeFromType($selectedShape, $axisVec, `ls -sl`)");
+				button	-label "replace Shape\n from last Selected"	-ann ("")	-bgc ($yellowVec.r)	($yellowVec.g)	($yellowVec.b)	-command	("amSrc(amPath()+\"amReplaceShape.mel\");   amReplaceShapeFromSel(`ls -sl`)");
+				button	-label "addShape"							-ann ("")	-bgc ($orangeVec.r)	($orangeVec.g)	($orangeVec.b)	-command	("amSrc(amPath()+\"amAddShape.mel\");       amSrc(amPath()+\"amCreateObject.mel\"); string $sel[] = `ls -sl -l`; string $tmpShape = amCreateObject($selectedShape,  $axisVec, $floatRadius, $name); amAddShape( $tmpShape, $sel, 0, 0);");
+				button	-label "add selected Shape"					-ann ("")	-bgc ($orangeVec.r)	($orangeVec.g)	($orangeVec.b)	-command	("amSrc(amPath()+\"amAddShape.mel\");       amSrc(amPath()+\"amCreateObject.mel\"); string $sel[] = `ls -sl -l`; amAddShape($sel, $sel[(`size $sel` -1 )],0,0);");
+				button	-label "Select CVs"							-ann ("")	-bgc ($greenVec.r)	($greenVec.g)	($greenVec.b)	-command	("amSrc(amPath()+\"amSelectCVs.mel\");      amSelectCVs(`ls -sl`)" );
+				
+				frameLayout -label "Resize selected controllers" -lv 0 -borderStyle $borderStyle  -cll 0 -cl 0 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
+					text -l "Resize selected controllers";
+					string $resizeAxisCheckBox = `checkBoxGrp
+						-numberOfCheckBoxes 3
+						-l1 "x"
+						-l2 "y"
+						-l3 "z"
+						-v1 ($resizeAxis.x)
+						-v2 ($resizeAxis.y)
+						-v3 ($resizeAxis.z)
+						-cc ("$resizeAxis = axisCheckbox($resizeAxisCheckBox); print $resizeAxis")
+						`;
+					string $scaleFactorSlider = `floatSliderGrp -l " - " -el " + " -cw 1 15 -f 0 -s 0.01 -min 0.01 -max 2 -fmx 10 -value $scaleFactor -dc ("sliderDragColor($scaleFactorSlider);") -cc ("resizeShapeSlider( `ls -sl`, $scaleFactorSlider, $resizeAxis ); ")`;
+				setParent ..;
+
+				button	-label "amColors"				-ann ("") -bgc ($yellowVec.r)   ($yellowVec.g)   ($yellowVec.b)    -command  ("amSrc(amPath()+\"librairies/amDisplay_lib.mel\"); amColors(`ls -sl`);");
+			setParent ..;
+		setParent ..;
+			
+		frameLayout -label "Members" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);")	-cc	("resizeCmd($gAmRigTools_UI);");
+			columnLayout -adjustableColumn true;
+				
+				button  -label "amNurbsEye"				-ann ("") -bgc	($yellowVec.r)	($yellowVec.g)	($yellowVec.b)	-command	("amSrc(amPath()+\"amNurbsEye.mel\"); amNurbsEye( `ls -sl`);");
+				string $amLimbCheckBox = amRibbonCheckBoxGrp();
+				rowColumnLayout -nc 2;
+					string $limbSwitchAnimTextField = `textFieldGrp -label "limbSwitchAnim" -text $limbSwitchAnim`;
+					button -label "Load First\nSelected" -command ("string $sel[] = `ls -sl`; textFieldGrp -e -text $sel[0] $limbSwitchAnimTextField; $limbSwitchAnim = $sel[0]");
+				setParent ..;
+				checkBoxGrp -e -v1 $defaultRibbon -en2 $defaultRibbon -cc1 ("button -e -en `checkBoxGrp -q -v1 $amLimbCheckBox` $amLimbRibbonButton") $amLimbCheckBox;
+				string $amLimbRibbonButton = `button	-label "amLimbRibbon"	-en $defaultRibbon		-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b) 	-command  	("amSrc(amPath()+\"amLimbRibbon.mel\"); amLimbRibbon(`ls -sl`, `checkBoxGrp -q -v2 $amLimbCheckBox`, `checkBoxGrp -q -v3 $amLimbCheckBox`, `textFieldGrp -q -text $limbSwitchAnimTextField`, \"\");")`;
+				button									-label "amRigFk"					-ann ("") 	-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)	-command	("amSrc(amPath()+\"amRigFk.mel\");       amRigFk(`ls -sl`);");
+				button									-label "amRigs"						-ann ("") 	-bgc	($yellowVec.r)	($yellowVec.g)	($yellowVec.b)	-command	("amSrc(amPath()+\"amRig.mel\");         amRigsFull(`ls -sl`, $axisVec, \"\", {\"skin\"}, {}, {}, $selectedShape, 1);");
+																																																				//string $objects[], vector $mainAxisVec, string $addName, string $removeList[], string $replaceList[], string $withList[], string $shapeType, int $scale
+				button									-label "amTransfertConnections"		-ann ("") 	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)	-command	("amSrc(amPath()+\"librairies/amAttr_lib.mel\"); string $sel[] = `ls -sl`; amTransfertConnections($sel[0],$sel[1]);");
+				
+				frameLayout -label "Teeth" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
+						columnLayout -adjustableColumn true;
+						string $teethMeshesField	=	`textFieldButtonGrp	-label "Meshes" -text ""	-ed 0 -buttonLabel "<-"	-bc ("$meshes = amUiLoadMeshes( $teethMeshesField );")`;
+						string $teethJointsField	=	`textFieldButtonGrp	-label "Joints" -text ""	-ed 0 -buttonLabel "<-"	-bc ("$joints = amUiLoadJoints( $teethJointsField );")`;
+						button  -label "amTeethBend"	-bgc	($orangeVec.r)	($orangeVec.g)	($orangeVec.b)	-command	("amSrc(amPath()+\"amTeethBend.mel\"); amTeethBend($joints, $meshes, 1);");
+					setParent ..;
+				setParent ..;
+
+				button	-label "auto Pole Vector"	-ann ("")	-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)	-command  ("amSrc(amPath()+\"amPv.mel\"); string $sel[] = `ls -sl`; amPv($sel[0],$sel[1],$sel[2]);");
+				button	-label "add Squash Rig"		-ann ("")	-bgc	($orangeVec.r)	($orangeVec.g)	($orangeVec.b)	-command	("amSrc(amPath()+\"amSquash.mel\"); string $sel[] = `ls -sl`; amSquash($sel[0]);");
+
+
+				frameLayout -label "Skirt" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
+					columnLayout -adjustableColumn true;
+						button	-label "amSkirtTemplate"	-ann ("")	-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)	-command  ("amSrc(amPath()+\"amSkirtTemplate.mel\"); amSkirtTemplate();");
+						button	-label "amRigHierarchy"		-ann ("")	-bgc	($orangeVec.r)	($orangeVec.g)	($orangeVec.b)	-command  ("amSrc(amPath()+\"amRigHierarchy.mel\"); amRigHierarchy();");
+					setParent ..;
+				setParent ..; 
+			setParent ..;
+		setParent ..;
+
+		
+
+		frameLayout -label "Nulls" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
+			columnLayout -adjustableColumn true;
+				button	-label "amNulls"					-ann ("")														-bgc ($greyVec.r)   ($greyVec.g)   ($greyVec.b)	-command ("amSrc(amPath()+\"amNull.mel\"); amNulls(`ls -sl`);");
+				button	-label "createSlaveNull"			-ann ("")														-bgc ($blueVec.r)   ($blueVec.g)   ($blueVec.b)	-command ("amSrc(amPath()+\"librairies/amCreate_lib.mel\");createSlaveNulls(`ls -sl`);");
+				button	-label "amJntNulls"					-ann ("")														-bgc ($yellowVec.r)   ($yellowVec.g)   ($yellowVec.b)	-command ("amJntNulls(`ls -sl -l`);");
+				button	-label "Create Global Scale Null" 	-ann ("Creates a global_scale_null constrained by c_root_skin") -bgc ($blueVec.r)   ($blueVec.g)   ($blueVec.b)	-command ("amSrc(amPath()+\"amGlobalScaleNull.mel\"); string $sel[] = `ls -sl`; amGlobalScaleNull($sel[0])");
+			setParent ..;
+		setParent ..;
+
+		frameLayout -label "Create Rivets" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
+			columnLayout -adjustableColumn true;
+				button	-label "Create Rivet Plane"			-ann ("")	-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)	-command	("$rivetName = `textFieldButtonGrp -q -text $rivetField`; amSrc(amPath()+\"amRivetPlane.mel\");amRivetPlanes(`ls -sl`, $axisVec, $floatRadius, $rivetName);");
+				button	-label "Create Rivet On Plane"		-ann ("")	-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)	-command	("$rivetName = `textFieldButtonGrp -q -text $rivetField`; amSrc(amPath()+\"amRivetPlane.mel\");amRivetOnPlanes(`ls -sl`, $axisVec, $floatRadius);");
+				button	-label "Parent To Rivet On Plane"	-ann ("")	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)	-command	("$rivetName = `textFieldButtonGrp -q -text $rivetField`; amSrc(amPath()+\"amRivetPlane.mel\");amParentToRivetOnPlanes(`ls -sl`, $axisVec, $floatRadius);");
+				string $rivetField = `textFieldButtonGrp -adj 1 -cw 1 $width -label "New Rivet Name" -text $rivetName -ed 1 -buttonLabel "amRivet" -bc ("amSrc(amPath()+\"librairies/amCreate_lib.mel\"); $rivetName = `textFieldButtonGrp -q -text $rivetField`; amRivet($rivetName);")`;
+			setParent ..;
+		setParent ..;
+
+
+		frameLayout -label "Display" -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmRigTools_UI);") -cc ("resizeCmd($gAmRigTools_UI);");
+			columnLayout -adjustableColumn true;
+				button	-label	"amHideObjects"				-ann ("Add selected objects to amRigHide_set") 								-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"amHideObject.mel\"); amHideObjects(`ls -sl`);");
+				button	-label	"amCleanDisplay"			-ann ("Lock Setup Nodes for Safer Animation Process") 						-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)		-command	("amSrc(amPath()+\"amCleanDisplay.mel\"); amCleanDisplay();");
+				button	-label	"lockSetup"					-ann ("Lock Setup Nodes for Safer Animation Process") 						-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"librairies/amAttr_lib.mel\"); lockSetup(1);");
+				button	-label	"unlockSetup"				-ann ("un-Lock Setup Nodes to allow setup modifications") 					-bgc	($greenVec.r)	($greenVec.g)	($greenVec.b)		-command	("amSrc(amPath()+\"librairies/amAttr_lib.mel\"); lockSetup(0);");
+				button	-label	"amDeleteAnimCrvs"			-ann ("delete all anim curves in the scene (except for drivenKey curves)") 	-bgc	($redVec.r)		($redVec.g)		($redVec.b)			-command	("amSrc(amPath()+\"anim/amDeleteAnimCrvs.mel\"); amDeleteAnimCrvs();");
+				button	-label	"amRigMode"					-ann ("set rig scene to rig mode (before publishing it for animators)") 	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)		-command	("amSrc(amPath()+\"amRigMode.mel\"); amRigMode(1);");
+				button	-label	"Clean Rig"					-ann ("set rig scene to anim mode before publishing it for animators:\n - Deletes all anim curves in the scene\n -Sets correct size from lineupSize ")	-bgc	($blueVec.r)	($blueVec.g)	($blueVec.b)		-command	("amSrc(amPath()+\"amRigMode.mel\"); amRigMode(0);");
+
+				//string $rivetField = `textFieldButtonGrp -cw 2 $width /*-label "Rivet Name"*/ -text $rivetName -ed 1 -buttonLabel "amRivet" -bc ("amSrc(amPath()+\"librairies/amCreate_lib.mel\"); $rivetName = `textFieldButtonGrp -q -text $rivetField`; amRivet($rivetName);")`;
+			setParent ..;
+		setParent ..;
+	setParent ..;
+		
+showWindow $gAmRigTools_UI;
+
+resizeCmd($gAmRigTools_UI);
+
+print ("Created window: "+$gAmRigTools_UI+"\n");

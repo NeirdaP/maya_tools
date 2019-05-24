@@ -1,0 +1,46 @@
+import logging
+
+SPACE = ' ' * 4
+
+
+class ExtendableModel(object):
+    def __init__(self):
+        super(ExtendableModel, self).__init__()
+
+        logger = logging.getLogger('ExtendableModel.__init__')
+        logger.setLevel(logging.INFO)
+
+        logger.info('New model initialized:')
+        logger.info('{} {}'.format(SPACE, self))
+
+    def extend_model(self, new_model):
+        logger = logging.getLogger('ExtendableModel.extend_model')
+        logger.setLevel(logging.INFO)
+
+        # update dict
+        logger.debug(
+            'Parsing new_model {} parameters...'.format(new_model))
+        new_parameters = []
+        for key, value in new_model.__dict__.iteritems():
+            logger.debug('{}{}: {}'.format(SPACE, key, value))
+            if key not in self.__dict__.iterkeys():
+                logger.debug(
+                    '{}Adding new key {} to model dict...'.format(
+                        SPACE * 2, key))
+                self.__dict__[key] = value
+                new_parameters.append(key)
+
+        amount = len(new_parameters)
+        if amount:
+            plural = False
+            if amount > 1:
+                plural = True
+            logger.info(
+                'Successfully added {} new_parameter{} from model {}'.format(
+                    amount, 's' * plural, new_model))
+            for p in new_parameters:
+                logger.info('{}- {}: {}'.format(SPACE, p, self.__dict__[p]))
+        else:
+            logger.info(
+                'No new parameter to add from model {}.'.format(new_model))
+        return True

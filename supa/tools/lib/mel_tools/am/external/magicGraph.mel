@@ -1,0 +1,239 @@
+// Result: scriptEditorPanel1Window|TearOffPane|scriptEditorPanel1|formLayout80|formLayout82|paneLayout4|cmdScrollFieldReporter1 // 
+///////////////////////////////////
+////////mm_GraphEditotTools////////
+///////////////////////////////////
+///script creant 2 marking menus pour le graph editor offrant 
+///des raccourcis pratiques et des pre-set
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///procedure de remise a zero de l overscan et des film offset 
+global proc reset_la_cam (){
+
+	string $active_camera = `lookThru -q`;
+	setAttr ($active_camera + "Shape.overscan" ) 1;
+	setAttr ($active_camera + "Shape.horizontalFilmOffset " ) 0;
+	setAttr ($active_camera + "Shape.verticalFilmOffset" ) 0;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///on lance une procedure qui liste les cameras de la scene,
+///cree un menuItem pour chacune, 
+///et affecte a chaque menuItem une commande 
+///permettant de voir 377 travers la camera souhaitee
+global proc liste_cameras(){
+
+	string $cameras[] = `listCameras -p`;
+	int $i;
+
+	for ($i = 0; $i < size($cameras); $i++){
+		menuItem -label $cameras[$i] -parent mm_GET_mItem_menuCam -command ("lookThru " + $cameras[$i]) ("menuItem_"+ $cameras[$i]); 
+	}
+}
+//liste_cameras;
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///procedure pour deplacer les clefs selectionnees a la frame courrante
+global proc move_to_current(){
+	float $currentTime = `currentTime -q`; 
+	keyframe -e -iub true -a -o over -tc $currentTime;
+
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//curveSmoother : procedure qui "lisse" les courbes selectionnees 
+//en changeant les tangentes de chaque clef sauf les extremes
+global proc curve_smoother(){ 
+
+	string $courbe[] = `keyframe -q -selected -name`;
+	int $i;
+	for ($i = 0; $i < size ($courbe); $i++){
+		int $keyframes = `keyframe -q -keyframeCount $courbe[$i]`;
+		int $u;
+		for($u = 1; $u < ($keyframes) - 1; $u++){
+			selectKey -r -index ($u-1) $courbe[$i];
+			float $a[]= `keyframe -q -valueChange`; 
+
+			selectKey -r -index ($u) $courbe[$i];
+			float $b[] = `keyframe -q -valueChange`;
+
+			selectKey -r -index ($u+1) $courbe[$i];
+			float $c[] = `keyframe -q -valueChange`;
+
+			if ($b[0]>$c[0] && $b[0]<$a[0] ) 	keyTangent -index ($u) -itt spline 	-ott spline $courbe[$i];
+			if ($b[0]>$a[0] && $b[0]<$c[0] ) 	keyTangent -index ($u) -itt spline 	-ott spline $courbe[$i];
+			if ($b[0]>$a[0] && $b[0]>$c[0] ) 	keyTangent -index ($u) -itt flat 	-ott flat 	$courbe[$i];
+			if ($b[0]<$a[0] && $b[0]<$c[0] ) 	keyTangent -index ($u) -itt flat 	-ott flat 	$courbe[$i]; 
+			if ($b[0]==$a[0] || $b[0]==$c[0] ) 	keyTangent -index ($u) -itt flat 	-ott flat 	$courbe[$i];
+		}
+	}
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///on check si les menu existent deja 
+global proc creation_interface_GET (){
+
+	if ( `popupMenu -exists mm_GET_menuRaccourcis` ) deleteUI mm_GET_menuRaccourcis;
+
+	string $graphEditors[] = `getPanel -scriptType graphEditors`;
+	
+	for ( $graphEditor in $graphEditors ){
+		string $graphEditorWindow = ( $graphEditor + "Window" );
+
+		if ( `window -exists $graphEditorWindow` ){
+	    	print ( "Window for Graph Editor: " + $graphEditorWindow + "\n" );
+
+	    	popupMenu -shiftModifier true-button 3-markingMenu true-parent $graphEditorWindow-allowOptionBoxes 1 mm_GET_menuRaccourcis; 
+			if ( `popupMenu -exists mm_GET_menuPreset` ) deleteUI mm_GET_menuPreset;
+
+			popupMenu -ctrlModifier true-button 3-markingMenu true-parent $graphEditorWindow -allowOptionBoxes 1 mm_GET_menuPreset; 
+			///creation des menuItem du menu raccourcis
+			menuItem -label "flat" 				-command "keyTangent -itt flat -ott flat" 									-parent mm_GET_menuRaccourcis	-radialPosition "NW" 	mm_GET_mItem_flat;
+			menuItem -label "spline" 			-command "keyTangent -itt spline -ott spline" 								-parent mm_GET_menuRaccourcis	-radialPosition "N" 	mm_GET_mItem_spline;
+			menuItem -label "linear" 			-command "keyTangent -itt linear -ott linear" 								-parent mm_GET_menuRaccourcis 	-radialPosition "NE" 	mm_GET_mItem_linear;
+			menuItem -label "|<" 				-command "currentTime -edit `findKeyframe -timeSlider -which previous`;" 	-parent mm_GET_menuRaccourcis 	-radialPosition "W" 	mm_GET_mItem_prevKey;
+			menuItem -label ">|" 				-command "currentTime -edit `findKeyframe -timeSlider -which next`;" 		-parent mm_GET_menuRaccourcis 	-radialPosition "E" 	mm_GET_mItem_nextKey;
+			menuItem -label "set Key" 			-command "setToolTo setKeySuperContext;" 									-parent mm_GET_menuRaccourcis 	-radialPosition "SW" 	mm_GET_mItem_setKey;
+			menuItem -label "insert Key" 		-command "setToolTo insertKeySuperContext;" 								-parent mm_GET_menuRaccourcis 	-radialPosition "SE" 	mm_GET_mItem_insertKey;
+			menuItem -label "Smooth Curves" 	-command "trdprty_tungsethTangent" 											-parent mm_GET_menuRaccourcis 							mm_GET_mItem_curve_smoother;
+			menuItem -label "Zoom Camera" 		-command "zoom_camera_2D" 													-parent mm_GET_menuRaccourcis 							mm_GET_mItem_zoomCam;
+			menuItem -label "camera" 			-subMenu 1 																	-parent mm_GET_menuRaccourcis 							mm_GET_mItem_menuCam;
+		}
+		else error ( "Could not determine Window for Graph Editor.\n" );
+	}
+
+}
+creation_interface_GET;
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///creation du bouton ZOOM CAMERA
+global proc zoom_camera_2D (){
+
+	if ( `window -exists mm_GET_win_zoom2DWindow` )	deleteUI mm_GET_win_zoom2DWindow;
+
+	string $active_camera = `lookThru -q`;
+	string $cameras[] = `listCameras -p`;
+	int $i;
+
+	window -title "zoom camera" -width 250 -resizeToFitChildren 1 mm_GET_win_zoom2DWindow;
+
+		columnLayout -columnOffset "left" 5 mm_GET_layout01_zoom2DWindow;
+
+			text -label ($active_camera) -align "left" -align "top"	-height 30	-width 250	-font "boldLabelFont" mm_GET_text_camActive;
+			checkBoxGrp -numberOfCheckBoxes 1 -label1 "film gate" -onCommand ("setAttr " + $active_camera + "Shape.displayFilmGate 1") -offCommand ("setAttr " + $active_camera + "Shape.displayFilmGate 0")  mm_GET_checkBox_filmGate;
+
+		columnLayout mm_GET_layout02_zoom2DWindow;
+			attrControlGrp -label "overscan" -hideMapButton 1 -a ($active_camera + "Shape.overscan ")  				mm_GET_control_overscan;
+			attrControlGrp -label "offset X" -hideMapButton 1 -a ($active_camera + "Shape.horizontalFilmOffset") 	mm_GET_control_offsetX;
+			attrControlGrp -label "offset Y" -hideMapButton 1 -a ($active_camera + "Shape.verticalFilmOffset") 		mm_GET_control_offsetY;
+			button -label "reset"  -width 100 -align "center" -command "reset_la_cam" mm_GET_butt_resetCam;
+
+	showWindow mm_GET_win_zoom2DWindow;
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+
+
+///creation des menuItem du menu pre-set
+menuItem -label "= 0"  				-command "mise_a_zero" 														-parent mm_GET_menuPreset  -radialPosition "SW" 	mm_GET_mItem_miseZero;
+menuItem -label "delete" 			-command "cutKey -animation keys -clear;"  									-parent mm_GET_menuPreset  -radialPosition "SE" 	mm_GET_mItem_supprime;
+menuItem -label "= next" 			-command "egal_next" 														-parent mm_GET_menuPreset  -radialPosition "NE" 	mm_GET_mItem_egalNext;
+menuItem -label "= prev" 			-command "egal_prev" 														-parent mm_GET_menuPreset  -radialPosition "NW"  	mm_GET_mItem_egalPrev;
+menuItem -label "move to current" 	-command "move_to_current" 													-parent mm_GET_menuPreset  -radialPosition "N" 		mm_GET_mItem_MoveToCurrent; 
+menuItem -label "look at current" 	-command "animCurveEditor -edit -lookAt currentTime graphEditor1GraphEd;" 	-parent mm_GET_menuPreset  -radialPosition "S"  	mm_GET_mItem_LookAtCurrent;
+
+
+
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///procedure pour mettre a zero la valeur des clefs selectionnees
+global proc mise_a_zero (){
+	keyframe -e -a -valueChange 0;
+	keyTangent -itt flat -ott flat;
+} 
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///procedure qui met la valeur de la clef selectionnee
+///a la valeur de la clef suivante
+global proc egal_next(){
+	string $courbe[] = `keyframe -q -selected -name`;
+	print $courbe;
+	int $index[] = `keyframe -q -selected -indexValue`;
+	print $index;
+	int $i; 
+	for ($i = 0; $i < size ($courbe); $i++){
+		selectKey -r -index (($index[$i])+ 1) $courbe[$i];
+		keyTangent -itt flat -ott flat;
+		float $valeur_next[]= `keyframe -q -selected -valueChange`; 
+		print $valeur_next[0];
+		print $i;
+		selectKey -r -index ($index[$i]) $courbe[$i];
+		keyTangent -itt flat -ott flat;
+		keyframe -valueChange $valeur_next[0];
+	}
+
+	selectKey -cl; 
+
+	for ($i = 0; $i < size ($courbe); $i++){
+		selectKey -add -index $index[$i] $courbe[$i];
+	}
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///procedure qui met la valeur de la clef selectionnee
+///a la valeur de la clef precedente
+global proc egal_prev(){
+	string $courbe[] = `keyframe -q -selected -name`;
+	print $courbe;
+	int $index[] = `keyframe -q -selected -indexValue`; 
+	print $index;
+	int $i;
+	for ($i = 0; $i < size ($courbe); $i++){
+		selectKey -r -index (($index[$i])-1) $courbe[$i];
+		keyTangent -itt flat -ott flat;
+		float $valeur_prev[]= `keyframe -q -selected -valueChange`; 
+		print $valeur_prev[0];
+		print $i;
+		selectKey -r -index ($index[$i]) $courbe[$i];
+		keyTangent -itt flat -ott flat;
+		keyframe -valueChange $valeur_prev[0];
+	}
+	selectKey -cl; 
+	for ($i = 0; $i < size ($courbe); $i++){
+		selectKey -add -index $index[$i] $courbe[$i];
+	}
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+

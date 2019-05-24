@@ -1,0 +1,189 @@
+// amAttr_UI.mel
+// 
+// version:27/10/2016
+// by: Simon REYNAUD
+
+
+// librairies
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amUi_lib.mel");
+// scripts
+amSrc(amPath()+"amUiField.mel");
+
+
+// Entries
+string $mastersTemplate, $slavesTemplate, $attrName, $nn, $min, $max, $dv, $attr, $newValue, $blendMasterAttr, $blendSlaveAttr;
+
+string $mastersAttrs	=	"rx ry rz tx ty tz sx sy sz";
+string $borderStyle		=	borderStyle();
+string $frameStyle		=	frameStyle();
+string $function		=	"amAttr";
+string $windowName		=	($function+"_UI");
+
+string $align = "center";
+string $defaultRemoveList = "high low";
+
+vector $greenVec	= amMenuColor( "green" );
+vector $yellowVec	= amMenuColor( "yellow" );
+vector $orangeVec	= amMenuColor( "orange" );
+vector $blueVec		= amMenuColor( "blue" );
+vector $greyVec		= amMenuColor( "lightGrey" );
+
+string $deformers[], $deformer, $controllers[], $controller, $masters[], $master, $blendShapedObjects[], $blendShapedObject;
+
+global proc string[] getRemoveList(string $removeListField)
+{
+	string $removeList = `textFieldGrp -q -text $removeListField`;
+	return listAsArray($removeList);
+}
+
+
+
+string $updateName_cmd = "$attrName = `textFieldGrp -query -text $nameField`;print (\"New Attribute Name: \"+`textFieldGrp -query -text $nameField`)";
+
+
+
+string $srcAttrLibCmd			= "amSrc(amPath()+\"librairies/amAttr_lib.mel\");";
+string $addAtSeparatorCmd		= ($srcAttrLibCmd + "string $sel[] = `ls -sl`; for($object in $sel){	addAtSeparator		($object, getTFG($nameField) );}");
+string $addAtDoubleLimitedCmd	= ($srcAttrLibCmd + "string $sel[] = `ls -sl`; for($object in $sel){	addAtDoubleLimited	($object, getTFG($nameField), getTFG($nnField), getTFG($minField), getTFG($maxField),	getTFG($dvField) );}");
+string $addAtIntCmd				= ($srcAttrLibCmd + "string $sel[] = `ls -sl`; for($object in $sel){	addAtInt			($object, getTFG($nameField), getTFG($nnField),											getTFG($dvField) );}");
+string $addAtIntLimitedCmd		= ($srcAttrLibCmd + "string $sel[] = `ls -sl`; for($object in $sel){	addAtIntLimited		($object, getTFG($nameField), getTFG($nnField), getTFG($minField), getTFG($maxField),	getTFG($dvField) );}");
+string $addAtVectorCmd			= ($srcAttrLibCmd + "string $sel[] = `ls -sl`; for($object in $sel){	addAtVector			($object, getTFG($nameField), getTFG($nnField), getTFG($incrementField),				getTFG($dvField) );}");
+string $addAtEnumCmd			= ($srcAttrLibCmd + "string $sel[] = `ls -sl`; for($object in $sel){	addAtEnum			($object, getTFG($nameField), getTFG($nnField), getTFG($enumField),						getTFG($dvField) );}");
+string $addAtBoolCmd			= ($srcAttrLibCmd + "string $sel[] = `ls -sl`; for($object in $sel){	addAtBool			($object, getTFG($nameField), getTFG($nnField),											getTFG($dvField) );}");
+
+//print("\n"+$addAtBoolCmd);
+
+global string $gAmAttr_UI;
+if(`window -exists $gAmAttr_UI`) deleteUI $gAmAttr_UI;
+
+// Window template
+$gAmAttr_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
+	rowColumnLayout -numberOfColumns 1;
+		button -align $align -label "List In Connections  ->[]" -command ( "print ( lsConnections(1,0) );" ) -bgc 1   1   0.45;
+		button -align $align -label "List Out Connections []->" -command ( "print ( lsConnections(0,1) );" ) -bgc 1   0   1;
+		frameLayout -label "Add Custom attribute"  -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmAttr_UI);") -cc ("resizeCmd($gAmAttr_UI);");
+			rowColumnLayout -numberOfColumns 1 -cal 1 $align ;
+				string $nameField =		`textFieldGrp -label "New Attribute Name" -text $attrName -cc ($updateName_cmd)`;
+				string $dvField =		`textFieldGrp -label "Default Value" -text $max -cc ("$max = `textFieldGrp -query -text $dvField`;print (\"Default Value: \"+$dv)")`;
+				string $nnField =		`textFieldGrp -label "Nice Name (optionnal)" -text $nn -cc ("$nn = `textFieldGrp -query -text $nnField`;print (\"Nice Name: \"+$nn)")`;
+				string $minField =		`textFieldGrp -label "Minimum (optionnal)" -text $min -cc ("$min = `textFieldGrp -query -text $minField`;print (\"Minimum: \"+$min)")`;
+				string $maxField =		`textFieldGrp -label "Maximum (optionnal)" -text $max -cc ("$max = `textFieldGrp -query -text $maxField`;print (\"Maximum: \"+$max)")`;
+
+				button -align $align -label "addAtSeparator..."		-command ( $addAtSeparatorCmd );
+				button -align $align -label "addAtDoubleLimited..."	-command ( $addAtDoubleLimitedCmd );
+				button -align $align -label "addAtInt..."			-command ( $addAtIntCmd );
+				button -align $align -label "addAtIntLimited..."	-command ( $addAtIntLimitedCmd );
+				button -align $align -label "addAtVector..."		-command ( $addAtVectorCmd );
+				button -align $align -label "addAtEnum..."			-command ( $addAtEnumCmd );
+				button -align $align -label "addAtBool..."			-command ( $addAtBoolCmd ); 
+			setParent ..;
+		setParent ..;
+
+		frameLayout -label "Connect attributes"  -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmAttr_UI);") -cc ("resizeCmd($gAmAttr_UI);");
+			columnLayout -adj 1;
+				frameLayout -label "Mass Connect attributes"  -lv 0 -borderStyle $borderStyle	-cll 0 -cl 0 -ec  ("resizeCmd($gAmAttr_UI);") -cc ("resizeCmd($gAmAttr_UI);");
+					rowColumnLayout -numberOfColumns 1;
+						string $mastersTemplateField			= `textFieldGrp -label "Masters Template"	-text $mastersTemplate	-cc ("$mastersTemplate= `textFieldGrp -query -text $mastersTemplateField`;print (\"Masters Template: \"+$mastersTemplate)")`;
+						string $slavesTemplateField				= `textFieldGrp -label "Slaves Template"	-text $slavesTemplate	-cc ("$slavesTemplate= `textFieldGrp -query -text $slavesTemplateField`;print (\"Slaves Template: \"+$slavesTemplate)")`; 
+						string $mastersAttrsField				= `textFieldGrp -label "mastersAttrs"		-text $mastersAttrs		-cc ("$mastersAttrs = `textFieldGrp -query -text $mastersAttrsField`;print (\"mastersAttrs: \"+$mastersAttrs)")`;
+						button -align $align -label "Connect" -command ( "amConnectAttrs(templateAsArray($mastersTemplate), templateAsArray($slavesTemplate), listAsArray($mastersAttrs) )" ) -bgc 0   1   0.2;
+					setParent ..;
+				setParent ..;
+
+				frameLayout -label "Blend Attributes"  -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmAttr_UI);") -cc ("resizeCmd($gAmAttr_UI);");
+					rowColumnLayout -numberOfColumns 1;
+						string $blendMasterAttrFieldButtonGrp   = `textFieldButtonGrp 
+						-text $blendMasterAttr  
+						-ed 1 
+						-adj 1 
+						-cw 2 400 
+						-buttonLabel "Master" 
+						-cc ("$blendMasterAttr = `textFieldButtonGrp -q -text $blendMasterAttrFieldButtonGrp`; print (\"$blendMasterAttr: \"+$blendMasterAttr)")    
+						-bc ("$blendMasterAttr = getSelectedAttr(); textFieldButtonGrp -e -text $blendMasterAttr $blendMasterAttrFieldButtonGrp;") 
+						-nbg 0
+						`;
+
+						string $blendSlaveAttrFieldButtonGrp    = `textFieldButtonGrp 
+						-text $blendSlaveAttr  
+						-ed 1 
+						-adj 1 
+						-cw 2 400 
+						-buttonLabel "Slave" 
+						-cc ("$blendSlaveAttr = `textFieldButtonGrp -q -text $blendSlaveAttrFieldButtonGrp`; print (\"$blendSlaveAttr: \"+$blendSlaveAttr)")    
+						-bc ("$blendSlaveAttr = getSelectedAttr(); textFieldButtonGrp -e -text $blendSlaveAttr $blendSlaveAttrFieldButtonGrp;") 
+						-nbg 0
+						`;
+						button -align $align -label "Blend Attributes" -command ( "amSrc(amPath()+\"amBlend.mel\"); amBlend($blendMasterAttr, $blendSlaveAttr)" ) -bgc 0   1   0.2;
+					setParent ..;
+				setParent ..;
+
+				frameLayout -label "Connect attributes"  -lv 0 -borderStyle $borderStyle  -cll 0 -cl 0 -ec  ("resizeCmd($gAmAttr_UI);") -cc ("resizeCmd($gAmAttr_UI);");
+					rowColumnLayout -numberOfColumns 1;
+						button -align $align -label "Connect Translates"			-ann "First select amSrc(master) object then destination (slave)"	-command ( "string $sel[] = `ls -sl`; amConnectAttrMultSlaves(`ls -sl`, {\"t\"});" )  -bgc 1      0.2   0.2;
+						button -align $align -label "Connect Rotates"				-ann "First select amSrc(master) object then destination (slave)"	-command ( "string $sel[] = `ls -sl`; amConnectAttrMultSlaves(`ls -sl`, {\"r\"});" )  -bgc 0.2    0.2   1;
+						button -align $align -label "Connect Scales"				-ann "First select amSrc(master) object then destination (slave)"	-command ( "string $sel[] = `ls -sl`; amConnectAttrMultSlaves(`ls -sl`, {\"s\"});" )  -bgc 1      1     0.2;
+						button -align $align -label "Connect T, R and S"			-ann "First select amSrc(master) object then destination (slave)"	-command ( "string $sel[] = `ls -sl`; amConnectAttrMultSlaves(`ls -sl`, {\"t\"}); amConnectAttrMultSlaves(`ls -sl`, {\"r\"}); amConnectAttrMultSlaves(`ls -sl`, {\"s\"});" )  -bgc 0      1     0.2;
+						button -align $align -label "amTransfertSelectedAttr..."	-ann "First select amSrc(master) object then destination (slave)"	-command ( "amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amTransfertSelectedAttrs();" );
+					setParent ..;
+				setParent ..;
+				
+				frameLayout -label "Report Deformer Attributes"  -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmAttr_UI);") -cc ("resizeCmd($gAmAttr_UI);");
+					rowColumnLayout -numberOfColumns 1;
+						string $deformerFieldButtonGrp		= `textFieldButtonGrp	-label "Deformer"		-text $deformer		-ed 0	-buttonLabel "<-"	-bc ("$deformers	= amUiLoadDeformers( $deformerFieldButtonGrp ); $deformer	= $deformers[0];")`;
+						string $controllerFieldButtonGrp	= `textFieldButtonGrp	-label "Controller"		-text $controller	-ed 0	-buttonLabel "<-"	-bc ("$controllers	= amUiLoadControllers( $controllerFieldButtonGrp ); $controller	= $controllers[0];")`;
+						string $removeListField				= `textFieldGrp			-label "Items to remove from deformer name (optionnal)" -text $defaultRemoveList -cc ("$defaultRemoveList = `textFieldGrp -query -text $removeListField`;print (\"defaultRemoveList: \"+$defaultRemoveList)")`;
+						button 
+						-align $align 
+						-label "amReportDeformerAttrs..."
+						-ann "First select amSrc(master) object then destination (slave)"     
+						-command ( "amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amReportDeformerAttrs($deformer, $controller, getRemoveList($removeListField));" );
+					setParent ..;
+				setParent ..;
+				
+
+
+				frameLayout -label "Report blendshape attributes"  -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmAttr_UI);") -cc ("resizeCmd($gAmAttr_UI);");
+					rowColumnLayout -numberOfColumns 1;
+						string $masterFieldButtonGrp			= `textFieldButtonGrp -label "Master"				-text $master   -ed 0 -buttonLabel "<-"				-bc ("$masters		= amUiLoadControllers( $masterFieldButtonGrp ); $master	= $masters[0];")`;
+						string $blendShapedObjectFieldButtonGrp	= `textFieldButtonGrp -label "blendShapedObject"	-text $blendShapedObject   -ed 0 -buttonLabel "<-"  -bc ("$blendShapedObjects	= amUiLoadMeshes( $blendShapedObjectFieldButtonGrp ); $blendShapedObject	= $blendShapedObjects[0];")`;
+						string $factorMultIntField				= `intFieldGrp -label "Multiply Factor" -nf 1 -v1 10 `;
+
+						button 
+						-align $align 
+						-label "amReportBlendshapeAttrs..."
+						-ann "First select amSrc(master) object then destination (slave)"     
+						-command ( "amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amReportBlendshapeAttrs( $master, $blendShapedObject, `intFieldGrp -q -v $factorMultIntField` );" );
+					setParent ..;    
+				setParent ..;
+
+				button -label "Get Connected Attributes on selected Objects"    -command ("amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amGetConnectedAttrsOnObjects(`ls -sl`)")  -bgc 0   1   1;
+
+			setParent ..;
+		setParent ..;
+
+		frameLayout -label "Default Value"  -lv 1 -borderStyle $borderStyle  -cll 1 -cl 1 -ec  ("resizeCmd($gAmAttr_UI);") -cc ("resizeCmd($gAmAttr_UI);");
+			rowColumnLayout -numberOfColumns 1 -cal 1 $align ;
+				button -label "Read Attrs" -command ( "string $sel[] = `ls -sl`; readAttr($sel[0]);" ) -bgc 0.25 0.25 0.75;
+				string $attrFieldButtonGrp = `textFieldButtonGrp -text $attr  -ed 1 -buttonLabel "Get Selected" 
+				-cc ("$attr = `textFieldButtonGrp -q -text $attrFieldButtonGrp`; print (\"$attr: \"+$attr)")    
+				-bc ("$attr = getSelectedChan(); textFieldButtonGrp -e -text $attr $attrFieldButtonGrp;") 
+				-nbg 0 -bgc  1   0.5   0`;
+				button -label "Unlock Attr" -command ( "$attr = getSelectedChan(); textFieldButtonGrp -e -text $attr $attrFieldButtonGrp; getDV($attr);" ) -bgc .75 .75 .75;
+				button -label "Query Default Value" -command ( "$attr = getSelectedChan(); textFieldButtonGrp -e -text $attr $attrFieldButtonGrp; getDV($attr);" ) -bgc 0   1   0;
+				button -label "Auto Default Value\n From Selected" -command ("setActualAsNewDV()") -bgc 1   1   0;
+				button -label "Auto Default Values\n From Selected" -command ("setActualsAsNewDVs()") -bgc 1   1   0;
+
+				string $newValueFieldButtonGrp = `textFieldButtonGrp -text $newValue  -ed 1 -buttonLabel "Manual Default Value" -cc ("$newValue    = getField($newValueFieldButtonGrp);  print (\"$newValue: \"+$newValue)")     -bc ("string $sel[] = `ls -sl`; $attr = getSelectedChan(); string $objAttr = ($sel[0]+\".\"+$attr ); setNewDV($newValue,$objAttr)") -nbg 0 -bgc  1   0.5   0`;
+			setParent ..;
+		setParent ..;
+
+		button -label "Reset Objects Attributes"	-ann ("Reset Selected objects attributes") 											-bgc	($blueVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"librairies/amAttr_lib.mel\"); amResetObjectsAllAttrs(`ls -sl`);");
+		button -label "Reveal RotateOrder"			-ann ("adds rotateOrder attribute in channelBox for all selected items")			-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"amRevealRotateOrder.mel\"); amRevealRotateOrder(`ls -sl`);");
+		button -label "Add VrayAttributes"			-ann ("Add appropriate vrayUserAttributes to msh, hair and cloth groups")			-bgc	($greyVec.r)	($greyVec.g)	($greyVec.b)		-command	("amSrc(amPath()+\"amVrayAttrs.mel\"); amVrayAttrs();");
+
+	setParent ..;
+showWindow $gAmAttr_UI;
+
+resizeCmd($gAmAttr_UI);

@@ -1,0 +1,253 @@
+import logging
+import maya.cmds
+import maya.mel
+from supa.tools.lib.py_tools.maya import scene, shapes, name as maya_name, joints
+from supa.tools.lib.py_tools.rigging import xforms
+from supa.tools.lib.py_tools.math import supa_math
+
+reload(scene)
+reload(shapes)
+reload(maya_name)
+reload(joints)
+reload(xforms)
+reload(supa_math)
+
+SPACE = ' ' * 4
+
+
+def create_item_at_center(
+        center=(0, 0, 0),
+        aim=(),
+        up=(),
+        item_type='locator',
+        name='centered_item#'):
+    logger = logging.getLogger('create_item_at_center')
+    logger.setLevel(logging.INFO)
+
+    new_node = maya.cmds.createNode(item_type, n='{}Shape'.format(name))
+    logger.debug('new_node: {}'.format(new_node))
+    if item_type not in ('joint', 'transform'):
+        transform = maya.cmds.listRelatives(new_node, parent=True)[0]
+    else:
+        transform = new_node
+        if maya.cmds.objExists('{}.jo'.format(transform)):
+            for axis in ('x', 'y', 'z'):
+                maya.cmds.setAttr('{}.jo{}'.format(transform, axis), k=True)
+    item = maya.cmds.rename(transform, name)
+    logger.debug('item: {}'.format(item))
+
+    logger.debug('Placing item {} at center {}...'.format(item, center))
+    maya.cmds.xform(item, ws=True, translation=center)
+    logger.debug(
+        maya.cmds.xform(item, query=True, ws=True, translation=True))
+    if aim and up:
+        logger.warning('Aim and Up Functionnality not yet implemented')
+    return item
+
+
+def create_placed_item(
+        items, item_type='locator', aim=[], up=[], local_axis=True,
+        name='placed_item#', suffix=''):
+    logger = logging.getLogger('create_placed_item')
+    logger.setLevel(logging.INFO)
+
+    maya.cmds.undoInfo(openChunk=True)
+
+    logger.debug('items ({}): {}'.format(len(items), items))
+
+    # Convert Items into atomic_components
+    atomic_components = shapes.get_atomic_components(items)
+    logger.debug('atomic_components ({}):'.format(len(atomic_components)))
+    for vertex in atomic_components:
+        logger.debug('{}- {}'.format(SPACE, vertex))
+
+    # Get Center from atomic_components
+    center = xforms.get_pivots_center(atomic_components)
+    logger.debug('center: {}'.format(center))
+
+    # Create Placed Item
+    placed_item = create_item_at_center(
+        center=center, item_type=item_type, aim=aim, up=up, name=name)
+    if item_type == 'joint':
+        # Set radius joint's from given item's bouding box
+        bbox = maya.cmds.xform(
+            atomic_components, q=True, ws=True, boundingBox=True)
+        size = []
+        for i in range(3):
+            size.append(bbox[i + 3] - bbox[i])
+        maya.cmds.setAttr('{}.radius'.format(placed_item), max(size))
+    if suffix:
+        placed_item = maya.cmds.rename(
+            placed_item, '_'.join((placed_item, suffix)))
+    logger.debug('placed_item: {}'.format(placed_item))
+
+    maya.cmds.setAttr("{}.displayLocalAxis".format(placed_item), local_axis)
+
+    maya.cmds.undoInfo(closeChunk=True)
+
+    return placed_item
+
+
+def create_placed_items(
+        items, item_type='locator', ups=[], orient=2, auto_parent=2,
+        local_axis=True, name='', aimVector=(1, 0, 0), upVector=(0, 1, 0),
+        suffix='', auto_mirror=False, min_size=0.1):
+    logger = logging.getLogger('create_placed_items')
+    logger.setLevel(logging.INFO)
+    maya.cmds.undoInfo(openChunk=True)
+    placed_items = []
+    center_positions = []
+    up_positions = []
+    radii = []
+    default_base_name = 'placed_item#'
+    if items:
+        for i, item in enumerate(items):
+            constraint_config = {'aimVector': aimVector, 'upVector': upVector}
+
+            center_components = shapes.get_atomic_components(item)
+            logger.debug(
+                'center_components ({}):'.format(len(center_components)))
+
+            for component in center_components:
+                logger.debug('{}- {}'.format(SPACE, component))
+
+            center = xforms.get_pivots_center(center_components)
+            logger.debug('center: {}'.format(center))
+
+            size = xforms.get_pivots_size(center_components)
+            logger.debug('size: {}'.format(size))
+
+            up_objects = []
+
+            if 'up' not in locals():
+                up = ''
+            if ups:
+                n = i - 1
+                if n in range(len(ups)):
+                    logger.debug('ups[n]: {}'.format(ups[n]))
+
+                    up_components = shapes.get_atomic_components(ups[n])
+                    logger.debug(
+                        'up_components ({}):'.format(len(up_components)))
+
+                    for vertex in up_components:
+                        logger.debug('{}- {}'.format(SPACE, vertex))
+
+                    up = xforms.get_pivots_center(up_components)
+                    logger.debug('up: {}'.format(up))
+
+                    create_up_object = 1
+                    if create_up_object:
+                        up_object = create_placed_item(
+                            items=up_components, item_type='locator', up=[],
+                            local_axis=True,
+                            name='tmp_up_{}_loc'.format(n), suffix='')
+                        constraint_config['worldUpType'] = "object"
+                        constraint_config['worldUpObject'] = up_object
+                        up_objects.append(up_object)
+                    else:
+                        constraint_config['worldUpType'] = "vector"
+                        constraint_config['worldUpVector'] = up
+
+            if not name:
+                name = str(default_base_name)
+            placed_item = create_placed_item(
+                items=item, item_type=item_type, up=up, local_axis=local_axis,
+                name='{}_{}'.format(name, i + 1), suffix='')
+            # radius = sys.float_info.max
+            if size:
+                radius = size
+            else:
+                radius = min_size
+            if i:
+
+                # radius1 = supa_math.get_distance_between_positions(
+                #     center, center_positions[-1]) * 0.5
+                # radius2 = sys.float_info.max
+                # if i > 1:
+                #     radius2 = supa_math.get_distance_between_positions(
+                #         center, center_positions[-2]) * 0.5
+                # radii.append(min(radius1, radius2))
+                radii.append(radius)
+
+                if orient > 0:
+                    logger.debug('Creating aimConstraint...')
+                    logger.debug(
+                        'placed_item ({}):'.format(placed_item))
+                    logger.debug(
+                        'placed_items[-1] ({}):'.format(placed_items[-1]))
+                    logger.debug(
+                        'constraint_config ({}):'.format(constraint_config))
+                    constraint = maya.cmds.aimConstraint(
+                        placed_item, placed_items[-1], **constraint_config)
+                    maya.cmds.delete(constraint)
+                    if up_objects:
+                        maya.cmds.delete(up_objects)
+                if auto_parent:
+                    maya.cmds.parent(placed_item, placed_items[-1])
+
+            center_positions.append(center)
+            up_positions.append(up)
+            placed_items.append(placed_item)
+
+        if item_type == 'joint':
+            maya.cmds.makeIdentity(placed_items[0], apply=True)
+            maya.cmds.setAttr('{}.jo'.format(placed_items[-1]), 0, 0, 0)
+
+            # Resize joints radius
+            for i, item in enumerate(placed_items):
+                radius = 1.0
+                if radii:
+                    radius = radii[-1]
+                if i in range(len(radii)):
+                    radius = radii[i]
+                logger.debug('item: {} (radius: {})'.format(item, radius))
+                maya.cmds.setAttr('{}.radius'.format(item), radius)
+        else:
+            maya.cmds.setAttr('{}.r'.format(placed_items[-1]), 0, 0, 0)
+        logger.debug('placed_items: {}'.format(placed_items))
+
+        renamed_placed_items = []
+        if suffix:
+            for placed_item in placed_items:
+                renamed_placed_item = maya.cmds.rename(
+                    placed_item, '_'.join((placed_item, suffix)))
+                renamed_placed_items.append(renamed_placed_item)
+        else:
+            renamed_placed_items = list(placed_items)
+        logger.debug('renamed_placed_items: {}'.format(renamed_placed_items))
+
+        if auto_mirror:
+            logger.debug('{}auto_mirror is ON.'.format(SPACE))
+
+            # Get items_to_mirror list
+            logger.debug('{}Getting items_to_mirror...'.format(SPACE * 2))
+            items_to_mirror = []
+            if auto_parent:
+                logger.debug('{}auto_parent is ON.'.format(SPACE * 2))
+                # Only mirror the root item
+                logger.debug(
+                    '{}renamed_placed_items[0]: {}'.format(
+                        SPACE * 3, renamed_placed_items[0]))
+                items_to_mirror.append(renamed_placed_items[0])
+                logger.debug(
+                    '{}items_to_mirror[0]: {}'.format(
+                        SPACE * 3, items_to_mirror[0]))
+            else:
+                # Mirror every item created
+                items_to_mirror = list(renamed_placed_items)
+            logger.debug('{}items_to_mirror:'.format(SPACE * 2))
+            for item in items_to_mirror:
+                logger.debug('{}- {}'.format(SPACE * 3, item))
+
+            # Mirror items_to_mirror
+            logger.debug('{}Mirroring items_to_mirror...'.format(SPACE * 2))
+            for item in items_to_mirror:
+                renamed_placed_items.extend(
+                    joints.mirror_joint(items_to_mirror))
+
+        logger.debug('renamed_placed_items: {}'.format(renamed_placed_items))
+
+    maya.cmds.undoInfo(closeChunk=True)
+
+    return renamed_placed_items

@@ -1,0 +1,215 @@
+// Librairies
+amSrc(amPath()+"librairies/amSkin_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amShapes_lib.mel");
+amSrc(amPath()+"librairies/amDeformers_lib.mel");
+
+
+
+global proc string amSkinObject(string $object, string $joints[], int $maxInf){
+    int $debug = amDebug();
+    if($debug) amPrintTitle("amSkinObject");
+
+    for($jnt in $joints){
+    	if(catch(`select -add $jnt`))
+    	{
+    		if($debug) print "\n";
+    		error("joint ("+$jnt+") can't be selected");
+    	} 
+    }
+
+    // look for existing skinClusters
+	int $removeOldSkin, $createNewSkin = 1;
+	string $skinClusters[], $deformers[] =  findRelatedDeformer($object); 
+	string $userReplace, $skinCluster;
+	for($deformer in $deformers)
+	{ 
+	    if(`objectType -i "skinCluster" $deformer`)
+	    { 
+	        $skinCluster = $deformer;
+	    	warning("\nFound a skinCluster ("+$skinCluster+") deforming $object ("+$object+")") ;
+
+	        
+	        if(stringArrayContains($skinCluster, $skinClusters)==0) $skinClusters[`size $skinClusters`] = $skinCluster;
+		        
+	        
+	        $userReplace = `confirmDialog -title "Confirm" -message ("Object ("+$object+") has already a skinCluster. Do you want to replace it?")
+			    -button "Yes" -button "No" -defaultButton "Yes"
+			    -cancelButton "No" -dismissString "No"`;
+			
+			if($userReplace=="Yes") $removeOldSkin = 1;
+			else
+			{
+				$createNewSkin = 0;
+				if($debug) print("Aborting skinCluster binding");
+			}
+	    }
+	}
+
+	if($removeOldSkin)
+	{
+		print("\nRemoving "+`size $skinClusters`+" skinCluster nodes\n");
+		for($skinCluster in $skinClusters) skinCluster -e -unbind $object;
+	}
+	if($createNewSkin)
+	{
+		string $skinClusterName = ( amShortName( $object )+"_skinCluster");
+	    if($debug) print ("\n$skinClusterName: "+$skinClusterName);
+
+	    int $obMaxInf;
+	    if($debug) print ("\n$maxInf: "+$maxInf);
+	    if($maxInf)
+	    {
+	    	$obMaxInf = 1;
+	    	if($debug) print ("\n$obMaxInf: "+$obMaxInf);
+	    }
+
+	    if($debug) print ("\n$joints: \n");
+	    if($debug) print $joints;
+	    if($debug) print ("\n$object: "+$object);
+
+	    string $skinClusters[] = `skinCluster -normalizeWeights 1 -mi $maxInf -omi $obMaxInf -dr 4 -rui false -n $skinClusterName -tsb $joints $object `;
+	    int $skinClustersAmount = `size $skinClusters`;
+
+	    if($skinClustersAmount==1) 	$skinCluster = $skinClusters[0];
+	    else 						error("Wrong amount of SkinCluster created ("+$skinClustersAmount+")");
+	}
+	
+	if($debug) amPrintEnd("amSkinObject");
+
+	return $skinCluster;
+}
+
+
+global proc string[] amSkinObjects(string $objects[], string $joints[]){
+	string $skinClusters[];
+	int $maxInf = 3;
+	for($object in $objects)
+	{
+		$skinClusters[`size $skinClusters`] = amSkinObject($object, $joints, $maxInf);
+	}
+	return $skinClusters;
+}
+
+global proc string[] amSmartSkinObjects(string $objects[]){
+	string $joints[], $geometries[];
+	int $maxInf = 3;
+	for($object in $objects)
+	{
+		if(`objectType -i "joint" $object`) 	$joints[`size $joints`] = $object;
+		else 									$geometries[`size $geometries`] = $object;
+	}
+	return amSkinObjects( $geometries, $joints);
+}
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// copySkin
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Copy Skin from first selected object to other object(s)
+// by: Simon REYNAUD
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amCopySkin(string $skinSource, string $objects[]){
+    int $debug = amDebug();
+    int $disableDeformers = 1;
+
+    if($debug) amPrintTitle("amCopySkin");
+
+    if($debug) print("\n"+amIndent(1)+"Skin Source: "+$skinSource);
+
+    amPrint(1,"$objects", $objects);
+
+
+    // get skinCluster informations
+    if($debug) print ("\nChecking if skin source ("+$skinSource+") is deformed by a skinCluster...\n");
+    int $isSkinned = amCheckSkinDeformed($skinSource);
+    if( $isSkinned ){
+    	
+    	string $influenceObjects[] = getInfObjects($skinSource);			// get influence objects			
+    	if($debug) amPrint(3,"$influenceObjects", $influenceObjects);		// print queried informations (only in debug mode)
+
+
+	    int $maxInf = getMaxInf($skinSource);								// get max influence number
+	    if($debug) print("\n"+amIndent(2)+"$maxInf"+$maxInf);				// print queried informations (only in debug mode)
+
+
+	    for($object in $objects){
+	        string $parts[] = stringToStringArray($object, "|");
+	        string $skinClusterName;
+	        if(`size $parts`>0) 	$skinClusterName = ($parts[(`size $parts`-1)]+"_skinCluster#");
+	        else 					$skinClusterName = ($object+"_skinCluster#");
+	        if($debug) print("\n"+amIndent(3)+"$skinClusterName"+$skinClusterName);
+
+	        if( (`objectType -i "transform" $object`) && ($object != $skinSource) )
+	        {
+	        	string $skinCluster = amSkinObject( $object, $influenceObjects, $maxInf);
+	    
+		    	string $activeNonSkinDeformers[];
+		    	if($disableDeformers)		// turn every other deformer off before copying skin weights
+		    	{
+		    		if($debug) print ("\n"+amIndent(5)+"Disabling $skinSource ("+$skinSource+")''s deformers before copying skin weights...");
+
+
+		    		string $ghostShapes[] = amGetGhostShapes($skinSource);
+		    		if(`size $ghostShapes`)
+		    		{
+		    			$userChoice = `confirmDialog -title "Confirm" -message ("Some Ghost Shapes have been found on $skinSource ("+$skinSource+").\n Do you want to remove them?")
+						    -button "Yes" -button "No" -defaultButton "Yes"
+						    -cancelButton "No" -dismissString "No"`;
+
+						if($userChoice=="Yes") delete $ghostShapes;
+		    		}
+		    		
+		    		string $deformers[] = findRelatedDeformer($skinSource);
+		    		//string $deformers[] = amGetOrderedDeformers($skinSource);		// get all deformers ordered
+		    		amPrint(5,"$deformers", $deformers);
+
+
+		    		if($debug) print ("\n"+amIndent(5)+"Getting a list of all active non-skinCluster deformers...");
+		    		
+		    		for($deformer in $deformers)
+		    		{
+		    			if(`objectType $deformer` != "skinCluster")
+		    			{
+		    				if(`objExists ($deformer+".envelope")`)
+		    				{
+		    					if(`getAttr ($deformer+".envelope")`) $activeNonSkinDeformers[`size $activeNonSkinDeformers`] = $deformer;
+		    					else warning("$deformer ("+$deformer+") is already disabled");
+		    				}
+		    				else error("$deformer ("+$deformer+") doesn't have an envelope attribute");
+		    			}
+		    			else
+		    			{
+		    				if($debug) print ("\n"+amIndent(6)+"Ignoring deformer ("+$deformer+") for it is a skinCluser...");	// ignore skin cluster(s) from the deformers's list
+		    			}
+		    		}
+		    		amPrint(5,"$activeNonSkinDeformers", $activeNonSkinDeformers);
+
+		    		for($aNSD in $activeNonSkinDeformers)
+		    		{ 
+		    			if($debug) print("\n"+amIndent(6)+"Disabling deformer ("+$aNSD+")");
+		    			setAttr ($aNSD+".envelope") 0;			// disabling active NonSkinCluster Deformer
+		    		}
+		    	}
+
+		    	if($debug) print ("\n"+amIndent(4)+"Selecting "+$skinSource+" and "+$object+"\n");
+		        select -r $skinSource $object;
+
+		        if($debug) print ("\n"+amIndent(4)+"Copying skinWeights from ("+$skinSource+") to --> ("+$object+")...\n");
+		        copySkinWeights  -noMirror -surfaceAssociation closestPoint -influenceAssociation closestJoint -influenceAssociation oneToOne;
+
+		        for($aNSD in $activeNonSkinDeformers)
+	    		{ 
+	    			if($debug) print("\n"+amIndent(5)+"Re-activating deformer ("+$aNSD+")");
+	    			setAttr ($aNSD+".envelope") 1;			// re-enabling deformers from the active NonSkinCluster Deformer's list
+	    		}
+	        }
+	    }
+    }
+    else warning ("$skinSource ("+$skinSource+") doesn't have any skinned object");
+
+    if($debug) amPrintEnd("amCopySkin");
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

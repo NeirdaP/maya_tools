@@ -1,0 +1,52 @@
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc amOrderObjects(string $objects[], vector $direction, vector $offset){
+    int $debug = amDebug()
+    if($debug) amPrintTitle("amOrderObjects");
+
+    if($debug) amPrint(1, "$objects", $objects);
+
+    int $printSpacings = 1;
+    int $printXForms = 0;
+
+    float $margin = 1.1;
+    // order objects in given order, making sure that every object is separate from others
+    float $offX = ($offset.x);
+    float $offY = ($offset.y);
+    float $offZ = ($offset.z);
+    int $i;
+    float $lastSpacing;
+
+    // Calculate Spacings
+    float $spacingX, $spacingY, $spacingZ;
+    for($object in $objects){
+        vector $spacing = amBoundingBox($object, $margin);          // get object's boundingBox with margin
+        if(($spacing.x)>$spacingX){
+            $spacingX  = ($spacing.x);
+        }
+        if(($spacing.y)>$spacingY){
+            $spacingY  = ($spacing.y);
+        }
+        if(($spacing.z)>$spacingZ){
+            $spacingZ  = ($spacing.z);
+        }
+
+    }
+
+
+    if($debug && $printSpacings) print ("spacings: ("+$spacingX+") ("+$spacingY+") ("+$spacingZ+") "+$object+"\n");
+
+
+    for($object in $objects){
+
+        xform -a -t ($offX*$spacingX) ($offY*$spacingY) ($offZ*$spacingZ) $object;
+        if($debug && $printXForms) print ("xform -a -t ("+$offX*$spacingX+") ("+$offY*$spacingY+") ("+$offZ*$spacingZ+") "+$object+"\n");
+
+        $offX = $offX+(1*$direction.x);
+        $offY = $offY+(1*$direction.y);
+        $offZ = $offZ+(1*$direction.z);
+    }
+
+    if($debug) amPrintEnd("amOrderObjects");
+
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

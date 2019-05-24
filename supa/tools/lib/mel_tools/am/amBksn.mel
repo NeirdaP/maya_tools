@@ -1,0 +1,16 @@
+// Librairies
+amSrc(amPath()+"librairies/amName_lib.mel");
+// Scripts
+amSrc(amPath()+"amGetAssetName.mel");
+
+global proc string amBksn()
+{
+    string $assetName = amGetAssetName();
+    string $bksn;
+    string $mshGrp = mshGrp();
+
+    if(`objExists $mshGrp`)     $bksn = `sets -n ($assetName+"_BKSN") $mshGrp`;
+    else                        error($mshGrp+" doesn't exist!");
+    
+    return $bksn;
+}

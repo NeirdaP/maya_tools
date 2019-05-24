@@ -1,0 +1,87 @@
+amSrc(amPath()+"amShader.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+
+global proc amCheckRots(string $rotationsAttr, string $guide){
+	
+    int $debug = amDebug();
+    
+    float $negativeMin = -100;
+    float $negativeMax = -.001;
+    //                      0
+    float $positiveMin = .001;
+    float $positiveMax = 100;
+
+    if($debug) amPrintTitle("\amCheckRots");
+    
+    if($debug) print ("\n"+amIndent(1)+"$rotationsAttr: "+$rotationsAttr);          // checking guide input
+    string $xAttr = ($rotationsAttr+"x");
+    string $yAttr = ($rotationsAttr+"y");
+    string $zAttr = ($rotationsAttr+"z");
+
+    if($debug) print ("\n"+amIndent(1)+"$xAttr: "+$xAttr);          // checking guide input
+    if($debug) print ("\n"+amIndent(1)+"$yAttr: "+$yAttr);          // checking guide input
+    if($debug) print ("\n"+amIndent(1)+"$zAttr: "+$zAttr);          // checking guide input
+
+    
+    /*
+    if($debug) amPrint (1, "$rotations", $rotations);                       // checking attrs input
+    float $valX = $rotations[0];
+    float $valY = $rotations[1];
+    float $valZ = $rotations[2];
+
+    if($debug) print ("\n"+amIndent(1)+"$valX: "+$valX);          // checking guide input
+    if($debug) print ("\n"+amIndent(1)+"$valY: "+$valY);          // checking guide input
+    if($debug) print ("\n"+amIndent(1)+"$valZ: "+$valZ);          // checking guide input
+    */
+
+    if($debug) print ("\n"+amIndent(1)+"$guide: "+$guide);          // checking guide input
+
+
+    // Checking Twistness
+    int $twist;
+    float $valX = `getAttr $xAttr`;
+    if($debug) print ("\n"+amIndent(1)+"$valX: "+$valX);
+    if( ($valX>=$positiveMax) || ($valX<=$negativeMin) ){
+        if($debug)      print ("\n"+$xAttr+" is twisted!");
+        $twist = 1;
+    }
+    else{
+        if($debug)      print ("\n"+$xAttr+" is not twisted!");
+        $twist = 0;
+        if($debug)      confirmDialog -m ($xAttr+" is not twisted anymore") -button "OK";
+    }
+
+
+    // Checking Flatness
+    int $flat;
+    float $valZ = `getAttr $zAttr`;
+    if($debug) print ("\n"+amIndent(1)+"$valZ: "+$valZ);
+    if( ($valZ>$negativeMax) && ($valZ<$positiveMin) ){
+        if($debug) print ("\n"+$zAttr+" is flat!");
+        $flat = 1;
+    }
+    else{
+        if($debug) print ("\n"+$zAttr+" is not flat!");
+        $flat = 0;
+        if($debug) confirmDialog -m ($zAttr+" is not flat anymore") -button "OK";
+    }
+
+
+    if(($twist)||($flat))
+    {
+        amLambertIncandescent("warning", $guide, <<1,0,0>> );                   // Applying red shader to the guide
+        setColor($guide, "red");                                                // Applying red display color to the guide's shape
+        refresh;
+        if($flat)           confirmDialog -t "Flat Warning"     -icn "warning" -m ($zAttr+" appears to be flat!\n\nYou need to Increase Offset value to resolve this problem") -button "OK";
+        if($twist)          confirmDialog -t "Twist Warning"    -icn "warning" -m ($xAttr+" appears to be twisted!\n\nYou have Two Options to resolve this problem:\n- Reduce Offset value\n- Move the Up Guide") -button "OK";
+    }
+    else
+    {
+        string $color = `getAttr ($guide+".amColor")`;
+        amLambertIncandescent($color, $guide, colorStringToVector($color) );    // Restoring default color shader to the guide
+        setColor($guide, $color);                                               // Restoring default color on the guide's shape
+    }                            
+
+
+    if($debug) amPrintEnd("\amCheckRots");
+}

@@ -1,0 +1,238 @@
+//            amPublishDeclination.mel
+// librairies
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+
+global proc amPublishDeclination(string $projectPath, string $mainName, string $declination)
+{
+	int $debug = 1;//amDebug();
+	if($debug) amPrintTitle("amPublishDeclination");
+
+
+	if($debug) print(amIndent(1)+"$projectPath ("+$projectPath+")\n");
+	if($debug) print(amIndent(1)+"$mainName ("+$mainName+")\n");
+	if($debug) print(amIndent(1)+"$declination ("+$declination+")\n\n");
+
+
+	string $department  = "setup";
+
+	// Check file name
+	string $path = ($projectPath+"/");
+	string $fileName = ($declination+"_"+$department+".ma");
+
+	string $filePath = ($path+$fileName);
+
+	if(`filetest -e $filePath` == 0)
+	{
+		string $message = ("File:\n"+$filePath+"\ndoesn't exist and may not be reversioned.\n\nDo you want to force its creation?");
+		print(amIndent(2)+$message+"...");
+
+		$userChoice = `confirmDialog -title "Warning" -message ($message)
+			-icn "warning"
+			-button "Yes"
+			-button "No"
+			-defaultButton "No"
+			-cancelButton "No"
+			-dismissString "No"`;
+
+		if($userChoice=="No")
+		{
+			print("$userChoice"+$userChoice+"\n\n");
+			error("Declination aborted by user");
+		}
+	}
+
+
+	if($debug) print(amIndent(1)+"$department ("+$department+")\n\n");
+
+	int $usePublishSet = 1;
+	if($debug) print(amIndent(1)+"$usePublishSet ("+$usePublishSet+")\n");
+	if($usePublishSet)
+	{
+		string $publishSet = ($declination+"_publish_set");                                                 // determine publishSet's name
+		if($debug) print(amIndent(2)+"Looking for $publishSet ("+$publishSet+")...\n");
+
+		if(`objExists $publishSet` == 0) error("$publishSet ("+$publishSet+") doesn't exist");              // if publishSet doesn't exist
+		string $objectsToDelete[] = `sets -q -no  $publishSet`;                                         // get content of $publishSet
+		if($debug) amPrint(3, ("$objectsToDelete"), $objectsToDelete);        // print it
+
+		if($debug) print(amIndent(3)+"Deleting $objectsToDelete...\n\n");
+		delete $publishSet $objectsToDelete;
+	}
+
+
+	int $useRenameSet = 1;
+	if($debug) print(amIndent(1)+"$useRenameSet ("+$useRenameSet+")\n");
+	if($useRenameSet)
+	{
+		string $renameSet = ($mainName+"_rename_set");
+		if($debug) print(amIndent(1)+"Looking for $renameSet ("+$renameSet+")...\n");
+		if(`objExists $renameSet` == 0)
+		{
+			$userChoice = `confirmDialog -title "Warning" -message ("$renameSet ("+$renameSet+") doesn't exist. Do you want to continue?")
+			-icn "warning"
+			-button "Yes"
+			-button "No"
+			-defaultButton "No"
+			-cancelButton "No"
+			-dismissString "No"`;
+
+			if($userChoice=="No")
+			{
+				print("$renameSet ("+$renameSet+") doesn't exist\n\n");
+				error("Declination aborted by user");
+			}
+		}
+
+
+		if(`objExists $renameSet`)
+		{
+			string $objectsToRename[] = `sets -q -no $renameSet`;                                   // get content of $renameSet
+			if($debug) amPrint(2, "$objectsToRename", $objectsToRename );
+			for($objectToRename in $objectsToRename)
+			{
+				string $newName = amNameReplace($objectToRename, {$mainName}, {$declination});
+				if($debug) print(amIndent(3)+"$newName ("+$newName+")\n");
+
+				if($newName == $objectToRename)
+				{
+					if( amConfirm("$newName ("+$newName+") is the same as $objectToRename ("+$objectToRename+"). Do you want to continue?") == 0 ) error("$newName ("+$newName+") is the same as $objectToRename ("+$objectToRename+"). Aborted by user.");
+				}
+
+				if($debug) print(amIndent(3)+"Renaming $objectToRename ("+$objectToRename+") as $newName ("+$newName+")...\n");
+				string $renamedObject = `rename $objectToRename $newName`;
+				if($debug) print(amIndent(3)+"$renamedObject ("+$renamedObject+")\n\n");
+			}
+		}
+	}
+
+	/////////////////////////////////////////////////////////////////////////////////////// update $mshGrp vrayAttr's value
+	string $mshGrpAttr = ( (mshGrp())+"."+(vrayAttr()) );
+	if(`objExists $mshGrpAttr`)		setAttr -type "string" $mshGrpAttr ($declination+"=sel;name="+$declination);
+	else
+	{
+		$userChoice = `confirmDialog -title "Warning" -message ("$mshGrpAttr ("+$mshGrpAttr+") doesn't exist. Do you want to continue?")
+		-icn "warning"
+		-button "Yes"
+		-button "No"
+		-defaultButton "No"
+		-cancelButton "No"
+		-dismissString "No"`;
+
+		if($userChoice=="No")
+		{
+			print("$mshGrpAttr ("+$mshGrpAttr+") doesn't exist\n\n");
+			error("Declination aborted by user");
+		}
+	}
+
+	/////////////////////////////////////////////////////////////////////////////////////// activate blendshape
+	print (amIndent(1)+"Looking for specific declination blendshape...\n");
+	string $bs_declination_name = $declination;
+	if($declination == "CapitaineZoof") $bs_declination_name = "Zoof";
+	else if($declination == "LiloofDoll") $bs_declination_name = "Liloof";
+	string $declinationVariations[] = { $bs_declination_name, (tolower($bs_declination_name)), (capitalizeString($bs_declination_name)) };
+	string $pureDecliationVariations[] = stringArrayRemoveDuplicates($declinationVariations);
+	for($declinationVariation in $pureDecliationVariations)
+	{
+		print (amIndent(2)+"Looking for blendshape with $declinationVariation ("+$declinationVariation+")...\n");
+		string $pattern = ("*:*."+$declinationVariation+"_shape_msh");
+		print (amIndent(2)+"Using pattern: ("+$pattern+")...\n");
+		string $blendshapes[] = `ls -sn $pattern`;
+		if(`size $blendshapes`)
+		{
+			for($blendshape in $blendshapes)
+			{
+				if(amConfirm("A blendshape with declination name has been found ("+$blendshape+"). Do you want to activate it?"))
+				{
+					print (amIndent(4)+"Setting $blendshape ("+$blendshape+") weight to 1...\n");
+					setAttr $blendshape 1;
+				}
+			}
+		}
+		else
+		{
+			if($debug) print (amIndent(3)+"No blednshape were found from pattern: ("+$pattern+")...\n");
+		}
+	}
+
+	/////////////////////////////////////////////////////////////////////////////////////// Update Size
+	string $positionAnim = "c_position_anim";
+	string $sizeAttr = ($positionAnim+".size");
+	string $globalScaleDivideRatioAttr = ($positionAnim+".globalScaleDivideRatio");
+	if(`objExists $sizeAttr`)
+	{
+		string $declinationLineupPattern = ("lineupSize"+$declination);
+		print (amIndent(1)+"Looking for lineupSizeAttribute ("+$declinationLineupPattern+")...\n");
+		string $declinationLineupSizeAttrs[] = `ls -sn ($positionAnim+"."+$declinationLineupPattern)`;
+		if(`size $declinationLineupSizeAttrs`)
+		{
+			for($declinationLineupSizeAttr in $declinationLineupSizeAttrs)
+			{
+				print (amIndent(3)+"Updating $sizeAttr ("+$sizeAttr+") from $declinationLineupSizeAttr ("+$declinationLineupSizeAttr+")...\n");
+				float $declinationLineupSize = `getAttr $declinationLineupSizeAttr`;
+				float $globalScaleDivideRatio = 1;
+				if(objExists($globalScaleDivideRatioAttr)) $globalScaleDivideRatio = `getAttr $globalScaleDivideRatioAttr`;
+				float $sizeValue = ($declinationLineupSize * (1 / $globalScaleDivideRatio));
+				print (amIndent(3)+"Applying value ("+$sizeValue+")...\n");
+				setAttr -lock 1 $sizeAttr $sizeValue;
+			}
+		}
+	}
+
+	/////////////////////////////////////////////////////////////////////////////////////// rename ($mainName+"_BKSN")
+	string $bksnSet = ($mainName+"_BKSN");
+	if(`objExists $bksnSet`)    rename $bksnSet ($declination+"_BKSN");
+	else
+	{
+		$userChoice = `confirmDialog -title "Warning" -message ("$bksnSet ("+$bksnSet+") doesn't exist. Do you want to continue?")
+		-icn "warning"
+		-button "Yes"
+		-button "No"
+		-defaultButton "No"
+		-cancelButton "No"
+		-dismissString "No"`;
+
+		if($userChoice=="No")
+		{
+			print("$bksnSet ("+$bksnSet+") doesn't exist\n\n");
+			error("Declination aborted by user");
+		}
+	}
+
+	//////////////// Exceptions TMP TFOU HOOFS ////////////////
+	string $project = "";
+	if($project == "TFOU")
+	{
+		if(`objExists("facial:l_brows_all_clstr_anim.scalemano")`) setAttr "facial:l_brows_all_clstr_anim.scalemano" 0;
+		if(`objExists("facial:r_brows_all_clstr_anim.scalemano")`) setAttr "facial:r_brows_all_clstr_anim.scalemano" 0;
+		if(`objExists("facial:c_teeth_dn_anim.bigz")`) setAttr "facial:c_teeth_dn_anim.bigz" 0;
+		if(`objExists("c_position_anim.globalScale")`) setAttr "c_position_anim.globalScale" 1;
+		if($declination == "Zoof" || $declination == "Liloof" || $declination == "CapitaineZoof" || $declination == "LiloofDoll")
+		{
+			setAttr "c_position_anim.globalScale" 1.08;
+
+			if($declination == "Zoof" || $declination == "CapitaineZoof")
+			{
+				setAttr "facial:l_brows_all_clstr_anim.scalemano" 0.3;
+				setAttr "facial:r_brows_all_clstr_anim.scalemano" 0.3;
+			}
+		}
+		else if($declination == "Maxoof") setAttr "facial:c_teeth_dn_anim.bigz" 1;
+
+		python("import reset_attribut_addApply; resetAttributes = reset_attribut_addApply.reset_attribut_addApply(); controllers = maya.cmds.ls('c_position_anim', 'facial:?_brows_all_clstr_anim', 'facial:c_teeth_dn_anim', sn=True); resetAttributes.add_resetAttribut(listObj=controllers)");
+	}
+	//-------------- Exceptions TMP TFOU HOOFS //--------------
+
+	if($debug) print(amIndent(1)+"Renaming file as: \""+$filePath+"\"...\n");
+	file -rename $filePath;
+
+	if( amConfirm("Scene has been renamed. Do you want to save it now?") )
+	{
+		if($debug) print(amIndent(1)+"Saving file...\n");
+		file -save -type "mayaAscii";
+	}
+	else	error("Scene has not been saved yet.");
+
+	if($debug) amPrintEnd("amPublishDeclination");
+}

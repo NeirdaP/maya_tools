@@ -1,0 +1,95 @@
+
+// Source external scripts
+// librairies
+amSrc(amPath()+"librairies/amAttr_lib.mel"); 
+amSrc(amPath()+"librairies/amUi_lib.mel"); 
+amSrc(amPath()+"librairies/amDeformers_lib.mel"); 
+// Scripts
+amSrc(amPath()+"amReorderDeformersOnObject.mel"); 
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+global proc int getDeformerTypesNumber()
+{
+    string $deformerTypes[] = stringToStringArray(amDeformersChoiceList(), ":");
+    return `size $deformerTypes`; 
+}
+
+global proc string deformerNullName()
+{
+    return "amDeformers_tmp_null";
+}
+
+
+global proc deleteDeformerNull()
+{
+    string $deformerNull = deformerNullName();              // get deformerNull name convention
+    if(`objExists $deformerNull`) delete $deformerNull;     // delete deformerNull if deformerNull already exists                                              
+}
+
+global proc string createDeformerNull()
+{
+    string $selection[] =  `ls -sl`;                                    // get selection
+    string $deformerNull = deformerNullName();                          // get deformerNull name convention
+
+    deleteDeformerNull();                                               // delete already existing deformerNull
+    
+    $deformerNull = `group -em -n $deformerNull`;                       // create a new deformerNull
+    for($i=0;$i<getDeformerTypesNumber();$i++)
+    {
+        string $deformerTypesAttr = addAtEnum($deformerNull, ("deformerTypes"+$i), "", amDeformersChoiceList(), "");              // add an enum attribute to size frame to set joints display mode (normal, template, reference or none)    setAttr  ($slave+".overrideEnabled") 1;                                                                   // enable override on baseGrp to overrid joint's display
+    }
+
+    select -r $selection;
+    return $deformerNull;
+}
+
+global proc string[] queryDeformerNullAttrs()
+{
+    string $userAttrs[] = readUserAttrs(deformerNullName());
+    string $states[];
+    for($userAttr in $userAttrs)
+    {
+        string $attribute = (deformerNullName()+"."+$userAttr);
+        $states[`size $states`] = `getAttr -as  $attribute`;
+    }
+    return $states;
+}
+
+
+// Window Definition
+string $function    =   "amDeformers";
+string $windowName  =   ($function+"_"+ui());
+
+string $borderStyle   =   borderStyle();
+
+
+// Variables
+string $selectedDeformer, $deformerNull = createDeformerNull();
+
+// Delete previous instances of the window
+global string $gAmDeformers_UI;
+if(`window -exists $gAmDeformers_UI`) deleteUI $gAmDeformers_UI;
+
+// Window
+$gAmDeformers_UI = `window -rtf 1 -s 0 -menuBar 1  -mnb 0 -mxb 0 $windowName`; 
+    columnLayout -adj 1;
+        button -label "Close" -command ("deleteUI -window " + $gAmDeformers_UI);
+        rowColumnLayout -nc 2;
+            for($i=0;$i<getDeformerTypesNumber(); $i++)
+            {
+                string $attribute = ($deformerNull+".deformerTypes"+$i);
+                attrEnumOptionMenu -l "" -attribute $attribute;
+                string $shapeField = `textFieldGrp -text $selectedDeformer -ed 0`;
+            }
+        setParent ..;
+        button -l "Reorder selected objects deformers" -bgc 0 1 0 -c ("amSrc(amPath()+\"librairies/amDeformers_lib.mel\"); amReorderDeformersOnObjects(`ls -sl`, queryDeformerNullAttrs());");
+    setParent ..;    
+showWindow $gAmDeformers_UI;
+
+resizeCmd($gAmDeformers_UI);
+
+print ("\nCreated window: "+$gAmDeformers_UI);

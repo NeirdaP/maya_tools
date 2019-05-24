@@ -1,0 +1,31 @@
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+
+
+global proc amReorientTemplateJoints(string $items[])
+{
+	int $debug = 1;
+	if($debug) print $items;
+
+	if(`size $items` < 2) error("Please select at least 2 items to reorient.");
+	if(`size $items` > 3) warning("More than 3 items were selected.");
+
+	// duplicate each item
+	string $duplicates[];
+	for($item in $items)
+	{
+		string $tmp_duplicates[] = `duplicate -po $item`;
+		$duplicates[`size $duplicates`] = $tmp_duplicates[0];
+	}
+
+	// reorient items
+	amReorient($duplicates);
+
+	for($axis in amMajAxes())
+	{
+		float $value = `getAttr ($duplicates[1] + ".jointOrient" + $axis)`;
+		print("Applying value" + $value + " to " + $items[1] + ".jointOrient" + $axis +"...\n");
+		setAttr ($items[1] + ".jointOrient" + $axis) $value;
+	}
+
+	//delete $duplicates;
+}

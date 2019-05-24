@@ -1,0 +1,242 @@
+import maya.cmds
+import logging
+from supa.tools.lib.py_tools.rigging import create_placed_item, switch
+from supa.tools.lib.py_tools.maya import name, attributes
+
+reload(create_placed_item)
+reload(switch)
+reload(name)
+reload(attributes)
+
+LOGGER = logging.getLogger('|')
+LOGGER.setLevel(logging.INFO)
+
+SPACE = '   '
+
+
+def create_joint_chain_from_curve(n, curve, up_object='', joints_parent=''):
+    '''
+    Creates an ik joint chain from selected curve with n joints
+    '''
+    logger = logging.getLogger('create_joint_chain_from_curve')
+    logger.setLevel(logging.DEBUG)
+
+    if n < 1:
+        LOGGER.error("Please provide a positive amount")
+        return False
+
+    maya.cmds.undoInfo(openChunk=True)
+
+    # Print Curve Name
+    logger.debug('curve: {}'.format(curve))
+
+    # Get Base Name
+    base_name = name.get_base_name(curve)
+    logger.debug('base_name: {}'.format(base_name))
+
+    # Get Curve Length
+    curve_length = maya.cmds.arclen(curve)
+    logger.debug('curve_length: {}'.format(curve_length))
+
+    # Get Segment Length
+    segment_length = curve_length / n
+
+    # Select joints_parent if any was provided, or clear selection
+    if joints_parent:
+        maya.cmds.select(joints_parent, r=True)
+    else:
+        maya.cmds.select(cl=True)
+
+    # Create joint chain
+    jnts = []
+    for i in range(n):
+        jnt_name = '_'.join((base_name, str(i + 1), 'jnt'))
+        ik_jnt = maya.cmds.joint(
+            p=(i * segment_length, 0, 0),
+            radius=segment_length, name=jnt_name)
+        maya.cmds.setAttr('{}.displayLocalAxis'.format(ik_jnt), True)
+        for axis in ('x', 'y', 'z'):
+            maya.cmds.setAttr('{}.jo{}'.format(ik_jnt, axis), k=True)
+        jnts.append(ik_jnt)
+
+    maya.cmds.undoInfo(closeChunk=True)
+
+    return jnts
+
+
+def create_smart_ik_system(
+        joints=[], pattern=None, up_object=None, alt_up_object=None,
+        add_straight_chain=True, switch_duplicate=True,
+        base_name='default_name#'):
+    logger = logging.getLogger('create_smart_ik_system')
+    logger.setLevel(logging.DEBUG)
+
+    smart_ik_joints = []
+    if not joints and not pattern:
+        raise RuntimeError(
+            'Unable to run this script without any joints list or pattern.')
+    elif pattern and not joints:
+        joints = maya.cmds.ls(pattern, sn=True)
+
+    if not joints:
+        raise RuntimeError('Unable to find joints.')
+
+    smart_ik_system_grp = maya.cmds.group(
+        empty=True, name='{}_smart_ik_system_grp'.format(base_name))
+    smart_ik_grp = maya.cmds.group(
+        empty=True, name='{}_smart_ik_jnt_grp'.format(base_name))
+    maya.cmds.parent(smart_ik_grp, smart_ik_system_grp)
+    straight_jnt_grp = ''
+    skin_grp = ''
+    if add_straight_chain:
+        straight_duplicates = []
+        skin_duplicates = []
+        straight_jnt_grp = maya.cmds.group(
+            empty=True, name='{}_straight_jnt_grp'.format(base_name))
+        skin_grp = maya.cmds.group(
+            empty=True, name='{}_skin_grp'.format(base_name))
+        maya.cmds.parent(straight_jnt_grp, skin_grp, smart_ik_system_grp)
+
+    logger.debug('joints ({}):'.format(len(joints)))
+
+    for i, jnt in enumerate(joints):
+        logger.debug('{}- {}'.format(SPACE, jnt))
+        n = i + 1
+        jnt_duplicate = maya.cmds.duplicate(
+            jnt, po=True, n='{}_{}_smart_jnt'.format(base_name, n))[0]
+
+        maya.cmds.parent(jnt_duplicate, smart_ik_grp)
+        logger.debug('{}duplicate: {}'.format(SPACE * 2, jnt_duplicate))
+
+        maya.cmds.pointConstraint(jnt, jnt_duplicate)
+        if i:
+            maya.cmds.aimConstraint(
+                jnt_duplicate, smart_ik_joints[-1],
+                worldUpType='object',
+                worldUpObject=up_object)
+        smart_ik_joints.append(jnt_duplicate)
+
+        if straight_jnt_grp:
+            # Straight jnt
+            straight_duplicate = maya.cmds.duplicate(
+                jnt, po=True, n='{}_{}_straight_jnt'.format(base_name, n))[0]
+            if i < 1:
+                maya.cmds.parent(straight_duplicate, straight_jnt_grp)
+            else:
+                maya.cmds.parent(straight_duplicate, straight_duplicates[-1])
+
+            logger.debug(
+                '{}straight_duplicate: {}'
+                .format(SPACE * 2, straight_duplicate))
+            straight_duplicates.append(straight_duplicate)
+
+            # Skin jnt
+            skin_duplicate = maya.cmds.duplicate(
+                jnt, po=True, n='{}_{}_skin'.format(base_name, n))[0]
+            if i < 1:
+                maya.cmds.parent(skin_duplicate, skin_grp)
+            else:
+                maya.cmds.parent(skin_duplicate, skin_duplicates[-1])
+
+            logger.debug(
+                '{}skin_duplicate: {}'.format(SPACE * 2, skin_duplicate))
+            skin_duplicates.append(skin_duplicate)
+    maya.cmds.orientConstraint(smart_ik_joints[-2], smart_ik_joints[-1])
+
+    if straight_duplicates:
+        for i, jnt in enumerate(straight_duplicates):
+            if i:
+                logger.debug(
+                    'Setting joint orient to 0, 0, 0 on {}...'.format(jnt))
+                maya.cmds.setAttr('{}.jo'.format(jnt), 0, 0, 0)
+
+        if switch_duplicate:
+            logger.debug('switch_duplicate is {}...'.format(switch_duplicate))
+            switch_attr = attributes.add_attr(
+                smart_ik_system_grp, 'double', 'straight', min_value=0,
+                max_value=1.0)
+            for smart, straight, skin in \
+                    zip(smart_ik_joints, straight_duplicates, skin_duplicates):
+                maya.cmds.select(cl=True)
+                parent_constraint = maya.cmds.parentConstraint(
+                    straight, smart, skin)[0]
+                weights = maya.cmds.parentConstraint(
+                    parent_constraint, query=True, wal=True)
+                weight0_attr = '.'.join((parent_constraint, weights[0]))
+                weight1_attr = '.'.join((parent_constraint, weights[1]))
+                attributes.reverse_attributes(weight0_attr, weight1_attr)
+                logger.debug(
+                    'Connecting {} -> {}...'.format(switch_attr, weight0_attr))
+                maya.cmds.connectAttr(switch_attr, weight0_attr)
+
+    return smart_ik_system_grp
+
+
+def create_ik_chain_from_curve(n, curve, up_object='', smart=True):
+    maya.cmds.undoInfo(openChunk=True)
+
+    logger = logging.getLogger('create_ik_chain_from_curve')
+    logger.setLevel(logging.DEBUG)
+
+    curve_shapes = maya.cmds.listRelatives(curve, shapes=True)
+    shapes_amount = len(curve_shapes)
+    if shapes_amount > 1:
+        raise RuntimeError(
+            'Curve has too much shapes ({})'.format(shapes_amount))
+    curve_shape = curve_shapes[0]
+
+    base_name = name.get_base_name(curve)
+    logger.debug('base_name: {}'.format(base_name))
+
+    # Create Group
+    ik_system_grp = maya.cmds.group(
+        empty=True, name='{}_ik_system_grp'.format(base_name))
+
+    # Create Group
+    base_ik_system_grp = maya.cmds.group(
+        empty=True, name='{}_base_ik_system_grp'.format(base_name))
+    maya.cmds.parent(base_ik_system_grp, ik_system_grp)
+
+    # if curve is periodic
+    if maya.cmds.getAttr('{}.form'.format(curve_shape)) and not up_object:
+        cvs = maya.cmds.ls('{}.cv[*]'.format(curve), sn=True, fl=True)
+        up_object = create_placed_item.create_placed_item(
+            cvs, name='{}_up_loc'.format(base_name))
+    maya.cmds.parent(up_object, ik_system_grp)
+
+    ik_jnts = create_joint_chain_from_curve(
+        n=n, curve=curve, up_object=up_object,
+        joints_parent=base_ik_system_grp)
+    logger.debug('ik_jnts: {}'.format(ik_jnts))
+
+    ik_handle = maya.cmds.ikHandle(
+        sj=ik_jnts[0], ee=ik_jnts[-1], sol='ikSplineSolver', createCurve=False,
+        curve=curve, name='{}_ikHandle'.format(base_name))[0]
+    maya.cmds.parent(ik_handle, ik_system_grp)
+
+    maya.cmds.makeIdentity(ik_jnts, apply=True)
+
+    if smart:
+        # Add smart joints
+        smart_ik_system_grp = create_smart_ik_system(
+            joints=ik_jnts, up_object=up_object, base_name=base_name)
+        maya.cmds.parent(smart_ik_system_grp, ik_system_grp)
+        maya.cmds.setAttr('{}.v'.format(base_ik_system_grp), 0)
+
+    print 'Done'
+    maya.cmds.undoInfo(closeChunk=True)
+
+
+def connect_scales(pattern):
+    joints = maya.cmds.ls(pattern, sn=True)
+
+    print 'joints ({}):'.format(len(joints))
+    for jnt in joints:
+        maya.cmds.connectAttr(
+            'stretch_ratio_divide_md.outputX', '{}.scaleX'.format(jnt))
+
+
+def update_up(pattern, new_up):
+    constraints = maya.cmds.ls(pattern, sn=True)
+    for constraint in constraints:
+        maya.cmds.aimConstraint(constraint, e=True, worldUpObject=new_up)

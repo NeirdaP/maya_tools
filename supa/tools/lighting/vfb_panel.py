@@ -26,11 +26,15 @@ class VFBPanel(RunMELTool):
         return 214, 200, 158
 
     def get_mel_commands(self):
-        import os
         return "vray showVFB;" \
                "vray vfbControl -historytemppath \"%s\";" \
                "vray vfbControl -history 1;" \
                % self.compute_export_path().replace("\\", '/')
+
+    def run(self, session, environment, context_oid):
+        import maya.cmds as cmds
+        cmds.loadPlugin('vrayformaya.mll')
+        super(VFBPanel, self).run(session, environment, context_oid)
 
 
 VFBPanel(get_toolbox_for(__file__))

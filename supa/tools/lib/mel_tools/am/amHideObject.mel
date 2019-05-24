@@ -1,0 +1,28 @@
+amSrc(amPath()+"librairies/amName_lib.mel");
+
+
+// function that creates an "amRigHide_set" (if not already existing) and includes given object to it
+global proc string amHideObjects(string $objects[]){
+	int $debug = amDebug();
+	if($debug) amPrintTitle("amHideObjects");
+
+	if($debug) amPrint(1, "$objects", $objects);
+
+	string $rigHideSet;
+	if(`size $objects` == 0 ) error("Empty objects list");
+	else
+	{
+		$rigHideSet = amRigHideSet();
+		if(`objExists $rigHideSet`) sets -e -add $rigHideSet $objects;
+		else                        $rigHideSet = `sets -n $rigHideSet $objects`;
+	}
+	if($debug) print(amIndent(1)+"$rigHideSet: ("+$rigHideSet+")");
+
+	if($debug) amPrintEnd("amHideObjects");
+
+	return $rigHideSet;
+}
+
+global proc string amHideObject(string $object){
+	return amHideObjects( {$object} );
+}

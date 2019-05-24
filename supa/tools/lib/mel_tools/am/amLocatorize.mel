@@ -1,0 +1,44 @@
+// Librairies
+amSrc(amPath()+"librairies/amMath_lib.mel");  // using  dist() function
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"librairies/amShapes_lib.mel");
+
+
+global proc string[] amLocatorize()
+{
+    string $vtx[] = `ls -fl -os`;
+    if(`size $vtx` == 0) error("You must select some vertices first");
+
+    string $locators[];
+    for($i=0; $i<`size $vtx`; $i++)
+    {
+        string $parts[] = stringToStringArray($vtx[$i], ".");
+        string $baseName = $parts[0];
+        vector $position = `xform -q -ws -t $vtx[$i]`;
+        
+        string $newLoc[] = `spaceLocator -p 0 0 0 -n ($baseName+"_loc#")`;
+        $locators[$i] = $newLoc[0];
+
+        setAttr ($locators[$i]+".t") ($position.x) ($position.y) ($position.z);
+        
+        // dist calculation
+        float $dist;
+        if($i>0)
+        {
+            vector $lastPos = `xform -q -ws -t $vtx[($i-1)]`;
+            $dist = dist($position, $lastPos)/2;
+        }
+        else
+        {
+            vector $nextPos = `xform -q -ws -t $vtx[($i+1)]`;
+            $dist = dist($position, $nextPos)/2;
+        }
+        string $shapes[] = amGetShapes($locators[$i]);
+        for($shape in $shapes)
+        {
+            setAttr ($shape+".localScale") $dist $dist $dist;
+        }
+    }
+    
+    return $locators;
+}

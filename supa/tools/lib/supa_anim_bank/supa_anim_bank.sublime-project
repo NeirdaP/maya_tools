@@ -1,0 +1,39 @@
+{
+	"build_systems":
+	[
+		{
+			"file_regex": "^[ ]*File \"(...*?)\", line ([0-9]*)",
+			"name": "Anaconda Python Builder",
+			"selector": "source.python",
+			"shell_cmd": "\"python\" -u \"$file\""
+		}
+	],
+	"folders":
+	[
+		{
+			"path": "E:\\system\\profiles\\simonreynaud.SUPAMONKS\\_scripts\\suparig"
+		}
+	],
+	"settings":
+	{
+		"anaconda_linting": true,
+		"anaconda_linting_behaviour": "always",
+		"extra_paths":
+		[
+			"D:\\Autodesk\\Maya2015\\Python\\Lib\\site-packages",
+			"E:\\system\\profiles\\simonreynaud.SUPAMONKS\\_scripts\\suparig",
+			"D:\\Autodesk\\Maya2015\\devkit\\other\\pymel\\extras\\completion\\py"
+		],
+		"pep257": false,
+		"python_interpreter": "D:\\Autodesk\\Maya2015\\bin\\mayapy.exe",
+		"rulers":
+		[
+			80
+		],
+		"swallow_startup_errors": true,
+		"test_command": "python -m unittest discover",
+		"trim_trailing_white_space_on_save": true,
+		"use_pylint": false,
+		"validate_imports": true
+	}
+}

@@ -1,0 +1,32 @@
+global proc string amMode(){
+	return "local";
+}
+
+global proc string amPath(){
+	int $debug = 0;
+	string $modePath;
+
+	//print ("########################################################  "+amMode()+" Mode  ########################################################\n");
+
+	if  	( (amMode()) == "local") 	$modePath = "E:/system/profiles/simonreynaud.SUPAMONKS/_scripts/suparig/supa_mel/";
+	else if ( (amMode()) == "network") 	$modePath = "T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/SETUP/";
+	else if ( (amMode()) == "home") 	$modePath = "C:/Users/user/Documents/maya/scripts/";
+	string $amFolder = "am/";
+	string $amPath = ($modePath+$amFolder);
+
+	if($debug) print("$amPath: "+$amPath+"\n");
+	return $amPath;
+}
+
+global proc amSrc(string $scriptFile){
+	int $debug = 0;
+	if($debug) print("Checking file path:    "+$scriptFile+"\n");
+	if(`filetest -e $scriptFile`)
+	{
+		if($debug) print("exists\n");
+		string $sourceCommand = ("source \""+$scriptFile+"\"");
+    	if($debug) 	evalEcho 	$sourceCommand ;
+    	else 		eval 		$sourceCommand ;
+	}
+	else 							error("\""+$scriptFile+"\" doesn't exist");
+}

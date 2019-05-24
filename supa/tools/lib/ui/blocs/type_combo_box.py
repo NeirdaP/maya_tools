@@ -1,0 +1,72 @@
+from qtpy import QtWidgets, QtGui
+from supa.tools.lib.py_tools.maya import shapes
+from supa.tools.lib.py_tools.rigging import create, shapes_lib_manager
+from supa.tools.lib.py_tools.ui.tools import ui_tools
+
+reload(create)
+reload(shapes_lib_manager)
+reload(shapes)
+reload(ui_tools)
+
+
+class TypeComboBox(QtWidgets.QComboBox):
+    @staticmethod
+    def get_icon(_type):
+        pixmap = QtGui.QPixmap(ui_tools.get_maya_icon(_type))
+        return QtGui.QIcon(pixmap)
+
+    def __init__(self, parent=None):
+        super(TypeComboBox, self).__init__()
+        self.types = []
+
+    def fill(self):
+        for _type in self.types:
+            self.addItem(self.get_icon(_type), _type)
+
+    def get(self):
+        value = self.types[self.currentIndex()]
+        if value == 'none':
+            return None
+        else:
+            return value
+
+
+class TransformTypeComboBox(TypeComboBox):
+    '''
+        Transform Type
+    '''
+    def __init__(self, parent=None):
+        super(TransformTypeComboBox, self).__init__()
+        self.types = list(create.TRANSFORM_TYPES)
+        self.types.insert(0, 'none')
+        self.fill()
+
+
+class ShapeTypeComboBox(TypeComboBox):
+    '''
+        Shape Type
+    '''
+    def __init__(self, parent=None):
+        super(ShapeTypeComboBox, self).__init__()
+        self.types = list(shapes.SHAPE_TYPES)
+        self.types.insert(0, 'none')
+        self.fill()
+
+
+class ShapePresetComboBox(TypeComboBox):
+    '''
+        Shape Preset
+    '''
+    @staticmethod
+    def get_icon(_type):
+        pixmap = QtGui.QPixmap(ui_tools.get_shape_icon(_type))
+        return QtGui.QIcon(pixmap)
+
+    def __init__(self, parent=None):
+        super(ShapePresetComboBox, self).__init__()
+        self.types = shapes_lib_manager.get_shapes_lib()
+        self.fill()
+
+    def get(self):
+        print self.types
+        return self.types.get(self.currentText())

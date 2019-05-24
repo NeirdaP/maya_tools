@@ -1,34 +1,29 @@
-import maya.cmds as cmds
 import os
 import os.path
-import maya.mel as mel
-import subprocess
 
 '''
 V05 : Add Tag List
-
 '''
 
 
+class PATH(object):
+    LIB = 'L:/SHADERSBANK/VRAY/supaVrayBankShaders/'
+    NONE_IMG = LIB+'thumb-None.jpg'
 
-pathLib = 'L:/SHADERSBANK/VRAY/supaVrayBankShaders/'
-imgNone = pathLib+'thumb-None.jpg'
 
 def vrayShadersBank_V05():
-    print "vrayShadersBank_V05"
-    
-    
-    version='vrayShadersBank_V05'
+    import maya.cmds as cmds
+
+    version = 'vrayShadersBank_V05'
 
     # kill the script windows if it exist
     if cmds.window(version , q=True , exists=True):
         cmds.deleteUI(version, window=True)
 
     # Create Windows
-    #---------------
-    #---------------
-    
-    win = cmds.window(version ,titleBarMenu=True , menuBar=True , title=version , rtf=True)
+    # --------------
+
+    win = cmds.window(version,titleBarMenu=True , menuBar=True , title=version , rtf=True)
 
     cmds.paneLayout( configuration='vertical3' )
     
@@ -104,7 +99,7 @@ def vrayShadersBank_V05():
     #cmds.menuItem(l='view Image', c='viewImage()')
     
     global variations_iconTextButton
-    variations_iconTextButton=cmds.iconTextButton( style='iconOnly', image1=imgNone,dcc='viewImage()')
+    variations_iconTextButton=cmds.iconTextButton( style='iconOnly', image1=PATH.NONE_IMG,dcc='viewImage()')
     cmds.popupMenu()
     cmds.menuItem(l='view Image', c='viewImage()')
     
@@ -119,19 +114,22 @@ def vrayShadersBank_V05():
     listCategories()
     
     #cmds.iconTextButton( style='iconOnly', image1='spotlight.png', label='spotlight' )
-    
+
+
 def listCategories():
+    import maya.cmds as cmds
+
     totalShaders=0
     cmds.textScrollList(listCategories_textScrollList,e=True,ra=True)
-    listFolders = next(os.walk(pathLib))[1]
+    listFolders = next(os.walk(PATH.LIB))[1]
     #listFolders.sort()
     
     listFolders = sorted(listFolders, key=lambda v: v.upper())
     #   folder='fabric'
     for folder in listFolders:
         if not folder.startswith( '_' ):    # filter : If name Script begin by "_" , dont load it
-            if len(os.listdir(pathLib+folder)) > 0:
-                list = next(os.walk(pathLib+folder))[1]
+            if len(os.listdir(PATH.LIB+folder)) > 0:
+                list = next(os.walk(PATH.LIB+folder))[1]
                 cmds.textScrollList(listCategories_textScrollList,e=True,a=folder+' - ('+str(len(list))+')')
                 totalShaders=totalShaders+len(list)
     if len(listFolders)>0:
@@ -140,18 +138,21 @@ def listCategories():
     print totalShaders
     cmds.text(totalShaders_text , e=True , label='total Shaders : ( '+str(totalShaders)+' )')
     listShadersThumbnails()
-    
+
+
 def listShadersThumbnails():
+    import maya.cmds as cmds
+
     cmds.textScrollList(info_textScrollList,e=True,ra=True)
     cmds.textScrollList(variations_textScrollList,e=True,ra=True)
-    cmds.iconTextButton(variations_iconTextButton, e=True, image1=imgNone)
+    cmds.iconTextButton(variations_iconTextButton, e=True, image1=PATH.NONE_IMG)
     
     removeShadersThumbnailsList()
     sep = ' - '
     selCategory = cmds.textScrollList(listCategories_textScrollList,q=True,si=True)
     selCategory[0] = selCategory[0].split(sep, 1)[0]
     
-    listShaders= os.listdir(pathLib+selCategory[0])
+    listShaders= os.listdir(PATH.LIB+selCategory[0])
     listShaders.sort()
     list=[]
     # shader = 'Fabric_09'
@@ -159,7 +160,7 @@ def listShadersThumbnails():
         if not shader.startswith( '_' ):    # filter : If name Script begin by "_" , dont load it
             # get thumbnail
             thumbnails=[]
-            listThumbnails = os.listdir(pathLib+selCategory[0]+'/'+shader)
+            listThumbnails = os.listdir(PATH.LIB+selCategory[0]+'/'+shader)
             
             # file = 'Fabric_01_beige-RGB-1K.jpg'
             for thumbnail in listThumbnails:
@@ -170,14 +171,14 @@ def listShadersThumbnails():
             
             if len(thumbnails) >0:
             #    c='clickImg("kuyuyui")'
-                cmd='selectThumb(\''+pathLib+selCategory[0]+'/'+shader+'/'+'\')'
-                imageThumb = pathLib+selCategory[0]+'/'+shader+'/'+thumbnails[0]
+                cmd='selectThumb(\''+PATH.LIB+selCategory[0]+'/'+shader+'/'+'\')'
+                imageThumb = PATH.LIB+selCategory[0]+'/'+shader+'/'+thumbnails[0]
                 #print "cmd:"
                 #print cmd
                 
             else:
-                cmd='selectThumb(\''+pathLib+selCategory[0]+'/'+shader+'/'+'\')'
-                imageThumb = imgNone
+                cmd='selectThumb(\''+PATH.LIB+selCategory[0]+'/'+shader+'/'+'\')'
+                imageThumb = PATH.NONE_IMG
                 #print "cmd:"
                 #print cmd
             
@@ -188,20 +189,23 @@ def listShadersThumbnails():
             cmds.menuItem(l='Edit \"info\" file',c='editInfoFile()')
             cmds.menuItem(l='Add Thumbnails From Render View',c='addThumbnails(0)')
             cmds.menuItem(l='Add Thumbnails From File',c='addThumbnails(1)')
-        
+
+
 def removeShadersThumbnailsList():
-    print "vrayShadersBank_V05"
+    import maya.cmds as cmds
+
     listThumbs = cmds.rowColumnLayout(shaders_rowColumnLayout, q=True , ca=True)
     if listThumbs is not None:
         for thumb in listThumbs:
             cmds.deleteUI(thumb)
 
 def selectThumb(path):
+    import maya.cmds as cmds
 
     #detect if there is more thumbnails on the Shaders Folder
     cmds.textScrollList(info_textScrollList,e=True,ra=True)
     cmds.textScrollList(variations_textScrollList,e=True,ra=True)
-    cmds.iconTextButton(variations_iconTextButton, e=True, image1=imgNone)
+    cmds.iconTextButton(variations_iconTextButton, e=True, image1=PATH.NONE_IMG)
     
     global path_shader
     path_shader=path
@@ -230,15 +234,19 @@ def selectThumb(path):
     if numbersOfItems>0:
         cmds.textScrollList(variations_textScrollList,e=True,sii=1)
         display_thumbnails_variation()
-        
+
+
 def display_thumbnails_variation():
-    
+    import maya.cmds as cmds
+
     selVariation= cmds.textScrollList(variations_textScrollList,q=True,si=True)
     cmds.iconTextButton(variations_iconTextButton, e=True, image1=path_shader+selVariation[0])
 
+
 def addThumbnails(mode):
-    #   mode = 0 ----> add thumbnails from render view
-    #   mode = 1 ----> add thumbnails from file
+    import maya.cmds as cmds
+    import re
+
     increment = '0001'
     ext=".png"
     if mode == 0:
@@ -272,8 +280,11 @@ def addThumbnails(mode):
     #listShadersThumbnails()
             resizeImage(600,nameImages.replace('thumb-',''))
             resizeImage(300,nameImages)
-    
+
+
 def importShader():
+    import maya.cmds as cmds
+
     mayaFiles=[]
     listFiles= os.listdir(path_shader)
     for file in listFiles:
@@ -290,6 +301,8 @@ def importShader():
     
 
 def editInfoFile():
+    import maya.cmds as cmds
+
     # search for info File. If it not exist, create It.
     
     if not os.path.exists(path_shader+'info.txt'):
@@ -305,7 +318,8 @@ def goToFolder():
     os.system("start "+path_shader)
  
 def selectCategoriesUI():
-    
+    import maya.cmds as cmds
+
     # kill the script windows if it exist
     if cmds.window('selectCategoriesUI' , q=True , exists=True):
         cmds.deleteUI('selectCategoriesUI', window=True)
@@ -330,17 +344,21 @@ def selectCategoriesUI():
     # Resize Windows
     cmds.window(win02 , edit=True  , h=150)
     listCategoriesUI()
-    
+
+
 def listCategoriesUI():
+    import maya.cmds as cmds
+
     cmds.textScrollList(listCategoriesUI_textScrollList,e=True,ra=True)
-    listFolders = next(os.walk(pathLib))[1]
+    listFolders = next(os.walk(PATH.LIB))[1]
     listFolders.sort()
     for folder in listFolders:
         if not folder.startswith( '_' ):    # filter : If name Script begin by "_" , dont load it
             cmds.textScrollList(listCategoriesUI_textScrollList,e=True,a=folder)
                 
 def shaderName():
-    
+    import maya.cmds as cmds
+
     itemSel = cmds.textScrollList(listCategoriesUI_textScrollList,q=True,si=True)
     if len(itemSel)>0:
         
@@ -361,7 +379,7 @@ def shaderName():
             # nameShader="test"
             #openBaseScene()
             
-            pathDir=pathLib+itemSel[0]+'/'+nameShader+'/'
+            pathDir=PATH.LIB+itemSel[0]+'/'+nameShader+'/'
             
             # create Folder
             #--
@@ -381,9 +399,12 @@ def shaderName():
     if cmds.window('selectCategoriesUI' , q=True , exists=True):
         cmds.deleteUI('selectCategoriesUI', window=True)
 
+
 def openBaseScene():
+    import maya.cmds as cmds
+
     mayaFiles=[]
-    listBaseScenes=os.listdir(pathLib+'_WIP/')
+    listBaseScenes=os.listdir(PATH.LIB+'_WIP/')
     for file in listBaseScenes:
         if file.endswith( '.ma' ):    # filter : If name Script begin by "_" , dont load it
                 mayaFiles.append(file)
@@ -394,16 +415,21 @@ def openBaseScene():
     dialogResult = cmds.confirmDialog( title='Confirm', message='You are about to open a the \"'+mayaFiles[-1]+'\" maya scene, Are you sure ?\n ( Save your scene before )', button=['Yes','No'], defaultButton='Yes', cancelButton='No', dismissString='No' )
 
     if dialogResult=='Yes':
-        cmds.file( pathLib+'_WIP/'+mayaFiles[-1] ,f=True, options='v=0;',ignoreVersion=True, type = 'mayaAscii',o=True)
-        
+        cmds.file( PATH.LIB+'_WIP/'+mayaFiles[-1] ,f=True, options='v=0;',ignoreVersion=True, type = 'mayaAscii',o=True)
+
+
 def saveBaseScene(pathDir,nameShader):
-    
+    import maya.cmds as cmds
+
     #create "_WIP" folder
     os.makedirs(pathDir+'_WIP')
     cmds.file( rename=pathDir+'_WIP/'+nameShader+'-0001.ma' )
     cmds.file( save=True, defaultExtensions=False, type='mayaAscii' )
-    
+
+
 def viewImage():
+    import maya.cmds as cmds
+
     selectVariation=cmds.textScrollList(variations_textScrollList,q=True,si=True)
     if os.path.exists(path_shader+selectVariation[0].replace('thumb-','')):
         
@@ -427,9 +453,11 @@ def resizeImage(size,name):
     #fileCommand = ' imconvert.exe -sample '+str(size)+' \"' +name+ '\" \"' + name + '\"\n'
     print fileCommand
     os.system(fileCommand)
-    
+
+
 def exportShader():
-    
+    import maya.cmds as cmds
+
     sceneDirName = cmds.file(sceneName=True , q=True)
     dirName = os.path.dirname(sceneDirName).replace("_WIP", "")
     sceneNameExt = os.path.basename(sceneDirName)
@@ -514,17 +542,16 @@ def exportShader():
         message='Export Complet',
         button=['OK'])
 
-                
-vrayShadersBank_V05()
 
 def getImageSize(file):
+    import maya.cmds as cmds
+
     createFile_tps= cmds.shadingNode('file' , asTexture=True)
-    cmds.setAttr(createFile_tps+'.fileTextureName' ,file, type='string') 
+    cmds.setAttr(createFile_tps+'.fileTextureName' ,file, type='string')
     outSize = cmds.getAttr(createFile_tps+'.outSize')
     cmds.delete(createFile_tps)
     return outSize
-    
-'''
-file = 'E:/TPS/a.png'
-getImageSize(file)
-'''
+
+
+print PATH.LIB
+vrayShadersBank_V05()

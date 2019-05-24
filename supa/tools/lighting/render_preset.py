@@ -46,6 +46,12 @@ class RenderPreset(RunMELTool):
     def icon(self):
         return "render_preset"
 
+    def run(self, session, environment, context_oid):
+        import maya.mel
+
+        super(RenderPreset, self).run(session, environment, context_oid)
+        maya.mel.eval("renderPreset_V04();")
+
 
 RenderPreset(get_toolbox_for(__file__))
 

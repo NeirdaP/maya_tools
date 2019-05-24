@@ -1,0 +1,474 @@
+// Librairies
+amSrc(amPath()+"librairies/amSettings_lib.mel");
+amSrc(amPath()+"librairies/amCreate_lib.mel");
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amDisplay_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
+amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amString_lib.mel");
+
+// Scripts
+amSrc(amPath()+"amBodyTemplateNamespace.mel");
+amSrc(amPath()+"amCreateObject.mel");
+amSrc(amPath()+"amLimbGuide.mel");
+amSrc(amPath()+"amBlend.mel");
+amSrc(amPath()+"amGetExistingGuides.mel");
+amSrc(amPath()+"amXform_store.mel");
+amSrc(amPath()+"amXform_restore.mel");
+amSrc(amPath()+"storeExtra.mel");
+amSrc(amPath()+"getStoredIndex.mel");
+amSrc(amPath()+"amAddBodyPart.mel");
+amSrc(amPath()+"amGetBestParentAmount.mel");
+amSrc(amPath()+"amGetAllIdealParents.mel");
+amSrc(amPath()+"amGetBestParent.mel");
+
+
+global proc string amBodyTemplate2(string $slidersLists[])
+{
+	// Settings
+	int $debug = amDebug();
+	int $titleDisplay = 1;
+
+	if($titleDisplay) amPrintTitle("amBodyTemplate2");                                         // print title (in debug mode)
+
+	string $bodyTemplateNamespace = bodyTemplateName();
+
+	string $storedGuides[], $extraFathers[], $extraSides[], $extraMembers[], $extraMemberNumbers[], $extraSegments[];
+	vector $storedPos[], $storedRot[], $storedScl[], $storedCustom[], $storedRadiuses[], $storedFlags1[], $storedFlags2[];
+
+	// Check Scene Unit
+	string $unit = `currentUnit -query -linear`;
+	if($unit!="cm") amError("Scene Unit is not set to 'Centimeters'.");
+
+	if(`objExists (amSizeFrame())`)
+	{
+		if($debug) print("$sizeFrame already exists!\n");
+
+		if($debug>1) print(amIndent(2)+"Getting Existing Guides...\n");
+		$storedGuides = amGetExistingGuides();
+		int $numberOfGuidesStored = `size $storedGuides`;
+		if($numberOfGuidesStored == 0) error("No guide found");
+
+		if($debug>1) amPrint(2, "$storedGuides", $storedGuides);
+
+		if($debug>1) print(amIndent(2)+"Storing Positions...\n");
+		$storedPos 		= amXform_store($storedGuides, "pos");
+
+		if($debug>1) print(amIndent(2)+"Storing Rotations...\n");
+		$storedRot 		= amXform_store($storedGuides, "rot");
+
+		if($debug>1) print(amIndent(2)+"Storing Scales...\n");
+		$storedScl 		= amXform_store($storedGuides, "scl");
+
+		if($debug>1) print(amIndent(2)+"Storing Custom Attributes...\n");
+		$storedCustom 	= amXform_store($storedGuides, "customs");
+
+		if($debug>1) print(amIndent(2)+"Storing Radius Attributes...\n");
+		$storedRadiuses = amXform_store($storedGuides, "radius");
+
+		if($debug>1) print(amIndent(2)+"Storing Flags1 Attributes...\n");
+		$storedFlags1 = amXform_store($storedGuides, "flags1");
+		if($debug>1) print(amIndent(2)+"Storing Flags2 Attributes...\n");
+		$storedFlags2 = amXform_store($storedGuides, "flags2");
+
+
+		for($guide in $storedGuides)
+		{
+			string $guideTypeAttr = ($guide+".guideType");
+			string $guideType;
+			if(`objExists $guideTypeAttr` == 0 )
+			{
+				if($debug) print( amIndent(5)+"$guideTypeAttr ("+$guideTypeAttr+") doesn't exist\n");
+			}
+			else
+			{
+				$guideType = `getAttr $guideTypeAttr`;
+				if($debug>2) print(amIndent(3)+"Checking if $guideType ("+$guideType+") is \"extra\"...\n");
+				if( $guideType == "extra" )
+				{
+					if($debug>1) print(amIndent(4)+"Extra Guide detected. Storing Extra parameters...\n");
+					string $extraLists[] = storeExtra($guide);
+
+					$extraFathers[`size $extraFathers`] 			= $extraLists[0];
+					$extraSides[`size $extraSides`] 				= $extraLists[1];
+					$extraMembers[`size $extraMembers`] 			= $extraLists[2];
+					$extraMemberNumbers[`size $extraMemberNumbers`] = $extraLists[3];
+					$extraSegments[`size $extraSegments`] 			= $extraLists[4];
+				}
+				else
+				{
+					if($debug>2) print("Not extra.");
+				}
+			}
+		}
+		if($debug>1) amPrint(2, "$extraFathers", $extraFathers);
+		if($debug>1) amPrint(2, "$extraSides", $extraSides);
+		if($debug>1) amPrint(2, "$extraMembers", $extraMembers);
+		if($debug>1) amPrint(2, "$extraMemberNumbers", $extraMemberNumbers);
+		if($debug>1) amPrint(2, "$extraSegments", $extraSegments);
+
+
+		if($debug) print("Removing previous version of bodyTemplate...\n");
+		delete (amGrp());
+		amRemoveBodyTemplateNamespace();
+		//namespace -rm -dnc $bodyTemplateNamespace;
+
+		if($debug) print("Creating new bodyTemplate...\n");
+	}
+
+
+	if(`objExists (amSizeFrame())`) error("$sizeFrame already exists\n");
+
+	//if($debug>1) print(amIndent(1)+"Creating $bodyTemplateNamespace...\n");
+	//$bodyTemplateNamespace = amBodyTemplateNamespace();
+
+	if($debug>1) print(amIndent(1)+"Creating $sizeFrame...\n");
+	string $sizeFrame = amCreateSizeFrame(); 										// create size frame, usefull to quickly set character's size
+	if(`objExists $sizeFrame` == 0) 	error("$sizeFrame doesn't exist but should!");
+	//if($sizeFrame != (amSizeFrame()) ) 	error("$sizeFrame ("+$sizeFrame+") should be named "+amSizeFrame() );
+	if($debug) print(amIndent(1)+"Successfully Created $sizeFrame ("+$sizeFrame+")\n\n");
+
+	for($slidersList in $slidersLists)
+	{
+		if($debug>2) print(amIndent(2)+"$slidersList: "+$slidersList+"\n");
+		string $sliders[] = stringToStringArray($slidersList, " ");
+		if($debug>2) amPrint(2, "$sliders", $sliders);
+
+		string $amountSlider 	= $sliders[0];									// define the $amountSlider
+		string $segmentsSlider 	= $sliders[1];									// define the $segmentsSlider
+		string $limbSide 		= $sliders[2];									// define the $limbSide
+
+		if(`intSliderGrp -exists $amountSlider`==0) 	error("$amountSlider ("+$amountSlider+") doesn't exist!");
+		else
+		{
+			if($debug>2) print(amIndent(2)+"$amountSlider: "+$amountSlider+"\n");
+		}
+
+		if(`intSliderGrp -exists $segmentsSlider`==0) 	error("$segmentsSlider ("+$segmentsSlider+") doesn't exist!");
+		else
+		{
+			if($debug>2) print(amIndent(2)+"$segmentsSlider: "+$segmentsSlider+"\n");
+		}
+
+		if($debug>2) print(amIndent(2)+"Getting $limbName from $amountSlider...\n");
+		string $limbName 	= `intSliderGrp -q -l $amountSlider`;				// get label to identify the $limbName
+		if($debug) print(amIndent(2)+"$limbName: "+$limbName+"\n");
+
+		if($debug>2) print(amIndent(2)+"Getting $limbAmount from $amountSlider...\n");
+		int $limbAmount 	= `intSliderGrp -q -v $amountSlider`;				// get current limb type amount
+		if($debug) print(amIndent(2)+"$limbAmount: "+$limbAmount+"\n");
+
+		if($debug>2) print(amIndent(2)+"Getting $limbSegments from  $segmentsSlider...\n");
+		int $limbSegments 	= `intSliderGrp -q -v $segmentsSlider`;				// get segments amount
+		if($debug) print(amIndent(2)+"$limbSegments: "+$limbSegments+"\n\n");
+
+
+		// Naming convention
+		string $linesDisplayGrp 	= templateLineGrp();							// generic name for $linesDisplayGrp
+		if($debug) print(amIndent(2)+"$linesDisplayGrp: "+$linesDisplayGrp+"\n");
+
+		string $templateJntGrp 		= templateJntGrp();
+		if($debug) print(amIndent(2)+"$templateJntGrp: "+$templateJntGrp+"\n");
+
+		string $type = "limb";													// default type is limb (but in case of extra part, it should be extra)
+
+
+		if($debug) print(amIndent(2)+"Getting $parentAmount...\n");
+		int $parentAmount = amGetBestParentAmount($limbName);
+		if($debug) print(amIndent(2)+"$parentAmount: "+$parentAmount+"\n\n");
+
+
+
+		if($parentAmount)
+		{
+			if($debug>1) print(amIndent(4)+"Guides and Ups Creation...\n");
+
+			for( $p = 1 ; $p<= $parentAmount ; $p++ )
+			{
+				string $parentLimbNumber = "";
+				if($parentAmount>1)
+				{
+					if($debug) print(amIndent(5)+"More than 1 of this $parentLimb type has been found.\nActivating $parentLimbNumber...\n");
+					$parentLimbNumber = $p;
+					if($debug) print(amIndent(5)+"$parentLimbNumber: "+$parentLimbNumber+"\n");
+				}
+				if($debug) print(amIndent(4)+"$parentLimbNumber: ("+$parentLimbNumber+")\n");
+
+				string $limbGuides[], $limbJnts[], $limbUp;
+				if($limbAmount)
+				{
+					for( $i=1 ; $i<=$limbAmount ; $i++ )
+					{
+						string $limbNumber = "";
+						if($limbAmount>1)
+						{
+							if($debug) print(amIndent(7)+"More than 1 of this $limb type is required.\nActivating $limbNumber...\n");
+							$limbNumber = $i;
+							if($debug) print(amIndent(7)+"$limbNumber: "+$limbNumber+"\n");
+						}
+
+
+						if($debug>1) print(amIndent(6)+"Gathering limb parameters...\n");
+						if($debug>1) print(amIndent(6)+"$limbName: ("+$limbName+")\n$limbNumber: ("+$limbNumber+")\n\n");
+
+						if( ($parentLimbNumber != "") && ($limbNumber != "") ) error("Non resolved case $parentLimbNumber ("+$parentLimbNumber+") clashes with $limbNumber ("+$limbNumber+")");
+
+						string $guideParentType, $jntParentType;
+						if( $limbName == "root" )
+						{
+							$guideParentType 	= "guide_grp";		// Get parent frame
+							$jntParentType 	= "jnt_grp";		// Get parent frame
+						}
+						else
+						{
+							$guideParentType 	= "guide";		// Get parent guide
+							$jntParentType 	= "jnt";		// Get parent joint
+						}
+
+						if($debug) print(amIndent(6)+"Getting $limbGuideBestParent from $limbName ("+$limbName+") $limbNumber ("+$limbNumber+") of $guideParentType ("+$guideParentType+")...\n");
+						string $limbGuideBestParent = amGetBestParent( $limbName, $parentLimbNumber, $guideParentType);
+						if(`objExists $limbGuideBestParent`==0) error("$limbGuideBestParent ("+$limbGuideBestParent+") doesn't exist");		// check if some parent has been found and return an error otherwise
+						if($debug) print(amIndent(6)+"$limbGuideBestParent: "+$limbGuideBestParent+"\n\n");
+
+
+						if($debug) print(amIndent(6)+"Computting different increments...\n");
+						if($debug>1) print(amIndent(6)+"$limbNumber ("+$limbNumber+") + $parentLimbNumber ("+$parentLimbNumber+")...\n");
+						string $computedIncrement;
+						int $limbNumberInt, $parentLimbNumberInt;
+						if(isValidString($limbNumber, "[0-9]*")) $limbNumberInt = (int)$limbNumber;
+						else if($limbNumber == "")
+						{
+							if($debug) print(amIndent(7)+"$limbNumber is empty \"\", converting it to a 0 int value\n");
+						}
+						else error("Invalid $limbNumber value");
+
+						if(isValidString($parentLimbNumber, "[0-9]*")) $parentLimbNumberInt = (int)$parentLimbNumber;
+						else if($parentLimbNumber == "")
+						{
+							if($debug) print(amIndent(7)+"$parentLimbNumber is empty \"\", converting it to a 0 int value\n");
+						}
+						else error("Invalid $parentLimbNumber value");
+
+						if($debug) print(amIndent(6)+"Computing increments ("+$limbNumberInt+") + ("+$parentLimbNumberInt+") ...\n");
+						int $addIncrements = ($limbNumberInt + $parentLimbNumberInt);
+						if($addIncrements) $computedIncrement = (string)$addIncrements;
+						if($debug) print(amIndent(6)+"$computedIncrement: "+$computedIncrement+"\n\n");
+
+
+						if($debug) print(amIndent(6)+"Getting $limbJntBestParent...\n");
+						if($debug>1) print(amIndent(6)+"$limbName ("+$limbName+")\n");
+						if($debug>1) print(amIndent(6)+"$computedIncrement ("+$computedIncrement+")\n");
+						if($debug>1) print(amIndent(6)+"$jntParentType ("+$jntParentType+")\n");
+						string $limbJntBestParent = amGetBestParent( $limbName, $parentLimbNumber, $jntParentType);		// get amGetBestParent 	name from limbName
+						if($limbJntBestParent == (amSizeFrame()) )
+						{
+							if($debug) print(amIndent(7)+"Replacing $limbJntBestParent ("+$limbJntBestParent+") by ("+(templateJntGrp())+")...\n");
+							$limbJntBestParent = templateJntGrp();
+							if($debug) print(amIndent(7)+"New $limbJntBestParent: ("+$limbJntBestParent+")\n");
+						}
+						else if($limbJntBestParent == (amSizeFrame()) )
+
+						if($debug) print(amIndent(6)+"$limbJntBestParent: "+$limbJntBestParent+"\n\n");
+
+
+						if($debug) print(amIndent(6)+"Getting $limbOffset...\n");
+						//vector $limbOffset 		= amDefaultLimbOffset($limbName, $computedIncrement);					// get defaultLimbOffset values from limbName
+						vector $limbOffset 		= amDefaultLimbOffset($limbName, $limbNumber);					// get defaultLimbOffset values from limbName
+
+						if($debug) print(amIndent(6)+"$limbOffset: "+$limbOffset+"\n\n");
+
+
+						if($debug) print(amIndent(6)+"Getting $limbUpOffset...\n");
+						vector $limbUpOffset 	= amDefaultLimbUpOffset($limbName);										// get amDefaultLimbUpOffset values from limbName
+						if($debug) print(amIndent(6)+"$limbUpOffset: "+$limbUpOffset+"\n\n");
+
+
+						if($debug) print(amIndent(6)+"Getting $limbLength...\n");
+						vector $limbLength 		= amDefaultLimbLength($limbName);										// get amDefaultLimbLength 	values from limbName
+						if($debug) print(amIndent(6)+"$limbLength: "+$limbLength+"\n\n");
+
+						if($debug) print(amIndent(6)+"Getting $limbRadius...\n");
+						float  $limbRadius		= amDefaultLimbRadius($limbName);										// get amDefaultLimbRadius 	values from limbName
+						if($debug) print(amIndent(6)+"$limbRadius: "+$limbRadius+"\n\n");
+
+						if($debug) print(amIndent(6)+"Getting $limbBaseNames...\n");
+						string $limbBaseNames[] = amDefaultLimbBaseNames($limbName);
+						if($debug) amPrint(6,"$limbBaseNames", $limbBaseNames);
+
+
+
+
+						if($debug) print(amIndent(6)+"Creating $limbGuides...\n");
+						if($debug) print(amIndent(6)+"$type: " 					+$type+"\n");
+						if($debug) print(amIndent(6)+"$limbGuideBestParent: "	+$limbGuideBestParent+"\n");
+						if($debug) print(amIndent(6)+"$limbSide: "				+$limbSide+"\n");
+						if($debug) amPrint(6,"$limbBaseNames",$limbBaseNames);
+						if($debug) print(amIndent(6)+"$limbNumber: "			+$limbNumber+"\n");
+						if($debug) print(amIndent(6)+"$limbSegments: "			+$limbSegments+"\n");
+						if($debug) print(amIndent(6)+"$limbOffset: "			+$limbOffset+"\n");
+						if($debug) print(amIndent(6)+"$limbUpOffset: "			+$limbUpOffset+"\n");
+						if($debug) print(amIndent(6)+"$limbLength: "			+$limbLength+"\n");
+						if($debug) print(amIndent(6)+"$limbRadius: "			+$limbRadius+"\n");
+						if($debug) print(amIndent(6)+"$linesDisplayGrp: "		+$linesDisplayGrp+"\n");
+						if(`objExists $limbGuideBestParent`==0) error("$limbGuideBestParent ("+$limbGuideBestParent+") doesn't exist");
+
+						$limbGuides				= amLimbGuide( $type, $limbGuideBestParent, $limbSide, $limbBaseNames, $limbNumber, $limbSegments, $limbOffset, $limbUpOffset, $limbLength, $limbRadius, $linesDisplayGrp, "" );			// create Pelvis 	Guide
+						if($debug) amPrint(6,"$limbGuides", $limbGuides);
+						$firstLimbGuide 		= $limbGuides[0];
+
+						if($debug) print(amIndent(6)+"Getting $limbUp...\n");
+						$limbUp 				= lastStr($limbGuides);
+						if($debug) print(amIndent(6)+"$limbUp: "+$limbUp+"\n");
+
+						if($debug) print(amIndent(6)+"Creating $limbJnts...\n");
+						$limbJnts				= amLimbGuidedJnt( $limbJntBestParent, $limbGuides, {"", "x"}, {$limbUp, "y"}, $limbBaseNames );
+						if($debug) amPrint(6,"$limbJnts", $limbJnts);
+
+						if($debug) print(amIndent(6)+"Getting $firstLimbJnt...\n");
+						$firstLimbJnt 			= $limbJnts[0];
+						if($debug) print(amIndent(6)+"$firstLimbJnt: "+$firstLimbJnt+"\n");
+
+						if($limbName == "shoulderAverage")
+						{
+							string $shoulderAverageGuides[] = amGetLimbItems( "shoulderAverage", "*", "guide");
+							string $lastShoulderAverageGuide = $shoulderAverageGuides[`size $shoulderAverageGuides` -2];
+
+							string $firstShoulderAverageJnt = `getAttr ($shoulderAverageGuides[0] + ".jntName")`;
+							string $lastShoulderAverageJnt = `getAttr ($lastShoulderAverageGuide + ".jntName")`;
+							amPrint(7, "$shoulderAverageGuides", $shoulderAverageGuides);
+							if(`size $shoulderAverageGuides` > 1)
+							{
+								amPrint(7, "$shoulderAverageGuides", $shoulderAverageGuides);
+								float $guides_amount = `size $shoulderAverageGuides`;
+								int $n = 0;
+								for($i=0; $i<$guides_amount; $i++)
+								{
+									float $half = $guides_amount / 2.0;
+									float $step = 10.0 / 3.0;
+									float $sign = -1.0;
+
+									if($i >= $half)
+									{
+										$sign = 1;
+										if($i == $half) $n = 1.0;
+									}
+
+									string $slideAttr = ($shoulderAverageGuides[$i] + ".slide");
+									if(`objExists $slideAttr`)
+									{
+										setAttr $slideAttr ($sign * $step * $n);
+										addAttr -e -minValue -20 $slideAttr;
+									}
+
+									$n++;
+								}
+								string $import_cmd = "from supa_python.maya import average_system; from supa_python.maya import name;";
+								string $reload_cmd = "reload(average_system); reload(name);";
+								string $instance_cmd = "instance = average_system.AverageSystem('" + $firstShoulderAverageJnt + "', '" + $lastShoulderAverageJnt + "');";
+								string $create_cmd = "instance.create_orient_template('"+$firstShoulderAverageJnt+"');";
+								python($import_cmd + $reload_cmd + $instance_cmd + $create_cmd);
+							}
+						}
+						if($limbName == "leg")		// create 1 foot frame for each leg
+						{
+							if($debug) print(amIndent(7)+"Foot detected from $limbName ("+$limbName+")\n");
+
+							if($debug) print(amIndent(7)+"Creating footFrame with following parameters:\n");
+							if($debug) print(amIndent(7)+"$limbNumber ("+$limbNumber+")\n");
+							if($debug) print(amIndent(7)+"$parentLimbNumber ("+$parentLimbNumber+")\n");
+							if($debug) print(amIndent(7)+"$i ("+$i+")\n");
+							if($debug) print(amIndent(7)+"$sizeFrame ("+$sizeFrame+")\n");
+
+							//$footFrame = amCreateFootFrame($parentLimbNumber, $limbNumber, $i, $sizeFrame );
+							string $footFrame = amCreateFootFrame( $limbSide, $parentLimbNumber, $limbNumber, $firstLimbGuide, $sizeFrame );
+							if($debug) print(amIndent(7)+"$footFrame ("+$footFrame+")...\n");
+						}
+
+
+						if( amDefaultRibbonState( $limbName ) )
+						{
+							if($debug) print(amIndent(7)+"Adding ribbon on $firstLimbGuide ("+$firstLimbGuide+")...\n");					// Ribbon
+							amAddFlagAttr({$firstLimbGuide}, "amRibbon");
+						}
+
+						if( amDefaultAimState( $limbName ) )
+						{
+							if($debug) print(amIndent(7)+"Adding aim on $firstLimbGuide ("+$firstLimbGuide+")...\n");					// Ribbon
+							amAddFlagAttr({$firstLimbGuide}, "amAim");	// add aim attribute on $firstLimbGuide
+						}
+
+
+
+						if( ($limbName == "leg") || ($limbName == "foot") || ($limbName == "rfIn") || ($limbName == "rfOut") || ($limbName == "heel") )
+						{
+							if($debug) print(amIndent(7)+"Limb ("+$limbName+") detected!\n");
+							string $bestLimbNumber;
+							if($parentLimbNumber != "") $bestLimbNumber = $parentLimbNumber;
+							else
+							{
+								if($limbNumber != "") $bestLimbNumber = $limbNumber;
+							}
+
+
+							if($debug) print(amIndent(7)+"Looking for appropriate footFrame ( $bestLimbNumber: \""+$bestLimbNumber+"\")...\n");
+							if($bestLimbNumber == "")
+							{
+								if($debug) warning("$bestLimbNumber is empty");
+							}
+							string $footFrames[] = amGetLimbItems( "footFrame", $bestLimbNumber, "frame");
+
+							if(`size $footFrames` > 1)
+							{
+								amPrint(7, "$footFrames", $footFrames);
+								error("Unexpected $footFrames amount");
+							}
+							string $footFrame = $footFrames[0];
+							if(`objExists $footFrame` == 0) error("$footFrame ("+$footFrame+") doesn't exist");
+
+
+							if($debug) amPrint(7, "$limbBaseNames", $limbBaseNames);
+							if($debug) print(amIndent(7)+"$bestLimbNumber: 	("+$bestLimbNumber+")\n");
+							if($debug) print(amIndent(7)+"$footFrame: 			("+$footFrame+")\n");
+							if(`objExists $footFrame`) 	amFootFrameConstraint( $limbBaseNames, $bestLimbNumber, $footFrame);
+							else 						error("Given $footFrame ("+$footFrame+") doesn't exist.");
+						}
+					}
+				}
+				else
+				{
+					if($debug) warning("Limb ("+$limbName+") Skipped ($limbAmount: \""+$limbAmount+"\")");
+				}
+			}
+		}
+		else error("No parent found for $limbName ("+$limbName+")");
+
+		if($debug) print("\n\n");
+	}
+
+
+	if($debug) print("Restoring previous guide properties...\n\n");
+	//if($debug>1) print(amIndent(1)+"\n\n//////////////////////////////////////		Extra Parts Creation	      ////////////////////////////////////////\n");
+	//slPrint($extraLists, 1);
+
+	for( $i=0;$i<`size $extraMembers`; $i++ )
+	{
+		if(`objExists $extraFathers[$i]`)
+		{
+			amAddBodyPart($extraFathers[$i], $extraSides[$i], {$extraMembers[$i]}, $extraMemberNumbers[$i], $extraSegments[$i], <<1,0,0>>, <<1,0,0>>, <<1,0,0>> );
+		}
+		else error("$extraFathers[$i] "+$extraFathers[$i]+" doesn't exist!");
+	}
+
+
+
+	sPrint( ("\n\n//////////////////////////////////////		Restoring Values	      ////////////////////////////////////////\n"),$debug );
+	amXform_restore($storedGuides, $storedPos, $storedRot, $storedScl, $storedCustom, $storedRadiuses);
+	amXform_restore($storedGuides, $storedPos, $storedRot, $storedScl, $storedCustom, $storedRadiuses);		// WIP fix hip bug (parentConstrained)
+
+
+	if($titleDisplay) amPrintEnd("amBodyTemplate2");                                         // print end (in debug mode)
+
+	string $rootJnt;
+
+	return $rootJnt;
+}

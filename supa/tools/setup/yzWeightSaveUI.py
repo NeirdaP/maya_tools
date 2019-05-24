@@ -3,7 +3,7 @@ from supa.tools import RunMELTool, get_toolbox_for
 
 class XYWeightSave(RunMELTool):
     """
-    <h3>XY Weight Save</h3>
+    <h3>Follicle Constraint</h3>
     <h5>DESCRIPTION</h5>
     <p>
     manage your skinClusters with black magic, now works with clusters!
@@ -31,3 +31,4 @@ class XYWeightSave(RunMELTool):
 
 
 XYWeightSave(get_toolbox_for(__file__))
+

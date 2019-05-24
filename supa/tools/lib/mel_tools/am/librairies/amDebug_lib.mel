@@ -1,0 +1,69 @@
+//----------------------------------------------------------------------------
+// sPrint.mel - MEL Script
+//----------------------------------------------------------------------------
+// version: 14/01/2013
+//
+// DESCRIPTION:	Print the arguent, only if $condition is 1
+//
+//----------------------------------------------------------------------------
+global proc sPrint (string $argument, int $condition){      if($condition) print $argument;}
+global proc slPrint (string $arguments[], int $condition){  if($condition) for($i=0;$i<`size $arguments`; $i++) print ($i+": "+$arguments[$i]+"\n");}
+
+global proc amWarning(string $message)
+{
+    confirmDialog -title "Warning" -m $message -button "OK" -icn "warning";
+    warning($message);
+}
+
+global proc amError(string $message)
+{
+    confirmDialog -title "Error" -m $message -button "OK" -icn "warning";
+    error($message);
+}
+
+
+global proc string amIndent(int $blocs)
+{
+    string $indentation;
+    global int $gIndent;
+    $blocs += $gIndent;
+    for($i=0;$i<$blocs;$i++) $indentation += "    ";
+
+    return $indentation;
+}
+
+global proc amPrint(int $indentValue, string $arrayName, string $array[])
+{
+    print (amIndent($indentValue)+$arrayName+"("+`size $array`+") :\n");
+    for($i=0;$i<`size $array`; $i++) print ( amIndent($indentValue)+$i+": "+$array[$i]+"\n" );
+    print("\n");
+}
+global proc amPrintIntArray(int $indentValue, string $arrayName, int $array[])
+{
+    print (amIndent($indentValue)+$arrayName+"("+`size $array`+") :\n");
+    for($i=0;$i<`size $array`; $i++)    print (amIndent($indentValue)+$i+": "+$array[$i]+"\n");
+}
+global proc amPrintFloatArray(int $indentValue, string $arrayName, float $array[])
+{
+    print (amIndent($indentValue)+$arrayName+"("+`size $array`+") :\n");
+    for($i=0;$i<`size $array`; $i++)    print (amIndent($indentValue)+$i+": "+$array[$i]+"\n");
+}
+global proc amPrintVectorArray(int $indentValue, string $arrayName, vector $array[])
+{
+    print (amIndent($indentValue)+$arrayName+"("+`size $array`+") :\n");
+    for($i=0;$i<`size $array`; $i++)    print (amIndent($indentValue)+$i+": "+$array[$i]+"\n");
+}
+
+global proc amPrintTitle(string $title){    print ("\n\n______________________________________________\n"+$title+"...\n"); }
+global proc amPrintEnd(string $title){      print ("\n"+$title+" Done.\n--------------------------------------------\n\n"); }
+
+global proc int amDebug(){ return 0; }      // general debug procedure (0 to turn all autoMonk debug prints off)
+
+global proc amDebugPoint(string $message)
+{
+    refresh;
+    $userReplace = `confirmDialog -title "amDebugPoint" -message ($message+"\nDo you want to continue?")
+        -button "Yes" -button "No" -defaultButton "Yes"
+        -cancelButton "No" -dismissString "No"`;
+    if($userReplace!="Yes") error("Aborted");
+}

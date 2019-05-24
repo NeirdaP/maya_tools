@@ -11,7 +11,7 @@ class AutomonkRig(AMMELTool):
         return "AM Rig"
 
     def icon(self):
-        return "automonk"
+        return "am_rig"
 
     def get_mel_file(self):
         return "am/ui/Rigging/AutoMonk.mel"
