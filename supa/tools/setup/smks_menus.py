@@ -15,7 +15,7 @@ class SmksMenus(AMTool):
 
     def run(self, session, environment, context_oid):
         super(SmksMenus, self).run(session, environment, context_oid)
-        from supa.tools.lib.py_tools import menu
+        from supa.tools.lib.menus import rig
         print "Done"
 
 
