@@ -112,18 +112,19 @@ def rivet(
             if l_cvs:
                 twist = False
                 for j in range(2):
-                    side_length = dist(cvs[j], l_cvs[1 - j])
+                    side_cvs = (cvs[j], cvs[1 - j])
+                    diag_cvs = (cvs[j], l_cvs[j])
+                    side_length = dist(*side_cvs)
                     logger.debug(
-                        '{}side {} ({} > {}) length: {}'.format(
-                            SPACE * 7, j, cvs[j], cvs[1 - j], side_length))
+                        '{}side {} ({}) length: {}'.format(
+                            SPACE * 7, j, side_cvs, side_length))
 
                     diagonal_length = dist(cvs[j], l_cvs[j])
                     logger.debug(
-                        '{}diag {} ({} > {}) length: {}'.format(
+                        '{}diag {} ({}) length: {}'.format(
                             SPACE * 7,
                             j,
-                            cvs[j],
-                            l_cvs[1 - j],
+                            diag_cvs,
                             diagonal_length))
 
                     if side_length > diagonal_length:
