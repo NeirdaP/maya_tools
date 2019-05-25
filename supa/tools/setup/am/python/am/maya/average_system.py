@@ -1,9 +1,9 @@
 import logging
 import maya.cmds
 from supa_python.math import supa_math
-from supa_python.maya import attributes, name, joints, display
+from supa_python.maya import xforms, attributes, name, joints, display
 from supa_python.maya import average_lib as lib
-from supa_python.rigging import xforms, attribute_switches
+from supa_python.rigging import attribute_switches
 
 reload(supa_math)
 reload(name)

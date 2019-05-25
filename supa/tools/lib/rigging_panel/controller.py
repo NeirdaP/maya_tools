@@ -1,14 +1,13 @@
 import logging
 import pprint
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.maya import lib
-from supa.tools.lib.py_tools.rigging import create, xforms
+from supa.tools.lib.py_tools.maya import xforms, lib, selection
+from supa.tools.lib.py_tools.rigging import create
 from . import view, dialogs
 
-reload(selection)
-reload(lib)
-reload(create)
 reload(xforms)
+reload(lib)
+reload(selection)
+reload(create)
 reload(view)
 reload(dialogs)
 

@@ -2,8 +2,7 @@ import logging
 import pprint
 import traceback
 import maya.cmds
-from supa.tools.lib.py_tools.maya import shapes
-from supa.tools.lib.py_tools.rigging import xforms
+from supa.tools.lib.py_tools.maya import xforms, shapes
 
 reload(shapes)
 reload(xforms)
