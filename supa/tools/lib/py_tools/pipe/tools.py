@@ -155,7 +155,7 @@ def get_scene_info(queried_part):
 
 def get_project_from_scene():
     '''
-    example: P:\KABARET_PROJECTS
+    example: P:/KABARET_PROJECTS
     '''
     logger = _init_logger('get_project_from_scene')
     logger.debug('get_project_from_scene()...')
