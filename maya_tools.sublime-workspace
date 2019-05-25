@@ -1,0 +1,346 @@
+{
+	"auto_complete":
+	{
+		"selected_items":
+		[
+		]
+	},
+	"buffers":
+	[
+		{
+			"file": "supa/tools/lib/py_tools/rigging/rivet.py",
+			"settings":
+			{
+				"buffer_size": 8889,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/supa_math.py",
+			"settings":
+			{
+				"buffer_size": 2745,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/mel_tools/am/librairies/amCreate_lib.mel",
+			"settings":
+			{
+				"buffer_size": 28691,
+				"line_ending": "Windows"
+			}
+		}
+	],
+	"build_system": "",
+	"build_system_choices":
+	[
+	],
+	"build_varint": "",
+	"command_palette":
+	{
+		"height": 392.0,
+		"last_filter": "",
+		"selected_items":
+		[
+			[
+				"Package Control: ",
+				"Package Control: Install Package"
+			]
+		],
+		"width": 432.0
+	},
+	"console":
+	{
+		"height": 51.0,
+		"history":
+		[
+			"import urllib.request,os,hashlib; h = 'df21e130d211cfc94d9b0905775a7c0f' + '1e3d39e33b79698005270310898eea76'; pf = 'Package Control.sublime-package'; ipp = sublime.installed_packages_path(); urllib.request.install_opener( urllib.request.build_opener( urllib.request.ProxyHandler()) ); by = urllib.request.urlopen( 'http://packagecontrol.io/' + pf.replace(' ', '%20')).read(); dh = hashlib.sha256(by).hexdigest(); print('Error validating download (got %s instead of %s), please try manual install' % (dh, h)) if dh != h else open(os.path.join( ipp, pf), 'wb' ).write(by)"
+		]
+	},
+	"distraction_free":
+	{
+		"menu_visible": true,
+		"show_minimap": false,
+		"show_open_files": false,
+		"show_tabs": false,
+		"side_bar_visible": false,
+		"status_bar_visible": false
+	},
+	"expanded_folders":
+	[
+		"/E/[Work]/Script/maya_tools",
+		"/E/[Work]/Script/maya_tools/supa",
+		"/E/[Work]/Script/maya_tools/supa/tools",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/rigging_panel"
+	],
+	"file_history":
+	[
+		"/E/[Work]/Script/maya_tools/maya_tools.sublime-project",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/rigging_panel/controller.py",
+		"/C/Users/user/Documents/maya/scripts/userSetup.mel",
+		"/C/Users/user/Documents/maya/scripts/userSetup.py",
+		"/C/Users/user/AppData/Roaming/Sublime Text 3/Packages/Anaconda/Anaconda.sublime-settings",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/ui/create_ui.py",
+		"/E/Program Files (x86)/EasyPHP-12.1/www/data/lib/index.php",
+		"/E/Program Files/Unity/Projects/2DFight/2DFight/Assets/CharacterMotor.cs",
+		"/C/Windows/System32/drivers/etc/hosts",
+		"/C/Users/user/Documents/maya/scripts/am/amDuplicate.mel",
+		"/C/Users/user/Documents/maya/scripts/am/autoMonk2.mel",
+		"/C/Users/user/Documents/maya/scripts/amSrc.mel",
+		"/E/Work/3D/[Scripts]/mayaScript/[ automonk ]/mel/amSrc.mel",
+		"/C/Users/user/Desktop/hosts",
+		"/E/Ressources/Softwares/_Video/After Effect/[www.Cpasbien.pe] ADOBE_AFTEREFFECTS_CC_V2014_MULTI-XFORCE/Crack-Windows/install.txt",
+		"/E/Program Files (x86)/EasyPHP-12.1/www/data/lib/work/scripts/script 2.txt",
+		"/C/Users/user/Downloads/PaintersWheel_CS6/README.txt"
+	],
+	"find":
+	{
+		"height": 39.0
+	},
+	"find_in_files":
+	{
+		"height": 0.0,
+		"where_history":
+		[
+		]
+	},
+	"find_state":
+	{
+		"case_sensitive": false,
+		"find_history":
+		[
+			"filepath",
+			"lien",
+			"link",
+			"dossier",
+			"fichier",
+			"hip"
+		],
+		"highlight": true,
+		"in_selection": false,
+		"preserve_case": false,
+		"regex": false,
+		"replace_history":
+		[
+			"folder",
+			"file",
+			"filepath",
+			"folders",
+			"files",
+			"file"
+		],
+		"reverse": false,
+		"show_context": true,
+		"use_buffer2": true,
+		"whole_word": false,
+		"wrap": true
+	},
+	"groups":
+	[
+		{
+			"selected": 0,
+			"sheets":
+			[
+				{
+					"buffer": 0,
+					"file": "supa/tools/lib/py_tools/rigging/rivet.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 8889,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1730,
+								1730
+							]
+						],
+						"settings":
+						{
+							"auto_complete_triggers":
+							[
+								{
+									"characters": ".",
+									"selector": "source.python - string - comment - constant.numeric"
+								},
+								{
+									"characters": ".",
+									"selector": "source.python - string - constant.numeric"
+								}
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 97.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				},
+				{
+					"buffer": 1,
+					"file": "supa/tools/lib/py_tools/supa_math.py",
+					"semi_transient": true,
+					"settings":
+					{
+						"buffer_size": 2745,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								631,
+								661
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				}
+			]
+		},
+		{
+			"selected": 0,
+			"sheets":
+			[
+				{
+					"buffer": 2,
+					"file": "supa/tools/lib/mel_tools/am/librairies/amCreate_lib.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 28691,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								26948,
+								26959
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 7449.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 2,
+					"type": "text"
+				}
+			]
+		}
+	],
+	"incremental_find":
+	{
+		"height": 22.0
+	},
+	"input":
+	{
+		"height": 0.0
+	},
+	"layout":
+	{
+		"cells":
+		[
+			[
+				0,
+				0,
+				1,
+				1
+			],
+			[
+				1,
+				0,
+				2,
+				1
+			]
+		],
+		"cols":
+		[
+			0.0,
+			0.5,
+			1.0
+		],
+		"rows":
+		[
+			0.0,
+			1.0
+		]
+	},
+	"menu_visible": true,
+	"output.find_results":
+	{
+		"height": 0.0
+	},
+	"pinned_build_system": "",
+	"project": "maya_tools.sublime-project",
+	"replace":
+	{
+		"height": 40.0
+	},
+	"save_all_on_build": true,
+	"select_file":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"select_project":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"select_symbol":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"selected_group": 0,
+	"settings":
+	{
+	},
+	"show_minimap": true,
+	"show_open_files": false,
+	"show_tabs": true,
+	"side_bar_visible": true,
+	"side_bar_width": 322.0,
+	"status_bar_visible": true,
+	"template_settings":
+	{
+	}
+}

@@ -114,3 +114,5 @@ def items(
     except Exception:
         traceback.print_exc()
     maya.cmds.undoInfo(closeChunk=True)
+
+    return transforms

@@ -263,21 +263,32 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     LOGGER.info('shape_type: {}'.format(shape_type))
 
     # Create a closestPointOn'Geometry' node
-    if shape_type == 'nurbsSurface':
-        shape_output_attr = '{}.worldSpace[0]'.format(input_shape)
-        closest_point_node = maya.cmds.createNode(
-            'closestPointOnSurface', n='tmp_closest_point_on_surface')
-        input_geo_attr = '{}.inputSurface'.format(closest_point_node)
-    elif shape_type == 'mesh':
-        shape_output_attr = '{}.worldMesh[0]'.format(input_shape)
-        closest_point_node = maya.cmds.createNode(
-            'closestPointOnMesh', n='tmp_closest_point_on_mesh')
-        input_geo_attr = '{}.inMesh'.format(closest_point_node)
-    elif shape_type == 'loft':
-        shape_output_attr = '{}.outputSurface'.format(input_shape)
-        closest_point_node = maya.cmds.createNode(
-            'closestPointOnSurface', n='tmp_closest_point_on_surface')
-        input_geo_attr = '{}.inputSurface'.format(closest_point_node)
+    node_name = {
+        'nurbsSurface': (
+            'closestPointOnSurface', 'worldSpace[0]', 'inputSurface'),
+        'loft': ('closestPointOnSurface', 'outputSurface', 'inputSurface'),
+        'mesh': ('closestPointOnMesh', 'worldMesh[0]', 'inMesh')}
+    node_type, output_attr_name, input_attr_name = node_name.get(shape_type)
+    closest_point_node = maya.cmds.createNode(
+        node_type, name='_'.join([input_shape, node_type]))
+    shape_output_attr = '.'.join([input_shape, output_attr_name])
+    input_geo_attr = '.'.join([closest_point_node, input_attr_name])
+
+    # if shape_type == 'nurbsSurface':
+    #     shape_output_attr = '{}.worldSpace[0]'.format(input_shape)
+    #     closest_point_node = maya.cmds.createNode(
+    #         'closestPointOnSurface', n='tmp_closest_point_on_surface')
+    #     input_geo_attr = '{}.inputSurface'.format(closest_point_node)
+    # elif shape_type == 'mesh':
+    #     shape_output_attr = '{}.worldMesh[0]'.format(input_shape)
+    #     closest_point_node = maya.cmds.createNode(
+    #         'closestPointOnMesh', n='tmp_closest_point_on_mesh')
+    #     input_geo_attr = '{}.inMesh'.format(closest_point_node)
+    # elif shape_type == 'loft':
+    #     shape_output_attr = '{}.outputSurface'.format(input_shape)
+    #     closest_point_node = maya.cmds.createNode(
+    #         'closestPointOnSurface', n='tmp_closest_point_on_surface')
+    #     input_geo_attr = '{}.inputSurface'.format(closest_point_node)
 
     # Connect input_position into closestPointOnSurface node inPosition attr
     input_world_position = maya.cmds.xform(
@@ -296,10 +307,11 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     output = (output_u, output_v)
 
     # Delete the closestPointOnSurface node
-    # maya.cmds.delete(closest_point_node)
-    LOGGER.info('UV output: {}'.format(output))
+    maya.cmds.select(clear=True)
+    maya.cmds.delete(closest_point_node)
 
     # Return the output UV values
+    LOGGER.info('UV output: {}'.format(output))
     return output
 
 
