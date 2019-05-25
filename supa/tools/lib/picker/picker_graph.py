@@ -1,8 +1,7 @@
 import math
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.tools.lib.py_tools.picker import model
-from supa.tools.lib.py_tools.picker import graph_items
+from . import model, graph_items
 
 reload(model)
 reload(graph_items)

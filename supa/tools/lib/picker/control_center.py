@@ -1,17 +1,14 @@
 import sys
 import math
 import logging
-from supa.tools.lib.py_tools.picker import model
-from supa.tools.lib.py_tools.picker import view
-from supa.tools.lib.py_tools.picker import ctrl_tools
-from supa.tools.lib.py_tools.picker import grid_tools
+from . import model, view, grid_tools, ctrl_tools as ctrl_t
 from supa.tools.lib.py_tools.maya import references
 from supa.tools.lib.py_tools.qt import dialogs
 
 reload(model)
 reload(view)
-reload(ctrl_tools)
 reload(grid_tools)
+reload(ctrl_t)
 reload(references)
 reload(dialogs)
 
@@ -61,7 +58,7 @@ class ControlCenter(object):
 
         coordinates_dict = {}
         for controller in controllers:
-            ws_coordinates = ctrl_tools.get_space_info([controller])
+            ws_coordinates = ctrl_t.get_space_info([controller])
             logger.debug('{}ws_coordinates: {}'.format(SPACE, ws_coordinates))
             local_coordinates = (
                 ws_coordinates[0] - bbox[0], ws_coordinates[1] - bbox[1])
@@ -97,7 +94,7 @@ class ControlCenter(object):
 
         # Get controllers list
         logger.debug('{}Getting controllers list...'.format(SPACE * 2))
-        controllers = ctrl_tools.get_controllers(
+        controllers = ctrl_t.get_controllers(
             asset=asset,
             prefix=prefix,
             suffix=suffix)
@@ -111,10 +108,10 @@ class ControlCenter(object):
             "{}Getting controllers' color dict...".format(SPACE * 2))
         color_dict = {}
         for ctrl in controllers:
-            color_dict[ctrl] = ctrl_tools.get_item_color(ctrl)
+            color_dict[ctrl] = ctrl_t.get_item_color(ctrl)
 
         # Get controllers' bounding box
-        bbox = ctrl_tools.get_controllers_bbox(controllers)
+        bbox = ctrl_t.get_controllers_bbox(controllers)
 
         # Get grid size (width and height)
         width, height = cls._get_grid_size(controllers, bbox)
@@ -123,7 +120,7 @@ class ControlCenter(object):
         coordinates_dict = cls._get_coordinates_dict(controllers, bbox)
 
         # Get controllers_groups
-        controllers_groups = ctrl_tools.get_controllers_groups(controllers)
+        controllers_groups = ctrl_t.get_controllers_groups(controllers)
 
         # Create a grid at bounding box dimensions
         logger.debug(
@@ -134,7 +131,7 @@ class ControlCenter(object):
         grid_instance.color_dict = color_dict
         grid_instance.coordinates_dict = coordinates_dict
         grid_instance.controllers_groups = controllers_groups
-        grid_instance.groups_directions = ctrl_tools.get_groups_directions(
+        grid_instance.groups_directions = ctrl_t.get_groups_directions(
             controllers, controllers_groups)
         grid_instance.fill_with_empty_cells()
         return grid_instance
@@ -143,7 +140,7 @@ class ControlCenter(object):
     def select_controllers(controllers_to_select):
         logger = logging.getLogger('select_controllers')
         logger.setLevel(logging.INFO)
-        ctrl_tools.select_controllers(controllers_to_select)
+        ctrl_t.select_controllers(controllers_to_select)
         plural = False
         if len(controllers_to_select) > 1:
             plural = True
@@ -310,7 +307,7 @@ class ControlCenter(object):
         selected_asset = ''
         if self.model.selected_asset:
             selected_asset = self.model.selected_asset
-        selected_items = ctrl_tools.select_controllers(
+        selected_items = ctrl_t.select_controllers(
             '{}:*_anim'.format(selected_asset))
         plural = False
         if len(selected_items) > 1:

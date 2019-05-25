@@ -1,6 +1,6 @@
 from qtpy import QtWidgets, QtCore
 from supa.tools.lib.ui.templates import dockable_ui
-from supa.tools.lib.py_tools.picker import picker_graph
+from supa.tools.lib.picker import picker_graph
 from supa.tools.lib.py_tools.qt import style
 from supa.tools.lib.ui.tools import ui_tools
 

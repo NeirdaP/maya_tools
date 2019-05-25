@@ -2,8 +2,8 @@ import logging
 # import math
 # import numpy
 # from scipy.spatial.distance import cdist
-from supa.tools.lib.py_tools.maya import bounding_boxes, display, name, scene, shapes
-from supa.tools.lib.py_tools.maya import selection
+from supa.tools.lib.py_tools.maya import bounding_boxes, display, name, scene,
+from supa.tools.lib.py_tools.maya import selection, shapes
 
 reload(bounding_boxes)
 reload(display)

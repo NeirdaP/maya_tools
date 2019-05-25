@@ -2,7 +2,7 @@ import traceback
 
 try:
     print 'Picker'
-    from supa.tools.lib.py_tools.picker import control_center
+    from supa.tools.lib.picker import control_center
     reload(control_center)
 
     print 'Creating ControlCenter() instance...'

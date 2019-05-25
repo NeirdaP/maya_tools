@@ -1,5 +1,5 @@
 import logging
-from supa.tools.lib.py_tools.picker import grid_tools
+from supa.tools.lib.picker import grid_tools
 reload(grid_tools)
 
 
