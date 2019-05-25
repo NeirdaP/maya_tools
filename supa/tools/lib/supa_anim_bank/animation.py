@@ -3,19 +3,13 @@ import maya.cmds
 import maya.mel
 import logging
 from supa.tools.lib.py_tools import supa_json
-from supa.tools.lib.py_tools.maya import scene
-from supa.tools.lib.py_tools.maya import name
-from supa.tools.lib.py_tools.maya import animation
+from supa.tools.lib.py_tools.maya import animation, name, scene
+from supa.tools.lib.py_tools.pipe import get_item_candidate
 
 reload(scene)
 reload(animation)
 reload(name)
-
-
-def _init_logger(function_name):
-    logger = logging.getLogger('{}.{}'.format(__name__, function_name))
-    logger.setLevel(logging.INFO)
-    return logger
+reload(get_item_candidate)
 
 
 # sab_json
@@ -27,7 +21,8 @@ def get_property_from_json_file(property_key, json_file_path):
 
 
 def get_duration_from_json_file(json_file_path):
-    logger = _init_logger('get_duration_from_json_file')
+    logger = logging.getLogger('get_duration_from_json_file')
+    logger.setLevel(logging.INFO)
     json_dictionnary = supa_json.get_dict_from_file(json_file_path)
 
     min_time = 0
@@ -50,8 +45,8 @@ def get_duration_from_json_file(json_file_path):
 
 
 def get_anim_data_from_file(source_file_path=None):
-    logger = _init_logger('get_anim_data_from_file')
-
+    logger = logging.getLogger('get_anim_data_from_file')
+    logger.setLevel(logging.INFO)
     logger.debug('get_anim_data_from_file()...')
 
     # Verify that source_file_path is not empty
@@ -97,7 +92,8 @@ def apply_anim_data(
     any namespace (Warning: may lead to name clash).
     '''
 
-    logger = _init_logger('apply_anim_data')
+    logger = logging.getLogger('apply_anim_data')
+    logger.setLevel(logging.INFO)
 
     logger.debug('anim_data: {}'.format(anim_data))
     logger.debug('replace_id: {}'.format(replace_id))
@@ -135,7 +131,7 @@ def apply_anim_data(
                     .format(saved_item_long))
                 logger.debug('data: {}'.format(data))
 
-                item_candidate = name.get_best_item_candidate(
+                item_candidate = get_item_candidate.get_best_item_candidate(
                     saved_item_long=saved_item_long,
                     saved_asset_id=saved_asset_id,
                     saved_asset_name=saved_asset_name,
@@ -244,7 +240,9 @@ def import_from_file(
         on_selection_only=[],
         progress_callback=None):
 
-    logger = _init_logger('import_from_file')
+    logger = logging.getLogger('import_from_file')
+    logger.setLevel(logging.INFO)
+
     logger.info('Importing Animation Data...')
     logger.debug("source_file_path: '{}'".format(source_file_path))
     logger.debug('replace_id: {}'.format(replace_id))
@@ -296,7 +294,9 @@ def export_items(
         max_time=None,
         progress_callback=None):
 
-    logger = _init_logger('export_items')
+    logger = logging.getLogger('export_items')
+    logger.setLevel(logging.INFO)
+
     logger.info('Exporting Animation Data...')
     logger.debug('export_animation()...')
     logger.debug(
@@ -374,7 +374,9 @@ def export_items(
 
 
 def create_generic_bank_items():
-    logger = _init_logger('create_generic_bank_items')
+    logger = logging.getLogger('create_generic_bank_items')
+    logger.setLevel(logging.INFO)
+
     logger.info('Creating Generic Bank Items...')
 
     message_logger = logging.getLogger('SAB')
