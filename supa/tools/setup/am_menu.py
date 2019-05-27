@@ -13,6 +13,9 @@ class AMMenu(AMTool):
     def icon(self):
         return "am_menu"
 
+    def color(self):
+        return 240, 100, 100
+
     def run(self, session, environment, context_oid):
         import imp
 

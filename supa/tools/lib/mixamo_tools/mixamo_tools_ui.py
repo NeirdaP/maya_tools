@@ -1,10 +1,10 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ui.templates import dockable_ui
-from supa.tools.lib.py_tools.mixamo import mixamo_tools
+from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.maya import selection, hierarchy, skin, files
-from supa.tools.lib.ui.tools import ui_tools
+from . import mixamo_tools
 
 
 reload(dockable_ui)
@@ -49,6 +49,14 @@ class MixamoToolsUi(dockable_ui.DockableUi):
         self.model = model
 
         super(MixamoToolsUi, self).__init__(parent=parent)
+
+        # Get Icon
+        mixamo_icon_path = ui_tools.get_generic_icon('mixamo_icon')
+        mixamo_pixmap = QtGui.QPixmap(mixamo_icon_path)
+        mixamo_icon = QtGui.QIcon(mixamo_pixmap)
+
+        self.setWindowIcon(mixamo_icon)
+
         logger.debug(
             'self.model.connect_mode: {}'.format(self.model.connect_mode))
 
@@ -59,9 +67,7 @@ class MixamoToolsUi(dockable_ui.DockableUi):
         mixamo_layout = QtWidgets.QVBoxLayout()
 
         # Import Mixamo Scene Button ------------------------------------------
-        mixamo_icon_path = ui_tools.get_generic_icon('mixamo_icon')
-        mixamo_pixmap = QtGui.QPixmap(mixamo_icon_path)
-        mixamo_icon = QtGui.QIcon(mixamo_pixmap)
+
         import_mixamo_scene_button = QtWidgets.QPushButton(
             mixamo_icon, 'Import Mixamo Scene')
         import_mixamo_scene_button.clicked.connect(self.import_mixamo_scene)

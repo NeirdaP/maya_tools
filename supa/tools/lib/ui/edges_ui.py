@@ -1,4 +1,4 @@
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.ui.templates import dockable_ui
 from supa.tools.lib.py_tools.maya import get_closest_edges, selection
 

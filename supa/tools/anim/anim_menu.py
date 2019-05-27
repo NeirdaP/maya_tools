@@ -11,7 +11,10 @@ class AnimMenu(AMTool):
         return self.__class__.__name__
 
     def icon(self):
-        return "automonk"
+        return "anim_menu"
+
+    def color(self):
+        return 55, 220, 55
 
     def run(self, session, environment, context_oid):
         super(AnimMenu, self).run(session, environment, context_oid)

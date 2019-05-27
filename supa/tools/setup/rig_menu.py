@@ -11,7 +11,10 @@ class RigMenu(AMTool):
         return self.__class__.__name__
 
     def icon(self):
-        return "automonk"
+        return "rig_menu"
+
+    def color(self):
+        return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         super(RigMenu, self).run(session, environment, context_oid)

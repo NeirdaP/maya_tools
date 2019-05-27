@@ -1,5 +1,5 @@
 import logging
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.ui.templates import dockable_ui
 from supa.tools.lib.ui.blocs import type_combo_box, axis_combo_box
 from supa.tools.lib.ui.tools import ui_tools
@@ -18,6 +18,11 @@ class View(dockable_ui.DockableUi):
 
         self.model = model
         self.controller = controller
+
+        gears_icon_path = ui_tools.get_generic_icon('gears')
+        pixmap = QtGui.QPixmap(gears_icon_path)
+        icon = QtGui.QIcon(pixmap)
+        self.setWindowIcon(icon)
 
         layout = QtWidgets.QVBoxLayout()
 

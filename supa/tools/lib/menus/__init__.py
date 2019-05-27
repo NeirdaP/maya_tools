@@ -17,9 +17,9 @@ try:
     from . import create
     reload(create)
 
-    for folder in ('rig', 'anim'):
-        logger.debug('{}Creating {} menu...'.format(SPACE, folder))
-        create.create_menu(folder=folder)
+    # for folder in ('rig', 'anim'):
+    #     logger.debug('{}Creating {} menu...'.format(SPACE, folder))
+    #     create.create_menu(folder=folder)
 
 except Exception:
     traceback.print_exc()

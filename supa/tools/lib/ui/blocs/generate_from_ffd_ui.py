@@ -1,5 +1,5 @@
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import rig_ffd, rig_tools
 from supa.tools.lib.ui.blocs import axis_combo_box
