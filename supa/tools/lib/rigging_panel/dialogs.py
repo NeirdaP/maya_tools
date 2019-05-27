@@ -4,9 +4,9 @@ from supa.tools.lib.ui.tools import ui_tools
 reload(ui_tools)
 
 
-class Dialog(QtWidgets.QDialog):
+class SelectionDialog(QtWidgets.QDialog):
     def __init__(self, amount, parent=None):
-        super(Dialog, self).__init__(parent=parent)
+        super(SelectionDialog, self).__init__(parent=parent)
 
         # self.setModal(True)
 

@@ -2,6 +2,7 @@ import logging
 import pprint
 from supa.tools.lib.py_tools.maya import xforms, lib, selection
 from supa.tools.lib.py_tools.rigging import create
+from supa.tools.lib.py_tools.qt import dialogs as preset_dialogs
 from . import view, dialogs
 
 reload(xforms)
@@ -10,6 +11,7 @@ reload(selection)
 reload(create)
 reload(view)
 reload(dialogs)
+reload(preset_dialogs)
 
 
 LOGGER = logging.getLogger('smart_create_items')
@@ -49,6 +51,8 @@ class Controller(object):
         logger.debug('shape_direction: {}'.format(shape_direction))
         logger.debug('-' * 80)
 
+        ref_transforms = selection.get_selected_transforms()
+
         selected_items = selection.get_selected_items()
         callbacks = (
             self.ignore_selection,
@@ -57,22 +61,37 @@ class Controller(object):
         )
 
         matrices = [list(lib.IDENTITY), ]
-        ref_transforms = selection.get_selected_transforms()
         if selected_items:
-            new_dialog = dialogs.Dialog(len(selected_items))
+            new_dialog = dialogs.SelectionDialog(len(selected_items))
             print new_dialog
             user_choice = new_dialog.exec_()
             if not user_choice:
                 LOGGER.warning('Aborted by user')
+                return False
             else:
+                if user_choice == 1:
+                    ''' If ignore selection '''
+                    ref_transforms = []
+                elif user_choice == 2 and not transform_type:
+                    ref_transforms = []
                 matrices = callbacks[user_choice - 1]()
         if matrices:
             pprint.pprint(matrices)
 
-        if not transform_type and not ref_transforms:
-            LOGGER.error(
-                "Unable to create any shape without any specified "
-                "transform_type or ref_transform.")
+        if not transform_type and not shape_type:
+            message = (
+                "Unable to create any new item without any transform or shape "
+                "type specified.")
+            new_dialog = preset_dialogs.ErrorDialog(message)
+            new_dialog.exec_()
+            return False
+
+        if not transform_type and not ref_transforms and shape_type:
+            message = (
+                "Unable to create new shape item without any transform_type "
+                "specified or transform selected.")
+            new_dialog = preset_dialogs.ErrorDialog(message)
+            new_dialog.exec_()
             return False
 
         create.items(

@@ -82,8 +82,9 @@ def items(
                 "specified shape_type '{}' is not valid.".format(shape_type))
 
     maya.cmds.undoInfo(openChunk=True)
+    transforms = []
     try:
-        transforms = []
+        pass
         if transform_type:
             for matrix in matrices:
                 t = transform(transform_type=transform_type, name=name)
@@ -102,7 +103,13 @@ def items(
 
         shapes = []
         if shape_type and transforms:
+            logger.debug(
+                "{}Adding shape_type '{}' to {} transforms".format(
+                    SPACE * 3, shape_type, len(transforms)))
             for t in transforms:
+                logger.debug('{}- {}'.format(SPACE * 4, t))
+                logger.debug(
+                    '{}Adding shape... (disabled)'.format(SPACE * 5, t))
                 shapes.append(
                     shape(
                         shape_type,
