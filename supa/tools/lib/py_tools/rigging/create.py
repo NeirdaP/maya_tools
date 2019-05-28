@@ -2,7 +2,9 @@ import logging
 import traceback
 import maya.cmds
 from supa.tools.lib.py_tools.maya import lib
+from supa.tools.lib.py_tools.rigging import script_curve
 reload(lib)
+reload(script_curve)
 
 
 SPACE = ' ' * 4
@@ -23,13 +25,36 @@ def shape(shape_type, transform, shape_preset=[{}], name='new_shape#'):
 
     new_shapes = []
     amount = 1
-    if shape_type == 'nurbscurve' and shape_preset:
+    logger.debug('shape_preset:')
+    for preset_dict in shape_preset:
+        logger.debug(preset_dict)
+    if shape_type == 'nurbsCurve' and shape_preset:
+        logger.debug('len(shape_preset): {}'.format(len(shape_preset)))
         amount = len(shape_preset)
+    logger.debug('amount: {}'.format(amount))
     for i in range(amount):
-        new_shape = maya.cmds.createNode(shape_type, p=transform, name=name)
+        logger.debug(
+            "{}maya.cmds.createNode('{}', p='{}', name='{}')".format(
+                SPACE, shape_type, transform, name))
+        new_shape = maya.cmds.createNode(
+                shape_type, p=transform, name=name)
+        logger.debug('{}new_shape: {}'.format(SPACE * 2, new_shape))
         if shape_type == 'nurbsCurve' and shape_preset:
-            new_shape = maya.cmds.curve(
-                new_shape, replace=True, name=name, **shape_preset[i])
+            logger.debug(
+                '{}shape_preset[{}]: {}'.format(SPACE * 3, i, shape_preset[i]))
+            logger.debug(
+                "{}maya.cmds.curve(name='{}', **{})".format(
+                    SPACE * 3, name, shape_preset[i]))
+            new_shape = maya.cmds.curve(name=name, **shape_preset[i])
+            # built_curve = script_curve.build_curve(
+            #     curve_script=shape_preset[i],
+            #     replace_existing=False,
+            #     direction=(0, 1, 0),
+            #     scale=(1, 1, 1),
+            #     name='',
+            #     suffix='scripted#')
+            # logger.debug('{}built_curve: {}'.format(SPACE * 3, built_curve))
+
         new_shapes.append(new_shape)
     logger.debug('new_shapes: {}'.format(new_shapes))
     return new_shapes
@@ -109,7 +134,7 @@ def items(
             for t in transforms:
                 logger.debug('{}- {}'.format(SPACE * 4, t))
                 logger.debug(
-                    '{}Adding shape... (disabled)'.format(SPACE * 5, t))
+                    '{}Adding shape...'.format(SPACE * 5))
                 shapes.append(
                     shape(
                         shape_type,

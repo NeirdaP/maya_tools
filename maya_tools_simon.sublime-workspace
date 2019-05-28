@@ -24,10 +24,27 @@
 	"buffers":
 	[
 		{
-			"file": "supa_tools_install.py",
+			"file": "supa/tools/lib/rigging_panel/controller.py",
 			"settings":
 			{
-				"buffer_size": 14432,
+				"buffer_size": 4368,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/rigging/create.py",
+			"settings":
+			{
+				"buffer_size": 4534,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/rigging_panel/view.py",
+			"settings":
+			{
+				"buffer_size": 5312,
 				"line_ending": "Windows"
 			}
 		}
@@ -72,12 +89,27 @@
 	},
 	"expanded_folders":
 	[
-		"/E/system/profiles/sreynaud/scripts/maya_tools"
+		"/E/system/profiles/sreynaud/scripts/maya_tools",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/rigging_panel"
 	],
 	"file_history":
 	[
-		"/E/system/profiles/sreynaud/AppData/Roaming/Sublime Text 3/Packages/Anaconda/Anaconda.sublime-settings",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/maya_tools_simon.sublime-project",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa_tools_install.py",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/automonk_rig.py",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/clean_objects.py",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/rig_menu.py",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/am_reset_attrs.py",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/am_wipe_plugins.py",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/am_colors.py",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/mel_tools/am/am_tool.py",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/am_menu.py",
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/anim/anim_menu.py",
+		"/E/system/profiles/sreynaud/AppData/Roaming/Sublime Text 3/Packages/Anaconda/Anaconda.sublime-settings",
 		"/E/system/profiles/sreynaud/AppData/Roaming/Sublime Text 3/Packages/User/Anaconda.sublime-settings",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/am/am_tool.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/am/am_tool.pyc",
@@ -96,7 +128,6 @@
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/pipe/lib.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/am/python/am/maya/shapes.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/rigging/add_shape_to_item.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/anim/anim_menu.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/ui/templates/dockable_ui.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/ui/blocs/type_combo_box.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/ui/rigging_tools_ui.py",
@@ -120,8 +151,6 @@
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/automonk/ui/view.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/automonk/ui/graph.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/menus/__init__.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/rig_menu.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/setup/am_menu.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/picker/view.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/projects/entomon/setup_ui.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/projects/minuscule2/ui.py",
@@ -196,14 +225,7 @@
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/menus/rig/__init__.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/qt/style.py",
 		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/axis_combo_box.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/type_combo_box.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/ui/tools/ui_tools.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/item_type_ui.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/ui/create_ui.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/menu/rig/Rigging/Create.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/picker/view.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/constraint_switch_ui.py",
-		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/rig_wheel_ui.py"
+		"/E/system/profiles/sreynaud/scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/type_combo_box.py"
 	],
 	"find":
 	{
@@ -214,6 +236,7 @@
 		"height": 101.0,
 		"where_history":
 		[
+			"E:\\system\\profiles\\sreynaud\\scripts\\maya_tools\\supa\\tools\\lib"
 		]
 	},
 	"find_state":
@@ -221,6 +244,8 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"rreload",
+			"SETUP AM:",
 			"python"
 		],
 		"highlight": true,
@@ -239,24 +264,24 @@
 	"groups":
 	[
 		{
-			"selected": 0,
+			"selected": 1,
 			"sheets":
 			[
 				{
 					"buffer": 0,
-					"file": "supa_tools_install.py",
+					"file": "supa/tools/lib/rigging_panel/controller.py",
 					"semi_transient": true,
 					"settings":
 					{
-						"buffer_size": 14432,
+						"buffer_size": 4368,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								74,
-								74
+								3093,
+								3093
 							]
 						],
 						"settings":
@@ -266,7 +291,48 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 0.0,
+						"translation.y": 1036.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 2,
+					"type": "text"
+				},
+				{
+					"buffer": 1,
+					"file": "supa/tools/lib/py_tools/rigging/create.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 4534,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1294,
+								1294
+							]
+						],
+						"settings":
+						{
+							"auto_complete_triggers":
+							[
+								{
+									"characters": ".",
+									"selector": "source.python - string - comment - constant.numeric"
+								},
+								{
+									"characters": ".",
+									"selector": "source.python - string - constant.numeric"
+								}
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 84.0,
 						"zoom_level": 1.0
 					},
 					"stack_index": 0,
@@ -275,8 +341,39 @@
 			]
 		},
 		{
+			"selected": 0,
 			"sheets":
 			[
+				{
+					"buffer": 2,
+					"file": "supa/tools/lib/rigging_panel/view.py",
+					"semi_transient": true,
+					"settings":
+					{
+						"buffer_size": 5312,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								0
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 756.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				}
 			]
 		}
 	],
