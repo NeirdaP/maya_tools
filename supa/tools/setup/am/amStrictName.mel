@@ -1,9 +1,0 @@
-amSrc(amPath()+"libraries/amString_lib.mel");
-
-// Function that returns an object's strict name (without | )
-global proc string amStrictName(string $objectName)
-{
-    string $nameParts[] = stringToStringArray($objectName, "|");
-    string $strictName = lastStr($nameParts);
-    return $strictName;
-}

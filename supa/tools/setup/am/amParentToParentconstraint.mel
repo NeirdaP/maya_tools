@@ -1,7 +1,0 @@
-global proc amParentToParentconstraint(string $objects[]){
-    for($object in $objects){
-    	string $father = amGetParent($object);
-    	parent -w $object;
-    	parentConstraint -mo $father $object;
-    }
-}

@@ -1,4 +1,0 @@
-global proc amMirrorPose(){
-	print "amMirrorPose";
-}
-amMirrorPose();

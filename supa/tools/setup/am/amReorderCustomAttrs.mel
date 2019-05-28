@@ -1,8 +1,0 @@
-amSrc(amPath()+"libraries/amAttr_lib.mel" ) ;
-
-
-global proc amReorderCustomAttrs(string $object){
-	string $userAttrs[] = readAllUserAttrs($object);
-
-	for()
-}

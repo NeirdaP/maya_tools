@@ -1,7 +1,0 @@
-// amDetectMembers.mel
-;
-amSrc(amPath()+"amDetectMembers.mel");
-
-global proc amDetectMembers(string $rootJoint){
-	
-}

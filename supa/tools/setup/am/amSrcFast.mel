@@ -1,5 +1,0 @@
-global proc amSrcFast(string $localFilePath){
-	string $fullPath  = (amPath()+$localFilePath);
-	evalEcho( amSrc( $fullPath) );
-	print("\nSourced: "+$fullPath);
-}

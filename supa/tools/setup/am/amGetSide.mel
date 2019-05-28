@@ -1,6 +1,0 @@
-
-
-global proc string amGetLimbInfoFromItem(string $item)
-{
-	
-}

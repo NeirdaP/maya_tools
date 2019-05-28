@@ -1,0 +1,54 @@
+global proc string whereIs( string $procedure )
+{
+    string $where = "";
+
+    if ( `exists $procedure` )
+    {
+        // Use the whatIs command to determine the location.
+        string $result = eval( "whatIs " + $procedure );
+
+        // Parse the human-readable form.
+        string $tokens[];
+        int $numTokens = `tokenize $result " " $tokens`;
+
+        // Make sure this is a MEL script and not an internal command.
+        if ( $tokens[0] == "Mel" )
+        {
+            // Concatenate path if it contains spaces.
+            for ( $i = 4; $i < $numTokens; $i++ )
+            {
+                $where = $where + $tokens[$i];
+
+                if ( $i < $numTokens )
+                {
+                    $where = $where + " ";
+                }
+            }
+        }
+    }
+
+    return $where;
+}
+
+proc string pathpart( string $path )
+{
+  string $dir = match( "^.*/", $path );
+
+  int $sz = size( $dir );
+  if ( ( $sz > 1 ) && ( substring( $dir, $sz, $sz ) == "/" ) ) {
+    $dir = substring( $dir, 1, ($sz - 1) );
+  }
+  return $dir;
+
+}
+
+global proc string amPath(){
+	$mel_path = `whereIs amPath`;
+	$mel_dir_path = `pathpart $mel_path`+ "/";
+	return $mel_dir_path;
+}
+
+global proc amSrc(string $scriptFile){
+	string $sourceCommand = ("source \""+$scriptFile+"\"");
+    eval $sourceCommand ;
+}

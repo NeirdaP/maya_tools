@@ -194,7 +194,7 @@ class ToolItem(QtWidgets.QWidget):
 
     def build_menu(self):
         self.menu.clear()
-        
+
     def eventFilter(self, source, event):
         if event.type() == QtCore.QEvent.MouseButtonPress:
             self.thumb.mousePressEvent(event)

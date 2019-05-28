@@ -1,9 +1,0 @@
-
-
-// functions that adds rotateOrder attribute in channelBox
-global proc amRevealRotateOrder(string $objects[]){
-	for($object in $objects)
-	{
-		setAttr -k on ($object+".rotateOrder");		// display rotateOrder attribute in channel box
-	}
-}
