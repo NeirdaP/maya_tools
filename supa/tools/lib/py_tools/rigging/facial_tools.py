@@ -1,29 +1,30 @@
 import logging
+import traceback
 import maya.cmds
 from supa.tools.lib.py_tools.maya import blendshapes
-from supa.tools.lib.py_tools.pipe import tools
+from supa.tools.lib.py_tools.pipe import tools, lib
 reload(blendshapes)
 reload(tools)
+reload(lib)
+
 
 SPACE = ' ' * 4
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
-FACIAL = 'facial'
-RESULTS_SET_NAME = 'results_set'
-HIDE_SET_NAME = 'hide_set'
-HEAD_CHILDREN_SET_NAME = 'head_children_set'
+
+def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
+    maya.cmds.namespace(setNamespace=facial_namespace)
+    try:
+        blendshapes.add_input_blendshape(
+            [reciever, result], prefix='{}:'.format(facial_namespace),
+            topologyCheck=False)
+    finally:
+        maya.cmds.namespace(setNamespace=':')
 
 
-def connect_facial_result(result, reciever, facial_namespace=FACIAL):
-    maya.cmds.namespace(setNamespace=FACIAL)
-    blendshapes.add_input_blendshape(
-        [reciever, result], prefix='{}:'.format(facial_namespace),
-        topologyCheck=False)
-    maya.cmds.namespace(setNamespace=':')
-
-
-def connect_facial(facial_namespace=FACIAL, set_name=RESULTS_SET_NAME):
+def connect_facial(
+        facial_namespace=lib.FACIAL_NS, set_name=lib.RESULTS_SET_NAME):
     # Get items to connect
     results_set_name = ':'.join((facial_namespace, set_name))
     facial_results = maya.cmds.sets(results_set_name, q=True)
@@ -93,8 +94,9 @@ def connect_facial(facial_namespace=FACIAL, set_name=RESULTS_SET_NAME):
 
 
 def parent_items(
-        parent_item='c_head_anim', facial_namespace=FACIAL,
-        set_name=HEAD_CHILDREN_SET_NAME):
+        parent_item='c_head_anim',
+        facial_namespace=lib.FACIAL_NS,
+        set_name=lib.HEAD_CHILDREN_SET_NAME):
     '''
     Function that parents every member of the given set as a child of given
     parent_item
@@ -124,7 +126,7 @@ def parent_items(
         maya.cmds.parent(items_to_parent, parent_item)
 
 
-def hide_items(facial_namespace=FACIAL, set_name=HIDE_SET_NAME):
+def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
     '''
     Function that sets off the visibility of every member of the given set
     '''
@@ -152,27 +154,27 @@ def check_facial_scene():
     warnings = []
     output = ()
     # Check scene name
-    if not tools.get_scene_info('scene_type') == FACIAL:
+    if not tools.get_scene_info('scene_type') == lib.FACIAL_NS:
         warnings.append(
-            "Scene_type is not '{}'.".format(FACIAL)
-            .format(RESULTS_SET_NAME))
+            "Scene_type is not '{}'.".format(lib.FACIAL_NS)
+            .format(lib.RESULTS_SET_NAME))
     else:
         successes.append('Scene name is valid.')
 
     # Check results_set_grp
-    if not maya.cmds.objExists(RESULTS_SET_NAME):
+    if not maya.cmds.objExists(lib.RESULTS_SET_NAME):
         warnings.append(
             "No set nammed '{}' could be found."
-            .format(RESULTS_SET_NAME))
+            .format(lib.RESULTS_SET_NAME))
     else:
         successes.append('results_set exists.')
 
         # Check results_set content
-        set_members = maya.cmds.sets(RESULTS_SET_NAME, q=True)
+        set_members = maya.cmds.sets(lib.RESULTS_SET_NAME, q=True)
         if not set_members:
             warnings.append(
                 "results set is empty."
-                .format(RESULTS_SET_NAME))
+                .format(lib.RESULTS_SET_NAME))
         else:
             successes.append(
                 'results_set contains {} members.'.format(len(set_members)))

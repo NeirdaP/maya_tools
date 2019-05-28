@@ -170,7 +170,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         ref_shape_item = script_curve.build_curve(
             {self.model.selected_shape: self.model.shapes_dicts},
             direction=self.model.shape_direction)
-        shapes.add_shape_to_items(
+        update_item_shape.add_shape_to_items(
             selected_items, ref_shape_item,
             replace_shape=self.model.replace_shape)
         selection.select_items(selected_items, replace=True)

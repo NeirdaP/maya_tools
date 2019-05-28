@@ -1,11 +1,110 @@
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.rigging import script_curve
-from supa.tools.lib.py_tools.maya import selection, shapes
+from supa.tools.lib.py_tools.maya import selection, xforms
+from supa.tools.lib.py_tools.maya import display, shapes as maya_shapes
 
-reload(script_curve)
 reload(selection)
-reload(shapes)
+reload(xforms)
+reload(display)
+reload(maya_shapes)
+
+SPACE = ' ' * 4
+
+
+def add_shape_to_item(
+        item, ref_shape_item, replace_shape=False, scale=(1, 1, 1)):
+    maya.cmds.undoInfo(openChunk=True)
+    try:
+        logger = logging.getLogger('add_shape_to_item')
+        logger.setLevel(logging.DEBUG)
+        logger.debug(
+            "Adding ref_shape_item's '{}' shapes to item '{}'..."
+            .format(ref_shape_item, item))
+        shapes = maya_shapes.get_shapes(item)
+
+        # Get previous color indexes and sizes --------------------------------
+        color_indexes = []
+        sizes = []
+        if shapes:
+            for shape in shapes:
+                logger.debug('{}- {}'.format(SPACE * 3, shape))
+                color_index = maya.cmds.getAttr(
+                    '{}.overrideColor'.format(shape))
+                if color_index not in color_indexes:
+                    color_indexes.append(color_index)
+
+                # Get shape size
+                shape_components = maya_shapes.get_shape_atomic_components(
+                    shape)
+                sizes.append(xforms.get_pivots_size(shape_components))
+            if replace_shape:
+                maya.cmds.delete(shapes)
+
+        if color_indexes:
+            logger.debug('{}color_indexes'.format(SPACE))
+            for _ in color_indexes:
+                logger.debug('{}- {}'.format(SPACE * 2, _))
+        else:
+            logger.info('No color_indexes could be found from shapes.')
+
+        if sizes:
+            logger.debug('{}sizes'.format(SPACE))
+            for _ in sizes:
+                logger.debug('{}- {}'.format(SPACE * 2, _))
+        else:
+            logger.info('No sizes could be found from shapes.')
+        # ---------------------------------------------------------------------
+
+        # Create ref_shapes ---------------------------------------------------
+        ref_duplicate = maya.cmds.duplicate(
+            ref_shape_item, rr=True, rc=True)[0]
+        ref_shapes = maya_shapes.get_shapes(ref_duplicate)
+        ref_sizes = []
+        for shape in ref_shapes:
+            shape_components = maya_shapes.get_shape_atomic_components(shape)
+            ref_sizes.append(xforms.get_pivots_size(shape_components))
+
+        size = max(sizes)
+        ref_size = max(ref_sizes)
+
+        if ref_size and size > ref_size:
+            logger.debug('Calculating ratio {}/{}...'.format(size, ref_size))
+            ratio = float(size) / float(ref_size)
+            logger.debug('ratio: {}'.format(ratio))
+            scale = [s * ratio for s in scale]
+
+        # Parent ref_shapes ---------------------------------------------------
+        for i, ref_shape in enumerate(ref_shapes):
+            logger.debug("{}- '{}'".format(SPACE * 3, ref_shape))
+            if scale != (1, 1, 1):
+                logger.debug(
+                    "{}Rescaling at scale '{}'...".format(SPACE * 4, scale))
+                maya_shapes.scale_shapes(ref_shape, scale=scale)
+            logger.debug("{}Parenting to item '{}'...".format(SPACE, item))
+            ref_shape = maya.cmds.parent(ref_shape, item, r=True, s=True)[0]
+
+            logger.info(
+                "Applying color index '{}' from 'color_indexes[{}]'...".format(
+                    color_indexes[i], i))
+            try:
+                display.set_color_index(ref_shape, color_indexes[i])
+            except Exception:
+                raise IndexError("Index '{}' is out of range".format(i))
+
+        maya.cmds.delete(ref_duplicate)
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
+
+
+def add_shape_to_items(items, ref_shape_item, replace_shape=False):
+    maya.cmds.undoInfo(openChunk=True)
+    try:
+        for item in items:
+            add_shape_to_item(
+                item, ref_shape_item, replace_shape=replace_shape)
+        maya.cmds.delete(ref_shape_item)
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
 
 
 def update_items_shape(
@@ -19,8 +118,8 @@ def update_items_shape(
         shape_ref_duplicate = maya.cmds.duplicate(
             shape_ref_item, rr=True, rc=True)[0]
         if scale != (1, 1, 1):
-            shapes.scale_shapes(shape_ref_duplicate, scale=scale)
-        shapes.add_shape_to_item(
+            maya_shapes.scale_shapes(shape_ref_duplicate, scale=scale)
+        add_shape_to_item(
             item, shape_ref_duplicate, replace_shape=replace_shape)
         maya.cmds.delete(shape_ref_duplicate)
     selection.select_items(selected_items, replace=True)

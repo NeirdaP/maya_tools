@@ -176,48 +176,6 @@ def shape_from_vertices(
         maya.cmds.parent(shape, transform_ref, r=True, s=True)
 
 
-def add_shape_to_item(
-        item, ref_shape_item, replace_shape=False, scale=(1, 1, 1)):
-    maya.cmds.undoInfo(openChunk=True)
-    logger = logging.getLogger('add_shape_to_item')
-    logger.setLevel(logging.INFO)
-    logger.debug(
-        "Adding ref_shape_item's '{}' shapes to item '{}'..."
-        .format(ref_shape_item, item))
-    shapes = get_shapes(item)
-    ref_duplicate = maya.cmds.duplicate(ref_shape_item, rr=True, rc=True)[0]
-    ref_shapes = get_shapes(ref_duplicate)
-
-    color_indexes = []
-    if shapes:
-        for shape in shapes:
-            color_index = maya.cmds.getAttr('{}.overrideColor'.format(shape))
-            if color_index not in color_indexes:
-                color_indexes.append(color_index)
-        if replace_shape:
-            maya.cmds.delete(shapes)
-
-    for i, ref_shape in enumerate(ref_shapes):
-        logger.debug(
-            "{}Parenting ref_shape '{}' to item '{}'..."
-            .format(SPACE, ref_shape, item))
-        ref_shape = maya.cmds.parent(ref_shape, item, r=True, s=True)[0]
-        if i < len(color_indexes):
-            maya.cmds.setAttr(
-                '{}.overrideColor'.format(ref_shape), color_indexes[i])
-
-    maya.cmds.delete(ref_duplicate)
-    maya.cmds.undoInfo(closeChunk=True)
-
-
-def add_shape_to_items(items, ref_shape_item, replace_shape=False):
-    maya.cmds.undoInfo(openChunk=True)
-    for item in items:
-        add_shape_to_item(item, ref_shape_item, replace_shape=replace_shape)
-    maya.cmds.delete(ref_shape_item)
-    maya.cmds.undoInfo(closeChunk=True)
-
-
 def add_locator_shape(item):
     '''
     Adds a locator shape to the given item (should be a transform)

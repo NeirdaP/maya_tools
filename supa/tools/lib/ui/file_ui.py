@@ -1,4 +1,5 @@
 import logging
+import traceback
 from qtpy import QtWidgets
 from supa.tools.lib.ui.templates import dockable_ui
 from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl
@@ -153,9 +154,18 @@ class FileUi(dockable_ui.DockableUi):
                     file_path=import_file_path,
                     namespace=namespace)
                 if namespace == 'facial' and self.model.auto_connect_facial:
-                    facial_tools.connect_facial()
-                    facial_tools.parent_items(self.model.head_controller)
-                    facial_tools.hide_items()
+                    try:
+                        facial_tools.connect_facial()
+                        facial_tools.parent_items(self.model.head_controller)
+                        facial_tools.hide_items()
+                    except Exception as e:
+                        traceback.print_exc()
+                        message = (
+                            'Import File was not complete:\n\n{}'.format(e))
+                        LOGGER.debug('message: {}'.format(message))
+                        error_dialog = dialogs.ErrorDialog(message)
+                        error_dialog.exec_()
+
             elif self.model.import_mode == 'reference':
                 files.reference_file(
                     file_path=import_file_path,

@@ -164,31 +164,63 @@ def get_index_color(item):
     return color_index
 
 
-def set_color(item, color):
-    logger = logging.getLogger(':')
+def get_color(item):
+    '''
+        Returns the first color found in the transform, and if none,
+        on the first coloured shape
+    '''
+    shapes = maya.cmds.listRelatives(item, shapes=True, fullPath=True)
+    if maya.cmds.getAttr('.'.join([item, 'overrideEnabled'])):
+        return maya.cmds.getAttr('.'.join([item, 'overrideColor']))
+    else:
+        for shape in shapes:
+            if maya.cmds.getAttr('.'.join([shape, 'overrideEnabled'])):
+                return maya.cmds.getAttr('.'.join([shape, 'overrideColor']))
+
+
+def get_color_targets(item):
+    logger = logging.getLogger('get_color_targets')
     logger.setLevel(logging.DEBUG)
 
     logger.debug('item: {}'.format(item))
-
     if not maya.cmds.objExists(item):
         msg = "Item '{}' does not exist.'".format(item)
         logger.error(msg)
         raise RuntimeError(msg)
 
     shapes = maya.cmds.listRelatives(item, shapes=True, fullPath=True)
+
     if shapes:
-        for shape in shapes:
-            index = get_color_index(color)
-            settings = (('overrideEnabled', 1), ('overrideColor', index))
-            for attr_name, value in settings:
-                attr = '.'.join((shape, attr_name))
-                logger.info(
-                    'Setting attr {} value to {}...'.format(attr, value))
-                maya.cmds.setAttr(attr, value)
+        color_targets = list(shapes)
     else:
-        index = get_color_index(color)
-        maya.cmds.setAttr('.'.join((item, 'overrideEnabled')), 1)
-        maya.cmds.setAttr('.'.join((item, 'overrideColor')), index)
+        color_targets = [item]
+    return color_targets
+
+
+def set_color_index(item, color_index):
+    logger = logging.getLogger('set_color_index')
+    logger.setLevel(logging.DEBUG)
+    if color_index:
+        settings = (('overrideEnabled', 1), ('overrideColor', color_index))
+        for attr_name, value in settings:
+            attr = '.'.join([item, attr_name])
+            logger.info(
+                'Setting attr {} value to {}...'.format(attr, value))
+            maya.cmds.setAttr(attr, value)
+    else:
+        raise IndexError(
+            'Given color_index is {} and override will be disabled'.format(
+                color_index))
+
+
+def set_color(item, color):
+    logger = logging.getLogger('set_color')
+    logger.setLevel(logging.DEBUG)
+    color_targets = get_color_targets(item)
+
+    for target in color_targets:
+        color_index = get_color_index(color)
+        set_color_index(target, color_index)
 
 
 def set_auto_color(items):
