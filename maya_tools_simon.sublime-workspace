@@ -35,7 +35,7 @@
 			"file": "supa/tools/lib/py_tools/rigging/create.py",
 			"settings":
 			{
-				"buffer_size": 5540,
+				"buffer_size": 5917,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -325,15 +325,15 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 5540,
+						"buffer_size": 5917,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								1811,
-								1811
+								1748,
+								1748
 							]
 						],
 						"settings":
@@ -351,13 +351,17 @@
 								{
 									"characters": ".",
 									"selector": "source.python - string - constant.numeric"
+								},
+								{
+									"characters": ".",
+									"selector": "source.python - string - constant.numeric"
 								}
 							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
 						},
-						"translation.x": 0.0,
+						"translation.x": 10.0,
 						"translation.y": 210.0,
 						"zoom_level": 1.0
 					},
