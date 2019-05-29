@@ -1,7 +1,10 @@
-from qtpy import QtWidgets
+import logging
+from qtpy import QtWidgets, QtCore
 from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.bank import color_picker
 
 reload(ui_tools)
+reload(color_picker)
 
 
 class SelectionDialog(QtWidgets.QDialog):
@@ -79,3 +82,69 @@ class SelectionDialog(QtWidgets.QDialog):
             Cancel items creation
         '''
         self.reject()
+
+
+class ColorDialog(QtWidgets.QDialog):
+    def __init__(self, parent=None):
+        super(ColorDialog, self).__init__(parent=parent)
+
+        self.setWindowTitle('Pick a Color')
+
+        layout = QtWidgets.QVBoxLayout()
+
+        color_table = color_picker.ColorPicker()
+        color_table.itemClicked.connect(self.accept)
+
+        layout.addWidget(color_table)
+
+        self.setLayout(layout)
+
+
+class MessageDialog(QtWidgets.QDialog):
+    def __init__(self, message, parent=None):
+        super(MessageDialog, self).__init__(parent=parent)
+
+        self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+        self.setStyleSheet(
+            "QLabel {color: black; font: bold}"
+            "QPushButton "
+            "{background-color: springGreen; color: black; font: bold}"
+        )
+
+        layout = QtWidgets.QVBoxLayout()
+
+        label = QtWidgets.QLabel(message)
+
+        self.logger = logging.getLogger(':')
+        self.logger.setLevel(logging.INFO)
+
+        button = QtWidgets.QPushButton('Ok')
+        button.clicked.connect(self.accept)
+
+        layout.addWidget(label)
+        layout.addWidget(button)
+        self.setLayout(layout)
+
+
+class WarningDialog(MessageDialog):
+    def __init__(self, message, parent=None):
+        super(WarningDialog, self).__init__(message=message, parent=parent)
+
+        self.setStyleSheet(
+            "QDialog {background-color: #fff176}"
+            "QLabel {color: black; font: bold}"
+            "QPushButton "
+            "{background-color: springGreen; color: black; font: bold}")
+        self.logger.warning(message)
+
+
+class ErrorDialog(MessageDialog):
+    def __init__(self, message, parent=None):
+        super(ErrorDialog, self).__init__(message=message, parent=parent)
+
+        self.setStyleSheet(
+            "QDialog {background-color: #ff6f00}"
+            "QLabel {color: black; font: bold}"
+            "QPushButton "
+            "{background-color: springGreen; color: black; font: bold}")
+        self.logger.error(message)

@@ -33,37 +33,34 @@ def shape(shape_type, transform, shape_preset=[{}], name='new_shape#'):
         amount = len(shape_preset)
     logger.debug('amount: {}'.format(amount))
     for i in range(amount):
+        shape_name = '{}_{}_Shape'.format(name, i + 1)
         if shape_type == 'nurbsCurve' and shape_preset:
             logger.debug(
                 '{}shape_preset[{}]: {}'.format(SPACE * 3, i, shape_preset[i]))
             logger.debug(
                 "{}maya.cmds.curve(name='{}', **{})".format(
                     SPACE * 3, name, shape_preset[i]))
-            tmp_transform = maya.cmds.curve(name=name, **shape_preset[i])
+            tmp_transform = maya.cmds.curve(
+                name='{}_{}'.format(name, i), **shape_preset[i])
             shapes = maya.cmds.listRelatives(c=True, shapes=True)
             logger.debug(
                 '{}Parenting shapes ({}) to transform {}'.format(
-                    SPACE * 4 , shapes, transform))
-            maya.cmds.parent(shapes, transform)
+                    SPACE * 4, shapes, transform))
+            shapes = maya.cmds.parent(shapes, transform, relative=True, s=True)
+            for s, shape in enumerate(shapes):
+                shapes[s] = maya.cmds.rename(shape, shape_name)
+
             maya.cmds.select(clear=True)
             maya.cmds.delete(tmp_transform)
-            # built_curve = script_curve.build_curve(
-            #     curve_script=shape_preset[i],
-            #     replace_existing=False,
-            #     direction=(0, 1, 0),
-            #     scale=(1, 1, 1),
-            #     name='',
-            #     suffix='scripted#')
-            # logger.debug('{}built_curve: {}'.format(SPACE * 3, built_curve))
+            new_shapes.extend(shapes)
         else:
             logger.debug(
-            "{}maya.cmds.createNode('{}', p='{}', name='{}')".format(
-                SPACE, shape_type, transform, name))
+                "{}maya.cmds.createNode('{}', p='{}', name='{}')".format(
+                    SPACE, shape_type, transform, name))
             new_shape = maya.cmds.createNode(
-                    shape_type, p=transform, name=name)
+                shape_type, p=transform, name=name)
             logger.debug('{}new_shape: {}'.format(SPACE * 2, new_shape))
-
-        new_shapes.append(new_shape)
+            new_shapes.append(new_shape)
     logger.debug('new_shapes: {}'.format(new_shapes))
     return new_shapes
 
@@ -148,7 +145,7 @@ def items(
                         shape_type,
                         transform=t,
                         shape_preset=shape_preset,
-                        name='{}Shape'.format(t)))
+                        name='{}'.format(t)))
         logger.debug('shapes:')
         [logger.debug('{}- {}'.format(SPACE, s)) for s in shapes]
     except Exception:

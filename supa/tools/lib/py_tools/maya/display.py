@@ -199,7 +199,7 @@ def get_color_targets(item):
 
 def set_color_index(item, color_index):
     logger = logging.getLogger('set_color_index')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
     if color_index:
         settings = (('overrideEnabled', 1), ('overrideColor', color_index))
         for attr_name, value in settings:
@@ -208,7 +208,7 @@ def set_color_index(item, color_index):
                 'Setting attr {} value to {}...'.format(attr, value))
             maya.cmds.setAttr(attr, value)
     else:
-        raise IndexError(
+        LOGGER.warning(
             'Given color_index is {} and override will be disabled'.format(
                 color_index))
 

@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.rigging import script_curve, shapes_lib_manager
-from supa.tools.lib.ui.blocs import axis_combo_box
+from supa.tools.lib.ui.bank import axis_combo_box
 from supa.tools.lib.ui.tools import ui_tools
 
 reload(script_curve)

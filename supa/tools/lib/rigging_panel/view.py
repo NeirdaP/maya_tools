@@ -1,8 +1,9 @@
 import logging
 from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.ui.templates import dockable_ui
-from supa.tools.lib.ui.blocs import type_combo_box, axis_combo_box
+from supa.tools.lib.ui.bank import type_combo_box, axis_combo_box
 from supa.tools.lib.ui.tools import ui_tools
+
 
 reload(dockable_ui)
 reload(type_combo_box)
@@ -78,15 +79,22 @@ class View(dockable_ui.DockableUi):
 
         h_layout.addStretch()
 
-        layout.addLayout(h_layout)
-
-        for callback in (self.create_items, ):
+        grid_layout = QtWidgets.QGridLayout()
+        grid_layout.setColumnStretch(0, 5)
+        grid_layout.setColumnStretch(0, 1)
+        settings = (
+            (self.create_items, 0, 0),
+            (self.controller.set_color, 0, 1))
+        for callback, row, column in settings:
             button = QtWidgets.QPushButton(
                 ui_tools.get_name_from_callback(callback))
             button.clicked.connect(callback)
-            layout.addWidget(button)
+            grid_layout.addWidget(button, row, column)
 
+        layout.addLayout(h_layout)
+        layout.addLayout(grid_layout)
         layout.addStretch()
+
         self.setLayout(layout)
 
         self._initialize()

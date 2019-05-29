@@ -2,7 +2,6 @@ import logging
 import pprint
 from supa.tools.lib.py_tools.maya import xforms, lib, selection
 from supa.tools.lib.py_tools.rigging import create
-from supa.tools.lib.py_tools.qt import dialogs as preset_dialogs
 from . import view, dialogs
 
 reload(xforms)
@@ -11,10 +10,9 @@ reload(selection)
 reload(create)
 reload(view)
 reload(dialogs)
-reload(preset_dialogs)
 
 
-LOGGER = logging.getLogger('smart_create_items')
+LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.DEBUG)
 
 IDENTITY = list(lib.IDENTITY)
@@ -79,18 +77,16 @@ class Controller(object):
             pprint.pprint(matrices)
 
         if not transform_type and not shape_type:
-            message = (
-                "Unable to create any new item without any transform or shape "
-                "type specified.")
-            new_dialog = preset_dialogs.ErrorDialog(message)
+            message = ("Please specify at least a transform or a shape type")
+            new_dialog = dialogs.WarningDialog(message)
             new_dialog.exec_()
             return False
 
         if not transform_type and not ref_transforms and shape_type:
             message = (
-                "Unable to create new shape item without any transform_type "
-                "specified or transform selected.")
-            new_dialog = preset_dialogs.ErrorDialog(message)
+                "Please specify a transform type or select transforms to "
+                "create new shapes on")
+            new_dialog = dialogs.WarningDialog(message)
             new_dialog.exec_()
             return False
 
@@ -131,6 +127,16 @@ class Controller(object):
                 xforms.get_item_position(item))
             matrices.append(matrix)
         return matrices
+
+    def set_color(self):
+        if not selection.get_selected_items():
+            warning_dialog = dialogs.WarningDialog(
+                'Please select items first')
+            warning_dialog.exec_()
+            return False
+
+        color_dialog = dialogs.ColorDialog()
+        color_dialog.exec_()
 
     def show(self):
         self.view.show()
