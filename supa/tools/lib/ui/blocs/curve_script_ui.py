@@ -150,7 +150,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
                     ' has been added'.format(shape_name))
 
     def _create_curve_from_script_button_clicked(self):
-        script_curve.build_curve(self.model.curve_scripts)
+        curve_tools.build_curve(self.model.curve_scripts)
 
     def get_subscribers(self, event):
         return self.events[event]

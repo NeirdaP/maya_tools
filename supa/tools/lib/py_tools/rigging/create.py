@@ -2,9 +2,10 @@ import logging
 import traceback
 import maya.cmds
 from supa.tools.lib.py_tools.maya import lib
-from supa.tools.lib.py_tools.rigging import script_curve
+from supa.tools.lib.py_tools.rigging import shapes_lib_manager, lib as rig_lib
 reload(lib)
-reload(script_curve)
+reload(shapes_lib_manager)
+reload(rig_lib)
 
 
 SPACE = ' ' * 4
@@ -19,7 +20,39 @@ def transform(transform_type, name='new_transform#'):
     return new_transform
 
 
-def shape(shape_type, transform, shape_preset=[{}], name='new_shape#'):
+def curve_shape(shape_preset, transform, shape_direction, name):
+    logger = logging.getLogger('create.curve_shape')
+    logger.setLevel(logging.DEBUG)
+    logger.debug(
+        '{}shape_preset: {}'.format(SPACE * 3, shape_preset))
+    logger.info(
+        '{}shape_direction: {}'.format(SPACE * 3, shape_direction))
+    logger.debug(
+        "{}maya.cmds.curve(name='{}', **{})".format(
+            SPACE * 3, name, shape_preset))
+
+    transform_name = '{}_tmp'.format(name)
+    shape_name = '{}Shape'.format(name)
+    tmp_transform = maya.cmds.curve(
+        name=transform_name, **shape_preset)
+    shapes = maya.cmds.listRelatives(c=True, shapes=True)
+    logger.debug(
+        '{}Parenting shapes ({}) to transform {}'.format(
+            SPACE * 4, shapes, transform))
+    shapes = maya.cmds.parent(shapes, transform, relative=True, s=True)
+    for s, shape in enumerate(shapes):
+        shapes[s] = maya.cmds.rename(shape, shape_name)
+    maya.cmds.select(clear=True)
+    maya.cmds.delete(tmp_transform)
+    return shapes
+
+
+def shape(
+        shape_type,
+        transform,
+        shape_preset=[{}],
+        shape_direction=rig_lib.DEFAULT_DIRECTION,
+        name='new_shape#'):
     logger = logging.getLogger('create.shape')
     logger.setLevel(logging.DEBUG)
 
@@ -33,25 +66,12 @@ def shape(shape_type, transform, shape_preset=[{}], name='new_shape#'):
         amount = len(shape_preset)
     logger.debug('amount: {}'.format(amount))
     for i in range(amount):
-        shape_name = '{}_{}_Shape'.format(name, i + 1)
         if shape_type == 'nurbsCurve' and shape_preset:
-            logger.debug(
-                '{}shape_preset[{}]: {}'.format(SPACE * 3, i, shape_preset[i]))
-            logger.debug(
-                "{}maya.cmds.curve(name='{}', **{})".format(
-                    SPACE * 3, name, shape_preset[i]))
-            tmp_transform = maya.cmds.curve(
-                name='{}_{}'.format(name, i), **shape_preset[i])
-            shapes = maya.cmds.listRelatives(c=True, shapes=True)
-            logger.debug(
-                '{}Parenting shapes ({}) to transform {}'.format(
-                    SPACE * 4, shapes, transform))
-            shapes = maya.cmds.parent(shapes, transform, relative=True, s=True)
-            for s, shape in enumerate(shapes):
-                shapes[s] = maya.cmds.rename(shape, shape_name)
-
-            maya.cmds.select(clear=True)
-            maya.cmds.delete(tmp_transform)
+            shapes = curve_shape(
+                shape_preset=shape_preset[i],
+                transform=transform,
+                shape_direction=shape_direction,
+                name='{}_{}'.format(name, i + 1))
             new_shapes.extend(shapes)
         else:
             logger.debug(
@@ -66,10 +86,10 @@ def shape(shape_type, transform, shape_preset=[{}], name='new_shape#'):
 
 
 def items(
-        transform_type=None,
+        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
         shape_type=None,
         shape_preset=[{}],
-        shape_direction=(1, 0, 0),
+        shape_direction=rig_lib.DEFAULT_DIRECTION,
         ref_transforms=[],
         matrices=[lib.IDENTITY, ],
         name='new_item#',
@@ -81,7 +101,7 @@ def items(
     logger.debug('transform_type: {}'.format(transform_type))
     logger.debug('shape_type: {}'.format(shape_type))
     logger.debug('shape_preset: {}'.format(shape_preset))
-    logger.debug('shape_direction: {}'.format(shape_direction))
+    logger.info('shape_direction: {}'.format(shape_direction))
     logger.debug('ref_transforms: {}'.format(ref_transforms))
     logger.debug('matrices: {}'.format(matrices))
     logger.debug('name: {}'.format(name))
@@ -145,6 +165,7 @@ def items(
                         shape_type,
                         transform=t,
                         shape_preset=shape_preset,
+                        shape_direction=shape_direction,
                         name='{}'.format(t)))
         logger.debug('shapes:')
         [logger.debug('{}- {}'.format(SPACE, s)) for s in shapes]
@@ -153,3 +174,40 @@ def items(
     maya.cmds.undoInfo(closeChunk=True)
 
     return transforms
+
+
+def item(
+        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        shape_type=None,
+        shape_preset=[{}],
+        shape_direction=rig_lib.DEFAULT_DIRECTION,
+        scale=(1, 1, 1),
+):
+    return items(
+        transform_type=transform_type,
+        shape_type=None,
+        shape_preset=[{}],
+        shape_direction=shape_direction,
+        scale=scale,
+        ref_transforms=[],
+        matrices=[lib.IDENTITY, ],
+        name='new_item#')[0]
+
+
+def preset_curve(
+        shape_preset_name='circle',
+        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
+        shape_direction=rig_lib.DEFAULT_DIRECTION,
+        scale=(1, 1, 1),
+        name='new_preset_curve#',
+):
+    shape_presets = shapes_lib_manager.get_shape_dicts(shape_preset_name)
+    return items(
+        transform_type=transform_type,
+        shape_type='nurbsCurve',
+        shape_preset=shape_presets,
+        shape_direction=(1, 0, 0),
+        scale=scale,
+        ref_transforms=[],
+        matrices=[lib.IDENTITY, ],
+        name=name)[0]

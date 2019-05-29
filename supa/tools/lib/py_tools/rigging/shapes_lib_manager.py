@@ -17,8 +17,17 @@ current_file_dir = os.path.sep.join(current_file_path_parts[:-1])
 logger.debug('current_file_dir: {}'.format(current_file_dir))
 
 SHAPES_LIB_JSON_FILE_PATH = os.path.join(
-    current_file_dir, 'lib', 'shapes_lib.json')
+    current_file_dir, 'bank', 'shapes_lib.json')
 logger.debug('SHAPES_LIB_JSON_FILE_PATH: {}'.format(SHAPES_LIB_JSON_FILE_PATH))
+
+DEFAULT_SHAPE_PRESET = 'Circle'
+ROTATION_DICT = {
+    (0, 0, 1): (90, 0, 0),
+    (1, 0, 0): (0, 0, -90),
+    (0, 0, -1): (-90, 0, 0),
+    (-1, 0, 0): (0, 0, 90),
+    (0, -1, 0): (180, 0, 0),
+}
 
 
 def clashing_shape_definition(shape_name):

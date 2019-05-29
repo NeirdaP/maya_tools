@@ -1,24 +1,17 @@
 import maya.cmds
 import logging
-from supa.tools.lib.py_tools.maya import attributes, name, shapes, create_items, display
-from supa.tools.lib.py_tools.rigging import shapes_lib_manager, script_curve
+from supa.tools.lib.py_tools.maya import attributes, name, shapes, display
+from supa.tools.lib.py_tools.maya import create_items
+from . import lib, shapes_lib_manager, curve_tools
 reload(attributes)
 reload(name)
 reload(shapes)
-reload(shapes_lib_manager)
-reload(script_curve)
-reload(create_items)
 reload(display)
+reload(create_items)
+reload(shapes_lib_manager)
+reload(curve_tools)
 
 SPACE = ' ' * 4
-RIG_MODES = [
-    'hierarchy',
-    'connection',
-    'parentConstraint',
-    'pointConstraint',
-    'orientConstraint',
-    'point and orient'
-]
 
 
 def create_controller(
@@ -32,7 +25,7 @@ def create_controller(
 
     shapes_dicts = shapes_lib_manager.get_shape_dicts(shape_type)
 
-    curve_item = script_curve.build_curve(
+    curve_item = curve_tools.build_curve(
         {shape_type: shapes_dicts}, direction=direction, scale=scale,
         name=name, suffix=suffix)
 
@@ -166,7 +159,7 @@ def rig_items(
     '''
     Add a controller on given item
     '''
-    if rig_mode not in RIG_MODES:
+    if rig_mode not in lib.RIG_MODES:
         raise RuntimeError(
             "Queried rig_mode '{}' is not valid.".format(rig_mode))
 

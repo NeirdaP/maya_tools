@@ -33,22 +33,7 @@ class Controller(object):
         self.model = model
         self.view = view.View(self, self.model)
 
-    def smart_create_items(
-            self,
-            transform_type,
-            shape_type,
-            shape_preset,
-            shape_direction):
-        logger = logging.getLogger('smart_create_items')
-        logger.setLevel(logging.DEBUG)
-
-        logger.debug('-' * 80)
-        logger.debug('transform_type: {}'.format(transform_type))
-        logger.debug('shape_type: {}'.format(shape_type))
-        logger.debug('shape_preset: {}'.format(shape_preset))
-        logger.debug('shape_direction: {}'.format(shape_direction))
-        logger.debug('-' * 80)
-
+    def get_matrices_and_ref_transforms(self, transform_type, shape_type):
         ref_transforms = selection.get_selected_transforms()
 
         selected_items = selection.get_selected_items()
@@ -89,7 +74,27 @@ class Controller(object):
             new_dialog = dialogs.WarningDialog(message)
             new_dialog.exec_()
             return False
+        return matrices, ref_transforms
 
+    def smart_create_items(
+            self,
+            transform_type,
+            shape_type,
+            shape_preset,
+            shape_direction):
+        logger = logging.getLogger('smart_create_items')
+        logger.setLevel(logging.DEBUG)
+
+        logger.debug('-' * 80)
+        logger.debug('transform_type: {}'.format(transform_type))
+        logger.debug('shape_type: {}'.format(shape_type))
+        logger.debug('shape_preset: {}'.format(shape_preset))
+        logger.debug('shape_direction: {}'.format(shape_direction))
+        logger.debug('-' * 80)
+
+        matrices, ref_transforms = self.get_matrices_and_ref_transforms(
+            transform_type=transform_type,
+            shape_type=shape_type)
         create.items(
             transform_type=transform_type,
             shape_type=shape_type,
@@ -97,6 +102,31 @@ class Controller(object):
             shape_direction=shape_direction,
             ref_transforms=ref_transforms,
             matrices=matrices)
+
+    def insert_parent(
+            self,
+            transform_type,
+            shape_type,
+            shape_preset,
+            shape_direction):
+        '''
+            Insert a new parent item of type 'transform_type', as new parent
+            of each selected item, and reparent it to the item's previous
+            parent
+        '''
+        logger = logging.getLogger('smart_create_items')
+        logger.setLevel(logging.DEBUG)
+
+        logger.debug('-' * 80)
+        logger.debug('transform_type: {}'.format(transform_type))
+        logger.debug('shape_type: {}'.format(shape_type))
+        logger.debug('shape_preset: {}'.format(shape_preset))
+        logger.debug('shape_direction: {}'.format(shape_direction))
+        logger.debug('-' * 80)
+
+        # matrices, ref_transforms = self.get_matrices_and_ref_transforms()
+
+        logger.warning('Not Implemented yet')
 
     def ignore_selection(self):
         '''
@@ -122,7 +152,7 @@ class Controller(object):
         logger.setLevel(logging.DEBUG)
         logger.info('start')
         matrices = []
-        for item in selection.get_selected_items():
+        for item in selection.get_selected_items(fl=True):
             matrix = self.get_matrix_from_position(
                 xforms.get_item_position(item))
             matrices.append(matrix)

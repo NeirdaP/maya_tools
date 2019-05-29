@@ -1,13 +1,11 @@
 import maya.cmds
 import logging
 from supa.tools.lib.py_tools.maya import joints, name as maya_name
-from supa.tools.lib.py_tools.rigging import script_curve, shapes_lib_manager, rig_tools
+from . import create
 
 reload(joints)
 reload(maya_name)
-reload(script_curve)
-reload(shapes_lib_manager)
-reload(rig_tools)
+reload(create)
 
 
 SPACE = ' ' * 4
@@ -16,12 +14,18 @@ SPACE = ' ' * 4
 def create_proxy_curve_item(item, base_shape, main_axis, name):
     matrix = maya.cmds.xform(item, q=True, ws=True, matrix=True)
     radius = maya.cmds.getAttr('{}.radius'.format(item))
-    curve_item = rig_tools.create_controller(
-        base_shape,
-        direction=main_axis,
+    # curve_item = rig_tools.create_controller(
+    #     base_shape,
+    #     direction=main_axis,
+    #     scale=[radius * .5] * 3,
+    #     name=name,
+    #     suffix='')
+    curve_item = create.preset_curve(
+        shape_preset_name=base_shape,
+        shape_direction=main_axis,
         scale=[radius * .5] * 3,
         name=name,
-        suffix='')
+    )
     maya.cmds.xform(curve_item, ws=True, matrix=matrix)
     return curve_item
 

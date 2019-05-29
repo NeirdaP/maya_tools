@@ -50,6 +50,7 @@ class AbstractAxisComboBox(QtWidgets.QComboBox):
             logger.debug(icon)
 
             self.addItem(icon, axis.upper())
+
         self.currentIndexChanged[unicode].connect(
             self._axis_combo_box_current_index_changed)
 

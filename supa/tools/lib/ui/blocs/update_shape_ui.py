@@ -1,21 +1,19 @@
-import os
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.py_tools.rigging import update_item_shape, script_curve
+from supa.tools.lib.py_tools.rigging import curve_tools
 from supa.tools.lib.ui.tools import ui_tools
 
 reload(selection)
 reload(shapes)
 reload(update_item_shape)
 reload(script_curve)
+reload(curve_tools)
 reload(ui_tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
-ICONS_PATH = ui_tools.get_maya_icons_path()
-# SHAPE_ICONS = ui_tools.get_shape_icons()
-DEFAULT_ICON_NAME = 'black_ghost_icon.png'
 
 
 class UpdateShapeUi(QtWidgets.QGroupBox):
@@ -167,7 +165,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
 
     def _update_shape_from_lib_button_clicked(self):
         selected_items = selection.get_selected_items()
-        ref_shape_item = script_curve.build_curve(
+        ref_shape_item = curve_tools.build_curve(
             {self.model.selected_shape: self.model.shapes_dicts},
             direction=self.model.shape_direction)
         update_item_shape.add_shape_to_items(
@@ -222,7 +220,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
 
     def _update_controller_shape(self):
         vtx = selection.get_selected_items(os=True, fl=True)
-        shapes.shape_from_vertices(
+        curve_tools.curve_from_vertices(
             transform_ref=self.controller, components_selection=vtx,
             delete_original_shapes=self.model.replace_shape)
 
@@ -233,14 +231,11 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
 
         if message:
             logger.info(message)
-        icon_name = ui_tools.get_shape_icon(self.model.selected_shape)
+        icon_path = ui_tools.get_shape_icon(self.model.selected_shape)
 
-        # SHAPE_ICONS.get(self.model.selected_shape, DEFAULT_ICON_NAME)
-        icon_path = os.path.join(ICONS_PATH, icon_name)
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
         buttons = (
-            # (self.create_placed_item_button, ''),
             (self.update_shape_from_lib_button, 's'),)
         for button, plural in buttons:
             button.setText(

@@ -1,10 +1,10 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.rigging import script_curve, shapes_lib_manager
+from supa.tools.lib.py_tools.rigging import curve_tools, shapes_lib_manager
 from supa.tools.lib.ui.bank import axis_combo_box
 from supa.tools.lib.ui.tools import ui_tools
 
-reload(script_curve)
+reload(curve_tools)
 reload(shapes_lib_manager)
 reload(axis_combo_box)
 reload(ui_tools)
@@ -155,7 +155,7 @@ class ControllerTypeUi(QtWidgets.QWidget):
         LOGGER.debug(
             'Building curve from self.model.shapes_dicts: {}'
             .format(self.model.shapes_dicts))
-        curve_item = script_curve.build_curve(
+        curve_item = curve_tools.build_curve(
             {self.model.selected_shape: self.model.shapes_dicts},
             direction=self.model.shape_direction,
             scale=(1, 1, 1))

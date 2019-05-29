@@ -20,7 +20,7 @@ def create_riveted_controllers(
     rivet_item = rivet.create(edges, name, item_ref_position)
     logger.debug('Created rivet_item: {}'.format(rivet_item))
 
-    curve_item = script_curve.build_curve(
+    curve_item = curve_tools.build_curve(
         {'{}_anim'.format(name): shapes_dicts}, suffix='', direction=direction)
     logger.debug('Created curve_item: {}'.format(curve_item))
 
