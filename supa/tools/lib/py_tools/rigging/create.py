@@ -1,10 +1,12 @@
 import logging
 import traceback
 import maya.cmds
-from supa.tools.lib.py_tools.maya import lib
-from supa.tools.lib.py_tools.rigging import shapes_lib_manager, lib as rig_lib
-reload(lib)
+from ..maya import shapes as maya_shapes, lib as maya_lib
+from . import shapes_lib_manager, curve_tools, lib as rig_lib
+reload(maya_shapes)
+reload(maya_lib)
 reload(shapes_lib_manager)
+reload(curve_tools)
 reload(rig_lib)
 
 
@@ -20,7 +22,12 @@ def transform(transform_type, name='new_transform#'):
     return new_transform
 
 
-def curve_shape(shape_preset, transform, shape_direction, name):
+def curve_shape(
+        shape_preset,
+        transform,
+        shape_direction=(1, 0, 0),
+        scale=(1, 1, 1),
+        name='new_curve_shape#'):
     logger = logging.getLogger('create.curve_shape')
     logger.setLevel(logging.DEBUG)
     logger.debug(
@@ -35,10 +42,14 @@ def curve_shape(shape_preset, transform, shape_direction, name):
     shape_name = '{}Shape'.format(name)
     tmp_transform = maya.cmds.curve(
         name=transform_name, **shape_preset)
-    shapes = maya.cmds.listRelatives(c=True, shapes=True)
+    curve_tools.set_lib_curve_direction(tmp_transform, shape_direction)
+    maya_shapes.scale_shapes(tmp_transform, scale)
+    shapes = maya.cmds.listRelatives(tmp_transform, c=True, shapes=True)
     logger.debug(
         '{}Parenting shapes ({}) to transform {}'.format(
             SPACE * 4, shapes, transform))
+    logger.debug('{}shapes: {}'.format(SPACE * 4, shapes))
+    logger.debug('{}transform: {}'.format(SPACE * 4, transform))
     shapes = maya.cmds.parent(shapes, transform, relative=True, s=True)
     for s, shape in enumerate(shapes):
         shapes[s] = maya.cmds.rename(shape, shape_name)
@@ -52,6 +63,7 @@ def shape(
         transform,
         shape_preset=[{}],
         shape_direction=rig_lib.DEFAULT_DIRECTION,
+        scale=(1, 1, 1),
         name='new_shape#'):
     logger = logging.getLogger('create.shape')
     logger.setLevel(logging.DEBUG)
@@ -71,6 +83,7 @@ def shape(
                 shape_preset=shape_preset[i],
                 transform=transform,
                 shape_direction=shape_direction,
+                scale=scale,
                 name='{}_{}'.format(name, i + 1))
             new_shapes.extend(shapes)
         else:
@@ -91,7 +104,8 @@ def items(
         shape_preset=[{}],
         shape_direction=rig_lib.DEFAULT_DIRECTION,
         ref_transforms=[],
-        matrices=[lib.IDENTITY, ],
+        matrices=[maya_lib.IDENTITY, ],
+        scale=(1, 1, 1),
         name='new_item#',
 ):
     logger = logging.getLogger('create.item')
@@ -113,7 +127,7 @@ def items(
             "or ref_transform.")
 
     if transform_type:
-        valid_types = list(lib.TRANSFORM_TYPES)
+        valid_types = list(maya_lib.TRANSFORM_TYPES)
         if transform_type not in valid_types:
             logger.info('Valid types are:')
             for valid_type in valid_types:
@@ -122,7 +136,7 @@ def items(
                 "specified transform_type '{}' is not valid.".format(
                     transform_type))
     if shape_type:
-        valid_types = list(lib.SHAPE_TYPES)
+        valid_types = list(maya_lib.SHAPE_TYPES)
         if shape_type not in valid_types:
             logger.info('Valid types are:')
             for valid_type in valid_types:
@@ -166,6 +180,7 @@ def items(
                         transform=t,
                         shape_preset=shape_preset,
                         shape_direction=shape_direction,
+                        scale=scale,
                         name='{}'.format(t)))
         logger.debug('shapes:')
         [logger.debug('{}- {}'.format(SPACE, s)) for s in shapes]
@@ -190,7 +205,7 @@ def item(
         shape_direction=shape_direction,
         scale=scale,
         ref_transforms=[],
-        matrices=[lib.IDENTITY, ],
+        matrices=[maya_lib.IDENTITY, ],
         name='new_item#')[0]
 
 
@@ -209,5 +224,5 @@ def preset_curve(
         shape_direction=(1, 0, 0),
         scale=scale,
         ref_transforms=[],
-        matrices=[lib.IDENTITY, ],
+        matrices=[maya_lib.IDENTITY, ],
         name=name)[0]

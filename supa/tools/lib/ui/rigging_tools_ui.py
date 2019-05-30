@@ -4,13 +4,12 @@ try:
     from shiboken import wrapInstance
 except ImportError:
     from shiboken2 import wrapInstance
-from supa.tools.lib.ui.templates import extendable_model, dockable_ui
-from supa.tools.lib.ui.tools import ui_tools
-from supa.tools.lib.py_tools.qt import dialogs
-from supa.tools.lib.ui import rigging_ui_generate_widget, shape_tools_widget
-from supa.tools.lib.ui import shape_aspect_widget, rigging_features_widget
-from supa.tools.lib.ui import skinning_widget
-from supa.tools.lib.py_tools.rigging import rig_tools
+from .templates import extendable_model, dockable_ui
+from .tools import ui_tools
+from . import rigging_ui_generate_widget, shape_tools_widget
+from . import shape_aspect_widget, rigging_features_widget, skinning_widget
+from ..py_tools.qt import dialogs
+from ..py_tools.rigging import lib
 
 reload(extendable_model)
 reload(dockable_ui)
@@ -19,7 +18,7 @@ reload(rigging_features_widget)
 reload(shape_tools_widget)
 reload(shape_aspect_widget)
 reload(skinning_widget)
-reload(rig_tools)
+reload(lib)
 reload(ui_tools)
 reload(dialogs)
 
@@ -43,7 +42,7 @@ class RiggingToolsUiModel(extendable_model.ExtendableModel):
         # self.add_controllers = False
         self.auto_mirror = False
         self.local_axis = True
-        self.rig_mode = rig_tools.RIG_MODES[0]
+        self.rig_mode = lib.RIG_MODES[0]
 
         # generate_from_ffd_ui attributes
         self.add_nulls = True

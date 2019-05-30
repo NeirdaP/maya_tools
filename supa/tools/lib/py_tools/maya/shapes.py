@@ -5,7 +5,7 @@ reload(lib)
 
 
 SPACE = ' ' * 4
-LOGGER = logging.getLogger('|')
+LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
 
@@ -84,8 +84,6 @@ def get_items_ghost_shapes(items=[]):
 
 
 
-
-
 def add_locator_shape(item):
     '''
     Adds a locator shape to the given item (should be a transform)
@@ -141,22 +139,6 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
         node_type, name='_'.join([input_shape, node_type]))
     shape_output_attr = '.'.join([input_shape, output_attr_name])
     input_geo_attr = '.'.join([closest_point_node, input_attr_name])
-
-    # if shape_type == 'nurbsSurface':
-    #     shape_output_attr = '{}.worldSpace[0]'.format(input_shape)
-    #     closest_point_node = maya.cmds.createNode(
-    #         'closestPointOnSurface', n='tmp_closest_point_on_surface')
-    #     input_geo_attr = '{}.inputSurface'.format(closest_point_node)
-    # elif shape_type == 'mesh':
-    #     shape_output_attr = '{}.worldMesh[0]'.format(input_shape)
-    #     closest_point_node = maya.cmds.createNode(
-    #         'closestPointOnMesh', n='tmp_closest_point_on_mesh')
-    #     input_geo_attr = '{}.inMesh'.format(closest_point_node)
-    # elif shape_type == 'loft':
-    #     shape_output_attr = '{}.outputSurface'.format(input_shape)
-    #     closest_point_node = maya.cmds.createNode(
-    #         'closestPointOnSurface', n='tmp_closest_point_on_surface')
-    #     input_geo_attr = '{}.inputSurface'.format(closest_point_node)
 
     # Connect input_position into closestPointOnSurface node inPosition attr
     input_world_position = maya.cmds.xform(
@@ -301,10 +283,6 @@ def get_atomic_components(items):
             else:
                 atomic_components.extend(get_shape_atomic_components(item))
 
-    # logger.debug('Selecting items ({})...'.format(items))
-    # maya.cmds.select(items, replace=True)
-    # maya.mel.eval('ConvertSelectionToVertices;')
-    # vertices = maya.cmds.ls(sl=True, fl=True)
     logger.debug('atomic_components ({}):'.format(len(atomic_components)))
     for component in atomic_components:
         logger.debug('{}- {}'.format(SPACE, component))
@@ -325,6 +303,5 @@ def rotate_shapes(item, rotation=(0, 0, 0)):
 
 def scale_shapes(item, scale=(1, 1, 1)):
     components = get_atomic_components([item])
-    # maya.cmds.xform(components, scale=scale)
     maya.cmds.select(clear=True)
     maya.cmds.scale(scale[0], scale[1], scale[2], components)

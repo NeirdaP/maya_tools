@@ -1,0 +1,271 @@
+{
+	"auto_complete":
+	{
+		"selected_items":
+		[
+			[
+				"get",
+				"get_shape_dicts\tfunction"
+			],
+			[
+				"AXES",
+				"ALL_AXES_VEC\tstatement"
+			],
+			[
+				"color_index",
+				"color_indexes\tstatement"
+			],
+			[
+				"get_",
+				"get_selected_transforms\tfunction"
+			],
+			[
+				"shape_type",
+				"shape_type_combo_box"
+			]
+		]
+	},
+	"buffers":
+	[
+		{
+			"file": "supa/tools/lib/py_tools/list_tools.py",
+			"settings":
+			{
+				"buffer_size": 1485,
+				"line_ending": "Windows"
+			}
+		}
+	],
+	"build_system": "",
+	"build_system_choices":
+	[
+	],
+	"build_varint": "",
+	"command_palette":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+			[
+				"Package Control: Install",
+				"Package Control: Install Package"
+			],
+			[
+				"Package Control: Remove",
+				"Package Control: Remove Package"
+			],
+			[
+				"Package Control: ",
+				"Package Control: Install Package"
+			]
+		],
+		"width": 0.0
+	},
+	"console":
+	{
+		"height": 203.0,
+		"history":
+		[
+			"subprocess.check_call(r\"C:\\Program Files\\Python27\\python.exe\")",
+			"import subprocess",
+			"print (\"yolo\")",
+			"print \"yolo\"",
+			"dir"
+		]
+	},
+	"distraction_free":
+	{
+		"menu_visible": true,
+		"show_minimap": false,
+		"show_open_files": false,
+		"show_tabs": false,
+		"side_bar_visible": false,
+		"status_bar_visible": false
+	},
+	"expanded_folders":
+	[
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools"
+	],
+	"file_history":
+	[
+		"/E/system/profiles/simonk/AppData/Roaming/Sublime Text 3/Packages/User/Anaconda.sublime-settings",
+		"/E/system/profiles/simonk/AppData/Roaming/Sublime Text 3/Packages/Anaconda/anaconda_lib/workers/local_process.py",
+		"/E/system/profiles/simonk/AppData/Roaming/Sublime Text 3/Packages/Anaconda/anaconda_lib/workers/process.py",
+		"/E/system/profiles/simonk/AppData/Roaming/Sublime Text 3/Packages/Anaconda/anaconda_lib/helpers.py",
+		"/E/system/profiles/simonk/AppData/Roaming/Sublime Text 3/Packages/User/Package Control.sublime-settings",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/simonk.sublime-project",
+		"/E/system/profiles/simonk/AppData/Roaming/Sublime Text 3/Local/Session.sublime_session"
+	],
+	"find":
+	{
+		"height": 39.0
+	},
+	"find_in_files":
+	{
+		"height": 101.0,
+		"where_history":
+		[
+			"E:\\system\\profiles\\simonk\\AppData\\Roaming\\Sublime Text 3\\Packages\\Anaconda"
+		]
+	},
+	"find_state":
+	{
+		"case_sensitive": true,
+		"find_history":
+		[
+			"create_subprocess",
+			"LocalProcess",
+			"Anaconda can not spawn a"
+		],
+		"highlight": true,
+		"in_selection": false,
+		"preserve_case": false,
+		"regex": false,
+		"replace_history":
+		[
+		],
+		"reverse": false,
+		"show_context": true,
+		"use_buffer2": true,
+		"whole_word": false,
+		"wrap": true
+	},
+	"groups":
+	[
+		{
+			"selected": 0,
+			"sheets":
+			[
+				{
+					"buffer": 0,
+					"file": "supa/tools/lib/py_tools/list_tools.py",
+					"semi_transient": true,
+					"settings":
+					{
+						"buffer_size": 1485,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1485,
+								1485
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 168.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				}
+			]
+		},
+		{
+			"sheets":
+			[
+			]
+		}
+	],
+	"incremental_find":
+	{
+		"height": 23.0
+	},
+	"input":
+	{
+		"height": 35.0
+	},
+	"layout":
+	{
+		"cells":
+		[
+			[
+				0,
+				0,
+				1,
+				1
+			],
+			[
+				1,
+				0,
+				2,
+				1
+			]
+		],
+		"cols":
+		[
+			0.0,
+			0.5,
+			1.0
+		],
+		"rows":
+		[
+			0.0,
+			1.0
+		]
+	},
+	"menu_visible": true,
+	"output.find_results":
+	{
+		"height": 0.0
+	},
+	"pinned_build_system": "",
+	"project": "simonk.sublime-project",
+	"replace":
+	{
+		"height": 42.0
+	},
+	"save_all_on_build": true,
+	"select_file":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"select_project":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"select_symbol":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"selected_group": 0,
+	"settings":
+	{
+	},
+	"show_minimap": true,
+	"show_open_files": false,
+	"show_tabs": true,
+	"side_bar_visible": true,
+	"side_bar_width": 241.0,
+	"status_bar_visible": true,
+	"template_settings":
+	{
+	}
+}

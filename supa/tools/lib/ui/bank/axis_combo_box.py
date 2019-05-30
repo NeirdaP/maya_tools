@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.maya import axes
+from supa.tools.lib.py_tools.maya import lib
 
 COLORS = (
     QtCore.Qt.red,
@@ -65,8 +65,8 @@ class AbstractAxisComboBox(QtWidgets.QComboBox):
 class AxisComboBox(AbstractAxisComboBox):
     def __init__(self, parent=None):
         super(AxisComboBox, self).__init__(parent=parent)
-        self.axes = axes.ALL_AXES
-        self.axes_vec = axes.ALL_AXES_VEC
+        self.axes = lib.ALL_AXES
+        self.axes_vec = lib.ALL_AXES_VEC
         self.colors = list(RGB_COLORS + RGB_COLORS)
         self.fill()
 
@@ -74,8 +74,8 @@ class AxisComboBox(AbstractAxisComboBox):
 class OptionnalAxisComboBox(AbstractAxisComboBox):
     def __init__(self, parent=None):
         super(OptionnalAxisComboBox, self).__init__(parent=parent)
-        self.axes = ['none'] + axes.ALL_AXES
-        self.axes_vec = [()] + axes.ALL_AXES_VEC
+        self.axes = ['none'] + lib.ALL_AXES
+        self.axes_vec = [()] + lib.ALL_AXES_VEC
         self.colors = list(((0, 0, 0),) + RGB_COLORS + RGB_COLORS)
 
         logger = logging.getLogger('__init__')

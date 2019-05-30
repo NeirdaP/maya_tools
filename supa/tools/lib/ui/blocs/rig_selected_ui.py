@@ -2,12 +2,13 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.py_tools.maya import selection, display
-from supa.tools.lib.py_tools.rigging import rig_tools
+from supa.tools.lib.py_tools.rigging import lib, rig_tools
 
 reload(ui_tools)
 reload(selection)
-reload(rig_tools)
 reload(display)
+reload(lib)
+reload(rig_tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -27,10 +28,10 @@ class RigSelectedUi(QtWidgets.QWidget):
         rig_mode_label = QtWidgets.QLabel('Rig Mode')
 
         self.rig_mode_combo_box = QtWidgets.QComboBox()
-        self.rig_mode_combo_box.addItems(rig_tools.RIG_MODES)
+        self.rig_mode_combo_box.addItems(lib.RIG_MODES)
         if self.model.rig_mode:
             self.rig_mode_combo_box.setCurrentIndex(
-                rig_tools.RIG_MODES.index(self.model.rig_mode))
+                lib.RIG_MODES.index(self.model.rig_mode))
         self.rig_mode_combo_box.currentIndexChanged.connect(
             self._rig_mode_combo_box_index_changed)
 
@@ -53,7 +54,7 @@ class RigSelectedUi(QtWidgets.QWidget):
         logger = logging.getLogger(
             '_rig_mode_combo_box_index_changed')
         logger.setLevel(logging.DEBUG)
-        self.model.rig_mode = rig_tools.RIG_MODES[index]
+        self.model.rig_mode = lib.RIG_MODES[index]
         logger.debug('self.model.rig_mode: {}'.format(self.model.rig_mode))
 
     def _update_rig_selected_transforms_button_label(self, message=None):
