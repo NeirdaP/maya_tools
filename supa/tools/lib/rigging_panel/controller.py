@@ -32,6 +32,7 @@ class Controller(object):
         super(Controller, self).__init__()
         self.model = model
         self.view = view.View(self, self.model)
+        self.resize_dialog = None
 
     def get_matrices_and_ref_transforms(self, transform_type, shape_type):
         ref_transforms = selection.get_selected_transforms()
@@ -167,6 +168,10 @@ class Controller(object):
 
         color_dialog = dialogs.ColorDialog()
         color_dialog.exec_()
+
+    def resize(self):
+        self.resize_dialog = dialogs.ResizeDialog(self.view)
+        self.resize_dialog.show()
 
     def show(self):
         self.view.show()

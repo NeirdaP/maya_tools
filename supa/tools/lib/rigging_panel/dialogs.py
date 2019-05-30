@@ -2,9 +2,11 @@ import logging
 from qtpy import QtWidgets, QtCore
 from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.ui.bank import color_picker
+from supa.tools.lib.ui.blocs import resize_controller_ui
 
 reload(ui_tools)
 reload(color_picker)
+reload(resize_controller_ui)
 
 
 class SelectionDialog(QtWidgets.QDialog):
@@ -97,6 +99,21 @@ class ColorDialog(QtWidgets.QDialog):
 
         layout.addWidget(color_table)
 
+        self.setLayout(layout)
+
+
+class ResizeDialog(QtWidgets.QDialog):
+    def __init__(self, parent=None):
+        super(ResizeDialog, self).__init__(
+            parent=parent,
+            f=QtCore.Qt.WindowStaysOnTopHint | QtCore.Qt.WindowCloseButtonHint)
+        self.setWindowTitle("Resize shapes")
+        self.setModal(False)
+
+        layout = QtWidgets.QVBoxLayout()
+
+        layout.addWidget(
+            resize_controller_ui.ResizeControllerUi())
         self.setLayout(layout)
 
 

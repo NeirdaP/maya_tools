@@ -302,6 +302,8 @@ def rotate_shapes(item, rotation=(0, 0, 0)):
 
 
 def scale_shapes(item, scale=(1, 1, 1)):
+    if not maya.cmds.objExists(item):
+        raise RuntimeError("Given item {} doesn't exist".format(item))
     components = get_atomic_components([item])
     maya.cmds.select(clear=True)
     maya.cmds.scale(scale[0], scale[1], scale[2], components)

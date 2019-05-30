@@ -4,7 +4,6 @@ from supa.tools.lib.ui.templates import dockable_ui
 from supa.tools.lib.ui.bank import type_combo_box, axis_combo_box
 from supa.tools.lib.ui.tools import ui_tools
 
-
 reload(dockable_ui)
 reload(type_combo_box)
 reload(axis_combo_box)
@@ -84,7 +83,9 @@ class View(dockable_ui.DockableUi):
         grid_layout.setColumnStretch(0, 1)
         settings = (
             (self.create_items, 0, 0),
-            (self.controller.set_color, 0, 1))
+            (self.controller.set_color, 0, 1),
+            (self.controller.resize, 1, 1),
+        )
         for callback, row, column in settings:
             button = QtWidgets.QPushButton(
                 ui_tools.get_name_from_callback(callback))

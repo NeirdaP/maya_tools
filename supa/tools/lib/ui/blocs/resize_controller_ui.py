@@ -29,14 +29,7 @@ script_icon_path = os.path.join(
     'script_icon.png')
 
 
-class ResizeControllerUi(QtWidgets.QGroupBox):
-    @staticmethod
-    def scale_selected_items(scale_value):
-        selected_items = selection.get_selected_items()
-        for item in selected_items:
-            shapes.scale_shapes(item, scale=[scale_value] * 3)
-        selection.select_items(selected_items)
-
+class ResizeControllerUi(QtWidgets.QWidget):
     @staticmethod
     def _update_button_style(button, checked, color):
         color_style = ''
@@ -44,17 +37,14 @@ class ResizeControllerUi(QtWidgets.QGroupBox):
             color_style = 'color: {}'.format(color)
         button.setStyleSheet('QPushButton { %s }' % color_style)
 
-    def __init__(
-            self, title='Resize Controller', model=None, controller=None,
-            parent=None):
+    def __init__(self, parent=None):
 
-        super(ResizeControllerUi, self).__init__(title, parent=parent)
-
-        self.model = model
-        self.controller = controller
+        super(ResizeControllerUi, self).__init__(parent=parent)
 
         self.blue_color = QtGui.QColor(255, 200, 0)
         self.yellow_color = QtGui.QColor(0, 200, 255)
+
+        self.default_value = 100
 
         self.x_button = None
         self.y_button = None
@@ -62,9 +52,14 @@ class ResizeControllerUi(QtWidgets.QGroupBox):
 
         layout = QtWidgets.QVBoxLayout()
 
+        label = QtWidgets.QLabel('Resize on:')
+
         resize_layout = QtWidgets.QHBoxLayout()
 
         axes_layout = QtWidgets.QHBoxLayout()
+
+        axes_layout.addWidget(label)
+
         axes_layout.addStretch()
         callbacks = (
             self.x_pressed,
@@ -95,12 +90,15 @@ class ResizeControllerUi(QtWidgets.QGroupBox):
         plus_button.setStyleSheet('QPushButton { color: yellow }')
 
         self.size_slider = QtWidgets.QSlider(QtCore.Qt.Horizontal)
-        self.size_slider.setRange(0, 200)
-        self.size_slider.setValue(100)
+        self.size_slider.setRange(0, self.default_value * 2)
+        self.size_slider.setValue(self.default_value)
         self.size_slider.setTickInterval(50)
         self.size_slider.setTickPosition(QtWidgets.QSlider.TicksBelow)
         self.size_slider.valueChanged.connect(self._size_slider_value_changed)
         self.size_slider.sliderReleased.connect(self._size_slider_released)
+        self.size_slider.setToolTip(
+            "Drag right to increase and left to decrease selected controler's"
+            " size")
 
         resize_layout.addWidget(min_button)
         resize_layout.addWidget(self.size_slider)
@@ -111,11 +109,28 @@ class ResizeControllerUi(QtWidgets.QGroupBox):
 
         self.setLayout(layout)
 
+    def scale_selected_items(self, scale_value):
+        logger = logging.getLogger('scale_selected_items')
+        logger.setLevel(logging.DEBUG)
+        selected_items = selection.get_selected_items()
+        buttons = (self.x_button, self.y_button, self.z_button)
+
+        scale_values = (scale_value, scale_value, scale_value)
+        logger.info('scale_values (old): {}'.format(scale_values))
+
+        scale_values = [
+            (1 - b.isChecked()) + scale_value * b.isChecked() for b in buttons]
+        logger.info('scale_values (new): {}'.format(scale_values))
+
+        for item in selected_items:
+            shapes.scale_shapes(item, scale=scale_values)
+        selection.select_items(selected_items)
+
     def _size_slider_value_changed(self):
         logger = logging.getLogger('_size_slider_value_changed')
         logger.setLevel(logging.INFO)
 
-        value = float(self.size_slider.value()) / 100
+        value = float(self.size_slider.value()) / self.default_value
         logger.debug('value: {}'.format(value))
         if value > 1:
             color = self.blue_color
@@ -133,11 +148,10 @@ class ResizeControllerUi(QtWidgets.QGroupBox):
         logger.setLevel(logging.INFO)
         value = float(self.size_slider.value())
         logger.debug('value: {}'.format(value))
-        scale_value = value / 100
-        logger.debug('Output value: {}'.format(scale_value))
+        scale_value = value / self.default_value
         self.scale_selected_items(scale_value)
 
-        self.size_slider.setValue(100)
+        self.size_slider.setValue(self.default_value)
 
     def min_button_clicked(self):
         self.scale_selected_items(.99)
@@ -146,10 +160,12 @@ class ResizeControllerUi(QtWidgets.QGroupBox):
         self.scale_selected_items(1.01)
 
     def x_pressed(self, checked):
+        LOGGER.debug('checked: {}'.format(checked))
         self._update_button_style(self.x_button, checked, 'red')
-
     def y_pressed(self, checked):
+        LOGGER.debug('checked: {}'.format(checked))
         self._update_button_style(self.y_button, checked, 'lime')
 
     def z_pressed(self, checked):
+        LOGGER.debug('checked: {}'.format(checked))
         self._update_button_style(self.z_button, checked, 'blue')
