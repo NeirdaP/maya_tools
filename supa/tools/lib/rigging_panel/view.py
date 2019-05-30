@@ -1,13 +1,15 @@
 import logging
 from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.ui.templates import dockable_ui
-from supa.tools.lib.ui.bank import type_combo_box, axis_combo_box
 from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.bank import type_combo_box, axis_combo_box
+from supa.tools.lib.ui.blocs import generate_from_loops_ui
 
 reload(dockable_ui)
+reload(ui_tools)
 reload(type_combo_box)
 reload(axis_combo_box)
-reload(ui_tools)
+reload(generate_from_loops_ui)
 
 
 class View(dockable_ui.DockableUi):
@@ -18,6 +20,12 @@ class View(dockable_ui.DockableUi):
 
         self.model = model
         self.controller = controller
+
+        extra_models = (
+            generate_from_loops_ui.GenerateFromLoopsModel(),
+        )
+        for extra_model in extra_models:
+            self.model.extend_model(extra_model)
 
         gears_icon_path = ui_tools.get_generic_icon('gears')
         pixmap = QtGui.QPixmap(gears_icon_path)
@@ -92,8 +100,13 @@ class View(dockable_ui.DockableUi):
             button.clicked.connect(callback)
             grid_layout.addWidget(button, row, column)
 
+
+
         layout.addLayout(h_layout)
         layout.addLayout(grid_layout)
+        layout.addWidget(
+            generate_from_loops_ui.GenerateItemsFromComponentLoopsUi(
+                model=self.model))
         layout.addStretch()
 
         self.setLayout(layout)

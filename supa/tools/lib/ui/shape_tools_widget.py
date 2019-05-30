@@ -19,7 +19,6 @@ LOGGER.debug('ghost_icon_path: {}'.format(ghost_icon_path))
 
 
 class ShapeToolsWidget(QtWidgets.QWidget):
-
     def __init__(self, model, parent=None):
         super(ShapeToolsWidget, self).__init__(parent=parent)
         self.model = model

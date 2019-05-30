@@ -9,13 +9,9 @@ reload(selection)
 
 
 class ShapeColorDisplayUi(QtWidgets.QGroupBox):
-    def __init__(
-            self, title='Shapes Color Display', model=None,
-            parent=None):
+    def __init__(self, title='Shapes Color Display', parent=None):
 
         super(ShapeColorDisplayUi, self).__init__(title, parent=parent)
-
-        self.model = model
 
         logger = logging.getLogger('__init__')
         logger.setLevel(logging.INFO)

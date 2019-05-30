@@ -36,6 +36,14 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
         super(RiggingUiGenerateWidget, self).__init__(parent=parent)
 
         self.model = model
+
+        # Extend Model
+        extra_models = (
+            generate_from_loops_ui.GenerateFromLoopsModel(),
+        )
+        for extra_model in extra_models:
+            self.model.extend_model(extra_model)
+
         self.controller = controller
 
         self.events = {

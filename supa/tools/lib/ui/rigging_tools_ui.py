@@ -30,17 +30,12 @@ class RiggingToolsUiModel(extendable_model.ExtendableModel):
     def __init__(self):
         super(RiggingToolsUiModel, self).__init__()
 
-        self.centers_selection_seq = []
-        self.ups_selection_seq = []
         self.created_objects = []
-        self.parent_items = 2
-        self.orient = 2
+
         self.item_type = 'joint'
         self.base_name = ''
-        self.suffix = ''
-        self.show_local_axis = True
+
         # self.add_controllers = False
-        self.auto_mirror = False
         self.local_axis = True
         self.rig_mode = lib.RIG_MODES[0]
 
@@ -79,9 +74,6 @@ class RiggingToolsUiModel(extendable_model.ExtendableModel):
         self.curve = ''
 
         self.auto_color = True
-
-        self.reselect_center_idx = 0
-        self.reselect_up_idx = 0
 
 
 class RiggingToolsUi(dockable_ui.DockableUi):

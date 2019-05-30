@@ -19,8 +19,27 @@ LOGGER.setLevel(logging.INFO)
 SPACE = ' ' * 4
 
 
+class GenerateFromLoopsModel(object):
+    def __init__(self):
+        super(GenerateFromLoopsModel, self).__init__()
+        self.centers_selection_seq = []
+        self.ups_selection_seq = []
+        self.reselect_center_idx = 0
+        self.reselect_up_idx = 0
+
+        self.parent_items = 2
+        self.show_local_axis = True
+        self.orient_items = True
+
+        self.base_name = ''
+        self.orient = 2
+        self.suffix = ''
+        self.auto_mirror = False
+
+
+
 class GenerateItemsFromComponentLoopsUi(QtWidgets.QWidget):
-    def __init__(self, model=None, parent=None):
+    def __init__(self, model, parent=None):
 
         super(GenerateItemsFromComponentLoopsUi, self).__init__(parent=parent)
         self.model = model
@@ -311,7 +330,7 @@ class GenerateItemsFromComponentLoopsUi(QtWidgets.QWidget):
             # Get base_name from first selected item
             search_replace = {'_msh': '', '_geo': ''}
             base_names = selection.get_selected_transforms()
-            base_name = 'placed_{}'.format(self.model.item_type)
+            base_name = 'placed_{}'.format(self.model.transform_type)
             if base_names:
                 base_name = base_names[0]
             base_name = name.filter_name(
@@ -348,7 +367,8 @@ class GenerateItemsFromComponentLoopsUi(QtWidgets.QWidget):
 
             placed_items = create_placed_item.create_placed_items(
                 items=self.model.centers_selection_seq,
-                item_type=self.model.item_type,
+                transform_type=self.model.transform_type,
+                shape_type=self.model.shape_type,
                 ups=self.model.ups_selection_seq,
                 orient=self.model.orient,
                 auto_parent=self.model.parent_items,

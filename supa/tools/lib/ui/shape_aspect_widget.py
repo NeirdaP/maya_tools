@@ -16,11 +16,10 @@ class ShapeAspectWidget(QtWidgets.QWidget):
         layout = QtWidgets.QVBoxLayout()
 
         # Resize Controller ---------------------------------------------------
-        layout.addWidget(resize_ui.ResizeControllerUi(model=self.model))
+        layout.addWidget(resize_ui.ResizeControllerUi())
 
         # Shape Color Display -------------------------------------------------
-        layout.addWidget(
-            shape_color_display_ui.ShapeColorDisplayUi(model=self.model))
+        layout.addWidget(shape_color_display_ui.ShapeColorDisplayUi())
 
         # Set Members Display -------------------------------------------------
         layout.addWidget(
