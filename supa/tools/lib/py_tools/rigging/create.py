@@ -10,11 +10,14 @@ reload(curve_tools)
 reload(rig_lib)
 
 
+IDENTITY = list(maya_lib.IDENTITY)
+DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
+DEFAULT_DIRECTION = tuple(rig_lib.DEFAULT_DIRECTION)
 SPACE = ' ' * 4
 
 
-def transform(transform_type, name='new_transform#'):
-    logger = logging.getLogger('create.transform')
+def create_transform(transform_type, name='new_transform#'):
+    logger = logging.getLogger('create.create_transform')
     logger.setLevel(logging.DEBUG)
 
     new_transform = maya.cmds.createNode(transform_type, name=name)
@@ -22,10 +25,10 @@ def transform(transform_type, name='new_transform#'):
     return new_transform
 
 
-def curve_shape(
+def create_curve_shape(
         shape_preset,
         transform,
-        shape_direction=(1, 0, 0),
+        shape_direction=DEFAULT_DIRECTION,
         scale=(1,)*3,
         name='new_curve_shape#'):
     logger = logging.getLogger('create.curve_shape')
@@ -58,11 +61,11 @@ def curve_shape(
     return shapes
 
 
-def shape(
+def create_shape(
         shape_type,
         transform,
         shape_preset=[{}],
-        shape_direction=rig_lib.DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_DIRECTION,
         scale=(1,)*3,
         name='new_shape#'):
     logger = logging.getLogger('create.shape')
@@ -79,7 +82,7 @@ def shape(
     logger.debug('amount: {}'.format(amount))
     for i in range(amount):
         if shape_type == 'nurbsCurve' and shape_preset:
-            shapes = curve_shape(
+            shapes = create_curve_shape(
                 shape_preset=shape_preset[i],
                 transform=transform,
                 shape_direction=shape_direction,
@@ -98,37 +101,40 @@ def shape(
     return new_shapes
 
 
-def items(
-        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
+def create_item(
+        transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type=None,
         shape_preset=[{}],
-        shape_direction=rig_lib.DEFAULT_DIRECTION,
-        ref_transforms=[],
-        matrices=[maya_lib.IDENTITY, ],
+        shape_direction=DEFAULT_DIRECTION,
+        ref_transform=None,
+        matrix=list(IDENTITY),
         scale=(1,)*3,
         name='new_item#',
 ):
     logger = logging.getLogger('create.item')
     logger.setLevel(logging.DEBUG)
 
+    # Log inputs ##############################################################
     logger.debug('-' * 80)
     logger.debug('transform_type: {}'.format(transform_type))
     logger.debug('shape_type: {}'.format(shape_type))
     logger.debug('shape_preset: {}'.format(shape_preset))
     logger.info('shape_direction: {}'.format(shape_direction))
-    logger.debug('ref_transforms: {}'.format(ref_transforms))
-    logger.debug('matrices: {}'.format(matrices))
+    logger.debug('ref_transform: {}'.format(ref_transform))
+    logger.debug('matrix: {}'.format(matrix))
+    logger.debug('scale: {}'.format(scale))
     logger.debug('name: {}'.format(name))
     logger.debug('-' * 80)
+    ############################################################################
 
-    if not transform_type and not ref_transforms:
+    # Check inputs ############################################################
+    if not transform_type and not ref_transform:
         raise RuntimeError(
             "Unable to create any shape without any specified transform_type "
             "or ref_transform.")
 
     if transform_type:
-        valid_types = list(maya_lib.TRANSFORM_TYPES)
-        if transform_type not in valid_types:
+        if transform_type not in maya_lib.TRANSFORM_TYPES:
             logger.info('Valid types are:')
             for valid_type in valid_types:
                 logger.info('{}- {}'.format(SPACE, valid_type))
@@ -136,96 +142,100 @@ def items(
                 "specified transform_type '{}' is not valid.".format(
                     transform_type))
     if shape_type:
-        valid_types = list(maya_lib.SHAPE_TYPES)
-        if shape_type not in valid_types:
+        if shape_type not in maya_lib.SHAPE_TYPES:
             logger.info('Valid types are:')
             for valid_type in valid_types:
                 logger.info('{}- {}'.format(SPACE, valid_type))
             logger.info()
             raise RuntimeError(
                 "specified shape_type '{}' is not valid.".format(shape_type))
+    ############################################################################
 
     maya.cmds.undoInfo(openChunk=True)
-    transforms = []
+    # Log inputs ##############################################################
+    transform = ''
     try:
-        pass
-        if transform_type:
-            for matrix in matrices:
-                t = transform(transform_type=transform_type, name=name)
-                length = len(matrix)
-                if length != 16:
-                    raise RuntimeError(
-                        'matrix had invalid size {}'.format(length))
-                maya.cmds.xform(ws=True, matrix=matrix)
-                transforms.append(t)
+        # Create transform ####################################################
+        if transform_type and matrix:
+            transform = create_transform(
+                transform_type=transform_type, name=name)
+            length = len(matrix)
+            if length != 16:
+                raise RuntimeError(
+                    'matrix had invalid size {}'.format(length))
+            maya.cmds.xform(transform, ws=True, matrix=matrix)
             logger.debug(
-                'succesfully created {} transforms'.format(len(transforms)))
-        elif ref_transforms:
-            transforms = list(ref_transforms)
-        logger.debug('transforms:')
-        [logger.debug('{}- {}'.format(SPACE, _)) for _ in transforms]
+                'succesfully created transform: {}'.format(transform))
+        elif ref_transform:
+            transform = str(ref_transform)
+        logger.debug('transform: {}'.format(transform))
+        ########################################################################
 
+        # Create Shapes #######################################################
         shapes = []
-        if shape_type and transforms:
+        if shape_type and transform:
             logger.debug(
-                "{}Adding shape_type '{}' to {} transforms".format(
-                    SPACE * 3, shape_type, len(transforms)))
-            for t in transforms:
-                logger.debug('{}- {}'.format(SPACE * 4, t))
-                logger.debug(
-                    '{}Adding shape...'.format(SPACE * 5))
-                shapes.append(
-                    shape(
-                        shape_type,
-                        transform=t,
-                        shape_preset=shape_preset,
-                        shape_direction=shape_direction,
-                        scale=scale,
-                        name='{}'.format(t)))
+                "{}Adding shape(s) of type '{}' to transform '{}'.3..".format(
+                    SPACE * 3, shape_type, transform))
+            shapes.append(
+                create_shape(
+                    shape_type,
+                    transform=transform,
+                    shape_preset=shape_preset,
+                    shape_direction=shape_direction,
+                    scale=scale,
+                    name=transform))
         logger.debug('shapes:')
         [logger.debug('{}- {}'.format(SPACE, s)) for s in shapes]
-    except Exception:
-        traceback.print_exc()
-    maya.cmds.undoInfo(closeChunk=True)
+        ########################################################################
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
 
-    return transforms
+    return transform
 
 
-def item(
-        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
+def create_items(
+        transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type=None,
         shape_preset=[{}],
-        shape_direction=rig_lib.DEFAULT_DIRECTION,
+        shape_direction=DEFAULT_DIRECTION,
+        ref_transforms=[],
+        matrices=[list(IDENTITY), ],
         scale=(1,)*3,
-        ref_transform=[],
-        matrix=maya_lib.IDENTITY,
         name='new_item#',
 ):
-    return items(
-        transform_type=transform_type,
-        shape_type=shape_type,
-        shape_preset=shape_preset,
-        shape_direction=shape_direction,
-        scale=scale,
-        ref_transforms=[ref_transform,],
-        matrices=[matrix,],
-        name=name)[0]
+    transforms = []
+    for matrix, ref_transform in zip(matrices, ref_transforms):
+        transform = create_item(
+            transform_type=transform_type,
+            shape_type=shape_type,
+            shape_preset=shape_preset,
+            shape_direction=shape_direction,
+            scale=scale,
+            ref_transform=ref_transform,
+            matrix=matrix,
+            name=name,
+        )
+        transforms.append(transform)
+    return transforms
 
-
-def preset_curve(
-        shape_preset_name='circle',
-        transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
-        shape_direction=rig_lib.DEFAULT_DIRECTION,
+def create_preset_curve(
+        shape_preset_name=rig_lib.DEFAULT_CONTROLLER,
+        transform_type=DEFAULT_TRANSFORM_TYPE,
+        shape_direction=DEFAULT_DIRECTION,
         scale=(1,)*3,
         name='new_preset_curve#',
 ):
-    shape_presets = shapes_lib_manager.get_shape_dicts(shape_preset_name)
-    return items(
+    '''
+        Create a controller using create_item function
+    '''
+    preset_curve = create_item(
         transform_type=transform_type,
         shape_type='nurbsCurve',
-        shape_preset=shape_presets,
-        shape_direction=(1, 0, 0),
+        shape_preset=shapes_lib_manager.get_shape_dicts(shape_preset_name),
+        shape_direction=shape_direction,
         scale=scale,
-        ref_transforms=[],
-        matrices=[maya_lib.IDENTITY, ],
-        name=name)[0]
+        ref_transform=None,
+        matrix=list(IDENTITY),
+        name=name)
+    return preset_curve

@@ -17,13 +17,7 @@ def create_proxy_curve_item(item, base_shape, main_axis, name):
 
     matrix = maya.cmds.xform(item, q=True, ws=True, matrix=True)
     radius = maya.cmds.getAttr('{}.radius'.format(item))
-    # curve_item = rig_tools.create_controller(
-    #     base_shape,
-    #     direction=main_axis,
-    #     scale=[radius * .5] * 3,
-    #     name=name,
-    #     suffix='')
-    curve_item = create.preset_curve(
+    curve_item = create.create_preset_curve(
         shape_preset_name=base_shape,
         shape_direction=main_axis,
         scale=[radius * .5] * 3,
@@ -31,7 +25,25 @@ def create_proxy_curve_item(item, base_shape, main_axis, name):
     )
     logger.info('curve_item: {}'.format(curve_item))
     maya.cmds.xform(curve_item, ws=True, matrix=matrix)
+
+    # check shapes
+    shapes = maya.cmds.listRelatives(curve_item, c=True, shapes=True)
+    if not shapes:
+        raise RuntimeError('curve_item {} has no shape'.format(curve_item))
+    for shape in shapes:
+        if maya.cmds.objectType(shape) != 'nurbsCurve':
+            raise RuntimeError(
+                "curve_item's shape '{}' is not of type nurbsCurve".format(
+                    shape))
+
     return curve_item
+
+def check_curve_items(curve_items):
+    if not curve_items:
+            raise RuntimeError('No curve items.')
+    if len(curve_items) < 2:
+        raise RuntimeError('No enough curve items.')
+    return True
 
 
 def create_skin_proxy(
@@ -119,15 +131,14 @@ def create_skin_proxy(
                     relative=True)
 
         logger.debug('curve_items: {}'.format(curve_items))
+        if not check_curve_items(curve_items):
+            raise RuntimeError(
+                'Something went wrong during curve_items creation.')
 
         maya.cmds.parent(curve_items, build_grp)
 
         # Create loft item skin_proxy
         # maya.cmds.nurbsToPolygonsPref()
-        if not curve_items:
-            raise RuntimeError('No curve items.')
-        if len(curve_items) < 2:
-            raise RuntimeError('No enough curve items.')
         nodes = maya.cmds.loft(
             curve_items,
             degree=1,

@@ -65,7 +65,8 @@ def create_placed_item(
         aim=[],
         up=[],
         local_axis=True,
-        name='placed_item#', suffix=''):
+        name='placed_item#',
+        suffix=''):
     logger = logging.getLogger('create_placed_item')
     logger.setLevel(logging.INFO)
 
