@@ -321,7 +321,7 @@ class GenerateItemsFromComponentLoopsUi(QtWidgets.QWidget):
         self.model.ups_selection_seq = []
         self.ups_selection_line.setText(str(len(self.model.ups_selection_seq)))
 
-    def get_base_name(self):
+    def get_pre_filled_base_name(self):
         base_name = ''
         if self.model.base_name:
             # Get Input base_name by default
@@ -339,15 +339,36 @@ class GenerateItemsFromComponentLoopsUi(QtWidgets.QWidget):
                 search_replace=search_replace)
         return base_name
 
+    def _check_inputs(self):
+        logger = logging.getLogger('_check_inputs')
+        logger.setLevel(logging.INFO)
+
+        logger.info(
+            'self.model.transform_type: {}'.format(self.model.transform_type))
+        if not self.model.transform_type:
+            warning_dialog = dialogs.WarningDialog(
+                "Please specify a transform_type first")
+            warning_dialog.exec_()
+            return False
+        return True
+
+    def _query_base_name(self):
+        my_instance = dialogs.NameInputDialog(
+            self.get_pre_filled_base_name(), parent=self)
+        if my_instance.exec_():
+            return my_instance.textValue()
+
     def _generate_items_from_loops_button_clicked(self):
+        if not self._check_inputs():
+            return False
+
         logger = logging.getLogger('_generate_items_from_loops_button_clicked')
         logger.setLevel(logging.INFO)
 
-        my_instance = dialogs.NameInputDialog(
-            self.get_base_name(), parent=self)
-        if my_instance.exec_():
-            base_name = my_instance.textValue()
+        base_name = self._query_base_name()
+        logger.debug('base_name: {}'.format(base_name))
 
+        if base_name:
             centers = self.model.centers_selection_seq
             ups = self.model.ups_selection_seq
             if len(centers) != len(ups):
@@ -400,18 +421,21 @@ class GenerateItemsFromComponentLoopsUi(QtWidgets.QWidget):
                     return True
 
     def _generate_items_from_selected_loop_button_clicked(self):
+        if not self._check_inputs():
+            return False
+
         logger = logging.getLogger(
             '_generate_items_from_selected_loop_button_clicked')
         logger.setLevel(logging.INFO)
 
-        my_instance = dialogs.NameInputDialog(
-            self.get_base_name(), parent=self)
-        if my_instance.exec_():
-            base_name = my_instance.textValue()
+        base_name = self._query_base_name()
+        logger.debug('base_name: {}'.format(base_name))
 
+        if base_name:
             placed_item = create_placed_item.create_placed_item(
                 items=selection.get_selected_items(),
-                item_type=self.model.item_type,
+                transform_type=self.model.transform_type,
+                shape_type=self.model.shape_type,
                 aim=[],
                 up=self.model.ups_selection_seq,
                 local_axis=self.model.show_local_axis,

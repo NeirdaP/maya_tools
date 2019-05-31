@@ -26,7 +26,7 @@ def curve_shape(
         shape_preset,
         transform,
         shape_direction=(1, 0, 0),
-        scale=(1, 1, 1),
+        scale=(1,)*3,
         name='new_curve_shape#'):
     logger = logging.getLogger('create.curve_shape')
     logger.setLevel(logging.DEBUG)
@@ -63,7 +63,7 @@ def shape(
         transform,
         shape_preset=[{}],
         shape_direction=rig_lib.DEFAULT_DIRECTION,
-        scale=(1, 1, 1),
+        scale=(1,)*3,
         name='new_shape#'):
     logger = logging.getLogger('create.shape')
     logger.setLevel(logging.DEBUG)
@@ -105,7 +105,7 @@ def items(
         shape_direction=rig_lib.DEFAULT_DIRECTION,
         ref_transforms=[],
         matrices=[maya_lib.IDENTITY, ],
-        scale=(1, 1, 1),
+        scale=(1,)*3,
         name='new_item#',
 ):
     logger = logging.getLogger('create.item')
@@ -196,24 +196,27 @@ def item(
         shape_type=None,
         shape_preset=[{}],
         shape_direction=rig_lib.DEFAULT_DIRECTION,
-        scale=(1, 1, 1),
+        scale=(1,)*3,
+        ref_transform=[],
+        matrix=maya_lib.IDENTITY,
+        name='new_item#',
 ):
     return items(
         transform_type=transform_type,
-        shape_type=None,
-        shape_preset=[{}],
+        shape_type=shape_type,
+        shape_preset=shape_preset,
         shape_direction=shape_direction,
         scale=scale,
-        ref_transforms=[],
-        matrices=[maya_lib.IDENTITY, ],
-        name='new_item#')[0]
+        ref_transforms=[ref_transform,],
+        matrices=[matrix,],
+        name=name)[0]
 
 
 def preset_curve(
         shape_preset_name='circle',
         transform_type=rig_lib.DEFAULT_TRANSFORM_TYPE,
         shape_direction=rig_lib.DEFAULT_DIRECTION,
-        scale=(1, 1, 1),
+        scale=(1,)*3,
         name='new_preset_curve#',
 ):
     shape_presets = shapes_lib_manager.get_shape_dicts(shape_preset_name)

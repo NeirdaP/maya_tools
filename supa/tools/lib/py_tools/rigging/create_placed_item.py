@@ -1,16 +1,16 @@
 import logging
 import maya.cmds
-import maya.mel
-from supa.tools.lib.py_tools.maya import scene, shapes, name as maya_name
+from supa.tools.lib.py_tools.maya import lib, scene, shapes, name as maya_name
 from supa.tools.lib.py_tools.maya import xforms, joints
-from supa.tools.lib.py_tools import supa_math
-
+from . import create
+# from supa.tools.lib.py_tools import supa_math
+reload(lib)
 reload(scene)
 reload(shapes)
 reload(maya_name)
-reload(joints)
 reload(xforms)
-reload(supa_math)
+reload(joints)
+# reload(supa_math)
 
 SPACE = ' ' * 4
 
@@ -19,14 +19,27 @@ def create_item_at_center(
         center=(0, 0, 0),
         aim=(),
         up=(),
-        item_type='locator',
+        transform_type='transform',
+        shape_type='locator',
         name='centered_item#'):
     logger = logging.getLogger('create_item_at_center')
-    logger.setLevel(logging.INFO)
+    logger.setLevel(logging.DEBUG)
 
-    new_node = maya.cmds.createNode(item_type, n='{}Shape'.format(name))
+    # new_node = maya.cmds.createNode(item_type, n='{}Shape'.format(name))
+
+    matrix = xforms.get_lookat_matrix(
+        center,
+        aim,
+        up,
+        aimVector=(1, 0, 0),
+        upVector=(0, 1, 0))
+    new_node = create.item(
+        transform_type=transform_type,
+        shape_type=shape_type,
+        matrix=matrix,
+        name=name)
     logger.debug('new_node: {}'.format(new_node))
-    if item_type not in ('joint', 'transform'):
+    if transform_type not in lib.TRANSFORM_TYPES:
         transform = maya.cmds.listRelatives(new_node, parent=True)[0]
     else:
         transform = new_node
@@ -46,17 +59,29 @@ def create_item_at_center(
 
 
 def create_placed_item(
-        items, item_type='locator', aim=[], up=[], local_axis=True,
+        items,
+        transform_type='transform',
+        shape_type='locator',
+        aim=[],
+        up=[],
+        local_axis=True,
         name='placed_item#', suffix=''):
     logger = logging.getLogger('create_placed_item')
     logger.setLevel(logging.INFO)
 
     maya.cmds.undoInfo(openChunk=True)
 
-    logger.debug('items ({}): {}'.format(len(items), items))
+    logger.debug('items ({}):'.format(len(items)))
+    for item in items:
+        logger.debug('{}- {}'.format(SPACE, item))
+    if not items:
+        raise RuntimeError('No items provided.')
 
     # Convert Items into atomic_components
     atomic_components = shapes.get_atomic_components(items)
+    if not atomic_components:
+        raise RuntimeError(
+            'No atomic components could be found from items {}'.format(items))
     logger.debug('atomic_components ({}):'.format(len(atomic_components)))
     for vertex in atomic_components:
         logger.debug('{}- {}'.format(SPACE, vertex))
@@ -67,8 +92,13 @@ def create_placed_item(
 
     # Create Placed Item
     placed_item = create_item_at_center(
-        center=center, item_type=item_type, aim=aim, up=up, name=name)
-    if item_type == 'joint':
+        center=center,
+        transform_type=transform_type,
+        shape_type=shape_type,
+        aim=aim,
+        up=up,
+        name=name)
+    if transform_type == 'joint':
         # Set radius joint's from given item's bouding box
         bbox = maya.cmds.xform(
             atomic_components, q=True, ws=True, boundingBox=True)
@@ -151,9 +181,13 @@ def create_placed_items(
                         create_up_object = 1
                         if create_up_object:
                             up_object = create_placed_item(
-                                items=up_components, item_type='locator', up=[],
+                                items=up_components,
+                                transform_type=transform_type,
+                                shape_type=shape_type,
+                                up=[],
                                 local_axis=True,
-                                name='tmp_up_{}_loc'.format(n), suffix='')
+                                name='tmp_up_{}_loc'.format(n),
+                                suffix='')
                             constraint_config['worldUpType'] = "object"
                             constraint_config['worldUpObject'] = up_object
                             up_objects.append(up_object)
@@ -164,8 +198,13 @@ def create_placed_items(
                 if not name:
                     name = str(default_base_name)
                 placed_item = create_placed_item(
-                    items=item, item_type=item_type, up=up, local_axis=local_axis,
-                    name='{}_{}'.format(name, i + 1), suffix='')
+                    items=item,
+                    transform_type=transform_type,
+                    shape_type=shape_type,
+                    up=up,
+                    local_axis=local_axis,
+                    name='{}_{}'.format(name, i + 1),
+                    suffix='')
                 # radius = sys.float_info.max
                 if size:
                     radius = size
@@ -202,7 +241,7 @@ def create_placed_items(
                 up_positions.append(up)
                 placed_items.append(placed_item)
 
-            if item_type == 'joint':
+            if transform_type == 'joint':
                 maya.cmds.makeIdentity(placed_items[0], apply=True)
                 maya.cmds.setAttr('{}.jo'.format(placed_items[-1]), 0, 0, 0)
 

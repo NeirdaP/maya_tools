@@ -54,7 +54,7 @@ class View(dockable_ui.DockableUi):
             ),
             (
                 axis_combo_box.ShapeDirectionComboBox,
-                self.transform_type_activated
+                self.shape_direction_activated
             ),
         )
         combo_boxes = []
@@ -140,17 +140,21 @@ class View(dockable_ui.DockableUi):
         logger.debug(
             'self.model.transform_type_index: {}'.format(
                 self.model.transform_type_index))
+        self.model.transform_type = self.transform_type_combo_box.get()
 
     def shape_type_activated(self, index):
         self.model.shape_type_index = index
+        self.model.shape_type = self.shape_type_combo_box.get()
         self._update_hideable_widgets()
 
     def shape_preset_activated(self, index):
         self.model.shape_preset_index = index
+        self.model.shape_preset = self.shape_preset_combo_box.get()
         print(self.model.__dict__)
 
     def shape_direction_activated(self, index):
         self.model.shape_direction_index = index
+        self.model.shape_direction = self.shape_direction_combo_box.get()
         print(self.model.__dict__)
 
     def create_items(self):
