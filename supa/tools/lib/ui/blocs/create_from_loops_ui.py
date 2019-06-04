@@ -343,7 +343,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         logger = logging.getLogger('_check_inputs')
         logger.setLevel(logging.INFO)
 
-        logger.info(
+        logger.debug(
             'self.model.transform_type: {}'.format(self.model.transform_type))
         if not self.model.transform_type:
             warning_dialog = dialogs.WarningDialog(
@@ -390,6 +390,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 items=self.model.centers_selection_seq,
                 transform_type=self.model.transform_type,
                 shape_type=self.model.shape_type,
+                shape_preset_name=self.model.shape_preset,
                 ups=self.model.ups_selection_seq,
                 orient=self.model.orient,
                 auto_parent=self.model.parent_items,

@@ -12,3 +12,7 @@ RIG_MODES = [
     'point and orient'
 ]
 DEFAULT_CONTROLLER = 'Circle'
+
+RESET_ATTR_NAME = 'resetAttr'
+NON_RESETABLE_ATTRIBUTE_TYPES = list(lib.MULTI_ATTRIBUTE_TYPES)
+NON_RESETABLE_ATTRIBUTE_TYPES.append('string')

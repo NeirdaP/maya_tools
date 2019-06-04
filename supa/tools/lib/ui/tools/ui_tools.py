@@ -67,9 +67,9 @@ def get_maya_icon(shape):
             'Wrong file path for icon: {}'.format(icon_path))
         icon_path = os.path.join(
             get_maya_icons_path(), get_maya_icons().get(shape, ''))
-        if not os.path.isfile(icon_path):
-            LOGGER.debug(
-                'Wrong file path for icon: {}'.format(icon_path))
+        LOGGER.debug(
+            'Wrong file path for icon ({}): {}'.format(shape, icon_path))
+        return None
     return icon_path
 
 
@@ -78,7 +78,8 @@ def get_shape_icon(shape):
     icon_path = os.path.join(get_shape_icons_path(), icon_name)
     if not os.path.isfile(icon_path):
         LOGGER.debug(
-            'Wrong file path for icon: {}'.format(icon_path))
+            'Wrong file path for icon ({}): {}'.format(shape, icon_path))
+        return None
     return icon_path
 
 
@@ -87,7 +88,8 @@ def get_generic_icon(shape):
     icon_path = os.path.join(get_generic_icons_path(), icon_name)
     if not os.path.isfile(icon_path):
         LOGGER.debug(
-            'Wrong file path for icon: {}'.format(icon_path))
+            'Wrong file path for icon ({}): {}'.format(shape, icon_path))
+        return None
     return icon_path
 
 

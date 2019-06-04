@@ -85,6 +85,9 @@ class Controller(object):
         return smart_create.get_create_for_each_matrices()
 
     def set_color(self):
+        '''
+            Set selected items' color
+        '''
         if not selection.get_selected_items():
             warning_dialog = dialogs.WarningDialog(
                 'Please select items first')
@@ -95,6 +98,9 @@ class Controller(object):
         color_dialog.exec_()
 
     def resize(self):
+        '''
+            Resize selected items' shape size
+        '''
         self.resize_dialog = dialogs.ResizeDialog(self.view)
         self.resize_dialog.show()
 

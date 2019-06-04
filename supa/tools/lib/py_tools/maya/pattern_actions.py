@@ -3,7 +3,7 @@ import maya.cmds
 
 
 SPACE = ' ' * 4
-XFORM_ATTRIBUTES = ['tx', 'ty', 'tz', 'rx', 'ry', 'rz', 'sx', 'sy', 'sz']
+XFORM_ATTRIBUTES = [c + a for c in 'trs' for a in 'xyz']
 
 
 def delete_object_from_pattern(prefix='', suffix=''):

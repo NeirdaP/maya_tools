@@ -28,7 +28,7 @@ def get_pivots_center(items, create_loc=False):
     Returns given item pivots average position
     '''
     logger = logging.getLogger('get_pivots_center')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
     if not items:
         message = 'Please provide items'
         LOGGER.error(message)
@@ -87,7 +87,7 @@ def get_lookat_matrix(
         upVector=(0, 1, 0)):
     # matrix = list(lib.IDENTITY)
     logger = logging.getLogger('get_lookat_matrix')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     nodes = []
     if not aim:

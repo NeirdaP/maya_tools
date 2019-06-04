@@ -16,6 +16,15 @@ reload(rivets_ui)
 class View(dockable_ui.DockableUi):
     ui_name = 'Rigging_Panel'
 
+    @staticmethod
+    def get_new_icon(icon_name):
+        icon_path = ui_tools.get_generic_icon(icon_name)
+        if not icon_path:
+            return None
+        pixmap = QtGui.QPixmap(icon_path)
+        icon = QtGui.QIcon(pixmap)
+        return icon
+
     def __init__(self, controller, model, parent=None):
         super(View, self).__init__(parent=parent)
 
@@ -29,10 +38,11 @@ class View(dockable_ui.DockableUi):
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
 
-        gears_icon_path = ui_tools.get_generic_icon('gears')
-        pixmap = QtGui.QPixmap(gears_icon_path)
-        icon = QtGui.QIcon(pixmap)
-        self.setWindowIcon(icon)
+        # gears_icon_path = ui_tools.get_generic_icon('gears')
+        # pixmap = QtGui.QPixmap(gears_icon_path)
+        # icon = QtGui.QIcon(pixmap)
+
+        self.setWindowIcon(self.get_new_icon('gears'))
 
         layout = QtWidgets.QVBoxLayout()
 
@@ -97,8 +107,13 @@ class View(dockable_ui.DockableUi):
             (self.controller.resize, 1, 1),
         )
         for callback, row, column in settings:
-            button = QtWidgets.QPushButton(
-                ui_tools.get_name_from_callback(callback))
+            name = ui_tools.get_name_from_callback(callback)
+            icon = self.get_new_icon(callback.__name__)
+            if not icon:
+                button = QtWidgets.QPushButton(name)
+            else:
+                button = QtWidgets.QPushButton(icon, '')
+            button.setToolTip(ui_tools.get_tool_tip(callback))
             button.clicked.connect(callback)
             grid_layout.addWidget(button, row, column)
 

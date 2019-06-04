@@ -1,13 +1,18 @@
 import pprint
 import logging
-from ..maya import lib, xforms
+from ..maya import lib as maya_lib, xforms
 from . import create
-reload(lib)
+from . import lib as rig_lib
+reload(maya_lib)
 reload(xforms)
 reload(create)
+reload(rig_lib)
 
-IDENTITY = list(lib.IDENTITY)
+IDENTITY = list(maya_lib.IDENTITY)
 DEFAULT_MATRICES = [list(IDENTITY),]
+DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
+
+DEFAULT_CREATION_MODE = 1
 
 def get_matrix_from_position(position):
         matrix = list(IDENTITY)
@@ -37,7 +42,11 @@ def get_create_for_each_matrices(selected_items):
     return matrices
 
 def get_matrices_and_ref_transforms(
-        transform_type, shape_type, selected_items, ref_transforms, mode=1):
+        transform_type=DEFAULT_TRANSFORM_TYPE,
+        shape_type=rig_lib.DEFAULT_CONTROLLER,
+        selected_items=[],
+        ref_transforms=[],
+        mode=DEFAULT_CREATION_MODE):
     '''
         mode 1 = ignore_selection_matrices
         mode 2 = create_at_center_matrices
@@ -77,13 +86,13 @@ def get_matrices_and_ref_transforms(
     return matrices, ref_transforms
 
 def smart_create_items(
-        transform_type,
-        shape_type,
-        shape_preset,
-        shape_direction,
-        ref_transforms,
-        selected_items,
-        mode):
+        transform_type=DEFAULT_TRANSFORM_TYPE,
+        shape_type=rig_lib.DEFAULT_CONTROLLER,
+        shape_preset=rig_lib.DEFAULT_CONTROLLER,
+        shape_direction=rig_lib.DEFAULT_DIRECTION,
+        ref_transforms=[],
+        selected_items=[],
+        mode=DEFAULT_CREATION_MODE):
     logger = logging.getLogger('smart_create_items')
     logger.setLevel(logging.DEBUG)
 

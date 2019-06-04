@@ -47,6 +47,7 @@ class ShapeTypeComboBox(TypeComboBox):
     '''
     def __init__(self, parent=None):
         super(ShapeTypeComboBox, self).__init__()
+        print('lib.SHAPE_TYPES: {}'.format(lib.SHAPE_TYPES))
         self.types = list(lib.SHAPE_TYPES)
         self.types.insert(0, 'none')
         self.fill()
@@ -68,4 +69,5 @@ class ShapePresetComboBox(TypeComboBox):
 
     def get(self):
         print self.types
-        return self.types.get(self.currentText())
+        # return self.types.get(self.currentText())
+        return self.currentText()

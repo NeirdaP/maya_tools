@@ -26,14 +26,14 @@ def create_transform(transform_type, name='new_transform#'):
 
 
 def create_curve_shape(
-        shape_preset,
-        transform,
+        shape_preset=rig_lib.DEFAULT_CONTROLLER,
+        transform=DEFAULT_TRANSFORM_TYPE,
         shape_direction=DEFAULT_DIRECTION,
         scale=(1,)*3,
         name='new_curve_shape#'):
-    logger = logging.getLogger('create.curve_shape')
+    logger = logging.getLogger('create_curve_shape')
     logger.setLevel(logging.DEBUG)
-    logger.debug(
+    logger.info(
         '{}shape_preset: {}'.format(SPACE * 3, shape_preset))
     logger.info(
         '{}shape_direction: {}'.format(SPACE * 3, shape_direction))
@@ -64,22 +64,28 @@ def create_curve_shape(
 def create_shape(
         shape_type,
         transform,
-        shape_preset=[{}],
+        shape_preset=rig_lib.DEFAULT_CONTROLLER,
         shape_direction=DEFAULT_DIRECTION,
         scale=(1,)*3,
         name='new_shape#'):
-    logger = logging.getLogger('create.shape')
+    logger = logging.getLogger('create_shape')
     logger.setLevel(logging.DEBUG)
 
     new_shapes = []
+
+    # Get shape Amount (from shape_preset if nurbsCurve shape type si required)
     amount = 1
-    logger.debug('shape_preset:')
-    for preset_dict in shape_preset:
-        logger.debug(preset_dict)
-    if shape_type == 'nurbsCurve' and shape_preset:
+    if shape_type == 'nurbsCurve':
+        if not shape_preset:
+            raise RuntimeError(
+                'A shape preset is mandatory with nurbsCurve shape type.')
+        logger.debug('shape_preset:')
+        for preset_dict in shape_preset:
+            logger.debug(preset_dict)
         logger.debug('len(shape_preset): {}'.format(len(shape_preset)))
         amount = len(shape_preset)
     logger.debug('amount: {}'.format(amount))
+
     for i in range(amount):
         if shape_type == 'nurbsCurve' and shape_preset:
             shapes = create_curve_shape(
@@ -104,14 +110,14 @@ def create_shape(
 def create_item(
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type=None,
-        shape_preset=[{}],
+        shape_preset=rig_lib.DEFAULT_CONTROLLER,
         shape_direction=DEFAULT_DIRECTION,
         ref_transform=None,
         matrix=list(IDENTITY),
         scale=(1,)*3,
         name='new_item#',
 ):
-    logger = logging.getLogger('create.item')
+    logger = logging.getLogger('create_item')
     logger.setLevel(logging.DEBUG)
 
     # Log inputs ##############################################################
@@ -197,7 +203,7 @@ def create_item(
 def create_items(
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type=None,
-        shape_preset=[{}],
+        shape_preset=rig_lib.DEFAULT_CONTROLLER,
         shape_direction=DEFAULT_DIRECTION,
         ref_transforms=[],
         matrices=[list(IDENTITY), ],
