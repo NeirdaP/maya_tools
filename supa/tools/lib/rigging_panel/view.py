@@ -12,17 +12,24 @@ reload(axis_combo_box)
 reload(create_from_loops_ui)
 reload(rivets_ui)
 
+SPACE = ' ' * 4
+
 
 class View(dockable_ui.DockableUi):
     ui_name = 'Rigging_Panel'
 
     @staticmethod
     def get_new_icon(icon_name):
+        logger = logging.getLogger('get_new_icon')
+        logger.setLevel(logging.DEBUG)
+        logger.debug('looking for icon {}...'.format(icon_name))
         icon_path = ui_tools.get_generic_icon(icon_name)
+        logger.debug('{}icon_path: {}'.format(SPACE, icon_path))
         if not icon_path:
             return None
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
+        logger.debug('{}returning: {}'.format(SPACE * 2, icon))
         return icon
 
     def __init__(self, controller, model, parent=None):
@@ -30,6 +37,8 @@ class View(dockable_ui.DockableUi):
 
         self.model = model
         self.controller = controller
+
+
 
         extra_models = (
             create_from_loops_ui.GenerateFromLoopsModel(),

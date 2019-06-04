@@ -26,7 +26,7 @@ def create_transform(transform_type, name='new_transform#'):
 
 
 def create_curve_shape(
-        shape_preset=rig_lib.DEFAULT_CONTROLLER,
+        shape_dict={},
         transform=DEFAULT_TRANSFORM_TYPE,
         shape_direction=DEFAULT_DIRECTION,
         scale=(1,)*3,
@@ -34,17 +34,17 @@ def create_curve_shape(
     logger = logging.getLogger('create_curve_shape')
     logger.setLevel(logging.DEBUG)
     logger.info(
-        '{}shape_preset: {}'.format(SPACE * 3, shape_preset))
+        '{}shape_dict: {}'.format(SPACE * 3, shape_dict))
     logger.info(
         '{}shape_direction: {}'.format(SPACE * 3, shape_direction))
     logger.debug(
         "{}maya.cmds.curve(name='{}', **{})".format(
-            SPACE * 3, name, shape_preset))
+            SPACE * 3, name, shape_dict))
 
     transform_name = '{}_tmp'.format(name)
     shape_name = '{}Shape'.format(name)
     tmp_transform = maya.cmds.curve(
-        name=transform_name, **shape_preset)
+        name=transform_name, **shape_dict)
     curve_tools.set_lib_curve_direction(tmp_transform, shape_direction)
     maya_shapes.scale_shapes(tmp_transform, scale)
     shapes = maya.cmds.listRelatives(tmp_transform, c=True, shapes=True)
@@ -74,35 +74,36 @@ def create_shape(
     new_shapes = []
 
     # Get shape Amount (from shape_preset if nurbsCurve shape type si required)
-    amount = 1
     if shape_type == 'nurbsCurve':
+        logger.debug('{}shape_preset: {}'.format(SPACE, shape_preset))
         if not shape_preset:
             raise RuntimeError(
                 'A shape preset is mandatory with nurbsCurve shape type.')
-        logger.debug('shape_preset:')
-        for preset_dict in shape_preset:
-            logger.debug(preset_dict)
-        logger.debug('len(shape_preset): {}'.format(len(shape_preset)))
-        amount = len(shape_preset)
-    logger.debug('amount: {}'.format(amount))
 
-    for i in range(amount):
-        if shape_type == 'nurbsCurve' and shape_preset:
+        shape_dicts = shapes_lib_manager.get_shape_dicts(shape_preset)
+        if not shape_dicts:
+            raise RuntimeError(
+                'No shape_dict were found from shape_preset name: {}'.format(
+                    shape_preset))
+        logger.debug('{}shape_dicts ({}):'.format(SPACE, len(shape_dicts)))
+        for i, shape_dict in enumerate(shape_dicts):
+            logger.debug('{}- {}'.format(SPACE * 2, shape_dict))
             shapes = create_curve_shape(
-                shape_preset=shape_preset[i],
+                shape_dict=shape_dict,
                 transform=transform,
                 shape_direction=shape_direction,
                 scale=scale,
                 name='{}_{}'.format(name, i + 1))
             new_shapes.extend(shapes)
-        else:
-            logger.debug(
-                "{}maya.cmds.createNode('{}', p='{}', name='{}')".format(
-                    SPACE, shape_type, transform, name))
-            new_shape = maya.cmds.createNode(
-                shape_type, p=transform, name=name)
-            logger.debug('{}new_shape: {}'.format(SPACE * 2, new_shape))
-            new_shapes.append(new_shape)
+
+    else:
+        logger.debug(
+            "{}maya.cmds.createNode('{}', p='{}', name='{}')".format(
+                SPACE, shape_type, transform, name))
+        new_shape = maya.cmds.createNode(
+            shape_type, p=transform, name=name)
+        logger.debug('{}new_shape: {}'.format(SPACE * 2, new_shape))
+        new_shapes.append(new_shape)
     logger.debug('new_shapes: {}'.format(new_shapes))
     return new_shapes
 

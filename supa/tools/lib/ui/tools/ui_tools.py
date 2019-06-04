@@ -1,6 +1,7 @@
 import os
 import logging
 
+ICON_EXT = 'png'
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -60,37 +61,36 @@ def get_maya_icons():
 
 
 def get_maya_icon(shape):
-    icon_name = '{}.png'.format(shape)
-    icon_path = os.path.join(get_maya_icons_path(), icon_name)
-    if not os.path.isfile(icon_path):
-        LOGGER.debug(
-            'Wrong file path for icon: {}'.format(icon_path))
-        icon_path = os.path.join(
+    # icon_name = '{}.png'.format(shape)
+    # icon_path = os.path.join(get_maya_icons_path(), icon_name)
+    return os.path.join(
             get_maya_icons_path(), get_maya_icons().get(shape, ''))
-        LOGGER.debug(
-            'Wrong file path for icon ({}): {}'.format(shape, icon_path))
-        return None
-    return icon_path
+    # if not os.path.isfile(icon_path):
+    #     LOGGER.debug(
+    #         'Wrong file path for icon: {}'.format(icon_path))
+    #     icon_path = os.path.join(
+    #         get_maya_icons_path(), get_maya_icons().get(shape, ''))
+    #     raise RuntimeError(
+    #         'Wrong file path for icon ({}): {}'.format(shape, icon_path))
+    # return icon_path
 
 
 def get_shape_icon(shape):
-    icon_name = '{}.png'.format(shape)
-    icon_path = os.path.join(get_shape_icons_path(), icon_name)
-    if not os.path.isfile(icon_path):
-        LOGGER.debug(
-            'Wrong file path for icon ({}): {}'.format(shape, icon_path))
-        return None
-    return icon_path
+    return os.path.join(get_shape_icons_path(), '.'.join([shape, ICON_EXT]))
+    # icon_name = '{}.png'.format(shape)
+    # if not os.path.isfile(icon_path):
+    #     RuntimeError(
+    #         'Wrong file path for icon ({}): {}'.format(shape, icon_path))
+    # return icon_path
 
 
 def get_generic_icon(shape):
-    icon_name = '{}.png'.format(shape)
-    icon_path = os.path.join(get_generic_icons_path(), icon_name)
-    if not os.path.isfile(icon_path):
-        LOGGER.debug(
-            'Wrong file path for icon ({}): {}'.format(shape, icon_path))
-        return None
-    return icon_path
+    return os.path.join(get_generic_icons_path(), '.'.join([shape, ICON_EXT]))
+    # icon_name = '{}.png'.format(shape)
+    # if not os.path.isfile(icon_path):
+    #     RuntimeError(
+    #         'Wrong file path for icon ({}): {}'.format(shape, icon_path))
+    # return icon_path
 
 
 def get_name_from_callback(callback):
