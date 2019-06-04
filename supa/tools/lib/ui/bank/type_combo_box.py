@@ -47,7 +47,6 @@ class ShapeTypeComboBox(TypeComboBox):
     '''
     def __init__(self, parent=None):
         super(ShapeTypeComboBox, self).__init__()
-        print('lib.SHAPE_TYPES: {}'.format(lib.SHAPE_TYPES))
         self.types = list(lib.SHAPE_TYPES)
         self.types.insert(0, 'none')
         self.fill()

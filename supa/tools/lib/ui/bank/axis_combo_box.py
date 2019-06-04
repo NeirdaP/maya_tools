@@ -13,6 +13,8 @@ RGB_COLORS = (
     (100, 149, 237),
 )
 SPACE = ' ' * 4
+ALL_AXES = tuple(lib.ALL_AXES)
+ALL_AXES_VEC = tuple(lib.ALL_AXES_VEC)
 
 
 class AbstractAxisComboBox(QtWidgets.QComboBox):
@@ -65,8 +67,8 @@ class AbstractAxisComboBox(QtWidgets.QComboBox):
 class AxisComboBox(AbstractAxisComboBox):
     def __init__(self, parent=None):
         super(AxisComboBox, self).__init__(parent=parent)
-        self.axes = lib.ALL_AXES
-        self.axes_vec = lib.ALL_AXES_VEC
+        self.axes = ALL_AXES
+        self.axes_vec = ALL_AXES_VEC
         self.colors = list(RGB_COLORS + RGB_COLORS)
         self.fill()
 
@@ -74,8 +76,8 @@ class AxisComboBox(AbstractAxisComboBox):
 class OptionnalAxisComboBox(AbstractAxisComboBox):
     def __init__(self, parent=None):
         super(OptionnalAxisComboBox, self).__init__(parent=parent)
-        self.axes = ['none'] + lib.ALL_AXES
-        self.axes_vec = [()] + lib.ALL_AXES_VEC
+        self.axes = ['none'] + list(ALL_AXES)
+        self.axes_vec = [()] + list(ALL_AXES_VEC)
         self.colors = list(((0, 0, 0),) + RGB_COLORS + RGB_COLORS)
 
         logger = logging.getLogger('__init__')

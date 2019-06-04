@@ -13,6 +13,8 @@ reload(create_from_loops_ui)
 reload(rivets_ui)
 
 SPACE = ' ' * 4
+LOGGER = logging.getLogger(':')
+LOGGER.setLevel(logging.DEBUG)
 
 
 class View(dockable_ui.DockableUi):
@@ -21,7 +23,7 @@ class View(dockable_ui.DockableUi):
     @staticmethod
     def get_new_icon(icon_name):
         logger = logging.getLogger('get_new_icon')
-        logger.setLevel(logging.DEBUG)
+        logger.setLevel(logging.INFO)
         logger.debug('looking for icon {}...'.format(icon_name))
         icon_path = ui_tools.get_generic_icon(icon_name)
         logger.debug('{}icon_path: {}'.format(SPACE, icon_path))
@@ -151,6 +153,7 @@ class View(dockable_ui.DockableUi):
         self.setLayout(layout)
 
         self._initialize()
+        LOGGER.info('Rigging Panel Succesfully Loaded.')
 
     def _update_hideable_widgets(self):
         for widget in self.hideable_widgets:
@@ -158,7 +161,7 @@ class View(dockable_ui.DockableUi):
 
     def _initialize(self):
         logger = logging.getLogger('_initialize')
-        logger.setLevel(logging.DEBUG)
+        logger.setLevel(logging.INFO)
         logger.debug(
             'self.model.transform_type_index: {}'.format(
                 self.model.transform_type_index))
@@ -199,15 +202,15 @@ class View(dockable_ui.DockableUi):
 
     def feature_activated(self, index):
         logger = logging.getLogger('feature_activated')
-        logger.setLevel(logging.DEBUG)
+        logger.setLevel(logging.INFO)
         for i, widget in enumerate(self.feature_widgets):
             if i == index:
-                logger.info('Adding widget: {}'.format(widget))
+                logger.debug('Adding widget: {}'.format(widget))
                 widget.setVisible(True)
             else:
-                logger.info('Removing widget: {}'.format(widget))
+                logger.debug('Removing widget: {}'.format(widget))
                 widget.setVisible(False)
-        logger.info('Resizing to 10, 10...')
+        logger.debug('Resizing to 10, 10...')
         self.resize(10, 10)
 
     def create_items(self):
