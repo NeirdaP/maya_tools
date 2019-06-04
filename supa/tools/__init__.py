@@ -102,6 +102,23 @@ class RunMELTool(Tool):
         maya.mel.eval(mel_command)
 
 
+class RunUserMELTool(Tool):
+
+    def __init__(self, toolbox, script):
+        self.script = script
+        super(RunUserMELTool, self).__init__(toolbox)
+
+    def title(self):
+        import os
+        return os.path.splitext(os.path.basename(self.script))[0]
+
+    def get_mel_file(self):
+        return self.script
+
+    def id(self):
+        return self.script
+
+
 class RunPythonTool(Tool):
 
     def __init__(self, toolbox):
@@ -121,6 +138,24 @@ class RunPythonTool(Tool):
         if module_dir not in sys.path:
             sys.path.append(module_dir)
         importlib.import_module(module_name)
+
+
+class RunUserPythonTool(RunPythonTool):
+
+    def __init__(self, toolbox, script):
+        self.script = script
+        super(RunPythonTool, self).__init__(toolbox)
+
+    def title(self):
+        import os
+        return os.path.splitext(os.path.basename(self.script))[0]
+
+    def get_python_file(self):
+        return self.script
+
+    def id(self):
+        return self.script
+
 
 
 class Toolbox(object):

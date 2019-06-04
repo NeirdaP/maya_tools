@@ -19,6 +19,9 @@ from supa.resources import icons
 from layout import FlowLayout
 
 
+tool_view = None
+
+
 def rreload(module, level=-1, loaded=None):
     from types import ModuleType
     import supa.tools
@@ -129,16 +132,16 @@ class ToolItem(QtWidgets.QWidget):
 
         self.thumb = QtWidgets.QPushButton()
         self.thumb.setProperty("thumb", True)
-        self.thumb.setFixedSize(60, 50)
+        self.thumb.setFixedSize(45, 40)
 
         text = tool.title()
         self.label = QtWidgets.QLabel(text)
         self.label.setMargin(0)
         self.label.setAlignment(QtCore.Qt.AlignCenter)
         self.label.setProperty("thumb", False)
-        self.label.setMaximumSize(60, 50)
+        self.label.setMaximumSize(45, 40)
 
-        self.label.setStyleSheet("QLabel{font: bold 7pt \"New Century Schoolbook\";}")
+        self.label.setStyleSheet("QLabel{font: bold 5pt \"New Century Schoolbook\";}")
 
         back_color = tool.color()
         if back_color:
@@ -231,7 +234,7 @@ class ToolsList(ScrollArea):
         self._pressed_item = None
         self._selected = set()
 
-        self.thumb_size = 60
+        self.thumb_size = 50
 
         self.context_menu = QtWidgets.QMenu(self)
         self.context_menu.addAction('Refresh', self.rebuild)
@@ -334,11 +337,12 @@ class ToolsTab(QtWidgets.QTabWidget):
         while self.count():
             self.removeTab(0)
 
-        for toolbox, tools in tools.get_tools():
-            self.addTab(ToolsList(self, toolbox, tools), toolbox)
+        for toolbox_name, toolbox in tools.get_tools():
+            self.addTab(ToolsList(self, toolbox_name, toolbox), toolbox_name)
 
 
-class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
+
+class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
     def __init__(self, session, environment_oid, kabaret_context_oid, parent=None):
         super(ToolsView, self).__init__(parent)
@@ -354,10 +358,24 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
 
         self.setWindowFlags(QtCore.Qt.Tool)
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose, False)
-        self.dockLocationChanged.connect(self.handle_dock_area_changed)
+
+    def __del__(self):
+        self.save_ui()
+
+    def save_ui(self):
+
+        settings = QtCore.QSettings()
+        settings.setValue("supa_tools/showRepr", self.showRepr())
+        print("supa_tools/showRepr", settings.value("supa_tools/showRepr"))
+
+    def floatingChanged(self, isFloating):
+        self.save_ui()
+
+    def dockCloseEventTriggered(self):
+        self.save_ui()
 
     def handle_dock_area_changed(self, area):
-        default_size = 240
+        default_size = 200
         if not area:
             self.setMaximumSize(default_size*4, default_size*4)
         elif area in (QtCore.Qt.LeftDockWidgetArea, QtCore.Qt.RightDockWidgetArea):
@@ -366,9 +384,43 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
             self.setMaximumSize(9999, default_size)
         self.setMaximumSize(9999, 9999)
 
+    def user_toolbox(self):
+        from supa import tools
+
+        toolbox = tools.get_toolbox("User")
+        toolbox.clear()
+
+        user_path = os.path.expanduser('~/maya/scripts')
+        if os.path.isdir(user_path):
+            for root, dirs, files in os.walk(user_path):
+                for element in files:
+                    if element.endswith('.mel'):
+                        tools.RunUserMELTool(toolbox, os.path.join(root, element))
+                    elif element.endswith('.py'):
+                        tools.RunUserPythonTool(toolbox, os.path.join(root, element))
+        return toolbox
+
+    def project_toolbox(self):
+        from supa import tools
+        import maya.cmds as cmds
+
+        project_path = cmds.workspace(q=True, rd=True)
+
+        toolbox = tools.get_toolbox(os.path.basename(os.path.realpath(project_path)))
+        toolbox.clear()
+
+        project_path = os.path.realpath(os.path.join(project_path, '..', '_SCRIPT', '_MAYA'))
+        if os.path.isdir(project_path):
+            for root, dirs, files in os.walk(project_path):
+                for element in files:
+                    if element.endswith('.mel'):
+                        tools.RunUserMELTool(toolbox, os.path.join(root, element))
+                    elif element.endswith('.py'):
+                        tools.RunUserPythonTool(toolbox, os.path.join(root, element))
+        return toolbox
+
     def _build(self):
-        main_widget = QtWidgets.QWidget(self)
-        self.setWidget(main_widget)
+        main_widget = self
         layout = QtWidgets.QVBoxLayout(self)
         main_widget.setLayout(layout)
 
@@ -404,24 +456,11 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
         for module in self.modules:
             module = importlib.import_module("supa.tools" + "." + module)
             rreload(module, 2, loaded)
+
         print(loaded)
 
-        project_tool_path = os.path.join(os.getenv("SMKS_PROJECT_TOOLS_PATH", ""), "MAYA", "SCRIPTS")
-        if os.path.isdir(project_tool_path):
-            for root, _, files in os.walk(project_tool_path):
-                if root.startswith(".") or root.startswith("_"):
-                    continue
-                sys.path.append(root)
-                for file in files:
-                    if file.startswith(".") or file.startswith("_"):
-                        continue
-                    if fnmatch.fnmatch(file, "*.py"):
-                        module_name = file.rsplit(".", 1)[0]
-                        try:
-                            module = importlib.import_module(module_name)
-                            rreload(module, 2)
-                        except Exception as e:
-                            logger.warn("Cannot import %r from %r: %r" % (module_name, root, e))
+        self.user_toolbox()
+        self.project_toolbox()
 
         if self._tools_tabs:
             self._tools_tabs.rebuild()
@@ -445,8 +484,40 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QDockWidget):
         pass
 
 
-def install(session, environment_oid, kabaret_context_oid):
+def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid, restore=False):
+    global tool_view
 
+    ''' When the control is restoring, the workspace control has already been created and
+        all that needs to be done is restoring its UI.
+    '''
+    restored_view = None
+    if restore:
+        # Grab the created workspace control with the following.
+        restored_view = omui.MQtUtil.getCurrentParent()
+
+    if tool_view is None:
+        # Create a custom mixin widget for the first time
+        tool_view = ToolsView(session, environment_oid, kabaret_context_oid)
+
+    if restored_view:
+        mixinPtr = omui.MQtUtil.findControl(tool_view.objectName())
+        omui.MQtUtil.addWidgetToMayaLayout(long(mixinPtr), long(restored_view))
+    else:
+
+        settings = QtCore.QSettings()
+        showRepr = settings.value("supa_tools/showRepr", '')
+        print("supa_tools/showRepr", showRepr)
+
+        tool_view.show(dockable=True, area='left', floating=False)
+        if showRepr:
+            exec 'tool_view.' + showRepr in globals(), locals()
+        else:
+            tool_view.show(dockable=True, area='none', floating=True, height=300, width=200,
+                           uiScript=lambda: DockableWidgetUIScript(session, environment_oid, kabaret_context_oid, True))
+    return tool_view
+
+
+def install(session, environment_oid, kabaret_context_oid):
     try:
         from shiboken import wrapInstance
     except ImportError:
@@ -457,9 +528,5 @@ def install(session, environment_oid, kabaret_context_oid):
     log_handler.setFormatter(logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
     logger.addHandler(log_handler)
 
-    mayaMainWindowPtr = omui.MQtUtil.mainWindow()
-    mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)
-    view = ToolsView(session, environment_oid, kabaret_context_oid, mayaMainWindow)
-    mayaMainWindow.addDockWidget(QtCore.Qt.AllDockWidgetAreas, view)
-    view.setFloating(True)
-    view.show()
+    DockableWidgetUIScript(session, environment_oid, kabaret_context_oid)
+
