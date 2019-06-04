@@ -1,9 +1,9 @@
 import logging
 from qtpy import QtGui, QtWidgets
+from ..tools import ui_tools
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rivet, riveted_controllers
-from supa.tools.lib.ui.tools import ui_tools
 
 reload(dialogs)
 reload(selection)
@@ -15,6 +15,13 @@ LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
 SPACE = ' ' * 4
+
+
+class RivetsUiModel(object):
+    def __init__(self):
+        super(RivetsUiModel, self).__init__()
+        self.edges = []
+        self.item_ref_position = ''
 
 
 class RivetsUi(QtWidgets.QWidget):
@@ -35,8 +42,8 @@ class RivetsUi(QtWidgets.QWidget):
         reference_position_item_label = QtWidgets.QLabel('Ref Pos Item')
         rivets_grid_layout.addWidget(reference_position_item_label, 1, 0)
 
-        self.model.ref_item_position_line = QtWidgets.QLineEdit()
-        rivets_grid_layout.addWidget(self.model.ref_item_position_line, 1, 1)
+        self.ref_item_position_line = QtWidgets.QLineEdit()
+        rivets_grid_layout.addWidget(self.ref_item_position_line, 1, 1)
 
         load_ref_item_button = QtWidgets.QPushButton('Load Item')
         load_ref_item_button.clicked.connect(
@@ -63,35 +70,26 @@ class RivetsUi(QtWidgets.QWidget):
         # ----------------------------------------------------------------------
 
         # Create Riveted Controller -------------------------------------------
-        self.model.create_riveted_controller_button = QtWidgets.QPushButton(
+        self.create_riveted_controller_button = QtWidgets.QPushButton(
             "Create Riveted Controller")
-        self.model.create_riveted_controller_button.clicked.connect(
+        self.create_riveted_controller_button.clicked.connect(
             self._create_riveted_controller_button_clicked)
         # ----------------------------------------------------------------------
 
         rivets_layout.addLayout(rivets_grid_layout)
         rivets_layout.addWidget(create_rivets_button)
         rivets_layout.addWidget(self.cancel_null_check_box)
-        rivets_layout.addWidget(self.model.create_riveted_controller_button)
+        rivets_layout.addWidget(self.create_riveted_controller_button)
         # ----------------------------------------------------------------------
 
         self._update_ref_item_position_line()
-
-    def _update_edges_line(self):
-        self.model.edges_line.setText(str(self.model.edges))
 
     def _update_ref_item_position_line(self):
         logger = logging.getLogger('_update_ref_item_position_line')
         logger.setLevel(logging.INFO)
         logger.debug(
             'Setting text to  {}'.format(self.model.item_ref_position))
-        self.model.ref_item_position_line.setText(self.model.item_ref_position)
-
-    def _get_selected_edges(self):
-        logger = logging.getLogger('_get_selected_edges')
-        logger.debug('Start...')
-        self.model.edges = selection.get_selected_items(fl=True)
-        logger.info('self.model.edges: {}'.format(self.model.edges))
+        self.ref_item_position_line.setText(self.model.item_ref_position)
 
     def _load_ref_item_button_clicked(self):
         logger = logging.getLogger('_load_ref_item_button_clicked')
@@ -118,8 +116,6 @@ class RivetsUi(QtWidgets.QWidget):
             logger.debug('Creating rivet...')
             logger.debug(
                 '{}self.model.edges: {}'.format(SPACE, self.model.edges))
-            logger.debug(
-                '{}self.model.name: {}'.format(SPACE, self.model.name))
             logger.debug(
                 '{}self.model.item_ref_position: {}'
                 .format(SPACE, self.model.item_ref_position))
@@ -168,8 +164,8 @@ class RivetsUi(QtWidgets.QWidget):
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
 
-        self.model.create_riveted_controller_button.setText(new_label)
-        self.model.create_riveted_controller_button.setIcon(icon)
+        self.create_riveted_controller_button.setText(new_label)
+        self.create_riveted_controller_button.setIcon(icon)
 
     def _cancel_null_check_box_state_changed(self, state):
         logger = logging.getLogger('_create_riveted_controller_button_clicked')

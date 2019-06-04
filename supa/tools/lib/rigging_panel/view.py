@@ -3,13 +3,14 @@ from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.ui.templates import dockable_ui
 from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.ui.bank import type_combo_box, axis_combo_box
-from supa.tools.lib.ui.blocs import generate_from_loops_ui
+from supa.tools.lib.ui.blocs import create_from_loops_ui, rivets_ui
 
 reload(dockable_ui)
 reload(ui_tools)
 reload(type_combo_box)
 reload(axis_combo_box)
-reload(generate_from_loops_ui)
+reload(create_from_loops_ui)
+reload(rivets_ui)
 
 
 class View(dockable_ui.DockableUi):
@@ -22,7 +23,8 @@ class View(dockable_ui.DockableUi):
         self.controller = controller
 
         extra_models = (
-            generate_from_loops_ui.GenerateFromLoopsModel(),
+            create_from_loops_ui.GenerateFromLoopsModel(),
+            rivets_ui.RivetsUiModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
@@ -100,14 +102,27 @@ class View(dockable_ui.DockableUi):
             button.clicked.connect(callback)
             grid_layout.addWidget(button, row, column)
 
+        # features_label = QtWidgets.QLabel('Features:')
+        self.features = {
+            'Create from Loops': create_from_loops_ui.CreateFromLoopsUi,
+            'Rivet': rivets_ui.RivetsUi,
+        }
+        self.features_combo_box = QtWidgets.QComboBox()
+        self.feature_widgets = []
+        for label, _class in self.features.iteritems():
+            self.features_combo_box.addItem(label)
+            self.feature_widgets.append(_class(self.model))
+        self.features_combo_box.activated.connect(self.feature_activated)
+        features_layout = QtWidgets.QHBoxLayout()
+        features_layout.addWidget(self.features_combo_box)
+        grid_layout.addLayout(features_layout, 1, 0),
 
 
         layout.addLayout(h_layout)
         layout.addLayout(grid_layout)
-        layout.addWidget(
-            generate_from_loops_ui.GenerateItemsFromComponentLoopsUi(
-                model=self.model))
-        layout.addStretch()
+        for widget in self.feature_widgets:
+            layout.addWidget(widget)
+        layout.addStretch(100)
 
         self.setLayout(layout)
 
@@ -132,6 +147,7 @@ class View(dockable_ui.DockableUi):
         self.shape_direction_combo_box.setCurrentIndex(
             self.model.shape_direction_index)
         self._update_hideable_widgets()
+        self.feature_activated(self.features_combo_box.currentIndex())
 
     def transform_type_activated(self, index):
         logger = logging.getLogger('transform_type_activated')
@@ -156,6 +172,19 @@ class View(dockable_ui.DockableUi):
         self.model.shape_direction_index = index
         self.model.shape_direction = self.shape_direction_combo_box.get()
         print(self.model.__dict__)
+
+    def feature_activated(self, index):
+        logger = logging.getLogger('feature_activated')
+        logger.setLevel(logging.DEBUG)
+        for i, widget in enumerate(self.feature_widgets):
+            if i == index:
+                logger.info('Adding widget: {}'.format(widget))
+                widget.setVisible(True)
+            else:
+                logger.info('Removing widget: {}'.format(widget))
+                widget.setVisible(False)
+        logger.info('Resizing to 10, 10...')
+        self.resize(10, 10)
 
     def create_items(self):
         transform_type = self.transform_type_combo_box.get()

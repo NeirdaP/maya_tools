@@ -11,3 +11,4 @@ RIG_MODES = [
     'orientConstraint',
     'point and orient'
 ]
+DEFAULT_CONTROLLER = 'Circle'

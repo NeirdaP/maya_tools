@@ -38,10 +38,10 @@ class GenerateFromLoopsModel(object):
 
 
 
-class GenerateItemsFromComponentLoopsUi(QtWidgets.QWidget):
+class CreateFromLoopsUi(QtWidgets.QWidget):
     def __init__(self, model, parent=None):
 
-        super(GenerateItemsFromComponentLoopsUi, self).__init__(parent=parent)
+        super(CreateFromLoopsUi, self).__init__(parent=parent)
         self.model = model
         # self.controller = controller
 

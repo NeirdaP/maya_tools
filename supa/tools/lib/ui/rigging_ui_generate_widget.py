@@ -1,14 +1,14 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ui.tools import ui_tools
-from supa.tools.lib.ui.blocs import generate_from_loops_ui, generate_from_ffd_ui
+from supa.tools.lib.ui.blocs import create_from_loops_ui, generate_from_ffd_ui
 from supa.tools.lib.ui.blocs import generate_from_curve_ui as gen_from_curve_ui
 from supa.tools.lib.ui.blocs import rig_selected_ui, joints_ui, create_nulls_ui
 from supa.tools.lib.ui.blocs import update_shape_ui, rivets_ui, controller_type_ui
 
 
 reload(ui_tools)
-reload(generate_from_loops_ui)
+reload(create_from_loops_ui)
 reload(gen_from_curve_ui)
 reload(generate_from_ffd_ui)
 reload(rig_selected_ui)
@@ -39,7 +39,7 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
 
         # Extend Model
         extra_models = (
-            generate_from_loops_ui.GenerateFromLoopsModel(),
+            create_from_loops_ui.GenerateFromLoopsModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
@@ -126,7 +126,7 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
         generate_items_layout.addWidget(self.create_nulls_widget)
 
         self.model.component_loops_widget = \
-            generate_from_loops_ui.GenerateItemsFromComponentLoopsUi(
+            create_from_loops_ui.CreateFromLoopsUi(
                 model=self.model)
         self.model.nurbs_curve_widget = gen_from_curve_ui.GenerateFromCurveUi(
             model=self.model)
