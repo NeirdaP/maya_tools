@@ -34,6 +34,7 @@ class ExportMesh(UITool):
         import maya.cmds as cmds
         if not file_path.endswith(".obj"):
             file_path = file_path + ".obj"
+        cmds.loadPlugin("objExport.mll")
         original_name = cmds.file(q=True, sn=True)
         cmds.file(rename=file_path)
         cmds.select(object)
@@ -70,6 +71,10 @@ class ExportMesh(UITool):
         import maya.cmds as cmds
 
         export_path = cmds.textField(self.path_field, q=True, tx=True).strip() or self.compute_export_path()
+        try:
+            os.makedirs(export_path)
+        except OSError:
+            pass
         selobjects = cmds.ls(sl=True, l=True)
 
         export = self.export_obj
