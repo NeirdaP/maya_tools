@@ -31,6 +31,10 @@ def run():
 
 	root_folder = os.path.dirname(ui.__file__)
 	logger.debug('root_folder: %r', root_folder)
+
+	lib_path = os.path.join(os.path.dirname(root_folder), 'librairies', 'amUi_lib.mel').replace("\\", "/")
+	_exec_mel(lib_path)
+
 	for folder in os.listdir(root_folder):
 		folder_path = os.path.join(root_folder, folder)
 		if not os.path.isdir(folder_path):
@@ -58,9 +62,12 @@ def run():
 			for file in files:
 				file_path = os.path.join(root, file).replace("\\", "/")
 
+
+
 				label = os.path.splitext(os.path.basename(file))[0]
+
 				pm.menuItem(label, label=label.title(), parent=menu, sm=False,
-							command=lambda *args: _exec_mel(file_path))
+							command=lambda argument, _file_path=file_path: _exec_mel(_file_path))
 
 
 if __name__ == '__main__':
