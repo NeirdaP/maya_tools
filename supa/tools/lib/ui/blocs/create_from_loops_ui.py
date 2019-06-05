@@ -37,13 +37,11 @@ class GenerateFromLoopsModel(object):
         self.auto_mirror = False
 
 
-
 class CreateFromLoopsUi(QtWidgets.QWidget):
     def __init__(self, model, parent=None):
 
         super(CreateFromLoopsUi, self).__init__(parent=parent)
         self.model = model
-        # self.controller = controller
 
         layout = QtWidgets.QVBoxLayout()
         grid_layout = QtWidgets.QGridLayout()
@@ -69,10 +67,9 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 }
             )
         )
-        i = 0
         line_edits = []
         reselect_lines = []
-        for label, settings in layout_settings:
+        for i, (label, settings) in enumerate(layout_settings):
             add_button = QtWidgets.QPushButton('Add {}'.format(label))
             add_button.clicked.connect(settings.get('add'))
             add_button.setToolTip(
@@ -111,7 +108,6 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             grid_layout.addWidget(reset_button, i, 5)
             line_edits.append(line_edit)
             reselect_lines.append(reselect_line)
-            i += 1
         self.centers_selection_line, self.ups_selection_line = line_edits
         self.reselect_center_line, self.reselect_up_line = reselect_lines
 
@@ -149,20 +145,8 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         show_local_axis_label = QtWidgets.QLabel('Show Local Axis')
         # ---------------------------------------------------------------------
 
-        # # Add Controller ------------------------------------------------------
-        # add_controllers_check_box = QtWidgets.QCheckBox()
-        # if self.model.add_controllers:
-        #     add_controllers_check_box.setChecked(True)
-        # add_controllers_check_box.stateChanged.connect(
-        #     self._add_controllers_check_box_state_changed)
-
-        # add_controllers_label = QtWidgets.QLabel('Add Controllers')
-        # # ---------------------------------------------------------------------
-
         # Auto Mirror ---------------------------------------------------------
         auto_mirror_check_box = QtWidgets.QCheckBox()
-        # if self.model.add_controllers:
-        #     auto_mirror_check_box.setChecked(True)
         auto_mirror_check_box.stateChanged.connect(
             self._auto_mirror_check_box_state_changed)
 
@@ -203,9 +187,6 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         local_axis_layout.addWidget(local_axis_check_box)
         local_axis_layout.addWidget(show_local_axis_label)
 
-        # add_controllers_layout.addWidget(add_controllers_check_box)
-        # add_controllers_layout.addWidget(add_controllers_label)
-
         options1_layout.addLayout(parent_items_layout)
         options1_layout.addLayout(auto_mirror_layout)
         options1_layout.addStretch()
@@ -240,13 +221,6 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         LOGGER.debug('State changed: {}'.format(state))
         self.model.parent_items = state
         print 'self.model.parent_items: {}'.format(self.model.parent_items)
-
-    # def _add_controllers_check_box_state_changed(self, state):
-    #     LOGGER.debug('State changed: {}'.format(state))
-    #     self.model.add_controllers = state
-    #     print(
-    #         'self.model.add_controllers: {}'
-    #         .format(self.model.add_controllers))
 
     def _auto_mirror_check_box_state_changed(self, state):
         LOGGER.debug('State changed: {}'.format(state))
@@ -470,7 +444,9 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         logger = logging.getLogger('_update_buttons_display')
         logger.setLevel(logging.INFO)
 
-        icon_path = ui_tools.get_maya_icon(self.model.item_type)
+        # icon_path = ui_tools.get_maya_icon(self.model.item_type)
+        icon_path = ui_tools.get_icon(self.model.item_type)
+        logger.debug('icon_path: {}'.format(icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
         logger.debug(
@@ -482,20 +458,3 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
 
         self.generate_items_from_loops_button.setText(new_text)
         self.generate_items_from_loops_button.setIcon(icon)
-
-    # def set_an_item_type_ui(self):
-    #     logger = logging.getLogger('set_an_item_type_ui')
-    #     logger.setLevel(logging.INFO)
-
-    #     if self.model.item_type_ui:
-    #         logger.debug(
-    #             'self.model.item_type_ui: {}'.format(self.model.item_type_ui))
-    #         logger.debug(
-    #             'Asking controller {} to register'.format(self.controller))
-
-    #         self.controller.register(
-    #             publisher=self.model.item_type_ui,
-    #             subscriber=self,
-    #             event='Item Type Changed',
-    #             callback=self._update_buttons_display)
-    #         self.model.item_type_ui.initialize()
