@@ -1,53 +1,89 @@
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.rigging import rig_tools, rivet, script_curve
+from . import lib, create, rig_tools, rivet, script_curve
 
+reload(lib)
+reload(create)
 reload(rig_tools)
 reload(rivet)
 reload(script_curve)
 
 
 def create_riveted_controllers(
-        edges, name, shapes_dicts, item_ref_position='',
-        cancel_null=0, direction=(0, 1, 0)):
+        edges,
+        transform_type=lib.DEFAULT_TRANSFORM_TYPE,
+        shape_type='locator',
+        shape_preset='LocatorThick',
+        shape_direction=lib.DEFAULT_DIRECTION,
+        item_ref_position='',
+        name='new_rivet#',
+        # shapes_dicts=self.model.shapes_dicts,
+        cancel_null=False,
+    ):
 
     maya.cmds.undoInfo(openChunk=True)
-    auto_select_cvs = True
+    check_twist=True
+    delete_tmp_curves=True
+    rivet_suffix='rivet'
+    try:
+        auto_select_cvs = True
 
-    logger = logging.getLogger('create_riveted_controllers')
-    logger.setLevel(logging.INFO)
+        logger = logging.getLogger('create_riveted_controllers')
+        logger.setLevel(logging.INFO)
 
-    rivet_item = rivet.create(edges, name, item_ref_position)
-    logger.debug('Created rivet_item: {}'.format(rivet_item))
+        rivet_item = rivet.create_rivet(
+            edges=edges,
+            transform_type=transform_type,
+            shape_type='locator',
+            shape_preset=shape_preset,
+            shape_direction=shape_direction,
+            item_ref_position=item_ref_position,
+            name=name,
+            check_twist=check_twist,
+            delete_tmp_curves=delete_tmp_curves,
+            rivet_suffix=rivet_suffix,
+        )
+        logger.debug('Created rivet_item: {}'.format(rivet_item))
 
-    curve_item = curve_tools.build_curve(
-        {'{}_anim'.format(name): shapes_dicts}, suffix='', direction=direction)
-    logger.debug('Created curve_item: {}'.format(curve_item))
+        rivet_anim_name = '{}_anim'.format(rivet_item)
+        rivet_anim = create.create_item(
+            transform_type=transform_type,
+            shape_type=shape_type,
+            shape_preset=shape_preset,
+            shape_direction=shape_direction,
+            # scale=scale,
+            # ref_transform='',
+            # matrix=matrix,
+            name=rivet_anim_name,
+        )
+        # rivet_anim = curve_tools.build_curve(
+        #     {'{}_anim'.format(name): shapes_dicts}, suffix='', direction=direction)
+        logger.debug('Created rivet_anim: {}'.format(rivet_anim))
 
-    if cancel_null:
-        root_null = rig_tools.add_cancel_null(curve_item)
-    else:
-        root_null, curve_item = rig_tools.add_null(curve_item)
+        if cancel_null:
+            root_null = rig_tools.add_cancel_null(rivet_anim)
+        else:
+            root_null, rivet_anim = rig_tools.add_null(rivet_anim)
 
-    maya.cmds.pointConstraint(rivet_item, root_null)
+        maya.cmds.pointConstraint(rivet_item, root_null)
 
-    anim_grp = 'anim_grp'
-    if not maya.cmds.objExists(anim_grp):
-        maya.cmds.createNode('transform', name=anim_grp)
-    maya.cmds.parent(root_null, anim_grp)
+        anim_grp = 'anim_grp'
+        if not maya.cmds.objExists(anim_grp):
+            maya.cmds.createNode('transform', name=anim_grp)
+        maya.cmds.parent(root_null, anim_grp)
 
-    rivet_grp = 'rivet_grp'
-    if not maya.cmds.objExists(rivet_grp):
-        maya.cmds.createNode('transform', name=rivet_grp)
-    maya.cmds.parent(rivet_item, rivet_grp)
+        rivet_grp = 'rivet_grp'
+        if not maya.cmds.objExists(rivet_grp):
+            maya.cmds.createNode('transform', name=rivet_grp)
+        maya.cmds.parent(rivet_item, rivet_grp)
 
-    maya.cmds.setAttr('{}.t'.format(root_null), 0, 0, 0)
+        maya.cmds.setAttr('{}.t'.format(root_null), 0, 0, 0)
 
-    if auto_select_cvs:
-        maya.cmds.select('{}.cv[*]'.format(curve_item), replace=True)
+        if auto_select_cvs:
+            maya.cmds.select('{}.cv[*]'.format(rivet_anim), replace=True)
 
-    maya.cmds.refresh()
-
-    maya.cmds.undoInfo(openChunk=False)
+        maya.cmds.refresh()
+    finally:
+        maya.cmds.undoInfo(openChunk=False)
 
     return True

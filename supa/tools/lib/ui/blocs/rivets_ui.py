@@ -154,11 +154,14 @@ class RivetsUi(QtWidgets.QWidget):
                 name = my_instance.textValue()
                 riveted_controllers.create_riveted_controllers(
                     edges=self.model.edges,
+                    transform_type=self.model.transform_type,
+                    shape_type=self.model.shape_type,
+                    shape_preset=self.model.shape_preset,
+                    shape_direction=self.model.shape_direction,
                     item_ref_position=self.model.item_ref_position,
                     name=name,
-                    shapes_dicts=self.model.shapes_dicts,
                     cancel_null=self.model.cancel_null,
-                    direction=self.model.shape_direction)
+                )
 
     def _update_create_riveted_controller_button_label(self):
         logger = logging.getLogger(

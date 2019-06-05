@@ -119,7 +119,7 @@ def add_attr(
             if dv is not None:
                 args['dv'] = dv
 
-            if smart_type in MULTI_ATTRIBUTE_TYPES:
+            if smart_type in lib.MULTI_ATTRIBUTE_TYPES:
                 smart_parent = smart_ln
             else:
                 if smart_dvs:
@@ -266,7 +266,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
         logger.debug("Querying attribute value...")
         tmp_value = maya.cmds.getAttr(source_attr_full)
         value = tmp_value
-        if attr_type in MULTI_ATTRIBUTE_TYPES:
+        if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
             if isinstance(tmp_value, list):
                 value = tuple(tmp_value[0])
         logger.debug("value: {}".format(value))
@@ -294,7 +294,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
                     at=attr_type,
                 )
 
-                if attr_type in MULTI_ATTRIBUTE_TYPES:
+                if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
                     logger.debug(
                         "[!] : source_attr_full '{}' is a multi attribute."
                         " Querying children...".format(source_attr_full)
@@ -353,7 +353,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
                 if attr_type == 'string':
                     maya.cmds.setAttr(
                         destination_attr_full, value, type='string')
-                elif attr_type in MULTI_ATTRIBUTE_TYPES:
+                elif attr_type in lib.MULTI_ATTRIBUTE_TYPES:
                     maya.cmds.setAttr(
                         destination_attr_full, *value)
                 else:
@@ -488,7 +488,7 @@ def split_attr(attr):
     elementary_attrs = []
     object_name = attr.split('.')[0]
     attr_type = maya.cmds.getAttr(attr, type=True)
-    if attr_type in MULTI_ATTRIBUTE_TYPES:
+    if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
         children_attrs = maya.cmds.listAttr(attr, c=True)[1:]
         # logger.debug('children_attrs:')
         for c_attr in children_attrs:
