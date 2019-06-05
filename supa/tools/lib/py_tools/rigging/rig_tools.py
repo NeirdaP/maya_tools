@@ -105,10 +105,12 @@ def add_cancel_null(item, cancel_attrs=('t',)):
     logger = logging.getLogger('add_cancel_null')
     logger.setLevel(logging.INFO)
 
-    root_null = add_null(item, 'root_null')
+    # root_null = add_null(item, 'root_null')
+    root_null, item = add_null(item, 'root_null')
     logger.debug('root_null: {}'.format(root_null))
 
-    cancel_null = add_null(item, 'cancel_null')
+    # cancel_null = add_null(item, 'cancel_null')
+    cancel_null, item = add_null(item, 'cancel_null')
     logger.debug('cancel_null: {}'.format(cancel_null))
 
     for attr in cancel_attrs:
@@ -255,7 +257,7 @@ def rig_items(
         # ----------------------------------------------------------------------
 
         if add_nulls:
-            add_null(controller)
+            null, controller = add_null(controller)
 
         controllers.append(controller)
 
@@ -292,7 +294,7 @@ def rig_items(
                         reset_item = True
             if reset_item:
                 logger.info("Adding null on item '{}'...".format(item))
-                item_null = add_null(item)
+                item_null, item = add_null(item)
                 logger.info("Added item_null: '{}'".format(item_null))
             # ------------------------------------------------------------------
 
