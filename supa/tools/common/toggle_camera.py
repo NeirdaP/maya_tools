@@ -4,6 +4,7 @@ from supa.tools import Tool, get_toolbox_for
 class ToggleCamera(Tool):
 
     WINDOW_NAME = "Go To Frame"
+    LAST_CAM = ''
 
     def __init__(self, toolbox):
         super(ToggleCamera, self).__init__(toolbox)
@@ -28,10 +29,20 @@ class ToggleCamera(Tool):
             raise RuntimeError("Please select a viewer !")
         camera = cmds.modelPanel(model_panel, q=True, camera=True)
         camera = cmds.ls("*%s*" % camera, cameras=True, long=True)[0]
-        for existing in cmds.ls(cameras=True, long=True):
-            if camera != existing:
-                cmds.lookThru(model_panel, existing)
-                break
+        if 'persp' not in camera.lower():
+            cls.LAST_CAM = camera
+            for existing in cmds.ls(cameras=True, long=True):
+                if 'persp' in existing.lower():
+                    cmds.lookThru(model_panel, existing)
+                    break
+        else:
+            if cls.LAST_CAM:
+                cmds.lookThru(model_panel, cls.LAST_CAM)
+                return
+            for existing in cmds.ls(cameras=True, long=True):
+                if camera != existing:
+                    cmds.lookThru(model_panel, existing)
+                    break
 
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
