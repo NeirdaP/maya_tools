@@ -4,6 +4,18 @@
 		"selected_items":
 		[
 			[
+				"get",
+				"get_shape_dicts"
+			],
+			[
+				"DEFAULT",
+				"DEFAULT_TRANSFORM_TYPE"
+			],
+			[
+				"shape",
+				"shapes_lib_manager"
+			],
+			[
 				"feature",
 				"features_combo_box"
 			],
@@ -18,10 +30,6 @@
 			[
 				"setWindow",
 				"setWindowFlags"
-			],
-			[
-				"get",
-				"get_shape_dicts\tfunction"
 			],
 			[
 				"AXES",
@@ -44,10 +52,37 @@
 	"buffers":
 	[
 		{
-			"file": "supa/tools/lib/rigging_panel/view.py",
+			"file": "supa/tools/lib/py_tools/rigging/smart_create.py",
 			"settings":
 			{
-				"buffer_size": 7659,
+				"buffer_size": 3793,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/rigging/create.py",
+			"settings":
+			{
+				"buffer_size": 9191,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/ui/tools/ui_tools.py",
+			"settings":
+			{
+				"buffer_size": 2130,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/ui/bank/axis_combo_box.py",
+			"settings":
+			{
+				"buffer_size": 2959,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -56,62 +91,35 @@
 			"file": "supa/tools/lib/rigging_panel/controller.py",
 			"settings":
 			{
-				"buffer_size": 3126,
+				"buffer_size": 3258,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/lib/ui/blocs/rivets_ui.py",
+			"file": "supa/tools/lib/rigging_panel/view.py",
 			"settings":
 			{
-				"buffer_size": 7731,
+				"buffer_size": 8597,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/lib/ui/blocs/create_from_loops_ui.py",
+			"contents": "Searching 678 files for \"lib.SHAPE_TYPES:\" (case sensitive, whole word)\n\n0 matches\n\nSearching 678 files for \"lib.SHAPE_TYPES\" (case sensitive, whole word)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\bank\\type_combo_box.py:\n   48      def __init__(self, parent=None):\n   49          super(ShapeTypeComboBox, self).__init__()\n   50:         print('lib.SHAPE_TYPES: {}'.format(lib.SHAPE_TYPES))\n   51:         self.types = list(lib.SHAPE_TYPES)\n   52          self.types.insert(0, 'none')\n   53          self.fill()\n\n3 matches in 1 file\n\n\nSearching 678 files for \"feature_activated\" (case sensitive, whole word)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\rigging_panel\\view.py:\n  137              self.features_combo_box.addItem(label)\n  138              self.feature_widgets.append(_class(self.model))\n  139:         self.features_combo_box.activated.connect(self.feature_activated)\n  140          features_layout = QtWidgets.QHBoxLayout()\n  141          features_layout.addWidget(self.features_combo_box)\n  ...\n  172              self.model.shape_direction_index)\n  173          self._update_hideable_widgets()\n  174:         self.feature_activated(self.features_combo_box.currentIndex())\n  175  \n  176      def transform_type_activated(self, index):\n  ...\n  198          print(self.model.__dict__)\n  199  \n  200:     def feature_activated(self, index):\n  201:         logger = logging.getLogger('feature_activated')\n  202          logger.setLevel(logging.DEBUG)\n  203          for i, widget in enumerate(self.feature_widgets):\n\n4 matches in 1 file\n",
 			"settings":
 			{
-				"buffer_size": 20427,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/ui/rigging_ui_generate_widget.py",
-			"settings":
-			{
-				"buffer_size": 13246,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"contents": "Searching 991 files for \"generate_from_loops_ui\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\rigging_panel\\view.py:\n    4  from supa.tools.lib.ui.tools import ui_tools\n    5  from supa.tools.lib.ui.bank import type_combo_box, axis_combo_box\n    6: from supa.tools.lib.ui.blocs import generate_from_loops_ui\n    7  \n    8  reload(dockable_ui)\n    .\n   10  reload(type_combo_box)\n   11  reload(axis_combo_box)\n   12: reload(generate_from_loops_ui)\n   13  \n   14  \n   ..\n   23  \n   24          extra_models = (\n   25:             generate_from_loops_ui.GenerateFromLoopsModel(),\n   26          )\n   27          for extra_model in extra_models:\n   ..\n  104          self.features = (\n  105              'Create from Loops':\n  106:                 generate_from_loops_ui.GenerateItemsFromComponentLoopsUi(\n  107                      model=self.model),\n  108              'Rivet': rivets_ui.RivetsUi(self.model),\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\rigging_ui_generate_widget.py:\n    2  from qtpy import QtGui, QtWidgets\n    3  from supa.tools.lib.ui.tools import ui_tools\n    4: from supa.tools.lib.ui.blocs import generate_from_loops_ui, generate_from_ffd_ui\n    5  from supa.tools.lib.ui.blocs import generate_from_curve_ui as gen_from_curve_ui\n    6  from supa.tools.lib.ui.blocs import rig_selected_ui, joints_ui, create_nulls_ui\n    .\n    9  \n   10  reload(ui_tools)\n   11: reload(generate_from_loops_ui)\n   12  reload(gen_from_curve_ui)\n   13  reload(generate_from_ffd_ui)\n   ..\n   40          # Extend Model\n   41          extra_models = (\n   42:             generate_from_loops_ui.GenerateFromLoopsModel(),\n   43          )\n   44          for extra_model in extra_models:\n   ..\n  127  \n  128          self.model.component_loops_widget = \\\n  129:             generate_from_loops_ui.GenerateItemsFromComponentLoopsUi(\n  130                  model=self.model)\n  131          self.model.nurbs_curve_widget = gen_from_curve_ui.GenerateFromCurveUi(\n\n8 matches across 2 files\n\n\nSearching 991 files for \"GenerateItemsFromComponentLoopsUi\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\rigging_panel\\view.py:\n  104          self.features = (\n  105              'Create from Loops':\n  106:                 create_from_loops_ui.GenerateItemsFromComponentLoopsUi(\n  107                      model=self.model),\n  108              'Rivet': rivets_ui.RivetsUi(self.model),\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\blocs\\generate_from_loops_ui.py:\n   39  \n   40  \n   41: class GenerateItemsFromComponentLoopsUi(QtWidgets.QWidget):\n   42      def __init__(self, model, parent=None):\n   43  \n   44:         super(GenerateItemsFromComponentLoopsUi, self).__init__(parent=parent)\n   45          self.model = model\n   46          # self.controller = controller\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\rigging_ui_generate_widget.py:\n  127  \n  128          self.model.component_loops_widget = \\\n  129:             create_from_loops_ui.GenerateItemsFromComponentLoopsUi(\n  130                  model=self.model)\n  131          self.model.nurbs_curve_widget = gen_from_curve_ui.GenerateFromCurveUi(\n\n4 matches across 3 files\n",
-			"settings":
-			{
-				"buffer_size": 3299,
+				"buffer_size": 1608,
 				"line_ending": "Windows",
 				"name": "Find Results",
 				"scratch": true
 			}
 		},
 		{
-			"file": "supa/tools/lib/py_tools/rigging/create.py",
+			"file": "supa/tools/lib/ui/bank/type_combo_box.py",
 			"settings":
 			{
-				"buffer_size": 8795,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/rigging/smart_create.py",
-			"settings":
-			{
-				"buffer_size": 3399,
+				"buffer_size": 1862,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -170,26 +178,43 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/rigging_panel",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/bank",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/tools",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup"
 	],
 	"file_history":
 	[
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/bank/type_combo_box.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/tools/ui_tools.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/attributes.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/pattern_actions.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/reset_attributes.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/lib.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/lib.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/create.py",
+		"/P/DEV/dev/maya_tools/supa/tools/common/stl/stl_files_lib/text/text_library.json",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/.gitignore",
+		"/P/DEV/dev/maya_tools/.gitignore",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/smart_create.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs/rivets_ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/create_placed_item.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs/create_from_loops_ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/shapes_lib_manager.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/mel_tools/am/amBuildMenu.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/xforms.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/rigging_ui_generate_widget.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/mel_tools/am/am_tool.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/mel_tools/am/ui/__init__.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/mel_tools/am/librairies/amUi_lib.mel",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs/generate_from_loops_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/bank/axis_combo_box.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/skin_proxy.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/create_placed_item.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/supa_math.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/xforms.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/create.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/lib.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs/facial_create_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/rigging_panel/dialogs.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/rigging_tools_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/rigging_ui_generate_widget.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/rigging_panel/view.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/_archive/_examples/window_flags.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs/shape_color_display_ui.py",
@@ -217,6 +242,8 @@
 		"height": 101.0,
 		"where_history":
 		[
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib",
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools",
 			"E:\\system\\profiles\\simonk\\AppData\\Roaming\\Sublime Text 3\\Packages\\Anaconda"
 		]
@@ -226,6 +253,59 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"feature_activated",
+			"lib.SHAPE_TYPES",
+			"lib.SHAPE_TYPES:",
+			"LOGGER",
+			"get_icons_path",
+			"maya_icon_dict",
+			"get_maya_icons_path",
+			"get_generic_icons_path",
+			"get_shape_icons_path",
+			"get_maya_icons",
+			"get_new_icon",
+			"create_curve_shape",
+			"DEFAULT_SHAPE_TYPE",
+			"add_resetAttribut",
+			"get_item_attrs",
+			"get_matching_items",
+			"list_tools",
+			"lib",
+			"_init_logger",
+			"rig_lib.",
+			"lib.",
+			"set_default_value",
+			"store_default_values",
+			"add_resetAttribut",
+			"apply_resetAttribut",
+			"rig_lib",
+			"default_axes",
+			"XFORM_ATTRIBUTES",
+			"MULTI_ATTRIBUTE_TYPES",
+			"RESET_ATTR_NAME",
+			"NON_RESETABLE_ATTRIBUTE_TYPES",
+			"'double3', 'float3'",
+			"NON_RESETABLE_ATTRIBUTE_TYPES",
+			"double3",
+			"MULTI_ATTRIBUTE_TYPES",
+			"XFORM_ATTRIBUTES",
+			"lib",
+			"maya_lib",
+			"lib.",
+			"(1,)*3",
+			"DEFAULT_CONTROLLER",
+			"shape_preset",
+			"rig_lib",
+			"[{}]",
+			"DEFAULT_CONTROLLER",
+			"ui(",
+			"self.model.shape_preset",
+			"shape_preset",
+			"create_item",
+			"get_lookat_matrix",
+			"_check_inputs",
+			"get_pivots_center",
+			"create.",
 			"selection",
 			"IDENTITY",
 			"lib",
@@ -300,26 +380,7 @@
 			"self.model.",
 			"parent_items",
 			"self.model",
-			"GenerateItemsFromComponentLoopsUi",
-			"self.model",
-			"OnTop",
-			"stayOnTop",
-			"StayOnTop",
-			"Always",
-			"controller",
-			"model",
-			"self.model",
-			"scale_selected_items",
-			"get_selected_items",
-			"curve_shape",
-			"scale",
-			"scale=",
-			"lib.",
-			"lib",
-			"set_shape_direction",
-			"create_subprocess",
-			"LocalProcess",
-			"Anaconda can not spawn a"
+			"GenerateItemsFromComponentLoopsUi"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -327,6 +388,11 @@
 		"regex": false,
 		"replace_history":
 		[
+			"logging.getLogger",
+			"lib.",
+			"rig_lib.RESET_ATTR_NAME",
+			"rig_lib.NON_RESETABLE_ATTRIBUTE_TYPES",
+			"rig_lib.DEFAULT_CONTROLLER",
 			"list(IDENTITY)",
 			"CreateFromLoopsUi",
 			"create_from_loops_ui",
@@ -347,24 +413,24 @@
 	"groups":
 	[
 		{
-			"selected": 1,
+			"selected": 2,
 			"sheets":
 			[
 				{
 					"buffer": 0,
-					"file": "supa/tools/lib/rigging_panel/view.py",
+					"file": "supa/tools/lib/py_tools/rigging/smart_create.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 7659,
+						"buffer_size": 3793,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								6707,
-								6707
+								1866,
+								1866
 							]
 						],
 						"settings":
@@ -385,269 +451,27 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 1974.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 3,
-					"type": "text"
-				},
-				{
-					"buffer": 1,
-					"file": "supa/tools/lib/rigging_panel/controller.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 3126,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								234,
-								234
-							]
-						],
-						"settings":
-						{
-							"auto_complete_triggers":
-							[
-								{
-									"characters": ".",
-									"selector": "source.python - string - comment - constant.numeric"
-								},
-								{
-									"characters": ".",
-									"selector": "source.python - string - constant.numeric"
-								}
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 0,
-					"type": "text"
-				},
-				{
-					"buffer": 2,
-					"file": "supa/tools/lib/ui/blocs/rivets_ui.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 7731,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								581,
-								581
-							]
-						],
-						"settings":
-						{
-							"auto_complete_triggers":
-							[
-								{
-									"characters": ".",
-									"selector": "source.python - string - comment - constant.numeric"
-								},
-								{
-									"characters": ".",
-									"selector": "source.python - string - constant.numeric"
-								},
-								{
-									"characters": ".",
-									"selector": "source.python - string - constant.numeric"
-								}
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 4,
-					"type": "text"
-				},
-				{
-					"buffer": 3,
-					"file": "supa/tools/lib/ui/blocs/create_from_loops_ui.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 20427,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								280,
-								280
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 5,
-					"type": "text"
-				},
-				{
-					"buffer": 4,
-					"file": "supa/tools/lib/ui/rigging_ui_generate_widget.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 13246,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								3980,
-								3980
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 798.0,
+						"translation.y": 817.0,
 						"zoom_level": 1.0
 					},
 					"stack_index": 6,
 					"type": "text"
 				},
 				{
-					"buffer": 5,
+					"buffer": 1,
+					"file": "supa/tools/lib/py_tools/rigging/create.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 3299,
-						"regions":
-						{
-							"match":
-							{
-								"flags": 112,
-								"regions":
-								[
-									[
-										329,
-										351
-									],
-									[
-										467,
-										489
-									],
-									[
-										572,
-										594
-									],
-									[
-										788,
-										810
-									],
-									[
-										1194,
-										1216
-									],
-									[
-										1465,
-										1487
-									],
-									[
-										1645,
-										1667
-									],
-									[
-										1845,
-										1867
-									],
-									[
-										2347,
-										2380
-									],
-									[
-										2625,
-										2658
-									],
-									[
-										2759,
-										2792
-									],
-									[
-										3111,
-										3144
-									]
-								],
-								"scope": ""
-							}
-						},
-						"selection":
-						[
-							[
-								2058,
-								2058
-							]
-						],
-						"settings":
-						{
-							"detect_indentation": false,
-							"line_numbers": false,
-							"output_tag": 2,
-							"result_base_dir": "",
-							"result_file_regex": "^([^ \t].*):$",
-							"result_line_regex": "^ +([0-9]+):",
-							"scroll_past_end": true,
-							"syntax": "Packages/Default/Find Results.hidden-tmLanguage"
-						},
-						"translation.x": 0.0,
-						"translation.y": 754.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 7,
-					"type": "text"
-				}
-			]
-		},
-		{
-			"selected": 2,
-			"sheets":
-			[
-				{
-					"buffer": 2,
-					"file": "supa/tools/lib/ui/blocs/rivets_ui.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 7731,
+						"buffer_size": 9191,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								4092,
-								4092
+								2326,
+								2326
 							]
 						],
 						"settings":
@@ -667,32 +491,33 @@
 									"selector": "source.python - string - constant.numeric"
 								}
 							],
+							"history_list_is_closing": true,
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
 						},
-						"translation.x": 0.0,
-						"translation.y": 1041.0,
+						"translation.x": 5.0,
+						"translation.y": 924.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 8,
+					"stack_index": 5,
 					"type": "text"
 				},
 				{
-					"buffer": 6,
-					"file": "supa/tools/lib/py_tools/rigging/create.py",
+					"buffer": 2,
+					"file": "supa/tools/lib/ui/tools/ui_tools.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 8795,
+						"buffer_size": 2130,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								435,
-								435
+								1084,
+								1084
 							]
 						],
 						"settings":
@@ -720,20 +545,20 @@
 					"type": "text"
 				},
 				{
-					"buffer": 7,
-					"file": "supa/tools/lib/py_tools/rigging/smart_create.py",
+					"buffer": 3,
+					"file": "supa/tools/lib/ui/bank/axis_combo_box.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 3399,
+						"buffer_size": 2959,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								92,
-								92
+								211,
+								211
 							]
 						],
 						"settings":
@@ -757,7 +582,199 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
+					"stack_index": 4,
+					"type": "text"
+				}
+			]
+		},
+		{
+			"selected": 1,
+			"sheets":
+			[
+				{
+					"buffer": 4,
+					"file": "supa/tools/lib/rigging_panel/controller.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 3258,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								3099,
+								3099
+							]
+						],
+						"settings":
+						{
+							"auto_complete_triggers":
+							[
+								{
+									"characters": ".",
+									"selector": "source.python - string - comment - constant.numeric"
+								},
+								{
+									"characters": ".",
+									"selector": "source.python - string - constant.numeric"
+								}
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 7,
+					"type": "text"
+				},
+				{
+					"buffer": 5,
+					"file": "supa/tools/lib/rigging_panel/view.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 8597,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								5567,
+								5567
+							]
+						],
+						"settings":
+						{
+							"auto_complete_triggers":
+							[
+								{
+									"characters": ".",
+									"selector": "source.python - string - comment - constant.numeric"
+								},
+								{
+									"characters": ".",
+									"selector": "source.python - string - constant.numeric"
+								},
+								{
+									"characters": ".",
+									"selector": "source.python - string - constant.numeric"
+								}
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 1722.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				},
+				{
+					"buffer": 6,
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 1608,
+						"regions":
+						{
+							"match":
+							{
+								"flags": 112,
+								"regions":
+								[
+									[
+										377,
+										392
+									],
+									[
+										405,
+										420
+									],
+									[
+										456,
+										471
+									],
+									[
+										922,
+										939
+									],
+									[
+										1190,
+										1207
+									],
+									[
+										1381,
+										1398
+									],
+									[
+										1456,
+										1473
+									]
+								],
+								"scope": ""
+							}
+						},
+						"selection":
+						[
+							[
+								1393,
+								1393
+							]
+						],
+						"settings":
+						{
+							"detect_indentation": false,
+							"line_numbers": false,
+							"output_tag": 3,
+							"result_base_dir": "",
+							"result_file_regex": "^([^ \t].*):$",
+							"result_line_regex": "^ +([0-9]+):",
+							"scroll_past_end": true,
+							"syntax": "Packages/Default/Find Results.hidden-tmLanguage"
+						},
+						"translation.x": 0.0,
+						"translation.y": 238.0,
+						"zoom_level": 1.0
+					},
 					"stack_index": 1,
+					"type": "text"
+				},
+				{
+					"buffer": 7,
+					"file": "supa/tools/lib/ui/bank/type_combo_box.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 1862,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1243,
+								1243
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 237.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 3,
 					"type": "text"
 				}
 			]
@@ -847,7 +864,7 @@
 	"show_open_files": false,
 	"show_tabs": true,
 	"side_bar_visible": true,
-	"side_bar_width": 271.0,
+	"side_bar_width": 309.0,
 	"status_bar_visible": true,
 	"template_settings":
 	{

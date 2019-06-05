@@ -28,7 +28,7 @@ def get_pivots_center(items, create_loc=False):
     Returns given item pivots average position
     '''
     logger = logging.getLogger('get_pivots_center')
-    logger.setLevel(logging.INFO)
+    logger.setLevel(logging.DEBUG)
     if not items:
         message = 'Please provide items'
         LOGGER.error(message)
@@ -43,9 +43,22 @@ def get_pivots_center(items, create_loc=False):
     logger.debug('flatten_items:')
     for item in flatten_items:
         logger.debug('{}- {}'.format(SPACE, item))
-        position = maya.cmds.xform(item, q=True, ws=True, t=True)
-        logger.debug('{}position: {}'.format(SPACE * 2, position))
-        positions.append(position)
+        raw_positions = maya.cmds.xform(item, q=True, ws=True, t=True)
+        logger.debug('{}raw_positions: {}'.format(SPACE * 2, raw_positions))
+        values_amount = len(raw_positions)
+        if values_amount % 3:
+            raise RuntimeError(
+                'Position should be a 3 float list. Found a {} {} {}'
+                .format(
+                    values_amount,
+                    type(raw_positions[0]),
+                    type(raw_positions)))
+        coordinates_3d = [
+            raw_positions[i:i+3] for i in range(0, len(raw_positions), 3)]
+        logger.debug('{}coordinates_3d:'.format(SPACE * 3))
+        for position in coordinates_3d:
+            logger.debug('{}position: {}'.format(SPACE * 4, position))
+            positions.append(position)
     logger.debug('positions:')
     for position in position:
         logger.debug('{}- {}'.format(SPACE, position))
