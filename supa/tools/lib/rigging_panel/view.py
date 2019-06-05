@@ -113,7 +113,7 @@ class View(dockable_ui.DockableUi):
         grid_layout.setColumnStretch(0, 5)
         grid_layout.setColumnStretch(0, 1)
         settings = (
-            (self.create_items, 0, 0),
+            (self._create_items, 0, 0),
             (self.controller.set_color, 0, 1),
             (self.controller.resize, 1, 1),
         )
@@ -213,7 +213,7 @@ class View(dockable_ui.DockableUi):
         logger.debug('Resizing to 10, 10...')
         self.resize(10, 10)
 
-    def create_items(self):
+    def _create_items(self):
         transform_type = self.transform_type_combo_box.get()
         shape_type = self.shape_type_combo_box.get()
         shape_preset = self.shape_preset_combo_box.get()
@@ -229,7 +229,7 @@ class View(dockable_ui.DockableUi):
         logger.debug('shape_direction: {}'.format(shape_direction))
         logger.debug('-' * 80)
 
-        self.controller.smart_create_items(
+        self.controller.create_items(
             transform_type=transform_type,
             shape_type=shape_type,
             shape_preset=shape_preset,

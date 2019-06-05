@@ -33,13 +33,18 @@ class Controller(object):
         self.resize_dialog = None
 
 
-    def smart_create_items(
+    def create_items(
             self, transform_type, shape_type, shape_preset, shape_direction):
+        '''
+            Triggers a smart items creation depending on selected paramaters
+            and current selection
+        '''
         selected_items = selection.get_selected_items()
         mode = 0
         if selected_items:
             mode = self._get_creation_mode(selected_items)
-        ref_transforms = selection.get_selected_transforms()
+        ref_transforms = selection.get_selected_transforms(
+            from_components=False)
         smart_create.smart_create_items(
             transform_type=transform_type,
             shape_type=shape_type,

@@ -187,7 +187,16 @@ def get_selected_edges():
     return maya.cmds.filterExpand(sm=32)
 
 
-def get_selected_transforms():
+def get_selected_transforms(from_components=True):
+    '''
+        Returns every transform that is selected or associated with selected
+        items such as components
+        Return strictly selected transforms if from_components is set to False
+    '''
+    strictly_transforms = maya.cmds.ls(type='transform', sl=True)
+    if not from_components:
+        return strictly_transforms
+
     selected_items = get_selected_items()
     transforms = []
     for item in selected_items:

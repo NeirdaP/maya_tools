@@ -93,15 +93,16 @@ def create_shape(
                 transform=transform,
                 shape_direction=shape_direction,
                 scale=scale,
-                name='{}_{}'.format(name, i + 1))
+                name='{}_{}Shape'.format(name, i + 1))
             new_shapes.extend(shapes)
 
     else:
+        shape_name = '{}Shape'.format(name)
         logger.debug(
             "{}maya.cmds.createNode('{}', p='{}', name='{}')".format(
-                SPACE, shape_type, transform, name))
+                SPACE, shape_type, transform, shape_name))
         new_shape = maya.cmds.createNode(
-            shape_type, p=transform, name=name)
+            shape_type, p=transform, name=shape_name)
         logger.debug('{}new_shape: {}'.format(SPACE * 2, new_shape))
         new_shapes.append(new_shape)
     logger.debug('new_shapes: {}'.format(new_shapes))
@@ -142,6 +143,7 @@ def create_item(
 
     if transform_type:
         if transform_type not in maya_lib.TRANSFORM_TYPES:
+            valid_types = maya_lib.TRANSFORM_TYPES
             logger.info('Valid types are:')
             for valid_type in valid_types:
                 logger.info('{}- {}'.format(SPACE, valid_type))
@@ -150,6 +152,7 @@ def create_item(
                     transform_type))
     if shape_type:
         if shape_type not in maya_lib.SHAPE_TYPES:
+            valid_types = maya_lib.SHAPE_TYPES
             logger.info('Valid types are:')
             for valid_type in valid_types:
                 logger.info('{}- {}'.format(SPACE, valid_type))
@@ -182,7 +185,7 @@ def create_item(
         shapes = []
         if shape_type and transform:
             logger.debug(
-                "{}Adding shape(s) of type '{}' to transform '{}'.3..".format(
+                "{}Adding shape(s) of type '{}' to transform '{}'...".format(
                     SPACE * 3, shape_type, transform))
             shapes.append(
                 create_shape(
@@ -211,19 +214,39 @@ def create_items(
         scale=(1,)*3,
         name='new_item#',
 ):
+    logger = logging.getLogger('create_items')
+    logger.setLevel(logging.DEBUG)
+
+    # Log inputs ##############################################################
+    logger.debug('-' * 80)
+    logger.debug('transform_type: {}'.format(transform_type))
+    logger.debug('shape_type: {}'.format(shape_type))
+    logger.debug('shape_preset: {}'.format(shape_preset))
+    logger.info('shape_direction: {}'.format(shape_direction))
+    logger.debug('ref_transforms: {}'.format(ref_transforms))
+    logger.debug('matrices: {}'.format(matrices))
+    logger.debug('scale: {}'.format(scale))
+    logger.debug('name: {}'.format(name))
+    logger.debug('-' * 80)
+    ############################################################################
+
     transforms = []
-    for matrix, ref_transform in zip(matrices, ref_transforms):
-        transform = create_item(
-            transform_type=transform_type,
-            shape_type=shape_type,
-            shape_preset=shape_preset,
-            shape_direction=shape_direction,
-            scale=scale,
-            ref_transform=ref_transform,
-            matrix=matrix,
-            name=name,
-        )
-        transforms.append(transform)
+    if matrices and not ref_transforms:
+        for matrix in matrices:
+            transform = create_item(
+                transform_type=transform_type,
+                shape_type=shape_type,
+                shape_preset=shape_preset,
+                shape_direction=shape_direction,
+                scale=scale,
+                ref_transform='',
+                matrix=matrix,
+                name=name,
+            )
+            transforms.append(transform)
+    elif not matrices and ref_transforms:
+        for ref_transform in ref_transformes:
+            transforms.append(ref_transform)
     return transforms
 
 def create_preset_curve(

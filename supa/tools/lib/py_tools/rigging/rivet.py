@@ -3,27 +3,35 @@ import logging
 import traceback
 from supa.tools.lib.py_tools import supa_math
 from supa.tools.lib.py_tools.maya import xforms, shapes as maya_shapes
-from supa.tools.lib.py_tools.rigging import create
+from . import create, lib
 reload(supa_math)
 reload(maya_shapes)
 reload(create)
+reload(lib)
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
 SPACE = ' ' * 4
 
 
+def check_input():
+    selected_edges = maya.cmds.filterExpand(sm=32)
+    if not selected_edges:
+        return False
+    if len(selected_edges) > 1:
+        return True
+
+
 def create_rivet(
         edges,
-        transform_type='transform',
+        transform_type=lib.DEFAULT_TRANSFORM_TYPE,
         shape_type='locator',
-        shape_preset=None,
-        shape_direction=None,
+        shape_preset='LocatorThick',
+        shape_direction=lib.DEFAULT_DIRECTION,
         item_ref_position='',
         check_twist=True,
         name='new',
         delete_tmp_curves=True,
+        rivet_suffix='rivet',
 ):
     logger = logging.getLogger('rivet')
     logger.setLevel(logging.DEBUG)
@@ -31,8 +39,9 @@ def create_rivet(
     if len(edges) != 2:
         raise RuntimeError('Please provide 2 edges.')
 
-    base_name = '_'.join([name, 'rivet'])
+    base_name = '_'.join([name, rivet_suffix])
     maya.cmds.undoInfo(openChunk=True)
+    rivet_item = None
     try:
         # Create nodes
         nodes = []
@@ -151,12 +160,25 @@ def create_rivet(
             maya.cmds.select(clear=True)
             maya.cmds.delete(tmp_curves)
 
-        rivet_item = create.items(
+        # rivet_item = create.create_items(
+        #     transform_type=transform_type,
+        #     shape_type=shape_type,
+        #     shape_preset=shape_preset,
+        #     shape_direction=shape_direction,
+        #     name=base_name)
+
+        logger.info('transform_type: {}'.format(transform_type))
+        rivet_item = create.create_item(
             transform_type=transform_type,
             shape_type=shape_type,
             shape_preset=shape_preset,
             shape_direction=shape_direction,
-            name=base_name)[0]
+            # ref_transform=None,
+            # matrix=list(IDENTITY),
+            # scale=(1,)*3,
+            name=base_name,
+        )
+        logger.info('rivet_item: {}'.format(rivet_item))
 
         node_type = 'aimConstraint'
         aimConstraint = maya.cmds.createNode(

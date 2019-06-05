@@ -1,8 +1,8 @@
 import pprint
 import logging
+import maya.cmds
 from ..maya import lib as maya_lib, xforms
-from . import create
-from . import lib as rig_lib
+from . import lib as rig_lib, create
 reload(maya_lib)
 reload(xforms)
 reload(create)
@@ -13,10 +13,11 @@ DEFAULT_MATRICES = [list(IDENTITY),]
 DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
 
 DEFAULT_CREATION_MODE = 1
+SPACE = ' ' * 4
 
 def get_matrix_from_position(position):
         matrix = list(IDENTITY)
-        matrix[12:15:1] = position
+        matrix[12:15] = position
         length = len(matrix)
         if length != 16:
             raise RuntimeError('matrix had invalid size {}'.format(length))
@@ -34,10 +35,15 @@ def get_create_at_center_matrices(selected_items):
     return [matrix, ]
 
 def get_create_for_each_matrices(selected_items):
+    logger = logging.getLogger('get_create_for_each_matrices')
+    logger.setLevel(logging.DEBUG)
     flatten_selected_items = maya.cmds.ls(selected_items, flatten=True)
+    matrices = []
+    logger.debug('matrices:')
     for item in flatten_selected_items:
         matrix = get_matrix_from_position(
             xforms.get_item_position(item))
+        logger.debug('{}- {}'.format(SPACE, matrix))
         matrices.append(matrix)
     return matrices
 
@@ -52,6 +58,8 @@ def get_matrices_and_ref_transforms(
         mode 2 = create_at_center_matrices
         mode 3 = create_for_each_matrices
     '''
+    logger = logging.getLogger('get_matrices_and_ref_transforms')
+    logger.setLevel(logging.DEBUG)
 
     callbacks = (
         get_ignore_selection_matrices,
@@ -60,6 +68,10 @@ def get_matrices_and_ref_transforms(
     )
 
     matrices = list(DEFAULT_MATRICES)
+    logger.debug('selected_items: {}'.format(selected_items))
+    logger.debug('ref_transforms: {}'.format(ref_transforms))
+    logger.debug('mode: {}'.format(mode))
+
     if selected_items and mode:
         if mode == 1:
             ''' If ignore selection '''
@@ -67,23 +79,26 @@ def get_matrices_and_ref_transforms(
         elif mode == 2 and not transform_type:
             ref_transforms = []
         matrices = callbacks[mode - 1](selected_items)
-    if matrices:
-        pprint.pprint(matrices)
+    # if matrices:
+    #     pprint.pprint(matrices)
 
-    if not transform_type and not shape_type:
+    if all([not transform_type, not shape_type]):
         message = ("Please specify at least a transform or a shape type")
         new_dialog = dialogs.WarningDialog(message)
         new_dialog.exec_()
         return False
 
-    if not transform_type and not ref_transforms and shape_type:
+    if all([not transform_type, not ref_transforms]) and shape_type:
         message = (
             "Please specify a transform type or select transforms to "
             "create new shapes on")
         new_dialog = dialogs.WarningDialog(message)
         new_dialog.exec_()
         return False
-    return matrices, ref_transforms
+
+    logger.debug('matrices: {}'.format(matrices))
+    logger.debug('ref_transforms: {}'.format(ref_transforms))
+    return {'matrices': matrices, 'ref_transforms': ref_transforms}
 
 def smart_create_items(
         transform_type=DEFAULT_TRANSFORM_TYPE,
@@ -103,16 +118,22 @@ def smart_create_items(
     logger.debug('shape_direction: {}'.format(shape_direction))
     logger.debug('-' * 80)
 
-    matrices, ref_transforms = get_matrices_and_ref_transforms(
+    mode_data = get_matrices_and_ref_transforms(
         transform_type=transform_type,
         shape_type=shape_type,
         ref_transforms=ref_transforms,
         selected_items=selected_items,
         mode=mode,)
+
+    matrices = mode_data.get('matrices')
+
+    logger.info('matrices:')
+    for matrix in matrices:
+        logger.info('{}- {}'.format(SPACE , matrix))
     create.create_items(
         transform_type=transform_type,
         shape_type=shape_type,
         shape_preset=shape_preset,
         shape_direction=shape_direction,
-        ref_transforms=ref_transforms,
+        ref_transforms=mode_data.get('ref_transforms'),
         matrices=matrices)

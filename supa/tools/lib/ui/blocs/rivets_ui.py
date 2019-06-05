@@ -127,10 +127,21 @@ class RivetsUi(QtWidgets.QWidget):
             my_instance = dialogs.NameInputDialog(parent=self)
             if my_instance.exec_():
                 name = my_instance.textValue()
-                rivet.create(
-                    self.model.edges,
-                    name,
-                    self.model.item_ref_position)
+                check_twist = True
+                delete_tmp_curves = True
+                rivet_suffix = 'rivet'
+                rivet.create_rivet(
+                    edges=self.model.edges,
+                    transform_type=self.model.transform_type,
+                    shape_type=self.model.shape_type,
+                    shape_preset=self.model.shape_preset,
+                    shape_direction=self.model.shape_direction,
+                    item_ref_position=self.model.item_ref_position,
+                    check_twist=check_twist,
+                    name=name,
+                    delete_tmp_curves=delete_tmp_curves,
+                    rivet_suffix=rivet_suffix,
+                )
 
     def _create_riveted_controller_button_clicked(self):
         logger = logging.getLogger('_create_riveted_controller_button_clicked')
