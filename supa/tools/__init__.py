@@ -1,3 +1,5 @@
+import os
+
 from collections import OrderedDict
 
 _tools = OrderedDict()
@@ -11,7 +13,6 @@ class Tool(object):
     @classmethod
     def compute_export_path(cls):
         import getpass
-        import os
         import maya.cmds as cmds
 
         worspace_path = cmds.workspace(q=True, rd=True)
@@ -102,14 +103,19 @@ class RunMELTool(Tool):
         maya.mel.eval(mel_command)
 
 
-class RunUserMELTool(Tool):
+class RunUserMELTool(RunMELTool):
 
     def __init__(self, toolbox, script):
+        from supa.resources import register
+
+        register('icons', os.path.dirname(script))
         self.script = script
         super(RunUserMELTool, self).__init__(toolbox)
 
     def title(self):
-        import os
+        return os.path.splitext(os.path.basename(self.script))[0]
+
+    def icon(self):
         return os.path.splitext(os.path.basename(self.script))[0]
 
     def get_mel_file(self):
@@ -143,11 +149,17 @@ class RunPythonTool(Tool):
 class RunUserPythonTool(RunPythonTool):
 
     def __init__(self, toolbox, script):
+        from supa.resources import register
+
+        register('icons', os.path.dirname(script))
         self.script = script
+
         super(RunPythonTool, self).__init__(toolbox)
 
     def title(self):
-        import os
+        return os.path.splitext(os.path.basename(self.script))[0]
+
+    def icon(self):
         return os.path.splitext(os.path.basename(self.script))[0]
 
     def get_python_file(self):
