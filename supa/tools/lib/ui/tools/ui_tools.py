@@ -2,6 +2,7 @@ import os
 import logging
 
 ICON_EXT = 'png'
+SPACE = ' ' * 4
 
 
 def get_icons_path():
@@ -21,24 +22,31 @@ def get_icons_path():
     return icons_path
 
 def get_icon_path(folder, file_name):
-    return os.path.join(
+    logger = logging.getLogger('get_icon_path')
+    logger.setLevel(logging.INFO)
+    icon_path = os.path.join(
         get_icons_path(), folder, '.'.join([file_name, ICON_EXT]))
+    logger.debug('icon_path: {}'.format(icon_path))
+    if not os.path.isfile(icon_path):
+        logger.warning('Icon does not exist at path:'.format(icon_path))
+        logger.warning('{}{}'.format(SPACE, icon_path))
+    return icon_path
 
 def maya_icon_dict():
     return {
-        'objectSet': 'out_objectSet.png',
-        'nurbsCurve': 'out_nurbsCurve.png',
-        'mesh': 'pickGeometryObj.png',
-        'lattice': 'out_lattice.png',
-        'locator': 'out_locator.png',
-        'joint': 'out_joint.png',
-        'transform': 'out_transform.png',
+        'objectSet': 'out_objectSet',
+        'nurbsCurve': 'out_nurbsCurve',
+        'mesh': 'pickGeometryObj',
+        'lattice': 'out_lattice',
+        'locator': 'out_locator',
+        'joint': 'out_joint',
+        'transform': 'out_transform',
         'loops': 'out_dragField',
-        'rivet': 'out_locator.png',
-        'bind_pose': 'goToBindPose.png',
-        'connect_mixamo': 'detachSkin.png',
-        'parent': 'parent.png',
-        'none': 'Mute_ON.png',
+        'rivet': 'out_locator',
+        'bind_pose': 'goToBindPose',
+        'connect_mixamo': 'detachSkin',
+        'parent': 'parent',
+        'none': 'Mute_ON',
     }
 
 

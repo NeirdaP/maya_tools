@@ -13,14 +13,6 @@ reload(lib)
 SPACE = ' ' * 4
 
 
-def check_input():
-    selected_edges = maya.cmds.filterExpand(sm=32)
-    if not selected_edges:
-        return False
-    if len(selected_edges) > 1:
-        return True
-
-
 def create_rivet(
         edges,
         transform_type=lib.DEFAULT_TRANSFORM_TYPE,
