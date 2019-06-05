@@ -138,6 +138,8 @@ class View(dockable_ui.DockableUi):
         for label, _class in self.features.iteritems():
             self.features_combo_box.addItem(label)
             self.feature_widgets.append(_class(self.model))
+        self.features_combo_box.setCurrentIndex(
+            self.model.features_combo_box_index)
         self.features_combo_box.activated.connect(self.feature_activated)
         features_layout = QtWidgets.QHBoxLayout()
         features_layout.addWidget(self.features_combo_box)
@@ -203,6 +205,10 @@ class View(dockable_ui.DockableUi):
     def feature_activated(self, index):
         logger = logging.getLogger('feature_activated')
         logger.setLevel(logging.INFO)
+
+        self.model.features_combo_box_index = index
+        logger.debug('self.model.features_combo_box_index: {}'.format(
+            self.model.features_combo_box_index))
         for i, widget in enumerate(self.feature_widgets):
             if i == index:
                 logger.debug('Adding widget: {}'.format(widget))

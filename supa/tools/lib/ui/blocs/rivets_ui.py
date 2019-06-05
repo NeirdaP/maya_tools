@@ -28,7 +28,7 @@ class RivetsUiModel(object):
 class RivetsUi(QtWidgets.QWidget):
     @staticmethod
     def _get_icon(icon_name):
-        icon_path = ui_tools.get_icon(icon_name)
+        icon_path = ui_tools.get_generic_icon(icon_name)
         pixmap = QtGui.QPixmap(icon_path)
         return QtGui.QIcon(pixmap)
 
@@ -65,6 +65,7 @@ class RivetsUi(QtWidgets.QWidget):
         callback = self._add_cancel_null
         name = ui_tools.get_name_from_callback(callback)
         self.cancel_null_check_box = QtWidgets.QCheckBox(name)
+        self.cancel_null_check_box.setChecked(self.model.cancel_null)
         self.cancel_null_check_box.setToolTip(ui_tools.get_tool_tip(callback))
         self.cancel_null_check_box.stateChanged.connect(callback)
 
@@ -114,9 +115,11 @@ class RivetsUi(QtWidgets.QWidget):
             Load a 'reference position item' if you want to make the rivet find
              the closest possible position from it during creation.
         '''
-        logger = logging.getLogger('_add_ref_pos_item')
-        logger.debug('Start...')
-        self.model.item_ref_position = selection.get_selected_items()[0]
+        selected_items = selection.get_selected_items()
+        if selected_items:
+            self.model.item_ref_position = selected_items[0]
+        else:
+            self.model.item_ref_position = ''
         self._update_ref_item_position_line()
 
     def _check_input_edges(self):
@@ -195,7 +198,7 @@ class RivetsUi(QtWidgets.QWidget):
             during the riveted controller's creation
         '''
         logger = logging.getLogger('_add_cancel_null')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(logging.DEBUG)
         self.model.cancel_null = state
         logger.debug(
             'self.model.cancel_null: {}'.format(self.model.cancel_null))

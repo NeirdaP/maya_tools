@@ -36,7 +36,7 @@ def get_create_at_center_matrices(selected_items):
 
 def get_create_for_each_matrices(selected_items):
     logger = logging.getLogger('get_create_for_each_matrices')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
     flatten_selected_items = maya.cmds.ls(selected_items, flatten=True)
     matrices = []
     logger.debug('matrices:')
@@ -59,7 +59,7 @@ def get_matrices_and_ref_transforms(
         mode 3 = create_for_each_matrices
     '''
     logger = logging.getLogger('get_matrices_and_ref_transforms')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     callbacks = (
         get_ignore_selection_matrices,
@@ -109,7 +109,7 @@ def smart_create_items(
         selected_items=[],
         mode=DEFAULT_CREATION_MODE):
     logger = logging.getLogger('smart_create_items')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     logger.debug('-' * 80)
     logger.debug('transform_type: {}'.format(transform_type))

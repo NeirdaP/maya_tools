@@ -18,7 +18,7 @@ SPACE = ' ' * 4
 
 def create_transform(transform_type, name='new_transform#'):
     logger = logging.getLogger('create.create_transform')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     new_transform = maya.cmds.createNode(transform_type, name=name)
     logger.debug('new_transform: {}'.format(new_transform))
@@ -32,7 +32,7 @@ def create_curve_shape(
         scale=(1,)*3,
         name='new_curve_shape#'):
     logger = logging.getLogger('create_curve_shape')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
     logger.info(
         '{}shape_dict: {}'.format(SPACE * 3, shape_dict))
     logger.info(
@@ -69,7 +69,7 @@ def create_shape(
         scale=(1,)*3,
         name='new_shape#'):
     logger = logging.getLogger('create_shape')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     new_shapes = []
 
@@ -120,7 +120,7 @@ def create_item(
         name='new_item#',
 ):
     logger = logging.getLogger('create_item')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     # Log inputs ##############################################################
     logger.debug('-' * 80)
@@ -215,7 +215,7 @@ def create_items(
         name='new_item#',
 ):
     logger = logging.getLogger('create_items')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     # Log inputs ##############################################################
     logger.debug('-' * 80)

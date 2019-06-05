@@ -111,98 +111,38 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self.centers_selection_line, self.ups_selection_line = line_edits
         self.reselect_center_line, self.reselect_up_line = reselect_lines
 
-        options_layout = QtWidgets.QVBoxLayout()
-        options1_layout = QtWidgets.QHBoxLayout()
-        options2_layout = QtWidgets.QHBoxLayout()
+        # Option check boxes
+        options_layout = QtWidgets.QHBoxLayout()
 
-        # Orient Items --------------------------------------------------------
-        orient_items_check_box = QtWidgets.QCheckBox()
-        if self.model.parent_items:
-            orient_items_check_box.setChecked(True)
-        orient_items_check_box.stateChanged.connect(
-            self._orient_items_check_box_state_changed)
-
-        orient_items_label = QtWidgets.QLabel('Orient items')
-        # ---------------------------------------------------------------------
-
-        # Parent Items --------------------------------------------------------
-        parent_items_check_box = QtWidgets.QCheckBox()
-        if self.model.parent_items:
-            parent_items_check_box.setChecked(True)
-        parent_items_check_box.stateChanged.connect(
-            self._parent_items_check_box_state_changed)
-
-        parent_items_label = QtWidgets.QLabel('Parent items')
-        # ---------------------------------------------------------------------
-
-        # Show Local Axis -----------------------------------------------------
-        local_axis_check_box = QtWidgets.QCheckBox()
-        if self.model.show_local_axis:
-            local_axis_check_box.setChecked(True)
-        parent_items_check_box.stateChanged.connect(
-            self._local_axis_check_box_state_changed)
-
-        show_local_axis_label = QtWidgets.QLabel('Show Local Axis')
-        # ---------------------------------------------------------------------
-
-        # Auto Mirror ---------------------------------------------------------
-        auto_mirror_check_box = QtWidgets.QCheckBox()
-        auto_mirror_check_box.stateChanged.connect(
-            self._auto_mirror_check_box_state_changed)
-
-        auto_mirror_label = QtWidgets.QLabel('Auto Mirror')
-        # ---------------------------------------------------------------------
+        settings = (
+            (self._parent_items, self.model.parent_items),
+            (self._orient_items, self.model.orient_items),
+            (self._show_local_axis, self.model.show_local_axis),
+            (self._auto_mirror, self.model.auto_mirror),
+        )
+        for callback, model_var in settings:
+            sub_layout = QtWidgets.QHBoxLayout()
+            check_box = QtWidgets.QCheckBox()
+            check_box.setChecked(model_var)
+            check_box.stateChanged.connect(callback)
+            label = QtWidgets.QLabel(ui_tools.get_name_from_callback(callback))
+            sub_layout.addWidget(check_box)
+            sub_layout.addWidget(label)
+            sub_layout.addStretch()
+            options_layout.addLayout(sub_layout)
 
         # Create Placed Items button ------------------------------------------
-        self.generate_items_from_loops_button = QtWidgets.QPushButton(
-            'Generate Items From Loops !')
-        self.generate_items_from_loops_button.clicked.connect(
-            self._generate_items_from_loops_button_clicked)
-        self.generate_items_from_loops_button.setToolTip(
-            'Create multiple items at the center of each provided selection.')
+        callback = self._generate_items_from_loops
+        name = ui_tools.get_name_from_callback(callback)
+        tooltip = ui_tools.get_tool_tip(callback)
+        self.generate_items_from_loops_button = QtWidgets.QPushButton(name)
+        self.generate_items_from_loops_button.clicked.connect(callback)
+        self.generate_items_from_loops_button.setToolTip(tooltip)
         # ---------------------------------------------------------------------
-
-        self.generate_items_from_selected_loop_button = QtWidgets.QPushButton(
-            'Generate Items From Selected Loop !')
-        self.generate_items_from_selected_loop_button.clicked.connect(
-            self._generate_items_from_selected_loop_button_clicked)
-        self.generate_items_from_selected_loop_button.setToolTip(
-            'Create multiple items at the center of the current selection.')
-
-        parent_items_layout = QtWidgets.QHBoxLayout()
-        auto_mirror_layout = QtWidgets.QHBoxLayout()
-        orient_items_layout = QtWidgets.QHBoxLayout()
-        local_axis_layout = QtWidgets.QHBoxLayout()
-        add_controllers_layout = QtWidgets.QHBoxLayout()
-
-        orient_items_layout.addWidget(orient_items_check_box)
-        orient_items_layout.addWidget(orient_items_label)
-
-        auto_mirror_layout.addWidget(auto_mirror_check_box)
-        auto_mirror_layout.addWidget(auto_mirror_label)
-
-        parent_items_layout.addWidget(parent_items_check_box)
-        parent_items_layout.addWidget(parent_items_label)
-
-        local_axis_layout.addWidget(local_axis_check_box)
-        local_axis_layout.addWidget(show_local_axis_label)
-
-        options1_layout.addLayout(parent_items_layout)
-        options1_layout.addLayout(auto_mirror_layout)
-        options1_layout.addStretch()
-
-        options2_layout.addLayout(orient_items_layout)
-        options2_layout.addLayout(local_axis_layout)
-        options2_layout.addLayout(add_controllers_layout)
-        options2_layout.addStretch()
-
-        options_layout.addLayout(options1_layout)
-        options_layout.addLayout(options2_layout)
 
         layout.addLayout(grid_layout)
         layout.addLayout(options_layout)
         layout.addWidget(self.generate_items_from_loops_button)
-        layout.addWidget(self.generate_items_from_selected_loop_button)
         self.setLayout(layout)
 
         self._initialize()
@@ -212,27 +152,29 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self.model.reselect_up_idx = 0
 
     # QCheckBoox stateChanged callbacks
-    def _orient_items_check_box_state_changed(self, state):
+    def _orient_items(self, state):
         LOGGER.debug('State changed: {}'.format(state))
         self.model.orient_items = state
         print 'self.model.orient_items: {}'.format(self.model.orient_items)
 
-    def _parent_items_check_box_state_changed(self, state):
+    def _parent_items(self, state):
         LOGGER.debug('State changed: {}'.format(state))
         self.model.parent_items = state
         print 'self.model.parent_items: {}'.format(self.model.parent_items)
 
-    def _auto_mirror_check_box_state_changed(self, state):
+    def _auto_mirror(self, state):
         LOGGER.debug('State changed: {}'.format(state))
         self.model.auto_mirror = state
         LOGGER.debug(
             'self.model.auto_mirror: {}'
             .format(self.model.auto_mirror))
 
-    def _local_axis_check_box_state_changed(self, state):
+    def _show_local_axis(self, state):
         LOGGER.debug('State changed: {}'.format(state))
-        self.model.local_axis = state
-        LOGGER.debug('self.model.local_axis: {}'.format(self.model.local_axis))
+        self.model.show_local_axis = state
+        LOGGER.debug(
+            'self.model.show_local_axis: {}'.format(
+                self.model.show_local_axis))
 
     # Center Selection
     def _add_center_selection(self):
@@ -332,11 +274,14 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         if my_instance.exec_():
             return my_instance.textValue()
 
-    def _generate_items_from_loops_button_clicked(self):
+    def _generate_items_from_loops(self):
+        '''
+            Create multiple items at the center of each provided selection
+        '''
         if not self._check_inputs():
             return False
 
-        logger = logging.getLogger('_generate_items_from_loops_button_clicked')
+        logger = logging.getLogger('_generate_items_from_loops')
         logger.setLevel(logging.INFO)
 
         base_name = self._query_base_name()
@@ -395,57 +340,11 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                         display.set_auto_color(controllers)
                     return True
 
-    def _generate_items_from_selected_loop_button_clicked(self):
-        if not self._check_inputs():
-            return False
-
-        logger = logging.getLogger(
-            '_generate_items_from_selected_loop_button_clicked')
-        logger.setLevel(logging.INFO)
-
-        base_name = self._query_base_name()
-        logger.debug('base_name: {}'.format(base_name))
-
-        if base_name:
-            placed_item = create_placed_item.create_placed_item(
-                items=selection.get_selected_items(),
-                transform_type=self.model.transform_type,
-                shape_type=self.model.shape_type,
-                aim=[],
-                up=self.model.ups_selection_seq,
-                local_axis=self.model.show_local_axis,
-                name=base_name,
-                suffix=self.model.suffix)
-
-            logger.debug('self.model.auto_rig: {}'.format(self.model.auto_rig))
-            if self.model.auto_rig:
-                placed_items = [placed_item]
-                logger.debug(
-                    "{}Auto_rigging {} placed_items...".format(
-                        SPACE, len(placed_items)))
-                controllers = rig_tools.rig_items(
-                    placed_items,
-                    shape_type=self.model.selected_shape,
-                    add_nulls=self.model.add_nulls,
-                    base_name=self.model.base_name,
-                    direction=self.model.shape_direction,
-                    scale=(1, 1, 1),
-                    rig_mode=self.model.rig_mode)
-                logger.debug('controllers:')
-                for controller in controllers:
-                    logger.debug('{}- {}'.format(SPACE, controller))
-                if controllers:
-                    if self.model.auto_color:
-                        logger.debug('Applying auto_color ...')
-                        display.set_auto_color(controllers)
-                    return True
-
     def _update_buttons_display(self):
         logger = logging.getLogger('_update_buttons_display')
         logger.setLevel(logging.INFO)
 
-        # icon_path = ui_tools.get_maya_icon(self.model.item_type)
-        icon_path = ui_tools.get_icon(self.model.item_type)
+        icon_path = ui_tools.get_maya_icon(self.model.item_type)
         logger.debug('icon_path: {}'.format(icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
