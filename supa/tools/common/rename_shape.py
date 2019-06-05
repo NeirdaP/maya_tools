@@ -35,8 +35,8 @@ class RenameShape(Tool):
                     except ValueError:
                         pass
                     else:
-                        if intermediate:
-                            name = shape, node + "Shape"
+                        if not intermediate:
+                            name = node + "Shape"
                     cmds.rename(shape, name)
 
 
