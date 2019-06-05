@@ -162,7 +162,7 @@ def select_items(items=[], replace=True):
 
 def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
     logger = logging.getLogger('get_selected_items')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     ls_arguments = {
         'fl': fl,

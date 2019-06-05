@@ -4,6 +4,22 @@
 		"selected_items":
 		[
 			[
+				"add",
+				"addWidget"
+			],
+			[
+				"parent",
+				"parent_items"
+			],
+			[
+				"features_",
+				"features_combo_box"
+			],
+			[
+				"cancel",
+				"cancel_null"
+			],
+			[
 				"from",
 				"from_components"
 			],
@@ -55,114 +71,6 @@
 	},
 	"buffers":
 	[
-		{
-			"file": "supa/tools/lib/rigging_panel/controller.py",
-			"settings":
-			{
-				"buffer_size": 3421,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/ui/blocs/rivets_ui.py",
-			"settings":
-			{
-				"buffer_size": 9033,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"contents": "Searching 678 files for \"setAlign\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\automonk\\ui\\graph_node.py:\n  103          margin = 10\n  104          text_option = QtGui.QTextOption()\n  105:         text_option.setAlignment(QtCore.Qt.AlignCenter)\n  106          text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)\n  107          label_rect = QtCore.QRectF(\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\picker\\graph_items.py:\n  106              # Options ---------------------------------------------------------\n  107              option = QtGui.QTextOption()\n  108:             option.setAlignment(QtCore.Qt.AlignCenter)\n  109              option.setWrapMode(QtGui.QTextOption.WrapAnywhere)\n  110  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\picker\\view.py:\n   81                  tooltip = element.__name__.split('_')[0].capitalize()\n   82                  widget = QtWidgets.QLineEdit()\n   83:                 widget.setAlignment(QtCore.Qt.AlignCenter)\n   84                  widget.textChanged.connect(element)\n   85                  widget.setToolTip(tooltip)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\cgirard_utilities\\layout.py:\n    5          layout = QtWidgets.QVBoxLayout()\n    6          layout.setSpacing(spacing)\n    7:         layout.setAlignment(QtCore.Qt.AlignTop)\n    8          self.set_contentsMargins(layout, marges)\n    9          if parent:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\cgirard_utilities\\snapshot_dialog.py:\n   21          self.view.setResizeAnchor(self.view.NoAnchor)\n   22          self.view.setTransformationAnchor(self.view.NoAnchor)\n   23:         self.view.setAlignment(QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)\n   24          self.view.setCursor(QtCore.Qt.SizeAllCursor)\n   25  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\error_popup_dialog.py:\n   15          mainLayout = QtWidgets.QVBoxLayout()\n   16          mainLayout.setSpacing(20)\n   17:         mainLayout.setAlignment(QtCore.Qt.AlignCenter)\n   18  \n   19          confirmLbl = QtWidgets.QLabel(self.label)\n   20:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n   21          confirmLbl.setWordWrap(True)\n   22          confirmLbl.setFixedWidth(250)\n   ..\n   27          mainLayout.addWidget(confirmLbl)\n   28          mainLayout.addWidget(confBtn)\n   29:         mainLayout.setAlignment(confBtn, QtCore.Qt.AlignCenter)\n   30  \n   31          self.setLayout(mainLayout)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\spl_poseDialog.py:\n  137  \n  138          snapText = QtWidgets.QLabel('Take Snapshot')\n  139:         snapText.setAlignment(QtCore.Qt.AlignCenter)\n  140  \n  141          leftLayout.addWidget(self.btn_snap)\n  ...\n  184  \n  185          createText = QtWidgets.QLabel(self.labels[2])\n  186:         createText.setAlignment(QtCore.Qt.AlignCenter)\n  187  \n  188          charName_lyt = QtWidgets.QHBoxLayout()\n  189:         self.poseName.setAlignment(QtCore.Qt.AlignCenter)\n  190          charName_lyt.addWidget(self.charName)\n  191          charName_lyt.addWidget(self.poseName)\n  ...\n  398  \n  399          confirmLbl = QtWidgets.QLabel(self.labels[1])\n  400:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n  401  \n  402          buttonLyt = QtWidgets.QHBoxLayout()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\spl_saved_items_widget.py:\n   21          self.saved_items_layout = QtWidgets.QVBoxLayout()\n   22          self.saved_items_layout.setSpacing(5)\n   23:         self.saved_items_layout.setAlignment(QtCore.Qt.AlignTop)\n   24          self.saved_items_layout.setContentsMargins(\n   25              self.l_marge, 5, self.r_marge, 5)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\spl_windowUtilities.py:\n   39          parent.sizeHint()\n   40          qvb.setSpacing(spacing)\n   41:         qvb.setAlignment(QtCore.Qt.AlignTop)\n   42          qvb.setContentsMargins(0, 0, 0, 0)\n   43          parent.setLayout(qvb)\n   ..\n   77          menu.setEditable(True)\n   78          menu.lineEdit().setReadOnly(True)\n   79:         menu.lineEdit().setAlignment(QtCore.Qt.AlignCenter)\n   80          return menu\n   81  \n   ..\n  188          mainLayout = QtWidgets.QVBoxLayout()\n  189          mainLayout.setSpacing(20)\n  190:         mainLayout.setAlignment(QtCore.Qt.AlignCenter)\n  191  \n  192          confirmLbl = QtWidgets.QLabel(self.label)\n  193:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n  194          confirmLbl.setWordWrap(True)\n  195          confirmLbl.setFixedWidth(250)\n  ...\n  200          mainLayout.addWidget(confirmLbl)\n  201          mainLayout.addWidget(confBtn)\n  202:         mainLayout.setAlignment(confBtn, QtCore.Qt.AlignCenter)\n  203  \n  204          self.setLayout(mainLayout)\n  ...\n  224          mainLayout = QtWidgets.QVBoxLayout()\n  225          mainLayout.setSpacing(20)\n  226:         mainLayout.setAlignment(QtCore.Qt.AlignCenter)\n  227  \n  228          confirmLbl = QtWidgets.QLabel(self.label)\n  229:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n  230          confirmLbl.setWordWrap(True)\n  231          confirmLbl.setFixedWidth(250)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\connectable_nodes.py:\n  233          margin = 10\n  234          text_option = QtGui.QTextOption()\n  235:         text_option.setAlignment(QtCore.Qt.AlignCenter)\n  236          text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)\n  237          label_rect = QtCore.QRectF(\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\dialogs.py:\n  130          self.graphics_view.setResizeAnchor(self.graphics_view.NoAnchor)\n  131          self.graphics_view.setTransformationAnchor(self.graphics_view.NoAnchor)\n  132:         self.graphics_view.setAlignment(\n  133              QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)\n  134          self.graphics_view.setCursor(QtCore.Qt.SizeAllCursor)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\rigging_panel\\view.py:\n   86  \n   87              label = QtWidgets.QLabel(combo_box_class.__doc__.strip())\n   88:             label.setAlignment(QtCore.Qt.AlignCenter)\n   89  \n   90              combo_box = combo_box_class()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\supa_anim_bank\\dialog.py:\n  131          self.graphics_view.setResizeAnchor(self.graphics_view.NoAnchor)\n  132          self.graphics_view.setTransformationAnchor(self.graphics_view.NoAnchor)\n  133:         self.graphics_view.setAlignment(\n  134              QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)\n  135          self.graphics_view.setCursor(QtCore.Qt.SizeAllCursor)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\blocs\\joints_ui.py:\n   56                  label = QtWidgets.QLabel(labels[label_idx])\n   57                  label_idx += 1\n   58:                 label.setAlignment(QtCore.Qt.AlignCenter)\n   59                  btn_layout = QtWidgets.QHBoxLayout()\n   60                  btn_layout.setSpacing(0)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\blocs\\tangent_ui.py:\n   29              name_parts = callback.__name__.split('_')\n   30              q_label = QtWidgets.QLabel(name_parts[2].capitalize())\n   31:             q_label.setAlignment(QtCore.Qt.AlignCenter)\n   32              combo_box = QtWidgets.QComboBox()\n   33              for mode in modes:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\blocs\\time_offset_ui.py:\n   31          old_frame_label = QtWidgets.QLabel('Old')\n   32          old_frame_label.setToolTip(old_tooltip)\n   33:         old_frame_label.setAlignment(QtCore.Qt.AlignCenter)\n   34  \n   35          new_tooltip = 'New Frame you want to put the Old frame at'\n   36          new_frame_label = QtWidgets.QLabel('New')\n   37          new_frame_label.setToolTip(new_tooltip)\n   38:         new_frame_label.setAlignment(QtCore.Qt.AlignCenter)\n   39  \n   40          offset_tooltip = 'Time Offset Value (in Frames)'\n   41          offset_label = QtWidgets.QLabel('Offset')\n   42          offset_label.setToolTip(offset_tooltip)\n   43:         offset_label.setAlignment(QtCore.Qt.AlignCenter)\n   44          offset_label.setDisabled(True)\n   45  \n\n29 matches across 16 files\n\n\nSearching 678 files for \"setReadOnly\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mixamo_tools\\mixamo_tools_ui.py:\n   96              label_item.setToolTip(tooltip)\n   97              line = QtWidgets.QLineEdit()\n   98:             line.setReadOnly(True)\n   99              line.setToolTip(tooltip)\n  100              button = QtWidgets.QPushButton('<<')\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\spl_poseDialog.py:\n  293              poseName = '_'.join(parts[2:])\n  294              self.poseName.setText(poseName)\n  295:             self.poseName.setReadOnly(True)\n  296  \n  297              # Set Picture\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\spl_windowUtilities.py:\n   76          menu = QtWidgets.QComboBox()\n   77          menu.setEditable(True)\n   78:         menu.lineEdit().setReadOnly(True)\n   79          menu.lineEdit().setAlignment(QtCore.Qt.AlignCenter)\n   80          return menu\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_examples\\window_flags.py:\n   32  \n   33          self.textEdit = QtWidgets.QTextEdit()\n   34:         self.textEdit.setReadOnly(True)\n   35          self.textEdit.setLineWrapMode(QtWidgets.QTextEdit.NoWrap)\n   36  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\qt_tools.py:\n   49  \n   50          self.default_file_path_line = QtWidgets.QLineEdit()\n   51:         self.default_file_path_line.setReadOnly(True)\n   52          layout.addWidget(self.default_file_path_line)\n   53  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\blendshapes_ui.py:\n   57  \n   58          self._source_item_line = QtWidgets.QLineEdit(self.model.selected_item)\n   59:         self._source_item_line.setReadOnly(True)\n   60          self._source_item_line.textChanged.connect(\n   61              self._source_item_line_text_changed)\n   ..\n   71          self._bs_nodes_amount_line = QtWidgets.QLineEdit()\n   72          self._bs_nodes_amount_line.setMaximumWidth(50)\n   73:         self._bs_nodes_amount_line.setReadOnly(True)\n   74          bs_nodes_layout.addWidget(self._bs_nodes_amount_line)\n   75  \n   76          self._bs_nodes_line = QtWidgets.QLineEdit()\n   77:         self._bs_nodes_line.setReadOnly(True)\n   78          bs_nodes_layout.addWidget(self._bs_nodes_line)\n   79          # ----------------------------------------------------------------------\n   ..\n  143  \n  144          self._remote_bs_grp_line = QtWidgets.QLineEdit()\n  145:         self._remote_bs_grp_line.setReadOnly(True)\n  146          remote_bs_layout.addWidget(self._remote_bs_grp_line)\n  147          # ----------------------------------------------------------------------\n  ...\n  155  \n  156          self._base_item_line = QtWidgets.QLineEdit()\n  157:         self._base_item_line.setReadOnly(True)\n  158          base_item_layout.addWidget(self._base_item_line)\n  159          # ----------------------------------------------------------------------\n  ...\n  167  \n  168          self._remote_item_line = QtWidgets.QLineEdit()\n  169:         self._remote_item_line.setReadOnly(True)\n  170          remote_item_layout.addWidget(self._remote_item_line)\n  171          # ----------------------------------------------------------------------\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\blocs\\curve_script_ui.py:\n   65          curve_script_buttons_layout = QtWidgets.QHBoxLayout()\n   66          self.model.curve_scripts_line = QtWidgets.QLineEdit()\n   67:         self.model.curve_scripts_line.setReadOnly(True)\n   68          self.model.curve_scripts_line.textChanged.connect(\n   69              self._curve_script_line_text_changed)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\blocs\\update_shape_ui.py:\n   87          load_controller_layout = QtWidgets.QHBoxLayout()\n   88          self.controller_line = QtWidgets.QLineEdit()\n   89:         self.controller_line.setReadOnly(True)\n   90  \n   91          _load_controller_button = QtWidgets.QPushButton('<<')\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ui\\skinning_widget.py:\n  104          # Source Item Line\n  105          self.source_item_line = QtWidgets.QLineEdit()\n  106:         self.source_item_line.setReadOnly(True)\n  107  \n  108          load_source_item_layout.addWidget(load_source_item_button)\n  ...\n  123          # Dest Item Line\n  124          self.dest_item_line = QtWidgets.QLineEdit()\n  125:         self.dest_item_line.setReadOnly(True)\n  126  \n  127          load_dest_item_layout.addWidget(load_dest_item_button)\n  ...\n  162          # Line\n  163          self.selected_item_line = QtWidgets.QLineEdit()\n  164:         self.selected_item_line.setReadOnly(True)\n  165          import_export_layout.addWidget(self.selected_item_line)\n  166  \n\n16 matches across 9 files\n",
-			"settings":
-			{
-				"buffer_size": 13574,
-				"line_ending": "Windows",
-				"name": "Find Results",
-				"scratch": true
-			}
-		},
-		{
-			"file": "supa/tools/lib/ui/tools/ui_tools.py",
-			"settings":
-			{
-				"buffer_size": 2130,
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/rigging/rivet.py",
-			"settings":
-			{
-				"buffer_size": 8986,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/maya/selection.py",
-			"settings":
-			{
-				"buffer_size": 11022,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/rigging_panel/view.py",
-			"settings":
-			{
-				"buffer_size": 8593,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/rigging/riveted_controllers.py",
-			"settings":
-			{
-				"buffer_size": 2741,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/rigging/rig_tools.py",
-			"settings":
-			{
-				"buffer_size": 13435,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/maya/attributes.py",
-			"settings":
-			{
-				"buffer_size": 30523,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/rigging/smart_create.py",
-			"settings":
-			{
-				"buffer_size": 4590,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/rigging/create.py",
-			"settings":
-			{
-				"buffer_size": 10257,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		}
 	],
 	"build_system": "",
 	"build_system_choices":
@@ -217,29 +125,35 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/bank",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/menus",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/menus/rig",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/menus/rig/Rigging",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/rigging_panel",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/bank",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/tools"
 	],
 	"file_history":
 	[
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/create.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/riveted_controllers.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs/rivets_ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/rigging_panel/view.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/menus/rig/Rigging/Rigging_Panel.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs/create_from_loops_ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/rigging_panel/model.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/create.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/smart_create.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/attributes.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/rig_tools.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/bank/type_combo_box.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/rigging_panel/controller.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/tools/ui_tools.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/selection.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/rivet.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/create_placed_item.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/xforms.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/rivet.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/bank/type_combo_box.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/rigging_panel/view.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/rigging_panel/controller.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/smart_create.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/tools/ui_tools.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/bank/axis_combo_box.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/attributes.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/pattern_actions.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/reset_attributes.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/lib.py",
@@ -247,7 +161,6 @@
 		"/P/DEV/dev/maya_tools/supa/tools/common/stl/stl_files_lib/text/text_library.json",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/.gitignore",
 		"/P/DEV/dev/maya_tools/.gitignore",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs/create_from_loops_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/shapes_lib_manager.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/mel_tools/am/amBuildMenu.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/rigging_ui_generate_widget.py",
@@ -296,6 +209,29 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"get_icon(",
+			"options1_layout",
+			"options2_layout",
+			"show_local_axis",
+			"generate_items_from_selected_loop_button",
+			"_generate_items_from_loops",
+			"_generate_items_from_loops_button_clicked",
+			"ComboBox",
+			"cancel_null",
+			"logging.DEBUG",
+			"rivet_icon",
+			".png',",
+			"icon_path",
+			"QtGui",
+			"QtWidgets",
+			"dialogs",
+			"ui_tools",
+			"display.",
+			"name.",
+			"selection.",
+			"selection",
+			"create_placed_item",
+			"rig_tools",
 			"setReadOnly",
 			"_cancel_null",
 			"setAlign",
@@ -400,30 +336,7 @@
 			"generate_from_loops_ui",
 			"set_a_shape_manager_ui",
 			"model.",
-			"self.model.name",
-			"model.",
-			"_check_input_edges",
-			"model",
-			"_get_selected_edges",
-			"model",
-			"item_ref_position",
-			"_update_ref_item_position_line",
-			"_update_edges_line",
-			"self.model.edges_line",
-			"self.model.ref_item_position_line",
-			"self.model.create_riveted_controller_button",
-			"rig_tools",
-			"rigging_tools",
-			")\n",
-			"preset_curve",
-			"create_curve_shape",
-			"preset_curve",
-			"create_shape",
-			"create_curve_shape",
-			"shape(",
-			"create_shape",
-			"preset_curve",
-			"transform"
+			"self.model.name"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -431,6 +344,9 @@
 		"regex": false,
 		"replace_history":
 		[
+			"_generate_items_from_loops",
+			"logging.INFO",
+			"',",
 			"_add_cancel_null",
 			"_add_ref_pos_item",
 			" lib.MULTI_ATTRIBUTE_TYPES",
@@ -460,638 +376,13 @@
 	"groups":
 	[
 		{
-			"selected": 1,
 			"sheets":
 			[
-				{
-					"buffer": 0,
-					"file": "supa/tools/lib/rigging_panel/controller.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 3421,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								1661,
-								1348
-							]
-						],
-						"settings":
-						{
-							"auto_complete_triggers":
-							[
-								{
-									"characters": ".",
-									"selector": "source.python - string - comment - constant.numeric"
-								},
-								{
-									"characters": ".",
-									"selector": "source.python - string - constant.numeric"
-								}
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 175.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 8,
-					"type": "text"
-				},
-				{
-					"buffer": 1,
-					"file": "supa/tools/lib/ui/blocs/rivets_ui.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 9033,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								9033,
-								9033
-							]
-						],
-						"settings":
-						{
-							"auto_complete_triggers":
-							[
-								{
-									"characters": ".",
-									"selector": "source.python - string - comment - constant.numeric"
-								},
-								{
-									"characters": ".",
-									"selector": "source.python - string - constant.numeric"
-								}
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 2869.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 0,
-					"type": "text"
-				},
-				{
-					"buffer": 2,
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 13574,
-						"regions":
-						{
-							"match":
-							{
-								"flags": 112,
-								"regions":
-								[
-									[
-										254,
-										262
-									],
-									[
-										660,
-										668
-									],
-									[
-										1023,
-										1031
-									],
-									[
-										1399,
-										1407
-									],
-									[
-										1797,
-										1805
-									],
-									[
-										2156,
-										2164
-									],
-									[
-										2283,
-										2291
-									],
-									[
-										2533,
-										2541
-									],
-									[
-										2833,
-										2841
-									],
-									[
-										3029,
-										3037
-									],
-									[
-										3156,
-										3164
-									],
-									[
-										3399,
-										3407
-									],
-									[
-										3772,
-										3780
-									],
-									[
-										4126,
-										4134
-									],
-									[
-										4370,
-										4378
-									],
-									[
-										4566,
-										4574
-									],
-									[
-										4693,
-										4701
-									],
-									[
-										4943,
-										4951
-									],
-									[
-										5163,
-										5171
-									],
-									[
-										5290,
-										5298
-									],
-									[
-										5624,
-										5632
-									],
-									[
-										6070,
-										6078
-									],
-									[
-										6419,
-										6427
-									],
-									[
-										6810,
-										6818
-									],
-									[
-										7183,
-										7191
-									],
-									[
-										7585,
-										7593
-									],
-									[
-										7955,
-										7963
-									],
-									[
-										8216,
-										8224
-									],
-									[
-										8464,
-										8472
-									],
-									[
-										8866,
-										8877
-									],
-									[
-										9231,
-										9242
-									],
-									[
-										9521,
-										9532
-									],
-									[
-										9831,
-										9842
-									],
-									[
-										10145,
-										10156
-									],
-									[
-										10458,
-										10469
-									],
-									[
-										10767,
-										10778
-									],
-									[
-										10956,
-										10967
-									],
-									[
-										11242,
-										11253
-									],
-									[
-										11526,
-										11537
-									],
-									[
-										11810,
-										11821
-									],
-									[
-										12268,
-										12279
-									],
-									[
-										12670,
-										12681
-									],
-									[
-										12992,
-										13003
-									],
-									[
-										13224,
-										13235
-									],
-									[
-										13450,
-										13461
-									]
-								],
-								"scope": ""
-							}
-						},
-						"selection":
-						[
-							[
-								8883,
-								8861
-							]
-						],
-						"settings":
-						{
-							"detect_indentation": false,
-							"line_numbers": false,
-							"output_tag": 2,
-							"result_base_dir": "",
-							"result_file_regex": "^([^ \t].*):$",
-							"result_line_regex": "^ +([0-9]+):",
-							"scroll_past_end": true,
-							"syntax": "Packages/Default/Find Results.hidden-tmLanguage"
-						},
-						"translation.x": 0.0,
-						"translation.y": 2730.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 1,
-					"type": "text"
-				},
-				{
-					"buffer": 3,
-					"file": "supa/tools/lib/ui/tools/ui_tools.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 2130,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								1885,
-								1907
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 587.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 2,
-					"type": "text"
-				},
-				{
-					"buffer": 4,
-					"file": "supa/tools/lib/py_tools/rigging/rivet.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 8986,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								276,
-								276
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 105.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 3,
-					"type": "text"
-				},
-				{
-					"buffer": 5,
-					"file": "supa/tools/lib/py_tools/maya/selection.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 11022,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								6290,
-								6305
-							]
-						],
-						"settings":
-						{
-							"auto_complete_triggers":
-							[
-								{
-									"characters": ".",
-									"selector": "source.python - string - comment - constant.numeric"
-								},
-								{
-									"characters": ".",
-									"selector": "source.python - string - constant.numeric"
-								}
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 2205.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 10,
-					"type": "text"
-				},
-				{
-					"buffer": 6,
-					"file": "supa/tools/lib/rigging_panel/view.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 8593,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								8423,
-								8423
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 2553.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 11,
-					"type": "text"
-				}
 			]
 		},
 		{
-			"selected": 1,
 			"sheets":
 			[
-				{
-					"buffer": 7,
-					"file": "supa/tools/lib/py_tools/rigging/riveted_controllers.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 2741,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								116,
-								116
-							]
-						],
-						"settings":
-						{
-							"auto_complete_triggers":
-							[
-								{
-									"characters": ".",
-									"selector": "source.python - string - comment - constant.numeric"
-								},
-								{
-									"characters": ".",
-									"selector": "source.python - string - constant.numeric"
-								}
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 6,
-					"type": "text"
-				},
-				{
-					"buffer": 8,
-					"file": "supa/tools/lib/py_tools/rigging/rig_tools.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 13435,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								11715,
-								11715
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 4,
-					"type": "text"
-				},
-				{
-					"buffer": 9,
-					"file": "supa/tools/lib/py_tools/maya/attributes.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 30523,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								17666,
-								17666
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 6454.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 5,
-					"type": "text"
-				},
-				{
-					"buffer": 10,
-					"file": "supa/tools/lib/py_tools/rigging/smart_create.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 4590,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								3279,
-								3297
-							]
-						],
-						"settings":
-						{
-							"auto_complete_triggers":
-							[
-								{
-									"characters": ".",
-									"selector": "source.python - string - comment - constant.numeric"
-								},
-								{
-									"characters": ".",
-									"selector": "source.python - string - constant.numeric"
-								}
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 593.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 7,
-					"type": "text"
-				},
-				{
-					"buffer": 11,
-					"file": "supa/tools/lib/py_tools/rigging/create.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 10257,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								9079,
-								9416
-							]
-						],
-						"settings":
-						{
-							"auto_complete_triggers":
-							[
-								{
-									"characters": ".",
-									"selector": "source.python - string - comment - constant.numeric"
-								},
-								{
-									"characters": ".",
-									"selector": "source.python - string - constant.numeric"
-								},
-								{
-									"characters": ".",
-									"selector": "source.python - string - constant.numeric"
-								}
-							],
-							"history_list_is_closing": true,
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 2751.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 9,
-					"type": "text"
-				}
 			]
 		}
 	],
@@ -1171,7 +462,7 @@
 		],
 		"width": 0.0
 	},
-	"selected_group": 0,
+	"selected_group": 1,
 	"settings":
 	{
 	},
@@ -1179,7 +470,7 @@
 	"show_open_files": false,
 	"show_tabs": true,
 	"side_bar_visible": true,
-	"side_bar_width": 254.0,
+	"side_bar_width": 267.0,
 	"status_bar_visible": true,
 	"template_settings":
 	{

@@ -57,7 +57,7 @@ class View(dockable_ui.DockableUi):
 
         layout = QtWidgets.QVBoxLayout()
 
-        h_layout = QtWidgets.QHBoxLayout()
+        combo_boxes_layout = QtWidgets.QHBoxLayout()
         self.hideable_widgets = []
         hideable_class = (
             type_combo_box.ShapePresetComboBox,
@@ -99,7 +99,7 @@ class View(dockable_ui.DockableUi):
             v_layout.addWidget(combo_box)
             v_layout.addStretch()
 
-            h_layout.addLayout(v_layout)
+            combo_boxes_layout.addLayout(v_layout)
 
             combo_boxes.append(combo_box)
         self.transform_type_combo_box = combo_boxes[0]
@@ -107,17 +107,16 @@ class View(dockable_ui.DockableUi):
         self.shape_preset_combo_box = combo_boxes[2]
         self.shape_direction_combo_box = combo_boxes[3]
 
-        h_layout.addStretch()
+        combo_boxes_layout.addStretch()
 
-        grid_layout = QtWidgets.QGridLayout()
-        grid_layout.setColumnStretch(0, 5)
-        grid_layout.setColumnStretch(0, 1)
+        # Buttons
+        buttons_layout = QtWidgets.QGridLayout()
         settings = (
-            (self._create_items, 0, 0),
-            (self.controller.set_color, 0, 1),
-            (self.controller.resize, 1, 1),
+            (self._create_items, 10),
+            (self.controller.set_color, 0),
+            (self.controller.resize, 0),
         )
-        for callback, row, column in settings:
+        for column, (callback, stretch_value) in enumerate(settings):
             name = ui_tools.get_name_from_callback(callback)
             icon = self.get_new_icon(callback.__name__)
             if not icon:
@@ -126,34 +125,63 @@ class View(dockable_ui.DockableUi):
                 button = QtWidgets.QPushButton(icon, '')
             button.setToolTip(ui_tools.get_tool_tip(callback))
             button.clicked.connect(callback)
-            grid_layout.addWidget(button, row, column)
+            buttons_layout.addWidget(button, 0, column)
+            buttons_layout.setColumnStretch(column, stretch_value)
 
-        # features_label = QtWidgets.QLabel('Features:')
+        # Features
+        features_group_box = QtWidgets.QGroupBox('Features')
+        features_group_box.setCheckable(True)
+        features_group_box.toggled.connect(self._features_group_box_toggled)
+        features_group_box.setChecked(self.model.features_state)
+
+        features_layout = QtWidgets.QVBoxLayout()
+
+        self.features_visibility_widget = QtWidgets.QWidget()
+
+        features_visibility_layout = QtWidgets.QVBoxLayout()
+
+        self.features_combo_box = QtWidgets.QComboBox()
+        features_visibility_layout.addWidget(self.features_combo_box)
+
+        self.feature_widgets = []
         self.features = {
             'Create from Loops': create_from_loops_ui.CreateFromLoopsUi,
             'Rivet': rivets_ui.RivetsUi,
         }
-        self.features_combo_box = QtWidgets.QComboBox()
-        self.feature_widgets = []
         for label, _class in self.features.iteritems():
             self.features_combo_box.addItem(label)
-            self.feature_widgets.append(_class(self.model))
+            widget = _class(self.model)
+            features_visibility_layout.addWidget(widget)
+            self.feature_widgets.append(widget)
+
+        self.features_combo_box.setCurrentIndex(
+            self.model.features_combo_box_index)
         self.features_combo_box.activated.connect(self.feature_activated)
-        features_layout = QtWidgets.QHBoxLayout()
-        features_layout.addWidget(self.features_combo_box)
-        grid_layout.addLayout(features_layout, 1, 0),
 
+        self.features_visibility_widget.setLayout(features_visibility_layout)
 
-        layout.addLayout(h_layout)
-        layout.addLayout(grid_layout)
-        for widget in self.feature_widgets:
-            layout.addWidget(widget)
+        features_layout.addWidget(self.features_visibility_widget)
+
+        features_group_box.setLayout(features_layout)
+
+        layout.addLayout(combo_boxes_layout)
+        layout.addLayout(buttons_layout)
+        layout.addWidget(features_group_box)
+
         layout.addStretch(100)
 
         self.setLayout(layout)
 
         self._initialize()
         LOGGER.info('Rigging Panel Succesfully Loaded.')
+
+    def _features_group_box_toggled(self, state):
+        self.features_state = state
+        self._update_features_visibility()
+
+    def _update_features_visibility(self):
+        self.features_visibility_widget.setVisible(self.features_state)
+        self.resize(10, 10)
 
     def _update_hideable_widgets(self):
         for widget in self.hideable_widgets:
@@ -175,6 +203,7 @@ class View(dockable_ui.DockableUi):
             self.model.shape_direction_index)
         self._update_hideable_widgets()
         self.feature_activated(self.features_combo_box.currentIndex())
+        self._update_features_visibility()
 
     def transform_type_activated(self, index):
         logger = logging.getLogger('transform_type_activated')
@@ -203,6 +232,10 @@ class View(dockable_ui.DockableUi):
     def feature_activated(self, index):
         logger = logging.getLogger('feature_activated')
         logger.setLevel(logging.INFO)
+
+        self.model.features_combo_box_index = index
+        logger.debug('self.model.features_combo_box_index: {}'.format(
+            self.model.features_combo_box_index))
         for i, widget in enumerate(self.feature_widgets):
             if i == index:
                 logger.debug('Adding widget: {}'.format(widget))

@@ -8,6 +8,8 @@ reload(rig_tools)
 reload(rivet)
 reload(script_curve)
 
+SPACE = ' ' * 4
+
 
 def create_riveted_controllers(
         edges,
@@ -21,10 +23,11 @@ def create_riveted_controllers(
         cancel_null=False,
     ):
 
-    maya.cmds.undoInfo(openChunk=True)
     check_twist=True
     delete_tmp_curves=True
     rivet_suffix='rivet'
+
+    maya.cmds.undoInfo(openChunk=True)
     try:
         auto_select_cvs = True
 
@@ -61,8 +64,10 @@ def create_riveted_controllers(
         logger.debug('Created rivet_anim: {}'.format(rivet_anim))
 
         if cancel_null:
+            logger.info('{}Adding cancel_null...'.format(SPACE))
             root_null = rig_tools.add_cancel_null(rivet_anim)
         else:
+            logger.info('{}Adding regular null...'.format(SPACE))
             root_null, rivet_anim = rig_tools.add_null(rivet_anim)
 
         maya.cmds.pointConstraint(rivet_item, root_null)
