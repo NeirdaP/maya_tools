@@ -341,7 +341,6 @@ class ToolsTab(QtWidgets.QTabWidget):
             self.addTab(ToolsList(self, toolbox_name, toolbox), toolbox_name)
 
 
-
 class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
     def __init__(self, session, environment_oid, kabaret_context_oid, parent=None):
@@ -349,7 +348,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._tools_tabs = None
         self._block_refresh = False
         self.modules = ['common', 'setup', 'bcs', 'anim', 'lighting', 'mod', 'shading']
-        self.setObjectName("Supa Tools")
+        self.setObjectName("Supa_Tools")
         self.setWindowTitle(self.objectName())
         self.session = session
         self.environment_oid = environment_oid
@@ -406,7 +405,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         project_path = cmds.workspace(q=True, rd=True)
 
-        toolbox = tools.get_toolbox(os.path.basename(os.path.realpath(project_path)))
+        toolbox = tools.get_toolbox(os.path.basename(os.path.realpath(os.path.join(project_path, '..', '..'))))
         toolbox.clear()
 
         project_path = os.path.realpath(os.path.join(project_path, '..', '_SCRIPT', '_MAYA'))
@@ -484,36 +483,52 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         pass
 
 
-def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid, restore=False):
+def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
     global tool_view
 
-    ''' When the control is restoring, the workspace control has already been created and
-        all that needs to be done is restoring its UI.
-    '''
-    restored_view = None
-    if restore:
-        # Grab the created workspace control with the following.
-        restored_view = omui.MQtUtil.getCurrentParent()
+    from maya import OpenMayaUI as omui
+    import maya.cmds as cmds
 
     if tool_view is None:
         # Create a custom mixin widget for the first time
         tool_view = ToolsView(session, environment_oid, kabaret_context_oid)
 
-    if restored_view:
-        mixinPtr = omui.MQtUtil.findControl(tool_view.objectName())
-        omui.MQtUtil.addWidgetToMayaLayout(long(mixinPtr), long(restored_view))
-    else:
+        shelf = ''
+        for shelf_layout in cmds.lsUI(type='shelfLayout'):
+            if 'supatools' in shelf_layout.lower():
+                shelf = shelf_layout
+                break
 
-        settings = QtCore.QSettings()
-        showRepr = settings.value("supa_tools/showRepr", '')
-        print("supa_tools/showRepr", showRepr)
+        if not shelf:
+            for tab in cmds.lsUI(type='tabLayout'):
+                if 'shelf' in tab.lower():
+                    shelf = cmds.shelfLayout("SupaToolsShelf", parent=tab)
+        cmds.shelfButton(label="OpenSupaTools", annotation='Open Supa Tools',
+                         image1='commandButton.png',
+                         command='from supa_tools_install import tool_view; tool_view.show();',
+                         sourceType="python", parent=shelf)
 
-        tool_view.show(dockable=True, area='left', floating=False)
-        if showRepr:
-            exec 'tool_view.' + showRepr in globals(), locals()
-        else:
-            tool_view.show(dockable=True, area='none', floating=True, height=300, width=200,
-                           uiScript=lambda: DockableWidgetUIScript(session, environment_oid, kabaret_context_oid, True))
+    settings = QtCore.QSettings()
+    showRepr = settings.value("supa_tools/showRepr", '')
+    tool_view.show(dockable=True, area='left', floating=False, width=300)
+
+    if int(cmds.about(version=True)) > 2015:
+        workspace_control = tool_view.objectName() + "WorkspaceControl"
+        workspaces = cmds.lsUI(type='workspaceControl')
+
+        sibling_workspace = ''
+        for workspace in workspaces:
+            if 'toolbox' in workspace.lower():
+                sibling_workspace = workspace
+                break
+        if sibling_workspace:
+            cmds.workspaceControl(
+                workspace_control, e=True, wp="preferred", width=250,
+                dockToPanel=[sibling_workspace, "left", True]
+            )
+    if showRepr and 'left' not in showRepr:
+        exec 'tool_view.' + showRepr in globals(), locals()
+
     return tool_view
 
 
