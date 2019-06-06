@@ -2,12 +2,12 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.rigging import curve_tools, shapes_lib_manager
 from supa.tools.lib.ui.bank import axis_combo_box
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 
 reload(curve_tools)
 reload(shapes_lib_manager)
 reload(axis_combo_box)
-reload(ui_tools)
+reload(icons)
 
 
 LOGGER = logging.getLogger(':')
@@ -109,7 +109,7 @@ class ControllerTypeUi(QtWidgets.QWidget):
 
         # Fill combo box with sorted_shapes
         for i, shape in enumerate(self.model.sorted_shapes):
-            icon_path = ui_tools.get_shape_icon(shape)
+            icon_path = icons.get_shape_icon(shape)
             pixmap = QtGui.QPixmap(icon_path)
             logger.debug('Using icon_path: {}'.format(icon_path))
             icon = QtGui.QIcon(pixmap)

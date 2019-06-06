@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ui.templates import dockable_ui
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.maya import selection, hierarchy, skin, files
 from . import mixamo_tools
@@ -13,7 +13,7 @@ reload(dialogs)
 reload(selection)
 reload(hierarchy)
 reload(skin)
-reload(ui_tools)
+reload(icons)
 reload(files)
 
 LOGGER = logging.getLogger(':')
@@ -51,7 +51,7 @@ class MixamoToolsUi(dockable_ui.DockableUi):
         super(MixamoToolsUi, self).__init__(parent=parent)
 
         # Get Icon
-        mixamo_icon_path = ui_tools.get_generic_icon('mixamo_icon')
+        mixamo_icon_path = icons.get_generic_icon('mixamo_icon')
         mixamo_pixmap = QtGui.QPixmap(mixamo_icon_path)
         mixamo_icon = QtGui.QIcon(mixamo_pixmap)
 
@@ -133,7 +133,7 @@ class MixamoToolsUi(dockable_ui.DockableUi):
         keyframe_layout.addWidget(rest_frame_label, 0, 1)
         keyframe_layout.addWidget(self.rest_frame_line, 1, 1)
 
-        bind_pose_icon_path = ui_tools.get_maya_icon('bind_pose')
+        bind_pose_icon_path = icons.get_maya_icon('bind_pose')
         bind_pose_pixmap = QtGui.QPixmap(bind_pose_icon_path)
         bind_pose_icon = QtGui.QIcon(bind_pose_pixmap)
 
@@ -161,7 +161,7 @@ class MixamoToolsUi(dockable_ui.DockableUi):
         automonk_layout = QtWidgets.QVBoxLayout()
 
         # Import Automonk Button ----------------------------------------------
-        automonk_icon_path = ui_tools.get_generic_icon('supa_green_icon')
+        automonk_icon_path = icons.get_generic_icon('supa_green_icon')
         automonk_pixmap = QtGui.QPixmap(automonk_icon_path)
         automonk_icon = QtGui.QIcon(automonk_pixmap)
         import_automonk_scene_button = QtWidgets.QPushButton(
@@ -193,7 +193,7 @@ class MixamoToolsUi(dockable_ui.DockableUi):
         # ---------------------------------------------------------------------
 
         # Connect Button ------------------------------------------------------
-        connect_icon_path = ui_tools.get_maya_icon('connect_mixamo')
+        connect_icon_path = icons.get_maya_icon('connect_mixamo')
         connect_pixmap = QtGui.QPixmap(connect_icon_path)
         connect_icon = QtGui.QIcon(connect_pixmap)
         self.connect_button = QtWidgets.QPushButton(connect_icon, 'Connect')

@@ -1,12 +1,13 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons, utils
 from supa.tools.lib.py_tools.maya import selection, name, display
 from supa.tools.lib.py_tools.rigging import create_placed_item, rig_tools
 
 reload(dialogs)
-reload(ui_tools)
+reload(icons)
+reload(utils)
 reload(selection)
 reload(name)
 reload(display)
@@ -128,7 +129,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             check_box = QtWidgets.QCheckBox()
             check_box.setChecked(model_var)
             check_box.stateChanged.connect(callback)
-            label = QtWidgets.QLabel(ui_tools.get_nice_name(callback))
+            label = QtWidgets.QLabel(utils.get_nice_name(callback))
             sub_layout.addWidget(check_box)
             sub_layout.addWidget(label)
             sub_layout.addStretch()
@@ -136,8 +137,8 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
 
         # Create Placed Items button ------------------------------------------
         callback = self._generate_items_from_loops
-        name = ui_tools.get_nice_name(callback)
-        tooltip = ui_tools.get_tool_tip(callback)
+        name = utils.get_nice_name(callback)
+        tooltip = utils.get_tool_tip(callback)
         self.generate_items_from_loops_button = QtWidgets.QPushButton(name)
         self.generate_items_from_loops_button.clicked.connect(callback)
         self.generate_items_from_loops_button.setToolTip(tooltip)
@@ -349,7 +350,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         logger = logging.getLogger('_update_buttons_display')
         logger.setLevel(logging.INFO)
 
-        icon_path = ui_tools.get_maya_icon(self.model.item_type)
+        icon_path = icons.get_maya_icon(self.model.item_type)
         logger.debug('icon_path: {}'.format(icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)

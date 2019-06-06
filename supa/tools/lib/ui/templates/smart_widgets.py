@@ -1,7 +1,8 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from ..tools import ui_tools
-reload(ui_tools)
+from ..tools import icons, utils
+reload(icons)
+reload(utils)
 
 
 class SmartIcon(QtGui.QIcon):
@@ -9,7 +10,7 @@ class SmartIcon(QtGui.QIcon):
         logger = logging.getLogger('SmartIcon')
         logger.setLevel(logging.DEBUG)
 
-        icon_path = ui_tools.smart_icon_path(icon_name)
+        icon_path = icons.get_icon_path(icon_name)
         logger.debug('icon_path: {}'.format(icon_path))
 
         pixmap = QtGui.QPixmap(icon_path)
@@ -25,10 +26,10 @@ class SmartButton(QtWidgets.QPushButton):
 
         logger.debug('icon: {}'.format(icon))
 
-        nice_name = ui_tools.get_nice_name(callback)
+        nice_name = utils.get_nice_name(callback)
         logger.debug('nice_name: {}'.format(nice_name))
 
-        tool_tip = ui_tools.get_tool_tip(callback)
+        tool_tip = utils.get_tool_tip(callback)
         logger.debug('tool_tip: {}'.format(tool_tip))
 
         super(SmartButton, self).__init__(icon, nice_name, parent=parent)

@@ -3,14 +3,14 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.py_tools.rigging import update_item_shape, script_curve
 from supa.tools.lib.py_tools.rigging import curve_tools
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 
 reload(selection)
 reload(shapes)
 reload(update_item_shape)
 reload(script_curve)
 reload(curve_tools)
-reload(ui_tools)
+reload(icons)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -71,7 +71,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
             nice_name)
         update_shapes_from_last_selected_button.clicked.connect(callback)
         update_shapes_from_last_selected_button.setToolTip(
-            ui_tools.get_tool_tip(callback))
+            utils.get_tool_tip(callback))
 
         update_from_selected_layout.addWidget(
             update_shapes_from_last_selected_button, 1, 0)
@@ -115,7 +115,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         # ----------------------------------------------------------------------
 
         # Add locator shape to selection Button -------------------------------
-        locator_icon_path = ui_tools.get_maya_icon('locator')
+        locator_icon_path = icons.get_maya_icon('locator')
         locator_pixmap = QtGui.QPixmap(locator_icon_path)
         locator_icon = QtGui.QIcon(locator_pixmap)
         add_locator_shape_to_selection_button = QtWidgets.QPushButton(
@@ -231,7 +231,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
 
         if message:
             logger.info(message)
-        icon_path = ui_tools.get_shape_icon(self.model.selected_shape)
+        icon_path = icons.get_shape_icon(self.model.selected_shape)
 
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)

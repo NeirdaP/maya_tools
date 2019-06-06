@@ -1,10 +1,10 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.pipe import tools
-from ..tools import ui_tools
+from ..tools import utils
 
 reload(tools)
-reload(ui_tools)
+reload(utils)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -55,8 +55,8 @@ class FilePath(QtWidgets.QWidget):
 
 
         callback = self._override_file_path
-        nice_name = ui_tools.get_nice_name(callback)
-        tool_tip = ui_tools.get_tool_tip(callback)
+        nice_name = utils.get_nice_name(callback)
+        tool_tip = utils.get_tool_tip(callback)
         override_path_check_box = QtWidgets.QCheckBox(nice_name)
         override_path_check_box.setToolTip(tool_tip)
         override_path_check_box.stateChanged.connect(

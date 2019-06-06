@@ -1,10 +1,10 @@
 import logging
 from qtpy import QtWidgets, QtCore
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 from supa.tools.lib.ui.bank import color_picker
 from supa.tools.lib.ui.blocs import resize_controller_ui
 
-reload(ui_tools)
+reload(icons)
 reload(color_picker)
 reload(resize_controller_ui)
 
@@ -49,9 +49,9 @@ class SelectionDialog(QtWidgets.QDialog):
         h_layout = QtWidgets.QHBoxLayout()
         for callback, color in callbacks:
             button = QtWidgets.QPushButton(
-                ui_tools.get_nice_name(callback))
+                utils.get_nice_name(callback))
             button.clicked.connect(callback)
-            button.setToolTip(ui_tools.get_tool_tip(callback))
+            button.setToolTip(utils.get_tool_tip(callback))
             button.setStyleSheet('QPushButton {color: %s}' % (color))
             h_layout.addWidget(button)
 

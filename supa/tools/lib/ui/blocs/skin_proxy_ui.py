@@ -1,10 +1,12 @@
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
+from ..tools import utils
 from ..templates import smart_widgets as sw
 from ..bank import axis_combo_box
 from supa.tools.lib.py_tools.rigging import skin_proxy
 from supa.tools.lib.py_tools.maya import selection, name as maya_name
 
+reload(utils)
 reload(sw)
 reload(axis_combo_box)
 reload(skin_proxy)
@@ -39,7 +41,7 @@ class SkinProxyUi(QtWidgets.QGroupBox):
             (self._post_inter, self.model.post_inter),
         )
         for column, (callback, model_var) in enumerate(settings):
-            label_text = ui_tools.get_nice_name(callback)
+            label_text = utils.get_nice_name(callback)
             label = QtWidgets.QLabel(label_text)
             label.setAlignment(QtCore.Qt.AlignCenter)
 

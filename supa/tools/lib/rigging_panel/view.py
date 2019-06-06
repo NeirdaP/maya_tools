@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.ui.templates import dockable_ui
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons, utils
 from supa.tools.lib.ui.bank import type_combo_box, axis_combo_box
 from supa.tools.lib.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.ui.blocs import rig_wheel_ui, constraint_switch_ui
@@ -9,7 +9,8 @@ from supa.tools.lib.ui.blocs import snap_items_ui
 from supa.tools.lib.ui import skinning_widget
 
 reload(dockable_ui)
-reload(ui_tools)
+reload(icons)
+reload(utils)
 reload(type_combo_box)
 reload(axis_combo_box)
 reload(create_from_loops_ui)
@@ -32,7 +33,7 @@ class View(dockable_ui.DockableUi):
         logger = logging.getLogger('get_new_icon')
         logger.setLevel(logging.INFO)
         logger.debug('looking for icon {}...'.format(icon_name))
-        icon_path = ui_tools.get_generic_icon(icon_name)
+        icon_path = icons.get_generic_icon(icon_name)
         logger.debug('{}icon_path: {}'.format(SPACE, icon_path))
         if not icon_path:
             return None
@@ -105,7 +106,7 @@ class View(dockable_ui.DockableUi):
 
             combo_box = combo_box_class()
             combo_box.activated.connect(callback)
-            combo_box.setToolTip(ui_tools.get_tool_tip(callback))
+            combo_box.setToolTip(utils.get_tool_tip(callback))
 
             if combo_box_class in hideable_class:
                 self.hideable_widgets.append(label)
@@ -134,13 +135,13 @@ class View(dockable_ui.DockableUi):
             (self.controller.resize, 0),
         )
         for column, (callback, stretch_value) in enumerate(settings):
-            name = ui_tools.get_nice_name(callback)
+            name = utils.get_nice_name(callback)
             icon = self.get_new_icon(callback.__name__)
             if not icon:
                 button = QtWidgets.QPushButton(name)
             else:
                 button = QtWidgets.QPushButton(icon, '')
-            button.setToolTip(ui_tools.get_tool_tip(callback))
+            button.setToolTip(utils.get_tool_tip(callback))
             button.clicked.connect(callback)
             buttons_layout.addWidget(button, 0, column)
             buttons_layout.setColumnStretch(column, stretch_value)
@@ -157,7 +158,7 @@ class View(dockable_ui.DockableUi):
         )
         for feature in features:
             widget = feature(self.model)
-            label = ui_tools.get_tool_tip(feature)
+            label = utils.get_tool_tip(feature)
             create_tab.addTab(widget, label)
         # ----------------------------------------------------------------------
 

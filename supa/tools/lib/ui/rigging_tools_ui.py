@@ -5,7 +5,7 @@ try:
 except ImportError:
     from shiboken2 import wrapInstance
 from .templates import extendable_model, dockable_ui
-from .tools import ui_tools
+from .tools import icons
 from . import rigging_ui_generate_widget, shape_tools_widget
 from . import shape_aspect_widget, rigging_features_widget, skinning_widget
 from ..py_tools.qt import dialogs
@@ -19,7 +19,7 @@ reload(shape_tools_widget)
 reload(shape_aspect_widget)
 reload(skinning_widget)
 reload(lib)
-reload(ui_tools)
+reload(icons)
 reload(dialogs)
 
 

@@ -3,7 +3,7 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.ui.templates import dockable_ui
 from supa.tools.lib.ui.blocs import facial_create_ui
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 from supa.tools.lib.py_tools.maya import create_items, selection
 from supa.tools.lib.py_tools.rigging import facial_tools
 
@@ -13,15 +13,15 @@ reload(facial_create_ui)
 reload(create_items)
 reload(selection)
 reload(facial_tools)
-reload(ui_tools)
+reload(icons)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.DEBUG)
 
-check_icon_path = ui_tools.get_maya_icon('zoom.png')
-results_set_icon_path = ui_tools.get_maya_icon('objectSet')
-head_children_icon_path = ui_tools.get_maya_icon('parent.png')
-hide_icon_path = ui_tools.get_maya_icon('visible.png')
+check_icon_path = icons.get_maya_icon('zoom.png')
+results_set_icon_path = icons.get_maya_icon('objectSet')
+head_children_icon_path = icons.get_maya_icon('parent.png')
+hide_icon_path = icons.get_maya_icon('visible.png')
 
 
 class FacialUiModel():
@@ -116,11 +116,14 @@ class FacialUi(dockable_ui.DockableUi):
         check_layout.addLayout(set_buttons_layout)
 
         # Check Button --------------------------------------------------------
-        check_scene_button = QtWidgets.QPushButton('Check Facial Scene')
-        check_scene_button.clicked.connect(self._check_scene_button_pushed)
-        check_pixmap = QtGui.QPixmap(check_icon_path)
-        check_icon = QtGui.QIcon(check_pixmap)
-        check_scene_button.setIcon(check_icon)
+        # check_scene_button = QtWidgets.QPushButton('Check Facial Scene')
+        # check_scene_button.clicked.connect(self._check_scene_button_pushed)
+        # check_pixmap = QtGui.QPixmap(check_icon_path)
+        # check_icon = QtGui.QIcon(check_pixmap)
+        # check_scene_button.setIcon(check_icon)
+
+        check_scene_button = sw.SmartButton(self._check_scene_button_pushed, )
+
         check_layout.addWidget(check_scene_button)
         check_layout.addStretch()
         check_tab.setLayout(check_layout)

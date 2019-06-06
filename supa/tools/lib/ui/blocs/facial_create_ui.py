@@ -1,11 +1,11 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection
-from ..tools import ui_tools
+from ..tools import icons
 from . import create_nulls_ui
 
 reload(selection)
-reload(ui_tools)
+reload(icons)
 reload(create_nulls_ui)
 
 LOGGER = logging.getLogger(':')
@@ -25,7 +25,7 @@ class FacialCreateUi(QtWidgets.QWidget):
         create_base_joints_button = QtWidgets.QPushButton('Create Base Joints')
         create_base_joints_button.clicked.connect(
             self._create_base_joints_button_pushed)
-        joints_pixmap = QtGui.QPixmap(ui_tools.get_maya_icon('joint'))
+        joints_pixmap = QtGui.QPixmap(icons.get_maya_icon('joint'))
         joints_icon = QtGui.QIcon(joints_pixmap)
         create_base_joints_button.setIcon(joints_icon)
         layout.addWidget(create_base_joints_button)

@@ -1,8 +1,8 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 
-reload(ui_tools)
+reload(icons)
 
 
 ITEM_TYPES = ('locator', 'joint', 'transform')
@@ -41,7 +41,7 @@ class ItemTypeUi(QtWidgets.QWidget):
         for item_type in ITEM_TYPES:
             logger.debug('{}item_type: {}'.format(SPACE, item_type))
 
-            icon_path = ui_tools.get_maya_icon(item_type)
+            icon_path = icons.get_maya_icon(item_type)
             logger.debug('{}icon_path: {}'.format(SPACE * 2, icon_path))
 
             pixmap = QtGui.QPixmap(icon_path)

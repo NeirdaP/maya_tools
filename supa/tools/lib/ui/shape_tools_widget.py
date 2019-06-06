@@ -2,19 +2,19 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.ui.blocs import curve_script_ui
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 
 
 reload(selection)
 reload(shapes)
 reload(curve_script_ui)
-reload(ui_tools)
+reload(icons)
 
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
-ghost_icon_path = ui_tools.get_generic_icon('ghost_icon')
+ghost_icon_path = icons.get_generic_icon('ghost_icon')
 LOGGER.debug('ghost_icon_path: {}'.format(ghost_icon_path))
 
 

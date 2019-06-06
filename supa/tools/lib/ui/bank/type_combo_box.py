@@ -2,11 +2,11 @@ import logging
 from qtpy import QtWidgets, QtGui
 from supa.tools.lib.py_tools.maya import lib
 from supa.tools.lib.py_tools.rigging import shapes_lib_manager
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 
 reload(lib)
 reload(shapes_lib_manager)
-reload(ui_tools)
+reload(icons)
 
 SPACE = ' ' * 4
 
@@ -17,7 +17,7 @@ class TypeComboBox(QtWidgets.QComboBox):
         logger = logging.getLogger('get_icon')
         logger.setLevel(logging.INFO)
         logger.debug('_type: {}'.format(_type))
-        icon_path = ui_tools.get_maya_icon(_type)
+        icon_path = icons.get_maya_icon(_type)
         logger.debug('{}icon_path: {}'.format(SPACE, icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         return QtGui.QIcon(pixmap)
@@ -66,7 +66,7 @@ class ShapePresetComboBox(TypeComboBox):
     '''
     @staticmethod
     def get_icon(_type):
-        pixmap = QtGui.QPixmap(ui_tools.get_shape_icon(_type))
+        pixmap = QtGui.QPixmap(icons.get_shape_icon(_type))
         return QtGui.QIcon(pixmap)
 
     def __init__(self, parent=None):

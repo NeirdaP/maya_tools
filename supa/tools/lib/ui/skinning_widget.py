@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ui.templates import dockable_ui, smart_widgets as sw
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 from supa.tools.lib.ui.blocs import skin_proxy_ui
 from .bank import qt_tools as qtl
 from supa.tools.lib.py_tools.qt import dialogs
@@ -9,7 +9,7 @@ from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.rigging import skin_tools
 from supa.tools.lib.py_tools.maya import skin, selection
 
-reload(ui_tools)
+reload(icons)
 reload(sw)
 reload(dockable_ui)
 reload(skin_proxy_ui)

@@ -1,15 +1,16 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from ..tools import ui_tools
+from ..tools import icons, utils
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rivet, riveted_controllers
 
+reload(icons)
+reload(utils)
 reload(dialogs)
 reload(selection)
 reload(rivet)
 reload(riveted_controllers)
-reload(ui_tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -31,7 +32,7 @@ class RivetsUi(QtWidgets.QWidget):
     '''
     @staticmethod
     def _get_icon(icon_name):
-        icon_path = ui_tools.get_generic_icon(icon_name)
+        icon_path = icons.get_generic_icon(icon_name)
         pixmap = QtGui.QPixmap(icon_path)
         return QtGui.QIcon(pixmap)
 
@@ -48,12 +49,12 @@ class RivetsUi(QtWidgets.QWidget):
         check_box_layout = QtWidgets.QHBoxLayout()
 
         callback = self._add_ref_pos_item
-        tooltip = ui_tools.get_tool_tip(callback)
+        tooltip = utils.get_tool_tip(callback)
 
         self.ref_item_position_line = QtWidgets.QLineEdit()
         self.ref_item_position_line.setToolTip(tooltip)
 
-        name = ui_tools.get_nice_name(callback)
+        name = utils.get_nice_name(callback)
         load_ref_item_button = QtWidgets.QPushButton(name)
         load_ref_item_button.clicked.connect(callback)
         load_ref_item_button.setToolTip(tooltip)
@@ -66,10 +67,10 @@ class RivetsUi(QtWidgets.QWidget):
         # Add Cancel Null
         cancel_null_layout = QtWidgets.QHBoxLayout()
         callback = self._add_cancel_null
-        name = ui_tools.get_nice_name(callback)
+        name = utils.get_nice_name(callback)
         self.cancel_null_check_box = QtWidgets.QCheckBox(name)
         self.cancel_null_check_box.setChecked(self.model.cancel_null)
-        self.cancel_null_check_box.setToolTip(ui_tools.get_tool_tip(callback))
+        self.cancel_null_check_box.setToolTip(utils.get_tool_tip(callback))
         self.cancel_null_check_box.stateChanged.connect(callback)
 
         empty_space_layout = QtWidgets.QHBoxLayout()
@@ -89,10 +90,10 @@ class RivetsUi(QtWidgets.QWidget):
         buttons = []
         for column, (callback, icon_name) in enumerate(settings):
             icon = self._get_icon(icon_name)
-            name = ui_tools.get_nice_name(callback)
+            name = utils.get_nice_name(callback)
             button = QtWidgets.QPushButton(icon, name)
             button.clicked.connect(callback)
-            button.setToolTip(ui_tools.get_tool_tip(callback))
+            button.setToolTip(utils.get_tool_tip(callback))
             buttons_layout.addWidget(button, 1, column)
             buttons.append(button)
         # ----------------------------------------------------------------------
@@ -216,8 +217,8 @@ class RivetsUi(QtWidgets.QWidget):
                 self.model.selected_shape))
         logger.debug('new_label: {}'.format(new_label))
 
-        # icon_path = ui_tools.get_shape_icon(self.model.selected_shape)
-        icon_path = ui_tools.get_generic_icon('riveted_controller_icon')
+        # icon_path = icons.get_shape_icon(self.model.selected_shape)
+        icon_path = icons.get_generic_icon('riveted_controller_icon')
         logger.debug('icon_path: {}'.format(icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)

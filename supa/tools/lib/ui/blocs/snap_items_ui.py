@@ -1,14 +1,15 @@
 import logging
 from qtpy import QtWidgets
+from ..tools import icons, utils
+from ..templates import smart_widgets as sw
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import snap_items
-from ..tools import ui_tools
-from ..templates import smart_widgets as sw
 
+reload(icons)
+reload(utils)
+reload(sw)
 reload(selection)
 reload(snap_items)
-reload(ui_tools)
-reload(sw)
 
 SPACE = ' ' * 4
 
@@ -18,14 +19,12 @@ class SnapItemsUiModel(object):
         self.snap_targets = []
 
 
-class SnapItemsUi(QtWidgets.QGroupBox):
+class SnapItemsUi(QtWidgets.QWidget):
     '''
         Snap Items
     '''
     def __init__(self, model=None, parent=None):
-
-        super(SnapItemsUi, self).__init__(
-            title='Snap Items Ui', parent=parent)
+        super(SnapItemsUi, self).__init__(parent=parent)
 
         self.model = model
 
@@ -41,7 +40,7 @@ class SnapItemsUi(QtWidgets.QGroupBox):
         nice_name = ' '.join([n.capitalize() for n in name_parts])
         target_button = QtWidgets.QPushButton('{} >>'.format(nice_name))
         target_button.clicked.connect(callback)
-        target_button.setToolTip(ui_tools.get_tool_tip(callback))
+        target_button.setToolTip(utils.get_tool_tip(callback))
         target_button.setStyleSheet('QPushButton {color: cyan;}')
 
         h_layout.addWidget(target_button)

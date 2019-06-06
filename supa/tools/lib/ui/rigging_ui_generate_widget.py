@@ -1,13 +1,13 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 from supa.tools.lib.ui.blocs import create_from_loops_ui, generate_from_ffd_ui
 from supa.tools.lib.ui.blocs import generate_from_curve_ui as gen_from_curve_ui
 from supa.tools.lib.ui.blocs import rig_selected_ui, joints_ui, create_nulls_ui
 from supa.tools.lib.ui.blocs import update_shape_ui, rivets_ui, controller_type_ui
 
 
-reload(ui_tools)
+reload(icons)
 reload(create_from_loops_ui)
 reload(gen_from_curve_ui)
 reload(generate_from_ffd_ui)
@@ -76,7 +76,7 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
         for item_type in ITEM_TYPES:
             logger.debug('{}item_type: {}'.format(SPACE, item_type))
 
-            icon_path = ui_tools.get_maya_icon(item_type)
+            icon_path = icons.get_maya_icon(item_type)
             logger.debug('{}icon_path: {}'.format(SPACE * 2, icon_path))
 
             pixmap = QtGui.QPixmap(icon_path)
@@ -140,7 +140,7 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
         }
         for i, mode in enumerate(GENERATION_MODES):
             widget = self.generation_callbacks.get(mode)
-            icon_path = ui_tools.get_maya_icon(GENERATION_ICONES[i])
+            icon_path = icons.get_maya_icon(GENERATION_ICONES[i])
             pixmap = QtGui.QPixmap(icon_path)
             icon = QtGui.QIcon(pixmap)
             generate_from_combo_box.addItem(icon, mode)
