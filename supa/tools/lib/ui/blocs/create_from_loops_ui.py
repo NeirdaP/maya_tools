@@ -146,6 +146,8 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         layout.addLayout(grid_layout)
         layout.addLayout(options_layout)
         layout.addWidget(self.generate_items_from_loops_button)
+        layout.addStretch()
+
         self.setLayout(layout)
 
         self._initialize()

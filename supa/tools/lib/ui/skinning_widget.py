@@ -1,15 +1,16 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.ui.templates import dockable_ui
+from supa.tools.lib.ui.templates import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ui.tools import ui_tools
 from supa.tools.lib.ui.blocs import skin_proxy_ui
-from supa.tools.lib.py_tools.qt import qt_tools as qtl
+from .bank import qt_tools as qtl
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.rigging import skin_tools
 from supa.tools.lib.py_tools.maya import skin, selection
 
 reload(ui_tools)
+reload(sw)
 reload(dockable_ui)
 reload(skin_proxy_ui)
 reload(qtl)
@@ -40,28 +41,7 @@ class SkinningWidgetModel():
 
 
 class SkinningWidget(QtWidgets.QWidget):
-    # Make this unique enough if using it to clear previous instance!
-    ui_name = 'skin_ui'
-
-    @staticmethod
-    def _get_icon(icon_name):
-        logger = logging.getLogger('_get_icon')
-        logger.setLevel(logging.DEBUG)
-        icon_path = ui_tools.get_generic_icon(icon_name)
-        logger.debug('icon_path: {}'.format(icon_path))
-        pixmap = QtGui.QPixmap(icon_path)
-        icon = QtGui.QIcon(pixmap)
-        logger.debug('icon: {}'.format(icon))
-        return icon
-
-    @classmethod
-    def create_btn(cls, callback, icon_name=None):
-        '''Create a new QPushButton exploiting it's callback infos'''
-        button = QtWidgets.QPushButton(
-            cls._get_icon(icon_name), ui_tools.get_nice_name(callback))
-        button.clicked.connect(callback)
-        button.setToolTip(ui_tools.get_tool_tip(callback))
-        return button
+    ui_name = 'SkinningWidget'
 
     def __init__(self, model, parent=None):
         super(SkinningWidget, self).__init__(parent=parent)
@@ -76,17 +56,22 @@ class SkinningWidget(QtWidgets.QWidget):
 
         tools_layout = QtWidgets.QVBoxLayout()
 
+        copy_skin_layout = QtWidgets.QHBoxLayout()
 
         # Copy Skin vertices Layout -------------------------------------------
         copy_skin_vertices_layout = QtWidgets.QVBoxLayout()
 
-
         # Buttons ----------------------------------------------------
-        copy_skin_btn = self.create_btn(self._copy_skin, 'copy_skin')
-        source_item_btn = self.create_btn(self._source_item, 'source_item')
-        dest_item_btn = self.create_btn(self._dest_item, 'dest_item')
-        copy_skin_vertices_btn = self.create_btn(
-            self._copy_skin_vertices, 'copy_skin_vertices')
+        copy_skin_btn = sw.SmartButton(
+            self._copy_skin,  sw.SmartIcon('copy_skin'))
+        copy_skin_btn.setSizePolicy(
+            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        source_item_btn = sw.SmartButton(
+            self._source_item,  sw.SmartIcon('source_item'))
+        dest_item_btn = sw.SmartButton(
+            self._dest_item,  sw.SmartIcon('dest_item'))
+        copy_skin_vertices_btn = sw.SmartButton(
+            self._copy_skin_vertices,  sw.SmartIcon('copy_skin_vertices'))
 
         # Source Item layout --------------------------------------------------
         load_source_item_layout = QtWidgets.QHBoxLayout()
@@ -96,7 +81,6 @@ class SkinningWidget(QtWidgets.QWidget):
 
         load_source_item_layout.addWidget(source_item_btn)
         load_source_item_layout.addWidget(self.source_item_line)
-
 
         # Dest Item layout ----------------------------------------------------
         load_dest_item_layout = QtWidgets.QHBoxLayout()
@@ -112,8 +96,10 @@ class SkinningWidget(QtWidgets.QWidget):
         copy_skin_vertices_layout.addLayout(load_dest_item_layout)
         copy_skin_vertices_layout.addWidget(copy_skin_vertices_btn)
 
-        tools_layout.addWidget(copy_skin_btn)
-        tools_layout.addLayout(copy_skin_vertices_layout)
+        copy_skin_layout.addWidget(copy_skin_btn)
+        copy_skin_layout.addLayout(copy_skin_vertices_layout)
+
+        tools_layout.addLayout(copy_skin_layout)
         tools_layout.addWidget(skin_proxy_ui.SkinProxyUi(model=self.model))
 
         tools_widget.setLayout(tools_layout)
@@ -127,7 +113,8 @@ class SkinningWidget(QtWidgets.QWidget):
 
         selected_item_layout = QtWidgets.QHBoxLayout()
 
-        target_item_btn = self.create_btn(self.target_item, 'target_item')
+        target_item_btn = sw.SmartButton(
+            self.target_item,  sw.SmartIcon('target_item'))
 
         # Line
         self.selected_item_line = QtWidgets.QLineEdit()
@@ -146,13 +133,13 @@ class SkinningWidget(QtWidgets.QWidget):
         # Add buttons
         ie_btns_layout = QtWidgets.QHBoxLayout()
 
-        import_skin_btn = self.create_btn(self._import_skin, 'import')
-        export_skin_btn = self.create_btn(self._export_skin, 'export')
+        import_skin_btn = sw.SmartButton(
+            self._import_skin, sw.SmartIcon('import'))
+        export_skin_btn = sw.SmartButton(
+            self._export_skin,  sw.SmartIcon('export'))
 
-        ie_btns_layout.addStretch()
         ie_btns_layout.addWidget(import_skin_btn)
         ie_btns_layout.addWidget(export_skin_btn)
-        ie_btns_layout.addStretch()
 
         import_export_layout.addLayout(selected_item_layout)
         import_export_layout.addWidget(self.file_path_module)

@@ -104,6 +104,8 @@ class RigWheelUi(QtWidgets.QWidget):
 
         layout.addLayout(grid_layout)
         layout.addWidget(button)
+        layout.addStretch()
+
         self.setLayout(layout)
 
     # Input Settings

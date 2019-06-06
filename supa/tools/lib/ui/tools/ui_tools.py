@@ -21,13 +21,13 @@ def get_icons_path():
     logger.debug('icons_path: {}'.format(icons_path))
     return icons_path
 
-def get_icon_path(folder, file_name):
+def get_icon_path(folder, file_name, silent=False):
     logger = logging.getLogger('get_icon_path')
     logger.setLevel(logging.INFO)
     icon_path = os.path.join(
         get_icons_path(), folder, '.'.join([file_name, ICON_EXT]))
     logger.debug('icon_path: {}'.format(icon_path))
-    if not os.path.isfile(icon_path):
+    if all([not os.path.isfile(icon_path), not silent]):
         logger.warning('Icon does not exist at path:'.format(icon_path))
         logger.warning('{}{}'.format(SPACE, icon_path))
     return icon_path
@@ -50,30 +50,30 @@ def maya_icon_dict():
     }
 
 
-def get_maya_icon(shape):
-    return get_icon_path('maya', maya_icon_dict().get(shape, ''))
+def get_maya_icon(shape, silent=False):
+    return get_icon_path(
+        'maya', maya_icon_dict().get(shape, ''), silent=silent)
 
 
-def get_shape_icon(shape):
-    return get_icon_path('shape', shape)
+def get_shape_icon(shape, silent=False):
+    return get_icon_path('shape', shape, silent=silent)
 
 
-def get_generic_icon(shape):
-    return get_icon_path('generic', shape)
+def get_generic_icon(shape, silent=False):
+    return get_icon_path('generic', shape, silent=silent)
 
-def get_icon(shape):
-    generic_icon = get_generic_icon(shape)
-    shape_icon = get_shape_icon(shape)
-    maya_icon = get_maya_icon(shape)
+def smart_icon_path(shape):
+    generic_icon = get_generic_icon(shape, silent=True)
+    shape_icon = get_shape_icon(shape, silent=True)
+    maya_icon = get_maya_icon(shape, silent=True)
+    if all([not generic_icon, not shape_icon, not maya_icon]):
+        raise RuntimeError("No icon found for shape '{}'".format(shape))
     if generic_icon:
         return generic_icon
-    elif shape_icon:
+    if shape_icon:
         return shape_icon
-    elif maya_icon:
+    if maya_icon:
         return maya_icon
-    else:
-        raise RuntimeError("No icon found for shape '{}'".format(shape))
-
 
 
 def get_nice_name(callback):

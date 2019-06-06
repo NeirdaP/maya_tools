@@ -1,8 +1,10 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.pipe import tools
+from ..tools import ui_tools
 
 reload(tools)
+reload(ui_tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -44,21 +46,26 @@ class FilePath(QtWidgets.QWidget):
         self.setLayout(layout)
 
         # File Path Elements --------------------------------------------------
-        default_path_label = QtWidgets.QLabel('Default File Path')
-        layout.addWidget(default_path_label)
+        self.default_path_label = QtWidgets.QLabel('Default File Path')
+        layout.addWidget(self.default_path_label)
 
         self.default_file_path_line = QtWidgets.QLineEdit()
         self.default_file_path_line.setReadOnly(True)
         layout.addWidget(self.default_file_path_line)
 
-        override_path_check_box = QtWidgets.QCheckBox('Override File Path')
+
+        callback = self._override_file_path
+        nice_name = ui_tools.get_nice_name(callback)
+        tool_tip = ui_tools.get_tool_tip(callback)
+        override_path_check_box = QtWidgets.QCheckBox(nice_name)
+        override_path_check_box.setToolTip(tool_tip)
         override_path_check_box.stateChanged.connect(
             self._override_path_check_box_state_changed)
         layout.addWidget(override_path_check_box)
 
         self.override_file_path_line = QtWidgets.QLineEdit()
-        self.override_file_path_line.textChanged.connect(
-            self._override_file_path_line_changed)
+        self.override_file_path_line.textChanged.connect(callback)
+        self.override_file_path_line.setToolTip(tool_tip)
         self.override_file_path_line.setDisabled(True)
         layout.addWidget(self.override_file_path_line)
         # ---------------------------------------------------------------------
@@ -66,19 +73,22 @@ class FilePath(QtWidgets.QWidget):
         self.initialize()
 
     # QLineEdit.textChanged callbacks -----------------------------------------
-    def _override_file_path_line_changed(self, text):
+    def _override_file_path(self, text):
+        '''Override default file path with any valid path of your choice'''
         self.model.overriding_file_path = text
         LOGGER.info(
             'self.model.overriding_file_path: {}'
             .format(self.model.overriding_file_path))
+        color = None
         if tools.check_file_exists(self.model.overriding_file_path):
-            LOGGER.info('Overriding path exists')
-            self.override_file_path_line.setPalette(
-                CustomPalette(Color().green).get())
+            status = 'exists'
+            color = green
         else:
-            LOGGER.info('Overriding path does not exist')
-            self.override_file_path_line.setPalette(
-                CustomPalette(Color().red).get())
+            status = 'does not exist'
+            color = red
+        self.override_file_path_line.setPalette(
+            CustomPalette(Color().color).get())
+        LOGGER.info('Overriding path {}'.format(status))
 
     # QCheckBox.stateChanged callbacks ----------------------------------------
     def _override_path_check_box_state_changed(self, state):
