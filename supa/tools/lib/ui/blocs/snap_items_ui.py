@@ -18,6 +18,9 @@ class SnapItemsUiModel(object):
 
 
 class SnapItemsUi(QtWidgets.QGroupBox):
+    '''
+        Snap Items
+    '''
     def __init__(self, model=None, parent=None):
 
         super(SnapItemsUi, self).__init__(

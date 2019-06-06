@@ -49,7 +49,7 @@ class SelectionDialog(QtWidgets.QDialog):
         h_layout = QtWidgets.QHBoxLayout()
         for callback, color in callbacks:
             button = QtWidgets.QPushButton(
-                ui_tools.get_name_from_callback(callback))
+                ui_tools.get_nice_name(callback))
             button.clicked.connect(callback)
             button.setToolTip(ui_tools.get_tool_tip(callback))
             button.setStyleSheet('QPushButton {color: %s}' % (color))

@@ -30,6 +30,9 @@ class ConstraintSwitchModel(object):
 
 
 class ConstraintSwitchUi(QtWidgets.QGroupBox):
+    '''
+        Constraint Switch
+    '''
     @staticmethod
     def get_nice_name_parts(text):
         return [n.capitalize() for n in text.split('_')]

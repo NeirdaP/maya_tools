@@ -26,6 +26,9 @@ class RivetsUiModel(object):
 
 
 class RivetsUi(QtWidgets.QWidget):
+    '''
+        Rivets
+    '''
     @staticmethod
     def _get_icon(icon_name):
         icon_path = ui_tools.get_generic_icon(icon_name)
@@ -50,7 +53,7 @@ class RivetsUi(QtWidgets.QWidget):
         self.ref_item_position_line = QtWidgets.QLineEdit()
         self.ref_item_position_line.setToolTip(tooltip)
 
-        name = ui_tools.get_name_from_callback(callback)
+        name = ui_tools.get_nice_name(callback)
         load_ref_item_button = QtWidgets.QPushButton(name)
         load_ref_item_button.clicked.connect(callback)
         load_ref_item_button.setToolTip(tooltip)
@@ -63,7 +66,7 @@ class RivetsUi(QtWidgets.QWidget):
         # Add Cancel Null
         cancel_null_layout = QtWidgets.QHBoxLayout()
         callback = self._add_cancel_null
-        name = ui_tools.get_name_from_callback(callback)
+        name = ui_tools.get_nice_name(callback)
         self.cancel_null_check_box = QtWidgets.QCheckBox(name)
         self.cancel_null_check_box.setChecked(self.model.cancel_null)
         self.cancel_null_check_box.setToolTip(ui_tools.get_tool_tip(callback))
@@ -86,7 +89,7 @@ class RivetsUi(QtWidgets.QWidget):
         buttons = []
         for column, (callback, icon_name) in enumerate(settings):
             icon = self._get_icon(icon_name)
-            name = ui_tools.get_name_from_callback(callback)
+            name = ui_tools.get_nice_name(callback)
             button = QtWidgets.QPushButton(icon, name)
             button.clicked.connect(callback)
             button.setToolTip(ui_tools.get_tool_tip(callback))
@@ -98,6 +101,7 @@ class RivetsUi(QtWidgets.QWidget):
         layout.addLayout(check_box_layout)
         # layout.addLayout(cancel_null_layout)
         layout.addLayout(buttons_layout)
+        layout.addStretch()
         self.setLayout(layout)
         # ----------------------------------------------------------------------
 

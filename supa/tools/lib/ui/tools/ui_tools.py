@@ -76,7 +76,7 @@ def get_icon(shape):
 
 
 
-def get_name_from_callback(callback):
+def get_nice_name(callback):
     return ' '.join([n.capitalize() for n in callback.__name__.split('_')])
 
 

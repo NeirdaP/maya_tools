@@ -38,6 +38,9 @@ class GenerateFromLoopsModel(object):
 
 
 class CreateFromLoopsUi(QtWidgets.QWidget):
+    '''
+        Create From Loops
+    '''
     def __init__(self, model, parent=None):
 
         super(CreateFromLoopsUi, self).__init__(parent=parent)
@@ -125,7 +128,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             check_box = QtWidgets.QCheckBox()
             check_box.setChecked(model_var)
             check_box.stateChanged.connect(callback)
-            label = QtWidgets.QLabel(ui_tools.get_name_from_callback(callback))
+            label = QtWidgets.QLabel(ui_tools.get_nice_name(callback))
             sub_layout.addWidget(check_box)
             sub_layout.addWidget(label)
             sub_layout.addStretch()
@@ -133,7 +136,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
 
         # Create Placed Items button ------------------------------------------
         callback = self._generate_items_from_loops
-        name = ui_tools.get_name_from_callback(callback)
+        name = ui_tools.get_nice_name(callback)
         tooltip = ui_tools.get_tool_tip(callback)
         self.generate_items_from_loops_button = QtWidgets.QPushButton(name)
         self.generate_items_from_loops_button.clicked.connect(callback)
