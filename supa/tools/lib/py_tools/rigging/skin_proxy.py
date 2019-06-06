@@ -13,12 +13,12 @@ SPACE = ' ' * 4
 
 def create_proxy_curve_item(item, base_shape, main_axis, name):
     logger = logging.getLogger('create_proxy_curve_item')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     matrix = maya.cmds.xform(item, q=True, ws=True, matrix=True)
     radius = maya.cmds.getAttr('{}.radius'.format(item))
     curve_item = create.create_preset_curve(
-        shape_preset_name=base_shape,
+        shape_preset=base_shape,
         shape_direction=main_axis,
         scale=[radius * .5] * 3,
         name=name,
@@ -53,7 +53,7 @@ def create_skin_proxy(
     maya.cmds.undoInfo(openChunk=True)
     try:
         logger = logging.getLogger('create_skin_proxy')
-        logger.setLevel(logging.DEBUG)
+        logger.setLevel(logging.INFO)
 
         skin_proxy = ''
         parents = []
@@ -91,7 +91,7 @@ def create_skin_proxy(
             sign = 1
             name = '_'.join((proxy_build_name, 'crv'))
 
-            # Pre Inter -----------------------------------------------------------
+            # Pre Inter -------------------------------------------------------
             if pre_inter:
                 sign = -1
                 pre_name = '_'.join((proxy_build_name, 'crv'))
@@ -107,21 +107,22 @@ def create_skin_proxy(
                     curve_item, objectSpace=True,
                     relative=True)
 
-            # Main Crv ------------------------------------------------------------
+            # Main Crv --------------------------------------------------------
             curve_item = create_proxy_curve_item(
                 item, base_shape, main_axis, name)
             logger.debug(
                 '{}Main Crv curve_item: {}'.format(SPACE * 3, curve_item))
             curve_items.append(curve_item)
 
-            # Post Inter-----------------------------------------------------------
+            # Post Inter-------------------------------------------------------
             if post_inter:
                 sign = 1
                 post_name = '{}_crv'.format(proxy_build_name)
                 curve_item = create_proxy_curve_item(
                     item, base_shape, main_axis, post_name)
                 logger.debug(
-                    '{}Post inter curve_item: {}'.format(SPACE * 3, curve_item))
+                    '{}Post inter curve_item: {}'.format(
+                        SPACE * 3, curve_item))
                 curve_items.append(curve_item)
                 maya.cmds.move(
                     main_axis[0] * post_inter * sign,
