@@ -1,7 +1,10 @@
 import os
 import logging
 
-ICON_EXT = 'png'
+RASTER_EXTS = ('png', 'bmp', 'tif', 'gif', 'jpg')
+VECTOR_EXTS = ('svg', 'eps', 'pdf', 'ai', 'dxf')
+DEFAULT_EXT = RASTER_EXTS[0]
+
 MAYA_ICONS = {
     'objectSet': 'out_objectSet',
     'nurbsCurve': 'out_nurbsCurve',
@@ -37,11 +40,11 @@ def get_root_path():
     return icons_path
 
 
-def check_icon_path(folder, file_name, silent=False):
+def check_icon_path(folder, file_name, ext=DEFAULT_EXT, silent=False):
     logger = logging.getLogger('check_icon_path')
     logger.setLevel(logging.INFO)
     icon_path = os.path.join(
-        get_root_path(), folder, '.'.join([file_name, ICON_EXT]))
+        get_root_path(), folder, '.'.join([file_name, ext]))
     logger.debug('icon_path: {}'.format(icon_path))
     if all([not os.path.isfile(icon_path), not silent]):
         logger.warning('Icon does not exist at path:'.format(icon_path))
@@ -59,7 +62,7 @@ def get_shape_icon(icon_name, silent=False):
 
 
 def get_generic_icon(icon_name, silent=False):
-    return check_icon_path('generic', icon_name, silent=silent)
+    return check_icon_path('generic', icon_name, ext='svg', silent=silent)
 
 
 def get_icon_path(icon_name):

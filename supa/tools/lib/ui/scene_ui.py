@@ -1,70 +1,97 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.ui.templates import dockable_ui
+from .templates import dockable_ui, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs
-from .bank import qt_tools as qtl
-from supa.tools.lib.py_tools.rigging import clean_scene
+from supa.tools.lib.py_tools.maya import shapes, scene
 
+reload(sw)
 reload(dockable_ui)
 reload(dialogs)
-reload(qtl)
-reload(clean_scene)
+reload(shapes)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
 
-class SceneUiModel():
-    def __init__(self):
-        logger = logging.getLogger('SceneUiModel')
-        logger.setLevel(logging.INFO)
-        logger.debug('__init__')
-
-
 class SceneUi(dockable_ui.DockableUi):
-    # Make this unique enough if using it to clear previous instance!
     ui_name = 'scene_ui'
 
-    def __init__(self, model_instance, parent=None):
-        logger = logging.getLogger('SceneUi')
-        logger.setLevel(logging.INFO)
-        logger.debug('__init__')
-
-        self.model = model_instance
-
-        # Delete any previous instances that is detected.
-        # (Do this before parenting self to main window!)
-        self.delete_instances()
-
+    def __init__(self, parent=None):
         super(SceneUi, self).__init__(parent=parent)
 
-        # Qt Layout Content
         layout = QtWidgets.QVBoxLayout()
-        self.setLayout(layout)
 
-        settings_layout = QtWidgets.QHBoxLayout()
-        layout.addLayout(settings_layout)
+        h_layout = QtWidgets.QHBoxLayout()
 
-        # Clean Scene Button --------------------------------------------------
-        clean_scene_button = QtWidgets.QPushButton('Clean Scene')
-        clean_scene_button.setPalette(
-            qtl.CustomPalette(qtl.Color().yellow).get())
-        clean_scene_button.clicked.connect(self._clean_scene_button_clicked)
-        layout.addWidget(clean_scene_button)
+        clean_scene_button = sw.ExpandingButton(
+            self._clean_scene, sw.SmartIcon('clean_scene'))
+        clean_scene_button.setText('')
+        clean_scene_button.setSizePolicy(
+            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        clean_scene_button.setMinimumWidth(100)
+
+        # Side Buttons --------------------------------------------------------
+        buttons_layout = QtWidgets.QVBoxLayout()
+        self.callbacks = (
+            self._delete_unused_nodes,
+            self._remove_unkown_plugins,
+            self._delete_ghost_shapes,
+        )
+        icons_dict = {
+            self._delete_unused_nodes: 'unused',
+            self._remove_unkown_plugins: 'unknown_doc',
+            self._delete_ghost_shapes: 'ghost',
+        }
+        for callback in self.callbacks:
+            icon_name = icons_dict.get(callback)
+            button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
+            buttons_layout.addWidget(button)
         # ---------------------------------------------------------------------
 
+        h_layout.addWidget(clean_scene_button)
+        h_layout.addLayout(buttons_layout)
+
+        layout.addLayout(h_layout)
+
+        self.setLayout(layout)
+        ########################################################################
+
     # Private methods #########################################################
-    def _confirm_scene_cleaning(self):
-        self.confirm_dialog = dialogs.ConfirmDialog(
-            "Current Scene will be Cleaned from unused nodes and plugins.\n"
-            "Do you want to continue?")
-        confirm_export = self.confirm_dialog.exec_()
-        if not confirm_export:
-            LOGGER.warning('Import cancelled.')
+    @staticmethod
+    def _confirm_and_run(message, callbacks):
+        confirm_dialog = dialogs.ConfirmDialog(
+            'Current scene will be cleaned from:\n- {}\nDo you want to continue?'
+            .format(message))
+        if not confirm_dialog.exec_():
+            LOGGER.info('cleaning cancelled.')
             return False
+        for callback in callbacks:
+            callback()
         return True
 
-    # QPushButton.clicked callbacks -------------------------------------------
-    def _clean_scene_button_clicked(self):
-        if self._confirm_scene_cleaning():
-            clean_scene.clean_scene()
+    def _clean_scene(self):
+        '''This will run a complete cleanup of the current scene'''
+        message = '\n- '.join([
+            self._delete_unused_nodes.__doc__,
+            self._remove_unkown_plugins.__doc__,
+            self._delete_ghost_shapes.__doc__,
+        ])
+        print message
+        self._confirm_and_run(message, self.callbacks)
+
+    def _delete_unused_nodes(self):
+        '''unused nodes'''
+        self._confirm_and_run(
+            self._delete_unused_nodes.__doc__, [scene.delete_unused_nodes()])
+
+    def _remove_unkown_plugins(self):
+        '''unkown plugins'''
+        message = ()
+        self._confirm_and_run(
+            self._remove_unkown_plugins.__doc__, [scene.wipe_plugins()])
+
+    def _delete_ghost_shapes(self):
+        '''ghost shapes'''
+        self._confirm_and_run(
+            self._delete_ghost_shapes.__doc__,
+            [shapes.get_items_ghost_shapes()])

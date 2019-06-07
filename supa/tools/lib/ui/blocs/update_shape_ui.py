@@ -1,16 +1,16 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection, shapes
-from supa.tools.lib.py_tools.rigging import update_item_shape, script_curve
+from supa.tools.lib.py_tools.rigging import update_item_shape
 from supa.tools.lib.py_tools.rigging import curve_tools
-from supa.tools.lib.ui.tools import icons
+from supa.tools.lib.ui.tools import icons, utils
 
 reload(selection)
 reload(shapes)
 reload(update_item_shape)
-reload(script_curve)
 reload(curve_tools)
 reload(icons)
+reload(utils)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
