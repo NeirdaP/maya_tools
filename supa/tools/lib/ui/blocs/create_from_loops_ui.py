@@ -1,10 +1,12 @@
 import logging
 from qtpy import QtGui, QtWidgets
+from supa.tools.lib.ui.templates import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.ui.tools import icons, utils
 from supa.tools.lib.py_tools.maya import selection, name, display
 from supa.tools.lib.py_tools.rigging import create_placed_item, rig_tools
 
+reload(sw)
 reload(dialogs)
 reload(icons)
 reload(utils)
@@ -23,9 +25,9 @@ SPACE = ' ' * 4
 class GenerateFromLoopsModel(object):
     def __init__(self):
         super(GenerateFromLoopsModel, self).__init__()
-        self.centers_selection_seq = []
+        self.loops_selection_seq = []
         self.ups_selection_seq = []
-        self.reselect_center_idx = 0
+        self.reselect_loop_idx = 0
         self.reselect_up_idx = 0
 
         self.parent_items = 2
@@ -47,73 +49,72 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         super(CreateFromLoopsUi, self).__init__(parent=parent)
         self.model = model
 
+        logger = logging.getLogger('CreateFromLoopsUi')
+        logger.setLevel(logging.DEBUG)
+
         layout = QtWidgets.QVBoxLayout()
         grid_layout = QtWidgets.QGridLayout()
         layout_settings = (
             (
-                'Loop', {
-                    'add': self._add_center_selection,
-                    'select': self._reselect_center_selection,
-                    'reselect_idx': self.model.reselect_center_idx,
-                    'remove': self._remove_last_center_selection,
-                    'reset': self._reset_center_selection,
-                    'seq': self.model.centers_selection_seq
+                'Loop',
+                {
+                    'buttons':
+                    (
+                        self._add_loop_selection,
+                        self._reselect_loop_selection,
+                        self._remove_last_loop_selection,
+                        self._reset_loop_selection
+                    ),
+                    'lines':
+                    (
+                        self.model.loops_selection_seq,
+                        self.model.reselect_loop_idx
+                    )
                 }
             ),
             (
-                'Up', {
-                    'add': self._add_up_selection,
-                    'select': self._reselect_up_selection,
-                    'reselect_idx': self.model.reselect_up_idx,
-                    'remove': self._remove_last_up_selection,
-                    'reset': self._reset_up_selection,
-                    'seq': self.model.ups_selection_seq
+                'Up',
+                {
+                    'buttons':
+                    (
+                        self._add_up_selection,
+                        self._reselect_up_selection,
+                        self._remove_last_up_selection,
+                        self._reset_up_selection
+                    ),
+                    'lines':
+                    (
+                        self.model.ups_selection_seq,
+                        self.model.reselect_up_idx
+                    )
                 }
             )
         )
         line_edits = []
-        reselect_lines = []
-        for i, (label, settings) in enumerate(layout_settings):
-            add_button = QtWidgets.QPushButton('Add {}'.format(label))
-            add_button.clicked.connect(settings.get('add'))
-            add_button.setToolTip(
-                'Add a new selection group which center will be the {} of '
-                'the created items'.format(label))
+        for row, (label_str, settings) in enumerate(layout_settings):
+            label = QtWidgets.QLabel(label_str)
 
-            line_edit = QtWidgets.QLineEdit()
-            line_edit.setEnabled(False)
-            seq_variable = settings.get('seq')
-            line_edit.setText(str(len(seq_variable)))
+            columns = (0, 2, 4, 5)
+            for callback, column in zip(settings.get('buttons'), columns):
+                key = callback.__name__.split('_')[1]
+                icon = sw.SmartIcon(key)
+                button = sw.SmartButton(callback, icon, label=False)
+                grid_layout.addWidget(button, row, column)
 
-            reselect_button = QtWidgets.QPushButton('Reselect')
-            reselect_button.clicked.connect(settings.get('select'))
-            reselect_button.setToolTip(
-                'Reselect each selection group from the stored selections.')
+            for variable, column in zip(settings.get('lines'), (1, 3)):
+                line_edit = QtWidgets.QLineEdit()
+                line_edit.setEnabled(False)
+                grid_layout.addWidget(line_edit, row, column)
+                line_edits.append(line_edit)
 
-            reselect_line = QtWidgets.QLineEdit()
-            reselect_line.setEnabled(False)
-            reselect_idx_variable = settings.get('reselect_idx')
-            reselect_line.setText(str(reselect_idx_variable))
+        logger.debug(
+            'line_edits: {}'.format(
+                ['{}- {}'.format(SPACE, _) for _ in line_edits]))
 
-            remove_button = QtWidgets.QPushButton('Remove Last')
-            remove_button.clicked.connect(settings.get('remove'))
-            remove_button.setToolTip(
-                'Remove last selection group from the stored selections.')
-
-            reset_button = QtWidgets.QPushButton('Reset')
-            reset_button.clicked.connect(settings.get('reset'))
-            reset_button.setToolTip('Reset all previously made selections.')
-
-            grid_layout.addWidget(add_button, i, 0)
-            grid_layout.addWidget(line_edit, i, 1)
-            grid_layout.addWidget(reselect_button, i, 2)
-            grid_layout.addWidget(reselect_line, i, 3)
-            grid_layout.addWidget(remove_button, i, 4)
-            grid_layout.addWidget(reset_button, i, 5)
-            line_edits.append(line_edit)
-            reselect_lines.append(reselect_line)
-        self.centers_selection_line, self.ups_selection_line = line_edits
-        self.reselect_center_line, self.reselect_up_line = reselect_lines
+        self.loops_selection_line = line_edits[0]
+        self.reselect_loop_line = line_edits[1]
+        self.ups_selection_line = line_edits[2]
+        self.reselect_up_line = line_edits[3]
 
         # Option check boxes
         options_layout = QtWidgets.QHBoxLayout()
@@ -136,12 +137,9 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             options_layout.addLayout(sub_layout)
 
         # Create Placed Items button ------------------------------------------
-        callback = self._generate_items_from_loops
-        name = utils.get_nice_name(callback)
-        tooltip = utils.get_tool_tip(callback)
-        self.generate_items_from_loops_button = QtWidgets.QPushButton(name)
-        self.generate_items_from_loops_button.clicked.connect(callback)
-        self.generate_items_from_loops_button.setToolTip(tooltip)
+        callback = self._create_from_loops
+        self.generate_items_from_loops_button = sw.SmartButton(
+            callback, smart_icon=True)
         # ---------------------------------------------------------------------
 
         layout.addLayout(grid_layout)
@@ -154,8 +152,14 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self._initialize()
 
     def _initialize(self):
-        self.model.reselect_center_idx = 0
+        self.model.reselect_loop_idx = 0
         self.model.reselect_up_idx = 0
+
+        self._update_loops()
+        self._update_reselect_loop_line()
+
+        self._update_ups()
+        self._update_reselect_up_line()
 
     # QCheckBoox stateChanged callbacks
     def _orient_items(self, state):
@@ -183,48 +187,74 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 self.model.show_local_axis))
 
     # Center Selection
-    def _add_center_selection(self):
+    def _update_loops(self):
+        logger = logging.getLogger('_update_loops')
+        logger.setLevel(logging.DEBUG)
+
+        logger.debug(
+            'self.loops_selection_line: {}'.format(self.loops_selection_line))
+        self.loops_selection_line.setText(
+            str(len(self.model.loops_selection_seq)))
+
+    def _add_loop_selection(self):
+        '''
+            Add a new selection group which center will be the center of the
+            created items
+        '''
         selected_items = selection.get_selected_items()
-        self.model.centers_selection_seq.append(selected_items)
-        self.centers_selection_line.setText(
-            str(len(self.model.centers_selection_seq)))
+        self.model.loops_selection_seq.append(selected_items)
+        self._update_loops()
 
-    def _update_reselect_center_line(self):
-        self.reselect_center_line.setText(
-            str(self.model.reselect_center_idx + 1))
+    def _update_reselect_loop_line(self):
+        self.reselect_loop_line.setText(
+            str(self.model.reselect_loop_idx + 1))
 
-    def _reselect_center_selection(self):
-        i = self.model.reselect_center_idx
-        selection.select_items(self.model.centers_selection_seq[i])
-        self._update_reselect_center_line()
-        if i < len(self.model.centers_selection_seq) - 1:
-            self.model.reselect_center_idx += 1
+    def _reselect_loop_selection(self):
+        '''Reselect each loop selection group from the stored selections'''
+        i = self.model.reselect_loop_idx
+        selection.select_items(self.model.loops_selection_seq[i])
+        self._update_reselect_loop_line()
+        if i < len(self.model.loops_selection_seq) - 1:
+            self.model.reselect_loop_idx += 1
         else:
-            self.model.reselect_center_idx = 0
+            self.model.reselect_loop_idx = 0
 
-    def _remove_last_center_selection(self):
+    def _remove_last_loop_selection(self):
+        '''Remove last selection group from the stored selections'''
         selected_items = selection.get_selected_items()
         print selected_items
-        del self.model.centers_selection_seq[-1]
-        self.centers_selection_line.setText(
-            str(len(self.model.centers_selection_seq)))
+        del self.model.loops_selection_seq[-1]
+        self._update_loops()
 
-    def _reset_center_selection(self):
-        self.model.centers_selection_seq = []
-        self.centers_selection_line.setText(
-            str(len(self.model.centers_selection_seq)))
+    def _reset_loop_selection(self):
+        '''Reset all previously made selections'''
+        self.model.loops_selection_seq = []
+        self._update_loops()
 
     # Up Selection
+    def _update_ups(self):
+        logger = logging.getLogger('_update_ups')
+        logger.setLevel(logging.DEBUG)
+
+        logger.debug(
+            'self.ups_selection_line: {}'.format(self.ups_selection_line))
+        self.ups_selection_line.setText(str(len(self.model.ups_selection_seq)))
+
     def _add_up_selection(self):
+        '''
+            Add a new selection group which center will be the up of the
+            created items
+        '''
         selected_items = selection.get_selected_items()
         print selected_items
         self.model.ups_selection_seq.append(selected_items)
-        self.ups_selection_line.setText(str(len(self.model.ups_selection_seq)))
+        self._update_ups()
 
     def _update_reselect_up_line(self):
         self.reselect_up_line.setText(str(self.model.reselect_up_idx + 1))
 
     def _reselect_up_selection(self):
+        '''Reselect each up selection group from the stored selections'''
         i = self.model.reselect_up_idx
         selection.select_items(self.model.ups_selection_seq[i])
         self._update_reselect_up_line()
@@ -234,14 +264,16 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             self.model.reselect_up_idx = 0
 
     def _remove_last_up_selection(self):
+        ''''Remove last selection group from the stored selections'''
         selected_items = selection.get_selected_items()
         print selected_items
         del self.model.ups_selection_seq[-1]
-        self.ups_selection_line.setText(str(len(self.model.ups_selection_seq)))
+        self._update_ups()
 
     def _reset_up_selection(self):
+        '''Reset all previously made selections'''
         self.model.ups_selection_seq = []
-        self.ups_selection_line.setText(str(len(self.model.ups_selection_seq)))
+        self._update_ups()
 
     def get_pre_filled_base_name(self):
         base_name = ''
@@ -280,42 +312,42 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         if my_instance.exec_():
             return my_instance.textValue()
 
-    def _generate_items_from_loops(self):
+    def _create_from_loops(self):
         '''
-            Create multiple items at the center of each provided selection
+            Create multiple items at the loop of each provided selection
         '''
         if not self._check_inputs():
             return False
 
-        logger = logging.getLogger('_generate_items_from_loops')
+        logger = logging.getLogger('_create_from_loops')
         logger.setLevel(logging.INFO)
 
         base_name = self._query_base_name()
         logger.debug('base_name: {}'.format(base_name))
 
         if base_name:
-            centers = self.model.centers_selection_seq
+            loops = self.model.loops_selection_seq
             ups = self.model.ups_selection_seq
-            if len(centers) != len(ups):
+            if len(loops) != len(ups):
                 logger.warning('More Centers than Ups provided.')
-            max_amount = len(centers)
-            if len(ups) > len(centers):
+            max_amount = len(loops)
+            if len(ups) > len(loops):
                 max_amount = len(ups)
 
             for i in range(max_amount):
-                if i in range(len(centers)):
-                    center = centers[i]
+                if i in range(len(loops)):
+                    loop = loops[i]
                 up = ''
                 if ups:
                     if i in range(len(ups)):
                         up = ups[i]
-                logger.debug('Center: {} || Up: {}'.format(center, up))
+                logger.debug('Center: {} || Up: {}'.format(loop, up))
 
             placed_items = create_placed_item.create_placed_items(
-                items=self.model.centers_selection_seq,
+                items=self.model.loops_selection_seq,
                 transform_type=self.model.transform_type,
                 shape_type=self.model.shape_type,
-                shape_preset_name=self.model.shape_preset,
+                shape_preset=self.model.shape_preset,
                 ups=self.model.ups_selection_seq,
                 orient=self.model.orient,
                 auto_parent=self.model.parent_items,

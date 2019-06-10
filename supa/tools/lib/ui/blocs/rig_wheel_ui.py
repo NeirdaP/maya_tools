@@ -1,9 +1,11 @@
 import logging
 from qtpy import QtGui, QtWidgets
+from supa.tools.lib.ui.templates import smart_widgets as sw
 from supa.tools.lib.ui.tools import icons, utils
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rig_wheel
 
+reload(sw)
 reload(icons)
 reload(utils)
 reload(selection)
@@ -96,10 +98,7 @@ class RigWheelUi(QtWidgets.QWidget):
 
         # Button
         callback = self._rig_wheel
-        name_parts = callback.__name__.split('_')
-        nice_name = ' '.join([n.capitalize() for n in name_parts])
-        button = QtWidgets.QPushButton(nice_name)
-        button.setToolTip(utils.get_tool_tip(callback))
+        button = sw.ExpandingButton(callback, sw.SmartIcon('wheel'))
         button.clicked.connect(callback)
         # ---------------------------------------------------------------------
 

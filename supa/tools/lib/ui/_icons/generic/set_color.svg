@@ -20,37 +20,7 @@
    inkscape:export-xdpi="96"
    inkscape:export-ydpi="96">
   <defs
-     id="defs4542">
-    <meshgradient
-       inkscape:collect="always"
-       id="meshgradient5136"
-       gradientUnits="userSpaceOnUse"
-       x="-5.5511151e-17"
-       y="263.11734">
-      <meshrow
-         id="meshrow5138">
-        <meshpatch
-           id="meshpatch5140">
-          <stop
-             path="c 11.3206,0  22.6411,0  33.9617,0"
-             style="stop-color:#f20707;stop-opacity:1"
-             id="stop5142" />
-          <stop
-             path="c 0,11.2942  0,22.5884  0,33.8827"
-             style="stop-color:#0002ff;stop-opacity:1"
-             id="stop5144" />
-          <stop
-             path="c -11.3206,0  -22.6411,0  -33.9617,0"
-             style="stop-color:#17f21f;stop-opacity:1"
-             id="stop5146" />
-          <stop
-             path="c 0,-11.2942  0,-22.5884  0,-33.8827"
-             style="stop-color:#ffff00;stop-opacity:1"
-             id="stop5148" />
-        </meshpatch>
-      </meshrow>
-    </meshgradient>
-  </defs>
+     id="defs4542" />
   <sodipodi:namedview
      id="base"
      pagecolor="#ffffff"
@@ -59,8 +29,8 @@
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
      inkscape:zoom="3.959798"
-     inkscape:cx="22.624335"
-     inkscape:cy="35.071451"
+     inkscape:cx="-18.413112"
+     inkscape:cy="45.172976"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      showgrid="false"
@@ -81,7 +51,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -91,12 +61,30 @@
      id="layer1"
      transform="translate(0,-263.13332)">
     <rect
-       style="opacity:1;fill:url(#meshgradient5136);fill-opacity:1;stroke:none;stroke-width:0.81623232;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       style="opacity:1;fill:#00ff01;fill-opacity:1;stroke:none;stroke-width:0.81623232;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect4550"
        width="33.961708"
        height="33.88266"
        x="-5.5511151e-17"
        y="263.11734"
        ry="4.5787373" />
+    <rect
+       ry="4.1453271"
+       y="264.72095"
+       x="1.8708867"
+       height="30.675426"
+       width="30.219934"
+       id="rect1389"
+       style="opacity:1;fill:#fbff00;fill-opacity:1;stroke:none;stroke-width:0.73260915;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+    <path
+       style="opacity:1;fill:#fb0000;fill-opacity:1;stroke:none;stroke-width:2.76891637;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       d="M 22.738281,6 C 14.058554,6 7.0703125,12.988241 7.0703125,21.667969 v 84.603511 c 0,8.67973 6.9882415,15.66797 15.6679685,15.66797 H 43.166016 V 6 Z"
+       transform="matrix(0.26458334,0,0,0.26458334,0,263.13332)"
+       id="path1400" />
+    <path
+       style="opacity:1;fill:#0000ff;fill-opacity:1;stroke:none;stroke-width:2.76891637;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       d="m 84.833984,6 v 115.93945 h 20.787106 c 8.67973,0 15.66797,-6.98824 15.66797,-15.66797 V 21.667969 C 121.28906,12.988241 114.30082,6 105.62109,6 Z"
+       transform="matrix(0.26458334,0,0,0.26458334,0,263.13332)"
+       id="rect1391" />
   </g>
 </svg>

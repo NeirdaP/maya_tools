@@ -10,6 +10,12 @@ class SmartIcon(QtGui.QIcon):
         logger = logging.getLogger('SmartIcon')
         logger.setLevel(logging.DEBUG)
 
+        if not icon_name:
+            raise RuntimeError(
+                'Cannot create a SmartIcon without any icon_name.')
+        if icon_name[0] == '_':
+            icon_name = icon_name[1:]
+
         icon_path = icons.get_icon_path(icon_name)
         logger.debug('icon_path: {}'.format(icon_path))
 
@@ -29,9 +35,15 @@ class SmartIcon(QtGui.QIcon):
 
 
 class SmartButton(QtWidgets.QPushButton):
-    def __init__(self, callback, icon=None, parent=None):
+    def __init__(
+            self,
+            callback,
+            icon=None,
+            label=True,
+            smart_icon=False,
+            parent=None):
         logger = logging.getLogger('SmartButton')
-        logger.setLevel(logging.DEBUG)
+        logger.setLevel(logging.INFO)
 
         logger.debug('icon: {}'.format(icon))
 
@@ -41,9 +53,15 @@ class SmartButton(QtWidgets.QPushButton):
         tool_tip = utils.get_tool_tip(callback)
         logger.debug('tool_tip: {}'.format(tool_tip))
 
+        if smart_icon:
+            icon = SmartIcon(callback.__name__)
+
         if isinstance(icon, QtGui.QIcon):
-            super(SmartButton, self).__init__(
-                text=nice_name, icon=icon, parent=parent)
+            if label:
+                super(SmartButton, self).__init__(
+                    text=nice_name, icon=icon, parent=parent)
+            else:
+                super(SmartButton, self).__init__(icon=icon, parent=parent)
         else:
             super(SmartButton, self).__init__(text=nice_name, parent=parent)
         logger.debug('self: {}'.format(self))

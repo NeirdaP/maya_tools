@@ -22,7 +22,7 @@ def create_item_at_center(
         up=(),
         transform_type='transform',
         shape_type='locator',
-        shape_preset_name=lib.TRANSFORM_TYPES[0],
+        shape_preset=lib.TRANSFORM_TYPES[0],
         name='centered_item#'):
     logger = logging.getLogger('create_item_at_center')
     logger.setLevel(logging.DEBUG)
@@ -38,7 +38,7 @@ def create_item_at_center(
     new_node = create.create_item(
         transform_type=transform_type,
         shape_type=shape_type,
-        shape_preset=shapes_lib_manager.get_shape_dicts(shape_preset_name),
+        shape_preset=shape_preset,
         matrix=matrix,
         name=name)
     logger.debug('new_node: {}'.format(new_node))
@@ -65,7 +65,7 @@ def create_placed_item(
         items,
         transform_type='transform',
         shape_type='locator',
-        shape_preset_name=lib.TRANSFORM_TYPES[0],
+        shape_preset=lib.TRANSFORM_TYPES[0],
         aim=[],
         up=[],
         local_axis=True,
@@ -100,7 +100,7 @@ def create_placed_item(
         center=center,
         transform_type=transform_type,
         shape_type=shape_type,
-        shape_preset_name=shape_preset_name,
+        shape_preset=shape_preset,
         aim=aim,
         up=up,
         name=name)
@@ -128,7 +128,7 @@ def create_placed_items(
         items,
         transform_type='transform',
         shape_type='locator',
-        shape_preset_name=lib.TRANSFORM_TYPES[0],
+        shape_preset=lib.TRANSFORM_TYPES[0],
         ups=[],
         orient=2,
         auto_parent=2,
@@ -191,7 +191,7 @@ def create_placed_items(
                                 items=up_components,
                                 transform_type=transform_type,
                                 shape_type=shape_type,
-                                shape_preset=shapes_lib_manager.get_shape_dicts(shape_preset_name),
+                                shape_preset=shape_preset,
                                 up=[],
                                 local_axis=True,
                                 name='tmp_up_{}_loc'.format(n),
@@ -209,7 +209,7 @@ def create_placed_items(
                     items=item,
                     transform_type=transform_type,
                     shape_type=shape_type,
-                    shape_preset_name=shape_preset_name,
+                    shape_preset=shape_preset,
                     up=up,
                     local_axis=local_axis,
                     name='{}_{}'.format(name, i + 1),

@@ -58,7 +58,7 @@ def get_maya_icon(icon_name, silent=False):
 
 
 def get_shape_icon(icon_name, silent=False):
-    return check_icon_path('icon_name', icon_name, silent=silent)
+    return check_icon_path('shape', icon_name, silent=silent)
 
 
 def get_generic_icon(icon_name, silent=False):

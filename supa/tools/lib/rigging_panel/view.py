@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtWidgets, QtGui, QtCore
-from supa.tools.lib.ui.templates import dockable_ui
+from supa.tools.lib.ui.templates import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ui.tools import icons, utils
 from supa.tools.lib.ui.bank import type_combo_box, axis_combo_box
 from supa.tools.lib.ui.blocs import create_from_loops_ui, rivets_ui
@@ -9,6 +9,7 @@ from supa.tools.lib.ui.blocs import snap_items_ui
 from supa.tools.lib.ui import skinning_widget
 
 reload(dockable_ui)
+reload(sw)
 reload(icons)
 reload(utils)
 reload(type_combo_box)
@@ -130,18 +131,13 @@ class View(dockable_ui.DockableUi):
         # Buttons --------------------------------------------------------------
         buttons_layout = QtWidgets.QGridLayout()
         settings = (
-            (self._create_items, 10),
-            (self.controller.set_color, 0),
-            (self.controller.resize, 0),
+            (self.create_item, 10, True),
+            (self.controller.set_color, 0, False),
+            (self.controller.resize, 0, False),
         )
-        for column, (callback, stretch_value) in enumerate(settings):
-            name = utils.get_nice_name(callback)
-            icon = self.get_new_icon(callback.__name__)
-            if not icon:
-                button = QtWidgets.QPushButton(name)
-            else:
-                button = QtWidgets.QPushButton(icon, '')
-            button.setToolTip(utils.get_tool_tip(callback))
+        for column, (callback, stretch_value, label) in enumerate(settings):
+            button = sw.SmartButton(
+                callback, sw.SmartIcon(callback.__name__), label=label)
             button.clicked.connect(callback)
             buttons_layout.addWidget(button, 0, column)
             buttons_layout.setColumnStretch(column, stretch_value)
@@ -242,7 +238,7 @@ class View(dockable_ui.DockableUi):
         logger.debug('Resizing to 10, 10...')
         self.resize(10, 10)
 
-    def _create_items(self):
+    def create_item(self):
         transform_type = self.transform_type_combo_box.get()
         shape_type = self.shape_type_combo_box.get()
         shape_preset = self.shape_preset_combo_box.get()
