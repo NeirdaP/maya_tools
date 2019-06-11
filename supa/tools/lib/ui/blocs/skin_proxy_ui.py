@@ -63,7 +63,7 @@ class SkinProxyUi(QtWidgets.QGroupBox):
 
         # Create Skin Proxy Button --------------------------------------------
         #
-        create_skin_proxy_button = sw.SmartButton(
+        create_skin_proxy_button = sw.ExpandingButton(
             self._create_skin_proxy,  sw.SmartIcon('skin_proxy'))
         # ----------------------------------------------------------------------
 

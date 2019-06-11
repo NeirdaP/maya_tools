@@ -92,7 +92,7 @@ class OptionnalAxisComboBox(AbstractAxisComboBox):
 
 class ShapeDirectionComboBox(AxisComboBox):
     '''
-        Shape Direction
+        Direction
     '''
     def __init__(self, parent=None):
         super(ShapeDirectionComboBox, self).__init__(parent=parent)

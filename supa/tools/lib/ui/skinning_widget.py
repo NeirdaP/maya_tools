@@ -62,8 +62,8 @@ class SkinningWidget(QtWidgets.QWidget):
         copy_skin_vertices_layout = QtWidgets.QVBoxLayout()
 
         # Buttons ----------------------------------------------------
-        copy_skin_btn = sw.SmartButton(
-            self._copy_skin,  sw.SmartIcon('copy_skin'))
+        copy_skin_btn = sw.ExpandingButton(
+            self._copy_skin,  sw.SmartIcon('copy'))
         copy_skin_btn.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         source_item_btn = sw.SmartButton(
@@ -71,7 +71,7 @@ class SkinningWidget(QtWidgets.QWidget):
         dest_item_btn = sw.SmartButton(
             self._dest_item,  sw.SmartIcon('dest_item'))
         copy_skin_vertices_btn = sw.SmartButton(
-            self._copy_skin_vertices,  sw.SmartIcon('copy_skin_vertices'))
+            self._copy_skin_vertices,  sw.SmartIcon('copy_vertices'))
 
         # Source Item layout --------------------------------------------------
         load_source_item_layout = QtWidgets.QHBoxLayout()

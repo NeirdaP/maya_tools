@@ -3,7 +3,6 @@ import maya.cmds
 from supa.tools.lib.py_tools.maya import lib, scene, shapes, name as maya_name
 from supa.tools.lib.py_tools.maya import xforms, joints
 from . import create, shapes_lib_manager
-# from supa.tools.lib.py_tools import supa_math
 reload(lib)
 reload(scene)
 reload(shapes)
@@ -11,7 +10,6 @@ reload(maya_name)
 reload(xforms)
 reload(joints)
 reload(shapes_lib_manager)
-# reload(supa_math)
 
 SPACE = ' ' * 4
 
@@ -26,8 +24,6 @@ def create_item_at_center(
         name='centered_item#'):
     logger = logging.getLogger('create_item_at_center')
     logger.setLevel(logging.DEBUG)
-
-    # new_node = maya.cmds.createNode(item_type, n='{}Shape'.format(name))
 
     matrix = xforms.get_lookat_matrix(
         center,
@@ -151,7 +147,8 @@ def create_placed_items(
         default_base_name = 'placed_item#'
         if items:
             for i, item in enumerate(items):
-                constraint_config = {'aimVector': aimVector, 'upVector': upVector}
+                constraint_config = {
+                    'aimVector': aimVector, 'upVector': upVector}
 
                 center_components = shapes.get_atomic_components(item)
                 logger.debug(
@@ -220,14 +217,6 @@ def create_placed_items(
                 else:
                     radius = min_size
                 if i:
-
-                    # radius1 = supa_math.get_distance_between_positions(
-                    #     center, center_positions[-1]) * 0.5
-                    # radius2 = sys.float_info.max
-                    # if i > 1:
-                    #     radius2 = supa_math.get_distance_between_positions(
-                    #         center, center_positions[-2]) * 0.5
-                    # radii.append(min(radius1, radius2))
                     radii.append(radius)
 
                     if orient > 0:
@@ -237,7 +226,8 @@ def create_placed_items(
                         logger.debug(
                             'placed_items[-1] ({}):'.format(placed_items[-1]))
                         logger.debug(
-                            'constraint_config ({}):'.format(constraint_config))
+                            'constraint_config ({}):'.format(
+                                constraint_config))
                         constraint = maya.cmds.aimConstraint(
                             placed_item, placed_items[-1], **constraint_config)
                         maya.cmds.delete(constraint)
@@ -275,7 +265,8 @@ def create_placed_items(
                     renamed_placed_items.append(renamed_placed_item)
             else:
                 renamed_placed_items = list(placed_items)
-            logger.debug('renamed_placed_items: {}'.format(renamed_placed_items))
+            logger.debug(
+                'renamed_placed_items: {}'.format(renamed_placed_items))
 
             if auto_mirror:
                 logger.debug('{}auto_mirror is ON.'.format(SPACE))
@@ -301,12 +292,14 @@ def create_placed_items(
                     logger.debug('{}- {}'.format(SPACE * 3, item))
 
                 # Mirror items_to_mirror
-                logger.debug('{}Mirroring items_to_mirror...'.format(SPACE * 2))
+                logger.debug(
+                    '{}Mirroring items_to_mirror...'.format(SPACE * 2))
                 for item in items_to_mirror:
                     renamed_placed_items.extend(
                         joints.mirror_joint(items_to_mirror))
 
-            logger.debug('renamed_placed_items: {}'.format(renamed_placed_items))
+            logger.debug(
+                'renamed_placed_items: {}'.format(renamed_placed_items))
     finally:
         maya.cmds.undoInfo(closeChunk=True)
     return renamed_placed_items

@@ -196,6 +196,11 @@ class View(dockable_ui.DockableUi):
             self.model.shape_preset_index)
         self.shape_direction_combo_box.setCurrentIndex(
             self.model.shape_direction_index)
+        self._update_hideable_widgets()
+
+    def _update_hideable_widgets(self):
+        for widget in self.hideable_widgets:
+            widget.setEnabled(self.shape_type_combo_box.get() == 'nurbsCurve')
 
     def transform_type_activated(self, index):
         logger = logging.getLogger('transform_type_activated')
