@@ -11,9 +11,16 @@ def register(package_name, folder):
         return
 
     content = [(os.path.splitext(child)[0], os.path.join(folder, child)) for child in os.listdir(folder)]
-    content = [(resource_name, path) for resource_name, path in content if os.path.isfile(path)]
+    result = []
+    for resource_name, path in content:
+        if os.path.isfile(path):
+            lowered = path.lower()
+            for ext in ['.png', '.jpg', '.jpeg', '.gif', '.tiff']:
+                if lowered.endswith(ext):
+                    result.append((resource_name, path))
+                    break
     package = resources.get(package_name, dict())
-    package.update(dict(content))
+    package.update(dict(result))
     resources[package_name] = package
 
 

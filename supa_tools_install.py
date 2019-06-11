@@ -298,9 +298,13 @@ class ToolsList(ScrollArea):
 
     def load_tool_items(self):
         for tool in self.tools:
-            # Tool Thumbnail
-            tool_btn = ToolItem(self, tool)
-            self.flowLayout.addWidget(tool_btn)
+            try:
+                tool_btn = ToolItem(self, tool)
+            except Exception:
+                import traceback
+                traceback.print_exc()
+            else:
+                self.flowLayout.addWidget(tool_btn)
 
     def rebuild_menu(self):
         self.context_menu.clear()
@@ -397,6 +401,13 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
                         tools.RunUserMELTool(toolbox, os.path.join(root, element))
                     elif element.endswith('.py'):
                         tools.RunUserPythonTool(toolbox, os.path.join(root, element))
+        message_tool = tools.MessageTool(toolbox)
+        message_tool.message = "<h3>User Scripts</h3>" \
+                               "<p>You can add your own scripts into <bold>%r</bold> and use them here.</p>" \
+                                "<p>You can define a custom icon for each script by adding an " \
+                                "image file with the same name than the script</p>" % user_path
+        message_tool.tool_title = "Help"
+        message_tool.tool_icon = "help"
         return toolbox
 
     def project_toolbox(self):
@@ -416,6 +427,13 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
                         tools.RunUserMELTool(toolbox, os.path.join(root, element))
                     elif element.endswith('.py'):
                         tools.RunUserPythonTool(toolbox, os.path.join(root, element))
+        message_tool = tools.MessageTool(toolbox)
+        message_tool.message = "<h3>Project Scripts</h3>" \
+                                "<p>You can add scripts specific to the project into <bold>%r</bold> and use them here.</p>" \
+                                "<p>You can define a custom icon for each script by adding an " \
+                                "image file with the same name than the script</p>" % project_path
+        message_tool.tool_title = "Help"
+        message_tool.tool_icon = "help"
         return toolbox
 
     def _build(self):
@@ -510,22 +528,27 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
 
     settings = QtCore.QSettings()
     showRepr = settings.value("supa_tools/showRepr", '')
-    tool_view.show(dockable=True, area='left', floating=False, width=300)
+
+    tool_view.show(dockable=True, area='left', floating=False, width=200)
 
     if int(cmds.about(version=True)) > 2015:
         workspace_control = tool_view.objectName() + "WorkspaceControl"
-        workspaces = cmds.lsUI(type='workspaceControl')
+        cmds.workspaceControl(
+            workspace_control, e=True,
+            wp="free", width=200, hp="free", height=200,
+        )
 
+        workspaces = cmds.lsUI(type='workspaceControl')
         sibling_workspace = ''
         for workspace in workspaces:
-            if 'toolbox' in workspace.lower():
+            if 'main' in workspace.lower():
                 sibling_workspace = workspace
                 break
         if sibling_workspace:
-            cmds.workspaceControl(
-                workspace_control, e=True, wp="preferred", width=250,
-                dockToPanel=[sibling_workspace, "left", True]
-            )
+            if sibling_workspace:
+                cmds.workspaceControl(workspace_control, e=True,
+                                      dockToControl=[sibling_workspace, 'left'],
+                                      restore=True)
     if showRepr and 'left' not in showRepr:
         exec 'tool_view.' + showRepr in globals(), locals()
 
