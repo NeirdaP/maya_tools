@@ -1,17 +1,15 @@
 import logging
-from qtpy import QtGui, QtWidgets
-from supa.tools.lib.ui.tools import ui_tools
-from supa.tools.lib.ui.bank import axis_combo_box
-from supa.tools.lib.py_tools.rigging import skin_proxy, script_curve
-from supa.tools.lib.py_tools.rigging import shapes_lib_manager
-from supa.tools.lib.py_tools.maya import joints, selection, name as maya_name
+from qtpy import QtCore, QtGui, QtWidgets
+from ..tools import utils
+from ..templates import smart_widgets as sw
+from ..bank import axis_combo_box
+from supa.tools.lib.py_tools.rigging import skin_proxy
+from supa.tools.lib.py_tools.maya import selection, name as maya_name
 
-reload(ui_tools)
+reload(utils)
+reload(sw)
 reload(axis_combo_box)
 reload(skin_proxy)
-reload(script_curve)
-reload(shapes_lib_manager)
-reload(joints)
 reload(selection)
 reload(maya_name)
 
@@ -35,70 +33,58 @@ class SkinProxyUi(QtWidgets.QGroupBox):
         # Skin Proxy ----------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
 
-        inter_layout = QtWidgets.QHBoxLayout()
+        options_layout = QtWidgets.QGridLayout()
 
         validator = QtGui.QDoubleValidator()
+        settings = (
+            (self._pre_inter, self.model.pre_inter),
+            (self._post_inter, self.model.post_inter),
+        )
+        for column, (callback, model_var) in enumerate(settings):
+            label_text = utils.get_nice_name(callback)
+            label = QtWidgets.QLabel(label_text)
+            label.setAlignment(QtCore.Qt.AlignCenter)
 
-        # Pre inter checkBox
-        pre_layout = QtWidgets.QHBoxLayout()
+            line_edit = QtWidgets.QLineEdit()
+            line_edit.setText(str(model_var))
+            line_edit.textChanged.connect(callback)
+            line_edit.setValidator(validator)
 
-        pre_label = QtWidgets.QLabel('Pre-Inter')
+            options_layout.addWidget(label, 0, column)
+            options_layout.addWidget(line_edit, 1, column)
 
-        pre_line = QtWidgets.QLineEdit()
-        pre_line.setText(str(self.model.pre_inter))
-        pre_line.textChanged.connect(self._update_pre_inter)
-        pre_line.setValidator(validator)
-
-        pre_layout.addWidget(pre_line)
-        pre_layout.addWidget(pre_label)
-        pre_layout.addStretch()
-
-        # Post inter checkBox
-        post_layout = QtWidgets.QHBoxLayout()
-
-        post_label = QtWidgets.QLabel('Post-Inter')
-
-        post_line = QtWidgets.QLineEdit()
-        post_line.setText(str(self.model.post_inter))
-        post_line.textChanged.connect(self._update_post_inter)
-        post_line.setValidator(validator)
-
-        post_layout.addWidget(post_line)
-        post_layout.addWidget(post_label)
-        post_layout.addStretch()
-
-        inter_layout.addLayout(pre_layout)
-        inter_layout.addLayout(post_layout)
-
-        # Create Skin Proxy Button
-        create_skin_proxy_button = QtWidgets.QPushButton('Create Skin Proxy')
-        icon_path = ui_tools.get_generic_icon('skin_proxy_icon')
-        icon = QtGui.QIcon(QtGui.QPixmap(icon_path))
-        create_skin_proxy_button.setIcon(icon)
-        create_skin_proxy_button.clicked.connect(
-            self.create_skin_proxy_button_pushed)
-
+        # Axis Combo Box ------------------------------------------------------
+        # ----------------------------------------------------------------------
+        chain_axis_label = QtWidgets.QLabel('Chain Axis')
+        chain_axis_label.setAlignment(QtCore.Qt.AlignCenter)
         self.axis_combo_box = axis_combo_box.OptionnalAxisComboBox()
+        options_layout.addWidget(chain_axis_label, 0, 2)
+        options_layout.addWidget(self.axis_combo_box, 1, 2)
 
-        layout.addLayout(inter_layout)
-        layout.addWidget(self.axis_combo_box)
+        # Create Skin Proxy Button --------------------------------------------
+        #
+        create_skin_proxy_button = sw.SmartButton(
+            self._create_skin_proxy,  sw.SmartIcon('skin_proxy'))
+        # ----------------------------------------------------------------------
+
+        layout.addLayout(options_layout)
         layout.addWidget(create_skin_proxy_button)
 
         self.setLayout(layout)
 
-    def _update_pre_inter(self, text):
-        logger = logging.getLogger('_update_pre_inter')
+    def _pre_inter(self, text):
+        logger = logging.getLogger('_pre_inter')
         logger.setLevel(logging.DEBUG)
         self.model.pre_inter = float(text)
         logger.debug('self.model.pre_inter: {}'.format(self.model.pre_inter))
 
-    def _update_post_inter(self, text):
-        logger = logging.getLogger('_update_post_inter')
+    def _post_inter(self, text):
+        logger = logging.getLogger('_post_inter')
         logger.setLevel(logging.DEBUG)
         self.model.post_inter = float(text)
         logger.debug('self.model.post_inter: {}'.format(self.model.post_inter))
 
-    def create_skin_proxy_button_pushed(self):
+    def _create_skin_proxy(self):
         '''
         Create a skin proxy from the selected joints
         '''

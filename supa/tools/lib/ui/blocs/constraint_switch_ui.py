@@ -1,12 +1,15 @@
 import logging
 from qtpy import QtWidgets
+from supa.tools.lib.ui.templates import smart_widgets as sw
+from supa.tools.lib.ui.tools import icons, utils
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import constraint_switch
-from supa.tools.lib.ui.tools import ui_tools
 
+reload(sw)
+reload(icons)
+reload(utils)
 reload(selection)
 reload(constraint_switch)
-reload(ui_tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -30,6 +33,9 @@ class ConstraintSwitchModel(object):
 
 
 class ConstraintSwitchUi(QtWidgets.QGroupBox):
+    '''
+        Constraint Switch
+    '''
     @staticmethod
     def get_nice_name_parts(text):
         return [n.capitalize() for n in text.split('_')]
@@ -88,12 +94,12 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             label = QtWidgets.QLabel(
                 callback.__name__.split('_')[-1].capitalize())
 
-            label.setToolTip(ui_tools.get_tool_tip(callback))
+            label.setToolTip(utils.get_tool_tip(callback))
 
             check_box = QtWidgets.QCheckBox()
             check_box.setChecked(model_variable)
             check_box.stateChanged.connect(callback)
-            check_box.setToolTip(ui_tools.get_tool_tip(callback))
+            check_box.setToolTip(utils.get_tool_tip(callback))
 
             constraint_type_layout.addWidget(check_box)
             constraint_type_layout.addWidget(label)
@@ -115,15 +121,14 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             nice_name = ' '.join(
                 self.get_nice_name_parts(callback.__name__)[2:])
             label = QtWidgets.QLabel(nice_name)
-            label.setToolTip(ui_tools.get_tool_tip(callback))
+            label.setToolTip(utils.get_tool_tip(callback))
 
             line = QtWidgets.QLineEdit(self._get_line_text(model_variable))
-            line.setToolTip(ui_tools.get_tool_tip(callback))
-            # line.setMaximumWidth(200)
+            line.setToolTip(utils.get_tool_tip(callback))
 
             button = QtWidgets.QPushButton('<<')
             button.clicked.connect(callback)
-            button.setToolTip(ui_tools.get_tool_tip(callback))
+            button.setToolTip(utils.get_tool_tip(callback))
 
             grid_layout.addWidget(label, row, 0)
             grid_layout.addWidget(line, row, 1)
@@ -177,11 +182,9 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
 
         # Add Constraint Switch Button
         callback = self._add_constraint_switch
+        add_constraint_switch_button = sw.ExpandingButton(
+            callback, sw.SmartIcon('switch'))
         nice_name = ' '.join(self.get_nice_name_parts(callback.__name__))
-        add_constraint_switch_button = QtWidgets.QPushButton(nice_name)
-        add_constraint_switch_button.clicked.connect(callback)
-        add_constraint_switch_button.setToolTip(
-            ui_tools.get_tool_tip(callback))
 
         horizontal_layout = QtWidgets.QHBoxLayout()
         horizontal_layout.addLayout(grid_layout)

@@ -127,6 +127,8 @@ def get_shapes_lib():
 
 
 def get_shape_dicts(shape_name):
+    if not shape_name:
+        raise NameError('shape_name cannot be empty.')
     input_type = type(shape_name)
     valid_types = (str, unicode)
     if input_type not in valid_types:

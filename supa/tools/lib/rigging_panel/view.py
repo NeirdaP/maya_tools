@@ -1,16 +1,25 @@
 import logging
 from qtpy import QtWidgets, QtGui, QtCore
-from supa.tools.lib.ui.templates import dockable_ui
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.templates import dockable_ui, smart_widgets as sw
+from supa.tools.lib.ui.tools import icons, utils
 from supa.tools.lib.ui.bank import type_combo_box, axis_combo_box
 from supa.tools.lib.ui.blocs import create_from_loops_ui, rivets_ui
+from supa.tools.lib.ui.blocs import rig_wheel_ui, constraint_switch_ui
+from supa.tools.lib.ui.blocs import snap_items_ui
+from supa.tools.lib.ui import skinning_widget
 
 reload(dockable_ui)
-reload(ui_tools)
+reload(sw)
+reload(icons)
+reload(utils)
 reload(type_combo_box)
 reload(axis_combo_box)
 reload(create_from_loops_ui)
 reload(rivets_ui)
+reload(rig_wheel_ui)
+reload(constraint_switch_ui)
+reload(snap_items_ui)
+reload(skinning_widget)
 
 SPACE = ' ' * 4
 LOGGER = logging.getLogger(':')
@@ -25,7 +34,7 @@ class View(dockable_ui.DockableUi):
         logger = logging.getLogger('get_new_icon')
         logger.setLevel(logging.INFO)
         logger.debug('looking for icon {}...'.format(icon_name))
-        icon_path = ui_tools.get_generic_icon(icon_name)
+        icon_path = icons.get_generic_icon(icon_name)
         logger.debug('{}icon_path: {}'.format(SPACE, icon_path))
         if not icon_path:
             return None
@@ -37,26 +46,35 @@ class View(dockable_ui.DockableUi):
     def __init__(self, controller, model, parent=None):
         super(View, self).__init__(parent=parent)
 
-        self.model = model
         self.controller = controller
 
-
-
+        # Update Model --------------------------------------------------------
+        self.model = model
         extra_models = (
             create_from_loops_ui.GenerateFromLoopsModel(),
             rivets_ui.RivetsUiModel(),
+            rig_wheel_ui.RigWheelModel(),
+            constraint_switch_ui.ConstraintSwitchModel(),
+            snap_items_ui.SnapItemsUiModel(),
+            skinning_widget.SkinningWidgetModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
+        # ----------------------------------------------------------------------
 
-        # gears_icon_path = ui_tools.get_generic_icon('gears')
-        # pixmap = QtGui.QPixmap(gears_icon_path)
-        # icon = QtGui.QIcon(pixmap)
+        # Qt ##################################################################
 
         self.setWindowIcon(self.get_new_icon('gears'))
 
         layout = QtWidgets.QVBoxLayout()
 
+        tab = QtWidgets.QTabWidget()
+
+        create_widget = QtWidgets.QWidget()
+
+        create_layout = QtWidgets.QVBoxLayout()
+
+        # Combo Boxes ---------------------------------------------------------
         combo_boxes_layout = QtWidgets.QHBoxLayout()
         self.hideable_widgets = []
         hideable_class = (
@@ -89,7 +107,7 @@ class View(dockable_ui.DockableUi):
 
             combo_box = combo_box_class()
             combo_box.activated.connect(callback)
-            combo_box.setToolTip(ui_tools.get_tool_tip(callback))
+            combo_box.setToolTip(utils.get_tool_tip(callback))
 
             if combo_box_class in hideable_class:
                 self.hideable_widgets.append(label)
@@ -108,84 +126,61 @@ class View(dockable_ui.DockableUi):
         self.shape_direction_combo_box = combo_boxes[3]
 
         combo_boxes_layout.addStretch()
+        # ----------------------------------------------------------------------
 
-        # Buttons
+        # Buttons --------------------------------------------------------------
         buttons_layout = QtWidgets.QGridLayout()
         settings = (
-            (self._create_items, 10),
-            (self.controller.set_color, 0),
-            (self.controller.resize, 0),
+            (self.create_item, 10, True),
+            (self.controller.set_color, 0, False),
+            (self.controller.resize, 0, False),
         )
-        for column, (callback, stretch_value) in enumerate(settings):
-            name = ui_tools.get_name_from_callback(callback)
-            icon = self.get_new_icon(callback.__name__)
-            if not icon:
-                button = QtWidgets.QPushButton(name)
-            else:
-                button = QtWidgets.QPushButton(icon, '')
-            button.setToolTip(ui_tools.get_tool_tip(callback))
+        for column, (callback, stretch_value, label) in enumerate(settings):
+            button = sw.SmartButton(
+                callback, sw.SmartIcon(callback.__name__), label=label)
             button.clicked.connect(callback)
             buttons_layout.addWidget(button, 0, column)
             buttons_layout.setColumnStretch(column, stretch_value)
+        # ----------------------------------------------------------------------
 
-        # Features
-        features_group_box = QtWidgets.QGroupBox('Features')
-        features_group_box.setCheckable(True)
-        features_group_box.toggled.connect(self._features_group_box_toggled)
-        features_group_box.setChecked(self.model.features_state)
+        # Features ------------------------------------------------------------
+        create_tab = QtWidgets.QTabWidget()
+        features = (
+            create_from_loops_ui.CreateFromLoopsUi,
+            rivets_ui.RivetsUi,
+            rig_wheel_ui.RigWheelUi,
+            constraint_switch_ui.ConstraintSwitchUi,
+            snap_items_ui.SnapItemsUi,
+        )
+        for feature in features:
+            widget = feature(self.model)
+            label = utils.get_tool_tip(feature)
+            create_tab.addTab(widget, label)
+        # ----------------------------------------------------------------------
 
-        features_layout = QtWidgets.QVBoxLayout()
+        create_layout.addLayout(combo_boxes_layout)
+        create_layout.addLayout(buttons_layout)
+        create_layout.addWidget(create_tab)
+        create_layout.addStretch(100)
 
-        self.features_visibility_widget = QtWidgets.QWidget()
+        create_widget.setLayout(create_layout)
 
-        features_visibility_layout = QtWidgets.QVBoxLayout()
+        tab.addTab(create_widget, 'Create')
+        ########################################################################
 
-        self.features_combo_box = QtWidgets.QComboBox()
-        features_visibility_layout.addWidget(self.features_combo_box)
+        # Skin Tab #############################################################
+        skin_widget = skinning_widget.SkinningWidget(model=self.model)
+        tab.addTab(skin_widget, 'Skin')
+        ########################################################################
 
-        self.feature_widgets = []
-        self.features = {
-            'Create from Loops': create_from_loops_ui.CreateFromLoopsUi,
-            'Rivet': rivets_ui.RivetsUi,
-        }
-        for label, _class in self.features.iteritems():
-            self.features_combo_box.addItem(label)
-            widget = _class(self.model)
-            features_visibility_layout.addWidget(widget)
-            self.feature_widgets.append(widget)
-
-        self.features_combo_box.setCurrentIndex(
-            self.model.features_combo_box_index)
-        self.features_combo_box.activated.connect(self.feature_activated)
-
-        self.features_visibility_widget.setLayout(features_visibility_layout)
-
-        features_layout.addWidget(self.features_visibility_widget)
-
-        features_group_box.setLayout(features_layout)
-
-        layout.addLayout(combo_boxes_layout)
-        layout.addLayout(buttons_layout)
-        layout.addWidget(features_group_box)
-
+        layout.addWidget(tab)
         layout.addStretch(100)
 
         self.setLayout(layout)
+        ########################################################################
 
         self._initialize()
         LOGGER.info('Rigging Panel Succesfully Loaded.')
-
-    def _features_group_box_toggled(self, state):
-        self.features_state = state
-        self._update_features_visibility()
-
-    def _update_features_visibility(self):
-        self.features_visibility_widget.setVisible(self.features_state)
-        self.resize(10, 10)
-
-    def _update_hideable_widgets(self):
-        for widget in self.hideable_widgets:
-            widget.setEnabled(self.shape_type_combo_box.get() == 'nurbsCurve')
 
     def _initialize(self):
         logger = logging.getLogger('_initialize')
@@ -201,9 +196,6 @@ class View(dockable_ui.DockableUi):
             self.model.shape_preset_index)
         self.shape_direction_combo_box.setCurrentIndex(
             self.model.shape_direction_index)
-        self._update_hideable_widgets()
-        self.feature_activated(self.features_combo_box.currentIndex())
-        self._update_features_visibility()
 
     def transform_type_activated(self, index):
         logger = logging.getLogger('transform_type_activated')
@@ -246,7 +238,7 @@ class View(dockable_ui.DockableUi):
         logger.debug('Resizing to 10, 10...')
         self.resize(10, 10)
 
-    def _create_items(self):
+    def create_item(self):
         transform_type = self.transform_type_combo_box.get()
         shape_type = self.shape_type_combo_box.get()
         shape_preset = self.shape_preset_combo_box.get()

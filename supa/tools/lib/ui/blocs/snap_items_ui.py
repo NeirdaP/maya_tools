@@ -1,13 +1,15 @@
 import logging
 from qtpy import QtWidgets
+from ..tools import icons, utils
+from ..templates import smart_widgets as sw
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import snap_items
-from supa.tools.lib.ui.tools import ui_tools
 
+reload(icons)
+reload(utils)
+reload(sw)
 reload(selection)
 reload(snap_items)
-reload(ui_tools)
-
 
 SPACE = ' ' * 4
 
@@ -17,16 +19,19 @@ class SnapItemsUiModel(object):
         self.snap_targets = []
 
 
-class SnapItemsUi(QtWidgets.QGroupBox):
+class SnapItemsUi(QtWidgets.QWidget):
+    '''
+        Snap Items
+    '''
     def __init__(self, model=None, parent=None):
-
-        super(SnapItemsUi, self).__init__(
-            title='Snap Items Ui', parent=parent)
+        super(SnapItemsUi, self).__init__(parent=parent)
 
         self.model = model
 
         # Qt ------------------------------------------------------------------
-        layout = QtWidgets.QHBoxLayout()
+        layout = QtWidgets.QVBoxLayout()
+
+        h_layout = QtWidgets.QHBoxLayout()
 
         self.target_line = QtWidgets.QLineEdit()
         self.target_line.setEnabled(False)
@@ -35,23 +40,29 @@ class SnapItemsUi(QtWidgets.QGroupBox):
         nice_name = ' '.join([n.capitalize() for n in name_parts])
         target_button = QtWidgets.QPushButton('{} >>'.format(nice_name))
         target_button.clicked.connect(callback)
-        target_button.setToolTip(ui_tools.get_tool_tip(callback))
+        target_button.setToolTip(utils.get_tool_tip(callback))
         target_button.setStyleSheet('QPushButton {color: cyan;}')
 
-        layout.addWidget(target_button)
-        layout.addWidget(self.target_line)
+        h_layout.addWidget(target_button)
+        h_layout.addWidget(self.target_line)
 
         # layout.addLayout(target_layout)
         # Dispaly Functions ---------------------------------------------------
-        callback = self._snap_items
-        name_parts = callback.__name__.split('_')
-        nice_name = ' '.join([n.capitalize() for n in name_parts])
-        self.snap_items_button = QtWidgets.QPushButton(nice_name)
-        # button.setStyleSheet('QPushButton {color: %s;}' % (btn_color))
-        self.snap_items_button.clicked.connect(callback)
-        layout.addWidget(self.snap_items_button)
+        # callback = self._snap_items
+        # name_parts = callback.__name__.split('_')
+        # nice_name = ' '.join([n.capitalize() for n in name_parts])
+        # self.snap_items_button = QtWidgets.QPushButton(nice_name)
+        # # button.setStyleSheet('QPushButton {color: %s;}' % (btn_color))
+        # self.snap_items_button.clicked.connect(callback)
+
+        self.snap_items_button = sw.SmartButton(
+            self._snap_items, sw.SmartIcon('snap_items'))
+        h_layout.addWidget(self.snap_items_button)
         # ---------------------------------------------------------------------
+
+        layout.addLayout(h_layout)
         layout.addStretch()
+
         self.setLayout(layout)
 
         self._update_target_line()

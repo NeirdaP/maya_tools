@@ -250,7 +250,7 @@ def create_items(
     return transforms
 
 def create_preset_curve(
-        shape_preset_name=rig_lib.DEFAULT_CONTROLLER,
+        shape_preset=rig_lib.DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_direction=DEFAULT_DIRECTION,
         scale=(1,)*3,
@@ -259,10 +259,22 @@ def create_preset_curve(
     '''
         Create a controller using create_item function
     '''
+    logger = logging.getLogger('create_preset_curve')
+    logger.setLevel(logging.INFO)
+
+    # Log inputs ##############################################################
+    logger.debug('-' * 80)
+    logger.debug('shape_preset: {}'.format(shape_preset))
+    logger.debug('transform_type: {}'.format(transform_type))
+    logger.info('shape_direction: {}'.format(shape_direction))
+    logger.debug('scale: {}'.format(scale))
+    logger.debug('name: {}'.format(name))
+    logger.debug('-' * 80)
+    ############################################################################
     preset_curve = create_item(
         transform_type=transform_type,
         shape_type='nurbsCurve',
-        shape_preset=shapes_lib_manager.get_shape_dicts(shape_preset_name),
+        shape_preset=shape_preset,
         shape_direction=shape_direction,
         scale=scale,
         ref_transform=None,

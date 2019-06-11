@@ -1,14 +1,14 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ui.templates import extendable_model, dockable_ui
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 from supa.tools.lib.ui.blocs import tangent_ui, time_offset_ui
 from supa.tools.lib.py_tools.maya import animation, create_items, selection
 from supa.tools.lib.py_tools.rigging import rig_tools
 
 reload(extendable_model)
 reload(dockable_ui)
-reload(ui_tools)
+reload(icons)
 reload(animation)
 reload(create_items)
 reload(selection)
@@ -66,7 +66,7 @@ class AnimationUi(dockable_ui.DockableUi):
                 nice_parts = [
                     p.capitalize() for p in name_parts]
                 nice_name = ' '.join(nice_parts)
-                icon_path = ui_tools.get_generic_icon(
+                icon_path = icons.get_generic_icon(
                     '_'.join(name_parts[-2:])[:-1])
                 pixmap = QtGui.QPixmap(icon_path)
                 icon = QtGui.QIcon(pixmap)

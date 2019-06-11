@@ -442,9 +442,7 @@ class Ui(dockable_ui.DockableUi):
         else:
             message = ('No item given to fill combo_box with.')
             logger.warning(message)
-            # raise RuntimeError(message)
 
-        # qt_tools.fill_combo_box(combo_box, combo_box_items)
         for combo_box_item in combo_box_items:
             combo_box.addItem(combo_box_item)
 

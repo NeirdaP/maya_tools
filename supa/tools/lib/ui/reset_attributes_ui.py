@@ -2,11 +2,11 @@ import os
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from supa.tools.lib.ui.templates import dockable_ui
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 from supa.tools.lib.py_tools.maya import attributes, scene
 
 reload(dockable_ui)
-reload(ui_tools)
+reload(icons)
 reload(attributes)
 reload(scene)
 
@@ -70,9 +70,9 @@ class ResetAttributesUi(dockable_ui.DockableUi):
         self.scale_check_box.stateChanged.connect(self.set_scale_state)
 
         settings = (
-            (self.reset_attributes, ui_tools.get_generic_icon('reset_icon')),
-            (self.query_reset_data, ui_tools.get_generic_icon('query_icon')),
-            (self.store_reset_data, ui_tools.get_generic_icon('store_icon')))
+            (self.reset_attributes, icons.get_generic_icon('reset_icon')),
+            (self.query_reset_data, icons.get_generic_icon('query_icon')),
+            (self.store_reset_data, icons.get_generic_icon('store_icon')))
 
         i = 0
         for callback, icon_path in settings:

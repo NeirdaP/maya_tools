@@ -1,10 +1,10 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import lib, rig_tools
 
-reload(ui_tools)
+reload(icons)
 reload(selection)
 reload(display)
 reload(lib)
@@ -64,7 +64,7 @@ class RigSelectedUi(QtWidgets.QWidget):
 
         if message:
             logger.info(message)
-        icon_path = ui_tools.get_shape_icon(self.model.selected_shape)
+        icon_path = icons.get_shape_icon(self.model.selected_shape)
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
         buttons = (

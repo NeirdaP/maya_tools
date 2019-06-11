@@ -38,7 +38,6 @@ class ColorPicker(QtWidgets.QTableWidget):
         col = 0
         row = 0
         self.item_dict = {}
-
         for i, (color_name, rgb_code) in enumerate(colors):
             q_color = QtGui.QColor(
                 rgb_code[0] * 255,
@@ -71,8 +70,6 @@ class ColorPicker(QtWidgets.QTableWidget):
         for r in range(self.rowCount()):
             self.setRowHeight(r, ICON_HEIGHT)
 
-        # self.currentItemChanged.connect(self._table_current_item_changed)
-        # self.cellPressed.connect(self._table_current_item_changed)
         self.itemClicked.connect(self.set_item_color)
 
     def set_item_color(self, item):
@@ -92,21 +89,3 @@ class ColorPicker(QtWidgets.QTableWidget):
             LOGGER.info(
                 "Succesfully set '{}' color on {} selected items.".format(
                     self.color, len(selected_items)))
-
-    # def _cell_pressed(self, row, column):
-    #     logger = logging.getLogger('_cell_pressed')
-    #     logger.setLevel(logging.DEBUG)
-    #     logger.info('row: {}'.format(row))
-    #     logger.info('column: {}'.format(column))
-
-    # def _table_current_item_changed(self, item):
-    #     logger = logging.getLogger('_table_current_item_changed')
-    #     logger.setLevel(logging.INFO)
-    #     logger.debug('Current_item_changed: {}'.format(item))
-    #     for color_name, table_item in self.item_dict.iteritems():
-    #         if item is table_item:
-    #             self.color = color_name
-
-    #     logger.debug('self.color: {}'.format(self.color))
-
-    #     self.set_item_color()

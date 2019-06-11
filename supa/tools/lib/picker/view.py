@@ -2,12 +2,12 @@ from qtpy import QtWidgets, QtCore
 from supa.tools.lib.ui.templates import dockable_ui
 from supa.tools.lib.picker import picker_graph
 from supa.tools.lib.py_tools.qt import style
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 
 reload(dockable_ui)
 reload(picker_graph)
 reload(style)
-reload(ui_tools)
+reload(icons)
 
 
 class InputDialog(QtWidgets.QInputDialog):
@@ -64,7 +64,7 @@ class View(dockable_ui.DockableUi):
         callback = self.control_center.reset_name_pattern_button_clicked
         self.reset_name_pattern_button = QtWidgets.QPushButton('Name Pattern')
         self.reset_name_pattern_button.setToolTip(
-            ui_tools.get_tool_tip(callback))
+            utils.get_tool_tip(callback))
         self.reset_name_pattern_button.clicked.connect(callback)
 
         name_pattern_layout.addWidget(self.reset_name_pattern_button)
@@ -95,7 +95,7 @@ class View(dockable_ui.DockableUi):
         load_character_controllers_button = QtWidgets.QPushButton(
             'Load Character Controllers')
         load_character_controllers_button.setToolTip(
-            ui_tools.get_tool_tip(callback))
+            utils.get_tool_tip(callback))
         load_character_controllers_button.setStyleSheet(
             style.Style.get_style(
                 bg_color='green', text_color='dark grey', font='bold'))
@@ -160,7 +160,7 @@ class View(dockable_ui.DockableUi):
             button = QtWidgets.QPushButton(nice_name)
             button.clicked.connect(callback)
             if callback.__doc__:
-                button.setToolTip(ui_tools.get_tool_tip(callback))
+                button.setToolTip(utils.get_tool_tip(callback))
             view_menu_layout.addWidget(button)
         # ----------------------------------------------------------------------
 
@@ -176,7 +176,7 @@ class View(dockable_ui.DockableUi):
             button = QtWidgets.QPushButton(nice_name)
             button.clicked.connect(callback)
             if callback.__doc__:
-                button.setToolTip(ui_tools.get_tool_tip(callback))
+                button.setToolTip(utils.get_tool_tip(callback))
             buttons_menu_layout.addWidget(button)
         # ----------------------------------------------------------------------
 
@@ -197,7 +197,7 @@ class View(dockable_ui.DockableUi):
         # )
         # for callback in callbacks:
         #     button = QtWidgets.QPushButton(callback.__name__)
-        #     button.setToolTip(ui_tools.get_tool_tip(callback))
+        #     button.setToolTip(utils.get_tool_tip(callback))
         #     button.clicked.connect(callback)
         #     dev_layout.addWidget(button)
 

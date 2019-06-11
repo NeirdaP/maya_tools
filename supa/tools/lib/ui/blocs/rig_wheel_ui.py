@@ -1,12 +1,15 @@
 import logging
 from qtpy import QtGui, QtWidgets
+from supa.tools.lib.ui.templates import smart_widgets as sw
+from supa.tools.lib.ui.tools import icons, utils
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rig_wheel
-from supa.tools.lib.ui.tools import ui_tools
 
+reload(sw)
+reload(icons)
+reload(utils)
 reload(selection)
 reload(rig_wheel)
-reload(ui_tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -23,7 +26,9 @@ class RigWheelModel(object):
 
 
 class RigWheelUi(QtWidgets.QWidget):
-
+    '''
+        Rig Wheel
+    '''
     def __init__(self, model, parent=None):
         super(RigWheelUi, self).__init__(parent)
 
@@ -63,16 +68,16 @@ class RigWheelUi(QtWidgets.QWidget):
             nice_name = ' '.join([n.capitalize() for n in name_parts[2:]])
 
             label = QtWidgets.QLabel(nice_name)
-            label.setToolTip(ui_tools.get_tool_tip(callback))
+            label.setToolTip(utils.get_tool_tip(callback))
 
             line = QtWidgets.QLineEdit(str(model_variable))
             line.setEnabled(False)
             line.textChanged.connect(callback)
-            line.setToolTip(ui_tools.get_tool_tip(callback))
+            line.setToolTip(utils.get_tool_tip(callback))
 
             button = QtWidgets.QPushButton('<<')
             button.clicked.connect(callback)
-            button.setToolTip(ui_tools.get_tool_tip(callback))
+            button.setToolTip(utils.get_tool_tip(callback))
 
             grid_layout.addWidget(label, row, 0)
             grid_layout.addWidget(line, row, 1)
@@ -93,15 +98,14 @@ class RigWheelUi(QtWidgets.QWidget):
 
         # Button
         callback = self._rig_wheel
-        name_parts = callback.__name__.split('_')
-        nice_name = ' '.join([n.capitalize() for n in name_parts])
-        button = QtWidgets.QPushButton(nice_name)
-        button.setToolTip(ui_tools.get_tool_tip(callback))
+        button = sw.ExpandingButton(callback, sw.SmartIcon('wheel'))
         button.clicked.connect(callback)
         # ---------------------------------------------------------------------
 
         layout.addLayout(grid_layout)
         layout.addWidget(button)
+        layout.addStretch()
+
         self.setLayout(layout)
 
     # Input Settings

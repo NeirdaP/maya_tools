@@ -1,7 +1,9 @@
 import logging
 import maya.cmds
+from supa.tools.lib.py_tools.pipe import user_prefs
+reload(user_prefs)
 
-LOGGER = logging.getLogger('|')
+LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 SPACE = ' ' * 4
 
@@ -42,6 +44,30 @@ def supa_colors():
         ("mauve", (0.63, 0.19, 0.42)),
     ]
     return colors
+
+def sorted_colors():
+    import collections
+    import operator
+
+    my_dict = {
+        'a': 1,
+        'b': 2,
+        'c': 3,
+        'd': 10,
+        'e': 20,
+        'f': 0,
+        'g': 100,
+        'h': 3,
+    }
+
+    items_list = my_dict.items()
+    items_list.sort(reverse=True)
+    print items_list
+
+    sorted_x = sorted(my_dict.items(), key=operator.itemgetter(1))
+    print sorted_x
+    for color in supa_colors():
+        print color
 
 
 def get_color_index(queried_color):

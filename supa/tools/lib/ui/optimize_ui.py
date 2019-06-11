@@ -1,13 +1,14 @@
 import logging
 from qtpy import QtWidgets
 from supa.tools.lib.ui.templates import dockable_ui
-from supa.tools.lib.py_tools.qt import qt_tools as qtl
+from .bank import qt_tools as qtl
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import optimize
 
 reload(dockable_ui)
-reload(optimize)
+reload(qtl)
 reload(selection)
+reload(optimize)
 
 
 class OptimizeUiModel():

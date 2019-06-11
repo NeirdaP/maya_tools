@@ -2,10 +2,10 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rig_tools
-from supa.tools.lib.ui.tools import ui_tools
+from supa.tools.lib.ui.tools import icons
 
 reload(selection)
-reload(ui_tools)
+reload(icons)
 
 SPACE = ' ' * 4
 
@@ -22,10 +22,10 @@ class CreateNullsUi(QtWidgets.QGroupBox):
         settings = (
             (
                 self.create_nulls,
-                ui_tools.get_maya_icon('transform')),
+                icons.get_maya_icon('transform')),
             (
                 self.create_cancel_nulls,
-                ui_tools.get_generic_icon('cancel_transform'))
+                icons.get_generic_icon('cancel_transform'))
         )
         for callback, icon_path in settings:
             name_parts = callback.__name__.split('_')
