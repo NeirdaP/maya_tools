@@ -80,6 +80,29 @@ class UITool(Tool):
             cmds.deleteUI(self.WINDOW_NAME, window=True)
 
 
+class MessageTool(Tool):
+
+    def __init__(self, toolbox):
+        super(MessageTool, self).__init__(toolbox)
+        self.message = ''
+        self.tool_title = 'Message'
+        self.tool_icon = ''
+
+    def title(self):
+        return self.tool_title
+
+    def tooltip(self):
+        return "<h3>%s</h3>" % self.tool_title
+    
+    def icon(self):
+        return self.tool_icon if self.tool_icon else super(MessageTool, self).icon()
+
+    def run(self, session, environment, context_oid):
+        import maya.cmds as cmds
+        cmds.confirmDialog(title='Information', message=self.message, button=['Ok'], cancelButton='Ok',
+                           dismissString='Ok')
+
+
 class RunMELTool(Tool):
 
     def __init__(self, toolbox):
@@ -88,6 +111,9 @@ class RunMELTool(Tool):
 
     def get_mel_file(self):
         raise NotImplementedError()
+
+    def icon(self):
+        return 'mel'
 
     def get_mel_commands(self):
         if not self.mel_commands:
@@ -115,8 +141,19 @@ class RunUserMELTool(RunMELTool):
     def title(self):
         return os.path.splitext(os.path.basename(self.script))[0]
 
+    def tooltip(self):
+        return "<h3>%s</h3>" % self.title()
+
     def icon(self):
-        return os.path.splitext(os.path.basename(self.script))[0]
+        from supa.resources import get_file_path
+        icon = os.path.splitext(os.path.basename(self.script))[0]
+        try:
+            if os.path.exists(get_file_path('icons', icon)):
+                print icon
+                return icon
+        except ValueError:
+            pass
+        return super(RunUserMELTool, self).icon()
 
     def get_mel_file(self):
         return self.script
@@ -133,6 +170,9 @@ class RunPythonTool(Tool):
 
     def get_python_file(self):
         raise NotImplementedError()
+
+    def icon(self):
+        return 'python'
 
     def run(self, session, environment, context_oid):
         import sys
@@ -159,15 +199,25 @@ class RunUserPythonTool(RunPythonTool):
     def title(self):
         return os.path.splitext(os.path.basename(self.script))[0]
 
+    def tooltip(self):
+        return "<h3>%s</h3>" % self.title()
+
     def icon(self):
-        return os.path.splitext(os.path.basename(self.script))[0]
+        from supa.resources import get_file_path
+        icon = os.path.splitext(os.path.basename(self.script))[0]
+        try:
+            if os.path.exists(get_file_path('icons', icon)):
+                print icon
+                return icon
+        except ValueError:
+            pass
+        return super(RunUserPythonTool, self).icon()
 
     def get_python_file(self):
         return self.script
 
     def id(self):
         return self.script
-
 
 
 class Toolbox(object):
@@ -181,6 +231,9 @@ class Toolbox(object):
 
     def clear(self):
         self.tools.clear()
+
+    def __len__(self):
+        return self.tools.__len__()
 
 
 def create_toolbox(name):
