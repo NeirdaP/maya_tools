@@ -32,27 +32,28 @@
    guidetolerance="10"
    inkscape:pageopacity="0"
    inkscape:pageshadow="2"
-   inkscape:window-width="1680"
-   inkscape:window-height="987"
+   inkscape:window-width="1920"
+   inkscape:window-height="1017"
    id="namedview37"
    showgrid="false"
    inkscape:pagecheckerboard="true"
-   inkscape:zoom="0.80645838"
-   inkscape:cx="-323.59731"
-   inkscape:cy="240.90754"
-   inkscape:window-x="1912"
-   inkscape:window-y="12"
+   inkscape:zoom="0.40322919"
+   inkscape:cx="-402.40824"
+   inkscape:cy="-15.533922"
+   inkscape:window-x="-8"
+   inkscape:window-y="-8"
    inkscape:window-maximized="1"
    inkscape:current-layer="Capa_1" />
 <g
    id="g864"
-   style="fill:#2ad5da;fill-opacity:1">
+   style="fill:#646464;fill-opacity:1"
+   transform="translate(0,-87.197208)">
 	<path
    d="m 516.316,337.52 94.233,193.581 c 3.832,7.873 -0.196,14.314 -8.952,14.314 H 10.402 c -8.756,0 -12.785,-6.441 -8.952,-14.314 L 95.684,337.52 c 1.499,-3.079 5.528,-5.599 8.952,-5.599 h 80.801 c 2.49,0 5.853,1.559 7.483,3.442 5.482,6.335 11.066,12.524 16.634,18.65 5.288,5.815 10.604,11.706 15.878,17.735 h -95.891 c -3.425,0 -7.454,2.519 -8.952,5.599 L 58.163,505.589 h 495.67 L 491.412,377.347 c -1.498,-3.08 -5.527,-5.599 -8.953,-5.599 h -96.108 c 5.273,-6.029 10.591,-11.92 15.879,-17.735 5.585,-6.144 11.2,-12.321 16.695,-18.658 1.628,-1.878 4.984,-3.434 7.47,-3.434 h 80.971 c 3.423,0 7.451,2.518 8.95,5.599 z"
    id="path862"
    inkscape:connector-curvature="0"
    sodipodi:nodetypes="ccssccsscccsccccscccssc"
-   style="fill:#2ad5da;fill-opacity:1" />
+   style="fill:#646464;fill-opacity:1" />
 </g><g
    id="g872"
    transform="translate(594.28471,-802.33451)">
@@ -63,11 +64,11 @@
    sodipodi:nodetypes="sccccssssss"
    style="fill:#21ff8d;fill-opacity:1" />
 </g><g
-   style="fill:#ffd550;fill-opacity:1"
-   transform="translate(637.93291,-123.49277)"
+   style="fill:#e1e1e1;fill-opacity:1"
+   transform="translate(637.93291,-210.68998)"
    id="g868">
 	<path
-   style="fill:#ffd550;fill-opacity:1"
+   style="fill:#e1e1e1;fill-opacity:1"
    sodipodi:nodetypes="cccccccccccccccc"
    inkscape:connector-curvature="0"
    id="path866"
@@ -119,13 +120,13 @@
    id="g34">
 </g>
 <rect
-   style="opacity:1;fill:#ffff00;fill-opacity:1;stroke:none;stroke-width:2.80177593;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+   style="opacity:1;fill:#ffff00;fill-opacity:1;stroke:none;stroke-width:1.94437635;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
    id="rect876"
    width="45.285843"
-   height="416.20679"
+   height="200.44859"
    x="283.35709"
-   y="25.22122"
-   ry="6.6716471" /><path
+   y="171.14206"
+   ry="3.21312" /><path
    style="fill:none;stroke:#00fc26;stroke-width:35;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
    d="m -662.80174,146.03995 c 0,0 -191.6652,5.12982 -210.66943,76.69747 -26.42135,99.49966 140.21403,133.59302 258.08327,134.10241"
    id="path878"
@@ -135,4 +136,12 @@
    inkscape:connector-curvature="0"
    id="path880"
    d="m -567.8228,145.41996 c 0,0 191.6652,5.12982 210.66943,76.69747 26.42135,99.49966 -140.21403,133.59302 -258.08327,134.10241"
-   style="fill:none;stroke:#00fc26;stroke-width:35;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" /></svg>
+   style="fill:none;stroke:#00fc26;stroke-width:35;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" /><rect
+   ry="4.5647283"
+   y="-448.38394"
+   x="326.30481"
+   height="284.76788"
+   width="45.285843"
+   id="rect883"
+   style="opacity:1;fill:#ffff00;fill-opacity:1;stroke:none;stroke-width:2.31752443;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+   transform="rotate(90)" /></svg>

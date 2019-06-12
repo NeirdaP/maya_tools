@@ -63,7 +63,7 @@ class SkinningWidget(QtWidgets.QWidget):
 
         # Buttons ----------------------------------------------------
         copy_skin_btn = sw.ExpandingButton(
-            self._copy_skin,  sw.SmartIcon('copy'))
+            self._copy_skin,  sw.SmartIcon('copy_skin'))
         copy_skin_btn.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         source_item_btn = sw.SmartButton(
