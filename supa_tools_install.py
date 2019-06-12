@@ -344,6 +344,13 @@ class ToolsTab(QtWidgets.QTabWidget):
         for toolbox_name, toolbox in tools.get_tools():
             self.addTab(ToolsList(self, toolbox_name, toolbox), toolbox_name)
 
+    def resizeEvent(self, event):
+        super(ToolsTab, self).resizeEvent(event)
+        if self.width() > 250:
+            self.setTabPosition(self.TabPosition.North)
+        else:
+            self.setTabPosition(self.TabPosition.West)
+
 
 class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
