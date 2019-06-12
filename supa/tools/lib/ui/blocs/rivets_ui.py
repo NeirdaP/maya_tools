@@ -1,12 +1,14 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from ..tools import icons, utils
+from ..templates import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rivet, riveted_controllers
 
 reload(icons)
 reload(utils)
+reload(sw)
 reload(dialogs)
 reload(selection)
 reload(rivet)
@@ -54,10 +56,12 @@ class RivetsUi(QtWidgets.QWidget):
         self.ref_item_position_line = QtWidgets.QLineEdit()
         self.ref_item_position_line.setToolTip(tooltip)
 
-        name = utils.get_nice_name(callback)
-        load_ref_item_button = QtWidgets.QPushButton(name)
-        load_ref_item_button.clicked.connect(callback)
-        load_ref_item_button.setToolTip(tooltip)
+        load_ref_item_button = sw.SmartButton(callback, sw.SmartIcon(
+            'ref_position'), label=False)
+        # name = utils.get_nice_name(callback)
+        # load_ref_item_button = QtWidgets.QPushButton(name)
+        # load_ref_item_button.clicked.connect(callback)
+        # load_ref_item_button.setToolTip(tooltip)
 
         check_box_layout.addWidget(load_ref_item_button)
         check_box_layout.addWidget(self.ref_item_position_line)
@@ -89,11 +93,12 @@ class RivetsUi(QtWidgets.QWidget):
         )
         buttons = []
         for column, (callback, icon_name) in enumerate(settings):
-            icon = self._get_icon(icon_name)
-            name = utils.get_nice_name(callback)
-            button = QtWidgets.QPushButton(icon, name)
-            button.clicked.connect(callback)
-            button.setToolTip(utils.get_tool_tip(callback))
+            # icon = self._get_icon(icon_name)
+            # name = utils.get_nice_name(callback)
+            # button = QtWidgets.QPushButton(icon, name)
+            # button.clicked.connect(callback)
+            # button.setToolTip(utils.get_tool_tip(callback))
+            button = sw.SmartButton(callback, sw.SmartIcon(icon_name))
             buttons_layout.addWidget(button, 1, column)
             buttons.append(button)
         # ----------------------------------------------------------------------
