@@ -8,3 +8,4 @@ import mFollicle
 import go_to_frame
 import export_mesh
 import toggle_camera
+import vray_attr_manager
