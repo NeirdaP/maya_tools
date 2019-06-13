@@ -146,7 +146,7 @@ class ToolItem(QtWidgets.QWidget):
         back_color = tool.color()
         if back_color:
             font_color = (60, 60, 50)
-            if sum(tool.color()) / 3 < 100:
+            if sum(tool.color()) / 3 < 80:
                 font_color = (180, 180, 190)
             self.label.setStyleSheet(self.label.styleSheet() + "\nQLabel{background-color: rgb(%s, %s, %s);\n"
                                      % back_color + "color: rgb(%s, %s, %s);\n}" % font_color)
