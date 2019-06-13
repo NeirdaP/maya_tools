@@ -183,7 +183,7 @@ class RunPythonTool(Tool):
         module_dir, module_name = os.path.split(python_file)
         if module_dir not in sys.path:
             sys.path.append(module_dir)
-        importlib.import_module(module_name)
+        importlib.import_module(os.path.splitext(module_name)[0])
 
 
 class RunUserPythonTool(RunPythonTool):
