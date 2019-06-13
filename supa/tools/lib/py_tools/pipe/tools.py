@@ -2,13 +2,16 @@ import getpass
 import os
 import logging
 from supa.tools.lib.py_tools.maya import attributes, create_items, scene
+from . import lib
 
 reload(attributes)
 reload(create_items)
 reload(scene)
+reload(lib)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
+
 
 
 # Users
@@ -387,8 +390,27 @@ def check_file_exists(file_path):
     return os.path.isfile(file_path)
 
 
+def update_vray_attr(item, value):
+    logger = logging.getLogger('update_vray_attr')
+    logger.setLevel(logging.DEBUG)
+
+    # Patch msh_grp
+    msh_grp = 'msh_grp'
+    attr = lib.VRAY_ATTR
+    vray_user_attr = '{}.{}'.format(msh_grp, attr)
+
+    # if not maya.cmds.objExists(vray_user_attr):
+    #     vray_user_attr = attributes.add_attr(item, 'string', attr)
+    # attributes.set_attr_value(vray_user_attr, '{}=sel'.format(value))
+
+    # Update
+    logger.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
+    attributes.update_attr(vray_user_attr, '{}=sel'.format(value))
+    return vray_user_attr
+
+
 def update_vray_attr_from_asset():
     asset = get_scene_info('asset').split('=')[-1]
     # Patch msh_grp
     msh_grp = 'msh_grp'
-    attributes.update_vray_attr(msh_grp, asset)
+    update_vray_attr(msh_grp, asset)

@@ -38,7 +38,7 @@ def add_null(item, suffix='null'):
     Add a null as a parent of the given item
     '''
     logger = logging.getLogger('add_null')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     logger.debug('item: {}'.format(item))
 

@@ -749,6 +749,49 @@ def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
     return variation_delta
 
 
+def set_attr_value(attr, value):
+    logger = logging.getLogger('set_attr_value')
+    logger.setLevel(logging.DEBUG)
+    settings = {}
+    if maya.cmds.getAttr(attr, type=True) == 'string':
+        settings['type'] = 'string'
+    logger.debug('Setting value: {}...'.format(value))
+    maya.cmds.setAttr(attr, value, **settings)
+    return maya.cmds.getAttr(attr)
+
+def update_attr(full_attr, value):
+    '''
+        Check if given attr exists and creates it if not, and then sets it's
+        value  to given value
+    '''
+    logger = logging.getLogger('update_attr')
+    logger.setLevel(logging.DEBUG)
+
+    logger.debug('full_attr: {}'.format(full_attr))
+
+    if not maya.cmds.objExists(full_attr):
+        logger.debug('{}Creating attr...'.format(SPACE))
+        item, attr_name = full_attr.split('.')
+        value_type = type(value)
+        if value_type in (str, unicode):
+            attr = add_attr(item, 'string', attr_name)
+        elif value_type is float:
+            attr = add_attr(item, 'double', attr_name)
+        else:
+            raise TypeError(
+                "Unable to guess attribute type from value_type '{}'.".format(
+                    value_type))
+    else:
+        attr = full_attr
+    logger.debug('attr: {}'.format(attr))
+
+    # Update
+    logger.debug("{}Setting value '{}'...".format(SPACE, value))
+    new_value = set_attr_value(attr, value)
+    logger.debug("{}new_value: {}".format(SPACE, new_value))
+
+
+
 def set_default_value(attribute, new_value):
     if not maya.cmds.objExists(attribute):
         raise NameError("attribute '{}' doesn't exist.")
@@ -853,18 +896,6 @@ def restore_default_values(anim_controllers):
     logger.debug('{}anim_controllers: {}'.format(SPACE, anim_controllers))
     apply_resetAttribut(listObj=anim_controllers)
     logger.debug("{}Done.".format(SPACE * 1))
-
-
-def update_vray_attr(item, value):
-    # Patch msh_grp
-    msh_grp = 'msh_grp'
-    attr = 'vrayUserAttributes'
-    vray_user_attr = '{}.{}'.format(msh_grp, attr)
-    if not maya.cmds.objExists(vray_user_attr):
-        vray_user_attr = add_attr(item, 'string', attr)
-
-    # Update
-    maya.cmds.setAttr(vray_user_attr, '{}=sel'.format(value), type='string')
 
 
 def show_item_joint_orient(item, keyable=True):

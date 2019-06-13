@@ -4,6 +4,10 @@
 		"selected_items":
 		[
 			[
+				"get",
+				"get_tool_tip"
+			],
+			[
 				"feature_",
 				"features_visibility_layout"
 			],
@@ -26,10 +30,6 @@
 			[
 				"from",
 				"from_components"
-			],
-			[
-				"get",
-				"get_shape_dicts"
 			],
 			[
 				"DEFAULT",
@@ -96,8 +96,16 @@
 			"file": "supa/tools/lib/rigging_panel/view.py",
 			"settings":
 			{
-				"buffer_size": 10072,
+				"buffer_size": 10670,
 				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/ui/tools/utils.py",
+			"settings":
+			{
+				"buffer_size": 240,
 				"line_ending": "Windows"
 			}
 		},
@@ -132,7 +140,7 @@
 			"file": "supa/tools/lib/ui/skinning_widget.py",
 			"settings":
 			{
-				"buffer_size": 9670,
+				"buffer_size": 9675,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -343,6 +351,8 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"create_item",
+			", ",
 			"_features_group_box_toggled",
 			"_update_features_visibility",
 			"_features_group_box_toggled",
@@ -468,9 +478,7 @@
 			"source_item_button",
 			"get_skin_file_path_button",
 			"copy_skin_vertices_button",
-			"dest_item_button",
-			"copy_skin_button",
-			"create_btn"
+			"dest_item_button"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -603,7 +611,7 @@
 						"translation.y": 376.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 10,
+					"stack_index": 11,
 					"type": "text"
 				},
 				{
@@ -633,7 +641,7 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 9,
+					"stack_index": 10,
 					"type": "text"
 				},
 				{
@@ -642,15 +650,15 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 10072,
+						"buffer_size": 10670,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								7342,
-								7342
+								9814,
+								9814
 							]
 						],
 						"settings":
@@ -671,7 +679,7 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 2406.0,
+						"translation.y": 3148.0,
 						"zoom_level": 1.0
 					},
 					"stack_index": 0,
@@ -679,6 +687,34 @@
 				},
 				{
 					"buffer": 3,
+					"file": "supa/tools/lib/ui/tools/utils.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 240,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								219,
+								219
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax"
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				},
+				{
+					"buffer": 4,
 					"file": "supa/tools/lib/ui/bank/axis_combo_box.py",
 					"semi_transient": false,
 					"settings":
@@ -704,11 +740,11 @@
 						"translation.y": 756.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 1,
+					"stack_index": 3,
 					"type": "text"
 				},
 				{
-					"buffer": 4,
+					"buffer": 5,
 					"file": "supa/tools/lib/ui/blocs/create_from_loops_ui.py",
 					"semi_transient": false,
 					"settings":
@@ -745,11 +781,11 @@
 						"translation.y": 420.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 6,
+					"stack_index": 7,
 					"type": "text"
 				},
 				{
-					"buffer": 5,
+					"buffer": 6,
 					"file": "supa/tools/lib/ui/blocs/rivets_ui.py",
 					"semi_transient": false,
 					"settings":
@@ -775,24 +811,24 @@
 						"translation.y": 336.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 4,
+					"stack_index": 5,
 					"type": "text"
 				},
 				{
-					"buffer": 6,
+					"buffer": 7,
 					"file": "supa/tools/lib/ui/skinning_widget.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 9670,
+						"buffer_size": 9675,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								2332,
-								2332
+								1034,
+								1034
 							]
 						],
 						"settings":
@@ -809,7 +845,7 @@
 					"type": "text"
 				},
 				{
-					"buffer": 7,
+					"buffer": 8,
 					"file": "supa/tools/lib/menus/rig/Scene/Scene.py",
 					"semi_transient": false,
 					"settings":
@@ -833,7 +869,7 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 8,
+					"stack_index": 9,
 					"type": "text"
 				}
 			]
@@ -843,7 +879,7 @@
 			"sheets":
 			[
 				{
-					"buffer": 8,
+					"buffer": 9,
 					"file": "supa/tools/lib/py_tools/rigging/shapes_lib_manager.py",
 					"semi_transient": false,
 					"settings":
@@ -880,11 +916,11 @@
 						"translation.y": 1344.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 7,
+					"stack_index": 8,
 					"type": "text"
 				},
 				{
-					"buffer": 9,
+					"buffer": 10,
 					"file": "supa/tools/lib/py_tools/rigging/create_placed_item.py",
 					"semi_transient": false,
 					"settings":
@@ -910,11 +946,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 5,
+					"stack_index": 6,
 					"type": "text"
 				},
 				{
-					"buffer": 10,
+					"buffer": 11,
 					"file": "supa/tools/lib/ui/templates/smart_widgets.py",
 					"semi_transient": true,
 					"settings":
@@ -940,7 +976,7 @@
 						"translation.y": 294.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 3,
+					"stack_index": 4,
 					"type": "text"
 				}
 			]

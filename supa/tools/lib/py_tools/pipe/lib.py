@@ -1,8 +1,18 @@
-# Default facial namespace
-FACIAL_NS = 'facial'
+# Lighting settings
+VRAY_ATTR = 'vrayUserAttributes'
+
+# Facial -> Setup settings
 RESULTS_SET_NAME = 'results_set'
 HIDE_SET_NAME = 'hide_set'
 HEAD_CHILDREN_SET_NAME = 'head_children_set'
 
-# namespaces for minusculeproject
-MINUS_NS = ('CHARS', 'PROPS', 'CAM')
+# per project settings
+project_settings = {
+    'minus': {
+        'NS': ('CHARS', 'PROPS', 'CAM'),
+    },
+}
+
+# Namespace settings
+FACIAL_NS = 'facial'
+MINUS_NS = project_settings.get('minus').get('NS')

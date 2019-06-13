@@ -3,6 +3,7 @@ reload(lib)
 
 DEFAULT_TRANSFORM_TYPE = lib.TRANSFORM_TYPES[0]
 DEFAULT_DIRECTION = lib.ALL_AXES_VEC[0]
+ACTOR_DIRECTION = lib.ALL_AXES_VEC[1]
 RIG_MODES = [
     'hierarchy',
     'connection',
