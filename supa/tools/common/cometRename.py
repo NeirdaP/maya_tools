@@ -25,7 +25,7 @@ class CometRename(RunMELTool):
         return os.path.join(os.path.dirname(__file__), os.path.splitext(os.path.basename(__file__))[0] + ".mel")
 
     def title(self):
-        return "RNM"
+        return "CometRNM"
 
     def color(self):
         return 255, 200, 220
