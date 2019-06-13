@@ -46,6 +46,9 @@ class View(dockable_ui.DockableUi):
     def __init__(self, controller, model, parent=None):
         super(View, self).__init__(parent=parent)
 
+        logger = logging.getLogger('__init__')
+        logger.setLevel(logging.DEBUG)
+
         self.controller = controller
 
         # Update Model --------------------------------------------------------
@@ -131,31 +134,37 @@ class View(dockable_ui.DockableUi):
         # Buttons --------------------------------------------------------------
         buttons_layout = QtWidgets.QGridLayout()
         settings = (
-            (self.create_item, 10, True),
+            (self.create, 10, True),
             (self.controller.set_color, 0, False),
             (self.controller.resize, 0, False),
         )
         for column, (callback, stretch_value, label) in enumerate(settings):
-            button = sw.SmartButton(
-                callback, sw.SmartIcon(callback.__name__), label=label)
-            button.clicked.connect(callback)
+            button = sw.SmartButton(callback, smart_icon=True, label=label)
             buttons_layout.addWidget(button, 0, column)
             buttons_layout.setColumnStretch(column, stretch_value)
         # ----------------------------------------------------------------------
 
         # Features ------------------------------------------------------------
         create_tab = QtWidgets.QTabWidget()
-        features = (
-            create_from_loops_ui.CreateFromLoopsUi,
-            rivets_ui.RivetsUi,
-            rig_wheel_ui.RigWheelUi,
-            constraint_switch_ui.ConstraintSwitchUi,
-            snap_items_ui.SnapItemsUi,
+        feature_settings = (
+            (create_from_loops_ui.CreateFromLoopsUi, 'create_from_loops'),
+            (rivets_ui.RivetsUi, 'rivet'),
+            (rig_wheel_ui.RigWheelUi, 'wheel'),
+            (constraint_switch_ui.ConstraintSwitchUi, 'switch'),
+            (snap_items_ui.SnapItemsUi, 'magnet'),
         )
-        for feature in features:
+        for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(self.model)
             label = utils.get_tool_tip(feature)
-            create_tab.addTab(widget, label)
+            logger.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
+            icon = sw.SmartIcon(icon_name)
+            logger.debug('{}widget: {}'.format(SPACE * 3, widget))
+            logger.debug('{}icon: {}'.format(SPACE * 3, icon))
+            logger.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
+            create_tab.addTab(widget, icon, '')
+            create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
+
+            # create_tab.addTab(widget, label)
         # ----------------------------------------------------------------------
 
         create_layout.addLayout(combo_boxes_layout)
@@ -243,7 +252,10 @@ class View(dockable_ui.DockableUi):
         logger.debug('Resizing to 10, 10...')
         self.resize(10, 10)
 
-    def create_item(self):
+    def create(self):
+        '''
+            Create items
+        '''
         transform_type = self.transform_type_combo_box.get()
         shape_type = self.shape_type_combo_box.get()
         shape_preset = self.shape_preset_combo_box.get()
