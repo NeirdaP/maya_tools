@@ -28,8 +28,8 @@ class ToggleCamera(Tool):
         if cmds.getPanel(wf=True) not in cmds.getPanel(type='modelPanel'):
             raise RuntimeError("Please select a viewer !")
         camera = cmds.modelPanel(model_panel, q=True, camera=True)
-        camera = cmds.listRelatives(camera, allDescendents=True)
-        camera = [cmds.ls("*%s*" % c, cameras=True, long=True) for c in camera]
+        camera = (cmds.listRelatives(camera, allDescendents=True, fullPath=True) or []) + [camera]
+        camera = [cmds.ls("%s" % c, cameras=True, long=True) for c in camera]
         camera = [c[0] for c in camera if c]
         if camera:
             camera = camera[0]
