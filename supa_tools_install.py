@@ -358,7 +358,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         super(ToolsView, self).__init__(parent)
         self._tools_tabs = None
         self._block_refresh = False
-        self.modules = ['common', 'setup', 'bcs', 'anim', 'lighting', 'mod', 'shading']
+        self.modules = ['common', 'mod', 'setup', 'anim', 'surfacing', 'lighting']
         self.setObjectName("Supa_Tools")
         self.setWindowTitle(self.objectName())
         self.session = session

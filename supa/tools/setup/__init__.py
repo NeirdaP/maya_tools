@@ -8,3 +8,5 @@ import am_wipe_plugins
 
 import rig_menu
 import yzWeightSaveUI
+import bcs_mirror
+import bcs_window

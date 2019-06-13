@@ -10,7 +10,7 @@ def clean_shaders_from_anim_scene():
 
     # list every shadingGroups
     logger.debug(
-        "{}Listing every shading group from the currentScene...".format(SPACE))
+        "{}Listing every surfacing group from the currentScene...".format(SPACE))
     shadingGroups = maya.cmds.ls(type="shadingEngine")
 
     prefix = 'anim_'
@@ -26,7 +26,7 @@ def clean_shaders_from_anim_scene():
 
         logger.debug('')
         logger.debug(
-            "{}Filtering shadingGroups to keep only current Scene shading "
+            "{}Filtering shadingGroups to keep only current Scene surfacing "
             "groups...".format(SPACE * 2))
         for shadingGroup in shadingGroups:
             if len(shadingGroup.split(':')) > 1:
@@ -162,7 +162,7 @@ def clean_shaders_from_anim_scene():
                     "{}No reference found in the scene.".format(SPACE * 4))
         else:
             logger.debug(
-                "{}No shading groups were found in current scene.".format(
+                "{}No surfacing groups were found in current scene.".format(
                     SPACE * 4))
 
     logger.debug("{}clean_shaders_from_anim_scene done.".format(SPACE))
