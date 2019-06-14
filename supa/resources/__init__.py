@@ -15,7 +15,7 @@ def register(package_name, folder):
     for resource_name, path in content:
         if os.path.isfile(path):
             lowered = path.lower()
-            for ext in ['.png', '.jpg', '.jpeg', '.gif', '.tiff']:
+            for ext in ['.png', '.jpg', '.jpeg', '.gif', '.tiff', '.svg']:
                 if lowered.endswith(ext):
                     result.append((resource_name, path))
                     break
