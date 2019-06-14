@@ -188,7 +188,7 @@ class RunPythonTool(Tool):
         if module not in sys.modules:
             importlib.import_module(module)
         else:
-            imp.reload(module)
+            imp.reload(importlib.import_module(module))
 
 class RunUserPythonTool(RunPythonTool):
 
