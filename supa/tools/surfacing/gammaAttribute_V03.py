@@ -45,13 +45,8 @@ def gammaAttribute_V03():
               s.append(i)
     shadingNodes = s
     
-    print "shadingNodes -------->   "
-    print shadingNodes
+    print "shadingNodes:", shadingNodes
 
-    #   print shadingNodes
-    #   len(shadingNodes)
-
-    #   shadingNode = shadingNodes[0]
     for shadingNode in shadingNodes:
 
         nodeType = cmds.nodeType(shadingNode)

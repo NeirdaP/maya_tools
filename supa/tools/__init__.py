@@ -178,13 +178,17 @@ class RunPythonTool(Tool):
         import sys
         import os
         import importlib
+        import imp
 
         python_file = self.get_python_file()
         module_dir, module_name = os.path.split(python_file)
         if module_dir not in sys.path:
             sys.path.append(module_dir)
-        importlib.import_module(os.path.splitext(module_name)[0])
-
+        module = os.path.splitext(module_name)[0]
+        if module not in sys.modules:
+            importlib.import_module(module)
+        else:
+            imp.reload(module)
 
 class RunUserPythonTool(RunPythonTool):
 
