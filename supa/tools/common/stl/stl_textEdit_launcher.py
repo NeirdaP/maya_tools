@@ -2,7 +2,7 @@ import inspect
 import os
 import sys
 
-from PySide import QtGui
+from qtpy import QtWidgets
 
 filePath  = inspect.getsourcefile(lambda: 0)
 path      = os.path.dirname(os.path.abspath(filePath))
@@ -12,7 +12,7 @@ from stl_window_lib.stl_textEdit import stl_textEdit
 
 def run():
 	# Create a Qt application
-	app = QtGui.QApplication(sys.argv)
+	app = QtWidgets.QApplication(sys.argv)
 	# Create a Label and show it
 	aui = stl_textEdit(path)
 	aui.show()

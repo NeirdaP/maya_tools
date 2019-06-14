@@ -2,7 +2,7 @@ import json
 import getpass
 import time
 import os
-from PySide2 import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
 
 class stl_generalUtilities:
@@ -26,6 +26,10 @@ class stl_generalUtilities:
     def write_JsonText(self, data, fileName):
         jsonRoot = json.dumps(data, sort_keys=True, indent=4, separators=(',', ': '))
 
+        try:
+            os.makedirs(os.path.dirname(fileName))
+        except OSError:
+            pass
         fileJson = open(fileName, 'w')
         fileJson.write(jsonRoot)
         fileJson.close()
