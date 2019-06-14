@@ -186,9 +186,10 @@ class RunPythonTool(Tool):
             sys.path.append(module_dir)
         module = os.path.splitext(module_name)[0]
         if module not in sys.modules:
-            importlib.import_module(module)
+            module = importlib.import_module(module)
         else:
-            imp.reload(importlib.import_module(module))
+            module = imp.reload(importlib.import_module(module))
+        return module
 
 class RunUserPythonTool(RunPythonTool):
 
