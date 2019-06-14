@@ -84,6 +84,8 @@ class GoToFrame(Tool):
                     cmds.textScrollList(self.shots_list, e=True, a=str)
 
     def fill_script_shots(self):
+        import maya.cmds as cmds
+
         attribute = self.go_to_node + '.notes'
         cmds.setAttr(attribute, '', type="string")
         getSelItem = cmds.textScrollList(self.shots_list, q=True, ai=True)
