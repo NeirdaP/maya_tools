@@ -6,7 +6,7 @@ import clean_objects
 import am_reset_attrs
 import am_wipe_plugins
 import actorize
-
+import rig_cam
 import rig_menu
 import yzWeightSaveUI
 import bcs_mirror
