@@ -1,12 +1,11 @@
 import traceback
 import logging
 import maya.cmds
+import pprint
+from . import lib
+reload(lib)
 
 SPACE = ' ' * 4
-
-IN_TAN_TYPES = ['linear', 'spline', 'clamped', 'flat', 'plateau', 'auto']
-OUT_TAN_TYPES = list(IN_TAN_TYPES)
-OUT_TAN_TYPES.append('step')
 
 
 def remove_anim_curves(anim_set_name='anim_set'):
@@ -579,13 +578,13 @@ def set_default_tangent(tangent_mode, tangent_type):
 
     settings = {'g': True}
     if tangent_mode == 'in':
-        if tangent_type not in IN_TAN_TYPES:
+        if tangent_type not in lib.IN_TAN_TYPES:
             logger.warning(
                 'Unrecognized tangent_type "{}"'.format(tangent_type))
             return False
         settings['itt'] = tangent_type
     elif tangent_mode == 'out':
-        if tangent_type not in OUT_TAN_TYPES:
+        if tangent_type not in lib.OUT_TAN_TYPES:
             logger.warning(
                 'Unrecognized tangent_type "{}"'.format(tangent_type))
             return False
@@ -599,8 +598,9 @@ def set_default_tangent(tangent_mode, tangent_type):
 
 
 def get_anim_curves():
-    return maya.cmds.ls(
-        typ=['animCurveTL', 'animCurveTU', 'animCurveTA', 'animCurveTT'])
+    # return maya.cmds.ls(
+    #     typ=['animCurveTL', 'animCurveTU', 'animCurveTA', 'animCurveTT'])
+    return maya.cmds.ls(typ=lib.ANIM_CURVE_TYPES)
 
 
 def select_anim_curves():
@@ -620,3 +620,54 @@ def offset_anim_curves(anim_curves, offset):
     except Exception:
         traceback.print_exc()
     maya.cmds.undoInfo(closeChunk=True)
+
+def get_item_anim_connections(item, attrs=[]):
+    logger = logging.getLogger('get_item_anim_connections')
+    logger.setLevel(logging.INFO)
+
+    specified_amount = len(attrs)
+    if not attrs:
+        attrs = maya.cmds.listAttr(item, keyable=True)
+    animated_attributes = []
+    for attr in attrs:
+
+        full_name_attr = '.'.join([item, attr])
+        logger.debug('{}- {}'.format(SPACE, full_name_attr))
+
+        if not maya.cmds.getAttr(full_name_attr, keyable=True):
+            logger.warning(
+                "{}attribute '{}' is not keyable and will be ignored.".format(
+                    SPACE * 2, full_name_attr))
+            continue
+        connections = maya.cmds.listConnections(full_name_attr)
+        logger.debug('{}connections: {}'.format(SPACE * 2, connections))
+        if connections:
+            for connection in connections:
+                if maya.cmds.objectType(connection) in lib.ANIM_CURVE_TYPES:
+                    logger.debug(
+                        '{}Appending {} to animated_attributes...'.format(
+                            SPACE * 3, full_name_attr))
+                    animated_attributes.append(full_name_attr)
+
+    plural = ''
+    amount = 0
+    if animated_attributes:
+        amount = len(animated_attributes)
+        if amount > 1:
+            plural = 's'
+        logger.info('animated_attributes:')
+        for attribute in animated_attributes:
+            logger.info('{}- {}'.format(SPACE, attribute))
+    else:
+        logger.info('animated_attributes: {}'.format(animated_attributes))
+        amount = 'no'
+
+    attrs_amount = ''
+    if specified_amount:
+        attrs_amount = '{} specified'.format(specified_amount)
+    else:
+        attrs_amount = '{} keyables'.format(len(attrs))
+    logger.info(
+        "item '{}' has {} animated attribute{} among {}.".format(
+            item, amount, plural, attrs_amount))
+    return animated_attributes

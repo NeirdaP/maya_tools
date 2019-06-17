@@ -1,17 +1,31 @@
 import logging
 import maya.cmds
-from ..maya import lib as maya_lib, name, display, attributes
+from ..maya import lib as maya_lib, name, display, attributes, animation
 from . import lib, create, rig_tools, constraint_switch
 reload(maya_lib)
 reload(name)
 reload(display)
 reload(attributes)
+reload(animation)
 reload(lib)
 reload(create)
 reload(rig_tools)
 reload(constraint_switch)
 
 SPACE = ' ' * 4
+
+def check_anim(cam):
+    animated_attrs = animation.get_item_anim_connections(
+        cam, attrs=maya_lib.XFORM_ATTRIBUTES)
+    if not animated_attrs:
+        return True
+
+    confirm_dialog = ConfirmDialog(
+        'cam has {} animated_attrs'.format(len(animated_attrs)))
+    if confirm_dialog.exc()
+        return True
+    return False
+
 
 def check_cam(cam):
     '''
@@ -50,6 +64,7 @@ def check_cam(cam):
 
     logger.info("{}Given cam '{}' is valid.".format(SPACE, cam))
     return cam
+
 
 def rig_cam(
         cam=None,
@@ -118,7 +133,7 @@ def rig_cam(
     logger.debug('Adding a constraint_null to cam...')
     aim_display_null, aim_null = rig_tools.add_null(
         aim_null, suffix='display_null')
-    up_null = maya.cmds.parent(up_null, aim_display_null)
+    up_null = maya.cmds.parent(up_null, aim_display_null)[0]
 
     attributes.add_attr(
         orientation_anim, attr_type='separator', ln='aim_feature')
@@ -126,8 +141,6 @@ def rig_cam(
         orientation_anim, 'bool', 'display_aim_controls', dv=0)
     maya.cmds.connectAttr(
         aim_display_attr, '.'.join([aim_display_null, 'v']))
-
-
 
     logger.debug('Parenting orientation_anim to position_anim...')
     orientation_anim = maya.cmds.parent(orientation_anim, position_anim)[0]
