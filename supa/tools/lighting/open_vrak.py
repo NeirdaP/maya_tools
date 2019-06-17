@@ -32,7 +32,6 @@ class OpenVrak(Tool):
 
         project_name = project.name()
         project_python_path = project.get_tools_path()
-
         self.do_show_vrak(project_name, project_python_path)
 
 

@@ -352,6 +352,51 @@ class ToolsTab(QtWidgets.QTabWidget):
             self.setTabPosition(self.TabPosition.West)
 
 
+class MessageBox(QtWidgets.QDialog):
+
+    Information = QtWidgets.QMessageBox.Information
+    Warning = QtWidgets.QMessageBox.Warning
+    Critical = QtWidgets.QMessageBox.Critical
+
+    def __init__(self, title, parent=None):
+        super(MessageBox, self).__init__(parent)
+        self.setWindowTitle(title)
+        self._message_box = QtWidgets.QMessageBox(None)
+        self.main_layout = QtWidgets.QVBoxLayout(self)
+        self.setLayout(self.main_layout)
+
+        self.content_layout = QtWidgets.QHBoxLayout(self)
+        self.icon_lbl = QtWidgets.QLabel()
+        self.message_lbl = QtWidgets.QLabel()
+        self.content_layout.addWidget(self.icon_lbl, stretch=20)
+        self.content_layout.addWidget(self.message_lbl, stretch=80)
+
+        self.buttons_layout = QtWidgets.QHBoxLayout(self)
+
+        self.main_layout.addLayout(self.content_layout)
+        self.main_layout.addStretch()
+        self.main_layout.addLayout(self.buttons_layout)
+
+    def setIcon(self, message_box_icon):
+        self._message_box.setIcon(message_box_icon)
+        self.icon_lbl.setPixmap(self._message_box.iconPixmap())
+
+    def setText(self, message):
+        self.message_lbl.setText(message)
+
+    def showEvent(self, event):
+        super(MessageBox, self).showEvent(event)
+        self.raise_()
+
+    def setStandardButtons(self, buttons):
+        self._message_box.setStandardButtons(buttons)
+        while self.buttons_layout.takeAt(0):
+            pass
+
+        for btn in self._message_box.buttons():
+            self.buttons_layout.add(btn)
+
+
 class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
     def __init__(self, session, environment_oid, kabaret_context_oid, parent=None):
@@ -368,6 +413,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         self.setWindowFlags(QtCore.Qt.Tool)
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose, False)
+        self.message_box = MessageBox("Status")
 
     def __del__(self):
         self.save_ui()
@@ -501,13 +547,32 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
     def goto_request(self, oid):
         self._navigator.goto(oid, new_view=False)
 
-    def run_tool(self, tool):
-        import maya.cmds as cmds
+    def wait_message(self, message):
+        self.message_box.setIcon(self.message_box.Information)
+        self.message_box.setText(message)
+        self.message_box.setStandardButtons(QtWidgets.QMessageBox.NoButton)
+        self.message_box.resize(100, 40)
+        self.message_box.show()
+
+    def error_message(self, message):
+        self.message_box.setIcon(self.message_box.Critical)
+        self.message_box.setText(message)
+        self.message_box.setStandardButtons(QtWidgets.QMessageBox.OkButton)
+        self.message_box.show()
+
+    def _run_tool(self, tool):
         try:
             tool.run(self.session, self.environment_oid, self.context_oid)
         except Exception as e:
-            cmds.confirmDialog(title='Error While Running Tool', message=e.message, button=['Ok'],
-                               defaultButton='Ok', dismissString='Ok')
+            self.error_message(e.message)
+        self.message_box.hide()
+
+    def run_tool(self, tool):
+        import maya.cmds as cmds
+
+        self.wait_message("Processing...")
+        QtCore.QTimer.singleShot(20, lambda _tool=tool: self._run_tool(_tool))
+
 
     def show_action_dialog(self, action_oid):
         pass
@@ -553,14 +618,14 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
         workspaces = cmds.lsUI(type='workspaceControl')
         sibling_workspace = ''
         for workspace in workspaces:
-            if 'main' in workspace.lower():
+            if 'main' in workspace.lower() or 'kabaret' in workspace.lower():
                 sibling_workspace = workspace
                 break
         if sibling_workspace:
-            if sibling_workspace:
-                cmds.workspaceControl(workspace_control, e=True,
-                                      dockToControl=[sibling_workspace, 'left'],
-                                      restore=True)
+            cmds.workspaceControl(workspace_control, e=True,
+                                  dockToControl=[sibling_workspace, 'left'])
+            cmds.workspaceControl(workspace_control, e=True,
+                                  dockToPanel=[sibling_workspace, 'left', True])
     if showRepr and 'left' not in showRepr:
         exec 'tool_view.' + showRepr in globals(), locals()
 
