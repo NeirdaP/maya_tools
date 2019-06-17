@@ -502,7 +502,12 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._navigator.goto(oid, new_view=False)
 
     def run_tool(self, tool):
-        tool.run(self.session, self.environment_oid, self.context_oid)
+        import maya.cmds as cmds
+        try:
+            tool.run(self.session, self.environment_oid, self.context_oid)
+        except Exception as e:
+            cmds.confirmDialog(title='Error While Running Tool', message=e.message, button=['Ok'],
+                               defaultButton='Ok', dismissString='Ok')
 
     def show_action_dialog(self, action_oid):
         pass
