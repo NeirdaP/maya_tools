@@ -21,7 +21,7 @@ class ToggleCamera(Tool):
         return "toggle"
 
     @classmethod
-    def toggle(cls, *args):
+    def get_current_camera(self):
         import maya.cmds as cmds
 
         model_panel = cmds.getPanel(wf=True)
@@ -36,6 +36,14 @@ class ToggleCamera(Tool):
         else:
             camera = cmds.ls("*", cameras=True, long=True)[0]
         print camera
+        return camera
+
+    @classmethod
+    def toggle(cls, *args):
+        import maya.cmds as cmds
+
+        model_panel = cmds.getPanel(wf=True)
+        camera = cls.get_current_camera()
         if 'persp' not in camera.lower():
             cls.LAST_CAM = camera
             for existing in cmds.ls(cameras=True, long=True):
