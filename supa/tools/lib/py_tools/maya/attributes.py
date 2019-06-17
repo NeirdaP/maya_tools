@@ -504,8 +504,59 @@ def split_attr(attr):
     return elementary_attrs
 
 
+def connect_attribute(source_attr, dest_attr):
+    logger = _init_logger('connect_attribute')
+    logger.setLevel(logging.INFO)
+    logger.debug(
+        "Connecting '{}' -> '{}'".format(source_attr, dest_attr))
+    source_split_attr = split_attr(source_attr)
+    dest_split_attr = split_attr(dest_attr)
+    if len(source_split_attr) != len(dest_split_attr):
+        raise IndexError(
+            'Different amounts of elementary attrs have been found'
+            ' for source ({}) and destination ({}) attrs!'
+            .format(source_attr, dest_attr))
+    for src_at, dest_at in zip(source_split_attr, dest_split_attr):
+        maya.cmds.connectAttr(src_at, dest_at, force=force)
+
+
+def update_attr(source_attr, dest_attr, force=False):
+    logger = _init_logger('update_attr')
+    logger.setLevel(logging.INFO)
+
+    value = maya.cmds.getAttr(source_attr)
+
+    locked = maya.cmds.getAttr(dest_attr, lock=True)
+    if locked and force:
+        logger.debug(
+            "{}dest_attr '{}' is Locked."
+            .format(' ' * 5 * 4, dest_attr))
+        if force:
+            logger.debug(
+                "{}Unlocking '{}'..."
+                .format(' ' * 6 * 4, dest_attr))
+            maya.cmds.setAttr(dest_attr, lock=False)
+            logger.debug(
+                "{}Updating '{}' -> '{}'"
+                .format(' ' * 6 * 4, source_attr, dest_attr))
+            maya.cmds.setAttr(dest_attr, value)
+            logger.debug(
+                "{}Relocking '{}'..."
+                .format(' ' * 6 * 4, dest_attr))
+            maya.cmds.setAttr(dest_attr, lock=True)
+
+    if not locked:
+        logger.debug(
+            "Updating '{}' -> '{}'".format(source_attr, dest_attr))
+        maya.cmds.setAttr(dest_attr, value)
+
+
+def disconnect_attr(source_attr, dest_attr):
+    maya.cmds.disconnectAttr(source_attr, dest_attr)
+
+
 def treat_attributes(source_attrs, dest_attrs, action, force=False):
-    logger = _init_logger('connect_attributes')
+    logger = _init_logger('treat_attributes')
     logger.setLevel(logging.INFO)
     if not source_attrs:
         logger.debug("sources_attrs is empty.")
@@ -520,46 +571,21 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
             .format(source_attr, dest_attr))
         if maya.cmds.objExists(source_attr) and maya.cmds.objExists(dest_attr):
             if action == 'connect':
-                logger.debug(
-                    "Connecting '{}' -> '{}'".format(source_attr, dest_attr))
-                source_split_attr = split_attr(source_attr)
-                dest_split_attr = split_attr(dest_attr)
-                if len(source_split_attr) != len(dest_split_attr):
-                    raise IndexError(
-                        'Different amounts of elementary attrs have been found'
-                        ' for source ({}) and destination ({}) attrs!'
-                        .format(source_attr, dest_attr))
-                for src_at, dest_at in zip(source_split_attr, dest_split_attr):
-                    maya.cmds.connectAttr(src_at, dest_at, force=force)
+                connect_att(source_attr, dest_attr)
             elif action == 'update':
-                value = maya.cmds.getAttr(source_attr)
-
-                locked = maya.cmds.getAttr(dest_attr, lock=True)
-                if locked and force:
-                    logger.debug(
-                        "{}dest_attr '{}' is Locked."
-                        .format(' ' * 5 * 4, dest_attr))
-                    if force:
-                        logger.debug(
-                            "{}Unlocking '{}'..."
-                            .format(' ' * 6 * 4, dest_attr))
-                        maya.cmds.setAttr(dest_attr, lock=False)
-                        logger.debug(
-                            "{}Updating '{}' -> '{}'"
-                            .format(' ' * 6 * 4, source_attr, dest_attr))
-                        maya.cmds.setAttr(dest_attr, value)
-                        logger.debug(
-                            "{}Relocking '{}'..."
-                            .format(' ' * 6 * 4, dest_attr))
-                        maya.cmds.setAttr(dest_attr, lock=True)
-
-                if not locked:
-                    logger.debug(
-                        "Updating '{}' -> '{}'".format(source_attr, dest_attr))
-                    maya.cmds.setAttr(dest_attr, value)
+                update_attr(source_attr, dest_attr, force=force)
+            elif action == 'disconnect':
+                disconnect_attr(source_attr, dest_attr)
             else:
                 logger.error(
                     "Unrecognized action '{}'.".format(action))
+
+def break_connections(attr, source=True, destination=False):
+    connections = maya.cmds.listConnections(
+        attr, p=True, source=source, destination=destination)
+    stored_value = maya.cmds.getAttr(attr)
+    for connection in connections:
+        maya.cmds.disconnectAttr(connection, attr)
 
 
 def connect_attributes(source_attrs, dest_attrs, force=False):

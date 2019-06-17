@@ -21,9 +21,9 @@ class RigCam(AMTool):
 
     def run(self, session, environment, context_oid):
         super(RigCam, self).run(session, environment, context_oid)
-        from supa.tools.lib.py_tools.rigging import cam
-        reload(cam)
-        cam.rig_cams(current_selection=True)
+        from supa.tools.lib.rig_cam import rig_cam_ui
+        reload(rig_cam_ui)
+        rig_cam_ui.run()
         print "Done"
 
 

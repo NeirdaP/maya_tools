@@ -14,17 +14,10 @@ reload(constraint_switch)
 
 SPACE = ' ' * 4
 
-def check_anim(cam):
-    animated_attrs = animation.get_item_anim_connections(
-        cam, attrs=maya_lib.XFORM_ATTRIBUTES)
-    if not animated_attrs:
-        return True
 
-    confirm_dialog = ConfirmDialog(
-        'cam has {} animated_attrs'.format(len(animated_attrs)))
-    if confirm_dialog.exc()
-        return True
-    return False
+def clear_inputs(cam):
+    for attr in ['.'.join([cam, at]) for at in maya_lib.XFORM_ATTRIBUTES]:
+        attributes.break_connections(attr)
 
 
 def check_cam(cam):
@@ -66,26 +59,23 @@ def check_cam(cam):
     return cam
 
 
-def rig_cam(
-        cam=None,
+def create_cam():
+    logger.debug('{}Creating new cam...'.format(SPACE))
+    return create.create_item(
+        transform_type=transform_type,
+        shape_type='camera',
+        name=lib.DEFAULT_CAM_NAME)
+
+
+def rig_existing_cam(
+        cam,
         transform_type=lib.DEFAULT_TRANSFORM_TYPE,
         scale=(1,)*3):
-    '''
-        Rig a given camera (or create a new one) with controlers and optionnal
-        aim function
-    '''
-    logger = logging.getLogger('rig_cam')
+    if not maya.cmds.objExists(cam):
+        raise RuntimeError('Given cam does not exist.')
+
+    logger = logging.getLogger('rig_existing_cam')
     logger.setLevel(logging.INFO)
-
-    cam = check_cam(cam)
-
-    if not cam:
-        logger.debug('{}Creating new cam...'.format(SPACE))
-        cam = create.create_item(
-            transform_type=transform_type,
-            shape_type='camera',
-            name=lib.DEFAULT_CAM_NAME)
-    logger.debug('cam: {}'.format(cam))
 
     # Create Controller
     logger.debug('{}Creating new controller...'.format(SPACE))
@@ -154,6 +144,9 @@ def rig_cam(
     constraint_null, cam = rig_tools.add_null(
         cam, suffix='constraint_null')
 
+    # Remove anim
+    clear_inputs(cam)
+
     logger.debug('Parenting constraint_null to orientation_anim...')
     cam = maya.cmds.parent(constraint_null, orientation_anim)[0]
     logger.debug('{}cam: {}'.format(SPACE, cam))
@@ -179,28 +172,35 @@ def rig_cam(
             control_object=anim,
             default_leader_index=2,
             maintain_offset=True)
+    return position_anim
+
+def rig_cam(
+        cam=None,
+        transform_type=lib.DEFAULT_TRANSFORM_TYPE,
+        scale=(1,)*3):
+    '''
+        Rig a given camera (or create a new one) with controlers and optionnal
+        aim function
+    '''
+    logger = logging.getLogger('rig_cam')
+    logger.setLevel(logging.INFO)
+
+    cam = check_cam(cam)
+
+    if not cam:
+        cam = create_cam(transform_type=transform_type)
+    logger.debug('cam: {}'.format(cam))
+
+    return rig_existing_cam(cam, transform_type=transform_type)
 
 
-def rig_cams(cams=None, current_selection=False):
+def rig_cams(cams=None):
     maya.cmds.undoInfo(openChunk=True)
     try:
-        items = None
-        if current_selection:
-            selected_items = maya.cmds.ls(sl=True)
-
-        if cams and selected_items:
-            raise RuntimeError(
-                'Conflict between given cams and selected items. '
-                'Please use only one.')
-        elif cams and not selected_items:
-            items = list(cams)
-        elif selected_items and not cams:
-            items = list(selected_items)
-
-        if items:
-            for item in items:
-                rig_cam(cam=item)
+        if cams:
+            for cam in cams:
+                rig_cam(cam=cam)
         else:
-            rig_cam(items)
+            rig_cam()
     finally:
         maya.cmds.undoInfo(closeChunk=True)
