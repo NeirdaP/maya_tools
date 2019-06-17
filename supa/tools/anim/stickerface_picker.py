@@ -16,11 +16,11 @@ class StickerFacePicker(Tool):
         return "stickerface_p"
 
     def run(self, session, environment, context_oid):
-        import supa.tools.lib
+        import supa.tools.lib.third_party as lib
         import sys
         import os
 
-        sticker_face_path = os.path.join(os.path.dirname(supa.tools.lib.__file__), "stickerface")
+        sticker_face_path = os.path.join(os.path.dirname(lib.__file__), "stickerface")
         sticker_python_path = os.path.join(sticker_face_path, "maya")
         if sticker_python_path not in sys.path:
             sys.path.append(sticker_python_path)

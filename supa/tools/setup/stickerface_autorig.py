@@ -16,11 +16,11 @@ class StickerFaceSetup(Tool):
         return "stickerface_s"
 
     def run(self, session, environment, context_oid):
-        import supa.tools.lib
+        import supa.tools.lib.third_party as lib
         import sys
         import os
 
-        sticker_face_path = os.path.join(os.path.dirname(supa.tools.lib.__file__), "stickerface", "maya")
+        sticker_face_path = os.path.join(os.path.dirname(lib.__file__), "stickerface", "maya")
         if sticker_face_path not in sys.path:
             sys.path.append(sticker_face_path)
 
