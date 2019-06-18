@@ -2,7 +2,7 @@ import traceback
 
 try:
     print 'File'
-    from supa.tools.lib.ui import file_ui
+    from supa.tools.lib.py_tools.ui import file_ui
     reload(file_ui)
 
     print 'Creating FileUi() instance...'

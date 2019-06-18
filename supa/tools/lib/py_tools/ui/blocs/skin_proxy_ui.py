@@ -1,0 +1,111 @@
+import logging
+from qtpy import QtCore, QtGui, QtWidgets
+from supa.tools.lib.py_tools.qt.tools import utils
+from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
+from supa.tools.lib.py_tools.qt.templates import axis_combo_box
+from supa.tools.lib.py_tools.rigging import skin_proxy
+from supa.tools.lib.py_tools.maya import selection, name as maya_name
+
+reload(utils)
+reload(sw)
+reload(axis_combo_box)
+reload(skin_proxy)
+reload(selection)
+reload(maya_name)
+
+
+class SkinProxyNameInputDialog(QtWidgets.QInputDialog):
+    def __init__(self, pre_filled_text=''):
+        super(SkinProxyNameInputDialog, self).__init__()
+
+        self.setLabelText('Please enter rivet name')
+        if pre_filled_text:
+            self.setTextValue(pre_filled_text)
+
+
+class SkinProxyUi(QtWidgets.QGroupBox):
+    def __init__(self, title='Skin Proxy', model=None, parent=None):
+
+        super(SkinProxyUi, self).__init__(title, parent=parent)
+
+        self.model = model
+
+        # Skin Proxy ----------------------------------------------------------
+        layout = QtWidgets.QVBoxLayout()
+
+        options_layout = QtWidgets.QGridLayout()
+
+        validator = QtGui.QDoubleValidator()
+        settings = (
+            (self._pre_inter, self.model.pre_inter),
+            (self._post_inter, self.model.post_inter),
+        )
+        for column, (callback, model_var) in enumerate(settings):
+            label_text = utils.get_nice_name(callback)
+            label = QtWidgets.QLabel(label_text)
+            label.setAlignment(QtCore.Qt.AlignCenter)
+
+            line_edit = QtWidgets.QLineEdit()
+            line_edit.setText(str(model_var))
+            line_edit.textChanged.connect(callback)
+            line_edit.setValidator(validator)
+
+            options_layout.addWidget(label, 0, column)
+            options_layout.addWidget(line_edit, 1, column)
+
+        # Axis Combo Box ------------------------------------------------------
+        # ----------------------------------------------------------------------
+        chain_axis_label = QtWidgets.QLabel('Chain Axis')
+        chain_axis_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.axis_combo_box = axis_combo_box.OptionnalAxisComboBox()
+        options_layout.addWidget(chain_axis_label, 0, 2)
+        options_layout.addWidget(self.axis_combo_box, 1, 2)
+
+        # Create Skin Proxy Button --------------------------------------------
+        #
+        create_skin_proxy_button = sw.ExpandingButton(
+            self._create_skin_proxy,  sw.SmartIcon('skin_proxy'))
+        # ----------------------------------------------------------------------
+
+        layout.addLayout(options_layout)
+        layout.addWidget(create_skin_proxy_button)
+
+        self.setLayout(layout)
+
+    def _pre_inter(self, text):
+        logger = logging.getLogger('_pre_inter')
+        logger.setLevel(logging.DEBUG)
+        self.model.pre_inter = float(text)
+        logger.debug('self.model.pre_inter: {}'.format(self.model.pre_inter))
+
+    def _post_inter(self, text):
+        logger = logging.getLogger('_post_inter')
+        logger.setLevel(logging.DEBUG)
+        self.model.post_inter = float(text)
+        logger.debug('self.model.post_inter: {}'.format(self.model.post_inter))
+
+    def _create_skin_proxy(self):
+        '''
+        Create a skin proxy from the selected joints
+        '''
+        logger = logging.getLogger('create_skin_proxy')
+        logger.setLevel(logging.DEBUG)
+
+        selected_items = selection.get_selected_items()
+        logger.debug(
+            '{} item(s) selected: {}'.format(
+                len(selected_items), selected_items))
+        logger.debug('self.model.pre_inter: {}'.format(self.model.pre_inter))
+        logger.debug('self.model.post_inter: {}'.format(self.model.post_inter))
+
+        name = maya_name.get_base_name(selected_items[0])
+        my_instance = SkinProxyNameInputDialog(name)
+        if my_instance.exec_():
+            name = my_instance.textValue()
+
+            skin_proxy.create_skin_proxy(
+                selected_items,
+                pre_inter=self.model.pre_inter,
+                post_inter=self.model.post_inter,
+                name=name,
+                main_axis=self.axis_combo_box.get_axis_vec())
