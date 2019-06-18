@@ -1,37 +1,29 @@
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import skin
-from supa.tools.lib.py_tools.qt import dialogs
 
 reload(skin)
-reload(dialogs)
 
 SPACE = ' ' * 4
+
+
+def get_single_influence_items(items):
+    single_influenced_items = skin.get_single_influenced_items(items)
+    if not single_influenced_items:
+        message = "No single_influenced_item to optimize."
+        logger.error(message)
+        raise IndexError(message)
+    logger.debug(
+        "Found '{}' single_influenced_items".format(
+            len(single_influenced_items)))
+    return single_influenced_items
 
 
 def skin_to_constraint(items):
     logger = logging.getLogger('skin_to_constraint')
     logger.setLevel(logging.DEBUG)
 
-    single_influenced_items = skin.get_single_influenced_items(items)
-    if not single_influenced_items:
-        message = "No single_influenced_item to optimize."
-        logger.error(message)
-        raise IndexError(message)
-
-    logger.debug(
-        "Found '{}' single_influenced_items".format(
-            len(single_influenced_items)))
-
-    message = (
-        "You are about to remove {} single influence skinCluster nodes and "
-        "replace them by parent and scale constraints.\nDo you want to "
-        "continue?".format(len(single_influenced_items)))
-    my_instance = dialogs.ConfirmDialog(message)
-    if not my_instance.exec_():
-        message = "Optimization Aborted by user."
-        logger.error(message)
-        raise IndexError(message)
+    single_influenced_items = get_single_influence_items(items)
 
     for item, influence in single_influenced_items:
         # Get related SkinClusters names

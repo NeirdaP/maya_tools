@@ -2,7 +2,7 @@ import traceback
 
 try:
     print 'BlendShapes'
-    from supa.tools.lib.ui import blendshapes_ui
+    from supa.tools.lib.py_tools.ui import blendshapes_ui
     reload(blendshapes_ui)
 
     force_init_model = False

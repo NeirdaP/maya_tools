@@ -1,7 +1,7 @@
 import traceback
 
 try:
-    from supa.tools.lib.rigging_panel import model, controller
+    from supa.tools.lib.features.rigging_panel import model, controller
     reload(model)
     reload(controller)
 

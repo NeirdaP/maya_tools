@@ -1,0 +1,136 @@
+import logging
+from qtpy import QtGui, QtWidgets
+from supa.tools.lib.ressources import ressources_manager
+
+reload(ressources_manager)
+
+
+ITEM_TYPES = ('locator', 'joint', 'transform')
+TYPE_SUFFIXES = {
+    'locator': 'loc',
+    'joint': 'skin',
+    'transform': ''
+}
+SPACE = ' ' * 4
+
+
+class ItemTypeUi(QtWidgets.QWidget):
+    def __init__(self, model=None, parent=None):
+
+        super(ItemTypeUi, self).__init__(parent=parent)
+
+        # Attributes
+        self.model = model
+        self.events = {
+            event: dict() for event in ['Item Type Changed', ]}
+
+        # Logger
+        logger = logging.getLogger('ItemTypeUi')
+        logger.setLevel(logging.INFO)
+
+        # Qt Items
+        layout = QtWidgets.QGridLayout()
+        layout.setColumnMinimumWidth(1, 180)
+
+        item_type_label = QtWidgets.QLabel('Item Type')
+        base_name_label = QtWidgets.QLabel('base_name')
+        suffix_label = QtWidgets.QLabel('suffix')
+
+        self.item_type_combo_box = QtWidgets.QComboBox()
+        i = 0
+        for item_type in ITEM_TYPES:
+            logger.debug('{}item_type: {}'.format(SPACE, item_type))
+
+            icon_path = ressources_manager.get_icon_path(item_type)
+            logger.debug('{}icon_path: {}'.format(SPACE * 2, icon_path))
+
+            pixmap = QtGui.QPixmap(icon_path)
+            icon = QtGui.QIcon(pixmap)
+            self.item_type_combo_box.addItem(icon, item_type)
+            i += 1
+        self.item_type_combo_box.currentIndexChanged[unicode].connect(
+            self._item_type_changed)
+
+        self._base_name_line = QtWidgets.QLineEdit()
+        self._base_name_line.textChanged.connect(
+            self._base_name_line_text_changed)
+
+        self._suffix_line = QtWidgets.QLineEdit()
+        self._suffix_line.textChanged.connect(
+            self._suffix_line_text_changed)
+
+        layout.addWidget(item_type_label, 0, 0)
+        layout.addWidget(base_name_label, 0, 1)
+        layout.addWidget(suffix_label, 0, 2)
+        layout.addWidget(self.item_type_combo_box, 1, 0)
+        layout.addWidget(self._base_name_line, 1, 1)
+        layout.addWidget(self._suffix_line, 1, 2)
+
+        self.setLayout(layout)
+
+        self.initialize()
+
+    # Private Methods
+    def _base_name_line_text_changed(self, text):
+        logger = logging.getLogger('_base_name_line_text_changed')
+        logger.setLevel(logging.INFO)
+        self.model.base_name = text
+        logger.debug("base_name is now: '{}'".format(self.model.base_name))
+
+    def _suffix_line_text_changed(self, text):
+        logger = logging.getLogger('_suffix_line_text_changed')
+        logger.setLevel(logging.INFO)
+        self.model.suffix = text
+        logger.debug("suffix is now: '{}'".format(self.model.suffix))
+
+    def _update_base_name_line(self):
+        self._base_name_line.setText(self.model.base_name)
+
+    def _update_suffix_from_type(self):
+        self.model.suffix = TYPE_SUFFIXES.get(self.model.item_type, '')
+        self._suffix_line.setText(self.model.suffix)
+
+    def _update_item_type_combo_box(self):
+        type_index = ITEM_TYPES.index(self.model.item_type)
+        self.item_type_combo_box.setCurrentIndex(type_index)
+
+    def _item_type_changed(self, text):
+        logger = logging.getLogger('_item_type_changed')
+        logger.setLevel(logging.INFO)
+        self.model.item_type = text
+        logger.debug("item type is now: '{}'".format(self.model.item_type))
+        self._update_suffix_from_type()
+        self.dispatch('Item Type Changed', '')
+
+    def initialize(self):
+        self._update_base_name_line()
+        self._update_suffix_from_type()
+        self._update_item_type_combo_box()
+        self.dispatch('Item Type Changed', '')
+
+    def get_subscribers(self, event):
+        return self.events[event]
+
+    def register(self, event, who, callback=None):
+        logger = logging.getLogger('register')
+        logger.setLevel(logging.INFO)
+
+        logger.debug(
+            'registering object {} as a subscriber for event {} with callback'
+            ' {}'.format(who, event, callback))
+        if callback is None:
+            callback = getattr(who, 'update')
+        self.get_subscribers(event)[who] = callback
+
+    def unregister(self, event, who):
+        del self.get_subscribers(event)[who]
+
+    def dispatch(self, event, message):
+        logger = logging.getLogger('dispatch')
+        logger.setLevel(logging.INFO)
+
+        for subscriber, callback in self.get_subscribers(event).items():
+            logger.debug('event: {}'.format(event))
+            logger.debug('subscriber: {}'.format(subscriber))
+            logger.debug('callback: {}'.format(callback))
+            callback()
