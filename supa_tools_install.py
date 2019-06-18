@@ -358,6 +358,12 @@ class MessageBox(QtWidgets.QDialog):
     Warning = QtWidgets.QMessageBox.Warning
     Critical = QtWidgets.QMessageBox.Critical
 
+    NoButton = QtWidgets.QMessageBox.NoButton
+    Ok = QtWidgets.QMessageBox.Ok
+    Cancel = QtWidgets.QMessageBox.Cancel
+    No = QtWidgets.QMessageBox.No
+    Yes = QtWidgets.QMessageBox.Yes
+
     def __init__(self, title, parent=None):
         super(MessageBox, self).__init__(parent)
         self.setWindowTitle(title)
@@ -440,29 +446,6 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
             self.setMaximumSize(9999, default_size)
         self.setMaximumSize(9999, 9999)
 
-    def user_toolbox(self):
-        from supa import tools
-
-        toolbox = tools.get_toolbox("User")
-        toolbox.clear()
-
-        user_path = os.path.expanduser('~/maya/scripts')
-        if os.path.isdir(user_path):
-            for root, dirs, files in os.walk(user_path):
-                for element in files:
-                    if element.endswith('.mel'):
-                        tools.RunUserMELTool(toolbox, os.path.join(root, element))
-                    elif element.endswith('.py'):
-                        tools.RunUserPythonTool(toolbox, os.path.join(root, element))
-        message_tool = tools.MessageTool(toolbox)
-        message_tool.message = "<h3>User Scripts</h3>" \
-                               "<p>You can add your own scripts into <bold>%r</bold> and use them here.</p>" \
-                                "<p>You can define a custom icon for each script by adding an " \
-                                "image file with the same name than the script</p>" % user_path
-        message_tool.tool_title = "Help"
-        message_tool.tool_icon = "help"
-        return toolbox
-
     def project_toolbox(self):
         from supa import tools
         import maya.cmds as cmds
@@ -529,7 +512,6 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         print(loaded)
 
-        self.user_toolbox()
         self.project_toolbox()
 
         if self._tools_tabs:
