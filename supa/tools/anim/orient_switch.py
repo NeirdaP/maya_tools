@@ -51,7 +51,7 @@ class OrientSwitch(UITool):
         if cmds.objExists(self.LOCATOR_NAME):
             cmds.delete(self.LOCATOR_NAME)
 
-        self.locator = cmds.spaceLocator(n=self.LOCATOR_NAME)
+        self.locator = cmds.spaceLocator(n=self.LOCATOR_NAME)[0]
         control = cmds.textField(self.control_field, q=True, text=True)
         constraint = cmds.parentConstraint(control, self.locator)
 
