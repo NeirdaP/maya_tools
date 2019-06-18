@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from .templates import dockable_ui, smart_widgets as sw
-from supa.tools.lib.py_tools.qt.templates import dialogs
+from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
+from supa.tools.lib.py_tools.qt.templates import dialogs, dockable_ui
 from supa.tools.lib.py_tools.maya import shapes, scene
 
 reload(sw)
@@ -11,6 +11,8 @@ reload(shapes)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
+
+SPACE = ' ' * 4
 
 
 class SceneUi(dockable_ui.DockableUi):
@@ -24,7 +26,7 @@ class SceneUi(dockable_ui.DockableUi):
         h_layout = QtWidgets.QHBoxLayout()
 
         clean_scene_button = sw.ExpandingButton(
-            self._clean_scene, sw.SmartIcon('clean_scene'))
+            self._clean_scene, sw.SmartIcon('clean'))
         clean_scene_button.setText('')
         clean_scene_button.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
@@ -59,6 +61,9 @@ class SceneUi(dockable_ui.DockableUi):
     # Private methods #########################################################
     @staticmethod
     def _confirm_and_run(message, callbacks):
+        LOGGER.debug('callbacks:')
+        for callback in callbacks:
+            LOGGER.debug('{}- {}'.format(SPACE, callback))
         confirm_dialog = dialogs.ConfirmDialog(
             'Current scene will be cleaned from:\n- {}\nDo you want to continue?'
             .format(message))
@@ -82,16 +87,16 @@ class SceneUi(dockable_ui.DockableUi):
     def _delete_unused_nodes(self):
         '''unused nodes'''
         self._confirm_and_run(
-            self._delete_unused_nodes.__doc__, [scene.delete_unused_nodes()])
+            self._delete_unused_nodes.__doc__, [scene.delete_unused_nodes])
 
     def _remove_unkown_plugins(self):
         '''unkown plugins'''
         message = ()
         self._confirm_and_run(
-            self._remove_unkown_plugins.__doc__, [scene.wipe_plugins()])
+            self._remove_unkown_plugins.__doc__, [scene.wipe_plugins])
 
     def _delete_ghost_shapes(self):
         '''ghost shapes'''
         self._confirm_and_run(
             self._delete_ghost_shapes.__doc__,
-            [shapes.get_items_ghost_shapes()])
+            [shapes.get_items_ghost_shapes])
