@@ -15,6 +15,7 @@ for path in sys.path:
     print path
 
 try:
+    print 'Doing things...'
     # logger = logging.getLogger('HOOK')
 
     # from supa_python.pipe import tools
