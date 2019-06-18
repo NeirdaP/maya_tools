@@ -66,7 +66,8 @@ def get_related_deformer(item='', deformer_type=''):
     Returns every deformer affecting given item
     (or every deformer of the specified type)
     '''
-    logger = logging.getLogger('|')
+    logger = logging.getLogger('get_related_deformer')
+    logger.setLevel(logging.DEBUG)
 
     intermediate_type = 'objectSet'
 
@@ -87,7 +88,6 @@ def get_related_deformer(item='', deformer_type=''):
     logger.debug('{}shapes: {}'.format(SPACE, shapes))
 
     searched_items = []
-
     for shape in shapes:
         logger.debug(
             '{}Looking for connections of type "{}" on shape "{}"...'
@@ -123,8 +123,8 @@ def get_related_deformer(item='', deformer_type=''):
                     if sub_connection not in searched_items:
                         searched_items.append(sub_connection)
 
-        logger.debug('{}searched_items: {}'.format(SPACE, searched_items))
-        return searched_items
+    logger.debug('{}searched_items: {}'.format(SPACE, searched_items))
+    return searched_items
 
 
 def add_wrap(deformed_geo, name='new_wrap#'):

@@ -41,22 +41,22 @@ def get_input_blendshapes_from_item(item=''):
     return input_targets
 
 
-def copy_blendshape_node(source_item='', destination_item=''):
+def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
     logger = logging.getLogger('|')
     if maya.cmds.objExists(source_item) == 0:
         print(
             "Error: Given source_item '{}' doesn't exist.".format(source_item))
-        return
+        return False
 
     if maya.cmds.objExists(destination_item) == 0:
         print(
             "Error: Given destination_item '{}' doesn't exist."
             .format(destination_item))
-        return
+        return False
 
     # get source blendshape node (rename it if necessary)
-    blendshape_nodes = deformers.get_related_deformer(
-        item=source_item, deformer_type='blendshape')
+    # blendshape_nodes = deformers.get_related_deformer(
+    #     item=source_item, deformer_type='blendshape')
 
     new_blendshape_nodes = []
     for blendshape_node in blendshape_nodes:

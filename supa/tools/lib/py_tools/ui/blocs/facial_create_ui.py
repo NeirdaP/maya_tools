@@ -1,10 +1,8 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.maya import selection
-from ..tools import icons
 from . import create_nulls_ui
+from supa.tools.lib.ressources import ressources_manager
 
-reload(selection)
 reload(ressources_manager)
 reload(create_nulls_ui)
 

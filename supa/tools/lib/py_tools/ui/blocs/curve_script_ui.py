@@ -2,7 +2,7 @@ import os
 import pprint
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt import dialogs
+from supa.tools.lib.py_tools.qt.templates import dialogs
 from supa.tools.lib.py_tools.maya import shapes, selection
 from supa.tools.lib.py_tools.rigging import script_curve, shapes_lib_manager
 
