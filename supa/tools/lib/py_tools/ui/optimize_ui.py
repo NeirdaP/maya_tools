@@ -12,23 +12,23 @@ reload(selection)
 reload(optimize)
 
 
-class OptimizeUiModel():
-    def __init__(self):
-        logger = logging.getLogger('OptimizeUiModel')
-        logger.setLevel(logging.INFO)
-        logger.debug('__init__')
+# class OptimizeUiModel():
+#     def __init__(self):
+#         logger = logging.getLogger('OptimizeUiModel')
+#         logger.setLevel(logging.INFO)
+#         logger.debug('__init__')
 
 
 class OptimizeUi(dockable_ui.DockableUi):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'scene_ui'
 
-    def __init__(self, model_instance, parent=None):
+    def __init__(self, parent=None):
         logger = logging.getLogger('OptimizeUi')
         logger.setLevel(logging.INFO)
         logger.debug('__init__')
 
-        self.model = model_instance
+        # self.model = model_instance
 
         # Delete any previous instances that is detected.
         # (Do this before parenting self to main window!)

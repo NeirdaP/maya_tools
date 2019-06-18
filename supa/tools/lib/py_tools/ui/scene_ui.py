@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from .templates import dockable_ui, smart_widgets as sw
-from supa.tools.lib.py_tools.qt import dialogs
+from supa.tools.lib.py_tools.qt.templates import dialogs
 from supa.tools.lib.py_tools.maya import shapes, scene
 
 reload(sw)

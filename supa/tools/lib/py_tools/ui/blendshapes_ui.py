@@ -1,16 +1,19 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt import dialogs
+from supa.tools.lib.py_tools.qt.templates import dialogs
 from supa.tools.lib.py_tools.qt.templates import dockable_ui
-from supa.tools.lib.py_tools.maya import blendshapes, selection
+from supa.tools.lib.py_tools.maya import blendshapes, selection, deformers
 from supa.tools.lib.py_tools.rigging import extract_blendshapes
 from supa.tools.lib.py_tools.rigging import blendshape_tools
+from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
 
 reload(dialogs)
 reload(blendshapes)
 reload(selection)
+reload(deformers)
 reload(extract_blendshapes)
 reload(blendshape_tools)
+reload(sw)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -177,6 +180,9 @@ class BlendShapesUi(dockable_ui.DockableUi):
             self._remote_blendshapes_button_pushed)
         # ----------------------------------------------------------------------
 
+        # copy node button
+        copy_bsnode_button = sw.SmartButton(self.copy_blendshape_node)
+
         layout.addLayout(source_item_layout)
         layout.addLayout(bs_nodes_layout)
         layout.addWidget(select_bs_node_button)
@@ -186,6 +192,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
         layout.addLayout(base_item_layout)
         layout.addLayout(remote_item_layout)
         layout.addWidget(remote_blendshapes_button)
+        layout.addWidget(copy_bsnode_button)
         layout.addStretch()
 
         self.setLayout(layout)
@@ -309,3 +316,61 @@ class BlendShapesUi(dockable_ui.DockableUi):
         if self.model.bs_nodes:
             self._update_bs_nodes_amount_line()
             self._update_bs_nodes_line()
+
+    @staticmethod
+    def copy_blendshape_node():
+        logger = logging.getLogger('copy_blendshape_node')
+        logger.setLevel(logging.DEBUG)
+        selected_items = selection.get_selected_meshes()
+        if not selected_items:
+            message = (
+                "Error: No meshes Selected. You must select first the "
+                "source geometry, and then the destination geometry.")
+            logger.error(message)
+            error_dialog = dialogs.ErrorDialog(message)
+            error_dialog.exec_()
+            return
+
+        if len(selected_items) < 2:
+            message = (
+                "Less than 2 items selected. You must select first the "
+                "source geometry, and then the destination geometry.")
+            logger.error(message)
+            error_dialog = dialogs.ErrorDialog(message)
+            error_dialog.exec_()
+            return
+
+        source_item = selected_items[0]
+        logger.debug('source_item: {}'.format(source_item))
+        destination_item = selected_items[1]
+        logger.debug('destination_item: {}'.format(destination_item))
+
+        source_bsnodes = deformers.get_related_deformer(
+            item=source_item, deformer_type='blendshape')
+        if not source_bsnodes:
+            message = (
+                "No blendshape node found from source item: '{}'.".format(
+                    source_item))
+            logger.error(message)
+            error_dialog = dialogs.ErrorDialog(message)
+            error_dialog.exec_()
+            return
+
+        confirm_dialog = dialogs.ConfirmDialog(
+            "You are about to replicate {} blendshape nodes from item: {}"
+            "\n{}\nOnto item: {}"
+            .format(
+                len(source_bsnodes),
+                source_item,
+                source_bsnodes,
+                destination_item))
+        if not confirm_dialog.exec_():
+            logger.warning('Aborted by User')
+            return False
+
+
+
+        related_blendShape_nodes = blendshape_tools.copy_blendshape_node(
+            source_bsnodes=source_bsnodes, destination_item=destination_item)
+        for related_blendShape_node in related_blendShape_nodes:
+            print related_blendShape_node

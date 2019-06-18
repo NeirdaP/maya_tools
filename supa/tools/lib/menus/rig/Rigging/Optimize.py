@@ -6,8 +6,8 @@ try:
     reload(optimize_ui)
 
     print 'Creating SceneUi() instance...'
-    model = optimize_ui.OptimizeUiModel()
-    new_ui = optimize_ui.OptimizeUi(model)
+    # model = optimize_ui.OptimizeUiModel()
+    new_ui = optimize_ui.OptimizeUi()
     new_ui.show()
 
 except Exception:
