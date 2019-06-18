@@ -19,7 +19,7 @@ try:
 
     from supa.tools.lib.py_tools.pipe import tools
     from supa.tools.lib.py_tools.maya import animation, create_items, references
-    from supa.tools.lib.py_tools.rigging import clean_scene
+    from supa.tools.lib.py_tools.rigging import clean
     from supa.tools.lib.py_tools.projects.krema import maps, vray_tools
 
     reload(tools)
@@ -67,7 +67,7 @@ try:
 
     maps.assign_proper_map()
 
-    clean_scene.clean_scene()
+    clean.clean_scene()
 
     # Hide cube_msh
     maya.cmds.setAttr('cube_msh.v', 0)
