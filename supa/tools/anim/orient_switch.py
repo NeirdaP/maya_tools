@@ -8,19 +8,18 @@ class OrientSwitch(UITool):
     <p>Victor Besseau</p>
     """
     
-    WINDOW_NAME = "Orient Switch"
-    LOCATOR_NAME = "__loc_orient_switch__"
+    WINDOW_NAME = "Orient_Switch"
 
     def __init__(self, toolbox):
         super(OrientSwitch, self).__init__(toolbox)
         self.control_field = ""
-        self.ctrl_select = ""
+        self.use_selected_box = ""
         self.translate_check = ""
         self.rotate_check = ""
         self.scale_check = ""
         self.first_frame_field = ""
         self.last_frame_field = ""
-        self.locator = ""
+        self.data = []
 
     def title(self):
         return "Orient <=>"
@@ -36,80 +35,67 @@ class OrientSwitch(UITool):
 
         result = []
         if cmds.checkBox(self.translate_check, q=True, v=True):
-            result.append('translate')
+            result.append('translation')
         if cmds.checkBox(self.rotate_check, q=True, v=True):
-            result.append('rotate')
+            result.append('rotation')
         if cmds.checkBox(self.scale_check, q=True, v=True):
             result.append('scale')
         return result
 
+    def get_target(self):
+        import maya.cmds as cmds
+
+        if cmds.checkBox(self.use_selected_box, q=True, value=True):
+            controls = cmds.ls(sl=True)
+            cmds.textField(self.control_field, edit=True, text=controls[0], editable=False)
+
+        return cmds.textField(self.control_field, q=True, text=True)
+
     def copy(self, *args):
         import maya.cmds as cmds
 
-        if self.locator and cmds.objExists(self.locator):
-            cmds.delete(self.locator)
-        if cmds.objExists(self.LOCATOR_NAME):
-            cmds.delete(self.LOCATOR_NAME)
-
-        self.locator = cmds.spaceLocator(n=self.LOCATOR_NAME)[0]
-        control = cmds.textField(self.control_field, q=True, text=True)
-        constraint = cmds.parentConstraint(control, self.locator)
+        control = self.get_target()
 
         first, last = cmds.floatFieldGrp(self.first_frame_field, q=True, value1=True), \
                       cmds.floatFieldGrp(self.last_frame_field, q=True, value1=True)
+        self.data = []
 
-        for i in range(int(first), int(last)):
-            cmds.currentTime(i)
-            for item in self.get_channels():
-                for axe in ['X', 'Y', 'Z']:
-                    attr = '%s.%s%s' % (control, item, axe)
-                    keys = cmds.keyframe(attr, query=True, time=(i, i+1))
-                    if keys:
-                        oldAttr = cmds.listAttr(self.locator)
-                        cmds.setKeyframe(self.locator, attribute=item+axe)
-                        newAttr = cmds.listAttr(self.locator)
-                        for obj in newAttr:
-                            if obj not in oldAttr:
-                                blendP = '%s.%s' % (self.locator, obj)
-                                cmds.setAttr(blendP, 1)
-                                break
-        cmds.delete(constraint)
+        frames = cmds.keyframe(control, query=True, time=(first, last))
+        if not frames:
+            cmds.confirmDialog(title='Fail', message="No keyframes found", button=['Ok'],
+                               defaultButton='Ok', dismissString='Ok')
+            return
+
+        for frame in set(frames):
+            cmds.currentTime(frame)
+            transforms = dict()
+            for channel in self.get_channels():
+                transforms[channel] = cmds.xform(control, q=True, ws=True, **{channel: True})
+            self.data.append((frame, transforms))
+        print "COPY:", self.data
 
     def paste(self, *args):
         import maya.cmds as cmds
 
-        control = cmds.textField(self.control_field, q=True, text=True)
+        control = self.get_target()
 
-        first, last = cmds.floatFieldGrp(self.first_frame_field, q=True, value1=True), \
-                      cmds.floatFieldGrp(self.last_frame_field, q=True, value1=True)
+        if not self.data:
+            cmds.confirmDialog(title='Fail', message="No keyframes have been copied !", button=['Ok'],
+                               defaultButton='Ok', dismissString='Ok')
+            return
+        print "PASTE:", self.data
+        for frame, transforms in self.data:
+            cmds.currentTime(frame)
+            for channel in self.get_channels():
+                cmds.xform(control, ws=True, **{channel: transforms[channel]})
 
-        for i in range(int(first), int(last)):
-            cmds.currentTime(i)
-            for item in self.get_channels():
-                for axe in ['X', 'Y', 'Z']:
-                    attr = '%s.%s%s' % (control, item, axe)
-                    keys = cmds.keyframe(attr, query=True, time=(i, i+1))
-                    if keys:
-                        oldAttr = cmds.listAttr(control)
-                        cmds.setKeyframe(control, attribute=item)
-                        newAttr = cmds.listAttr(control)
-
-                        for obj in newAttr:
-                            if 'blendParent' in obj or obj not in oldAttr:
-                                blendP = '%s.%s' % (control, obj)
-                                cmds.setAttr(blendP, 1)
-                                break
-        cmds.delete(self.locator)
-
-    def set_controls_from_selected(self, *args):
+    def handle_use_selected_checkbox(self, *args):
         import maya.cmds as cmds
-        controls = cmds.ls(sl=True)
-        if not controls:
-            cmds.confirmDialog(title='Error',
-                               message='<font color="red">Nothing selected !</font>',
-                               button=['OK'], defaultButton='OK')
+        if args[0]:
+            controls = cmds.ls(sl=True)
+            cmds.textField(self.control_field, edit=True, text=controls[0], editable=False)
         else:
-            cmds.textField(self.control_field, edit=True, text=controls[0])
+            cmds.textField(self.control_field, edit=True, editable=True)
 
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
@@ -126,9 +112,9 @@ class OrientSwitch(UITool):
                   fn='boldLabelFont')
 
         ctrl_layout = cmds.rowColumnLayout(nc=2)
-        self.control_field = cmds.textField(w=w_width / 1.5, parent=ctrl_layout)
-        self.ctrl_select = cmds.button('Use Selected Control', w=w_width / 3, parent=ctrl_layout,
-                                       command=self.set_controls_from_selected)
+        self.control_field = cmds.textField(w=w_width * 3/5, parent=ctrl_layout, editable=False)
+        self.use_selected_box = cmds.checkBox('Use Selected', w=w_width*2/5, parent=ctrl_layout,
+                                              changeCommand=self.handle_use_selected_checkbox, value=True)
         cmds.setParent('..')
         cmds.separator(h=10)
 
