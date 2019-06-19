@@ -1,32 +1,40 @@
-import os
 import sys
 import logging
 import traceback
-import maya.cmds
 
-# file_path = os.path.join(
-#     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
-#     '__init__.py')
 
-# execfile(file_path)
+BALISE = '{0} HOOK {0}'.format('#' * 35)
+SPACE = ' ' * 4
 
-print 'sys.path:'
+print BALISE
+
+# Set logger
+logger = logging.getLogger()
+handler = logging.StreamHandler(sys.stdout) # Logging vers console
+formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+logger.setLevel(logging.DEBUG) # ou DEBUG
+
+# Start
+logging.info('Start...')
+
+# sys.path
+logging.debug('sys.path:')
 for path in sys.path:
-    print path
+    logger.debug('{}- {}'.format(SPACE, path))
 
 try:
-    print 'Doing things...'
-    # logger = logging.getLogger('HOOK')
-
     # from supa_python.pipe import tools
-    # from supa_python.maya import animation, create_items, references
+    from supa.tools.lib.py_tools.maya import references
+    # from supa_python.maya import animation, create_items
     # from supa_python.rigging import rig_tools
     # from supa_python.projects.veggi import teeth_visibility_patch
 
     # reload(tools)
     # reload(animation)
     # reload(create_items)
-    # reload(references)
+    reload(references)
     # reload(rig_tools)
     # reload(teeth_visibility_patch)
 
@@ -90,8 +98,9 @@ try:
     # animation.remove_anim_curves(anim_set_name=all_anim_set_name)
     # # -------------------------------------------------------------------------
 
-    # # Import from Ref ---------------------------------------------------------
-    # references.import_references()
+    # Import from Ref ---------------------------------------------------------
+    logging.info('Importing references...')
+    references.import_references()
 
     # print ('[HOOK] Applying teeth_visiblity_patch...')
     # teeth_visibility_patch.run()
@@ -102,4 +111,4 @@ except Exception:
     traceback.print_exc()
 
 finally:
-    print 'hook.py Done.'
+    logging.info('End.\n{}'.format(BALISE))
