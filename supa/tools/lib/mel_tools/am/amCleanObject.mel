@@ -101,5 +101,3 @@ global proc amCleanObjectsUser(string $objects[])
 	`;
 	if($userChoice=="Yes") amCleanObjects($objects);
 }
-
-amCleanObjectsUser(`ls -sl`);
