@@ -25,18 +25,18 @@ SPACE = ' ' * 4
 
 def get_root_path():
     logger = logging.getLogger('get_root_path')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     current_file_path = os.path.abspath(__file__)
-    logger.debug('current_file_path: {}'.format(current_file_path))
+    logging.debug('current_file_path: {}'.format(current_file_path))
 
     # Get upper directory path twice
     parent_dir_path = os.path.abspath(
         os.path.join(current_file_path, os.pardir))
-    logger.debug('parent_dir_path: {}'.format(parent_dir_path))
+    logging.debug('parent_dir_path: {}'.format(parent_dir_path))
 
     icons_path = os.path.join(parent_dir_path, 'icons')
-    logger.debug('icons_path: {}'.format(icons_path))
+    logging.debug('icons_path: {}'.format(icons_path))
     return icons_path
 
 
@@ -45,7 +45,7 @@ def check_icon_path(folder, file_name, ext=DEFAULT_EXT, silent=False):
     logger.setLevel(logging.INFO)
     icon_path = os.path.join(
         get_root_path(), folder, '.'.join([file_name, ext]))
-    logger.debug('icon_path: {}'.format(icon_path))
+    logging.debug('icon_path: {}'.format(icon_path))
     if all([not os.path.isfile(icon_path), not silent]):
         logger.warning('Icon does not exist at path:'.format(icon_path))
         logger.warning('{}{}'.format(SPACE, icon_path))

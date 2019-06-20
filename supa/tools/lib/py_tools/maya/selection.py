@@ -13,6 +13,7 @@ LOGGER.setLevel(logging.INFO)
 
 def track_select_order():
     LOGGER.info('Now Tracking The Selection Order...')
+    maya.cmds.headsUpMessage('Now Tracking The Selection Order...')
     maya.cmds.selectPref(trackSelectionOrder=True)
 
 
@@ -234,21 +235,22 @@ def get_selected_meshes():
     return list(meshes)
 
 
-def get_selected_items_of_type(typ):
+def get_selected_items_of_type(typ, orderedSelection=False):
     logger = logging.getLogger('get_selected_items_of_type')
     logger.setLevel(logging.INFO)
-    selected_items = get_selected_items()
-    matching_transforms = []
+    selected_items = get_selected_items(orderedSelection=orderedSelection)
+    logger.info('selected_items: {}'.format(selected_items))
+    transforms = []
     for item in selected_items:
         logger.debug('{}- {}'.format(SPACE, item))
         shapes = maya.cmds.listRelatives(item, shapes=True, typ=typ)
         logger.debug('{}shapes:'.format(SPACE * 2))
-        if shapes:
-            matching_transforms.append(item)
+        if shapes and item not in transforms:
+            transforms.append(item)
     amount = 0
     plural = ''
 
-    transforms = set(matching_transforms)
+    # transforms = set(matching_transforms)
     if transforms:
         amount = len(transforms)
         if amount > 1:

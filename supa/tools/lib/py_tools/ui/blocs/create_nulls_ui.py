@@ -2,16 +2,18 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rig_tools
+from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
 
 reload(selection)
+reload(sw)
 reload(ressources_manager)
 
 SPACE = ' ' * 4
 
 
 class CreateNullsUi(QtWidgets.QGroupBox):
-    def __init__(self, parent=None):
+    def __init__(self, model=None, parent=None):
 
         super(CreateNullsUi, self).__init__(
             title='Nulls Creation', parent=parent)
@@ -20,21 +22,10 @@ class CreateNullsUi(QtWidgets.QGroupBox):
         layout = QtWidgets.QVBoxLayout()
 
         settings = (
-            (
-                self.create_nulls,
-                ressources_manager.get_icon_path('transform')),
-            (
-                self.create_cancel_nulls,
-                ressources_manager.get_icon_path('cancel_transform'))
-        )
-        for callback, icon_path in settings:
-            name_parts = callback.__name__.split('_')
-            nice_name = ' '.join([n.capitalize() for n in name_parts])
-            button = QtWidgets.QPushButton(nice_name)
-            button.clicked.connect(callback)
-            pixmap = QtGui.QPixmap(icon_path)
-            icon = QtGui.QIcon(pixmap)
-            button.setIcon(icon)
+            (self.create_nulls, 'transform'),
+            (self.create_cancel_nulls, 'cancel_transform'))
+        for callback, icon_name in settings:
+            button = sw.SmartButton(callback, sw.SmartIcon(icon_name))
             layout.addWidget(button)
         layout.addStretch()
 

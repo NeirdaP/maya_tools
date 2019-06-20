@@ -10,6 +10,56 @@ reload(shapes_lib_manager)
 SPACE = ' ' * 4
 
 
+def copy_cv_position(curves):
+    '''
+        Copy cv position from source curve to cvs of dest curve, applying a
+        base_offset calculated from the distance between each curve's cv[0]
+    '''
+
+    message = (
+        'Please select two curves with the same amount of CV points first.')
+    if len(curves) != 2:
+        logging.error(message)
+        return False
+
+    src_crv, dest_crv = curves
+    logging.info('src_crv: {}'.format(src_crv))
+    logging.info('dest_crv: {}'.format(dest_crv))
+
+    src_cvs = maya.cmds.ls('{}.cv[*]'.format(src_crv), flatten=True)
+    dest_cvs = maya.cmds.ls('{}.cv[*]'.format(dest_crv), flatten=True)
+
+    if len(src_cvs) != len(dest_cvs):
+        logging.error(message)
+        return False
+
+    maya.cmds.undoInfo(openChunk=True)
+    try:
+        base_offset = None
+        for src_cv, dest_cv in zip(src_cvs, dest_cvs):
+            logging.info('{}src_cv: {}'.format(SPACE, src_cv))
+            logging.info('{}dest_cv: {}'.format(SPACE, dest_cv))
+
+            logging.info(
+                '{}Calculating source_position from src_cv...'.format(
+                    SPACE * 2))
+            source_position = maya.cmds.xform(src_cv, q=True, os=True, t=True)
+            logging.info('{}source_position: {}'.format(SPACE * 2, source_position))
+            if base_offset is None:
+                logging.info('{}Calculating base_offset...'.format(SPACE * 3))
+                dest_position = maya.cmds.xform(dest_cv, q=True, os=True, t=True)
+                base_offset = []
+                for s_pos, d_pos in zip(source_position, dest_position):
+                    base_offset.append(d_pos - s_pos)
+                logging.info('{}base_offset: {}'.format(SPACE * 4, base_offset))
+            maya.cmds.xform(
+                dest_cv,
+                os=True,
+                t=[src + o for src, o in zip(source_position, base_offset)])
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
+
+
 def curve_from_vertices(
         transform_ref=None, components_selection=None,
         delete_original_shapes=False):
