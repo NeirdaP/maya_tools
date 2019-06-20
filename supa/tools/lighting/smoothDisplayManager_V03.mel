@@ -1,0 +1,318 @@
+/*
+ Copyright (C) 2009/2010 SUPAMONKS STUDIO
+
+ The information in this file is provided for the exclusive use of the
+ licensees of Trocadero Studio.  Such users have the right to use, modify,
+ and incorporate this code into other products for purposes authorized
+ by the Trocadero Studio license agreement, without fee.
+
+
+-----------------------------------------------------------------//
+-----------------------------------------------------------------//
+	SCRIPT:	"smoothDisplayManager_V03.mel"
+	AUTHOR:	LE THANH LAM
+			E_Mail : LAM@SUPAMONKS.COM
+			SiteWeb : WWW.SUPAMONKS.COM
+	DATE:		01/07/2013
+
+	DESCRIPTION:	smoothDisplayManager_V03();
+	
+	TO LAUNCH PROCEDURE: smoothDisplayManager_V03();
+	
+	-VERSION 1: 
+	-----------
+	-
+	
+	-VERSION 2: 
+	-----------
+	- Optimisation du script , l'utilisateur doit selectionner les objets pour l'optimisation.
+
+	-VERSION 3: 
+	-----------
+	- Optimisation du script , l'utilisateur doit selectionner les objets pour l'optimisation et non les Groupes
+-----------------------------------------------------------------//
+-----------------------------------------------------------------//
+*/
+
+//##################################################
+//            smoothDisplayManager_V03()
+//##################################################
+
+global proc smoothDisplayManager_V03()
+{
+    
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+    
+        global string $button_displaySmoothPreview;
+        global string $button_disableSmoothPreview;  
+    
+    //----------------------------------    
+
+	if (`window -exists smoothDisplayManager_V03`) deleteUI smoothDisplayManager_V03;
+	$smoothDisplayManager_V03 =`window -menuBar true -title "smoothDisplayManager_V03" -rtf true smoothDisplayManager_V03` ;
+
+columnLayout -adj 1;
+  
+    button -label "set smoothMesh on selected" -c "set_smoothMesh_onSel()" -bgc 0.4 0.9 0.5;
+    
+    button -label "Remove smoothMesh on selected" -c "remove_smoothMesh_onSel()" -bgc 0.8 0.4 0.5;
+
+    	separator -h 20;
+    
+    $button_reset_smoothMesh = ` button -label "Reset SmoothMesh" -c "reset_smoothMesh()" -bgc 1 0.5 0.5 `;
+    
+    	separator -h 10;
+    
+    $button_reset_smoothMesh = ` button -label "Select SmoothMesh" -c "select_smoothMesh()" -bgc 0.3 0.5 0.6 `;
+    /*
+    if (`objExists "SmoothDisp"` == 0 ) 
+    {
+        button -e -en 0 $button_displaySmoothPreview;
+        button -e -en 0 $button_disableSmoothPreview;
+    }     
+    */
+	showWindow $smoothDisplayManager_V03 ;
+	window -e -w 200 -h 100 $smoothDisplayManager_V03;  
+}
+
+//##################################################
+//            set_smoothMesh_onSel()
+//##################################################
+global proc set_smoothMesh_onSel()
+{
+        
+    string $SmoothDispSets;
+    string $smoothDispLayer;
+    
+    ls `select -hi`;
+    
+    $sel = `ls -sl -type "transform"`;
+    select -d;
+    if (size($sel) > 0)
+    {
+        if (`objExists "SmoothDisp"` == 0) 
+        {
+            $SmoothDispSets = `sets -name "SmoothDisp"`;
+            print ("SmoothSet: "+$SmoothDispSets+" \n") ;
+            
+            
+        } else {
+            $SmoothDispSets = "SmoothDisp";
+        }
+        
+        if (`objExists "SmoothDisp_layer"` == 0 ) 
+        {
+            //delete "SmoothDisp_layer";
+            $smoothDispLayer = `createDisplayLayer -name "SmoothDisp_layer" -number 1 -empty`;
+            setAttr ($smoothDispLayer+".color") 17;
+            
+        } else {
+            $smoothDispLayer = "SmoothDisp_layer";
+        }           
+          
+        //    print $sel;
+        for ($sel_TPS in $sel)
+        {      
+            if (`objExists ($sel_TPS+".useSmoothPreviewForRender")`)
+            {
+                displaySmoothness -divisionsU 3 -divisionsV 3 -pointsWire 16 -pointsShaded 4 -polygonObject 3 $sel_TPS;
+                subdivDisplaySmoothness -smoothness 3 $sel_TPS;
+                
+                setAttr ($sel_TPS+".useSmoothPreviewForRender") 0;
+                setAttr ($sel_TPS+".smoothLevel") 0;
+                setAttr ($sel_TPS+".renderSmoothLevel") 2;
+                
+                sets -edit -forceElement $SmoothDispSets $sel_TPS ;
+                
+                editDisplayLayerMembers -noRecurse $smoothDispLayer $sel_TPS;               
+            }  
+        }              
+    } else {
+        
+        error "Nothing selected";
+    }
+    
+}
+//##################################################
+//            remove_smoothMesh_onSel()
+//##################################################
+global proc remove_smoothMesh_onSel()
+{
+    string $SmoothDispSets;
+    string $smoothDispLayer;
+    
+    $sel = `ls -sl -type "transform"`;
+    select -d;
+    if (size($sel) > 0)
+    {
+        if (`objExists "SmoothDisp"` == 0) 
+        {
+            $SmoothDispSets = `sets -name "SmoothDisp"`;
+            print ("SmoothSet: "+$SmoothDispSets+" \n") ;
+            
+            
+        } else {
+            $SmoothDispSets = "SmoothDisp";
+        }
+        
+        if (`objExists "SmoothDisp_layer"` == 0 ) 
+        {
+            //delete "SmoothDisp_layer";
+            $smoothDispLayer = `createDisplayLayer -name "SmoothDisp_layer" -number 1 -empty`;
+            setAttr ($smoothDispLayer+".color") 17;
+            
+        } else {
+            $smoothDispLayer = "SmoothDisp_layer";
+        }           
+          
+        //    print $sel;
+        for ($sel_TPS in $sel)
+        {      
+            if (`objExists ($sel_TPS+".useSmoothPreviewForRender")`)
+            {
+                displaySmoothness -divisionsU 0 -divisionsV 0 -pointsWire 4 -pointsShaded 1 -polygonObject 1 $sel_TPS;
+                subdivDisplaySmoothness -smoothness 1 $sel_TPS;
+                
+                setAttr ($sel_TPS+".useSmoothPreviewForRender") 1;
+                setAttr ($sel_TPS+".smoothLevel") 2;
+                setAttr ($sel_TPS+".renderSmoothLevel") 0;
+                
+                
+                sets -rm $SmoothDispSets $sel_TPS ;
+                
+                editDisplayLayerMembers -noRecurse "defaultLayer" $sel_TPS;
+            
+            }  
+        }              
+    } else {
+        
+        error "Nothing selected";
+    }
+}
+
+
+//##################################################
+//            displaySmoothPreview()
+//##################################################
+global proc displaySmoothPreview()
+{
+    if (`objExists "SmoothDisp"`) 
+    {
+        select "SmoothDisp";
+    }  
+    
+    $sel_object = `ls -sl`;
+    for  ($sel_object_TPS in $sel_object )
+    {
+        
+        setAttr ($sel_object_TPS + ".smoothLevel") `getAttr ($sel_object_TPS + ".renderSmoothLevel")`;
+    }  
+    
+    //select "SmoothDisp"; 
+    
+    select -d; 
+}
+//##################################################
+//            disableSmoothPreview()
+//##################################################
+global proc disableSmoothPreview()
+{
+    if (`objExists "SmoothDisp"`) 
+    {
+        select "SmoothDisp";
+    }  
+    
+    $sel_object = `ls -sl`;
+    for  ($sel_object_TPS in $sel_object )
+    {
+        
+        setAttr ($sel_object_TPS + ".smoothLevel") 0;
+    }  
+    
+    //select "SmoothDisp"; 
+    
+    select -d; 
+}
+//##################################################
+//            reset_smoothMesh()
+//##################################################
+
+global proc reset_smoothMesh()
+{
+
+    //DECLARATION DES VARIABLES GLOBALES
+    //--
+
+    //DECLARATION DES VARIABLES
+    //-- 
+        string $stock[];
+        clear $stock;
+        string $SmoothDisp[];
+        string $smoothGrpTemp[];
+    //----------------------------------   
+    //
+
+    
+    if (`objExists "SmoothDisp"`) 
+    {
+        select "SmoothDisp";
+    }  
+    
+    $sel_object = `ls -sl`;
+    
+    //$stock = stringArrayRemoveDuplicates($stock);
+    $stock = $sel_object;
+    // print $stock;
+    
+    for ($stock_TPS in $stock)
+    {
+        select $stock_TPS;
+        int $smoothLvls[] = `displaySmoothness -q -po`;
+        if ($smoothLvls[0] == 3) 
+        {
+            $smoothGrpTemp = {$stock_TPS};
+            appendStringArray($SmoothDisp, $smoothGrpTemp, 1);
+        }   
+    }
+    
+    //// print $SmoothDisp;
+    
+    select -cl;
+
+    select $SmoothDisp;
+
+    //
+    for ($unsmoothpreview in $SmoothDisp) 
+    {
+        setAttr ($unsmoothpreview + ".smoothLevel") `getAttr ($unsmoothpreview + ".renderSmoothLevel")`;
+        setAttr ($unsmoothpreview + ".useSmoothPreviewForRender") 1;
+        displaySmoothness -divisionsU 0 -divisionsV 0 -pointsWire 4 -pointsShaded 1 -polygonObject 1 $unsmoothpreview;
+        subdivDisplaySmoothness -smoothness 1 $unsmoothpreview;
+    }
+    
+    
+    //suppression du visibilitty layer
+    if (`objExists "SmoothDisp_layer"`) 
+    {
+        delete "SmoothDisp_layer";
+    }
+    
+    if (`objExists "SmoothDisp"`) 
+    {
+        delete "SmoothDisp";
+    }  
+    select -d; 
+}
+
+//##################################################
+//            select_smoothMesh()
+//##################################################
+
+global proc select_smoothMesh()
+{
+    if (`objExists "SmoothDisp"`) {
+        select "SmoothDisp"; 
+    }  
+    
+}
