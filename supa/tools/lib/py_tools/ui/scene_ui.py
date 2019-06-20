@@ -40,13 +40,14 @@ class SceneUi(dockable_ui.DockableUi):
             self._delete_ghost_shapes,
         )
         icons_dict = {
-            self._delete_unused_nodes: 'unused',
-            self._remove_unkown_plugins: 'unknown_doc',
+            self._delete_unused_nodes: 'unused_node',
+            self._remove_unkown_plugins: 'unknown',
             self._delete_ghost_shapes: 'ghost',
         }
         for callback in self.callbacks:
             icon_name = icons_dict.get(callback)
             button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
+            # button.setAlignment(QtCore.Qt.AlignLeft)
             buttons_layout.addWidget(button)
         # ---------------------------------------------------------------------
 

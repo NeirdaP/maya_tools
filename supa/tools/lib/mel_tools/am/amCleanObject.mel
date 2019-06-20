@@ -1,6 +1,6 @@
 // librairies
-amSrc(amPath()+"librairies/amAttr_lib.mel"); 
-amSrc(amPath()+"librairies/amDebug_lib.mel"); 
+amSrc(amPath()+"librairies/amAttr_lib.mel");
+amSrc(amPath()+"librairies/amDebug_lib.mel");
 amSrc(amPath()+"librairies/amHierarchy_lib.mel");
 // scripts
 amSrc(amPath()+"optimizeSmooth.mel");
@@ -8,15 +8,15 @@ amSrc(amPath()+"optimizeSmooth.mel");
 // Clean sleected Objects
 global proc int amCleanObjectOptions(string $object, int $objExport, int $backupOriginalObject, int $optimizeSmooth){
 	int $debug = 0;
-	if($debug) amPrintTitle("amCleanObject"); 
-	
+	if($debug) amPrintTitle("amCleanObject");
+
 	if(`objExists $object` == 0) error("$object ("+$object+") doesn't exist");
 	if($debug) print(amIndent(1)+"$object: ("+$object+")\n");
 
 	unlockAttr( $object, defaultAttrs() );
 	makeIdentity -apply true -t 1 -r 1 -s 1 -n 0 -pn 1 $object;		// freeze object's transforms
 	delete -ch $object;
-	
+
 	string $cleanObject;
 	if($objExport)
 	{
@@ -50,21 +50,21 @@ global proc int amCleanObjectOptions(string $object, int $objExport, int $backup
 		if(`objExists $parent` == 0) warning("No $parent found ("+$parent+")");
 		string $parentResults[] = `parent $cleanObject $parent`;			// parenting $newCleanObject to original object's parent
 		if($debug) amPrint(4, "$parentResults", $parentResults);
-		
+
 		if(`size $parentResults`==1) 	$cleanObject = $parentResults[0];
 		else 							error("More than one object has been parented");
 	}
 	else $cleanObject = $object;
 
 	if($optimizeSmooth) optimizeSmooth({$cleanObject});
-					
+
 	if($cleanObject != $object) error("$cleanObject ("+$cleanObject+") had an unexpected name instead of ("+$object+")");
 
 
 	select -r $object;
 
 	print(amIndent(4)+"Object: (  "+$object+"  ) has been successfully cleaned\n");
-	
+
 	if($debug) amPrintEnd("amCleanObject");
 
 	return 1;
@@ -90,8 +90,8 @@ global proc amCleanObjects(string $objects[])
 
 global proc amCleanObjectsUser(string $objects[])
 {
-	$userChoice = `confirmDialog 
-	-title "Confirm" 
+	$userChoice = `confirmDialog
+	-title "Confirm"
 	-message ("You are about to delete all selected object's histories and shader assignations.\nDo you want to continue? ")
 	-button "Yes"
 	-button "No"

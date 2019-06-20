@@ -6,7 +6,7 @@ class myContainter(QtWidgets.QWidget):
     def __init__(self, parent=None):
         super(myContainter, self).__init__(parent)
 
-        icon = QtGui.QIcon(r'E:\system\profiles\simonk\Documents\_icons\_svg\clean_scene.svg')
+        icon = QtGui.QIcon(r'E:\system\profiles\simonk\Documents\_icons\_svg\clean.svg')
 
         grid = QtWidgets.QGridLayout()
 
