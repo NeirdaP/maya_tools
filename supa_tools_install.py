@@ -571,6 +571,9 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
         tool_view = ToolsView(session, environment_oid, kabaret_context_oid)
 
         shelf = ''
+        shelfs = cmds.lsUI(type='shelfLayout')
+        if not shelfs:
+            cmds.ToggleShelf()
         for shelf_layout in cmds.lsUI(type='shelfLayout'):
             if 'supatools' in shelf_layout.lower():
                 shelf = shelf_layout
@@ -584,7 +587,8 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
                          image1='commandButton.png',
                          command='from supa_tools_install import tool_view; tool_view.show();',
                          sourceType="python", parent=shelf)
-
+        if not shelfs:
+            cmds.ToggleShelf()
     settings = QtCore.QSettings()
     showRepr = settings.value("supa_tools/showRepr", '')
 
