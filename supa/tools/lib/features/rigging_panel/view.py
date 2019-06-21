@@ -6,7 +6,7 @@ from supa.tools.lib.py_tools.qt.tools import utils
 from supa.tools.lib.py_tools.qt.templates import type_combo_box, axis_combo_box
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
-from supa.tools.lib.py_tools.ui.blocs import snap_items_ui
+from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui import skinning_widget
 
 reload(dockable_ui)
@@ -20,6 +20,7 @@ reload(rivets_ui)
 reload(rig_wheel_ui)
 reload(constraint_switch_ui)
 reload(snap_items_ui)
+reload(create_nulls_ui)
 reload(skinning_widget)
 
 SPACE = ' ' * 4
@@ -148,6 +149,7 @@ class View(dockable_ui.DockableUi):
         # Features ------------------------------------------------------------
         create_tab = QtWidgets.QTabWidget()
         feature_settings = (
+            (create_nulls_ui.CreateNullsUi, 'null'),
             (create_from_loops_ui.CreateFromLoopsUi, 'create_from_loops'),
             (rivets_ui.RivetsUi, 'rivet'),
             (rig_wheel_ui.RigWheelUi, 'wheel'),
@@ -155,7 +157,7 @@ class View(dockable_ui.DockableUi):
             (snap_items_ui.SnapItemsUi, 'magnet'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
-            widget = feature(self.model)
+            widget = feature(model=self.model)
             label = utils.get_tool_tip(feature)
             logger.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
             icon = sw.SmartIcon(icon_name)
