@@ -3,9 +3,11 @@ import pprint
 import traceback
 import maya.cmds
 from supa.tools.lib.py_tools.maya import xforms, shapes
+from ..maya import lib
 
 reload(shapes)
 reload(xforms)
+reload(lib)
 
 SPACE = ' ' * 4
 
@@ -32,9 +34,10 @@ def snap_items(items_to_snap=[], target_items=[]):
         # Get target settings
         settings = {'ws': True}
         targets = []
-        if len(target_items) == 1 and \
-                maya.cmds.objectType(target_items[0]) in (
-                    'transform', 'joint', 'locator'):
+        transform_item_types = list(lib.TRANSFORM_TYPES)
+        transform_item_types.append('locator')
+        object_type = maya.cmds.objectType(target_items[0])
+        if len(target_items) == 1 and object_type in transform_item_types:
             settings['matrix'] = maya.cmds.xform(
                 target_items, q=True, ws=True, matrix=True)
             targets = list(target_items)
@@ -67,3 +70,54 @@ def snap_items(items_to_snap=[], target_items=[]):
         traceback.print_exc()
 
     maya.cmds.undoInfo(closeChunk=True)
+
+
+def get_name_without_suffix(name, suffix):
+    index = name.find(suffix)
+    logging.info('index: {}'.format(index))
+    if index > -1:
+        logging.info(name[:index])
+        return name[:index]
+    else:
+        logging.warning(
+            "Unable to find suffix '{}' in string '{}'".format(suffix, name))
+        return name
+
+
+def constraint_snap(item_to_snap, target_item):
+    p_const = maya.cmds.parentConstraint(target_item, item_to_snap)
+    maya.cmds.delete(p_const)
+
+
+def snap_by_name_pattern(
+    target_suffix='_new_loc',
+    selected_targets=True,
+    constraint=False):
+    selected_items = maya.cmds.ls(sl=True)
+    logging.info('{} selected_items...'.format(len(selected_items)))
+    for item in selected_items:
+        logging.info('{}- {}'.format(SPACE, item))
+        if selected_targets:
+            target_item = str(item)
+            logging.info(
+                '{}Looking for an item_to_snap...'.format(SPACE * 2))
+            item_to_snap = get_name_without_suffix(item, target_suffix)
+
+        else:
+            item_to_snap = str(item)
+            logging.info('{}Looking for a target_item...'.format(SPACE * 2))
+            target_item = item + target_suffix
+            logging.info('{}target_item: {}'.format(SPACE * 3, target_item))
+
+        logging.info('{}item_to_snap: {}'.format(SPACE * 2, item_to_snap))
+        logging.info('{}target_item: {}'.format(SPACE * 2, target_item))
+
+        if not maya.cmds.objExists(item_to_snap):
+            logging.warning("item_to_snap '{}'' does not exist.")
+        if not maya.cmds.objExists(target_item):
+            logging.warning("target_item '{}'' does not exist.")
+
+        if constraint:
+            constraint_snap(item_to_snap, target_item)
+        else:
+            snap_items(items_to_snap=[item_to_snap], target_items=[target_item])

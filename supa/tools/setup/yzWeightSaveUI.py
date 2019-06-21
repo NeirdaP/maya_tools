@@ -15,13 +15,13 @@ class XYWeightSave(RunMELTool):
         return os.path.join(os.path.dirname(__file__), os.path.splitext(os.path.basename(__file__))[0] + ".mel")
 
     def title(self):
-        return "Save Weight"
+        return "Save Weights"
 
     def color(self):
         return 189, 78, 99
 
     def icon(self):
-        return "save_skin"
+        return "save_weights"
 
     def run(self, session, environment, context_oid):
         import maya.mel

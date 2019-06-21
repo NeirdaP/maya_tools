@@ -14,6 +14,28 @@ reload(shapes_lib_manager)
 SPACE = ' ' * 4
 
 
+def create_placed_clones(suffix='_old_loc', constraint=False):
+    '''
+        Create a placed locator on each item from the selection
+        Inspired from cometScripts
+    '''
+    selected_items = maya.cmds.ls(sl=True)
+    maya.cmds.undoInfo(openChunk=True)
+    try:
+        for item in selected_items:
+            new_locator = maya.cmds.spaceLocator(name=item + suffix)[0]
+            if constraint:
+                p_const = maya.cmds.parentConstraint(item, new_locator)
+                maya.cmds.select(clear=True)
+                maya.cmds.delete(p_const)
+            else:
+                matrix = maya.cmds.xform(item, q=True, ws=True, matrix=True)
+                maya.cmds.xform(new_locator, ws=True, matrix=matrix)
+        maya.cmds.select(selected_items, replace=True)
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
+
+
 def create_item_at_center(
         center=(0, 0, 0),
         aim=(),
