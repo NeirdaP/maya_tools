@@ -1,7 +1,7 @@
 from supa.tools import RunMELTool, get_toolbox_for
 
 
-class RenderPreset(RunMELTool):
+class SmoothDisplayManager(RunMELTool):
     """
     <h3>Render Preset</h3>
     <h5>AUTHORS</h5>
@@ -46,9 +46,9 @@ class RenderPreset(RunMELTool):
     def run(self, session, environment, context_oid):
         import maya.mel
 
-        super(RenderPreset, self).run(session, environment, context_oid)
+        super(SmoothDisplayManager, self).run(session, environment, context_oid)
         maya.mel.eval("smoothDisplayManager_V03();")
 
 
-RenderPreset(get_toolbox_for(__file__))
+SmoothDisplayManager(get_toolbox_for(__file__))
 
