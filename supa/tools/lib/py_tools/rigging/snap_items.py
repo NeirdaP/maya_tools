@@ -89,26 +89,36 @@ def constraint_snap(item_to_snap, target_item):
     maya.cmds.delete(p_const)
 
 
+def get_matching_target_item(item, target_suffix='_new_loc'):
+    logging.info('{}Looking for a target_item...'.format(SPACE * 2))
+    target_item = item + target_suffix
+    logging.info('{}target_item: {}'.format(SPACE * 3, target_item))
+    return target_item
+
+
+def get_matching_item_to_snap(item, target_suffix='_new_loc'):
+    logging.info(
+        '{}Looking for an item_to_snap...'.format(SPACE * 2))
+    item_to_snap = get_name_without_suffix(item, target_suffix)
+    return item_to_snap
+
+
 def snap_by_name_pattern(
-    target_suffix='_new_loc',
-    selected_targets=True,
-    constraint=False):
+        target_suffix='_new_loc',
+        selected_targets=True,
+        constraint=False):
     selected_items = maya.cmds.ls(sl=True)
     logging.info('{} selected_items...'.format(len(selected_items)))
     for item in selected_items:
         logging.info('{}- {}'.format(SPACE, item))
         if selected_targets:
             target_item = str(item)
-            logging.info(
-                '{}Looking for an item_to_snap...'.format(SPACE * 2))
-            item_to_snap = get_name_without_suffix(item, target_suffix)
-
+            item_to_snap = get_matching_item_to_snap(
+                target_item, target_suffix=target_suffix)
         else:
             item_to_snap = str(item)
-            logging.info('{}Looking for a target_item...'.format(SPACE * 2))
-            target_item = item + target_suffix
-            logging.info('{}target_item: {}'.format(SPACE * 3, target_item))
-
+            target_item = get_matching_target_item(
+                item_to_snap, target_suffix=target_suffix)
         logging.info('{}item_to_snap: {}'.format(SPACE * 2, item_to_snap))
         logging.info('{}target_item: {}'.format(SPACE * 2, target_item))
 

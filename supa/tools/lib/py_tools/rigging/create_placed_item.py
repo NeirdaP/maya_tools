@@ -19,13 +19,17 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
         Create a placed locator on each item from the selection
         Inspired from cometScripts
     '''
-    selected_items = maya.cmds.ls(sl=True)
+    selected_items = maya.cmds.ls(sl=True, long=True)
     maya.cmds.undoInfo(openChunk=True)
     try:
         for item in selected_items:
-            new_locator = maya.cmds.spaceLocator(name=item + suffix)[0]
+            logging.info('item: {}'.format(item))
+            short_name = item.split('|')[-1]
+            logging.info('short_name: {}'.format(short_name))
+            new_locator = maya.cmds.spaceLocator(name=short_name + suffix)[0]
             if constraint:
-                p_const = maya.cmds.parentConstraint(item, new_locator)
+                p_const = maya.cmds.parentConstraint(
+                    item, new_locator, mo=False)
                 maya.cmds.select(clear=True)
                 maya.cmds.delete(p_const)
             else:
