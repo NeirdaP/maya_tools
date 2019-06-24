@@ -100,7 +100,7 @@ class MessageTool(Tool):
 
     def tooltip(self):
         return "<h3>%s</h3>" % self.tool_title
-    
+
     def icon(self):
         return self.tool_icon if self.tool_icon else super(MessageTool, self).icon()
 
@@ -133,6 +133,7 @@ class RunMELTool(Tool):
     def run(self, session, environment, context_oid):
         import maya.mel
         mel_command = self.get_mel_commands()
+        print 'Running mel_command: {}...'.format(mel_command)
         maya.mel.eval(mel_command)
 
 

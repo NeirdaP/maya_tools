@@ -10,3 +10,4 @@ import rig_menu
 import yzWeightSaveUI
 import bcs_mirror
 import bcs_window
+# import comet_menu (to debug)

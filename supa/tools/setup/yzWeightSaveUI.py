@@ -3,7 +3,7 @@ from supa.tools import RunMELTool, get_toolbox_for
 
 class XYWeightSave(RunMELTool):
     """
-    <h3>Follicle Constraint</h3>
+    <h3>yzWeightSave2</h3>
     <h5>DESCRIPTION</h5>
     <p>
     manage your skinClusters with black magic, now works with clusters!
@@ -15,13 +15,13 @@ class XYWeightSave(RunMELTool):
         return os.path.join(os.path.dirname(__file__), os.path.splitext(os.path.basename(__file__))[0] + ".mel")
 
     def title(self):
-        return "Save Weight"
+        return "Save Weights"
 
     def color(self):
         return 189, 78, 99
 
     def icon(self):
-        return "save_weight"
+        return "save_weights"
 
     def run(self, session, environment, context_oid):
         import maya.mel
