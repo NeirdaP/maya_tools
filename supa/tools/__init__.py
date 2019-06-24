@@ -72,12 +72,18 @@ class UITool(Tool):
 
     def close(self, *args):
         import maya.cmds as cmds
-        if cmds.window(self.WINDOW_NAME, q=True, exists=True):
-            cmds.showWindow(self.WINDOW_NAME)
-            cmds.deleteUI(self.WINDOW_NAME)
-        if self.win:
-            cmds.showWindow(self.win)
-            cmds.deleteUI(self.win)
+        try:
+            if cmds.window(self.WINDOW_NAME, q=True, exists=True):
+                cmds.showWindow(self.WINDOW_NAME)
+                cmds.deleteUI(self.WINDOW_NAME)
+        except Exception:
+            pass
+        try:
+            if self.win:
+                cmds.showWindow(self.win)
+                cmds.deleteUI(self.win)
+        except Exception:
+            pass
 
 
 

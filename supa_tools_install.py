@@ -539,7 +539,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
     def error_message(self, message):
         self.message_box.setIcon(self.message_box.Critical)
         self.message_box.setText(message)
-        self.message_box.setStandardButtons(QtWidgets.QMessageBox.OkButton)
+        self.message_box.setStandardButtons(QtWidgets.QMessageBox.Ok)
         self.message_box.show()
 
     def _run_tool(self, tool):

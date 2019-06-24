@@ -1,7 +1,7 @@
-from supa.tools import Tool, get_toolbox_for
+from supa.tools import UITool, get_toolbox_for
 
 
-class GoToFrame(Tool):
+class GoToFrame(UITool):
     """
     <h3>Go To Frame</h3>
     <h5>DESCRIPTION</h5>
@@ -255,10 +255,8 @@ class GoToFrame(Tool):
 
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
-        if self.win:
-            cmds.deleteUI(self.win, window=True)
 
-        self.win = cmds.window(self.WINDOW_NAME, titleBarMenu=True, menuBar=True, title=self.WINDOW_NAME, rtf=True)
+        super(GoToFrame, self).run(session, environment, context_oid)
 
         cmds.columnLayout(adj=True)
 
