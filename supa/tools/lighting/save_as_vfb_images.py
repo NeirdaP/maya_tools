@@ -65,7 +65,7 @@ class SaveVFB(Tool):
         export_file = os.path.join(export_folder, file_name % i)
         cmds.vray("vfbControl", "-saveimage", export_file)
         cmds.setAttr("defaultRenderGlobals.imageFormat", current_file_format)
-        cmds.vray("vfbControl", "-historysave")
+        # cmds.vray("vfbControl", "-historysave")
         if os.path.isfile(export_file):
             open_folder = 'Open Folder'
 
