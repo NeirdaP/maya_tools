@@ -4,3 +4,6 @@
 [submodule "supa/tools/lib/third_party/tweenMachine"]
 	path = supa/tools/lib/third_party/tweenMachine
 	url = https://github.com/boredstiff/tweenMachine
+[submodule "supa/tools/lib/third_party/studiolibrary"]
+	path = supa/tools/lib/third_party/studiolibrary
+	url = https://github.com/krathjen/studiolibrary.git

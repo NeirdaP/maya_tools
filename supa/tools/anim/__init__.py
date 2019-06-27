@@ -9,3 +9,4 @@ import orient_switch
 import anim_menu
 import tween_anim
 import zoom_pan_cam
+import studio_library
