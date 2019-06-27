@@ -1,24 +1,9 @@
-from PySide import QtCore, QtGui
-import sys
-import os
+from qtpy import QtCore, QtGui, QtWidgets
+
+import supa.tools.anim.spl.utilities_lib.window_utilities.UI_premade.error_popup_dialog as error_popup_dialog
 
 
-from spl_window.spl_utilities_lib.spl_globalVariables      import spl_globalVariables as var
-
-
-def import_commands():
-    this_path = os.path.dirname(__file__)
-    toReplace = '%s\spl_window\spl_window_lib' % (var().spl_name,)
-    path_snap = this_path.replace(toReplace, '')
-    if not path_snap in sys.path:
-        sys.path.append(path_snap)
-import_commands()
-
-import utilities_lib.window_utilities.UI_premade.error_popup_dialog as error_popup_dialog
-reload(error_popup_dialog)
-
-
-class spl_updateAnim_dialog(QtGui.QDialog):
+class spl_updateAnim_dialog(QtWidgets.QDialog):
     def __init__(self, parent, filepath, timeline_file):
         self.parent   = parent
         self.filepath = filepath
@@ -30,16 +15,16 @@ class spl_updateAnim_dialog(QtGui.QDialog):
         self.setWindowTitle("Supa Pose Library - Update ANIM")
         self.resize(self.w, self.h)
 
-        self.layout_main = QtGui.QVBoxLayout(self)
+        self.layout_main = QtWidgets.QVBoxLayout(self)
 
-        layout_timeline  = QtGui.QHBoxLayout()
-        layout_btn       = QtGui.QHBoxLayout()
+        layout_timeline  = QtWidgets.QHBoxLayout()
+        layout_btn       = QtWidgets.QHBoxLayout()
 
         self.line_start  = self.create_dsbox()
         self.line_end    = self.create_dsbox()
 
-        self.btn_update  = QtGui.QPushButton('UPDATE')
-        self.btn_cancel  = QtGui.QPushButton('CANCEL')
+        self.btn_update  = QtWidgets.QPushButton('UPDATE')
+        self.btn_cancel  = QtWidgets.QPushButton('CANCEL')
 
 
         layout_timeline.addWidget(self.line_start)
@@ -77,7 +62,7 @@ class spl_updateAnim_dialog(QtGui.QDialog):
             self.accept()
 
     def create_dsbox(self):
-        line = QtGui.QDoubleSpinBox()
+        line = QtWidgets.QDoubleSpinBox()
         line.setDecimals(1)
         line.setSingleStep(1)
         return line

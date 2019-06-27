@@ -1,11 +1,11 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
-from animUI_window.animUI_command_lib.animUI_menuBarCmds       import animUI_menuBarCmds     as menuCmds
-from animUI_window.animUI_utilities_lib.animUI_variables       import animUI_variables       as var
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
-from animUI_window.animUI_window_lib.animUI_charBtn            import animUI_charBtn         as charBtn
+from ..animUI_command_lib.animUI_menuBarCmds       import animUI_menuBarCmds     as menuCmds
+from ..animUI_utilities_lib.animUI_variables       import animUI_variables       as var
+from ..animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
+from ..animUI_window_lib.animUI_charBtn            import animUI_charBtn         as charBtn
 
-class animUI_menuBarWidget(QtGui.QWidget):
+class animUI_menuBarWidget(QtWidgets.QWidget):
     def __init__(self, *args):
         '''
         Widget du top menu
@@ -21,9 +21,9 @@ class animUI_menuBarWidget(QtGui.QWidget):
         self.icon_ON      = wut().create_icon(self.path_icon + '/animUI_mu_configON_pic.png')
         self.icon_OFF     = wut().create_icon(self.path_icon + '/animUI_mu_configOFF_pic.png')
 
-        self.cBox_animBar = QtGui.QCheckBox('Show AnimBar')
-        self.cBox_viewFBar= QtGui.QCheckBox('Show View Fit Options')
-        self.cBox_tween   = QtGui.QCheckBox('Show Tween Machine')
+        self.cBox_animBar = QtWidgets.QCheckBox('Show AnimBar')
+        self.cBox_viewFBar= QtWidgets.QCheckBox('Show View Fit Options')
+        self.cBox_tween   = QtWidgets.QCheckBox('Show Tween Machine')
         self.btn_pref     = wut().create_toolButton('Preferences', 100, 25)
         self.btn_char     = charBtn()
         self.btn_select   = wut().create_toolIconButton('', 25, 25, self.path_icon + '/animUI_mu_loadSelected_pic.png')
@@ -31,11 +31,11 @@ class animUI_menuBarWidget(QtGui.QWidget):
         self.btn_reload   = wut().create_toolIconButton('', 25, 25, self.path_icon + '/animUI_mu_reload_pic.png')
         self.btn_love     = wut().create_toolIconButton('', 25, 25, self.path_icon + '/animUI_mu_spreadTheLove_pic.png') # to Delete
 
-        self.layout_main  = QtGui.QHBoxLayout()
+        self.layout_main  = QtWidgets.QHBoxLayout()
         self.setLayout(self.layout_main)
 
     def define_menuBar(self):
-        lbl_lvlVis = QtGui.QLabel()
+        lbl_lvlVis = QtWidgets.QLabel()
         lbl_lvlVis.setFixedSize(25,25)
 
         self.btn_config.setCheckable(True)

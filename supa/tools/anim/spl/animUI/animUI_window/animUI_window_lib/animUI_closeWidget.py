@@ -1,8 +1,9 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
+from ..animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
 
-class animUI_closeWidget(QtGui.QWidget):
+
+class animUI_closeWidget(QtWidgets.QWidget):
     def __init__(self, *args):
         '''
         Widget bottom de l'UI
@@ -12,7 +13,7 @@ class animUI_closeWidget(QtGui.QWidget):
         '''
         self.wid_main = args[0]
         super(animUI_closeWidget, self).__init__()
-        self.layout_main = QtGui.QHBoxLayout()
+        self.layout_main = QtWidgets.QHBoxLayout()
         self.setLayout(self.layout_main)
         self.setFixedHeight(50)
 

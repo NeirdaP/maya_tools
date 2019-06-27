@@ -1,8 +1,9 @@
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
+
 
 class layout:
     def create_qvboxlayout(self, spacing=0, marges=(0,0,0,0), parent=None):
-        layout = QtGui.QVBoxLayout()
+        layout = QtWidgets.QVBoxLayout()
         layout.setSpacing(spacing)
         layout.setAlignment(QtCore.Qt.AlignTop)
         self.set_contentsMargins(layout, marges)
@@ -11,7 +12,7 @@ class layout:
         return layout
 
     def create_qhboxlayout(self, width=0, spacing=0, marges=(0,0,0,0), parent=None):
-        layout = QtGui.QHBoxLayout()
+        layout = QtWidgets.QHBoxLayout()
         if width:
             layout.setFixedWidth(100)
         layout.setSpacing(spacing)

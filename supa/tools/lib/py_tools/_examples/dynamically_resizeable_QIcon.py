@@ -64,7 +64,7 @@ class myPushButton(QtWidgets.QPushButton):
 
 # if __name__ == '__main__':
 
-#     app = QtGui.QApplication(sys.argv)
+#     app = QtWidgets.QApplication(sys.argv)
 
 #     instance = myContainter()
 #     instance.show()

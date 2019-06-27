@@ -1,12 +1,10 @@
 import sys, inspect
 
-from smks_studio.client.td_view import TDTool, QtGui, QtCore
+from qtpy import QtWidgets, QtGui, QtCore
 
-class animUI_widget_dev(TDTool):
-    '''
-    reload(TDTool)
-    reload(animUI_mainWidget)
-    '''
+
+class animUI_widget_dev(QtWidgets.QWidget):
+
     def build(self):
         ## CLEAN modules
         init_modules = sys.modules.keys()
@@ -24,17 +22,17 @@ class animUI_widget_dev(TDTool):
         # sys.path.append(aui_Path)
         import animUI_window.animUI_window_lib.animUI_mainWidget as animUI_mainWidget
 
-        layout_main = QtGui.QVBoxLayout()
+        layout_main = QtWidgets.QVBoxLayout()
         layout_main.setContentsMargins(0,0,0,0)
         self.setLayout(layout_main)
 
-        left_spacer, right_spacer = QtGui.QWidget(), QtGui.QWidget()
-        left_spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
-        right_spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
+        left_spacer, right_spacer = QtWidgets.QWidget(), QtWidgets.QWidget()
+        left_spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        right_spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
         self.toolbar.setFixedHeight(30)
         self.toolbar.addWidget(left_spacer)
-        self.toolbar.addWidget(QtGui.QLabel('ANIM UI  -  Minuscule'))
+        self.toolbar.addWidget(QtWidgets.QLabel('ANIM UI  -  Minuscule'))
         self.toolbar.addWidget(right_spacer)
 
         # ---------------------------------------------------------

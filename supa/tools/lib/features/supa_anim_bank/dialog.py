@@ -155,7 +155,7 @@ class ThumbnailDialog(QtWidgets.QDialog):
         return self.save_button
 
     def capture_desktop(self):
-        desktop = QtGui.QApplication.desktop()
+        desktop = QtWidgets.QApplication.desktop()
         self.desktop_pixmap = QtGui.QPixmap.grabWindow(
             desktop.winId(), 0, 0, desktop.width(), desktop.height())
         return self.desktop_pixmap

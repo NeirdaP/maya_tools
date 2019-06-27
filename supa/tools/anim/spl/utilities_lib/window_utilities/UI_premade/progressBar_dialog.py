@@ -1,4 +1,4 @@
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
 
 import basic_forMayaDialog
 
@@ -8,13 +8,13 @@ class progressBar_dialog(basic_forMayaDialog.basic_forMayaDialog):
         self.resize(400, 100)
         self.layout_main.setContentsMargins(20, 40, 20, 40)
 
-        self.lbl_progress = QtGui.QLabel()
+        self.lbl_progress = QtWidgets.QLabel()
         self.lbl_progress.setAlignment(QtCore.Qt.AlignCenter)
         font = QtGui.QFont()
         font.setPointSize(15)
         self.lbl_progress.setFont(font)
 
-        self.btn_close = QtGui.QPushButton('OK')
+        self.btn_close = QtWidgets.QPushButton('OK')
         self.btn_close.setVisible(False)
 
         self.layout_main.addWidget(self.lbl_progress)

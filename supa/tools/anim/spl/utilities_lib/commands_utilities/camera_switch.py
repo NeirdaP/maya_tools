@@ -1,5 +1,7 @@
-### SWITCH PARENT for camera ###
+import maya.cmds as cmds
+
 class minus_cameraSwitch:
+
     def get_camNS(self):
         sel = cmds.ls(sl=True)
         if sel:
@@ -54,8 +56,8 @@ class minus_cameraSwitch:
     def change_modelPanelCamera(self, cam):
         ns = self.get_camNS()
         if cam == ns + 'CAMERA_setup':
-        	switch_to = ns + 'CAMERA_world'
-        	cam = cam + 'Shape'
+            switch_to = ns + 'CAMERA_world'
+            cam = cam + 'Shape'
         else:
             switch_to = ns + 'CAMERA_setupShape'
 

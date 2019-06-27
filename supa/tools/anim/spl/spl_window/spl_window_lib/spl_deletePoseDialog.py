@@ -1,10 +1,10 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtWidgets
 
-from spl_window.spl_utilities_lib.spl_generalUtilities import spl_generalUt       as gen
-from spl_window.spl_utilities_lib.spl_globalVariables  import spl_globalVariables as var
+from ..spl_utilities_lib.spl_generalUtilities import spl_generalUt       as gen
+from supa.tools.anim.spl.spl_globals import spl_globalVariables as var
 
 
-class spl_deletePoseDialog(QtGui.QDialog):
+class spl_deletePoseDialog(QtWidgets.QDialog):
     def __init__(self, parent, pose, filePath):
         self.parent   = parent
         self.pose     = pose
@@ -17,14 +17,14 @@ class spl_deletePoseDialog(QtGui.QDialog):
         self.setFixedSize(300, 100)
         self.setWindowFlags(QtCore.Qt.Tool)
 
-        mainLayout = QtGui.QVBoxLayout()
+        mainLayout = QtWidgets.QVBoxLayout()
 
-        confirmLbl = QtGui.QLabel('Do you want to delete this file ?\n' + self.pose)
+        confirmLbl = QtWidgets.QLabel('Do you want to delete this file ?\n' + self.pose)
         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)
 
-        buttonLyt = QtGui.QHBoxLayout()
-        confBtn = QtGui.QPushButton('Confirm')
-        cancelBtn = QtGui.QPushButton('CANCEL')
+        buttonLyt = QtWidgets.QHBoxLayout()
+        confBtn = QtWidgets.QPushButton('Confirm')
+        cancelBtn = QtWidgets.QPushButton('CANCEL')
         buttonLyt.addWidget(confBtn)
         buttonLyt.addWidget(cancelBtn)
 

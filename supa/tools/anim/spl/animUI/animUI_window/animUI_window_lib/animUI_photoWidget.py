@@ -1,10 +1,10 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
-from animUI_window.animUI_command_lib.animUI_btnCmds           import animUI_btnCmds         as bCmds
-from animUI_window.animUI_window_lib.animUI_photoBtn           import animUI_photoBtn
+from ..animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
+from ..animUI_command_lib.animUI_btnCmds           import animUI_btnCmds         as bCmds
+from ..animUI_window_lib.animUI_photoBtn           import animUI_photoBtn
 
-class animUI_photoWidget(QtGui.QWidget):
+class animUI_photoWidget(QtWidgets.QWidget):
     def __init__(self, *args):
         '''
         Widget du milieu
@@ -14,7 +14,7 @@ class animUI_photoWidget(QtGui.QWidget):
         '''
         self.wid_main    = args[0]
         super(animUI_photoWidget, self).__init__()
-        self.layout_main = QtGui.QHBoxLayout()
+        self.layout_main = QtWidgets.QHBoxLayout()
 
         self.layout_scnd = wut().create_qvbLayout(0, [0, 0, 0, 0])
         self.layout_main.addLayout(self.layout_scnd)
@@ -23,13 +23,13 @@ class animUI_photoWidget(QtGui.QWidget):
         self.setMinimumHeight(500)
 
         self.btnI_photo = animUI_photoBtn(self.wid_main, self)
-        self.lbl_photo  = QtGui.QLabel('Asset')
+        self.lbl_photo  = QtWidgets.QLabel('Asset')
 
 
     def define_mainLayout(self):
         # LEFT SIDE
         layout_left   = wut().create_qvbLayout(0, [0, 0, 0, 0])
-        self.wid_left = QtGui.QWidget()
+        self.wid_left = QtWidgets.QWidget()
         self.wid_left.setFixedWidth(120)
         self.wid_left.setLayout(layout_left)
         # UP

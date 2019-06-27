@@ -10,8 +10,7 @@ import_commands()
 
 import utilities_lib.window_utilities.UI_premade.buttonOnly_dialog as buttonOnly_dialog
 import mirrorReverse_pose
-reload(buttonOnly_dialog)
-reload(mirrorReverse_pose)
+
 
 def mirrorPose_conf_dial(command_spec=None):
 

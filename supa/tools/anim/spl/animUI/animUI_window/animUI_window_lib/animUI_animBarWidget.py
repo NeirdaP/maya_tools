@@ -1,12 +1,11 @@
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
 
-from animUI_window.animUI_command_lib.animUI_btnCmds           import animUI_btnCmds         as bCmds
-from animUI_window.animUI_utilities_lib.animUI_variables       import animUI_variables       as var
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
+from ..animUI_command_lib.animUI_btnCmds           import animUI_btnCmds         as bCmds
+from ..animUI_utilities_lib.animUI_variables       import animUI_variables       as var
+from ..animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
 
 
-
-class animUI_animBarWidget(QtGui.QWidget):
+class animUI_animBarWidget(QtWidgets.QWidget):
     def __init__(self):
         '''
         Widget du menu animation

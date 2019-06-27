@@ -55,7 +55,7 @@ class SnapshotDialog(QtWidgets.QDialog):
         self.snapBtn.clicked.connect(self.accept)
 
     def shootScreen(self):
-        desktop = QtGui.QApplication.desktop()
+        desktop = QtWidgets.QApplication.desktop()
         self.originalPixmap = None
         self.originalPixmap = QtGui.QPixmap.grabWindow(
             desktop.winId(), 0, 0, desktop.width(), desktop.height())

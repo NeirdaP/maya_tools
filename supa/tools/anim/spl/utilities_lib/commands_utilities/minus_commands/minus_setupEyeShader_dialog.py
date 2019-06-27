@@ -13,11 +13,8 @@ import window_utilities.UI_premade.confirm_dialog      as confirm_dialog
 import window_utilities.button as button
 import minus_setupEyeShader
 
-reload (basic_forMayaDialog)
-reload(button)
-reload(minus_setupEyeShader)
 
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
 
 
 class minus_setupEyeShader_dialog(basic_forMayaDialog.basic_forMayaDialog):
@@ -40,13 +37,13 @@ class minus_setupEyeShader_dialog(basic_forMayaDialog.basic_forMayaDialog):
         self.labels = []
         self.lines = []
         # Info
-        self.lbl_info1 = QtGui.QLabel()
-        self.lbl_info2 = QtGui.QLabel()
+        self.lbl_info1 = QtWidgets.QLabel()
+        self.lbl_info2 = QtWidgets.QLabel()
         # Lines
-        self.line_geo = QtGui.QLineEdit()
-        self.line_head_anim = QtGui.QLineEdit()
-        self.line_eye_anim = QtGui.QLineEdit()
-        self.line_eye_aim_anim = QtGui.QLineEdit()
+        self.line_geo = QtWidgets.QLineEdit()
+        self.line_head_anim = QtWidgets.QLineEdit()
+        self.line_eye_anim = QtWidgets.QLineEdit()
+        self.line_eye_aim_anim = QtWidgets.QLineEdit()
         self.btn_fill   = button.button().create_button('Fill from Selection')
         self.btn_create = button.button().create_button('Create SETUP')
         self.btn_createAll = button.button().create_button('Create ALL Eyes')
@@ -88,8 +85,8 @@ class minus_setupEyeShader_dialog(basic_forMayaDialog.basic_forMayaDialog):
     def layout_label(self, label, wid):
         self.labels.append(label)
         self.lines.append(wid)
-        layout = QtGui.QHBoxLayout()
-        lbl    = QtGui.QLabel(label)
+        layout = QtWidgets.QHBoxLayout()
+        lbl    = QtWidgets.QLabel(label)
         lbl.setFixedWidth(100)
         btn    = button.button().create_button('<<')
         btn.setFixedWidth(25)

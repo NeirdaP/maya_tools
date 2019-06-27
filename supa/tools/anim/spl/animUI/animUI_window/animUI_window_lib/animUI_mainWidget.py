@@ -1,21 +1,21 @@
-from PySide import QtGui
+from qtpy import QtGui, QtWidgets
 
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities  import animUI_windowUtilities  as wut
-from animUI_window.animUI_utilities_lib.animUI_variables        import animUI_variables        as var
-from animUI_window.animUI_window_lib.animUI_animBarWidget       import animUI_animBarWidget    as animBarWid
-from animUI_window.animUI_window_lib.animUI_closeWidget         import animUI_closeWidget      as closeWid
-from animUI_window.animUI_window_lib.animUI_menuBarWidget       import animUI_menuBarWidget    as menuWid
-from animUI_window.animUI_window_lib.animUI_photoWidget         import animUI_photoWidget      as photoWid
-from animUI_window.animUI_window_lib.animUI_tweenWidget         import animUI_tweenWidget      as tweenWid
-from animUI_window.animUI_window_lib.animUI_viewWidget          import animUI_viewWidget       as viewWid
-from animUI_window.animUI_window_lib.animUI_viewFitBarWidget    import animUI_viewFitBarWidget as viewFit
-from animUI_window.animUI_utilities_lib.animUI_generalUtilities import animUI_generalUtilities as gut
-from animUI_window.animUI_utilities_lib.animUI_mayaUtilities    import animUI_mayaUtilities    as mut
+from ..animUI_utilities_lib.animUI_windowUtilities  import animUI_windowUtilities  as wut
+from ..animUI_utilities_lib.animUI_variables        import animUI_variables        as var
+from ..animUI_window_lib.animUI_animBarWidget       import animUI_animBarWidget    as animBarWid
+from ..animUI_window_lib.animUI_closeWidget         import animUI_closeWidget      as closeWid
+from ..animUI_window_lib.animUI_menuBarWidget       import animUI_menuBarWidget    as menuWid
+from ..animUI_window_lib.animUI_photoWidget         import animUI_photoWidget      as photoWid
+from ..animUI_window_lib.animUI_tweenWidget         import animUI_tweenWidget      as tweenWid
+from ..animUI_window_lib.animUI_viewWidget          import animUI_viewWidget       as viewWid
+from ..animUI_window_lib.animUI_viewFitBarWidget    import animUI_viewFitBarWidget as viewFit
+from ..animUI_utilities_lib.animUI_generalUtilities import animUI_generalUtilities as gut
+from ..animUI_utilities_lib.animUI_mayaUtilities    import animUI_mayaUtilities    as mut
 
 
 ## MAIN WINDOW
 
-class animUI_mainWidget(QtGui.QWidget):
+class animUI_mainWidget(QtWidgets.QWidget):
     def __init__(self, *args):
         self.parent    = args[0]
         self.title     = args[1]

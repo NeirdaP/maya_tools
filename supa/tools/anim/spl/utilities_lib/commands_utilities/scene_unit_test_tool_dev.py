@@ -1,7 +1,7 @@
 import os
 import types
 
-from smks_studio.client.td_view import TDTool, QtGui, QtCore
+from qtpy import QtWidgets, QtGui, QtCore
 import datetime
 
 
@@ -181,22 +181,22 @@ class RootSceneUnitTest(SceneUnitTest):
         return []
 
 
-class TestWidget(QtGui.QWidget):
+class TestWidget(QtWidgets.QWidget):
     def __init__(self, test, parent):
         super(TestWidget, self).__init__(parent)
         self.test = test
 
-        self.label = QtGui.QLabel(self)
+        self.label = QtWidgets.QLabel(self)
         self.label.setFixedWidth(200)
 
         self._checks = []  # list of ((label, fail_text, QComboBox), ...)
-        self.checks_layout = QtGui.QVBoxLayout()
+        self.checks_layout = QtWidgets.QVBoxLayout()
         self.checks_layout.setSpacing(0)
 
-        self.tools_layout = QtGui.QVBoxLayout()
+        self.tools_layout = QtWidgets.QVBoxLayout()
         self.tools_layout.setSpacing(0)
 
-        lo = QtGui.QHBoxLayout()
+        lo = QtWidgets.QHBoxLayout()
         lo.addWidget(self.label, QtCore.Qt.AlignTop)
         lo.addLayout(self.checks_layout, 100)
         lo.addLayout(self.tools_layout, 100)
@@ -236,7 +236,7 @@ class TestWidget(QtGui.QWidget):
             return
         checks_state = self.test.get_check_states()
         for label, fail_text in checks:
-            cb = QtGui.QCheckBox(label, self)
+            cb = QtWidgets.QCheckBox(label, self)
             cb.setChecked(checks_state.get(label, False))
             cb.stateChanged.connect(lambda state, label=label: self._on_check(state, label))
             if self.test.is_pending():
@@ -249,7 +249,7 @@ class TestWidget(QtGui.QWidget):
         self._clear_layout(self.tools_layout)
 
         for name, callable in self.test.get_buttons():
-            b = QtGui.QPushButton(name, self)
+            b = QtWidgets.QPushButton(name, self)
             b.clicked.connect(callable)
             if self.test.is_pending():
                 b.setEnabled(False)
@@ -258,10 +258,10 @@ class TestWidget(QtGui.QWidget):
         self.tools_layout.addStretch(10)
 
 
-class SceneUnitTestTool(TDTool):
+class SceneUnitTestTool(QtWidgets):
     def build(self):
         self.toolbar.addAction('Load Tests', self._on_load_tests_action)
-        self.setLayout(QtGui.QVBoxLayout())
+        self.setLayout(QtWidgets.QVBoxLayout())
         self.clear()
 
     def clear(self):
@@ -307,7 +307,7 @@ class SceneUnitTestTool(TDTool):
             group = test.test_group_name()
             if group != last_group:
                 print '>>> Adding Tests in group %r' % (group,)
-                self.layout().addWidget(QtGui.QLabel('<h2>%s</h2>' % (group,), self))
+                self.layout().addWidget(QtWidgets.QLabel('<h2>%s</h2>' % (group,), self))
                 last_group = group
             tw = TestWidget(test, self)
             self._tests.append((test, tw))
@@ -386,7 +386,7 @@ class SceneUnitTestTool(TDTool):
         d.exec_()
 
 
-class show_reportDial(QtGui.QDialog):
+class show_reportDial(QtWidgets.QDialog):
     def __init__(self, report, scene_report):
         self.report = report
         parts_scene = scene_report.split('_')
@@ -396,12 +396,12 @@ class show_reportDial(QtGui.QDialog):
         self.setWindowTitle('Rig Test')
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
 
-        self.layout_main = QtGui.QVBoxLayout()
+        self.layout_main = QtWidgets.QVBoxLayout()
         self.setLayout(self.layout_main)
 
-        self.txt = QtGui.QTextEdit()
+        self.txt = QtWidgets.QTextEdit()
         self.txt.setHtml('\n'.join(self.report))
-        self.btn = QtGui.QPushButton('SAVE REPORT')
+        self.btn = QtWidgets.QPushButton('SAVE REPORT')
 
         self.layout().addWidget(self.txt)
         self.layout().addWidget(self.btn)

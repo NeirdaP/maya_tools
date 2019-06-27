@@ -1,7 +1,8 @@
 import maya.cmds as cmds
 import maya.mel  as mel
 
-from animUI_window.animUI_utilities_lib.animUI_mayaUtilities   import  animUI_mayaUtilities  as mut
+from ..animUI_utilities_lib.animUI_mayaUtilities   import  animUI_mayaUtilities  as mut
+
 
 class animUI_btnMayaCmds:
     # SELECTION

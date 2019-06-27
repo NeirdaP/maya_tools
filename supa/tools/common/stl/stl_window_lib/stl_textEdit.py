@@ -22,7 +22,7 @@ class stl_textEdit(QtWidgets.QWidget):
         self.layout_main.setContentsMargins(5,0,5,5)
         self.layout_main.setSpacing(10)
 
-        self.text_enter  = QtGui.QTextEdit()
+        self.text_enter  = QtWidgets.QTextEdit()
         self.text_enter.setMinimumHeight(self.height - 40)
         self.font        = QtGui.QFont()
         self.font.setPixelSize(14)
@@ -58,7 +58,7 @@ class stl_textEdit(QtWidgets.QWidget):
             return ''
 
     def create_comboBox(self):
-        menu = QtGui.QComboBox()
+        menu = QtWidgets.QComboBox()
         menu.setEditable(True)
         menu.lineEdit().setReadOnly(True)
         menu.lineEdit().setAlignment(QtCore.Qt.AlignCenter)

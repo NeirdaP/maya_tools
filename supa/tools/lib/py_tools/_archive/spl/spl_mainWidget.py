@@ -53,8 +53,8 @@ class SplMainWidget(QtWidgets.QWidget):
         self.scroll.setMinimumHeight(150)
 
         self.wid_search = spl_researchWidget.SplResearchWidget(self)
-        sep = QtGui.QFrame()
-        sep.setFrameShape(QtGui.QFrame.HLine)
+        sep = QtWidgets.QFrame()
+        sep.setFrameShape(QtWidgets.QFrame.HLine)
 
         self.menuBar = spl_mainMenuBar.SplMainMenuBar(
             main_widget=self,

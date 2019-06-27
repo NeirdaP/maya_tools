@@ -9,8 +9,8 @@ def import_commands():
         sys.path.append(path_toBeSure)
 import_commands()
 
-import layout
-import button
+from .. import layout
+from .. import button
 
 
 import sys, os
@@ -86,7 +86,7 @@ class buttonOnly_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
         self.layout_main.addWidget(self.create_separator())
 
     def add_title(self, label):
-        self.layout_main.addWidget(QtGui.QLabel(label))
+        self.layout_main.addWidget(QtWidgets.QLabel(label))
 
     def add_allButtons(self, data_wid):
         for wid in data_wid:

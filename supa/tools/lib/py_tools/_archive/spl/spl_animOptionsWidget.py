@@ -23,9 +23,9 @@ class SplAnimOptionsWidget(QtWidgets.QWidget):
         self.layout_main.setContentsMargins(10, 0, 10, 10)
 
         # ----
-        sep = QtGui.QFrame()
-        sep.setFrameShape(QtGui.QFrame.HLine)
-        sep.setFrameShadow(QtGui.QFrame.Sunken)
+        sep = QtWidgets.QFrame()
+        sep.setFrameShape(QtWidgets.QFrame.HLine)
+        sep.setFrameShadow(QtWidgets.QFrame.Sunken)
 
         font = QtGui.QFont()
         font.setPointSize(14)

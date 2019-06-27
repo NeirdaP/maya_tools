@@ -1,16 +1,17 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
-from animUI_window.animUI_command_lib.animUI_tweenCmds         import animUI_tweenCmds       as tweenCmds
+from ..animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
+from ..animUI_command_lib.animUI_tweenCmds         import animUI_tweenCmds       as tweenCmds
 
-class animUI_tweenWidget(QtGui.QWidget):
+
+class animUI_tweenWidget(QtWidgets.QWidget):
     def __init__(self):
         super(animUI_tweenWidget, self).__init__()
-        self.layout_main = QtGui.QHBoxLayout()
+        self.layout_main = QtWidgets.QHBoxLayout()
         self.setLayout(self.layout_main)
 
-        self.sBox   = QtGui.QDoubleSpinBox()
-        self.slider = QtGui.QSlider(QtCore.Qt.Horizontal)
+        self.sBox   = QtWidgets.QDoubleSpinBox()
+        self.slider = QtWidgets.QSlider(QtCore.Qt.Horizontal)
 
     def define_mainLayout(self):
         layout_label   = self.define_labelLayout()
@@ -22,9 +23,9 @@ class animUI_tweenWidget(QtGui.QWidget):
         self.layout_main.addLayout(layout_values)
 
     def define_labelLayout(self):
-        layout = QtGui.QVBoxLayout()
-        label_selected = QtGui.QLabel('Selected')
-        label_overshoot = QtGui.QLabel('OverShoot')
+        layout = QtWidgets.QVBoxLayout()
+        label_selected = QtWidgets.QLabel('Selected')
+        label_overshoot = QtWidgets.QLabel('OverShoot')
 
         layout.addWidget(label_selected)
         layout.addWidget(label_overshoot)
@@ -32,14 +33,14 @@ class animUI_tweenWidget(QtGui.QWidget):
         return layout
 
     def define_optionsLayout(self):
-        layout = QtGui.QVBoxLayout()
+        layout = QtWidgets.QVBoxLayout()
 
         wut().set_maxMinValues(self.sBox, 100)
         self.sBox.setValue(0)
         self.sBox.setDecimals(1)
         self.sBox.setFixedWidth(60)
 
-        cBox = QtGui.QCheckBox()
+        cBox = QtWidgets.QCheckBox()
 
         layout.addWidget(self.sBox)
         layout.addWidget(cBox)
@@ -50,13 +51,13 @@ class animUI_tweenWidget(QtGui.QWidget):
         return layout
 
     def define_valuesLayout(self):
-        layout = QtGui.QVBoxLayout()
+        layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(15,0,10,0)
 
         wut().set_maxMinValues(self.slider, 100)
         self.slider.setValue(0)
 
-        layout_btn = QtGui.QHBoxLayout()
+        layout_btn = QtWidgets.QHBoxLayout()
         list_btn = [-75, -60, -33, 0, 33, 60, 75]
 
         layout_btn.addStretch(0)

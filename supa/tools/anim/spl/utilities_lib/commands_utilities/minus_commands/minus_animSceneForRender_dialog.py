@@ -8,17 +8,12 @@ def import_commands():
 import_commands()
 
 import utilities_lib.window_utilities.UI_premade.buttonOnly_dialog as buttonOnly_dialog
-reload(buttonOnly_dialog)
 import utilities_lib.window_utilities.UI_premade.confirm_dialog as confirm_dialog
-reload(confirm_dialog)
 
 
 import minus_bindPose_preroll
-reload(minus_bindPose_preroll)
 import minus_coxProxyVis
-reload(minus_coxProxyVis)
 import minus_fixCameraAnim
-reload(minus_fixCameraAnim)
 
 
 class minus_animSceneForRender_dialog:

@@ -1,6 +1,6 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
-from spl_window.spl_utilities_lib.spl_windowUtilities import spl_windowUt as wut
+from ...spl_utilities_lib.spl_windowUtilities import spl_windowUt as wut
 
 from spl_mainMenuBar       import spl_mainMenuBar       as menuBar
 from spl_charWidget        import spl_charWidget        as proj
@@ -8,7 +8,8 @@ from spl_widAllPoses       import spl_widAllPoses       as wPoses
 from spl_researchWidget    import spl_researchWidget    as search
 from spl_animOptionsWidget import spl_animOptionsWidget as animWid
 
-class spl_mainWidget(QtGui.QWidget):
+
+class spl_mainWidget(QtWidgets.QWidget):
     def __init__(self, parent):
         self.parent       = parent
         super(spl_mainWidget, self).__init__(self.parent)
@@ -25,8 +26,8 @@ class spl_mainWidget(QtGui.QWidget):
         self.scroll.setMinimumHeight(150)
         self.wid_search   = search(self)
         self.wid_anim     = animWid(self)
-        sep = QtGui.QFrame()
-        sep.setFrameShape(QtGui.QFrame.HLine)
+        sep = QtWidgets.QFrame()
+        sep.setFrameShape(QtWidgets.QFrame.HLine)
 
         self.menuBar.create_widget()
 

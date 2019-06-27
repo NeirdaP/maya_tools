@@ -1,9 +1,9 @@
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities  import animUI_windowUtilities  as wut
-from animUI_window.animUI_window_lib.animUI_allModel_dialog     import animUI_allModel_dialog
-from animUI_window.animUI_utilities_lib.animUI_mayaUtilities    import animUI_mayaUtilities    as mut
-from animUI_window.animUI_utilities_lib.animUI_generalUtilities import animUI_generalUtilities as gut
-from animUI_window.animUI_utilities_lib.animUI_variables        import animUI_variables        as var
-from animUI_window.animUI_command_lib.animUI_btnCmds            import animUI_btnCmds          as bCmds
+from ..animUI_utilities_lib.animUI_windowUtilities  import animUI_windowUtilities  as wut
+from ..animUI_window_lib.animUI_allModel_dialog     import animUI_allModel_dialog
+from ..animUI_utilities_lib.animUI_mayaUtilities    import animUI_mayaUtilities    as mut
+from ..animUI_utilities_lib.animUI_generalUtilities import animUI_generalUtilities as gut
+from ..animUI_utilities_lib.animUI_variables        import animUI_variables        as var
+from ..animUI_command_lib.animUI_btnCmds            import animUI_btnCmds          as bCmds
 
 class animUI_menuBarCmds:
     def fill_menuPref(self, wid_main, menu):

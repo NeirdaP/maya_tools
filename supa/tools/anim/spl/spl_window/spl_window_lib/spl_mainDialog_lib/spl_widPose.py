@@ -1,38 +1,24 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
-from spl_window.spl_utilities_lib.spl_windowUtilities  import spl_windowUt          as wut
-from spl_window.spl_utilities_lib.spl_windowUtilities  import spl_confirmDialog     as confDial
-from spl_window.spl_utilities_lib.spl_globalVariables  import spl_globalVariables   as var
-from spl_window.spl_utilities_lib.spl_generalUtilities import spl_generalUt         as gut
+from supa.tools.anim.spl.spl_window.spl_utilities_lib.spl_windowUtilities  import spl_windowUt          as wut
+from supa.tools.anim.spl.spl_window.spl_utilities_lib.spl_windowUtilities  import spl_confirmDialog     as confDial
+from supa.tools.anim.spl.spl_globals import spl_globalVariables   as var
+from supa.tools.anim.spl.spl_window.spl_utilities_lib.spl_generalUtilities import spl_generalUt         as gut
 
-from spl_window.spl_window_lib.spl_poseDialog          import spl_poseDialog        as poseDial
-from spl_window.spl_commands_lib.spl_anim              import spl_anim
-from spl_window.spl_window_lib.spl_copyFileDialog      import spl_copyFileDialog    as copyDial
-from spl_window.spl_window_lib.spl_updateAnim_dialog   import spl_updateAnim_dialog as updateAnim
+from supa.tools.anim.spl.spl_window.spl_window_lib.spl_poseDialog          import spl_poseDialog        as poseDial
+from supa.tools.anim.spl.spl_window.spl_commands_lib.spl_anim              import spl_anim
+from supa.tools.anim.spl.spl_window.spl_window_lib.spl_copyFileDialog      import spl_copyFileDialog    as copyDial
+from supa.tools.anim.spl.spl_window.spl_window_lib.spl_updateAnim_dialog   import spl_updateAnim_dialog as updateAnim
 
 
-import os
-import sys
-def import_commands():
-    this_path = os.path.dirname(__file__)
-    toReplace = '%s\spl_window\spl_window_lib' % (var().spl_name,)
-    path_snap = this_path.replace(toReplace, '')
-    if not path_snap in sys.path:
-        sys.path.append(path_snap)
-import_commands()
-
-import utilities_lib.window_utilities.UI_premade.snapshot_dialog            as snapshot_dialog
-import utilities_lib.commands_utilities.mirrorReverse.mirrorReverse_pose    as mirrorReverse_pose
-import utilities_lib.commands_utilities.mirrorReverse.mirrorPose_conf_dial  as mirrorPose_conf_dial
-
-reload(snapshot_dialog)
-reload(mirrorReverse_pose)
-reload(mirrorPose_conf_dial)
+import supa.tools.anim.spl.utilities_lib.window_utilities.UI_premade.snapshot_dialog            as snapshot_dialog
+import supa.tools.anim.spl.utilities_lib.commands_utilities.mirrorReverse.mirrorReverse_pose    as mirrorReverse_pose
+import supa.tools.anim.spl.utilities_lib.commands_utilities.mirrorReverse.mirrorPose_conf_dial  as mirrorPose_conf_dial
 
 snap_dial = snapshot_dialog.snapshotDialog
 
 
-class spl_widPose(QtGui.QWidget):
+class spl_widPose(QtWidgets.QWidget):
     def __init__(self, main_parent, path_pose, toolName, width, fileName, user):
         self.parent    = main_parent
         self.path_pose = path_pose
@@ -51,7 +37,7 @@ class spl_widPose(QtGui.QWidget):
         self.layout.addWidget(self.labels)
 
 # Le label correspondant a la pose
-class spl_lblPose(QtGui.QWidget):
+class spl_lblPose(QtWidgets.QWidget):
     def __init__(self, path_pose, fileName, height):
         self.path_pose = path_pose
         self.fileName  = fileName
@@ -64,7 +50,7 @@ class spl_lblPose(QtGui.QWidget):
         parts = fileName.replace('.json','').split('_')
         pose  = '_'.join(parts[2:])
         # Widgets
-        self.layout = QtGui.QVBoxLayout(self)
+        self.layout = QtWidgets.QVBoxLayout(self)
         self.lbl1   = wut().create_labelFontSize(char, 12)
         self.lbl2   = wut().create_labelFontSize(pose, 16)
         self.lbl2.setFixedHeight(25)
@@ -74,7 +60,7 @@ class spl_lblPose(QtGui.QWidget):
         self.layout.addWidget(self.lbl2)
 
 # Le bouton correspondant a la pose
-class spl_btnPose(QtGui.QPushButton):
+class spl_btnPose(QtWidgets.QPushButton):
     def __init__(self, main_parent, path_pose, fileName, height, user):
         self.parent_main = main_parent
         self.path_pose = path_pose
@@ -189,7 +175,7 @@ class spl_btnPose(QtGui.QPushButton):
         godUsers    = var().name_golikeUsers()
         modePose    = self.parts_file[0]
 
-        menu = QtGui.QMenu()
+        menu = QtWidgets.QMenu()
         #-------------------------------------------------
         if modePose == 'Posing':
             menu.addAction('Reverse Pose', self.do_reversePose)

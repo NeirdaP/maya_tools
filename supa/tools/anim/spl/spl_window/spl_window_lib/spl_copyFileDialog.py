@@ -1,11 +1,11 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtWidgets
 
-from spl_window.spl_utilities_lib.spl_windowUtilities  import spl_windowUt   as wut
-from spl_window.spl_utilities_lib.spl_generalUtilities import spl_generalUt  as gut
-from spl_window.spl_utilities_lib.spl_globalVariables  import spl_globalVariables as var
+from ..spl_utilities_lib.spl_windowUtilities  import spl_windowUt   as wut
+from ..spl_utilities_lib.spl_generalUtilities import spl_generalUt  as gut
+from supa.tools.anim.spl.spl_globals import spl_globalVariables as var
 
 
-class spl_copyFileDialog(QtGui.QDialog):
+class spl_copyFileDialog(QtWidgets.QDialog):
     def __init__(self, parent, filepath, poseParts):
         self.parent   = parent
         self.filesrc  = filepath
@@ -21,11 +21,11 @@ class spl_copyFileDialog(QtGui.QDialog):
         self.resize(self.w, self.h)
 
 
-        layout_1 = QtGui.QHBoxLayout()
-        layout_2 = QtGui.QHBoxLayout()
-        self.lbl_warning = QtGui.QLabel()
+        layout_1 = QtWidgets.QHBoxLayout()
+        layout_2 = QtWidgets.QHBoxLayout()
+        self.lbl_warning = QtWidgets.QLabel()
 
-        self.layout_main = QtGui.QVBoxLayout(self)
+        self.layout_main = QtWidgets.QVBoxLayout(self)
 
         self.layout_main.addLayout(layout_1)
         self.layout_main.addWidget(self.lbl_warning)
@@ -34,13 +34,13 @@ class spl_copyFileDialog(QtGui.QDialog):
 
 
         self.menu_user  = wut().create_scrollMenu()
-        self.name_pose  = QtGui.QLineEdit()
+        self.name_pose  = QtWidgets.QLineEdit()
         self.menu_user.setMinimumWidth(150)
         layout_1.addWidget(self.menu_user)
         layout_1.addWidget(self.name_pose)
 
-        self.btn_copy   = QtGui.QPushButton('COPY FILE')
-        self.btn_cancel = QtGui.QPushButton('CANCEL')
+        self.btn_copy   = QtWidgets.QPushButton('COPY FILE')
+        self.btn_cancel = QtWidgets.QPushButton('CANCEL')
         layout_2.addWidget(self.btn_copy)
         layout_2.addWidget(self.btn_cancel)
 

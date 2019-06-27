@@ -11,11 +11,8 @@ import window_utilities.UI_premade.basic_forMayaDialog as basic_forMayaDialog
 import window_utilities.comboBox as comboBox
 import minus_tangentKey
 
-reload (basic_forMayaDialog)
-reload(comboBox)
-reload(minus_tangentKey)
 
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
 
 
 class minus_tangentKey_dialog(basic_forMayaDialog.basic_forMayaDialog):
@@ -38,9 +35,9 @@ class minus_tangentKey_dialog(basic_forMayaDialog.basic_forMayaDialog):
         self.menu_inTan  = comboBox.comboBox().create_comboBox()
         self.menu_outTan = comboBox.comboBox().create_comboBox()
 
-        self.layout_main.addWidget(QtGui.QLabel('Default  IN  tangent'))
+        self.layout_main.addWidget(QtWidgets.QLabel('Default  IN  tangent'))
         self.layout_main.addWidget(self.menu_inTan)
-        self.layout_main.addWidget(QtGui.QLabel('Default  OUT tangent'))
+        self.layout_main.addWidget(QtWidgets.QLabel('Default  OUT tangent'))
         self.layout_main.addWidget(self.menu_outTan)
 
         self.create_menu()

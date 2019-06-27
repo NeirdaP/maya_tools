@@ -1,10 +1,11 @@
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
 import ast
 
-from spl_window.spl_utilities_lib.spl_windowUtilities  import spl_windowUt as wut
-from spl_window.spl_utilities_lib.spl_mayaUtilities    import spl_mayaUt   as mut
+from ...spl_utilities_lib.spl_windowUtilities  import spl_windowUt as wut
+from ...spl_utilities_lib.spl_mayaUtilities    import spl_mayaUt   as mut
 
-class spl_animOptionsWidget(QtGui.QWidget):
+
+class spl_animOptionsWidget(QtWidgets.QWidget):
     def __init__(self, parent):
         self.parent = parent
         super(spl_animOptionsWidget, self).__init__(parent=self.parent)
@@ -13,9 +14,9 @@ class spl_animOptionsWidget(QtGui.QWidget):
         self.layout_main.setContentsMargins(10,0,10,10)
 
         ### ----
-        sep = QtGui.QFrame()
-        sep.setFrameShape(QtGui.QFrame.HLine)
-        sep.setFrameShadow(QtGui.QFrame.Sunken)
+        sep = QtWidgets.QFrame()
+        sep.setFrameShape(QtWidgets.QFrame.HLine)
+        sep.setFrameShadow(QtWidgets.QFrame.Sunken)
 
         font = QtGui.QFont()
         font.setPointSize(14)
@@ -24,50 +25,50 @@ class spl_animOptionsWidget(QtGui.QWidget):
         self.isReplaceAnim = 'Replace Anim'
         ### -----
 
-        self.chk_hierarchie = QtGui.QCheckBox('Hierarchie')
-        self.chk_animOpt    = QtGui.QCheckBox('Show Anim Options')
+        self.chk_hierarchie = QtWidgets.QCheckBox('Hierarchie')
+        self.chk_animOpt    = QtWidgets.QCheckBox('Show Anim Options')
 
         ### --------- Hideable layout
-        self.wid_second     = QtGui.QWidget()
+        self.wid_second     = QtWidgets.QWidget()
         self.layout_second  = wut().create_QVBLayoutTop(self.wid_second, self.size_wh.width() - 20, 10)
         self.max_height     = 70
         self.wid_second.setMinimumHeight(self.max_height)
 
-        layout_repl      = QtGui.QVBoxLayout()
-        self.line_search = QtGui.QLineEdit()
+        layout_repl      = QtWidgets.QVBoxLayout()
+        self.line_search = QtWidgets.QLineEdit()
         self.line_search.setFixedHeight(28)
         self.line_search.setFont(font)
         # self.line_search.setText('Pas encore dispo sorry... <3')
-        layout_repl.addWidget(QtGui.QLabel('Search and Replace  ->  search1:replace1, search2:replace2 ...'))
+        layout_repl.addWidget(QtWidgets.QLabel('Search and Replace  ->  search1:replace1, search2:replace2 ...'))
         layout_repl.addWidget(self.line_search)
 
-        layout_merge     = QtGui.QHBoxLayout()
+        layout_merge     = QtWidgets.QHBoxLayout()
         self.btn_merge   = wut().create_buttonColored(self.isReplaceAnim, [100,190,255], 'black')
         self.btn_merge.setFixedSize(150, 27)
         self.btn_merge.setFont(font)
         layout_merge.addWidget(self.btn_merge)
 
-        layout_time        = QtGui.QVBoxLayout()
-        layout_timeOpt     = QtGui.QHBoxLayout()
-        self.rBtn_file     = QtGui.QRadioButton('From File')
+        layout_time        = QtWidgets.QVBoxLayout()
+        layout_timeOpt     = QtWidgets.QHBoxLayout()
+        self.rBtn_file     = QtWidgets.QRadioButton('From File')
         self.rBtn_file.setChecked(True)
-        self.rBtn_timeLine = QtGui.QRadioButton('Timeline')
-        self.rBtn_custom   = QtGui.QRadioButton('Start at')
-        self.line_start    = QtGui.QLineEdit()
+        self.rBtn_timeLine = QtWidgets.QRadioButton('Timeline')
+        self.rBtn_custom   = QtWidgets.QRadioButton('Start at')
+        self.line_start    = QtWidgets.QLineEdit()
         self.line_start.setFixedWidth(80)
         layout_timeOpt.addWidget(self.rBtn_file)
         layout_timeOpt.addWidget(self.rBtn_timeLine)
         layout_timeOpt.addWidget(self.rBtn_custom)
         layout_timeOpt.addWidget(self.line_start)
         layout_time.addLayout(layout_merge)
-        layout_time.addWidget(QtGui.QLabel('Time options'))
+        layout_time.addWidget(QtWidgets.QLabel('Time options'))
         layout_time.addLayout(layout_timeOpt)
 
         self.layout_second.addLayout(layout_time)
 
         ### widget to hide
-        self.wid_toHide = QtGui.QWidget()
-        layout_toHide = QtGui.QVBoxLayout()
+        self.wid_toHide = QtWidgets.QWidget()
+        layout_toHide = QtWidgets.QVBoxLayout()
         layout_toHide.setContentsMargins(0,0,0,0)
         self.wid_toHide.setLayout(layout_toHide)
         layout_toHide.addWidget(sep)

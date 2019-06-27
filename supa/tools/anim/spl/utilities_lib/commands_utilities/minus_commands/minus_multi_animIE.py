@@ -3,7 +3,6 @@ import sys
 sys.path.insert(0, r'M:\KABARET_PROJECTS\MINUS\SYSTEM\TOOLS\SETUP\SCRIPTS\python\utilities_lib\commands_utilities\anim_importExport')
 
 import anim_export
-reload(anim_export)
 
 import getpass
 import maya.cmds
@@ -49,12 +48,11 @@ import sys
 sys.path.insert(0, r'M:\KABARET_PROJECTS\MINUS\SYSTEM\TOOLS\SETUP\SCRIPTS\python\utilities_lib\commands_utilities\anim_importExport')
 
 import anim_import
-reload(anim_import)
 
 import maya.cmds
 
+
 def import_coxes_pose(filepath_imp):
-    reload(anim_import)
 
     balise = '[SPL - Custom]'
 

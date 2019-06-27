@@ -1,10 +1,10 @@
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
 
-from animUI_window.animUI_utilities_lib.animUI_variables       import animUI_variables       as var
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
+from ..animUI_utilities_lib.animUI_variables       import animUI_variables       as var
+from ..animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
 
 
-class animUI_viewFitBarWidget(QtGui.QWidget):
+class animUI_viewFitBarWidget(QtWidgets.QWidget):
     def __init__(self, parent):
         self.wid_main = parent
         super(animUI_viewFitBarWidget, self).__init__()
@@ -16,9 +16,9 @@ class animUI_viewFitBarWidget(QtGui.QWidget):
     def define_mainLayout(self):
         list_btn = ['all', 'facial', 'head', 'spine', 'l_arm', 'l_hand', 'l_leg', 'r_arm', 'r_hand', 'r_leg', 'custom']
 
-        lyt_cbox = QtGui.QHBoxLayout()
+        lyt_cbox = QtWidgets.QHBoxLayout()
         lyt_cbox.setAlignment(QtCore.Qt.AlignCenter)
-        self.box_select = QtGui.QRadioButton()
+        self.box_select = QtWidgets.QRadioButton()
         self.box_select.setStyleSheet("QRadioButton::indicator { width: 20px; height: 20px;}")
         self.box_select.setFixedSize(23,23)
         lyt_cbox.addWidget(self.box_select)

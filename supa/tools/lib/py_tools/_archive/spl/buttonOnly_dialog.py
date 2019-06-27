@@ -79,9 +79,9 @@ class buttonOnly_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
             lyt.addWidget(btn)
 
     def create_separator(self):
-        sep = QtGui.QFrame()
-        sep.setFrameShape(QtGui.QFrame.HLine)
-        sep.setFrameShadow(QtGui.QFrame.Sunken)
+        sep = QtWidgets.QFrame()
+        sep.setFrameShape(QtWidgets.QFrame.HLine)
+        sep.setFrameShadow(QtWidgets.QFrame.Sunken)
         return sep
 
     def add_separator(self):

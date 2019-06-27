@@ -43,7 +43,6 @@ def animUI_run():
 
     if create_window:
         import animUI_window.animUI_window_lib.animUI_dialog as animUI_dialog
-        reload(animUI_dialog)
         dial = animUI_dialog.animUI_dialog('animUI_pyside_dialog')
         dial.show(dockable=True)
         mel.eval('source "T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/SETUP/amSrc.mel";')

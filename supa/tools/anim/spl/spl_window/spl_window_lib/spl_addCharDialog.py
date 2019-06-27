@@ -1,13 +1,13 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
-from spl_window.spl_utilities_lib.spl_windowUtilities  import spl_windowUt        as wut
-from spl_window.spl_utilities_lib.spl_generalUtilities import spl_generalUt       as gut
-from spl_window.spl_utilities_lib.spl_mayaUtilities    import spl_mayaUt          as mut
-from spl_window.spl_utilities_lib.spl_globalVariables  import spl_globalVariables as var
-from spl_window.spl_commands_lib.spl_commands          import spl_commands        as cmdSPL
+from ..spl_utilities_lib.spl_windowUtilities  import spl_windowUt        as wut
+from ..spl_utilities_lib.spl_generalUtilities import spl_generalUt       as gut
+from ..spl_utilities_lib.spl_mayaUtilities    import spl_mayaUt          as mut
+from supa.tools.anim.spl.spl_globals import spl_globalVariables as var
+from ..spl_commands_lib.spl_commands          import spl_commands        as cmdSPL
 
 
-class spl_addCharDialog(QtGui.QDialog):
+class spl_addCharDialog(QtWidgets.QDialog):
     def __init__(self, parent):
         self.parent   = parent
         self.user     = gut().get_user()
@@ -23,21 +23,21 @@ class spl_addCharDialog(QtGui.QDialog):
         # Layouts
         self.layout_main = wut().create_QVBLayoutTop(self, self.w, 5)
         self.layout_main.setContentsMargins(5, 5, 5, 5)
-        self.layout_top  = QtGui.QHBoxLayout()
-        self.layout_mid  = QtGui.QVBoxLayout()
-        self.layout_bot  = QtGui.QHBoxLayout()
+        self.layout_top  = QtWidgets.QHBoxLayout()
+        self.layout_mid  = QtWidgets.QVBoxLayout()
+        self.layout_bot  = QtWidgets.QHBoxLayout()
         # Widgets
-        self.line_char   = QtGui.QLineEdit()
-        self.btn_char    = QtGui.QPushButton('Add Selected')
+        self.line_char   = QtWidgets.QLineEdit()
+        self.btn_char    = QtWidgets.QPushButton('Add Selected')
         self.btn_char.setFixedWidth(self.w/2)
 
-        self.list_chars  = QtGui.QListWidget()
+        self.list_chars  = QtWidgets.QListWidget()
         self.list_chars.setMinimumHeight(100)
         self.list_chars.isSortingEnabled()
-        self.list_chars.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+        self.list_chars.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
 
-        self.btn_add     = QtGui.QPushButton('ADD')
-        self.btn_cancel  = QtGui.QPushButton('CANCEL')
+        self.btn_add     = QtWidgets.QPushButton('ADD')
+        self.btn_cancel  = QtWidgets.QPushButton('CANCEL')
         # Sorting
         self.layout_main.addLayout(self.layout_top)
         self.layout_main.addLayout(self.layout_mid)
@@ -113,13 +113,13 @@ class spl_addCharDialog(QtGui.QDialog):
     def update_list(self, data):
         self.list_chars.clear()
         for n in sorted(data):
-            item = QtGui.QListWidgetItem(n)
+            item = QtWidgets.QListWidgetItem(n)
             item.setTextAlignment(QtCore.Qt.AlignHCenter)
             self.list_chars.addItem(item)
 
     # --- Delete Char
     def create_menuList(self):
-        rightMenu = QtGui.QMenu()
+        rightMenu = QtWidgets.QMenu()
         rightMenu.addAction('Delete', self.remove_char)
         rightMenu.addAction('Delete all', self.clear_listChar)
         rightMenu.exec_(QtGui.QCursor.pos())

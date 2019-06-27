@@ -1,16 +1,17 @@
-from PySide import QtCore, QtGui
+from qtpy import QtWidgets
 
-from spl_window.spl_utilities_lib.spl_windowUtilities  import spl_windowUt         as wut
-from spl_window.spl_utilities_lib.spl_windowUtilities  import spl_confirmDialog    as confDial
-from spl_window.spl_utilities_lib.spl_globalVariables  import spl_globalVariables  as var
-from spl_window.spl_utilities_lib.spl_generalUtilities import spl_generalUt        as gut
-from spl_window.spl_utilities_lib.spl_mayaUtilities    import spl_mayaUt           as mut
-from spl_window.spl_commands_lib.spl_commands          import spl_commands         as cmdSPL
-from spl_window.spl_window_lib.spl_poseDialog          import spl_poseDialog       as poseDial
-from spl_window.spl_window_lib.spl_addProjectDialog    import spl_addProjectDialog as projectDial
-from spl_window.spl_window_lib.spl_addCharDialog       import spl_addCharDialog    as charDial
+from ...spl_utilities_lib.spl_windowUtilities  import spl_windowUt         as wut
+from ...spl_utilities_lib.spl_windowUtilities  import spl_confirmDialog    as confDial
+from supa.tools.anim.spl.spl_globals import spl_globalVariables  as var
+from ...spl_utilities_lib.spl_generalUtilities import spl_generalUt        as gut
+from ...spl_utilities_lib.spl_mayaUtilities    import spl_mayaUt           as mut
+from ...spl_commands_lib.spl_commands          import spl_commands         as cmdSPL
+from ...spl_window_lib.spl_poseDialog          import spl_poseDialog       as poseDial
+from ...spl_window_lib.spl_addProjectDialog    import spl_addProjectDialog as projectDial
+from ...spl_window_lib.spl_addCharDialog       import spl_addCharDialog    as charDial
 
-class spl_charWidget(QtGui.QWidget):
+
+class spl_charWidget(QtWidgets.QWidget):
     def __init__(self, *args):
         self.parent        = args[0]
         super(spl_charWidget, self).__init__(self.parent)
@@ -19,14 +20,14 @@ class spl_charWidget(QtGui.QWidget):
         # Main Layout
         self.layout_main   = wut().create_QHBLayoutTop(self, self.size_wh.width())
         # Layout LEFT
-        self.wid_left      = QtGui.QWidget()
+        self.wid_left      = QtWidgets.QWidget()
         self.layout_left   = wut().create_QVBLayoutTop(self.wid_left, 60, 22)
         self.layout_left.setContentsMargins(10,3,0,0)
-        self.layout_left.addWidget(QtGui.QLabel('Project'))
-        self.layout_left.addWidget(QtGui.QLabel('User'))
-        self.layout_left.addWidget(QtGui.QLabel('Character'))
+        self.layout_left.addWidget(QtWidgets.QLabel('Project'))
+        self.layout_left.addWidget(QtWidgets.QLabel('User'))
+        self.layout_left.addWidget(QtWidgets.QLabel('Character'))
         # Layout MID
-        self.wid_wid       = QtGui.QWidget()
+        self.wid_wid       = QtWidgets.QWidget()
         self.layout_wid    = wut().create_QVBLayoutTop(self.wid_wid, 180, 15)
         self.menu_project  = wut().create_scrollMenu()
         self.menu_users    = wut().create_scrollMenu()
@@ -34,13 +35,13 @@ class spl_charWidget(QtGui.QWidget):
         self.layout_wid.addWidget(self.menu_project)
         self.layout_wid.addWidget(self.menu_users)
         self.layout_wid.addWidget(self.menu_chars)
-        self.layout_wid.addWidget(QtGui.QLabel())
+        self.layout_wid.addWidget(QtWidgets.QLabel())
         # Layout RIGHT
-        self.wid_right     = QtGui.QWidget()
+        self.wid_right     = QtWidgets.QWidget()
         self.layout_right  = wut().create_QVBLayoutTop(self.wid_right, 100, 12)
-        self.btn_AProject  = QtGui.QPushButton('Add Project')
-        self.btn_AUser     = QtGui.QPushButton('Add User')
-        self.btn_AChar     = QtGui.QPushButton('Add Character')
+        self.btn_AProject  = QtWidgets.QPushButton('Add Project')
+        self.btn_AUser     = QtWidgets.QPushButton('Add User')
+        self.btn_AChar     = QtWidgets.QPushButton('Add Character')
         self.btn_Cpose     = wut().create_buttonColored('CREATE', [100,130,255], 'black')
         self.layout_right.addWidget(self.btn_AProject)
         self.layout_right.addWidget(self.btn_AUser)
@@ -117,7 +118,8 @@ class spl_charWidget(QtGui.QWidget):
                 else:
                     name_users = var().name_allowedRegisterUser(myself)
                 # Only wonder_users can save under anyone's name
-                createPoseDial = poseDial(self.parent, self, 'Create', self.parent.menuBar.btn_modePose.text(), cmdSPL().get_existingChars(), name_users)
+                createPoseDial = poseDial(self.parent, self, 'Create',
+                                          self.parent.menuBar.btn_modePose.text(), cmdSPL().get_existingChars(), name_users)
                 res = createPoseDial.exec_()
                 if res == createPoseDial.Accepted:
                     self.reload_poses()

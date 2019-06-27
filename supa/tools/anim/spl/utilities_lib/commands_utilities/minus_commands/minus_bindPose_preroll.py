@@ -9,9 +9,7 @@ def import_commands():
 import_commands()
 
 import utilities_lib.window_utilities.UI_premade.confirm_dialog as confirm_dialog
-reload(confirm_dialog)
 import utilities_lib.commands_utilities.reset_attribut_addApply as reset_attribut_addApply
-reload(reset_attribut_addApply)
 
 import maya.cmds
 

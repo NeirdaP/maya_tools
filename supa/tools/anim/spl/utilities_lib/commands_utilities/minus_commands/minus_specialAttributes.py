@@ -1,9 +1,6 @@
 import minus_wingsOpenAttribute
 import minus_bruceDeNice
 
-reload(minus_wingsOpenAttribute)
-reload(minus_bruceDeNice)
-
 
 class minus_specialAttributes:
     def get_asset(self):

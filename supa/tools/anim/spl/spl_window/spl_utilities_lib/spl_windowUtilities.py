@@ -1,4 +1,4 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
 class spl_windowUt:
     ###### ADD
@@ -18,9 +18,9 @@ class spl_windowUt:
 
     ###### CREATE
     def create_QVBLayoutTop(self, parent, width, spacing):
-        qvb = QtGui.QVBoxLayout()
+        qvb = QtWidgets.QVBoxLayout()
         # Adjustments
-        parent.setFixedWidth(width)
+        parent.resize(width, parent.size().height())
         qvb.setSpacing(spacing)
         qvb.setAlignment(QtCore.Qt.AlignTop)
         qvb.setContentsMargins(0, 0, 0, 0)
@@ -28,21 +28,21 @@ class spl_windowUt:
         return qvb
 
     def create_QHBLayoutTop(self, parent, width):
-        qvb = QtGui.QHBoxLayout()
+        qvb = QtWidgets.QHBoxLayout()
         # Adjustments
-        parent.setFixedWidth(width)
+        parent.resize(width, parent.size().height())
         qvb.setContentsMargins(0, 0, 0, 0)
         parent.setLayout(qvb)
         return qvb
 
     def create_lineEdit(self, isRead):
-        wid = QtGui.QLineEdit()
+        wid = QtWidgets.QLineEdit()
         if isRead:
             wid.isReadOnly(True)
         return wid
 
     def create_toolButton(self, label, width, height):
-        btn = QtGui.QToolButton()
+        btn = QtWidgets.QToolButton()
         btn.setText(label)
         btn.setAutoRaise(True)
         btn.setFixedSize(width, height)
@@ -55,7 +55,7 @@ class spl_windowUt:
         return btn
 
     def create_scrollMenu(self):
-        menu = QtGui.QComboBox()
+        menu = QtWidgets.QComboBox()
         menu.setEditable(True)
         menu.lineEdit().setReadOnly(True)
         menu.lineEdit().setAlignment(QtCore.Qt.AlignCenter)
@@ -67,13 +67,13 @@ class spl_windowUt:
         return font
 
     def create_labelFontSize(self, lbl, size_font):
-        wid  = QtGui.QLabel(lbl)
+        wid  = QtWidgets.QLabel(lbl)
         font = self.create_fontSize(size_font)
         wid.setFont(font)
         return wid
 
     def create_buttonColored(self, lbl, c, lblColor):
-        button = QtGui.QPushButton(lbl)
+        button = QtWidgets.QPushButton(lbl)
         color  = QtGui.QColor(c[0], c[1], c[2])
         button.setStyleSheet("QWidget { background-color: %s ; color: %s}" % (color.name(), lblColor))
         return button
@@ -95,7 +95,7 @@ class spl_windowUt:
 
     ###### SET
     def set_scrollWid(self, scrollWidget):
-        scroll = QtGui.QScrollArea()
+        scroll = QtWidgets.QScrollArea()
         scroll.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
         scroll.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
         scroll.setWidgetResizable(True)
@@ -146,7 +146,7 @@ class spl_windowUt:
 
 
 ## WINDOW ERROR
-class spl_errorDialog(QtGui.QDialog):
+class spl_errorDialog(QtWidgets.QDialog):
     def __init__(self, *args):
         self.parent, self.label = (var for var in args)
 
@@ -156,15 +156,15 @@ class spl_errorDialog(QtGui.QDialog):
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
         self.setFixedWidth(300)
 
-        mainLayout = QtGui.QVBoxLayout()
+        mainLayout = QtWidgets.QVBoxLayout()
         mainLayout.setSpacing(20)
         mainLayout.setAlignment(QtCore.Qt.AlignCenter)
 
-        confirmLbl = QtGui.QLabel(self.label)
+        confirmLbl = QtWidgets.QLabel(self.label)
         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)
         confirmLbl.setWordWrap(True)
         confirmLbl.setFixedWidth(250)
-        confBtn = QtGui.QPushButton('OK')
+        confBtn = QtWidgets.QPushButton('OK')
 
         confBtn.setFixedWidth(50)
 
@@ -180,7 +180,7 @@ class spl_errorDialog(QtGui.QDialog):
         # Commands
         confBtn.connect(confBtn, QtCore.SIGNAL("clicked()"), lambda: self.close())
 
-class spl_confirmDialog(QtGui.QDialog):
+class spl_confirmDialog(QtWidgets.QDialog):
     def __init__(self, *args):
         self.parent, self.label = (var for var in args)
 
@@ -190,18 +190,18 @@ class spl_confirmDialog(QtGui.QDialog):
         self.setFixedWidth(300)
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
 
-        mainLayout = QtGui.QVBoxLayout()
+        mainLayout = QtWidgets.QVBoxLayout()
         mainLayout.setSpacing(20)
         mainLayout.setAlignment(QtCore.Qt.AlignCenter)
 
-        confirmLbl = QtGui.QLabel(self.label)
+        confirmLbl = QtWidgets.QLabel(self.label)
         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)
         confirmLbl.setWordWrap(True)
         confirmLbl.setFixedWidth(250)
 
-        layout_button = QtGui.QHBoxLayout()
-        btn_confirm   = QtGui.QPushButton('OK')
-        btn_cancel    = QtGui.QPushButton('Cancel')
+        layout_button = QtWidgets.QHBoxLayout()
+        btn_confirm   = QtWidgets.QPushButton('OK')
+        btn_cancel    = QtWidgets.QPushButton('Cancel')
         layout_button.addWidget(btn_confirm)
         layout_button.addWidget(btn_cancel)
 

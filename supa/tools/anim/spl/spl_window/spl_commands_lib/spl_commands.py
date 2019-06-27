@@ -1,7 +1,8 @@
-from spl_window.spl_utilities_lib.spl_windowUtilities         import spl_windowUt        as wut
-from spl_window.spl_utilities_lib.spl_generalUtilities        import spl_generalUt       as gut
-from spl_window.spl_utilities_lib.spl_globalVariables         import spl_globalVariables as var
-from spl_window.spl_window_lib.spl_mainDialog_lib.spl_widPose import spl_widPose         as widPose
+from ..spl_utilities_lib.spl_windowUtilities         import spl_windowUt        as wut
+from ..spl_utilities_lib.spl_generalUtilities        import spl_generalUt       as gut
+from supa.tools.anim.spl.spl_globals import spl_globalVariables as var
+from ..spl_window_lib.spl_mainDialog_lib.spl_widPose import spl_widPose         as widPose
+
 
 class spl_commands:
     def define_folderPathFromWid(self, wid_parent):
@@ -134,6 +135,7 @@ class spl_commands:
 
     def get_existingChars(self):
         list_dir = gut().get_folders(var().path_base())
+        print var().path_base(), list_dir
         return list_dir
 
     def get_project_path(self, parent):

@@ -71,8 +71,8 @@ setParent..;
 global proc snCopyWS ()
 {
 	
-	int $copyTrans = `checkBox -q -v cbTrans`;
-	int $copyRot = `checkBox -q -v cbRot`;
+	int $copyTrans = 1;
+	int $copyRot = 1;
 	
 	string $objToCopy[] = `ls -sl`;
 	if($objToCopy[0] == "")
@@ -102,8 +102,8 @@ global proc snCopyWS ()
 
 global proc snPasteWS()
 {
-	int $copyTrans = `checkBox -q -v cbTrans`;
-	int $copyRot = `checkBox -q -v cbRot`;
+	int $copyTrans = 1;
+	int $copyRot = 1;
 	
 	string $objToPaste[] = `ls -sl`;
 	if($objToPaste[0] == "")

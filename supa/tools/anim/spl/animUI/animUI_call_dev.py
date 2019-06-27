@@ -48,7 +48,6 @@ def animUI_run():
     print '# Openning Anim UI window...\n#'
 
     import animUI_window.animUI_window_lib.animUI_dialog as animUI_dialog
-    reload(animUI_dialog)
     dial = animUI_dialog.animUI_dialog('animUI_pyside_dialog')
     dial.show(dockable=True)
 

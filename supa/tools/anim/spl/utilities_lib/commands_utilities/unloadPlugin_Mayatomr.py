@@ -1,3 +1,5 @@
+import maya.cmds as cmds
+
 def unload_Mayatomr():
     mayaToMr_pi = 'Mayatomr'
     pi = cmds.pluginInfo( query=True, listPlugins=True)

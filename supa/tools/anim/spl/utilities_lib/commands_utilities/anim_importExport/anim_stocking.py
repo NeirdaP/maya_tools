@@ -1,13 +1,8 @@
-###### WIP
-### First try at anim import export
-###
-### with constraint and layer
-###
-###############################
-
 import maya.cmds as cmds
 
-from general_utilities.general_utilities import general_utilities as gut
+
+from ...general_utilities import general_utilities as gut
+
 
 class anim_stocking:
     def __init__(self):

@@ -296,7 +296,7 @@ class SplPoseDialog(QtWidgets.QDialog):
 
             # Set Picture
             folderPath = os.path.join(
-                self.var.path_base(),
+                self.var.path_mainFolder(),
                 self.all_projs[0],
                 parts[0]
             )
@@ -325,7 +325,7 @@ class SplPoseDialog(QtWidgets.QDialog):
                 # folderPath = (
                 #     '%s/%s/%s'
                 #     % (
-                #         self.var.path_base(), self.menu_projs.currentText(),
+                #         self.var.path_mainFolder(), self.menu_projs.currentText(),
                 #         self.modePose
                 #     )
                 # )

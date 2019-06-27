@@ -1,9 +1,9 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
-from spl_window.spl_utilities_lib.spl_windowUtilities import spl_windowUt as wut
-from spl_window.spl_commands_lib.spl_commands         import spl_commands as cmdSPL
+from ...spl_utilities_lib.spl_windowUtilities import spl_windowUt as wut
+from ...spl_commands_lib.spl_commands         import spl_commands as cmdSPL
 
-class spl_researchWidget(QtGui.QWidget):
+class spl_researchWidget(QtWidgets.QWidget):
     def __init__(self, *args):
         self.parent        = args[0]
 
@@ -13,7 +13,7 @@ class spl_researchWidget(QtGui.QWidget):
         self.layout_main.setContentsMargins(20,10,20,10)
 
         self.wid_lineSearch = wut().create_lineEdit(0)
-        self.layout_main.addWidget(QtGui.QLabel('Research  :  '))
+        self.layout_main.addWidget(QtWidgets.QLabel('Research  :  '))
         self.layout_main.addWidget(self.wid_lineSearch)
 
         self.wid_lineSearch.textChanged.connect(lambda : cmdSPL().isolate_pose(self.parent))

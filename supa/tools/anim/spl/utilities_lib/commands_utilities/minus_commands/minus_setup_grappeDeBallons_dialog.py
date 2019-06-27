@@ -1,6 +1,5 @@
 import os, sys
 import minus_animForLocators
-reload(minus_animForLocators)
 setup = minus_animForLocators.AnimForLoc()
 
 def import_commands():
@@ -10,7 +9,6 @@ def import_commands():
         sys.path.append(path_UI)
 import_commands()
 import basic_forMayaDialog
-reload (basic_forMayaDialog)
 import minus_setup_grappeDeBallons
 
 try:
@@ -18,7 +16,7 @@ try:
 except ImportError:
     from shiboken2 import wrapInstance
 
-from qtpy import QtGui
+from qtpy import QtGui, QtWidgets
 
 
 class setup_grappeDeBallons_dialog(basic_forMayaDialog.basic_forMayaDialog):
@@ -28,9 +26,9 @@ class setup_grappeDeBallons_dialog(basic_forMayaDialog.basic_forMayaDialog):
         self.cmds = maya.cmds
 
     def add_sep(self, layout):
-        sep = QtGui.QFrame()
-        sep.setFrameShape(QtGui.QFrame.HLine)
-        sep.setFrameShadow(QtGui.QFrame.Sunken)
+        sep = QtWidgets.QFrame()
+        sep.setFrameShape(QtWidgets.QFrame.HLine)
+        sep.setFrameShadow(QtWidgets.QFrame.Sunken)
         layout.addWidget(sep)
 
     def _build(self):
@@ -44,35 +42,35 @@ class setup_grappeDeBallons_dialog(basic_forMayaDialog.basic_forMayaDialog):
 
         #### BUILDING ...
         # Choose name
-        layout_name = QtGui.QHBoxLayout()
-        self.line_name = QtGui.QLineEdit()
-        layout_name.addWidget(QtGui.QLabel('Enter name'))
+        layout_name = QtWidgets.QHBoxLayout()
+        self.line_name = QtWidgets.QLineEdit()
+        layout_name.addWidget(QtWidgets.QLabel('Enter name'))
         layout_name.addWidget(self.line_name)
 
         # Enter points
-        layout_pointsBase = QtGui.QHBoxLayout()
-        layout_pointsEnd  = QtGui.QHBoxLayout()
-        self.lbl_pntBase = QtGui.QLabel('-')
-        self.lbl_pntEnd  = QtGui.QLabel('-')
+        layout_pointsBase = QtWidgets.QHBoxLayout()
+        layout_pointsEnd  = QtWidgets.QHBoxLayout()
+        self.lbl_pntBase = QtWidgets.QLabel('-')
+        self.lbl_pntEnd  = QtWidgets.QLabel('-')
         self.lbl_pntBase.setFixedWidth(40)
         self.lbl_pntEnd.setFixedWidth(40)
-        self.btn_pntBase  = QtGui.QPushButton('<')
-        self.btn_pntEnd   = QtGui.QPushButton('<')
+        self.btn_pntBase  = QtWidgets.QPushButton('<')
+        self.btn_pntEnd   = QtWidgets.QPushButton('<')
         self.btn_pntBase.setFixedSize(25, 25)
         self.btn_pntEnd.setFixedSize (25, 25)
-        layout_pointsBase.addWidget(QtGui.QLabel('Choose base point :'))
+        layout_pointsBase.addWidget(QtWidgets.QLabel('Choose base point :'))
         layout_pointsBase.addWidget(self.lbl_pntBase)
         layout_pointsBase.addWidget(self.btn_pntBase)
-        layout_pointsEnd.addWidget(QtGui.QLabel ('Choose end point  :'))
+        layout_pointsEnd.addWidget(QtWidgets.QLabel ('Choose end point  :'))
         layout_pointsEnd.addWidget(self.lbl_pntEnd)
         layout_pointsEnd.addWidget(self.btn_pntEnd)
 
         # Create Setup
-        self.btn_create = QtGui.QPushButton('CREATE SETUP')
+        self.btn_create = QtWidgets.QPushButton('CREATE SETUP')
 
         self.layout_main.addLayout(layout_name)
         self.add_sep(self.layout_main)
-        self.layout_main.addWidget(QtGui.QLabel('Points at Base and End of the rope'))
+        self.layout_main.addWidget(QtWidgets.QLabel('Points at Base and End of the rope'))
         self.layout_main.addLayout(layout_pointsBase)
         self.layout_main.addLayout(layout_pointsEnd)
         self.add_sep(self.layout_main)

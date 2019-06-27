@@ -1,7 +1,8 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
+
 
 ## SNAPSHOT DIALOG
-class snapshotDialog(QtGui.QDialog):
+class snapshotDialog(QtWidgets.QDialog):
     def __init__(self, *args):
         self.args       = args
         self.parent     = self.args[0]
@@ -22,11 +23,11 @@ class snapshotDialog(QtGui.QDialog):
         self.view.setAlignment(QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)
         self.view.setCursor(QtCore.Qt.SizeAllCursor)
 
-        self.snapBtn = QtGui.QPushButton('SnapShot')
+        self.snapBtn = QtWidgets.QPushButton('SnapShot')
         color        = QtGui.QColor(120, 75, 75)
         self.snapBtn.setStyleSheet("QWidget { background-color: %s ; color: %s}" % (color.name(), 'white'))
 
-        self.mainLayout = QtGui.QVBoxLayout()
+        self.mainLayout = QtWidgets.QVBoxLayout()
         self.mainLayout.addWidget(self.view)
         self.mainLayout.addWidget(self.snapBtn)
 
@@ -46,7 +47,7 @@ class snapshotDialog(QtGui.QDialog):
         self.snapBtn.connect(self.snapBtn, QtCore.SIGNAL("clicked()"),self.accept)
 
     def shootScreen(self):
-        desktop = QtGui.QApplication.desktop()
+        desktop = QtWidgets.QApplication.desktop()
         self.originalPixmap = None
         self.originalPixmap = QtGui.QPixmap.grabWindow(desktop.winId(), 0, 0, desktop.width(), desktop.height())
         return self.originalPixmap

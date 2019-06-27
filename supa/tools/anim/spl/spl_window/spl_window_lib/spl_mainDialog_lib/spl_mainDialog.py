@@ -1,9 +1,5 @@
 from .spl_mainWidget import spl_mainWidget as mw
-from spl.spl_window.spl_utilities_lib import spl_windowUt as wut
 
-
-import maya
-import maya.OpenMayaUI as mui
 try:
     from shiboken import wrapInstance
 except ImportError:
@@ -12,35 +8,55 @@ except ImportError:
 from qtpy import QtGui, QtCore, QtWidgets
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
+spl_dialog = None
 
-class spl_mainDialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
+
+def DockableSPLDialog():
+    global spl_dialog
+
+    from maya import OpenMayaUI as omui
+    import maya.cmds as cmds
+
+    if spl_dialog is None:
+        # Create a custom mixin widget for the first time
+        spl_dialog = SPLDialog()
+
+    spl_dialog.show(dockable=True, area='left', floating=False, width=200)
+
+    if int(cmds.about(version=True)) > 2015:
+        workspace_control = spl_dialog.objectName() + "WorkspaceControl"
+        cmds.workspaceControl(
+            workspace_control, e=True,
+            wp="free", width=200, hp="free", height=200,
+        )
+
+        workspaces = cmds.lsUI(type='workspaceControl')
+        sibling_workspace = ''
+        for workspace in workspaces:
+            if 'main' in workspace.lower() or 'kabaret' in workspace.lower():
+                sibling_workspace = workspace
+                break
+        if sibling_workspace:
+            cmds.workspaceControl(workspace_control, e=True,
+                                  dockToControl=[sibling_workspace, 'left'])
+            cmds.workspaceControl(workspace_control, e=True,
+                                  dockToPanel=[sibling_workspace, 'left', True])
+    return spl_dialog
+
+
+class SPLDialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
     toolName = 'spl_dialog'
 
     def __init__(self, parent=None):
-        self.closeOnOpenning()
-        super(spl_mainDialog, self).__init__(parent)
+        super(SPLDialog, self).__init__(parent)
         self.setObjectName(self.__class__.toolName)
-        w = 400
-        h = 500
         self.setWindowTitle("Supa Pose Library - 2.0")
         self.setWindowFlags(QtCore.Qt.Tool)
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
-        self.resize(w,h)
 
-        self.layout_main = wut().create_QVBLayoutTop(self, w, 0)
+        self.layout_main = QtWidgets.QVBoxLayout(self)
+        self.setLayout(self.layout_main)
 
-        self.wid_main    = mw(self)
+        self.wid_main = mw(self)
 
         self.layout_main.addWidget(self.wid_main)
-
-
-    def closeOnOpenning(self):
-        maya_main_window = wrapInstance(long(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
-        for child in maya_main_window.children():
-            if type(child) == maya.app.general.mayaMixin.MayaQDockWidget:
-                try:
-                    if child.widget().objectName() == self.__class__.toolName:
-                        child.setParent(None)
-                        child.deleteLater()
-                except:
-                    pass

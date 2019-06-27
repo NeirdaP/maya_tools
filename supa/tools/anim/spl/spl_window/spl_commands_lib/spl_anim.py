@@ -1,17 +1,5 @@
-from spl_window.spl_utilities_lib.spl_globalVariables import spl_globalVariables as var
+from supa.tools.anim.spl.utilities_lib.commands_utilities.anim_importExport import anim_export, anim_import
 
-import sys
-path = var().path_utilities()
-if not path in sys.path:
-    sys.path.append(path)
-import commands_utilities.anim_importExport.anim_export as anim_export
-import commands_utilities.anim_importExport.anim_import as anim_import
-
-def reload_modules():
-    reload(anim_export)
-    reload(anim_import)
-    print '%s Reloaded modules anim_ImportExport' % (var().balise_spl(),)
-reload_modules()
 
 class spl_anim():
     def export_anim(self, filePath, timeline):

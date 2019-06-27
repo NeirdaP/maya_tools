@@ -82,7 +82,7 @@ class spl_updateAnim_dialog(QtWidgets.QDialog):
             self.accept()
 
     def create_dsbox(self):
-        line = QtGui.QDoubleSpinBox()
+        line = QtWidgets.QDoubleSpinBox()
         line.setDecimals(1)
         line.setSingleStep(1)
         return line

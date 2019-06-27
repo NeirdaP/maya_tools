@@ -1,24 +1,14 @@
-from PySide import QtCore, QtGui
-import os, sys
-from spl_window.spl_utilities_lib.spl_windowUtilities      import spl_windowUt        as wut
-from spl_window.spl_utilities_lib.spl_generalUtilities     import spl_generalUt       as gut
-from spl_window.spl_utilities_lib.spl_mayaUtilities        import spl_mayaUt          as mut
-from spl_window.spl_utilities_lib.spl_globalVariables      import spl_globalVariables as var
-from spl_window.spl_commands_lib.spl_anim import spl_anim
+from qtpy import QtCore, QtGui, QtWidgets
+from ..spl_utilities_lib.spl_windowUtilities      import spl_windowUt        as wut
+from ..spl_utilities_lib.spl_generalUtilities     import spl_generalUt       as gut
+from ..spl_utilities_lib.spl_mayaUtilities        import spl_mayaUt          as mut
+from supa.tools.anim.spl.spl_globals import spl_globalVariables as var
+from ..spl_commands_lib.spl_anim import spl_anim
 
-def import_commands():
-    this_path = os.path.dirname(__file__)
-    toReplace = '%s\spl_window\spl_window_lib' % (var().spl_name,)
-    path_snap = this_path.replace(toReplace, '')
-    if not path_snap in sys.path:
-        sys.path.append(path_snap)
-import_commands()
-
-import utilities_lib.window_utilities.UI_premade.snapshot_dialog as snapshot_dialog
-reload(snapshot_dialog)
+import supa.tools.anim.spl.utilities_lib.window_utilities.UI_premade.snapshot_dialog as snapshot_dialog
 
 ## CHOOSE PROJECTS ROOT
-class spl_poseDialog(QtGui.QDialog):
+class spl_poseDialog(QtWidgets.QDialog):
     def __init__(self, *args):
         self.args       = args
         self.parent_main= self.args[0]
@@ -36,25 +26,25 @@ class spl_poseDialog(QtGui.QDialog):
         self.setFixedSize(420, 250)
 
         # Widgets
-        self.btn_snap    = QtGui.QPushButton()
+        self.btn_snap    = QtWidgets.QPushButton()
         self.menu_projs  = wut().create_scrollMenu()
         self.menu_projs.setFixedWidth(120)
         self.menu_users  = wut().create_scrollMenu()
         self.menu_users.setFixedWidth(120)
         self.menu_chars = wut().create_scrollMenu()
         self.menu_chars.setFixedWidth(120)
-        self.charName    = QtGui.QLabel()
-        self.poseName    = QtGui.QLineEdit()
+        self.charName    = QtWidgets.QLabel()
+        self.poseName    = QtWidgets.QLineEdit()
 
-        self.wid_anim      = QtGui.QWidget()
-        layout_anim   = QtGui.QVBoxLayout()
+        self.wid_anim      = QtWidgets.QWidget()
+        layout_anim   = QtWidgets.QVBoxLayout()
         self.wid_anim.setLayout(layout_anim)
-        self.rBtn_timeLine = QtGui.QRadioButton('Timeline')
+        self.rBtn_timeLine = QtWidgets.QRadioButton('Timeline')
         self.rBtn_timeLine.setChecked(True)
-        layout_custom_anim = QtGui.QHBoxLayout()
-        self.rBtn_custom   = QtGui.QRadioButton('Custom')
-        self.line_start    = QtGui.QLineEdit()
-        self.line_end      = QtGui.QLineEdit()
+        layout_custom_anim = QtWidgets.QHBoxLayout()
+        self.rBtn_custom   = QtWidgets.QRadioButton('Custom')
+        self.line_start    = QtWidgets.QLineEdit()
+        self.line_end      = QtWidgets.QLineEdit()
         layout_custom_anim.addWidget(self.rBtn_custom)
         layout_custom_anim.addWidget(self.line_start)
         layout_custom_anim.addWidget(self.line_end)
@@ -66,7 +56,7 @@ class spl_poseDialog(QtGui.QDialog):
         self.rBtn_timeLine.toggled.connect(self.set_timeCustom_checked)
         self.rBtn_custom.toggled.connect(self.set_timeCustom_checked)
         # Layouts
-        self.mainLayout  = QtGui.QHBoxLayout()
+        self.mainLayout  = QtWidgets.QHBoxLayout()
         self.leftLayout  = self.leftLayout()
         self.rightLayout = self.rightLayout()
 
@@ -97,7 +87,7 @@ class spl_poseDialog(QtGui.QDialog):
     ## -------------------------------------------------------------------------
     ## LEFT LAYOUT
     def leftLayout(self):
-        leftWidget = QtGui.QWidget()
+        leftWidget = QtWidgets.QWidget()
         leftLayout = wut().create_QVBLayoutTop(leftWidget, 160, 5)
         leftWidget.setFixedSize(160, 195)
 
@@ -107,7 +97,7 @@ class spl_poseDialog(QtGui.QDialog):
         self.btn_snap.setIcon(self.icon)
         self.btn_snap.setIconSize(QtCore.QSize(150, 150))
 
-        snapText    = QtGui.QLabel('Take Snapshot')
+        snapText    = QtWidgets.QLabel('Take Snapshot')
         snapText.setAlignment(QtCore.Qt.AlignCenter)
 
         leftLayout.addWidget(self.btn_snap)
@@ -136,29 +126,29 @@ class spl_poseDialog(QtGui.QDialog):
         ## -------------------------------------------------------------------------
     ## RIGHT LAYOUT
     def rightLayout(self):
-        rightWidget  = QtGui.QWidget()
+        rightWidget  = QtWidgets.QWidget()
         rightLayout  = wut().create_QVBLayoutTop(rightWidget, 200, 15)
 
-        poseNameWid = QtGui.QWidget()
+        poseNameWid = QtWidgets.QWidget()
         poseNameLyt = wut().create_QVBLayoutTop(poseNameWid, 180, 8)
         poseNameWid.setFixedHeight(140)
 
-        projectProjLyt = QtGui.QHBoxLayout()
-        projectProjLyt.addWidget(QtGui.QLabel('PROJECT'))
+        projectProjLyt = QtWidgets.QHBoxLayout()
+        projectProjLyt.addWidget(QtWidgets.QLabel('PROJECT'))
         projectProjLyt.addWidget(self.menu_projs)
 
-        projectUserLyt = QtGui.QHBoxLayout()
-        projectUserLyt.addWidget(QtGui.QLabel('USER'))
+        projectUserLyt = QtWidgets.QHBoxLayout()
+        projectUserLyt.addWidget(QtWidgets.QLabel('USER'))
         projectUserLyt.addWidget(self.menu_users)
 
-        projectCharLyt = QtGui.QHBoxLayout()
-        projectCharLyt.addWidget(QtGui.QLabel('CHAR'))
+        projectCharLyt = QtWidgets.QHBoxLayout()
+        projectCharLyt.addWidget(QtWidgets.QLabel('CHAR'))
         projectCharLyt.addWidget(self.menu_chars)
 
-        createText  = QtGui.QLabel(self.labels[2])
+        createText  = QtWidgets.QLabel(self.labels[2])
         createText.setAlignment(QtCore.Qt.AlignCenter)
 
-        charName_lyt = QtGui.QHBoxLayout()
+        charName_lyt = QtWidgets.QHBoxLayout()
         self.poseName.setAlignment(QtCore.Qt.AlignCenter)
         charName_lyt.addWidget(self.charName)
         charName_lyt.addWidget(self.poseName)
@@ -169,10 +159,10 @@ class spl_poseDialog(QtGui.QDialog):
         poseNameLyt.addWidget(createText)
         poseNameLyt.addLayout(charName_lyt)
 
-        confirmLyt  = QtGui.QHBoxLayout()
+        confirmLyt  = QtWidgets.QHBoxLayout()
         confirmLyt.setSpacing(20)
-        confirmBtn  = QtGui.QPushButton(self.labels[1])
-        cancelBtn   = QtGui.QPushButton('Cancel')
+        confirmBtn  = QtWidgets.QPushButton(self.labels[1])
+        cancelBtn   = QtWidgets.QPushButton('Cancel')
         confirmLyt.addWidget(confirmBtn)
         confirmLyt.addWidget(cancelBtn)
 
@@ -297,7 +287,7 @@ class spl_poseDialog(QtGui.QDialog):
             return [self.menu_projs.currentText(), fullName]
 
 
-class spl_poseConfirmDialog(QtGui.QDialog):
+class spl_poseConfirmDialog(QtWidgets.QDialog):
     def __init__(self, *args):
         self.parent_main, self.parent, self.actionPose, self.filePath, self.icon = (var for var in args)
         self.labels   = self.labelNames()
@@ -308,14 +298,14 @@ class spl_poseConfirmDialog(QtGui.QDialog):
         self.setWindowFlags(QtCore.Qt.Tool)
         self.setFixedSize(300, 100)
 
-        mainLayout = QtGui.QVBoxLayout()
+        mainLayout = QtWidgets.QVBoxLayout()
 
-        confirmLbl = QtGui.QLabel(self.labels[1])
+        confirmLbl = QtWidgets.QLabel(self.labels[1])
         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)
 
-        buttonLyt  = QtGui.QHBoxLayout()
-        confBtn    = QtGui.QPushButton('Confirm')
-        cancelBtn  = QtGui.QPushButton('CANCEL')
+        buttonLyt  = QtWidgets.QHBoxLayout()
+        confBtn    = QtWidgets.QPushButton('Confirm')
+        cancelBtn  = QtWidgets.QPushButton('CANCEL')
         buttonLyt.addWidget(confBtn)
         buttonLyt.addWidget(cancelBtn)
 

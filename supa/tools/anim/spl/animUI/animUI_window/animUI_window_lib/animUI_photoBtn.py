@@ -1,23 +1,15 @@
-from PySide import QtCore, QtGui
-import sys
-import os
-
-from animUI_window.animUI_utilities_lib.animUI_mayaUtilities    import animUI_mayaUtilities    as mut
-from animUI_window.animUI_utilities_lib.animUI_variables        import animUI_variables        as var
-from animUI_window.animUI_command_lib.animUI_btnCmds            import animUI_btnCmds          as bCmds
-
-def import_commands():
-    this_path = os.path.dirname(__file__)
-    path_snap = this_path.replace('animUI_minus\\animUI_window\\animUI_window_lib', '')
-    if not path_snap in sys.path:
-        sys.path.append(path_snap)
-import_commands()
-
-import utilities_lib.window_utilities.UI_premade.snapshot_dialog as snapshot_dialog
-reload(snapshot_dialog)
+from qtpy import QtCore, QtGui, QtWidgets
 
 
-class animUI_photoBtn(QtGui.QLabel):
+from ..animUI_utilities_lib.animUI_mayaUtilities    import animUI_mayaUtilities    as mut
+from ..animUI_utilities_lib.animUI_variables        import animUI_variables        as var
+from ..animUI_command_lib.animUI_btnCmds            import animUI_btnCmds          as bCmds
+
+
+from supa.tools.anim.spl.utilities_lib.window_utilities.UI_premade import snapshot_dialog
+
+
+class animUI_photoBtn(QtWidgets.QLabel):
     def __init__(self, wid_main, wid_parent):
         '''
         Widget de la photo ID du personnages
@@ -134,7 +126,7 @@ class animUI_photoBtn(QtGui.QLabel):
         -> Select/Deselect parsonnage, snapshot
         :return:
         '''
-        menu = QtGui.QMenu()
+        menu = QtWidgets.QMenu()
         #-----------  --------
         menu.addAction('Select Character',   lambda : self.select_char(1))
         menu.addAction('Deselect Character', lambda : self.select_char(0))

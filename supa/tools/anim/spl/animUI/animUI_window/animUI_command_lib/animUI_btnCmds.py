@@ -1,42 +1,14 @@
-import sys
-import os
+from supa.tools.anim.spl.utilities_lib.commands_utilities import switchIKFK
+from supa.tools.anim.spl.utilities_lib.commands_utilities import snap_to
+from supa.tools.anim.spl.utilities_lib.commands_utilities import reset_attribut
+from supa.tools.anim.spl.utilities_lib.commands_utilities.mirrorReverse import mirrorReverse_pose
+from supa.tools.anim.spl.utilities_lib.commands_utilities.mirrorReverse import mirrorPose_conf_dial
 
-def import_commands():
-    global is_cgirard
-    is_cgirard = True
-    this_path  = os.path.dirname(__file__)
-    toReplace  = 'animUI_minus\\animUI_window\\animUI_command_lib'
-    if not 'cgirard' in this_path:
-        is_cgirard = False
-        toReplace = 'animUI\\animUI_window\\animUI_command_lib'
-    path = this_path.replace(toReplace, '')
-    path_spl = 'L:\SCRIPTBANK\Maya\SetupLIB\_Scripts'
-    if not path in sys.path:
-        sys.path.append(path)
-    if not path_spl in sys.path:
-        sys.path.append(path_spl)
-import_commands()
 
-import utilities_lib.commands_utilities.switchIKFK     as switchIKFK
-import utilities_lib.commands_utilities.snap_to        as snap_to
-import utilities_lib.commands_utilities.reset_attribut as reset_attribut
-import utilities_lib.commands_utilities.mirrorReverse.mirrorReverse_pose   as mirrorReverse_pose
-import utilities_lib.commands_utilities.mirrorReverse.mirrorPose_conf_dial as mirrorPose_conf_dial
-reload(switchIKFK)
-reload(snap_to)
-reload(reset_attribut)
-reload(mirrorReverse_pose)
-reload(mirrorPose_conf_dial)
+from ..animUI_command_lib.animUI_btnMayaCmds       import animUI_btnMayaCmds     as bmCmds
+from ..animUI_utilities_lib.animUI_mayaUtilities   import animUI_mayaUtilities   as mut
+from ..animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
 
-import anim_spl_call
-# if is_cgirard:
-#     import poselib_minus.spl_window.supaPoseLib_call       as supaPoseLib_call
-# else:
-#     import SPL.spl_window.supaPoseLib_call       as supaPoseLib_call
-
-from animUI_window.animUI_command_lib.animUI_btnMayaCmds       import animUI_btnMayaCmds     as bmCmds
-from animUI_window.animUI_utilities_lib.animUI_mayaUtilities   import animUI_mayaUtilities   as mut
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities as wut
 
 class animUI_btnCmds:
     ### PHOTO BAR COMMANDS

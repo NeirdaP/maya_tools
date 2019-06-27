@@ -1,8 +1,9 @@
-from PySide import QtGui
+from qtpy import QtGui, QtWidgets
 
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities  import animUI_windowUtilities  as wut
+from ..animUI_utilities_lib.animUI_windowUtilities  import animUI_windowUtilities  as wut
 
-class animUI_charBtn(QtGui.QToolButton):
+
+class animUI_charBtn(QtWidgets.QToolButton):
     def __init__(self):
         '''
         Bouton avec menu pour changer de personnage
@@ -17,6 +18,6 @@ class animUI_charBtn(QtGui.QToolButton):
         wut().set_buttonBKGColor(self, [50, 50, 50], 'white')
 
         # Add Menu
-        self.menu = QtGui.QMenu()
+        self.menu = QtWidgets.QMenu()
         self.setMenu(self.menu)
-        self.setPopupMode(QtGui.QToolButton.InstantPopup)
+        self.setPopupMode(QtWidgets.QToolButton.InstantPopup)

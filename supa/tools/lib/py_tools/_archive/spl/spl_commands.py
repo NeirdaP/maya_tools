@@ -42,7 +42,7 @@ class SplCommands(object):
         user_input = ''
 
         # On load les path de base
-        # path_base = self.var.path_base()
+        # path_base = self.var.path_mainFolder()
         # path_mode = self.var.path_spl(project, modePose)
 
         project_id = projects_menu.currentIndex()

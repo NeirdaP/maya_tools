@@ -29,7 +29,7 @@ class MyView(QtWidgets.QGraphicsView):
         self.tl.start()
 
 if __name__ == '__main__':
-    app = QtGui.QApplication(sys.argv)
+    app = QtWidgets.QApplication(sys.argv)
     view = MyView()
     view.show()
     sys.exit(app.exec_())

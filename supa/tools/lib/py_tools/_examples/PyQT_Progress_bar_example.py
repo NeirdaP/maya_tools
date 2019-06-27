@@ -73,7 +73,7 @@ class Window(QtWidgets.QMainWindow):
             pass
 
 # def run():
-#     app = QtGui.QApplication(sys.argv)
+#     app = QtWidgets.QApplication(sys.argv)
 #     GUI = Window()
 #     sys.exit(app.exec_())
 

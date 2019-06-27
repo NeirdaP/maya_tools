@@ -4,11 +4,14 @@ except ImportError:
     from shiboken2 import wrapInstance
 
 from qtpy import QtGui, QtCore, QtWidgets
-from maya import OpenMayaUI as mui
-from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
+try:
+    from maya import OpenMayaUI as mui
+    from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
+except ImportError:
+    raise RuntimeError("Cannot import %r without Maya" % __file__)
 
-import animUI_window.animUI_window_lib.animUI_mainWidget as animUI_mainWidget
-reload(animUI_mainWidget)
+from .animUI_mainWidget import animUI_mainWidget
+
 
 class animUI_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
     def __init__(self, toolname, parent = None):

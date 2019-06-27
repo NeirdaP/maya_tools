@@ -1,6 +1,7 @@
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
 
-class error_dialog(QtGui.QDialog):
+
+class error_dialog(QtWidgets.QDialog):
     def __init__(self, *args):
         self.parent, self.label = (var for var in args)
 
@@ -10,15 +11,15 @@ class error_dialog(QtGui.QDialog):
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
         self.setFixedWidth(300)
 
-        mainLayout = QtGui.QVBoxLayout()
+        mainLayout = QtWidgets.QVBoxLayout()
         mainLayout.setSpacing(20)
         mainLayout.setAlignment(QtCore.Qt.AlignCenter)
 
-        confirmLbl = QtGui.QLabel(self.label)
+        confirmLbl = QtWidgets.QLabel(self.label)
         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)
         confirmLbl.setWordWrap(True)
         confirmLbl.setFixedWidth(250)
-        confBtn = QtGui.QPushButton('OK')
+        confBtn = QtWidgets.QPushButton('OK')
 
         confBtn.setFixedWidth(100)
 

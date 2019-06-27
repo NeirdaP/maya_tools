@@ -1,7 +1,4 @@
-from smks_studio.client.td_view import TDTool, QtGui, QtCore
-
-import kabaret.client.qt.widgets.canvas.view as viewCmds
-
+from qtpy import QtWidgets, QtCore
 from animUI_shapes_controls import *
 import animUI_shapes_scene
 
@@ -10,12 +7,7 @@ import maya.cmds as cmds
 import maya.mel as mel
 
 
-class canvas_custom(viewCmds.CanvasView):
-    def focusInEvent(self, event):
-        # Never focus the view
-        self.clearFocus()
-
-class animUI_MyCanvasWidget(QtGui.QWidget):
+class animUI_MyCanvasWidget(QtWidgets.QWidget):
     def __init__(self, wid_main):
         '''
         Widget du canvas
@@ -28,11 +20,11 @@ class animUI_MyCanvasWidget(QtGui.QWidget):
         self.asset      = ''
         super(animUI_MyCanvasWidget, self).__init__()
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
-        self.layout_main = QtGui.QVBoxLayout(self)
+        self.layout_main = QtWidgets.QVBoxLayout(self)
         self.layout_main.setContentsMargins(0,0,0,0)
         self.setLayout(self.layout_main)
 
-        self.canvas = canvas_custom(self)#viewCmds.CanvasView(self)
+        self.canvas = QtWidgets.QGraphicsScene(self)
         # -------
         self.layout_main.addWidget(self.canvas)
         # -------
@@ -52,28 +44,29 @@ class animUI_MyCanvasWidget(QtGui.QWidget):
         :return:
         '''
         objName = 'scene_' + name
-        scene   = animUI_shapes_scene.animUI_MyScene()
+        # scene   = animUI_shapes_scene.animUI_MyScene()
+        scene = QtWidgets.QWidget()
         scene.setObjectName(objName)
-        scene.register_item_type(animUI_MyControl)
-        scene.register_item_type(animUI_MyControl_select)
-        scene.register_item_type(animUI_MyControl_grp)
-        scene.register_item_type(animUI_MyControl_custom)
-        scene.register_item_type(animUI_MyControl_AWShow)
-        scene.set_my_bg_light_color('lightsteelblue')
-        scene.set_bg_color('dimgray')
-
-        scene.set_allow_menu(allow_menu)
-
-        scene.register_shape_name('Cross', scene._create_cross_shape)
-        scene.register_shape_name('Etoile', scene._create_etoile_shape)
-        scene.register_shape_name('IK', scene._create_ik_shape)
-        scene.register_shape_name('FK', scene._create_fk_shape)
-        scene.register_shape_name('Fingers', scene._create_fingers_shape)
-        scene.register_shape_name('FLY', scene._create_fly_shape)
-
-        self.canvas.setScene(scene)
-        self.all_scenes[objName] = scene
-        scene.set_asset(self.wid_main.actual_namespace)
+        # scene.register_item_type(animUI_MyControl)
+        # scene.register_item_type(animUI_MyControl_select)
+        # scene.register_item_type(animUI_MyControl_grp)
+        # scene.register_item_type(animUI_MyControl_custom)
+        # scene.register_item_type(animUI_MyControl_AWShow)
+        # scene.set_my_bg_light_color('lightsteelblue')
+        # scene.set_bg_color('dimgray')
+        #
+        # scene.set_allow_menu(allow_menu)
+        #
+        # scene.register_shape_name('Cross', scene._create_cross_shape)
+        # scene.register_shape_name('Etoile', scene._create_etoile_shape)
+        # scene.register_shape_name('IK', scene._create_ik_shape)
+        # scene.register_shape_name('FK', scene._create_fk_shape)
+        # scene.register_shape_name('Fingers', scene._create_fingers_shape)
+        # scene.register_shape_name('FLY', scene._create_fly_shape)
+        #
+        # self.canvas.setScene(scene)
+        # self.all_scenes[objName] = scene
+        # scene.set_asset(self.wid_main.actual_namespace)
         return scene
 
     def set_asset(self, name):

@@ -1,6 +1,7 @@
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
 
-class confirm_dialog(QtGui.QDialog):
+
+class confirm_dialog(QtWidgets.QDialog):
     def __init__(self, parent, label, isCentered=True):
         self.parent, self.label = parent, label
         self.isCentered = isCentered
@@ -11,19 +12,19 @@ class confirm_dialog(QtGui.QDialog):
         self.setFixedWidth(300)
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
 
-        mainLayout = QtGui.QVBoxLayout()
+        mainLayout = QtWidgets.QVBoxLayout()
         mainLayout.setSpacing(20)
         mainLayout.setAlignment(QtCore.Qt.AlignCenter)
 
-        self.lbl = QtGui.QLabel(self.label)
+        self.lbl = QtWidgets.QLabel(self.label)
         if self.isCentered:
             self.lbl.setAlignment(QtCore.Qt.AlignCenter)
         self.lbl.setWordWrap(True)
         self.lbl.setFixedWidth(250)
 
-        layout_button = QtGui.QHBoxLayout()
-        btn_confirm   = QtGui.QPushButton('OK')
-        btn_cancel    = QtGui.QPushButton('Cancel')
+        layout_button = QtWidgets.QHBoxLayout()
+        btn_confirm   = QtWidgets.QPushButton('OK')
+        btn_cancel    = QtWidgets.QPushButton('Cancel')
         layout_button.addWidget(btn_confirm)
         layout_button.addWidget(btn_cancel)
 

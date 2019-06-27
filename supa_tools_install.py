@@ -400,7 +400,7 @@ class MessageBox(QtWidgets.QDialog):
             pass
 
         for btn in self._message_box.buttons():
-            self.buttons_layout.add(btn)
+            self.buttons_layout.addWidget(btn)
 
 
 class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):

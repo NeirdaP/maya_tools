@@ -1,4 +1,5 @@
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
+
 
 class button:
     def add_iconToBtn(self, btn, path):
@@ -10,11 +11,11 @@ class button:
         return icon
 
     def create_button(self, label=''):
-        btn = QtGui.QPushButton(label)
+        btn = QtWidgets.QPushButton(label)
         return btn
 
     def create_buttonSized(self, label, width=0, height=0):
-        btn = QtGui.QPushButton(label)
+        btn = QtWidgets.QPushButton(label)
         if width:
             btn.setFixedWidth(width)
         if height:
@@ -22,13 +23,13 @@ class button:
         return btn
 
     def create_buttonColored(self, lbl, c, lblColor):
-        button = QtGui.QPushButton(lbl)
+        button = QtWidgets.QPushButton(lbl)
         color  = QtGui.QColor(c[0], c[1], c[2])
         button.setStyleSheet("QWidget { background-color: %s ; color: %s}" % (color.name(), lblColor))
         return button
 
     def create_toolButton(self, label, width, height):
-        btn = QtGui.QToolButton()
+        btn = QtWidgets.QToolButton()
         btn.setText(label)
         btn.setAutoRaise(True)
         btn.setFixedSize(width, height)

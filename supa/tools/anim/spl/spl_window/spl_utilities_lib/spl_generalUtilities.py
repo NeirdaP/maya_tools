@@ -35,6 +35,8 @@ class spl_generalUt:
         fileJson.close()
 
     def read_JSONParameter(self, filePath, parameter):
+        if not os.path.isfile(filePath):
+            return None
         convert = self.read_JSONfile(filePath)
         return convert[parameter]
 

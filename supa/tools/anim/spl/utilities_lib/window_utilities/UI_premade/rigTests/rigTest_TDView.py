@@ -1,21 +1,20 @@
-from smks_studio.client.td_view import TDTool, QtGui, QtCore
+from qtpy import QtWidgets, QtGui, QtCore
 
 import rigTest_widget
-reload(rigTest_widget)
 
-class rigTest_TDView(TDTool):
+class rigTest_TDView(QtWidgets):
     def build(self):
-        layout_main = QtGui.QVBoxLayout()
+        layout_main = QtWidgets.QVBoxLayout()
         layout_main.setContentsMargins(0,0,0,0)
         self.setLayout(layout_main)
 
-        left_spacer, right_spacer = QtGui.QWidget(), QtGui.QWidget()
-        left_spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
-        right_spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
+        left_spacer, right_spacer = QtWidgets.QWidget(), QtWidgets.QWidget()
+        left_spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        right_spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
         self.toolbar.setFixedHeight(30)
         self.toolbar.addWidget(left_spacer)
-        self.toolbar.addWidget(QtGui.QLabel('RigTest - Warning and commentary'))
+        self.toolbar.addWidget(QtWidgets.QLabel('RigTest - Warning and commentary'))
         self.toolbar.addWidget(right_spacer)
         # --------------------------------------------------------
         ## OPEN UI

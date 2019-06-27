@@ -1,8 +1,8 @@
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
 
 class comboBox:
     def create_comboBox(self):
-        menu = QtGui.QComboBox()
+        menu = QtWidgets.QComboBox()
         menu.setEditable(True)
         menu.lineEdit().setReadOnly(True)
         menu.lineEdit().setAlignment(QtCore.Qt.AlignCenter)

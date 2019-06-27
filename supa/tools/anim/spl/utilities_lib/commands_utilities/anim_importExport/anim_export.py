@@ -2,24 +2,15 @@ import maya.cmds as cmds
 import os
 import sys
 
-def import_commands():
-    this_path = os.path.dirname(__file__)
-    path      = this_path.replace('utilities_lib\\commands_utilities\\anim_importExport', '')
-    if not path in sys.path:
-        sys.path.append(path)
-import_commands()
-
-import utilities_lib.general_utilities.general_utilities as general_utilities
-import utilities_lib.maya_utilities.maya_utilities       as maya_utilities
+from ...general_utilities import general_utilities
+from ...maya_utilities import maya_utilities
 import anim_IE_utilities
-reload(general_utilities)
-reload(maya_utilities)
-reload(anim_IE_utilities)
 
 
 gut = general_utilities.general_utilities()
 mut = maya_utilities.maya_utilities()
 ie_ut = anim_IE_utilities.anim_IE_utilities()
+
 
 class anim_export:
     def __init__(self, *args):

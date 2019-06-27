@@ -1,17 +1,18 @@
-from PySide import QtGui, QtCore
+from qtpy import QtGui, QtCore, QtWidgets
 
 import maya.cmds as cmds
 import maya.mel as mel
 
 
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities  import animUI_windowUtilities  as wut
-from animUI_window.animUI_utilities_lib.animUI_variables        import animUI_variables        as var
-from animUI_window.animUI_utilities_lib.animUI_generalUtilities import animUI_generalUtilities as gut
-from animUI_window.animUI_utilities_lib.animUI_mayaUtilities    import animUI_mayaUtilities    as mut
-from animUI_window.animUI_utilities_lib.animUI_shapes_lib.animUI_shapes_model  import animUI_MyModel
-from animUI_window.animUI_utilities_lib.animUI_shapes_lib.animUI_shapes_canvas import animUI_MyCanvasWidget
+from ..animUI_utilities_lib.animUI_windowUtilities  import animUI_windowUtilities  as wut
+from ..animUI_utilities_lib.animUI_variables        import animUI_variables        as var
+from ..animUI_utilities_lib.animUI_generalUtilities import animUI_generalUtilities as gut
+from ..animUI_utilities_lib.animUI_mayaUtilities    import animUI_mayaUtilities    as mut
+from ..animUI_utilities_lib.animUI_shapes_lib.animUI_shapes_model  import animUI_MyModel
+from ..animUI_utilities_lib.animUI_shapes_lib.animUI_shapes_canvas import animUI_MyCanvasWidget
 
-class animUI_viewWidget(QtGui.QWidget):
+
+class animUI_viewWidget(QtWidgets.QWidget):
     def __init__(self, *args):
         '''
         Widget de la vue des shapes
@@ -30,13 +31,13 @@ class animUI_viewWidget(QtGui.QWidget):
         super(animUI_viewWidget, self).__init__()
         self.layout_main = wut().create_qvbLayoutWParent(0, [0,0,0,0], self)
         # -------
-        self.wid_tool    = QtGui.QWidget()
+        self.wid_tool    = QtWidgets.QWidget()
         self.wid_tool.setFixedHeight(25)
         self.wid_tool.setVisible(False)
         color = QtGui.QColor(180, 90, 90)
         self.wid_tool.setStyleSheet("QWidget { background-color: %s }" % color.name())
 
-        self.layout_tool = QtGui.QHBoxLayout(self.wid_tool)
+        self.layout_tool = QtWidgets.QHBoxLayout(self.wid_tool)
         self.layout_tool.setContentsMargins(0, 0, 0, 0)
         self.layout_tool.setSpacing(0)
         self.btn_addSh   = wut().create_toolIconButton('', 25, 25, self.path_icon + '/animUI_mu_addCustShapes_pic.png')
@@ -50,9 +51,9 @@ class animUI_viewWidget(QtGui.QWidget):
         self.myModel     = animUI_MyModel()
         self.myModel.set_canvas(self.canvas0)
         # -------
-        self.layout_canv = QtGui.QHBoxLayout()
+        self.layout_canv = QtWidgets.QHBoxLayout()
         self.layout_canv.setContentsMargins(0,0,0,0)
-        self.wid_canvas  = QtGui.QWidget()
+        self.wid_canvas  = QtWidgets.QWidget()
         self.wid_canvas.setLayout(self.layout_canv)
         self.btn_setup   = wut().create_buttonViewCustom({'label': 'SETUP',  'width': 80, 'height': 25, 'flat': True, 'checkable': True, 'setChecked': True})
         self.btn_custom  = wut().create_buttonViewCustom({'label': 'CUSTOM', 'width': 80, 'height': 25, 'flat': True, 'checkable': True, 'setChecked': False})
@@ -365,7 +366,7 @@ class animUI_viewWidget(QtGui.QWidget):
 
 
 
-class animUI_modelCreateDial(QtGui.QDialog):
+class animUI_modelCreateDial(QtWidgets.QDialog):
     def __init__(self, *args):
         self.parent = args[0]
         self.lbl    = args[1]
@@ -380,15 +381,15 @@ class animUI_modelCreateDial(QtGui.QDialog):
 
         self.layout_main  = wut().create_qvbLayoutWParent(10, [10,10,10,20], self)
 
-        self.layout_close = QtGui.QHBoxLayout()
-        self.btn_confirm  = QtGui.QPushButton('OK')
-        self.btn_cancel   = QtGui.QPushButton('Cancel')
+        self.layout_close = QtWidgets.QHBoxLayout()
+        self.btn_confirm  = QtWidgets.QPushButton('OK')
+        self.btn_cancel   = QtWidgets.QPushButton('Cancel')
         self.layout_close.addWidget(self.btn_confirm)
         self.layout_close.addWidget(self.btn_cancel)
 
         if self.user in var().name_wonderUsers():
-            layout_choice = QtGui.QHBoxLayout()
-            lbl_choice    = QtGui.QLabel('Sauver "' + self.asset + '"  en tant que ')
+            layout_choice = QtWidgets.QHBoxLayout()
+            lbl_choice    = QtWidgets.QLabel('Sauver "' + self.asset + '"  en tant que ')
             btn_choice    = wut().create_toolButton('', 120, 25)
             layout_choice.addWidget(lbl_choice)
             layout_choice.addWidget(btn_choice)
@@ -403,7 +404,7 @@ class animUI_modelCreateDial(QtGui.QDialog):
             self.btn_confirm.clicked.connect(lambda : self.save_fileByWonder(btn_choice))
 
         else:
-            lbl_main = QtGui.QLabel(self.lbl)
+            lbl_main = QtWidgets.QLabel(self.lbl)
             lbl_main.setAlignment(QtCore.Qt.AlignCenter)
             self.layout_main.addWidget(lbl_main)
             self.btn_confirm.clicked.connect(self.save_filePeasants)
@@ -437,7 +438,7 @@ class animUI_modelCreateDial(QtGui.QDialog):
         self.accept()
 
 
-class animUI_shapesCustomDial(QtGui.QDialog):
+class animUI_shapesCustomDial(QtWidgets.QDialog):
     def __init__(self, *args):
         '''
         Fenetre de la creation des custom shapes
@@ -458,26 +459,26 @@ class animUI_shapesCustomDial(QtGui.QDialog):
         self.layout_main = wut().create_qvbLayoutWParent(20, [10,10,10,10], self)
 
         # Create shapes
-        self.lbl_selMain = QtGui.QLabel('Creer des shapes pour les objets suivant ?')
-        self.lbl_sel     = QtGui.QLabel()
+        self.lbl_selMain = QtWidgets.QLabel('Creer des shapes pour les objets suivant ?')
+        self.lbl_sel     = QtWidgets.QLabel()
         wut().define_font(self.lbl_sel, 12)
         self.scroll_rel  = wut().set_scrollWid(self.lbl_sel)
-        self.btn_reload  = QtGui.QPushButton('Rafraichir la Selection')
+        self.btn_reload  = QtWidgets.QPushButton('Rafraichir la Selection')
         wut().set_buttonBKGColor(self.btn_reload, [70,70,70], 'white')
         self.lbl_selMain.setAlignment(QtCore.Qt.AlignCenter)
         self.lbl_sel.setAlignment(QtCore.Qt.AlignCenter)
         # Add groupe
-        self.layout_Agrp = QtGui.QHBoxLayout()
+        self.layout_Agrp = QtWidgets.QHBoxLayout()
         self.lbl_Agrp    = wut().create_labelSized('Ajouter un groupe', 120, 25)
-        self.le_Agrp     = QtGui.QLineEdit()
+        self.le_Agrp     = QtWidgets.QLineEdit()
         self.lbl_Agrp.setAlignment(QtCore.Qt.AlignCenter)
         wut().set_buttonBKGColor(self.le_Agrp, [160, 160, 160], 'black')
         self.layout_Agrp.addWidget(self.lbl_Agrp)
         self.layout_Agrp.addWidget(self.le_Agrp)
         # Confirm
-        self.layout_scnd = QtGui.QHBoxLayout()
-        self.btn_create  = QtGui.QPushButton('Creer')
-        self.btn_cancel  = QtGui.QPushButton('Annuler')
+        self.layout_scnd = QtWidgets.QHBoxLayout()
+        self.btn_create  = QtWidgets.QPushButton('Creer')
+        self.btn_cancel  = QtWidgets.QPushButton('Annuler')
         wut().set_buttonBKGColor(self.btn_create, [70, 70, 70], 'white')
         wut().set_buttonBKGColor(self.btn_cancel, [70, 70, 70], 'white')
         self.layout_scnd.addWidget(self.btn_create)

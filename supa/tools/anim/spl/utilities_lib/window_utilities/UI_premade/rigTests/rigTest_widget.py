@@ -1,41 +1,35 @@
 import getpass
 import inspect
 import os
-import sys
 
-
-def source_folder():
-    filename   = inspect.getsourcefile(lambda: 0)
-    filepath   = os.path.dirname(os.path.abspath(filename))
-    folderpath = filepath.replace('\\UI_premade\\rigTests', '')
-    sys.path.append(os.path.dirname(os.path.abspath(folderpath)))
-source_folder()
 
 import maya.cmds as cmds
-from PySide import QtGui
-import window_utilities.window_utilities
-import general_utilities.general_utilities
+from qtpy import QtGui, QtWidgets
+from supa.tools.anim.spl.utilities_lib.window_utilities import window_utilities
+from supa.tools.anim.spl.utilities_lib.general_utilities import general_utilities
 
-wut = window_utilities.window_utilities.window_utilities()
-gut = general_utilities.general_utilities.general_utilities()
 
-class rigTest_widget(QtGui.QWidget):
+wut = window_utilities.window_utilities()
+gut = general_utilities.general_utilities()
+
+
+class rigTest_widget(QtWidgets.QWidget):
     def __init__(self):
         self.charSaved = []
         super(rigTest_widget, self).__init__(parent=None)
         self.layout_main = wut.create_qvbLayoutWParent(20, [10,10,10,20], self)
 
         self.char_menu   = wut.create_scrollMenu()
-        self.lbl_warning = QtGui.QLabel('[Warning]')
-        self.lbl_comment = QtGui.QLabel('[Comment]')
+        self.lbl_warning = QtWidgets.QLabel('[Warning]')
+        self.lbl_comment = QtWidgets.QLabel('[Comment]')
 
-        self.txt_warning = QtGui.QTextEdit()
-        self.txt_comment = QtGui.QTextEdit()
+        self.txt_warning = QtWidgets.QTextEdit()
+        self.txt_comment = QtWidgets.QTextEdit()
         self.txt_warning.setAcceptRichText(False)
         self.txt_comment.setAcceptRichText(False)
 
-        self.lbl_charInf = QtGui.QLabel()
-        self.btn_save    = QtGui.QPushButton('SAVE')
+        self.lbl_charInf = QtWidgets.QLabel()
+        self.btn_save    = QtWidgets.QPushButton('SAVE')
 
         self.layout_main.addWidget(self.char_menu)
         self.layout_main.addWidget(self.lbl_warning)
@@ -44,7 +38,6 @@ class rigTest_widget(QtGui.QWidget):
         self.layout_main.addWidget(self.txt_comment)
         self.layout_main.addWidget(self.lbl_charInf)
         self.layout_main.addWidget(self.btn_save)
-
 
         self.btn_save.clicked.connect(self.save_data)
         self.char_menu.currentIndexChanged.connect(self.notice_charSaved)

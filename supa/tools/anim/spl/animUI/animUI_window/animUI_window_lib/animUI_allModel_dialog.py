@@ -1,10 +1,11 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
-from animUI_window.animUI_utilities_lib.animUI_variables        import animUI_variables        as var
-from animUI_window.animUI_utilities_lib.animUI_generalUtilities import animUI_generalUtilities as gut
-from animUI_window.animUI_utilities_lib.animUI_windowUtilities  import animUI_windowUtilities  as wut
+from ..animUI_utilities_lib.animUI_variables        import animUI_variables        as var
+from ..animUI_utilities_lib.animUI_generalUtilities import animUI_generalUtilities as gut
+from ..animUI_utilities_lib.animUI_windowUtilities  import animUI_windowUtilities  as wut
 
-class animUI_allModel_dialog(QtGui.QDialog):
+
+class animUI_allModel_dialog(QtWidgets.QDialog):
     def __init__(self, *args):
         self.parent = args[0]
 
@@ -25,26 +26,26 @@ class animUI_allModel_dialog(QtGui.QDialog):
         self.layout_main = wut().create_qvbLayout(5, [5,5,5,10])
         self.setLayout(self.layout_main)
 
-        self.layout_arrow = QtGui.QHBoxLayout()
+        self.layout_arrow = QtWidgets.QHBoxLayout()
         self.btn_return   = wut().create_toolIconButton('R', 25, 25, self.path_icon + '\\mainUtilities_icons\\animUI_mu_goLeft_pic.png')
         self.btn_forward  = wut().create_toolIconButton('F', 25, 25, self.path_icon + '\\mainUtilities_icons\\animUI_mu_goRight_pic.png')
         self.set_btn_enable(return_state=False, forward_state=False)
         self.layout_arrow.addWidget(self.btn_return, 0, QtCore.Qt.AlignLeft)
         self.layout_arrow.addWidget(self.btn_forward, 0, QtCore.Qt.AlignRight)
 
-        self.line_project = QtGui.QLabel('')
+        self.line_project = QtWidgets.QLabel('')
         wut().set_font(self.line_project, {'size': 15})
         self.line_project.setAlignment(QtCore.Qt.AlignCenter)
 
-        self.list_models  = QtGui.QListWidget()
+        self.list_models  = QtWidgets.QListWidget()
 
         self.list_models.isSortingEnabled()
-        self.list_models.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+        self.list_models.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
         self.scroll       = wut().set_scrollWid(self.list_models)
 
-        layout_close      = QtGui.QHBoxLayout()
-        btn_confirm       = QtGui.QPushButton('Confirmer')
-        btn_cancel        = QtGui.QPushButton('Annuler')
+        layout_close      = QtWidgets.QHBoxLayout()
+        btn_confirm       = QtWidgets.QPushButton('Confirmer')
+        btn_cancel        = QtWidgets.QPushButton('Annuler')
         layout_close.addWidget(btn_confirm)
         layout_close.addWidget(btn_cancel)
 
@@ -89,8 +90,8 @@ class animUI_allModel_dialog(QtGui.QDialog):
     def update_list(self, data):
         self.list_models.clear()
         for n in sorted(data):
-            item = QtGui.QListWidgetItem(n)
-            wut().set_font(item, {'size':13})
+            item = QtWidgets.QListWidgetItem(n)
+            wut().set_font(item, {'size': 13})
             item.setTextAlignment(QtCore.Qt.AlignCenter)
             self.list_models.addItem(item)
 

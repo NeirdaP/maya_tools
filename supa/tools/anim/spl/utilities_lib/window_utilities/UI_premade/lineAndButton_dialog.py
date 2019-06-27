@@ -7,16 +7,9 @@ except ImportError:
 from qtpy import QtGui, QtCore, QtWidgets
 from maya import OpenMayaUI as mui
 
-def import_commands():
-    this_path = os.path.dirname(__file__)
-    path   = this_path.replace('\\UI_premade', '') or this_path.replace('/UI_premade', '')
-    path_toBeSure = path.replace('\\UI_premade', '')
-    if not path_toBeSure in sys.path:
-        sys.path.append(path_toBeSure)
-import_commands()
 
-import layout
-import button
+from .. import layout
+from .. import button
 
 
 class lineAndButton_dialog(QtWidgets.QDialog):

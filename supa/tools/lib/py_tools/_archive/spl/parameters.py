@@ -344,4 +344,4 @@ class Parameters(object):
 
     # def path_spl(self, char, modePose):
     #     return char + '/' + modePose
-        # return self.path_base() + '/spl_usersPrefs.json'
+        # return self.path_mainFolder() + '/spl_usersPrefs.json'

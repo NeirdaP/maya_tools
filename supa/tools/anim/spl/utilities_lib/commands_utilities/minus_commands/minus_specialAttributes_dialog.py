@@ -13,12 +13,6 @@ import minus_wingsAutoAnim
 import minus_wingsOpenAttribute
 import minus_setupEyeShader_dialog
 
-reload(buttonOnly_dialog)
-reload(minus_wingsAutoAnim)
-reload(minus_wingsOpenAttribute)
-reload(minus_setupEyeShader_dialog)
-
-
 
 class minus_specialAttributes_dialog():
     def __init__(self):

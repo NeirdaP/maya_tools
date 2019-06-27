@@ -1,11 +1,11 @@
-from PySide import QtCore, QtGui
+from qtpy import QtCore, QtGui, QtWidgets
 
 
-from spl_window.spl_utilities_lib.spl_windowUtilities import spl_windowUt as wut
-from spl_window.spl_utilities_lib.spl_globalVariables import spl_globalVariables as var
-from spl_window.spl_commands_lib.spl_commands         import spl_commands as cmdSPL
+from ...spl_utilities_lib.spl_windowUtilities import spl_windowUt as wut
+from supa.tools.anim.spl.spl_globals import spl_globalVariables as var
+from ...spl_commands_lib.spl_commands         import spl_commands as cmdSPL
 
-class spl_mainMenuBar(QtGui.QWidget):
+class spl_mainMenuBar(QtWidgets.QWidget):
     def __init__(self, *args):
         self.parent       = args[0]
         super(spl_mainMenuBar, self).__init__(None)
@@ -35,9 +35,9 @@ class spl_mainMenuBar(QtGui.QWidget):
         self.btn_reload.clicked.connect(lambda : cmdSPL().reload_andFilterPoses(self.parent))
 
     def create_menuModePose(self):
-        menu_profile = QtGui.QMenu()
+        menu_profile = QtWidgets.QMenu()
         self.btn_modePose.setMenu(menu_profile)
-        self.btn_modePose.setPopupMode(QtGui.QToolButton.InstantPopup)
+        self.btn_modePose.setPopupMode(QtWidgets.QToolButton.InstantPopup)
 
         menu_profile.addAction(self.icon_pose, 'Posing',     lambda : self.define_modePose('Posing'))
         menu_profile.addAction(self.icon_anim, 'ANIM', lambda   : self.define_modePose('ANIM'))

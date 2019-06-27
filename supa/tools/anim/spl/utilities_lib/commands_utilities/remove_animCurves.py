@@ -1,5 +1,5 @@
 import maya.cmds as cmds
-import toolPrint
+
 
 def remove_anim_curves():
     set_ctrl, continu = '', 1
