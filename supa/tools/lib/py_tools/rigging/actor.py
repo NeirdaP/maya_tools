@@ -76,7 +76,7 @@ def actorize(items, detect_size=True):
         anim_grp = maya.cmds.createNode('transform', name='anim_grp')
         position_null = maya.cmds.parent(position_null, anim_grp)
 
-        msh_grp = maya.cmds.parent(msh_grp, traj)
+        msh_grp = maya.cmds.parent(msh_grp, traj)[0]
 
         logger.debug('{}Detecting asset from scene...'.format(SPACE))
         asset = tools.get_scene_info('asset')

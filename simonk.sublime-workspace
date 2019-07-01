@@ -96,179 +96,73 @@
 	"buffers":
 	[
 		{
-			"file": "supa/projects/CPNEF/hook.py",
+			"file": "supa/tools/lib/py_tools/rigging/actor.py",
 			"settings":
 			{
-				"buffer_size": 3260,
+				"buffer_size": 2880,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "/P/KABARET_PROJECTS/CPNEF/AWAY/_SCRIPT/_MAYA/setupAuto/LesMetiersSetup.mel",
+			"file": "supa/tools/lib/mel_tools/am/amStretchyIk.mel",
 			"settings":
 			{
-				"buffer_size": 24356,
+				"buffer_size": 17121,
+				"encoding": "Western (Windows 1252)",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/mel_tools/am/autoMonk2.mel",
+			"settings":
+			{
+				"buffer_size": 9351,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/lib/features/rigging_panel/view.py",
+			"file": "supa/tools/lib/py_tools/maya/attributes.py",
 			"settings":
 			{
-				"buffer_size": 10911,
+				"buffer_size": 32163,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/lib/py_tools/rigging/motion_path_loft.py",
+			"file": "supa/tools/lib/py_tools/rigging/smart_create.py",
 			"settings":
 			{
-				"buffer_size": 6148,
+				"buffer_size": 4659,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/lib/py_tools/rigging/curve_tools.py",
+			"file": "supa/tools/lib/features/rigging_panel/controller.py",
 			"settings":
 			{
-				"buffer_size": 10239,
+				"buffer_size": 3441,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/mod/copy_cv_position.py",
+			"file": "supa/tools/lib/py_tools/rigging/create.py",
 			"settings":
 			{
-				"buffer_size": 1130,
+				"buffer_size": 11041,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/setup/comet_menu.py",
+			"file": "supa/tools/lib/py_tools/mel_automonk/character_sets.py",
 			"settings":
 			{
-				"buffer_size": 962,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/__init__.py",
-			"settings":
-			{
-				"buffer_size": 7010,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/setup/__init__.py",
-			"settings":
-			{
-				"buffer_size": 260,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/rigging/create_placed_item.py",
-			"settings":
-			{
-				"buffer_size": 12488,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/projects/CPNEF/feet_patch.py",
-			"settings":
-			{
-				"buffer_size": 442,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/rigging/snap_items.py",
-			"settings":
-			{
-				"buffer_size": 4431,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/rigging_panel/dialogs.py",
-			"settings":
-			{
-				"buffer_size": 5145,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/qt/tools/utils.py",
-			"settings":
-			{
-				"buffer_size": 240,
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/maya/selection.py",
-			"settings":
-			{
-				"buffer_size": 11218,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/ui/rigging_tools_ui.py",
-			"settings":
-			{
-				"buffer_size": 4440,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/ui/rigging_ui_generate_widget.py",
-			"settings":
-			{
-				"buffer_size": 13324,
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/ui/blocs/create_nulls_ui.py",
-			"settings":
-			{
-				"buffer_size": 2251,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/maya/lib.py",
-			"settings":
-			{
-				"buffer_size": 1106,
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/ressources/ressources_manager.py",
-			"settings":
-			{
-				"buffer_size": 2523,
-				"encoding": "UTF-8",
+				"buffer_size": 4107,
 				"line_ending": "Windows"
 			}
 		}
@@ -326,9 +220,10 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/mel_tools",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/mel_tools/am",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/mel_automonk",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs",
@@ -337,10 +232,27 @@
 	],
 	"file_history":
 	[
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/rigging_tools_ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/rigging_ui_generate_widget.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/create_nulls_ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ressources/ressources_manager.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/CPNEF/hook.py",
+		"/P/KABARET_PROJECTS/CPNEF/AWAY/_SCRIPT/_MAYA/setupAuto/LesMetiersSetup.mel",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/rigging_panel/view.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/motion_path_loft.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/curve_tools.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/mod/copy_cv_position.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/comet_menu.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/__init__.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/create_placed_item.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/CPNEF/feet_patch.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/snap_items.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/rigging_panel/dialogs.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/tools/utils.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/selection.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/clean_shaders_from_anim_scene.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/mod/__init__.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/mod/copy_cv_position.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/pipe/tools.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/mel_tools/am/am_tool.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/menus/rig/Scene/Scene.py",
@@ -364,7 +276,6 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blendshapes_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/deformers.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/blendshape_tools.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/selection.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/curve_script_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/facial_create_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/optimize_ui.py",
@@ -372,11 +283,8 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/.gitmodules",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party/stickerface/maya/stickerface/utils/qmisc.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/anim/orient_switch.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/menus/rig/Rigging/Optimize.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/rigging_panel/view.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/animation_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/create_nulls_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/rivets_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/reset_attributes_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/shape_tools_widget.py",
@@ -387,10 +295,6 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/create_from_loops_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/item_type_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/tangent_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/rigging_ui_generate_widget.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ressources/ressources_manager.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/rigging_panel/dialogs.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/rigging_tools_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/skinning_widget.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ressources/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/snap_items_ui.py",
@@ -455,16 +359,7 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/constraint_switch.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/stickerface/maya/stickerface/main_widget_autorig.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa_tools_install.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/stickerface/maya/stickerface/utils/qmisc.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/scene.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/rigging_panel/view.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/actorize.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/skinning_widget.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs/rivets_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/blocs/create_from_loops_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/ui/bank/axis_combo_box.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/pipe/lib.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/lib.py"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/stickerface/maya/stickerface/utils/qmisc.py"
 	],
 	"find":
 	{
@@ -475,6 +370,7 @@
 		"height": 101.0,
 		"where_history":
 		[
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools",
 			"",
 			"E:\\system\\profiles\\simonk\\AppData\\Roaming\\Sublime Text 3\\Packages\\Anaconda",
@@ -489,6 +385,20 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"PYTHON_PATH",
+			"mel_automonk",
+			"import",
+			"object {} is invalid",
+			"logger.info",
+			"logger.debug",
+			"Creating attr...",
+			"create_items",
+			"logger.info",
+			"logger.debug",
+			"logger.info",
+			"logger.debug",
+			"smart_create_items",
+			"create_items",
 			"ls(",
 			"ls",
 			"            '",
@@ -602,21 +512,7 @@
 			"add_button",
 			"buttons",
 			"i",
-			"self.loops_selection_line.setText(\n            str(len(self.model.loops_selection_seq)))",
-			"self.ups_selection_line.setText(str(len(self.model.ups_selection_seq)))",
-			"label",
-			"center",
-			"_remove_last_up_selection",
-			"remove_last",
-			"create_from_loops",
-			"sw",
-			"add_constraint_switch",
-			"sw",
-			"_generate_items_from_loops",
-			"_create_item",
-			"_create_items",
-			"_create_item",
-			"_create_items"
+			"self.loops_selection_line.setText(\n            str(len(self.model.loops_selection_seq)))"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -624,6 +520,9 @@
 		"regex": false,
 		"replace_history":
 		[
+			"logging.info",
+			"logging.debug",
+			"logging.info",
 			"logging.debug",
 			"logging.",
 			"clean",
@@ -725,24 +624,24 @@
 	"groups":
 	[
 		{
-			"selected": 10,
+			"selected": 2,
 			"sheets":
 			[
 				{
 					"buffer": 0,
-					"file": "supa/projects/CPNEF/hook.py",
+					"file": "supa/tools/lib/py_tools/rigging/actor.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 3260,
+						"buffer_size": 2880,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								1556,
-								1556
+								2744,
+								2744
 							]
 						],
 						"settings":
@@ -752,27 +651,27 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 450.0,
+						"translation.y": 900.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 19,
+					"stack_index": 3,
 					"type": "text"
 				},
 				{
 					"buffer": 1,
-					"file": "/P/KABARET_PROJECTS/CPNEF/AWAY/_SCRIPT/_MAYA/setupAuto/LesMetiersSetup.mel",
+					"file": "supa/tools/lib/mel_tools/am/amStretchyIk.mel",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 24356,
+						"buffer_size": 17121,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								5381,
-								5381
+								8515,
+								8515
 							]
 						],
 						"settings":
@@ -780,116 +679,87 @@
 							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
 							"translate_tabs_to_spaces": false
 						},
-						"translation.x": 29.0,
-						"translation.y": 1779.0,
+						"translation.x": 0.0,
+						"translation.y": 2077.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 18,
+					"stack_index": 2,
 					"type": "text"
 				},
 				{
 					"buffer": 2,
-					"file": "supa/tools/lib/features/rigging_panel/view.py",
+					"file": "supa/tools/lib/mel_tools/am/autoMonk2.mel",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 10911,
+						"buffer_size": 9351,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								6715,
-								6715
+								8085,
+								8085
 							]
 						],
 						"settings":
 						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
 						},
 						"translation.x": 0.0,
-						"translation.y": 2137.0,
+						"translation.y": 2453.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 13,
+					"stack_index": 0,
 					"type": "text"
 				},
 				{
 					"buffer": 3,
-					"file": "supa/tools/lib/py_tools/rigging/motion_path_loft.py",
+					"file": "supa/tools/lib/py_tools/maya/attributes.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 6148,
+						"buffer_size": 32163,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								3995,
-								3995
+								16229,
+								16229
 							]
 						],
 						"settings":
 						{
-							"syntax": "Packages/Python/Python.sublime-syntax"
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
 						},
-						"translation.x": 37.0,
-						"translation.y": 1125.0,
+						"translation.x": 0.0,
+						"translation.y": 6637.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 14,
+					"stack_index": 4,
 					"type": "text"
 				},
 				{
 					"buffer": 4,
-					"file": "supa/tools/lib/py_tools/rigging/curve_tools.py",
+					"file": "supa/tools/lib/py_tools/rigging/smart_create.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 10239,
+						"buffer_size": 4659,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								1354,
-								1339
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 86.0,
-						"translation.y": 49.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 12,
-					"type": "text"
-				},
-				{
-					"buffer": 5,
-					"file": "supa/tools/mod/copy_cv_position.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 1130,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								405,
-								405
+								4423,
+								4423
 							]
 						],
 						"settings":
@@ -899,115 +769,93 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 11,
-					"type": "text"
-				},
-				{
-					"buffer": 6,
-					"file": "supa/tools/setup/comet_menu.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 962,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								389,
-								389
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 8,
-					"type": "text"
-				},
-				{
-					"buffer": 7,
-					"file": "supa/tools/__init__.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 7010,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								2250,
-								2250
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 969.0,
+						"translation.y": 1547.0,
 						"zoom_level": 1.0
 					},
 					"stack_index": 7,
 					"type": "text"
 				},
 				{
-					"buffer": 8,
-					"file": "supa/tools/setup/__init__.py",
+					"buffer": 5,
+					"file": "supa/tools/lib/features/rigging_panel/controller.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 260,
+						"buffer_size": 3441,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								260,
-								260
+								874,
+								874
 							]
 						],
 						"settings":
 						{
-							"syntax": "Packages/Python/Python.sublime-syntax"
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 0.0,
+						"translation.y": 122.0,
 						"zoom_level": 1.0
 					},
 					"stack_index": 6,
 					"type": "text"
 				},
 				{
-					"buffer": 9,
-					"file": "supa/tools/lib/py_tools/rigging/create_placed_item.py",
+					"buffer": 6,
+					"file": "supa/tools/lib/py_tools/rigging/create.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 12488,
+						"buffer_size": 11041,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								14,
-								14
+								9526,
+								9526
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 3047.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 5,
+					"type": "text"
+				}
+			]
+		},
+		{
+			"selected": 0,
+			"sheets":
+			[
+				{
+					"buffer": 7,
+					"file": "supa/tools/lib/py_tools/mel_automonk/character_sets.py",
+					"semi_transient": true,
+					"settings":
+					{
+						"buffer_size": 4107,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								0
 							]
 						],
 						"settings":
@@ -1021,308 +869,6 @@
 						"zoom_level": 1.0
 					},
 					"stack_index": 1,
-					"type": "text"
-				},
-				{
-					"buffer": 10,
-					"file": "supa/tools/lib/py_tools/projects/CPNEF/feet_patch.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 442,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								442,
-								442
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax"
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 0,
-					"type": "text"
-				},
-				{
-					"buffer": 11,
-					"file": "supa/tools/lib/py_tools/rigging/snap_items.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 4431,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								3657,
-								3657
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 900.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 2,
-					"type": "text"
-				},
-				{
-					"buffer": 12,
-					"file": "supa/tools/lib/features/rigging_panel/dialogs.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 5145,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								347,
-								347
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 9,
-					"type": "text"
-				},
-				{
-					"buffer": 13,
-					"file": "supa/tools/lib/py_tools/qt/tools/utils.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 240,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								4,
-								4
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax"
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 10,
-					"type": "text"
-				},
-				{
-					"buffer": 14,
-					"file": "supa/tools/lib/py_tools/maya/selection.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 11218,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								6156,
-								6168
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 2286.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 3,
-					"type": "text"
-				}
-			]
-		},
-		{
-			"selected": 3,
-			"sheets":
-			[
-				{
-					"buffer": 15,
-					"file": "supa/tools/lib/py_tools/ui/rigging_tools_ui.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 4440,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								3250,
-								3250
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 1125.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 17,
-					"type": "text"
-				},
-				{
-					"buffer": 16,
-					"file": "supa/tools/lib/py_tools/ui/rigging_ui_generate_widget.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 13324,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								4584,
-								4584
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 1252.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 16,
-					"type": "text"
-				},
-				{
-					"buffer": 17,
-					"file": "supa/tools/lib/py_tools/ui/blocs/create_nulls_ui.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 2251,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								353,
-								353
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 5,
-					"type": "text"
-				},
-				{
-					"buffer": 18,
-					"file": "supa/tools/lib/py_tools/maya/lib.py",
-					"semi_transient": true,
-					"settings":
-					{
-						"buffer_size": 1106,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								8,
-								23
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 4,
-					"type": "text"
-				},
-				{
-					"buffer": 19,
-					"file": "supa/tools/lib/ressources/ressources_manager.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 2523,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								1135,
-								1135
-							]
-						],
-						"settings":
-						{
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 180.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 15,
 					"type": "text"
 				}
 			]
@@ -1356,7 +902,7 @@
 		"cols":
 		[
 			0.0,
-			0.583197389886,
+			0.607276091784,
 			1.0
 		],
 		"rows":
@@ -1416,7 +962,7 @@
 	"show_open_files": false,
 	"show_tabs": true,
 	"side_bar_visible": true,
-	"side_bar_width": 329.0,
+	"side_bar_width": 280.0,
 	"status_bar_visible": true,
 	"template_settings":
 	{

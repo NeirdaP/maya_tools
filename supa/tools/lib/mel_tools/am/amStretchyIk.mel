@@ -161,7 +161,7 @@ global proc string amStretchyIk(string $start_jnt, string $end_jnt, int $sign, s
 	// Create Locators for measureTools
 	if($debug) print (amIndent(2)+"Creating Measure Tool Locators...\n");
 		// Start Loc
-	python("from supa_python.maya import create_items");
+	python("from supa.tools.lib.py_tools.maya import create_items");
 	$start_loc = python("create_items.create_locator(name='"+$start_loc+"', transform_reference='"+$start_jnt+"', parent='"+$ikSystemGrp+"')");
 	pointConstraint $switchAnim $start_loc;
 	if($debug) print (amIndent(2)+"Created $start_loc: "+$start_loc+"\n");
