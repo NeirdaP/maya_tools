@@ -2,11 +2,13 @@ import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import selection, xforms
 from supa.tools.lib.py_tools.maya import display, shapes as maya_shapes
+from . import lib
 
 reload(selection)
 reload(xforms)
 reload(display)
 reload(maya_shapes)
+reload(lib)
 
 SPACE = ' ' * 4
 
@@ -47,10 +49,12 @@ def add_shape_to_item(
         else:
             logger.info('No color_indexes could be found from shapes.')
 
+        size = lib.DEFAULT_SIZE
         if sizes:
             logger.debug('{}sizes'.format(SPACE))
             for _ in sizes:
                 logger.debug('{}- {}'.format(SPACE * 2, _))
+            size = max(sizes)
         else:
             logger.info('No sizes could be found from shapes.')
         # ---------------------------------------------------------------------
@@ -64,7 +68,7 @@ def add_shape_to_item(
             shape_components = maya_shapes.get_shape_atomic_components(shape)
             ref_sizes.append(xforms.get_pivots_size(shape_components))
 
-        size = max(sizes)
+
         ref_size = max(ref_sizes)
 
         if ref_size and size > ref_size:
@@ -83,13 +87,14 @@ def add_shape_to_item(
             logger.debug("{}Parenting to item '{}'...".format(SPACE, item))
             ref_shape = maya.cmds.parent(ref_shape, item, r=True, s=True)[0]
 
-            logger.info(
-                "Applying color index '{}' from 'color_indexes[{}]'...".format(
-                    color_indexes[i], i))
-            try:
-                display.set_color_index(ref_shape, color_indexes[i])
-            except Exception:
-                raise IndexError("Index '{}' is out of range".format(i))
+            if color_indexes:
+                logger.info(
+                    "Applying color index '{}' from 'color_indexes[{}]'..."
+                    .format(color_indexes[i], i))
+                try:
+                    display.set_color_index(ref_shape, color_indexes[i])
+                except Exception:
+                    raise IndexError("Index '{}' is out of range".format(i))
 
         maya.cmds.delete(ref_duplicate)
     finally:
