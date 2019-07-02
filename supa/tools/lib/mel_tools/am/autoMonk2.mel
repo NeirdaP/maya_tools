@@ -23,8 +23,6 @@ amSrc(amPath()+"amCheckJointTwist.mel");
 amSrc(amPath()+"amStoreGuideUpPosition.mel");
 
 
-
-
 // function that checks if $twistedAttrs contains items. If so, casts a confirmDialog to ask user's validation to cotinue and returns 1 if es is clicked, or 0  if Cancel is clicked.
 // note: if $twistedAttrs contains no item at all, this function returns 1 automatically
 global proc int amTwistDialog( string $twistedAttrs[] )
@@ -180,9 +178,13 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 	amRigLimbs( $jnts, $globalScaleMasterAttr, $teethHighMesh, $teethLowMesh,  $footPivot, $globalScaleMinus);		// rig found limbs
 
 	// Create Sets //////////////////////////////////////////
-	//amAnimSet();																						// create selection sets
-	python("from supa_python.mel_automonk import character_sets; reload(character_sets); character_sets.create_character_sets('skin')");
-	python("from supa_python.mel_automonk import character_sets; reload(character_sets); character_sets.create_character_sets('anim')");
+	//amAnimSet();
+	string $PYTHON_PATH = "supa.tools.lib.py_tools.mel_automonk";
+	for($n in {"skin", "anim"})
+	{
+		string $module = "character_sets";
+		python("from " + $PYTHON_PATH + " import " +$module+ "; reload(" +$module+ "); " +$module+ ".create_character_sets('" + $n + "')");
+	} 																					// create selection sets
 
 	amColors({});																					// set animation controllers color
 
