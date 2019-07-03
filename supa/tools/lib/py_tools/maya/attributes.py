@@ -145,14 +145,14 @@ def add_attr(
 
         # Print args
         for key, value in args.iteritems():
-            logging.debug('    {}: {}'.format(key, value))
+            logger.debug('    {}: {}'.format(key, value))
 
         attrs_args.append(args)
         n += 1
 
     # Create all Attributes in a row (because of maya API)
     for args in attrs_args:
-        logging.debug('maya.cmds.addAttr({}, {})'.format(item, args))
+        logger.debug('maya.cmds.addAttr({}, {})'.format(item, args))
         maya.cmds.addAttr(item, **args)
 
     # Check atrbiutes and list them all
@@ -174,7 +174,7 @@ def add_attr(
             if smart_type in ('string', ):
                 maya.cmds.setAttr(new_attr, dv, type=smart_type)
             else:
-                logging.debug('setAttr({}, {})'.format(new_attr, dv))
+                logger.debug('setAttr({}, {})'.format(new_attr, dv))
                 maya.cmds.setAttr(new_attr, dv)
     if not new_attrs:
         logger.error('No attribute were created.')
@@ -190,7 +190,7 @@ def add_attr(
     else:
         output = new_attrs[0]
 
-    logging.debug('Succesfully Added attribute{} {}'.format(plural, output))
+    logger.debug('Succesfully Added attribute{} {}'.format(plural, output))
     return output
 
 
@@ -202,7 +202,7 @@ def get_item_attrs(item, ignore_parents_for_multi=False):
         (only it's children)
     '''
     logger = _init_logger('get_item_attrs')
-    logging.debug("item: {}".format(item))
+    logger.debug("item: {}".format(item))
 
     if maya.cmds.objExists(item) == 0:
         raise NameError("given item '{}' doesn't exist".format(item))
@@ -221,9 +221,9 @@ def get_item_attrs(item, ignore_parents_for_multi=False):
         item_attrs = list(raw_item_attrs)
 
     if item_attrs:
-        logging.debug("item_attrs ({}):".format(len(item_attrs)))
+        logger.debug("item_attrs ({}):".format(len(item_attrs)))
         for item_attr in item_attrs:
-            logging.debug(item_attr)
+            logger.debug(item_attr)
 
     return item_attrs
 
@@ -253,38 +253,38 @@ def copy_attributes(source_item, destination_item, copy_value=False):
         raise RuntimeError(msg)
 
     for source_attr in source_attrs:
-        logging.debug("")
-        logging.debug("source_attr: {}".format(source_attr))
+        logger.debug("")
+        logger.debug("source_attr: {}".format(source_attr))
 
         source_attr_full = '.'.join([source_item, source_attr])
         # Attr Type
-        logging.debug("Querying attribute type...")
+        logger.debug("Querying attribute type...")
         attr_type = maya.cmds.getAttr(source_attr_full, typ=True)
-        logging.debug("attr_type: {}".format(attr_type))
+        logger.debug("attr_type: {}".format(attr_type))
 
         # Attr Value
-        logging.debug("Querying attribute value...")
+        logger.debug("Querying attribute value...")
         tmp_value = maya.cmds.getAttr(source_attr_full)
         value = tmp_value
         if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
             if isinstance(tmp_value, list):
                 value = tuple(tmp_value[0])
-        logging.debug("value: {}".format(value))
+        logger.debug("value: {}".format(value))
 
         # Attr Default Value
-        logging.debug("Querying default value...")
+        logger.debug("Querying default value...")
         default_value = maya.cmds.addAttr(source_attr_full, q=True, dv=True)
-        logging.debug("default_value: {}".format(default_value))
+        logger.debug("default_value: {}".format(default_value))
 
         # Attr Parent
-        logging.debug("Querying parent...")
+        logger.debug("Querying parent...")
         parent = maya.cmds.addAttr(source_attr_full, q=True, p=True)
-        logging.debug("parent: {}".format(parent))
+        logger.debug("parent: {}".format(parent))
 
-        logging.debug("Adding:")
-        logging.debug("attribute name: {}".format(source_attr))
-        logging.debug("type: {}".format(attr_type))
-        logging.debug("on item: {}".format(destination_item))
+        logger.debug("Adding:")
+        logger.debug("attribute name: {}".format(source_attr))
+        logger.debug("type: {}".format(attr_type))
+        logger.debug("on item: {}".format(destination_item))
 
         if parent == source_attr:
             if attr_type != 'string':
@@ -295,7 +295,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
                 )
 
                 if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
-                    logging.debug(
+                    logger.debug(
                         "[!] : source_attr_full '{}' is a multi attribute."
                         " Querying children...".format(source_attr_full)
                     )
@@ -313,20 +313,20 @@ def copy_attributes(source_item, destination_item, copy_value=False):
                         )
 
                         # Sub Attr Type
-                        logging.debug("Querying sub attribute type...")
+                        logger.debug("Querying sub attribute type...")
                         sub_attr_type = maya.cmds.getAttr(
                             source_sub_attr_full, typ=True
                         )
-                        logging.debug("sub_attr_type: {}".format(sub_attr_type))
+                        logger.debug("sub_attr_type: {}".format(sub_attr_type))
 
-                        logging.debug("Adding:")
-                        logging.debug(
+                        logger.debug("Adding:")
+                        logger.debug(
                             "attribute name: {}".format(source_sub_attr)
                         )
-                        logging.debug("type: {}".format(sub_attr_type))
-                        logging.debug("on item: {}".format(destination_item))
+                        logger.debug("type: {}".format(sub_attr_type))
+                        logger.debug("on item: {}".format(destination_item))
 
-                        logging.debug("with parent: {}".format(source_attr))
+                        logger.debug("with parent: {}".format(source_attr))
 
                         maya.cmds.addAttr(
                             destination_item,
@@ -340,14 +340,14 @@ def copy_attributes(source_item, destination_item, copy_value=False):
 
         destination_attr_full = '.'.join([destination_item, source_attr])
         if maya.cmds.objExists(destination_attr_full):
-            logging.debug(
+            logger.debug(
                 "Added new destination_attr_full: {}"
                 .format(destination_attr_full))
             maya.cmds.setAttr(destination_attr_full, cb=True)
             maya.cmds.setAttr(destination_attr_full, k=True)
 
             if copy_value:
-                logging.debug(
+                logger.debug(
                     "Copying value {} on attr of type '{}'...".format(
                         value, attr_type))
                 if attr_type == 'string':
@@ -379,11 +379,11 @@ def get_matching_items(list1, list2):
     similar_list = []
     if list1 and list2:
         for item in list1:
-            logging.debug('{}item: {}'.format('   ' * 3, item))
+            logger.debug('{}item: {}'.format('   ' * 3, item))
             if item in list2:
-                logging.debug('{}is in both lists!'.format('   ' * 4))
+                logger.debug('{}is in both lists!'.format('   ' * 4))
                 similar_list.append(item)
-        logging.debug('similar_list: {}'.format(similar_list))
+        logger.debug('similar_list: {}'.format(similar_list))
 
     return similar_list
 
@@ -406,13 +406,13 @@ def get_mismatching_items(list1, list2):
         for item in list1:
             if item not in list2:
                 mismatching_list1.append(item)
-        logging.debug('mismatching_list1', mismatching_list1)
+        logger.debug('mismatching_list1', mismatching_list1)
 
         mismatching_list2 = []
         for item in list2:
             if item not in list1:
                 mismatching_list2.append(item)
-        logging.debug('mismatching_list2', mismatching_list2)
+        logger.debug('mismatching_list2', mismatching_list2)
 
         return mismatching_list1, mismatching_list2
 
@@ -424,10 +424,10 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
     '''
     logger = _init_logger('get_alt_items')
     logger.setLevel(logging.INFO)
-    logging.debug('mismatching_list1: {}'.format(mismatching_list1))
-    logging.debug('mismatching_list2: {}'.format(mismatching_list2))
-    logging.debug('search: {}'.format(search))
-    logging.debug('replace: {}'.format(replace))
+    logger.debug('mismatching_list1: {}'.format(mismatching_list1))
+    logger.debug('mismatching_list2: {}'.format(mismatching_list2))
+    logger.debug('search: {}'.format(search))
+    logger.debug('replace: {}'.format(replace))
 
     if not mismatching_list1:
         raise NameError("mismatching_list1 is empty")
@@ -436,13 +436,13 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
         raise NameError("mismatching_list2 is empty")
 
     if mismatching_list1 and mismatching_list2:
-        logging.debug('mismatching_list1', mismatching_list1)
-        logging.debug('mismatching_list2', mismatching_list2)
+        logger.debug('mismatching_list1', mismatching_list1)
+        logger.debug('mismatching_list2', mismatching_list2)
 
         alt_items1 = []
         alt_items2 = []
         for item in mismatching_list1:
-            logging.debug("item: '{}'...".format(item))
+            logger.debug("item: '{}'...".format(item))
             if item in mismatching_list2:
                 raise NameError(
                     "item {} from mismatching_list1 already matches "
@@ -454,25 +454,25 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
                 for src, rplc in zip(search, replace):
                     if found == 0:
                         alt_item = item.replace(src, rplc)
-                        logging.debug(
+                        logger.debug(
                             "Checking if alt_item '{}' exists..."
                             .format(alt_item))
                         if alt_item in mismatching_list2:
                             found = 1
-                            logging.debug("Found: '{}' ".format(alt_item))
+                            logger.debug("Found: '{}' ".format(alt_item))
                             alt_items1.append(item)
                             alt_items2.append(alt_item)
                         else:
-                            logging.debug('No')
+                            logger.debug('No')
 
-        logging.debug('alt_items1', alt_items1)
-        logging.debug('alt_items2', alt_items2)
+        logger.debug('alt_items1', alt_items1)
+        logger.debug('alt_items2', alt_items2)
 
-        logging.info(
+        logger.info(
             'After mismatching list, only following attribute couples can be '
             'identified:')
         for alt_item1, alt_item2 in zip(alt_items1, alt_items2):
-            logging.info('    {}  <->  {}'.format(alt_item1, alt_item2))
+            logger.info('    {}  <->  {}'.format(alt_item1, alt_item2))
         return alt_items1, alt_items2
 
 
@@ -483,31 +483,31 @@ def split_attr(attr):
     '''
     logger = logging.getLogger('split_attr')
     logger.setLevel(logging.INFO)
-    logging.debug('attr: {}'.format(attr))
+    logger.debug('attr: {}'.format(attr))
 
     elementary_attrs = []
     object_name = attr.split('.')[0]
     attr_type = maya.cmds.getAttr(attr, type=True)
     if attr_type in lib.MULTI_ATTRIBUTE_TYPES:
         children_attrs = maya.cmds.listAttr(attr, c=True)[1:]
-        # logging.debug('children_attrs:')
+        # logger.debug('children_attrs:')
         for c_attr in children_attrs:
-            # logging.debug('    - {}'.format(c_attr))
+            # logger.debug('    - {}'.format(c_attr))
             e_attr = '{}.{}'.format(object_name, c_attr)
-            # logging.debug('e_attr: {}'.format(e_attr))
+            # logger.debug('e_attr: {}'.format(e_attr))
             elementary_attrs.append(e_attr)
     else:
         elementary_attrs.append(attr)
-    logging.debug('elementary_attrs:')
+    logger.debug('elementary_attrs:')
     for e_attr in elementary_attrs:
-        logging.debug('    - {}'.format(e_attr))
+        logger.debug('    - {}'.format(e_attr))
     return elementary_attrs
 
 
 def connect_attribute(source_attr, dest_attr):
     logger = _init_logger('connect_attribute')
     logger.setLevel(logging.INFO)
-    logging.debug(
+    logger.debug(
         "Connecting '{}' -> '{}'".format(source_attr, dest_attr))
     source_split_attr = split_attr(source_attr)
     dest_split_attr = split_attr(dest_attr)
@@ -528,25 +528,25 @@ def update_attr(source_attr, dest_attr, force=False):
 
     locked = maya.cmds.getAttr(dest_attr, lock=True)
     if locked and force:
-        logging.debug(
+        logger.debug(
             "{}dest_attr '{}' is Locked."
             .format(' ' * 5 * 4, dest_attr))
         if force:
-            logging.debug(
+            logger.debug(
                 "{}Unlocking '{}'..."
                 .format(' ' * 6 * 4, dest_attr))
             maya.cmds.setAttr(dest_attr, lock=False)
-            logging.debug(
+            logger.debug(
                 "{}Updating '{}' -> '{}'"
                 .format(' ' * 6 * 4, source_attr, dest_attr))
             maya.cmds.setAttr(dest_attr, value)
-            logging.debug(
+            logger.debug(
                 "{}Relocking '{}'..."
                 .format(' ' * 6 * 4, dest_attr))
             maya.cmds.setAttr(dest_attr, lock=True)
 
     if not locked:
-        logging.debug(
+        logger.debug(
             "Updating '{}' -> '{}'".format(source_attr, dest_attr))
         maya.cmds.setAttr(dest_attr, value)
 
@@ -559,14 +559,14 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
     logger = _init_logger('treat_attributes')
     logger.setLevel(logging.INFO)
     if not source_attrs:
-        logging.debug("sources_attrs is empty.")
+        logger.debug("sources_attrs is empty.")
     if not dest_attrs:
-        logging.debug("dest_attrs is empty.")
+        logger.debug("dest_attrs is empty.")
 
     for source_attr, dest_attr in zip(source_attrs, dest_attrs):
-        logging.debug("source_attr '{}'".format(source_attr))
-        logging.debug("dest_attr '{}'".format(dest_attr))
-        logging.debug(
+        logger.debug("source_attr '{}'".format(source_attr))
+        logger.debug("dest_attr '{}'".format(dest_attr))
+        logger.debug(
             "Checking if both attributes exist '{}' -> '{}'"
             .format(source_attr, dest_attr))
         if maya.cmds.objExists(source_attr) and maya.cmds.objExists(dest_attr):
@@ -605,32 +605,32 @@ def treat_similar_attributes(
     logger = _init_logger('treat_similar_attributes')
     logger.setLevel(logging.INFO)
 
-    logging.debug('source_item: {}'.format(source_item))
-    logging.debug('destination_item: {}'.format(destination_item))
+    logger.debug('source_item: {}'.format(source_item))
+    logger.debug('destination_item: {}'.format(destination_item))
 
     # source_attributes
     source_attributes = get_item_attrs(
         source_item, ignore_parents_for_multi=True)
-    logging.debug('source_attributes: {}'.format(source_attributes))
+    logger.debug('source_attributes: {}'.format(source_attributes))
 
     destination_attributes = get_item_attrs(destination_item)
-    logging.debug('destination_attributes: {}'.format(destination_attributes))
+    logger.debug('destination_attributes: {}'.format(destination_attributes))
 
     # matching_attributes
-    logging.debug('Looking for matching_attributes...')
+    logger.debug('Looking for matching_attributes...')
     matching_attributes = get_matching_items(
         source_attributes, destination_attributes
     )
-    logging.debug("matching_attributes: '{}'".format(matching_attributes))
+    logger.debug("matching_attributes: '{}'".format(matching_attributes))
 
     # mismatching_attributes
-    logging.debug('Looking for mismatching_attributes...')
+    logger.debug('Looking for mismatching_attributes...')
     mismatching_attributes1, missmatching_attributes2 = get_mismatching_items(
         source_attributes, destination_attributes
     )
-    logging.debug(
+    logger.debug(
         "mismatching_attributes1: '{}'".format(mismatching_attributes1))
-    logging.debug(
+    logger.debug(
         "missmatching_attributes2: '{}'".format(missmatching_attributes2))
 
     source_attributes = list(matching_attributes)
@@ -644,8 +644,8 @@ def treat_similar_attributes(
             search,
             replace
         )
-        logging.debug('alt_attributes1: {}'.format(alt_attributes1))
-        logging.debug('alt_attributes2: {}'.format(alt_attributes2))
+        logger.debug('alt_attributes1: {}'.format(alt_attributes1))
+        logger.debug('alt_attributes2: {}'.format(alt_attributes2))
 
         # source_attributes
         source_attributes.extend(alt_attributes1)
@@ -653,8 +653,8 @@ def treat_similar_attributes(
         # destination_attributes
         destination_attributes.extend(alt_attributes2)
 
-    logging.debug('source_attributes: {}'.format(source_attributes))
-    logging.debug('destination_attributes: {}'.format(destination_attributes))
+    logger.debug('source_attributes: {}'.format(source_attributes))
+    logger.debug('destination_attributes: {}'.format(destination_attributes))
 
     # raise NameError("tmp Debug.")
 
@@ -713,7 +713,7 @@ def lock_attributes(attributes, lock=True, keyable=False, channelBox=True):
         if maya.cmds.objExists(attribute) == 0:
             raise NameError("attribute {} doesn't exist".format(attribute))
 
-        logging.debug(
+        logger.debug(
             "Locking attribute '{}' (lock={}, keyable={}, channelBox={})"
             .format(attribute, lock, keyable, channelBox))
         maya.cmds.setAttr(
@@ -759,9 +759,9 @@ def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
 
     attr_values = []
     for scaled_time in range(scaled_min_time, scaled_max_time):
-        logging.debug('scaled_time: {}'.format(scaled_time))
+        logger.debug('scaled_time: {}'.format(scaled_time))
         time = float(scaled_time) / 100
-        logging.debug('time: {}'.format(time))
+        logger.debug('time: {}'.format(time))
         attr_values.append(maya.cmds.getAttr(attribute, time=time))
 
     max_value = max(attr_values)
@@ -781,7 +781,7 @@ def set_attr_value(attr, value):
     settings = {}
     if maya.cmds.getAttr(attr, type=True) == 'string':
         settings['type'] = 'string'
-    logging.debug('Setting value: {}...'.format(value))
+    logger.debug('Setting value: {}...'.format(value))
     maya.cmds.setAttr(attr, value, **settings)
     return maya.cmds.getAttr(attr)
 
@@ -793,10 +793,10 @@ def update_attr(full_attr, value):
     logger = logging.getLogger('update_attr')
     logger.setLevel(logging.DEBUG)
 
-    logging.debug('full_attr: {}'.format(full_attr))
+    logger.debug('full_attr: {}'.format(full_attr))
 
     if not maya.cmds.objExists(full_attr):
-        logging.debug('{}Creating attr...'.format(SPACE))
+        logger.debug('{}Creating attr...'.format(SPACE))
         item, attr_name = full_attr.split('.')
         value_type = type(value)
         if value_type in (str, unicode):
@@ -809,12 +809,12 @@ def update_attr(full_attr, value):
                     value_type))
     else:
         attr = full_attr
-    logging.debug('attr: {}'.format(attr))
+    logger.debug('attr: {}'.format(attr))
 
     # Update
-    logging.debug("{}Setting value '{}'...".format(SPACE, value))
+    logger.debug("{}Setting value '{}'...".format(SPACE, value))
     new_value = set_attr_value(attr, value)
-    logging.debug("{}new_value: {}".format(SPACE, new_value))
+    logger.debug("{}new_value: {}".format(SPACE, new_value))
 
 
 
@@ -898,12 +898,12 @@ def check_anim_controllers_list(anim_controllers=[]):
 
     # Check given anim_controllers' list
     if not anim_controllers:
-        logging.debug(
+        logger.debug(
             "{}Error: No anim controller was provided.".format(SPACE * 2))
         return 0
 
     for anim_controller in anim_controllers:
-        logging.debug('{}{}'.format(SPACE * 2, anim_controller))
+        logger.debug('{}{}'.format(SPACE * 2, anim_controller))
 
     return 1
 
@@ -916,12 +916,12 @@ def restore_default_values(anim_controllers):
         raise RuntimeError('No anim_controller was provided.')
 
     # Store Every Attribute's Default Value ###
-    logging.debug(
+    logger.debug(
         "{}Restoring Every Attribute's Default Value...".format(SPACE))
 
-    logging.debug('{}anim_controllers: {}'.format(SPACE, anim_controllers))
+    logger.debug('{}anim_controllers: {}'.format(SPACE, anim_controllers))
     apply_resetAttribut(listObj=anim_controllers)
-    logging.debug("{}Done.".format(SPACE * 1))
+    logger.debug("{}Done.".format(SPACE * 1))
 
 
 def show_item_joint_orient(item, keyable=True):

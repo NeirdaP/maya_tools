@@ -38,7 +38,8 @@ global proc amRigArm(string $clavicleJnts[], string $armJnts[], string $handJnts
 	if(amCheckObjects($handJnts))
 	{
 		string $handJnt = $handJnts[0];
-		amRigFingers($handJnt, $armJnts);																						//autoRigHands Fingers
+		string $elbow_jnt = $armJnts[`size $armJnts` - 2];
+		amRigFingers($handJnt, $elbow_jnt);																						//autoRigHands Fingers
 	}
 	if($debug) amPrintEnd("amRigArm");
 }

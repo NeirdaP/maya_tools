@@ -74,12 +74,12 @@ def snap_items(items_to_snap=[], target_items=[]):
 
 def get_name_without_suffix(name, suffix):
     index = name.find(suffix)
-    logging.info('index: {}'.format(index))
+    logger.info('index: {}'.format(index))
     if index > -1:
-        logging.info(name[:index])
+        logger.info(name[:index])
         return name[:index]
     else:
-        logging.warning(
+        logger.warning(
             "Unable to find suffix '{}' in string '{}'".format(suffix, name))
         return name
 
@@ -90,14 +90,14 @@ def constraint_snap(item_to_snap, target_item):
 
 
 def get_matching_target_item(item, target_suffix='_new_loc'):
-    logging.info('{}Looking for a target_item...'.format(SPACE * 2))
+    logger.info('{}Looking for a target_item...'.format(SPACE * 2))
     target_item = item + target_suffix
-    logging.info('{}target_item: {}'.format(SPACE * 3, target_item))
+    logger.info('{}target_item: {}'.format(SPACE * 3, target_item))
     return target_item
 
 
 def get_matching_item_to_snap(item, target_suffix='_new_loc'):
-    logging.info(
+    logger.info(
         '{}Looking for an item_to_snap...'.format(SPACE * 2))
     item_to_snap = get_name_without_suffix(item, target_suffix)
     return item_to_snap
@@ -108,9 +108,9 @@ def snap_by_name_pattern(
         selected_targets=True,
         constraint=False):
     selected_items = maya.cmds.ls(sl=True)
-    logging.info('{} selected_items...'.format(len(selected_items)))
+    logger.info('{} selected_items...'.format(len(selected_items)))
     for item in selected_items:
-        logging.info('{}- {}'.format(SPACE, item))
+        logger.info('{}- {}'.format(SPACE, item))
         if selected_targets:
             target_item = str(item)
             item_to_snap = get_matching_item_to_snap(
@@ -119,13 +119,13 @@ def snap_by_name_pattern(
             item_to_snap = str(item)
             target_item = get_matching_target_item(
                 item_to_snap, target_suffix=target_suffix)
-        logging.info('{}item_to_snap: {}'.format(SPACE * 2, item_to_snap))
-        logging.info('{}target_item: {}'.format(SPACE * 2, target_item))
+        logger.info('{}item_to_snap: {}'.format(SPACE * 2, item_to_snap))
+        logger.info('{}target_item: {}'.format(SPACE * 2, target_item))
 
         if not maya.cmds.objExists(item_to_snap):
-            logging.warning("item_to_snap '{}'' does not exist.")
+            logger.warning("item_to_snap '{}'' does not exist.")
         if not maya.cmds.objExists(target_item):
-            logging.warning("target_item '{}'' does not exist.")
+            logger.warning("target_item '{}'' does not exist.")
 
         if constraint:
             constraint_snap(item_to_snap, target_item)

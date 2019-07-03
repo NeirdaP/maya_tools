@@ -8,9 +8,9 @@ amSrc(amPath()+"amFingersDetect.mel");
 amSrc(amPath()+"amRigFingerParts.mel");
 
 
-global proc string amRigFingers(string $handJnt, string $armJnts[])
+global proc string amRigFingers(string $handJnt, string $elbow_jnt)
 {
-	int $debug = amDebug();
+	int $debug = 1; //amDebug();
 	if($debug) amPrintTitle("amRigFingers");
 
 	string $side 				= `getAttr ($handJnt+".amSide")`;
@@ -30,7 +30,7 @@ global proc string amRigFingers(string $handJnt, string $armJnts[])
     	//string $handParent = amGetParent($handJnt);
     	//$masterAxisVec = getAxis($handParent);
 
-    	string $elbow_jnt = $armJnts[`size $armJnts` - 2];
+    	//string $elbow_jnt = $armJnts[`size $armJnts` - 2];
     	string $elbow_duplicates[] = `duplicate -po $elbow_jnt`;
     	string $hand_duplicates[] = `duplicate -po $handJnt`;
     	string $elbow_duplicate = $elbow_duplicates[0];
@@ -70,7 +70,7 @@ global proc string amRigFingers(string $handJnt, string $armJnts[])
     if($debug) print(amIndent(1)+"Creating $fingersAnimNull on $fingersAnim ("+$fingersAnim+")...\n");
     string $fingersAnimNull = amJntNull($fingersAnim);
     if($debug) print(amIndent(1)+"Added a null ("+$fingersAnimNull+") as parent of $fingersAnim: "+$fingersAnim+"\n\n");
-    
+
 
     string $fkFingersDisplayAttr = addAtBool($fingersAnim, "fkFingersDisplay", "", 0);          // Add a boolean attribute to control display of fk fingers controllers
     lockAndHideAttr($fingersAnim,defaultAttrs());												// Lock and hide transform attributes
@@ -89,7 +89,7 @@ global proc string amRigFingers(string $handJnt, string $armJnts[])
 	if($debug) print(amIndent(1)+"Connecting $fkFingersDisplayAttr ("+$fkFingersDisplayAttr+") with $fkFingersDisplayGrp's visibility ("+$fkFingersDisplayGrp+".v)...\n");
 	connectAttr $fkFingersDisplayAttr ($fkFingersDisplayGrp+".v");
 	if($debug) print(amIndent(1)+"Succesfully Connected $fkFingersDisplayAttr ("+$fkFingersDisplayAttr+") with $fkFingersDisplayGrp's visibility ("+$fkFingersDisplayGrp+".v)\n\n");
-	
+
 	parent -r $fingersAnimNull $handJnt;
 
 	parent $fkFingersDisplayGrp $fingersAnim;
