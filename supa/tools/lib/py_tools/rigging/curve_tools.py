@@ -19,39 +19,39 @@ def copy_cv_position(curves):
     message = (
         'Please select two curves with the same amount of CV points first.')
     if len(curves) != 2:
-        logging.error(message)
+        logger.error(message)
         return False
 
     src_crv, dest_crv = curves
-    logging.info('src_crv: {}'.format(src_crv))
-    logging.info('dest_crv: {}'.format(dest_crv))
+    logger.info('src_crv: {}'.format(src_crv))
+    logger.info('dest_crv: {}'.format(dest_crv))
 
     src_cvs = maya.cmds.ls('{}.cv[*]'.format(src_crv), flatten=True)
     dest_cvs = maya.cmds.ls('{}.cv[*]'.format(dest_crv), flatten=True)
 
     if len(src_cvs) != len(dest_cvs):
-        logging.error(message)
+        logger.error(message)
         return False
 
     maya.cmds.undoInfo(openChunk=True)
     try:
         base_offset = None
         for src_cv, dest_cv in zip(src_cvs, dest_cvs):
-            logging.info('{}src_cv: {}'.format(SPACE, src_cv))
-            logging.info('{}dest_cv: {}'.format(SPACE, dest_cv))
+            logger.info('{}src_cv: {}'.format(SPACE, src_cv))
+            logger.info('{}dest_cv: {}'.format(SPACE, dest_cv))
 
-            logging.info(
+            logger.info(
                 '{}Calculating source_position from src_cv...'.format(
                     SPACE * 2))
             source_position = maya.cmds.xform(src_cv, q=True, os=True, t=True)
-            logging.info('{}source_position: {}'.format(SPACE * 2, source_position))
+            logger.info('{}source_position: {}'.format(SPACE * 2, source_position))
             if base_offset is None:
-                logging.info('{}Calculating base_offset...'.format(SPACE * 3))
+                logger.info('{}Calculating base_offset...'.format(SPACE * 3))
                 dest_position = maya.cmds.xform(dest_cv, q=True, os=True, t=True)
                 base_offset = []
                 for s_pos, d_pos in zip(source_position, dest_position):
                     base_offset.append(d_pos - s_pos)
-                logging.info('{}base_offset: {}'.format(SPACE * 4, base_offset))
+                logger.info('{}base_offset: {}'.format(SPACE * 4, base_offset))
             maya.cmds.xform(
                 dest_cv,
                 os=True,

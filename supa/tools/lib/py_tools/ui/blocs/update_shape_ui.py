@@ -173,7 +173,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
 
     def _replace_shape_check_box_state_changed(self, state):
         self.model.replace_shape = state
-        logging.debug(
+        logger.debug(
             "self.model.replace_shape: {}".format(self.model.replace_shape))
 
     def _update_shape_from_lib_button_clicked(self):
@@ -211,7 +211,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         logger.debug('Updating shapes...')
         selected_items = selection.get_selected_items()
         if not selected_items:
-            logging.error('Select at least one item first.')
+            logger.error('Select at least one item first.')
             return False
         items = selected_items
         shape_ref_item = selected_items[-1]
@@ -229,7 +229,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         if selected_items:
             self.controller = selected_items[0]
             self.controller_line.setText(self.controller)
-            logging.debug('self.controller: {}'.format(self.controller))
+            logger.debug('self.controller: {}'.format(self.controller))
 
     def _update_controller_shape(self):
         vtx = selection.get_selected_items(os=True, fl=True)
@@ -262,7 +262,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         logger.debug('start...')
         selected_transforms = selection.get_selected_transforms()
         if not selected_transforms:
-            logging.error('Please select transforms first.')
+            logger.error('Please select transforms first.')
             return False
         shapes.add_locator_shape_to_items(selected_transforms)
         return True

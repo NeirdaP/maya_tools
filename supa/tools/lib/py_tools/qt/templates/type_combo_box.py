@@ -66,7 +66,9 @@ class ShapePresetComboBox(TypeComboBox):
     '''
     @staticmethod
     def get_icon(_type):
-        pixmap = QtGui.QPixmap(ressources_manager.get_icon_path(_type))
+        icon_path = ressources_manager.get_icon_path(_type)
+        print '{0}\nicon_path: {1}\n{0}'.format('-' * 80, icon_path)
+        pixmap = QtGui.QPixmap(icon_path)
         return QtGui.QIcon(pixmap)
 
     def __init__(self, parent=None):
