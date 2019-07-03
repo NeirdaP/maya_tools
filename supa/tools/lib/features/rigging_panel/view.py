@@ -7,6 +7,7 @@ from supa.tools.lib.py_tools.qt.templates import type_combo_box, axis_combo_box
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
+from supa.tools.lib.py_tools.ui.blocs import update_shape_ui
 from supa.tools.lib.py_tools.ui import skinning_widget
 
 reload(dockable_ui)
@@ -22,6 +23,7 @@ reload(constraint_switch_ui)
 reload(snap_items_ui)
 reload(create_nulls_ui)
 reload(skinning_widget)
+reload(update_shape_ui)
 
 SPACE = ' ' * 4
 LOGGER = logging.getLogger(':')
@@ -62,6 +64,7 @@ class View(dockable_ui.DockableUi):
             constraint_switch_ui.ConstraintSwitchModel(),
             snap_items_ui.SnapItemsUiModel(),
             skinning_widget.SkinningWidgetModel(),
+            update_shape_ui.UpdateShapeUiModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
@@ -155,6 +158,7 @@ class View(dockable_ui.DockableUi):
             (rig_wheel_ui.RigWheelUi, 'wheel'),
             (constraint_switch_ui.ConstraintSwitchUi, 'switch'),
             (snap_items_ui.SnapItemsUi, 'magnet'),
+            (update_shape_ui.UpdateShapeUi, 'shape_tools'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)
