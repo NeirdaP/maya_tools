@@ -138,7 +138,7 @@ class ExportMesh(UITool):
         # Show Windows
         cmds.showWindow(self.win)
         # Resize Windows
-        cmds.window(self.win, edit=True, e=200, h=True)
+        cmds.window(self.win, edit=True, w=200, h=True)
 
 
 ExportMesh(get_toolbox_for(__file__))

@@ -33,7 +33,13 @@ class GoToFrame(UITool):
         self.end_field = ""
         self.shots_list = ""
         self.dock = ""
-        self.go_to_node = ""
+        self.go_to_node = None
+
+    def __del__(self):
+        import maya.cmds as cmds
+
+        if self.go_to_node and cmds.objExists(self.go_to_node):
+            cmds.delete(self.go_to_node)
 
     def title(self):
         return "Go To Frame"
@@ -43,6 +49,12 @@ class GoToFrame(UITool):
 
     def icon(self):
         return "goto"
+
+
+    @classmethod
+    def compute_export_path(cls):
+        import os
+        return os.path.join(UITool.compute_export_path(), "GoTo", cls.compute_export_basename())
 
     def add_items_to_script_node(self):
         import maya.cmds as cmds
@@ -68,34 +80,34 @@ class GoToFrame(UITool):
     def create_go_to_script(self, *args):
         import maya.cmds as cmds
 
-        if cmds.objExists('goToFrame') == 0:
+        if not self.go_to_node:
             self.go_to_node = cmds.createNode('script', name='goToFrame')
             cmds.setAttr(self.go_to_node + '.scriptType', 1)
             cmds.addAttr(self.go_to_node, ln="notes", sn="nts", dt="string")
             self.add_items_to_script_node()
+        return self.go_to_node
 
-        else:
-            cmds.textScrollList(self.shots_list, e=True, ra=True)
-            # load notes
-            getNotes = cmds.getAttr(self.go_to_node + '.notes')
-            getNotes = getNotes.split(',')
-            for str in getNotes:
-                if str != '':
-                    cmds.textScrollList(self.shots_list, e=True, a=str)
+    def update_node_from(self, go_to_node):
+        import maya.cmds as cmds
 
-    def fill_script_shots(self):
+        cmds.textScrollList(self.shots_list, e=True, ra=True)
+        # load notes
+        notes = cmds.getAttr(go_to_node + '.notes')
+        cmds.setAttr(self.go_to_node+'.notes', notes, type="string")
+
+        notes = notes.split(',')
+        for str in notes:
+            if str:
+                cmds.textScrollList(self.shots_list, e=True, a=str)
+
+    def fill_node_notes(self):
         import maya.cmds as cmds
 
         attribute = self.go_to_node + '.notes'
         cmds.setAttr(attribute, '', type="string")
-        getSelItem = cmds.textScrollList(self.shots_list, q=True, ai=True)
-        if getSelItem is not None:
-            for item in getSelItem:
-                getNotes = cmds.getAttr(attribute)
-                if getNotes is None:
-                    cmds.setAttr(attribute, item, type="string")
-                else:
-                    cmds.setAttr(attribute, getNotes + ',' + item, type="string")
+        items = cmds.textScrollList(self.shots_list, q=True, ai=True)
+        if items:
+            cmds.setAttr(attribute, ','.join(items), type="string")
 
     def add_shot(self, *args):
         import maya.cmds as cmds
@@ -110,7 +122,7 @@ class GoToFrame(UITool):
         else:
             cmds.confirmDialog(title='ERROR', message='You have to enter a Shot Name', button=['Yes master'])
 
-        self.fill_script_shots()
+        self.fill_node_notes()
 
     def edit_shot(self, *args):
         import maya.cmds as cmds
@@ -128,7 +140,7 @@ class GoToFrame(UITool):
         else:
             cmds.confirmDialog(title='ERROR', message='You have to enter a Shot Name', button=['Yes master'])
 
-        self.fill_script_shots()
+        self.fill_node_notes()
 
     def move_item(self, mode):
         import maya.cmds as cmds
@@ -172,29 +184,14 @@ class GoToFrame(UITool):
     def import_export(self, mode):
         import maya.cmds as cmds
         import os
-        import getpass
-        import re
 
-        workspace = cmds.workspace(q=True, rd=True)
-        # detect User name
-        userName = getpass.getuser()
-
-        path = "/".join(workspace.split('/')[:-2])
-        path = path + '/Users/' + userName + '/goToFrame'
+        export_path = self.compute_export_path()
 
         # create dir path if not exist
         try:
-            os.stat(path)
+            os.makedirs(export_path)
         except:
-            os.mkdir(path)
-
-            # export mode
-        sceneName = cmds.file(q=True, sn=True)
-        fileName = sceneName.split('/')[-1]
-        dep = sceneName.split('/')[-2]
-        plan = sceneName.split('/')[-3]
-        seq = sceneName.split('/')[-4]
-        film = sceneName.split('/')[-5]
+            pass
 
         if mode == 0:
             confirmDial = cmds.confirmDialog(title='Confirm',
@@ -205,53 +202,30 @@ class GoToFrame(UITool):
                 if cmds.objExists('goToFrame'):
                     cmds.delete('goToFrame')
                 filename = cmds.fileDialog2(fileMode=1, caption="Import file", fileFilter="*.ma",
-                                            dir=(path + '/' + film + '/' + seq))
-                cmds.file(filename, force=True, i=True, ignoreVersion=True, mergeNamespacesOnClash=True, options="v=0;",
-                          typ="mayaAscii")
-                self.create_go_to_script()
-
-        if mode == 1:
-
-            try:
-                os.stat(path + '/' + film)
-            except:
-                os.mkdir(path + '/' + film)
-
-            try:
-                os.stat(path + '/' + film + '/' + seq)
-            except:
-                os.mkdir(path + '/' + film + '/' + seq)
-
-            '''
-            try:
-                os.stat(path+'/'+film+'/'+seq+'/'+plan)
-            except:
-                os.mkdir(path+'/'+film+'/'+seq+'/'+plan)
-
-            try:
-                os.stat(path+'/'+film+'/'+seq+'/'+plan+'/'+dep)
-            except:
-                os.mkdir(path+'/'+film+'/'+seq+'/'+plan+'/'+dep)
-
-            '''
-
-            increment = '0001'
+                                            dir=export_path)
+                if filename:
+                    nodes = cmds.file(filename, force=True, i=True, returnNewNodes=True,
+                                     options="v=0;", typ="mayaAscii")
+                    self.update_node_from(nodes[0])
+        elif mode == 1:
+            file_name = cmds.file(q=True, sn=True) or "untitled"
+            increment = 1
             ext = '.ma'
-            fileNameExp = fileName.split('.')[0] + '-saveShots'
+            fileNameExp = file_name.split('.')[0] + '-saveShots'
 
-            # path+'/'+film+'/'+seq+'/'+fileNameExp
+            file_name = fileNameExp + "%03d" + ext
 
-            while os.path.exists(path + '/' + film + '/' + seq + '/' + fileNameExp + '-' + increment + ext) != 0:
-                increment = re.sub('\d(?!\d)', lambda x: str(int(x.group(0)) + 1), increment)
+            while os.path.exists(os.path.join(export_path, file_name % increment)) != 0:
+                increment = increment + 1
 
-            fileNameExp = path + '/' + film + '/' + seq + '/' + fileNameExp + '-' + increment + ext
+            file_path = os.path.join(export_path, file_name % increment)
 
             if cmds.objExists('goToFrame'):
                 cmds.select('goToFrame')
-                cmds.file(fileNameExp, force=True, options="v=0;", typ="mayaAscii", pr=True, es=True)
+                cmds.file(file_path, force=True, options="v=0;", typ="mayaAscii", pr=True, es=True)
 
-        if mode == 2:
-            os.startfile(path + '/' + film + '/' + seq)
+        elif mode == 2:
+            os.startfile(export_path)
 
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
@@ -307,24 +281,12 @@ class GoToFrame(UITool):
         cmds.button(label='export to user folder', c=lambda *args: self.import_export(1))
         cmds.separator(h=20)
         cmds.button(label='open user folder', c=lambda *args: self.import_export(2))
-
-        cmds.showWindow()
+        self.create_go_to_script()
 
         # Show Windows
         cmds.showWindow(self.win)
         # Resize Windows
-        cmds.window(self.win, edit=True)
-        numOfItems = cmds.textScrollList(self.shots_list, q=True, ni=True)
-        if numOfItems > 0:
-            cmds.textScrollList(self.shots_list, e=True, sii=1)
-
-        if cmds.dockControl(self.dock, ex=True):
-            cmds.deleteUI(self.dock)
-            cmds.dockControl(self.dock, w=310, area='left', content=self.win, l=self.win)
-        else:
-            self.dock = cmds.dockControl(self.win + "_dock", w=310, area='left', content=self.win, l=self.win)
-
-        self.create_go_to_script()
+        cmds.window(self.win, edit=True, w=200, h=True)
 
 
 GoToFrame(get_toolbox_for(__file__))
