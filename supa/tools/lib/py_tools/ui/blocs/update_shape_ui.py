@@ -4,17 +4,26 @@ from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.py_tools.rigging import update_item_shape
 from supa.tools.lib.py_tools.rigging import curve_tools
 from supa.tools.lib.ressources import ressources_manager
+from supa.tools.lib.py_tools.qt.templates import extendable_model, smart_widgets as sw
+from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
 from supa.tools.lib.py_tools.qt.tools import utils
+
 
 reload(selection)
 reload(shapes)
 reload(update_item_shape)
 reload(curve_tools)
 reload(ressources_manager)
+reload(extendable_model)
+reload(sw)
 reload(utils)
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+
+
+class UpdateShapeUiModel(extendable_model.ExtendableModel):
+    def __init__(self):
+        super(UpdateShapeUiModel, self).__init__()
+        self.replace_shape = 2
 
 
 class UpdateShapeUi(QtWidgets.QGroupBox):
@@ -40,6 +49,8 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         self.replace_shape_check_box.stateChanged.connect(
             self._replace_shape_check_box_state_changed)
         # ----------------------------------------------------------------------
+
+        select_cvs_button = sw.SmartButton(self.select_cvs)
 
         # Update Selection's shape Button -------------------------------------
         self.update_shape_from_lib_button = QtWidgets.QPushButton(
@@ -130,6 +141,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         replace_shape_layout.addWidget(self.replace_shape_check_box)
         replace_shape_layout.addWidget(replace_shape_label)
         replace_shape_layout.addStretch()
+        replace_shape_layout.addWidget(select_cvs_button)
 
         buttons_layout.addWidget(self.update_shape_from_lib_button)
         buttons_layout.addLayout(update_from_selected_layout)
@@ -161,7 +173,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
 
     def _replace_shape_check_box_state_changed(self, state):
         self.model.replace_shape = state
-        LOGGER.debug(
+        logging.debug(
             "self.model.replace_shape: {}".format(self.model.replace_shape))
 
     def _update_shape_from_lib_button_clicked(self):
@@ -199,7 +211,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         logger.debug('Updating shapes...')
         selected_items = selection.get_selected_items()
         if not selected_items:
-            LOGGER.error('Select at least one item first.')
+            logging.error('Select at least one item first.')
             return False
         items = selected_items
         shape_ref_item = selected_items[-1]
@@ -217,7 +229,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         if selected_items:
             self.controller = selected_items[0]
             self.controller_line.setText(self.controller)
-            LOGGER.debug('self.controller: {}'.format(self.controller))
+            logging.debug('self.controller: {}'.format(self.controller))
 
     def _update_controller_shape(self):
         vtx = selection.get_selected_items(os=True, fl=True)
@@ -250,10 +262,15 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         logger.debug('start...')
         selected_transforms = selection.get_selected_transforms()
         if not selected_transforms:
-            LOGGER.error('Please select transforms first.')
+            logging.error('Please select transforms first.')
             return False
         shapes.add_locator_shape_to_items(selected_transforms)
         return True
+
+    def select_cvs(self):
+        selected_items = selection.get_selected_items()
+        atomic_components = shapes.get_atomic_components(selected_items)
+        selection.select_items(atomic_components)
 
     # Public methods ##########################################################
     def set_a_shape_manager_ui(self):

@@ -9,6 +9,7 @@ DEFAULT_CAM_NAME = 'supa_cam'
 
 ################ Display Conventions ###########################################
 DEFAULT_CONTROLLER = 'Circle'
+DEFAULT_SIZE = 1.0
 
 
 ################ Type Conventions ##############################################
