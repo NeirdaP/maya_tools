@@ -1,9 +1,12 @@
+import traceback
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from ..tools import utils
 from supa.tools.lib.ressources import ressources_manager
+from supa.tools.lib.py_tools.maya import selection
 reload(utils)
 reload(ressources_manager)
+reload(selection)
 
 
 class SmartIcon(QtGui.QIcon):
@@ -113,3 +116,68 @@ class ExpandingButton(SmartButton):
 
         painter.end()
 
+
+class SmartHolder(QtWidgets.QWidget):
+    def __init__(self, icon='', label='', item_type='', parent=None):
+        super(SmartHolder, self).__init__(parent=parent)
+
+        layout = QtWidgets.QHBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 3)
+
+        # Button
+        self.icon = None
+        button_label = True
+        if icon:
+            self.icon = SmartIcon(icon)
+            button_label = False
+        self.button = SmartButton(
+            self.clicked, icon=self.icon, label=button_label)
+
+        # Line
+        self.line = QtWidgets.QLineEdit()
+        self.line.setMinimumWidth(200)
+        self.line.setSizePolicy(
+            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+
+        # Label
+        self.label = None
+        if label:
+            self.label = QtWidgets.QLabel(label)
+            layout.addWidget(self.label)
+            layout.addWidget(self.line)
+            layout.addWidget(self.button)
+        else:
+            layout.addWidget(self.button)
+            layout.addWidget(self.line)
+
+        self.setLayout(layout)
+
+        # Set item_type
+        self.item_type = 'item'
+        if item_type:
+            tooltip = 'Load selected {}'.format(item_type)
+            self.setToolTip(tooltip)
+
+    def clicked(self):
+        '''Load selected item'''
+        logger.info('clicked')
+        try:
+            self.line.setText(selection.get_selected_items()[0])
+        except Exception:
+            traceback.print_exc()
+            n = ''
+            if self.item_type[0] in ('aeiouy'):
+                n = 'n'
+            logger.error(
+                'Please select a{} {} first.'.format(n, self.item_type))
+
+    def setToolTip(self, tooltip):
+        for widget in (self.label, self.line, self.button):
+            if widget:
+                widget.setToolTip(tooltip)
+
+    def set(self, text):
+        self.line.setText(str(text))
+
+    def get(self):
+        return self.line.text()

@@ -15,6 +15,14 @@ DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
 DEFAULT_CREATION_MODE = 1
 SPACE = ' ' * 4
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
+handler = maya.utils.MayaGuiLogHandler()
+formatter = logging.Formatter("%(asctime)s %(message)s")
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+
+
 def get_matrix_from_position(position):
         matrix = list(IDENTITY)
         matrix[12:15] = position
@@ -39,11 +47,11 @@ def get_create_for_each_matrices(selected_items):
     logger.setLevel(logging.INFO)
     flatten_selected_items = maya.cmds.ls(selected_items, flatten=True)
     matrices = []
-    logging.debug('matrices:')
+    logger.debug('matrices:')
     for item in flatten_selected_items:
         matrix = get_matrix_from_position(
             xforms.get_item_position(item))
-        logging.debug('{}- {}'.format(SPACE, matrix))
+        logger.debug('{}- {}'.format(SPACE, matrix))
         matrices.append(matrix)
     return matrices
 
@@ -68,9 +76,9 @@ def get_matrices_and_ref_transforms(
     )
 
     matrices = list(DEFAULT_MATRICES)
-    logging.debug('selected_items: {}'.format(selected_items))
-    logging.debug('ref_transforms: {}'.format(ref_transforms))
-    logging.debug('mode: {}'.format(mode))
+    logger.debug('selected_items: {}'.format(selected_items))
+    logger.debug('ref_transforms: {}'.format(ref_transforms))
+    logger.debug('mode: {}'.format(mode))
 
     if selected_items and mode:
         if mode == 1:
@@ -96,8 +104,8 @@ def get_matrices_and_ref_transforms(
         new_dialog.exec_()
         return False
 
-    logging.debug('matrices: {}'.format(matrices))
-    logging.debug('ref_transforms: {}'.format(ref_transforms))
+    logger.debug('matrices: {}'.format(matrices))
+    logger.debug('ref_transforms: {}'.format(ref_transforms))
     return {'matrices': matrices, 'ref_transforms': ref_transforms}
 
 def smart_create_items(
@@ -111,12 +119,16 @@ def smart_create_items(
     # logger = logging.getLogger('smart_create_items')
     # logger.setLevel(logging.INFO)
 
-    logging.debug('-' * 80)
-    logging.debug('transform_type: {}'.format(transform_type))
-    logging.debug('shape_type: {}'.format(shape_type))
-    logging.debug('shape_preset: {}'.format(shape_preset))
-    logging.debug('shape_direction: {}'.format(shape_direction))
-    logging.debug('-' * 80)
+    logger.debug('-' * 80)
+    logger.debug('transform_type: {}'.format(transform_type))
+    logger.debug('shape_type: {}'.format(shape_type))
+    logger.debug('shape_preset: {}'.format(shape_preset))
+    logger.debug('shape_direction: {}'.format(shape_direction))
+    logger.debug('ref_transforms: {}'.format(ref_transforms))
+    logger.debug('selected_items: {}'.format(selected_items))
+    logger.debug('mode: {}'.format(mode))
+
+    logger.debug('-' * 80)
 
     mode_data = get_matrices_and_ref_transforms(
         transform_type=transform_type,
@@ -124,13 +136,13 @@ def smart_create_items(
         ref_transforms=ref_transforms,
         selected_items=selected_items,
         mode=mode,)
-    logging.debug('mode_data: {}'.format(mode_data))
+    logger.debug('mode_data: {}'.format(mode_data))
 
     matrices = mode_data.get('matrices')
 
-    logging.info('matrices:')
+    logger.info('matrices:')
     for matrix in matrices:
-        logging.info('{}- {}'.format(SPACE , matrix))
+        logger.info('{}- {}'.format(SPACE , matrix))
     create.create_items(
         transform_type=transform_type,
         shape_type=shape_type,

@@ -23,9 +23,9 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
     maya.cmds.undoInfo(openChunk=True)
     try:
         for item in selected_items:
-            logging.info('item: {}'.format(item))
+            logger.info('item: {}'.format(item))
             short_name = item.split('|')[-1]
-            logging.info('short_name: {}'.format(short_name))
+            logger.info('short_name: {}'.format(short_name))
             new_locator = maya.cmds.spaceLocator(name=short_name + suffix)[0]
             if constraint:
                 p_const = maya.cmds.parentConstraint(
