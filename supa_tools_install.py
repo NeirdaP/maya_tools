@@ -383,6 +383,9 @@ class MessageBox(QtWidgets.QDialog):
         self.main_layout.addStretch()
         self.main_layout.addLayout(self.buttons_layout)
 
+        self._message_box.accepted.connect(self.accept)
+        self._message_box.rejected.connect(self.reject)
+
     def setIcon(self, message_box_icon):
         self._message_box.setIcon(message_box_icon)
         self.icon_lbl.setPixmap(self._message_box.iconPixmap())
@@ -401,6 +404,7 @@ class MessageBox(QtWidgets.QDialog):
 
         for btn in self._message_box.buttons():
             self.buttons_layout.addWidget(btn)
+            btn.clicked.connect(self.close)
 
 
 class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
@@ -537,10 +541,11 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self.message_box.show()
 
     def error_message(self, message):
+        print (message)
         self.message_box.setIcon(self.message_box.Critical)
         self.message_box.setText(message)
         self.message_box.setStandardButtons(QtWidgets.QMessageBox.Ok)
-        self.message_box.show()
+        self.message_box.exec_()
 
     def _run_tool(self, tool):
         try:
