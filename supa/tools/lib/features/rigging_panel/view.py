@@ -1,4 +1,5 @@
 import logging
+import maya.utils
 from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.py_tools.qt.templates import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
@@ -26,8 +27,13 @@ reload(skinning_widget)
 reload(update_shape_ui)
 
 SPACE = ' ' * 4
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.DEBUG)
+
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+handler = maya.utils.MayaGuiLogHandler()
+formatter = logging.Formatter("%(asctime)s %(message)s")
+handler.setFormatter(formatter)
+logger.addHandler(handler)
 
 
 class View(dockable_ui.DockableUi):
@@ -35,8 +41,6 @@ class View(dockable_ui.DockableUi):
 
     @staticmethod
     def get_new_icon(icon_name):
-        logger = logging.getLogger('get_new_icon')
-        logger.setLevel(logging.INFO)
         logger.debug('looking for icon {}...'.format(icon_name))
         icon_path = ressources_manager.get_icon_path(icon_name)
         logger.debug('{}icon_path: {}'.format(SPACE, icon_path))
@@ -49,9 +53,6 @@ class View(dockable_ui.DockableUi):
 
     def __init__(self, controller, model, parent=None):
         super(View, self).__init__(parent=parent)
-
-        logger = logging.getLogger('__init__')
-        logger.setLevel(logging.DEBUG)
 
         self.controller = controller
 
@@ -196,11 +197,9 @@ class View(dockable_ui.DockableUi):
         ########################################################################
 
         self._initialize()
-        LOGGER.info('Rigging Panel Succesfully Loaded.')
+        logger.info('Rigging Panel Succesfully Loaded.')
 
     def _initialize(self):
-        logger = logging.getLogger('_initialize')
-        logger.setLevel(logging.INFO)
         logger.debug(
             'self.model.transform_type_index: {}'.format(
                 self.model.transform_type_index))
@@ -219,8 +218,6 @@ class View(dockable_ui.DockableUi):
             widget.setEnabled(self.shape_type_combo_box.get() == 'nurbsCurve')
 
     def transform_type_activated(self, index):
-        logger = logging.getLogger('transform_type_activated')
-        logger.setLevel(logging.DEBUG)
         self.model.transform_type_index = index
         logger.debug(
             'self.model.transform_type_index: {}'.format(
@@ -243,9 +240,6 @@ class View(dockable_ui.DockableUi):
         print(self.model.__dict__)
 
     def feature_activated(self, index):
-        logger = logging.getLogger('feature_activated')
-        logger.setLevel(logging.INFO)
-
         self.model.features_combo_box_index = index
         logger.debug('self.model.features_combo_box_index: {}'.format(
             self.model.features_combo_box_index))

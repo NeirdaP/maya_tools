@@ -1,5 +1,6 @@
 import traceback
 import logging
+import maya.utils
 from qtpy import QtCore, QtGui, QtWidgets
 from ..tools import utils
 from supa.tools.lib.ressources import ressources_manager
@@ -9,11 +10,16 @@ reload(ressources_manager)
 reload(selection)
 
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+handler = maya.utils.MayaGuiLogHandler()
+formatter = logging.Formatter("%(asctime)s %(message)s")
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+
+
 class SmartIcon(QtGui.QIcon):
     def __init__(self, icon_name, parent=None):
-        logger = logging.getLogger('SmartIcon')
-        logger.setLevel(logging.DEBUG)
-
         if not icon_name:
             raise RuntimeError(
                 'Cannot create a SmartIcon without any icon_name.')
@@ -46,9 +52,6 @@ class SmartButton(QtWidgets.QPushButton):
             label=True,
             smart_icon=False,
             parent=None):
-        logger = logging.getLogger('SmartButton')
-        logger.setLevel(logging.INFO)
-
         logger.debug('icon: {}'.format(icon))
 
         nice_name = utils.get_nice_name(callback)

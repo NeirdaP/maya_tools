@@ -73,8 +73,9 @@ def check_icon_path(folder, file_name, ext=DEFAULT_EXT, silent=False):
 def get_maya_icon(icon_name, silent=False):
     name_match = MAYA_ICONS.get(icon_name, '')
     if not name_match:
-        logger.warning(
-            "No match for '{}' in MAYA_ICONS dict.".format(icon_name))
+        if not silent:
+            logger.warning(
+                "No match for '{}' in MAYA_ICONS dict.".format(icon_name))
         return None
     return check_icon_path('maya', name_match, silent=silent)
 
@@ -87,17 +88,18 @@ def get_generic_icon(icon_name, silent=False):
     return check_icon_path('generic', icon_name, ext='svg', silent=silent)
 
 
-def get_icon_path(icon_name, raise_empty=False):
-    generic_icon = get_generic_icon(icon_name, silent=True)
-    shape_icon = get_shape_icon(icon_name, silent=True)
-    maya_icon = get_maya_icon(icon_name, silent=True)
+def get_icon_path(icon_name, raise_empty=False, silent=True):
+    generic_icon = get_generic_icon(icon_name, silent=silent)
+    shape_icon = get_shape_icon(icon_name, silent=silent)
+    maya_icon = get_maya_icon(icon_name, silent=silent)
     if all([not generic_icon, not shape_icon, not maya_icon]):
         message = "No icon file could be found for icon_name '{}'".format(
             icon_name)
         if raise_empty:
             raise RuntimeError(message)
         else:
-            logger.warning(message)
+            if not silent:
+                logger.warning(message)
     if generic_icon:
         return generic_icon
     if shape_icon:

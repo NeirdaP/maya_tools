@@ -1,8 +1,9 @@
 import logging
+import maya.utils
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.py_tools.rigging import update_item_shape
-from supa.tools.lib.py_tools.rigging import curve_tools
+from supa.tools.lib.py_tools.rigging import curve_tools, create
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt.templates import extendable_model, smart_widgets as sw
 from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
@@ -13,11 +14,18 @@ reload(selection)
 reload(shapes)
 reload(update_item_shape)
 reload(curve_tools)
+reload(create)
 reload(ressources_manager)
 reload(extendable_model)
 reload(sw)
 reload(utils)
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+handler = maya.utils.MayaGuiLogHandler()
+formatter = logging.Formatter("%(asctime)s %(message)s")
+handler.setFormatter(formatter)
+logger.addHandler(handler)
 
 
 class UpdateShapeUiModel(extendable_model.ExtendableModel):
@@ -178,9 +186,16 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
 
     def _update_shape_from_lib_button_clicked(self):
         selected_items = selection.get_selected_items()
-        ref_shape_item = curve_tools.build_curve(
-            {self.model.selected_shape: self.model.shapes_dicts},
-            direction=self.model.shape_direction)
+        # ref_shape_item = curve_tools.build_curve(
+        #     {self.model.selected_shape: self.model.shapes_dicts},
+        #     direction=self.model.shape_direction)
+
+        ref_shape_item = create.create_preset_curve(
+            shape_preset=self.model.shape_preset,
+            transform_type=self.model.transform_type,
+            shape_direction=self.model.shape_direction,
+            scale=(1,)*3,
+            name='new_preset_curve#')
         update_item_shape.add_shape_to_items(
             selected_items, ref_shape_item,
             replace_shape=self.model.replace_shape)
