@@ -199,6 +199,7 @@ class RunPythonTool(Tool):
             module = imp.reload(importlib.import_module(module))
         return module
 
+
 class RunUserPythonTool(RunPythonTool):
 
     def __init__(self, toolbox, script):
@@ -210,7 +211,8 @@ class RunUserPythonTool(RunPythonTool):
         super(RunPythonTool, self).__init__(toolbox)
 
     def title(self):
-        return os.path.splitext(os.path.basename(self.script))[0]
+        title = os.path.splitext(os.path.basename(self.script))[0]
+        return ' '.join([word.title() for word in title.split('_')])
 
     def tooltip(self):
         return "<h3>%s</h3>" % self.title()
