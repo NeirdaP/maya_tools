@@ -8,7 +8,7 @@ from supa.tools.lib.py_tools.qt.templates import type_combo_box, axis_combo_box
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
-from supa.tools.lib.py_tools.ui.blocs import update_shape_ui
+from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui import skinning_widget
 
 reload(dockable_ui)
@@ -25,15 +25,9 @@ reload(snap_items_ui)
 reload(create_nulls_ui)
 reload(skinning_widget)
 reload(update_shape_ui)
+reload(rig_selected_ui)
 
 SPACE = ' ' * 4
-
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-handler = maya.utils.MayaGuiLogHandler()
-formatter = logging.Formatter("%(asctime)s %(message)s")
-handler.setFormatter(formatter)
-logger.addHandler(handler)
 
 
 class View(dockable_ui.DockableUi):
@@ -41,14 +35,14 @@ class View(dockable_ui.DockableUi):
 
     @staticmethod
     def get_new_icon(icon_name):
-        logger.debug('looking for icon {}...'.format(icon_name))
+        logging.debug('looking for icon {}...'.format(icon_name))
         icon_path = ressources_manager.get_icon_path(icon_name)
-        logger.debug('{}icon_path: {}'.format(SPACE, icon_path))
+        logging.debug('{}icon_path: {}'.format(SPACE, icon_path))
         if not icon_path:
             return None
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
-        logger.debug('{}returning: {}'.format(SPACE * 2, icon))
+        logging.debug('{}returning: {}'.format(SPACE * 2, icon))
         return icon
 
     def __init__(self, controller, model, parent=None):
@@ -66,6 +60,7 @@ class View(dockable_ui.DockableUi):
             snap_items_ui.SnapItemsUiModel(),
             skinning_widget.SkinningWidgetModel(),
             update_shape_ui.UpdateShapeUiModel(),
+            rig_selected_ui.RigSelectedUiModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
@@ -159,16 +154,17 @@ class View(dockable_ui.DockableUi):
             (rig_wheel_ui.RigWheelUi, 'wheel'),
             (constraint_switch_ui.ConstraintSwitchUi, 'switch'),
             (snap_items_ui.SnapItemsUi, 'magnet'),
-            (update_shape_ui.UpdateShapeUi, 'shape_tools'),
+            (update_shape_ui.UpdateShapeUi, 'shapes'),
+            (rig_selected_ui.RigSelectedUi, 'rig'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)
             label = utils.get_tool_tip(feature)
-            logger.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
+            logging.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
             icon = sw.SmartIcon(icon_name)
-            logger.debug('{}widget: {}'.format(SPACE * 3, widget))
-            logger.debug('{}icon: {}'.format(SPACE * 3, icon))
-            logger.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
+            logging.debug('{}widget: {}'.format(SPACE * 3, widget))
+            logging.debug('{}icon: {}'.format(SPACE * 3, icon))
+            logging.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
             create_tab.addTab(widget, icon, '')
             create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
 
@@ -197,10 +193,10 @@ class View(dockable_ui.DockableUi):
         ########################################################################
 
         self._initialize()
-        logger.info('Rigging Panel Succesfully Loaded.')
+        logging.info('Rigging Panel Succesfully Loaded.')
 
     def _initialize(self):
-        logger.debug(
+        logging.debug(
             'self.model.transform_type_index: {}'.format(
                 self.model.transform_type_index))
         self.transform_type_combo_box.setCurrentIndex(
@@ -219,7 +215,7 @@ class View(dockable_ui.DockableUi):
 
     def transform_type_activated(self, index):
         self.model.transform_type_index = index
-        logger.debug(
+        logging.debug(
             'self.model.transform_type_index: {}'.format(
                 self.model.transform_type_index))
         self.model.transform_type = self.transform_type_combo_box.get()
@@ -241,16 +237,16 @@ class View(dockable_ui.DockableUi):
 
     def feature_activated(self, index):
         self.model.features_combo_box_index = index
-        logger.debug('self.model.features_combo_box_index: {}'.format(
+        logging.debug('self.model.features_combo_box_index: {}'.format(
             self.model.features_combo_box_index))
         for i, widget in enumerate(self.feature_widgets):
             if i == index:
-                logger.debug('Adding widget: {}'.format(widget))
+                logging.debug('Adding widget: {}'.format(widget))
                 widget.setVisible(True)
             else:
-                logger.debug('Removing widget: {}'.format(widget))
+                logging.debug('Removing widget: {}'.format(widget))
                 widget.setVisible(False)
-        logger.debug('Resizing to 10, 10...')
+        logging.debug('Resizing to 10, 10...')
         self.resize(10, 10)
 
     def create(self):
@@ -263,14 +259,14 @@ class View(dockable_ui.DockableUi):
         shape_direction = self.shape_direction_combo_box.get()
 
         logger = logging.getLogger('create_items')
-        logger.setLevel(logging.DEBUG)
+        logging.setLevel(logging.DEBUG)
 
-        logger.debug('-' * 80)
-        logger.debug('transform_type: {}'.format(transform_type))
-        logger.debug('shape_type: {}'.format(shape_type))
-        logger.debug('shape_preset: {}'.format(shape_preset))
-        logger.debug('shape_direction: {}'.format(shape_direction))
-        logger.debug('-' * 80)
+        logging.debug('-' * 80)
+        logging.debug('transform_type: {}'.format(transform_type))
+        logging.debug('shape_type: {}'.format(shape_type))
+        logging.debug('shape_preset: {}'.format(shape_preset))
+        logging.debug('shape_direction: {}'.format(shape_direction))
+        logging.debug('-' * 80)
 
         self.controller.create_items(
             transform_type=transform_type,

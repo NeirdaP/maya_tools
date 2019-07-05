@@ -70,18 +70,18 @@ class Controller(object):
             parent
         '''
         # logger = logging.getLogger('insert_parent')
-        # logger.setLevel(logging.DEBUG)
+        # logging.setLevel(logging.DEBUG)
 
-        logger.debug('-' * 80)
-        logger.debug('transform_type: {}'.format(transform_type))
-        logger.debug('shape_type: {}'.format(shape_type))
-        logger.debug('shape_preset: {}'.format(shape_preset))
-        logger.debug('shape_direction: {}'.format(shape_direction))
-        logger.debug('-' * 80)
+        logging.debug('-' * 80)
+        logging.debug('transform_type: {}'.format(transform_type))
+        logging.debug('shape_type: {}'.format(shape_type))
+        logging.debug('shape_preset: {}'.format(shape_preset))
+        logging.debug('shape_direction: {}'.format(shape_direction))
+        logging.debug('-' * 80)
 
         # matrices, ref_transforms = self.get_matrices_and_ref_transforms()
 
-        logger.warning('Not Implemented yet')
+        logging.warning('Not Implemented yet')
 
     def ignore_selection(self):
         return smart_create.get_ignore_selection_matrices()

@@ -1,31 +1,23 @@
 import logging
-import maya.utils
 from qtpy import QtGui, QtWidgets
+from .blocs import skin_proxy_ui
+from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt.templates import dockable_ui, smart_widgets as sw
 from supa.tools.lib.py_tools.qt.templates import dialogs, qt_tools as qtl
-from supa.tools.lib.ressources import ressources_manager
-from .blocs import skin_proxy_ui
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.rigging import skin_tools
 from supa.tools.lib.py_tools.maya import skin, selection
+from supa.tools.lib.py_tools.rigging import skin_tools
 
+reload(skin_proxy_ui)
 reload(ressources_manager)
 reload(sw)
 reload(dockable_ui)
-reload(skin_proxy_ui)
 reload(qtl)
 reload(dialogs)
 reload(tools)
 reload(skin_tools)
 reload(skin)
 reload(selection)
-
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-handler = maya.utils.MayaGuiLogHandler()
-formatter = logging.Formatter("%(asctime)s %(message)s")
-handler.setFormatter(formatter)
-logger.addHandler(handler)
 
 
 class SkinningWidgetModel():
@@ -128,10 +120,10 @@ class SkinningWidget(QtWidgets.QWidget):
         selected_item_layout.addWidget(self.selected_item_line)
 
         # File path module
-        logger.debug('self.model: {}'.format(self.model))
-        logger.debug('dir(self.model): {}'.format(dir(self.model)))
+        logging.debug('self.model: {}'.format(self.model))
+        logging.debug('dir(self.model): {}'.format(dir(self.model)))
 
-        logger.debug('self.model.scene_type: {}'.format(self.model.scene_type))
+        logging.debug('self.model.scene_type: {}'.format(self.model.scene_type))
         self.file_path_module = qtl.FilePath(self.model)
 
         # Add buttons
@@ -176,7 +168,7 @@ class SkinningWidget(QtWidgets.QWidget):
 
     def _get_selected_item(self):
         self.model.selected_items = selection.get_selected_items()
-        logger.info(
+        logging.info(
             '{} selected items: {}'
             .format(len(self.model.selected_items), self.model.selected_items))
         if self.model.selected_items:
@@ -195,12 +187,12 @@ class SkinningWidget(QtWidgets.QWidget):
         selected_items = selection.get_selected_items()
         destination_geometries = selected_items[:-1]
         source_geo = selected_items[-1]
-        logger.info('destination_geometries ({}): {}'.format(
+        logging.info('destination_geometries ({}): {}'.format(
             len(destination_geometries), destination_geometries))
-        logger.info('source_geo: {}'.format(source_geo))
+        logging.info('source_geo: {}'.format(source_geo))
 
         for destination_geo in destination_geometries:
-            logger.info('destination_geo: {}'.format(destination_geo))
+            logging.info('destination_geo: {}'.format(destination_geo))
             skin_tools.copy_skin(
                 source_geo=source_geo, destination_geo=destination_geo)
 
@@ -226,7 +218,7 @@ class SkinningWidget(QtWidgets.QWidget):
         self._get_selected_item()
         if self.model.selected_items:
             if len(self.model.selected_items) > 1:
-                logger.warning('Only first item will be considered')
+                logging.warning('Only first item will be considered')
             self.selected_item_line.setText(self.model.selected_item)
         item_name_parts = self.model.selected_item.split(':')
         clean_item_name = item_name_parts[-1]
@@ -236,22 +228,22 @@ class SkinningWidget(QtWidgets.QWidget):
     def _export_skin(self):
         '''Export skin weights'''
         file_path = self._get_file_path()
-        logger.info(
+        logging.info(
             'Exporting Skin to file_path: {}'.format(file_path))
         if tools.check_file_exists(file_path):
             message = "File Already Exists.\nDo you want to override it?"
-            logger.warning(message)
+            logging.warning(message)
             self.confirm_dialog = dialogs.ConfirmDialog(message)
             confirm_export = self.confirm_dialog.exec_()
             if not confirm_export:
-                logger.warning('Export cancelled.')
+                logging.warning('Export cancelled.')
                 return False
         skin_backup = skin_tools.export_skin(
             self.model.selected_item, self._get_file_path())
         if not skin_backup:
-            logger.info('Export Failed.')
+            logging.info('Export Failed.')
             return False
-        logger.info('Export Done.')
+        logging.info('Export Done.')
         return True
 
     def _import_skin(self):

@@ -363,7 +363,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                         SPACE, len(placed_items)))
                 controllers = rig_tools.rig_items(
                     placed_items,
-                    shape_type=self.model.selected_shape,
+                    shape_preset=self.model.selected_shape,
                     add_nulls=self.model.add_nulls,
                     base_name=self.model.base_name,
                     direction=self.model.shape_direction,

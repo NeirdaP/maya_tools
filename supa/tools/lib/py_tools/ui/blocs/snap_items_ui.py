@@ -47,17 +47,8 @@ class SnapItemsUi(QtWidgets.QWidget):
         h_layout.addWidget(target_button)
         h_layout.addWidget(self.target_line)
 
-        # layout.addLayout(target_layout)
-        # Dispaly Functions ---------------------------------------------------
-        # callback = self._snap_items
-        # name_parts = callback.__name__.split('_')
-        # nice_name = ' '.join([n.capitalize() for n in name_parts])
-        # self.snap_items_button = QtWidgets.QPushButton(nice_name)
-        # # button.setStyleSheet('QPushButton {color: %s;}' % (btn_color))
-        # self.snap_items_button.clicked.connect(callback)
-
         self.snap_items_button = sw.SmartButton(
-            self._snap_items, sw.SmartIcon('snap_items'))
+            self._snap_items, sw.SmartIcon('magnet'))
         h_layout.addWidget(self.snap_items_button)
         # ---------------------------------------------------------------------
 

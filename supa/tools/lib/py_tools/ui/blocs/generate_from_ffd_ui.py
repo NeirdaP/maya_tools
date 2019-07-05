@@ -122,7 +122,7 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
                     "{}Auto_rigging {} joints...".format(SPACE, len(joints)))
                 controllers = rig_tools.rig_items(
                     joints,
-                    shape_type=self.model.selected_shape,
+                    shape_preset=self.model.selected_shape,
                     add_nulls=self.model.add_nulls,
                     base_name=self.model.base_name,
                     direction=self.model.shape_direction,

@@ -14,11 +14,9 @@ SPACE = ' ' * 4
 class TypeComboBox(QtWidgets.QComboBox):
     @staticmethod
     def get_icon(_type):
-        logger = logging.getLogger('get_icon')
-        logger.setLevel(logging.INFO)
-        logger.debug('_type: {}'.format(_type))
+        logging.debug('_type: {}'.format(_type))
         icon_path = ressources_manager.get_icon_path(_type)
-        logger.debug('{}icon_path: {}'.format(SPACE, icon_path))
+        logging.debug('{}icon_path: {}'.format(SPACE, icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         return QtGui.QIcon(pixmap)
 
@@ -67,7 +65,7 @@ class ShapePresetComboBox(TypeComboBox):
     @staticmethod
     def get_icon(_type):
         icon_path = ressources_manager.get_icon_path(_type)
-        print '{0}\nicon_path: {1}\n{0}'.format('-' * 80, icon_path)
+        logging.debug('{0}\nicon_path: {1}\n{0}'.format('-' * 80, icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         return QtGui.QIcon(pixmap)
 
@@ -77,6 +75,8 @@ class ShapePresetComboBox(TypeComboBox):
         self.fill()
 
     def get(self):
-        print self.types
+        logging.debug(self.types)
         # return self.types.get(self.currentText())
-        return self.currentText()
+        value = self.currentText()
+        logging.info(value)
+        return value
