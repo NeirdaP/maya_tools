@@ -184,7 +184,7 @@ class ToolItem(QtWidgets.QWidget):
     @classmethod
     def get_missing_pixmap(cls):
         if not cls.image_missing:
-            image_path = resources.get_file_path('icons', 'tools')
+            image_path = resources.get_file_path('icons', 'tool')
             cls.image_missing = QtGui.QPixmap(image_path).scaled(256, 256, QtCore.Qt.KeepAspectRatioByExpanding)
             cls.scaled_image_missing = cls.image_missing.scaled(200, 200, QtCore.Qt.KeepAspectRatioByExpanding)
         return cls.image_missing
