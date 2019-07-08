@@ -179,18 +179,18 @@ def rig_items(
 
             # Get Parent ------------------------------------------------------
             item_relatives = maya.cmds.listRelatives(item, p=True)
+            logging.debug('Detecting item_parent...')
             item_parent = None
             if item_relatives:
                 item_parent = item_relatives[0]
-                logging.debug("{}item_parent: '{}'".format(SPACE * 2, item_parent))
                 item_parents.append(item_parent)
             if force_parent:
                 if not maya.cmds.objExists(force_parent):
-                    logging.error(
-                        "Given force_parent '{}' doesn't exist".format(
+                    raise NameError(
+                        "Given force_parent '{}' doesn't exist.".format(
                             force_parent))
-                else:
-                    item_parent = force_parent
+                item_parent = force_parent
+            logging.debug("{}item_parent: '{}'".format(SPACE * 2, item_parent))
             # -----------------------------------------------------------------
 
             # Get Controller shape scale size ---------------------------------
@@ -201,7 +201,7 @@ def rig_items(
                 radius_attr = '{}.radius'.format(item)
                 if maya.cmds.objExists(radius_attr):
                     radius = maya.cmds.getAttr(radius_attr) * .666
-                    logging.info('{}radius: {}'.format(SPACE, radius))
+                    logging.debug('{}radius: {}'.format(SPACE, radius))
                     scale = [s * radius for s in scale]
             # -----------------------------------------------------------------
 
@@ -219,7 +219,7 @@ def rig_items(
 
             anim_suffix = 'anim'
 
-            logging.info(
+            logging.debug(
                 "{}direction: '{}'".format(SPACE * 2, direction))
 
             controller = create.create_preset_curve(
@@ -230,7 +230,7 @@ def rig_items(
                 name='_'.join([controller_name, anim_suffix]))
             logging.debug("{}controller: '{}'".format(SPACE * 2, controller))
 
-            logging.info('{}Applying scale: {}...'.format(SPACE, scale))
+            logging.debug('{}Applying scale: {}...'.format(SPACE, scale))
             shapes.scale_shapes(controller, scale=scale)
 
             # Set controller Xform matrix -------------------------------------
@@ -239,8 +239,18 @@ def rig_items(
 
             # Parent Controller to Last controller ----------------------------
             if item_parent:
-                if controllers and item_parent == items[-1]:
-                    logging.info(
+                last_item_short = name.get_short_name_from_item(items[i-1])
+                logging.debug(
+                    "{}item_parent '{}' is declared.".format(
+                        SPACE * 2, item_parent))
+                logging.debug(
+                    '{}controllers: {}'.format(SPACE * 2, controllers))
+                logging.debug(
+                    '{}item_parent: {}'.format(SPACE * 2, item_parent))
+                logging.debug(
+                    '{}last_item_short: {}'.format(SPACE * 2, last_item_short))
+                if controllers and item_parent == last_item_short:
+                    logging.debug(
                         "{}parenting controller '{}' to last controller '{}'..."
                         .format(
                             SPACE * 3, controller, controllers[-1]))
@@ -248,7 +258,7 @@ def rig_items(
                         controller, controllers[-1])[0]
                 else:
                     if item_parent not in items:
-                        logging.info(
+                        logging.debug(
                             "{}parenting controller '{}' to item_parent '{}'..."
                             .format(
                                 SPACE * 3, controller, item_parent))
@@ -269,14 +279,15 @@ def rig_items(
             raise IndexError(message)
 
         for i, item in enumerate(items):
-            item_short = item.split('|')[-1]
+            # item_short = item.split('|')[-1]
+            item_short = name.get_short_name_from_item(item)
             if len(maya.cmds.ls(item_short)) > 1:
                 raise NameError(
                     "More than on item has short name: '{}'".format(
                         item_short))
             controller = controllers[i]
             if 'hierarchy' in rig_mode:
-                logging.info(
+                logging.debug(
                     "{}parenting item_short '{}' to controller '{}'...".format(
                         SPACE * 3, item_short, controller))
                 item_short = maya.cmds.parent(item_short, controller)[0]
@@ -299,10 +310,10 @@ def rig_items(
                                     SPACE * 4, attr, value))
                             reset_item = True
                 if reset_item:
-                    logging.info(
+                    logging.debug(
                         "Adding null on item_short '{}'...".format(item_short))
                     item_null, item_short = add_null(item_short)
-                    logging.info("Added item_null: '{}'".format(item_null))
+                    logging.debug("Added item_null: '{}'".format(item_null))
                 # -------------------------------------------------------------
 
                 # Connect Attributes ------------------------------------------
