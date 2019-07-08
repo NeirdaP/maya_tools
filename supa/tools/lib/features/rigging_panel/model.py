@@ -1,5 +1,7 @@
 from supa.tools.lib.py_tools.qt.templates import extendable_model
+from supa.tools.lib.py_tools.rigging import lib
 reload(extendable_model)
+reload(lib)
 
 
 class Model(extendable_model.ExtendableModel):
@@ -9,12 +11,7 @@ class Model(extendable_model.ExtendableModel):
         self.shape_preset_index = 0
         self.shape_direction_index = 0
 
-        self.features_state = 0
-        self.features_combo_box_index = 0
-
-        self.transform_type = None
+        self.transform_type = str(lib.DEFAULT_TRANSFORM_TYPE)
         self.shape_type = None
-        self.shape_preset = None
-        self.shape_direction = None
-
-
+        self.shape_preset = str(lib.DEFAULT_CONTROLLER)
+        self.shape_direction = tuple(lib.DEFAULT_DIRECTION)

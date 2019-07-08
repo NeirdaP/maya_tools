@@ -1,7 +1,7 @@
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import attributes, name, shapes
-from supa.tools.lib.py_tools.maya import display, create_items
+from supa.tools.lib.py_tools.maya import display, create_items, lib as maya_lib
 from . import lib, shapes_lib_manager, curve_tools, create
 
 reload(attributes)
@@ -9,6 +9,7 @@ reload(name)
 reload(shapes)
 reload(display)
 reload(create_items)
+reload(maya_lib)
 reload(shapes_lib_manager)
 reload(curve_tools)
 reload(create)
@@ -170,7 +171,7 @@ def rig_items(
             return controllers
 
         for i, item in enumerate(items):
-            logging.debug('{}- {}'.format(SPACE, item))
+            logging.info('{}- {}'.format(SPACE, item))
 
             # Get Matrix ------------------------------------------------------
             matrix = maya.cmds.xform(item, query=True, ws=True, matrix=True)
@@ -195,14 +196,38 @@ def rig_items(
 
             # Get Controller shape scale size ---------------------------------
             #   Get join radius
-            radius = 0.0
+            logging.info(
+                '{}Setting radius to default size...'.format(SPACE * 2))
+            radius = lib.DEFAULT_SIZE
+            logging.info('{}radius: {}'.format(SPACE * 3, radius))
+
+            logging.info('{}Getting radius from item...'.format(SPACE * 2))
+            radius_attr = '{}.radius'.format(item)
+            if maya.cmds.objExists(radius_attr):
+                radius = maya.cmds.getAttr(radius_attr)
+            else:
+                logging.info(
+                    '{}radius_attr {} does not exist.'.format(
+                        SPACE * 3, radius_attr))
+            logging.info('{}radius: {}'.format(SPACE * 3, radius))
+            logging.info('{}Dividing radius by 2...'.format(SPACE * 3))
+            new_radius = radius * .6
+            logging.info('{}new_radius: {}'.format(SPACE * 4, new_radius))
+
+            logging.info('scale: {}'.format(scale))
             if not scale:
-                scale = (1,)*3
-                radius_attr = '{}.radius'.format(item)
-                if maya.cmds.objExists(radius_attr):
-                    radius = maya.cmds.getAttr(radius_attr) * .666
-                    logging.debug('{}radius: {}'.format(SPACE, radius))
-                    scale = [s * radius for s in scale]
+                scale = tuple(maya_lib.DEFAULT_SCALE)
+
+            if scale == maya_lib.DEFAULT_SCALE:
+                new_scale = []
+                for s in scale:
+                    logging.info('{}value = s ({}) * new_radius ({})'.format(
+                        SPACE * 3, s, new_radius))
+                    value = s * new_radius
+                    logging.info('{}value: {}'.format(SPACE * 4, value))
+                    new_scale.append(value)
+                # scale = [s * new_radius for s in scale]
+            logging.info('new_scale: {}'.format(new_scale))
             # -----------------------------------------------------------------
 
             # Create controller -----------------------------------------------
@@ -226,12 +251,9 @@ def rig_items(
                 shape_preset=shape_preset,
                 transform_type=lib.DEFAULT_TRANSFORM_TYPE,
                 shape_direction=direction,
-                scale=scale,
+                scale=new_scale,
                 name='_'.join([controller_name, anim_suffix]))
             logging.debug("{}controller: '{}'".format(SPACE * 2, controller))
-
-            logging.debug('{}Applying scale: {}...'.format(SPACE, scale))
-            shapes.scale_shapes(controller, scale=scale)
 
             # Set controller Xform matrix -------------------------------------
             maya.cmds.xform(controller, ws=True, matrix=matrix)

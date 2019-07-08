@@ -4,7 +4,7 @@ from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.py_tools.qt.templates import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt.tools import utils
-from supa.tools.lib.py_tools.qt.templates import type_combo_box, axis_combo_box
+from supa.tools.lib.py_tools.qt.templates import combo_boxes
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
@@ -15,8 +15,7 @@ reload(dockable_ui)
 reload(sw)
 reload(ressources_manager)
 reload(utils)
-reload(type_combo_box)
-reload(axis_combo_box)
+reload(combo_boxes)
 reload(create_from_loops_ui)
 reload(rivets_ui)
 reload(rig_wheel_ui)
@@ -82,27 +81,27 @@ class View(dockable_ui.DockableUi):
         combo_boxes_layout = QtWidgets.QHBoxLayout()
         self.hideable_widgets = []
         hideable_class = (
-            type_combo_box.ShapePresetComboBox,
-            axis_combo_box.ShapeDirectionComboBox,)
+            combo_boxes.ShapePresetComboBox,
+            combo_boxes.ShapeDirectionComboBox,)
         settings = (
             (
-                type_combo_box.TransformTypeComboBox,
+                combo_boxes.TransformTypeComboBox,
                 self.transform_type_activated
             ),
             (
-                type_combo_box.ShapeTypeComboBox,
+                combo_boxes.ShapeTypeComboBox,
                 self.shape_type_activated
             ),
             (
-                type_combo_box.ShapePresetComboBox,
+                combo_boxes.ShapePresetComboBox,
                 self.shape_preset_activated
             ),
             (
-                axis_combo_box.ShapeDirectionComboBox,
+                combo_boxes.ShapeDirectionComboBox,
                 self.shape_direction_activated
             ),
         )
-        combo_boxes = []
+        combo_box_widgets = []
         for combo_box_class, callback in settings:
             v_layout = QtWidgets.QVBoxLayout()
 
@@ -123,11 +122,11 @@ class View(dockable_ui.DockableUi):
 
             combo_boxes_layout.addLayout(v_layout)
 
-            combo_boxes.append(combo_box)
-        self.transform_type_combo_box = combo_boxes[0]
-        self.shape_type_combo_box = combo_boxes[1]
-        self.shape_preset_combo_box = combo_boxes[2]
-        self.shape_direction_combo_box = combo_boxes[3]
+            combo_box_widgets.append(combo_box)
+        self.transform_type_combo_box = combo_box_widgets[0]
+        self.shape_type_combo_box = combo_box_widgets[1]
+        self.shape_preset_combo_box = combo_box_widgets[2]
+        self.shape_direction_combo_box = combo_box_widgets[3]
 
         combo_boxes_layout.addStretch()
         # ----------------------------------------------------------------------
@@ -196,18 +195,35 @@ class View(dockable_ui.DockableUi):
         logging.info('Rigging Panel Succesfully Loaded.')
 
     def _initialize(self):
-        logging.debug(
-            'self.model.transform_type_index: {}'.format(
-                self.model.transform_type_index))
-        self.transform_type_combo_box.setCurrentIndex(
+        logging.debug('model stored combo_box indexes:')
+        logging.debug('{}self.model.transform_type_index: {}'.format(
+            SPACE, self.model.transform_type_index))
+        logging.debug('{}self.model.shape_type_index: {}'.format(
+            SPACE, self.model.shape_type_index))
+        logging.debug('{}self.model.shape_preset_index: {}'.format(
+            SPACE, self.model.shape_preset_index))
+        logging.debug('{}self.model.shape_direction_index: {}'.format(
+            SPACE, self.model.shape_direction_index))
+
+        self.model.transform_type = self.transform_type_combo_box.initialize(
             self.model.transform_type_index)
-        self.shape_type_combo_box.setCurrentIndex(
+        self.model.shape_type = self.shape_type_combo_box.initialize(
             self.model.shape_type_index)
-        self.shape_preset_combo_box.setCurrentIndex(
+        self.model.shape_preset = self.shape_preset_combo_box.initialize(
             self.model.shape_preset_index)
-        self.shape_direction_combo_box.setCurrentIndex(
+        self.model.shape_direction = self.shape_direction_combo_box.initialize(
             self.model.shape_direction_index)
         self._update_hideable_widgets()
+
+        logging.debug('Current config:')
+        logging.debug('{}self.model.transform_type: {}'.format(
+            SPACE, self.model.transform_type))
+        logging.debug('{}self.model.shape_type: {}'.format(
+            SPACE, self.model.shape_type))
+        logging.debug('{}self.model.shape_preset: {}'.format(
+            SPACE, self.model.shape_preset))
+        logging.debug('{}self.model.shape_direction: {}'.format(
+            SPACE, self.model.shape_direction))
 
     def _update_hideable_widgets(self):
         for widget in self.hideable_widgets:
@@ -234,20 +250,6 @@ class View(dockable_ui.DockableUi):
         self.model.shape_direction_index = index
         self.model.shape_direction = self.shape_direction_combo_box.get()
         print(self.model.__dict__)
-
-    def feature_activated(self, index):
-        self.model.features_combo_box_index = index
-        logging.debug('self.model.features_combo_box_index: {}'.format(
-            self.model.features_combo_box_index))
-        for i, widget in enumerate(self.feature_widgets):
-            if i == index:
-                logging.debug('Adding widget: {}'.format(widget))
-                widget.setVisible(True)
-            else:
-                logging.debug('Removing widget: {}'.format(widget))
-                widget.setVisible(False)
-        logging.debug('Resizing to 10, 10...')
-        self.resize(10, 10)
 
     def create(self):
         '''
