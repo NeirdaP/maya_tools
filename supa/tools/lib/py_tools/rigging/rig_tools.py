@@ -207,7 +207,7 @@ def rig_items(
 
             # Create controller -----------------------------------------------
             # Create controller_name from item's name
-            item_short = item.split('|')[-1]
+            item_short = name.get_short_name_from_item(item)
             controller_name = item_short.replace('_skin', '')
             if controller_name == item_short:
                 controller_name = controller_name.replace('_jnt', '')
@@ -279,7 +279,6 @@ def rig_items(
             raise IndexError(message)
 
         for i, item in enumerate(items):
-            # item_short = item.split('|')[-1]
             item_short = name.get_short_name_from_item(item)
             if len(maya.cmds.ls(item_short)) > 1:
                 raise NameError(
