@@ -4,9 +4,7 @@ from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
 class RigCam(AMTool):
-    '''
-        Rig a selected camera, or create a new one and rig it
-    '''
+    '''<p><h3>Rig a selected camera, or create a new one<br>and rig it.</h3></p><br>'''
     def __init__(self, toolbox):
         super(RigCam, self).__init__(toolbox)
 
@@ -17,7 +15,7 @@ class RigCam(AMTool):
         return "rig_cam"
 
     def color(self):
-        return 240, 220, 0
+        return 0, 220, 240
 
     def run(self, session, environment, context_oid):
         super(RigCam, self).run(session, environment, context_oid)

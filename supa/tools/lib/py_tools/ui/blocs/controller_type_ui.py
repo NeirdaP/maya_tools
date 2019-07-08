@@ -1,12 +1,12 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.rigging import curve_tools, shapes_lib_manager
-from supa.tools.lib.py_tools.qt.templates import axis_combo_box
+from supa.tools.lib.py_tools.qt.templates import combo_boxes
 from supa.tools.lib.ressources import ressources_manager
 
 reload(curve_tools)
 reload(shapes_lib_manager)
-reload(axis_combo_box)
+reload(combo_boxes)
 reload(ressources_manager)
 
 
@@ -47,7 +47,7 @@ class ControllerTypeUi(QtWidgets.QWidget):
         # Direction Axis Combo Box --------------------------------------------
         shape_direction_label = QtWidgets.QLabel('Shape Direction')
 
-        self.dir_axis_combo_box = axis_combo_box.AxisComboBox()
+        self.dir_axis_combo_box = combo_boxes.AxisComboBox()
 
         self.dir_axis_combo_box.currentIndexChanged[unicode].connect(
             self._direction_axis_combo_box_current_index_changed)

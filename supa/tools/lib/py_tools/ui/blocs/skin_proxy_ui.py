@@ -2,13 +2,13 @@ import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt.tools import utils
 from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
-from supa.tools.lib.py_tools.qt.templates import axis_combo_box
+from supa.tools.lib.py_tools.qt.templates import combo_boxes
 from supa.tools.lib.py_tools.rigging import skin_proxy
 from supa.tools.lib.py_tools.maya import selection, name as maya_name
 
 reload(utils)
 reload(sw)
-reload(axis_combo_box)
+reload(combo_boxes)
 reload(skin_proxy)
 reload(selection)
 reload(maya_name)
@@ -57,7 +57,7 @@ class SkinProxyUi(QtWidgets.QGroupBox):
         # ----------------------------------------------------------------------
         chain_axis_label = QtWidgets.QLabel('Chain Axis')
         chain_axis_label.setAlignment(QtCore.Qt.AlignCenter)
-        self.axis_combo_box = axis_combo_box.OptionnalAxisComboBox()
+        self.axis_combo_box = combo_boxes.OptionnalAxisComboBox()
         options_layout.addWidget(chain_axis_label, 0, 2)
         options_layout.addWidget(self.axis_combo_box, 1, 2)
 

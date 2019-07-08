@@ -1,0 +1,207 @@
+import logging
+from qtpy import QtGui, QtWidgets, QtCore
+from supa.tools.lib.py_tools.maya import lib
+from supa.tools.lib.py_tools.rigging import shapes_lib_manager
+from supa.tools.lib.ressources import ressources_manager
+
+reload(lib)
+reload(shapes_lib_manager)
+reload(ressources_manager)
+
+SPACE = ' ' * 4
+
+COLORS = (
+    QtCore.Qt.red,
+    QtCore.Qt.green,
+    QtCore.Qt.blue,
+)
+RGB_COLORS = (
+    (250, 128, 114),
+    (144, 238, 144),
+    (100, 149, 237),
+)
+SPACE = ' ' * 4
+ALL_AXES = tuple(lib.ALL_AXES)
+ALL_AXES_VEC = tuple(lib.ALL_AXES_VEC)
+
+
+class AbstractComboBox(QtWidgets.QComboBox):
+    def __init__(self, parent=None):
+        super(AbstractComboBox, self).__init__(parent=parent)
+        self.items = []
+
+    def get(self):
+        value = self.items[self.currentIndex()]
+        if value == 'none':
+            return None
+        else:
+            return value
+
+    def initialize(self, index=None):
+        if not self.items:
+            return None
+
+        if index is None:
+            index = 0
+        logging.debug('Initializing {}...'.format(__name__))
+        logging.debug('{}Setting current index to: {}'.format(SPACE, index))
+        self.setCurrentIndex(index)
+        value = self.get()
+        logging.debug('{}Returning value: {}'.format(SPACE * 2, value))
+        return value
+
+
+#     _
+#    / \   __  _____  ___
+#   / _ \  \ \/ / _ \/ __|
+#  / ___ \  >  <  __/\__ \
+# /_/   \_\/_/\_\___||___/
+
+class AbstractAxisComboBox(AbstractComboBox):
+    def __init__(self, parent=None):
+
+        super(AbstractAxisComboBox, self).__init__(parent=parent)
+        self.axes = []
+        self.axes_vec = []
+        self.colors = []
+
+    def _axis_combo_box_current_index_changed(self, axis):
+        logging.debug(
+            '{} -> {}'.format(self.get_axis_str(), self.get_axis_vec()))
+
+    def fill(self):
+        logging.debug('self.axes: {}'.format(self.axes))
+        logging.debug('self.axes_vec: {}'.format(self.axes_vec))
+        logging.debug('self.colors: {}'.format(self.colors))
+
+        self.items = list(self.axes)
+
+        for item, color in zip(self.items, self.colors):
+            logging.debug('{}item: {}'.format(SPACE, item))
+            logging.debug('{}color: {}'.format(SPACE, color))
+
+            pixmap = QtGui.QPixmap(8, 5)
+            q_color = QtGui.QColor(*color)
+            pixmap.fill(q_color)
+            logging.debug(pixmap)
+
+            icon = QtGui.QIcon(pixmap)
+            logging.debug(icon)
+
+            self.addItem(icon, item.upper())
+
+        self.currentIndexChanged[unicode].connect(
+            self._axis_combo_box_current_index_changed)
+
+    def get_axis_str(self):
+        return self.currentText()
+
+    def get_axis_vec(self):
+        index = self.axes.index(self.currentText().lower())
+        return self.axes_vec[index]
+
+
+class AxisComboBox(AbstractAxisComboBox):
+    def __init__(self, parent=None):
+        super(AxisComboBox, self).__init__(parent=parent)
+        self.axes = ALL_AXES
+        self.axes_vec = ALL_AXES_VEC
+        self.colors = list(RGB_COLORS + RGB_COLORS)
+        self.fill()
+
+
+class OptionnalAxisComboBox(AbstractAxisComboBox):
+    def __init__(self, parent=None):
+        super(OptionnalAxisComboBox, self).__init__(parent=parent)
+        self.axes = ['none'] + list(ALL_AXES)
+        self.axes_vec = [()] + list(ALL_AXES_VEC)
+        self.colors = list(((0, 0, 0),) + RGB_COLORS + RGB_COLORS)
+
+        logging.debug('self.axes: {}'.format(self.axes))
+        logging.debug('self.axes_vec: {}'.format(self.axes_vec))
+        logging.debug('self.colors: {}'.format(self.colors))
+
+        self.fill()
+
+
+class ShapeDirectionComboBox(AxisComboBox):
+    '''
+        Direction
+    '''
+    def __init__(self, parent=None):
+        super(ShapeDirectionComboBox, self).__init__(parent=parent)
+
+    def get(self):
+        return self.get_axis_vec()
+
+
+#  _____
+# |_   _|   _ _ __   ___  ___
+#   | || | | | '_ \ / _ \/ __|
+#   | || |_| | |_) |  __/\__ \
+#   |_| \__, | .__/ \___||___/
+#       |___/|_|
+
+class TypeComboBox(AbstractComboBox):
+    @staticmethod
+    def get_icon(_type):
+        logging.debug('_type: {}'.format(_type))
+        icon_path = ressources_manager.get_icon_path(_type)
+        logging.debug('{}icon_path: {}'.format(SPACE, icon_path))
+        pixmap = QtGui.QPixmap(icon_path)
+        return QtGui.QIcon(pixmap)
+
+    def __init__(self, parent=None):
+        super(TypeComboBox, self).__init__(parent=parent)
+        self.types = []
+
+    def fill(self):
+        self.items = list(self.types)
+        for item in self.items:
+            self.addItem(self.get_icon(item), item)
+
+
+class TransformTypeComboBox(TypeComboBox):
+    '''
+        Transform Type
+    '''
+    def __init__(self, parent=None):
+        super(TransformTypeComboBox, self).__init__(parent=parent)
+        self.types = list(lib.TRANSFORM_TYPES)
+        self.types.insert(0, 'none')
+        self.fill()
+
+
+class ShapeTypeComboBox(TypeComboBox):
+    '''
+        Shape Type
+    '''
+    def __init__(self, parent=None):
+        super(ShapeTypeComboBox, self).__init__(parent=parent)
+        self.types = list(lib.SHAPE_TYPES)
+        self.types.insert(0, 'none')
+        self.fill()
+
+
+class ShapePresetComboBox(TypeComboBox):
+    '''
+        Shape Preset
+    '''
+    @staticmethod
+    def get_icon(_type):
+        icon_path = ressources_manager.get_icon_path(_type)
+        logging.debug('{0}\nicon_path: {1}\n{0}'.format('-' * 80, icon_path))
+        pixmap = QtGui.QPixmap(icon_path)
+        return QtGui.QIcon(pixmap)
+
+    def __init__(self, parent=None):
+        super(ShapePresetComboBox, self).__init__(parent=parent)
+        self.types = shapes_lib_manager.get_shapes_lib()
+        self.fill()
+
+    def get(self):
+        logging.debug(self.types)
+        # return self.types.get(self.currentText())
+        value = self.currentText()
+        logging.debug(value)
+        return value

@@ -3,7 +3,9 @@ from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
 class RigMenu(AMTool):
-
+    '''
+        <p><h3>Rig Menu</h3></p><br>
+    '''
     def __init__(self, toolbox):
         super(RigMenu, self).__init__(toolbox)
 

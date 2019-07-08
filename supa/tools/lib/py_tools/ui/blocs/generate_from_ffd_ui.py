@@ -2,13 +2,13 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import rig_ffd, rig_tools
-from supa.tools.lib.py_tools.qt.templates import axis_combo_box
+from supa.tools.lib.py_tools.qt.templates import combo_boxes
 
 reload(selection)
 reload(display)
 reload(rig_ffd)
 reload(rig_tools)
-reload(axis_combo_box)
+reload(combo_boxes)
 
 SPACE = ' ' * 4
 
@@ -31,7 +31,7 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
         label.setMaximumWidth(180)
         label.setToolTip(axis_tooltip)
 
-        self.axis_combo_box = axis_combo_box.AxisComboBox()
+        self.axis_combo_box = combo_boxes.AxisComboBox()
         self.axis_combo_box.setToolTip(axis_tooltip)
 
         label_layout.addWidget(label)
@@ -122,7 +122,7 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
                     "{}Auto_rigging {} joints...".format(SPACE, len(joints)))
                 controllers = rig_tools.rig_items(
                     joints,
-                    shape_type=self.model.selected_shape,
+                    shape_preset=self.model.selected_shape,
                     add_nulls=self.model.add_nulls,
                     base_name=self.model.base_name,
                     direction=self.model.shape_direction,

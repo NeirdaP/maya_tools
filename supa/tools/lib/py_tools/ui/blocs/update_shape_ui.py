@@ -1,8 +1,9 @@
 import logging
+import maya.utils
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.py_tools.rigging import update_item_shape
-from supa.tools.lib.py_tools.rigging import curve_tools
+from supa.tools.lib.py_tools.rigging import curve_tools, create
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt.templates import extendable_model, smart_widgets as sw
 from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
@@ -13,11 +14,18 @@ reload(selection)
 reload(shapes)
 reload(update_item_shape)
 reload(curve_tools)
+reload(create)
 reload(ressources_manager)
 reload(extendable_model)
 reload(sw)
 reload(utils)
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+handler = maya.utils.MayaGuiLogHandler()
+formatter = logging.Formatter("%(asctime)s %(message)s")
+handler.setFormatter(formatter)
+logger.addHandler(handler)
 
 
 class UpdateShapeUiModel(extendable_model.ExtendableModel):
@@ -26,17 +34,20 @@ class UpdateShapeUiModel(extendable_model.ExtendableModel):
         self.replace_shape = 2
 
 
-class UpdateShapeUi(QtWidgets.QGroupBox):
+class UpdateShapeUi(QtWidgets.QWidget):
+    '''Update (add/replace) selected item's shape'''
     def __init__(
-            self, title='Update Shape', model=None, controller=None,
+            self, model=None, controller=None,
             parent=None):
-        super(UpdateShapeUi, self).__init__(title, parent=parent)
+        super(UpdateShapeUi, self).__init__(parent=parent)
         self.model = model
         self.controller = controller
 
         layout = QtWidgets.QVBoxLayout()
 
-        buttons_layout = QtWidgets.QVBoxLayout()
+        update_shape_group_box = QtWidgets.QGroupBox('Update Shape')
+
+        update_shape_layout = QtWidgets.QVBoxLayout()
 
         # Replace check Box ---------------------------------------------------
         replace_shape_label = QtWidgets.QLabel('Replace Shape')
@@ -48,15 +59,53 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
             'update')
         self.replace_shape_check_box.stateChanged.connect(
             self._replace_shape_check_box_state_changed)
+
+        replace_shape_layout = QtWidgets.QHBoxLayout()
+        replace_shape_layout.addWidget(self.replace_shape_check_box)
+        replace_shape_layout.addWidget(replace_shape_label)
+        replace_shape_layout.addStretch()
         # ----------------------------------------------------------------------
 
+        # From options Layout -------------------------------------------------
+        from_options_layout = QtWidgets.QHBoxLayout()
+
+        self.controller_holder = sw.SmartHolder(
+            icon='target', item_type='controller')
+        buttons = []
+        settings = (
+            (self._from_shape_preset, 'switch'),
+            (self._from_last_selected_item, 'switch'),
+            (self._from_selected_vertices, 'switch'))
+        for callback, icon in settings:
+            buttons.append(sw.SmartButton(callback, icon=sw.SmartIcon(icon)))
+        _from_shape_preset_button = buttons[0]
+        _from_last_selected_item_button= buttons[1]
+        _from_selected_vertices_button = buttons[2]
+        settings = (
+            (_from_shape_preset_button, _from_last_selected_item_button),
+            (self.controller_holder, _from_selected_vertices_button))
+        for widgets in settings:
+            group_box = QtWidgets.QWidget()
+            group_layout = QtWidgets.QVBoxLayout()
+            for widget in widgets:
+                group_layout.addWidget(widget)
+            group_box.setLayout(group_layout)
+            from_options_layout.addWidget(group_box)
+        # ----------------------------------------------------------------------
+
+        update_shape_layout.addLayout(replace_shape_layout)
+        update_shape_layout.addLayout(from_options_layout)
+
+        update_shape_group_box.setLayout(update_shape_layout)
+
+        layout.addWidget(update_shape_group_box)
+
         select_cvs_button = sw.SmartButton(self.select_cvs)
+        layout.addWidget(select_cvs_button)
 
         # Update Selection's shape Button -------------------------------------
-        self.update_shape_from_lib_button = QtWidgets.QPushButton(
-            'Update Shape From Lib')
-        self.update_shape_from_lib_button.clicked.connect(
-            self._update_shape_from_lib_button_clicked)
+        self.update_shape_from_lib_button = sw.SmartButton(
+            self._from_shape_preset)
         # ----------------------------------------------------------------------
 
         # Update from Selected ------------------------------------------------
@@ -76,83 +125,11 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         update_from_selected_layout = QtWidgets.QGridLayout()
 
         # Update Shapes From Selection
-        callback = self._update_shapes_from_selection
-        name_parts = callback.__name__.split('_')
-        nice_name = ' '.join([n.capitalize() for n in name_parts])
-        update_shapes_from_last_selected_button = QtWidgets.QPushButton(
-            nice_name)
-        update_shapes_from_last_selected_button.clicked.connect(callback)
-        update_shapes_from_last_selected_button.setToolTip(
-            utils.get_tool_tip(callback))
-
-        update_from_selected_layout.addWidget(
-            update_shapes_from_last_selected_button, 1, 0)
         update_from_selected_layout.addWidget(reverse_axis_label, 0, 1)
         update_from_selected_layout.addWidget(reverse_axis_combo_box, 1, 1)
         # ----------------------------------------------------------------------
 
-        # Update Controller's shape from vertices -----------------------------
-        custom_vertices_controller_group = QtWidgets.QGroupBox(
-            'Custom Vertices Controller')
-        custom_vertices_controller_layout = QtWidgets.QVBoxLayout()
-
-        load_controller_layout = QtWidgets.QHBoxLayout()
-        self.controller_line = QtWidgets.QLineEdit()
-        self.controller_line.setReadOnly(True)
-
-        _load_controller_button = QtWidgets.QPushButton('<<')
-        _load_controller_button.setMaximumWidth(25)
-        _load_controller_button.setToolTip('Load controller to be updated')
-        _load_controller_button.clicked.connect(self._load_controller)
-
-        # Update controller's shape button ------------------------------------
-        _update_controller_shape_button = QtWidgets.QPushButton(
-            "Update Controller's shape")
-        _update_controller_shape_button.setToolTip(
-            "Update given item's shape with a new shape generated from "
-            "selected vertices")
-        _update_controller_shape_button.clicked.connect(
-            self._update_controller_shape)
-        # ----------------------------------------------------------------------
-
-        load_controller_layout.addWidget(self.controller_line)
-        load_controller_layout.addWidget(_load_controller_button)
-
-        custom_vertices_controller_layout.addLayout(load_controller_layout)
-        custom_vertices_controller_layout.addWidget(
-            _update_controller_shape_button)
-
-        custom_vertices_controller_group.setLayout(
-            custom_vertices_controller_layout)
-        # ----------------------------------------------------------------------
-
-        # Add locator shape to selection Button -------------------------------
-        locator_icon_path = ressources_manager.get_icon_path('locator')
-        locator_pixmap = QtGui.QPixmap(locator_icon_path)
-        locator_icon = QtGui.QIcon(locator_pixmap)
-        add_locator_shape_to_selection_button = QtWidgets.QPushButton(
-            locator_icon, "Add locator shape to selection")
-        add_locator_shape_to_selection_button.clicked.connect(
-            self._add_locator_shape_to_selection_button_clicked)
-        # ----------------------------------------------------------------------
-
-        replace_shape_layout = QtWidgets.QHBoxLayout()
-        shape_options_layout = QtWidgets.QHBoxLayout()
-        replace_shape_layout.addWidget(self.replace_shape_check_box)
-        replace_shape_layout.addWidget(replace_shape_label)
-        replace_shape_layout.addStretch()
-        replace_shape_layout.addWidget(select_cvs_button)
-
-        buttons_layout.addWidget(self.update_shape_from_lib_button)
-        buttons_layout.addLayout(update_from_selected_layout)
-        buttons_layout.addWidget(add_locator_shape_to_selection_button)
-
-        shape_options_layout.addLayout(replace_shape_layout)
-
-        layout.addLayout(shape_options_layout)
-        layout.addLayout(buttons_layout)
-        layout.addWidget(custom_vertices_controller_group)
-
+        layout.addStretch()
         self.setLayout(layout)
 
         self._initialize()
@@ -176,11 +153,19 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         logger.debug(
             "self.model.replace_shape: {}".format(self.model.replace_shape))
 
-    def _update_shape_from_lib_button_clicked(self):
+    def _from_shape_preset(self):
+        '''Use selected shape preset to update selected transforms' shape'''
         selected_items = selection.get_selected_items()
-        ref_shape_item = curve_tools.build_curve(
-            {self.model.selected_shape: self.model.shapes_dicts},
-            direction=self.model.shape_direction)
+        # ref_shape_item = curve_tools.build_curve(
+        #     {self.model.selected_shape: self.model.shapes_dicts},
+        #     direction=self.model.shape_direction)
+
+        ref_shape_item = create.create_preset_curve(
+            shape_preset=self.model.shape_preset,
+            transform_type=self.model.transform_type,
+            shape_direction=self.model.shape_direction,
+            scale=(1,)*3,
+            name='new_preset_curve#')
         update_item_shape.add_shape_to_items(
             selected_items, ref_shape_item,
             replace_shape=self.model.replace_shape)
@@ -201,11 +186,11 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
         logger.debug(
             'self.model.shape_scale: {}'.format(self.model.shape_scale))
 
-    def _update_shapes_from_selection(self):
+    def _from_last_selected_item(self):
         '''
         Update Selected items' shapes from the last item's shape
         '''
-        logger = logging.getLogger('_update_shapes_from_selection')
+        logger = logging.getLogger('_from_last_selected_item')
         logger.setLevel(logging.DEBUG)
 
         logger.debug('Updating shapes...')
@@ -231,7 +216,7 @@ class UpdateShapeUi(QtWidgets.QGroupBox):
             self.controller_line.setText(self.controller)
             logger.debug('self.controller: {}'.format(self.controller))
 
-    def _update_controller_shape(self):
+    def _from_selected_vertices(self):
         vtx = selection.get_selected_items(os=True, fl=True)
         curve_tools.curve_from_vertices(
             transform_ref=self.controller, components_selection=vtx,
