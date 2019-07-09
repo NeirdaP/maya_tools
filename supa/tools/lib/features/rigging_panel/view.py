@@ -9,6 +9,7 @@ from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
+from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui
 from supa.tools.lib.py_tools.ui import skinning_widget
 
 reload(dockable_ui)
@@ -25,6 +26,7 @@ reload(create_nulls_ui)
 reload(skinning_widget)
 reload(update_shape_ui)
 reload(rig_selected_ui)
+reload(curve_tools_ui)
 
 SPACE = ' ' * 4
 
@@ -155,6 +157,7 @@ class View(dockable_ui.DockableUi):
             (snap_items_ui.SnapItemsUi, 'magnet'),
             (update_shape_ui.UpdateShapeUi, 'shapes'),
             (rig_selected_ui.RigSelectedUi, 'rig'),
+            (curve_tools_ui.CurveToolsUi, 'curve'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)

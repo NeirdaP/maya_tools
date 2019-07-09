@@ -21,6 +21,7 @@ MAYA_ICONS = {
     'parent': 'parent',
     'none': 'Mute_ON',
     'camera': 'out_camera',
+    'ik_spline': 'out_ikSplineSolver',
 }
 SPACE = ' ' * 4
 

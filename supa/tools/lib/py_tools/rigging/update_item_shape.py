@@ -89,12 +89,14 @@ def add_shape_to_item(
 
             if color_indexes:
                 logger.info(
-                    "Applying color index '{}' from 'color_indexes[{}]'..."
-                    .format(color_indexes[i], i))
+                    "Applying color index '{}' from 'color_indexes'...".format(
+                        i))
                 try:
                     display.set_color_index(ref_shape, color_indexes[i])
                 except Exception:
-                    raise IndexError("Index '{}' is out of range".format(i))
+                    message = ("Index '{}' is out of range".format(i))
+                    logging.warning(message)
+                    # raise IndexError(message)
 
         maya.cmds.delete(ref_duplicate)
     finally:

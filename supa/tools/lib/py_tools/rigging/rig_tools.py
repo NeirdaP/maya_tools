@@ -162,6 +162,7 @@ def rig_items(
             "Queried rig_mode '{}' is not valid.".format(rig_mode))
 
     maya.cmds.undoInfo(openChunk=True)
+    logging.info('rigging {} items...'.format(len(items)))
     controllers = []
     try:
         logging.debug("items: '{}'".format(items))
@@ -357,6 +358,42 @@ def rig_items(
         maya.cmds.undoInfo(closeChunk=True)
     logging.debug("controllers: '{}'".format(controllers))
     return controllers
+
+
+def joints_from_cvs(long_name_curve, parent=False):
+    '''
+        Create a join chain with one joint per control vertex on the input crv
+    '''
+    logging.info('long_name_curve: {}'.format(long_name_curve))
+    if not maya.cmds.objExists(long_name_curve):
+        raise RuntimeError('Given curve does not exist.')
+
+    curve = long_name_curve.split('|')[-1]
+    logging.info('curve: {}'.format(curve))
+
+    joints = []
+    cvs = maya.cmds.ls('{}.cv[*]'.format(curve), flatten=True)
+    maya.cmds.select(clear=True)
+    for i, cv in enumerate(cvs):
+        position = maya.cmds.xform(cv, q=True, ws=True, t=True)
+        if not parent:
+            maya.cmds.select(clear=True)
+        joint = maya.cmds.joint(p=position, name='{}_{}_skin'.format(curve, i))
+        joints.append(joint)
+
+    logging.info('joints:')
+    for joint in joints:
+        logging.info('{}- {}'.format(SPACE, joint))
+    return joints
+
+
+def rig_curve(long_name_curve):
+    '''
+        Create controllers for each control vertex of the input crv
+    '''
+
+    joints = joints_from_cvs(long_name_curve)
+    rig_items(joints)
 
 
 def create_snapped_controller():

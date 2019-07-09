@@ -29,16 +29,16 @@
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
      inkscape:zoom="3.959798"
-     inkscape:cx="22.624335"
-     inkscape:cy="35.071451"
+     inkscape:cx="63.391602"
+     inkscape:cy="78.490667"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      showgrid="false"
      units="px"
-     inkscape:window-width="1920"
-     inkscape:window-height="1017"
-     inkscape:window-x="-8"
-     inkscape:window-y="-8"
+     inkscape:window-width="1680"
+     inkscape:window-height="987"
+     inkscape:window-x="1912"
+     inkscape:window-y="12"
      inkscape:window-maximized="1"
      inkscape:pagecheckerboard="true"
      showguides="true"
@@ -51,7 +51,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -61,25 +61,25 @@
      id="layer1"
      transform="translate(0,-263.13332)">
     <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke:#ffffff;stroke-width:0.79375001;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
-       id="rect4550"
-       width="33.026264"
-       height="32.949394"
-       x="0.46547079"
-       y="263.58514"
-       ry="4.45262" />
-    <path
-       style="opacity:1;fill:#c8c8c8;fill-opacity:1;stroke:none;stroke-width:0.69511575;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
-       d="m 29.369844,267.32776 -6.800007,2.6195 -6.799207,2.61954 2.187752,2.18773 6.480594,-2.49591 -2.496734,6.47979 2.188554,2.18855 2.619524,-6.8 z"
-       id="path5106"
-       inkscape:connector-curvature="0" />
-    <rect
-       style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.8995834;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       style="opacity:1;fill:#969696;fill-opacity:1;stroke:none;stroke-width:0.8995834;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
        id="rect5120"
        width="18.644331"
        height="18.644331"
        x="-5.5511151e-17"
        y="278.35565"
        ry="4.7440438" />
+    <rect
+       style="opacity:1;fill:none;fill-opacity:1;stroke:#ffff00;stroke-width:1.32291663;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       id="rect4550"
+       width="32.543751"
+       height="32.543751"
+       x="0.66145813"
+       y="263.79477"
+       ry="3.871804" />
+    <path
+       style="opacity:1;fill:#ffff00;fill-opacity:1;stroke:none;stroke-width:0.69511575;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+       d="m 29.169392,267.99593 -6.800007,2.6195 -6.799207,2.61954 2.187752,2.18773 6.480594,-2.49591 -2.496734,6.47979 2.188554,2.18855 2.619524,-6.8 z"
+       id="path5106"
+       inkscape:connector-curvature="0" />
   </g>
 </svg>
