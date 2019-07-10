@@ -104,9 +104,13 @@ def get_matching_item_to_snap(item, target_suffix='_new_loc'):
 def snap_by_name_pattern(
         target_suffix='_new_loc',
         selected_targets=True,
-        constraint=False):
+        constraint=False,
+        force_unlock=False):
     selected_items = maya.cmds.ls(sl=True)
     logging.info('{} selected_items...'.format(len(selected_items)))
+
+    snapped_couples = []
+    attrs_to_relock = []
     for item in selected_items:
         logging.info('{}- {}'.format(SPACE, item))
         if selected_targets:
@@ -125,7 +129,43 @@ def snap_by_name_pattern(
         if not maya.cmds.objExists(target_item):
             logging.warning("target_item '{}'' does not exist.")
 
-        if constraint:
-            constraint_snap(item_to_snap, target_item)
+        locked = False
+        for attr in lib.XFORM_ATTRIBUTES:
+            attribute = '.'.join([item_to_snap, attr])
+            if maya.cmds.getAttr(attribute, lock=True):
+                logging.info('attribute {} is locked'.format(attribute))
+                if not force_unlock:
+                    locked = True
+                else:
+                    maya.cmds.setAttr(attribute, lock=False)
+                    attrs_to_relock.append(attribute)
+
+        if locked:
+            logging.warning(
+                'Item {} has locked xform attributes and will be skipped. '
+                'Use flag force_unlock if you want to snap locked items.')
+            continue
         else:
-            snap_items(items_to_snap=[item_to_snap], target_items=[target_item])
+            if constraint:
+                constraint_snap(item_to_snap, target_item)
+            else:
+                snap_items(
+                    items_to_snap=[item_to_snap], target_items=[target_item])
+            snapped_couples.append([item_to_snap, target_item])
+
+    for item_to_snap, target_item in snapped_couples:
+        m1 = maya.cmds.xform(item_to_snap, q=True, ws=True, matrix=True)
+        m2 = maya.cmds.xform(target_item, q=True, ws=True, matrix=True)
+        logging.info('')
+        logging.info('-' * 80)
+        logging.info('item_to_snap: {}'.format(m1))
+        logging.info('target_item : {}'.format(m2))
+        logging.info('-' * 80)
+        for i, (a, b) in enumerate(zip(m1, m2)):
+            tolerance = 0.0001
+            if not -tolerance < a - b < tolerance:
+                logging.info('Snap failed on couple: {1}.{0} - {2}.{0}'.format(
+                    i, item_to_snap, target_item))
+
+    for attr in attrs_to_relock:
+        maya.cmds.setAttr(attr, lock=True)

@@ -23,9 +23,9 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
     maya.cmds.undoInfo(openChunk=True)
     try:
         for item in selected_items:
-            logger.info('item: {}'.format(item))
+            logging.info('item: {}'.format(item))
             short_name = item.split('|')[-1]
-            logger.info('short_name: {}'.format(short_name))
+            logging.info('short_name: {}'.format(short_name))
             new_locator = maya.cmds.spaceLocator(name=short_name + suffix)[0]
             if constraint:
                 p_const = maya.cmds.parentConstraint(
@@ -48,8 +48,6 @@ def create_item_at_center(
         shape_type='locator',
         shape_preset=lib.TRANSFORM_TYPES[0],
         name='centered_item#'):
-    logger = logging.getLogger('create_item_at_center')
-    logger.setLevel(logging.DEBUG)
 
     matrix = xforms.get_lookat_matrix(
         center,
@@ -63,7 +61,7 @@ def create_item_at_center(
         shape_preset=shape_preset,
         matrix=matrix,
         name=name)
-    logger.debug('new_node: {}'.format(new_node))
+    logging.debug('new_node: {}'.format(new_node))
     if transform_type not in lib.TRANSFORM_TYPES:
         transform = maya.cmds.listRelatives(new_node, parent=True)[0]
     else:
@@ -72,14 +70,14 @@ def create_item_at_center(
             for axis in ('x', 'y', 'z'):
                 maya.cmds.setAttr('{}.jo{}'.format(transform, axis), k=True)
     item = maya.cmds.rename(transform, name)
-    logger.debug('item: {}'.format(item))
+    logging.debug('item: {}'.format(item))
 
-    logger.debug('Placing item {} at center {}...'.format(item, center))
+    logging.debug('Placing item {} at center {}...'.format(item, center))
     maya.cmds.xform(item, ws=True, translation=center)
-    logger.debug(
+    logging.debug(
         maya.cmds.xform(item, query=True, ws=True, translation=True))
     if aim and up:
-        logger.warning('Aim and Up Functionnality not yet implemented')
+        logging.warning('Aim and Up Functionnality not yet implemented')
     return item
 
 
@@ -93,14 +91,12 @@ def create_placed_item(
         local_axis=True,
         name='placed_item#',
         suffix=''):
-    logger = logging.getLogger('create_placed_item')
-    logger.setLevel(logging.INFO)
 
     maya.cmds.undoInfo(openChunk=True)
 
-    logger.debug('items ({}):'.format(len(items)))
+    logging.debug('items ({}):'.format(len(items)))
     for item in items:
-        logger.debug('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
     if not items:
         raise RuntimeError('No items provided.')
 
@@ -109,13 +105,13 @@ def create_placed_item(
     if not atomic_components:
         raise RuntimeError(
             'No atomic components could be found from items {}'.format(items))
-    logger.debug('atomic_components ({}):'.format(len(atomic_components)))
+    logging.debug('atomic_components ({}):'.format(len(atomic_components)))
     for vertex in atomic_components:
-        logger.debug('{}- {}'.format(SPACE, vertex))
+        logging.debug('{}- {}'.format(SPACE, vertex))
 
     # Get Center from atomic_components
     center = xforms.get_pivots_center(atomic_components)
-    logger.debug('center: {}'.format(center))
+    logging.debug('center: {}'.format(center))
 
     # Create Placed Item
     placed_item = create_item_at_center(
@@ -137,7 +133,7 @@ def create_placed_item(
     if suffix:
         placed_item = maya.cmds.rename(
             placed_item, '_'.join((placed_item, suffix)))
-    logger.debug('placed_item: {}'.format(placed_item))
+    logging.debug('placed_item: {}'.format(placed_item))
 
     maya.cmds.setAttr("{}.displayLocalAxis".format(placed_item), local_axis)
 
@@ -164,8 +160,6 @@ def create_placed_items(
 ):
     maya.cmds.undoInfo(openChunk=True)
     try:
-        logger = logging.getLogger('create_placed_items')
-        logger.setLevel(logging.INFO)
         placed_items = []
         center_positions = []
         up_positions = []
@@ -177,17 +171,17 @@ def create_placed_items(
                     'aimVector': aimVector, 'upVector': upVector}
 
                 center_components = shapes.get_atomic_components(item)
-                logger.debug(
+                logging.debug(
                     'center_components ({}):'.format(len(center_components)))
 
                 for component in center_components:
-                    logger.debug('{}- {}'.format(SPACE, component))
+                    logging.debug('{}- {}'.format(SPACE, component))
 
                 center = xforms.get_pivots_center(center_components)
-                logger.debug('center: {}'.format(center))
+                logging.debug('center: {}'.format(center))
 
                 size = xforms.get_pivots_size(center_components)
-                logger.debug('size: {}'.format(size))
+                logging.debug('size: {}'.format(size))
 
                 up_objects = []
 
@@ -196,17 +190,17 @@ def create_placed_items(
                 if ups:
                     n = i - 1
                     if n in range(len(ups)):
-                        logger.debug('ups[n]: {}'.format(ups[n]))
+                        logging.debug('ups[n]: {}'.format(ups[n]))
 
                         up_components = shapes.get_atomic_components(ups[n])
-                        logger.debug(
+                        logging.debug(
                             'up_components ({}):'.format(len(up_components)))
 
                         for vertex in up_components:
-                            logger.debug('{}- {}'.format(SPACE, vertex))
+                            logging.debug('{}- {}'.format(SPACE, vertex))
 
                         up = xforms.get_pivots_center(up_components)
-                        logger.debug('up: {}'.format(up))
+                        logging.debug('up: {}'.format(up))
 
                         create_up_object = 1
                         if create_up_object:
@@ -246,12 +240,12 @@ def create_placed_items(
                     radii.append(radius)
 
                     if orient > 0:
-                        logger.debug('Creating aimConstraint...')
-                        logger.debug(
+                        logging.debug('Creating aimConstraint...')
+                        logging.debug(
                             'placed_item ({}):'.format(placed_item))
-                        logger.debug(
+                        logging.debug(
                             'placed_items[-1] ({}):'.format(placed_items[-1]))
-                        logger.debug(
+                        logging.debug(
                             'constraint_config ({}):'.format(
                                 constraint_config))
                         constraint = maya.cmds.aimConstraint(
@@ -277,11 +271,11 @@ def create_placed_items(
                         radius = radii[-1]
                     if i in range(len(radii)):
                         radius = radii[i]
-                    logger.debug('item: {} (radius: {})'.format(item, radius))
+                    logging.debug('item: {} (radius: {})'.format(item, radius))
                     maya.cmds.setAttr('{}.radius'.format(item), radius)
             else:
                 maya.cmds.setAttr('{}.r'.format(placed_items[-1]), 0, 0, 0)
-            logger.debug('placed_items: {}'.format(placed_items))
+            logging.debug('placed_items: {}'.format(placed_items))
 
             renamed_placed_items = []
             if suffix:
@@ -291,40 +285,40 @@ def create_placed_items(
                     renamed_placed_items.append(renamed_placed_item)
             else:
                 renamed_placed_items = list(placed_items)
-            logger.debug(
+            logging.debug(
                 'renamed_placed_items: {}'.format(renamed_placed_items))
 
             if auto_mirror:
-                logger.debug('{}auto_mirror is ON.'.format(SPACE))
+                logging.debug('{}auto_mirror is ON.'.format(SPACE))
 
                 # Get items_to_mirror list
-                logger.debug('{}Getting items_to_mirror...'.format(SPACE * 2))
+                logging.debug('{}Getting items_to_mirror...'.format(SPACE * 2))
                 items_to_mirror = []
                 if auto_parent:
-                    logger.debug('{}auto_parent is ON.'.format(SPACE * 2))
+                    logging.debug('{}auto_parent is ON.'.format(SPACE * 2))
                     # Only mirror the root item
-                    logger.debug(
+                    logging.debug(
                         '{}renamed_placed_items[0]: {}'.format(
                             SPACE * 3, renamed_placed_items[0]))
                     items_to_mirror.append(renamed_placed_items[0])
-                    logger.debug(
+                    logging.debug(
                         '{}items_to_mirror[0]: {}'.format(
                             SPACE * 3, items_to_mirror[0]))
                 else:
                     # Mirror every item created
                     items_to_mirror = list(renamed_placed_items)
-                logger.debug('{}items_to_mirror:'.format(SPACE * 2))
+                logging.debug('{}items_to_mirror:'.format(SPACE * 2))
                 for item in items_to_mirror:
-                    logger.debug('{}- {}'.format(SPACE * 3, item))
+                    logging.debug('{}- {}'.format(SPACE * 3, item))
 
                 # Mirror items_to_mirror
-                logger.debug(
+                logging.debug(
                     '{}Mirroring items_to_mirror...'.format(SPACE * 2))
                 for item in items_to_mirror:
                     renamed_placed_items.extend(
                         joints.mirror_joint(items_to_mirror))
 
-            logger.debug(
+            logging.debug(
                 'renamed_placed_items: {}'.format(renamed_placed_items))
     finally:
         maya.cmds.undoInfo(closeChunk=True)
