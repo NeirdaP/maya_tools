@@ -258,7 +258,7 @@ def get_selected_items_of_type(self):
             'objectSet': selection.get_selected_sets,
             'mesh': selection.get_selected_meshes,
             'attribute': selection.get_selected_attributes,
-            get_selected_items_of_shape_type('mesh')
+            # get_selected_items_of_shape_type('mesh')
         }
         callback = callback_dict.get(
             self.item_type, selection.get_selected_items)

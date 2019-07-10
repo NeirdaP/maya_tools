@@ -164,12 +164,12 @@ class SmartHolder(QtWidgets.QWidget):
             self.set_default_tool_tip(tooltip)
         logging.info('self.item_type: {}'.format(self.item_type))
 
-    def set_long_name(self, long_name):
-        self.long_name =
-        self.update_short_name()
-
     def update_short_name(self):
         self.short_name = self.long_name.split('|')[-1]
+
+    def set_long_name(self, long_name):
+        self.long_name = long_name
+        self.update_short_name()
 
     def get_items_of_type(self):
         callback_dict = {
