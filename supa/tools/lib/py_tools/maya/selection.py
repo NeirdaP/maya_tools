@@ -1,10 +1,11 @@
 import maya.cmds
 import logging
-from supa.tools.lib.py_tools.maya import name
-from supa.tools.lib.py_tools.maya import scene
+from . import lib, name, scene
 
+reload(lib)
 reload(name)
 reload(scene)
+
 
 SPACE = ' ' * 4
 LOGGER = logging.getLogger(':')
@@ -18,19 +19,16 @@ def track_select_order():
 
 
 def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
-    logger = logging.getLogger('get_controllers_from_namespaces_seq')
-    logger.setLevel(logging.INFO)
-
-    logger.debug('ns_seq: {}'.format(ns_seq))
+    logging.debug('ns_seq: {}'.format(ns_seq))
 
     body_controllers_pattern = name.get_pattern_from_name_parts(
         ns_seq, anim_suffix)
     controllers = maya.cmds.ls(body_controllers_pattern)
 
-    logger.debug(
+    logging.debug(
         '{}controllers: {}'.format(SPACE, controllers))
     for controller in controllers:
-        logger.debug('{} - {}'.format(SPACE * 2, controller))
+        logging.debug('{} - {}'.format(SPACE * 2, controller))
     return controllers
 
 
@@ -42,25 +40,22 @@ def select_controllers(
     'Character_id0:facial:*_anim'
     '''
 
-    logger = logging.getLogger('select_controllers')
-    logger.setLevel(logging.INFO)
-
     # Get namespace_seqs
-    logger.debug('Getting namespace_seqs from selection...')
+    logging.debug('Getting namespace_seqs from selection...')
     namespace_seqs = name.get_namespaces_from_items(get_selected_items())
-    logger.debug('namespace_seqs: {}'.format(namespace_seqs))
+    logging.debug('namespace_seqs: {}'.format(namespace_seqs))
     for ns_seq in namespace_seqs:
-        logger.debug('{} - {}'.format(SPACE, ns_seq))
+        logging.debug('{} - {}'.format(SPACE, ns_seq))
     if not namespace_seqs:
-        logger.warning('No namespace found from selection.')
+        logging.warning('No namespace found from selection.')
 
     # Add Optionnal Facial Namespace
-    logger.debug('Adding facial_namespace if necessary...')
+    logging.debug('Adding facial_namespace if necessary...')
     body_namespace_seqs = []
     facial_namespace_seqs = []
     if pattern in ('all', facial_namespace):
         for ns_seq in namespace_seqs:
-            logger.debug('{} - {}'.format(SPACE, ns_seq))
+            logging.debug('{} - {}'.format(SPACE, ns_seq))
             if ns_seq:
                 if facial_namespace not in ns_seq:
                     body_namespace_seqs.append(ns_seq)
@@ -69,38 +64,38 @@ def select_controllers(
                     facial_namespace_seqs.append(new_seq)
                 else:
                     facial_namespace_seqs.append(ns_seq)
-    logger.debug('body_namespace_seqs: {}'.format(body_namespace_seqs))
+    logging.debug('body_namespace_seqs: {}'.format(body_namespace_seqs))
     for ns_seq in body_namespace_seqs:
-        logger.debug('{} - {}'.format(SPACE, ns_seq))
+        logging.debug('{} - {}'.format(SPACE, ns_seq))
 
-    logger.debug('facial_namespace_seqs: {}'.format(facial_namespace_seqs))
+    logging.debug('facial_namespace_seqs: {}'.format(facial_namespace_seqs))
     for ns_seq in facial_namespace_seqs:
-        logger.debug('{} - {}'.format(SPACE, ns_seq))
+        logging.debug('{} - {}'.format(SPACE, ns_seq))
 
     # Get controllers from namespace sequences
     assets = []
     body_controllers = []
     for body_namespace_seq in body_namespace_seqs:
-        logger.debug('body_namespace_seq: {}'.format(body_namespace_seq))
+        logging.debug('body_namespace_seq: {}'.format(body_namespace_seq))
         controllers = get_controllers_from_namespaces_seq(
             body_namespace_seq, anim_suffix)
         assets.append(':'.join(body_namespace_seq))
         if controllers:
             body_controllers.extend(controllers)
-    logger.debug('body_controllers ({}):'.format(len(body_controllers)))
+    logging.debug('body_controllers ({}):'.format(len(body_controllers)))
     for controller in body_controllers:
-        logger.debug('{} - {}'.format(SPACE, controller))
+        logging.debug('{} - {}'.format(SPACE, controller))
 
     facial_controllers = []
     for facial_namespace_seq in facial_namespace_seqs:
-        logger.debug('facial_namespace_seq: {}'.format(facial_namespace_seq))
+        logging.debug('facial_namespace_seq: {}'.format(facial_namespace_seq))
         controllers = get_controllers_from_namespaces_seq(
             facial_namespace_seq, anim_suffix)
         if controllers:
             facial_controllers.extend(controllers)
-    logger.debug('facial_controllers ({}):'.format(len(facial_controllers)))
+    logging.debug('facial_controllers ({}):'.format(len(facial_controllers)))
     for controller in facial_controllers:
-        logger.debug('{} - {}'.format(SPACE, controller))
+        logging.debug('{} - {}'.format(SPACE, controller))
 
     # Get Controllers to select -----------------------------------------------
     controllers = []
@@ -110,7 +105,7 @@ def select_controllers(
         controllers = facial_controllers
     elif pattern == 'body':
         controllers = body_controllers
-    logger.debug('controllers: {}'.format(controllers))
+    logging.debug('controllers: {}'.format(controllers))
 
     maya.cmds.select(controllers, r=True)
     selected = maya.cmds.ls(sl=True)
@@ -128,11 +123,11 @@ def select_controllers(
         assets_plural = True
 
     if sel_amount != ctrl_amount:
-        logger.warning(
+        logging.warning(
             "Selected only {}/{} found controller{} '{}'."
             .format(sel_amount, ctrl_amount, 's' * plural, assets))
     else:
-        logger.info(
+        logging.info(
             "Selected {} controller{} from {} asset{}: {}.".format(
                 sel_amount,
                 's' * plural,
@@ -162,9 +157,6 @@ def select_items(items=[], replace=True):
 
 
 def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
-    logger = logging.getLogger('get_selected_items')
-    logger.setLevel(logging.INFO)
-
     ls_arguments = {
         'fl': fl,
         'sl': True,
@@ -177,10 +169,10 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
 
     if typ:
         ls_arguments['typ'] = typ
-    logger.debug('ls_arguments: {}'.format(ls_arguments))
+    logging.debug('ls_arguments: {}'.format(ls_arguments))
 
     selected_items = maya.cmds.ls(**ls_arguments)
-    logger.debug('selected_items: {}'.format(selected_items))
+    logging.debug('selected_items: {}'.format(selected_items))
     return selected_items
 
 
@@ -208,17 +200,15 @@ def get_selected_transforms(from_components=True):
 
 
 def get_selected_meshes():
-    logger = logging.getLogger('get_selected_meshes')
-    logger.setLevel(logging.INFO)
     selected_items = get_selected_items()
     mesh_transforms = []
     for item in selected_items:
-        logger.debug('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
         shapes = maya.cmds.listRelatives(item, shapes=True)
-        logger.debug('{}shapes:'.format(SPACE * 2))
+        logging.debug('{}shapes:'.format(SPACE * 2))
         if shapes:
             for shape in shapes:
-                logger.debug('{}- {}'.format(SPACE * 3, shape))
+                logging.debug('{}- {}'.format(SPACE * 3, shape))
                 if maya.cmds.objectType(shape) == 'mesh':
                     mesh_transforms.append(item)
     amount = 0
@@ -229,22 +219,20 @@ def get_selected_meshes():
         amount = len(meshes)
         if amount > 1:
             plural = 'es'
-    logger.debug('Found {} mesh{} from selection'.format(amount, plural))
+    logging.debug('Found {} mesh{} from selection'.format(amount, plural))
     for mesh in meshes:
-        logger.debug('{}- {}'.format(SPACE, mesh))
+        logging.debug('{}- {}'.format(SPACE, mesh))
     return list(meshes)
 
 
-def get_selected_items_of_type(typ, orderedSelection=False):
-    logger = logging.getLogger('get_selected_items_of_type')
-    logger.setLevel(logging.INFO)
+def get_selected_items_of_shape_type(typ, orderedSelection=False):
     selected_items = get_selected_items(orderedSelection=orderedSelection)
-    logger.info('selected_items: {}'.format(selected_items))
+    logging.info('selected_items: {}'.format(selected_items))
     transforms = []
     for item in selected_items:
-        logger.debug('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
         shapes = maya.cmds.listRelatives(item, shapes=True, typ=typ)
-        logger.debug('{}shapes:'.format(SPACE * 2))
+        logging.debug('{}shapes:'.format(SPACE * 2))
         if shapes and item not in transforms:
             transforms.append(item)
     amount = 0
@@ -259,8 +247,46 @@ def get_selected_items_of_type(typ, orderedSelection=False):
         "Found {} transform{} of type '{}' from selection".format(
             amount, plural, typ))
     for transform in transforms:
-        logger.debug('{}- {}'.format(SPACE, transform))
+        logging.debug('{}- {}'.format(SPACE, transform))
     return list(transforms)
+
+
+def get_selected_items_of_type(self):
+        callback_dict = {
+            'deformer': selection.get_selected_deformers,
+            'transform': selection.get_selected_transforms,
+            'objectSet': selection.get_selected_sets,
+            'mesh': selection.get_selected_meshes,
+            'attribute': selection.get_selected_attributes,
+            get_selected_items_of_shape_type('mesh')
+        }
+        callback = callback_dict.get(
+            self.item_type, selection.get_selected_items)
+        return callback()
+
+
+def get_selected_deformers():
+    selected_deformers = []
+    selected_items = get_selected_items()
+    for item in selected_items:
+        object_type = maya.cmds.objectType(item)
+        if object_type in lib.DEFORMER_TYPES:
+            selected_deformers.append(item)
+        elif object_type in lib.TRANSFORM_TYPES:
+            raw_connections = maya.cmds.listConnections(item, s=True)
+            if raw_connections:
+                connections = list(set(raw_connections))
+                for connection in connections:
+                    if maya.cmds.objectType(connection) in lib.DEFORMER_TYPES:
+                        selected_deformers.append(connection)
+
+    amount = len(selected_deformers)
+    plural = False
+    if amount > 1:
+        plural = True
+    LOGGER.info('Found {} deformer{} from {} selected_items'.format(
+        amount, 's' * plural, len(selected_items)))
+    return selected_deformers
 
 
 def get_selected_joints():
@@ -277,8 +303,6 @@ def get_selected_sets():
 
 def get_selected_attributes(
         main=True, shape=True, history=True, output=True):
-    logger = logging.getLogger('get_selected_attributes')
-    logger.setLevel(logging.DEBUG)
 
     channel_box = 'mainChannelBox'
     return_list = []
@@ -299,39 +323,39 @@ def get_selected_attributes(
             (
                 '{}ObjectList'.format(field),
                 'selected{}Attributes'.format(field.capitalize())))
-    logger.debug('settings:')
+    logging.debug('settings:')
     for obj_setting, attr_setting in settings:
-        logger.debug("{}- '{}'".format(SPACE, obj_setting))
+        logging.debug("{}- '{}'".format(SPACE, obj_setting))
 
         # Get Objects
-        logger.debug("{}Getting '{}'...".format(SPACE * 2, obj_setting))
+        logging.debug("{}Getting '{}'...".format(SPACE * 2, obj_setting))
         object_dict = {'query': True}
         object_dict[obj_setting] = True
         objects = maya.cmds.channelBox(channel_box, **object_dict)
 
         if objects:
-            logger.debug(
+            logging.debug(
                 "{}found {} objects in '{}'".format(
                     SPACE * 2, len(objects), obj_setting))
 
             # Get Attributes
-            logger.debug("{}Getting '{}'...".format(SPACE * 3, attr_setting))
+            logging.debug("{}Getting '{}'...".format(SPACE * 3, attr_setting))
             attributes_dict = {'query': True}
             attributes_dict[attr_setting] = True
             attributes = maya.cmds.channelBox(
                 channel_box, **attributes_dict)
 
             if attributes:
-                logger.debug(
+                logging.debug(
                     "{}found {} attributes in '{}'".format(
                         SPACE * 3, len(attributes), attr_setting))
                 for obj in objects:
                     for attr in attributes:
                         return_list.append('.'.join((obj, attr)))
         else:
-            logger.debug(
+            logging.debug(
                 "{}No object could be found from '{}'".format(
                     SPACE * 2, attr_setting))
 
-    logger.debug('return_list: {}'.format(return_list))
+    logging.debug('return_list: {}'.format(return_list))
     return return_list

@@ -116,6 +116,9 @@ class SmartHolder(QtWidgets.QWidget):
     def __init__(self, icon='', label='', item_type='', parent=None):
         super(SmartHolder, self).__init__(parent=parent)
 
+        self.long_name = ''
+        self.short_name = ''
+
         layout = QtWidgets.QHBoxLayout()
         layout.setContentsMargins(0, 0, 0, 3)
 
@@ -148,16 +151,47 @@ class SmartHolder(QtWidgets.QWidget):
         self.setLayout(layout)
 
         # Set item_type
-        self.item_type = 'item'
+        logging.info('item_type: {}'.format(item_type))
+        if not item_type:
+            self.item_type = 'item'
+        else:
+            self.item_type = item_type
+        logging.info('self.item_type: {}'.format(self.item_type))
+
         if item_type:
+            self.item_type = item_type
             tooltip = 'Load selected {}'.format(item_type)
-            self.setToolTip(tooltip)
+            self.set_default_tool_tip(tooltip)
+        logging.info('self.item_type: {}'.format(self.item_type))
+
+    def set_long_name(self, long_name):
+        self.long_name =
+        self.update_short_name()
+
+    def update_short_name(self):
+        self.short_name = self.long_name.split('|')[-1]
+
+    def get_items_of_type(self):
+        callback_dict = {
+            'deformer': selection.get_selected_deformers,
+            'transform': selection.get_selected_transforms,
+            'objectSet': selection.get_selected_sets,
+            'mesh': selection.get_selected_meshes,
+            'attribute': selection.get_selected_attributes,
+        }
+        callback = callback_dict.get(
+            self.item_type, selection.get_selected_items)
+        return callback()
 
     def clicked(self):
         '''Load selected item'''
         logging.info('clicked')
         try:
-            self.line.setText(selection.get_selected_items()[0])
+            self.set_long_name(self.get_items_of_type()[0])
+
+
+            self.line.setToolTip(self.long_name)
+            self.line.setText(self.short_name)
         except Exception:
             traceback.print_exc()
             n = ''
@@ -166,7 +200,7 @@ class SmartHolder(QtWidgets.QWidget):
             logging.error(
                 'Please select a{} {} first.'.format(n, self.item_type))
 
-    def setToolTip(self, tooltip):
+    def set_default_tool_tip(self, tooltip):
         for widget in (self.label, self.line, self.button):
             if widget:
                 widget.setToolTip(tooltip)
@@ -175,4 +209,29 @@ class SmartHolder(QtWidgets.QWidget):
         self.line.setText(str(text))
 
     def get(self):
-        return self.line.text()
+        return self.long_name
+
+
+class SmartAttrHolder(SmartHolder):
+    def __init__(
+            self, icon='', label='', item_type='attribute', parent=None):
+        super(SmartAttrHolder, self).__init__(
+            icon=icon, label=label, item_type=item_type, parent=parent)
+        logging.info('item_type: {}'.format(item_type))
+        logging.info('self.item_type: {}'.format(self.item_type))
+
+    def clicked(self):
+        '''Load selected item'''
+        logging.info('clicked')
+        try:
+            self.long_name = selection.get_selected_attributes()[0]
+            self.short_name = self.long_name.split('|')[-1]
+            self.line.setToolTip(self.long_name)
+            self.line.setText(self.short_name)
+        except Exception:
+            traceback.print_exc()
+            n = ''
+            if self.item_type[0] in ('aeiouy'):
+                n = 'n'
+            logging.error(
+                'Please select a{} {} first.'.format(n, self.item_type))

@@ -9,7 +9,7 @@ from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
-from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui
+from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
 from supa.tools.lib.py_tools.ui import skinning_widget
 
 reload(dockable_ui)
@@ -27,6 +27,7 @@ reload(skinning_widget)
 reload(update_shape_ui)
 reload(rig_selected_ui)
 reload(curve_tools_ui)
+reload(attribute_tools_ui)
 
 SPACE = ' ' * 4
 
@@ -158,6 +159,7 @@ class View(dockable_ui.DockableUi):
             (update_shape_ui.UpdateShapeUi, 'shapes'),
             (rig_selected_ui.RigSelectedUi, 'rig'),
             (curve_tools_ui.CurveToolsUi, 'curve'),
+            (attribute_tools_ui.AttributeToolsUi, 'attributes'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)
@@ -262,9 +264,6 @@ class View(dockable_ui.DockableUi):
         shape_type = self.shape_type_combo_box.get()
         shape_preset = self.shape_preset_combo_box.get()
         shape_direction = self.shape_direction_combo_box.get()
-
-        logger = logging.getLogger('create_items')
-        logging.setLevel(logging.DEBUG)
 
         logging.debug('-' * 80)
         logging.debug('transform_type: {}'.format(transform_type))

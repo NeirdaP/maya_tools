@@ -3,6 +3,8 @@ TRANSFORM_TYPES = ('transform', 'joint')
 
 DEFORMABLE_TYPES = ('nurbsCurve', 'mesh', 'lattice')
 
+DEFORMER_TYPES = ('nonLinear')
+
 SHAPE_TYPES = list(DEFORMABLE_TYPES)
 SHAPE_TYPES.extend(['locator', 'camera'])
 
