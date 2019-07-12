@@ -13,6 +13,7 @@ SPACE = ' ' * 4
 
 
 class CreateNullsUi(QtWidgets.QGroupBox):
+    '''Create Nulls'''
     def __init__(self, model=None, parent=None):
 
         super(CreateNullsUi, self).__init__(

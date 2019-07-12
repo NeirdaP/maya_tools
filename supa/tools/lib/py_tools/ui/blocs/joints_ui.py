@@ -14,6 +14,7 @@ SPACE = ' ' * 4
 
 
 class JointsUi(QtWidgets.QWidget):
+    '''Joints Tools'''
     def __init__(self, model=None, parent=None):
 
         super(JointsUi, self).__init__(parent=parent)
@@ -73,38 +74,29 @@ class JointsUi(QtWidgets.QWidget):
 
         layout.addLayout(draw_style_layout)
         layout.addLayout(display_items_layout)
+        layout.addStretch()
 
         self.setLayout(layout)
 
     def show_jo(self):
-        logger = logging.getLogger('show_jo')
-        logger.setLevel(logging.DEBUG)
-        logger.debug('show_jo')
+        logging.debug('show_jo')
         attributes.show_items_joint_orient(
             selection.get_selected_joints(), True)
 
     def hide_jo(self):
-        logger = logging.getLogger('hide_jo')
-        logger.setLevel(logging.DEBUG)
-        logger.debug('hide_jo')
+        logging.debug('hide_jo')
         attributes.show_items_joint_orient(
             selection.get_selected_joints(), False)
 
     def show_laxis(self):
-        logger = logging.getLogger('show_laxis')
-        logger.setLevel(logging.DEBUG)
-        logger.debug('show_laxis')
-        axes.show_items_local_axes(selection.get_selected_joints())
+        logging.debug('show_laxis')
+        axes.show_items_local_axes(selection.get_selected_transforms())
 
     def hide_laxis(self):
-        logger = logging.getLogger('hide_laxis')
-        logger.setLevel(logging.DEBUG)
-        logger.debug('hide_laxis')
-        axes.hide_items_local_axes(selection.get_selected_joints())
+        logging.debug('hide_laxis')
+        axes.hide_items_local_axes(selection.get_selected_transforms())
 
     def set_draw_style(self, index):
-        logger = logging.getLogger('set_draw_style')
-        logger.setLevel(logging.DEBUG)
-        logger.debug('index: {}'.format(index))
+        logging.debug('index: {}'.format(index))
         selected_joints = selection.get_selected_joints()
         joints.set_draw_style(selected_joints, index)

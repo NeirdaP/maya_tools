@@ -8,6 +8,12 @@ reload(create_placed_item)
 SPACE = ' ' * 4
 
 
+def patch_thumbs():
+    if not maya.cmds.ls(sl=True):
+        logging.warning('Nothing selected.')
+    snap_items.snap_by_name_pattern(constraint=True, force_unlock=True)
+
+
 def patch_foot(unparent_items=[], const_relatives=[], norm_relatives=[]):
 
     stored_parents = []
@@ -38,14 +44,14 @@ def run(side='L', patch=False):
         '{}_rf_03_ctrl_child'.format(side)]
 
     norm_relatives = [
-        '{}_ankle_jnt_new_loc'.format(side),
-        '{}_foot_fk_new_loc'.format(side),
-        '{}_foot_fk_end_new_loc'.format(side),
-        '{}_foot_02_ikHandle_grp_new_loc'.format(side),
-        '{}_foot_03_ikHandle_grp_new_loc'.format(side),
-        '{}_foot_ik_new_loc'.format(side),
-        '{}_foot_ik_end_new_loc'.format(side),
-        '{}_ankle_loc_new_loc'.format(side),
+        # '{}_ankle_jnt_new_loc'.format(side),
+        # '{}_foot_fk_new_loc'.format(side),
+        # '{}_foot_fk_end_new_loc'.format(side),
+        # '{}_foot_02_ikHandle_grp_new_loc'.format(side),
+        # '{}_foot_03_ikHandle_grp_new_loc'.format(side),
+        # '{}_foot_ik_new_loc'.format(side),
+        # '{}_foot_ik_end_new_loc'.format(side),
+        # '{}_ankle_loc_new_loc'.format(side),
         '{}_footPinky_01_oGrp_new_loc'.format(side),
         '{}_footPinky_02_oGrp_new_loc'.format(side),
         '{}_foot_ring_01_oGrp_new_loc'.format(side),
@@ -55,11 +61,12 @@ def run(side='L', patch=False):
         '{}_footIndex_01_oGrp_new_loc'.format(side),
         '{}_footIndex_02_oGrp_new_loc'.format(side)]
 
-    const_relatives = [
-        '{}_rf_rotR_loc_new_loc'.format(side),
-        '{}_rf_rotL_loc_new_loc'.format(side),
-        '{}_rf_02_grp_new_loc'.format(side),
-        '{}_rf_03_grp_new_loc'.format(side)]
+    const_relatives = []
+    #     '{}_rf_rotR_loc_new_loc'.format(side),
+    #     '{}_rf_rotL_loc_new_loc'.format(side),
+    #     '{}_rf_02_grp_new_loc'.format(side),
+    #     '{}_rf_03_grp_new_loc'.format(side),
+    #     '{}_foot_loc_new_loc'.format(side),]
 
     for item_list in [unparent_items, norm_relatives, const_relatives]:
         for item in item_list:

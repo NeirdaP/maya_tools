@@ -2,19 +2,23 @@ import logging
 import maya.cmds
 from . import lib
 
-LOGGER = logging.getLogger('axes.py')
-LOGGER.setLevel(logging.INFO)
-LOGGER.debug('AXES_VEC: {}'.format(lib.AXES_VEC))
-LOGGER.debug('NEG_AXES_VEC: {}'.format(lib.NEG_AXES_VEC))
+
+def get_local_axes_state(item):
+    logging.debug('Checking current local axis state of item {}'.format(item))
+    state = maya.cmds.toggle(item, la=True, q=True)
+    logging.debug('state: {}'.format(state))
+    return state
 
 
 def hide_local_axes(item):
-    if maya.cmds.toggle(item, la=True, q=True):
+    state = get_local_axes_state(item)
+    if state:
         maya.cmds.toggle(item, la=True)
 
 
 def show_local_axes(item):
-    if not maya.cmds.toggle(item, la=True, q=True):
+    state = get_local_axes_state(item)
+    if not state:
         maya.cmds.toggle(item, la=True)
 
 

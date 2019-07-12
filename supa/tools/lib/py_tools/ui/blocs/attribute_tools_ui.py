@@ -11,7 +11,7 @@ reload(shapes)
 
 
 class AttributeToolsUi(QtWidgets.QWidget):
-    '''Curve Tools'''
+    '''Attribute Tools'''
     def __init__(self, model=None, parent=None):
 
         super(AttributeToolsUi, self).__init__(parent=parent)

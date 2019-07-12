@@ -173,6 +173,8 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
 
     selected_items = maya.cmds.ls(**ls_arguments)
     logging.debug('selected_items: {}'.format(selected_items))
+    if not selected_items:
+        LOGGER.warning('No item selected')
     return selected_items
 
 
@@ -196,6 +198,9 @@ def get_selected_transforms(from_components=True):
         transform = item.split('.')[0]
         if transform not in transforms:
             transforms.append(transform)
+
+    if not transforms:
+        LOGGER.warning('No transform selected')
     return transforms
 
 
@@ -222,6 +227,9 @@ def get_selected_meshes():
     logging.debug('Found {} mesh{} from selection'.format(amount, plural))
     for mesh in meshes:
         logging.debug('{}- {}'.format(SPACE, mesh))
+
+    if not meshes:
+        LOGGER.warning('No mesh selected')
     return list(meshes)
 
 
@@ -358,4 +366,6 @@ def get_selected_attributes(
                     SPACE * 2, attr_setting))
 
     logging.debug('return_list: {}'.format(return_list))
+    if not return_list:
+        LOGGER.warning('No attribute selected')
     return return_list

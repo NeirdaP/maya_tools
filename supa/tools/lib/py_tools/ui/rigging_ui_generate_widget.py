@@ -5,6 +5,7 @@ from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, generate_from
 from supa.tools.lib.py_tools.ui.blocs import generate_from_curve_ui as gen_from_curve_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_selected_ui, joints_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rivets_ui, controller_type_ui
+from supa.tools.lib.py_tools.rigging import lib
 
 
 reload(ressources_manager)
@@ -17,18 +18,13 @@ reload(create_nulls_ui)
 reload(update_shape_ui)
 reload(rivets_ui)
 reload(controller_type_ui)
+reload(lib)
 
 SPACE = ' ' * 4
-GENERATION_MODES = ['Component Loops', 'NURBs Curve', 'Ffd']
-GENERATION_ICONES = ['loops', 'nurbsCurve', 'lattice']
 
-ITEM_TYPES = ('locator', 'joint', 'transform', 'rivet')
-TYPE_SUFFIXES = {
-    'locator': 'loc',
-    'joint': 'skin',
-    'transform': 'null',
-    'rivet': 'rivet'
-}
+
+CUSTOM_ITEM_TYPES = ('locator', 'joint', 'transform', 'rivet')
+
 
 
 class RiggingUiGenerateWidget(QtWidgets.QWidget):
@@ -73,7 +69,7 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
 
         self.item_type_combo_box = QtWidgets.QComboBox()
         i = 0
-        for item_type in ITEM_TYPES:
+        for item_type in CUSTOM_ITEM_TYPES:
             logger.debug('{}item_type: {}'.format(SPACE, item_type))
 
             icon_path = ressources_manager.get_icon_path(item_type)
@@ -133,14 +129,12 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
         self.model.ffd_widget = generate_from_ffd_ui.GenerateItemsFromFfdUi(
             model=self.model)
 
-        self.generation_callbacks = {
-            'Component Loops': self.model.component_loops_widget,
-            'NURBs Curve': self.model.nurbs_curve_widget,
-            'Ffd': self.model.ffd_widget
-        }
-        for i, mode in enumerate(GENERATION_MODES):
-            widget = self.generation_callbacks.get(mode)
-            icon_path = ressources_manager.get_icon_path(GENERATION_ICONES[i])
+        self.generation_callbacks = (
+            ('Component Loops', self.model.component_loops_widget, 'loops'),
+            ('NURBs Curve', self.model.nurbs_curve_widget, 'nurbsCurve'),
+            ('Ffd', self.model.ffd_widget, 'lattice'))
+        for mode, widget, icon in self.generation_callbacks:
+            icon_path = ressources_manager.get_icon_path(icon)
             pixmap = QtGui.QPixmap(icon_path)
             icon = QtGui.QIcon(pixmap)
             generate_from_combo_box.addItem(icon, mode)
@@ -254,11 +248,11 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
         self._base_name_line.setText(self.model.base_name)
 
     def _update_suffix_from_type(self):
-        self.model.suffix = TYPE_SUFFIXES.get(self.model.item_type, '')
+        self.model.suffix = lib.TYPE_SUFFIXES.get(self.model.item_type, '')
         self._suffix_line.setText(self.model.suffix)
 
     def _update_item_type_combo_box(self):
-        type_index = ITEM_TYPES.index(self.model.item_type)
+        type_index = CUSTOM_ITEM_TYPES.index(self.model.item_type)
         self.item_type_combo_box.setCurrentIndex(type_index)
 
     def _item_type_changed(self, item_type):

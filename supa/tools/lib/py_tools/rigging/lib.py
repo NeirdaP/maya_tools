@@ -32,3 +32,9 @@ RIG_MODES = [
     'orientConstraint',
     'point and orient'
 ]
+
+TYPE_SUFFIXES = {
+    'locator': 'loc',
+    'joint': 'skin',
+    'transform': 'null',
+    'rivet': 'rivet'}
