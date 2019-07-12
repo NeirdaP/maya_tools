@@ -13,11 +13,10 @@ LOGGER.setLevel(logging.INFO)
 SPACE = ' ' * 4
 
 
-class JointsUi(QtWidgets.QGroupBox):
+class JointsUi(QtWidgets.QWidget):
     def __init__(self, model=None, parent=None):
 
-        super(JointsUi, self).__init__(
-            title='Selected Joints Display', parent=parent)
+        super(JointsUi, self).__init__(parent=parent)
 
         self.model = model
 
@@ -27,7 +26,8 @@ class JointsUi(QtWidgets.QGroupBox):
         # Draw Style ----------------------------------------------------------
         draw_style_layout = QtWidgets.QHBoxLayout()
 
-        draw_style_label = QtWidgets.QLabel('Draw Style')
+        draw_style_label = QtWidgets.QLabel('Set Draw Style')
+        draw_style_label.setToolTip("Set selected bones' draw style")
 
         draw_style_combo_box = QtWidgets.QComboBox()
         draw_style_combo_box.addItems(('Bone', 'Multi-child as Box', 'None'))
