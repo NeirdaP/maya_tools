@@ -28,6 +28,7 @@ global proc int amCleanObjectOptions(string $object, int $objExport, int $backup
 		string $fileName = $object;
 
 		select -r $object;
+		loadPlugin "objExport.mll";
 		string $exportedFile = `file -force -options "groups=0;ptgroups=0;materials=0;smoothing=0;normals=0" -typ "OBJexport" -pr -exportSelected ($tmpPath+$fileName+".obj")`;			// export file
 		if($debug) print(amIndent(3)+"$exportedFile: "+$exportedFile+"\n");
 
@@ -48,11 +49,13 @@ global proc int amCleanObjectOptions(string $object, int $objExport, int $backup
 		if(`objExists $cleanObject` == 0 ) error("$cleanObject ("+$cleanObject+") doesn't exist");
 
 		if(`objExists $parent` == 0) warning("No $parent found ("+$parent+")");
-		string $parentResults[] = `parent $cleanObject $parent`;			// parenting $newCleanObject to original object's parent
-		if($debug) amPrint(4, "$parentResults", $parentResults);
+		else{
+			string $parentResults[] = `parent $cleanObject $parent`;			// parenting $newCleanObject to original object's parent
+			if($debug) amPrint(4, "$parentResults", $parentResults);
 
-		if(`size $parentResults`==1) 	$cleanObject = $parentResults[0];
-		else 							error("More than one object has been parented");
+			if(`size $parentResults`==1) 	$cleanObject = $parentResults[0];
+			else 							error("More than one object has been parented");
+		}
 	}
 	else $cleanObject = $object;
 

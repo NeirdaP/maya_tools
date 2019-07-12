@@ -18,8 +18,6 @@ def create_joint_chain_from_curve(n, curve, up_object='', joints_parent=''):
     '''
     Creates an ik joint chain from selected curve with n joints
     '''
-    logger = logging.getLogger('create_joint_chain_from_curve')
-    logger.setLevel(logging.DEBUG)
 
     if n < 1:
         LOGGER.error("Please provide a positive amount")
@@ -28,15 +26,15 @@ def create_joint_chain_from_curve(n, curve, up_object='', joints_parent=''):
     maya.cmds.undoInfo(openChunk=True)
 
     # Print Curve Name
-    logger.debug('curve: {}'.format(curve))
+    logging.debug('curve: {}'.format(curve))
 
     # Get Base Name
     base_name = name.get_base_name(curve)
-    logger.debug('base_name: {}'.format(base_name))
+    logging.debug('base_name: {}'.format(base_name))
 
     # Get Curve Length
     curve_length = maya.cmds.arclen(curve)
-    logger.debug('curve_length: {}'.format(curve_length))
+    logging.debug('curve_length: {}'.format(curve_length))
 
     # Get Segment Length
     segment_length = curve_length / n
@@ -68,8 +66,6 @@ def create_smart_ik_system(
         joints=[], pattern=None, up_object=None, alt_up_object=None,
         add_straight_chain=True, switch_duplicate=True,
         base_name='default_name#'):
-    logger = logging.getLogger('create_smart_ik_system')
-    logger.setLevel(logging.DEBUG)
 
     smart_ik_joints = []
     if not joints and not pattern:
@@ -97,16 +93,16 @@ def create_smart_ik_system(
             empty=True, name='{}_skin_grp'.format(base_name))
         maya.cmds.parent(straight_jnt_grp, skin_grp, smart_ik_system_grp)
 
-    logger.debug('joints ({}):'.format(len(joints)))
+    logging.debug('joints ({}):'.format(len(joints)))
 
     for i, jnt in enumerate(joints):
-        logger.debug('{}- {}'.format(SPACE, jnt))
+        logging.debug('{}- {}'.format(SPACE, jnt))
         n = i + 1
         jnt_duplicate = maya.cmds.duplicate(
             jnt, po=True, n='{}_{}_smart_jnt'.format(base_name, n))[0]
 
         maya.cmds.parent(jnt_duplicate, smart_ik_grp)
-        logger.debug('{}duplicate: {}'.format(SPACE * 2, jnt_duplicate))
+        logging.debug('{}duplicate: {}'.format(SPACE * 2, jnt_duplicate))
 
         maya.cmds.pointConstraint(jnt, jnt_duplicate)
         if i:
@@ -125,7 +121,7 @@ def create_smart_ik_system(
             else:
                 maya.cmds.parent(straight_duplicate, straight_duplicates[-1])
 
-            logger.debug(
+            logging.debug(
                 '{}straight_duplicate: {}'
                 .format(SPACE * 2, straight_duplicate))
             straight_duplicates.append(straight_duplicate)
@@ -138,7 +134,7 @@ def create_smart_ik_system(
             else:
                 maya.cmds.parent(skin_duplicate, skin_duplicates[-1])
 
-            logger.debug(
+            logging.debug(
                 '{}skin_duplicate: {}'.format(SPACE * 2, skin_duplicate))
             skin_duplicates.append(skin_duplicate)
     maya.cmds.orientConstraint(smart_ik_joints[-2], smart_ik_joints[-1])
@@ -146,12 +142,12 @@ def create_smart_ik_system(
     if straight_duplicates:
         for i, jnt in enumerate(straight_duplicates):
             if i:
-                logger.debug(
+                logging.debug(
                     'Setting joint orient to 0, 0, 0 on {}...'.format(jnt))
                 maya.cmds.setAttr('{}.jo'.format(jnt), 0, 0, 0)
 
         if switch_duplicate:
-            logger.debug('switch_duplicate is {}...'.format(switch_duplicate))
+            logging.debug('switch_duplicate is {}...'.format(switch_duplicate))
             switch_attr = attributes.add_attr(
                 smart_ik_system_grp, 'double', 'straight', min_value=0,
                 max_value=1.0)
@@ -165,7 +161,7 @@ def create_smart_ik_system(
                 weight0_attr = '.'.join((parent_constraint, weights[0]))
                 weight1_attr = '.'.join((parent_constraint, weights[1]))
                 attributes.reverse_attributes(weight0_attr, weight1_attr)
-                logger.debug(
+                logging.debug(
                     'Connecting {} -> {}...'.format(switch_attr, weight0_attr))
                 maya.cmds.connectAttr(switch_attr, weight0_attr)
 
@@ -175,56 +171,62 @@ def create_smart_ik_system(
 def create_ik_chain_from_curve(n, curve, up_object='', smart=True):
     maya.cmds.undoInfo(openChunk=True)
 
-    logger = logging.getLogger('create_ik_chain_from_curve')
-    logger.setLevel(logging.DEBUG)
+    try:
 
-    curve_shapes = maya.cmds.listRelatives(curve, shapes=True)
-    shapes_amount = len(curve_shapes)
-    if shapes_amount > 1:
-        raise RuntimeError(
-            'Curve has too much shapes ({})'.format(shapes_amount))
-    curve_shape = curve_shapes[0]
+        curve_shapes = maya.cmds.listRelatives(curve, shapes=True)
+        shapes_amount = len(curve_shapes)
+        if shapes_amount > 1:
+            raise RuntimeError(
+                'Curve has too much shapes ({})'.format(shapes_amount))
+        curve_shape = curve_shapes[0]
 
-    base_name = name.get_base_name(curve)
-    logger.debug('base_name: {}'.format(base_name))
+        base_name = name.get_base_name(curve)
+        logging.debug('base_name: {}'.format(base_name))
 
-    # Create Group
-    ik_system_grp = maya.cmds.group(
-        empty=True, name='{}_ik_system_grp'.format(base_name))
+        # Create Group
+        ik_system_grp = maya.cmds.group(
+            empty=True, name='{}_ik_system_grp'.format(base_name))
 
-    # Create Group
-    base_ik_system_grp = maya.cmds.group(
-        empty=True, name='{}_base_ik_system_grp'.format(base_name))
-    maya.cmds.parent(base_ik_system_grp, ik_system_grp)
+        # Create Group
+        base_ik_system_grp = maya.cmds.group(
+            empty=True, name='{}_base_ik_system_grp'.format(base_name))
+        maya.cmds.parent(base_ik_system_grp, ik_system_grp)
 
-    # if curve is periodic
-    if maya.cmds.getAttr('{}.form'.format(curve_shape)) and not up_object:
-        cvs = maya.cmds.ls('{}.cv[*]'.format(curve), sn=True, fl=True)
-        up_object = create_placed_item.create_placed_item(
-            cvs, name='{}_up_loc'.format(base_name))
-    maya.cmds.parent(up_object, ik_system_grp)
+        # if curve is periodic
+        if maya.cmds.getAttr('{}.form'.format(curve_shape)) and not up_object:
+            cvs = maya.cmds.ls('{}.cv[*]'.format(curve), sn=True, fl=True)
+            up_object = create_placed_item.create_placed_item(
+                cvs, name='{}_up_loc'.format(base_name))
+        logging.info(
+            "Parenting up_object '{}' to ik_system_grp '{}'...".format(
+                up_object, ik_system_grp))
+        up_object = maya.cmds.parent(up_object, ik_system_grp)[0]
 
-    ik_jnts = create_joint_chain_from_curve(
-        n=n, curve=curve, up_object=up_object,
-        joints_parent=base_ik_system_grp)
-    logger.debug('ik_jnts: {}'.format(ik_jnts))
+        ik_jnts = create_joint_chain_from_curve(
+            n=n, curve=curve, up_object=up_object,
+            joints_parent=base_ik_system_grp)
+        logging.debug('ik_jnts: {}'.format(ik_jnts))
 
-    ik_handle = maya.cmds.ikHandle(
-        sj=ik_jnts[0], ee=ik_jnts[-1], sol='ikSplineSolver', createCurve=False,
-        curve=curve, name='{}_ikHandle'.format(base_name))[0]
-    maya.cmds.parent(ik_handle, ik_system_grp)
+        ik_handle = maya.cmds.ikHandle(
+            sj=ik_jnts[0], ee=ik_jnts[-1], sol='ikSplineSolver', createCurve=False,
+            curve=curve, name='{}_ikHandle'.format(base_name))[0]
+        logging.info(
+            "Parenting ik_handle '{}' to ik_system_grp '{}'...".format(
+                ik_handle, ik_system_grp))
+        maya.cmds.parent(ik_handle, ik_system_grp)
 
-    maya.cmds.makeIdentity(ik_jnts, apply=True)
+        maya.cmds.makeIdentity(ik_jnts, apply=True)
 
-    if smart:
-        # Add smart joints
-        smart_ik_system_grp = create_smart_ik_system(
-            joints=ik_jnts, up_object=up_object, base_name=base_name)
-        maya.cmds.parent(smart_ik_system_grp, ik_system_grp)
-        maya.cmds.setAttr('{}.v'.format(base_ik_system_grp), 0)
+        if smart:
+            # Add smart joints
+            smart_ik_system_grp = create_smart_ik_system(
+                joints=ik_jnts, up_object=up_object, base_name=base_name)
+            maya.cmds.parent(smart_ik_system_grp, ik_system_grp)
+            maya.cmds.setAttr('{}.v'.format(base_ik_system_grp), 0)
 
-    print 'Done'
-    maya.cmds.undoInfo(closeChunk=True)
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
+    logging.info('Done')
 
 
 def connect_scales(pattern):

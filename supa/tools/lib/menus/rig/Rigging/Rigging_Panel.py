@@ -5,7 +5,7 @@ try:
     reload(model)
     reload(controller)
 
-    force_init_model = True
+    force_init_model = False
     if force_init_model or 'MODEL' not in locals():
         MODEL = model.Model()
     controller = controller.Controller(MODEL)

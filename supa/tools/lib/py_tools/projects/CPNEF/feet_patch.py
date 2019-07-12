@@ -1,16 +1,78 @@
+import logging
 import maya.cmds
 from supa.tools.lib.py_tools.rigging import snap_items
+from supa.tools.lib.py_tools.rigging import create_placed_item
 reload(snap_items)
+reload(create_placed_item)
+
+SPACE = ' ' * 4
 
 
-def patch_foot():
+def patch_foot(unparent_items=[], const_relatives=[], norm_relatives=[]):
 
-    settings = (
-        ('to_snap_with_constraint', True),
-        ('to_snap_normally', False)
-    )
-    for grp, state in settings:
-        relatives = maya.cmds.listRelatives(
-            grp, c=True, type='transform')
-        maya.cmds.select(relatives, replace=True)
-        snap_items.snap_by_name_pattern(constraint=state)
+    stored_parents = []
+    if unparent_items:
+        for item in unparent_items:
+            logging.info('getting item {} relatives...'.format(item))
+            stored_parent = maya.cmds.listRelatives(item, p=True)[0]
+            maya.cmds.parent(item, world=True)
+            stored_parents.append(stored_parent)
+    maya.cmds.select(const_relatives, replace=True)
+    snap_items.snap_by_name_pattern(constraint=True, force_unlock=True)
+
+    logging.info('norm_relatives: {}'.format(norm_relatives))
+    maya.cmds.select(norm_relatives, replace=True)
+    snap_items.snap_by_name_pattern(constraint=False, force_unlock=True)
+
+    if stored_parents:
+        for unparented, stored_parent in zip(
+                unparent_items, stored_parents):
+            logging.info(
+                'Reparenting {} to {}...'.format(unparented, stored_parent))
+            maya.cmds.parent(unparented, stored_parent)
+
+
+def run(side='L', patch=False):
+    unparent_items = [
+        '{}_rf_02_ctrl_child'.format(side),
+        '{}_rf_03_ctrl_child'.format(side)]
+
+    norm_relatives = [
+        '{}_ankle_jnt_new_loc'.format(side),
+        '{}_foot_fk_new_loc'.format(side),
+        '{}_foot_fk_end_new_loc'.format(side),
+        '{}_foot_02_ikHandle_grp_new_loc'.format(side),
+        '{}_foot_03_ikHandle_grp_new_loc'.format(side),
+        '{}_foot_ik_new_loc'.format(side),
+        '{}_foot_ik_end_new_loc'.format(side),
+        '{}_ankle_loc_new_loc'.format(side),
+        '{}_footPinky_01_oGrp_new_loc'.format(side),
+        '{}_footPinky_02_oGrp_new_loc'.format(side),
+        '{}_foot_ring_01_oGrp_new_loc'.format(side),
+        '{}_foot_ring_02_oGrp_new_loc'.format(side),
+        '{}_footMiddle_01_oGrp_new_loc'.format(side),
+        '{}_footMiddle_02_oGrp_new_loc'.format(side),
+        '{}_footIndex_01_oGrp_new_loc'.format(side),
+        '{}_footIndex_02_oGrp_new_loc'.format(side)]
+
+    const_relatives = [
+        '{}_rf_rotR_loc_new_loc'.format(side),
+        '{}_rf_rotL_loc_new_loc'.format(side),
+        '{}_rf_02_grp_new_loc'.format(side),
+        '{}_rf_03_grp_new_loc'.format(side)]
+
+    for item_list in [unparent_items, norm_relatives, const_relatives]:
+        for item in item_list:
+            if not maya.cmds.objExists(item):
+                logging.info('item {} does not exist'.format(item))
+                for step in ['new', 'old']:
+                    matching_item = snap_items.get_matching_item_to_snap(item)
+                    maya.cmds.select(matching_item, replace=True)
+                    create_placed_item.create_placed_clones(
+                        suffix='_{}_loc'.format(step), constraint=True)
+
+    if patch:
+        patch_foot(
+            unparent_items=unparent_items,
+            const_relatives=const_relatives,
+            norm_relatives=norm_relatives)

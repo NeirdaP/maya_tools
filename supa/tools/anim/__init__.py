@@ -1,3 +1,4 @@
+import anim_menu
 import validation
 import fui
 import right_click
@@ -6,7 +7,6 @@ import stickerface_picker
 import sn_world_space
 import dkAnim
 import orient_switch
-import anim_menu
 import tween_anim
 import zoom_pan_cam
 import studio_library

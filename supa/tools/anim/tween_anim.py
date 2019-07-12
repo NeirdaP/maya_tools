@@ -3,7 +3,7 @@ from supa.tools import RunPythonTool, get_toolbox_for
 
 class TweenMachine(RunPythonTool):
     """
-    <h3>Gamma Attribute</h3>
+    <h3>tweenMachine</h3>
     <h5>DESCRIPTION</h5>
 <h6>The easiest way to create breakdown poses in Maya</h6>
     <p>
@@ -11,15 +11,14 @@ class TweenMachine(RunPythonTool):
 You want to make a breakdown pose on frame 7, but you want it to favor the first pose by 70%. The following comparison
 shows how this would be accomplished both with and without tweenMachine.
     </p>
-    <h5>AUTHORS</h5>
     <p>
-     Justin S Barrett - http://www.justinsbarrett.com
-     </p>
-     <p>
-     Alex Widener - https://github.com/alexwidener
-     </p>
-    <h5>VERSION</h5>
-    <p>3.0.0</p>
+    <h5>AUTHORS</h5>
+    Justin S Barrett - http://www.justinsbarrett.com<br>
+    Alex Widener - https://github.com/alexwidener
+    </p>
+    <p><h5>VERSION</h5>3.0.0</p>
+    <p></p>
+    <br>
     """
 
     def get_python_file(self):
@@ -30,7 +29,7 @@ shows how this would be accomplished both with and without tweenMachine.
         return "Tween Mach."
 
     def color(self):
-        return 78, 158, 200
+        return 230, 220, 180
 
     def icon(self):
         return "tweenMachine"

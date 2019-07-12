@@ -3,7 +3,9 @@ from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
 class AMMenu(AMTool):
-
+    '''
+        <h3>AM_Menu</h3><br>
+    '''
     def __init__(self, toolbox):
         super(AMMenu, self).__init__(toolbox)
 

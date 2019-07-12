@@ -10,8 +10,8 @@ class ExtendableModel(object):
         logger = logging.getLogger('ExtendableModel.__init__')
         logger.setLevel(logging.INFO)
 
-        logger.info('New model initialized:')
-        logger.info('{} {}'.format(SPACE, self))
+        logger.debug('New model initialized:')
+        logger.debug('{} {}'.format(SPACE, self))
 
     def extend_model(self, new_model):
         logger = logging.getLogger('ExtendableModel.extend_model')
@@ -35,12 +35,12 @@ class ExtendableModel(object):
             plural = False
             if amount > 1:
                 plural = True
-            logger.info(
+            logger.debug(
                 'Successfully added {} new_parameter{} from model {}'.format(
                     amount, 's' * plural, new_model))
             for p in new_parameters:
-                logger.info('{}- {}: {}'.format(SPACE, p, self.__dict__[p]))
+                logger.debug('{}- {}: {}'.format(SPACE, p, self.__dict__[p]))
         else:
-            logger.info(
+            logger.debug(
                 'No new parameter to add from model {}.'.format(new_model))
         return True

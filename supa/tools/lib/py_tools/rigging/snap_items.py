@@ -13,23 +13,21 @@ SPACE = ' ' * 4
 
 
 def snap_items(items_to_snap=[], target_items=[]):
-    logger = logging.getLogger('snap_items')
-    logger.setLevel(logging.DEBUG)
 
     maya.cmds.undoInfo(openChunk=True)
 
     try:
         if not target_items or not items_to_snap:
-            logger.error('Check inputs')
+            logging.error('Check inputs')
             return False
 
-        logger.debug('items_to_snap:')
+        logging.debug('items_to_snap:')
         for item in items_to_snap:
-            logger.debug('{}- {}'.format(SPACE, item))
+            logging.debug('{}- {}'.format(SPACE, item))
 
-        logger.debug('target_items:')
+        logging.debug('target_items:')
         for item in target_items:
-            logger.debug('{}- {}'.format(SPACE, item))
+            logging.debug('{}- {}'.format(SPACE, item))
 
         # Get target settings
         settings = {'ws': True}
@@ -43,26 +41,26 @@ def snap_items(items_to_snap=[], target_items=[]):
             targets = list(target_items)
         else:
             atomic_components = shapes.get_atomic_components(target_items)
-            logger.debug(
+            logging.debug(
                 '{}atomic_components ({}):'.format(
                     SPACE, len(atomic_components)))
             for component in atomic_components:
-                logger.debug('{}- {}'.format(SPACE, component))
+                logging.debug('{}- {}'.format(SPACE, component))
 
             settings['translation'] = xforms.get_pivots_center(
                 atomic_components)
             targets = list(atomic_components)
 
-        logger.debug('settings:')
+        logging.debug('settings:')
         pprint.pprint(settings)
 
-        logger.debug('targets:')
+        logging.debug('targets:')
         for target in targets:
-            logger.debug('{}- {}'.format(SPACE, target))
+            logging.debug('{}- {}'.format(SPACE, target))
 
         # Snap items
         for item in items_to_snap:
-            logger.debug(
+            logging.debug(
                 '{}Snapping item {} at the center of {} targets...'.format(
                     SPACE, item, len(targets)))
             maya.cmds.xform(item, **settings)
@@ -74,12 +72,12 @@ def snap_items(items_to_snap=[], target_items=[]):
 
 def get_name_without_suffix(name, suffix):
     index = name.find(suffix)
-    logger.info('index: {}'.format(index))
+    logging.info('index: {}'.format(index))
     if index > -1:
-        logger.info(name[:index])
+        logging.info(name[:index])
         return name[:index]
     else:
-        logger.warning(
+        logging.warning(
             "Unable to find suffix '{}' in string '{}'".format(suffix, name))
         return name
 
@@ -90,14 +88,14 @@ def constraint_snap(item_to_snap, target_item):
 
 
 def get_matching_target_item(item, target_suffix='_new_loc'):
-    logger.info('{}Looking for a target_item...'.format(SPACE * 2))
+    logging.info('{}Looking for a target_item...'.format(SPACE * 2))
     target_item = item + target_suffix
-    logger.info('{}target_item: {}'.format(SPACE * 3, target_item))
+    logging.info('{}target_item: {}'.format(SPACE * 3, target_item))
     return target_item
 
 
 def get_matching_item_to_snap(item, target_suffix='_new_loc'):
-    logger.info(
+    logging.info(
         '{}Looking for an item_to_snap...'.format(SPACE * 2))
     item_to_snap = get_name_without_suffix(item, target_suffix)
     return item_to_snap
@@ -106,11 +104,15 @@ def get_matching_item_to_snap(item, target_suffix='_new_loc'):
 def snap_by_name_pattern(
         target_suffix='_new_loc',
         selected_targets=True,
-        constraint=False):
+        constraint=False,
+        force_unlock=False):
     selected_items = maya.cmds.ls(sl=True)
-    logger.info('{} selected_items...'.format(len(selected_items)))
+    logging.info('{} selected_items...'.format(len(selected_items)))
+
+    snapped_couples = []
+    attrs_to_relock = []
     for item in selected_items:
-        logger.info('{}- {}'.format(SPACE, item))
+        logging.info('{}- {}'.format(SPACE, item))
         if selected_targets:
             target_item = str(item)
             item_to_snap = get_matching_item_to_snap(
@@ -119,15 +121,51 @@ def snap_by_name_pattern(
             item_to_snap = str(item)
             target_item = get_matching_target_item(
                 item_to_snap, target_suffix=target_suffix)
-        logger.info('{}item_to_snap: {}'.format(SPACE * 2, item_to_snap))
-        logger.info('{}target_item: {}'.format(SPACE * 2, target_item))
+        logging.info('{}item_to_snap: {}'.format(SPACE * 2, item_to_snap))
+        logging.info('{}target_item: {}'.format(SPACE * 2, target_item))
 
         if not maya.cmds.objExists(item_to_snap):
-            logger.warning("item_to_snap '{}'' does not exist.")
+            logging.warning("item_to_snap '{}'' does not exist.")
         if not maya.cmds.objExists(target_item):
-            logger.warning("target_item '{}'' does not exist.")
+            logging.warning("target_item '{}'' does not exist.")
 
-        if constraint:
-            constraint_snap(item_to_snap, target_item)
+        locked = False
+        for attr in lib.XFORM_ATTRIBUTES:
+            attribute = '.'.join([item_to_snap, attr])
+            if maya.cmds.getAttr(attribute, lock=True):
+                logging.info('attribute {} is locked'.format(attribute))
+                if not force_unlock:
+                    locked = True
+                else:
+                    maya.cmds.setAttr(attribute, lock=False)
+                    attrs_to_relock.append(attribute)
+
+        if locked:
+            logging.warning(
+                'Item {} has locked xform attributes and will be skipped. '
+                'Use flag force_unlock if you want to snap locked items.')
+            continue
         else:
-            snap_items(items_to_snap=[item_to_snap], target_items=[target_item])
+            if constraint:
+                constraint_snap(item_to_snap, target_item)
+            else:
+                snap_items(
+                    items_to_snap=[item_to_snap], target_items=[target_item])
+            snapped_couples.append([item_to_snap, target_item])
+
+    for item_to_snap, target_item in snapped_couples:
+        m1 = maya.cmds.xform(item_to_snap, q=True, ws=True, matrix=True)
+        m2 = maya.cmds.xform(target_item, q=True, ws=True, matrix=True)
+        logging.info('')
+        logging.info('-' * 80)
+        logging.info('item_to_snap: {}'.format(m1))
+        logging.info('target_item : {}'.format(m2))
+        logging.info('-' * 80)
+        for i, (a, b) in enumerate(zip(m1, m2)):
+            tolerance = 0.0001
+            if not -tolerance < a - b < tolerance:
+                logging.info('Snap failed on couple: {1}.{0} - {2}.{0}'.format(
+                    i, item_to_snap, target_item))
+
+    for attr in attrs_to_relock:
+        maya.cmds.setAttr(attr, lock=True)

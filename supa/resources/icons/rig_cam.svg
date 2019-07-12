@@ -28,19 +28,19 @@
      borderopacity="1.0"
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
-     inkscape:zoom="5.6"
-     inkscape:cx="82.246704"
-     inkscape:cy="50.092885"
+     inkscape:zoom="1.979899"
+     inkscape:cx="93.596251"
+     inkscape:cy="24.030164"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      showgrid="true"
      inkscape:pagecheckerboard="true"
      units="px"
      inkscape:snap-page="false"
-     inkscape:window-width="1920"
-     inkscape:window-height="1017"
-     inkscape:window-x="-8"
-     inkscape:window-y="-8"
+     inkscape:window-width="1680"
+     inkscape:window-height="987"
+     inkscape:window-x="1912"
+     inkscape:window-y="12"
      inkscape:window-maximized="1"
      inkscape:snap-grids="false">
     <inkscape:grid
@@ -66,7 +66,7 @@
      id="layer1"
      transform="translate(0,-263.13334)">
     <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke:#00fe00;stroke-width:1.08834279;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       style="opacity:1;fill:none;fill-opacity:1;stroke:#ffff00;stroke-width:1.08834279;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
        id="rect817"
        width="32.778324"
        height="32.778324"
@@ -86,7 +86,7 @@
        inkscape:connector-curvature="0"
        sodipodi:nodetypes="cccccccccccccccccccccccccc" />
     <rect
-       style="opacity:1;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.7572242;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       style="opacity:1;fill:#969696;fill-opacity:1;stroke:none;stroke-width:0.7572242;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
        id="rect820"
        width="15.343038"
        height="12.120283"
@@ -94,7 +94,7 @@
        y="277.95776"
        ry="2.2710071" />
     <circle
-       style="opacity:1;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.84160835;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       style="opacity:1;fill:#969696;fill-opacity:1;stroke:none;stroke-width:0.84160835;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
        id="path822"
        cx="15.28673"
        cy="274.95163"
@@ -104,12 +104,23 @@
        cy="279.78793"
        cx="7.4664726"
        id="circle824"
-       style="opacity:1;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.76153111;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke" />
+       style="opacity:1;fill:#969696;fill-opacity:1;stroke:none;stroke-width:0.76153111;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke" />
     <path
        id="path836"
-       style="opacity:1;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.85350847;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       style="opacity:1;fill:#969696;fill-opacity:1;stroke:none;stroke-width:0.85350847;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
        d="m 22.558914,286.73964 7.868169,2.74125 v -10.92602 l -7.868169,2.74125 z"
        inkscape:connector-curvature="0"
        sodipodi:nodetypes="ccccc" />
+    <path
+       style="fill:#969696;fill-opacity:1;stroke-width:0.32205054"
+       d="m 54.340146,262.96143 v 0.0207 c -8.392664,0.13119 -15.136605,7.66006 -15.146879,16.91005 0.0053,9.25391 6.750662,16.78913 15.146879,16.92041 v 0.0155 h 9.314676 v -1.99213 h -0.0016 v -5.97638 h 0.0016 v -1.99161 h -7.208345 c -0.636672,0.0411 -1.122242,0 -1.742529,0 v -0.0625 c -3.454782,-0.53906 -5.994009,-3.47302 -5.981547,-6.9112 -0.0139,-3.43927 2.525673,-6.37457 5.981547,-6.91379 v -0.0584 c 0.597946,-0.004 1.161605,-0.0456 1.711523,0 h 7.239351 v -1.99212 h -0.0016 v -5.97638 h 0.0016 v -1.99213 z"
+       id="path2492"
+       inkscape:connector-curvature="0" />
+    <path
+       style="fill:#ffff00;fill-opacity:1;stroke-width:0.31849357"
+       d="m 62.476599,262.96143 v 9.96063 h 10.583333 v -9.96011 z m 0,23.90655 v 9.96011 h 10.583333 v -9.96011 z"
+       id="path1365"
+       inkscape:connector-curvature="0"
+       sodipodi:nodetypes="cccccccccc" />
   </g>
 </svg>

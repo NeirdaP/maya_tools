@@ -1,20 +1,30 @@
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import lib, rig_tools
+from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
 
 reload(ressources_manager)
 reload(selection)
 reload(display)
 reload(lib)
 reload(rig_tools)
+reload(sw)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
 
+class RigSelectedUiModel(object):
+    def __init__(self):
+        super(RigSelectedUiModel, self).__init__()
+        self.rig_mode = lib.RIG_MODES[0]
+        self.auto_color =  True
+
+
 class RigSelectedUi(QtWidgets.QWidget):
+    '''Rig Selected Items'''
     def __init__(
             self, model=None, controller=None, parent=None):
 
@@ -25,7 +35,9 @@ class RigSelectedUi(QtWidgets.QWidget):
         layout = QtWidgets.QVBoxLayout()
 
         rig_mode_layout = QtWidgets.QHBoxLayout()
+        rig_mode_sub_layout = QtWidgets.QVBoxLayout()
         rig_mode_label = QtWidgets.QLabel('Rig Mode')
+        rig_mode_label.setAlignment(QtCore.Qt.AlignCenter)
 
         self.rig_mode_combo_box = QtWidgets.QComboBox()
         self.rig_mode_combo_box.addItems(lib.RIG_MODES)
@@ -35,35 +47,34 @@ class RigSelectedUi(QtWidgets.QWidget):
         self.rig_mode_combo_box.currentIndexChanged.connect(
             self._rig_mode_combo_box_index_changed)
 
-        rig_mode_layout.addWidget(rig_mode_label)
-        rig_mode_layout.addWidget(self.rig_mode_combo_box)
+        rig_mode_sub_layout.addWidget(rig_mode_label)
+        rig_mode_sub_layout.addWidget(self.rig_mode_combo_box)
+
+        rig_mode_layout.addStretch()
+        rig_mode_layout.addLayout(rig_mode_sub_layout)
         rig_mode_layout.addStretch()
 
         layout.addLayout(rig_mode_layout)
 
-        self.rig_selected_transforms_button = QtWidgets.QPushButton(
-            'Rig Selected Transforms')
-        self.rig_selected_transforms_button.clicked.connect(
-            self._rig_selected_transforms_button_clicked)
+        self.rig_selected_transforms_button = sw.SmartButton(
+            self._rig_selected_transforms, sw.SmartIcon('rig'))
+        # self.rig_selected_transforms_button = QtWidgets.QPushButton(
+        #     'Rig Selected Transforms')
+        # self.rig_selected_transforms_button.clicked.connect(
+        #     self._rig_selected_transforms)
 
         layout.addWidget(self.rig_selected_transforms_button)
+        layout.addStretch()
 
         self.setLayout(layout)
 
     def _rig_mode_combo_box_index_changed(self, index):
-        logger = logging.getLogger(
-            '_rig_mode_combo_box_index_changed')
-        logger.setLevel(logging.DEBUG)
         self.model.rig_mode = lib.RIG_MODES[index]
-        logger.debug('self.model.rig_mode: {}'.format(self.model.rig_mode))
+        logging.debug('self.model.rig_mode: {}'.format(self.model.rig_mode))
 
     def _update_rig_selected_transforms_button_label(self, message=None):
-        logger = logging.getLogger(
-            '_update_rig_selected_transforms_button_label')
-        logger.setLevel(logging.DEBUG)
-
         if message:
-            logger.info(message)
+            logging.info(message)
         icon_path = ressources_manager.get_icon_path(self.model.selected_shape)
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
@@ -76,18 +87,21 @@ class RigSelectedUi(QtWidgets.QWidget):
                     self.model.selected_shape, plural))
             button.setIcon(icon)
 
-    def _rig_selected_transforms_button_clicked(self):
-        logger = logging.getLogger('_rig_selected_transforms_button_clicked')
-        logger.setLevel(logging.DEBUG)
-        logger.debug('Adding controllers...')
+    def _rig_selected_transforms(self):
+        '''Rig Select transforms'''
+
         selected_transforms = selection.get_selected_transforms()
         if not selected_transforms:
             LOGGER.error('Please select transforms first.')
             return False
 
+        logging.debug(
+            'Rigging {} Selected transforms...'.format(
+                len(selected_transforms)))
+
         controllers = rig_tools.rig_items(
             selected_transforms,
-            shape_type=self.model.selected_shape,
+            shape_preset=self.model.shape_preset,
             add_nulls=True,
             base_name=self.model.base_name,
             direction=self.model.shape_direction,
@@ -100,13 +114,10 @@ class RigSelectedUi(QtWidgets.QWidget):
             return True
 
     def set_a_shape_manager_ui(self):
-        logger = logging.getLogger('set_a_shape_manager_ui')
-        logger.setLevel(logging.INFO)
-
         if self.model.item_type_ui:
-            logger.debug(
+            logging.debug(
                 'self.model.item_type_ui: {}'.format(self.model.item_type_ui))
-            logger.debug(
+            logging.debug(
                 'Asking controller {} to register'.format(self.controller))
 
             self.controller.register(

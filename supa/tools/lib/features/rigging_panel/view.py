@@ -1,21 +1,22 @@
 import logging
+import maya.utils
 from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.py_tools.qt.templates import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt.tools import utils
-from supa.tools.lib.py_tools.qt.templates import type_combo_box, axis_combo_box
+from supa.tools.lib.py_tools.qt.templates import combo_boxes
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
-from supa.tools.lib.py_tools.ui.blocs import update_shape_ui
+from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
+from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
 from supa.tools.lib.py_tools.ui import skinning_widget
 
 reload(dockable_ui)
 reload(sw)
 reload(ressources_manager)
 reload(utils)
-reload(type_combo_box)
-reload(axis_combo_box)
+reload(combo_boxes)
 reload(create_from_loops_ui)
 reload(rivets_ui)
 reload(rig_wheel_ui)
@@ -24,10 +25,11 @@ reload(snap_items_ui)
 reload(create_nulls_ui)
 reload(skinning_widget)
 reload(update_shape_ui)
+reload(rig_selected_ui)
+reload(curve_tools_ui)
+reload(attribute_tools_ui)
 
 SPACE = ' ' * 4
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.DEBUG)
 
 
 class View(dockable_ui.DockableUi):
@@ -35,23 +37,18 @@ class View(dockable_ui.DockableUi):
 
     @staticmethod
     def get_new_icon(icon_name):
-        logger = logging.getLogger('get_new_icon')
-        logger.setLevel(logging.INFO)
-        logger.debug('looking for icon {}...'.format(icon_name))
+        logging.debug('looking for icon {}...'.format(icon_name))
         icon_path = ressources_manager.get_icon_path(icon_name)
-        logger.debug('{}icon_path: {}'.format(SPACE, icon_path))
+        logging.debug('{}icon_path: {}'.format(SPACE, icon_path))
         if not icon_path:
             return None
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
-        logger.debug('{}returning: {}'.format(SPACE * 2, icon))
+        logging.debug('{}returning: {}'.format(SPACE * 2, icon))
         return icon
 
     def __init__(self, controller, model, parent=None):
         super(View, self).__init__(parent=parent)
-
-        logger = logging.getLogger('__init__')
-        logger.setLevel(logging.DEBUG)
 
         self.controller = controller
 
@@ -65,6 +62,7 @@ class View(dockable_ui.DockableUi):
             snap_items_ui.SnapItemsUiModel(),
             skinning_widget.SkinningWidgetModel(),
             update_shape_ui.UpdateShapeUiModel(),
+            rig_selected_ui.RigSelectedUiModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
@@ -86,27 +84,27 @@ class View(dockable_ui.DockableUi):
         combo_boxes_layout = QtWidgets.QHBoxLayout()
         self.hideable_widgets = []
         hideable_class = (
-            type_combo_box.ShapePresetComboBox,
-            axis_combo_box.ShapeDirectionComboBox,)
+            combo_boxes.ShapePresetComboBox,
+            combo_boxes.ShapeDirectionComboBox,)
         settings = (
             (
-                type_combo_box.TransformTypeComboBox,
+                combo_boxes.TransformTypeComboBox,
                 self.transform_type_activated
             ),
             (
-                type_combo_box.ShapeTypeComboBox,
+                combo_boxes.ShapeTypeComboBox,
                 self.shape_type_activated
             ),
             (
-                type_combo_box.ShapePresetComboBox,
+                combo_boxes.ShapePresetComboBox,
                 self.shape_preset_activated
             ),
             (
-                axis_combo_box.ShapeDirectionComboBox,
+                combo_boxes.ShapeDirectionComboBox,
                 self.shape_direction_activated
             ),
         )
-        combo_boxes = []
+        combo_box_widgets = []
         for combo_box_class, callback in settings:
             v_layout = QtWidgets.QVBoxLayout()
 
@@ -127,11 +125,11 @@ class View(dockable_ui.DockableUi):
 
             combo_boxes_layout.addLayout(v_layout)
 
-            combo_boxes.append(combo_box)
-        self.transform_type_combo_box = combo_boxes[0]
-        self.shape_type_combo_box = combo_boxes[1]
-        self.shape_preset_combo_box = combo_boxes[2]
-        self.shape_direction_combo_box = combo_boxes[3]
+            combo_box_widgets.append(combo_box)
+        self.transform_type_combo_box = combo_box_widgets[0]
+        self.shape_type_combo_box = combo_box_widgets[1]
+        self.shape_preset_combo_box = combo_box_widgets[2]
+        self.shape_direction_combo_box = combo_box_widgets[3]
 
         combo_boxes_layout.addStretch()
         # ----------------------------------------------------------------------
@@ -158,16 +156,19 @@ class View(dockable_ui.DockableUi):
             (rig_wheel_ui.RigWheelUi, 'wheel'),
             (constraint_switch_ui.ConstraintSwitchUi, 'switch'),
             (snap_items_ui.SnapItemsUi, 'magnet'),
-            (update_shape_ui.UpdateShapeUi, 'shape_tools'),
+            (update_shape_ui.UpdateShapeUi, 'shapes'),
+            (rig_selected_ui.RigSelectedUi, 'rig'),
+            (curve_tools_ui.CurveToolsUi, 'curve'),
+            (attribute_tools_ui.AttributeToolsUi, 'attributes'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)
             label = utils.get_tool_tip(feature)
-            logger.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
+            logging.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
             icon = sw.SmartIcon(icon_name)
-            logger.debug('{}widget: {}'.format(SPACE * 3, widget))
-            logger.debug('{}icon: {}'.format(SPACE * 3, icon))
-            logger.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
+            logging.debug('{}widget: {}'.format(SPACE * 3, widget))
+            logging.debug('{}icon: {}'.format(SPACE * 3, icon))
+            logging.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
             create_tab.addTab(widget, icon, '')
             create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
 
@@ -196,33 +197,46 @@ class View(dockable_ui.DockableUi):
         ########################################################################
 
         self._initialize()
-        LOGGER.info('Rigging Panel Succesfully Loaded.')
+        logging.info('Rigging Panel Succesfully Loaded.')
 
     def _initialize(self):
-        logger = logging.getLogger('_initialize')
-        logger.setLevel(logging.INFO)
-        logger.debug(
-            'self.model.transform_type_index: {}'.format(
-                self.model.transform_type_index))
-        self.transform_type_combo_box.setCurrentIndex(
+        logging.debug('model stored combo_box indexes:')
+        logging.debug('{}self.model.transform_type_index: {}'.format(
+            SPACE, self.model.transform_type_index))
+        logging.debug('{}self.model.shape_type_index: {}'.format(
+            SPACE, self.model.shape_type_index))
+        logging.debug('{}self.model.shape_preset_index: {}'.format(
+            SPACE, self.model.shape_preset_index))
+        logging.debug('{}self.model.shape_direction_index: {}'.format(
+            SPACE, self.model.shape_direction_index))
+
+        self.model.transform_type = self.transform_type_combo_box.initialize(
             self.model.transform_type_index)
-        self.shape_type_combo_box.setCurrentIndex(
+        self.model.shape_type = self.shape_type_combo_box.initialize(
             self.model.shape_type_index)
-        self.shape_preset_combo_box.setCurrentIndex(
+        self.model.shape_preset = self.shape_preset_combo_box.initialize(
             self.model.shape_preset_index)
-        self.shape_direction_combo_box.setCurrentIndex(
+        self.model.shape_direction = self.shape_direction_combo_box.initialize(
             self.model.shape_direction_index)
         self._update_hideable_widgets()
+
+        logging.debug('Current config:')
+        logging.debug('{}self.model.transform_type: {}'.format(
+            SPACE, self.model.transform_type))
+        logging.debug('{}self.model.shape_type: {}'.format(
+            SPACE, self.model.shape_type))
+        logging.debug('{}self.model.shape_preset: {}'.format(
+            SPACE, self.model.shape_preset))
+        logging.debug('{}self.model.shape_direction: {}'.format(
+            SPACE, self.model.shape_direction))
 
     def _update_hideable_widgets(self):
         for widget in self.hideable_widgets:
             widget.setEnabled(self.shape_type_combo_box.get() == 'nurbsCurve')
 
     def transform_type_activated(self, index):
-        logger = logging.getLogger('transform_type_activated')
-        logger.setLevel(logging.DEBUG)
         self.model.transform_type_index = index
-        logger.debug(
+        logging.debug(
             'self.model.transform_type_index: {}'.format(
                 self.model.transform_type_index))
         self.model.transform_type = self.transform_type_combo_box.get()
@@ -242,23 +256,6 @@ class View(dockable_ui.DockableUi):
         self.model.shape_direction = self.shape_direction_combo_box.get()
         print(self.model.__dict__)
 
-    def feature_activated(self, index):
-        logger = logging.getLogger('feature_activated')
-        logger.setLevel(logging.INFO)
-
-        self.model.features_combo_box_index = index
-        logger.debug('self.model.features_combo_box_index: {}'.format(
-            self.model.features_combo_box_index))
-        for i, widget in enumerate(self.feature_widgets):
-            if i == index:
-                logger.debug('Adding widget: {}'.format(widget))
-                widget.setVisible(True)
-            else:
-                logger.debug('Removing widget: {}'.format(widget))
-                widget.setVisible(False)
-        logger.debug('Resizing to 10, 10...')
-        self.resize(10, 10)
-
     def create(self):
         '''
             Create items
@@ -268,15 +265,12 @@ class View(dockable_ui.DockableUi):
         shape_preset = self.shape_preset_combo_box.get()
         shape_direction = self.shape_direction_combo_box.get()
 
-        logger = logging.getLogger('create_items')
-        logger.setLevel(logging.DEBUG)
-
-        logger.debug('-' * 80)
-        logger.debug('transform_type: {}'.format(transform_type))
-        logger.debug('shape_type: {}'.format(shape_type))
-        logger.debug('shape_preset: {}'.format(shape_preset))
-        logger.debug('shape_direction: {}'.format(shape_direction))
-        logger.debug('-' * 80)
+        logging.debug('-' * 80)
+        logging.debug('transform_type: {}'.format(transform_type))
+        logging.debug('shape_type: {}'.format(shape_type))
+        logging.debug('shape_preset: {}'.format(shape_preset))
+        logging.debug('shape_direction: {}'.format(shape_direction))
+        logging.debug('-' * 80)
 
         self.controller.create_items(
             transform_type=transform_type,

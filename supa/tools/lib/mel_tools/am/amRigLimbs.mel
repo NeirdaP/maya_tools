@@ -63,9 +63,9 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 		string $limbNumber 			= $uniqueLimbNumbers[$i];
 		string $limbInheritedNumber = $uniqueInheritedLimbNumbers[$i];
 
-		if($debug) print (amIndent(2)+"$uniqueFullLimb      ("+$uniqueFullLimb+")\n");			// Print uniqueFullLimb 
-		if($debug) print (amIndent(2)+"$limbSide            ("+$limbSide+")\n");				// Print limbSide 
-		if($debug) print (amIndent(2)+"$limb            	("+$limb+")\n");					// Print limbType 
+		if($debug) print (amIndent(2)+"$uniqueFullLimb      ("+$uniqueFullLimb+")\n");			// Print uniqueFullLimb
+		if($debug) print (amIndent(2)+"$limbSide            ("+$limbSide+")\n");				// Print limbSide
+		if($debug) print (amIndent(2)+"$limb            	("+$limb+")\n");					// Print limbType
 		if($debug) print (amIndent(2)+"$limbNumber          ("+$limbNumber+")\n");				// Print limbNumber
 		if($debug) print (amIndent(2)+"$limbInheritedNumber ("+$limbInheritedNumber+")\n\n");	// Print limbInheritedNumber
 
@@ -91,7 +91,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 			if($debug) print (amIndent(3)+"Getting $limbJnts...\n");
 			string $limbJnts[] = amExtractSpecificLimbItems($limbSide, $limb, $limbInheritedNumber, $limbNumber, $jnts);	// Get limb joints
 			if($debug) amPrint (3, "$limbJnts", $limbJnts);																	// Print all limbJnts
-			
+
 			int $limbSize = `size $limbJnts`;
 			string $limbChild;
 			if( amCheckObjects($limbJnts) )
@@ -129,7 +129,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					print "\n////////////////////////////////// test clavicle? //////////////////////////////////";
 					string $clavicleJnts[] = amGetSubLimbItems( $limbSide, "clavicle", $armInheritedLimbNumber, $limbNumber, $jnts, "jnts" );
 					if($debug) amPrint(5, "$clavicleJnts", $clavicleJnts);
-					
+
 
 					string $uniqueClavicleLimbs[] = amGetSubLimbItems( $limbSide, "clavicle", $armInheritedLimbNumber, $limbNumber, $jnts, "uniqueLimb" );
 					$excludeLimbs[`size $excludeLimbs`] = $uniqueClavicleLimbs[0];
@@ -152,6 +152,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					if($debug) print (amIndent(5)+"Rigging ("+arrayAsList($clavicleJnts)+" "+arrayAsList($armJnts)+" "+arrayAsList($handJnts)+")\n");
 					amRigArm( $clavicleJnts, $armJnts, $handJnts, $shoulderAverageJnts, $footPivot, $minuscule);																	// rig arm and hand
 					$single = 0;
+					amConfirm("check 1");
 				}
 				else if($jntLimbType == "shoulderAverage")
 				{
@@ -213,9 +214,9 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					string $legInheritedLimbNumber;
 					if($limbNumber != "") 	$legInheritedLimbNumber = $limbNumber;
 					else 					$legInheritedLimbNumber = $limbInheritedNumber;
-					
+
 					string $footLimbName 		= "foot";
-					string $footLimbNumber = ""; 
+					string $footLimbNumber = "";
 					//string $uniqueFootLimb 		= ($limbSide+" "+$footLimbName+" "+$limbNumber);
 					if($debug) print (amIndent(2)+"Computing uniqueFootLimb from $limbSide, $footLimbName, $legInheritedLimbNumber, $footLimbNumber...\n");
 					string $uniqueFootLimb = amComputeName($limbSide, $footLimbName, $legInheritedLimbNumber, $footLimbNumber, "");
@@ -233,7 +234,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					}
 
 					string $toesLimbName = "toes";
-					string $toesLimbNumber = ""; 
+					string $toesLimbNumber = "";
 					//string $uniqueToesLimb 		= ($limbSide+" "+$toesLimbName+" "+$limbNumber);
 					if($debug) print (amIndent(2)+"Computing uniqueToesLimb from $limbSide, $toesLimbName, $legInheritedLimbNumber, $toesLimbNumber, ...\n");
 					string $uniqueToesLimb = amComputeName($limbSide, $toesLimbName, $legInheritedLimbNumber, $toesLimbNumber, "");
@@ -249,7 +250,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					}
 
 					string $heelLimbName = "heel";
-					string $heelLimbNumber = ""; 
+					string $heelLimbNumber = "";
 					//string $uniqueHeelLimb 		= ($limbSide+" "+$heelLimbName+" "+$limbNumber);
 					if($debug) print (amIndent(2)+"Computing uniqueToesLimb from $limbSide, $heelLimbName, $legInheritedLimbNumber, $heelLimbNumber ...\n");
 					string $uniqueHeelLimb = amComputeName($limbSide, $heelLimbName, $legInheritedLimbNumber, $heelLimbNumber, "");
@@ -263,7 +264,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					if(`objExists $heelJnt` == 0) error("$heelJnt ("+$heelJnt+") doesn't exist");
 
 					string $rfInLimbName = "rfIn";
-					string $rfInLimbNumber = ""; 
+					string $rfInLimbNumber = "";
 					//string $uniqueRfInLimb 		= ($limbSide+" "+$rfInLimbName+" "+$limbNumber);
 					if($debug) print (amIndent(2)+"Computing uniqueToesLimb from $limbSide, $rfInLimbName, $legInheritedLimbNumber, $rfInLimbNumber ...\n");
 					string $uniqueRfInLimb = amComputeName($limbSide, $rfInLimbName, $legInheritedLimbNumber, $rfInLimbNumber, "");
@@ -277,7 +278,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					if(`objExists $rfInJnt` == 0) error("$rfInJnt ("+$rfInJnt+") doesn't exist");
 
 					string $rfOutLimbName = "rfOut";
-					string $rfOutLimbNumber = ""; 
+					string $rfOutLimbNumber = "";
 					//string $uniqueRfOutLimb 	= ($limbSide+" "+$rfOutLimbName+" "+$limbNumber);
 					if($debug) print (amIndent(2)+"Computing uniqueToesLimb from $limbSide, $rfOutLimbName, $legInheritedLimbNumber, $rfOutLimbNumber ...\n");
 					string $uniqueRfOutLimb = amComputeName($limbSide, $rfOutLimbName, $legInheritedLimbNumber, $rfOutLimbNumber, "");
@@ -296,7 +297,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					if($debug) print( amIndent(5)+"$heelJnt: ("+$heelJnt+")\n");
 					if($debug) print( amIndent(5)+"$rfInJnt: ("+$rfInJnt+")\n");
 					if($debug) print( amIndent(5)+"$rfOutJnt: ("+$rfOutJnt+")\n");
-					amRigLeg( $legJnts, $footJnts, $heelJnt, $rfInJnt, $rfOutJnt, $footPivot, $minuscule);	// 
+					amRigLeg( $legJnts, $footJnts, $heelJnt, $rfInJnt, $rfOutJnt, $footPivot, $minuscule);	//
 					$single = 0;
 				}
 				else
@@ -315,7 +316,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					int $limbChildrenSize = `size $limbChildren`;
 					if(  ($limbChildrenSize== 1) && (stringArrayContains($limbChildren[0], $limbJnts)==0)  ) 		$limbChild = $limbChildren[0];															// save limbChild only if it's unique and different from limbJnts (to avoid conflicts)
 					else if($limbChildrenSize> 1)
-					{ 								
+					{
 						if($debug>1) warning("Ignoring limbChild storing since there are too many children\n");
 					}
 					else
@@ -334,7 +335,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					string $fKAnims[], $iKAnims[], $jntNulls[];
 					if($fk) $fKAnims = amRigFk($limbJnts);	// rig fk
 					if($ik) $iKAnims = amRigIk($limbJnts);	// rig ik
-					
+
 					$single = 1;
 					if($jntLimbType == "head")
 					{
@@ -355,10 +356,10 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 							// Ask user about hip orientation
 							string $message = ("Do you want to use Minuscule's Specific orientation (Y axis toward child) for the Hip?");
 							string $userChoice = `confirmDialog -title "Minuscule Hip Orient" -message ($message)
-								-button "Yes" 
-								-button "No" 
+								-button "Yes"
+								-button "No"
 								-defaultButton "No"
-								-cancelButton "No" 
+								-cancelButton "No"
 								-dismissString "No"
 							`;
 							if($userChoice=="Yes")
@@ -383,15 +384,15 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 								string $children[] = `listRelatives -typ "transform"`;
 								amPrint(7, "$children", $children);
 								if(`size $children` == 0) error("Expected to find $children from unparent from $hipAnim ("+$hipAnim+")");
-								
+
 								string $itemsToUnparent[], $itemsSide[];
 								for($child in $children )
 								{
 									string $childLimbTypeAttr 	= ($child+".amLimb");
-									if(`objExists $childLimbTypeAttr` == 0) error("$childLimbTypeAttr ("+$childLimbTypeAttr+") doesn't exist"); 
+									if(`objExists $childLimbTypeAttr` == 0) error("$childLimbTypeAttr ("+$childLimbTypeAttr+") doesn't exist");
 
 									string $childSideAttr 		= ($child+".amSide");
-									if(`objExists $childSideAttr` == 0) error("$childSideAttr ("+$childSideAttr+") doesn't exist"); 
+									if(`objExists $childSideAttr` == 0) error("$childSideAttr ("+$childSideAttr+") doesn't exist");
 
 									string $childLimbType 	= `getAttr $childLimbTypeAttr`;
 									string $childSide 		= `getAttr $childSideAttr`;
@@ -431,7 +432,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 									$aim 	= <<0,1,0>>;
 									$up 	= <<0,0,-1>>;
 								}
-								
+
 								string $upItem = `createNode "transform" -n ($hipAnim+"_up_null")`;
 								if(`objExists $upItem` == 0 ) error("$upItem ("+$upItem+") doesn't exist");
 
@@ -450,10 +451,10 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 
 								string $aimConst[] = `aimConstraint -offset 0 0 0 -weight 1 -aimVector ($aim.x) ($aim.y) ($aim.z) -upVector ($up.x) ($up.y) ($up.z) -worldUpType "object" -worldUpObject $upItem $aimMaster $hipAnimNull`;
 
-								float $orientBefore[] = `xform -q -ws -ro $hipAnimNull`; 
+								float $orientBefore[] = `xform -q -ws -ro $hipAnimNull`;
 								delete $aimConst;
 
-								float $orientAfter[] = `xform -q -ws -ro $hipAnimNull`; 
+								float $orientAfter[] = `xform -q -ws -ro $hipAnimNull`;
 								for($oAxis = 0 ; $oAxis <`size $orientBefore`; $oAxis++)
 								{
 									if($orientBefore[$oAxis] != $orientBefore[$oAxis])
@@ -499,7 +500,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 							$limbSize = `size $limbJnts`;
 						}
 					}
-					
+
 					if($limbSize < 2) amWarning("A ribbon needs at least 2 \"holder\" joints.\n\nNo Ribbon will be created for single joint: \""+$limbJnts[0]+"\".");
 					else
 					{
@@ -509,15 +510,15 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 
 						if($debug) print (amIndent(6)+"Adding Ribbon system on ("+$currentLimb+")...\n");
 						if($debug) amPrint (6, "$limbJnts", $limbJnts);
-						
+
 						string $ribbonCtrls[] = amRibbon($limbJnts, $single, $attachedMid, $limbSwitchAnim, $globalScaleMasterAttr);	// Ribbon
 
-						if($jntLimbType=="spine") 	
+						if($jntLimbType=="spine")
 						{
 							$spine_first_ribbonJnt = $limbJnts[0];
 						}
 						if($debug) amPrint(6, "$ribbonCtrls", $ribbonCtrls);
-						
+
 					}
 				}
 			}

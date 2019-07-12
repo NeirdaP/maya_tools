@@ -1,6 +1,13 @@
 import maya.cmds
 import logging
+import maya.utils
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
+handler = maya.utils.MayaGuiLogHandler()
+formatter = logging.Formatter("%(asctime)s %(message)s")
+handler.setFormatter(formatter)
+logger.addHandler(handler)
 
 SPACE = ' ' * 4
 

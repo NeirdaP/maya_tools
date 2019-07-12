@@ -58,7 +58,7 @@ class AbSymMesh(RunMELTool):
         return "AbSymMesh"
 
     def icon(self):
-        return "ab_sym_mesh"
+        return "symmetry"
 
     def color(self):
         return 150, 55, 220

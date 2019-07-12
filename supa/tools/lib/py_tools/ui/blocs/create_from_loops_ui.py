@@ -49,9 +49,6 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         super(CreateFromLoopsUi, self).__init__(parent=parent)
         self.model = model
 
-        logger = logging.getLogger('CreateFromLoopsUi')
-        logger.setLevel(logging.DEBUG)
-
         layout = QtWidgets.QVBoxLayout()
         grid_layout = QtWidgets.QGridLayout()
         layout_settings = (
@@ -107,7 +104,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 grid_layout.addWidget(line_edit, row, column)
                 line_edits.append(line_edit)
 
-        logger.debug(
+        logging.debug(
             'line_edits: {}'.format(
                 ['{}- {}'.format(SPACE, _) for _ in line_edits]))
 
@@ -188,10 +185,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
 
     # Center Selection
     def _update_loops(self):
-        logger = logging.getLogger('_update_loops')
-        logger.setLevel(logging.DEBUG)
-
-        logger.debug(
+        logging.debug(
             'self.loops_selection_line: {}'.format(self.loops_selection_line))
         self.loops_selection_line.setText(
             str(len(self.model.loops_selection_seq)))
@@ -233,10 +227,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
 
     # Up Selection
     def _update_ups(self):
-        logger = logging.getLogger('_update_ups')
-        logger.setLevel(logging.DEBUG)
-
-        logger.debug(
+        logging.debug(
             'self.ups_selection_line: {}'.format(self.ups_selection_line))
         self.ups_selection_line.setText(str(len(self.model.ups_selection_seq)))
 
@@ -294,10 +285,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         return base_name
 
     def _check_inputs(self):
-        logger = logging.getLogger('_check_inputs')
-        logger.setLevel(logging.INFO)
-
-        logger.debug(
+        logging.debug(
             'self.model.transform_type: {}'.format(self.model.transform_type))
         if not self.model.transform_type:
             warning_dialog = dialogs.WarningDialog(
@@ -318,18 +306,14 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         '''
         if not self._check_inputs():
             return False
-
-        logger = logging.getLogger('_create_from_loops')
-        logger.setLevel(logging.INFO)
-
         base_name = self._query_base_name()
-        logger.debug('base_name: {}'.format(base_name))
+        logging.debug('base_name: {}'.format(base_name))
 
         if base_name:
             loops = self.model.loops_selection_seq
             ups = self.model.ups_selection_seq
             if len(loops) != len(ups):
-                logger.warning('More Centers than Ups provided.')
+                logging.warning('More Centers than Ups provided.')
             max_amount = len(loops)
             if len(ups) > len(loops):
                 max_amount = len(ups)
@@ -341,7 +325,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 if ups:
                     if i in range(len(ups)):
                         up = ups[i]
-                logger.debug('Center: {} || Up: {}'.format(loop, up))
+                logging.debug('Center: {} || Up: {}'.format(loop, up))
 
             placed_items = create_placed_item.create_placed_items(
                 items=self.model.loops_selection_seq,
@@ -356,42 +340,39 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 suffix=self.model.suffix,
                 auto_mirror=self.model.auto_mirror)
 
-            logger.debug('self.model.auto_rig: {}'.format(self.model.auto_rig))
+            logging.debug('self.model.auto_rig: {}'.format(self.model.auto_rig))
             if self.model.auto_rig:
-                logger.debug(
+                logging.debug(
                     "{}Auto_rigging {} placed_items...".format(
                         SPACE, len(placed_items)))
                 controllers = rig_tools.rig_items(
                     placed_items,
-                    shape_type=self.model.selected_shape,
+                    shape_preset=self.model.selected_shape,
                     add_nulls=self.model.add_nulls,
                     base_name=self.model.base_name,
                     direction=self.model.shape_direction,
                     scale=(1, 1, 1),
                     rig_mode=self.model.rig_mode)
-                logger.debug('controllers:')
+                logging.debug('controllers:')
                 for controller in controllers:
-                    logger.debug('{}- {}'.format(SPACE, controller))
+                    logging.debug('{}- {}'.format(SPACE, controller))
                 if controllers:
                     if self.model.auto_color:
-                        logger.debug('Applying auto_color ...')
+                        logging.debug('Applying auto_color ...')
                         display.set_auto_color(controllers)
                     return True
 
     def _update_buttons_display(self):
-        logger = logging.getLogger('_update_buttons_display')
-        logger.setLevel(logging.INFO)
-
         icon_path = ressources_manager.get_icon_path(self.model.item_type)
-        logger.debug('icon_path: {}'.format(icon_path))
+        logging.debug('icon_path: {}'.format(icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
-        logger.debug(
+        logging.debug(
             'self.generate_items_from_loops_button: {}'.format(
                 self.generate_items_from_loops_button))
 
         new_text = ('Create Placed {}s'.format(self.model.item_type))
-        logger.debug('new_text: {}'.format(new_text))
+        logging.debug('new_text: {}'.format(new_text))
 
         self.generate_items_from_loops_button.setText(new_text)
         self.generate_items_from_loops_button.setIcon(icon)

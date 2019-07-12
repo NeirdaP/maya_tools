@@ -1,5 +1,6 @@
 import traceback
 import logging
+import maya.utils
 from qtpy import QtCore, QtGui, QtWidgets
 from ..tools import utils
 from supa.tools.lib.ressources import ressources_manager
@@ -11,9 +12,6 @@ reload(selection)
 
 class SmartIcon(QtGui.QIcon):
     def __init__(self, icon_name, parent=None):
-        logger = logging.getLogger('SmartIcon')
-        logger.setLevel(logging.DEBUG)
-
         if not icon_name:
             raise RuntimeError(
                 'Cannot create a SmartIcon without any icon_name.')
@@ -21,21 +19,21 @@ class SmartIcon(QtGui.QIcon):
             icon_name = icon_name[1:]
 
         icon_path = ressources_manager.get_icon_path(icon_name)
-        logger.debug('icon_path: {}'.format(icon_path))
+        logging.debug('icon_path: {}'.format(icon_path))
 
         pixmap = QtGui.QPixmap(icon_path)
         scaled_pixmap = pixmap.scaled(
             QtCore.QSize(128, 128),
             QtCore.Qt.KeepAspectRatio,
             QtCore.Qt.SmoothTransformation)
-        logger.debug('scaled_pixmap.size(): {}'.format(scaled_pixmap.size()))
+        logging.debug('scaled_pixmap.size(): {}'.format(scaled_pixmap.size()))
 
         super(SmartIcon, self).__init__(scaled_pixmap, parent=parent)
 
         size = scaled_pixmap.size()
-        logger.debug('Setting icon to size: {}'.format(size))
+        logging.debug('Setting icon to size: {}'.format(size))
         # self.setIconSize(scaled_pixmap.size(size))
-        logger.debug('self: {}'.format(self))
+        logging.debug('self: {}'.format(self))
 
 
 class SmartButton(QtWidgets.QPushButton):
@@ -46,16 +44,13 @@ class SmartButton(QtWidgets.QPushButton):
             label=True,
             smart_icon=False,
             parent=None):
-        logger = logging.getLogger('SmartButton')
-        logger.setLevel(logging.INFO)
-
-        logger.debug('icon: {}'.format(icon))
+        logging.debug('icon: {}'.format(icon))
 
         nice_name = utils.get_nice_name(callback)
-        logger.debug('nice_name: {}'.format(nice_name))
+        logging.debug('nice_name: {}'.format(nice_name))
 
         tool_tip = utils.get_tool_tip(callback)
-        logger.debug('tool_tip: {}'.format(tool_tip))
+        logging.debug('tool_tip: {}'.format(tool_tip))
 
         if smart_icon:
             icon = SmartIcon(callback.__name__)
@@ -68,7 +63,7 @@ class SmartButton(QtWidgets.QPushButton):
                 super(SmartButton, self).__init__(icon=icon, parent=parent)
         else:
             super(SmartButton, self).__init__(text=nice_name, parent=parent)
-        logger.debug('self: {}'.format(self))
+        logging.debug('self: {}'.format(self))
 
         self.clicked.connect(callback)
         self.setToolTip(tool_tip)
@@ -121,6 +116,9 @@ class SmartHolder(QtWidgets.QWidget):
     def __init__(self, icon='', label='', item_type='', parent=None):
         super(SmartHolder, self).__init__(parent=parent)
 
+        self.long_name = ''
+        self.short_name = ''
+
         layout = QtWidgets.QHBoxLayout()
         layout.setContentsMargins(0, 0, 0, 3)
 
@@ -153,25 +151,56 @@ class SmartHolder(QtWidgets.QWidget):
         self.setLayout(layout)
 
         # Set item_type
-        self.item_type = 'item'
+        logging.info('item_type: {}'.format(item_type))
+        if not item_type:
+            self.item_type = 'item'
+        else:
+            self.item_type = item_type
+        logging.info('self.item_type: {}'.format(self.item_type))
+
         if item_type:
+            self.item_type = item_type
             tooltip = 'Load selected {}'.format(item_type)
-            self.setToolTip(tooltip)
+            self.set_default_tool_tip(tooltip)
+        logging.info('self.item_type: {}'.format(self.item_type))
+
+    def update_short_name(self):
+        self.short_name = self.long_name.split('|')[-1]
+
+    def set_long_name(self, long_name):
+        self.long_name = long_name
+        self.update_short_name()
+
+    def get_items_of_type(self):
+        callback_dict = {
+            'deformer': selection.get_selected_deformers,
+            'transform': selection.get_selected_transforms,
+            'objectSet': selection.get_selected_sets,
+            'mesh': selection.get_selected_meshes,
+            'attribute': selection.get_selected_attributes,
+        }
+        callback = callback_dict.get(
+            self.item_type, selection.get_selected_items)
+        return callback()
 
     def clicked(self):
         '''Load selected item'''
-        logger.info('clicked')
+        logging.info('clicked')
         try:
-            self.line.setText(selection.get_selected_items()[0])
+            self.set_long_name(self.get_items_of_type()[0])
+
+
+            self.line.setToolTip(self.long_name)
+            self.line.setText(self.short_name)
         except Exception:
             traceback.print_exc()
             n = ''
             if self.item_type[0] in ('aeiouy'):
                 n = 'n'
-            logger.error(
+            logging.error(
                 'Please select a{} {} first.'.format(n, self.item_type))
 
-    def setToolTip(self, tooltip):
+    def set_default_tool_tip(self, tooltip):
         for widget in (self.label, self.line, self.button):
             if widget:
                 widget.setToolTip(tooltip)
@@ -180,4 +209,29 @@ class SmartHolder(QtWidgets.QWidget):
         self.line.setText(str(text))
 
     def get(self):
-        return self.line.text()
+        return self.long_name
+
+
+class SmartAttrHolder(SmartHolder):
+    def __init__(
+            self, icon='', label='', item_type='attribute', parent=None):
+        super(SmartAttrHolder, self).__init__(
+            icon=icon, label=label, item_type=item_type, parent=parent)
+        logging.info('item_type: {}'.format(item_type))
+        logging.info('self.item_type: {}'.format(self.item_type))
+
+    def clicked(self):
+        '''Load selected item'''
+        logging.info('clicked')
+        try:
+            self.long_name = selection.get_selected_attributes()[0]
+            self.short_name = self.long_name.split('|')[-1]
+            self.line.setToolTip(self.long_name)
+            self.line.setText(self.short_name)
+        except Exception:
+            traceback.print_exc()
+            n = ''
+            if self.item_type[0] in ('aeiouy'):
+                n = 'n'
+            logging.error(
+                'Please select a{} {} first.'.format(n, self.item_type))

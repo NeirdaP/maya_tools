@@ -83,6 +83,57 @@ def get_items_ghost_shapes(items=[]):
     return items_ghost_shapes
 
 
+import re
+import maya.mel
+def get_ring_centers(c=True, j=True):
+    points = 'curve -d 1 '
+    sel = maya.cmds.ls(os=True, fl = True)
+    ob = maya.cmds.ls(o=True, sl=True)
+    num = []
+    out = []
+    edges = []
+    joints = []
+    for one in sel:
+        strip = re.search(r"\[([0-9]+)\]", one)
+        num.append(strip.group(1))
+    size = len(num)
+    if (size):
+        if size == 1:
+            edges = maya.cmds.polySelect(edgeRing=(int(num[0])), ns=True)
+        if size == 2:
+            edges = maya.cmds.polySelect(
+                edgeRingPath=(int(num[0]), int(num[1])), ns=True)
+        if size > 2:
+            edges = num
+        for one in edges:
+            maya.cmds.select(ob)
+            maya.cmds.polySelect(elb=int(one))
+            clust = maya.cmds.cluster(n='poo#')
+            maya.cmds.select(clear=True)
+            posi = maya.cmds.getAttr(clust[0]+'HandleShape.origin')
+            position = (posi[0][0], posi[0][1], posi[0][2])
+            logging.info('position: {}'.format(position))
+            if c:
+                points += ('-p {} {} {} '.format(*position))
+            if j:
+                joints.append(maya.cmds.joint(p=position))
+            # maya.cmds.delete(clust[0])
+        if c:
+            logging.info('points: {}'.format(points))
+            out.append(maya.mel.eval(points))
+        if j:
+            for i in reversed(range(1, len(edges))):
+                maya.cmds.parent(joints[i], joints[i-1])
+            maya.cmds.joint(
+                joints[0], e=True, oj = 'xyz', sao= 'zup', ch=True, zso=True)
+            maya.cmds.joint(joints[-1],e=True, o =(0,0,0))
+            out.append(joints[0])
+        maya.cmds.select(out)
+    else:
+        print "Nothing is selected"
+    return points
+
+
 
 def add_locator_shape(item):
     '''

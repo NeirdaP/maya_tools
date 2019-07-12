@@ -1,6 +1,7 @@
 // librairies
 amSrc(amPath()+"librairies/amSize_lib.mel");
 amSrc(amPath()+"librairies/amName_lib.mel");
+amSrc(amPath()+"librairies/amMath_lib.mel");
 //scripts
 amSrc(amPath()+"amCreateObject.mel");
 amSrc(amPath()+"amNull.mel");
@@ -14,7 +15,7 @@ global proc string[] amRigFk(string $jnts[])
 {
 
 	int $debug = amDebug();
-	
+
 	if($debug) amPrintTitle("amRigFk");
 
 	if($debug) amPrint(1, "$jnts", $jnts);
@@ -58,13 +59,13 @@ global proc string[] amRigFk(string $jnts[])
 				// Get Main Child
 				if($debug) print (amIndent(4)+"$mainChild detection\n");
 				string $mainChild = $children[0];							// Default : always use first child joint as if there were only one, instead of defining it with an algorithm (problem for the head or any limb with 0 translation child)
-				
-				
+
+
 				if($debug) print (amIndent(5)+"Using $children[0] ("+$children[0]+") as $mainChild\n");
 				if($childrenAmount>1)
 				{
 					if($debug) print (amIndent(5)+"$jnt ("+$jnt+") has more than one child ("+$childrenAmount+")\n");
-					
+
 					// Define the main child to use
 					string $jntChildren[];
 					for($child in $children)
@@ -118,7 +119,7 @@ global proc string[] amRigFk(string $jnts[])
 			}
 
 
-			float $jntRadius = amRadius($jnt+".radius"); 
+			float $jntRadius = amRadius($jnt+".radius");
 			if($debug) print (amIndent(3)+"$jntRadius: "+$jntRadius+"\n");
 
 			string $jntSide, $jntSideAttr 						= ($jnt+".amSide");				// get from attribute
@@ -126,7 +127,7 @@ global proc string[] amRigFk(string $jnts[])
 			string $jntLimbNumber, $jntLimbNumberAttr 			= ($jnt+".amLimbNumber");		// get from attribute
 			string $jntSegmentNumber, $jntSegmentNumberAttr 	= ($jnt+".amSegmentNumber");	// get from attribute
 
-			
+
 			// check incoming connections
 			string $jntAttrs[] = `listAttr -k -u $jnt`;											// get all joint's visible attributes
 			int $connected;
@@ -145,7 +146,7 @@ global proc string[] amRigFk(string $jnts[])
 			}
 
 			if( (`objExists $jntSideAttr`== 0)||(`objExists $jntLimbAttr`==0)||(`objExists $jntLimbNumberAttr`==0)||(`objExists $jntSegmentNumberAttr`==0)  ) amAddLimbAttrsFromName($jnt);
-			
+
 
 			string $animJntName, $skinJnt = $jnt;
 			string $defaultShapeType = "shiftedSizedCube";
@@ -169,11 +170,11 @@ global proc string[] amRigFk(string $jnts[])
 				}
 			}
 
-			
+
 			$animJntName = amNameRemove( $jnt, {"skin", "ribbonJnt"} );
 			$animJntName += (sep()+anim());
 			if($debug) print (amIndent(3)+"$animJntName ("+$animJntName+")\n\n");
-			
+
 
 			string $animJnt, $jntNull, $jntToReset;
 			if($jntSegmentNumber!="tip")
@@ -217,7 +218,7 @@ global proc string[] amRigFk(string $jnts[])
 				}
 				$jntNull = amJntNull($jntToReset);												// create a joint null to hold translate values and reset controller's channels
 
-				
+
 				if(amCheckObject($animJnt))
 				{
 					string $duplicates[] = `duplicate -po -n $skinJnt $animJnt`;						// duplicate joint to create skin joint
@@ -233,8 +234,8 @@ global proc string[] amRigFk(string $jnts[])
 					if($debug) print(amIndent(6)+"$controllerRadius: "+$controllerRadius+"\n");
 					string $newSizedObject = amCreateSizedObject($shapeType, $axisVec, $controllerRadius, $jntLength, $controllerRadius, "tmp");
 					amAddShape( $newSizedObject , {$animJnt}, 0, 0  );		// add fk controller to that anim joint
-					
-					
+
+
 					if(  ( $jntLimb == "shoulders" )  )
 					{
 						if($debug) print (amIndent(7)+"$shapeType   	= "+$shapeType+"\n" );
@@ -242,8 +243,8 @@ global proc string[] amRigFk(string $jnts[])
 						if($debug) print (amIndent(7)+"$controllerRadius   	= "+$controllerRadius+"\n" );
 						if($debug) print (amIndent(7)+"$jntLength   	= "+$jntLength+"\n" );
 					}
-					
-					
+
+
 					parent $skinJnt $animJnt;															// parent animJnt under jnt
 					//disconnectAttr ($animJnt+".scale") ($skinJnt+".inverseScale");
 					connectAttr ($animJnt+".scaleX") ($skinJnt+".scaleX");

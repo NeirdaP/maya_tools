@@ -1,6 +1,7 @@
 import getpass
 import os
 import logging
+import maya.utils
 from supa.tools.lib.py_tools.maya import attributes, create_items, scene
 from . import lib
 
@@ -9,9 +10,13 @@ reload(create_items)
 reload(scene)
 reload(lib)
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
+handler = maya.utils.MayaGuiLogHandler()
+formatter = logging.Formatter("%(asctime)s %(message)s")
+handler.setFormatter(formatter)
+logger.addHandler(handler)
 
 
 # Users
