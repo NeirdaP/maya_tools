@@ -3,6 +3,7 @@ from __future__ import print_function
 import os
 import logging
 import sys
+import importlib
 
 
 from qtpy import QtWidgets, QtCore, QtGui
@@ -20,7 +21,7 @@ from layout import FlowLayout
 
 
 tool_view = None
-
+supa_tools_module_names = ['common', 'mod', 'setup', 'anim', 'surfacing', 'lighting']
 
 def rreload(module, level=-1, loaded=None):
     from types import ModuleType
@@ -413,7 +414,6 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         super(ToolsView, self).__init__(parent)
         self._tools_tabs = None
         self._block_refresh = False
-        self.modules = ['common', 'mod', 'setup', 'anim', 'surfacing', 'lighting']
         self.setObjectName("Supa_Tools")
         self.setWindowTitle(self.objectName())
         self.session = session
@@ -510,7 +510,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         loaded = set()
         rreload(tools, 1, loaded)
-        for module in self.modules:
+        for module in supa_tools_module_names:
             module = importlib.import_module("supa.tools" + "." + module)
             rreload(module, -1, loaded)
 
@@ -636,3 +636,6 @@ def install(session, environment_oid, kabaret_context_oid):
 
     DockableWidgetUIScript(session, environment_oid, kabaret_context_oid)
 
+
+for module_name in supa_tools_module_names:
+    importlib.import_module("supa.tools" + "." + module_name)
