@@ -7,9 +7,11 @@ class ToggleCamera(Tool):
     LAST_CAM = ''
 
     def __init__(self, toolbox):
+        import maya.utils
+
         super(ToggleCamera, self).__init__(toolbox)
         self.command = ''
-        self.run(None, None, dict())
+        maya.utils.executeDeferred(lambda *args: self.run(None, None, dict()))
 
     def title(self):
         return "Toggle"

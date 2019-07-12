@@ -49,7 +49,6 @@ class ZoomPanCam(UITool):
         print camera
         return camera
 
-
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
         try:

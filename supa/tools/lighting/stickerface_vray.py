@@ -4,7 +4,22 @@ from supa.tools import Tool, get_toolbox_for
 class StickerFaceVray(Tool):
 
     def __init__(self, toolbox):
+        import supa.tools.lib.third_party as lib
+        import maya.cmds as cmds
+        import os
+
         super(StickerFaceVray, self).__init__(toolbox)
+
+        sticker_face_path = os.path.join(os.path.dirname(lib.__file__), "stickerface")
+
+        maya_version = cmds.about(version=True).split(' ', 1)[0]
+        sticker_face_vray_plugin_path = os.path.join(sticker_face_path, "vray", "stickerface", "bin")
+        VRAY_FOR_MAYA = os.environ.get('VRAY_FOR_MAYA%s_PLUGINS_x64' % maya_version, "")
+        VRAY_FOR_MAYA = VRAY_FOR_MAYA.split(';')
+
+        if sticker_face_vray_plugin_path not in VRAY_FOR_MAYA:
+            VRAY_FOR_MAYA.append(sticker_face_vray_plugin_path)
+            os.environ['VRAY_FOR_MAYA%s_PLUGINS_x64' % maya_version] = ';'.join(VRAY_FOR_MAYA)
 
     def title(self):
         return "SF Vray"
