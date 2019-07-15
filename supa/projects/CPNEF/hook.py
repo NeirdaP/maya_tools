@@ -2,6 +2,9 @@ import sys
 import logging
 import traceback
 import maya.cmds
+from supa.tools.lib.py_tools.pipe import tools
+
+reload(tools)
 
 
 # GLOBAL VARIABLES ############################################################
@@ -27,7 +30,7 @@ for path in sys.path:
 try:
     # START ###################################################################
     logging.info('Start...')
-    from supa.projects.CPNEF import lib
+    from . import lib
     from supa.tools.lib.py_tools.maya import references, create_items
     from supa.tools.lib.py_tools.maya import animation
     from supa.tools.lib.py_tools.pipe import tools
@@ -81,6 +84,15 @@ try:
     references.import_references()
 
     rig_tools.lock_rig()
+
+    base_bksn = 'ActorBase_BKSN'
+    if maya.cmds.objExists(base_bksn):
+        asset = tools.get_scene_info('asset')
+        logging.info('Current asset: {}'.format(asset))
+        asset_bksn = '{}_BKSN'.format(asset)
+        logging.info('A base_bksn has been found.')
+        logging.info('{}Renaming it into {}...'.format(SPACE, asset_bksn))
+        maya.cmds.rename(base_bksn, )
 
 except Exception:
     traceback.print_exc()
