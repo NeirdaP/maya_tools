@@ -5,7 +5,7 @@ from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.py_tools.rigging import update_item_shape
 from supa.tools.lib.py_tools.rigging import curve_tools, create
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.templates import extendable_model, smart_widgets as sw
+from supa.tools.lib.py_tools.qt.templates import extendable_model
 from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
 from supa.tools.lib.py_tools.qt.tools import utils
 
@@ -20,17 +20,10 @@ reload(extendable_model)
 reload(sw)
 reload(utils)
 
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-handler = maya.utils.MayaGuiLogHandler()
-formatter = logging.Formatter("%(asctime)s %(message)s")
-handler.setFormatter(formatter)
-logger.addHandler(handler)
 
-
-class UpdateShapeUiModel(extendable_model.ExtendableModel):
+class UpdateShapeUiModel():
     def __init__(self):
-        super(UpdateShapeUiModel, self).__init__()
+        # super(UpdateShapeUiModel, self).__init__()
         self.replace_shape = 2
 
 

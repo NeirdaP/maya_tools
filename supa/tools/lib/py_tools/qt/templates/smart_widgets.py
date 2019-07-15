@@ -4,10 +4,11 @@ import maya.utils
 from qtpy import QtCore, QtGui, QtWidgets
 from ..tools import utils
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.maya import selection
+from supa.tools.lib.py_tools.maya import selection, animation
 reload(utils)
 reload(ressources_manager)
 reload(selection)
+reload(animation)
 
 
 class SmartIcon(QtGui.QIcon):
@@ -112,9 +113,9 @@ class ExpandingButton(SmartButton):
         painter.end()
 
 
-class SmartHolder(QtWidgets.QWidget):
+class AbstractHolder(QtWidgets.QWidget):
     def __init__(self, icon='', label='', item_type='', parent=None):
-        super(SmartHolder, self).__init__(parent=parent)
+        super(AbstractHolder, self).__init__(parent=parent)
 
         self.long_name = ''
         self.short_name = ''
@@ -178,7 +179,9 @@ class SmartHolder(QtWidgets.QWidget):
             'objectSet': selection.get_selected_sets,
             'mesh': selection.get_selected_meshes,
             'attribute': selection.get_selected_attributes,
+            'frame': animation.get_current_frame,
         }
+        logging.info('item_type: {}'.format(self.item_type))
         callback = callback_dict.get(
             self.item_type, selection.get_selected_items)
         return callback()
@@ -187,8 +190,12 @@ class SmartHolder(QtWidgets.QWidget):
         '''Load selected item'''
         logging.info('clicked')
         try:
-            self.set_long_name(self.get_items_of_type()[0])
-
+            item_of_type = self.get_items_of_type()
+            logging.info('items_of_type: {}'.format(item_of_type))
+            selected_items = selection.get_selected_items()
+            if selected_items:
+                selected_item = selected_items[0]
+            self.set_long_name(selected_item)
 
             self.line.setToolTip(self.long_name)
             self.line.setText(self.short_name)
@@ -210,6 +217,54 @@ class SmartHolder(QtWidgets.QWidget):
 
     def get(self):
         return self.long_name
+
+
+class SmartHolder(AbstractHolder):
+    def __init__(self, icon='', label='', item_type='', parent=None):
+        super(SmartHolder, self).__init__(
+            icon=icon, label=label, item_type=item_type, parent=parent)
+
+    def update_short_name(self):
+        self.short_name = self.long_name.split('|')[-1]
+
+    def set_long_name(self, long_name):
+        self.long_name = long_name
+        self.update_short_name()
+
+
+    def get_items_of_type(self):
+        callback_dict = {
+            'deformer': selection.get_selected_deformers,
+            'transform': selection.get_selected_transforms,
+            'objectSet': selection.get_selected_sets,
+            'mesh': selection.get_selected_meshes,
+            'attribute': selection.get_selected_attributes,
+            'frame': animation.get_selected_time_range,
+        }
+        logging.info('item_type: {}'.format(self.item_type))
+        callback = callback_dict.get(
+            self.item_type, selection.get_selected_items)
+        return callback()
+
+    def clicked(self):
+        '''Load selected item'''
+        logging.info('clicked')
+        try:
+            item_of_type = self.get_items_of_type()
+            logging.info('items_of_type: {}'.format(item_of_type))
+            if item_of_type:
+                self.set_long_name(item_of_type[0])
+
+
+            self.line.setToolTip(self.long_name)
+            self.line.setText(self.short_name)
+        except Exception:
+            traceback.print_exc()
+            n = ''
+            if self.item_type[0] in ('aeiouy'):
+                n = 'n'
+            logging.error(
+                'Please select a{} {} first.'.format(n, self.item_type))
 
 
 class SmartAttrHolder(SmartHolder):
@@ -235,3 +290,54 @@ class SmartAttrHolder(SmartHolder):
                 n = 'n'
             logging.error(
                 'Please select a{} {} first.'.format(n, self.item_type))
+
+
+class SmartFrameHolder(SmartHolder):
+    def __init__(
+            self, icon='', label='', item_type='attribute', parent=None):
+        super(SmartFrameHolder, self).__init__(
+            icon=icon, label=label, item_type=item_type, parent=parent)
+
+    def update_short_name(self):
+        self.short_name = self.long_name
+
+    def set_long_name(self, long_name):
+        self.long_name = str(long_name)
+        self.update_short_name()
+
+    def get_items_of_type(self):
+        callback_dict = {
+            'deformer': selection.get_selected_deformers,
+            'transform': selection.get_selected_transforms,
+            'objectSet': selection.get_selected_sets,
+            'mesh': selection.get_selected_meshes,
+            'attribute': selection.get_selected_attributes,
+            'frame': animation.get_selected_time_range,
+        }
+        logging.info('item_type: {}'.format(self.item_type))
+        callback = callback_dict.get(
+            self.item_type, selection.get_selected_items)
+        return callback()
+
+    def clicked(self):
+        '''Load selected item'''
+        logging.info('clicked')
+        try:
+            item_of_type = self.get_items_of_type()
+            logging.info('items_of_type: {}'.format(item_of_type))
+            if item_of_type:
+                self.set_long_name(item_of_type[0])
+
+
+            self.line.setToolTip(self.long_name)
+            self.line.setText(self.short_name)
+        except Exception:
+            traceback.print_exc()
+            n = ''
+            if self.item_type[0] in ('aeiouy'):
+                n = 'n'
+            logging.error(
+                'Please select a{} {} first.'.format(n, self.item_type))
+
+    def get(self):
+        return float(self.long_name)

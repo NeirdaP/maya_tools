@@ -1,13 +1,10 @@
-import os
-import pprint
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
-from supa.tools.lib.third_party.makecenterline import makecenterline
-from supa.tools.lib.py_tools.maya import shapes
+from supa.tools.lib.py_tools.maya import attributes
+
 reload(sw)
-reload(makecenterline)
-reload(shapes)
+reload(attributes)
 
 
 class AttributeToolsUi(QtWidgets.QWidget):
@@ -25,7 +22,8 @@ class AttributeToolsUi(QtWidgets.QWidget):
         source_holder = sw.SmartHolder(
             icon='export', item_type='deformer'.format('Source'))
         dest_holder = sw.SmartHolder(
-            label=' -> ', icon='import', item_type='{} item'.format('Destination'))
+            label=' -> ', icon='import', item_type='{} item'.format(
+                'Destination'))
 
         h_layout.addWidget(source_holder)
         h_layout.addWidget(dest_holder)
@@ -58,7 +56,8 @@ class AttributeToolsUi(QtWidgets.QWidget):
             button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
             attr_layout.addWidget(button, i + 1, 0)
 
-        button = sw.SmartButton(self.blend_attributes, icon=sw.SmartIcon('blend'))
+        button = sw.SmartButton(self.blend_attributes, icon=sw.SmartIcon(
+            'blend'))
         layout.addWidget(button)
 
         layout.addStretch()

@@ -5,9 +5,11 @@ try:
     reload(model)
     reload(controller)
 
-    force_init_model = False
+    force_init_model = True
     if force_init_model or 'MODEL' not in locals():
         MODEL = model.Model()
+    print MODEL
+    print super(type(MODEL), MODEL)
     controller = controller.Controller(MODEL)
     controller.show()
 

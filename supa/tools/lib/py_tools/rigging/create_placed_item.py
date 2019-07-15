@@ -323,3 +323,15 @@ def create_placed_items(
     finally:
         maya.cmds.undoInfo(closeChunk=True)
     return renamed_placed_items
+
+
+def create_replace_locators(source_items):
+    for item in source_items:
+        if not maya.cmds.objExists(item):
+            logging.info('item {} does not exist'.format(item))
+            continue
+        for step in ['new', 'old']:
+            maya.cmds.select(item, replace=True)
+            create_placed_clones(
+                suffix='_{}_loc'.format(step), constraint=True)
+
