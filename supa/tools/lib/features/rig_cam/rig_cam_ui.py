@@ -1,3 +1,4 @@
+import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import cam
@@ -81,3 +82,4 @@ def run():
     if cam_dialog.exec_():
         print 'rigging cams...'
         cam.rig_cams(cams=selected_cameras)
+        logging.info('Succesfully created Cam Rig.')

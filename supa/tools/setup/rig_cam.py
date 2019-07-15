@@ -23,7 +23,7 @@ class RigCam(AMTool):
         reload(rig_cam_ui)
         print 'launching rig_cam...'
         rig_cam_ui.run()
-        print "Done"
+        # print "Done"
 
 
 RigCam(get_toolbox_for(__file__))

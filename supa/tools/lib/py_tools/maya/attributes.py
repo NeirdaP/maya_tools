@@ -584,8 +584,9 @@ def break_connections(attr, source=True, destination=False):
     connections = maya.cmds.listConnections(
         attr, p=True, source=source, destination=destination)
     stored_value = maya.cmds.getAttr(attr)
-    for connection in connections:
-        maya.cmds.disconnectAttr(connection, attr)
+    if connections:
+        for connection in connections:
+            maya.cmds.disconnectAttr(connection, attr)
 
 
 def connect_attributes(source_attrs, dest_attrs, force=False):
