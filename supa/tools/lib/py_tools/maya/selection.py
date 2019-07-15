@@ -259,17 +259,16 @@ def get_selected_items_of_shape_type(typ, orderedSelection=False):
     return list(transforms)
 
 
-def get_selected_items_of_type(self):
+def get_selected_items_of_type(item_type):
         callback_dict = {
-            'deformer': selection.get_selected_deformers,
-            'transform': selection.get_selected_transforms,
-            'objectSet': selection.get_selected_sets,
-            'mesh': selection.get_selected_meshes,
-            'attribute': selection.get_selected_attributes,
+            'deformer': get_selected_deformers,
+            'transform': get_selected_transforms,
+            'objectSet': get_selected_sets,
+            'mesh': get_selected_meshes,
+            'attribute': get_selected_attributes,
             # get_selected_items_of_shape_type('mesh')
         }
-        callback = callback_dict.get(
-            self.item_type, selection.get_selected_items)
+        callback = callback_dict.get(item_type, get_selected_items)
         return callback()
 
 
