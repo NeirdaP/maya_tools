@@ -4,12 +4,13 @@ import logging
 import maya.utils
 from qtpy import QtGui, QtWidgets
 import maya.mel
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
+from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.maya import hierarchy
 from supa.tools.lib.mel_tools import utils
 from supa.tools.lib.py_tools.maya import lists
 
 reload(sw)
+reload(holders)
 reload(hierarchy)
 reload(utils)
 reload(lists)
@@ -45,7 +46,7 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
         holders = []
         for joint in ('wrist', 'elbow'):
             item_type = '{} joint'.format(joint)
-            holder = sw.SmartHolder(
+            holder = holders.SmartHolder(
                 icon=joint, item_type='{} joint'.format(joint))
             holder.item_type = item_type
             holders.append(holder)

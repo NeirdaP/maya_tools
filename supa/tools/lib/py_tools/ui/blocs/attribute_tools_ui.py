@@ -1,9 +1,10 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
+from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.maya import attributes
 
 reload(sw)
+reload(holders)
 reload(attributes)
 
 
@@ -19,9 +20,9 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         h_layout = QtWidgets.QHBoxLayout()
 
-        source_holder = sw.SmartHolder(
+        source_holder = holders.SmartHolder(
             icon='export', item_type='deformer'.format('Source'))
-        dest_holder = sw.SmartHolder(
+        dest_holder = holders.SmartHolder(
             label=' -> ', icon='import', item_type='{} item'.format(
                 'Destination'))
 
@@ -40,8 +41,8 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         attr_layout = QtWidgets.QGridLayout()
 
-        source_attr_holder = sw.SmartAttrHolder(icon='export')
-        dest_attr_holder = sw.SmartAttrHolder(label=' -> ', icon='import')
+        source_attr_holder = holders.SmartAttrHolder(icon='export')
+        dest_attr_holder = holders.SmartAttrHolder(label=' -> ', icon='import')
 
         attr_layout.addWidget(source_attr_holder, 0, 0)
         attr_layout.addWidget(dest_attr_holder, 0, 1)
