@@ -4,6 +4,7 @@ reload(lib)
 
 ################ Naming Conventions ############################################
 RESET_ATTR_NAME = 'resetAttr'
+SKIN_ATTR_NAME = 'skin_dict'
 DEFAULT_CAM_NAME = 'supa_cam'
 
 

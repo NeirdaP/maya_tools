@@ -2,12 +2,15 @@ import os
 import logging
 import maya.cmds
 import pprint
-from supa.tools.lib.py_tools.maya import scene, skin, shapes
-from supa.tools.lib.py_tools.rigging import create_placed_item
+import ast
+from supa.tools.lib.py_tools.maya import scene, skin, shapes, attributes
+from . import lib, create_placed_item
 
+reload(attributes)
 reload(scene)
 reload(skin)
 reload(shapes)
+reload(lib)
 reload(create_placed_item)
 
 
@@ -239,7 +242,7 @@ def copy_skin_vertices(source_geo, destination_items):
         copy_skin(source_geo, geo, component_selection=components)
 
 
-def store_skin(geometry):
+def store_skin_yz_weightSave(geometry):
     maya.mel.eval('amSrc(amPath()+"external/yzWeightSaveUI.mel");')
     maya.cmds.select(geometry, replace=True)
     skin_backup = maya.mel.eval('yzwsStore(0);')
@@ -247,11 +250,44 @@ def store_skin(geometry):
     return skin_backup
 
 
-def restore_skin(geometry, skin_backup):
+def restore_skin_yz_weightSave(geometry, skin_backup):
     maya.mel.eval('amSrc(amPath()+"external/yzWeightSaveUI.mel");')
     maya.cmds.select(skin_backup, geometry, replace=True)
     maya.mel.eval('yzwsRestore(0, 0);')
     maya.cmds.select(clear=True)
+    return True
+
+
+def set_skin_dict(skin_backup, value):
+    return attributes.add_attr(
+        skin_backup, 'string', ln=lib.SKIN_ATTR_NAME, dv=value)
+
+
+def get_skin_dict(skin_backup):
+    skin_data = maya.cmds.getAttr('.'.join([skin_backup, lib.SKIN_ATTR_NAME]))
+    logging.info('skin_data: {}'.format(skin_data))
+
+    skin_dict = ast.literal_eval(skin_data)
+    # skin_dict = dict(skin_data)
+    logging.info('skin_dict: {}'.format(skin_dict))
+    return skin_dict
+
+
+def store_skin(geometry):
+    skin_dict = skin.extract_skin(geometry)
+    logging.debug('skin_dict: {}'.format(skin_dict))
+
+    skin_backup = maya.cmds.createNode(
+        'transform', name='{}_skin_data'.format(geometry))
+    logging.debug(skin_backup)
+
+    set_skin_dict(skin_backup, skin_dict)
+    return skin_backup
+
+
+def restore_skin(geometry, skin_backup):
+    skin_dict = get_skin_dict(skin_backup)
+    skin.apply_skin(geometry, skin_dict)
     return True
 
 

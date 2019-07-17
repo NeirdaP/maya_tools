@@ -165,3 +165,91 @@ def get_single_influenced_items(items):
             logger.info('{}- {}'.format(SPACE, item))
 
     return single_influenced_items
+
+
+def extract_skin(raw_item):
+    logging.info('raw_item: {}'.format(raw_item))
+    item = raw_item.split('|')[-1]
+
+    logging.info('item: {}'.format(item))
+    # get vertices
+    vertices = maya.cmds.ls('{}.vtx[*]'.format(item), flatten=True)
+    logging.info('vertices: {}'.format(vertices))
+
+    # get skinCluster
+    skin_clusters = get_relatedSkinClusters(item)
+    if len(skin_clusters) > 1:
+        raise RuntimeError('More than one skinCluster found.')
+    skin_cluster = skin_clusters[0]
+    logging.info('skin_cluster: {}'.format(skin_cluster))
+
+    # get_influences
+    influences = maya.cmds.skinCluster(skin_cluster, query=True, inf=True)
+    logging.info('influences: {}'.format(influences))
+
+    max_influences = maya.cmds.skinCluster(skin_cluster, query=True, mi=True)
+    logging.info('max_influences: {}'.format(max_influences))
+
+    skin_dict = {}
+    weights = []
+    for i, vertex in enumerate(vertices):
+        logging.info('{}vertex: {}'.format(SPACE, vertex))
+
+        predicted_vertex = '{}.vtx[{}]'.format(item, i)
+        logging.info('{}predicted_vertex: {}'.format(SPACE, predicted_vertex))
+        if vertex != predicted_vertex:
+            raise RuntimeError('Unable to predict vertex name')
+
+        vertex_dict = {}
+        # query influences
+        for influence in influences:
+            weight = maya.cmds.skinPercent(
+                skin_cluster, vertex, transform=influence, query=True)
+            if weight:
+                logging.info('{}influence: {}'.format(SPACE * 2, influence))
+                logging.info('{}weight: {}'.format(SPACE * 3, weight))
+                vertex_dict[influence] = weight
+        weights.append(vertex_dict)
+
+    skin_dict['weights'] = weights
+    skin_dict['influences'] = influences
+    skin_dict['max_influences'] = max_influences
+
+    return skin_dict
+
+def apply_skin(item, skin_dict):
+    if not maya.cmds.objExists(item):
+        raise NameError('item {} does not exist'.format(item))
+
+    influences = skin_dict.get('influences')
+    weights = skin_dict.get('weights')
+
+    logging.info('influences: {}'.format(influences))
+    logging.info('weights: {}'.format(weights))
+
+    # create skinCluster
+    max_influences = skin_dict.get('max_influences', 5)
+    omi = False
+    if max_influences:
+        omi = True
+    skin_cluster = maya.cmds.skinCluster(
+        item,
+        influences,
+        tsb=True,
+        maximumInfluences=max_influences,
+        obeyMaxInfluences=omi,
+    )[0]
+    logging.info('skin_cluster: {}'.format(skin_cluster))
+
+    for i, vertex_weights in enumerate(weights):
+        vertex = '{}.vtx[{}]'.format(item, i)
+        weights_list = []
+        for key, value in vertex_weights.iteritems():
+            weights_list.append((key, value))
+        logging.info('{}weights_list: {}'.format(SPACE, weights_list))
+
+        maya.cmds.skinPercent(
+            skin_cluster,
+            vertex,
+            transformValue=weights_list
+        )
