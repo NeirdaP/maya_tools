@@ -271,6 +271,15 @@ def get_selected_items_of_shape_type(typ, orderedSelection=False):
     return list(transforms)
 
 
+def get_selected_deformables(orderedSelection=False):
+    deformables = []
+    for typ in lib.DEFORMABLE_TYPES:
+        items = get_selected_items_of_shape_type(
+            typ=typ, orderedSelection=orderedSelection)
+        deformables.extend(items)
+    return deformables
+
+
 def get_selected_items_of_type(item_type):
         callback_dict = {
             'deformer': get_selected_deformers,

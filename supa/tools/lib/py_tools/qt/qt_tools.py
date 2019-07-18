@@ -2,8 +2,10 @@ import logging
 from qtpy import QtGui, QtWidgets
 from . import lib, utils
 from supa.tools.lib.py_tools.pipe import tools
+from supa.tools.lib.py_tools.maya import name
 reload(lib)
 reload(utils)
+reload(name)
 reload(tools)
 
 LOGGER = logging.getLogger(':')
@@ -96,6 +98,7 @@ class FilePath(QtWidgets.QWidget):
         self.update_overriding_file_path()
 
     def update_default_file_path_line(self, item=None):
+        item_short_name = name.get_short_name_from_item(item)
         self.model.default_file_path = tools.get_default_file_path(
             self.model.scene_type, version=self.model.version, item=item)
         LOGGER.debug(

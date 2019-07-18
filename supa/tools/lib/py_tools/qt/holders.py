@@ -76,6 +76,7 @@ class SmartHolder(QtWidgets.QWidget):
         if callback:
             self.callback = callback
 
+
     def update_short_name(self):
         logging.info('updating short_name...')
         self.short_name = self.long_name.split('|')[-1]
@@ -92,6 +93,7 @@ class SmartHolder(QtWidgets.QWidget):
             'transform': selection.get_selected_transforms,
             'objectSet': selection.get_selected_sets,
             'mesh': selection.get_selected_meshes,
+            'deformable': selection.get_selected_deformables,
             'attribute': selection.get_selected_attributes,
             'frame': animation.get_selected_time_range,
         }
@@ -142,6 +144,9 @@ class SmartHolder(QtWidgets.QWidget):
             return float(self.long_name)
         else:
             return self.long_name
+
+    def get_short_name(self):
+        return self.short_name
 
     def button(self):
         return self.button
