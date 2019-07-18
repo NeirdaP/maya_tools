@@ -160,6 +160,7 @@ class SkinningWidget(QtWidgets.QWidget):
         file_path = self.model.default_file_path
         if self.model.override_file_path:
             file_path = self.model.overriding_file_path
+        logging.info(file_path)
         return file_path
 
     # Update methods
@@ -224,8 +225,20 @@ class SkinningWidget(QtWidgets.QWidget):
             if not confirm_export:
                 logging.warning('Export cancelled.')
                 return False
+
+        progress_dialog = QtWidgets.QProgressDialog()
+        progress_dialog.show()
+
+        # def progress_callback(progress=None, maximum=None):
+        #     if maximum:
+        #         progress_dialog.setMaximum(maximum)
+        #     if progress:
+        #         progress_dialog.setValue(progress)
+
         skin_backup = skin_tools.export_skin(
-            self.model.deformable_item, self._get_file_path())
+            self.model.deformable_item,
+            self._get_file_path(),
+            progress_callback=progress_dialog)
         if not skin_backup:
             logging.info('Export Failed.')
             return False

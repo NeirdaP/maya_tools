@@ -273,8 +273,9 @@ def get_skin_dict(skin_backup):
     return skin_dict
 
 
-def store_skin(geometry):
-    skin_dict = skin.extract_skin(geometry)
+def store_skin(geometry, progress_callback=None):
+    skin_dict = skin.extract_skin(
+        geometry, progress_callback=progress_callback)
     logging.debug('skin_dict: {}'.format(skin_dict))
 
     skin_backup = maya.cmds.createNode(
@@ -338,9 +339,10 @@ def import_skin(item, stored_skin_file_path):
         return False
 
 
-def export_skin(item, store_destination_skin_file_path):
+def export_skin(
+        item, store_destination_skin_file_path, progress_callback=None):
     LOGGER.info("Storing item '{}' Weights...".format(item))
-    skin_backup = store_skin(item)
+    skin_backup = store_skin(item, progress_callback=progress_callback)
     if not skin_backup:
         LOGGER.error('Skin Export Failed.')
         return ''

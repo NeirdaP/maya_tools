@@ -6,8 +6,8 @@ Style = style.Style
 
 
 class ProgressDialog(QtWidgets.QProgressDialog):
-    def __init__(self, label_text):
-        super(ProgressDialog, self).__init__()
+    def __init__(self, label_text, parent=None):
+        super(ProgressDialog, self).__init__(parent=parent)
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setLabelText(label_text)
         self.setCancelButton(None)
@@ -19,8 +19,8 @@ class ProgressDialog(QtWidgets.QProgressDialog):
 
 
 class Dialog(QtWidgets.QDialog):
-    def __init__(self, message):
-        super(Dialog, self).__init__()
+    def __init__(self, message, parent=None):
+        super(Dialog, self).__init__(parent=parent)
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setModal(True)
 

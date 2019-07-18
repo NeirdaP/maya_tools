@@ -167,36 +167,48 @@ def get_single_influenced_items(items):
     return single_influenced_items
 
 
-def extract_skin(raw_item):
-    logging.info('raw_item: {}'.format(raw_item))
+def extract_skin(raw_item, progress_callback=None):
+    logging.debug('raw_item: {}'.format(raw_item))
     item = raw_item.split('|')[-1]
 
-    logging.info('item: {}'.format(item))
+    logging.debug('item: {}'.format(item))
     # get vertices
     vertices = maya.cmds.ls('{}.vtx[*]'.format(item), flatten=True)
-    logging.info('vertices: {}'.format(vertices))
+    logging.debug('vertices: {}'.format(vertices))
 
     # get skinCluster
     skin_clusters = get_relatedSkinClusters(item)
     if len(skin_clusters) > 1:
         raise RuntimeError('More than one skinCluster found.')
     skin_cluster = skin_clusters[0]
-    logging.info('skin_cluster: {}'.format(skin_cluster))
+    logging.debug('skin_cluster: {}'.format(skin_cluster))
 
     # get_influences
     influences = maya.cmds.skinCluster(skin_cluster, query=True, inf=True)
-    logging.info('influences: {}'.format(influences))
+    logging.debug('influences: {}'.format(influences))
 
     max_influences = maya.cmds.skinCluster(skin_cluster, query=True, mi=True)
-    logging.info('max_influences: {}'.format(max_influences))
+    logging.debug('max_influences: {}'.format(max_influences))
 
     skin_dict = {}
     weights = []
+
+    logging.info('progress_callback: {}'.format(progress_callback))
+    if progress_callback:
+        logging.info('progress_callback provided. Setting progress to 0.')
+        amount = len(vertices)
+        logging.info('amounts: {}'.format(amount))
+        progress_callback.setMaximum(amount)
+        logging.info(
+            'progress_callback.maximum: {}'.format(
+                progress_callback.maximum()))
+        progress_callback.setValue(0)
+
     for i, vertex in enumerate(vertices):
-        logging.info('{}vertex: {}'.format(SPACE, vertex))
+        logging.debug('{}vertex: {}'.format(SPACE, vertex))
 
         predicted_vertex = '{}.vtx[{}]'.format(item, i)
-        logging.info('{}predicted_vertex: {}'.format(SPACE, predicted_vertex))
+        logging.debug('{}predicted_vertex: {}'.format(SPACE, predicted_vertex))
         if vertex != predicted_vertex:
             raise RuntimeError('Unable to predict vertex name')
 
@@ -206,10 +218,14 @@ def extract_skin(raw_item):
             weight = maya.cmds.skinPercent(
                 skin_cluster, vertex, transform=influence, query=True)
             if weight:
-                logging.info('{}influence: {}'.format(SPACE * 2, influence))
-                logging.info('{}weight: {}'.format(SPACE * 3, weight))
+                logging.debug('{}influence: {}'.format(SPACE * 2, influence))
+                logging.debug('{}weight: {}'.format(SPACE * 3, weight))
                 vertex_dict[influence] = weight
         weights.append(vertex_dict)
+        if progress_callback:
+            # emit progress signal...
+            logging.info('{}updating progress value to: {}'.format(SPACE, i))
+            progress_callback.setValue(i)
 
     skin_dict['weights'] = weights
     skin_dict['influences'] = influences
