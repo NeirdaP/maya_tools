@@ -7,6 +7,15 @@ reload(sw)
 reload(holders)
 reload(attributes)
 
+LOGGER = logging.getLogger(':')
+LOGGER.setLevel(logging.INFO)
+
+
+class AttributeToolsUiModel(object):
+    def __init__(self):
+        self.source_attr = ''
+        self.dest_attr = ''
+
 
 class AttributeToolsUi(QtWidgets.QWidget):
     '''Attribute Tools'''
@@ -41,11 +50,13 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         attr_layout = QtWidgets.QGridLayout()
 
-        source_attr_holder = holders.SmartAttrHolder(icon='export')
-        dest_attr_holder = holders.SmartAttrHolder(label=' -> ', icon='import')
+        self.source_attr_holder = holders.SmartHolder(
+            icon='export', item_type = 'attribute', callback=self.update_source_attr)
+        self.dest_attr_holder = holders.SmartHolder(
+            label=' -> ', icon='import', item_type = 'attribute', callback=self.update_dest_attr)
 
-        attr_layout.addWidget(source_attr_holder, 0, 0)
-        attr_layout.addWidget(dest_attr_holder, 0, 1)
+        attr_layout.addWidget(self.source_attr_holder, 0, 0)
+        attr_layout.addWidget(self.dest_attr_holder, 0, 1)
 
         layout.addLayout(attr_layout)
 
@@ -65,17 +76,30 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         self.setLayout(layout)
 
+        self._initialize()
+
+    def _initialize(self):
+        self.source_attr_holder.set(self.model.source_attr)
+        self.dest_attr_holder.set(self.model.dest_attr)
+
     def blend_attributes(self):
-        pass
+        LOGGER.error('Not implemented yet.')
 
     def report_deformer_attributes(self):
-        pass
+        LOGGER.error('Not implemented yet.')
 
     def report_blendshape_attributes(self):
-        pass
+        LOGGER.error('Not implemented yet.')
 
     def set_default_value(self):
-        pass
+        LOGGER.error('Not implemented yet.')
 
     def get_attribute_variations(self):
-        pass
+        LOGGER.error('Not implemented yet.')
+
+    def update_source_attr(self):
+        self.model.source_attr = self.source_attr_holder.get()
+
+    def update_dest_attr(self):
+        self.model.dest_attr = self.dest_attr_holder.get()
+

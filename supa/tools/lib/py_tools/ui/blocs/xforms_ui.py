@@ -42,12 +42,12 @@ class XformsUi(QtWidgets.QWidget):
 
         logging.debug('Creating ref_frame_holder')
         logging.debug('self.model.ref_frame: {}'.format(self.model.ref_frame))
-        self.ref_frame_holder = holders.SmartFrameHolder(
+        self.ref_frame_holder = holders.SmartHolder(
             label='Ref Frame', item_type='frame',
             callback=self.update_ref_frame)
 
         logging.debug('Creating scaled_frame_holder')
-        self.scaled_frame_holder = holders.SmartFrameHolder(
+        self.scaled_frame_holder = holders.SmartHolder(
             label='Scaled Frame', item_type='frame',
             callback=self.update_scaled_frame)
 

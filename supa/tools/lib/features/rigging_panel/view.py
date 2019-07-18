@@ -67,6 +67,7 @@ class View(dockable_ui.DockableUi):
             skinning_widget.SkinningWidgetModel(),
             update_shape_ui.UpdateShapeUiModel(),
             rig_selected_ui.RigSelectedUiModel(),
+            attribute_tools_ui.AttributeToolsUiModel(),
             xforms_ui.XformsUiModel(),
         )
         for extra_model in extra_models:

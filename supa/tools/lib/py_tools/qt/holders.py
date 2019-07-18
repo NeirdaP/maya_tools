@@ -77,7 +77,10 @@ class SmartHolder(QtWidgets.QWidget):
             self.callback = callback
 
     def update_short_name(self):
+        logging.info('updating short_name...')
         self.short_name = self.long_name.split('|')[-1]
+        logging.info('self.short_name: {}'.format(self.short_name))
+
 
     def set_long_name(self, long_name):
         self.long_name = long_name
@@ -135,89 +138,10 @@ class SmartHolder(QtWidgets.QWidget):
             self.callback()
 
     def get(self):
-        return self.long_name
+        if self.item_type in ('frame'):
+            return float(self.long_name)
+        else:
+            return self.long_name
 
     def button(self):
         return self.button
-
-
-class SmartAttrHolder(SmartHolder):
-    def __init__(
-            self, icon='',
-            label='',
-            item_type='attribute',
-            callback=None,
-            parent=None):
-        super(SmartAttrHolder, self).__init__(
-            icon=icon,
-            label=label,
-            item_type=item_type,
-            callback=callback,
-            parent=parent)
-        logging.debug('item_type: {}'.format(item_type))
-        logging.debug('self.item_type: {}'.format(self.item_type))
-
-    def clicked(self):
-        '''Load selected item'''
-        logging.info('clicked')
-        try:
-            self.long_name = selection.get_selected_attributes()[0]
-            self.short_name = self.long_name.split('|')[-1]
-            self.line.setToolTip(self.long_name)
-            self.line.setText(self.short_name)
-        except Exception:
-            traceback.print_exc()
-            n = ''
-            if self.item_type[0] in ('aeiouy'):
-                n = 'n'
-            logging.error(
-                'Please select a{} {} first.'.format(n, self.item_type))
-
-
-class SmartFrameHolder(SmartHolder):
-    def __init__(
-            self, icon='',
-            label='',
-            item_type='frame',
-            callback=None,
-            parent=None):
-        super(SmartFrameHolder, self).__init__(
-            icon=icon,
-            label=label,
-            item_type=item_type,
-            callback=callback,
-            parent=parent)
-        if item_type:
-            self.item_type = item_type
-            tooltip = 'Load selected {}'.format(item_type)
-            self.set_default_tool_tip(tooltip)
-
-    def update_short_name(self):
-        self.short_name = self.long_name
-
-    def set_long_name(self, long_name):
-        self.long_name = str(long_name)
-        self.update_short_name()
-
-    # def clicked(self):
-    #     '''Load selected item'''
-    #     logging.info('clicked')
-    #     try:
-    #         item_of_type = self.get_items_of_type()
-    #         logging.info('items_of_type: {}'.format(item_of_type))
-    #         if item_of_type:
-    #             self.set_long_name(item_of_type)
-
-
-    #         self.line.setToolTip(self.long_name)
-    #         self.line.setText(self.short_name)
-    #     except Exception:
-    #         traceback.print_exc()
-    #         n = ''
-    #         if self.item_type[0] in ('aeiouy'):
-    #             n = 'n'
-    #         logging.error(
-    #             'Please select a{} {} first.'.format(n, self.item_type))
-
-    def get(self):
-        return float(self.long_name)
