@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw, holders
+from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.maya import attributes
 
 reload(sw)

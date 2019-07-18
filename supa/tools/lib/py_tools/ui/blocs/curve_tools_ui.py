@@ -2,7 +2,7 @@ import os
 import pprint
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.third_party.makecenterline import makecenterline
 from supa.tools.lib.py_tools.maya import shapes
 reload(sw)

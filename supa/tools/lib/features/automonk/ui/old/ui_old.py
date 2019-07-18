@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.qt.templates import dockable_ui
+from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.automonk import graph
 from supa.tools.lib.py_tools.automonk import picker
 reload(dockable_ui)

@@ -1,7 +1,7 @@
 import os
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.qt.templates import dockable_ui
+from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.maya import attributes, scene
 

@@ -1,8 +1,8 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt.templates import dockable_ui
+from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.templates import dialogs
+from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.maya import selection, hierarchy, skin, files
 from . import mixamo_tools
 

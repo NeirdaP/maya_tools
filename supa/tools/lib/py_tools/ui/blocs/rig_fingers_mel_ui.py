@@ -4,7 +4,7 @@ import logging
 import maya.utils
 from qtpy import QtGui, QtWidgets
 import maya.mel
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw, holders
+from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.maya import hierarchy
 from supa.tools.lib.mel_tools import utils
 from supa.tools.lib.py_tools.maya import lists

@@ -5,9 +5,9 @@ from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.py_tools.rigging import update_item_shape
 from supa.tools.lib.py_tools.rigging import curve_tools, create
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.templates import extendable_model
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw, holders
-from supa.tools.lib.py_tools.qt.tools import utils
+from supa.tools.lib.py_tools.qt import extendable_model
+from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
+from supa.tools.lib.py_tools.qt import utils
 
 
 reload(selection)

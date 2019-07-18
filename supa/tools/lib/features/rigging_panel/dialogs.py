@@ -1,8 +1,8 @@
 import logging
 from qtpy import QtWidgets, QtCore
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.templates import color_picker
-from supa.tools.lib.py_tools.qt.tools import utils
+from supa.tools.lib.py_tools.qt import color_picker
+from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.ui.blocs import resize_controller_ui
 
 reload(ressources_manager)

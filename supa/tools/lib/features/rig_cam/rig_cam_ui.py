@@ -2,7 +2,7 @@ import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import cam
-from supa.tools.lib.py_tools.qt.templates import qt_tools
+from supa.tools.lib.py_tools.qt import qt_tools
 reload(selection)
 reload(cam)
 reload(qt_tools)

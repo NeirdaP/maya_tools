@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt.templates import dockable_ui, dialogs
+from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
 from . import graph as graph_module
 reload(dockable_ui)
 reload(dialogs)

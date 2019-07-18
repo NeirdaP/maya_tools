@@ -1,7 +1,7 @@
 import os
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt.templates import dockable_ui
+from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.rigging import rig_ik_chain
 from supa.tools.lib.py_tools.maya import selection, get_type_objects
 

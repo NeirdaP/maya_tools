@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt.templates import extendable_model
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw, holders
+from supa.tools.lib.py_tools.qt import extendable_model
+from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.maya import xforms, selection
 from supa.tools.lib.py_tools.rigging import create_placed_item, snap_items
 from supa.tools.lib.py_tools.rigging import scale_tools

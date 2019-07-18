@@ -2,8 +2,8 @@ import logging
 from qtpy import QtGui, QtWidgets
 from .blocs import skin_proxy_ui
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.templates import dockable_ui, smart_widgets as sw
-from supa.tools.lib.py_tools.qt.templates import dialogs, qt_tools as qtl
+from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.maya import skin, selection
 from supa.tools.lib.py_tools.rigging import skin_tools

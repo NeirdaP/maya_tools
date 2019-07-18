@@ -1,7 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from .. import lib
-from ..tools import utils
+from . import lib, utils
 from supa.tools.lib.py_tools.pipe import tools
 reload(lib)
 reload(utils)

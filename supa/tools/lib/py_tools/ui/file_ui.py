@@ -1,8 +1,8 @@
 import logging
 import traceback
 from qtpy import QtWidgets
-from supa.tools.lib.py_tools.qt.templates import dockable_ui, qt_tools as qtl
-from supa.tools.lib.py_tools.qt.templates import dialogs
+from supa.tools.lib.py_tools.qt import dockable_ui, qt_tools as qtl
+from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.qt import lib
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.maya import files, scene

@@ -1,8 +1,8 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.tools import utils
-from supa.tools.lib.py_tools.qt.templates import dialogs, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import utils
+from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rivet, riveted_controllers
 

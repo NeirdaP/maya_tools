@@ -1,11 +1,11 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.templates import dockable_ui, dialogs
+from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
 from supa.tools.lib.py_tools.ui.blocs import facial_create_ui
 from supa.tools.lib.py_tools.maya import create_items, selection
 from supa.tools.lib.py_tools.rigging import facial_tools
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 reload(dialogs)
 reload(dockable_ui)

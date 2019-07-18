@@ -1,10 +1,10 @@
 import logging
 import maya.utils
 from qtpy import QtWidgets, QtGui, QtCore
-from supa.tools.lib.py_tools.qt.templates import dockable_ui, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.tools import utils
-from supa.tools.lib.py_tools.qt.templates import combo_boxes
+from supa.tools.lib.py_tools.qt import utils
+from supa.tools.lib.py_tools.qt import combo_boxes
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui

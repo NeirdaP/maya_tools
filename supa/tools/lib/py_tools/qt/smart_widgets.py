@@ -2,7 +2,7 @@ import traceback
 import logging
 import maya.utils
 from qtpy import QtCore, QtGui, QtWidgets
-from ..tools import utils
+from . import utils
 from supa.tools.lib.ressources import ressources_manager
 
 reload(utils)

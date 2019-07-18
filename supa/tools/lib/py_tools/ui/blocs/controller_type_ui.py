@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.rigging import curve_tools, shapes_lib_manager
-from supa.tools.lib.py_tools.qt.templates import combo_boxes
+from supa.tools.lib.py_tools.qt import combo_boxes
 from supa.tools.lib.ressources import ressources_manager
 
 reload(curve_tools)
