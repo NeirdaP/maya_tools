@@ -101,7 +101,7 @@ class SkinningWidget(QtWidgets.QWidget):
         tools_widget.setLayout(tools_layout)
 
         tabs.addTab(tools_widget, 'Tools')
-        ########################################################################
+        #######################################################################
 
         # Import / Export #####################################################
         import_export_widget = QtWidgets.QWidget()
@@ -123,7 +123,8 @@ class SkinningWidget(QtWidgets.QWidget):
         logging.debug('self.model: {}'.format(self.model))
         logging.debug('dir(self.model): {}'.format(dir(self.model)))
 
-        logging.debug('self.model.scene_type: {}'.format(self.model.scene_type))
+        logging.debug(
+            'self.model.scene_type: {}'.format(self.model.scene_type))
         self.file_path_module = qtl.FilePath(self.model)
 
         # Add buttons
@@ -145,13 +146,13 @@ class SkinningWidget(QtWidgets.QWidget):
 
         import_export_widget.setLayout(import_export_layout)
         tabs.addTab(import_export_widget, 'Import/Export')
-        ########################################################################
+        #######################################################################
 
         layout.addWidget(tabs)
         layout.addStretch()
 
         self.setLayout(layout)
-        ########################################################################
+        #######################################################################
 
         self._initialize()
 

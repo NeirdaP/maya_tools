@@ -23,9 +23,9 @@ LOGGER.setLevel(logging.DEBUG)
 class XformsUiModel(extendable_model.ExtendableModel):
     def __init__(self):
         super(XformsUiModel, self).__init__()
-        self.ref_frame = 0
-        self.scaled_frame = 1
-        self.center_item = 'plop'
+        self.ref_frame = 1.0
+        self.scaled_frame = 2.0
+        self.center_item = ''
 
 
 class XformsUi(QtWidgets.QWidget):
@@ -40,30 +40,21 @@ class XformsUi(QtWidgets.QWidget):
 
         v_layout = QtWidgets.QVBoxLayout()
 
-        logging.info('Creating ref_frame_holder')
-        logging.info('self.model.ref_frame: {}'.format(self.model.ref_frame))
+        logging.debug('Creating ref_frame_holder')
+        logging.debug('self.model.ref_frame: {}'.format(self.model.ref_frame))
         self.ref_frame_holder = holders.SmartFrameHolder(
-            label='Ref Frame',
-            item_type='frame',
-            # model_holder=self.model.ref_frame
-        )
-        self.ref_frame_holder.button.clicked.connect(self.update_ref_frame)
+            label='Ref Frame', item_type='frame',
+            callback=self.update_ref_frame)
 
-        logging.info('Creating scaled_frame_holder')
+        logging.debug('Creating scaled_frame_holder')
         self.scaled_frame_holder = holders.SmartFrameHolder(
-            label='Scaled Frame',
-            item_type='frame',
-            # model_holder=self.model.scaled_frame
-        )
-        self.scaled_frame_holder.button.clicked.connect(self.update_scaled_frame)
+            label='Scaled Frame', item_type='frame',
+            callback=self.update_scaled_frame)
 
-        logging.info('Creating center_item_holder')
+        logging.debug('Creating center_item_holder')
         self.center_item_holder = holders.SmartHolder(
-            label='Center item',
-            item_type='transform',
-            # model_holder=self.model.center_item
-        )
-        self.center_item_holder.button.clicked.connect(self.update_center_item)
+            label='Center item', item_type='transform',
+            callback=self.update_center_item)
 
         v_layout.addWidget(self.ref_frame_holder)
         v_layout.addWidget(self.scaled_frame_holder)
@@ -85,19 +76,16 @@ class XformsUi(QtWidgets.QWidget):
         self._initialize()
 
     def update_ref_frame(self):
-        self.ref_frame_holder.clicked()
         self.model.ref_frame = self.ref_frame_holder.get()
-        logging.info(
+        logging.debug(
             'self.model.ref_frame: {}'.format(self.model.ref_frame))
 
     def update_scaled_frame(self):
-        self.scaled_frame_holder.clicked()
         self.model.scaled_frame = self.scaled_frame_holder.get()
-        logging.info(
+        logging.debug(
             'self.model.scaled_frame: {}'.format(self.model.scaled_frame))
 
     def update_center_item(self):
-        self.center_item_holder.clicked()
         self.model.center_item = self.center_item_holder.get()
         logging.info(
             'self.model.center_item: {}'.format(self.model.center_item))
@@ -105,6 +93,8 @@ class XformsUi(QtWidgets.QWidget):
     def _initialize(self):
         self.ref_frame_holder.set(self.model.ref_frame)
         self.scaled_frame_holder.set(self.model.scaled_frame)
+        logging.info(
+            'self.model.center_item: {}'.format(self.model.center_item))
         self.center_item_holder.set(self.model.center_item)
 
     def _get_scale_from_frames(self):
@@ -114,7 +104,7 @@ class XformsUi(QtWidgets.QWidget):
             logging.error('Select vertices first.')
             return False
         vertex = selected_vertices[0]
-        logging.info('vertex: {}'.format(vertex))
+        logging.debug('vertex: {}'.format(vertex))
         scale_tools.get_scale_from_frames(
             vertex,
             self.model.ref_frame,

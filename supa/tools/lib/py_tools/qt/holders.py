@@ -7,8 +7,13 @@ reload(smart_widgets)
 reload(selection)
 reload(animation)
 
+SPACE = ' ' * 4
 
-class AbstractHolder(QtWidgets.QWidget):
+
+class SmartHolder(QtWidgets.QWidget):
+    '''
+        Defines a set of QT Widgets that allows user to hold a specific object
+    '''
     def __init__(
             self,
             icon='',
@@ -16,13 +21,13 @@ class AbstractHolder(QtWidgets.QWidget):
             item_type='',
             callback=None,
             parent=None):
-        super(AbstractHolder, self).__init__(parent=parent)
+        super(SmartHolder, self).__init__(parent=parent)
 
         self.long_name = ''
         self.short_name = ''
         self.icon = None
         self.label = None
-        self.calback = None
+        self.callback = None
 
         layout = QtWidgets.QHBoxLayout()
         layout.setContentsMargins(0, 0, 0, 3)
@@ -67,8 +72,9 @@ class AbstractHolder(QtWidgets.QWidget):
             self.set_default_tool_tip(tooltip)
         logging.debug('self.item_type: {}'.format(self.item_type))
 
+        logging.info("Declaring self.callback: '{}'...".format(callback))
         if callback:
-            self.calback = callback
+            self.callback = callback
 
     def update_short_name(self):
         self.short_name = self.long_name.split('|')[-1]
@@ -84,26 +90,26 @@ class AbstractHolder(QtWidgets.QWidget):
             'objectSet': selection.get_selected_sets,
             'mesh': selection.get_selected_meshes,
             'attribute': selection.get_selected_attributes,
-            'frame': animation.get_current_frame,
+            'frame': animation.get_selected_time_range,
         }
         logging.info('item_type: {}'.format(self.item_type))
         callback = callback_dict.get(
             self.item_type, selection.get_selected_items)
-        return callback()
+        items = callback()
+        logging.info('{}items: {}'.format(SPACE, items))
+        return items
 
     def clicked(self):
         '''Load selected item'''
         logging.info('clicked')
         try:
-            item_of_type = self.get_items_of_type()
-            logging.info('items_of_type: {}'.format(item_of_type))
-            selected_items = selection.get_selected_items()
-            if selected_items:
-                selected_item = selected_items[0]
-            self.set_long_name(selected_item)
+            items_of_type = self.get_items_of_type()
+            logging.info('items_of_type: {}'.format(items_of_type))
+            # selected_items = selection.get_selected_items()
+            if items_of_type:
+                item_of_type = items_of_type[0]
+            self.set(item_of_type)
 
-            self.line.setToolTip(self.long_name)
-            self.line.setText(self.short_name)
         except Exception:
             traceback.print_exc()
             n = ''
@@ -111,9 +117,6 @@ class AbstractHolder(QtWidgets.QWidget):
                 n = 'n'
             logging.error(
                 'Please select a{} {} first.'.format(n, self.item_type))
-        finally:
-            if self.callback:
-                self.callback()
 
     def set_default_tool_tip(self, tooltip):
         for widget in (self.label, self.line, self.button):
@@ -122,7 +125,14 @@ class AbstractHolder(QtWidgets.QWidget):
 
     def set(self, text):
         logging.info('Setting text to: {}...'.format(text))
-        self.line.setText(str(text))
+        self.set_long_name(str(text))
+
+        self.line.setToolTip(self.long_name)
+        self.line.setText(self.short_name)
+        if self.callback:
+            logging.info(
+                "Running self.callback '{}'...".format(self.callback))
+            self.callback()
 
     def get(self):
         return self.long_name
@@ -131,29 +141,18 @@ class AbstractHolder(QtWidgets.QWidget):
         return self.button
 
 
-class SmartHolder(AbstractHolder):
-    def __init__(
-            self, icon='',
-            label='',
-            item_type='',
-            parent=None):
-        super(SmartHolder, self).__init__(
-            icon=icon,
-            label=label,
-            item_type=item_type,
-            parent=parent)
-
-
-class SmartAttrHolder(AbstractHolder):
+class SmartAttrHolder(SmartHolder):
     def __init__(
             self, icon='',
             label='',
             item_type='attribute',
+            callback=None,
             parent=None):
         super(SmartAttrHolder, self).__init__(
             icon=icon,
             label=label,
             item_type=item_type,
+            callback=callback,
             parent=parent)
         logging.debug('item_type: {}'.format(item_type))
         logging.debug('self.item_type: {}'.format(self.item_type))
@@ -175,16 +174,18 @@ class SmartAttrHolder(AbstractHolder):
                 'Please select a{} {} first.'.format(n, self.item_type))
 
 
-class SmartFrameHolder(AbstractHolder):
+class SmartFrameHolder(SmartHolder):
     def __init__(
             self, icon='',
             label='',
-            item_type='attribute',
+            item_type='frame',
+            callback=None,
             parent=None):
         super(SmartFrameHolder, self).__init__(
             icon=icon,
             label=label,
             item_type=item_type,
+            callback=callback,
             parent=parent)
         if item_type:
             self.item_type = item_type
@@ -198,25 +199,25 @@ class SmartFrameHolder(AbstractHolder):
         self.long_name = str(long_name)
         self.update_short_name()
 
-    def clicked(self):
-        '''Load selected item'''
-        logging.info('clicked')
-        try:
-            item_of_type = self.get_items_of_type()
-            logging.info('items_of_type: {}'.format(item_of_type))
-            if item_of_type:
-                self.set_long_name(item_of_type)
+    # def clicked(self):
+    #     '''Load selected item'''
+    #     logging.info('clicked')
+    #     try:
+    #         item_of_type = self.get_items_of_type()
+    #         logging.info('items_of_type: {}'.format(item_of_type))
+    #         if item_of_type:
+    #             self.set_long_name(item_of_type)
 
 
-            self.line.setToolTip(self.long_name)
-            self.line.setText(self.short_name)
-        except Exception:
-            traceback.print_exc()
-            n = ''
-            if self.item_type[0] in ('aeiouy'):
-                n = 'n'
-            logging.error(
-                'Please select a{} {} first.'.format(n, self.item_type))
+    #         self.line.setToolTip(self.long_name)
+    #         self.line.setText(self.short_name)
+    #     except Exception:
+    #         traceback.print_exc()
+    #         n = ''
+    #         if self.item_type[0] in ('aeiouy'):
+    #             n = 'n'
+    #         logging.error(
+    #             'Please select a{} {} first.'.format(n, self.item_type))
 
     def get(self):
         return float(self.long_name)
