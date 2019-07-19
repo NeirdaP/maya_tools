@@ -168,12 +168,15 @@ def get_single_influenced_items(items):
 
 
 def extract_skin(raw_item, progress_callback=None):
-    logging.debug('raw_item: {}'.format(raw_item))
+    logging.info('raw_item: {}'.format(raw_item))
     item = raw_item.split('|')[-1]
 
-    logging.debug('item: {}'.format(item))
+    logging.info('item: {}'.format(item))
+
     # get vertices
-    vertices = maya.cmds.ls('{}.vtx[*]'.format(item), flatten=True)
+    logging.info('Listing flatten vertices...')
+    print type(False)
+    vertices = maya.cmds.ls('{}.vtx[*]'.format(item), flatten=1)
     logging.debug('vertices: {}'.format(vertices))
 
     # get skinCluster
@@ -193,6 +196,7 @@ def extract_skin(raw_item, progress_callback=None):
     skin_dict = {}
     weights = []
 
+    amount = 0
     logging.info('progress_callback: {}'.format(progress_callback))
     if progress_callback:
         logging.info('progress_callback provided. Setting progress to 0.')
@@ -224,8 +228,11 @@ def extract_skin(raw_item, progress_callback=None):
         weights.append(vertex_dict)
         if progress_callback:
             # emit progress signal...
-            logging.info('{}updating progress value to: {}'.format(SPACE, i))
-            progress_callback.setValue(i)
+            value = i + 1
+            logging.info(
+                '{}updating progress to value: {}/{}'.format(
+                    SPACE, value, amount))
+            progress_callback.setValue(value)
 
     skin_dict['weights'] = weights
     skin_dict['influences'] = influences

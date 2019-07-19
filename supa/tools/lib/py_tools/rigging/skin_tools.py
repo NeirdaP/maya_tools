@@ -342,7 +342,9 @@ def import_skin(item, stored_skin_file_path):
 def export_skin(
         item, store_destination_skin_file_path, progress_callback=None):
     LOGGER.info("Storing item '{}' Weights...".format(item))
-    skin_backup = store_skin(item, progress_callback=progress_callback)
+    skin_backup = maya.cmds.evalDeferred(
+        store_skin(item, progress_callback=progress_callback))
+    logging.info('skin_backup: {}'.format(skin_backup))
     if not skin_backup:
         LOGGER.error('Skin Export Failed.')
         return ''

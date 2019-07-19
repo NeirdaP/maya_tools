@@ -1,4 +1,5 @@
 import logging
+import threading
 from qtpy import QtGui, QtWidgets
 from .blocs import skin_proxy_ui
 from supa.tools.lib.ressources import ressources_manager
@@ -126,7 +127,7 @@ class SkinningWidget(QtWidgets.QWidget):
         import_skin_btn = sw.SmartButton(
             self._import_skin, sw.SmartIcon('import'))
         export_skin_btn = sw.SmartButton(
-            self._export_skin,  sw.SmartIcon('export'))
+            self._run_export_skin,  sw.SmartIcon('export'))
 
         ie_btns_layout.addWidget(import_skin_btn)
         ie_btns_layout.addWidget(export_skin_btn)
@@ -213,10 +214,24 @@ class SkinningWidget(QtWidgets.QWidget):
             item=clean_item_name)
 
     def _export_skin(self):
+        logging.info('_export_skin...')
+
+        skin_backup = skin_tools.export_skin(
+            self.model.deformable_item,
+            self._get_file_path(),
+            progress_callback=self.progress_dialog)
+        if not skin_backup:
+            logging.info('Export Failed.')
+            return False
+        logging.info('Export Done.')
+        return True
+
+    def _run_export_skin(self):
         '''Export skin weights'''
         file_path = self._get_file_path()
         logging.info(
             'Exporting Skin to file_path: {}'.format(file_path))
+
         if tools.check_file_exists(file_path):
             message = "File Already Exists.\nDo you want to override it?"
             logging.warning(message)
@@ -226,24 +241,11 @@ class SkinningWidget(QtWidgets.QWidget):
                 logging.warning('Export cancelled.')
                 return False
 
-        progress_dialog = QtWidgets.QProgressDialog()
-        progress_dialog.show()
+        self.progress_dialog = QtWidgets.QProgressDialog(parent=self)
+        self.progress_dialog.setLabelText('Extracting skin data...')
+        self.progress_dialog.show()
+        self._export_skin
 
-        # def progress_callback(progress=None, maximum=None):
-        #     if maximum:
-        #         progress_dialog.setMaximum(maximum)
-        #     if progress:
-        #         progress_dialog.setValue(progress)
-
-        skin_backup = skin_tools.export_skin(
-            self.model.deformable_item,
-            self._get_file_path(),
-            progress_callback=progress_dialog)
-        if not skin_backup:
-            logging.info('Export Failed.')
-            return False
-        logging.info('Export Done.')
-        return True
 
     def _import_skin(self):
         '''Import Skin Weights'''
