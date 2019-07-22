@@ -1,4 +1,4 @@
-from supa.tools import Tool, get_toolbox_for
+from supa.tools import Tool, get_toolbox
 
 import os
 import os.path
@@ -1015,4 +1015,4 @@ class VrayTools(Tool):
         self.show_vray_tools()
 
 
-VrayTools("Lighting")
+VrayTools(get_toolbox("Lighting"))
