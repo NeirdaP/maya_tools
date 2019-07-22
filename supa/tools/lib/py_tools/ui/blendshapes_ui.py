@@ -1,11 +1,11 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt.templates import dialogs
-from supa.tools.lib.py_tools.qt.templates import dockable_ui
+from supa.tools.lib.py_tools.qt import dialogs
+from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.maya import blendshapes, selection, deformers
 from supa.tools.lib.py_tools.rigging import extract_blendshapes
 from supa.tools.lib.py_tools.rigging import blendshape_tools
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 reload(dialogs)
 reload(blendshapes)

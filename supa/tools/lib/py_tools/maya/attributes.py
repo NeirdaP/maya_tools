@@ -190,6 +190,10 @@ def add_attr(
     else:
         output = new_attrs[0]
 
+    if smart_type in ('string', ) and dv is not None:
+        maya.cmds.setAttr(output, str(dv), type='string')
+
+
     logger.debug('Succesfully Added attribute{} {}'.format(plural, output))
     return output
 

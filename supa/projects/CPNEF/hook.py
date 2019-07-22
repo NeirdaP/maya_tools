@@ -2,9 +2,6 @@ import sys
 import logging
 import traceback
 import maya.cmds
-from supa.tools.lib.py_tools.pipe import tools
-
-reload(tools)
 
 
 # GLOBAL VARIABLES ############################################################
@@ -20,7 +17,7 @@ handler = logging.StreamHandler(sys.stdout)
 formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.DEBUG)
+logger.setLevel(logging.INFO)
 
 # LOG SYS.PATH ################################################################
 logging.debug('sys.path:')
@@ -30,7 +27,7 @@ for path in sys.path:
 try:
     # START ###################################################################
     logging.info('Start...')
-    from . import lib
+    from supa.projects.CPNEF import lib
     from supa.tools.lib.py_tools.maya import references, create_items
     from supa.tools.lib.py_tools.maya import animation
     from supa.tools.lib.py_tools.pipe import tools
@@ -48,8 +45,12 @@ try:
     ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
     MSH_GRP = str(lib.MSH_GRP)
 
+    # Import from Ref ---------------------------------------------------------
+    logging.info('Importing references...')
+    references.import_references()
+
     # Update Vray User Attribute ----------------------------------------------
-    tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
+    # tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
     # -------------------------------------------------------------------------
 
     anim_set = ''
@@ -79,10 +80,6 @@ try:
     animation.remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
     # -------------------------------------------------------------------------
 
-    # Import from Ref ---------------------------------------------------------
-    logging.info('Importing references...')
-    references.import_references()
-
     rig_tools.lock_rig()
 
     base_bksn = 'ActorBase_BKSN'
@@ -92,7 +89,7 @@ try:
         asset_bksn = '{}_BKSN'.format(asset)
         logging.info('A base_bksn has been found.')
         logging.info('{}Renaming it into {}...'.format(SPACE, asset_bksn))
-        maya.cmds.rename(base_bksn, )
+        maya.cmds.rename(base_bksn, asset_bksn)
 
 except Exception:
     traceback.print_exc()

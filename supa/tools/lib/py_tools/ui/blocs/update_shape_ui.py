@@ -5,9 +5,9 @@ from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.py_tools.rigging import update_item_shape
 from supa.tools.lib.py_tools.rigging import curve_tools, create
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.templates import extendable_model, smart_widgets as sw
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
-from supa.tools.lib.py_tools.qt.tools import utils
+from supa.tools.lib.py_tools.qt import extendable_model
+from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
+from supa.tools.lib.py_tools.qt import utils
 
 
 reload(selection)
@@ -18,19 +18,13 @@ reload(create)
 reload(ressources_manager)
 reload(extendable_model)
 reload(sw)
+reload(holders)
 reload(utils)
 
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-handler = maya.utils.MayaGuiLogHandler()
-formatter = logging.Formatter("%(asctime)s %(message)s")
-handler.setFormatter(formatter)
-logger.addHandler(handler)
 
-
-class UpdateShapeUiModel(extendable_model.ExtendableModel):
+class UpdateShapeUiModel():
     def __init__(self):
-        super(UpdateShapeUiModel, self).__init__()
+        # super(UpdateShapeUiModel, self).__init__()
         self.replace_shape = 2
 
 
@@ -69,7 +63,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         # From options Layout -------------------------------------------------
         from_options_layout = QtWidgets.QHBoxLayout()
 
-        self.controller_holder = sw.SmartHolder(
+        self.controller_holder = holders.SmartHolder(
             icon='target', item_type='controller')
         buttons = []
         settings = (
@@ -140,9 +134,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         selection.track_select_order()
 
     def _update_replace_shape_check_box(self):
-        logger = logging.getLogger('_update_replace_shape_check_box')
-        logger.setLevel(logging.INFO)
-        logger.debug(
+        logging.debug(
             "setting self.model.replace_shape to {}"
             .format(self.model.replace_shape))
         self.replace_shape_check_box.setChecked(
@@ -150,7 +142,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
     def _replace_shape_check_box_state_changed(self, state):
         self.model.replace_shape = state
-        logger.debug(
+        logging.debug(
             "self.model.replace_shape: {}".format(self.model.replace_shape))
 
     def _from_shape_preset(self):
@@ -183,28 +175,26 @@ class UpdateShapeUi(QtWidgets.QWidget):
             self.model.shape_scale = (1, 1, -1)
         else:
             self.model.shape_scale = (1, 1, 1)
-        logger.debug(
+        logging.debug(
             'self.model.shape_scale: {}'.format(self.model.shape_scale))
 
     def _from_last_selected_item(self):
         '''
         Update Selected items' shapes from the last item's shape
         '''
-        logger = logging.getLogger('_from_last_selected_item')
-        logger.setLevel(logging.DEBUG)
 
-        logger.debug('Updating shapes...')
+        logging.debug('Updating shapes...')
         selected_items = selection.get_selected_items()
         if not selected_items:
-            logger.error('Select at least one item first.')
+            logging.error('Select at least one item first.')
             return False
         items = selected_items
         shape_ref_item = selected_items[-1]
         if len(selected_items) > 1:
             items = selected_items[:-1]
 
-        logger.debug('items: {}'.format(items))
-        logger.debug('shape_ref_item: {}'.format(shape_ref_item))
+        logging.debug('items: {}'.format(items))
+        logging.debug('shape_ref_item: {}'.format(shape_ref_item))
         update_item_shape.update_items_shape(
             items, shape_ref_item, replace_shape=self.model.replace_shape,
             scale=self.model.shape_scale)
@@ -214,7 +204,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         if selected_items:
             self.controller = selected_items[0]
             self.controller_line.setText(self.controller)
-            logger.debug('self.controller: {}'.format(self.controller))
+            logging.debug('self.controller: {}'.format(self.controller))
 
     def _from_selected_vertices(self):
         vtx = selection.get_selected_items(os=True, fl=True)
@@ -223,12 +213,9 @@ class UpdateShapeUi(QtWidgets.QWidget):
             delete_original_shapes=self.model.replace_shape)
 
     def _update_update_shape_from_lib_button_label(self, message=None):
-        logger = logging.getLogger(
-            '_update_update_shape_from_lib_button_label')
-        logger.setLevel(logging.INFO)
 
         if message:
-            logger.info(message)
+            logging.info(message)
         icon_path = ressources_manager.get_icon_path(self.model.selected_shape)
 
         pixmap = QtGui.QPixmap(icon_path)
@@ -244,10 +231,10 @@ class UpdateShapeUi(QtWidgets.QWidget):
     def _add_locator_shape_to_selection_button_clicked(self):
         logger = logging.getLogger(
             '_add_locator_shape_to_selection_button_clicked')
-        logger.debug('start...')
+        logging.debug('start...')
         selected_transforms = selection.get_selected_transforms()
         if not selected_transforms:
-            logger.error('Please select transforms first.')
+            logging.error('Please select transforms first.')
             return False
         shapes.add_locator_shape_to_items(selected_transforms)
         return True
@@ -259,13 +246,11 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
     # Public methods ##########################################################
     def set_a_shape_manager_ui(self):
-        logger = logging.getLogger('set_a_shape_manager_ui')
-        logger.setLevel(logging.INFO)
 
         if self.model.item_type_ui:
-            logger.debug(
+            logging.debug(
                 'self.model.item_type_ui: {}'.format(self.model.item_type_ui))
-            logger.debug(
+            logging.debug(
                 'Asking controller {} to register'.format(self.controller))
 
             self.controller.register(

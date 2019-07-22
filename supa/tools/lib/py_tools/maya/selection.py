@@ -178,8 +178,20 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
     return selected_items
 
 
-def get_selected_edges():
-    return maya.cmds.filterExpand(sm=32)
+def get_selected_vertices(ex=True):
+    return maya.cmds.filterExpand(ex=ex, sm=31)
+
+
+def get_selected_edges(ex=True):
+    return maya.cmds.filterExpand(ex=ex, sm=32)
+
+
+def get_selected_faces(ex=True):
+    return maya.cmds.filterExpand(ex=ex, sm=34)
+
+
+def get_selected_cvs(ex=True):
+    return maya.cmds.filterExpand(ex=ex, sm=28)
 
 
 def get_selected_transforms(from_components=True):
@@ -257,6 +269,15 @@ def get_selected_items_of_shape_type(typ, orderedSelection=False):
     for transform in transforms:
         logging.debug('{}- {}'.format(SPACE, transform))
     return list(transforms)
+
+
+def get_selected_deformables(orderedSelection=False):
+    deformables = []
+    for typ in lib.DEFORMABLE_TYPES:
+        items = get_selected_items_of_shape_type(
+            typ=typ, orderedSelection=orderedSelection)
+        deformables.extend(items)
+    return deformables
 
 
 def get_selected_items_of_type(item_type):

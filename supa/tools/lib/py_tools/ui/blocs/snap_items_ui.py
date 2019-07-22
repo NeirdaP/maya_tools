@@ -1,8 +1,8 @@
 import logging
 from qtpy import QtWidgets
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.tools import utils
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
+from supa.tools.lib.py_tools.qt import utils
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import snap_items
 
@@ -34,21 +34,17 @@ class SnapItemsUi(QtWidgets.QWidget):
 
         h_layout = QtWidgets.QHBoxLayout()
 
+        target_button = sw.SmartButton(
+            self._load_snap_targets, icon=sw.SmartIcon('target'), label=False)
+
         self.target_line = QtWidgets.QLineEdit()
         self.target_line.setEnabled(False)
-        callback = self._load_snap_targets
-        name_parts = callback.__name__.split('_')
-        nice_name = ' '.join([n.capitalize() for n in name_parts])
-        target_button = QtWidgets.QPushButton('{} >>'.format(nice_name))
-        target_button.clicked.connect(callback)
-        target_button.setToolTip(utils.get_tool_tip(callback))
-        target_button.setStyleSheet('QPushButton {color: cyan;}')
-
-        h_layout.addWidget(target_button)
-        h_layout.addWidget(self.target_line)
 
         self.snap_items_button = sw.SmartButton(
             self._snap_items, sw.SmartIcon('magnet'))
+
+        h_layout.addWidget(target_button)
+        h_layout.addWidget(self.target_line)
         h_layout.addWidget(self.snap_items_button)
         # ---------------------------------------------------------------------
 
@@ -74,30 +70,26 @@ class SnapItemsUi(QtWidgets.QWidget):
 
     def _load_snap_targets(self):
         '''
-        Load the snapping target(s). If more than one target is provider, items
-        will be snapped at the center of all the provided targets.
+        Load one or more snap target. If more than one target is loaded, then
+        selected items will be snapped at their average geometric center.
         '''
-        logger = logging.getLogger('_load_snap_targets')
-        logger.setLevel(logging.DEBUG)
 
         self.model.snap_targets = selection.get_selected_items()
-        logger.debug('self.model.snap_targets:')
+        logging.debug('self.model.snap_targets:')
         for item in self.model.snap_targets:
-            logger.debug('{}- {}'.format(SPACE, item))
+            logging.debug('{}- {}'.format(SPACE, item))
         self._update_target_line()
 
     def _snap_items(self):
-        logger = logging.getLogger('_snap_items')
-        logger.setLevel(logging.DEBUG)
         selected_items = selection.get_selected_items()
-        logger.debug('selected_items: {}'.format(selected_items))
+        logging.debug('selected_items: {}'.format(selected_items))
 
         if not selected_items:
-            logger.error('no selected_items: {}'.format(selected_items))
+            logging.error('no selected_items: {}'.format(selected_items))
             return False
 
         if not self.model.snap_targets:
-            logger.error(
+            logging.error(
                 'no self.model.snap_targets: {}'.format(
                     self.model.snap_targets))
             return False

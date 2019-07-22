@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtWidgets
-from supa.tools.lib.py_tools.qt.templates import dockable_ui, qt_tools as qtl
+from supa.tools.lib.py_tools.qt import dockable_ui, qt_tools as qtl
 from supa.tools.lib.py_tools.qt import lib
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import optimize

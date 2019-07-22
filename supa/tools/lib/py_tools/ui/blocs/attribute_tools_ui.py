@@ -1,13 +1,20 @@
-import os
-import pprint
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
-from supa.tools.lib.third_party.makecenterline import makecenterline
-from supa.tools.lib.py_tools.maya import shapes
+from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
+from supa.tools.lib.py_tools.maya import attributes
+
 reload(sw)
-reload(makecenterline)
-reload(shapes)
+reload(holders)
+reload(attributes)
+
+LOGGER = logging.getLogger(':')
+LOGGER.setLevel(logging.INFO)
+
+
+class AttributeToolsUiModel(object):
+    def __init__(self):
+        self.source_attr = ''
+        self.dest_attr = ''
 
 
 class AttributeToolsUi(QtWidgets.QWidget):
@@ -22,10 +29,11 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         h_layout = QtWidgets.QHBoxLayout()
 
-        source_holder = sw.SmartHolder(
+        source_holder = holders.SmartHolder(
             icon='export', item_type='deformer'.format('Source'))
-        dest_holder = sw.SmartHolder(
-            label=' -> ', icon='import', item_type='{} item'.format('Destination'))
+        dest_holder = holders.SmartHolder(
+            label=' -> ', icon='import', item_type='{} item'.format(
+                'Destination'))
 
         h_layout.addWidget(source_holder)
         h_layout.addWidget(dest_holder)
@@ -42,11 +50,13 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         attr_layout = QtWidgets.QGridLayout()
 
-        source_attr_holder = sw.SmartAttrHolder(icon='export')
-        dest_attr_holder = sw.SmartAttrHolder(label=' -> ', icon='import')
+        self.source_attr_holder = holders.SmartHolder(
+            icon='export', item_type = 'attribute', callback=self.update_source_attr)
+        self.dest_attr_holder = holders.SmartHolder(
+            label=' -> ', icon='import', item_type = 'attribute', callback=self.update_dest_attr)
 
-        attr_layout.addWidget(source_attr_holder, 0, 0)
-        attr_layout.addWidget(dest_attr_holder, 0, 1)
+        attr_layout.addWidget(self.source_attr_holder, 0, 0)
+        attr_layout.addWidget(self.dest_attr_holder, 0, 1)
 
         layout.addLayout(attr_layout)
 
@@ -58,24 +68,38 @@ class AttributeToolsUi(QtWidgets.QWidget):
             button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
             attr_layout.addWidget(button, i + 1, 0)
 
-        button = sw.SmartButton(self.blend_attributes, icon=sw.SmartIcon('blend'))
+        button = sw.SmartButton(self.blend_attributes, icon=sw.SmartIcon(
+            'blend'))
         layout.addWidget(button)
 
         layout.addStretch()
 
         self.setLayout(layout)
 
+        self._initialize()
+
+    def _initialize(self):
+        self.source_attr_holder.set(self.model.source_attr)
+        self.dest_attr_holder.set(self.model.dest_attr)
+
     def blend_attributes(self):
-        pass
+        LOGGER.error('Not implemented yet.')
 
     def report_deformer_attributes(self):
-        pass
+        LOGGER.error('Not implemented yet.')
 
     def report_blendshape_attributes(self):
-        pass
+        LOGGER.error('Not implemented yet.')
 
     def set_default_value(self):
-        pass
+        LOGGER.error('Not implemented yet.')
 
     def get_attribute_variations(self):
-        pass
+        LOGGER.error('Not implemented yet.')
+
+    def update_source_attr(self):
+        self.model.source_attr = self.source_attr_holder.get()
+
+    def update_dest_attr(self):
+        self.model.dest_attr = self.dest_attr_holder.get()
+

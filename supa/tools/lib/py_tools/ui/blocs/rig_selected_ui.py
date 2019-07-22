@@ -3,7 +3,7 @@ from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import lib, rig_tools
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 reload(ressources_manager)
 reload(selection)

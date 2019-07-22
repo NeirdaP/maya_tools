@@ -1,8 +1,8 @@
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt.tools import utils
-from supa.tools.lib.py_tools.qt.templates import smart_widgets as sw
-from supa.tools.lib.py_tools.qt.templates import combo_boxes
+from supa.tools.lib.py_tools.qt import utils
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
+from supa.tools.lib.py_tools.qt import combo_boxes
 from supa.tools.lib.py_tools.rigging import skin_proxy
 from supa.tools.lib.py_tools.maya import selection, name as maya_name
 

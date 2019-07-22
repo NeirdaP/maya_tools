@@ -4,11 +4,11 @@ try:
     from shiboken import wrapInstance
 except ImportError:
     from shiboken2 import wrapInstance
-from supa.tools.lib.py_tools.qt.templates import extendable_model, dockable_ui
+from supa.tools.lib.py_tools.qt import extendable_model, dockable_ui
 from supa.tools.lib.ressources import ressources_manager
 from . import rigging_ui_generate_widget, shape_tools_widget
 from . import shape_aspect_widget, rigging_features_widget, skinning_widget
-from supa.tools.lib.py_tools.qt.templates import dialogs
+from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.rigging import lib
 
 reload(extendable_model)

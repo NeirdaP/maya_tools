@@ -66,14 +66,12 @@ def get_short_name_from_item(item=None):
     returns the short name of the object (may contain namespaces though)
     '''
     if not item:
-        message = ('No item given to get short name from.')
-        scene.mPrint(message)
-        raise NameError(message)
+        logging.error('No item given to get short name from.')
+        return ''
 
     name_parts = item.split('|')
     if not name_parts:
-        maya.mel.eval(
-            'error("Unable to get any short name from selection.");')
+        logging.error("Unable to get any short name from selection.")
 
     short_name = name_parts[-1]
     return short_name

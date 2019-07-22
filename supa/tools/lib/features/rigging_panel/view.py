@@ -1,16 +1,16 @@
 import logging
 import maya.utils
 from qtpy import QtWidgets, QtGui, QtCore
-from supa.tools.lib.py_tools.qt.templates import dockable_ui, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt.tools import utils
-from supa.tools.lib.py_tools.qt.templates import combo_boxes
+from supa.tools.lib.py_tools.qt import utils
+from supa.tools.lib.py_tools.qt import combo_boxes
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
-from supa.tools.lib.py_tools.ui.blocs import joints_ui
+from supa.tools.lib.py_tools.ui.blocs import joints_ui, xforms_ui
 from supa.tools.lib.py_tools.ui import skinning_widget
 
 reload(dockable_ui)
@@ -29,6 +29,7 @@ reload(rig_selected_ui)
 reload(curve_tools_ui)
 reload(attribute_tools_ui)
 reload(joints_ui)
+reload(xforms_ui)
 reload(skinning_widget)
 
 SPACE = ' ' * 4
@@ -56,6 +57,7 @@ class View(dockable_ui.DockableUi):
 
         # Update Model --------------------------------------------------------
         self.model = model
+
         extra_models = (
             create_from_loops_ui.GenerateFromLoopsModel(),
             rivets_ui.RivetsUiModel(),
@@ -65,6 +67,8 @@ class View(dockable_ui.DockableUi):
             skinning_widget.SkinningWidgetModel(),
             update_shape_ui.UpdateShapeUiModel(),
             rig_selected_ui.RigSelectedUiModel(),
+            attribute_tools_ui.AttributeToolsUiModel(),
+            xforms_ui.XformsUiModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
@@ -163,6 +167,7 @@ class View(dockable_ui.DockableUi):
             (curve_tools_ui.CurveToolsUi, 'curve'),
             (attribute_tools_ui.AttributeToolsUi, 'attributes'),
             (joints_ui.JointsUi, 'joints'),
+            (xforms_ui.XformsUi, 'xform'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)

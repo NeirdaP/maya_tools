@@ -2,7 +2,7 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import rig_ffd, rig_tools
-from supa.tools.lib.py_tools.qt.templates import combo_boxes
+from supa.tools.lib.py_tools.qt import combo_boxes
 
 reload(selection)
 reload(display)
