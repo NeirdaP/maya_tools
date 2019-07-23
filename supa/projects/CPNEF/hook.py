@@ -88,8 +88,8 @@ try:
     set_members = maya.cmds.sets(base_bksn, q=True)
     for member in set_members:
         if member != 'msh_grp':
-            maya.cmds.parent(member, msh_grp)
             maya.cmds.sets(member, rm=base_bksn)
+            maya.cmds.parent(member, msh_grp)
 
     if maya.cmds.objExists(base_bksn):
         asset = tools.get_scene_info('asset')
@@ -110,3 +110,13 @@ except Exception:
 finally:
     logging.info('End.\n{}'.format(BALISE))
 ################################################################################
+
+
+'''
+import traceback
+
+try:
+    execfile('E:\system\profiles\simonk\Documents\_scripts\maya_tools\supa\projects\CPNEF\hook.py')
+except Exception:
+    traceback.print_exc()
+'''
