@@ -106,7 +106,7 @@ try:
 
     rig_tools.lock_rig()
 
-    remove empty layers
+    # Remove empty layers
     scene.delete_empty_layers()
 
 except Exception:
