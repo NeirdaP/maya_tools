@@ -1,6 +1,7 @@
 import comet_menu
 import am_menu
 import rig_menu
+import copy_skin
 import stickerface_autorig
 import automonk_rig
 import am_colors

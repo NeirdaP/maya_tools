@@ -41,7 +41,7 @@ def setup():
 
     logger = logging.getLogger('automonk')
     if not logger.handlers:
-        logger.addHandler(PrintHandler())
+        logger.addHandler(PrintHandler(sys.stdout))
     logger.setLevel(logging.DEBUG)
 
 
