@@ -80,9 +80,17 @@ try:
     animation.remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
     # -------------------------------------------------------------------------
 
-    rig_tools.lock_rig()
-
+    # Rename BKSN from Asset
     base_bksn = 'ActorBase_BKSN'
+    msh_grp = 'msh_grp'
+
+    # Add character mod into ActorBase msh_grp
+    set_members = maya.cmds.sets(base_bksn, q=True)
+    for member in set_members:
+        if member != 'msh_grp':
+            maya.cmds.parent(member, msh_grp)
+            maya.cmds.sets(member, rm=base_bksn)
+
     if maya.cmds.objExists(base_bksn):
         asset = tools.get_scene_info('asset')
         logging.info('Current asset: {}'.format(asset))
@@ -90,6 +98,11 @@ try:
         logging.info('A base_bksn has been found.')
         logging.info('{}Renaming it into {}...'.format(SPACE, asset_bksn))
         maya.cmds.rename(base_bksn, asset_bksn)
+
+    # Update vrayUserAttr
+    tools.update_vray_attr_from_asset()
+
+    rig_tools.lock_rig()
 
 except Exception:
     traceback.print_exc()

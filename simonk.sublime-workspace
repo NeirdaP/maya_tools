@@ -139,7 +139,7 @@
 			"file": "supa/tools/lib/py_tools/ui/skinning_widget.py",
 			"settings":
 			{
-				"buffer_size": 9532,
+				"buffer_size": 9526,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -148,7 +148,7 @@
 			"file": "supa/tools/lib/py_tools/rigging/skin_tools.py",
 			"settings":
 			{
-				"buffer_size": 14262,
+				"buffer_size": 14351,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -157,7 +157,7 @@
 			"file": "supa/tools/lib/py_tools/maya/skin.py",
 			"settings":
 			{
-				"buffer_size": 9799,
+				"buffer_size": 9963,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -206,10 +206,10 @@
 			}
 		},
 		{
-			"contents": "Searching 1122 files for \"ProgressDialog\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\dialog.py:\n    6  \n    7  \n    8: class ProgressDialog(QtWidgets.QProgressDialog):\n    9      def __init__(self, label_text):\n   10:         super(ProgressDialog, self).__init__()\n   11          self.setWindowFlags(QtCore.Qt.FramelessWindowHint)\n   12          self.setLabelText(label_text)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\export_widget.py:\n  573  \n  574              if save:\n  575:                 progress_dialog = dialog.ProgressDialog(\n  576                      'Saving animation data...')\n  577  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\import_widget.py:\n  545              warning_dialog.exec_()\n  546          else:\n  547:             progress_dialog = dialog.ProgressDialog(\n  548                  'Importing animation data...')\n  549  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\saved_data_table_widget.py:\n  108  \n  109          # Get Project's data\n  110:         progress_dialog = dialog.ProgressDialog(\n  111              \"Reading '{}' project's Data...\"\n  112              .format(selected_project))\n  ...\n  230  \n  231          if self.model.anim_data:\n  232:             progress_dialog = dialog.ProgressDialog('Filtering Data...')\n  233  \n  234              def progress_callback(progress=None, maximum=None):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\saved_data_widget.py:\n  201  \n  202          if not anim_data or update_saved_data_required:\n  203:             progress_dialog = dialog.ProgressDialog(\n  204                  \"Reading '{}' project's Data...\"\n  205                  .format(selected_project))\n  ...\n  223  \n  224          if self.model.anim_data:\n  225:             progress_dialog = dialog.ProgressDialog('Filtering Data...')\n  226  \n  227              def progress_callback(progress=None, maximum=None):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\dialogs.py:\n    6  \n    7  \n    8: class ProgressDialog(QtWidgets.QProgressDialog):\n    9      def __init__(self, label_text, parent=None):\n   10:         super(ProgressDialog, self).__init__(parent=parent)\n   11          self.setWindowFlags(QtCore.Qt.FramelessWindowHint)\n   12          self.setLabelText(label_text)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\skinning_widget.py:\n  227                  return False\n  228  \n  229:         progress_dialog = dialogs.ProgressDialog(\n  230              'Extracting skin...')\n  231          progress_dialog.show()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiovendor\\Qt.py:\n  543          \"QPlainTextEdit\",\n  544          \"QProgressBar\",\n  545:         \"QProgressDialog\",\n  546          \"QPushButton\",\n  547          \"QRadioButton\",\n\n14 matches across 8 files\n",
+			"contents": "Searching 1122 files for \"ProgressDialog\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\dialog.py:\n    6  \n    7  \n    8: class ProgressDialog(QtWidgets.QProgressDialog):\n    9      def __init__(self, label_text):\n   10:         super(ProgressDialog, self).__init__()\n   11          self.setWindowFlags(QtCore.Qt.FramelessWindowHint)\n   12          self.setLabelText(label_text)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\export_widget.py:\n  573  \n  574              if save:\n  575:                 progress_dialog = dialog.ProgressDialog(\n  576                      'Saving animation data...')\n  577  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\import_widget.py:\n  545              warning_dialog.exec_()\n  546          else:\n  547:             progress_dialog = dialog.ProgressDialog(\n  548                  'Importing animation data...')\n  549  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\saved_data_table_widget.py:\n  108  \n  109          # Get Project's data\n  110:         progress_dialog = dialog.ProgressDialog(\n  111              \"Reading '{}' project's Data...\"\n  112              .format(selected_project))\n  ...\n  230  \n  231          if self.model.anim_data:\n  232:             progress_dialog = dialog.ProgressDialog('Filtering Data...')\n  233  \n  234              def progress_callback(progress=None, maximum=None):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\saved_data_widget.py:\n  201  \n  202          if not anim_data or update_saved_data_required:\n  203:             progress_dialog = dialog.ProgressDialog(\n  204                  \"Reading '{}' project's Data...\"\n  205                  .format(selected_project))\n  ...\n  223  \n  224          if self.model.anim_data:\n  225:             progress_dialog = dialog.ProgressDialog('Filtering Data...')\n  226  \n  227              def progress_callback(progress=None, maximum=None):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\dialogs.py:\n    6  \n    7  \n    8: class ProgressDialog(QtWidgets.QProgressDialog):\n    9      def __init__(self, label_text, parent=None):\n   10:         super(ProgressDialog, self).__init__(parent=parent)\n   11          self.setWindowFlags(QtCore.Qt.FramelessWindowHint)\n   12          self.setLabelText(label_text)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\skinning_widget.py:\n  227                  return False\n  228  \n  229:         progress_dialog = dialogs.ProgressDialog(\n  230              'Extracting skin...')\n  231          progress_dialog.show()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiovendor\\Qt.py:\n  543          \"QPlainTextEdit\",\n  544          \"QProgressBar\",\n  545:         \"QProgressDialog\",\n  546          \"QPushButton\",\n  547          \"QRadioButton\",\n\n14 matches across 8 files\n\n\nSearching 1122 files for \"QProgessDialog\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\skinning_widget.py:\n  242          export_thread = threading.Thread(target=self._export_skin)\n  243  \n  244:         self.progress_dialog = QtWidgets.QProgessDialog(parent=self)\n  245          self.progress_dialog.show()\n  246  \n\n1 match in 1 file\n",
 			"settings":
 			{
-				"buffer_size": 3119,
+				"buffer_size": 3512,
 				"line_ending": "Windows",
 				"name": "Find Results",
 				"scratch": true
@@ -519,7 +519,7 @@
 	],
 	"find":
 	{
-		"height": 41.0
+		"height": 39.0
 	},
 	"find_in_files":
 	{
@@ -544,6 +544,7 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"QProgessDialog",
 			"ProgressDialog",
 			"progress_callback",
 			"dialog.ProgressDialog",
@@ -670,8 +671,7 @@
 			"h5",
 			"tools",
 			"ToolItem",
-			"DEFAULT_SCALE",
-			"logger"
+			"DEFAULT_SCALE"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -817,7 +817,7 @@
 	"groups":
 	[
 		{
-			"selected": 2,
+			"selected": 1,
 			"sheets":
 			[
 				{
@@ -826,15 +826,15 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 9532,
+						"buffer_size": 9526,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								8971,
-								8971
+								8162,
+								8162
 							]
 						],
 						"settings":
@@ -844,10 +844,10 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 2604.0,
+						"translation.y": 2651.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 2,
+					"stack_index": 1,
 					"type": "text"
 				},
 				{
@@ -856,15 +856,15 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 14262,
+						"buffer_size": 14351,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								11263,
-								11263
+								13545,
+								13545
 							]
 						],
 						"settings":
@@ -874,10 +874,10 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 3401.0,
+						"translation.y": 4325.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 1,
+					"stack_index": 0,
 					"type": "text"
 				},
 				{
@@ -886,15 +886,15 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 9799,
+						"buffer_size": 9963,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								8532,
-								8532
+								6505,
+								6505
 							]
 						],
 						"settings":
@@ -904,10 +904,10 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 2589.0,
+						"translation.y": 2029.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 0,
+					"stack_index": 2,
 					"type": "text"
 				},
 				{
@@ -1003,7 +1003,7 @@
 			]
 		},
 		{
-			"selected": 0,
+			"selected": 3,
 			"sheets":
 			[
 				{
@@ -1012,15 +1012,15 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 9799,
+						"buffer_size": 9963,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								6199,
-								6216
+								8603,
+								8603
 							]
 						],
 						"settings":
@@ -1030,10 +1030,10 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 2211.0,
+						"translation.y": 2547.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 3,
+					"stack_index": 4,
 					"type": "text"
 				},
 				{
@@ -1063,7 +1063,7 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 4,
+					"stack_index": 5,
 					"type": "text"
 				},
 				{
@@ -1101,7 +1101,7 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 3119,
+						"buffer_size": 3512,
 						"regions":
 						{
 							"match":
@@ -1164,6 +1164,10 @@
 									[
 										3014,
 										3028
+									],
+									[
+										3414,
+										3428
 									]
 								],
 								"scope": ""
@@ -1172,15 +1176,15 @@
 						"selection":
 						[
 							[
-								2017,
-								2017
+								3512,
+								3512
 							]
 						],
 						"settings":
 						{
 							"detect_indentation": false,
 							"line_numbers": false,
-							"output_tag": 1,
+							"output_tag": 2,
 							"result_base_dir": "",
 							"result_file_regex": "^([^ \t].*):$",
 							"result_line_regex": "^ +([0-9]+):",
@@ -1189,10 +1193,10 @@
 							"translate_tabs_to_spaces": false
 						},
 						"translation.x": 0.0,
-						"translation.y": 420.0,
+						"translation.y": 1177.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 6,
+					"stack_index": 3,
 					"type": "text"
 				},
 				{
@@ -1252,7 +1256,7 @@
 						"translation.y": 2687.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 5,
+					"stack_index": 6,
 					"type": "text"
 				},
 				{
