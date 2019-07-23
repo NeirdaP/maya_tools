@@ -143,3 +143,28 @@ def offset_time_range(offset_value):
     except Exception:
         traceback.print_exc()
     maya.cmds.undoInfo(closeChunk=True)
+
+
+def get_empty_layers():
+    layers = maya.cmds.ls(typ='displayLayer')
+    empty_layers = []
+    if layers:
+        logging.info('scene has {} display layers:'.format(len(layers)))
+        for layer in layers:
+            logging.info('{}- {}'.format(SPACE, layer))
+            members = maya.cmds.editDisplayLayerMembers(layer, query=True)
+            if members:
+                logging.info('{}{} members'.format(SPACE * 2, len(members)))
+            else:
+                logging.info('{} no member'.format(SPACE * 2))
+                empty_layers.append(layer)
+    return empty_layers
+
+def delete_empty_layers():
+    empty_layers = get_empty_layers()
+    for layer in empty_layers:
+        logging.info('deleting layer: {}...'.format(layer))
+        try:
+            maya.cmds.delete(layer)
+        except Exception as e:
+            print 'Exception: {}'.format(e)

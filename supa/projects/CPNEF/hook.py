@@ -32,6 +32,7 @@ try:
     from supa.tools.lib.py_tools.maya import animation
     from supa.tools.lib.py_tools.pipe import tools
     from supa.tools.lib.py_tools.rigging import rig_tools
+    from supa.tools.lib.py_tools.maya import scene
 
     reload(lib)
     reload(references)
@@ -39,6 +40,7 @@ try:
     reload(animation)
     reload(tools)
     reload(rig_tools)
+    reload(scene)
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -103,6 +105,9 @@ try:
     tools.update_vray_attr_from_asset()
 
     rig_tools.lock_rig()
+
+    remove empty layers
+    scene.delete_empty_layers()
 
 except Exception:
     traceback.print_exc()
