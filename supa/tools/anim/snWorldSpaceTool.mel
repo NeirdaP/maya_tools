@@ -78,7 +78,7 @@ setParent..;
 	floatField -vis false wsZRot;
 
 	textField
-		-vis true
+		-vis false
 		-text $tmpLoc
 		-cc ("$tmpLoc=`textField -q -text tmpLoc`;") tmpLoc;
 
