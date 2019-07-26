@@ -19,6 +19,7 @@ class SmartHolder(QtWidgets.QWidget):
             icon='',
             label='',
             item_type='',
+            multi=False,
             callback=None,
             parent=None):
         super(SmartHolder, self).__init__(parent=parent)
@@ -56,6 +57,8 @@ class SmartHolder(QtWidgets.QWidget):
             layout.addWidget(self.button)
             layout.addWidget(self.line)
 
+        self.multi = multi
+
         self.setLayout(layout)
 
         # Set item_type
@@ -82,10 +85,21 @@ class SmartHolder(QtWidgets.QWidget):
         self.short_name = self.long_name.split('|')[-1]
         logging.info('self.short_name: {}'.format(self.short_name))
 
+    def update_short_name_multi(self):
+        plural = False
+        if len(self.long_name) > 1:
+            plural = True
+        self.short_name = '{} {}{} selected'.format(
+            len(self.long_name), self.item_type, 's' * plural)
+
 
     def set_long_name(self, long_name):
         self.long_name = long_name
         self.update_short_name()
+
+    def set_long_name_multi(self, _list):
+        self.long_name = _list
+        self.update_short_name_multi()
 
     def get_items_of_type(self):
         callback_dict = {
@@ -112,8 +126,10 @@ class SmartHolder(QtWidgets.QWidget):
             logging.info('items_of_type: {}'.format(items_of_type))
             # selected_items = selection.get_selected_items()
             if items_of_type:
-                item_of_type = items_of_type[0]
-            self.set(item_of_type)
+                if self.multi:
+                    self.set_multi(items_of_type)
+                else:
+                    self.set(items_of_type[0])
 
         except Exception:
             traceback.print_exc()
@@ -128,21 +144,33 @@ class SmartHolder(QtWidgets.QWidget):
             if widget:
                 widget.setToolTip(tooltip)
 
+    def _run_callback(self):
+        if self.callback:
+            logging.info(
+                "Running self.callback '{}'...".format(self.callback))
+            self.callback()
+
     def set(self, text):
         logging.info('Setting text to: {}...'.format(text))
         self.set_long_name(str(text))
 
         self.line.setToolTip(self.long_name)
         self.line.setText(self.short_name)
-        if self.callback:
-            logging.info(
-                "Running self.callback '{}'...".format(self.callback))
-            self.callback()
+        self._run_callback()
+
+    def set_multi(self, _list):
+        logging.info('Setting long_name_multi to: {}...'.format(_list))
+        self.set_long_name_multi(_list)
+        self.line.setToolTip(str('\n'.join(self.long_name)))
+        self.line.setText(self.short_name)
+        self._run_callback()
 
     def get(self):
         if self.item_type in ('frame'):
             return float(self.long_name)
         else:
+            logging.info(
+                'Returning self.long_name {}...'.format(self.long_name))
             return self.long_name
 
     def get_short_name(self):

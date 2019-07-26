@@ -1,13 +1,13 @@
 /* This file downloaded from Highend3d.com
-''  
+''
 ''  Highend3d.com File Information:
-''  
+''
 ''    Script Name: snWorldSpaceTool
-''    Author: sean_nolan 
+''    Author: sean_nolan
 ''    Last Updated: Dec 14, 2006
 ''    Update/Change this file at:
 ''    http://Highend3d.com/maya/downloads/mel_scripts/animation/982.html
-''  
+''
 ''  Please do not alter any information above this line
 ''  it is generated dynamically by Highend3d.com and will
 ''  be changed automatically on any updates.
@@ -19,27 +19,30 @@
 // 1/15/06
 //
 //
-// Copy and paste world space(translate and rotation) coordinates 
+// Copy and paste world space(translate and rotation) coordinates
 // from one object to another.
 //
 // Choose your options of what channel to copy and paste.
 // Select the target and hit paste.
 //=================================================================
 
+
 global proc snWorldSpaceTool()
 {
+	int $byConstraint = 0;
+	string $tmpLoc = "";
 	if(`window -exists worldSpaceUI`) deleteUI worldSpaceUI;
-	
+
 	window -t "World Space Tool" worldSpaceUI;
-	
+
 	columnLayout;
 	rowColumnLayout -nc 3 -cw 1 60 -cw 2 150 -cw 3 100;
 
-	text -l "";	
+	text -l "";
 	text -l "Channels to Copy and Paste";
 	text -l "";
 	separator;separator;separator;
-	text -l "";	text -l "";	text -l "";	
+	text -l "";	text -l "";	text -l "";
 setParent..;
 
 	rowColumnLayout -nc 3 -cw 1 60 -cw 2 90 -cw 3 100;
@@ -47,40 +50,68 @@ setParent..;
 	checkBox -label "Translate" cbTrans;
  	checkBox -label "Rotate" cbRot;
  	setParent..;
- 	
+
+ 	rowColumnLayout -nc 2;
+	text -l "";
+	checkBox
+		-label "By Constraint"
+		-onc "$byConstraint = 1;"
+		-ofc "$byConstraint = 0;"
+		byConstraint;
+	print("Restoring byConstraint value: " + $byConstraint + "...");
+	checkBox -e -v $byConstraint byConstraint;
+ 	setParent..;
+
  	rowColumnLayout -nc 3 -cw 1 30 -cw 2 90 -cw 3 100;
- 	text -l "";	text -l "";	text -l "";	
- 	text -h 10 -l "";	text -al "center" -l "Select Source";	text -al "center" -l " Select Target";	
+ 	text -l "";	text -l "";	text -l "";
+ 	text -h 10 -l "";	text -al "center" -l "Select Source";	text -al "center" -l " Select Target";
  	text -l "";
- 	button -l "Copy" -command "snCopyWS";
- 	button -l "Paste" -command "snPasteWS";
- 	
+ 	button -l "Copy" -command "smartSnCopyWs($byConstraint)";
+ 	button -l "Paste" -command "smartSnPasteWs($byConstraint)";
+
  	floatField -vis false wsXPos;
 	floatField -vis false wsYPos;
 	floatField -vis false wsZPos;
-	
+
 	floatField -vis false wsXRot;
 	floatField -vis false wsYRot;
-	floatField -vis false wsZRot;  	
- 	
+	floatField -vis false wsZRot;
+
+	textField
+		-vis true
+		-text $tmpLoc
+		-cc ("$tmpLoc=`textField -q -text tmpLoc`;") tmpLoc;
+
  	window -e -h 160 -w 260 worldSpaceUI;
 	showWindow worldSpaceUI;
-	
+}
+
+global proc smartSnCopyWs(int $byConstraint)
+{
+	print("$byConstraint: " + $byConstraint);
+	if($byConstraint) snConstraintCopyWS;
+	else snCopyWS;
+}
+
+global proc smartSnPasteWs(int $byConstraint)
+{
+	print("$byConstraint: " + $byConstraint);
+	if($byConstraint) snConstraintPasteWS;
+	else snPasteWS;
 }
 
 global proc snCopyWS ()
 {
-	
 	int $copyTrans = 1;
 	int $copyRot = 1;
-	
+
 	string $objToCopy[] = `ls -sl`;
 	if($objToCopy[0] == "")
 		error "Select the Source";
-	
-	float $wsPos[] = `xform -q -ws -t $objToCopy[0]`; 
-	float $wsRot[] = `xform -q -ws -ro $objToCopy[0]`; 
-	
+
+	float $wsPos[] = `xform -q -ws -t $objToCopy[0]`;
+	float $wsRot[] = `xform -q -ws -ro $objToCopy[0]`;
+
 	if($copyTrans == 1)
 	{
 		floatField -e -v $wsPos[0] wsXPos;
@@ -88,7 +119,7 @@ global proc snCopyWS ()
 		floatField -e -v $wsPos[2] wsZPos;
 	}
 	if($copyRot == 1)
-	{	
+	{
 		floatField -e -v $wsRot[0] wsXRot;
 		floatField -e -v $wsRot[1] wsYRot;
 		floatField -e -v $wsRot[2] wsZRot;
@@ -97,37 +128,90 @@ global proc snCopyWS ()
 	{
 		error "Select a channel to Copy";
 	}
-	
 }
+
 
 global proc snPasteWS()
 {
 	int $copyTrans = 1;
 	int $copyRot = 1;
-	
+
 	string $objToPaste[] = `ls -sl`;
 	if($objToPaste[0] == "")
 		error "Select the Target";
-		
+
 	if($copyTrans == 1)
 	{
 		float $xPos = `floatField -q -v wsXPos`;
 		float $yPos = `floatField -q -v wsYPos`;
 		float $zPos = `floatField -q -v wsZPos`;
-		
+
 		xform -ws -t $xPos $yPos $zPos $objToPaste[0];
 	}
-	
+
 	if($copyRot == 1)
 	{
 		float $xRot = `floatField -q -v wsXRot`;
 		float $yRot = `floatField -q -v wsYRot`;
 		float $zRot = `floatField -q -v wsZRot`;
-		
+
 		xform -ws -ro $xRot $yRot $zRot $objToPaste[0];
 	}
 	if($copyRot == 0 && $copyTrans == 0)
 	{
 			error "Select a channel to Paste";
 	}
+}
+
+
+global proc snConstraintCopyWS ()
+{
+	int $copyTrans = 1;
+	int $copyRot = 1;
+
+	string $objToCopy[] = `ls -sl`;
+	if($objToCopy[0] == "")
+		error "Select the Source";
+
+	string $tmpLocs[] = `spaceLocator -n "snConstraintCopyWSTmp_loc#"`;
+	string $tmpLoc = $tmpLocs[0];
+	print("created locator: " + $tmpLoc);
+	textField -e -text $tmpLoc tmpLoc;
+	string $ptConst[];
+	string $orConst[];
+	if($copyTrans){
+		$ptConst = `pointConstraint $objToCopy[0] $tmpLoc`;
+		print("Deleting $ptConst:" + $ptConst[0]);
+		delete $ptConst;
+	}
+	if($copyRot){
+		$orConst = `orientConstraint $objToCopy[0] $tmpLoc`;
+		print("Deleting $orConst:" + $orConst[0]);
+		delete $orConst;
+	}
+
+	if($copyRot == 0 && $copyTrans == 0) error "Select a channel to Copy";
+}
+
+
+global proc snConstraintPasteWS()
+{
+	int $copyTrans = 1;
+	int $copyRot = 1;
+
+	string $objToPaste[] = `ls -sl`;
+	if($objToPaste[0] == "") error "Select the Target";
+
+	string $tmpLoc = `textField -q -text tmpLoc`;
+	if($tmpLoc == "") error "Please Copy first";
+
+	string $ptConst[];
+	string $orConst[];
+	if($copyTrans) $ptConst = `pointConstraint $tmpLoc $objToPaste[0]`;
+	if($copyRot) $orConst = `orientConstraint $tmpLoc $objToPaste[0]`;
+	if($copyRot == 0 && $copyTrans == 0) error "Select a channel to Paste";
+
+	setKeyframe -breakdown 0 -hierarchy none -controlPoints 0 -shape 0 {$objToPaste[0]};
+
+	delete $tmpLoc;
 }
