@@ -1,5 +1,6 @@
 import logging
 import threading
+import maya.cmds
 from qtpy import QtGui, QtWidgets
 from .blocs import skin_proxy_ui
 from supa.tools.lib.ressources import ressources_manager
@@ -244,7 +245,7 @@ class SkinningWidget(QtWidgets.QWidget):
         self.progress_dialog = QtWidgets.QProgressDialog(parent=self)
         self.progress_dialog.setLabelText('Extracting skin data...')
         self.progress_dialog.show()
-        self._export_skin
+        maya.cmds.evalDeferred(self._export_skin)
 
 
     def _import_skin(self):
