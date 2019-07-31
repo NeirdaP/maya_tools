@@ -274,12 +274,19 @@ def get_skin_dict(skin_backup):
 
 
 def store_skin(geometry, progress_callback=None):
+    logging.info('geometry: {}'.format(geometry))
+
     skin_dict = skin.extract_skin(
         geometry, progress_callback=progress_callback)
     logging.debug('skin_dict: {}'.format(skin_dict))
 
+    nice_name = geometry
+    for separator in '|:':
+        nice_name = nice_name.split(separator)[-1]
+    logging.info('nice_name: {}'.format(nice_name))
+
     skin_backup = maya.cmds.createNode(
-        'transform', name='{}_skin_data'.format(geometry))
+        'transform', name='{}_skin_data'.format(nice_name))
     logging.debug(skin_backup)
 
     set_skin_dict(skin_backup, skin_dict)
