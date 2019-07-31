@@ -280,6 +280,14 @@ def get_selected_deformables(orderedSelection=False):
     return deformables
 
 
+def get_selected_sets():
+    return maya.cmds.ls(sl=True, type='objectSet')
+
+def get_selected_curves(orderedSelection=False):
+    return get_selected_items_of_shape_type(
+        typ='nurbsCurve', orderedSelection=orderedSelection)
+
+
 def get_selected_items_of_type(item_type):
         callback_dict = {
             'deformer': get_selected_deformers,
@@ -287,6 +295,7 @@ def get_selected_items_of_type(item_type):
             'objectSet': get_selected_sets,
             'mesh': get_selected_meshes,
             'attribute': get_selected_attributes,
+            'nurbsCurve': get_selected_curves,
             # get_selected_items_of_shape_type('mesh')
         }
         callback = callback_dict.get(item_type, get_selected_items)
@@ -325,8 +334,6 @@ def get_selected_joints():
     return selected_joints
 
 
-def get_selected_sets():
-    return maya.cmds.ls(sl=True, type='objectSet')
 
 
 def get_selected_attributes(

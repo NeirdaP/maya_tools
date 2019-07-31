@@ -5,9 +5,11 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.third_party.makecenterline import makecenterline
 from supa.tools.lib.py_tools.maya import shapes
+from supa.tools.lib.py_tools.ui.blocs import generate_from_curve_ui as g_crv_ui
 reload(sw)
 reload(makecenterline)
 reload(shapes)
+reload(g_crv_ui)
 
 
 class CurveToolsUi(QtWidgets.QWidget):
@@ -17,6 +19,9 @@ class CurveToolsUi(QtWidgets.QWidget):
         super(CurveToolsUi, self).__init__(parent=parent)
 
         self.model = model
+
+        # Extend Model
+        self.model.extend_model(g_crv_ui.RigIkChainUiModel())
 
         layout = QtWidgets.QVBoxLayout()
 
@@ -34,6 +39,9 @@ class CurveToolsUi(QtWidgets.QWidget):
         h_layout = QtWidgets.QHBoxLayout()
         h_layout.addWidget(curve_button)
         h_layout.addWidget(joint_button)
+
+        layout.addWidget(g_crv_ui.GenerateFromCurveUi(model=self.model))
+
         layout.addLayout(h_layout)
         layout.addWidget(both_button)
         layout.addStretch()
