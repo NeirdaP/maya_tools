@@ -52,9 +52,9 @@ def create_joint_chain_from_curve(
         jnt_name = '_'.join((base_name, str(i + 1), 'jnt'))
         ik_jnt = maya.cmds.joint(
             p=(i * segment_length, 0, 0),
-            radius=segment_length, name=jnt_name)
+            radius=segment_length * .1, name=jnt_name)
         maya.cmds.setAttr('{}.displayLocalAxis'.format(ik_jnt), True)
-        for axis in ('x', 'y', 'z'):
+        for axis in 'xyz':
             maya.cmds.setAttr('{}.jo{}'.format(ik_jnt, axis), k=True)
         jnts.append(ik_jnt)
 
@@ -171,9 +171,8 @@ def create_smart_ik_system(
 
 def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
     maya.cmds.undoInfo(openChunk=True)
-
+    logging.info('radius: {}'.format(radius))
     try:
-
         curve_shapes = maya.cmds.listRelatives(curve, shapes=True)
         shapes_amount = len(curve_shapes)
         if shapes_amount > 1:

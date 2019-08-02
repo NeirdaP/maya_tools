@@ -57,8 +57,10 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
         joints_radius_line.setText(str(self.model.joints_radius))
         joints_radius_line.textChanged.connect(self.joints_radius_changed)
 
-        up_object_holder = holders.SmartHolder(
-            label='(Optionnal)', item_type='Up Object')
+        self.up_object_holder = holders.SmartHolder(
+            label='(Optionnal)',
+            item_type='Up Object',
+            callback=self.update_up_object)
 
         # Button
         create_chain_button = sw.SmartButton(self._create_ik_chain_from_curve)
@@ -71,10 +73,15 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
 
 
         layout.addLayout(grid_layout)
-        layout.addWidget(up_object_holder)
+        layout.addWidget(self.up_object_holder)
         layout.addWidget(create_chain_button)
 
         self.setLayout(layout)
+
+        self._initialize()
+
+    def _initialize(self):
+        self.up_object_holder.set(self.model.up_object)
 
     def joints_amount_changed(self, text):
         logging.debug(
@@ -86,32 +93,19 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
             .format(self.model.joints_amount))
 
     def joints_radius_changed(self, text):
-        logging.debug(
-            'joints_radius_changed for: {}. Updating model value...'
-            .format(text))
         self.model.joints_radius = text
+        logging.info(
+            'self.model.joints_radius: {}'.format(self.model.joints_radius))
         logging.debug(
             'model.joints_radius is now {}.'
             .format(self.model.joints_radius))
 
     # QPushButton clicked callbacks
     def update_up_object(self):
-        selected_items = selection.get_selected_items()
-        self.model.up_object = selected_items[0]
-        logging.debug(
-            'Using first selected item ({}) as up'
-            .format(self.model.up_object))
-        self.up_object_line.setText(self.model.up_object)
-
-    def load_curve_button_pushed(self):
-        logger = logging.getLogger('load_curve_button_pushed')
-        logging.setLevel(logging.DEBUG)
-        selected_items = selection.get_selected_items()
-        self.model.curve = selected_items[0]
-        logging.debug(
-            'Using first selected item ({}) as curve'
-            .format(self.model.curve))
-        self.curve_line.setText(self.model.curve)
+        self.model.up_object = self.up_object_holder.get_short_name()
+        logging.info('self.model.up_object: {}'.format(self.model.up_object))
+        logging.debug('Using first selected item ({}) as up'.format(
+            self.model.up_object))
 
     def _create_ik_chain_from_curve(self):
         '''
