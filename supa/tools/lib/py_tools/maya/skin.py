@@ -170,6 +170,7 @@ def get_single_influenced_items(items):
 def extract_skin(raw_item, progress_callback=None):
     logging.info('raw_item: {}'.format(raw_item))
     item = raw_item.split('|')[-1]
+    # item = raw_item.split(':')[-1]
 
     logging.info('item: {}'.format(item))
 

@@ -11,21 +11,6 @@ reload(scene)
 reload(lib)
 
 
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.DEBUG)
-handler = maya.utils.MayaGuiLogHandler()
-formatter = logging.Formatter("%(asctime)s %(message)s")
-handler.setFormatter(formatter)
-logger.addHandler(handler)
-
-
-# Users
-def _init_logger(function_name):
-    logger = logging.getLogger('{}.{}'.format(__name__, function_name))
-    logger.setLevel(logging.INFO)
-    return logger
-
-
 def get_current_user():
     '''
     Gets and returns the current user using getpass.getuser()
@@ -33,9 +18,9 @@ def get_current_user():
     logger = _init_logger('get_current_user')
     current_user = getpass.getuser()
     if current_user:
-        logger.debug("current_user: '{}'".format(current_user))
+        logging.debug("current_user: '{}'".format(current_user))
     else:
-        logger.warning(
+        logging.warning(
             "Can't get any current user name from getpass.getuser().")
     return current_user
 
@@ -46,12 +31,12 @@ def get_current_project():
     '''
     logger = _init_logger('get_current_project')
 
-    logger.debug('Getting current project...')
+    logging.debug('Getting current project...')
     current_project = get_project_from_scene()
     if current_project:
-        logger.debug("current_project: '{}'".format(current_project))
+        logging.debug("current_project: '{}'".format(current_project))
     else:
-        logger.warning(
+        logging.warning(
             "Unable to find current_project from file name. !!")
     return current_project
 
@@ -65,14 +50,12 @@ def get_scene_info(queried_part):
     '''
     Query scene name infos (project or root_name)
     '''
-    logger = _init_logger('get_scene_info')
-    logger.setLevel(logging.INFO)
 
-    logger.debug('Queried part: {}'.format(queried_part))
+    logging.debug('Queried part: {}'.format(queried_part))
     queriable_parts = (
         'root', 'project', 'scene_type', 'file_path', 'file_name', 'asset',
         'version')
-    logger.debug('queriable_parts: {}'.format(queriable_parts))
+    logging.debug('queriable_parts: {}'.format(queriable_parts))
     if queried_part not in queriable_parts:
         raise NameError(
             "queried_part '{}' is not queriable.".format(queried_part))
@@ -81,16 +64,16 @@ def get_scene_info(queried_part):
     # Get scene_full_path -----------------------------------------------------
     scene_full_path = scene.get_scene_full_path()
     if not scene_full_path:
-        logger.warning("Current scene is untitled.")
+        logging.warning("Current scene is untitled.")
         return ''
-    logger.debug('scene_full_path: {}'.format(scene_full_path))
+    logging.debug('scene_full_path: {}'.format(scene_full_path))
     # -------------------------------------------------------------------------
 
     scene_parts = scene_full_path.split('/')
-    logger.debug('scene_parts: {}'.format(scene_parts))
+    logging.debug('scene_parts: {}'.format(scene_parts))
 
     file_path = '/'.join(scene_parts[:-1])
-    logger.debug('file_path: {}'.format(file_path))
+    logging.debug('file_path: {}'.format(file_path))
 
     # Check Root Name ---------------------------------------------------------
     expected_root_names = ['PROJECTS', 'KABARET_PROJECTS']
@@ -104,36 +87,36 @@ def get_scene_info(queried_part):
     project = scene_parts[2]
 
     scene_type = scene_parts[-2]
-    logger.debug("scene_type: '{}'".format(scene_type))
+    logging.debug("scene_type: '{}'".format(scene_type))
 
     file_name = scene_parts[-1]
 
     # Get Core file name ------------------------------------------------------
     core_file_name = file_name.split('.')[0]
-    logger.debug("core_file_name: '{}'".format(core_file_name))
+    logging.debug("core_file_name: '{}'".format(core_file_name))
     # -------------------------------------------------------------------------
 
     # Get Version -------------------------------------------------------------
     version = ''
     version_parts = core_file_name.split('=')
-    logger.debug('version_parts: {}'.format(version_parts))
+    logging.debug('version_parts: {}'.format(version_parts))
     # -------------------------------------------------------------------------
 
     if version_parts:
         no_version_core_name = version_parts[-1]
 
-        logger.debug('no_version_core_name: {}'.format(no_version_core_name))
+        logging.debug('no_version_core_name: {}'.format(no_version_core_name))
         if len(version_parts) > 1:
             version = version_parts[0]
 
-    logger.debug("version: '{}'".format(version))
+    logging.debug("version: '{}'".format(version))
     # -------------------------------------------------------------------------
 
     core_fn_parts = no_version_core_name.split('_')
     asset = ''
 
-    logger.debug('core_fn_parts[-1]: {}'.format(core_fn_parts[-1]))
-    logger.debug('core_fn_parts[-2]: {}'.format(core_fn_parts[-2]))
+    logging.debug('core_fn_parts[-1]: {}'.format(core_fn_parts[-1]))
+    logging.debug('core_fn_parts[-2]: {}'.format(core_fn_parts[-2]))
 
     if core_fn_parts[-1] == 'anim' and core_fn_parts[-2] == 'for':
         del core_fn_parts[-1]
@@ -143,7 +126,7 @@ def get_scene_info(queried_part):
 
     asset = '_'.join(core_fn_parts)
 
-    logger.debug('asset: {}'.format(asset))
+    logging.debug('asset: {}'.format(asset))
 
     root_project_path = os.path.join(
         scene_parts[0], os.path.sep, scene_parts[1])
@@ -166,7 +149,7 @@ def get_project_from_scene():
     example: P:/KABARET_PROJECTS
     '''
     logger = _init_logger('get_project_from_scene')
-    logger.debug('get_project_from_scene()...')
+    logging.debug('get_project_from_scene()...')
 
     project = get_scene_info('project')
     return project
@@ -188,10 +171,7 @@ def asset_smart_split(item=None):
     if not item:
         raise NameError("No item given")
 
-    logger = _init_logger('asset_smart_split')
-    logger.setLevel(logging.INFO)
-
-    logger.debug('Start()...')
+    logging.debug('Start()...')
 
     name_parts = item.split(':')
     name_parts_amount = len(name_parts)
@@ -202,7 +182,7 @@ def asset_smart_split(item=None):
         'asset_id': None
     }
 
-    logger.debug('Looking for namespace_pattern...')
+    logging.debug('Looking for namespace_pattern...')
     # Pattern 1 ( RKB ) or 2 ( TFOU ) ...
     if name_parts_amount > 1 and name_parts_amount < 4:
 
@@ -211,7 +191,7 @@ def asset_smart_split(item=None):
             namespace, core_name = name_parts
         elif name_parts_amount == 3:
             namespace, facial, core_name = name_parts
-        logger.debug('namespace: {}'.format(namespace))
+        logging.debug('namespace: {}'.format(namespace))
 
         # Split namespace
         namespace_parts = namespace.split('_')
@@ -220,11 +200,11 @@ def asset_smart_split(item=None):
         # Pattern 1 ( RKB ) a or b...
         if namespace_parts[0] == 'CHR' and \
                 namespace_parts[1] in ('HER', 'ENM'):
-            logger.debug('Pattern 1 ( RKB )')
+            logging.debug('Pattern 1 ( RKB )')
 
             # Pattern 1.a  [ CHR_ENM_name_rig_id ]
             if namespace_parts_amount == 5 and namespace_parts[3] == 'rig':
-                logger.debug('Pattern 1.a')
+                logging.debug('Pattern 1.a')
 
                 name_info['asset_name'] = namespace_parts[2]
                 name_info['asset_id'] = namespace_parts[4]
@@ -234,7 +214,7 @@ def asset_smart_split(item=None):
                     namespace_parts_amount == 6 and\
                     namespace_parts[2] == 'ANG' and\
                     namespace_parts[4] == 'rig':
-                logger.debug('Pattern 1.b')
+                logging.debug('Pattern 1.b')
 
                 name_info['asset_name'] = namespace_parts[4]
                 name_info['asset_id'] = namespace_parts[5]
@@ -242,7 +222,7 @@ def asset_smart_split(item=None):
         # Pattern 2 (TFOU)  [ name_id ]
         elif name_parts_amount > 1 and name_parts_amount < 4 and\
                 '_id' in name_parts[0]:
-            logger.debug("Pattern 2: ('Asset Name'_id#)")
+            logging.debug("Pattern 2: ('Asset Name'_id#)")
 
             if 'id' in namespace_parts[-1]:
                 name_info['asset_name'] = '_'.join(namespace_parts[:-1])
@@ -254,21 +234,21 @@ def asset_smart_split(item=None):
             name_parts[0] in ('CHARS', 'CAMS') and\
             'id' in name_parts[2] and\
             name_parts[3] == 'ForAnim':
-        logger.debug('Pattern 3  ( MINUS )')
+        logging.debug('Pattern 3  ( MINUS )')
 
         name_info['asset_name'] = name_parts[1]
         name_info['asset_id'] = name_parts[2]
 
     # Default
     else:
-        logger.debug('Failed to identify namespace_pattern.')
+        logging.debug('Failed to identify namespace_pattern.')
         scene.mPrint(
             'Unable to identify any namespace_pattern from selection')
 
     if not name_info:
         raise RuntimeError('name_info corrupted: {}'.format(name_info))
 
-    logger.debug('name_info: {}'.format(name_info))
+    logging.debug('name_info: {}'.format(name_info))
     return name_info
 
 
@@ -277,8 +257,6 @@ def get_selected_assets(get_ids=False):
     Returns the asset_name of selected objects
     # (if asset_smart_split can identify it).
     '''
-    logger = _init_logger('get_selected_assets')
-    logger.setLevel(logging.INFO)
 
     selected_items = scene.get_selection(long_name=False)
 
@@ -287,16 +265,16 @@ def get_selected_assets(get_ids=False):
 
     for item in selected_items:
         name_parts = asset_smart_split(item=item)
-        logger.debug('name_parts: {}'.format(name_parts))
+        logging.debug('name_parts: {}'.format(name_parts))
 
         asset_name = name_parts.get('asset_name', None)
         asset_id = name_parts.get('asset_id', None)
         core_name = name_parts.get('core_name', None)
 
         if not asset_name or not asset_id or not core_name:
-                logger.debug('asset_name: {}'.format(asset_name))
-                logger.debug('asset_id: {}'.format(asset_id))
-                logger.debug('core_name: {}'.format(core_name))
+                logging.debug('asset_name: {}'.format(asset_name))
+                logging.debug('asset_id: {}'.format(asset_id))
+                logging.debug('core_name: {}'.format(core_name))
 
                 scene.mPrint("Unable to get asset name from {}.".format(item))
         else:
@@ -316,25 +294,23 @@ def add_to_BKSN(items, name_pattern='msh_grp'):
     Note: This function creates the BKSN set first if it does not already exist
     '''
 
-    logger = logging.getLogger(':')
-    logger.setLevel(logging.INFO)
-
     # get asset
     asset = get_scene_info('asset')
-    logger.info('asset: {}'.format(asset))
+    logging.info('asset: {}'.format(asset))
 
     bksn_name = '_'.join((asset, 'BKSN'))
-    logger.info('bksn_name: {}'.format(bksn_name))
+    logging.info('bksn_name: {}'.format(bksn_name))
 
     bksn = create_items.create_pattern_set(
         name_pattern=name_pattern, set_name=bksn_name, fill_existing=True)
-    logger.info('bksn: {}'.format(bksn))
+    logging.info('bksn: {}'.format(bksn))
 
 
-def get_skin_file_path(item, current_user='simonreynaud'):
+def get_skin_file_path(item):
     root = get_scene_info('root')
     project = get_scene_info('project')
     asset = get_scene_info('asset')
+    current_user = getpass.getuser()
 
     skin_file_path = os.path.join(
         root, project, 'AWAY', 'Users', current_user, asset, 'skin_export',
@@ -344,22 +320,19 @@ def get_skin_file_path(item, current_user='simonreynaud'):
 
 
 def get_default_file_path(scene_type, valid=True, version='VALID', item=None):
-    logger = logging.getLogger('get_default_file_path')
-    logger.setLevel(logging.INFO)
-
     # get current scene path --------------------------------------------------
     current_file_path = get_scene_info('file_path')
-    logger.debug('current_file_path: {}'.format(current_file_path))
+    logging.info('current_file_path: {}'.format(current_file_path))
     # -------------------------------------------------------------------------
 
     # get current_scene_type --------------------------------------------------
     current_scene_type = get_scene_info('scene_type')
-    logger.debug('current_scene_type: {}'.format(current_scene_type))
+    logging.info('current_scene_type: {}'.format(current_scene_type))
     # -------------------------------------------------------------------------
 
     # get current_file_name ---------------------------------------------------
     current_file_name = get_scene_info('file_name')
-    logger.debug('current_file_name: {}'.format(current_file_name))
+    logging.info('current_file_name: {}'.format(current_file_name))
     # -------------------------------------------------------------------------
 
     if current_scene_type == scene_type:
@@ -370,7 +343,7 @@ def get_default_file_path(scene_type, valid=True, version='VALID', item=None):
 
     # get file_path -----------------------------------------------------------
     file_path = current_file_path.replace(current_scene_type, scene_type)
-    logger.debug('file_path: {}'.format(file_path))
+    logging.info('file_path: {}'.format(file_path))
     # -------------------------------------------------------------------------
 
     # get file_name -----------------------------------------------------------
@@ -379,13 +352,13 @@ def get_default_file_path(scene_type, valid=True, version='VALID', item=None):
         valid_prefix = '{}='.format(version)
     if valid_prefix not in file_name:
         file_name = '{}{}'.format(valid_prefix, file_name)
-    logger.debug('file_name: {}'.format(file_name))
+    logging.info('file_name: {}'.format(file_name))
     # -------------------------------------------------------------------------
 
     # Compute full_name -------------------------------------------------------
     # full_path = os.path.join(file_path, file_name)
     full_path = '/'.join([file_path, file_name])
-    logger.debug('full_path: {}'.format(full_path))
+    logging.info('full_path: {}'.format(full_path))
     # -------------------------------------------------------------------------
 
     return full_path
@@ -396,15 +369,13 @@ def check_file_exists(file_path):
 
 
 def update_vray_attr(msh_grp='msh_grp', asset=''):
-    # logger = logging.getLogger('update_vray_attr')
-    # logger.setLevel(logging.DEBUG)
 
     # Get  attr full name
     attr = lib.VRAY_ATTR
     vray_user_attr = '{}.{}'.format(msh_grp, attr)
 
     # Update
-    logger.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
+    logging.debug("Updating vray_user_attr: '{}'...".format(vray_user_attr))
     attributes.update_attr(vray_user_attr, '{}=sel'.format(asset))
     return vray_user_attr
 

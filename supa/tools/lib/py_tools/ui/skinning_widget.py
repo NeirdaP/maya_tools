@@ -1,5 +1,6 @@
 import logging
 import threading
+import maya.cmds
 from qtpy import QtGui, QtWidgets
 from .blocs import skin_proxy_ui
 from supa.tools.lib.ressources import ressources_manager
@@ -129,6 +130,9 @@ class SkinningWidget(QtWidgets.QWidget):
         export_skin_btn = sw.SmartButton(
             self._run_export_skin,  sw.SmartIcon('export'))
 
+        restore_skin_btn = sw.SmartButton(
+            self._restore_skin,  sw.SmartIcon('Restore'))
+
         ie_btns_layout.addWidget(import_skin_btn)
         ie_btns_layout.addWidget(export_skin_btn)
 
@@ -136,6 +140,7 @@ class SkinningWidget(QtWidgets.QWidget):
         import_export_layout.addWidget(self.deformable_item_holder)
         import_export_layout.addWidget(self.file_path_module)
         import_export_layout.addLayout(ie_btns_layout)
+        import_export_layout.addWidget(restore_skin_btn)
         import_export_layout.addStretch()
         # ---------------------------------------------------------------------
 
@@ -218,8 +223,9 @@ class SkinningWidget(QtWidgets.QWidget):
 
         skin_backup = skin_tools.export_skin(
             self.model.deformable_item,
-            self._get_file_path(),
-            progress_callback=self.progress_dialog)
+            self._get_file_path()
+            # progress_callback=self.progress_dialog
+        )
         if not skin_backup:
             logging.info('Export Failed.')
             return False
@@ -241,10 +247,10 @@ class SkinningWidget(QtWidgets.QWidget):
                 logging.warning('Export cancelled.')
                 return False
 
-        self.progress_dialog = QtWidgets.QProgressDialog(parent=self)
-        self.progress_dialog.setLabelText('Extracting skin data...')
-        self.progress_dialog.show()
-        self._export_skin
+        # self.progress_dialog = QtWidgets.QProgressDialog(parent=self)
+        # self.progress_dialog.setLabelText('Extracting skin data...')
+        # self.progress_dialog.show()
+        maya.cmds.evalDeferred(self._export_skin)
 
 
     def _import_skin(self):
@@ -253,3 +259,10 @@ class SkinningWidget(QtWidgets.QWidget):
         if self.model.override_file_path:
             file_path = self.model.overriding_file_path
         skin_tools.import_skin(self.model.deformable_item, file_path)
+
+    def _restore_skin(self):
+        '''Apply skin data from selected skin backup null item'''
+        selected_transforms = selection.get_selected_transforms()
+        skin_tools.restore_skin(
+            geometry=self.model.deformable_item,
+            skin_backup=selected_transforms[0])

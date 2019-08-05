@@ -14,7 +14,8 @@ LOGGER.setLevel(logging.INFO)
 SPACE = '   '
 
 
-def create_joint_chain_from_curve(n, curve, up_object='', joints_parent=''):
+def create_joint_chain_from_curve(
+        n, curve, up_object='', joints_parent='', radius=1.0):
     '''
     Creates an ik joint chain from selected curve with n joints
     '''
@@ -51,9 +52,9 @@ def create_joint_chain_from_curve(n, curve, up_object='', joints_parent=''):
         jnt_name = '_'.join((base_name, str(i + 1), 'jnt'))
         ik_jnt = maya.cmds.joint(
             p=(i * segment_length, 0, 0),
-            radius=segment_length, name=jnt_name)
+            radius=segment_length * .1, name=jnt_name)
         maya.cmds.setAttr('{}.displayLocalAxis'.format(ik_jnt), True)
-        for axis in ('x', 'y', 'z'):
+        for axis in 'xyz':
             maya.cmds.setAttr('{}.jo{}'.format(ik_jnt, axis), k=True)
         jnts.append(ik_jnt)
 
@@ -168,11 +169,10 @@ def create_smart_ik_system(
     return smart_ik_system_grp
 
 
-def create_ik_chain_from_curve(n, curve, up_object='', smart=True):
+def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
     maya.cmds.undoInfo(openChunk=True)
-
+    logging.info('radius: {}'.format(radius))
     try:
-
         curve_shapes = maya.cmds.listRelatives(curve, shapes=True)
         shapes_amount = len(curve_shapes)
         if shapes_amount > 1:
@@ -203,8 +203,10 @@ def create_ik_chain_from_curve(n, curve, up_object='', smart=True):
         up_object = maya.cmds.parent(up_object, ik_system_grp)[0]
 
         ik_jnts = create_joint_chain_from_curve(
-            n=n, curve=curve, up_object=up_object,
-            joints_parent=base_ik_system_grp)
+            n=n, curve=curve,
+            up_object=up_object,
+            joints_parent=base_ik_system_grp,
+            radius=radius)
         logging.debug('ik_jnts: {}'.format(ik_jnts))
 
         ik_handle = maya.cmds.ikHandle(

@@ -5,6 +5,7 @@ from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
 from supa.tools.lib.py_tools.ui.blocs import facial_create_ui
 from supa.tools.lib.py_tools.maya import create_items, selection
 from supa.tools.lib.py_tools.rigging import facial_tools
+from supa.tools.lib.py_tools.pipe import lib
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 reload(dialogs)
@@ -14,6 +15,7 @@ reload(create_items)
 reload(selection)
 reload(facial_tools)
 reload(ressources_manager)
+reload(lib)
 reload(sw)
 
 LOGGER = logging.getLogger(':')
@@ -155,7 +157,7 @@ class FacialUi(dockable_ui.DockableUi):
     def _add_to_results_set_button_pushed(self):
         set_members = selection.get_selected_items()
         result_set = create_items.create_set(
-            set_members, set_name=facial_tools.RESULTS_SET_NAME,
+            set_members, set_name=lib.RESULTS_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_result_set)
         LOGGER.info('Updated result_set: {}'.format(result_set))
@@ -163,7 +165,7 @@ class FacialUi(dockable_ui.DockableUi):
     def _add_to_head_children_set_button_pushed(self):
         set_members = selection.get_selected_items()
         head_children_set = create_items.create_set(
-            set_members, set_name=facial_tools.HEAD_CHILDREN_SET_NAME,
+            set_members, set_name=lib.HEAD_CHILDREN_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
         LOGGER.info('Updated head_children_set: {}'.format(head_children_set))
@@ -171,7 +173,7 @@ class FacialUi(dockable_ui.DockableUi):
     def _add_to_hide_set_button_pushed(self):
         set_members = selection.get_selected_items()
         head_children_set = create_items.create_set(
-            set_members, set_name=facial_tools.HIDE_SET_NAME,
+            set_members, set_name=lib.HIDE_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
         LOGGER.info('Updated head_children_set: {}'.format(head_children_set))

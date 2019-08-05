@@ -87,9 +87,13 @@ def get_references(mode=0):
 
 def get_references_namespace():
     namespaces = []
-    for reference in get_references():
-        namespace = maya.cmds.referenceQuery(reference, parentNamespace=True)
-    namespaces.append(namespace)
+    references = get_references()
+    logging.info('references:')
+    if references:
+        for reference in references:
+            logging.info('{}- {}'.format(SPACE, reference))
+            namespace = maya.cmds.referenceQuery(reference, parentNamespace=True)
+            namespaces.append(namespace)
     return namespaces
 
 

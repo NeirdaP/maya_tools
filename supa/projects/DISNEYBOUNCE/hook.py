@@ -27,13 +27,13 @@ for path in sys.path:
 try:
     # START ###################################################################
     logging.info('Start...')
-    # from supa.projects.CPNEF import lib
+    from supa.projects.DISNEYBOUNCE import lib
     from supa.tools.lib.py_tools.maya import references, create_items
     from supa.tools.lib.py_tools.maya import animation
     from supa.tools.lib.py_tools.pipe import tools
     from supa.tools.lib.py_tools.rigging import rig_tools
 
-    # reload(lib)
+    reload(lib)
     reload(references)
     reload(create_items)
     reload(animation)
@@ -42,7 +42,7 @@ try:
 
     # Set Env Variables from Project.Lib --------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
-    # ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
+    ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
     # MSH_GRP = str(lib.MSH_GRP)
 
     # Import from Ref ---------------------------------------------------------
@@ -77,10 +77,10 @@ try:
     # # -------------------------------------------------------------------------
 
     # # Animation Curves
-    # animation.remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
+    animation.remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
     # # -------------------------------------------------------------------------
 
-    # rig_tools.lock_rig()
+    rig_tools.lock_rig()
 
     # base_bksn = 'ActorBase_BKSN'
     # if maya.cmds.objExists(base_bksn):

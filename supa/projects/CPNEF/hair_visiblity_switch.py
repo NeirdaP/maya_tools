@@ -1,0 +1,36 @@
+import traceback
+import logging
+try:
+
+    from supa.tools.lib.py_tools.rigging import attribute_switches
+    from supa.tools.lib.py_tools.pipe import tools
+    reload(attribute_switches)
+    inputs = []
+    prefix = 'mod:Hair'
+    suffixes = ('msh', 'geo')
+    attribute_name = 'visibility'
+    asset = tools.get_scene_info('asset')
+    logging.info('asset: {}'.format(asset))
+
+    for suffix in suffixes:
+        hair_pattern = '{}{}_{}.{}'.format(
+            prefix, asset, suffix, attribute_name)
+        items = maya.cmds.ls(hair_pattern)
+        if not items:
+            raise RuntimeError(
+                'Unable to find Hair nammed {}'.format(hair_pattern))
+        if len(items) > 1:
+            raise RuntimeError(
+                'More than one object matches pattern: {}'.format(
+                    hair_pattern))
+        inputs.append(items[0])
+
+    labels = ['Anim', 'Render']
+
+    attribute_switches.create_switch_attribute(
+        master_item='VALID_ActorBase_setup:spine_05_ctrl',
+        attr_name='hair_switch',
+        inputs=inputs,
+        labels=labels)
+except Exception:
+    traceback.print_exc()

@@ -51,11 +51,27 @@ class CometMenu(RunMELTool):
     def icon(self):
         return "comet_menu"
 
-    # def run(self, session, environment, context_oid):
-    #     import maya.mel
+    def run(self, session, environment, context_oid):
+        import maya.mel
 
-    #     super(CometMenu, self).run(session, environment, context_oid)
-    #     maya.mel.eval("")
+        import supa.tools.lib.third_party as lib
+        import sys
+        import os
+
+        third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
+        # if third_party_root_path not in sys.path:
+        #     sys.path.append(third_party_root_path)
+
+        comet_root_path = os.path.join(
+            third_party_root_path, "cometScripts")
+        MAYA_SCRIPT_PATH = os.environ.get("MAYA_SCRIPT_PATH", "")
+        MAYA_SCRIPT_PATH = MAYA_SCRIPT_PATH.split(';')
+
+        if comet_root_path not in MAYA_SCRIPT_PATH:
+            MAYA_SCRIPT_PATH.append(comet_root_path)
+            os.environ["MAYA_SCRIPT_PATH"] = ';'.join(MAYA_SCRIPT_PATH)
+
+        super(CometMenu, self).run(session, environment, context_oid)
 
 
 CometMenu(get_toolbox_for(__file__))
