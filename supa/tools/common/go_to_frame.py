@@ -195,7 +195,7 @@ class GoToFrame(UITool):
             os.makedirs(export_path)
         except:
             pass
-
+        print mode, export_path
         if mode == 0:
             confirmDial = cmds.confirmDialog(title='Confirm',
                                              message='Import a New shot file will remove the older one. \nAre you sure you want that ?',
@@ -211,7 +211,7 @@ class GoToFrame(UITool):
                                      options="v=0;", typ="mayaAscii")
                     self.update_node_from(nodes[0])
         elif mode == 1:
-            file_name = cmds.file(q=True, sn=True) or "untitled"
+            file_name = os.path.basename(cmds.file(q=True, sn=True)) or "untitled"
             increment = 1
             ext = '.ma'
             fileNameExp = file_name.split('.')[0] + '-saveShots'
@@ -223,9 +223,10 @@ class GoToFrame(UITool):
 
             file_path = os.path.join(export_path, file_name % increment)
 
+            print cmds.ls("*goTo*")
             if cmds.objExists('goToFrame'):
                 cmds.select('goToFrame')
-                cmds.file(file_path, force=True, options="v=0;", typ="mayaAscii", pr=True, es=True)
+                print cmds.file(file_path, force=True, options="v=0;", typ="mayaAscii", pr=True, es=True)
 
         elif mode == 2:
             os.startfile(export_path)
