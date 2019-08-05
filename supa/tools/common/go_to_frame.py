@@ -80,11 +80,13 @@ class GoToFrame(UITool):
     def create_go_to_script(self, *args):
         import maya.cmds as cmds
 
-        if not self.go_to_node:
+        if cmds.objExists('goToFrame'):
+            self.go_to_node = cmds.ls("goToFrame")[0]
+        else:
             self.go_to_node = cmds.createNode('script', name='goToFrame')
             cmds.setAttr(self.go_to_node + '.scriptType', 1)
             cmds.addAttr(self.go_to_node, ln="notes", sn="nts", dt="string")
-            self.add_items_to_script_node()
+            self.fill_node_notes()
         return self.go_to_node
 
     def update_node_from(self, go_to_node):
@@ -256,7 +258,7 @@ class GoToFrame(UITool):
         cmds.rowLayout(numberOfColumns=2, adj=True)  # 04
 
         self.shots_list = cmds.textScrollList(numberOfRows=15, allowMultiSelection=False,
-                                              dcc=self.go_to, sc='selectedItem()')
+                                              dcc=self.go_to)
 
         cmds.columnLayout(adj=True)  # 03
         cmds.iconTextButton(style='iconOnly', image1='T:\TOOLZ\SCRIPT\Maya\MAYA_2015\Scripts\COMMON\goToFrame\up.jpg',
