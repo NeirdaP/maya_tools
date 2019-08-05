@@ -82,6 +82,7 @@ class GoToFrame(UITool):
 
         if cmds.objExists('goToFrame'):
             self.go_to_node = cmds.ls("goToFrame")[0]
+            self.update_node_from(self.go_to_node)
         else:
             self.go_to_node = cmds.createNode('script', name='goToFrame')
             cmds.setAttr(self.go_to_node + '.scriptType', 1)
