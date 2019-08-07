@@ -160,7 +160,7 @@ def create_sided_joints_from_ffd(lattice_transform, axis=(1, 0, 0)):
 
     orientation = maya.cmds.xform(lattice_transform, q=True, ws=True, ro=True)
     root_joint = create_placed_item.create_placed_item(
-        center_points, item_type='joint', aim=[], up=[], local_axis=True,
+        center_points, transform_type='joint', aim=[], up=[], local_axis=True,
         name='c_{}_root_jnt'.format(lattice_transform), suffix='')
     maya.cmds.xform(root_joint, ws=True, ro=orientation)
     sided_joints['root'] = root_joint

@@ -6,7 +6,7 @@ from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_curve_ui as gen_from_curve_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_selected_ui, joints_ui
 from supa.tools.lib.py_tools.ui.blocs import create_nulls_ui, rivets_ui
-from supa.tools.lib.py_tools.ui.blocs import update_shape_ui,
+from supa.tools.lib.py_tools.ui.blocs import update_shape_ui
 from supa.tools.lib.py_tools.ui.blocs import controller_type_ui
 from supa.tools.lib.py_tools.rigging import lib
 
