@@ -24,6 +24,11 @@ class OpenVrak(Tool):
             from smks_studio.flow.organ.organ_procs.maya import vrak_embedded as maya_vrak_embedded
         except ImportError:
             raise RuntimeError("No Kabaret environment found ! Cannot load Vrak")
+        main_window = maya_vrak_embedded.current_window()
+        if main_window and main_window.isVisible():
+            main_window.activateWindow()
+        else:
+            maya_vrak_embedded.reboot()
         maya_vrak_embedded.show(proj_name, project_python_path)
 
     def run(self, session, environment, context_oid):
