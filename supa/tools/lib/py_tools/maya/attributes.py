@@ -564,13 +564,22 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
                 logging.error(
                     "Unrecognized action '{}'.".format(action))
 
+
 def break_connections(attr, source=True, destination=False):
-    connections = maya.cmds.listConnections(
-        attr, p=True, source=source, destination=destination)
-    stored_value = maya.cmds.getAttr(attr)
-    if connections:
+    logging.info('breaking connections on attr: {}...'.format(attr))
+    maya.cmds.undoInfo(openChunk=True)
+    try:
+        connections = maya.cmds.listConnections(
+            attr, p=True, source=source, destination=destination)
+        stored_value = maya.cmds.getAttr(attr)
+        if not connections:
+            logging.error('No connection found.')
+            return False
         for connection in connections:
             maya.cmds.disconnectAttr(connection, attr)
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
+    return True
 
 
 def connect_attributes(source_attrs, dest_attrs, force=False):

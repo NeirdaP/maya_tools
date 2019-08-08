@@ -118,3 +118,30 @@ def create_squash(item):
         attributes.connect_attributes([src], [dest])
 
     return item_null
+
+
+def patch_squash(
+        anim_jnt_null = 'c_head_anim_jnt_null',
+        squash_null = 'c_head_squash_null',
+        squash_anim = 'c_head_squash_anim',
+        pvt_null = 'c_head_pvt_null',
+        null = 'c_head_null',
+        anim = 'c_head_anim'):
+
+    # get children
+    children = maya.cmds.listRelatives(anim, c=True)
+
+    settings = (
+        (children, pvt_null),
+        (anim, anim_jnt_null),
+        (squash_null, anim),
+        # (squash_anim, squash_null),
+        (pvt_null, anim),
+        # (null, pvt_null),
+    )
+    for child, parent in settings:
+        logging.info('parenting {} to {}...'.format(child, parent))
+        maya.cmds.parent(child, parent)
+
+    # break connections
+    attributes.break_connections('{}.r'.format(pvt_null))
