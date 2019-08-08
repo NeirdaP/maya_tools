@@ -13,6 +13,14 @@ reload(combo_boxes)
 SPACE = ' ' * 4
 
 
+class GenerateItemsFromFfdUiModel(object):
+    def __init__(self):
+        super(GenerateItemsFromFfdUiModel, self).__init__()
+        self.add_nulls = True
+        self.auto_skin = True
+        self.auto_rig = True
+
+
 class GenerateItemsFromFfdUi(QtWidgets.QWidget):
     def __init__(self, model=None, parent=None):
 
@@ -66,7 +74,7 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
         layout.addLayout(label_layout)
         layout.addLayout(options_layout)
         layout.addWidget(button)
-        # layout.addStretch(1)
+        layout.addStretch()
 
         self.setLayout(layout)
 
@@ -104,7 +112,7 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
             joints = rig_ffd.rig_ffd(
                 selected_ffd,
                 axis=self.axis_combo_box.get_axis_vec(),
-                shape_aspect=self.model.selected_shape,
+                shape_aspect=self.model.shape_preset,
                 add_nulls=self.model.add_nulls,
                 auto_skin=self.model.auto_skin,
                 auto_rig=self.model.auto_rig)
@@ -122,7 +130,7 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
                     "{}Auto_rigging {} joints...".format(SPACE, len(joints)))
                 controllers = rig_tools.rig_items(
                     joints,
-                    shape_preset=self.model.selected_shape,
+                    shape_preset=self.model.shape_preset,
                     add_nulls=self.model.add_nulls,
                     base_name=self.model.base_name,
                     direction=self.model.shape_direction,

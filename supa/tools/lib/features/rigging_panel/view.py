@@ -12,6 +12,7 @@ from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
 from supa.tools.lib.py_tools.ui.blocs import joints_ui, xforms_ui
 from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
+from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
 from supa.tools.lib.py_tools.ui import skinning_widget
 
 reload(dockable_ui)
@@ -32,6 +33,7 @@ reload(attribute_tools_ui)
 reload(joints_ui)
 reload(xforms_ui)
 reload(visibility_switch_ui)
+reload(generate_from_ffd_ui)
 reload(skinning_widget)
 
 SPACE = ' ' * 4
@@ -72,6 +74,7 @@ class View(dockable_ui.DockableUi):
             attribute_tools_ui.AttributeToolsUiModel(),
             xforms_ui.XformsUiModel(),
             visibility_switch_ui.VisibilitySwitchModel(),
+            generate_from_ffd_ui.GenerateItemsFromFfdUiModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
@@ -171,7 +174,8 @@ class View(dockable_ui.DockableUi):
             (attribute_tools_ui.AttributeToolsUi, 'attributes'),
             (joints_ui.JointsUi, 'joints'),
             (xforms_ui.XformsUi, 'xform'),
-            (visibility_switch_ui.VisibilitySwitchUi, 'eye')
+            (visibility_switch_ui.VisibilitySwitchUi, 'eye'),
+            (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'lattice'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)

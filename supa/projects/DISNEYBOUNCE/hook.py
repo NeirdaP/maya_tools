@@ -32,6 +32,7 @@ try:
     from supa.tools.lib.py_tools.maya import animation
     from supa.tools.lib.py_tools.pipe import tools
     from supa.tools.lib.py_tools.rigging import rig_tools
+    from supa.tools.lib.py_tools.rigging import squash
 
     reload(lib)
     reload(references)
@@ -39,6 +40,7 @@ try:
     reload(animation)
     reload(tools)
     reload(rig_tools)
+    reload(squash)
 
     # Set Env Variables from Project.Lib --------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -48,6 +50,7 @@ try:
     # Import from Ref ---------------------------------------------------------
     logging.info('Importing references...')
     references.import_references()
+    # -------------------------------------------------------------------------
 
     # Update Vray User Attribute ----------------------------------------------
     # tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
@@ -76,11 +79,20 @@ try:
     #     maya.cmds.sets(facial_anim_set, addElement=all_anim_set)
     # # -------------------------------------------------------------------------
 
-    # # Animation Curves
-    animation.remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
-    # # -------------------------------------------------------------------------
 
+    # Animation Curves --------------------------------------------------------
+    animation.remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
+    # -------------------------------------------------------------------------
+
+
+    # Patch Squash ------------------------------------------------------------
+    squash.patch_squash()
+    # -------------------------------------------------------------------------
+
+
+    # Lock Rig -----------------------------------------------------------------
     rig_tools.lock_rig()
+    # -------------------------------------------------------------------------
 
     # base_bksn = 'ActorBase_BKSN'
     # if maya.cmds.objExists(base_bksn):
