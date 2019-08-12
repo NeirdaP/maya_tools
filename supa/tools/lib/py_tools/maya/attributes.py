@@ -127,6 +127,7 @@ def add_attr(
         elif smart_type == 'separator':
             args['at'] = 'enum'
             args['en'] = ' '
+            args['nn'] = '[{}]{}'.format(ln, ' ' * 10)
             lock = True
         else:
             logging.error("Unrecognized smart_type '{}'.".format(smart_type))
