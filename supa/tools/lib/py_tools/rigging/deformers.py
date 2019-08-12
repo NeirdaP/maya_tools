@@ -45,7 +45,8 @@ def report_attributes(deformer, dest_item):
                 new_leader_attr = attributes.add_attr(
                     dest_item,
                     'double',
-                    deformer_attribute,
+                    '_'.join([deformer, deformer_attribute]),
+                    nn=deformer_attribute,
                     dv=mc.getAttr(full_src_attribute))
                 mc.connectAttr(
                     new_leader_attr, full_src_attribute)
