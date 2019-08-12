@@ -21,7 +21,9 @@ from layout import FlowLayout
 
 
 tool_view = None
-supa_tools_module_names = ['common', 'mod', 'setup', 'anim', 'surfacing', 'lighting']
+existing_tools = ['common', 'mod', 'setup', 'anim', 'surfacing', 'lighting', 'render']
+supa_tools_module_names = existing_tools
+
 
 def rreload(module, level=-1, loaded=None):
     from types import ModuleType
@@ -625,6 +627,7 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
 
 
 def install(session, environment_oid, kabaret_context_oid):
+
     try:
         from shiboken import wrapInstance
     except ImportError:
@@ -638,5 +641,11 @@ def install(session, environment_oid, kabaret_context_oid):
     DockableWidgetUIScript(session, environment_oid, kabaret_context_oid)
 
 
-for module_name in supa_tools_module_names:
-    importlib.import_module("supa.tools" + "." + module_name)
+def install_env(tools=[]):
+    global supa_tools_module_names
+
+    supa_tools_module_names = existing_tools[:-1]
+    if tools:
+        supa_tools_module_names = [tool for tool in existing_tools if tool in tools]
+    for module_name in supa_tools_module_names:
+        importlib.import_module("supa.tools" + "." + module_name)
