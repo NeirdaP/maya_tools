@@ -3,6 +3,7 @@ import get_asset_mod_locator
 import maya.cmds as cmds
 import debug_lib as dg
 
+
 def add_attribute(item, new_attr_name):
 
     debug = 0
