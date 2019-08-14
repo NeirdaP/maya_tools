@@ -148,8 +148,7 @@ def create_sided_joints_from_ffd(lattice_transform, axis=(1, 0, 0)):
 
     maya.cmds.undoInfo(openChunk=True)
 
-    lattice_points = get_sided_points_from_ffd(
-        lattice_transform, axis=axis)
+    lattice_points = get_sided_points_from_ffd(lattice_transform, axis=axis)
 
     # Create sided joints
     sided_joints = {}
@@ -243,8 +242,9 @@ def rig_ffd(
                 null, joint = rig_tools.add_null(joint)
                 nulls.append(null)
 
+        lattice_transform_short = lattice_transform.split('|')[-1]
         parent_name = '_'.join(
-            (side_prefix, lattice_transform, 'skin', 'grp'))
+            (side_prefix, lattice_transform_short, 'skin', 'grp'))
         if not maya.cmds.objExists(parent_name):
             parent_group = maya.cmds.createNode('transform', name=parent_name)
             maya.cmds.xform(parent_group, ws=True, matrix=root_matrix)
