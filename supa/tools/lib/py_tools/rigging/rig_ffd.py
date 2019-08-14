@@ -158,10 +158,11 @@ def create_sided_joints_from_ffd(lattice_transform, axis=(1, 0, 0)):
     center_points = lattice_points.get('c')
     logger.debug('center_points')
 
+    lattice_transform_short = lattice_transform.split('|')[-1]
     orientation = maya.cmds.xform(lattice_transform, q=True, ws=True, ro=True)
     root_joint = create_placed_item.create_placed_item(
         center_points, transform_type='joint', aim=[], up=[], local_axis=True,
-        name='c_{}_root_jnt'.format(lattice_transform), suffix='')
+        name='c_{}_root_jnt'.format(lattice_transform_short), suffix='')
     maya.cmds.xform(root_joint, ws=True, ro=orientation)
     sided_joints['root'] = root_joint
     # --------------------------------------------------------------------------
@@ -196,7 +197,7 @@ def create_sided_joints_from_ffd(lattice_transform, axis=(1, 0, 0)):
             maya.cmds.select(cl=True)
             joint = maya.cmds.joint(
                 p=position, name='_'.join(
-                    (side_prefix, lattice_transform, count, 'skin')))
+                    (side_prefix, lattice_transform_short, count, 'skin')))
             maya.cmds.xform(joint, ro=orientation, ws=True)
             axes.show_local_axes(joint)
             sided_joints[side_prefix].append(joint)
