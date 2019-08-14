@@ -115,6 +115,10 @@ class View(dockable_ui.DockableUi):
                 combo_boxes.ShapeDirectionComboBox,
                 self.shape_direction_activated
             ),
+            (
+                combo_boxes.RigModeComboBox,
+                self.rig_mode_activated
+            ),
         )
         combo_box_widgets = []
         for combo_box_class, callback in settings:
@@ -142,6 +146,7 @@ class View(dockable_ui.DockableUi):
         self.shape_type_combo_box = combo_box_widgets[1]
         self.shape_preset_combo_box = combo_box_widgets[2]
         self.shape_direction_combo_box = combo_box_widgets[3]
+        self.rig_mode_combo_box = combo_box_widgets[4]
 
         combo_boxes_layout.addStretch()
         # ----------------------------------------------------------------------
@@ -175,7 +180,7 @@ class View(dockable_ui.DockableUi):
             (joints_ui.JointsUi, 'joints'),
             (xforms_ui.XformsUi, 'xform'),
             (visibility_switch_ui.VisibilitySwitchUi, 'eye'),
-            (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'lattice'),
+            (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'ffd'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)
@@ -270,6 +275,11 @@ class View(dockable_ui.DockableUi):
     def shape_direction_activated(self, index):
         self.model.shape_direction_index = index
         self.model.shape_direction = self.shape_direction_combo_box.get()
+        print(self.model.__dict__)
+
+    def rig_mode_activated(self, index):
+        self.model.rig_mode_index = index
+        self.model.rig_mode = self.rig_mode_combo_box.get()
         print(self.model.__dict__)
 
     def create(self):

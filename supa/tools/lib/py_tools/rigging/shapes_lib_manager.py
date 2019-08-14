@@ -126,6 +126,20 @@ def get_shapes_lib():
     return file_dict
 
 
+def get_ordered_shapes_list(default):
+    ordered_shapes_list = []
+    for item in sorted(get_shapes_lib().keys()):
+        if item not in ordered_shapes_list:
+            if item == default:
+                ordered_shapes_list.insert(0, item)
+            else:
+                ordered_shapes_list.append(item)
+    logging.debug(ordered_shapes_list)
+
+
+    return ordered_shapes_list
+
+
 def get_shape_dicts(shape_name):
     if not shape_name:
         raise NameError('shape_name cannot be empty.')

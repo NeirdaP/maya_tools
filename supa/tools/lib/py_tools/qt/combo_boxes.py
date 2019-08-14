@@ -1,12 +1,13 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from supa.tools.lib.py_tools.maya import lib
-from supa.tools.lib.py_tools.rigging import shapes_lib_manager
+from supa.tools.lib.py_tools.rigging import shapes_lib_manager, lib as rig_lib
 from supa.tools.lib.ressources import ressources_manager
 
 reload(lib)
 reload(shapes_lib_manager)
 reload(ressources_manager)
+reload(rig_lib)
 
 SPACE = ' ' * 4
 
@@ -189,14 +190,15 @@ class ShapePresetComboBox(TypeComboBox):
     '''
     @staticmethod
     def get_icon(_type):
-        icon_path = ressources_manager.get_icon_path(_type)
+        icon_path = ressources_manager.get_shape_icon(_type)
         logging.debug('{0}\nicon_path: {1}\n{0}'.format('-' * 80, icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         return QtGui.QIcon(pixmap)
 
     def __init__(self, parent=None):
         super(ShapePresetComboBox, self).__init__(parent=parent)
-        self.types = shapes_lib_manager.get_shapes_lib()
+        self.types = shapes_lib_manager.get_ordered_shapes_list(
+            rig_lib.DEFAULT_CONTROLLER)
         self.fill()
 
     def get(self):
@@ -205,3 +207,14 @@ class ShapePresetComboBox(TypeComboBox):
         value = self.currentText()
         logging.debug(value)
         return value
+
+
+class RigModeComboBox(TypeComboBox):
+    '''
+        Rig Mode
+    '''
+    def __init__(self, parent=None):
+        super(RigModeComboBox, self).__init__(parent=parent)
+        self.types = list(rig_lib.RIG_MODES)
+        self.types.insert(0, 'none')
+        self.fill()

@@ -22,6 +22,12 @@ MAYA_ICONS = {
     'none': 'Mute_ON',
     'camera': 'out_camera',
     'ik_spline': 'out_ikSplineSolver',
+    'connection': 'input',
+    'hierarchy': 'parent',
+    'pointConstraint': 'out_pointConstraint',
+    'orientConstraint': 'orientConstraint',
+    'parentConstraint': 'parentConstraint',
+    'point and orient': 'rotate_M',
 }
 SPACE = ' ' * 4
 
@@ -68,7 +74,7 @@ def get_maya_icon(icon_name, silent=False):
 
 
 def get_shape_icon(icon_name, silent=False):
-    return check_icon_path('shape', icon_name, silent=silent)
+    return check_icon_path('shape', icon_name, ext='svg', silent=silent)
 
 
 def get_generic_icon(icon_name, silent=False):

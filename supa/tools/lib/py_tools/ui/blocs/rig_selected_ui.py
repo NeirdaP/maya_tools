@@ -19,7 +19,7 @@ LOGGER.setLevel(logging.INFO)
 class RigSelectedUiModel(object):
     def __init__(self):
         super(RigSelectedUiModel, self).__init__()
-        self.rig_mode = lib.RIG_MODES[0]
+        # self.rig_mode = lib.RIG_MODES[0]
         self.auto_color =  True
 
 
@@ -34,27 +34,27 @@ class RigSelectedUi(QtWidgets.QWidget):
 
         layout = QtWidgets.QVBoxLayout()
 
-        rig_mode_layout = QtWidgets.QHBoxLayout()
-        rig_mode_sub_layout = QtWidgets.QVBoxLayout()
-        rig_mode_label = QtWidgets.QLabel('Rig Mode')
-        rig_mode_label.setAlignment(QtCore.Qt.AlignCenter)
+        # rig_mode_layout = QtWidgets.QHBoxLayout()
+        # rig_mode_sub_layout = QtWidgets.QVBoxLayout()
+        # rig_mode_label = QtWidgets.QLabel('Rig Mode')
+        # rig_mode_label.setAlignment(QtCore.Qt.AlignCenter)
 
-        self.rig_mode_combo_box = QtWidgets.QComboBox()
-        self.rig_mode_combo_box.addItems(lib.RIG_MODES)
-        if self.model.rig_mode:
-            self.rig_mode_combo_box.setCurrentIndex(
-                lib.RIG_MODES.index(self.model.rig_mode))
-        self.rig_mode_combo_box.currentIndexChanged.connect(
-            self._rig_mode_combo_box_index_changed)
+        # self.rig_mode_combo_box = QtWidgets.QComboBox()
+        # self.rig_mode_combo_box.addItems(lib.RIG_MODES)
+        # if self.model.rig_mode:
+        #     self.rig_mode_combo_box.setCurrentIndex(
+        #         lib.RIG_MODES.index(self.model.rig_mode))
+        # self.rig_mode_combo_box.currentIndexChanged.connect(
+        #     self._rig_mode_combo_box_index_changed)
 
-        rig_mode_sub_layout.addWidget(rig_mode_label)
-        rig_mode_sub_layout.addWidget(self.rig_mode_combo_box)
+        # rig_mode_sub_layout.addWidget(rig_mode_label)
+        # rig_mode_sub_layout.addWidget(self.rig_mode_combo_box)
 
-        rig_mode_layout.addStretch()
-        rig_mode_layout.addLayout(rig_mode_sub_layout)
-        rig_mode_layout.addStretch()
+        # rig_mode_layout.addStretch()
+        # rig_mode_layout.addLayout(rig_mode_sub_layout)
+        # rig_mode_layout.addStretch()
 
-        layout.addLayout(rig_mode_layout)
+        # layout.addLayout(rig_mode_layout)
 
         self.rig_selected_transforms_button = sw.SmartButton(
             self._rig_selected_transforms, sw.SmartIcon('rig'))
@@ -68,9 +68,9 @@ class RigSelectedUi(QtWidgets.QWidget):
 
         self.setLayout(layout)
 
-    def _rig_mode_combo_box_index_changed(self, index):
-        self.model.rig_mode = lib.RIG_MODES[index]
-        logging.debug('self.model.rig_mode: {}'.format(self.model.rig_mode))
+    # def _rig_mode_combo_box_index_changed(self, index):
+    #     self.model.rig_mode = lib.RIG_MODES[index]
+    #     logging.debug('self.model.rig_mode: {}'.format(self.model.rig_mode))
 
     def _update_rig_selected_transforms_button_label(self, message=None):
         if message:

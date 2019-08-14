@@ -4,6 +4,14 @@
 		"selected_items":
 		[
 			[
+				"rig",
+				"rig_lib"
+			],
+			[
+				"rig_mode",
+				"rig_mode_combo_box"
+			],
+			[
 				"input",
 				"input_items"
 			],
@@ -42,10 +50,6 @@
 			[
 				"selected",
 				"selected_items"
-			],
-			[
-				"rig",
-				"rig_items"
 			],
 			[
 				"DEFAULT",
@@ -144,10 +148,170 @@
 	"buffers":
 	[
 		{
-			"contents": "\nP:\\>if 'c:\\software\\PythonKBR' == '' (set PYTHONDIR=I:\\bin\\PythonKBR )\n\nP:\\>c:\\software\\PythonKBR\\python .run_smks.py\n\nP:\\>if 'c:\\software\\PythonKBR' == '' (set PYTHONDIR=I:\\bin\\PythonKBR )\n\nP:\\>pushd c:\\software\\PythonKBR\n\nc:\\software\\PythonKBR>pushd c:\\software\\PythonKBR\\smks_env\n\nc:\\software\\PythonKBR\\smks_env>call Scripts\\activate\n\nUsage:\n  c:\\software\\PythonKBR\\smks_env\\Scripts\\python.exe -m pip uninstall [options] <package> ...\n  c:\\software\\PythonKBR\\smks_env\\Scripts\\python.exe -m pip uninstall [options] -r <requirements file> ...\n\nno such option: --force\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nDEPRECATION: Python 2.7 willibpng warning: iCCP: known incorrect sRGB profile\nl reach the end of its life on January 1st, 2020. Please upgrade your Python as Python 2.7 won't be maintained after that date. A future version of pip will drop support for Python 2.7. More details about Python 2 support in pip, can be found at https://pip.pypa.io/en/libpng warning: iCCP: known incorrect sRGB profile\nlatest/development/release-process/#python-2-support\nLooking in indexes: http://supafarm01:3141/supamonks/dev/+simple/\nRequirement already up-to-date: docutils>0.1 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from -r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 1)) (0.15.2)\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nRequirement already up-to-date: PySide==1.2.4 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from -r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 2)) (1.2.4)\nRequirement already up-to-date: QtPy>1.7 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from -r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 3)) (1.9.0)\nRequirement already up-to-date: Sphinx>1.8 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from -r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (1.8.5)\nRequirement already up-to-date: sphinx_hand_theme>=1.0 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from -r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 5)) (1.0.0)\nRequirement already up-to-date: sphinx_bernard_theme>0.1 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from -r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 6)) (0.1.12)\nRequirement already up-to-date: smks_kabaret>=2.1 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from -r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 7)) (2.1.3)\nRequirement already satisfied, skipping upgrade: Jinja2>=2.3 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (2.10.1)\nRequirement already satisfied, skipping upgrade: colorama>=0.3.5; sys_platform == \"win32\" in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (0.4.1)\nRequirement already satisfied, skipping upgrade: babel!=2.0,>=1.3 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (2.6.0)\nRequirement already satisfied, skipping upgrade: typing; python_version < \"3.5\" in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (3.6.6)\nRequirement already satisfied, skipping upgrade: setuptools in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (41.0.1)\nRequirement already satisfied, skipping upgrade: requests>=2.0.0 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (2.21.0)\nRequirement already satisfied, skipping upgrade: alabaster<0.8,>=0.7 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (0.7.12)\nRequirement already satisfied, skipping upgrade: snowballstemmer>=1.1 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (1.2.1)\nRequirement already satisfied, skipping upgrade: Pygments>=2.0 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (2.3.1)\nRequirement already satisfied, skipping upgrade: packaging in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (19.0)\nRequirement already satisfied, skipping upgrade: sphinxcontrib-websupport in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (1.1.0)\nRequirement already satisfied, skipping upgrade: six>=1.5 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (1.12.0)\nRequirement already satisfied, skipping upgrade: imagesize in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (1.1.0)\nRequirement already satisfied, skipping upgrade: redis<3.0.0 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from smks_kabaret>=2.1->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 7)) (2.10.6)\nRequirement already satisfied, skipping upgrade: MarkupSafe>=0.23 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from Jinja2>=2.3->Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (1.1.1)\nRequirement already satisfied, skipping upgrade: pytz>=0a in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from babel!=2.0,>=1.3->Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (2019.1)\nRequirement already satisfied, skipping upgrade: urllib3<1.25,>=1.21.1 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from requests>=2.0.0->Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (1.24.3)\nRequirement already satisfied, skipping upgrade: certifi>=2017.4.17 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from requests>=2.0.0->Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (2019.3.9)\nRequirement already satisfied, skipping upgrade: idna<2.9,>=2.5 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from requests>=2.0.0->Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (2.8)\nRequirement already satisfied, skipping upgrade: chardet<3.1.0,>=3.0.2 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from requests>=2.0.0->Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (3.0.4)\nRequirement already satisfied, skipping upgrade: pyparsing>=2.0.2 in c:\\software\\pythonkbr\\smks_env\\lib\\site-packages (from packaging->Sphinx>1.8->-r P:\\DEV\\dev\\smks_studio\\requirements.txt (line 4)) (2.4.0)\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nDEPRECATION: Python 2.7 will reach the end of its life on January 1st, 2020. Please upgrade your Python as Python 2.7 won't be maintained after that date. A future version of pip will drop support for Python 2.7.\nlibpng warning: iCCP: known incorrect sRGB profile\nLooking in indexes: http://supafarm01:3141/supamonks/dev/+simple/\nRequirement already up-to-date: kabaret in i:\\bin\\pythonkbr\\maya_env\\lib\\site-packages (2.1.4)\nRequirement already satisfied, skipping upgrade: six in i:\\bin\\pythonkbr\\maya_env\\lib\\site-packages (from kabaret) (1.12.0)\nRequirement already satisfied, skipping upgrade: redis<3.0.0 in i:\\bin\\pythonkbr\\maya_env\\lib\\site-packages (from kabaret) (2.10.6)\nRequirement already satisfied, skipping upgrade: qtpy in i:\\bin\\pythonkbr\\maya_env\\lib\\site-packages (from kabaret) (1.7.1)\nlibpng warning: iCCP: known incorrect sRGB profile\nWARNING: You are using pip version 19.1.1, however version 19.2.1 is available.\nYou should consider upgrading via the 'python -m pip install --upgrade pip' command.\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\nlibpng warning: iCCP: known incorrect sRGB profile\n",
+			"file": "supa/tools/lib/py_tools/ui/blocs/attribute_tools_ui.py",
 			"settings":
 			{
-				"buffer_size": 9085,
+				"buffer_size": 3760,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/maya/attributes.py",
+			"settings":
+			{
+				"buffer_size": 31710,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/rigging/deformers.py",
+			"settings":
+			{
+				"buffer_size": 1976,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/projects/DISNEYBOUNCE/olaf_eyebrows_tmp_rig.py",
+			"settings":
+			{
+				"buffer_size": 340,
+				"encoding": "UTF-8",
+				"line_ending": "Windows",
+				"name": "import maya.cmds as mc"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/rigging/rig_ffd.py",
+			"settings":
+			{
+				"buffer_size": 10485,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/ui/blocs/rig_selected_ui.py",
+			"settings":
+			{
+				"buffer_size": 4643,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/rigging/lib.py",
+			"settings":
+			{
+				"buffer_size": 1530,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/mel_tools/am/librairies/amAttr_lib.mel",
+			"settings":
+			{
+				"buffer_size": 97358,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/features/rigging_panel/view.py",
+			"settings":
+			{
+				"buffer_size": 12298,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/features/rigging_panel/model.py",
+			"settings":
+			{
+				"buffer_size": 653,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/qt/combo_boxes.py",
+			"settings":
+			{
+				"buffer_size": 6215,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/ressources/ressources_manager.py",
+			"settings":
+			{
+				"buffer_size": 3248,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"contents": "Searching 1594 files for \"'lattice'\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\rigging_panel\\view.py:\n  181              (xforms_ui.XformsUi, 'xform'),\n  182              (visibility_switch_ui.VisibilitySwitchUi, 'eye'),\n  183:             (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'lattice'),\n  184          )\n  185          for i, (feature, icon_name) in enumerate(feature_settings):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\lib.py:\n    2  TRANSFORM_TYPES = ('transform', 'joint')\n    3  \n    4: DEFORMABLE_TYPES = ('nurbsCurve', 'mesh', 'lattice')\n    5  \n    6  DEFORMER_TYPES = ('nonLinear')\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\shapes.py:\n  273      shapes_dict = {\n  274          'mesh': 'vtx[*]',\n  275:         'lattice': 'pt[*][*][*]',\n  276          'nurbsCurve': 'cv[*]',\n  277          'nurbsSurface': 'cv[*][*]'\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\rig_ffd.py:\n   22  \n   23      lattice_shapes = maya.cmds.listRelatives(\n   24:         lattice_transform, shapes=True, type='lattice')\n   25      if not lattice_shapes:\n   26          raise RuntimeError(\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\blocs\\generate_from_ffd_ui.py:\n   98  \n   99      def get_selected_ffd(self):\n  100:         selected_ffd = selection.get_selected_items_of_type('lattice')\n  101          if selected_ffd:\n  102              return selected_ffd[-1]\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\rigging_ui_generate_widget.py:\n  136              ('Component Loops', self.model.component_loops_widget, 'loops'),\n  137              ('NURBs Curve', self.model.nurbs_curve_widget, 'nurbsCurve'),\n  138:             ('Ffd', self.model.ffd_widget, 'lattice'))\n  139          for mode, widget, icon in self.generation_callbacks:\n  140              icon_path = ressources_manager.get_icon_path(icon)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\selection_ui.py:\n   29      ('nurbsCurve', 'out_nurbsCurve.png'),\n   30      ('mesh', 'pickGeometryObj.png'),\n   31:     ('lattice', 'out_lattice.png'),\n   32      ('locator', 'out_locator.png'),\n   33      ('joint', 'out_joint.png'),\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ressources\\ressources_manager.py:\n   11      'nurbsCurve': 'out_nurbsCurve',\n   12      'mesh': 'pickGeometryObj',\n   13:     'lattice': 'out_lattice',\n   14      'locator': 'out_locator',\n   15      'joint': 'out_joint',\n\n8 matches across 8 files\n",
+			"settings":
+			{
+				"buffer_size": 2708,
+				"line_ending": "Windows",
+				"name": "Find Results",
+				"scratch": true
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/rigging/shapes_lib_manager.py",
+			"settings":
+			{
+				"buffer_size": 5017,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/supa_json.py",
+			"settings":
+			{
+				"buffer_size": 4259,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/rigging/bank/shapes_lib.json",
+			"settings":
+			{
+				"buffer_size": 91612,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/ui/blocs/generate_from_ffd_ui.py",
+			"settings":
+			{
+				"buffer_size": 5359,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/rigging/attribute_switches.py",
+			"settings":
+			{
+				"buffer_size": 8034,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/projects/minuscule2/compute_global_scale.py",
+			"settings":
+			{
+				"buffer_size": 5895,
+				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		}
@@ -204,19 +368,20 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/DISNEYBOUNCE",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/resources",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/rigging_panel",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/bank",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/render"
 	],
 	"file_history":
 	[
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/lib.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/mel_tools/am/librairies/amAttr_lib.mel",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/generate_from_ffd_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/rigging_ui_generate_widget.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/rigging_panel/view.py",
@@ -281,7 +446,6 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/veggi/patch_veggi.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/supa_anim_bank/export_widget.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/templates/holders.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/lib.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/templates/smart_widgets.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/update_shape_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/xforms.py",
@@ -343,8 +507,7 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/update_item_shape.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party/makecenterline/makecenterline.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/curve_tools_ui.pyc",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/mod/abSymMesh.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/clean.py"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/mod/abSymMesh.py"
 	],
 	"find":
 	{
@@ -374,6 +537,24 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"'lattice'",
+			"DEFAULT_CONTROLLER",
+			"rig_mode",
+			"shape_direction_activated",
+			"ShapePresetComboBox",
+			"Shape Preset",
+			"Shape Presets",
+			"rig_selected_transforms",
+			"lattice_transform",
+			"__",
+			"name",
+			"rig_ffd",
+			"get_sided_points_from_ffd",
+			"'separator'",
+			"add_attr",
+			"source_holder",
+			"amPrint",
+			"Deformer is of type:",
 			"kabaret",
 			"touch",
 			"break_connection",
@@ -483,25 +664,7 @@
 			"SmartIcon",
 			"sw.",
 			"sw",
-			"sw.Smart",
-			"sw.",
-			"sw",
-			"smart_widgets",
-			"setLevel",
-			"logger.",
-			"item_type",
-			"h_layout",
-			"create_placed_clones",
-			"get_scene_info('asset')",
-			"_bksn",
-			"update_bksn",
-			"xforms",
-			"UpdateShapeUiModel",
-			"ExtendableModel",
-			"extendable",
-			"os",
-			"pprint",
-			"shapes"
+			"sw.Smart"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -509,6 +672,7 @@
 		"regex": false,
 		"replace_history":
 		[
+			"deformer_holder",
 			"logging.",
 			"VisibilitySwitch",
 			"logging.",
@@ -635,8 +799,7 @@
 			"rig_lib.DEFAULT_CONTROLLER",
 			"list(IDENTITY)",
 			"CreateFromLoopsUi",
-			"create_from_loops_ui",
-			"self.ref_item_position_line"
+			"create_from_loops_ui"
 		],
 		"reverse": false,
 		"show_context": true,
@@ -647,42 +810,624 @@
 	"groups":
 	[
 		{
-			"selected": 0,
+			"selected": 6,
 			"sheets":
 			[
 				{
 					"buffer": 0,
+					"file": "supa/tools/lib/py_tools/ui/blocs/attribute_tools_ui.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 9085,
+						"buffer_size": 3760,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								2892,
-								2899
+								352,
+								352
 							]
 						],
 						"settings":
 						{
-							"auto_name": "",
-							"syntax": "Packages/Text/Plain text.tmLanguage"
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 411.0,
+						"translation.y": 84.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 0,
+					"stack_index": 17,
+					"type": "text"
+				},
+				{
+					"buffer": 1,
+					"file": "supa/tools/lib/py_tools/maya/attributes.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 31710,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								4228,
+								4228
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 1302.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 15,
+					"type": "text"
+				},
+				{
+					"buffer": 2,
+					"file": "supa/tools/lib/py_tools/rigging/deformers.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 1976,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								129,
+								129
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax"
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 14,
+					"type": "text"
+				},
+				{
+					"buffer": 3,
+					"file": "supa/projects/DISNEYBOUNCE/olaf_eyebrows_tmp_rig.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 340,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								340,
+								340
+							]
+						],
+						"settings":
+						{
+							"auto_name": "import maya.cmds as mc",
+							"syntax": "Packages/Python/Python.sublime-syntax"
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 13,
+					"type": "text"
+				},
+				{
+					"buffer": 4,
+					"file": "supa/tools/lib/py_tools/rigging/rig_ffd.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 10485,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								9839,
+								9839
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 3365.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 11,
+					"type": "text"
+				},
+				{
+					"buffer": 5,
+					"file": "supa/tools/lib/py_tools/ui/blocs/rig_selected_ui.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 4643,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								3014,
+								3014
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 1050.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 9,
+					"type": "text"
+				},
+				{
+					"buffer": 6,
+					"file": "supa/tools/lib/py_tools/rigging/lib.py",
+					"semi_transient": true,
+					"settings":
+					{
+						"buffer_size": 1530,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1530,
+								1530
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 6,
 					"type": "text"
 				}
 			]
 		},
 		{
+			"selected": 1,
 			"sheets":
 			[
+				{
+					"buffer": 7,
+					"file": "supa/tools/lib/mel_tools/am/librairies/amAttr_lib.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 97358,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								34683,
+								34683
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 108.0,
+						"translation.y": 11291.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 10,
+					"type": "text"
+				},
+				{
+					"buffer": 8,
+					"file": "supa/tools/lib/features/rigging_panel/view.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 12298,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								7033,
+								7033
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 2107.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				},
+				{
+					"buffer": 9,
+					"file": "supa/tools/lib/features/rigging_panel/model.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 653,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								360,
+								360
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax"
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 3,
+					"type": "text"
+				},
+				{
+					"buffer": 10,
+					"file": "supa/tools/lib/py_tools/qt/combo_boxes.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 6215,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								5264,
+								5264
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 2401.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 4,
+					"type": "text"
+				},
+				{
+					"buffer": 11,
+					"file": "supa/tools/lib/ressources/ressources_manager.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 3248,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								293,
+								302
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 2,
+					"type": "text"
+				},
+				{
+					"buffer": 12,
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 2708,
+						"regions":
+						{
+							"match":
+							{
+								"flags": 112,
+								"regions":
+								[
+									[
+										342,
+										351
+									],
+									[
+										645,
+										654
+									],
+									[
+										874,
+										883
+									],
+									[
+										1194,
+										1203
+									],
+									[
+										1503,
+										1512
+									],
+									[
+										1919,
+										1928
+									],
+									[
+										2275,
+										2284
+									],
+									[
+										2586,
+										2595
+									]
+								],
+								"scope": ""
+							}
+						},
+						"selection":
+						[
+							[
+								348,
+								348
+							]
+						],
+						"settings":
+						{
+							"detect_indentation": false,
+							"line_numbers": false,
+							"output_tag": 1,
+							"result_base_dir": "",
+							"result_file_regex": "^([^ \t].*):$",
+							"result_line_regex": "^ +([0-9]+):",
+							"scroll_past_end": true,
+							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				},
+				{
+					"buffer": 13,
+					"file": "supa/tools/lib/py_tools/rigging/shapes_lib_manager.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 5017,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								4023,
+								4042
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 1407.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 5,
+					"type": "text"
+				},
+				{
+					"buffer": 14,
+					"file": "supa/tools/lib/py_tools/supa_json.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 4259,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1141,
+								1141
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 77.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 7,
+					"type": "text"
+				},
+				{
+					"buffer": 15,
+					"file": "supa/tools/lib/py_tools/rigging/bank/shapes_lib.json",
+					"semi_transient": true,
+					"settings":
+					{
+						"buffer_size": 91612,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								0
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/JavaScript/JSON.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 2016.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 8,
+					"type": "text"
+				},
+				{
+					"buffer": 16,
+					"file": "supa/tools/lib/py_tools/ui/blocs/generate_from_ffd_ui.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 5359,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								3473,
+								3473
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 931.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 12,
+					"type": "text"
+				},
+				{
+					"buffer": 17,
+					"file": "supa/tools/lib/py_tools/rigging/attribute_switches.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 8034,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								220,
+								220
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 16,
+					"type": "text"
+				},
+				{
+					"buffer": 18,
+					"file": "supa/tools/lib/py_tools/projects/minuscule2/compute_global_scale.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 5895,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								773,
+								773
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 18,
+					"type": "text"
+				}
 			]
 		}
 	],
@@ -714,7 +1459,7 @@
 		"cols":
 		[
 			0.0,
-			0.550177262862,
+			0.529722717407,
 			1.0
 		],
 		"rows":
@@ -766,7 +1511,7 @@
 		],
 		"width": 0.0
 	},
-	"selected_group": 0,
+	"selected_group": 1,
 	"settings":
 	{
 	},
@@ -774,7 +1519,7 @@
 	"show_open_files": false,
 	"show_tabs": true,
 	"side_bar_visible": true,
-	"side_bar_width": 360.0,
+	"side_bar_width": 425.0,
 	"status_bar_visible": true,
 	"template_settings":
 	{
