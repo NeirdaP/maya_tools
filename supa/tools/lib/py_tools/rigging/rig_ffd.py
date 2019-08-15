@@ -12,13 +12,11 @@ SPACE = ' ' * 4
 
 
 def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
-    logger = logging.getLogger('get_sided_points_from_ffd')
-    logger.setLevel(logging.INFO)
 
     maya.cmds.undoInfo(openChunk=True)
 
-    logger.debug("lattice_transform: {}".format(lattice_transform))
-    logger.debug("axis: {}".format(axis))
+    logging.debug("lattice_transform: {}".format(lattice_transform))
+    logging.debug("axis: {}".format(axis))
 
     lattice_shapes = maya.cmds.listRelatives(
         lattice_transform, shapes=True, type='lattice')
@@ -27,31 +25,31 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
             "No shape could be found from lattice_transform '{}'".format(
                 lattice_transform))
 
-    logger.debug("lattice_shapes ({}):".format(len(lattice_shapes)))
+    logging.debug("lattice_shapes ({}):".format(len(lattice_shapes)))
     points = {}
     points['l'] = []
     points['r'] = []
     points['c'] = []
     for shape in lattice_shapes:
-        logger.debug('{}- {}'.format(SPACE, shape))
+        logging.debug('{}- {}'.format(SPACE, shape))
         # Get lattice points
         lattice_points = maya_shapes.get_atomic_components([shape])
         if lattice_points:
-            logger.debug(
+            logging.debug(
                 "{}lattice_points ({}): {}".format(
                     SPACE * 2, len(lattice_points), lattice_points))
             for lattice_point in lattice_points:
-                logger.debug('{}{}'.format(SPACE * 3, lattice_point))
+                logging.debug('{}{}'.format(SPACE * 3, lattice_point))
         ffd_relatives = set(
             maya.cmds.listConnections(lattice_shapes, type='ffd'))
         ffd_relatives = list(ffd_relatives)
-        logger.debug('ffd_relatives: {}'.format(ffd_relatives))
+        logging.debug('ffd_relatives: {}'.format(ffd_relatives))
 
         divisions = []
-        for channel in 'ust':
+        for channel in 'stu':
             divisions.append(
                 maya.cmds.getAttr('{}.{}Divisions'.format(shape, channel)))
-        logger.debug("divisions: {}:".format(divisions))
+        logging.debug("divisions: {}:".format(divisions))
 
         # Get Axis Index and Half
         axis_index = 0
@@ -63,16 +61,16 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
         for i, ax in enumerate(axis):
             if ax:
                 divisions_amount = divisions[i]
-                logger.debug('divisions_amount: {}'.format(divisions_amount))
+                logging.debug('divisions_amount: {}'.format(divisions_amount))
 
                 half = divisions_amount / 2
-                logger.debug('half: {}'.format(half))
+                logging.debug('half: {}'.format(half))
 
                 rest = divisions_amount % 2
-                logger.debug('rest: {}'.format(rest))
+                logging.debug('rest: {}'.format(rest))
 
                 half_amount = float(divisions_amount - rest) / 2
-                logger.debug('half_amount: {}'.format(half_amount))
+                logging.debug('half_amount: {}'.format(half_amount))
 
                 first_half_pattern = '[0:{}]'.format(half - rest)
                 last_half_pattern = '[{}:{}]'.format(
@@ -86,7 +84,7 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
                 elif ax > 0:
                     left_half_pattern = last_half_pattern
                     right_half_pattern = first_half_pattern
-        logger.debug('axis_index: {}'.format(axis_index))
+        logging.debug('axis_index: {}'.format(axis_index))
 
         settings = (
             (left_half_pattern, 'l'),
@@ -96,38 +94,38 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
         left_points = []
         right_points = []
         for side_pattern, side_prefix in settings:
-            logger.debug('{}side: {}'.format(SPACE, side_prefix))
+            logging.debug('{}side: {}'.format(SPACE, side_prefix))
             axis_pattern = ''
             for i, value in enumerate('***'):
                 if i == axis_index:
                     axis_pattern += side_pattern
                 else:
                     axis_pattern += '[{}]'.format(value)
-            logger.debug('{}axis_pattern: {}'.format(SPACE * 2, axis_pattern))
+            logging.debug('{}axis_pattern: {}'.format(SPACE * 2, axis_pattern))
 
             half_pattern = ('{}.pt{}'.format(shape, axis_pattern))
-            logger.debug('{}half_pattern: {}'.format(SPACE * 2, half_pattern))
+            logging.debug('{}half_pattern: {}'.format(SPACE * 2, half_pattern))
 
-            logger.debug(
+            logging.debug(
                 '{}maya.cmds.ls({}, r=True)'.format(SPACE * 2, half_pattern))
             side_points = maya.cmds.ls(half_pattern, flatten=True)
             if not side_points:
                 raise RuntimeError('Unable to find side_points from pattern.')
-            logger.debug('{}side_points:'.format(SPACE * 2))
+            logging.debug('{}side_points:'.format(SPACE * 2))
             for point in side_points:
-                logger.debug('{}{}'.format(SPACE * 3, point))
+                logging.debug('{}{}'.format(SPACE * 3, point))
             if side_prefix == 'l':
                 left_points = list(side_points)
             elif side_prefix == 'r':
                 right_points = list(side_points)
 
-        logger.debug('left_points:')
+        logging.debug('left_points:')
         for point in left_points:
-            logger.debug('{}{}'.format(SPACE, point))
+            logging.debug('{}{}'.format(SPACE, point))
 
-        logger.debug('right_points:')
+        logging.debug('right_points:')
         for point in right_points:
-            logger.debug('{}{}'.format(SPACE, point))
+            logging.debug('{}{}'.format(SPACE, point))
 
         for point in lattice_points:
             if point in left_points:
@@ -143,67 +141,65 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
 
 
 def create_sided_joints_from_ffd(lattice_transform, axis=(1, 0, 0)):
-    logger = logging.getLogger('create_sized_joints_from_ffd')
-    logger.setLevel(logging.INFO)
-
     maya.cmds.undoInfo(openChunk=True)
+    try:
+        lattice_points = get_sided_points_from_ffd(lattice_transform, axis=axis)
 
-    lattice_points = get_sided_points_from_ffd(lattice_transform, axis=axis)
+        # Create sided joints
+        sided_joints = {}
 
-    # Create sided joints
-    sided_joints = {}
+        # Create Root joint -----------------------------------------------------
+        center_points = lattice_points.get('c')
+        logging.debug('center_points')
 
-    # Create Root joint -----------------------------------------------------
-    center_points = lattice_points.get('c')
-    logger.debug('center_points')
+        lattice_transform_short = lattice_transform.split('|')[-1]
+        orientation = maya.cmds.xform(lattice_transform, q=True, ws=True, ro=True)
+        root_joint = create_placed_item.create_placed_item(
+            center_points, transform_type='joint', aim=[], up=[], local_axis=True,
+            name='c_{}_root_jnt'.format(lattice_transform_short), suffix='')
+        maya.cmds.xform(root_joint, ws=True, ro=orientation)
+        sided_joints['root'] = root_joint
+        # --------------------------------------------------------------------------
 
-    lattice_transform_short = lattice_transform.split('|')[-1]
-    orientation = maya.cmds.xform(lattice_transform, q=True, ws=True, ro=True)
-    root_joint = create_placed_item.create_placed_item(
-        center_points, transform_type='joint', aim=[], up=[], local_axis=True,
-        name='c_{}_root_jnt'.format(lattice_transform_short), suffix='')
-    maya.cmds.xform(root_joint, ws=True, ro=orientation)
-    sided_joints['root'] = root_joint
-    # --------------------------------------------------------------------------
+        c_count = 0
+        l_count = 0
+        r_count = 0
 
-    c_count = 0
-    l_count = 0
-    r_count = 0
+        sided_joints['l'] = []
+        sided_joints['c'] = []
+        sided_joints['r'] = []
+        for side_prefix, points in lattice_points.iteritems():
+            count = ''
+            for point in points:
+                logging.debug('{}point: {}'.format(SPACE, point))
+                if side_prefix == 'l':
+                    l_count += 1
+                    count = str(l_count)
+                elif side_prefix == 'r':
+                    r_count += 1
+                    count = str(r_count)
+                else:
+                    c_count += 1
+                    count = str(c_count)
 
-    sided_joints['l'] = []
-    sided_joints['c'] = []
-    sided_joints['r'] = []
-    for side_prefix, points in lattice_points.iteritems():
-        count = ''
-        for point in points:
-            logger.debug('{}point: {}'.format(SPACE, point))
-            if side_prefix == 'l':
-                l_count += 1
-                count = str(l_count)
-            elif side_prefix == 'r':
-                r_count += 1
-                count = str(r_count)
-            else:
-                c_count += 1
-                count = str(c_count)
+                logging.debug('{}side_prefix: {}'.format(SPACE * 2, side_prefix))
+                logging.debug('{}count: {}'.format(SPACE * 2, count))
 
-            logger.debug('{}side_prefix: {}'.format(SPACE * 2, side_prefix))
-            logger.debug('{}count: {}'.format(SPACE * 2, count))
+                position = maya.cmds.xform(point, q=True, ws=True, t=True)
+                orientation = maya.cmds.xform(
+                    lattice_transform, q=True, ws=True, ro=True)
+                maya.cmds.select(cl=True)
+                joint = maya.cmds.joint(
+                    p=position, name='_'.join(
+                        (side_prefix, lattice_transform_short, count, 'skin')))
+                maya.cmds.xform(joint, ro=orientation, ws=True)
+                axes.show_local_axes(joint)
+                sided_joints[side_prefix].append(joint)
 
-            position = maya.cmds.xform(point, q=True, ws=True, t=True)
-            orientation = maya.cmds.xform(
-                lattice_transform, q=True, ws=True, ro=True)
-            maya.cmds.select(cl=True)
-            joint = maya.cmds.joint(
-                p=position, name='_'.join(
-                    (side_prefix, lattice_transform_short, count, 'skin')))
-            maya.cmds.xform(joint, ro=orientation, ws=True)
-            axes.show_local_axes(joint)
-            sided_joints[side_prefix].append(joint)
+        pprint.pprint(sided_joints)
 
-    pprint.pprint(sided_joints)
-
-    maya.cmds.undoInfo(closeChunk=True)
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
 
     return sided_joints
 
@@ -219,70 +215,68 @@ def rig_ffd(
     Function that Creates joints (parented to optional nulls) on each lattice
     point of the given ffd lattice and binds the lattice to theses joints.
     '''
-    logger = logging.getLogger('run')
-    logger.setLevel(logging.INFO)
 
     maya.cmds.undoInfo(openChunk=True)
-    # Create Sided Joints -----------------------------------------------------
-    sided_joints = create_sided_joints_from_ffd(lattice_transform, axis=axis)
+    try:
+        # Create Sided Joints -----------------------------------------------------
+        sided_joints = create_sided_joints_from_ffd(lattice_transform, axis=axis)
 
-    # Get root
-    root_joint = sided_joints.get('root')
-    root_matrix = maya.cmds.xform(root_joint, q=True, ws=True, matrix=True)
-    if add_nulls:
-        root_null, root_joint = rig_tools.add_null(root_joint)
-        logger.debug('root_null: {}'.format(root_null))
-    del sided_joints['root']
-
-    # Create Null and parent Groups for the Joints ----------------------------
-    for side_prefix, joints in sided_joints.iteritems():
-        nulls = []
+        # Get root
+        root_joint = sided_joints.get('root')
+        root_matrix = maya.cmds.xform(root_joint, q=True, ws=True, matrix=True)
         if add_nulls:
-            for joint in joints:
-                null, joint = rig_tools.add_null(joint)
-                nulls.append(null)
+            root_null, root_joint = rig_tools.add_null(root_joint)
+            logging.debug('root_null: {}'.format(root_null))
+        del sided_joints['root']
 
-        lattice_transform_short = lattice_transform.split('|')[-1]
-        parent_name = '_'.join(
-            (side_prefix, lattice_transform_short, 'skin', 'grp'))
-        if not maya.cmds.objExists(parent_name):
-            parent_group = maya.cmds.createNode('transform', name=parent_name)
-            maya.cmds.xform(parent_group, ws=True, matrix=root_matrix)
-            maya.cmds.parent(parent_group, root_joint)
-        else:
-            parent_group = parent_name
+        # Create Null and parent Groups for the Joints ----------------------------
+        for side_prefix, joints in sided_joints.iteritems():
+            nulls = []
+            if add_nulls:
+                for joint in joints:
+                    null, joint = rig_tools.add_null(joint)
+                    nulls.append(null)
 
-        if nulls:
-            maya.cmds.parent(nulls, parent_group)
-        else:
-            maya.cmds.parent(joints, parent_group)
-            for joint in joints:
-                logger.debug("{}Resetting joint '{}'...".format(SPACE, joint))
-                for channel in ('r', 'jo'):
-                    for axis in 'xyz':
-                        attr = '{}.{}{}'.format(joint, channel, axis)
-                        logger.debug("{}- {}".format(SPACE * 2, attr))
-                        maya.cmds.setAttr(attr, 0)
+            lattice_transform_short = lattice_transform.split('|')[-1]
+            parent_name = '_'.join(
+                (side_prefix, lattice_transform_short, 'skin', 'grp'))
+            if not maya.cmds.objExists(parent_name):
+                parent_group = maya.cmds.createNode('transform', name=parent_name)
+                maya.cmds.xform(parent_group, ws=True, matrix=root_matrix)
+                maya.cmds.parent(parent_group, root_joint)
+            else:
+                parent_group = parent_name
 
-    # --------------------------------------------------------------------------
+            if nulls:
+                maya.cmds.parent(nulls, parent_group)
+            else:
+                maya.cmds.parent(joints, parent_group)
+                for joint in joints:
+                    logging.debug("{}Resetting joint '{}'...".format(SPACE, joint))
+                    for channel in ('r', 'jo'):
+                        for axis in 'xyz':
+                            attr = '{}.{}{}'.format(joint, channel, axis)
+                            logging.debug("{}- {}".format(SPACE * 2, attr))
+                            maya.cmds.setAttr(attr, 0)
 
-    # Get joints list ---------------------------------------------------------
-    joints = []
-    for side_joints in sided_joints.values():
-        joints.extend(side_joints)
+        # --------------------------------------------------------------------------
 
-    logger.debug('joints:')
-    for joint in joints:
-        logger.debug('{}- {}'.format(SPACE, joint))
-    # --------------------------------------------------------------------------
+        # Get joints list ---------------------------------------------------------
+        joints = []
+        for side_joints in sided_joints.values():
+            joints.extend(side_joints)
 
-    if auto_skin:
-        # Skin joints to the lattice ------------------------------------------
-        maya.cmds.skinCluster(joints, lattice_transform, tsb=True)
-        # ----------------------------------------------------------------------
+        logging.debug('joints:')
+        for joint in joints:
+            logging.debug('{}- {}'.format(SPACE, joint))
+        # --------------------------------------------------------------------------
 
-    maya.cmds.undoInfo(closeChunk=True)
-
-    joints.insert(0, root_joint)
+        if auto_skin:
+            # Skin joints to the lattice ------------------------------------------
+            maya.cmds.skinCluster(joints, lattice_transform, tsb=True)
+            # ----------------------------------------------------------------------
+        joints.insert(0, root_joint)
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
 
     return joints
