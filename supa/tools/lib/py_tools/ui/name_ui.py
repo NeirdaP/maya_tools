@@ -78,7 +78,7 @@ class NameUi(QtWidgets.QDialog):
     def get_homonyms_callback(self):
         logger = logging.getLogger('get_homonyms_callback')
         logger.setLevel(logging.INFO)
-        self.homonyms = name.get_homonyms()
+        self.homonyms = name.get_scene_homonyms()
         logger.debug('self.homonyms: {}'.format(self.homonyms))
         self.update_table_widget()
 

@@ -224,7 +224,7 @@ def get_list_from_mel_string_array(string_array):
     return new_list
 
 
-def get_homonyms():
+def get_scene_homonyms():
     items = maya.cmds.ls(sn=True)
     short_items = []
     for item in items:
@@ -238,6 +238,34 @@ def get_homonyms():
                 counted_items[item] = amount
 
     return counted_items
+
+
+def get_homonyms_amount(name):
+    homonyms = maya.cmds.ls(name)
+    homonyms_amount = len(homonyms)
+    if not homonyms_amount:
+        logging.info("No item named '{}' exists in the scene".format(
+            homonyms_amount))
+    if homonyms_amount > 1:
+        logging.info(
+            "{} items share the name: '{}':".format(homonyms_amount, name))
+        for homonym in homonyms:
+            logging.info('{}- {}'.format(SPACE, homonym))
+
+    return homonyms_amount
+
+
+def check_homonyms(name):
+    homonyms_amount = get_homonyms_amount(name)
+    if homonyms_amount != 1:
+        plural = False
+        if homonyms_amount > 1:
+            plural = True
+        logging.error(
+            "{} item{} matches name: '{}'".format(
+                homonyms_amount, 's' * plural, name))
+        return False
+    return True
 
 
 def find_homonyms_inside_lists(list1, list2):

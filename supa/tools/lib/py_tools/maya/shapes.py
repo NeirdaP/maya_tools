@@ -1,7 +1,8 @@
 import logging
 import maya.cmds
-from . import lib
+from . import lib, name
 reload(lib)
+reload(name)
 
 
 SPACE = ' ' * 4
@@ -13,7 +14,7 @@ def get_shapes(item):
     '''
     get item's shapes
     '''
-    shapes = maya.cmds.listRelatives(item, c=True, s=True)
+    shapes = maya.cmds.listRelatives(item, c=True, s=True, fullPath=True)
     return shapes
 
 
@@ -276,6 +277,9 @@ def get_shape_atomic_components(shape):
         'nurbsCurve': 'cv[*]',
         'nurbsSurface': 'cv[*][*]'
     }
+    if not name.check_homonyms(shape):
+        return []
+
     shape_type = maya.cmds.objectType(shape)
     logger.debug('shape_type: {}'.format(shape_type))
     if shape_type not in shapes_dict:

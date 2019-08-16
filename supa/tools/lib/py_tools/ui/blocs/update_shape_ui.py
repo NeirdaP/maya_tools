@@ -1,3 +1,4 @@
+import traceback
 import logging
 import maya.utils
 from qtpy import QtGui, QtWidgets
@@ -148,9 +149,6 @@ class UpdateShapeUi(QtWidgets.QWidget):
     def _from_shape_preset(self):
         '''Use selected shape preset to update selected transforms' shape'''
         selected_items = selection.get_selected_items()
-        # ref_shape_item = curve_tools.build_curve(
-        #     {self.model.selected_shape: self.model.shapes_dicts},
-        #     direction=self.model.shape_direction)
 
         ref_shape_item = create.create_preset_curve(
             shape_preset=self.model.shape_preset,
@@ -158,10 +156,15 @@ class UpdateShapeUi(QtWidgets.QWidget):
             shape_direction=self.model.shape_direction,
             scale=(1,)*3,
             name='new_preset_curve#')
-        update_item_shape.add_shape_to_items(
-            selected_items, ref_shape_item,
-            replace_shape=self.model.replace_shape)
-        selection.select_items(selected_items, replace=True)
+        try:
+            update_item_shape.add_shape_to_items(
+                selected_items, ref_shape_item,
+                replace_shape=self.model.replace_shape)
+            selection.select_items(selected_items, replace=True)
+        except Exception as e:
+            traceback.print_exc()
+            logging.error(e)
+
 
     def _reverse_axis_combo_box_current_index_changed(self, axis):
         logger = logging.getLogger(

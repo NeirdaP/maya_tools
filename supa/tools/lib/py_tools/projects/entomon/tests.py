@@ -257,7 +257,7 @@ class NoHomonymsTest(Test):
             'No item has the same name as any other item in the scene')
 
     def run_test(self):
-        homonyms_dict = name.get_homonyms()
+        homonyms_dict = name.get_scene_homonyms()
         if homonyms_dict:
             homonyms = []
             for item, amount in homonyms_dict.iteritems():

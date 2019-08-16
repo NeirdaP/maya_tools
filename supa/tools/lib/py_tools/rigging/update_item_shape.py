@@ -1,9 +1,10 @@
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import selection, xforms
+from supa.tools.lib.py_tools.maya import name, selection, xforms
 from supa.tools.lib.py_tools.maya import display, shapes as maya_shapes
 from . import lib
 
+reload(name)
 reload(selection)
 reload(xforms)
 reload(display)
@@ -14,7 +15,10 @@ SPACE = ' ' * 4
 
 
 def add_shape_to_item(
-        item, ref_shape_item, replace_shape=False, scale=(1, 1, 1)):
+        item, ref_shape_item,
+        replace_shape=False,
+        scale=(1, 1, 1),
+        smart_resize=False):
     maya.cmds.undoInfo(openChunk=True)
     try:
         logger = logging.getLogger('add_shape_to_item')
@@ -30,15 +34,21 @@ def add_shape_to_item(
         if shapes:
             for shape in shapes:
                 logger.debug('{}- {}'.format(SPACE * 3, shape))
+
+                if not name.check_homonyms(shape):
+                    raise RuntimeError(
+                        'shape is not valid. Please check script editor.')
+
                 color_index = maya.cmds.getAttr(
                     '{}.overrideColor'.format(shape))
                 if color_index not in color_indexes:
                     color_indexes.append(color_index)
 
-                # Get shape size
-                shape_components = maya_shapes.get_shape_atomic_components(
-                    shape)
-                sizes.append(xforms.get_pivots_size(shape_components))
+                if smart_resize:
+                    # Get shape size
+                    shape_components = maya_shapes.get_shape_atomic_components(
+                        shape)
+                    sizes.append(xforms.get_pivots_size(shape_components))
             if replace_shape:
                 maya.cmds.delete(shapes)
 
@@ -86,6 +96,10 @@ def add_shape_to_item(
                 maya_shapes.scale_shapes(ref_shape, scale=scale)
             logger.debug("{}Parenting to item '{}'...".format(SPACE, item))
             ref_shape = maya.cmds.parent(ref_shape, item, r=True, s=True)[0]
+            logging.info('ref_shape: {}'.format(ref_shape))
+            nice_name = '{}Shape'.format(item.split('|')[-1])
+            logging.info('nice_name: {}'.format(nice_name))
+            maya.cmds.rename(ref_shape, '{}#'.format(nice_name))
 
             if color_indexes:
                 logger.info(
