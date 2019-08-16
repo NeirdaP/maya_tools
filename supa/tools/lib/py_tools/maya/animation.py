@@ -28,11 +28,15 @@ def remove_anim_curves(anim_set_name='anim_set'):
             ctrl_set = anim_set_name
         else:
             logging.warning('There\'s no set for controllers !!')
-            return
-        logging.debug('{}ctrl_set: %s'.format(SPACE, ctrl_set))
+
+        logging.debug('{}ctrl_set: {}'.format(SPACE, ctrl_set))
         logging.debug('{}Selecting ctrl_set...'.format(SPACE))
-        maya.cmds.select(ctrl_set, r=True)
-        ctrls = maya.cmds.ls(sl=True)
+
+        if ctrl_set:
+            maya.cmds.select(ctrl_set, r=True)
+            ctrls = maya.cmds.ls(sl=True)
+        else:
+            ctrls = maya.cmds.ls('*_anim')
 
         if ctrls:
             logging.debug('{}{}'.format(SPACE * 2, ctrls))
@@ -62,7 +66,7 @@ def remove_anim_curves(anim_set_name='anim_set'):
                                 if connections:
                                     for connection in connections:
                                         logging.debug(
-                                            '{}Found connection: %s'
+                                            '{}Found connection: {}'
                                             .format(SPACE * 11, connection))
 
                                         connection_type = maya.cmds.nodeType(
@@ -106,12 +110,6 @@ def remove_anim_curves(anim_set_name='anim_set'):
 
         logging.info(
             '{}/{} Anim Curves Removed.\n'.format(count, len(anim_curves)))
-
-
-def _init_logger(function_name):
-    logger = logging.getLogger('{}.{}'.format(__name__, function_name))
-    logging.setLevel(logging.INFO)
-    return logger
 
 
 # Animation
@@ -159,7 +157,6 @@ def get_selected_time_range(playback_slider=None):
 
 def get_item_anim_data(
         item=None, min_time=None, max_time=None, progress_callback=None):
-    logger = _init_logger('get_item_anim_data')
     logging.debug('item: {}'.format(item))
     logging.debug('min_time: {}'.format(min_time))
     logging.debug('max_time: {}'.format(max_time))
@@ -359,7 +356,6 @@ def get_item_anim_data(
 
 def get_items_anim_data(
         items=None, min_time=None, max_time=None, progress_callback=None):
-    logger = _init_logger('get_items_anim_data')
 
     logging.debug('get_items_anim_data()...')
     logging.debug('items: {}'.format(items))
