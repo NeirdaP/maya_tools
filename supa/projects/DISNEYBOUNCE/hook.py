@@ -85,7 +85,7 @@ try:
 
 
     # Animation Curves --------------------------------------------------------
-    animation.remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
+    animation.remove_anim_curves()
     # -------------------------------------------------------------------------
 
 
