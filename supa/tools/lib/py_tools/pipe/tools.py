@@ -53,8 +53,8 @@ def get_scene_info(queried_part):
 
     logging.debug('Queried part: {}'.format(queried_part))
     queriable_parts = (
-        'root', 'project', 'scene_type', 'file_path', 'file_name', 'asset',
-        'version')
+        'root', 'project', 'asset_type', 'scene_type', 'file_path',
+        'file_name', 'asset', 'version')
     logging.debug('queriable_parts: {}'.format(queriable_parts))
     if queried_part not in queriable_parts:
         raise NameError(
@@ -85,6 +85,8 @@ def get_scene_info(queried_part):
             .format(scene_parts[1], expected_root_names))
     # -------------------------------------------------------------------------
     project = scene_parts[2]
+
+    asset_type = scene_parts[6]
 
     scene_type = scene_parts[-2]
     logging.debug("scene_type: '{}'".format(scene_type))
@@ -138,10 +140,13 @@ def get_scene_info(queried_part):
         return scene_type
     elif queried_part == 'asset':
         return asset
+    elif queried_part == 'asset_type':
+        return asset_type
     elif queried_part == 'file_path':
         return file_path
     elif queried_part == 'file_name':
         return file_name
+
 
 
 def get_project_from_scene():

@@ -33,6 +33,8 @@ try:
     from supa.tools.lib.py_tools.pipe import tools
     from supa.tools.lib.py_tools.rigging import rig_tools
     from supa.tools.lib.py_tools.rigging import squash
+    from supa.projects.DISNEYBOUNCE import sticker_switch
+    from supa.tools.lib.py_tools.pipe import tools
 
     reload(lib)
     reload(references)
@@ -41,6 +43,8 @@ try:
     reload(tools)
     reload(rig_tools)
     reload(squash)
+    reload(sticker_switch)
+    reload(tools)
 
     # Set Env Variables from Project.Lib --------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -88,6 +92,10 @@ try:
     # Patch Squash ------------------------------------------------------------
     squash.patch_squash()
     # -------------------------------------------------------------------------
+
+    if tools.get_scene_info('asset_type') == 'CHARS':
+        print "Asset is a 'CHAR': Patching Twist..."
+        sticker_switch.patch_twist()
 
 
     # Lock Rig -----------------------------------------------------------------
