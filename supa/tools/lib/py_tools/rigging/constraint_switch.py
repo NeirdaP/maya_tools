@@ -109,7 +109,8 @@ def constraint_switch(
         constrained_items=[],
         control_object='',
         default_leader_index=0,
-        maintain_offset=True):
+        maintain_offset=True,
+        ignore_namespaces=True):
 
     logger = logging.getLogger('constraint_switch')
     logger.setLevel(logging.INFO)
@@ -117,6 +118,8 @@ def constraint_switch(
     maya.cmds.undoInfo(openChunk=True)
     leader_items = list(leader_items)
     short_leader_items = [i.split('|')[-1] for i in leader_items]
+    if ignore_namespaces:
+        short_leader_items = [i.split(':')[-1] for i in leader_items]
     try:
         # Check constraint_types ----------------------------------------------
         valid_constraint_types = ('point', 'parent', 'orient', 'scale')
