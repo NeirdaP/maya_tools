@@ -12,7 +12,10 @@ reload(resize_controller_ui)
 
 
 class SelectionDialog(QtWidgets.QDialog):
+    """Selection Dialog."""
+
     def __init__(self, amount, parent=None):
+        """."""
         super(SelectionDialog, self).__init__(parent=parent)
 
         # self.setModal(True)
@@ -63,33 +66,27 @@ class SelectionDialog(QtWidgets.QDialog):
         self.setLayout(layout)
 
     def ignore_selection(self):
-        '''
-            Ignore Selection and create a single item at the World's center
-        '''
+        """Ignore Selection and create a single item at the World's center."""
         self.done(1)
 
     def create_at_center(self):
-        '''
-            Create a single item at the center of all selected items
-        '''
+        """Create a single item at the center of all selected items."""
         self.done(2)
 
     def create_for_each(self):
-        '''
-            Create and place one new item for each of the currently selected
-            items
-        '''
+        """Create and place one new item for each of the currently selected items."""
         self.done(3)
 
     def cancel(self):
-        '''
-            Cancel items creation
-        '''
+        """Cancel items creation."""
         self.reject()
 
 
 class ColorDialog(QtWidgets.QDialog):
+    """Color Picking Dialog."""
+
     def __init__(self, parent=None):
+        """."""
         super(ColorDialog, self).__init__(parent=parent)
 
         self.setWindowTitle('Pick a Color')
@@ -105,7 +102,10 @@ class ColorDialog(QtWidgets.QDialog):
 
 
 class ResizeDialog(QtWidgets.QDialog):
+    """Controller Resize."""
+
     def __init__(self, parent=None):
+        """."""
         super(ResizeDialog, self).__init__(
             parent=parent,
             f=QtCore.Qt.WindowStaysOnTopHint | QtCore.Qt.WindowCloseButtonHint)
@@ -120,7 +120,10 @@ class ResizeDialog(QtWidgets.QDialog):
 
 
 class MessageDialog(QtWidgets.QDialog):
+    """Display Message Dialog."""
+
     def __init__(self, message, parent=None):
+        """."""
         super(MessageDialog, self).__init__(parent=parent)
 
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
@@ -146,7 +149,10 @@ class MessageDialog(QtWidgets.QDialog):
 
 
 class WarningDialog(MessageDialog):
+    """Warning Dialog."""
+
     def __init__(self, message, parent=None):
+        """."""
         super(WarningDialog, self).__init__(message=message, parent=parent)
 
         self.setStyleSheet(
@@ -158,7 +164,10 @@ class WarningDialog(MessageDialog):
 
 
 class ErrorDialog(MessageDialog):
+    """Error Dialog."""
+
     def __init__(self, message, parent=None):
+        """."""
         super(ErrorDialog, self).__init__(message=message, parent=parent)
 
         self.setStyleSheet(

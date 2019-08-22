@@ -1,3 +1,4 @@
+"""Module regrouping tools to create constraint_switches."""
 import maya.cmds
 import logging
 import traceback
@@ -9,64 +10,65 @@ SPACE = ' ' * 4
 
 
 def get_maya_constraint(constraint_type):
-    '''
-    For any given type, returns the maya function:
+    """
+    For any given type, returns the maya function.
+
         - 'point': maya.cmds.pointConstraint
         - 'orient': maya.cmds.orientConstraint
         - 'parent': maya.cmds.parentConstraint
-    '''
+    """
     return maya.cmds.__dict__.get(constraint_type, None)
 
 
 def create_constraint(leaders, follower, constraint_type):
-    logger = logging.getLogger('create_constraint')
-    logger.setLevel(logging.INFO)
+    """
+    Create a constraint of the given constraint_type.
 
+    from given leader item onto given follower item.
+    """
     maya_constraint_func = get_maya_constraint(
         '{}Constraint'.format(constraint_type))
-    logger.info('maya_constraint_func: {}'.format(maya_constraint_func))
-    logger.debug('leaders:')
+    logging.info('maya_constraint_func: {}'.format(maya_constraint_func))
+    logging.debug('leaders:')
     for leader in leaders:
-        logger.debug('{}- {}'.format(SPACE, leader))
+        logging.debug('{}- {}'.format(SPACE, leader))
 
-    logger.debug('follower: {}'.format(follower))
+    logging.debug('follower: {}'.format(follower))
     locked_attrs = []
     # Un-Lock attrs
     for channel in 'trs':
         for axis in 'xyz':
             attr = '{}.{}{}'.format(follower, channel, axis)
-            logger.debug('{}- {}'.format(SPACE * 2, attr))
+            logging.debug('{}- {}'.format(SPACE * 2, attr))
             if maya.cmds.getAttr(attr, lock=True):
-                logger.debug(
+                logging.debug(
                     '{} is locked and will be temporarily unlocked'.format(
                         SPACE * 3))
                 locked_attrs.append(attr)
                 maya.cmds.setAttr(attr, lock=False)
 
     new_constraint_nodes = maya_constraint_func(leaders, follower)
-    logger.debug('new_constraint_nodes: {}'.format(new_constraint_nodes))
+    logging.debug('new_constraint_nodes: {}'.format(new_constraint_nodes))
 
     # Re-Lock attrs
     for attr in locked_attrs:
-        logger.debug('{}Re-locking {}...'.format(SPACE, attr))
+        logging.debug('{}Re-locking {}...'.format(SPACE, attr))
         maya.cmds.setAttr(attr, lock=True)
     return new_constraint_nodes[0]
 
 
 def get_weight_alias_list(constraint):
-    logger = logging.getLogger('get_weight_alias_list')
-    logger.setLevel(logging.INFO)
-
+    """Return alias list from a constraint node."""
     valid_types = ('parent', 'point', 'orient', 'scale')
     object_type = maya.cmds.objectType(constraint)
     if 'Constraint' not in object_type:
-        logger.error(
+        logging.error(
             "Given object is not a constraint and is of type '{}'".format(
                 object_type))
         return False
 
     if object_type[:-10] not in valid_types:
-        logger.error(
+        logging.error(
             "given object is not of a valid constraint_type ({}). Valid types"
             " are {}".format(object_type, valid_types))
         return False
@@ -76,16 +78,14 @@ def get_weight_alias_list(constraint):
 
 
 def get_nice_names_from_exceptions(leader_items, exceptions):
-    logger = logging.getLogger('get_nice_names')
-    logger.setLevel(logging.INFO)
-
+    """Return nices names for each leader item from a given list of exceptions."""
     nice_names = []
     for leader_item in leader_items:
-        logger.info('{}- {}'.format(SPACE, leader_item))
+        logging.info('{}- {}'.format(SPACE, leader_item))
         name_parts = leader_item.split('_')
         for exception in exceptions:
             if exception in name_parts:
-                logger.info(
+                logging.info(
                     '{}Removing exception {}...'.format(SPACE * 2, exception))
                 name_parts.remove(exception)
         nice_name = ' '.join(name_parts)
@@ -94,6 +94,7 @@ def get_nice_names_from_exceptions(leader_items, exceptions):
 
 
 def get_nice_names(leader_items):
+    """Return a list of nice names built from each of the given leader_items."""
     exceptions = ['anim', 'parent']
     side_exceptions = list(exceptions)
     side_exceptions.extend('lcr')
@@ -111,10 +112,7 @@ def constraint_switch(
         default_leader_index=0,
         maintain_offset=True,
         ignore_namespaces=True):
-
-    logger = logging.getLogger('constraint_switch')
-    logger.setLevel(logging.INFO)
-
+    """Create a constraint switch system."""
     maya.cmds.undoInfo(openChunk=True)
     leader_items = list(leader_items)
     short_leader_items = [i.split('|')[-1] for i in leader_items]
@@ -125,20 +123,20 @@ def constraint_switch(
         valid_constraint_types = ('point', 'parent', 'orient', 'scale')
         for constraint_type in constraint_types:
             if constraint_type not in valid_constraint_types:
-                logger.error(
+                logging.error(
                     "given constraint_type '{}' is not a valid constraint "
                     "type. Can olny be '{}'".format(
                         constraint_type, valid_constraint_types))
                 return False
 
         if not constrained_items:
-            logger.error('Please provide at least one constrained_item')
+            logging.error('Please provide at least one constrained_item')
             return False
         valid_types = (str, unicode)
         for item in constrained_items:
             item_type = type(item)
             if item_type not in valid_types:
-                logger.warning('item: {} is of type {}'.format(
+                logging.warning('item: {} is of type {}'.format(
                     constrained_items, item_type))
                 raise RuntimeError(
                     "constrained_items must be of type: {}.".format(
@@ -147,20 +145,20 @@ def constraint_switch(
 
         # Check leader_items --------------------------------------------------
         unrecognized_leader_items = []
-        logger.debug('leader_items: ')
+        logging.debug('leader_items: ')
         for i, leader_item in enumerate(leader_items):
-            logger.debug('{}- {}'.format(SPACE, leader_item))
+            logging.debug('{}- {}'.format(SPACE, leader_item))
             if leader_item == 'World':
                 world_parent_grp = 'world_parent_grp'
                 if not maya.cmds.objExists(world_parent_grp):
                     world_parent_grp = maya.cmds.createNode(
                         'transform', name=world_parent_grp)
                 leader_items[i] = world_parent_grp
-                logger.debug(
+                logging.debug(
                     '{}renamed: {}'.format(SPACE * 2, leader_items[i]))
             else:
                 if not maya.cmds.objExists(leader_item):
-                    logger.debug(
+                    logging.debug(
                         "{}leader_item {} doesn't exist".format(
                             SPACE * 2, leader_item))
                     unrecognized_leader_items.append(leader_item)
@@ -169,10 +167,10 @@ def constraint_switch(
         # parent could not be found
         force_creation = 0
         if unrecognized_leader_items:
-            logger.debug('unrecognized_leader_items:')
+            logging.debug('unrecognized_leader_items:')
             for item in unrecognized_leader_items:
-                logger.debug('{}- {}'.format(SPACE, item))
-            logger.error(
+                logging.debug('{}- {}'.format(SPACE, item))
+            logging.error(
                 '{} leader items could not be found. Do you want to ignore '
                 'them or to force the creation of a leader_null under the '
                 'world for them anyway?'.format(
@@ -180,7 +178,7 @@ def constraint_switch(
             # Choices: Ignore / Force Creation
 
             if force_creation:
-                logger.error('forcing creation...Not Implemented Yet.')
+                logging.error('forcing creation...Not Implemented Yet.')
                 return False
             else:
                 return False
@@ -191,17 +189,17 @@ def constraint_switch(
             constrained_item_short = constrained_item.split('|')[-1]
 
             leader_nulls = []
-            logger.info('maintain_offset: {}'.format(maintain_offset))
+            logging.info('maintain_offset: {}'.format(maintain_offset))
             if maintain_offset:
-                logger.info('Activating maintain offset...')
+                logging.info('Activating maintain offset...')
                 for leader_item, short_leader_item in zip(
                         leader_items, short_leader_items):
-                    logger.info('leader_item: {}'.format(leader_item))
+                    logging.info('leader_item: {}'.format(leader_item))
 
                     # Get Follower item matrix
                     matrix = maya.cmds.xform(
                         constrained_item, query=True, ws=True, matrix=True)
-                    logger.info('{}matrix: {}'.format(SPACE, matrix))
+                    logging.info('{}matrix: {}'.format(SPACE, matrix))
 
                     # Create Leader Null
                     leader_null = maya.cmds.createNode(
@@ -209,7 +207,7 @@ def constraint_switch(
                             constrained_item_short,
                             short_leader_item,
                             'parent'))))
-                    logger.info('leader_null: {}'.format(leader_null))
+                    logging.info('leader_null: {}'.format(leader_null))
 
                     # Apply matrix to leader_null
                     maya.cmds.xform(leader_null, ws=True, matrix=matrix)
@@ -220,7 +218,7 @@ def constraint_switch(
                     # Check new applied matrix
                     matrix = maya.cmds.xform(
                         leader_null, query=True, ws=True, matrix=True)
-                    logger.debug('{}matrix: {}'.format(SPACE, matrix))
+                    logging.debug('{}matrix: {}'.format(SPACE, matrix))
 
                     leader_nulls.append(leader_null)
 
@@ -244,10 +242,10 @@ def constraint_switch(
 
                 constraint = create_constraint(
                     leader_items, constrained_item, constraint_type)
-                logger.debug("Added constraint: {}".format(constraint))
+                logging.debug("Added constraint: {}".format(constraint))
 
                 weights_aliases = get_weight_alias_list(constraint)
-                logger.debug("weights_aliases: {}".format(weights_aliases))
+                logging.debug("weights_aliases: {}".format(weights_aliases))
 
                 if weights_aliases:
                     i = 0
@@ -286,5 +284,6 @@ def constraint_switch(
         # ---------------------------------------------------------------------
     except Exception:
         traceback.print_exc()
-    maya.cmds.undoInfo(closeChunk=True)
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
     return True

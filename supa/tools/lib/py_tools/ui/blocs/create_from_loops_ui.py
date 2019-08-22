@@ -23,7 +23,10 @@ SPACE = ' ' * 4
 
 
 class GenerateFromLoopsModel(object):
+    """Attributes holder model."""
+
     def __init__(self):
+        """Initialize constructor."""
         super(GenerateFromLoopsModel, self).__init__()
         self.loops_selection_seq = []
         self.ups_selection_seq = []
@@ -41,11 +44,10 @@ class GenerateFromLoopsModel(object):
 
 
 class CreateFromLoopsUi(QtWidgets.QWidget):
-    '''
-        Create From Loops
-    '''
-    def __init__(self, model, parent=None):
+    """Create From Loops."""
 
+    def __init__(self, model, parent=None):
+        """Initialize Constructor."""
         super(CreateFromLoopsUi, self).__init__(parent=parent)
         self.model = model
 
@@ -191,10 +193,11 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             str(len(self.model.loops_selection_seq)))
 
     def _add_loop_selection(self):
-        '''
-            Add a new selection group which center will be the center of the
-            created items
-        '''
+        """
+        Add a new selection group.
+
+        Which center will be the center of the created items.
+        """
         selected_items = selection.get_selected_items()
         self.model.loops_selection_seq.append(selected_items)
         self._update_loops()
@@ -204,7 +207,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             str(self.model.reselect_loop_idx + 1))
 
     def _reselect_loop_selection(self):
-        '''Reselect each loop selection group from the stored selections'''
+        """Reselect each loop selection group from the stored selections."""
         i = self.model.reselect_loop_idx
         selection.select_items(self.model.loops_selection_seq[i])
         self._update_reselect_loop_line()
@@ -214,14 +217,14 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             self.model.reselect_loop_idx = 0
 
     def _remove_last_loop_selection(self):
-        '''Remove last selection group from the stored selections'''
+        """Remove last selection group from the stored selections."""
         selected_items = selection.get_selected_items()
         print selected_items
         del self.model.loops_selection_seq[-1]
         self._update_loops()
 
     def _reset_loop_selection(self):
-        '''Reset all previously made selections'''
+        """Reset all previously made selections."""
         self.model.loops_selection_seq = []
         self._update_loops()
 
@@ -232,10 +235,10 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self.ups_selection_line.setText(str(len(self.model.ups_selection_seq)))
 
     def _add_up_selection(self):
-        '''
-            Add a new selection group which center will be the up of the
-            created items
-        '''
+        """
+        Add a new selection group which center will be the up of the
+        created items.
+        """
         selected_items = selection.get_selected_items()
         print selected_items
         self.model.ups_selection_seq.append(selected_items)
@@ -245,7 +248,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self.reselect_up_line.setText(str(self.model.reselect_up_idx + 1))
 
     def _reselect_up_selection(self):
-        '''Reselect each up selection group from the stored selections'''
+        """Reselect each up selection group from the stored selections."""
         i = self.model.reselect_up_idx
         selection.select_items(self.model.ups_selection_seq[i])
         self._update_reselect_up_line()
@@ -255,18 +258,19 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             self.model.reselect_up_idx = 0
 
     def _remove_last_up_selection(self):
-        ''''Remove last selection group from the stored selections'''
+        """Remove last selection group from the stored selections."""
         selected_items = selection.get_selected_items()
         print selected_items
         del self.model.ups_selection_seq[-1]
         self._update_ups()
 
     def _reset_up_selection(self):
-        '''Reset all previously made selections'''
+        """Reset all previously made selections."""
         self.model.ups_selection_seq = []
         self._update_ups()
 
     def get_pre_filled_base_name(self):
+        """Get pre filled base name."""
         base_name = ''
         if self.model.base_name:
             # Get Input base_name by default
@@ -301,9 +305,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             return my_instance.textValue()
 
     def _create_from_loops(self):
-        '''
-            Create multiple items at the loop of each provided selection
-        '''
+        """Create multiple items at the loop of each provided selection."""
         if not self._check_inputs():
             return False
         base_name = self._query_base_name()

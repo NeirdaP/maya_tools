@@ -1,3 +1,4 @@
+"""sticker face patch module."""
 import os
 import logging
 import maya.cmds as mc
@@ -8,6 +9,11 @@ SPACE = ' ' * 4
 
 
 def switch_asset(declination, generic='FrozenSisters'):
+    """
+    Switch stickerface texture paths.
+
+    According to given declination asset name.
+    """
     diffuse_path = os.path.join(
         'P:',
         os.path.sep,
@@ -37,11 +43,18 @@ def switch_asset(declination, generic='FrozenSisters'):
         'atlas',
         'atlas.png')
 
-    mc.setAttr('face_anim_root.asset_name', declination, type="string")
-    mc.setAttr('anna_1001_diffuse.fileTextureName', diffuse_path, type="string")
-    mc.setAttr('atlas.fileTextureName', atlas_path, type="string")
+    settings = (
+        ('face_anim_root.asset_name', declination),
+        ('anna_1001_diffuse.fileTextureName', diffuse_path),
+        ('atlas.fileTextureName', atlas_path),
+    )
+    for attribute, value in settings:
+        logging.info("Setting attribute '{}' 's value to: '{}'...")
+        mc.setAttr(attribute, value, type="string")
+
 
 def patch_twist():
+    """Patch stickerface rig to take twist into account."""
     get_rotate_nodes = mc.ls('*_get_rotate')
     for get_rotate_node in get_rotate_nodes:
         logging.info('get_rotate_node: {}'.format(get_rotate_node))

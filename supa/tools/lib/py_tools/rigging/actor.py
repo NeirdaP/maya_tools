@@ -1,3 +1,4 @@
+"""actor.py."""
 import sys
 import logging
 import maya.cmds
@@ -17,10 +18,7 @@ SPACE = ' ' * 4
 
 
 def actorize(items, detect_size=True):
-    '''
-        Create a position and traj anim controllers from selected items
-    '''
-
+    """Create a position and traj anim controllers from selected items."""
     maya.cmds.undoInfo(openChunk=True)
     position = None
     try:
@@ -67,7 +65,6 @@ def actorize(items, detect_size=True):
         traj = maya.cmds.parent(traj, position)
 
 
-
         # Create msh_grp
         msh_grp = maya.cmds.createNode('transform', name='msh_grp')
         maya.cmds.parent(items, msh_grp)
@@ -85,7 +82,6 @@ def actorize(items, detect_size=True):
         logger.debug('{}Adding vray_attrs...'.format(SPACE))
         tools.update_vray_attr(msh_grp, asset)
 
-
         maya.cmds.sets(msh_grp, name='{}_BKSN'.format(asset))
 
     finally:
@@ -94,4 +90,5 @@ def actorize(items, detect_size=True):
     return position
 
 def actorize_selection():
+    """Create Position and traj controllers."""
     return actorize(maya.cmds.ls(sl=True))
