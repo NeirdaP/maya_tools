@@ -23,7 +23,7 @@ class VisibilitySwitchModel(object):
 
 class VisibilitySwitchUi(QtWidgets.QWidget):
     '''
-        Rig Wheel
+        Visibility Switch
     '''
     def __init__(self, model, parent=None):
         super(VisibilitySwitchUi, self).__init__(parent)
