@@ -17,7 +17,9 @@ class RigEyeModel(object):
 
     def __init__(self):
         """Constructor."""
-        super(VisibilitySwitchModel, self).__init__()
+        super(RigEyeModel, self).__init__()
+        self.eye_center_item = ''
+        self.eye_tip_item = ''
         self.offset_anim = ''
         self.lattice = ''
         self.aim_pos_off_null = ''
@@ -29,53 +31,59 @@ class RigEyeUi(QtWidgets.QWidget):
 
     def __init__(self, model, parent=None):
         """Constructor."""
-        super(VisibilitySwitchUi, self).__init__(parent)
+        super(RigEyeUi, self).__init__(parent)
 
         self.model = model
 
         layout = QtWidgets.QVBoxLayout()
 
-        (offset_anim, self.model.offset_anim),
-        (lattice, self.model.lattice),
-        (aim_pos_off_null, self.model.aim_pos_off_null),
-        (anim_grp, self.model.anim_grp),
-
-
-        self.switch_holder_holder = holders.SmartHolder(
-            label= 'switch_holder',
-            item_type='transform',
-            callback=self._update_switch_holder)
-
-        grid_layout = QtWidgets.QGridLayout()
         settings = (
             (
-                'Switch Name',
-                'Switch Attribute Name',
-                self._update_switch_name,
-                self.model.switch_name
-            ),
+                'eye_center_item', self.model.eye_center_item,
+                self._update_eye_center_item),
             (
-                'Switch Labels',
-                'Enum labels (Optionnal)',
-                self._update_switch_labels,
-                self.model.switch_labels
-            )
+                'eye_tip_item', self.model.eye_tip_item,
+                self._update_eye_tip_item),
+            (
+                'offset_anim', self.model.offset_anim,
+                self._update_offset_anim),
+            (
+                'lattice', self.model.lattice,
+                self._update_lattice),
+            (
+                'aim_pos_off_null', self.model.aim_pos_off_null,
+                self._update_aim_pos_off_null),
+            (
+                'anim_grp', self.model.anim_grp,
+                self._update_anim_grp),
         )
 
-        for i, (label, tooltip, callback, model_var) in enumerate(settings):
-            label = QtWidgets.QLabel(label)
-            label.setToolTip(tooltip)
-            line = QtWidgets.QLineEdit()
-            line.setText(str(model_var))
-            line.textChanged.connect(callback)
-            grid_layout.addWidget(label, i, 0)
-            grid_layout.addWidget(line, i, 1)
+        smart_holders = []
+        for label, model_var, callback in settings:
+            holder = holders.SmartHolder(
+                label=label,
+                item_type='transform',
+                callback=callback)
+            logging.info('holder: {}'.format(holder))
+            smart_holders.append(holder)
+        logging.info('smart_holders: {}'.format(smart_holders))
+        self.eye_center_item_holder = smart_holders[0]
+        self.eye_tip_item_holder = smart_holders[1]
+        self.offset_anim_holder = smart_holders[2]
+        self.lattice_holder = smart_holders[3]
+        self.aim_pos_off_null_holder = smart_holders[4]
+        self.anim_grp_holder = smart_holders[5]
 
-        button = sw.SmartButton(self._create_visibility_switch)
+        rig_eye_btn = sw.SmartButton(self._rig_eye)
+        patch_eye_btn = sw.SmartButton(self._patch_eye)
 
-        layout.addWidget(self.switch_holder_holder)
-        layout.addLayout(grid_layout)
-        layout.addWidget(button)
+        for holder in smart_holders[:2]:
+            layout.addWidget(holder)
+        layout.addWidget(rig_eye_btn)
+
+        for holder in smart_holders[2:]:
+            layout.addWidget(holder)
+        layout.addWidget(patch_eye_btn)
         layout.addStretch()
 
         self.setLayout(layout)
@@ -83,27 +91,53 @@ class RigEyeUi(QtWidgets.QWidget):
         self._initialize()
 
     def _initialize(self):
-        self.input_items_holder.set_multi(self.model.input_items)
-        self.switch_holder_holder.set(self.model.switch_holder)
+        self.eye_center_item_holder.set(self.model.eye_center_item)
+        self.eye_tip_item_holder.set(self.model.eye_tip_item)
+        self.offset_anim_holder.set(self.model.offset_anim)
+        self.lattice_holder.set(self.model.lattice)
+        self.aim_pos_off_null_holder.set(self.model.aim_pos_off_null)
+        self.anim_grp_holder.set(self.model.anim_grp)
 
-    def _update_switch_name(self, text):
-        self.model.switch_name = text
+    def _update_eye_center_item(self):
         logging.info(
-            'self.model.switch_name: {}'.format(self.model.switch_name))
+            'self.eye_center_item_holder: {}'.format(
+                self.eye_center_item_holder))
+        self.model.eye_center_item = self.eye_center_item_holder.get()
 
+    def _update_eye_tip_item(self):
+        self.model.eye_tip_item = self.eye_tip_item_holder.get()
 
-    def _update_switch_labels(self, text):
-        """Enter as many labels as input items selected. Separate with."""
-        self.model.switch_labels = text
+    def _update_offset_anim(self):
+        self.model.offset_anim = self.offset_anim_holder.get()
 
-        logging.info(
-            'self.model.switch_labels: {}'.format(self.model.switch_labels))
+    def _update_lattice(self):
+        self.model.lattice = self.lattice_holder.get()
 
-    def _update_switch_holder(self):
-        self.model.switch_holder = self.switch_holder_holder.get()
+    def _update_aim_pos_off_null(self):
+        self.model.aim_pos_off_null = self.aim_pos_off_null_holder.get()
+
+    def _update_anim_grp(self):
+        self.model.anim_grp = self.anim_grp_holder.get()
 
     def _rig_eye(self):
-        """Rig eye."""
+        """
+        Rig eye.
+
+        from a center and a tip item (defining the eye's default radius
+        and aiming orientation).
+        """
+        logging.info(
+            'self.model.eye_center_item: {}'.format(self.model.eye_center_item))
+        logging.info(
+            'self.model.eye_tip_item: {}'.format(self.model.eye_tip_item))
+
+        eye.rig_eye(
+            center_item=self.model.eye_center_item,
+            tip_item=self.model.eye_tip_item)
+
+    def _patch_eye(self):
+        """Patch eye rig by adding a master null to place and scale it."""
+        print self.model.__dict__
         logging.info(
             'self.model.offset_anim: {}'.format(self.model.offset_anim))
         logging.info(
@@ -114,9 +148,8 @@ class RigEyeUi(QtWidgets.QWidget):
         logging.info(
             'self.model.anim_grp: {}'.format(self.model.anim_grp))
 
-
         eye.patch_eye(
-            offset_anim='joint1__offset_anim',
-            lattice='joint1__ffdLattice',
-            aim_pos_off_nulll='joint1__aim_position_offset_null',
-            anim_grp='joint1__anim_grp')
+            offset_anim=self.model.offset_anim,
+            lattice=self.model.lattice,
+            aim_pos_off_nulll=self.model.aim_pos_off_nulll,
+            anim_grp=self.model.anim_grp)

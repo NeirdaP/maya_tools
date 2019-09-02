@@ -9,10 +9,7 @@ SPACE = ' ' * 4
 
 
 def get_base_name(item):
-    '''
-    returns a basename composed of item's 2 first name parts
-    Can also be parsed and split by: print '12_'.isdigit() -> True
-    '''
+    """Return a basename composed of item's 2 first name parts Can also be parsed and split by: print '12_'.isdigit() -> True."""
     base_name = '_'.join(item.split('_')[:2])
     return base_name
 
@@ -62,9 +59,7 @@ def get_namespaces_from_items(items):
 
 
 def get_short_name_from_item(item=None):
-    '''
-    returns the short name of the object (may contain namespaces though)
-    '''
+    """Returns the short name of the object (may contain namespaces though)."""
     if not item:
         logging.error('No item given to get short name from.')
         return ''
@@ -78,10 +73,7 @@ def get_short_name_from_item(item=None):
 
 
 def get_name_parts_from_item(item=None, part=None):
-    '''
-    returns a list of name parts or the core name of the object
-    ( without namespace)
-    '''
+    """Return a list of name parts or the core name of the object (without namespace)."""
     if not item:
         message = ('No item given to get name parts from.')
         scene.mPrint(message)
@@ -102,9 +94,7 @@ def get_name_parts_from_item(item=None, part=None):
 
 
 def get_namespaces_from_item(item=None):
-    '''
-    returns a list of namespaces
-    '''
+    """Return a list of namespaces."""
     if not item:
         message = ('No item given to get namespace from.')
         scene.mPrint(message)
@@ -120,9 +110,7 @@ def get_namespaces_from_item(item=None):
 
 
 def get_core_name_from_item(item=None):
-    '''
-    returns the short name without any namespace
-    '''
+    """Return the short name without any namespace."""
     if not item:
         message = ('No item given to get core name from.')
         scene.mPrint(message)
@@ -178,9 +166,7 @@ def check_item_candidate(item_candidate):
 
 def swap_name_parts(
         items, search_part=0, swap_part=1, search_strings=('l', 'r')):
-    '''
-    swap first name particle with second one if side comes first
-    '''
+    """Swap first name particle with second one if side comes first."""
     logger = logging.getLogger('swap_name_parts')
     logger.setLevel(logging.INFO)
 
@@ -294,7 +280,7 @@ def find_homonyms_inside_lists(list1, list2):
 
 
 def filter_name(name, show_namespace=True, search_replace={}):
-
+    """."""
     filtered_name = ''
     if not show_namespace:
         filtered_name = name.split(':')[-1]
@@ -304,3 +290,15 @@ def filter_name(name, show_namespace=True, search_replace={}):
             filtered_name = filtered_name.replace(search, replace)
 
     return filtered_name
+
+
+def derivate_name(name, replace, search_list=('skin', 'jnt')):
+    """Derive name."""
+    logging.info('derivating name {}'.format(name))
+    for search in search_list:
+        logging.info('{}searching for {}...'.format(SPACE, search))
+        replaced_name = name.replace(search, replace)
+        logging.info('{}replaced_name {}'.format(SPACE * 2, replaced_name))
+        if replaced_name != name:
+            return replaced_name
+    return None

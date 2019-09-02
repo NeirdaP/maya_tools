@@ -11,9 +11,12 @@ SPACE = ' ' * 4
 
 
 class SmartHolder(QtWidgets.QWidget):
-    '''
-        Defines a set of QT Widgets that allows user to hold a specific object
-    '''
+    """
+    SmartHolder.
+
+    Defines a set of QT Widgets that allows user to hold a specific object.
+    """
+
     def __init__(
             self,
             icon='',
@@ -22,6 +25,7 @@ class SmartHolder(QtWidgets.QWidget):
             multi=False,
             callback=None,
             parent=None):
+        """Constructor."""
         super(SmartHolder, self).__init__(parent=parent)
 
         self.long_name = ''

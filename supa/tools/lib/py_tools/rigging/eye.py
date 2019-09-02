@@ -1,6 +1,10 @@
+"""Eye building module."""
+import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import constraint
+from supa.tools.lib.py_tools.maya import constraint, xforms, joints
 reload(constraint)
+reload(xforms)
+reload(joints)
 
 
 def create_super_master_from_offset_anim(offset_anim):
@@ -31,4 +35,35 @@ def patch_eye(
                     maintainOffset=True)
     finally:
         mc.undoInfo(closeChunk=True)
+    return True
+
+
+def rig_eye(center_item, tip_item, up_item=None):
+    """Rig Eye."""
+    if not center_item:
+        logging.error('No center_item')
+        return False
+
+    if not tip_item:
+        logging.error('No tip_item')
+        return False
+
+    mc.undoInfo(openChunk=True)
+    try:
+        radius = xforms.get_distance_between_items(center_item, tip_item)
+        axis = joints.get_smart_main_axis(center_item, tip_item)
+        # sign = get_sign(axis)
+        sign = None
+
+        logging.info('radius: {}'.format(radius))
+        logging.info('axis: {}'.format(axis))
+        logging.info('sign: {}'.format(sign))
+
+        eye_jnt_name = names.derivate_name(center_item, ('skin',), 'aim_jnt')
+        if not eye_jnt_name:
+            logging.error(
+                "Unable to define eye_jnt_name ('{}')".format(eye_jnt_name))
+    finally:
+        mc.undoInfo(closeChunk=True)
+
     return True
