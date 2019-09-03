@@ -10,7 +10,8 @@ SPACE = ' ' * 4
 
 def get_base_name(item):
     """Return a basename composed of item's 2 first name parts Can also be parsed and split by: print '12_'.isdigit() -> True."""
-    base_name = '_'.join(item.split('_')[:2])
+    short_name = get_short_name_from_item(item)
+    base_name = '_'.join(short_name.split('_')[:2])
     return base_name
 
 

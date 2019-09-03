@@ -76,7 +76,6 @@ global proc string amNurbsEye(string $eye_skins[])
 	if($debug) print(amIndent(1)+"$aimAxisVec: "+$aimAxisVec+"\n");
 	if($debug) print(amIndent(1)+"$sign: "+$sign+"\n\n");
 
-//---------------->> #############################################################################################
 	string $eye_jnt_name = amNameReplace($eye_skin,{"skin"},{"aim_jnt"});
 	if($debug) print(amIndent(1)+"$eye_jnt_name: "+$eye_jnt_name+"\n\n");
 	string $eye_jnt = `rename $eye_skin $eye_jnt_name`;		// Rename eye_skin into eye_jnt_name to avoid mistakes during skinning process (this joint should not be used to skin the eye model)
@@ -96,6 +95,7 @@ global proc string amNurbsEye(string $eye_skins[])
 
 
 
+//---------------->> #############################################################################################
 	///////////////////////////////////////////////////////////////////// Names of items to be created //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	string $eye_system_grp			= 	(	limbSystemGrp(	$baseName ) 																);	// $eye_system_grp
 	string $eye_anim_grp			= 	(	limbAnimGrp( 	$baseName ) 																);	// $eye_anim_grp
