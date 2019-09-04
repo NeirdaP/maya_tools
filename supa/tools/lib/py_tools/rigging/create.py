@@ -17,11 +17,42 @@ SPACE = ' ' * 4
 
 
 def create_transform(transform_type, name='new_transform#'):
-
+    """Create a transform node with the given transform type and name."""
     new_transform = maya.cmds.createNode(transform_type, name=name)
     logging.debug('new_transform: {}'.format(new_transform))
     return new_transform
 
+
+def create_group(name, children=[]):
+    """Create a group with the given name and optionnal children parented."""
+    new_group = create_transform(
+        transform_type=DEFAULT_TRANSFORM_TYPE, name=name)
+
+    valid_children = []
+    if children:
+        for child in children:
+            if not maya.cmds.objExists(child):
+                logging.warning(
+                    "Given child name '{}' does not exist".format(child))
+            else:
+                if len(maya.cmds.ls(child)) > 1:
+                    logging.warning(
+                    "More than one child named '{}' has been found, therefore "
+                    "Ignoring it.".format(child))
+                else:
+                    valid_children.append(child)
+
+    if valid_children:
+        valid_children_length = len(valid_children)
+        children_length = len(children)
+        if valid_children_length < children_length:
+            logging.warning(
+                "Only {}/{} valid children have been found from given children list.".format(valid_children_length, children_length))
+        maya.cmds.parent(valid_children, new_group)
+    else:
+        logging.warning('No valid children could be fround from given children list.')
+
+    return new_group
 
 def create_curve_shape(
         shape_dict={},
@@ -29,14 +60,11 @@ def create_curve_shape(
         shape_direction=DEFAULT_DIRECTION,
         scale=(1,)*3,
         name='new_curve_shape#'):
-
-    logging.info(
-        '{}shape_dict: {}'.format(SPACE * 3, shape_dict))
-    logging.info(
-        '{}shape_direction: {}'.format(SPACE * 3, shape_direction))
-    logging.debug(
-        "{}maya.cmds.curve(name='{}', **{})".format(
-            SPACE * 3, name, shape_dict))
+    """Create a curve shape."""
+    logging.info('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
+    logging.info('{}shape_direction: {}'.format(SPACE * 3, shape_direction))
+    logging.debug("{}maya.cmds.curve(name='{}', **{})".format(
+        SPACE * 3, name, shape_dict))
 
     transform_name = '{}_tmp'.format(name)
     shape_name = '{}Shape'.format(name)
@@ -250,11 +278,8 @@ def create_preset_curve(
         shape_direction=DEFAULT_DIRECTION,
         scale=(1,)*3,
         name='new_preset_curve#',
-):
-    '''
-        Create a controller using create_item function
-    '''
-
+    ):
+    """Create a controller using create_item function."""
     # Log inputs ##############################################################
     logging.debug('-' * 80)
     logging.debug('shape_preset: {}'.format(shape_preset))

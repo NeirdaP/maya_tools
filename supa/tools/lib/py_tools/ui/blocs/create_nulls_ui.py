@@ -34,6 +34,7 @@ class CreateNullsUi(QtWidgets.QGroupBox):
 
     @staticmethod
     def create_nulls():
+        """Create nulls above selected transforms."""
         logger = logging.getLogger('create_nulls')
         logger.setLevel(logging.DEBUG)
 
@@ -55,6 +56,7 @@ class CreateNullsUi(QtWidgets.QGroupBox):
 
     @staticmethod
     def create_cancel_nulls():
+        """Create cancel nulls, that nullifies the item's transformation above selected transforms."""
         logger = logging.getLogger('create_cancel_nulls')
         logger.setLevel(logging.DEBUG)
 

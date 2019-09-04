@@ -101,35 +101,15 @@ def rig_eye(center_item, tip_item, up_item=None):
     eye_jnt_name = '_'.join([base_name, 'aim', 'jnt'])
     logging.info('{}eye_jnt_name: {}'.format('', eye_jnt_name))
 
-    system_grp = ('system', 'grp')
-    anim_grp = ('anim', 'grp')
-    aim_offset_grp = ('aim', 'offset', 'grp')
-    default_orient_null = ('default', 'orient', 'null')
-    aim_anim = ('aim', 'anim')
-    anim_curve = ('anim', 'crv')
-    pupil_anim_curve = ('pupil', 'anim', 'crv')
+    setup_grp_name = '_'.join(['setup', 'grp'])
 
-    item_names = (
-        system_grp,
-        anim_grp,
-        aim_offset_grp,
-        default_orient_null,
-        aim_anim,
-        anim_curve,
-        pupil_anim_curve,
-    )
-    transforms = []
-    for name_parts in item_names:
-        item_name = '_'.join([base_name, name_parts])
-        logging.info('{}item_name'.format(SPACE, item_name))
-        transforms.append(mc.group(em=True, n=item_name))
-    system_grp = transforms[0]
-    anim_grp = transforms[1]
-    aim_offset_grp = transforms[2]
-    default_orient_null = transforms[3]
-    aim_anim = transforms[4]
-    anim_curve = transforms[5]
-    pupil_anim_curve = transforms[6]
+    system_grp = '_'.join([base_name, 'system', 'grp'])
+    anim_grp = '_'.join([base_name, 'anim', 'grp'])
+    aim_offset_grp = '_'.join([base_name, 'aim', 'offset', 'grp'])
+    default_orient_null = '_'.join([base_name, 'default', 'orient', 'null'])
+    aim_anim = '_'.join([base_name, 'aim', 'anim'])
+    anim_curve = '_'.join([base_name, 'anim', 'crv'])
+    pupil_anim_curve = '_'.join([base_name, 'pupil', 'anim', 'crv'])
 
 
     logging.debug('\n{0}\nOpening rig_eye Undo Chunk\n{0}'.format('-' * 80))
@@ -140,8 +120,95 @@ def rig_eye(center_item, tip_item, up_item=None):
         eye_jnt = mc.rename(center_item, eye_jnt_name)
         logging.info('{}eye_jnt: {}'.format(SPACE * 2, eye_jnt))
 
+        logging.info(
+            "{}checking if setup_grp exists...".format(SPACE))
+        if mc.objExists(setup_grp_name):
+            setup_grp = setup_grp_name
+        else:
+            logging.info("{}{}Creating setup_grp...".format(SPACE))
+            setup_grp = mc.group(em=True, n=setup_grp_name)
 
+        logging.info(
+            "{}Creating {} items...".format(SPACE, len(item_names)))
 
+        system_grp = mc.group(em=True, n=system_grp)
+        anim_grp = mc.group(em=True, n=anim_grp)
+        aim_offset_grp = mc.group(em=True, n=aim_offset_grp)
+        default_orient_null = mc.group(em=True, n=default_orient_null)
+        aim_anim = maya.cmds.circle(n=axis, r=1.0, ch=True, n=aim_anim)
+        anim_curve = maya.cmds.circle(n=axis, r=1.0, ch=True, n=anim_curve)
+        pupil_anim_curve = maya.cmds.circle(n=axis, r=1.0, ch=True, n=pupil_anim_curve)
+
+        mc.parent(system_grp, setup_grp)
+
+        attributes.add_attr(aim_anim, 'separator', 'eyeShapeControls')
+        attributes.add_attr(aim_anim, 'double', 'eyeRadius',
+            min_value=0.01, dv=radius)
+        attributes.add_attr(
+            aim_anim, 'double', 'eyeballRatio',
+            min_value=0.01, max_value=1.0, dv=eyeball_ratio)
+        attributes.add_attr(aim_anim, 'double', 'eyeballRadius',
+            min_value=0.01, dv=radius)
+        attributes.add_attr(
+            aim_anim, 'double', 'specularSphereRadius',
+            min_value=0.01, dv=radius)
+        attributes.add_attr(aim_anim, 'double', 'irisRadiusDyn', dv=radius)
+
+        attributes.add_attr(aim_anim, 'separator', 'irisControls')
+        attributes.add_attr(
+            aim_anim, 'double', 'irisRadius',
+            min_value=0.0, max_value=10.0, dv=3.3)
+        attributes.add_attr(
+            aim_anim, 'double', 'irisInDepth',
+            min_value=-5.0, max_value=5.0, dv=-.25)
+        attributes.add_attr(
+            aim_anim, 'double', 'eyeballFadeLength',
+            min_value=0.0, max_value=10.0, dv=3.3)
+        attributes.add_attr(
+            aim_anim, 'double', 'irisOutDepthOffset',
+            min_value=0.0, max_value=10.0,
+            dv=iris_out_depth)
+        attributes.add_attr(
+            aim_anim, 'double', 'irisOutSizeOffset',
+            min_value=0.0, max_value=10.0,
+            dv=0.0)
+        attributes.add_attr(
+            aim_anim, 'double', 'irisHScale',
+            min_value=-10.0, max_value=0.0, dv=0.0)
+        attributes.add_attr(
+            aim_anim, 'double', 'irisVScale',
+            min_value=-10.0, max_value=0.0, dv=0.0)
+
+        attributes.add_attr(aim_anim, 'separator', 'pupilControls')
+        attributes.add_attr(
+            aim_anim, 'double', 'pupilRadius',
+            min_value=0.0, max_value=10.0, dv=3.3)
+        attributes.add_attr(
+            aim_anim, 'double', 'pupilDepth',
+            min_value=-5.0, max_value=5.0, dv=-5.0)
+        attributes.add_attr(
+            aim_anim, 'double', 'pupilHScale',
+            min_value=-10.0, max_value=0.0, dv=0.0)
+        attributes.add_attr(
+            aim_anim, 'double', 'pupilVScale',
+            min_value=-10.0, max_value=0.0, dv=0.0)
+
+        attributes.add_attr(aim_anim, 'separator', 'specularControls')
+        attributes.add_attr(
+            aim_anim, 'double', 'specularRadius',
+            min_value=0.0, max_value=10.0, dv=1.0)
+        attributes.add_attr(
+            aim_anim, 'double', 'specularHOffset',
+            min_value=-10.0, max_value=10.0, dv=1.0)
+        attributes.add_attr(
+            aim_anim, 'double', 'specularVOffset',
+            min_value=-10.0, max_value=10.0, dv=1.0)
+        attributes.add_attr(
+            aim_anim, 'double', 'specularHScale',
+            min_value=-10.0, max_value=0.0, dv=0.0)
+        attributes.add_attr(
+            aim_anim, 'double', 'specularVScale',
+            min_value=-10.0, max_value=0.0, dv=0.0)
 
     finally:
         logging.debug('\n{0}\nClosing rig_eye Undo Chunk\n{0}'.format('-' * 80))
