@@ -41,10 +41,13 @@ SPACE = ' ' * 4
 
 
 class View(dockable_ui.DockableUi):
+    """Build Rigging Panel."""
+
     ui_name = 'Rigging_Panel'
 
     @staticmethod
     def get_new_icon(icon_name):
+        """Get new icon."""
         logging.debug('looking for icon {}...'.format(icon_name))
         icon_path = ressources_manager.get_icon_path(icon_name)
         logging.debug('{}icon_path: {}'.format(SPACE, icon_path))
@@ -56,6 +59,7 @@ class View(dockable_ui.DockableUi):
         return icon
 
     def __init__(self, controller, model, parent=None):
+        """Constructor."""
         super(View, self).__init__(parent=parent)
 
         self.controller = controller
@@ -286,9 +290,7 @@ class View(dockable_ui.DockableUi):
         print(self.model.__dict__)
 
     def create(self):
-        '''
-            Create items
-        '''
+        """Create items."""
         transform_type = self.transform_type_combo_box.get()
         shape_type = self.shape_type_combo_box.get()
         shape_preset = self.shape_preset_combo_box.get()

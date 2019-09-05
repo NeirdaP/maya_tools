@@ -1,11 +1,14 @@
 """Eye building module."""
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import constraint, xforms, joints, name
+from supa.tools.lib.py_tools.maya import constraint, xforms, joints, name, attributes
+from . import rig_tools
 reload(constraint)
 reload(xforms)
 reload(joints)
 reload(name)
+reload(attributes)
+reload(rig_tools)
 
 SPACE = ' ' * 4
 
@@ -102,14 +105,15 @@ def rig_eye(center_item, tip_item, up_item=None):
     logging.info('{}eye_jnt_name: {}'.format('', eye_jnt_name))
 
     setup_grp_name = '_'.join(['setup', 'grp'])
+    anim_grp_name = '_'.join(['anim', 'grp'])
 
     system_grp = '_'.join([base_name, 'system', 'grp'])
-    anim_grp = '_'.join([base_name, 'anim', 'grp'])
+    eye_anim_grp = '_'.join([base_name, 'anim', 'grp'])
     aim_offset_grp = '_'.join([base_name, 'aim', 'offset', 'grp'])
     default_orient_null = '_'.join([base_name, 'default', 'orient', 'null'])
     aim_anim = '_'.join([base_name, 'aim', 'anim'])
-    anim_curve = '_'.join([base_name, 'anim', 'crv'])
-    pupil_anim_curve = '_'.join([base_name, 'pupil', 'anim', 'crv'])
+    eyeball_curve = '_'.join([base_name, 'crv'])
+    pupil_curve = '_'.join([base_name, 'pupil', 'crv'])
 
 
     logging.debug('\n{0}\nOpening rig_eye Undo Chunk\n{0}'.format('-' * 80))
@@ -120,29 +124,49 @@ def rig_eye(center_item, tip_item, up_item=None):
         eye_jnt = mc.rename(center_item, eye_jnt_name)
         logging.info('{}eye_jnt: {}'.format(SPACE * 2, eye_jnt))
 
+        logging.info("{}Creating items...".format(SPACE))
+
+        # setup_grp
         logging.info(
             "{}checking if setup_grp exists...".format(SPACE))
         if mc.objExists(setup_grp_name):
             setup_grp = setup_grp_name
         else:
-            logging.info("{}{}Creating setup_grp...".format(SPACE))
+            logging.info("{}Creating setup_grp...".format(SPACE))
             setup_grp = mc.group(em=True, n=setup_grp_name)
 
+        # anim_grp
         logging.info(
-            "{}Creating {} items...".format(SPACE, len(item_names)))
+            "{}checking if anim_grp exists...".format(SPACE))
+        if mc.objExists(anim_grp_name):
+            anim_grp = anim_grp_name
+        else:
+            logging.info("{}Creating anim_grp...".format(SPACE))
+            anim_grp = mc.group(em=True, n=anim_grp_name)
+
 
         system_grp = mc.group(em=True, n=system_grp)
-        anim_grp = mc.group(em=True, n=anim_grp)
+        eye_anim_grp = mc.group(em=True, n=eye_anim_grp)
         aim_offset_grp = mc.group(em=True, n=aim_offset_grp)
         default_orient_null = mc.group(em=True, n=default_orient_null)
-        aim_anim = maya.cmds.circle(n=axis, r=1.0, ch=True, n=aim_anim)
-        anim_curve = maya.cmds.circle(n=axis, r=1.0, ch=True, n=anim_curve)
-        pupil_anim_curve = maya.cmds.circle(n=axis, r=1.0, ch=True, n=pupil_anim_curve)
+        aim_anim, aim_anim_make_circle = mc.circle(
+            nr=axis, r=1.0, ch=True, n=aim_anim)
+        eyeball_curve, eyeball_curve_make_circle = mc.circle(
+            nr=axis, r=1.0, ch=True, n=eyeball_curve)
+        pupil_curve, pupil_curve_make_circle = mc.circle(
+            nr=axis, r=1.0, ch=True, n=pupil_curve)
 
         mc.parent(system_grp, setup_grp)
+        mc.parent(eye_anim_grp, anim_grp)
+
+        # Default values
+        radius = 1.0
+        eyeball_ratio = 0.97
+        iris_out_depth = 1.3
+        eye_target_radius_spacing = 10
 
         attributes.add_attr(aim_anim, 'separator', 'eyeShapeControls')
-        attributes.add_attr(aim_anim, 'double', 'eyeRadius',
+        eye_radius = attributes.add_attr(aim_anim, 'double', 'eyeRadius',
             min_value=0.01, dv=radius)
         attributes.add_attr(
             aim_anim, 'double', 'eyeballRatio',
@@ -152,10 +176,10 @@ def rig_eye(center_item, tip_item, up_item=None):
         attributes.add_attr(
             aim_anim, 'double', 'specularSphereRadius',
             min_value=0.01, dv=radius)
-        attributes.add_attr(aim_anim, 'double', 'irisRadiusDyn', dv=radius)
+        iris_radius_dyn = attributes.add_attr(aim_anim, 'double', 'irisRadiusDyn', dv=radius)
 
         attributes.add_attr(aim_anim, 'separator', 'irisControls')
-        attributes.add_attr(
+        iris_radius = attributes.add_attr(
             aim_anim, 'double', 'irisRadius',
             min_value=0.0, max_value=10.0, dv=3.3)
         attributes.add_attr(
@@ -209,6 +233,30 @@ def rig_eye(center_item, tip_item, up_item=None):
         attributes.add_attr(
             aim_anim, 'double', 'specularVScale',
             min_value=-10.0, max_value=0.0, dv=0.0)
+
+        attributes.add_attr(aim_anim, 'separator', 'helpersDisplayControls')
+
+
+        # add null
+        aim_anim_null, aim_anim = rig_tools.add_null(aim_anim)
+        mc.parent(aim_anim_null, default_orient_null, r=True)
+        mc.xform(
+            aim_anim_null,
+            r=True,
+            t=[sign * eye_target_radius_spacing * radius, 0,  0])
+        mc.parent(aim_anim_null, eye_anim_grp, a=True)
+        mc.parent(eyeball_curve, aim_anim, r=True)
+        mc.parent(pupil_curve, aim_anim, r=True)
+
+        # connect
+        connections = (
+            (iris_radius_dyn, '.'.join([aim_anim_make_circle, 'radius'])),
+            (eye_radius, '.'.join([eyeball_curve_make_circle, 'radius'])),
+        )
+        for src, dest in connections:
+            mc.connectAttr(src, dest)
+
+        logging.info('{} Rigged Successfully'.format(base_name))
 
     finally:
         logging.debug('\n{0}\nClosing rig_eye Undo Chunk\n{0}'.format('-' * 80))
