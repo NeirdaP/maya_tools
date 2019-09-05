@@ -131,9 +131,10 @@ class RigEyeUi(QtWidgets.QWidget):
         logging.info(
             'self.model.eye_tip_item: {}'.format(self.model.eye_tip_item))
 
-        eye.rig_eye(
+        eye_builder = eye.EyeBuilder(
             center_item=self.model.eye_center_item,
             tip_item=self.model.eye_tip_item)
+        eye_builder.rig_eye()
 
     def _patch_eye(self):
         """Patch eye rig by adding a master null to place and scale it."""

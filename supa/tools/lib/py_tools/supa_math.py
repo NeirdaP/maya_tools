@@ -2,6 +2,9 @@ import logging
 import math
 
 
+SPACE = ' ' * 4
+
+
 def get_higher_val(values):
     higher = 0
     for value in values:
@@ -10,22 +13,43 @@ def get_higher_val(values):
     return value
 
 
+# def get_sign(axis):
+#     logger = logging.getLogger('Math')
+#     logger.setLevel(logging.INFO)
+#     sign = None
+#     x, y, z = axis
+#     logger.debug('x: {}'.format(x))
+#     logger.debug('y: {}'.format(y))
+#     logger.debug('z: {}'.format(z))
+#     if x and not y and not z:
+#         return x / abs(x)
+#     elif not x and y and not z:
+#         return y / abs(y)
+#     elif not x and not y and z:
+#         return z / abs(z)
+#     else:
+#         return False
+#     return sign
+
+
 def get_sign(axis):
-    logger = logging.getLogger('Math')
-    logger.setLevel(logging.INFO)
+    """Get sign."""
+    logging.info('Getting sign from: {}...'.format(axis))
     sign = None
-    x, y, z = axis
-    logger.debug('x: {}'.format(x))
-    logger.debug('y: {}'.format(y))
-    logger.debug('z: {}'.format(z))
-    if x and not y and not z:
-        return x / abs(x)
-    elif not x and y and not z:
-        return y / abs(y)
-    elif not x and not y and z:
-        return z / abs(z)
-    else:
-        return False
+    tol = 0.0001
+    for value in axis:
+        logging.debug('{}value: {}'.format(SPACE, value))
+        if value:
+            new_value = value / abs(value)
+            logging.debug('{}new_value: {}'.format(SPACE * 2, new_value))
+            if new_value < -tol or new_value > tol:
+                if sign:
+                    message = 'sign already has a value'
+                    logging.debug('{}{}'.format(SPACE * 3, message))
+                    RuntimeError(message)
+                sign = new_value
+                logging.debug('{}sign: {}'.format(SPACE * 3, sign))
+    logging.info('{}Returning sign: {}'.format(SPACE, sign))
     return sign
 
 
