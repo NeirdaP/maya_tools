@@ -5,17 +5,14 @@ SPACE = ' ' * 4
 
 
 def get_blendshapes_nodes_from_item(item):
-    logger = logging.getLogger('get_blendshapes_nodes_from_item')
-    logger.setLevel(logging.INFO)
-
-    logger.debug("Getting blendshape nodes from item '{}'...".format(item))
+    logging.debug("Getting blendshape nodes from item '{}'...".format(item))
 
     # Get Shapes
     shapes = maya.cmds.listRelatives(item, shapes=True, fullPath=True)
     if not shapes:
-        logger.error("Given item has no shape")
+        logging.error("Given item has no shape")
         return []
-    logger.debug('shapes {}'.format(len(shapes)))
+    logging.debug('shapes {}'.format(len(shapes)))
 
     # Get Connections
     connections = []
@@ -24,21 +21,21 @@ def get_blendshapes_nodes_from_item(item):
         connections.extend(shape_connections)
 
     if not connections:
-        logger.error("Given item has no connections")
+        logging.error("Given item has no connections")
         return []
     else:
-        logger.debug('connections {}'.format(len(connections)))
+        logging.debug('connections {}'.format(len(connections)))
         for connection in connections:
-            logger.debug('{}- {}'.format(SPACE, connection))
+            logging.debug('{}- {}'.format(SPACE, connection))
 
         object_sets = set(maya.cmds.ls(connections, type='objectSet'))
         if not object_sets:
-            logger.error("Given item belongs to no object_set")
+            logging.error("Given item belongs to no object_set")
             return []
-        logger.debug('object_sets {}'.format(len(object_sets)))
+        logging.debug('object_sets {}'.format(len(object_sets)))
         set_connections = []
         for object_set in object_sets:
-            logger.debug('{}- {}'.format(SPACE, object_set))
+            logging.debug('{}- {}'.format(SPACE, object_set))
             set_connections.extend(maya.cmds.listConnections(object_set))
 
         bs_nodes = []
@@ -47,15 +44,15 @@ def get_blendshapes_nodes_from_item(item):
             bs_nodes = maya.cmds.ls(set_connections, type='blendShape')
             bcs_nodes = maya.cmds.ls(set_connections, type='DPK_bcs')
 
-        logger.debug('Found {} bs_nodes'.format(len(bs_nodes)))
+        logging.debug('Found {} bs_nodes'.format(len(bs_nodes)))
         if bs_nodes:
             for bs_node in bs_nodes:
-                logger.debug('{}- {}'.format(SPACE, bs_node))
+                logging.debug('{}- {}'.format(SPACE, bs_node))
 
-        logger.debug('Found {} bcs_nodes'.format(len(bcs_nodes)))
+        logging.debug('Found {} bcs_nodes'.format(len(bcs_nodes)))
         if bcs_nodes:
             for bcs_node in bcs_nodes:
-                logger.debug('{}- {}'.format(SPACE, bcs_node))
+                logging.debug('{}- {}'.format(SPACE, bcs_node))
         return bs_nodes + bcs_nodes
 
 
@@ -63,21 +60,8 @@ def create_corrective_blendshape(geometry, driver_attribute):
     '''
     Create Corrective blendshape
     '''
-    print ('\nGetting logging basic config...')
-    basic_config = logging.basicConfig
-    print ('basic_config instance: {}'.format(basic_config))
-
-    print ('\nGetting logger...')
-    logger = logging.getLogger('create_corrective_blendshape')
-    print ('logger: {}'.format(logger))
-
-    print ('\nSetting logger level...')
-    logger.setLevel(logging.DEBUG)
-    print (
-        'logger level has been set to: {}'.format(logger.level))
-
-    logger.debug('geometry: {}'.format(geometry))
-    logger.debug('driver_attribute: {}'.format(driver_attribute))
+    logging.debug('geometry: {}'.format(geometry))
+    logging.debug('driver_attribute: {}'.format(driver_attribute))
 
     if not maya.cmds.objExists(geometry):
         raise NameError("Given geometry doesn't exist")
@@ -112,22 +96,8 @@ def add_corrective_blendshape(geometry, corrective_bs_geo, driver_attribute):
     '''
     Add Corrective blendshape
     '''
-
-    print ('\nGetting logging basic config...')
-    basic_config = logging.basicConfig
-    print ('basic_config instance: {}'.format(basic_config))
-
-    print ('\nGetting logger...')
-    logger = logging.getLogger('create_corrective_blendshape')
-    print ('logger: {}'.format(logger))
-
-    print ('\nSetting logger level...')
-    logger.setLevel(logging.DEBUG)
-    print (
-        'logger level has been set to: {}'.format(logger.level))
-
-    logger.debug('geometry: {}'.format(geometry))
-    logger.debug('driver_attribute: {}'.format(driver_attribute))
+    logging.debug('geometry: {}'.format(geometry))
+    logging.debug('driver_attribute: {}'.format(driver_attribute))
 
     if not maya.cmds.objExists(geometry):
         raise NameError("Given geometry doesn't exist")
@@ -190,17 +160,13 @@ def get_input_blendshapes_from_node(blendShape_node=''):
 
 def add_input_blendshape(
         items, frontOfChain=True, prefix='', topologyCheck=False):
-    '''
-    items = ('c_extra_front_msh',)
-    '''
-    logger = logging.getLogger('add_input_blendshape')
-    logger.setLevel(logging.DEBUG)
+    """Add last selected item as blendshape target of every other selected item."""
 
     if not items:
         message = (
             'Please provide at least two items (last being the input target '
             'and others the object to deform)')
-        return logger.error(message)
+        return logging.error(message)
 
     deform_items = list(items[:-1])
     input_target = items[-1]
@@ -208,28 +174,26 @@ def add_input_blendshape(
     for item in deform_items:
         item_short_name = item.split('|')[-1]
         bs_node_name = '{}{}_bsNode'.format(prefix, item_short_name)
-        logger.debug('bs_node_name: {}'.format(bs_node_name))
+        logging.debug('bs_node_name: {}'.format(bs_node_name))
         if maya.cmds.objExists(bs_node_name):
             raise NameError('Name {} already exists'.format(bs_node_name))
+        maya.cmds.select(clear=True)
         bs_node = maya.cmds.blendShape(
             input_target, item, frontOfChain=frontOfChain,
             topologyCheck=topologyCheck, name=bs_node_name)[0]
         targets = maya.cmds.blendShape(bs_node, q=True, target=True)
         for target in targets:
             target = target.split(':')[-1]
-            logger.debug('{}bs_node: {}'.format(SPACE, bs_node))
-            logger.debug('{}traget: {}'.format(SPACE, target))
+            logging.debug('{}bs_node: {}'.format(SPACE, bs_node))
+            logging.debug('{}traget: {}'.format(SPACE, target))
             bs = '.'.join((bs_node, target))
-            logger.debug('Setting bs {} value to 1...'.format(bs))
+            logging.debug('Setting bs {} value to 1...'.format(bs))
             maya.cmds.setAttr(bs, 1)
 
 
 def get_blendshapes_name_from_node(bs_node):
-    logger = logging.getLogger('get_blendshapes_name_from_node')
-    logger.setLevel(logging.DEBUG)
-
     if not maya.cmds.objectType(bs_node) in ('blendShape', 'DPK_bcs'):
-        logger.error(
+        logging.error(
             'given bs_node is not of type blendShape ({})'
             .format(maya.cmds.objectType(bs_node)))
         return []

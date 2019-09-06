@@ -189,7 +189,8 @@ def add_smart_input_blendshape(item):
 
         logging.info('Duplicating item to create input_bs...')
         short_name = item.split('|')[-1]
-        input_bs = mc.duplicate(rr=True, n='{}_input_bs'.format(short_name))[0]
+        input_bs = mc.duplicate(
+            item, rr=True, n='{}_input_bs'.format(short_name))[0]
         logging.info('{}input_bs: {}'.format(SPACE, input_bs))
 
         blendshapes.add_input_blendshape((item, input_bs))
@@ -203,5 +204,13 @@ def add_smart_input_blendshape(item):
 
 def add_smart_input_blendshapes(items):
     """."""
-    for item in items:
-        add_smart_input_blendshape(item)
+    mc.undoInfo(openChunk=True)
+    try:
+        selection = mc.ls(sl=True)
+        mc.select(clear=True)
+        for item in items:
+            mc.select(clear=True)
+            add_smart_input_blendshape(item)
+        mc.select(selection, replace=True)
+    finally:
+        mc.undoInfo(closeChunk=True)
