@@ -3,17 +3,12 @@ import pprint
 import traceback
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools import supa_math
-from supa.tools.lib.py_tools.maya import constraint, xforms, joints, name, attributes
-from . import rig_tools
-
-reload(supa_math)
+from supa.tools.lib.py_tools.maya import constraint, attributes
+from . import rig_tools, eye_model
 reload(constraint)
-reload(xforms)
-reload(joints)
-reload(name)
 reload(attributes)
 reload(rig_tools)
+reload(eye_model)
 
 SPACE = ' ' * 4
 
@@ -49,93 +44,6 @@ def patch_eye(
     return True
 
 
-class EyeModel(object):
-    """Store Eye Rigging elements."""
-
-    @staticmethod
-    def _set_global_name(*name_parts):
-        return '_'.join(name_parts)
-
-    def _set_name(self, *name_parts):
-        name_parts = list(name_parts)
-        name_parts.insert(0, self.base_name)
-        return '_'.join(name_parts)
-
-    def __init__(self, center_item, tip_item):
-        """Constructor."""
-        super(EyeModel, self).__init__()
-        self.center_item = center_item
-        self.tip_item = tip_item
-
-        logging.info("Getting base_name from center_item...")
-        self.base_name = name.get_base_name(self.center_item)
-        logging.info('{}self.base_name: {}'.format(SPACE, self.base_name))
-
-        logging.info("Getting radius and axis from center and tip items...")
-        self.radius = xforms.get_distance_between_items(
-            self.center_item, self.tip_item)
-        logging.info('{}self.radius: {}'.format(SPACE, self.radius))
-        self.axis = joints.get_smart_main_axis(
-            self.center_item, self.tip_item)
-        logging.info('{}self.axis: {}'.format(SPACE, self.axis))
-
-        logging.info("Getting sign from self.axis...")
-        self.sign = supa_math.get_sign(self.axis)
-        logging.info('{}self.sign: {}'.format(SPACE, self.sign))
-
-        logging.info("Getting center_item_parent...")
-        self.center_item_parent = None
-        relatives = mc.listRelatives(center_item, parent=True)
-        logging.info(
-                '{}relatives: {}'.format(SPACE, relatives))
-        if relatives:
-            logging.info(
-                '{}Found {} relative'.format(SPACE * 2, len(relatives)))
-            for relative in relatives:
-                logging.info('{}- {}'.format(SPACE, relative))
-            self.center_item_parent = relatives[0]
-        logging.info(
-            '{}self.center_item_parent: {}'.format(
-                SPACE, self.center_item_parent))
-
-        # self.aim_jnt = self.set_name(('aim', 'jnt'))
-        # logging.info('{}aim_jnt: {}'.format('', aim_jnt))
-
-        # Define global groups names
-        self.global_setup_grp = self._set_global_name('setup', 'grp')
-        self.global_anim_grp = self._set_global_name('anim', 'grp')
-
-        # Define current Eye item names
-        self.system_grp = self._set_name('system', 'grp')
-        self.anim_grp = self._set_name('anim', 'grp')
-        self.aim_offset_grp = self._set_name('aim', 'offset', 'grp')
-        self.default_orient_null = self._set_name('default', 'orient', 'null')
-        self.aim_anim = self._set_name('aim', 'anim')
-        self.eyeball_crv = self._set_name('eyeball', 'crv')
-        self.pupil_crv = self._set_name('pupil', 'crv')
-
-        self.attrs = {}
-
-        logging.debug(
-            'self.global_setup_grp: {}'.format(self.global_setup_grp))
-        logging.debug(
-            'self.global_anim_grp: {}'.format(self.global_anim_grp))
-        logging.debug(
-            'self.system_grp: {}'.format(self.system_grp))
-        logging.debug(
-            'self.anim_grp: {}'.format(self.anim_grp))
-        logging.debug(
-            'self.aim_offset_grp: {}'.format(self.aim_offset_grp))
-        logging.debug(
-            'self.default_orient_null: {}'.format(self.default_orient_null))
-        logging.debug(
-            'self.aim_anim: {}'.format(self.aim_anim))
-        logging.debug(
-            'self.eyeball_crv: {}'.format(self.eyeball_crv))
-        logging.debug(
-            'self.pupil_crv: {}'.format(self.pupil_crv))
-
-
 class EyeBuilder(object):
     """Create an EyeBuilder instance that can Rig an Eye."""
 
@@ -148,41 +56,65 @@ class EyeBuilder(object):
                 raise RuntimeError("item '{}' does not exist".format(item))
         return True
 
+    @staticmethod
+    def _set_global_name(*name_parts):
+        return '_'.join(name_parts)
+
     def __init__(self, center_item, tip_item):
         """Constructor."""
         super(EyeBuilder, self).__init__()
         if self._check_input_items(center_item, tip_item):
-            self.model = EyeModel(center_item, tip_item)
+            self.model = eye_model.EyeModel(center_item, tip_item)
+
+    def _set_name(self, *name_parts):
+        name_parts = list(name_parts)
+        name_parts.insert(0, self.model.base_name)
+        return '_'.join(name_parts)
+
+    def _new_grp(self, *name_parts):
+        group_name = self._set_name(*name_parts)
+        return mc.group(em=True, n=group_name)
+
+    def _new_global_grp(self, name):
+        return mc.group(em=True, n=name)
 
     def _check_global_groups(self):
-        logging.debug(
-            'self.model.global_setup_grp: {}'.format(
-                self.model.global_setup_grp))
-        logging.debug(
-            'self.model.global_anim_grp: {}'.format(
-                self.model.global_anim_grp))
-        grps = [self.model.global_setup_grp, self.model.global_anim_grp]
+        grps = ['setup', 'anim']
         for i, grp in enumerate(grps):
+            grp_name = self._set_global_name(grp, 'grp')
             logging.info(
-                "{}Checking if '{}' exists...".format(SPACE, grp))
-            if not mc.objExists(grp):
-                logging.info("{}Creating {}...".format(SPACE * 2, grp))
-                grps[i] = mc.group(em=True, n=grp)
+                "{}Checking if '{}' exists...".format(SPACE, grp_name))
+            if not mc.objExists(grp_name):
+                logging.info("{}Creating {}...".format(SPACE * 2, grp_name))
+                new_grp = self._new_global_grp(grp_name)
+
                 logging.info(
                     "{}{} has been succesfully created.".format(
-                        SPACE * 3, grp))
+                        SPACE * 3, new_grp))
+                grps[i] = new_grp
+            else:
+                grps[i] = grp_name
         self.model.global_setup_grp, self.model.global_anim_grp = grps
-
 
     def _create_items(self):
         logging.info("{}Creating items...".format(SPACE))
 
-        self.model.system_grp = mc.group(em=True, n=self.model.system_grp)
-        self.model.anim_grp = mc.group(em=True, n=self.model.anim_grp)
-        self.model.aim_offset_grp = mc.group(
-            em=True, n=self.model.aim_offset_grp)
-        self.model.default_orient_null = mc.group(
-            em=True, n=self.model.default_orient_null)
+        # Base grps
+        self.model.system_grp = self._new_grp('system', 'grp')
+        self.model.anim_grp = self._new_grp('anim', 'grp')
+
+        self.model.aim_offset_grp = self._new_grp('aim', 'offset', 'grp')
+        self.model.default_orient_null = self._new_grp(
+            'default', 'orient', 'null')
+
+        # Build system grps
+        self.model.build_system = self._new_grp('build', 'system')
+        self.model.skin_geo_grp = self._new_grp('skin', 'geo', 'grp')
+        self.model.crv_grp = self._new_grp('crv', 'grp')
+        self.model.nurbs_grp = self._new_grp('nurbs', 'grp')
+        self.model.eyeball_loft_crv_grp = self._new_grp(
+            'eyeball', 'loft', 'crv', 'grp')
+
         self.model.aim_anim, self.model.aim_anim_node = mc.circle(
             nr=self.model.axis, ch=True, n=self.model.aim_anim)
         self.model.eyeball_crv, self.model.eyeball_crv_node = mc.circle(
@@ -207,18 +139,15 @@ class EyeBuilder(object):
                 'eye',
                 (
                     ('radius', ([0.01, None], radius)),
-                )
+                ),
             ),
             (
-                'eyeball',
-                (
+                'eyeball', (
                     ('eyeballRatio', ([0.01, 1.0], eyeball_ratio)),
-                    ('eyeballRadius', ([0.01, None], radius)),
-                )
+                    ('eyeballRadius', ([0.01, None], radius)))
             ),
             (
-                'iris',
-                (
+                'iris', (
                     ('radius_dyn', ([None, None], radius)),
                     ('radius', ([0, 10], 3.3)),
                     ('in_depth', ([-5, 5], -.25)),
@@ -226,27 +155,21 @@ class EyeBuilder(object):
                     ('out_depth_offset', ([0, 10], iris_out_depth)),
                     ('out_size_offset', ([0, 10], 0)),
                     ('h_scale', ([-10, 0], 0)),
-                    ('v_scale', ([-10, 0], 0)),
-                )
+                    ('v_scale', ([-10, 0], 0)))
             ),
             (
-                'pupil',
-                (
+                'pupil', (
                     ('radius', ([0, 10], 3.3)),
                     ('depth', ([-5, 5], -5)),
                     ('h_scale', ([-10, 0], 0)),
-                    ('v_scale', ([-10, 0], 0)),
-                ),
+                    ('v_scale', ([-10, 0], 0)))
             ),
             (
-                'specular',
-                (
+                'specular', (
                     ('sphere_radius', ([0.01, None], radius)),
                     ('radius', ([0, 10], 1)),
                     ('h_offset', ([-10, 10], 1)),
-                    ('v_offset', ([-10, 10], 1)),
-
-                )
+                    ('v_offset', ([-10, 10], 1)))
             ),
             (
                 'helpersDisplay', ()
@@ -256,16 +179,22 @@ class EyeBuilder(object):
         self.model.attrs = {}
         for part, attribute_settings in settings:
             logging.info('part: {}'.format(part))
+            logging.info('attribute_settings: {}'.format(attribute_settings))
             attributes.add_attr(
                 aim_anim, 'separator', '_'.join([part, 'controls']))
             part_dict = {}
             self.model.attrs[part] = part_dict
             if attribute_settings:
                 for attr, args in attribute_settings:
+                    (min_value, max_value), dv = args
+                    logging.info('{}attr: {}'.format(SPACE, attr))
+                    logging.info('{}min_value: {}'.format(SPACE, min_value))
+                    logging.info('{}max_value: {}'.format(SPACE, max_value))
+                    logging.info('{}dv: {}'.format(SPACE, dv))
+
                     ln = '_'.join([part, attr])
                     logging.info('{}ln: {}'.format(SPACE, ln))
-                    logging.info('{}args: {}'.format(SPACE * 2, args))
-                    (min_value, max_value), dv = args
+
                     args_dict = {}
                     if min_value is not None:
                         args_dict['min_value'] = min_value
@@ -286,12 +215,6 @@ class EyeBuilder(object):
             'self.model.attrs: {}'.format(self.model.attrs['eye']['radius']))
 
     def _rig_eye(self):
-        # # Rename center_item
-        # logging.info(
-        #     "{}Renaming center_item as '{}'...".format(SPACE, self.model.aim_jnt))
-        # self.model.aim_jnt = mc.rename(self.model.center_item, self.model.aim_jnt)
-        # logging.info('{}self.model.aim_jnt: {}'.format(SPACE * 2, self.model.aim_jnt))
-
         self._check_global_groups()
         self._create_items()
 
@@ -323,15 +246,13 @@ class EyeBuilder(object):
         # Custom Attrs
         self._add_attrs()
 
-        # connect
-        connections = (
-            (
-                self.model.attrs['iris']['radius_dyn'],
-                '.'.join([self.model.aim_anim_node, 'radius'])),
-            (
-                self.model.attrs['eye']['radius'],
-                '.'.join([self.model.eyeball_crv_node, 'radius'])),
-        )
+        # Connect
+        connections = ((
+            self.model.attrs['iris']['radius_dyn'],
+            '.'.join([self.model.aim_anim_node, 'radius'])), (
+            self.model.attrs['eye']['radius'],
+            '.'.join([self.model.eyeball_crv_node, 'radius'])))
+
         for src, dest in connections:
             mc.connectAttr(src, dest)
 
