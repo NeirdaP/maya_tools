@@ -206,7 +206,8 @@ def add_input_blendshape(
     input_target = items[-1]
 
     for item in deform_items:
-        bs_node_name = '{}{}_bsNode'.format(prefix, item)
+        item_short_name = item.split('|')[-1]
+        bs_node_name = '{}{}_bsNode'.format(prefix, item_short_name)
         logger.debug('bs_node_name: {}'.format(bs_node_name))
         if maya.cmds.objExists(bs_node_name):
             raise NameError('Name {} already exists'.format(bs_node_name))

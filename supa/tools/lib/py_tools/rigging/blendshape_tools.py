@@ -1,5 +1,5 @@
 import logging
-import maya.cmds
+import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import attributes, blendshapes, deformers
 from supa.tools.lib.py_tools.rigging import add_grouped_blendshapes
 
@@ -35,7 +35,7 @@ def get_input_blendshapes_from_item(item=''):
     for related_blendshape_node in related_blendshape_nodes:
         blendshape_node_inputTarget_attribute = (
             '{}.inputTarget'.format(related_blendshape_node))
-        input_targets.extend(maya.cmds.listConnections(
+        input_targets.extend(mc.listConnections(
             blendshape_node_inputTarget_attribute))
 
     return input_targets
@@ -43,12 +43,12 @@ def get_input_blendshapes_from_item(item=''):
 
 def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
     logger = logging.getLogger('|')
-    if maya.cmds.objExists(source_item) == 0:
+    if mc.objExists(source_item) == 0:
         print(
             "Error: Given source_item '{}' doesn't exist.".format(source_item))
         return False
 
-    if maya.cmds.objExists(destination_item) == 0:
+    if mc.objExists(destination_item) == 0:
         print(
             "Error: Given destination_item '{}' doesn't exist."
             .format(destination_item))
@@ -65,12 +65,12 @@ def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
             blendshape_node=blendshape_node)
 
         new_bsNode_name = '{}_bsNode' % destination_item
-        if maya.cmds.objExists(new_bsNode_name):
+        if mc.objExists(new_bsNode_name):
             logger.debug(
                 '{}A blendshape node named "{}" already exists in the scene. '
                 'Renaming it...'.format(SPACE * 3, new_bsNode_name))
-            maya.cmds.rename(new_bsNode_name, '{}_old' % new_bsNode_name)
-            if maya.cmds.objExists(new_bsNode_name):
+            mc.rename(new_bsNode_name, '{}_old' % new_bsNode_name)
+            if mc.objExists(new_bsNode_name):
                 logger.debug(
                     '{}Error: A blendshape node named "{}" still exists in the'
                     ' scene even after renaming it!'
@@ -79,7 +79,7 @@ def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
 
         # create a new blendshape node on destination_item with
         # all the source input blendshapes
-        new_blendshape_node = maya.cmds.blendShape(
+        new_blendshape_node = mc.blendShape(
             input_blendshapes, destination_item, tc=False, n=new_bsNode_name)
         new_blendshape_nodes.append(new_blendshape_node)
 
@@ -117,11 +117,11 @@ def remote_blendshapes(
     elif bs_grp and not bs_node:
         bs = add_grouped_blendshapes.get_shaped_children(bs_grp)
         hierarchy_dict = add_grouped_blendshapes.get_hierarchy_dict(bs_grp)
-        bs_node = maya.cmds.blendShape(
+        bs_node = mc.blendShape(
             bs, base_item, name='{}_bs_node'.format(base_item))[0]
     elif bs_node and not bs_grp:
-        bs_node_exists = maya.cmds.objExists(bs_node)
-        bs_node_type = maya.cmds.objectType(bs_node)
+        bs_node_exists = mc.objExists(bs_node)
+        bs_node_type = mc.objectType(bs_node)
         if not bs_node_exists or bs_node_type != 'blendShape':
             LOGGER.error('Please provide a blendShape node')
             return False
@@ -132,7 +132,7 @@ def remote_blendshapes(
     LOGGER.info('bs_node {}...'.format(bs_node))
 
     if not remote_item:
-        remote_item = maya.cmds.createNode('transform', name='{}_remote_null')
+        remote_item = mc.createNode('transform', name='{}_remote_null')
 
     # Get bs_names --------------------------------------------------------
     LOGGER.info('Getting bs_names from bs_node {}...'.format(bs_node))
@@ -152,12 +152,56 @@ def remote_blendshapes(
 
         if remote_factor != 1.0:
             # Create mult double linear
-            mult = maya.cmds.createNode(
+            mult = mc.createNode(
                 'multDoubleLinear', name='{}_mult'.format(bs_name))
-            maya.cmds.connectAttr(remote_attr, '{}.input1'.format(mult))
-            maya.cmds.setAttr('{}.input2'.format(mult), remote_factor)
-            maya.cmds.connectAttr('{}.output'.format(mult), bs_attr)
+            mc.connectAttr(remote_attr, '{}.input1'.format(mult))
+            mc.setAttr('{}.input2'.format(mult), remote_factor)
+            mc.connectAttr('{}.output'.format(mult), bs_attr)
         else:
-            maya.cmds.connectAttr(remote_attr, bs_attr)
+            mc.connectAttr(remote_attr, bs_attr)
 
-    maya.cmds.select(remote_item, replace=True)
+    mc.select(remote_item, replace=True)
+
+
+def add_smart_input_blendshape(item):
+    """."""
+    mc.undoInfo(openChunk=True)
+    try:
+        logging.info('Disabling every deforming input node first...')
+        # get inputs
+        logging.info('{}listing item {} history...'.format(SPACE, item))
+        input_nodes = mc.listHistory(item)
+        envelope_attrs = []
+        for input_node in input_nodes:
+            node_type = mc.objectType(input_node)
+            logging.info('{}- {} (type: {})'.format(
+                SPACE * 2, input_node, node_type))
+            envelope_attr = '.'.join([input_node, 'envelope'])
+            logging.info('{}Looking for envelope_attr {}'.format(
+                SPACE * 3, envelope_attr))
+            if mc.objExists(envelope_attr):
+                envelope_attrs.append(envelope_attr)
+                logging.info('{}Setting enveloppe attr {} to 0...'.format(
+                    SPACE * 4, envelope_attr))
+                mc.setAttr(envelope_attr, 0)
+            else:
+                logging.info('{}No such attribute.'.format(SPACE * 4))
+
+        logging.info('Duplicating item to create input_bs...')
+        short_name = item.split('|')[-1]
+        input_bs = mc.duplicate(rr=True, n='{}_input_bs'.format(short_name))[0]
+        logging.info('{}input_bs: {}'.format(SPACE, input_bs))
+
+        blendshapes.add_input_blendshape((item, input_bs))
+
+
+        for attr in envelope_attrs:
+            mc.setAttr(attr, 1)
+    finally:
+        mc.undoInfo(closeChunk=True)
+
+
+def add_smart_input_blendshapes(items):
+    """."""
+    for item in items:
+        add_smart_input_blendshape(item)

@@ -54,9 +54,9 @@ class BlendShapesUi(dockable_ui.DockableUi):
         # Source item Layout --------------------------------------------------
         source_item_layout = QtWidgets.QHBoxLayout()
 
-        source_item_button = QtWidgets.QPushButton('Load Source Item')
-        source_item_button.clicked.connect(self._source_item_button_pushed)
-        source_item_layout.addWidget(source_item_button)
+        source_item_btn = QtWidgets.QPushButton('Load Source Item')
+        source_item_btn.clicked.connect(self._source_item_btn_pushed)
+        source_item_layout.addWidget(source_item_btn)
 
         self._source_item_line = QtWidgets.QLineEdit(self.model.selected_item)
         self._source_item_line.setReadOnly(True)
@@ -82,9 +82,9 @@ class BlendShapesUi(dockable_ui.DockableUi):
         # ----------------------------------------------------------------------
 
         # Select Button ------------------------------------------------------
-        select_bs_node_button = QtWidgets.QPushButton('Select blendShape Node')
-        select_bs_node_button.clicked.connect(
-            self._select_bs_node_button_pushed)
+        select_bs_node_btn = QtWidgets.QPushButton('Select blendShape Node')
+        select_bs_node_btn.clicked.connect(
+            self._select_bs_node_btn_pushed)
         # ----------------------------------------------------------------------
 
         current_weights_tooltip = ('''
@@ -131,18 +131,18 @@ class BlendShapesUi(dockable_ui.DockableUi):
         extract_settings_layout.addLayout(keep_current_weights_layout)
 
         # BsNodes Layout ------------------------------------------------------
-        extract_blendshapes_button = QtWidgets.QPushButton(
+        extract_blendshapes_btn = QtWidgets.QPushButton(
             'Extract blendShapes from bsNode')
-        extract_blendshapes_button.clicked.connect(
-            self._extract_blendshapes_button_pushed)
+        extract_blendshapes_btn.clicked.connect(
+            self._extract_blendshapes_btn_pushed)
         # ----------------------------------------------------------------------
 
         # bs group ------------------------------------------------------------
         remote_bs_layout = QtWidgets.QHBoxLayout()
 
-        bs_grp_button = QtWidgets.QPushButton('Load Bs Grp')
-        bs_grp_button.clicked.connect(self._bs_grp_button_pushed)
-        remote_bs_layout.addWidget(bs_grp_button)
+        bs_grp_btn = QtWidgets.QPushButton('Load Bs Grp')
+        bs_grp_btn.clicked.connect(self._bs_grp_btn_pushed)
+        remote_bs_layout.addWidget(bs_grp_btn)
 
         self._remote_bs_grp_line = QtWidgets.QLineEdit()
         self._remote_bs_grp_line.setReadOnly(True)
@@ -152,9 +152,9 @@ class BlendShapesUi(dockable_ui.DockableUi):
         # bs_layout -----------------------------------------------------------
         base_item_layout = QtWidgets.QHBoxLayout()
 
-        base_item_button = QtWidgets.QPushButton('Load Base Item')
-        base_item_button.clicked.connect(self._base_item_button_pushed)
-        base_item_layout.addWidget(base_item_button)
+        base_item_btn = QtWidgets.QPushButton('Load Base Item')
+        base_item_btn.clicked.connect(self._base_item_btn_pushed)
+        base_item_layout.addWidget(base_item_btn)
 
         self._base_item_line = QtWidgets.QLineEdit()
         self._base_item_line.setReadOnly(True)
@@ -164,35 +164,38 @@ class BlendShapesUi(dockable_ui.DockableUi):
         # remote_item ---------------------------------------------------------
         remote_item_layout = QtWidgets.QHBoxLayout()
 
-        remote_item_button = QtWidgets.QPushButton('Load Remote Item')
-        remote_item_button.clicked.connect(self._remote_item_button_pushed)
-        remote_item_layout.addWidget(remote_item_button)
+        remote_item_btn = QtWidgets.QPushButton('Load Remote Item')
+        remote_item_btn.clicked.connect(self._remote_item_btn_pushed)
+        remote_item_layout.addWidget(remote_item_btn)
 
         self._remote_item_line = QtWidgets.QLineEdit()
         self._remote_item_line.setReadOnly(True)
         remote_item_layout.addWidget(self._remote_item_line)
         # ----------------------------------------------------------------------
 
-        # remote_button -------------------------------------------------------
-        remote_blendshapes_button = QtWidgets.QPushButton(
+        # remote_btn -------------------------------------------------------
+        remote_blendshapes_btn = QtWidgets.QPushButton(
             'Add Remote blendShapes from bs node')
-        remote_blendshapes_button.clicked.connect(
-            self._remote_blendshapes_button_pushed)
+        remote_blendshapes_btn.clicked.connect(
+            self._remote_blendshapes_btn_pushed)
         # ----------------------------------------------------------------------
 
         # copy node button
-        copy_bsnode_button = sw.SmartButton(self.copy_blendshape_node)
+        copy_bsnode_btn = sw.SmartButton(self.copy_blendshape_node)
+
+        add_input_blendshapes_btn = sw.SmartButton(self._add_input_blendshapes)
 
         layout.addLayout(source_item_layout)
         layout.addLayout(bs_nodes_layout)
-        layout.addWidget(select_bs_node_button)
+        layout.addWidget(select_bs_node_btn)
         layout.addLayout(extract_settings_layout)
-        layout.addWidget(extract_blendshapes_button)
+        layout.addWidget(extract_blendshapes_btn)
         layout.addLayout(remote_bs_layout)
         layout.addLayout(base_item_layout)
         layout.addLayout(remote_item_layout)
-        layout.addWidget(remote_blendshapes_button)
-        layout.addWidget(copy_bsnode_button)
+        layout.addWidget(remote_blendshapes_btn)
+        layout.addWidget(copy_bsnode_btn)
+        layout.addWidget(add_input_blendshapes_btn)
         layout.addStretch()
 
         self.setLayout(layout)
@@ -229,7 +232,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
         self._remote_item_line.setText(self.model.remote_item)
 
     # Button Pushed callbacks -------------------------------------------------
-    def _source_item_button_pushed(self):
+    def _source_item_btn_pushed(self):
         selected_items = selection.get_selected_items()
         if selected_items:
             self.model.selected_items = selected_items
@@ -240,7 +243,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
             print self.model.selected_item
             self._update_source_item_line()
 
-    def _bs_grp_button_pushed(self):
+    def _bs_grp_btn_pushed(self):
         selected_items = selection.get_selected_items()
         if selected_items:
             self.model.remote_bs_grp = selected_items[0]
@@ -250,7 +253,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
             print self.model.remote_bs_grp
             self._update_remote_bs_grp_line()
 
-    def _base_item_button_pushed(self):
+    def _base_item_btn_pushed(self):
         selected_items = selection.get_selected_items()
         if selected_items:
             self.model.base_item = selected_items[0]
@@ -260,7 +263,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
             print self.model.base_item
             self._update_base_item_line()
 
-    def _remote_item_button_pushed(self):
+    def _remote_item_btn_pushed(self):
         selected_items = selection.get_selected_items()
         if selected_items:
             self.model.remote_item = selected_items[0]
@@ -270,10 +273,10 @@ class BlendShapesUi(dockable_ui.DockableUi):
             print self.model.remote_item
             self._update_remote_item_line()
 
-    def _select_bs_node_button_pushed(self):
+    def _select_bs_node_btn_pushed(self):
         selection.select_items(self.model.bs_nodes)
 
-    def _extract_blendshapes_button_pushed(self):
+    def _extract_blendshapes_btn_pushed(self):
         if not self.model.bs_nodes:
             LOGGER.error(
                 'Please Load an item deformed by a blendShape node first!')
@@ -284,7 +287,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
                 keep_current_weights=self.model.keep_current_weights)
             LOGGER.info('Extracted {} blendshapes'.format(len(bs_names)))
 
-    def _remote_blendshapes_button_pushed(self):
+    def _remote_blendshapes_btn_pushed(self):
         blendshape_tools.remote_blendshapes(
             bs_node=self.model.remote_bs_node,
             bs_grp=self.model.remote_bs_grp,
@@ -374,3 +377,14 @@ class BlendShapesUi(dockable_ui.DockableUi):
             source_bsnodes=source_bsnodes, destination_item=destination_item)
         for related_blendShape_node in related_blendShape_nodes:
             print related_blendShape_node
+
+    def _add_input_blendshapes(self):
+        selected_deformables = []
+        selected_deformables = selection.get_selected_deformables()
+        logging.info('{} deformable items are selected'.format(
+            len(selected_deformables)))
+        if not selected_deformables:
+            logging.error('Please select at least one deformable item first.')
+            return False
+        blendshape_tools.add_smart_input_blendshapes(selected_deformables)
+        return True
