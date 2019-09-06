@@ -1,4 +1,5 @@
 """Eye building module."""
+import pprint
 import traceback
 import logging
 import maya.cmds as mc
@@ -113,6 +114,8 @@ class EyeModel(object):
         self.eyeball_crv = self._set_name('eyeball', 'crv')
         self.pupil_crv = self._set_name('pupil', 'crv')
 
+        self.attrs = {}
+
         logging.debug(
             'self.global_setup_grp: {}'.format(self.global_setup_grp))
         logging.debug(
@@ -197,97 +200,90 @@ class EyeBuilder(object):
 
         aim_anim = self.model.aim_anim
 
-        attributes.add_attr(aim_anim, 'separator', 'eyeShapeControls')
+        # attributes.add_attr(aim_anim, 'separator', 'eyeShapeControls')
 
-        self.model.radius_attr = attributes.add_attr(
-            aim_anim, 'double', 'eyeRadius', min_value=0.01, dv=radius)
+        settings = (
+            (
+                'eye',
+                (
+                    ('radius', ([0.01, None], radius)),
+                )
+            ),
+            (
+                'eyeball',
+                (
+                    ('eyeballRatio', ([0.01, 1.0], eyeball_ratio)),
+                    ('eyeballRadius', ([0.01, None], radius)),
+                )
+            ),
+            (
+                'iris',
+                (
+                    ('radius_dyn', ([None, None], radius)),
+                    ('radius', ([0, 10], 3.3)),
+                    ('in_depth', ([-5, 5], -.25)),
+                    ('fade_length', ([0, 10], 3.3)),
+                    ('out_depth_offset', ([0, 10], iris_out_depth)),
+                    ('out_size_offset', ([0, 10], 0)),
+                    ('h_scale', ([-10, 0], 0)),
+                    ('v_scale', ([-10, 0], 0)),
+                )
+            ),
+            (
+                'pupil',
+                (
+                    ('radius', ([0, 10], 3.3)),
+                    ('depth', ([-5, 5], -5)),
+                    ('h_scale', ([-10, 0], 0)),
+                    ('v_scale', ([-10, 0], 0)),
+                ),
+            ),
+            (
+                'specular',
+                (
+                    ('sphere_radius', ([0.01, None], radius)),
+                    ('radius', ([0, 10], 1)),
+                    ('h_offset', ([-10, 10], 1)),
+                    ('v_offset', ([-10, 10], 1)),
 
-        self.model.eyeball_ratio_attr = attributes.add_attr(
-            aim_anim, 'double', 'eyeballRatio',
-            min_value=0.01, max_value=1.0, dv=eyeball_ratio)
+                )
+            ),
+            (
+                'helpersDisplay', ()
+            )
+        )
 
-        self.model.eyeball_radius_attr = attributes.add_attr(
-            aim_anim, 'double', 'eyeballRadius', min_value=0.01, dv=radius)
+        self.model.attrs = {}
+        for part, attribute_settings in settings:
+            logging.info('part: {}'.format(part))
+            attributes.add_attr(
+                aim_anim, 'separator', '_'.join([part, 'controls']))
+            part_dict = {}
+            self.model.attrs[part] = part_dict
+            if attribute_settings:
+                for attr, args in attribute_settings:
+                    ln = '_'.join([part, attr])
+                    logging.info('{}ln: {}'.format(SPACE, ln))
+                    logging.info('{}args: {}'.format(SPACE * 2, args))
+                    (min_value, max_value), dv = args
+                    args_dict = {}
+                    if min_value is not None:
+                        args_dict['min_value'] = min_value
+                    if max_value is not None:
+                        args_dict['max_value'] = max_value
+                    if dv is not None:
+                        args_dict['dv'] = dv
+                    logging.info(
+                        '{}args_dict: {}'.format(SPACE * 3, args_dict))
+                    new_attr = attributes.add_attr(
+                        aim_anim, 'double', ln, **args_dict)
+                    part_dict[attr] = new_attr
 
-        self.model.specular_sphere_radius_attr = attributes.add_attr(
-            aim_anim, 'double', 'specularSphereRadius',
-            min_value=0.01, dv=radius)
+        logging.info('self.model.attrs:')
+        pprint.pprint(self.model.attrs)
 
-        self.model.iris_radius_dyn_attr = attributes.add_attr(
-            aim_anim, 'double', 'irisRadiusDyn', dv=radius)
-        logging.info('self.model.iris_radius_dyn_attr: {}'.format(self.model.iris_radius_dyn_attr))
-
-        attributes.add_attr(aim_anim, 'separator', 'irisControls')
-
-        self.model.iris_radius_attr = attributes.add_attr(
-            aim_anim, 'double', 'irisRadius',
-            min_value=0.0, max_value=10.0, dv=3.3)
-
-        self.model.iris_in_depth_attr = attributes.add_attr(
-            aim_anim, 'double', 'irisInDepth',
-            min_value=-5.0, max_value=5.0, dv=-.25)
-
-        self.model.eyeball_fade_length_attr = attributes.add_attr(
-            aim_anim, 'double', 'eyeballFadeLength',
-            min_value=0.0, max_value=10.0, dv=3.3)
-
-        self.model.iris_out_depth_offset_attr = attributes.add_attr(
-            aim_anim, 'double', 'irisOutDepthOffset',
-            min_value=0.0, max_value=10.0, dv=iris_out_depth)
-
-        self.model.iris_out_size_offset_attr = attributes.add_attr(
-            aim_anim, 'double', 'irisOutSizeOffset',
-            min_value=0.0, max_value=10.0, dv=0.0)
-
-        self.model.iris_h_scale_attr = attributes.add_attr(
-            aim_anim, 'double', 'irisHScale',
-            min_value=-10.0, max_value=0.0, dv=0.0)
-
-        self.model.iris_v_scale_attr = attributes.add_attr(
-            aim_anim, 'double', 'irisVScale',
-            min_value=-10.0, max_value=0.0, dv=0.0)
-
-        attributes.add_attr(aim_anim, 'separator', 'pupilControls')
-
-        self.model.pupil_radius_attr = attributes.add_attr(
-            aim_anim, 'double', 'pupilRadius',
-            min_value=0.0, max_value=10.0, dv=3.3)
-
-        self.model.pupil_depth_attr = attributes.add_attr(
-            aim_anim, 'double', 'pupilDepth',
-            min_value=-5.0, max_value=5.0, dv=-5.0)
-
-        self.model.pupil_h_scale_attr = attributes.add_attr(
-            aim_anim, 'double', 'pupilHScale',
-            min_value=-10.0, max_value=0.0, dv=0.0)
-
-        self.model.pupil_v_scale_attr = attributes.add_attr(
-            aim_anim, 'double', 'pupilVScale',
-            min_value=-10.0, max_value=0.0, dv=0.0)
-
-        attributes.add_attr(aim_anim, 'separator', 'specularControls')
-
-        self.model.specular_radius_attr = attributes.add_attr(
-            aim_anim, 'double', 'specularRadius',
-            min_value=0.0, max_value=10.0, dv=1.0)
-
-        self.model.specular_h_offset_attr = attributes.add_attr(
-            aim_anim, 'double', 'specularHOffset',
-            min_value=-10.0, max_value=10.0, dv=1.0)
-
-        self.model.specular_v_offset_attr = attributes.add_attr(
-            aim_anim, 'double', 'specularVOffset',
-            min_value=-10.0, max_value=10.0, dv=1.0)
-
-        self.model.specular_h_scale_attr = attributes.add_attr(
-            aim_anim, 'double', 'specularHScale',
-            min_value=-10.0, max_value=0.0, dv=0.0)
-
-        self.model.specular_v_scale_attr = attributes.add_attr(
-            aim_anim, 'double', 'specularVScale',
-            min_value=-10.0, max_value=0.0, dv=0.0)
-
-        attributes.add_attr(aim_anim, 'separator', 'helpersDisplayControls')
+        logging.info(
+            'self.model.attrs: {}'.format(self.model.attrs['eye']['radius']))
 
     def _rig_eye(self):
         # # Rename center_item
@@ -299,8 +295,10 @@ class EyeBuilder(object):
         self._check_global_groups()
         self._create_items()
 
-        mc.parent(self.model.system_grp, self.model.global_setup_grp)
-        mc.parent(self.model.anim_grp, self.model.global_anim_grp)
+        self.model.system_grp = mc.parent(
+            self.model.system_grp, self.model.global_setup_grp)
+        self.model.anim_grp = mc.parent(
+            self.model.anim_grp, self.model.global_anim_grp)
 
         # Add null above aim_anim
         self.model.aim_anim_null, self.model.aim_anim = rig_tools.add_null(
@@ -328,10 +326,10 @@ class EyeBuilder(object):
         # connect
         connections = (
             (
-                self.model.iris_radius_dyn_attr,
+                self.model.attrs['iris']['radius_dyn'],
                 '.'.join([self.model.aim_anim_node, 'radius'])),
             (
-                self.model.radius_attr,
+                self.model.attrs['eye']['radius'],
                 '.'.join([self.model.eyeball_crv_node, 'radius'])),
         )
         for src, dest in connections:
