@@ -12,14 +12,7 @@ SPACE = ' ' * 4
 class EyeModel(object):
     """Store Eye Rigging data elements."""
 
-    @staticmethod
-    def _set_global_name(*name_parts):
-        return '_'.join(name_parts)
 
-    def _set_name(self, *name_parts):
-        name_parts = list(name_parts)
-        name_parts.insert(0, self.base_name)
-        return '_'.join(name_parts)
 
     def __init__(self, center_item, tip_item):
         """Constructor."""
@@ -61,25 +54,24 @@ class EyeModel(object):
         # self.aim_jnt = self.set_name(('aim', 'jnt'))
         # logging.info('{}aim_jnt: {}'.format('', aim_jnt))
 
-        # Define global groups names
-        self.global_setup_grp = self._set_global_name('setup', 'grp')
-        self.global_anim_grp = self._set_global_name('anim', 'grp')
+        # # Define global groups names
+        # self.global_setup_grp = self._set_global_name('setup', 'grp')
+        # self.global_anim_grp = self._set_global_name('anim', 'grp')
 
-        # Define current Eye item names
-        self.system_grp = self._set_name('system', 'grp')
-        self.anim_grp = self._set_name('anim', 'grp')
-        self.aim_offset_grp = self._set_name('aim', 'offset', 'grp')
-        self.default_orient_null = self._set_name('default', 'orient', 'null')
-        self.aim_anim = self._set_name('aim', 'anim')
-        self.eyeball_crv = self._set_name('eyeball', 'crv')
-        self.pupil_crv = self._set_name('pupil', 'crv')
+        # # Define current Eye item names
+        # self.anim_grp =
+        # self.aim_offset_grp =
+        # self.default_orient_null = self._set_name('default', 'orient', 'null')
+        # self.aim_anim = self._set_name('aim', 'anim')
+        # self.eyeball_crv = self._set_name('eyeball', 'crv')
+        # self.pupil_crv = self._set_name('pupil', 'crv')
 
-        self.build_system = self._set_name('build', 'system', 'grp')
-        self.skin_geo_grp = self._set_name('skin', 'geo', 'grp')
-        self.crv_grp = self._set_name('crv', 'grp')
-        self.nurbs_grp = self._set_name('nurbs', 'grp')
-        self.eyeball_loft_crv_grp = self._set_name(
-            'eyeball', 'loft', 'crv', 'grp')
+        # self.build_system = self._set_name('build', 'system', 'grp')
+        # self.skin_geo_grp = self._set_name('skin', 'geo', 'grp')
+        # self.crv_grp = self._set_name('crv', 'grp')
+        # self.nurbs_grp = self._set_name('nurbs', 'grp')
+        # self.eyeball_loft_crv_grp = self._set_name(
+        #     'eyeball', 'loft', 'crv', 'grp')
 
         self.attrs = {}
 
