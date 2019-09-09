@@ -1,3 +1,4 @@
+"""Rigging Panel View."""
 import logging
 import maya.utils
 from qtpy import QtWidgets, QtGui, QtCore
@@ -13,6 +14,7 @@ from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
 from supa.tools.lib.py_tools.ui.blocs import joints_ui, xforms_ui, rig_eye_ui
 from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
+from supa.tools.lib.features.rig_eye import view as rig_eye_ui
 from supa.tools.lib.py_tools.ui import skinning_widget
 
 reload(dockable_ui)
@@ -80,7 +82,7 @@ class View(dockable_ui.DockableUi):
             xforms_ui.XformsUiModel(),
             visibility_switch_ui.VisibilitySwitchModel(),
             generate_from_ffd_ui.GenerateItemsFromFfdUiModel(),
-            rig_eye_ui.RigEyeModel(),
+            rig_eye_ui.RigEyeUiModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)

@@ -1,23 +1,23 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
-from supa.tools.lib.py_tools.rigging import eye
+from . import controller
 
 reload(holders)
 reload(sw)
-reload(eye)
+reload(controller)
 
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
 
-class RigEyeModel(object):
+class RigEyeUiModel(object):
     """Eye Model."""
 
     def __init__(self):
         """Constructor."""
-        super(RigEyeModel, self).__init__()
+        super(RigEyeUiModel, self).__init__()
         self.eye_center_item = ''
         self.eye_tip_item = ''
         self.offset_anim = ''
@@ -131,10 +131,10 @@ class RigEyeUi(QtWidgets.QWidget):
         logging.info(
             'self.model.eye_tip_item: {}'.format(self.model.eye_tip_item))
 
-        eye_builder = eye.EyeBuilder(
+        eye_controller = controller.EyeController(
             center_item=self.model.eye_center_item,
             tip_item=self.model.eye_tip_item)
-        eye_builder.rig_eye()
+        eye_controller.rig_eye()
 
     def _patch_eye(self):
         """Patch eye rig by adding a master null to place and scale it."""
@@ -149,7 +149,7 @@ class RigEyeUi(QtWidgets.QWidget):
         logging.info(
             'self.model.anim_grp: {}'.format(self.model.anim_grp))
 
-        eye.patch_eye(
+        self.controller.patch_eye(
             offset_anim=self.model.offset_anim,
             lattice=self.model.lattice,
             aim_pos_off_nulll=self.model.aim_pos_off_nulll,
