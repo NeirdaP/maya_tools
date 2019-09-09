@@ -15,7 +15,12 @@ TYPE_SUFFIXES = {
     'locator': 'loc',
     'joint': 'skin',
     'transform': 'null',
-    'rivet': 'rivet'}
+    'rivet': 'rivet',
+    'setRange': 'setRange',
+    'multDoubleLinear': 'mult',
+    'multiplyDivide': 'md',
+    'addDoubleLinear': 'add',
+}
 
 #  ____  _____ _____ _   _   _ _   _____  __     ___    _    _   _ _____ ____
 # |  _ \| ____|  ___/ \ | | | | | |_   _| \ \   / / \  | |  | | | | ____/ ___|

@@ -12,6 +12,13 @@ class EyeModel(object):
         eyeball_ratio = 0.97
         iris_out_depth = 1.3
 
+        #   ___   _    _
+        #  / _ \ | |  | |
+        # / /_\ \| |_ | |_  _ __  ___
+        # |  _  || __|| __|| '__|/ __|
+        # | | | || |_ | |_ | |   \__ \
+        # \_| |_/ \__| \__||_|   |___/
+
         self.attr_settings = (
             (
                 'eye',
@@ -54,3 +61,70 @@ class EyeModel(object):
             )
         )
         self.attrs = {}
+
+        #  _   _             _
+        # | \ | |           | |
+        # |  \| |  ___    __| |  ___  ___
+        # | . ` | / _ \  / _` | / _ \/ __|
+        # | |\  || (_) || (_| ||  __/\__ \
+        # \_| \_/ \___/  \__,_| \___||___/
+
+
+        self.global_groups = ['setup_grp', 'anim_grp']
+        self.nodes = {}
+
+    def get_node_settings(self):
+        """Return node settings."""
+        return (
+            (
+                'setRange',
+                (
+                    'radius',
+                    (
+                        (
+                            'X',
+                            (
+                                (self.attrs['pupil']['depth'], '.value'),
+                                ('.oldMin', -5),
+                                ('.oldMax', 5),
+                                ('.min', 1),
+                                ('.max', -1)
+                            )
+                        ),
+                        (
+                            'Y',
+                            (
+                                (self.attrs['pupil']['radius'], '.value'),
+                                ('.oldMin', 0),
+                                ('.oldMax', 10),
+                                ('.min', 0),
+                                ('.max', 1)
+                            )
+                        ),
+                        (
+                            'Z',
+                            (
+                                (self.attrs['iris']['in_depth'], '.value'),
+                                ('.oldMin', -5),
+                                ('.oldMax', 5),
+                                ('.min', -1),
+                                ('.max', 1)
+                            )
+                        )
+                    ),
+                    # 'irisScale',
+                    # (
+                    #     (self.attrs['pupil']['depth'], '.valueX'),
+                    #     (self.attrs['pupil']['radius'], '.valueY'),
+                    #     (self.attrs['iris']['in_depth'], '.valueZ'),
+                    # )
+                ),
+                # 'multDoubleLinear',
+                # (
+                #     'eyeball_ratio',
+                #     (
+
+                #     )
+                # ),
+            ),
+        )

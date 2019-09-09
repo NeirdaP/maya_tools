@@ -54,8 +54,8 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 	$eye_build_system_grp	= `group -em -n $eye_build_system_grp`;				// Create eye_build_system_grp
 	parent $eye_build_system_grp $eye_system_grp;
 	if($debug) print(amIndent(1)+"$eye_build_system_grp: "+$eye_build_system_grp+"\n\n");
-	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	
-	
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 
 
 
@@ -95,7 +95,9 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
-	
+	//00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000
+	//00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000
+
 
 	//////////#### create ## setRange ####//////////                                                                            Node $output = ( $eyeballRadiusAttr * $eyeballRatioAttr )
 	string $radiusRange = `createNode setRange -n ($baseName+sep()+"radius_setRange")`;											// create a setRange node to get a new ergonomic range of  [0:10] to match the constraint weight's [0:1] range
@@ -132,17 +134,17 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 	setAttr ($irisScaleRange+".min")  0 0 0;
 	setAttr ($irisScaleRange+".max")  1 1 1;
 
-	
 
 
 
-	
+
+
 	//////////#### create ## multDoubleLinear ####//////////                                                                    Node $output = ( $eyeballRadiusAttr * $eyeballRatioAttr )
 	string $eyeballRatio_mult	= `shadingNode -asUtility multDoubleLinear -n ($baseName+sep()+"eyeballRatio_mult")`;
 	connectAttr -f $eyeRadiusAttr					($eyeballRatio_mult+".input1");
 	connectAttr -f $eyeballRatioAttr				($eyeballRatio_mult+".input2");
 	connectAttr -f ($eyeballRatio_mult+".output")	$eyeballRadiusAttr;
-	
+
 	//////////#### create ## multDoubleLinear ####//////////                                                                    Node $output = ( $eyeballRadiusAttr * ($radiusRange+".outValueZ") )
 	string $radius_mult		= `shadingNode -asUtility multDoubleLinear -n ($baseName+sep()+"radius_mult")`;
 	connectAttr -f $eyeballRadiusAttr ($radius_mult+".input1");
@@ -172,7 +174,7 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 
 
 
-	
+
 
 
 	//////////////////////////////////////////////////////////////////////////////////  CORNEA  //////////////////////////////////////////////////////////////////////////////////
@@ -219,11 +221,11 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 
 
 	string $eyeballLoftCrvs[];
-	float $uVal, $offsetValue = 0.1; 
+	float $uVal, $offsetValue = 0.1;
 	for($i=0; $i<21; $i++)
 	{
 		string $eyeballLoftCrv = ($baseName+sep()+"eyeballLoft"+$i+"_crv");
-		$eyeNodes = `duplicateCurve -ch 1 -rn 0 -local 0 -n $eyeballLoftCrv ($eyeballRefNurbs+".u["+$uVal+"]")`;		// extract curves from the eyeball nurbs        
+		$eyeNodes = `duplicateCurve -ch 1 -rn 0 -local 0 -n $eyeballLoftCrv ($eyeballRefNurbs+".u["+$uVal+"]")`;		// extract curves from the eyeball nurbs
 		$eyeballLoftCrvs[$i] = $eyeNodes[0];
 		$eyeballLoftNode = $eyeNodes[1];
 		reverseCurve -ch 1 -rpo 1 $eyeballLoftCrvs[$i];											// reverse curve direction to avoid normal problems on polygonal objects
@@ -248,12 +250,12 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 	// create Pupil multiplyDivide Node
 	string $pupil_md = `createNode multiplyDivide -n ($baseName+sep()+"pupil_md")`;
 	connectAttr -f $irisRadiusDynAttr ($pupil_md+".input1Y");
-	
+
 	connectAttr -f ($radiusRange+".outValueY") ($pupil_md+".input2Y");
 	connectAttr -f ($radiusRange+".outValueZ") ($pupil_md+".input2Z");
 	connectAttr -f ($pupil_md+".outputY") ($pupilNode+".radius");
-	
-	
+
+
 	connectAttr -f ($radius_mult+".output") ($pupilCircle+".rotatePivotTranslateZ");
 
 	// create a nurbs sphere from circle
@@ -296,7 +298,7 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 	$irisOutNode = $eyeNodes[1];
 	reverseCurve -ch 1 -rpo 1 $irisOutCrv;		// reverse curve direction to avoid normal problems on polygonal objects
 	string $irisOffsetAdd = `createNode addDoubleLinear -n ($baseName+sep()+"irisOffset_add")`;
-	
+
 	connectAttr ($irisScaleRange+".outValueX") ($irisOutCrv+".scaleX");
 	connectAttr ($irisScaleRange+".outValueY") ($irisOutCrv+".scaleY");
 
@@ -313,7 +315,7 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 
 	connectAttr -f ($depthInfo+".positionX") $irisRadiusDynAttr;
 	connectAttr -f ($depthInfo+".positionZ") ($pupilCircle+".tz");
-	
+
 	setAttr ($depthInfo+".parameter") 8;
 
 
@@ -361,7 +363,7 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 
 	// make a polygonal object out of the nurbs
 	string $eyeballSkinGeo = amNurbsToPoly(($baseName+sep()+"eyeball_skin_geo"), $eyeballNurbs);
-	
+
 	polyNormalizeUV -pa 0 $eyeballSkinGeo;															// Normalize Default UVs (full UV space)
 
 
@@ -385,7 +387,7 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 	connectAttr $eyeballRadiusAttr ($eyeballRadiusInvMult+".input1");
 	setAttr ($eyeballRadiusInvMult+".input2") -1;
 
-	string $specularSphereRadiusDiffAdd = `createNode addDoubleLinear -n ($baseName+sep()+"specularSphereRadius_add")`;	
+	string $specularSphereRadiusDiffAdd = `createNode addDoubleLinear -n ($baseName+sep()+"specularSphereRadius_add")`;
 	connectAttr $eyeRadiusAttr ($specularSphereRadiusDiffAdd+".input1");
 	connectAttr ($eyeballRadiusInvMult+".output") ($specularSphereRadiusDiffAdd+".input2");
 
@@ -393,7 +395,7 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 	connectAttr ($specularSphereRadiusDiffAdd+".output") ($eyeballRadiusHalfMult+".input1");
 	setAttr ($eyeballRadiusHalfMult+".input2") 0.5;
 
-	string $specularSphereRadiusAdd = `createNode addDoubleLinear -n ($baseName+sep()+"specularSphereRadius_add")`;	
+	string $specularSphereRadiusAdd = `createNode addDoubleLinear -n ($baseName+sep()+"specularSphereRadius_add")`;
 	connectAttr $eyeballRadiusAttr ($specularSphereRadiusAdd+".input1");
 	connectAttr ($eyeballRadiusHalfMult+".output") ($specularSphereRadiusAdd+".input2");
 	connectAttr ($specularSphereRadiusAdd+".output") $specularSphereRadiusAttr;

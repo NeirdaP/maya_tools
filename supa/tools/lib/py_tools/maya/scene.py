@@ -160,6 +160,7 @@ def get_empty_layers():
                 empty_layers.append(layer)
     return empty_layers
 
+
 def delete_empty_layers():
     empty_layers = get_empty_layers()
     for layer in empty_layers:
@@ -168,3 +169,25 @@ def delete_empty_layers():
             maya.cmds.delete(layer)
         except Exception as e:
             print 'Exception: {}'.format(e)
+
+
+def open_chunk():
+    """
+    Open an undo chunk.
+
+    This allows user to undo all the rigging in a single Undo command
+    """
+    logging.debug(
+        '\n{0}\nOpening rig_eye Undo Chunk\n{0}'.format('-' * 80))
+    maya.cmds.undoInfo(openChunk=True)
+
+
+def close_chunk():
+    """
+    Close an undo chunk.
+
+    This allows user to undo all the rigging in a single Undo command
+    """
+    logging.debug(
+        '\n{0}\nClosing rig_eye Undo Chunk\n{0}'.format('-' * 80))
+    maya.cmds.undoInfo(closeChunk=True)

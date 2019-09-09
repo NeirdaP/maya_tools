@@ -1,8 +1,11 @@
 """Eye building module."""
 
 from . import model, builder
+from supa.tools.lib.py_tools.maya import scene, hierarchy
 reload(model)
 reload(builder)
+reload(scene)
+reload(hierarchy)
 
 SPACE = ' ' * 4
 
@@ -10,6 +13,12 @@ SPACE = ' ' * 4
 class EyeController(object):
     """Create a Controller instance that can Rig an Eye."""
 
+    # ______        _                _
+    # | ___ \      (_)              | |
+    # | |_/ / _ __  _ __   __  __ _ | |_   ___
+    # |  __/ | '__|| |\ \ / / / _` || __| / _ \
+    # | |    | |   | | \ V / | (_| || |_ |  __/
+    # \_|    |_|   |_|  \_/   \__,_| \__| \___|
     @staticmethod
     def _check_input_items(center_item, tip_item):
         for item in (center_item, tip_item):
@@ -58,12 +67,27 @@ class EyeController(object):
         logging.info('{}self.model.sign: {}'.format(SPACE, self.model.sign))
 
         logging.info("Getting center_item_parent...")
-        self.model.center_item_parent = self.builder.get_parent(center_item)
+        self.model.center_item_parent = hierarchy.get_parent(center_item)
         logging.info(
             '{}self.model.center_item_parent: {}'.format(
                 SPACE, self.model.center_item_parent))
 
-    # Public Methods
+    @staticmethod
+    def _set_global_name(*name_parts):
+        return '_'.join(name_parts)
+
+    def _check_global_groups(self):
+        """."""
+        grps = self.builder.create_non_existing_groups(
+            self.model.global_groups)
+        self.model.global_setup_grp, self.model.global_anim_grp = grps
+
+    # ______         _      _  _
+    # | ___ \       | |    | |(_)
+    # | |_/ / _   _ | |__  | | _   ___
+    # |  __/ | | | || '_ \ | || | / __|
+    # | |    | |_| || |_) || || || (__
+    # \_|     \__,_||_.__/ |_||_| \___|
     def create_super_master_from_offset_anim(offset_anim):
         """."""
         short_name = offset_anim.split('|')[-1]
@@ -93,16 +117,18 @@ class EyeController(object):
             mc.undoInfo(closeChunk=True)
         return True
 
+
     def rig_eye(self):
         """Rig Eye."""
-        self.builder.open_chunk()
+        scene.open_chunk()
         try:
-            self.builder.check_global_groups()
+            self._check_global_groups()
             self.builder.create_items()
             self.builder.add_attrs()
+            self.builder.create_nodes()
             self.builder.connect()
             logging.info('{} Rigged Successfully'.format(self.model.base_name))
         finally:
-            self.builder.close_chunk()
+            scene.close_chunk()
         return True
 

@@ -6,7 +6,7 @@ import maya.cmds as mc
 from supa.tools.lib.py_tools import supa_math
 from supa.tools.lib.py_tools.maya import attributes, constraint, joints, name
 from supa.tools.lib.py_tools.maya import xforms
-from supa.tools.lib.py_tools.rigging import rig_tools
+from supa.tools.lib.py_tools.rigging import lib, rig_tools
 from . import model, builder
 reload(supa_math)
 reload(attributes)
@@ -14,6 +14,7 @@ reload(constraint)
 reload(joints)
 reload(name)
 reload(xforms)
+reload(lib)
 reload(rig_tools)
 reload(model)
 
@@ -23,36 +24,12 @@ SPACE = ' ' * 4
 class EyeBuilder(object):
     """Create an EyeBuilder instance that can Rig an Eye."""
 
-    @staticmethod
-    def open_chunk():
-        logging.debug(
-            '\n{0}\nOpening rig_eye Undo Chunk\n{0}'.format('-' * 80))
-        mc.undoInfo(openChunk=True)
-
-    @staticmethod
-    def close_chunk():
-        logging.debug(
-            '\n{0}\nClosing rig_eye Undo Chunk\n{0}'.format('-' * 80))
-        mc.undoInfo(closeChunk=True)
-
-    @staticmethod
-    def get_parent(item):
-        """Return given item's parent in maya hierarchy."""
-        relatives = mc.listRelatives(item, parent=True)
-        logging.info('{}relatives: {}'.format(SPACE, relatives))
-        if relatives:
-            logging.info(
-                '{}Found {} relative'.format(SPACE * 2, len(relatives)))
-            for relative in relatives:
-                logging.info('{}- {}'.format(SPACE, relative))
-            return relatives[0]
-        else:
-            return None
-
-    @staticmethod
-    def _set_global_name(*name_parts):
-        return '_'.join(name_parts)
-
+    # ______        _                _
+    # | ___ \      (_)              | |
+    # | |_/ / _ __  _ __   __  __ _ | |_   ___
+    # |  __/ | '__|| |\ \ / / / _` || __| / _ \
+    # | |    | |   | | \ V / | (_| || |_ |  __/
+    # \_|    |_|   |_|  \_/   \__,_| \__| \___|
     def __init__(self, model):
         """Constructor."""
         super(EyeBuilder, self).__init__()
@@ -63,6 +40,13 @@ class EyeBuilder(object):
         name_parts.insert(0, self.model.base_name)
         return '_'.join(name_parts)
 
+    def _set_node_name(self, node_type, *name_parts):
+        name_parts = list(name_parts)
+        name_parts.insert(0, self.model.base_name)
+        type_suffix = lib.TYPE_SUFFIXES.get(node_type)
+        name_parts.append(type_suffix)
+        return '_'.join(name_parts)
+
     def _new_grp(self, *name_parts):
         group_name = self._set_name(*name_parts)
         return mc.group(em=True, n=group_name)
@@ -70,25 +54,32 @@ class EyeBuilder(object):
     def _new_global_grp(self, name):
         return mc.group(em=True, n=name)
 
-    def check_global_groups(self):
-        grps = ['setup', 'anim']
-        for i, grp in enumerate(grps):
-            grp_name = self._set_global_name(grp, 'grp')
+    # ______         _      _  _
+    # | ___ \       | |    | |(_)
+    # | |_/ / _   _ | |__  | | _   ___
+    # |  __/ | | | || '_ \ | || | / __|
+    # | |    | |_| || |_) || || || (__
+    # \_|     \__,_||_.__/ |_||_| \___|
+    def create_non_existing_groups(self, group_list):
+        """."""
+        groups = list(group_list)
+        for i, group_name in enumerate(group_list):
             logging.info(
-                "{}Checking if '{}' exists...".format(SPACE, grp_name))
-            if not mc.objExists(grp_name):
-                logging.info("{}Creating {}...".format(SPACE * 2, grp_name))
-                new_grp = self._new_global_grp(grp_name)
+                "{}Checking if '{}' exists...".format(SPACE, group_name))
+            if not mc.objExists(group_name):
+                logging.info("{}Creating {}...".format(SPACE * 2, group_name))
+                new_group = self._new_global_grp(group_name)
 
                 logging.info(
                     "{}{} has been succesfully created.".format(
-                        SPACE * 3, new_grp))
-                grps[i] = new_grp
+                        SPACE * 3, new_group))
+                groups[i] = new_group
             else:
-                grps[i] = grp_name
-        self.model.global_setup_grp, self.model.global_anim_grp = grps
+                groups[i] = group_name
+        return groups
 
     def create_items(self):
+        """Create as many items as necessary for the eye rig."""
         logging.info("{}Creating items...".format(SPACE))
 
         # Base grps
@@ -105,7 +96,7 @@ class EyeBuilder(object):
             'default', 'orient', 'null')
 
         # Build system grps
-        self.model.build_system = self._new_grp('build', 'system')
+        self.model.build_system_grp = self._new_grp('build', 'system', 'grp')
         self.model.skin_geo_grp = self._new_grp('skin', 'geo', 'grp')
         self.model.crv_grp = self._new_grp('crv', 'grp')
         self.model.nurbs_grp = self._new_grp('nurbs', 'grp')
@@ -140,7 +131,84 @@ class EyeBuilder(object):
         self.model.pupil_crv = mc.parent(
             self.model.pupil_crv, self.model.aim_anim, r=True)
 
+        self.model.build_system_grp = mc.parent(
+            self.model.build_system_grp, self.model.system_grp)
+        self.model.skin_geo_grp = mc.parent(
+            self.model.skin_geo_grp, self.model.system_grp)
+        self.model.crv_grp = mc.parent(
+            self.model.crv_grp, self.model.build_system_grp)
+        self.model.eyeball_loft_crv_grp = mc.parent(
+            self.model.eyeball_loft_crv_grp, self.model.crv_grp)
+
+
         return True
+
+    def apply_setting(self, a, b, connect):
+        """."""
+        logging.info('a: {}'.format(a))
+        logging.info('b: {}'.format(b))
+        logging.info('connect: {}'.format(connect))
+        if connect:
+            logging.info('Connecting {} to {}...'.format(a, b))
+            mc.connectAttr(a, b)
+        else:
+            logging.info('Setting value {} to attribute {}...'.format(b, a))
+            mc.setAttr(a, b)
+
+    def create_nodes(self):
+        """."""
+        logging.info("{}Creating nodes...".format(SPACE))
+        for node_type, node_settings in self.model.get_node_settings():
+            logging.info('{}node_type: {}'.format(SPACE, node_type))
+            logging.info('{}node_settings: {}'.format(SPACE, node_settings))
+            node_name = node_settings[0]
+            axes_settings = node_settings[1]
+            logging.info('{}node_name: {}'.format(SPACE * 2, node_name))
+            logging.info(
+                '{}axes_settings: {}'.format(SPACE * 2, axes_settings))
+            node = mc.createNode(
+                node_type, name=self._set_node_name(node_type, node_name))
+            for axis, attribute_settings in axes_settings:
+                for _a, _b in attribute_settings:
+                    logging.info('_a: {}'.format(_a))
+                    logging.info('_b: {}'.format(_b))
+                    a = None
+                    b = None
+                    logging.info('{}Defining a...'.format(SPACE * 3))
+                    logging.info('{}type: {}'.format(SPACE * 4, type(_a)))
+                    connect_both = False
+                    if type(_a) in (unicode, str):
+                        if _a[0] == '.':
+                            logging.info(
+                                '{}using self for source'.format(SPACE * 5))
+                            a = '{}{}{}'.format(node, _a, axis)
+                            logging.info('{}a: {}'.format(SPACE * 4, a))
+                            connect_both = True
+                        elif len(_a.split('.')) > 1:
+                            a = _a
+                    else:
+                        a = _a
+                    logging.info('{}a: {}'.format(SPACE * 4, a))
+
+                    logging.info('{}Defining b...'.format(SPACE * 3))
+                    logging.info('{}type: {}'.format(SPACE * 4, type(_b)))
+                    if type(_b) in (unicode, str):
+                        if _b[0] == '.':
+                            logging.info('using self for dest')
+                            b = '{}{}{}'.format(node, _b, axis)
+                            connect_both = True
+                        elif len(_b.split('.')) > 1:
+                            b = _b
+                            connect_both = True
+                    else:
+                        b = _b
+                        connect_both = False
+                    logging.info('{}b: {}'.format(SPACE * 4, b))
+
+                    logging.debug('a: {}'.format(a))
+                    logging.debug('b: {}'.format(b))
+                    logging.debug('connect_both: {}'.format(connect_both))
+                    self.apply_setting(a, b, connect_both)
 
     def add_attrs(self):
         """Add custom attributes to control eye shape aspect."""
@@ -183,7 +251,7 @@ class EyeBuilder(object):
             'self.model.attrs: {}'.format(self.model.attrs['eye']['radius']))
 
     def connect(self):
-        # Connect
+        """Connect."""
         connections = ((
             self.model.attrs['iris']['radius_dyn'],
             '.'.join([self.model.aim_anim_node, 'radius'])), (

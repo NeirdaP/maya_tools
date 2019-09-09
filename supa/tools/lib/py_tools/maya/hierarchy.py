@@ -1,3 +1,4 @@
+"""Hierarchy Tools."""
 import os
 import logging
 import pprint
@@ -7,6 +8,8 @@ from supa.tools.lib.py_tools.pipe import tools
 
 reload(supa_json)
 reload(tools)
+
+SPACE = ' ' * 4
 
 
 class MayaItem(object):
@@ -191,6 +194,7 @@ def check_root_joint(joint):
 
 
 def get_full_hierarchy(root_joint):
+    """Return full hierarchy."""
     logger = logging.getLogger('get_full_hierarchy')
     logger.setLevel(logging.DEBUG)
     reversed_relatives = maya.cmds.listRelatives(root_joint, ad=True)
@@ -198,3 +202,16 @@ def get_full_hierarchy(root_joint):
     relatives.insert(0, root_joint)
     logger.debug('relatives:')
     return relatives
+
+def get_parent(item):
+        """Return given item's parent in maya hierarchy."""
+        relatives = maya.cmds.listRelatives(item, parent=True)
+        logging.info('{}relatives: {}'.format(SPACE, relatives))
+        if relatives:
+            logging.info(
+                '{}Found {} relative'.format(SPACE * 2, len(relatives)))
+            for relative in relatives:
+                logging.info('{}- {}'.format(SPACE, relative))
+            return relatives[0]
+        else:
+            return None
