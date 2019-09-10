@@ -128,21 +128,61 @@ class EyeModel(object):
                         '.input2'
                     )
                 ),
-                'eyeball_fade_length':
+                'iris_fade_length':
                 (
-                    ('', ()),
+                    (self.attrs['iris']['fade_length'], '.input1'),
+                    ('.input2', .1)
+                ),
+                'iris_out_depth_offset':
+                (
+                    (self.attrs['iris']['out_depth_offset'], '.input1'),
+                    ('.input2', -.1)
 
+                ),
+                'iris_out_size_offset':
+                (
+                    (self.attrs['iris']['out_size_offset'], '.input1'),
+                    ('.input2', .1)
                 )
             },
             'addDoubleLinear':
             {
-
+                'iris_depth':
+                (
+                    ('.input1', 10),
+                    ('.'.join([
+                        self.nodes['multDoubleLinear']['iris_out_depth_offset'],
+                        'output']),
+                    '.input2'
+                    )
+                )
             }
         }
 
     def get_node_creation_order(self):
         """Return node settings."""
         return (
-            ('setRange', ('radius', 'irisScale')),
-            ('multDoubleLinear', ('eyeball_ratio', 'radius')),
+            (
+                'setRange',
+                (
+                    'radius',
+                    'irisScale',
+                ),
+            ),
+            (
+                'multDoubleLinear',
+                (
+                    'eyeball_ratio',
+                    'radius',
+                    'iris_fade_length',
+                    'iris_out_depth_offset',
+                    'iris_out_size_offset',
+                ),
+            ),
+            (
+                'addDoubleLinear',
+                (
+                    'iris_depth',
+                ),
+            ),
         )

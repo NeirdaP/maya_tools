@@ -143,8 +143,6 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 	connectAttr -f $eyeballRatioAttr				($eyeballRatio_mult+".input2");
 	connectAttr -f ($eyeballRatio_mult+".output")	$eyeballRadiusAttr;
 
-	//00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000
-	//00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000
 	//////////#### create ## multDoubleLinear ####//////////                                                                    Node $output = ( $eyeballRadiusAttr * ($radiusRange+".outValueZ") )
 	string $radius_mult		= `shadingNode -asUtility multDoubleLinear -n ($baseName+sep()+"radius_mult")`;
 	connectAttr -f $eyeballRadiusAttr ($radius_mult+".input1");
@@ -165,6 +163,8 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 	connectAttr $irisOutSizeOffsetAttr ($irisOutSizeOffsetMult+".input1");
 	setAttr ($irisOutSizeOffsetMult+".input2") 0.1;
 
+	//00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000
+	//00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000        00000000
 	//////////#### create ## addDoubleLinear ####//////////                                                                     Node $output = 10 - ($irisOutDepthAttr*0.1)
 	string $irisDepthAdd = `createNode addDoubleLinear -n ($baseName+sep()+"irisDepth_add")`;
 	setAttr ($irisDepthAdd+".input1") 10;

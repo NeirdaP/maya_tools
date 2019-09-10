@@ -233,6 +233,10 @@ class EyeBuilder(object):
                             connect_both = True
                         elif len_split > 1:
                             a = _a
+                        else:
+                            raise RuntimeError(
+                                '_a term ({}) is of an unexpected form.'
+                                .format(_a))
                     else:
                         a = _a
                     logging.info('{}a: {}'.format(SPACE * 4, a))
