@@ -171,7 +171,8 @@
 			"file": "supa/tools/lib/mel_tools/am/eye_build_system.mel",
 			"settings":
 			{
-				"buffer_size": 26730,
+				"buffer_size": 27114,
+				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		}
@@ -437,24 +438,27 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 26730,
+						"buffer_size": 27114,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								4664,
-								4664
+								8160,
+								8160
 							]
 						],
 						"settings":
 						{
+							"SL.56.region_keys":
+							[
+							],
 							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
 							"translate_tabs_to_spaces": false
 						},
 						"translation.x": 0.0,
-						"translation.y": 378.0,
+						"translation.y": 1554.0,
 						"zoom_level": 1.0
 					},
 					"stack_index": 0,

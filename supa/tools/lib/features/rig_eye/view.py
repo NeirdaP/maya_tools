@@ -1,3 +1,4 @@
+"""Rig Eye View."""
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw

@@ -1,11 +1,22 @@
 """Eye building module."""
 
-from . import model, builder
-from supa.tools.lib.py_tools.maya import scene, hierarchy
-reload(model)
+import logging
+import pprint
+from . import builder, model as eye_model
+from supa.tools.lib.py_tools import supa_math
+from supa.tools.lib.py_tools.maya import scene, hierarchy, name, xforms, joints
+from supa.tools.lib.py_tools.maya import constraint
+from supa.tools.lib.py_tools.qt import dialogs
+reload(supa_math)
 reload(builder)
+reload(eye_model)
 reload(scene)
 reload(hierarchy)
+reload(name)
+reload(xforms)
+reload(joints)
+reload(constraint)
+reload(dialogs)
 
 SPACE = ' ' * 4
 
@@ -19,28 +30,22 @@ class EyeController(object):
     # |  __/ | '__|| |\ \ / / / _` || __| / _ \
     # | |    | |   | | \ V / | (_| || |_ |  __/
     # \_|    |_|   |_|  \_/   \__,_| \__| \___|
-    @staticmethod
-    def _check_input_items(center_item, tip_item):
-        for item in (center_item, tip_item):
-            if not item:
-                raise RuntimeError("item '{}' is empty".format(item))
-            if not mc.objExists(item):
-                raise RuntimeError("item '{}' does not exist".format(item))
-        return True
-
     def __init__(self, center_item, tip_item):
         """Constructor."""
         super(EyeController, self).__init__()
-        if self._check_input_items(center_item, tip_item):
-            self.model = model.EyeModel()
-            self.builder = builder.EyeBuilder(self.model)
-            self._set_inputs(center_item, tip_item)
-        else:
-            raise RuntimeError('Inputs are wrong')
+
+        self.model = eye_model.EyeModel()
+        self.builder = builder.EyeBuilder(self.model)
+        self._set_inputs(center_item, tip_item)
 
     def _set_inputs(self, center_item, tip_item):
         self.model.center_item = center_item
         self.model.tip_item = tip_item
+        try:
+            self.builder._check_input_items(center_item, tip_item)
+        except Exception:
+            dialogs.WarningDialog()
+            return
 
         # Base Name
         logging.info("Getting base_name from center_item...")
@@ -126,6 +131,8 @@ class EyeController(object):
             self.builder.create_items()
             self.builder.add_attrs()
             self.builder.create_nodes()
+            self.model.update_node_settings()
+            self.builder.set_nodes()
             self.builder.connect()
             logging.info('{} Rigged Successfully'.format(self.model.base_name))
         finally:

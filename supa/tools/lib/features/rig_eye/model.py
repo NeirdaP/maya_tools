@@ -28,8 +28,8 @@ class EyeModel(object):
             ),
             (
                 'eyeball', (
-                    ('eyeballRatio', ([0.01, 1.0], eyeball_ratio)),
-                    ('eyeballRadius', ([0.01, None], radius)))
+                    ('ratio', ([0.01, 1.0], eyeball_ratio)),
+                    ('radius', ([0.01, None], radius)))
             ),
             (
                 'iris', (
@@ -71,60 +71,78 @@ class EyeModel(object):
 
 
         self.global_groups = ['setup_grp', 'anim_grp']
+
         self.nodes = {}
 
-    def get_node_settings(self):
+    def update_node_settings(self):
+        """Update the connection dict once all the node have been created."""
+        self.node_settings = {
+            'setRange':
+            {
+                'radius':
+                (
+                    (self.attrs['pupil']['depth'], '.valueX'),
+                    ('.oldMinX', -5),
+                    ('.oldMaxX', 5),
+                    ('.minX', 1),
+                    ('.maxX', -1),
+                    (self.attrs['pupil']['radius'], '.valueY'),
+                    ('.oldMinY', 0),
+                    ('.oldMaxY', 10),
+                    ('.minY', 0),
+                    ('.maxY', 1),
+                    (self.attrs['iris']['in_depth'], '.valueZ'),
+                    ('.oldMinZ', -5),
+                    ('.oldMaxZ', 5),
+                    ('.minZ', -1),
+                    ('.maxZ', 1)
+                ),
+                'irisScale':
+                (
+                    (self.attrs['iris']['h_scale'], '.valueX'),
+                    ('.oldMinX', -10),
+                    ('.oldMaxX', 0),
+                    ('.minX', 0),
+                    ('.maxX', 1),
+                    (self.attrs['iris']['v_scale'], '.valueY'),
+                    ('.oldMinY', -10),
+                    ('.oldMaxY', 0),
+                    ('.minY', 0),
+                    ('.maxY', 1)
+                ),
+            },
+            'multDoubleLinear':
+            {
+                'eyeball_ratio':
+                (
+                    (self.attrs['eyeball']['radius'], '.input1'),
+                    (self.attrs['eyeball']['ratio'], '.input2')
+                ),
+                'radius':
+                (
+
+                    (self.attrs['eyeball']['radius'], '.input1'),
+                    (
+                        '.'.join(
+                            [self.nodes['setRange']['radius'], 'outValueZ']),
+                        '.input2'
+                    )
+                ),
+                'eyeball_fade_length':
+                (
+                    ('', ()),
+
+                )
+            },
+            'addDoubleLinear':
+            {
+
+            }
+        }
+
+    def get_node_creation_order(self):
         """Return node settings."""
         return (
-            (
-                'setRange',
-                (
-                    'radius',
-                    (
-                        (
-                            'X',
-                            (
-                                (self.attrs['pupil']['depth'], '.value'),
-                                ('.oldMin', -5),
-                                ('.oldMax', 5),
-                                ('.min', 1),
-                                ('.max', -1)
-                            )
-                        ),
-                        (
-                            'Y',
-                            (
-                                (self.attrs['pupil']['radius'], '.value'),
-                                ('.oldMin', 0),
-                                ('.oldMax', 10),
-                                ('.min', 0),
-                                ('.max', 1)
-                            )
-                        ),
-                        (
-                            'Z',
-                            (
-                                (self.attrs['iris']['in_depth'], '.value'),
-                                ('.oldMin', -5),
-                                ('.oldMax', 5),
-                                ('.min', -1),
-                                ('.max', 1)
-                            )
-                        )
-                    ),
-                    # 'irisScale',
-                    # (
-                    #     (self.attrs['pupil']['depth'], '.valueX'),
-                    #     (self.attrs['pupil']['radius'], '.valueY'),
-                    #     (self.attrs['iris']['in_depth'], '.valueZ'),
-                    # )
-                ),
-                # 'multDoubleLinear',
-                # (
-                #     'eyeball_ratio',
-                #     (
-
-                #     )
-                # ),
-            ),
+            ('setRange', ('radius', 'irisScale')),
+            ('multDoubleLinear', ('eyeball_ratio', 'radius')),
         )

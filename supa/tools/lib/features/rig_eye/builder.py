@@ -3,20 +3,13 @@ import pprint
 import traceback
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools import supa_math
-from supa.tools.lib.py_tools.maya import attributes, constraint, joints, name
-from supa.tools.lib.py_tools.maya import xforms
+
+from supa.tools.lib.py_tools.maya import attributes
 from supa.tools.lib.py_tools.rigging import lib, rig_tools
-from . import model, builder
-reload(supa_math)
+
 reload(attributes)
-reload(constraint)
-reload(joints)
-reload(name)
-reload(xforms)
 reload(lib)
 reload(rig_tools)
-reload(model)
 
 SPACE = ' ' * 4
 
@@ -34,6 +27,17 @@ class EyeBuilder(object):
         """Constructor."""
         super(EyeBuilder, self).__init__()
         self.model = model
+
+    @staticmethod
+    def _check_input_items(center_item, tip_item):
+        for item in (center_item, tip_item):
+            if not item:
+                logging.warning("item '{}' is empty".format(item))
+                return False
+            if not mc.objExists(item):
+                logging.warning("item '{}' does not exist".format(item))
+                return False
+        return True
 
     def _set_name(self, *name_parts):
         name_parts = list(name_parts)
@@ -157,18 +161,57 @@ class EyeBuilder(object):
 
     def create_nodes(self):
         """."""
-        logging.info("{}Creating nodes...".format(SPACE))
-        for node_type, node_settings in self.model.get_node_settings():
+        logging.info("Creating nodes...")
+        creation_order = self.model.get_node_creation_order()
+        # pprint.pprint(creation_order)
+        self.model.nodes = {}
+        node_count = 0
+        for node_type, node_names in creation_order:
+            node_dict = {}
+            self.model.nodes[node_type] = node_dict
+
             logging.info('{}node_type: {}'.format(SPACE, node_type))
-            logging.info('{}node_settings: {}'.format(SPACE, node_settings))
-            node_name = node_settings[0]
-            axes_settings = node_settings[1]
-            logging.info('{}node_name: {}'.format(SPACE * 2, node_name))
-            logging.info(
-                '{}axes_settings: {}'.format(SPACE * 2, axes_settings))
-            node = mc.createNode(
-                node_type, name=self._set_node_name(node_type, node_name))
-            for axis, attribute_settings in axes_settings:
+            logging.debug('{}node_names: {}'.format(SPACE, node_names))
+
+            for node_name in node_names:
+                logging.debug('{}node_name: {}'.format(SPACE * 2, node_name))
+                node = mc.createNode(
+                    node_type, name=self._set_node_name(node_type, node_name))
+                logging.info(
+                    '{}Succesfully created node: {}'.format(SPACE * 3, node))
+                node_dict[node_name] = node
+                node_count += 1
+        logging.info(
+            'All {} nodes have succesfully been created.'.format(node_count))
+
+    def set_nodes(self):
+        """."""
+        logging.info("Setting nodes...")
+        node_settings = self.model.node_settings
+        nodes = self.model.nodes
+
+        logging.info('node_settings:')
+        pprint.pprint(node_settings)
+
+        logging.info('nodes:')
+        pprint.pprint(nodes)
+
+        node_count = 0
+        for node_type, node_data in node_settings.iteritems():
+            logging.info('{}node_type: {}'.format(SPACE, node_type))
+            logging.info('{}node_data: {}'.format(SPACE, node_data))
+            for node_name, attribute_settings in node_data.iteritems():
+                attribute_settings = self.model.node_settings[node_type][node_name]
+                logging.info('{}node_name: {}'.format(SPACE * 2, node_name))
+
+                logging.info('{}attribute_settings:'.format(SPACE * 2))
+                pprint.pprint(attribute_settings)
+
+                logging.info(
+                    '{}nodes[node_type]: {}'.format(SPACE * 2, nodes[node_type]))
+                node = nodes[node_type][node_name]
+                logging.info('{}node: {}'.format(SPACE * 3, node))
+                node_count += 1
                 for _a, _b in attribute_settings:
                     logging.info('_a: {}'.format(_a))
                     logging.info('_b: {}'.format(_b))
@@ -178,13 +221,17 @@ class EyeBuilder(object):
                     logging.info('{}type: {}'.format(SPACE * 4, type(_a)))
                     connect_both = False
                     if type(_a) in (unicode, str):
+                        logging.info('{}_a[0]: {}'.format(SPACE * 5, _a[0]))
+                        len_split = len(_a.split('.'))
+                        logging.info(
+                            '{}len_split: {}'.format(SPACE * 5, len_split))
                         if _a[0] == '.':
                             logging.info(
                                 '{}using self for source'.format(SPACE * 5))
-                            a = '{}{}{}'.format(node, _a, axis)
+                            a = '{}{}'.format(node, _a)
                             logging.info('{}a: {}'.format(SPACE * 4, a))
                             connect_both = True
-                        elif len(_a.split('.')) > 1:
+                        elif len_split > 1:
                             a = _a
                     else:
                         a = _a
@@ -195,7 +242,7 @@ class EyeBuilder(object):
                     if type(_b) in (unicode, str):
                         if _b[0] == '.':
                             logging.info('using self for dest')
-                            b = '{}{}{}'.format(node, _b, axis)
+                            b = '{}{}'.format(node, _b)
                             connect_both = True
                         elif len(_b.split('.')) > 1:
                             b = _b
@@ -210,12 +257,15 @@ class EyeBuilder(object):
                     logging.debug('connect_both: {}'.format(connect_both))
                     self.apply_setting(a, b, connect_both)
 
+        logging.info(
+            'All {} nodes have succesfully been set.'.format(node_count))
+
     def add_attrs(self):
         """Add custom attributes to control eye shape aspect."""
         self.model.attrs = {}
         for part, attribute_settings in self.model.attr_settings:
-            logging.info('part: {}'.format(part))
-            logging.info('attribute_settings: {}'.format(attribute_settings))
+            logging.debug('part: {}'.format(part))
+            logging.debug('attribute_settings: {}'.format(attribute_settings))
             attributes.add_attr(
                 self.model.aim_anim, 'separator', '_'.join([part, 'controls']))
             part_dict = {}
@@ -223,13 +273,13 @@ class EyeBuilder(object):
             if attribute_settings:
                 for attr, args in attribute_settings:
                     (min_value, max_value), dv = args
-                    logging.info('{}attr: {}'.format(SPACE, attr))
-                    logging.info('{}min_value: {}'.format(SPACE, min_value))
-                    logging.info('{}max_value: {}'.format(SPACE, max_value))
-                    logging.info('{}dv: {}'.format(SPACE, dv))
+                    logging.debug('{}attr: {}'.format(SPACE, attr))
+                    logging.debug('{}min_value: {}'.format(SPACE, min_value))
+                    logging.debug('{}max_value: {}'.format(SPACE, max_value))
+                    logging.debug('{}dv: {}'.format(SPACE, dv))
 
                     ln = '_'.join([part, attr])
-                    logging.info('{}ln: {}'.format(SPACE, ln))
+                    logging.debug('{}ln: {}'.format(SPACE, ln))
 
                     args_dict = {}
                     if min_value is not None:
@@ -238,17 +288,18 @@ class EyeBuilder(object):
                         args_dict['max_value'] = max_value
                     if dv is not None:
                         args_dict['dv'] = dv
-                    logging.info(
+                    logging.debug(
                         '{}args_dict: {}'.format(SPACE * 3, args_dict))
                     new_attr = attributes.add_attr(
                         self.model.aim_anim, 'double', ln, **args_dict)
                     part_dict[attr] = new_attr
 
-        logging.info('self.model.attrs:')
+        logging.debug('self.model.attrs:')
         pprint.pprint(self.model.attrs)
 
-        logging.info(
+        logging.debug(
             'self.model.attrs: {}'.format(self.model.attrs['eye']['radius']))
+        logging.info('Attributes have been sucessfully added.')
 
     def connect(self):
         """Connect."""
