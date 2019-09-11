@@ -12,6 +12,8 @@ reload(controller)
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
+SPACE = ' ' * 4
+
 
 class RigEyeUiModel(object):
     """Eye Model."""
@@ -41,30 +43,35 @@ class RigEyeUi(QtWidgets.QWidget):
         settings = (
             (
                 'eye_center_item', self.model.eye_center_item,
-                self._update_eye_center_item),
+                self._update_eye_center_item, 'eye_center'),
             (
                 'eye_tip_item', self.model.eye_tip_item,
-                self._update_eye_tip_item),
+                self._update_eye_tip_item, 'eye_tip'),
             (
                 'offset_anim', self.model.offset_anim,
-                self._update_offset_anim),
+                self._update_offset_anim, None),
             (
                 'lattice', self.model.lattice,
-                self._update_lattice),
+                self._update_lattice, None),
             (
                 'aim_pos_off_null', self.model.aim_pos_off_null,
-                self._update_aim_pos_off_null),
+                self._update_aim_pos_off_null, None),
             (
                 'anim_grp', self.model.anim_grp,
-                self._update_anim_grp),
+                self._update_anim_grp, None),
         )
 
         smart_holders = []
-        for label, model_var, callback in settings:
+        for label, model_var, callback, icon in settings:
+            item_type = 'transform'
+            if icon:
+                label = None
+                item_type = icon
             holder = holders.SmartHolder(
                 label=label,
-                item_type='transform',
-                callback=callback)
+                item_type=item_type,
+                callback=callback,
+                icon=icon)
             logging.info('holder: {}'.format(holder))
             smart_holders.append(holder)
         logging.info('smart_holders: {}'.format(smart_holders))
@@ -78,8 +85,12 @@ class RigEyeUi(QtWidgets.QWidget):
         rig_eye_btn = sw.SmartButton(self._rig_eye)
         patch_eye_btn = sw.SmartButton(self._patch_eye)
 
+        logging.info('{0}\nAdding first holders...'.format('-' * 80))
+        h_layout = QtWidgets.QHBoxLayout()
         for holder in smart_holders[:2]:
-            layout.addWidget(holder)
+            logging.info('{}- {}'.format(SPACE, holder))
+            h_layout.addWidget(holder)
+        layout.addLayout(h_layout)
         layout.addWidget(rig_eye_btn)
 
         for holder in smart_holders[2:]:
