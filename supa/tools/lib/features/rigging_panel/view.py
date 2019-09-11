@@ -8,7 +8,7 @@ from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.qt import combo_boxes
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
-from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
+from supa.tools.lib.py_tools.ui.blocs import snap_items_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
 from supa.tools.lib.py_tools.ui.blocs import joints_ui, xforms_ui
@@ -28,7 +28,6 @@ reload(rig_wheel_ui)
 reload(rig_eye_ui)
 reload(constraint_switch_ui)
 reload(snap_items_ui)
-reload(create_nulls_ui)
 reload(update_shape_ui)
 reload(rig_selected_ui)
 reload(curve_tools_ui)
@@ -175,12 +174,11 @@ class View(dockable_ui.DockableUi):
         # Features ------------------------------------------------------------
         create_tab = QtWidgets.QTabWidget()
         feature_settings = (
-            (create_nulls_ui.CreateNullsUi, 'null'),
-            (create_from_loops_ui.CreateFromLoopsUi, 'create_from_loops'),
+            (rig_selected_ui.RigSelectedUi, 'rig'),
+            (create_from_loops_ui.CreateFromLoopsUi, 'loops'),
             (rivets_ui.RivetsUi, 'rivet'),
             (snap_items_ui.SnapItemsUi, 'magnet'),
             (update_shape_ui.UpdateShapeUi, 'shapes'),
-            (rig_selected_ui.RigSelectedUi, 'rig'),
             (curve_tools_ui.CurveToolsUi, 'curve'),
             (attribute_tools_ui.AttributeToolsUi, 'attributes'),
             (joints_ui.JointsUi, 'joints'),
