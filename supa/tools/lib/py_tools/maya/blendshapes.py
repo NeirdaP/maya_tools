@@ -176,12 +176,21 @@ def add_input_blendshape(
         bs_node_name = '{}{}_bsNode'.format(prefix, item_short_name)
         logging.debug('bs_node_name: {}'.format(bs_node_name))
         if maya.cmds.objExists(bs_node_name):
-            raise NameError('Name {} already exists'.format(bs_node_name))
-        maya.cmds.select(clear=True)
-        bs_node = maya.cmds.blendShape(
-            input_target, item, frontOfChain=frontOfChain,
-            topologyCheck=topologyCheck, name=bs_node_name)[0]
-        targets = maya.cmds.blendShape(bs_node, q=True, target=True)
+            message = 'Name {} already exists'.format(bs_node_name)
+            logging.warning(message)
+            bs_node = bs_node_name
+            targets = maya.cmds.blendShape(bs_node, q=True, target=True)
+            maya.cmds.blendShape(
+                bs_node,
+                e=True,
+                t=(item, 1, input_target, 1.0))
+        else:
+            # raise NameError(message)
+            maya.cmds.select(clear=True)
+            bs_node = maya.cmds.blendShape(
+                input_target, item, frontOfChain=frontOfChain,
+                topologyCheck=topologyCheck, name=bs_node_name)[0]
+            targets = maya.cmds.blendShape(bs_node, q=True, target=True)
         for target in targets:
             target = target.split(':')[-1]
             logging.debug('{}bs_node: {}'.format(SPACE, bs_node))

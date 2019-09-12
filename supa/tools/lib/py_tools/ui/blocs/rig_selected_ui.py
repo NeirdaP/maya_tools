@@ -1,18 +1,18 @@
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import lib, rig_tools
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 
-reload(ressources_manager)
 reload(selection)
 reload(display)
 reload(lib)
 reload(rig_tools)
 reload(sw)
 reload(create_nulls_ui)
+reload(snap_items_ui)
+
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -30,9 +30,11 @@ class RigSelectedUi(QtWidgets.QWidget):
 
     def __init__(
             self, model=None, controller=None, parent=None):
-
+        """Constructor."""
         super(RigSelectedUi, self).__init__(parent=parent)
         self.model = model
+
+        self.model.extend_model(snap_items_ui.SnapItemsUiModel())
         self.controller = controller
 
         layout = QtWidgets.QVBoxLayout()
@@ -40,8 +42,9 @@ class RigSelectedUi(QtWidgets.QWidget):
         self.rig_selected_transforms_button = sw.SmartButton(
             self._rig_selected_transforms, sw.SmartIcon('rig'))
 
-        layout.addWidget(create_nulls_ui.CreateNullsUi())
         layout.addWidget(self.rig_selected_transforms_button)
+        layout.addWidget(create_nulls_ui.CreateNullsUi())
+        layout.addWidget(snap_items_ui.SnapItemsUi(model=self.model))
         layout.addStretch()
 
         self.setLayout(layout)

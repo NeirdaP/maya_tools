@@ -27,9 +27,8 @@ class RigWheelModel(object):
 
 
 class RigWheelUi(QtWidgets.QWidget):
-    '''
-        Rig Wheel
-    '''
+    """Rig Wheel."""
+
     def __init__(self, model, parent=None):
         super(RigWheelUi, self).__init__(parent)
 

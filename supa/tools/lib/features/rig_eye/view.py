@@ -30,7 +30,7 @@ class RigEyeUiModel(object):
 
 
 class RigEyeUi(QtWidgets.QWidget):
-    """Visibility Switch."""
+    """Rig Eye."""
 
     def __init__(self, model, parent=None):
         """Constructor."""
@@ -82,8 +82,10 @@ class RigEyeUi(QtWidgets.QWidget):
         self.aim_pos_off_null_holder = smart_holders[4]
         self.anim_grp_holder = smart_holders[5]
 
-        rig_eye_btn = sw.SmartButton(self._rig_eye)
-        patch_eye_btn = sw.SmartButton(self._patch_eye)
+        rig_eye_btn = sw.SmartButton(
+            self._rig_eye, icon=sw.SmartIcon('eye'))
+        patch_eye_btn = sw.SmartButton(
+            self._patch_eye, icon=sw.SmartIcon('patch'))
 
         logging.info('{0}\nAdding first holders...'.format('-' * 80))
         h_layout = QtWidgets.QHBoxLayout()

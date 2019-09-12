@@ -138,7 +138,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         # Create Placed Items button ------------------------------------------
         callback = self._create_from_loops
         self.generate_items_from_loops_button = sw.SmartButton(
-            callback, smart_icon=True)
+            callback, icon=sw.SmartIcon('loops'))
         # ---------------------------------------------------------------------
 
         layout.addLayout(grid_layout)

@@ -2,13 +2,14 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import rig_ffd, rig_tools
-from supa.tools.lib.py_tools.qt import combo_boxes
+from supa.tools.lib.py_tools.qt import combo_boxes, smart_widgets as sw
 
 reload(selection)
 reload(display)
 reload(rig_ffd)
 reload(rig_tools)
 reload(combo_boxes)
+reload(sw)
 
 SPACE = ' ' * 4
 
@@ -22,6 +23,8 @@ class GenerateItemsFromFfdUiModel(object):
 
 
 class GenerateItemsFromFfdUi(QtWidgets.QWidget):
+    """Rig Ffd."""
+
     def __init__(self, model=None, parent=None):
 
         super(GenerateItemsFromFfdUi, self).__init__(parent=parent)
@@ -65,9 +68,11 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
             options_layout.addLayout(cb_layout)
 
         # Run Button ##########################################################
-        button = QtWidgets.QPushButton('Generate Items From Ffd !')
-        button.setMinimumWidth(200)
-        button.clicked.connect(self.button_pushed)
+        # button = QtWidgets.QPushButton('Generate Items From Ffd !')
+        button = sw.SmartButton(
+            self._generate_items_from_ffd, icon=sw.SmartIcon('ffd'))
+        # button.setMinimumWidth(200)
+        # button.clicked.connect(self.button_pushed)
         # button.setStyleSheet("QPushButton {background-color: green;}")
         # ######################################################################
 
@@ -103,7 +108,8 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
         else:
             return ''
 
-    def button_pushed(self):
+    def _generate_items_from_ffd(self):
+        """Generate Items From Ffd."""
         logger = logging.getLogger('button_pushed')
         logger.setLevel(logging.DEBUG)
 

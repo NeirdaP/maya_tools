@@ -34,9 +34,8 @@ class ConstraintSwitchModel(object):
 
 
 class ConstraintSwitchUi(QtWidgets.QGroupBox):
-    '''
-        Constraint Switch
-    '''
+    """Add Constraint Switch."""
+
     @staticmethod
     def get_nice_name_parts(text):
         return [n.capitalize() for n in text.split('_')]
@@ -74,9 +73,6 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         super(ConstraintSwitchUi, self).__init__(title, parent)
 
         self.model = model
-
-        logger = logging.getLogger('__init__')
-        logger.setLevel(logging.INFO)
 
         # Qt ##################################################################
         layout = QtWidgets.QVBoxLayout()
@@ -142,7 +138,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         world_leader_layout = QtWidgets.QHBoxLayout()
         world_leader_label = QtWidgets.QLabel('Add World Leader')
         self.world_leader_check_box = QtWidgets.QCheckBox()
-        logger.debug(
+        logging.debug(
             'self.model.world_leader_state: {}'.format(
                 self.model.world_leader_state))
         self.world_leader_check_box.setChecked(self.model.world_leader_state)
@@ -184,7 +180,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         # Add Constraint Switch Button
         callback = self._add_constraint_switch
         add_constraint_switch_button = sw.ExpandingButton(
-            callback, sw.SmartIcon('switch'))
+            callback, sw.SmartIcon('constraint_switch'))
         nice_name = ' '.join(self.get_nice_name_parts(callback.__name__))
 
         horizontal_layout = QtWidgets.QHBoxLayout()
@@ -217,9 +213,6 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         self._update_default_leader_combo_box()
 
     def _initialize(self):
-        logger = logging.getLogger('_initialize')
-        logger.setLevel(logging.DEBUG)
-
         self._update_constrained_objects_line()
         self._update_control_object_line()
         self._update_world_leader()
@@ -275,45 +268,33 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         self._update_leader_objects_line()
 
     def _update_world_leader(self, state=None):
-        logger = logging.getLogger('_update_world_leader')
-        logger.setLevel(logging.INFO)
-
         world_leader = 'World'
         if state is None:
             state = self.world_leader_check_box.isChecked()
         if state and world_leader not in self.model.leader_objects:
-            logger.debug('Adding World leader...')
+            logging.debug('Adding World leader...')
             self.model.leader_objects.insert(0, world_leader)
         elif not state and world_leader in self.model.leader_objects:
-            logger.debug('Removing World leader...')
+            logging.debug('Removing World leader...')
             self.model.leader_objects.remove(world_leader)
         self.model.world_leader_state = state
-        logger.debug(
+        logging.debug(
             'self.model.world_leader_state: {}'.format(
                 self.model.world_leader_state))
         self._update_leader_objects_line()
 
     def _update_default_leader(self, index):
-        logger = logging.getLogger('_update_default_leader')
-        logger.setLevel(logging.INFO)
-
         self.model.default_leader = index
         LOGGER.debug('self.model.default_leader is now: {}'.format(index))
 
     def _update_maintain_offset(self, state):
-        logger = logging.getLogger('_update_maintain_offset')
-        logger.setLevel(logging.DEBUG)
-
         self.model.maintain_offset = state
-        logger.debug(
+        logging.debug(
             'self.model.maintain_offset: {}'.format(
                 self.model.maintain_offset))
 
     def _add_constraint_switch(self):
-        logger = logging.getLogger('_add_constraint_switch')
-        logger.setLevel(logging.INFO)
-
-        logger.debug('Adding constraint switch of type(s):')
+        logging.debug('Adding constraint switch of type(s):')
 
         # Constraint Type(s)
         constraint_types = []
@@ -325,33 +306,33 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         )
         for label, variable in variables:
             if variable:
-                logger.debug('{}- {}'.format(SPACE, label))
+                logging.debug('{}- {}'.format(SPACE, label))
                 constraint_types.append(label)
 
         # Constrained Objects
-        logger.debug(
+        logging.debug(
             'self.model.constrained_objects:')
         for constrained_object in self.model.constrained_objects:
-            logger.debug('{}- {}'.format(SPACE, constrained_object))
+            logging.debug('{}- {}'.format(SPACE, constrained_object))
 
         # Control Object
-        logger.debug('self.model.control_object:')
-        logger.debug('{}- {}'.format(SPACE, self.model.control_object))
+        logging.debug('self.model.control_object:')
+        logging.debug('{}- {}'.format(SPACE, self.model.control_object))
 
         # Leader Objects
-        logger.debug(
+        logging.debug(
             'self.model.leader_objects:')
         for leader_object in self.model.leader_objects:
-            logger.debug('{}- {}'.format(SPACE, leader_object))
+            logging.debug('{}- {}'.format(SPACE, leader_object))
 
         # Default Leader Index
-        logger.debug('self.model.default_leader:')
-        logger.debug('{}- {}'.format(SPACE, self.model.default_leader))
+        logging.debug('self.model.default_leader:')
+        logging.debug('{}- {}'.format(SPACE, self.model.default_leader))
 
-        logger.debug(
+        logging.debug(
             'self.model.leader_objects (before):')
         for leader_object in self.model.leader_objects:
-            logger.debug('{}- {}'.format(SPACE, leader_object))
+            logging.debug('{}- {}'.format(SPACE, leader_object))
         constraint_switch.constraint_switch(
             constraint_types=constraint_types,
             leader_items=self.model.leader_objects,
@@ -359,7 +340,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             control_object=self.model.control_object,
             default_leader_index=self.model.default_leader,
             maintain_offset=self.model.maintain_offset)
-        logger.debug(
+        logging.debug(
             'self.model.leader_objects (after):')
         for leader_object in self.model.leader_objects:
-            logger.info('{}- {}'.format(SPACE, leader_object))
+            logging.info('{}- {}'.format(SPACE, leader_object))

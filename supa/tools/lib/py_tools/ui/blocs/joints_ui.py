@@ -1,11 +1,13 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from supa.tools.lib.py_tools.maya import joints, selection, axes, attributes
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 reload(joints)
 reload(selection)
 reload(axes)
 reload(attributes)
+reload(sw)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -24,56 +26,57 @@ class JointsUi(QtWidgets.QWidget):
         # Qt ------------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
 
-        # Draw Style ----------------------------------------------------------
-        draw_style_layout = QtWidgets.QHBoxLayout()
+        grid_layout = QtWidgets.QGridLayout()
 
+        # Draw Style ----------------------------------------------------------
         draw_style_label = QtWidgets.QLabel('Set Draw Style')
         draw_style_label.setToolTip("Set selected bones' draw style")
+        draw_style_label.setAlignment(QtCore.Qt.AlignCenter)
 
         draw_style_combo_box = QtWidgets.QComboBox()
         draw_style_combo_box.addItems(('Bone', 'Multi-child as Box', 'None'))
         draw_style_combo_box.activated.connect(self.set_draw_style)
 
-        draw_style_layout.addWidget(draw_style_label)
-        draw_style_layout.addWidget(draw_style_combo_box)
-        draw_style_layout.addStretch()
+        grid_layout.addWidget(draw_style_label, 0, 0)
+        grid_layout.addWidget(draw_style_combo_box, 1, 0)
         # ---------------------------------------------------------------------
 
         # Dispaly Functions ---------------------------------------------------
         labels = ('Joint Orient', 'Local Rotation Axes')
-        callbacks = (
-            self.show_jo,
-            self.hide_jo,
-            self.show_laxis,
-            self.hide_laxis,
+        settings = (
+            (self.show_jo, 'joint_orient_on'),
+            (self.hide_jo, 'joint_orient_off'),
+            (self.show_laxis, 'local_axes_on'),
+            (self.hide_laxis, 'local_axes_off'),
         )
 
-        display_items_layout = QtWidgets.QGridLayout()
 
         btn_layout = None
         label_idx = 0
-        for i, callback in enumerate(callbacks):
+        for i, (callback, icon) in enumerate(settings):
             if not i % 2:
                 label = QtWidgets.QLabel(labels[label_idx])
                 label_idx += 1
                 label.setAlignment(QtCore.Qt.AlignCenter)
                 btn_layout = QtWidgets.QHBoxLayout()
                 btn_layout.setSpacing(0)
-                display_items_layout.addWidget(label, 0, i)
-                display_items_layout.addLayout(btn_layout, 1, i)
+                grid_layout.addWidget(label, 0, i + 1)
+                grid_layout.addLayout(btn_layout, 1, i + 1)
                 btn_label = 'Show'
                 btn_color = 'lightgreen'
             else:
                 btn_label = 'Hide'
                 btn_color = 'salmon'
             button = QtWidgets.QPushButton(btn_label)
-            button.setStyleSheet('QPushButton {color: %s;}' % (btn_color))
-            button.clicked.connect(callback)
+            if icon:
+                button = sw.SmartButton(
+                    callback, icon=sw.SmartIcon(icon), label=False)
+            else:
+                button = sw.SmartButton(callback)
             btn_layout.addWidget(button)
         # ---------------------------------------------------------------------
 
-        layout.addLayout(draw_style_layout)
-        layout.addLayout(display_items_layout)
+        layout.addLayout(grid_layout)
         layout.addStretch()
 
         self.setLayout(layout)

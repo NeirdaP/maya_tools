@@ -13,7 +13,10 @@ LOGGER.setLevel(logging.INFO)
 
 
 class VisibilitySwitchModel(object):
+    """VisibilitySwitch Model."""
+
     def __init__(self):
+        """Constructor."""
         super(VisibilitySwitchModel, self).__init__()
         self.input_items = ''
         self.switch_holder = ''
@@ -22,10 +25,10 @@ class VisibilitySwitchModel(object):
 
 
 class VisibilitySwitchUi(QtWidgets.QWidget):
-    '''
-        Visibility Switch
-    '''
+    """Add Visibility Switch."""
+
     def __init__(self, model, parent=None):
+        """Constructor."""
         super(VisibilitySwitchUi, self).__init__(parent)
 
         self.model = model
@@ -70,7 +73,9 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
             grid_layout.addWidget(label, i, 0)
             grid_layout.addWidget(line, i, 1)
 
-        button = sw.SmartButton(self._create_visibility_switch)
+        button = sw.SmartButton(
+            self._create_visibility_switch,
+            icon=sw.SmartIcon('visibility_switch'))
 
         layout.addWidget(self.input_items_holder)
         layout.addWidget(self.switch_holder_holder)
@@ -93,7 +98,7 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
 
 
     def _update_switch_labels(self, text):
-        '''Enter as many labels as input items selected. Separate with: ,'''
+        """Enter as many labels as input items selected. Separate with ':' ."""
         self.model.switch_labels = text
 
         logging.info(
@@ -107,11 +112,12 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         self.model.switch_holder = self.switch_holder_holder.get()
 
     def _create_visibility_switch(self):
-        '''
-            Create a new custom attribute to control every given input's
-            vibility
-        '''
+        """
+        Create Visibility Switch.
 
+        Create a new custom attribute to control every given input's
+        vibility.
+        """
         logging.info(
             'self.model.input_items: {}'.format(self.model.input_items))
         logging.info(

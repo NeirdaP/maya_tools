@@ -31,6 +31,7 @@ class SnapItemsUi(QtWidgets.QWidget):
 
         # Qt ------------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
 
         h_layout = QtWidgets.QHBoxLayout()
 

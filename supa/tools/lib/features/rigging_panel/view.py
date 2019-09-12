@@ -8,7 +8,6 @@ from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.qt import combo_boxes
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
-from supa.tools.lib.py_tools.ui.blocs import snap_items_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
 from supa.tools.lib.py_tools.ui.blocs import joints_ui, xforms_ui
@@ -27,7 +26,6 @@ reload(rivets_ui)
 reload(rig_wheel_ui)
 reload(rig_eye_ui)
 reload(constraint_switch_ui)
-reload(snap_items_ui)
 reload(update_shape_ui)
 reload(rig_selected_ui)
 reload(curve_tools_ui)
@@ -73,7 +71,6 @@ class View(dockable_ui.DockableUi):
             rivets_ui.RivetsUiModel(),
             rig_wheel_ui.RigWheelModel(),
             constraint_switch_ui.ConstraintSwitchModel(),
-            snap_items_ui.SnapItemsUiModel(),
             skinning_widget.SkinningWidgetModel(),
             update_shape_ui.UpdateShapeUiModel(),
             rig_selected_ui.RigSelectedUiModel(),
@@ -177,12 +174,11 @@ class View(dockable_ui.DockableUi):
             (rig_selected_ui.RigSelectedUi, 'rig'),
             (create_from_loops_ui.CreateFromLoopsUi, 'loops'),
             (rivets_ui.RivetsUi, 'rivet'),
-            (snap_items_ui.SnapItemsUi, 'magnet'),
             (update_shape_ui.UpdateShapeUi, 'shapes'),
             (curve_tools_ui.CurveToolsUi, 'curve'),
             (attribute_tools_ui.AttributeToolsUi, 'attributes'),
             (joints_ui.JointsUi, 'joints'),
-            (xforms_ui.XformsUi, 'xform'),
+            (xforms_ui.XformsUi, 'local_axes_on'),
             (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'ffd'),
             (rig_eye_ui.RigEyeUi, 'eye'),
             (rig_wheel_ui.RigWheelUi, 'wheel'),

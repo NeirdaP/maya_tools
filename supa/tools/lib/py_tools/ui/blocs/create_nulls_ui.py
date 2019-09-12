@@ -12,25 +12,31 @@ reload(ressources_manager)
 SPACE = ' ' * 4
 
 
-class CreateNullsUi(QtWidgets.QGroupBox):
-    '''Create Nulls'''
-    def __init__(self, model=None, parent=None):
+class CreateNullsUi(QtWidgets.QWidget):
+    """Create Nulls."""
 
-        super(CreateNullsUi, self).__init__(
-            title='Nulls Creation', parent=parent)
+    def __init__(self, model=None, parent=None):
+        """Constructor."""
+        super(CreateNullsUi, self).__init__(parent=parent)
 
         # Qt ------------------------------------------------------------------
-        layout = QtWidgets.QVBoxLayout()
+        main_layout = QtWidgets.QVBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
+
+        h_layout = QtWidgets.QHBoxLayout()
+        h_layout.setContentsMargins(0, 0, 0, 0)
+        # main_layout.setSpacing(0)
 
         settings = (
             (self.create_nulls, 'transform'),
             (self.create_cancel_nulls, 'cancel_transform'))
         for callback, icon_name in settings:
             button = sw.SmartButton(callback, sw.SmartIcon(icon_name))
-            layout.addWidget(button)
-        layout.addStretch()
+            h_layout.addWidget(button)
 
-        self.setLayout(layout)
+        main_layout.addLayout(h_layout)
+
+        self.setLayout(main_layout)
 
     @staticmethod
     def create_nulls():

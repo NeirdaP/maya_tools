@@ -224,9 +224,9 @@
      borderopacity="1.0"
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
-     inkscape:zoom="2.8"
-     inkscape:cx="54.705741"
-     inkscape:cy="-5.2122826"
+     inkscape:zoom="3.959798"
+     inkscape:cx="23.040029"
+     inkscape:cy="36.218491"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      showgrid="false"
@@ -247,7 +247,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -289,11 +289,12 @@
        inkscape:label="top_loop1"
        sodipodi:nodetypes="cccscccccssscc" />
     <path
-       style="opacity:1;fill:#ffff00;fill-opacity:1;stroke:#ffffff;stroke-width:1.58749998;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
-       inkscape:transform-center-x="1.1618734"
-       d="m 6.8320968,280.06666 7e-7,-7.38844 13.1154815,3.69422 13.115482,3.69422 -13.115482,3.69422 -13.115483,3.69423 z"
+       style="opacity:1;fill:#ffff00;fill-opacity:1;stroke:none;stroke-width:1.58749998;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       inkscape:transform-center-x="1.1959094"
+       d="m 6.8320967,280.06666 7e-7,-6.58663 13.4996816,3.29331 13.499681,3.29332 -13.499681,3.29331 -13.4996831,3.29333 z"
        id="path5841"
-       inkscape:connector-curvature="0" />
+       inkscape:connector-curvature="0"
+       inkscape:transform-center-y="1.4150041e-06" />
     <path
        inkscape:label="top_loop2"
        inkscape:connector-curvature="0"
