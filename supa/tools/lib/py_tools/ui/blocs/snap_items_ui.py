@@ -43,6 +43,8 @@ class SnapItemsUi(QtWidgets.QWidget):
             self._load_snap_targets, icon=sw.SmartIcon('target'), label=False)
 
         self.target_line = QtWidgets.QLineEdit()
+        self.target_line.setSizePolicy(
+            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.target_line.setEnabled(False)
 
         self.snap_items_button = sw.SmartButton(

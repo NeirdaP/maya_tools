@@ -37,6 +37,8 @@ def get_main_axis_old(item, tolerance=0.001):
 
 
 def set_draw_style(items, state_index):
+    """Set items' draw style"""
+
     logger = logging.getLogger('set_draw_style')
     logger.setLevel(logging.INFO)
 

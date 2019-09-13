@@ -10,7 +10,7 @@ from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
-from supa.tools.lib.py_tools.ui.blocs import joints_ui, xforms_ui
+from supa.tools.lib.py_tools.ui.blocs import display_ui, xforms_ui
 from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
 from supa.tools.lib.features.rig_eye import view as rig_eye_ui
@@ -29,7 +29,7 @@ reload(update_shape_ui)
 reload(rig_selected_ui)
 reload(curve_tools_ui)
 reload(attribute_tools_ui)
-reload(joints_ui)
+reload(display_ui)
 reload(xforms_ui)
 reload(visibility_switch_ui)
 reload(generate_from_ffd_ui)
@@ -174,7 +174,6 @@ class View(dockable_ui.DockableUi):
             (update_shape_ui.UpdateShapeUi, 'shapes'),
             (curve_tools_ui.CurveToolsUi, 'curve'),
             (attribute_tools_ui.AttributeToolsUi, 'attributes'),
-            (joints_ui.JointsUi, 'joints'),
             (xforms_ui.XformsUi, 'local_axes_on'),
             (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'ffd'),
             (rig_eye_ui.RigEyeUi, 'eye'),

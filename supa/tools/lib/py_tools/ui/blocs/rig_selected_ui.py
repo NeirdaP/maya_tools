@@ -4,7 +4,7 @@ from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import lib, rig_tools
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
-from supa.tools.lib.py_tools.ui.blocs import rivets_ui
+from supa.tools.lib.py_tools.ui.blocs import rivets_ui, display_ui
 
 reload(selection)
 reload(display)
@@ -14,6 +14,7 @@ reload(sw)
 reload(create_nulls_ui)
 reload(snap_items_ui)
 reload(rivets_ui)
+reload(display_ui)
 
 
 LOGGER = logging.getLogger(':')
@@ -21,7 +22,10 @@ LOGGER.setLevel(logging.INFO)
 
 
 class RigSelectedUiModel(object):
+    """Rig Selected Ui Model."""
+
     def __init__(self):
+        """Constructor."""
         super(RigSelectedUiModel, self).__init__()
         # self.rig_mode = lib.RIG_MODES[0]
         self.auto_color =  True
@@ -49,9 +53,9 @@ class RigSelectedUi(QtWidgets.QWidget):
         settings = (
             ('Nulls', create_nulls_ui.CreateNullsUi()),
             ('Snap', snap_items_ui.SnapItemsUi(model=self.model)),
+            ('Display', display_ui.DisplayUi(model=self.model)),
             ('Rivet', rivets_ui.RivetsUi(
                 controller=self.controller, model=self.model)),
-
         )
         grid_layout = QtWidgets.QGridLayout()
         for i, (group_name, widget) in enumerate(settings):

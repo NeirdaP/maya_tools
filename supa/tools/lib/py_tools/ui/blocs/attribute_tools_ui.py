@@ -2,19 +2,23 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.maya import attributes
-from supa.tools.lib.py_tools.rigging import deformers
+from supa.tools.lib.py_tools.rigging import deformers, attribute_tools
 
 reload(sw)
 reload(holders)
 reload(attributes)
 reload(deformers)
+reload(attribute_tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
 
 class AttributeToolsUiModel(object):
+    """Attribute Toold Ui Model."""
+
     def __init__(self):
+        """Constructor."""
         self.source_attr = ''
         self.dest_attr = ''
         self.deformer = ''
@@ -22,9 +26,10 @@ class AttributeToolsUiModel(object):
 
 
 class AttributeToolsUi(QtWidgets.QWidget):
-    '''Attribute Tools'''
-    def __init__(self, model=None, parent=None):
+    """Attribute Tools Ui."""
 
+    def __init__(self, model=None, parent=None):
+        """Constructor."""
         super(AttributeToolsUi, self).__init__(parent=parent)
 
         self.model = model
@@ -73,8 +78,8 @@ class AttributeToolsUi(QtWidgets.QWidget):
             button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
             attr_layout.addWidget(button, i + 1, 0)
 
-        button = sw.SmartButton(self.blend_attributes, icon=sw.SmartIcon(
-            'blend'))
+        button = sw.SmartButton(self._blend_attributes, icon=sw.SmartIcon(
+            'blend_attributes'))
         layout.addWidget(button)
 
         layout.addStretch()
@@ -89,8 +94,16 @@ class AttributeToolsUi(QtWidgets.QWidget):
         self.deformer_holder.set(self.model.deformer)
         self.dest_item_holder.set(self.model.dest_item)
 
-    def blend_attributes(self):
+    def _blend_attributes(self):
+        """
+        Blend Attributes.
+
+        Drive destination attribute so that its value is 1 - source's value.
+        """
         LOGGER.error('Not implemented yet.')
+        attribute_tools.blend_attributes(
+            self.model.source_attr,
+            self.model.dest_item)
 
     def report_deformer_attributes(self):
         deformers.report_attributes(

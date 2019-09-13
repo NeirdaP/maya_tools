@@ -42,6 +42,7 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
         self.resize(400, 10)
 
         layout = QtWidgets.QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
 
         grid_layout = QtWidgets.QGridLayout()
 
@@ -108,10 +109,12 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
             self.model.up_object))
 
     def _create_ik_chain_from_curve(self):
-        '''
+        """
+            Create Ik Chain From Curve.
+
             Creates a complete ik spline rig from a single curve,
-            using any given amount of joints
-        '''
+            using any given amount of joints.
+        """
         if self.model.joints_amount < 1:
             LOGGER.error("Please provide a positive amount.")
             return False

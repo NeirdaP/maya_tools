@@ -4,7 +4,7 @@ from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_curve_ui as gen_from_curve_ui
-from supa.tools.lib.py_tools.ui.blocs import rig_selected_ui, joints_ui
+from supa.tools.lib.py_tools.ui.blocs import rig_selected_ui, display_ui
 from supa.tools.lib.py_tools.ui.blocs import create_nulls_ui, rivets_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui
 from supa.tools.lib.py_tools.ui.blocs import controller_type_ui
@@ -16,7 +16,7 @@ reload(create_from_loops_ui)
 reload(gen_from_curve_ui)
 reload(generate_from_ffd_ui)
 reload(rig_selected_ui)
-reload(joints_ui)
+reload(display_ui)
 reload(create_nulls_ui)
 reload(update_shape_ui)
 reload(rivets_ui)
@@ -154,11 +154,11 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
         # ----------------------------------------------------------------------
 
         # Joints Ui Widget ----------------------------------------------------
-        self.model.joints_ui = joints_ui.JointsUi(model=self.model)
+        self.model.display_ui = display_ui.JointsUi(model=self.model)
         # ----------------------------------------------------------------------
 
         generate_items_layout.addWidget(self.model.rivets_ui)
-        generate_items_layout.addWidget(self.model.joints_ui)
+        generate_items_layout.addWidget(self.model.display_ui)
         generate_items_layout.addStretch()
 
         generate_items_group_box.setLayout(generate_items_layout)
@@ -266,15 +266,15 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
         self._update_suffix_from_type()
         if self.model.item_type == 'rivet':
             self.model.rivets_ui.setVisible(True)
-            self.model.joints_ui.setVisible(False)
+            self.model.display_ui.setVisible(False)
             self.simple_items_widget.setVisible(False)
         else:
             self.model.rivets_ui.setVisible(False)
             self.simple_items_widget.setVisible(True)
             if self.model.item_type == 'joint':
-                self.model.joints_ui.setVisible(True)
+                self.model.display_ui.setVisible(True)
             else:
-                self.model.joints_ui.setVisible(False)
+                self.model.display_ui.setVisible(False)
         self.dispatch('Item Type Changed', '')
 
     def get_subscribers(self, event):

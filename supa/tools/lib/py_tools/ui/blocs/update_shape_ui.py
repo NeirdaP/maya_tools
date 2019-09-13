@@ -24,16 +24,21 @@ reload(utils)
 
 
 class UpdateShapeUiModel():
+    """."""
+
     def __init__(self):
+        """Constructor."""
         # super(UpdateShapeUiModel, self).__init__()
         self.replace_shape = 2
 
 
 class UpdateShapeUi(QtWidgets.QWidget):
-    '''Update (add/replace) selected item's shape'''
+    """Update (add/replace) selected item's shape."""
+
     def __init__(
             self, model=None, controller=None,
             parent=None):
+        """Constructor."""
         super(UpdateShapeUi, self).__init__(parent=parent)
         self.model = model
         self.controller = controller
@@ -43,6 +48,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         update_shape_group_box = QtWidgets.QGroupBox('Update Shape')
 
         update_shape_layout = QtWidgets.QVBoxLayout()
+        # update_shape_layout.setContentsMargins(0, 0, 0, 0)
 
         # Replace check Box ---------------------------------------------------
         replace_shape_label = QtWidgets.QLabel('Replace Shape')
@@ -82,6 +88,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         for widgets in settings:
             group_box = QtWidgets.QWidget()
             group_layout = QtWidgets.QVBoxLayout()
+            group_layout.setContentsMargins(0, 0, 0, 0)
             for widget in widgets:
                 group_layout.addWidget(widget)
             group_box.setLayout(group_layout)
@@ -147,7 +154,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             "self.model.replace_shape: {}".format(self.model.replace_shape))
 
     def _from_shape_preset(self):
-        '''Use selected shape preset to update selected transforms' shape'''
+        """Use selected shape preset to update selected transforms' shape."""
         selected_items = selection.get_selected_items()
 
         ref_shape_item = create.create_preset_curve(
@@ -182,9 +189,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             'self.model.shape_scale: {}'.format(self.model.shape_scale))
 
     def _from_last_selected_item(self):
-        '''
-        Update Selected items' shapes from the last item's shape
-        '''
+        """Update Selected items' shapes from the last item's shape."""
 
         logging.debug('Updating shapes...')
         selected_items = selection.get_selected_items()
@@ -216,7 +221,6 @@ class UpdateShapeUi(QtWidgets.QWidget):
             delete_original_shapes=self.model.replace_shape)
 
     def _update_update_shape_from_lib_button_label(self, message=None):
-
         if message:
             logging.info(message)
         icon_path = ressources_manager.get_icon_path(self.model.selected_shape)
@@ -243,13 +247,14 @@ class UpdateShapeUi(QtWidgets.QWidget):
         return True
 
     def select_cvs(self):
+        """."""
         selected_items = selection.get_selected_items()
         atomic_components = shapes.get_atomic_components(selected_items)
         selection.select_items(atomic_components)
 
     # Public methods ##########################################################
     def set_a_shape_manager_ui(self):
-
+        """."""
         if self.model.item_type_ui:
             logging.debug(
                 'self.model.item_type_ui: {}'.format(self.model.item_type_ui))
