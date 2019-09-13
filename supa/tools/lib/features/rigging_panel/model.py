@@ -1,3 +1,4 @@
+"""Rigging Panel Model."""
 from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.py_tools.rigging import lib
 reload(extendable_model)

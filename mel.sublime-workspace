@@ -559,6 +559,13 @@
 						],
 						"settings":
 						{
+							"SL.16.region_keys":
+							[
+								"SL.pydocstyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
+								"SL.pydocstyle.Highlights.|2b15bf8c4a787e06319d8f8cd86390b5013a203f65f7794fa9881279f2e56d15|region.yellowish markup.warning.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pydocstyle.Highlights.|1842e6ad2d2d3520a8a4a7878f7fa7a221d258295f883cd115821f635d2a9506|region.yellowish markup.warning.sublime_linter|32"
+							],
 							"SL.17.region_keys":
 							[
 								"sublime_linter.protected_regions",

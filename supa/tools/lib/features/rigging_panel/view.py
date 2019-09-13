@@ -6,7 +6,7 @@ from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.qt import combo_boxes
-from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rivets_ui
+from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
@@ -22,7 +22,6 @@ reload(ressources_manager)
 reload(utils)
 reload(combo_boxes)
 reload(create_from_loops_ui)
-reload(rivets_ui)
 reload(rig_wheel_ui)
 reload(rig_eye_ui)
 reload(constraint_switch_ui)
@@ -68,7 +67,6 @@ class View(dockable_ui.DockableUi):
 
         extra_models = (
             create_from_loops_ui.GenerateFromLoopsModel(),
-            rivets_ui.RivetsUiModel(),
             rig_wheel_ui.RigWheelModel(),
             constraint_switch_ui.ConstraintSwitchModel(),
             skinning_widget.SkinningWidgetModel(),
@@ -173,7 +171,6 @@ class View(dockable_ui.DockableUi):
         feature_settings = (
             (rig_selected_ui.RigSelectedUi, 'rig'),
             (create_from_loops_ui.CreateFromLoopsUi, 'loops'),
-            (rivets_ui.RivetsUi, 'rivet'),
             (update_shape_ui.UpdateShapeUi, 'shapes'),
             (curve_tools_ui.CurveToolsUi, 'curve'),
             (attribute_tools_ui.AttributeToolsUi, 'attributes'),

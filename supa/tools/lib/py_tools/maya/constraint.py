@@ -12,10 +12,11 @@ def mass_constraint(
         scaleConstraint=False,
         maintainOffset=True):
     """
+    Mass Constraint.
+
     Add constraints on every selected object, one by one, using last selected
     item as the master.
     """
-
     selected_items = maya.cmds.ls(sl=True)
 
     if selected_items:

@@ -4,6 +4,7 @@ from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import lib, rig_tools
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
+from supa.tools.lib.py_tools.ui.blocs import rivets_ui
 
 reload(selection)
 reload(display)
@@ -12,6 +13,7 @@ reload(rig_tools)
 reload(sw)
 reload(create_nulls_ui)
 reload(snap_items_ui)
+reload(rivets_ui)
 
 
 LOGGER = logging.getLogger(':')
@@ -35,16 +37,29 @@ class RigSelectedUi(QtWidgets.QWidget):
         self.model = model
 
         self.model.extend_model(snap_items_ui.SnapItemsUiModel())
+        self.model.extend_model(rivets_ui.RivetsUiModel())
         self.controller = controller
 
         layout = QtWidgets.QVBoxLayout()
 
         self.rig_selected_transforms_button = sw.SmartButton(
             self._rig_selected_transforms, sw.SmartIcon('rig'))
-
         layout.addWidget(self.rig_selected_transforms_button)
-        layout.addWidget(create_nulls_ui.CreateNullsUi())
-        layout.addWidget(snap_items_ui.SnapItemsUi(model=self.model))
+
+        settings = (
+            ('Nulls', create_nulls_ui.CreateNullsUi()),
+            ('Snap', snap_items_ui.SnapItemsUi(model=self.model)),
+            ('Rivet', rivets_ui.RivetsUi(
+                controller=self.controller, model=self.model)),
+
+        )
+        grid_layout = QtWidgets.QGridLayout()
+        for i, (group_name, widget) in enumerate(settings):
+            label = QtWidgets.QGroupBox(group_name)
+            grid_layout.addWidget(label, i, 0)
+            grid_layout.addWidget(widget, i, 1)
+        layout.addLayout(grid_layout)
+
         layout.addStretch()
 
         self.setLayout(layout)

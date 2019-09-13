@@ -1,3 +1,4 @@
+"""Snape Items Ui."""
 import logging
 from qtpy import QtWidgets
 from supa.tools.lib.ressources import ressources_manager
@@ -16,15 +17,18 @@ SPACE = ' ' * 4
 
 
 class SnapItemsUiModel(object):
+    """Snap Items Ui Model."""
+
     def __init__(self):
+        """Constructor."""
         self.snap_targets = []
 
 
 class SnapItemsUi(QtWidgets.QWidget):
-    '''
-        Snap Items
-    '''
+    """Snap Items."""
+
     def __init__(self, model=None, parent=None):
+        """Constructor."""
         super(SnapItemsUi, self).__init__(parent=parent)
 
         self.model = model
@@ -70,11 +74,12 @@ class SnapItemsUi(QtWidgets.QWidget):
         self.snap_items_button.setStyleSheet('QPushButton {%s}' % style)
 
     def _load_snap_targets(self):
-        '''
+        """
+        Snap Target.
+
         Load one or more snap target. If more than one target is loaded, then
         selected items will be snapped at their average geometric center.
-        '''
-
+        """
         self.model.snap_targets = selection.get_selected_items()
         logging.debug('self.model.snap_targets:')
         for item in self.model.snap_targets:

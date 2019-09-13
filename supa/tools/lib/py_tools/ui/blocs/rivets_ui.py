@@ -1,13 +1,15 @@
+"""Rivets Ui."""
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt import utils
+from supa.tools.lib.py_tools.qt import utils, holders
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rivet, riveted_controllers
 
 reload(ressources_manager)
 reload(utils)
+reload(holders)
 reload(sw)
 reload(dialogs)
 reload(selection)
@@ -21,7 +23,10 @@ SPACE = ' ' * 4
 
 
 class RivetsUiModel(object):
+    """Rivets Ui Model."""
+
     def __init__(self):
+        """Constructor."""
         super(RivetsUiModel, self).__init__()
         self.edges = []
         self.item_ref_position = ''
@@ -29,9 +34,8 @@ class RivetsUiModel(object):
 
 
 class RivetsUi(QtWidgets.QWidget):
-    '''
-        Rivets
-    '''
+    """Rivets Ui."""
+
     @staticmethod
     def _get_icon(icon_name):
         icon_path = ressources_manager.get_icon_path(icon_name)
@@ -39,7 +43,7 @@ class RivetsUi(QtWidgets.QWidget):
         return QtGui.QIcon(pixmap)
 
     def __init__(self, model=None, controller=None, parent=None):
-
+        """Constructor."""
         super(RivetsUi, self).__init__(parent=parent)
 
         self.model = model
@@ -47,6 +51,9 @@ class RivetsUi(QtWidgets.QWidget):
 
         # Qt ------------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
+
+        h_layout = QtWidgets.QHBoxLayout()
 
         check_box_layout = QtWidgets.QHBoxLayout()
 
@@ -56,12 +63,14 @@ class RivetsUi(QtWidgets.QWidget):
         self.ref_item_position_line = QtWidgets.QLineEdit()
         self.ref_item_position_line.setToolTip(tooltip)
 
+        ref_item_holder = holders.SmartHolder(
+            label=False,
+            icon='ref_position',
+            item_type='Ref Position Item')
+        h_layout.addWidget(ref_item_holder)
+
         load_ref_item_button = sw.SmartButton(callback, sw.SmartIcon(
             'ref_position'), label=False)
-        # name = utils.get_nice_name(callback)
-        # load_ref_item_button = QtWidgets.QPushButton(name)
-        # load_ref_item_button.clicked.connect(callback)
-        # load_ref_item_button.setToolTip(tooltip)
 
         check_box_layout.addWidget(load_ref_item_button)
         check_box_layout.addWidget(self.ref_item_position_line)
@@ -77,13 +86,7 @@ class RivetsUi(QtWidgets.QWidget):
         self.cancel_null_check_box.setToolTip(utils.get_tool_tip(callback))
         self.cancel_null_check_box.stateChanged.connect(callback)
 
-        empty_space_layout = QtWidgets.QHBoxLayout()
-        empty_space_layout.addStretch()
-        buttons_layout.addLayout(empty_space_layout, 0, 0)
-        cancel_null_layout.addStretch()
-        cancel_null_layout.addWidget(self.cancel_null_check_box, 0, 1)
-        cancel_null_layout.addStretch()
-        buttons_layout.addLayout(cancel_null_layout, 0, 1)
+        h_layout.addWidget(self.cancel_null_check_box)
         # ----------------------------------------------------------------------
 
         # Buttons
@@ -93,19 +96,13 @@ class RivetsUi(QtWidgets.QWidget):
         )
         buttons = []
         for column, (callback, icon_name) in enumerate(settings):
-            # icon = self._get_icon(icon_name)
-            # name = utils.get_nice_name(callback)
-            # button = QtWidgets.QPushButton(icon, name)
-            # button.clicked.connect(callback)
-            # button.setToolTip(utils.get_tool_tip(callback))
             button = sw.SmartButton(callback, sw.SmartIcon(icon_name))
             buttons_layout.addWidget(button, 1, column)
             buttons.append(button)
         # ----------------------------------------------------------------------
         create_rivets_button, self.create_riveted_controller_button = buttons
 
-        layout.addLayout(check_box_layout)
-        # layout.addLayout(cancel_null_layout)
+        layout.addLayout(h_layout)
         layout.addLayout(buttons_layout)
         layout.addStretch()
         self.setLayout(layout)
@@ -121,10 +118,12 @@ class RivetsUi(QtWidgets.QWidget):
         self.ref_item_position_line.setText(self.model.item_ref_position)
 
     def _add_ref_pos_item(self):
-        '''
-            Load a 'reference position item' if you want to make the rivet find
-             the closest possible position from it during creation.
-        '''
+        """
+        Ref Position Item.
+
+        Load a 'reference position item' if you want to make the rivet find
+        the closest possible position from it during creation.
+        """
         selected_items = selection.get_selected_items()
         if selected_items:
             self.model.item_ref_position = selected_items[0]
@@ -144,9 +143,7 @@ class RivetsUi(QtWidgets.QWidget):
         return False
 
     def _create_rivet(self):
-        '''
-            Create an item that will stick between two given edges
-        '''
+        """Create an item that will stick between two given edges."""
         logger = logging.getLogger('_create_rivet')
         logger.setLevel(logging.INFO)
 
@@ -179,10 +176,12 @@ class RivetsUi(QtWidgets.QWidget):
                 )
 
     def _create_riveted_controller(self):
-        '''
-            Create a simple hierarchy (with an optionnal cancel null) that will
-             stick between two given edges
-        '''
+        """
+        Riveted Controller.
+
+        Create a simple hierarchy (with an optionnal cancel null) that will
+        stick between two given edges.
+        """
         logger = logging.getLogger('_create_riveted_controller')
         logger.setLevel(logging.INFO)
 
@@ -203,10 +202,12 @@ class RivetsUi(QtWidgets.QWidget):
                 )
 
     def _add_cancel_null(self, state):
-        '''
-            Check if you want a null with negated translations to be added
-            during the riveted controller's creation
-        '''
+        """
+        Cancel  Null.
+
+        Check if you want a null with negated translations to be added
+        during the riveted controller's creation
+        """
         logger = logging.getLogger('_add_cancel_null')
         logger.setLevel(logging.DEBUG)
         self.model.cancel_null = state
@@ -230,20 +231,3 @@ class RivetsUi(QtWidgets.QWidget):
 
         self.create_riveted_controller_button.setText(new_label)
         self.create_riveted_controller_button.setIcon(icon)
-
-    def set_a_shape_manager_ui(self):
-        logger = logging.getLogger('set_a_shape_manager_ui')
-        logger.setLevel(logging.INFO)
-
-        if self.model.item_type_ui:
-            logger.debug(
-                'self.model.item_type_ui: {}'.format(self.model.item_type_ui))
-            logger.debug(
-                'Asking controller {} to register'.format(self.controller))
-
-            self.controller.register(
-                publisher=self.model.shape_manager_ui,
-                subscriber=self,
-                event='Shape Type Changed',
-                callback=self._update_create_riveted_controller_button_label)
-            self.model.shape_manager_ui.initialize()

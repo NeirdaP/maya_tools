@@ -48,7 +48,7 @@ class SmartHolder(QtWidgets.QWidget):
 
         # Line
         self.line = QtWidgets.QLineEdit()
-        self.line.setMinimumWidth(200)
+        self.line.setMinimumWidth(100)
         self.line.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 

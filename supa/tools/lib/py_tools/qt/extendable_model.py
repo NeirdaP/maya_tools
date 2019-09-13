@@ -1,10 +1,14 @@
+"""Extendable Model."""
 import logging
 
 SPACE = ' ' * 4
 
 
 class ExtendableModel(object):
+    """Extendable Model."""
+
     def __init__(self):
+        """Constructor."""
         super(ExtendableModel, self).__init__()
 
         logger = logging.getLogger('ExtendableModel.__init__')
@@ -14,6 +18,7 @@ class ExtendableModel(object):
         logger.debug('{} {}'.format(SPACE, self))
 
     def extend_model(self, new_model):
+        """Extend Model."""
         logger = logging.getLogger('ExtendableModel.extend_model')
         logger.setLevel(logging.INFO)
 

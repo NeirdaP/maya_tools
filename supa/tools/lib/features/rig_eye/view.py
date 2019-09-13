@@ -39,7 +39,9 @@ class RigEyeUi(QtWidgets.QWidget):
         self.model = model
 
         layout = QtWidgets.QVBoxLayout()
+        grid_layout = QtWidgets.QGridLayout()
 
+        rig_layout = QtWidgets.QVBoxLayout()
         settings = (
             (
                 'eye_center_item', self.model.eye_center_item,
@@ -58,8 +60,7 @@ class RigEyeUi(QtWidgets.QWidget):
                 self._update_aim_pos_off_null, None),
             (
                 'anim_grp', self.model.anim_grp,
-                self._update_anim_grp, None),
-        )
+                self._update_anim_grp, None))
 
         smart_holders = []
         for label, model_var, callback, icon in settings:
@@ -92,12 +93,35 @@ class RigEyeUi(QtWidgets.QWidget):
         for holder in smart_holders[:2]:
             logging.info('{}- {}'.format(SPACE, holder))
             h_layout.addWidget(holder)
-        layout.addLayout(h_layout)
-        layout.addWidget(rig_eye_btn)
+        rig_layout.addLayout(h_layout)
+        rig_layout.addWidget(rig_eye_btn)
 
-        for holder in smart_holders[2:]:
-            layout.addWidget(holder)
-        layout.addWidget(patch_eye_btn)
+        patch_layout = QtWidgets.QVBoxLayout()
+        patch_grid_layout = QtWidgets.QGridLayout()
+        offset = 2
+        row = 0
+        col = 0
+        for i, holder in enumerate(smart_holders[2:]):
+            if holder != smart_holders[offset + i]:
+                raise RuntimeError(
+                    'unexpected holder index (i: {}, offset + i: {})'.format(
+                        i, offset + 1))
+            if not col:
+                patch_grid_layout.addWidget(smart_holders[offset + i], row, col)
+                col += 1
+                patch_grid_layout.addWidget(smart_holders[offset + i + 1], row, col)
+                row += 1
+            elif col:
+                col = 0
+        patch_layout.addLayout(patch_grid_layout)
+        patch_layout.addWidget(patch_eye_btn)
+
+        grid_layout.addWidget(QtWidgets.QGroupBox('Rig'), 0, 0)
+        grid_layout.addWidget(QtWidgets.QGroupBox('Patch'), 1, 0)
+        grid_layout.addLayout(rig_layout, 0, 1)
+        grid_layout.addLayout(patch_layout, 1, 1)
+
+        layout.addLayout(grid_layout)
         layout.addStretch()
 
         self.setLayout(layout)
