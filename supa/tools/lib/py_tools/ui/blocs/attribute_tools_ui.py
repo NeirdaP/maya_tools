@@ -34,29 +34,13 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         self.model = model
 
-        layout = QtWidgets.QVBoxLayout()
-
-        h_layout = QtWidgets.QHBoxLayout()
-
+        # Widget creation
         self.deformer_holder = holders.SmartHolder(
-            icon='export', item_type='deformer', callback=self.update_deformer)
+            icon='export',
+            item_type='nonlinear', callback=self.update_deformer)
         self.dest_item_holder = holders.SmartHolder(
-            label=' -> ', icon='import', item_type='Destination item', callback=self.update_dest_item)
-
-        h_layout.addWidget(self.deformer_holder)
-        h_layout.addWidget(self.dest_item_holder)
-
-        layout.addLayout(h_layout)
-
-        callbacks = (
-            (self.report_deformer_attributes, 'deformer'),
-            (self.report_blendshape_attributes, 'blendshape'),
-        )
-        for callback, icon_name in callbacks:
-            button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
-            layout.addWidget(button)
-
-        attr_layout = QtWidgets.QGridLayout()
+            label=' -> ', icon='import',
+            item_type='Destination item', callback=self.update_dest_item)
 
         self.source_attr_holder = holders.SmartHolder(
             icon='export', item_type = 'attribute',
@@ -65,10 +49,49 @@ class AttributeToolsUi(QtWidgets.QWidget):
             label=' -> ', icon='import', item_type = 'attribute',
             callback=self.update_dest_attr)
 
+        # Layout ##############################################################
+        layout = QtWidgets.QVBoxLayout()
+
+        grid_layout = QtWidgets.QGridLayout()
+
+        # V Layout 1 ----------------------------------------------------------
+        v_layout1 = QtWidgets.QVBoxLayout()
+
+        h_layout1 = QtWidgets.QHBoxLayout()
+
+
+        h_layout1.addWidget(self.deformer_holder)
+        h_layout1.addWidget(self.dest_item_holder)
+
+
+        v_layout1.addLayout(h_layout1)
+
+        callbacks = (
+            (self.report_deformer_attributes, 'deformer'),
+            (self.report_blendshape_attributes, 'blendshape'),
+        )
+        for callback, icon_name in callbacks:
+            button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
+            v_layout1.addWidget(button)
+
+        # V Layout 1 ----------------------------------------------------------
+        v_layout2 = QtWidgets.QVBoxLayout()
+
+        # v_layout2.addWidget(QtWidgets.QGroupBox('2'))
+
+        # h_layout2 = QtWidgets.QHBoxLayout()
+
+        # h_layout1.addWidget(self.deformer_holder)
+        # h_layout1.addWidget(self.dest_item_holder)
+
+        # # layout.addLayout(h_layout1)
+
+        attr_layout = QtWidgets.QGridLayout()
+
         attr_layout.addWidget(self.source_attr_holder, 0, 0)
         attr_layout.addWidget(self.dest_attr_holder, 0, 1)
 
-        layout.addLayout(attr_layout)
+        v_layout2.addLayout(attr_layout)
 
         callbacks = (
             (self.get_attribute_variations, 'variation'),
@@ -80,8 +103,12 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         button = sw.SmartButton(self._blend_attributes, icon=sw.SmartIcon(
             'blend_attributes'))
-        layout.addWidget(button)
+        v_layout2.addWidget(button)
 
+        grid_layout.addLayout(v_layout1, 0, 0)
+        grid_layout.addLayout(v_layout2, 0, 1)
+
+        layout.addLayout(grid_layout)
         layout.addStretch()
 
         self.setLayout(layout)
@@ -106,27 +133,35 @@ class AttributeToolsUi(QtWidgets.QWidget):
             self.model.dest_item)
 
     def report_deformer_attributes(self):
+        """Report Deformer Attributes."""
         deformers.report_attributes(
             deformer=self.model.deformer,
             dest_item=self.model.dest_item)
 
     def report_blendshape_attributes(self):
+        """Report Blendshape Attributes."""
         LOGGER.error('Not implemented yet.')
 
     def set_default_value(self):
+        """Set Default Value."""
         LOGGER.error('Not implemented yet.')
 
     def get_attribute_variations(self):
+        """Get Attribute Variations over time."""
         LOGGER.error('Not implemented yet.')
 
     def update_source_attr(self):
+        """Update Source Attribute."""
         self.model.source_attr = self.source_attr_holder.get()
 
     def update_dest_attr(self):
+        """Update Destination Attribute."""
         self.model.dest_attr = self.dest_attr_holder.get()
 
     def update_deformer(self):
+        """Update Deformer."""
         self.model.deformer = self.deformer_holder.get()
 
     def update_dest_item(self):
+        """Update Destination Item."""
         self.model.dest_item = self.dest_item_holder.get()

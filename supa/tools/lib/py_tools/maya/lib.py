@@ -1,12 +1,14 @@
+"""Maya Library."""
+
 # TYPES
 TRANSFORM_TYPES = ('transform', 'joint')
 
 DEFORMABLE_TYPES = ('nurbsCurve', 'mesh', 'lattice')
 
-DEFORMER_TYPES = ('nonLinear')
-
 SHAPE_TYPES = list(DEFORMABLE_TYPES)
 SHAPE_TYPES.extend(['locator', 'camera'])
+
+DEFORMER_TYPES = ('nonLinear')
 
 ANIM_CURVE_TYPES = tuple(
     ['animCurve{}'.format(c) for c in ('TL', 'TU', 'TA', 'TT')])
@@ -46,7 +48,7 @@ IDENTITY = [
     1.0, 0.0, 0.0, 0.0,
     0.0, 1.0, 0.0, 0.0,
     0.0, 0.0, 1.0, 0.0,
-    0.0, 0.0, 0.0, 1.0,
+    0.0, 0.0, 0.0, 1.0
 ]
 
-DEFAULT_SCALE = (1,)*3
+DEFAULT_SCALE = (1,) * 3

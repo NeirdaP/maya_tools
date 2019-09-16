@@ -299,10 +299,12 @@ class BlendShapesUi(dockable_ui.DockableUi):
         self.model.keep_current_weights = state
 
     def _update_extract_weight_values(self, text):
-        '''
+        """
+        Update Extract Weight Values.
+
         Specify values (separated by ,) to extract the blendshape at.
         Default is set to 1 only.
-        '''
+        """
         logger = logging.getLogger('_update_extract_weight_values')
         logger.setLevel(logging.DEBUG)
         self.model.extract_weight_values = [int(v) for v in text.split(',')]
@@ -322,6 +324,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
 
     @staticmethod
     def copy_blendshape_node():
+        """Copy Blendshape Node."""
         logger = logging.getLogger('copy_blendshape_node')
         logger.setLevel(logging.DEBUG)
         selected_items = selection.get_selected_meshes()
@@ -371,8 +374,6 @@ class BlendShapesUi(dockable_ui.DockableUi):
             logger.warning('Aborted by User')
             return False
 
-
-
         related_blendShape_nodes = blendshape_tools.copy_blendshape_node(
             source_bsnodes=source_bsnodes, destination_item=destination_item)
         for related_blendShape_node in related_blendShape_nodes:
@@ -381,8 +382,8 @@ class BlendShapesUi(dockable_ui.DockableUi):
     def _add_input_blendshapes(self):
         selected_deformables = []
         selected_deformables = selection.get_selected_deformables()
-        logging.info('{} deformable items are selected'.format(
-            len(selected_deformables)))
+        logging.info('{} deformable items are selected'.format(len(
+            selected_deformables)))
         if not selected_deformables:
             logging.error('Please select at least one deformable item first.')
             return False

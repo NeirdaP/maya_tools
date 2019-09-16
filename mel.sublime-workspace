@@ -177,20 +177,11 @@
 			}
 		},
 		{
-			"contents": "Searching 272 files for \"massconstraint\" (case sensitive)\n\n0 matches\n\nSearching 272 files for \"massConstraint\" (case sensitive)\n\n0 matches\n\nSearching 272 files for \"mass_constraint\" (case sensitive)\n\n0 matches\n\nSearching 272 files for \"mass_constraint\" (case sensitive)\n\n0 matches\n\nSearching 1525 files for \"mass_constraint\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\constraint.py:\n    6  \n    7  \n    8: def mass_constraint(\n    9          parentConstraint=True,\n   10          pointConstraint=False,\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\projects\\minuscule2\\mass_constraint.py:\n    8  \n    9  \n   10: def create_mass_constraint(source_name, destination_pattern):\n   11  \n   12      source_item = get_items_from_pattern(source_name)\n\n2 matches across 2 files\n",
-			"settings":
-			{
-				"buffer_size": 864,
-				"line_ending": "Windows",
-				"name": "Find Results",
-				"scratch": true
-			}
-		},
-		{
 			"file": "supa/tools/lib/py_tools/maya/constraint.py",
 			"settings":
 			{
-				"buffer_size": 3918,
+				"buffer_size": 3939,
+				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		}
@@ -425,7 +416,7 @@
 	"groups":
 	[
 		{
-			"selected": 3,
+			"selected": 1,
 			"sheets":
 			[
 				{
@@ -454,7 +445,7 @@
 						"translation.y": 2181.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 3,
+					"stack_index": 2,
 					"type": "text"
 				},
 				{
@@ -486,75 +477,24 @@
 						"translation.y": 1929.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 2,
+					"stack_index": 0,
 					"type": "text"
 				},
 				{
 					"buffer": 2,
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 864,
-						"regions":
-						{
-							"match":
-							{
-								"flags": 112,
-								"regions":
-								[
-									[
-										470,
-										485
-									],
-									[
-										718,
-										733
-									]
-								],
-								"scope": ""
-							}
-						},
-						"selection":
-						[
-							[
-								476,
-								476
-							]
-						],
-						"settings":
-						{
-							"detect_indentation": false,
-							"line_numbers": false,
-							"output_tag": 5,
-							"result_base_dir": "",
-							"result_file_regex": "^([^ \t].*):$",
-							"result_line_regex": "^ +([0-9]+):",
-							"scroll_past_end": true,
-							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
-							"translate_tabs_to_spaces": false
-						},
-						"translation.x": 0.0,
-						"translation.y": 210.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 1,
-					"type": "text"
-				},
-				{
-					"buffer": 3,
 					"file": "supa/tools/lib/py_tools/maya/constraint.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 3918,
+						"buffer_size": 3939,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								529,
-								529
+								411,
+								411
 							]
 						],
 						"settings":
@@ -562,9 +502,8 @@
 							"SL.16.region_keys":
 							[
 								"SL.pydocstyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
-								"SL.pydocstyle.Highlights.|2b15bf8c4a787e06319d8f8cd86390b5013a203f65f7794fa9881279f2e56d15|region.yellowish markup.warning.sublime_linter|32",
-								"sublime_linter.protected_regions",
-								"SL.pydocstyle.Highlights.|1842e6ad2d2d3520a8a4a7878f7fa7a221d258295f883cd115821f635d2a9506|region.yellowish markup.warning.sublime_linter|32"
+								"SL.pydocstyle.Highlights.|1842e6ad2d2d3520a8a4a7878f7fa7a221d258295f883cd115821f635d2a9506|region.yellowish markup.warning.sublime_linter|32",
+								"sublime_linter.protected_regions"
 							],
 							"SL.17.region_keys":
 							[
@@ -578,10 +517,10 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 0.0,
+						"translation.y": 546.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 0,
+					"stack_index": 1,
 					"type": "text"
 				}
 			]

@@ -15,7 +15,10 @@ reload(maya_name)
 
 
 class SkinProxyNameInputDialog(QtWidgets.QInputDialog):
+    """Skin Proxy Name Input Dialog."""
+
     def __init__(self, pre_filled_text=''):
+        """Constructor."""
         super(SkinProxyNameInputDialog, self).__init__()
 
         self.setLabelText('Please enter rivet name')
@@ -23,23 +26,25 @@ class SkinProxyNameInputDialog(QtWidgets.QInputDialog):
             self.setTextValue(pre_filled_text)
 
 
-class SkinProxyUi(QtWidgets.QGroupBox):
-    def __init__(self, title='Skin Proxy', model=None, parent=None):
+class SkinProxyUi(QtWidgets.QWidget):
+    """Skin Proxy Ui."""
 
-        super(SkinProxyUi, self).__init__(title, parent=parent)
+    def __init__(self, model=None, parent=None):
+        """Constructor."""
+        super(SkinProxyUi, self).__init__(parent=parent)
 
         self.model = model
 
         # Skin Proxy ----------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
 
         options_layout = QtWidgets.QGridLayout()
 
         validator = QtGui.QDoubleValidator()
         settings = (
             (self._pre_inter, self.model.pre_inter),
-            (self._post_inter, self.model.post_inter),
-        )
+            (self._post_inter, self.model.post_inter))
         for column, (callback, model_var) in enumerate(settings):
             label_text = utils.get_nice_name(callback)
             label = QtWidgets.QLabel(label_text)
@@ -85,9 +90,7 @@ class SkinProxyUi(QtWidgets.QGroupBox):
         logger.debug('self.model.post_inter: {}'.format(self.model.post_inter))
 
     def _create_skin_proxy(self):
-        '''
-        Create a skin proxy from the selected joints
-        '''
+        """Create a skin proxy from the selected joints."""
         logger = logging.getLogger('create_skin_proxy')
         logger.setLevel(logging.DEBUG)
 

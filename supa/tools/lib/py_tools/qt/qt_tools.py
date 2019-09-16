@@ -1,5 +1,5 @@
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtGui, QtWidgets, QtCore
 from . import lib, utils
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.maya import name
@@ -11,9 +11,14 @@ reload(tools)
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
+SPACE = ' ' * 4
+
 
 class CustomPalette(object):
+    """Custom Palette."""
+
     def __init__(self, color):
+        """Constructor."""
         super(CustomPalette, self).__init__()
 
         color_r, color_g, color_b = color
@@ -25,24 +30,72 @@ class CustomPalette(object):
         self.palette.setColor(QtGui.QPalette.Text, black)
 
     def get(self):
+        """Get palette."""
         return self.palette
 
 
-class FilePath(QtWidgets.QWidget):
-    def __init__(self, model, parent=None):
+class CustomLineEdit(QtWidgets.QLineEdit):
+    """Custom Line Edit."""
 
+    def __init__(self, *args, **kwargs):
+        """Constructo."""
+        super(CustomLineEdit, self).__init__(*args, **kwargs)
+        self.textChanged.connect(self._update_palette)
+
+    def changeEvent(self, event):
+        """Set Disabled Override."""
+        super(CustomLineEdit, self).changeEvent(event)
+        if event.type() is QtCore.QEvent.Type.EnabledChange:
+            logging.debug('EnabledChange detected!')
+            if self.isEnabled():
+                self._update_palette()
+                self.setReadOnly(False)
+            else:
+                self._update_palette()
+                # self.setEnabled(True)
+                self.setReadOnly(True)
+        else:
+            logging.debug('event type: {}'.format(event.type()))
+
+
+    def _get_palette(self):
+        if self.isEnabled():
+            logging.info('Checking if self.text() exists...')
+            logging.info('{}self.text(): {}'.format(SPACE, self.text()))
+
+            exists = tools.check_file_exists(self.text())
+            logging.info('{}exists: {}'.format(SPACE, exists))
+            if exists:
+                logging.info('Returning Green Palette')
+                return CustomPalette(lib.GREEN).get()
+            else:
+                logging.info('Returning Red Palette')
+                return CustomPalette(lib.RED).get()
+        else:
+            logging.info('Returning Grey Palette')
+            return CustomPalette(lib.GREY).get()
+
+    def _update_palette(self):
+        self.setPalette(self._get_palette())
+
+
+class FilePath(QtWidgets.QWidget):
+    """File Path."""
+
+    def __init__(self, model, parent=None):
+        """Constructor."""
         self.model = model
         super(FilePath, self).__init__(parent=parent)
 
         layout = QtWidgets.QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
         self.setLayout(layout)
 
         # File Path Elements --------------------------------------------------
         self.default_path_label = QtWidgets.QLabel('Default File Path')
         layout.addWidget(self.default_path_label)
 
-        self.default_file_path_line = QtWidgets.QLineEdit()
-        self.default_file_path_line.setReadOnly(True)
+        self.default_file_path_line = CustomLineEdit()
         layout.addWidget(self.default_file_path_line)
 
 
@@ -51,14 +104,11 @@ class FilePath(QtWidgets.QWidget):
         tool_tip = utils.get_tool_tip(callback)
         override_path_check_box = QtWidgets.QCheckBox(nice_name)
         override_path_check_box.setToolTip(tool_tip)
-        override_path_check_box.stateChanged.connect(
-            self._override_path_check_box_state_changed)
+        override_path_check_box.stateChanged.connect(self._set_override_status)
         layout.addWidget(override_path_check_box)
 
-        self.override_file_path_line = QtWidgets.QLineEdit()
-        self.override_file_path_line.textChanged.connect(callback)
+        self.override_file_path_line = CustomLineEdit()
         self.override_file_path_line.setToolTip(tool_tip)
-        self.override_file_path_line.setDisabled(True)
         layout.addWidget(self.override_file_path_line)
         # ---------------------------------------------------------------------
 
@@ -66,38 +116,20 @@ class FilePath(QtWidgets.QWidget):
 
     # QLineEdit.textChanged callbacks -----------------------------------------
     def _override_file_path(self, text):
-        '''Override default file path with any valid path of your choice'''
+        """Override default file path with any valid path of your choice."""
         self.model.overriding_file_path = text
         LOGGER.info(
             'self.model.overriding_file_path: {}'
             .format(self.model.overriding_file_path))
-        color = None
-        if tools.check_file_exists(self.model.overriding_file_path):
-            status = 'exists'
-            color = lib.GREEN
-        else:
-            status = 'does not exist'
-            color = lib.RED
-        self.override_file_path_line.setPalette(
-            CustomPalette(color).get())
-        LOGGER.info('Overriding path {}'.format(status))
 
     # QCheckBox.stateChanged callbacks ----------------------------------------
-    def _override_path_check_box_state_changed(self, state):
-        LOGGER.info('state: {}'.format(state))
-        if state > 0:
-            self.model.override_file_path = True
-            self.default_file_path_line.setPalette(
-                CustomPalette(lib.GREY).get())
-        else:
-            self.model.override_file_path = False
-            self.update_default_file_path_line()
-        LOGGER.info(
-            'self.model.override_file_path: {}'
-            .format(self.model.override_file_path))
-        self.update_overriding_file_path()
+    def _set_override_status(self, state):
+        logging.info('state: {}'.format(state))
+        self.default_file_path_line.setDisabled(state)
+        self.override_file_path_line.setEnabled(state)
 
     def update_default_file_path_line(self, item=None):
+        """Update Default File Path Line."""
         item_short_name = name.get_short_name_from_item(item)
         self.model.default_file_path = tools.get_default_file_path(
             self.model.scene_type, version=self.model.version, item=item)
@@ -105,20 +137,13 @@ class FilePath(QtWidgets.QWidget):
             'self.model.default_file_path: {}'
             .format(self.model.default_file_path))
         self.default_file_path_line.setText(self.model.default_file_path)
-        if tools.check_file_exists(self.model.default_file_path):
-            self.default_file_path_line.setPalette(
-                CustomPalette(lib.GREEN).get())
-        else:
-            self.default_file_path_line.setPalette(
-                CustomPalette(lib.RED).get())
 
-    def update_overriding_file_path(self):
-        # if not self.model.overriding_file_path:
-        #     self.model.overriding_file_path = self.model.default_file_path
-        self.override_file_path_line.setVisible(self.model.override_file_path)
-        self.override_file_path_line.setEnabled(self.model.override_file_path)
-        # self.override_file_path_line.setText(self.model.overriding_file_path)
+    def update_override_file_path_line(self):
+        """Update Override File Path Line."""
+        self.override_file_path_line.setText(self.model.overriding_file_path)
 
     def initialize(self):
+        """Initialize."""
         self.update_default_file_path_line()
-        self.update_overriding_file_path()
+        self.update_override_file_path_line()
+        self._set_override_status(False)

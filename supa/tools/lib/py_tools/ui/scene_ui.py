@@ -1,13 +1,16 @@
+"""Scene Ui Module."""
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, dockable_ui
 from supa.tools.lib.py_tools.maya import shapes, scene
+from supa.tools.lib.py_tools.maya import name
 
 reload(sw)
 reload(dockable_ui)
 reload(dialogs)
 reload(shapes)
+reload(name)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -16,9 +19,12 @@ SPACE = ' ' * 4
 
 
 class SceneUi(dockable_ui.DockableUi):
+    """Scene Ui."""
+
     ui_name = 'scene_ui'
 
     def __init__(self, parent=None):
+        """Constructor."""
         super(SceneUi, self).__init__(parent=parent)
 
         layout = QtWidgets.QVBoxLayout()
@@ -76,7 +82,7 @@ class SceneUi(dockable_ui.DockableUi):
         return True
 
     def _clean_scene(self):
-        '''This will run a complete cleanup of the current scene'''
+        """Run a complete cleanup of the current scene."""
         message = '\n- '.join([
             self._delete_unused_nodes.__doc__,
             self._remove_unkown_plugins.__doc__,
@@ -86,18 +92,22 @@ class SceneUi(dockable_ui.DockableUi):
         self._confirm_and_run(message, self.callbacks)
 
     def _delete_unused_nodes(self):
-        '''unused nodes'''
+        """Delete unused nodes."""
         self._confirm_and_run(
             self._delete_unused_nodes.__doc__, [scene.delete_unused_nodes])
 
     def _remove_unkown_plugins(self):
-        '''unkown plugins'''
+        """Remove unkown plugins."""
         message = ()
         self._confirm_and_run(
             self._remove_unkown_plugins.__doc__, [scene.wipe_plugins])
 
     def _delete_ghost_shapes(self):
-        '''ghost shapes'''
+        """Delete ghost shapes."""
         self._confirm_and_run(
             self._delete_ghost_shapes.__doc__,
             [shapes.get_items_ghost_shapes])
+
+    def _get_scene_homonyms(self):
+        """Get scene homonyms."""
+        print name.get_scene_homonyms()

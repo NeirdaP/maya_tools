@@ -104,7 +104,7 @@ class RiggingToolsUi(dockable_ui.DockableUi):
 
         # Extend Model
         extra_models = (
-            skinning_widget.SkinningWidgetModel(),
+            skinning_widget.CopySkinModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
@@ -119,7 +119,7 @@ class RiggingToolsUi(dockable_ui.DockableUi):
                 model=self.model),
             rigging_features_widget.RiggingFeaturesWidget(
                 model=self.model),
-            skinning_widget.SkinningWidget(model=self.model)
+            skinning_widget.CopySkin(model=self.model)
         )
         for content in contents:
             tabs.addTab(content, content.__class__.__name__)

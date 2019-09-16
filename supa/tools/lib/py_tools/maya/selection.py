@@ -280,6 +280,15 @@ def get_selected_deformables(orderedSelection=False):
     return deformables
 
 
+def get_selected_nonlinears(orderedSelection=False):
+    deformables = []
+    for typ in 'nonLinear':
+        items = get_selected_items_of_shape_type(
+            typ=typ, orderedSelection=orderedSelection)
+        deformables.extend(items)
+    return deformables
+
+
 def get_selected_sets():
     return maya.cmds.ls(sl=True, type='objectSet')
 
@@ -307,14 +316,14 @@ def get_selected_deformers():
     selected_items = get_selected_items()
     for item in selected_items:
         object_type = maya.cmds.objectType(item)
-        if object_type in lib.DEFORMER_TYPES:
+        if object_type in 'nonLinear':
             selected_deformers.append(item)
         elif object_type in lib.TRANSFORM_TYPES:
             raw_connections = maya.cmds.listConnections(item, s=True)
             if raw_connections:
                 connections = list(set(raw_connections))
                 for connection in connections:
-                    if maya.cmds.objectType(connection) in lib.DEFORMER_TYPES:
+                    if maya.cmds.objectType(connection) in 'nonLinear':
                         selected_deformers.append(connection)
 
     amount = len(selected_deformers)

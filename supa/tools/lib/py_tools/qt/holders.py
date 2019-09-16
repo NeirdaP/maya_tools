@@ -108,6 +108,7 @@ class SmartHolder(QtWidgets.QWidget):
             'transform': selection.get_selected_transforms,
             'objectSet': selection.get_selected_sets,
             'mesh': selection.get_selected_meshes,
+            'nonLinears': selection.get_selected_nonlinears,
             'deformable': selection.get_selected_deformables,
             'attribute': selection.get_selected_attributes,
             'frame': animation.get_selected_time_range,
@@ -148,7 +149,11 @@ class SmartHolder(QtWidgets.QWidget):
             items_of_type = self._get_items_of_type()
             logging.info('items_of_type: {}'.format(items_of_type))
             # selected_items = selection.get_selected_items()
-            if items_of_type:
+            if not items_of_type:
+                raise TypeError(
+                    "No item of type '{}' found from selection.".format(
+                        self.item_type))
+            else:
                 if self.multi:
                     self.set_multi(items_of_type)
                 else:
@@ -160,7 +165,7 @@ class SmartHolder(QtWidgets.QWidget):
             if self.item_type[0] in ('aeiouy'):
                 n = 'n'
             logging.error(
-                'Please select a{} {} first.'.format(n, self.item_type))
+                "Please select a{} '{}' first.".format(n, self.item_type))
 
     # ______         _      _  _
     # | ___ \       | |    | |(_)

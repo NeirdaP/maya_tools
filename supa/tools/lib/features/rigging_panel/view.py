@@ -13,8 +13,8 @@ from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
 from supa.tools.lib.py_tools.ui.blocs import display_ui, xforms_ui
 from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
+from supa.tools.lib.py_tools.ui.blocs import skin_tools, skin_export
 from supa.tools.lib.features.rig_eye import view as rig_eye_ui
-from supa.tools.lib.py_tools.ui import skinning_widget
 
 reload(dockable_ui)
 reload(sw)
@@ -33,7 +33,8 @@ reload(display_ui)
 reload(xforms_ui)
 reload(visibility_switch_ui)
 reload(generate_from_ffd_ui)
-reload(skinning_widget)
+reload(skin_tools)
+reload(skin_export)
 
 SPACE = ' ' * 4
 
@@ -69,7 +70,7 @@ class View(dockable_ui.DockableUi):
             create_from_loops_ui.GenerateFromLoopsModel(),
             rig_wheel_ui.RigWheelModel(),
             constraint_switch_ui.ConstraintSwitchModel(),
-            skinning_widget.SkinningWidgetModel(),
+            skin_tools.SkinToolsModel(),
             update_shape_ui.UpdateShapeUiModel(),
             rig_selected_ui.RigSelectedUiModel(),
             attribute_tools_ui.AttributeToolsUiModel(),
@@ -88,9 +89,9 @@ class View(dockable_ui.DockableUi):
 
         layout = QtWidgets.QVBoxLayout()
 
-        tab = QtWidgets.QTabWidget()
+        # tab = QtWidgets.QTabWidget()
 
-        create_widget = QtWidgets.QWidget()
+        # create_widget = QtWidgets.QWidget()
 
         create_layout = QtWidgets.QVBoxLayout()
 
@@ -180,6 +181,8 @@ class View(dockable_ui.DockableUi):
             (rig_wheel_ui.RigWheelUi, 'wheel'),
             (constraint_switch_ui.ConstraintSwitchUi, 'constraint_switch'),
             (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),
+            (skin_tools.SkinTools, 'copy'),
+            (skin_export.SkinExport, 'export'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)
@@ -200,17 +203,17 @@ class View(dockable_ui.DockableUi):
         create_layout.addWidget(create_tab)
         create_layout.addStretch(100)
 
-        create_widget.setLayout(create_layout)
+        # create_widget.setLayout(create_layout)
 
-        tab.addTab(create_widget, 'Create')
+        # tab.addTab(create_widget, 'Create')
         ########################################################################
 
         # Skin Tab #############################################################
-        skin_widget = skinning_widget.SkinningWidget(model=self.model)
-        tab.addTab(skin_widget, 'Skin')
+        skin_widget = skinning_widget.CopySkin(model=self.model)
+        # tab.addTab(skin_widget, 'Skin')
         ########################################################################
 
-        layout.addWidget(tab)
+        layout.addLayout(create_layout)
         layout.addStretch(100)
 
         self.setLayout(layout)

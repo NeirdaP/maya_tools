@@ -21,7 +21,7 @@
    inkscape:version="0.92.4 (5da689c313, 2019-01-14)"><metadata
    id="metadata41"><rdf:RDF><cc:Work
        rdf:about=""><dc:format>image/svg+xml</dc:format><dc:type
-         rdf:resource="http://purl.org/dc/dcmitype/StillImage" /><dc:title></dc:title></cc:Work></rdf:RDF></metadata><defs
+         rdf:resource="http://purl.org/dc/dcmitype/StillImage" /><dc:title /></cc:Work></rdf:RDF></metadata><defs
    id="defs39" /><sodipodi:namedview
    pagecolor="#ffffff"
    bordercolor="#666666"
@@ -37,7 +37,7 @@
    showgrid="false"
    inkscape:pagecheckerboard="true"
    inkscape:zoom="1.1405044"
-   inkscape:cx="-110.78725"
+   inkscape:cx="-253.26807"
    inkscape:cy="34.822673"
    inkscape:window-x="1912"
    inkscape:window-y="12"
@@ -51,7 +51,7 @@
    inkscape:label="Pin">
 	
 <path
-   style="fill:#21ff8d;fill-opacity:1;stroke:none;stroke-width:0.34143433"
+   style="fill:#ffff00;fill-opacity:1;stroke:none;stroke-width:0.34143433"
    clip-path="none"
    d="M 64.587891,0.48242188 C 62.864121,0.46016079 61.118977,0.53056032 59.355469,0.69726562 31.611199,3.3198226 12.609292,30.204288 17.451172,57.648438 22.36885,85.525874 48.07248,94.105641 60.828125,125.39844 c 1.149268,2.81956 5.118652,2.83392 6.267578,0.0137 C 81.235864,90.704969 111.30273,83.93197 111.30273,47.816406 111.30273,21.881055 90.444438,0.81633814 64.587891,0.48242188 Z M 64.060547,12.111328 a 5.0005,5.0005 0 0 1 4.423828,2.78711 L 76.738281,31.625 95.197266,34.306641 a 5.0005,5.0005 0 0 1 2.771484,8.529297 l -13.357422,13.019531 3.152344,18.382812 a 5.0005,5.0005 0 0 1 -7.253906,5.271485 L 64,70.830078 47.490234,79.509766 A 5.0005,5.0005 0 0 1 40.236328,74.238281 L 43.388672,55.855469 30.03125,42.835938 a 5.0005,5.0005 0 0 1 2.771484,-8.529297 L 51.261719,31.625 59.515625,14.898438 a 5.0005,5.0005 0 0 1 4.544922,-2.78711 z"
    transform="matrix(2.928821,0,0,2.928821,393.43681,713.48697)"

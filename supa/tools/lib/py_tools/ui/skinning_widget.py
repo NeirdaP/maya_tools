@@ -23,7 +23,9 @@ reload(selection)
 reload(name)
 
 
-class SkinningWidgetModel():
+class CopySkinModel():
+    """Copy Skin Model."""
+
     def __init__(self):
         self.deformable_item = ''
         self.scene_type = 'skin'
@@ -38,11 +40,14 @@ class SkinningWidgetModel():
         self.post_inter = 0
 
 
-class SkinningWidget(QtWidgets.QWidget):
-    ui_name = 'SkinningWidget'
+class CopySkin(QtWidgets.QWidget):
+    """Copy Skin."""
+
+    ui_name = 'CopySkin'
 
     def __init__(self, model, parent=None):
-        super(SkinningWidget, self).__init__(parent=parent)
+        """Constructor."""
+        super(CopySkin, self).__init__(parent=parent)
         self.model = model
 
         layout = QtWidgets.QVBoxLayout()
@@ -52,16 +57,19 @@ class SkinningWidget(QtWidgets.QWidget):
         # Tools ###############################################################
         tools_widget = QtWidgets.QWidget()
 
-        tools_layout = QtWidgets.QVBoxLayout()
+        tools_layout = QtWidgets.QGridLayout()
 
-        copy_skin_layout = QtWidgets.QHBoxLayout()
+
+        copy_skin_layout = QtWidgets.QGridLayout()
+        copy_skin_layout.setColumnStretch(0, 20)
+        copy_skin_layout.setColumnStretch(1, 80)
 
         # Copy Skin vertices Layout -------------------------------------------
         copy_skin_vertices_layout = QtWidgets.QVBoxLayout()
 
         # Buttons ----------------------------------------------------
         copy_skin_btn = sw.ExpandingButton(
-            self._copy_skin,  sw.SmartIcon('copy_skin'))
+            self._copy_skin,  sw.SmartIcon('copy'), label=False)
         copy_skin_btn.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         source_item_btn = sw.SmartButton(
@@ -94,11 +102,14 @@ class SkinningWidget(QtWidgets.QWidget):
         copy_skin_vertices_layout.addLayout(load_dest_item_layout)
         copy_skin_vertices_layout.addWidget(copy_skin_vertices_btn)
 
-        copy_skin_layout.addWidget(copy_skin_btn)
-        copy_skin_layout.addLayout(copy_skin_vertices_layout)
+        copy_skin_layout.addWidget(copy_skin_btn, 0, 0)
+        copy_skin_layout.addLayout(copy_skin_vertices_layout, 0, 1)
 
-        tools_layout.addLayout(copy_skin_layout)
-        tools_layout.addWidget(skin_proxy_ui.SkinProxyUi(model=self.model))
+        tools_layout.addWidget(QtWidgets.QGroupBox('Copy Skin'), 0, 0)
+        tools_layout.addWidget(QtWidgets.QGroupBox('Skin Proxy'), 1, 0)
+        tools_layout.addLayout(copy_skin_layout, 0, 1)
+        tools_layout.addWidget(
+            skin_proxy_ui.SkinProxyUi(model=self.model), 1, 1)
 
         tools_widget.setLayout(tools_layout)
 
@@ -110,7 +121,7 @@ class SkinningWidget(QtWidgets.QWidget):
         import_export_layout = QtWidgets.QVBoxLayout()
 
         self.deformable_item_holder = holders.SmartHolder(
-            label='Deformable Item',
+            label=False,
             item_type='deformable',
             callback=self.update_deformable_item)
 
@@ -178,7 +189,7 @@ class SkinningWidget(QtWidgets.QWidget):
 
     # QPushButton pushed callbacks ############################################
     def _copy_skin(self):
-        '''Select destination items and a source item last'''
+        """Select destination items and a source item last."""
         selected_items = selection.get_selected_items()
         destination_geometries = selected_items[:-1]
         source_geo = selected_items[-1]
@@ -192,24 +203,24 @@ class SkinningWidget(QtWidgets.QWidget):
                 source_geo=source_geo, destination_geo=destination_geo)
 
     def _source_item(self):
-        '''Load skin source objects or components'''
+        """Load skin source objects or components."""
         selected_items = selection.get_selected_items()
         self.model.source_item = selected_items[0]
         self._update_source_item_line()
 
     def _dest_item(self):
-        '''Load skin destination objects or components'''
+        """Load skin destination objects or components."""
         selected_items = selection.get_selected_items()
         self.model.dest_items = selected_items
         self._update_dest_item_line()
 
     def _copy_skin_vertices(self):
-        '''Load source items and destination items to copy skin'''
+        """Load source items and destination items to copy skin."""
         skin_tools.copy_skin_vertices(
             self.model.source_item, self.model.dest_items)
 
     def update_deformable_item(self):
-        '''get skin file path for export'''
+        """Get skin file path for export."""
         self.model.deformable_item = self.deformable_item_holder.get()
         short_name = self.deformable_item_holder.get_short_name()
         logging.info('short_name: {}'.format(short_name))
@@ -233,7 +244,7 @@ class SkinningWidget(QtWidgets.QWidget):
         return True
 
     def _run_export_skin(self):
-        '''Export skin weights'''
+        """Export skin weights."""
         file_path = self._get_file_path()
         logging.info(
             'Exporting Skin to file_path: {}'.format(file_path))
@@ -254,14 +265,14 @@ class SkinningWidget(QtWidgets.QWidget):
 
 
     def _import_skin(self):
-        '''Import Skin Weights'''
+        """Import Skin Weights."""
         file_path = self.model.default_file_path
         if self.model.override_file_path:
             file_path = self.model.overriding_file_path
         skin_tools.import_skin(self.model.deformable_item, file_path)
 
     def _restore_skin(self):
-        '''Apply skin data from selected skin backup null item'''
+        """Apply skin data from selected skin backup null item."""
         selected_transforms = selection.get_selected_transforms()
         skin_tools.restore_skin(
             geometry=self.model.deformable_item,
