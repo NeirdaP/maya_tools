@@ -17,7 +17,7 @@ def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[]):
     # logger = _init_logger('add_attr')
-    print nn
+    logging.debug('nn: {}'.format(nn))
     if '.' in ln:
         raise RuntimeError(
             "Attribute long name '{}' contains forbidden caracter '.'"

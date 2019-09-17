@@ -96,21 +96,18 @@ def get_rgb_code_from_index(queried_index):
 
 
 def get_viewport_visiblity(items):
-    logger = logging.getLogger(':')
-    logger.setLevel(logging.INFO)
-
-    logger.debug('items: {}'.format(items))
+    logging.debug('items: {}'.format(items))
     for item in items:
-        logger.debug('{}{}'.format(SPACE, item))
+        logging.debug('{}{}'.format(SPACE, item))
 
     visible_items = []
     invisible_items = []
     invisible_ancestors = []
 
     for item in items:
-        logger.debug('looking for item({}) long name...'.format(item))
+        logging.debug('looking for item({}) long name...'.format(item))
         long_name = maya.cmds.ls(item, long=True)[0]
-        logger.debug('long_name: {}'.format(long_name))
+        logging.debug('long_name: {}'.format(long_name))
         visible = maya.cmds.getAttr('{}.v'.format(long_name))
         if maya.cmds.objectType(item) == 'joint':
             if maya.cmds.getAttr("{}.drawStyle".format(item)):
@@ -118,37 +115,37 @@ def get_viewport_visiblity(items):
         if visible:
             ancestors = long_name.split('|')
             if ancestors:
-                logger.debug('ancestors:')
+                logging.debug('ancestors:')
                 for ancestor in ancestors:
-                    logger.debug(ancestor)
+                    logging.debug(ancestor)
                     if ancestor in invisible_ancestors:
                         visible = False
-                        logger.debug(
+                        logging.debug(
                             '{}ancestors {} is already declared as invisible'
                             .format(SPACE, ancestor))
                         if item not in invisible_items:
                             invisible_items.append(item)
                     else:
                         if maya.cmds.objExists(ancestor):
-                            logger.debug(
+                            logging.debug(
                                 "Checking ancestor {}'s visiblity..."
                                 .format(ancestor))
                             attr = '{}.v'.format(ancestor)
                             if not maya.cmds.getAttr(attr):
-                                logger.debug(
+                                logging.debug(
                                     "{}visiblity is off".format(SPACE))
                                 visible = False
-                                logger.debug(
+                                logging.debug(
                                     '{}Adding it to the list...'
                                     .format(SPACE))
                                 if ancestor not in invisible_ancestors:
                                     invisible_ancestors.append(ancestor)
-                                    logger.debug(
+                                    logging.debug(
                                         '{}ancestors {} has been added to the'
                                         'invisible_ancestors list'
                                         .format(SPACE, ancestor))
                                 else:
-                                    logger.debug(
+                                    logging.debug(
                                         '{}ancestor {} is already in the list.'
                                         .format(SPACE, ancestor))
 
@@ -159,20 +156,20 @@ def get_viewport_visiblity(items):
             if item not in invisible_items:
                 invisible_items.append(item)
 
-    logger.debug('\n')
-    logger.debug('invisible_items:')
+    logging.debug('\n')
+    logging.debug('invisible_items:')
     for invisible_item in invisible_items:
-        logger.debug('{}{}'.format(SPACE, invisible_item))
+        logging.debug('{}{}'.format(SPACE, invisible_item))
 
-    logger.debug('invisible_ancestors:')
+    logging.debug('invisible_ancestors:')
     for invisible_ancestor in invisible_ancestors:
-        logger.debug('{}{}'.format(SPACE, invisible_ancestor))
+        logging.debug('{}{}'.format(SPACE, invisible_ancestor))
 
-    logger.debug('visible_items:')
+    logging.debug('visible_items:')
     for visible_item in visible_items:
-        logger.debug('{}{}'.format(SPACE, visible_item))
+        logging.debug('{}{}'.format(SPACE, visible_item))
 
-    logger.debug(
+    logging.debug(
         'visible_items: {}/{} .'.format(len(visible_items), len(items)))
 
     return visible_items
@@ -205,13 +202,10 @@ def get_color(item):
 
 
 def get_color_targets(item):
-    logger = logging.getLogger('get_color_targets')
-    logger.setLevel(logging.DEBUG)
-
-    logger.debug('item: {}'.format(item))
+    logging.debug('item: {}'.format(item))
     if not maya.cmds.objExists(item):
         msg = "Item '{}' does not exist.'".format(item)
-        logger.error(msg)
+        logging.error(msg)
         raise RuntimeError(msg)
 
     shapes = maya.cmds.listRelatives(item, shapes=True, fullPath=True)
@@ -224,13 +218,11 @@ def get_color_targets(item):
 
 
 def set_color_index(item, color_index):
-    logger = logging.getLogger('set_color_index')
-    logger.setLevel(logging.INFO)
     if color_index:
         settings = (('overrideEnabled', 1), ('overrideColor', color_index))
         for attr_name, value in settings:
             attr = '.'.join([item, attr_name])
-            logger.info(
+            logging.debug(
                 'Setting attr {} value to {}...'.format(attr, value))
             maya.cmds.setAttr(attr, value)
     else:
@@ -240,8 +232,6 @@ def set_color_index(item, color_index):
 
 
 def set_color(item, color):
-    logger = logging.getLogger('set_color')
-    logger.setLevel(logging.DEBUG)
     color_targets = get_color_targets(item)
 
     for target in color_targets:
@@ -250,14 +240,11 @@ def set_color(item, color):
 
 
 def set_auto_color(items):
-    logger = logging.getLogger('set_auto_color')
-    logger.setLevel(logging.INFO)
-
     maya.cmds.undoInfo(openChunk=True)
 
     for item in items:
         side = item.split('|')[-1].split('_')[0]
-        logger.debug('side: {}'.format(side))
+        logging.debug('side: {}'.format(side))
         if side in 'lrc':
             if side == 'l':
                 set_color(item, 'blue')
