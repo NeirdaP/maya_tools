@@ -567,7 +567,7 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
 
 
 def break_connections(attr, source=True, destination=False):
-    logging.info('breaking connections on attr: {}...'.format(attr))
+    logging.debug('breaking connections on attr: {}...'.format(attr))
     maya.cmds.undoInfo(openChunk=True)
     try:
         connections = maya.cmds.listConnections(
@@ -577,7 +577,20 @@ def break_connections(attr, source=True, destination=False):
             logging.error('No connection found.')
             return False
         for connection in connections:
+            logging.debug('{}- {}'.format(SPACE, connection))
             maya.cmds.disconnectAttr(connection, attr)
+            connection_type = maya.cmds.objectType(connection)
+            logging.debug(
+                '{} checking connection type ({})...'.format(
+                    SPACE * 2, connection_type))
+            if connection_type == 'animCurveTL':
+                logging.debug(
+                    '{}Removing useless anim curve...'.format(SPACE * 3))
+                maya.cmds.delete(connection.split('.')[0])
+            else:
+                logging.debug(
+                    '{}connection_type {} != from {}.'.format(
+                        SPACE * 3, connection_type, 'animCurveTL'))
     finally:
         maya.cmds.undoInfo(closeChunk=True)
     return True

@@ -12,9 +12,10 @@ from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
 from supa.tools.lib.py_tools.ui.blocs import display_ui, xforms_ui
 from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
-from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui, smart_arcs_ui
+from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
 from supa.tools.lib.py_tools.ui.blocs import skin_tools, skin_export
 from supa.tools.lib.features.rig_eye import view as rig_eye_ui
+from supa.tools.lib.features.smart_arcs import sa_model, sa_controller
 
 reload(dockable_ui)
 reload(sw)
@@ -35,7 +36,8 @@ reload(visibility_switch_ui)
 reload(generate_from_ffd_ui)
 reload(skin_tools)
 reload(skin_export)
-reload(smart_arcs_ui)
+reload(sa_model)
+reload(sa_controller)
 
 SPACE = ' ' * 4
 
@@ -79,6 +81,7 @@ class View(dockable_ui.DockableUi):
             visibility_switch_ui.VisibilitySwitchModel(),
             generate_from_ffd_ui.GenerateItemsFromFfdUiModel(),
             rig_eye_ui.RigEyeUiModel(),
+            sa_model.SmartArcsModel(),
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model)
@@ -184,7 +187,7 @@ class View(dockable_ui.DockableUi):
             (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),
             (skin_tools.SkinTools, 'copy'),
             (skin_export.SkinExport, 'export'),
-            (smart_arcs_ui.SmartArcsUi, 'smart_arc'),
+            (sa_controller.SmartArcsController, 'smart_arc'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)
