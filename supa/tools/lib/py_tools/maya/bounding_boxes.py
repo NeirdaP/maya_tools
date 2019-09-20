@@ -21,14 +21,15 @@ def get_b_box(item):
     return b_box
 
 
-def get_dimensions(item):
-    if maya.cmds.objExists(item) == 0:
-        raise NameError("Item '{}' doesn't exist.")
+def get_dimensions(items):
+    for item in items:
+        if maya.cmds.objExists(item) == 0:
+            raise NameError("Item '{}' doesn't exist.")
 
-    b_box = get_b_box(item)
+    b_box = get_items_bounding_box(items)
 
     dimensions = []
-    for i in range(0, 3):
+    for i in range(3):
         print "i: {}".format(i)
         j = i + 3
         print "j: {}".format(j)

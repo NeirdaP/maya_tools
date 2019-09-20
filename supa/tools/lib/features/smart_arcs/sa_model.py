@@ -7,4 +7,4 @@ class SmartArcsModel(object):
         """Constructor."""
         super(SmartArcsModel, self).__init__()
 
-        self.sa_system = None
+        self.center_loc = None

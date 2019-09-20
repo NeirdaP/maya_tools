@@ -7,54 +7,6 @@ LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.DEBUG)
 
 
-def add_nonLinear(
-        geometries, deformer_type, name=None, controller=None, remove_list=[]):
-    if deformer_type not in ('wave', 'bend', 'squash'):
-        raise TypeError(
-            "Deformer type '{}' is not valid.".format(deformer_type))
-
-    # Create deformer
-    deformer, handle = maya.cmds.nonLinear(
-        geometries, type=deformer_type, name=name)
-
-    connections = maya.cmds.listConnections('{}.message'.format(deformer))
-    deformer_set = None
-    for connected_node in connections:
-        if maya.cmds.objectType(connected_node) == 'objectSet':
-            deformer_set = str(connected_node)
-
-    if name:
-        deformer = maya.cmds.rename(deformer, name)
-        handle = maya.cmds.rename(handle, '{}_handle'.format(name))
-        deformer_set = maya.cmds.rename(deformer_set, '{}_set'.format(name))
-
-    print(
-        'Created deformer {} and handle {} and deformer {}'
-        .format(deformer, handle, deformer_set))
-
-    if controller:
-        # Report Attributes on Controller
-        maya.mel.eval('amSrc(amPath()+"librairies/amAttr_lib.mel");')
-        remove_cmd = '{'
-        if remove_list:
-            for idx, item in enumerate(remove_list):
-                print 'idx: {}, item: {}'.format(idx, item)
-                if idx > 0:
-                    remove_cmd += ', '
-                    print 'remove_cmd: {}'.format(remove_cmd)
-                remove_cmd += '"{}"'.format(item)
-                print 'remove_cmd: {}'.format(remove_cmd)
-
-        remove_cmd += '}'
-        print 'remove_cmd: {}'.format(remove_cmd)
-        mel_command = (
-            'amReportDeformerAttrs("%s", "%s", %s);'
-            % (deformer, controller, remove_cmd))
-        print mel_command
-        maya.mel.eval(mel_command)
-    return handle
-
-
 def add_wave_deformer(geometries, name=None, controller=None, remove_list=[]):
     return add_nonLinear(
         geometries, deformer_type='wave', name=name, controller=controller,

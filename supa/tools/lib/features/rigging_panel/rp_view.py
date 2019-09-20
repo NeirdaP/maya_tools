@@ -15,7 +15,7 @@ from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
 from supa.tools.lib.py_tools.ui.blocs import skin_tools, skin_export
 from supa.tools.lib.features.rig_eye import view as rig_eye_ui
-from supa.tools.lib.features.smart_arcs import sa_model, sa_controller
+from supa.tools.lib.features.smart_arcs import sa_model, sa_view, sa_controller
 
 reload(dockable_ui)
 reload(sw)
@@ -37,6 +37,7 @@ reload(generate_from_ffd_ui)
 reload(skin_tools)
 reload(skin_export)
 reload(sa_model)
+reload(sa_view)
 reload(sa_controller)
 
 SPACE = ' ' * 4
@@ -187,8 +188,9 @@ class View(dockable_ui.DockableUi):
             (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),
             (skin_tools.SkinTools, 'copy'),
             (skin_export.SkinExport, 'export'),
-            (sa_controller.SmartArcsController, 'smart_arc'),
+            (sa_view.SmartArcsView, 'smart_arc'),
         )
+        smart_arc_view_widget = None
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = feature(model=self.model)
             label = utils.get_tool_tip(feature)
@@ -199,6 +201,11 @@ class View(dockable_ui.DockableUi):
             logging.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
             create_tab.addTab(widget, icon, '')
             create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
+            if type(widget) is sa_view.SmartArcsView:
+                smart_arc_view_widget = widget
+
+        smart_arcs_ctrl = sa_controller.SmartArcsController(
+            model=self.model, view=smart_arc_view_widget)
 
             # create_tab.addTab(widget, label)
         # ----------------------------------------------------------------------

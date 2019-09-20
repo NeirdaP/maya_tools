@@ -1,64 +1,118 @@
 """Smart Arcs Controllers."""
 import logging
 import pprint
-from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import selection
-from . import sa_builder, sa_view, sa_system
+from supa.tools.lib.py_tools.qt import dialogs
+from . import sa_builder, sa_view
 reload(selection)
+reload(dialogs)
 reload(sa_builder)
 reload(sa_view)
-reload(sa_system)
+# reload(sa_system)
 
 
-class SmartArcsController(QtWidgets.QWidget):
+SPACE = ' ' * 4
+
+class SmartArcsController(object):
     """Smart Arc Object."""
 
-    def __init__(self, model):
+    system_attr = 'system'
+    default_base_name = 'smart_arc_system#'
+
+    def __init__(self, model, view):
         """Constructor."""
         super(SmartArcsController, self).__init__()
+        self.config = {
+            'base_name': '',
+            'global_radius': 1.0,
+            'sides': 'lr',
+            'joint_radius': 1.0,
+            'center_loc': None,
+            'ctrl_lines': [],
+            'arcs': [],
+            'arc_nodes': [],
+            'joints': [],
+        }
+
+        self.model = model
+        self.view = view
+
+        self.view.set_controller(self)
+
+    def set_model(model):
+        """Set a new model instance."""
         self.model = model
 
-        layout = QtWidgets.QVBoxLayout()
-        layout.setContentsMargins(0, 0, 0, 0)
-
-        self.view = sa_view.SmartArcsView(
-            controller=self,
-            model=self.model,
-        )
-
-        layout.addWidget(self.view)
-        self.setLayout(layout)
+    def query_base_name(self):
+        """Ask User to Provide System Base Name."""
+        my_instance = dialogs.NameInputDialog(
+            name=self.default_base_name, parent=self.view)
+        if my_instance.exec_():
+            name = my_instance.textValue()
+            return name
 
     def create_smart_arcs_system(self):
         """Create a new smart arcs system."""
-        self.system = sa_system.SmartArcsSystem()
-        self.system.set_base_name(self.view.query_base_name())
-        builder = sa_builder.SmartArcsBuilder(model=self.system)
-        self.model.center_loc = builder.create(self.system)
-        logging.info(
-            'Succesfully created new smart arcs system: {}'.format(self.system))
-        logging.info('with config:')
-        pprint.pprint(self.system.get_config())
+        base_name = self.query_base_name()
+        builder = sa_builder.SmartArcsBuilder()
+        builder.set_base_name(base_name)
+        builder.create()
 
-        self.view.update()
+        logging.info(
+            'Succesfully created new smart arcs system: {}'.format())
+        logging.info('with config:')
 
     def load_smart_arc_system(self):
         """Load an already existing Smart Arc system."""
-        selected_locators = selection.get_selected_locator()
+        selected_locators = selection.get_selected_locators()
         if selected_locators:
             self.model.center_loc = selected_locators[0]
+        self.view.update()
+
+    def select_smart_arcs_system(self):
+        """Load an already existing Smart Arc system."""
+        selected_locators = selection.get_selected_locators()
+        if selected_locators:
+            smart_arc_locator = selected_locators[0]
+            sa_builder.SmartArcsBuilder(model=self.model)
         self.view.update()
 
     def delete_selected_smart_arcs_system(self):
         """."""
         logging.info('Deleting self.system...')
         if self.system:
-            config = self.system.get_config()
+            config = self.get_config()
             pprint.pprint(config)
             deletables = (
                 'ctrl_lines', 'arcs', 'arc_nodes', 'joints', 'center_loc')
-            builder = sa_builder.SmartArcsBuilder(model=self.system)
+            builder = sa_builder.SmartArcsBuilder(model=self.model)
             for key, value in config.iteritems():
                 if key in deletables:
                     builder.delete_nodes(value)
         self.view.update()
+
+    def set_base_name(self, base_name):
+        """Set new base_name."""
+        self.base_name = base_name
+
+    def set_sides(self, sides):
+        """Set new_sides."""
+        self.sides = sides
+
+    def get_joints(self):
+        """Get Joints."""
+        for joint in self.joints:
+            logging.info(joint)
+        return self.joints
+
+    def get_config(self):
+        """Get Configuration dict."""
+        return self.config
+
+    def set_config(self, config):
+        """Set Configuration dict."""
+        for key, value in config.iteritems():
+            logging.info(
+                'setting self.config[{}] to value {}...'.format(
+                    key, value))
+            self.config[key] = value

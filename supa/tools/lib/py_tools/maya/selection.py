@@ -281,12 +281,13 @@ def get_selected_deformables(orderedSelection=False):
 
 
 def get_selected_nonlinears(orderedSelection=False):
-    deformables = []
-    for typ in 'nonLinear':
-        items = get_selected_items_of_shape_type(
-            typ=typ, orderedSelection=orderedSelection)
-        deformables.extend(items)
-    return deformables
+    return get_selected_items_of_shape_type(
+            typ='nonLinear', orderedSelection=orderedSelection)
+
+
+def get_selected_locators(orderedSelection=False):
+    return get_selected_items_of_shape_type(
+        typ='locator', orderedSelection=orderedSelection)
 
 
 def get_selected_sets():
@@ -341,8 +342,6 @@ def get_selected_joints():
         if maya.cmds.objectType(item) == 'joint':
             selected_joints.append(item)
     return selected_joints
-
-
 
 
 def get_selected_attributes(

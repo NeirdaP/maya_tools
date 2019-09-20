@@ -3,84 +3,88 @@ import logging
 import pprint
 from qtpy import QtWidgets, QtCore
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, qt_tools, lib
-from supa.tools.lib.py_tools.qt import dialogs
 from . import sa_builder, sa_system
 reload(sw)
 reload(sa_builder)
 reload(sa_system)
 reload(lib)
-reload(dialogs)
 reload(qt_tools)
 
 
 class SmartArcsView(QtWidgets.QWidget):
     """Smart Arcs Ui."""
 
-    def __init__(self, model, controller, *args, **kwargs):
+    default_config = (
+        ('base_name', False, 0),
+        ('global_radius', False, 0),
+        ('sides', False, 0),
+        ('joint_radius', False, 0),
+        ('system_instance', True, 1),
+        ('center_loc', True, 1),
+        ('arcs', True, 2),
+        ('ctrl_lines', True, 2),
+        ('arc_nodes', True, 2),
+        ('joints', True, 2),
+    )
+
+    def __init__(self, model, *args, **kwargs):
         """Constructor."""
         super(SmartArcsView, self).__init__(*args, **kwargs)
 
         # Attributes ----------------------------------------------------------
         self.model = model
-        self.system = None
-        self.default_system = sa_system.SmartArcsSystem()
-        self.controller = controller
-
-        self.config_order = (
-            ('system_instance', True),
-            ('sides', False),
-            ('joint_radius', False),
-            ('radius', False),
-            ('arcs', True),
-            ('ctrl_lines', True),
-            ('arc_nodes', True),
-            ('joints', True),
-        )
+        self.controller = None
 
         # Qt ------------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
-        # layout.setContentsMargins(0, 0, 0, 0)
 
-        create_button = sw.SmartButton(
-            callback=self.controller.create_smart_arcs_system,
-            icon=sw.SmartIcon('smart_arc'))
+        callbacks = (
+            ('create', self._create, sw.SmartIcon('smart_arc')),
+            ('select', self._select, None),
+            ('delete', self._delete, None))
+        buttons = {}
+        for key, callback, icon in callbacks:
+            button = sw.SmartButton(callback=callback, icon=icon)
+            buttons[key] = button
 
-        delete_button = sw.SmartButton(
-            callback=self.controller.delete_selected_smart_arcs_system,
-            icon='none'
-        )
+        create_button = buttons.get('create')
+        select_button = buttons.get('select')
+        delete_button = buttons.get('delete')
 
+        delete_button.setPalette(qt_tools.CustomPalette(lib.RED).get())
         model_layout = QtWidgets.QVBoxLayout()
         v_layout = QtWidgets.QVBoxLayout()
-        config = self.default_system.get_config()
-
-        h_layout = QtWidgets.QGridLayout()
-        h_layout.setColumnStretch(0, 20)
-        h_layout.setColumnStretch(1, 80)
-
+        h_layout = QtWidgets.QHBoxLayout()
         self.labels = {}
-        for i, (key, value) in enumerate(config.iteritems()):
-            group = QtWidgets.QGroupBox(key)
+        columns = []
+        for i in range(3):
+            columns.append(QtWidgets.QVBoxLayout())
+        columns[1].addWidget(create_button)
+        columns[1].addWidget(select_button)
 
+        for i, (attribute, ro_state, column) in enumerate(self.default_config):
+            group = QtWidgets.QGroupBox(attribute)
+            group_layout = QtWidgets.QVBoxLayout()
+            group_layout.setContentsMargins(0, 0, 0, 0)
             line = QtWidgets.QLineEdit()
             line.setAlignment(QtCore.Qt.AlignCenter)
-
-            h_layout.addWidget(group, i, 0)
-            h_layout.addWidget(line, i, 1)
-            self.labels[key] = line
-
+            group_layout.addWidget(line)
+            group.setLayout(group_layout)
+            columns[column].addWidget(group)
+            if ro_state:
+                line.setReadOnly(ro_state)
+                line.setPalette(qt_tools.CustomPalette(lib.GREY).get())
+            self.labels[attribute] = line
+        columns[1].addWidget(delete_button)
+        for column in columns:
+            column.addStretch()
+            h_layout.addLayout(column)
         v_layout.addLayout(h_layout)
-
-        # self.center_loc_label, self.sys_instance_label = labels
-
         model_layout.addLayout(v_layout)
-
-        layout.addWidget(create_button)
         layout.addLayout(model_layout)
-        layout.addWidget(delete_button)
         layout.addStretch()
-
         self.setLayout(layout)
+        # ---------------------------------------------------------------------
 
         self.update()
 
@@ -93,47 +97,29 @@ class SmartArcsView(QtWidgets.QWidget):
             style = 'QLabel {color: orange; font: bold}'
         return style
 
-    def _get_system(self):
-        self.system = self.model.sa_system
-        logging.info('self.system: {}'.format(self.system))
+    def _create(self):
+        """Create a new smart arcs system."""
+        self.controller.create_smart_arcs_system()
 
-    # def _update_center_loc(self):
-    #     self._get_system()
-    #     text = None
-    #     if self.system:
-    #         text = self.system.center_loc
-    #     self.center_loc_label.setText(str(text))
-    #     self.center_loc_label.setStyleSheet(self._get_style(text))
-    #     return text
+    def _select(self):
+        """Select an already existing Smart Arc system."""
+        self.controller.select_smart_arcs_system()
 
-    # def _update_system_instance(self):
-    #     self._get_system()
-    #     text = None
-    #     if self.system:
-    #         text = self.system.system_instance
-    #     self.sys_instance_label.setText(str(text))
-    #     self.sys_instance_label.setStyleSheet(self._get_style(text))
-    #     return text
+    def _delete(self):
+        """Delete an already existing Smart Arc system."""
+        self.controller.delete_selected_smart_arcs_system()
 
+    def set_controller(self, controller):
+        """Set a new controller instance."""
+        self.controller = controller
+        self.update()
 
     def update(self):
         """Update attributes display from center_loc."""
-        system = self.default_system
-        if self.system:
-            system = self.system
-        config = system.get_config()
-        for key, value in config.iteritems():
-            label_instance = self.labels.get(key)
-            label_instance.setText(str(value))
-
-
-
-
-
-    def query_base_name(self):
-        """Ask User to Provide System Base Name."""
-        my_instance = dialogs.NameInputDialog(
-            name=self.system.sa_system, parent=self)
-        if my_instance.exec_():
-            name = my_instance.textValue()
-            return name
+        if self.controller:
+            config = self.controller.get_config()
+            for key, value in config.iteritems():
+                logging.info('key: {}'.format(key))
+                label_instance = self.labels.get(key)
+                logging.info('label_instance: {}'.format(label_instance))
+                label_instance.setText(str(value))

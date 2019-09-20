@@ -3,8 +3,8 @@ import pprint
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import smart_create
 
-from . import view
-from . import dialogs
+from . import rp_view as view
+from . import rp_dialogs as dialogs
 
 
 reload(selection)

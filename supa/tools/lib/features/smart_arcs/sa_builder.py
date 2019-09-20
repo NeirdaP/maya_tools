@@ -2,42 +2,15 @@
 import logging
 import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import display, attributes
+from . import sa_system
 reload(attributes)
 reload(display)
+reload(sa_system)
 
 SPACE = ' ' * 4
 
 class SmartArcsBuilder(object):
     """Smart Arc Object."""
-
-    def __init__(self, model):
-        """Constructor."""
-        super(SmartArcsBuilder, self).__init__()
-        self.model = model
-
-    def _create_joints_from_arc(self, arc):
-        mc.undoInfo(chunkName='create_joints_from_arc', openChunk=True)
-        try:
-            cvs = mc.ls('.'.join([arc, 'cv[*]']), flatten=True)
-            logging.info(
-                'self.model.center_loc: {}'.format(self.model.center_loc))
-            max_value = len(cvs)
-            for i in range(max_value):
-                mc.select(self.model.center_loc, r=True)
-                joint = mc.joint(n='_'.join([arc, 'joint#']))
-                mo_path = mc.pathAnimation(
-                    joint,
-                    c=arc,
-                    fractionMode=True,
-                    follow=True,
-                    name='_'.join([joint, 'motion', 'path']),
-                    worldUpType='object',
-                    worldUpObject=self.model.center_loc)
-                attributes.break_connections('.'.join([mo_path, 'uValue']))
-                mc.setAttr('.'.join([mo_path, 'uValue']), i * 1.0 / max_value)
-                self.model.joints.append(joint)
-        finally:
-            mc.undoInfo(chunkName='create_joints_from_arc', closeChunk=True)
 
     @staticmethod
     def _add_rotate_offset_attr(item, base_offset):
@@ -53,16 +26,52 @@ class SmartArcsBuilder(object):
 
             add = mc.createNode(
                 'addDoubleLinear', n='_'.join([item, 'add']))
-            mc.connectAttr('.'.join([mult, 'output']), '.'.join([add, 'input1']))
+            mc.connectAttr(
+                '.'.join([mult, 'output']), '.'.join([add, 'input1']))
             mc.connectAttr('.'.join([item, 'ry']), '.'.join([add, 'input2']))
             mc.connectAttr('.'.join([add, 'output']), rotate_offset_attr)
             return rotate_offset_attr
         finally:
             mc.undoInfo(chunkName='add_rotate_offset_attr', closeChunk=True)
 
+    def __init__(self):
+        """Constructor."""
+        super(SmartArcsBuilder, self).__init__()
+
+    def _create_center_loc(self):
+        self.center_loc = mc.spaceLocator(
+            n='.'.join([self.base_name, 'center', 'loc']))[0]
+        logging.info(
+            'self.center_loc: {}'.format(self.center_loc))
+
+    def _create_joints_from_arc(self, arc):
+        mc.undoInfo(chunkName='create_joints_from_arc', openChunk=True)
+        try:
+            cvs = mc.ls('.'.join([arc, 'cv[*]']), flatten=True)
+            logging.info(
+                'self.center_loc: {}'.format(
+                    self.center_loc))
+            max_value = len(cvs)
+            for i in range(max_value):
+                mc.select(self.center_loc, r=True)
+                joint = mc.joint(n='_'.join([arc, 'joint#']))
+                mo_path = mc.pathAnimation(
+                    joint,
+                    c=arc,
+                    fractionMode=True,
+                    follow=True,
+                    name='_'.join([joint, 'motion', 'path']),
+                    worldUpType='object',
+                    worldUpObject=self.center_loc)
+                attributes.break_connections('.'.join([mo_path, 'uValue']))
+                mc.setAttr('.'.join([mo_path, 'uValue']), i * 1.0 / max_value)
+                self.joints.append(joint)
+        finally:
+            mc.undoInfo(chunkName='create_joints_from_arc', closeChunk=True)
+
+
 
     def _create_smart_arcs(self):
-        """_Create Smart Arcs."""
         color_dict = {
             'back': 'yellow',
             'r': 'red',
@@ -70,21 +79,19 @@ class SmartArcsBuilder(object):
             'l': 'blue',
         }
 
-        if self.model.sides not in ('l', 'r', 'lr', 'rl'):
+        if self.sides not in ('l', 'r', 'lr', 'rl'):
             raise RuntimeError(
-                "Unexpected Sides: '{}'".format(self.model.sides))
-        self.model.sides = list(self.model.sides)
-        logging.info('sides: {}'.format(self.model.sides))
-        self.model.sides.sort()
-        self.model.sides.insert(0, 'back')
-        self.model.sides.insert(2, 'front')
+                "Unexpected Sides: '{}'".format(self.sides))
+        self.sides = list(self.sides)
+        logging.info('sides: {}'.format(self.sides))
+        self.sides.sort()
+        self.sides.insert(0, 'back')
+        self.sides.insert(2, 'front')
 
-        self.model.center_loc = mc.spaceLocator(
-            n='.'.join([self.model.base_name, 'center', 'loc']))[0]
-        logging.info('self.model.center_loc: {}'.format(self.model.center_loc))
+        self._create_center_loc()
 
         z = -1.5
-        for i, side in enumerate(self.model.sides):
+        for i, side in enumerate(self.sides):
             logging.info('{}side: {}'.format(SPACE, side))
             color = color_dict.get(side)
             base_offset = 90 * i
@@ -128,12 +135,12 @@ class SmartArcsBuilder(object):
                             .format(SPACE * 3, attr, node_seep_attr))
                         mc.connectAttr(attr, node_seep_attr)
                 else:
-                    if self.model.arc_nodes and side in 'lr':
+                    if self.arc_nodes and side in 'lr':
                         previous_node_seep_attr = '.'.join(
-                            [self.model.arc_nodes[-1], 'sweep'])
+                            [self.arc_nodes[-1], 'sweep'])
                         logging.info(
-                            "{}Connecting attr '{}' to previous_node_seep_attr "
-                            "'{}'...".format(
+                            "{}Connecting attr '{}' to previous_node_seep_attr"
+                            " '{}'...".format(
                                 SPACE * 3, attr, previous_node_seep_attr))
                         mc.connectAttr(attr, previous_node_seep_attr)
 
@@ -143,30 +150,38 @@ class SmartArcsBuilder(object):
                 mc.connectAttr(attr_to_connect, '.'.join([add, 'input2']))
                 mc.connectAttr('.'.join([add, 'output']), attr)
 
-            self.model.ctrl_lines.append(ctrl_line)
-            self.model.arcs.append(arc)
-            self.model.arc_nodes.append(node)
+            self.ctrl_lines.append(ctrl_line)
+            self.arcs.append(arc)
+            self.arc_nodes.append(node)
 
-        mc.parent(self.model.ctrl_lines, self.model.center_loc)
+        mc.parent(self.ctrl_lines, self.center_loc)
 
-        return self.model.center_loc
+        return self.center_loc
 
+    def create_system(self):
+        """Create a new Smart Arcs System locator."""
+        logging.info('Creating new Smart Arcs System...')
 
-    def set_model(self, system):
-        """Set Model."""
-        self.model = system
-
-
-    def create(self, system):
-        """Create Smart Arcs."""
-        self.set_model(system)
         mc.undoInfo(chunkName='create', openChunk=True)
         try:
             return self._create_smart_arcs()
         finally:
             mc.undoInfo(chunkName='create', closeChunk=True)
 
-    def delete_nodes(self, nodes):
+    def load_system(self, locator):
+        """Load an already existing Smart Arcs System from its locator."""
+        logging.info(
+            "Loading existing Smart Arcs System from '{}'...".format(locator))
+
+    def update_system(self):
+        """Update system components based on system attributes."""
+        logging.info(
+            "Updating existing Smart Arcs System from '{}'...".format(locator))
+
+    def delete_system(self, locator):
+        """Delete an already existing Smart Arcs System from its locator."""
+        logging.info("Deleting Smart Arcs System from '{}'...".format(locator))
+
         logging.info('Deleting nodes...')
         mc.select(clear=True)
         if type(nodes) in (str, unicode):
