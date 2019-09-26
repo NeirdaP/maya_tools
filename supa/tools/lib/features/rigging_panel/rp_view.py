@@ -14,6 +14,7 @@ from supa.tools.lib.py_tools.ui.blocs import display_ui, xforms_ui
 from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
 from supa.tools.lib.py_tools.ui.blocs import skin_tools, skin_export
+from supa.tools.lib.py_tools.ui.blocs import shapes_export
 from supa.tools.lib.features.rig_eye import view as rig_eye_ui
 from supa.tools.lib.features.smart_arcs import sa_model, sa_view, sa_controller
 
@@ -189,6 +190,7 @@ class View(dockable_ui.DockableUi):
             (skin_tools.SkinTools, 'copy'),
             (skin_export.SkinExport, 'export'),
             (sa_view.SmartArcsView, 'smart_arc'),
+            (shapes_export.ShapesExport, 'export'),
         )
         smart_arc_view_widget = None
         for i, (feature, icon_name) in enumerate(feature_settings):

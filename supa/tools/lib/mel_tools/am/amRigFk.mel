@@ -149,7 +149,8 @@ global proc string[] amRigFk(string $jnts[])
 
 
 			string $animJntName, $skinJnt = $jnt;
-			string $defaultShapeType = "shiftedSizedCube";
+			//string $defaultShapeType = "shiftedSizedCube";
+			string $defaultShapeType = "circle";
 			string $shapeType = $defaultShapeType;
 
 			int $head;

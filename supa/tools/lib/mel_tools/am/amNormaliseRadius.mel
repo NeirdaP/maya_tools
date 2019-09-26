@@ -35,8 +35,23 @@ global proc amNormaliseRadius(string $guides[])
 			if($debug) print(amIndent(3)+"Setting $radiusAttr ("+$radiusAttr+") to $normalisedRadius value ("+$normalisedRadius+")...\n");
 			setAttr $radiusAttr $normalisedRadius;
 
-			if($debug) print(amIndent(3)+"Setting $animRadiusAttr ("+$animRadiusAttr+") to $normalisedRadius value ("+$normalisedRadius+")...\n");
-			setAttr $animRadiusAttr $normalisedRadius;
+			// Set Radius Value -----------------------------------------------------------
+				// Get min value
+			float $min_value = `addAttr -q -min $animRadiusAttr`;
+			float $radius_value = $normalisedRadius;
+			if($normalisedRadius>=$min_value)
+			{
+				if($debug) print(amIndent(3)+"Setting $animRadiusAttr ("+$animRadiusAttr+") to $normalisedRadius value ("+$normalisedRadius+")...\n");
+				$radius_value = $normalisedRadius;
+			}
+			else{
+				warning("$normalisedRadius (" + $normalisedRadius + ") is inferior to $min_value (" + $min_value + ")!");
+				if($debug) print(amIndent(3)+"Setting $animRadiusAttr ("+$animRadiusAttr+") to $min_value value ("+$min_value+")...\n");
+				$radius_value = $min_value;
+			}
+			setAttr $animRadiusAttr $radius_value;
+			//-----------------------------------------------------------------------------
+
 
 			float $newRadius 		= `getAttr $radiusAttr`;
 			if($debug) print(amIndent(3)+"newRadius: "+$newRadius+"\n");

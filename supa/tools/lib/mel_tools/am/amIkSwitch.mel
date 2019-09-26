@@ -43,7 +43,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	// Detect $baseName
 	if($debug) print(amIndent(1)+"Detecting Limb infos...");
 	int $nameBased = 0;
-	string $limbSide, $baseName, $baseLimbName, $limbNumber, $inheritedLimbNumber, $lastBaseName, $lastLimbName; 
+	string $limbSide, $baseName, $baseLimbName, $limbNumber, $inheritedLimbNumber, $lastBaseName, $lastLimbName;
 	if($nameBased)
 	{
 		if($debug) print("(nameBased)\n");
@@ -79,8 +79,8 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 
 	if($debug) print(amIndent(1)+"$lastLimbName:            ("+$lastLimbName+")\n");
 	if($debug) print(amIndent(1)+"$lastBaseName:            ("+$lastBaseName+")\n\n");
-	
-	
+
+
 	// Detect BaseJnts
 	select -r -hi $baseJnt;
 	string $baseJnts[] = `ls -sl`;
@@ -92,7 +92,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 
 	string $parentLimb = amGetItemLimbInfo( $parentItem, "amLimb" );        // detect $parentItem's limb
 	if( $parentLimb == "" ) error("$parentLimb is empty");
-	
+
 	// Detect Side
 	int $sign;
 	if      ($limbSide == "l")  $sign = 1;
@@ -120,7 +120,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 			$lastIdx = $i;
 		}
 		string $parts[] = stringToStringArray($baseJnts[$i], "_0123456789");
-		int $is_arm_segment = 0; 
+		int $is_arm_segment = 0;
 		int $is_hand_segment = 0;
 		if( ($i<=$lastIdx) && $arm ) $is_arm_segment = 1;
 		if(stringArrayContains("hand", $parts) && stringArrayContains("tip", $parts) == 0) $is_hand_segment = 1;
@@ -132,7 +132,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	int $tdebug = 1;
 	if($tdebug) amPrint(1, "jntsToDuplicate", $jntsToDuplicate);
 
-	
+
 	// Nomenclature
 	string $animMasterGrp   = animGrp();
 	string $animScaleGrp    = ("scale"+sep()+grp());
@@ -143,8 +143,8 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	string $skinSuffix      = skin();
 	string $ikSuffix        = "ik";
 	string $fkSuffix        = "fk";
-		
-	// derivated nomenclature        
+
+	// derivated nomenclature
 	string $ikHookName      = ($baseName+"_"+$ikSuffix+ "_hook_"    +$animSuffix );
 	string $ikAnimName      = ($baseName+"_"+$ikSuffix+ "_"         +$animSuffix );
 	string $ikOffsetName    = ($baseName+"_"+$ikSuffix+ "_offset_"  +$animSuffix );
@@ -154,14 +154,14 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	if($debug) print(amIndent(1)+"$ikAnimName: ("+$ikAnimName+")\n");
 	if($debug) print(amIndent(1)+"$ikOffsetName: ("+$ikOffsetName+")\n\n");
 
-	
+
 	string $systemGrp       = ($baseName+"_system_grp");
 	string $ikDisplayGrp    = ($baseName+"_"+$ikSuffix+"_display_grp");
 	string $fkDisplayGrp    = ($baseName+"_"+$fkSuffix+"_display_grp");
 	string $ikPvAnimName    = ($baseName+"_"+$ikSuffix+"_pv_"+$animSuffix);
 	string $ikFixJnt        = ($baseName+"_"+$ikSuffix+"_fix_jnt");
 	string $ikFixHandle     = ($baseName+"_"+$ikSuffix+"_fix_handle");
-	
+
 
 	string $father[] = `listRelatives -p $baseJnts[0]`;                                                             // Detect baseJnt's father
 	string $animFather = amNameReplace($father[0],{"skin"},{$animSuffix});                                          // Guess Father's Name by modifying "skin" to "anim"
@@ -171,7 +171,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	vector $masterAxisVec = getAxis($baseJnts[1]);                                                                  // Detecting Axis from $baseJnts[1]
 	string $masterAxisStr = vectorToString($masterAxisVec);                                                         // Converting Axis into String
 
-	
+
 	string $switchAnim = amCreateObject("square", $masterAxisVec, $switchRadius, ($baseName+"_switch_"+$animSuffix) );    //Creating a switch controller to hold switch attributes and it's null father
 	$switchAnimNull = amNull($switchAnim);
 
@@ -207,8 +207,8 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 		delete $animScaleGrp;
 	}
 	else print ("No Parent Found for "+$switchAnimNull);
-	
-	
+
+
 	//Creating Null group to hold ik and fk joints
 	string $jntNull = `group -em -n ($baseName+"_jnt_"+$nullSuffix)`;
 	parent -r $jntNull $switchAnim;
@@ -248,7 +248,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 			else if(stringArrayContains("toes", $parts))    $toesIkJnts[`size $toesIkJnts`] = $jnt;
 		}
 	}
-	
+
 	string $handIkJnts[];
 	if($arm)
 	{
@@ -293,7 +293,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 		float $initial_orientation[] = `xform -q -ws -ro $lastIk`;
 		string $newIkHandle[] = `ikHandle  -sj $lastIk -ee $ikFixJnt -sol ikSCsolver -n $ikFixHandle`;
 		float $final_orientation[] = `xform -q -ws -ro $lastIk`;
-		if($debug) amDebugPoint("$initial_orientation:" + floatArrayAsList($initial_orientation) + "\n$final_orientation:" + floatArrayAsList($final_orientation));
+		//if($debug) amDebugPoint("$initial_orientation:" + floatArrayAsList($initial_orientation) + "\n$final_orientation:" + floatArrayAsList($final_orientation));
 		$ikFixHandle = $newIkHandle[0];
 	}
 
@@ -320,7 +320,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	lockAttr($ikPvAnim, {"rx","ry","rz","sx","sy","sz"});
 
 	if($debug) print(amIndent(1)+"Created $ikPvAnimNull: "+$ikPvAnimNull+"\n\n");
-	
+
 
 
 	if($debug) print(amIndent(1)+"Creating stretchyIk\n");
@@ -349,7 +349,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	select -cl;
 	string $ikAnimJntNull = `joint -n ($ikAnim+"_null")`;
 	amSnap($ikAnim, $ikAnimJntNull, 1, 0, 0);
-	//setAttr ($ikAnimJntNull + ".rotate") 0 0 0; 
+	//setAttr ($ikAnimJntNull + ".rotate") 0 0 0;
 	parent $ikAnim $ikAnimJntNull;
 
 	parent $ikAnimJntNull $ikDisplayGrp;                                                       // Parenting Ik Anim Null to ikDisplayGrp
@@ -379,24 +379,24 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 
 			connectAttr ($ikAnim+".scale")          ($scaleBlendMd+".input1");
 			connectAttr ($ikOffset+".scale")        ($scaleBlendMd+".input2");
-			
+
 			connectAttr ($scaleBlendMd+".output")   ($scaleComputeMd+".input1");
 			connectAttr ($scaleComputeMd+".output")   ($ikJnts[$i]+".scale");
 		}
 	}
 
 	if($arm)            // if arm mode is on
-	{                                                                               
+	{
 		parent $ikFixHandle $ikOffset;                                                          // Parenting fixIkHandle to ikOffset controller
 		setAttr ($ikFixHandle+".v") 0;                                                          // turn $ikFixHandle's visibility off
 		lockAttr($ikFixHandle, {"tx","ty","tz","rx","ry","rz","sx","sy","sz"});                 // LockAttrs
 	}
 
-	
+
 	// Creating line between pole vector and joint
 	string $pvLine = amCreateLine($ikPvAnim, $ikJnts[1]);
 	string $lineGrp = `group -em -n ($pvLine+"_grp")`;
-	parent $pvLine $lineGrp; 
+	parent $pvLine $lineGrp;
 	parentUnique( $lineGrp, $animMasterGrp);
 	connectAttr $ikAttr ($lineGrp+".visibility");
 
@@ -420,7 +420,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	string $fkPv = $fkPvLocs[0];
 	parent $fkPvLocs[1] $systemGrp;
 	if(`objExists $fkPvLocs[2]`) parent $fkPvLocs[2] $systemGrp;
-	
+
 	setAttr ($fkPv+".v") 0;
 	lockAttr($fkPv, {"tx","ty","tz","rx","ry","rz","sx","sy","sz","v"});
 	lockAttr($fkPvLocs[1], {"tx","ty","tz","rx","ry","rz","sx","sy","sz","v"});
@@ -598,7 +598,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 		select -cl;
 		string $handIkAnimNull = `joint -n ($handIkAnim+"_null")`;
 		amSnap($handIkAnim, $handIkAnimNull, 1, 0, 0);
-		//setAttr ($handIkAnimNull + ".rotate") 0 0 0; 
+		//setAttr ($handIkAnimNull + ".rotate") 0 0 0;
 		parent $handIkAnim $handIkAnimNull;
 
 		parent $handIkAnimNull $ikDisplayGrp;

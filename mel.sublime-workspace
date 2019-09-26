@@ -4,6 +4,10 @@
 		"selected_items":
 		[
 			[
+				"normalis",
+				"normalisedRadius"
+			],
+			[
 				"anim_",
 				"anim_curve_make_circle"
 			],
@@ -172,6 +176,52 @@
 			"settings":
 			{
 				"buffer_size": 27109,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"contents": "Searching 281 files for \"amWarning\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amFacialRig.mel:\n   33  \t{\n   34  \t\tamPrint(2, \"$missingObjects\", $missingObjects);\n   35: \t\tamWarning (\"Some of the expected Object are missing (see script editor for the list)\");\n   36  \t}\n   37  \telse\n   ..\n  226  \t\t\t\telse\n  227  \t\t\t\t{\n  228: \t\t\t\t\tif(`objExists $facialResult` == 0) \tamWarning(\"$facialResult (\"+$facialResult+\") doesn't exist\");\n  229: \t\t\t\t\tif(`objExists $receiver` == 0) \t\tamWarning(\"$receiver (\"+$receiver+\") doesn't exist\");\n  230  \t\t\t\t}\n  231  \t\t\t}\n  ...\n  237  \t\t{\n  238  \t\t\tif(`objExists $resultGrp`) \t\tparent $resultGrp (setupGrp());\t\t\t\t\t\t\t\t\t\t\t\t\t// parent result_grp to setup_grp\n  239: \t\t\telse \t\t\t\t\t\t\tamWarning(\"$resultGrp (\"+$resultGrp+\") doesn't exist\");\n  240  \n  241  \t\t\tif(`objExists $notTouchGrp`) \tparent $notTouchGrp (setupGrp());\t\t\t\t\t\t\t\t\t\t\t\t// parent not_touch_grp to setup_grp\n  242: \t\t\telse \t\t\t\t\t\t\tamWarning(\"$notTouchGrp (\"+$notTouchGrp+\") doesn't exist\");\n  243  \t\t}\n  244: \t\telse amWarning(\"setupGrp (\"+(setupGrp())+\") doesn't exist\");\n  245  \n  246  \t\t\n  ...\n  250  \t\t\tif(`objExists $headAnim`) \tparent $ctrlAnimGrp $headAnim;\t\t\t\t\t\t\t\t// parent ctl_anim_grp to anim_grp\n  251  \t\t\telse{\n  252: \t\t\t\tamWarning(\"$headAnim (\"+$headAnim+\") doesn't exist\");\n  253  \t\t\t\tif(`objExists $ctrlAnimGrp`) \tparent $ctrlAnimGrp (animGrp());\t\t\t\t\t// parent ctl_anim_grp to anim_grp\n  254: \t\t\t\telse \t\t\t\t\t\t\tamWarning(\"$ctrlAnimGrp (\"+$ctrlAnimGrp+\") doesn't exist\");\n  255  \t\t\t}\n  256  \t\t}\n  257: \t\telse amWarning(\"animGrp (\"+( animGrp() )+\") doesn't exist\");\n  258  \n  259  \n  ...\n  291  \t\t\tselect -r $ctlAnim;\n  292  \t\t}\n  293: \t\telse amWarning(\"$ctlAnim (\"+$ctlAnim+\") can't be found\");\n  294  \t}\n  295  \telse\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amNurbsEye.mel:\n   48  \tif($debug) print(amIndent(1)+\"Checking inputs...\\n\\n\");\n   49  \tif(`size $eye_skins`<2)\tamError(\"Unable to get any eye radius and aim axis from a single joint.\");\t\t// Check the amount of given input items\n   50: \tif(`size $eye_skins`>2)\tamWarning(\"More than 2 joints were provided as inputs. Only the first 2 will be used. The rest will be ignored.\");\t// Check the amount of given input items\n   51  \n   52  \tfor($skin in $eye_skins)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amRigLimbs.mel:\n  502  \t\t\t\t\t}\n  503  \n  504: \t\t\t\t\tif($limbSize < 2) amWarning(\"A ribbon needs at least 2 \\\"holder\\\" joints.\\n\\nNo Ribbon will be created for single joint: \\\"\"+$limbJnts[0]+\"\\\".\");\n  505  \t\t\t\t\telse\n  506  \t\t\t\t\t{\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amRigMode.mel:\n   35  \t\tif(`objExists $animUIGrp`) setAttr ($animUIGrp+\".scale\") 1 1 1; \t\t\t\t\t\t\t\t\t\t//set animUIGrp to scale 1 1 1;\n   36  \t}\n   37: \telse amWarning(\"Unable to find any \\\"*animUI_grp\\\" in the scene\");\n   38  \t////////////////////////////////////////////////////////////////////////////////////////////////////\n   39  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amTidyObjects.mel:\n   66      if( $objectsArea > $frameArea ) \n   67      {\n   68:         amWarning (\"objects' area is greater than frame's area\\n\");\n   69          int $autoResize = 1;\n   70          if($autoResize)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\librairies\\amDebug_lib.mel:\n   10  global proc slPrint (string $arguments[], int $condition){  if($condition) for($i=0;$i<`size $arguments`; $i++) print ($i+\": \"+$arguments[$i]+\"\\n\");}\n   11  \n   12: global proc amWarning(string $message)\n   13  {\n   14      confirmDialog -title \"Warning\" -m $message -button \"OK\" -icn \"warning\";\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\librairies\\amDisplay_lib.mel:\n  200      string $drawAttr = ($object+\".drawStyle\");\n  201      if( `objExists $drawAttr` )     setAttr $drawAttr $mode;\n  202:     else                            amWarning(\"given object (\"+$object+\") is not a joint!\");\n  203  }\n  204  global proc jntsDrawNone(string $objects[]){\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\librairies\\amName_lib.mel:\n  818  \t\tamPrint( 2, \"$homonyms\", $homonyms);        \n  819  \n  820: \t\tamWarning(\"Please rename every homonym\\nbefore running amActor :)\\n\\nYou can find them into selection set named:\"+amIndent(1)+\"\\n\\\" homonymsSet \\\"\");\n  821  \n  822  \n  ...\n  900  \t\tstring $dashedHomonyms[] =  stringArrayAddPrefix($homonyms, \"\\n- \" );\n  901  \t\tstring $homonymsList = stringArrayToString($dashedHomonyms, \"\\n\");\n  902: \t\tamWarning($item+$warning+\"\\n\"+$homonymsList);\n  903  \t}\n  904  \tif(`size $homonyms`) amPrint( 2, (\"$homonyms\"), $homonyms );\n\n18 matches across 8 files\n\n\nSearching 281 files for \"shiftedSquare\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amCreateObject.mel:\n   75  \telse if ($shapeType == \"pin4\")\t\t\t\t\t$transform[0] = `curve -d 1  -p 0.5 0 0 -p 0.504947816 0 -0.04867687951 -p 0.5192961182 0 -0.09556067675 -p 0.5423021874 0 -0.1388583094 -p 0.5732233047 0 -0.1767766953 -p 0.6111416906 0 -0.2076978126 -p 0.6544393233 0 -0.2307038818 -p 0.7013231205 0 -0.245052184 -p 0.75 0 -0.25 -p 0.7986768795 0 -0.245052184 -p 0.8455606767 0 -0.2307038818 -p 0.8888583094 0 -0.2076978126 -p 0.9267766953 0 -0.1767766953 -p 0.9576978126 0 -0.1388583094 -p 0.9807038818 0 -0.09556067675 -p 0.995052184 0 -0.04867687951 -p 1 0 0 -p 0.995052184 0 0.04867687951 -p 0.9807038818 0 0.09556067675 -p 0.9576978126 0 0.1388583094 -p 0.9267766953 0 0.1767766953 -p 0.8888583094 0 0.2076978126 -p 0.8455606767 0 0.2307038818 -p 0.7986768795 0 0.245052184 -p 0.75 0 0.25 -p 0.7013231205 0 0.245052184 -p 0.6544393233 0 0.2307038818 -p 0.6111416906 0 0.2076978126 -p 0.5732233047 0 0.1767766953 -p 0.5423021874 0 0.1388583094 -p 0.5192961182 0 0.09556067675 -p 0.504947816 0 0.04867687951 -p 0.5 0 0 -p 0 0 0 -p 0 0 0.5 -p 0.04867687951 0 0.504947816 -p 0.09556067675 0 0.5192961182 -p 0.1388583094 0 0.5423021874 -p 0.1767766953 0 0.5732233047 -p 0.2076978126 0 0.6111416906 -p 0.2307038818 0 0.6544393233 -p 0.245052184 0 0.7013231205 -p 0.25 0 0.75 -p 0.245052184 0 0.7986768795 -p 0.2307038818 0 0.8455606767 -p 0.2076978126 0 0.8888583094 -p 0.1767766953 0 0.9267766953 -p 0.1388583094 0 0.9576978126 -p 0.09556067675 0 0.9807038818 -p 0.04867687951 0 0.995052184 -p 0 0 1 -p -0.04867687951 0 0.995052184 -p -0.09556067675 0 0.9807038818 -p -0.1388583094 0 0.9576978126 -p -0.1767766953 0 0.9267766953 -p -0.2076978126 0 0.8888583094 -p -0.2307038818 0 0.8455606767 -p -0.245052184 0 0.7986768795 -p -0.25 0 0.75 -p -0.245052184 0 0.7013231205 -p -0.2307038818 0 0.6544393233 -p -0.2076978126 0 0.6111416906 -p -0.1767766953 0 0.5732233047 -p -0.1388583094 0 0.5423021874 -p -0.09556067675 0 0.5192961182 -p -0.04867687951 0 0.504947816 -p 0 0 0.5 -p 0 0 0 -p -0.5 0 0 -p -0.504947816 0 0.04867687951 -p -0.5192961182 0 0.09556067675 -p -0.5423021874 0 0.1388583094 -p -0.5732233047 0 0.1767766953 -p -0.6111416906 0 0.2076978126 -p -0.6544393233 0 0.2307038818 -p -0.7013231205 0 0.245052184 -p -0.75 0 0.25 -p -0.7986768795 0 0.245052184 -p -0.8455606767 0 0.2307038818 -p -0.8888583094 0 0.2076978126 -p -0.9267766953 0 0.1767766953 -p -0.9576978126 0 0.1388583094 -p -0.9807038818 0 0.09556067675 -p -0.995052184 0 0.04867687951 -p -1 0 0 -p -0.995052184 0 -0.04867687951 -p -0.9807038818 0 -0.09556067675 -p -0.9576978126 0 -0.1388583094 -p -0.9267766953 0 -0.1767766953 -p -0.8888583094 0 -0.2076978126 -p -0.8455606767 0 -0.2307038818 -p -0.7986768795 0 -0.245052184 -p -0.75 0 -0.25 -p -0.7013231205 0 -0.245052184 -p -0.6544393233 0 -0.2307038818 -p -0.6111416906 0 -0.2076978126 -p -0.5732233047 0 -0.1767766953 -p -0.5423021874 0 -0.1388583094 -p -0.5192961182 0 -0.09556067675 -p -0.504947816 0 -0.04867687951 -p -0.5 0 0 -p 0 0 0 -p 0 0 -0.5 -p -0.04867687951 0 -0.504947816 -p -0.09556067675 0 -0.5192961182 -p -0.1388583094 0 -0.5423021874 -p -0.1767766953 0 -0.5732233047 -p -0.2076978126 0 -0.6111416906 -p -0.2307038818 0 -0.6544393233 -p -0.245052184 0 -0.7013231205 -p -0.25 0 -0.75 -p -0.245052184 0 -0.7986768795 -p -0.2307038818 0 -0.8455606767 -p -0.2076978126 0 -0.8888583094 -p -0.1767766953 0 -0.9267766953 -p -0.1388583094 0 -0.9576978126 -p -0.09556067675 0 -0.9807038818 -p -0.04867687951 0 -0.995052184 -p 0 0 -1 -p 0.04867687951 0 -0.995052184 -p 0.09556067675 0 -0.9807038818 -p 0.1388583094 0 -0.9576978126 -p 0.1767766953 0 -0.9267766953 -p 0.2076978126 0 -0.8888583094 -p 0.2307038818 0 -0.8455606767 -p 0.245052184 0 -0.7986768795 -p 0.25 0 -0.75 -p 0.245052184 0 -0.7013231205 -p 0.2307038818 0 -0.6544393233 -p 0.2076978126 0 -0.6111416906 -p 0.1767766953 0 -0.5732233047 -p 0.1388583094 0 -0.5423021874 -p 0.09556067675 0 -0.5192961182 -p 0.04867687951 0 -0.504947816 -p 0 0 -0.5 -k 0 -k 1 -k 2 -k 3 -k 4 -k 5 -k 6 -k 7 -k 8 -k 9 -k 10 -k 11 -k 12 -k 13 -k 14 -k 15 -k 16 -k 17 -k 18 -k 19 -k 20 -k 21 -k 22 -k 23 -k 24 -k 25 -k 26 -k 27 -k 28 -k 29 -k 30 -k 31 -k 32 -k 33 -k 34 -k 35 -k 36 -k 37 -k 38 -k 39 -k 40 -k 41 -k 42 -k 43 -k 44 -k 45 -k 46 -k 47 -k 48 -k 49 -k 50 -k 51 -k 52 -k 53 -k 54 -k 55 -k 56 -k 57 -k 58 -k 59 -k 60 -k 61 -k 62 -k 63 -k 64 -k 65 -k 66 -k 67 -k 68 -k 69 -k 70 -k 71 -k 72 -k 73 -k 74 -k 75 -k 76 -k 77 -k 78 -k 79 -k 80 -k 81 -k 82 -k 83 -k 84 -k 85 -k 86 -k 87 -k 88 -k 89 -k 90 -k 91 -k 92 -k 93 -k 94 -k 95 -k 96 -k 97 -k 98 -k 99 -k 100 -k 101 -k 102 -k 103 -k 104 -k 105 -k 106 -k 107 -k 108 -k 109 -k 110 -k 111 -k 112 -k 113 -k 114 -k 115 -k 116 -k 117 -k 118 -k 119 -k 120 -k 121 -k 122 -k 123 -k 124 -k 125 -k 126 -k 127 -k 128 -k 129 -k 130 -k 131 -k 132 -k 133 -k 134 -n $name`;\n   76  \telse if ($shapeType == \"square\")\t\t\t\t$transform[0] = `curve -d 1 -p -1 0 1 -p 1 0 1 -p 1 0 -1 -p -1 0 -1 -p -1 0 1 -k 0 -k 1 -k 2 -k 3 -k 4 -n $name`;\n   77: \telse if ($shapeType == \"shiftedSquare\")\t\t\t$transform[0] = `curve -d 1  -p -0.5 0 0 -p 0.5 0 0 -p 0.5 1 0 -p -0.5 1 0 -p -0.5 0 0 -k 0 -k 1 -k 2 -k 3 -k 4 -n $name`;\n   78  \telse if ($shapeType == \"cube\")\t\t\t\t\t$transform[0] = `curve -d 1  -p -1 1 1 -p 1 1 1 -p 1 1 -1 -p -1 1 -1 -p -1 1 1 -p -1 -1 1 -p -1 -1 -1 -p 1 -1 -1 -p 1 -1 1 -p -1 -1 1 -p 1 -1 1 -p 1 1 1 -p 1 1 -1 -p 1 -1 -1 -p -1 -1 -1 -p -1 1 -1 -k 0 -k 1 -k 2 -k 3 -k 4 -k 5 -k 6 -k 7 -k 8 -k 9 -k 10 -k 11 -k 12 -k 13 -k 14 -k 15 -n $name`;\n   79  \telse if ($shapeType == \"root\")\t\t\t\t\t$transform[0] = `curve -d 1  -p -1 0.25 1 -p 1 0.25 1 -p 1 0.25 -1 -p -1 0.25 -1 -p -1 0.25 1 -p -1 -0.25 1 -p -1 -0.25 -1 -p 1 -0.25 -1 -p 1 -0.25 1 -p -1 -0.25 1 -p 1 -0.25 1 -p 1 0.25 1 -p 1 0.25 -1 -p 1 -0.25 -1 -p -1 -0.25 -1 -p -1 0.25 -1 -k 0 -k 1 -k 2 -k 3 -k 4 -k 5 -k 6 -k 7 -k 8 -k 9 -k 10 -k 11 -k 12 -k 13 -k 14 -k 15 -n $name`;\n   ..\n  263  {\n  264  \tint $debug = amDebug();\n  265: \tstring $sizeFrame\t= amCreateObject( \"shiftedSquare\", <<0,1,0>>,  amDefaultHeight(),  amSizeFrame() );\t\t// create size frame, usefull to quickly set character's size\n  266  \tstring $amGrp\t\t= parentUnique($sizeFrame, amGrp() );\t\t// parent $sizeFrame to $amGrp (creates autoMonk_grp)\n  267  \t\n  ...\n  303  \t\tif($debug) print(amIndent(2)+\"$footLength: \"+$footLength+\"\\n\");\n  304  \n  305: \t\t$footFrame\t= amCreateObject( \"shiftedSquare\", <<0,0,1>>,  $footLength, $footFrameName );   // create foot frame, usefull to place all foot components together\n  306  \n  307  \t\tif($debug) print( amIndent(2)+\"Adding Limb Attributes...\\n\" );\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\librairies\\amCreate_lib.mel:\n   65  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////\n   66  global proc string[] amShapes(){\n   67: \treturn {\"arrow\", \"roundArrow\", \"arrow2\", \"arrow4\", \"circle\", \"sphere\", \"halfMoon\", \"hand\", \"fingers\", \"square\", \"shiftedSquare\",\"cube\", \"shiftedGoldenCube\",  \"pin\", \"pin4\", \"fly\", \"googles\" };\n   68  }\n   69  \n\n4 matches across 2 files\n\n\nSearching 281 files for \"shiftedCube\" (case sensitive)\n\n0 matches\n\nSearching 281 files for \"shiftedGoldenCube\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amCreateObject.mel:\n   79  \telse if ($shapeType == \"root\")\t\t\t\t\t$transform[0] = `curve -d 1  -p -1 0.25 1 -p 1 0.25 1 -p 1 0.25 -1 -p -1 0.25 -1 -p -1 0.25 1 -p -1 -0.25 1 -p -1 -0.25 -1 -p 1 -0.25 -1 -p 1 -0.25 1 -p -1 -0.25 1 -p 1 -0.25 1 -p 1 0.25 1 -p 1 0.25 -1 -p 1 -0.25 -1 -p -1 -0.25 -1 -p -1 0.25 -1 -k 0 -k 1 -k 2 -k 3 -k 4 -k 5 -k 6 -k 7 -k 8 -k 9 -k 10 -k 11 -k 12 -k 13 -k 14 -k 15 -n $name`;\n   80  \telse if ($shapeType == \"shiftedFlatCube\")\t\t$transform[0] = `curve -d 1  -p -1 0.5 1 -p 1 0.5 1 -p 1 0.5 -1 -p -1 0.5 -1 -p -1 0.5 1 -p -1 0.0 1 -p -1 0.0 -1 -p 1 0.0 -1 -p 1 0.0 1 -p -1 0.0 1 -p 1 0.0 1 -p 1 0.5 1 -p 1 0.5 -1 -p 1 0.0 -1 -p -1 0.0 -1 -p -1 0.5 -1 -k 0 -k 1 -k 2 -k 3 -k 4 -k 5 -k 6 -k 7 -k 8 -k 9 -k 10 -k 11 -k 12 -k 13 -k 14 -k 15 -n $name`;\n   81: \telse if ($shapeType == \"shiftedGoldenCube\")\t\t$transform[0] = `curve -d 1  -p -0.3125 1 0.3125 -p 0.3125 1 0.3125 -p 0.3125 1 -0.3125 -p -0.3125 1 -0.3125 -p -0.3125 1 0.3125 -p -0.3125 0 0.3125 -p -0.3125 0 -0.3125 -p 0.3125 0 -0.3125 -p 0.3125 0 0.3125 -p -0.3125 0 0.3125 -p 0.3125 0 0.3125 -p 0.3125 1 0.3125 -p 0.3125 1 -0.3125 -p 0.3125 0 -0.3125 -p -0.3125 0 -0.3125 -p -0.3125 1 -0.3125 -k 0 -k 1 -k 2 -k 3 -k 4 -k 5 -k 6 -k 7 -k 8 -k 9 -k 10 -k 11 -k 12 -k 13 -k 14 -k 15 -n $name`;\n   82  \telse if ($shapeType == \"shiftedArrow4\"){\n   83  \t\t$transform[0] = `curve -d 1  -p 0 1 -0.5  -p -0.165 1 -0.30375  -p -0.0825 1 -0.30375  -p -0.0825 1 -0.0825  -p -0.30375 1 -0.0825  -p -0.30375 1 -0.165  -p -0.5 1 0  -p -0.30375 1 0.165  -p -0.30375 1 0.0825  -p -0.0825 1 0.0825  -p -0.0825 1 0.30375  -p -0.165 1 0.30375  -p 0 1 0.5  -p 0.165 1 0.30375  -p 0.0825 1 0.30375  -p 0.0825 1 0.0825  -p 0.30375 1 0.0825  -p 0.30375 1 0.165  -p 0.5 1 0  -p 0.30375 1 -0.165  -p 0.30375 1 -0.0825  -p 0.0825 1 -0.0825  -p 0.0825 1 -0.30375  -p 0.165 1 -0.30375  -p 0 1 -0.5 -k 0 -k 1 -k 2 -k 3 -k 4 -k 5 -k 6 -k 7 -k 8 -k 9 -k 10 -k 11 -k 12 -k 13 -k 14 -k 15 -k 16 -k 17 -k 18 -k 19 -k 20 -k 21 -k 22 -k 23 -k 24 -n $name`;\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\librairies\\amCreate_lib.mel:\n   65  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////\n   66  global proc string[] amShapes(){\n   67: \treturn {\"arrow\", \"roundArrow\", \"arrow2\", \"arrow4\", \"circle\", \"sphere\", \"halfMoon\", \"hand\", \"fingers\", \"square\", \"shiftedSquare\",\"cube\", \"shiftedGoldenCube\",  \"pin\", \"pin4\", \"fly\", \"googles\" };\n   68  }\n   69  \n\n2 matches across 2 files\n\n\nSearching 281 files for \"amRigLimbs\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amRigLimbs.mel:\n   21  \n   22  \n   23: global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, string $teethHighMesh, string $teethLowMesh, int $footPivot, int $minuscule)\n   24  {\n   25  \tint $debug = amDebug();\n   26  \n   27: \tif($debug) amPrintTitle(\"amRigLimbs\");                                      // print title (in debug mode)\n   28  \n   29  \t////////////////////////////////////////////////////////////////////////////////////// Detect Limbs //////////////////////////////////////////////////////////////////////////////////////\n   ..\n  540  \tif($debug) amPrint (1, \"$excludeLimbs\", $excludeLimbs);\t\t\t\t\t\t// Print all limbsSides \t(including mirrored joints)\n  541  \n  542: \tif($debug) amPrintEnd(\"amRigLimbs\");                         // print that the procedure ends now (in debug mode)\n  543  \n  544  \treturn $excludeLimbs;\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\autoMonk2.mel:\n   11  amSrc(amPath()+\"amSmartMirror.mel\");\n   12  amSrc(amPath()+\"amAddShape.mel\");\n   13: amSrc(amPath()+\"amRigLimbs.mel\");\n   14  amSrc(amPath()+\"amDuplicate.mel\");\n   15  amSrc(amPath()+\"amCreatePosition.mel\");\n   ..\n  176  \n  177  \tif($debug) print (amIndent(1)+\"Rigging Limbs...\\n\");\t\t\t\t\t\t\t\t\t\t\t\t\t// Rigging Limbs message\n  178: \tamRigLimbs( $jnts, $globalScaleMasterAttr, $teethHighMesh, $teethLowMesh,  $footPivot, $globalScaleMinus);\t\t// rig found limbs\n  179  \n  180  \t// Create Sets //////////////////////////////////////////\n\n5 matches across 2 files\n\n\nSearching 281 files for \"amNormaliseRadius\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amNormaliseRadius.mel:\n    4  \n    5  // procedure that normalises all guides radiuses to make sure that radius is not biased by world space scale\n    6: global proc amNormaliseRadius(string $guides[])\n    7  {\n    8  \tint $debug = amDebug();\n    9: \tif($debug) amPrintTitle(\"amNormaliseRadius\");\n   10  \n   11  \t//string $guides[] = amGetExistingGuides();\n   ..\n   48  \t}\n   49  \n   50: \tif($debug) amPrintEnd(\"amNormaliseRadius\");\n   51  }\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\autoMonk2.mel:\n   14  amSrc(amPath()+\"amDuplicate.mel\");\n   15  amSrc(amPath()+\"amCreatePosition.mel\");\n   16: amSrc(amPath()+\"amNormaliseRadius.mel\");\n   17  amSrc(amPath()+\"amGlobalScaleNull.mel\");\n   18  amSrc(amPath()+\"amCreateObject.mel\");\n   ..\n   98  \n   99  \t\tif($debug) print (amIndent(2)+\"Normalizing $existingGuides radiuses...\\n\");\t\t// Normalize existingGuides' radiuses\n  100: \t\tamNormaliseRadius($existingGuides);\t\t\t\t\t\t\t\t\t\t\t\t// Normalise radiuses of every guide in the scene in order to avoid biased radius values because of scale inheritance\n  101: \t\tif($debug>1) amDebugPoint(\"amNormaliseRadius() Done\");\n  102  \n  103  \t\tif($debug) print (amIndent(2)+\"Storing $existingGuides up positions...\\n\");\t\t// Store up positions for foot guides\n\n6 matches across 2 files\n\n\nSearching 281 files for \"$iinitialOrientation\" (case sensitive)\n\n0 matches\n\nSearching 281 files for \"$initialOrientation\" (case sensitive)\n\n0 matches\n\nSearching 281 files for \"$initial_orientation\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amIkSwitch.mel:\n  291  \t\t}\n  292  \n  293: \t\tfloat $initial_orientation[] = `xform -q -ws -ro $lastIk`;\n  294  \t\tstring $newIkHandle[] = `ikHandle  -sj $lastIk -ee $ikFixJnt -sol ikSCsolver -n $ikFixHandle`;\n  295  \t\tfloat $final_orientation[] = `xform -q -ws -ro $lastIk`;\n  296: \t\tif($debug) amDebugPoint(\"$initial_orientation:\" + floatArrayAsList($initial_orientation) + \"\\n$final_orientation:\" + floatArrayAsList($final_orientation));\n  297  \t\t$ikFixHandle = $newIkHandle[0];\n  298  \t}\n\n3 matches in 1 file\n",
+			"settings":
+			{
+				"buffer_size": 18883,
+				"line_ending": "Windows",
+				"name": "Find Results",
+				"scratch": true
+			}
+		},
+		{
+			"file": "supa/tools/lib/mel_tools/am/amIkSwitch.mel",
+			"settings":
+			{
+				"buffer_size": 27690,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/mel_tools/am/amNormaliseRadius.mel",
+			"settings":
+			{
+				"buffer_size": 2493,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/mel_tools/am/amRigLimbs.mel",
+			"settings":
+			{
+				"buffer_size": 27248,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/mel_tools/am/amRigFk.mel",
+			"settings":
+			{
+				"buffer_size": 10188,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -385,6 +435,7 @@
 		"height": 107.0,
 		"where_history":
 		[
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools",
 			""
 		]
@@ -394,6 +445,23 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"amDebugPoint",
+			"$initial_orientation",
+			"$initialOrientation",
+			"$iinitialOrientation",
+			"amNormaliseRadius",
+			"axisVec",
+			"jntLength",
+			"Cube",
+			"amRigLimbs",
+			"shiftedGoldenCube",
+			"shiftedCube",
+			"shiftedSquare",
+			"amWarning",
+			"amConfirm",
+			"amDebug",
+			"amConfirm",
+			"check 1",
 			"mass_constraint",
 			"massConstraint",
 			"massconstraint",
@@ -416,7 +484,7 @@
 	"groups":
 	[
 		{
-			"selected": 1,
+			"selected": 3,
 			"sheets":
 			[
 				{
@@ -445,7 +513,7 @@
 						"translation.y": 2181.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 2,
+					"stack_index": 7,
 					"type": "text"
 				},
 				{
@@ -461,8 +529,8 @@
 						"selection":
 						[
 							[
-								12671,
-								12671
+								10075,
+								10075
 							]
 						],
 						"settings":
@@ -477,11 +545,325 @@
 						"translation.y": 1929.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 0,
+					"stack_index": 5,
 					"type": "text"
 				},
 				{
 					"buffer": 2,
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 18883,
+						"regions":
+						{
+							"match":
+							{
+								"flags": 112,
+								"regions":
+								[
+									[
+										231,
+										240
+									],
+									[
+										425,
+										434
+									],
+									[
+										532,
+										541
+									],
+									[
+										767,
+										776
+									],
+									[
+										975,
+										984
+									],
+									[
+										1060,
+										1069
+									],
+									[
+										1277,
+										1286
+									],
+									[
+										1467,
+										1476
+									],
+									[
+										1564,
+										1573
+									],
+									[
+										1697,
+										1706
+									],
+									[
+										2119,
+										2128
+									],
+									[
+										2469,
+										2478
+									],
+									[
+										2866,
+										2875
+									],
+									[
+										3221,
+										3230
+									],
+									[
+										3645,
+										3654
+									],
+									[
+										4044,
+										4053
+									],
+									[
+										4345,
+										4354
+									],
+									[
+										4681,
+										4690
+									],
+									[
+										9974,
+										9987
+									],
+									[
+										10929,
+										10942
+									],
+									[
+										11308,
+										11321
+									],
+									[
+										12005,
+										12018
+									],
+									[
+										13149,
+										13166
+									],
+									[
+										14856,
+										14873
+									],
+									[
+										15156,
+										15166
+									],
+									[
+										15374,
+										15384
+									],
+									[
+										15826,
+										15836
+									],
+									[
+										16163,
+										16173
+									],
+									[
+										16390,
+										16400
+									],
+									[
+										16931,
+										16948
+									],
+									[
+										17041,
+										17058
+									],
+									[
+										17177,
+										17194
+									],
+									[
+										17419,
+										17436
+									],
+									[
+										17684,
+										17701
+									],
+									[
+										17885,
+										17902
+									],
+									[
+										18423,
+										18443
+									],
+									[
+										18680,
+										18700
+									],
+									[
+										18722,
+										18742
+									]
+								],
+								"scope": ""
+							}
+						},
+						"selection":
+						[
+							[
+								18432,
+								18432
+							]
+						],
+						"settings":
+						{
+							"detect_indentation": false,
+							"line_numbers": false,
+							"output_tag": 9,
+							"result_base_dir": "",
+							"result_file_regex": "^([^ \t].*):$",
+							"result_line_regex": "^ +([0-9]+):",
+							"scroll_past_end": true,
+							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 4032.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				},
+				{
+					"buffer": 3,
+					"file": "supa/tools/lib/mel_tools/am/amIkSwitch.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 27690,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								13292,
+								13292
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 3647.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				},
+				{
+					"buffer": 4,
+					"file": "supa/tools/lib/mel_tools/am/amNormaliseRadius.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 2493,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1800,
+								1800
+							]
+						],
+						"settings":
+						{
+							"SL.80.region_keys":
+							[
+							],
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 2,
+					"type": "text"
+				},
+				{
+					"buffer": 5,
+					"file": "supa/tools/lib/mel_tools/am/amRigLimbs.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 27248,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								19060,
+								19060
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 4423.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 4,
+					"type": "text"
+				},
+				{
+					"buffer": 6,
+					"file": "supa/tools/lib/mel_tools/am/amRigFk.mel",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 10188,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								6169,
+								6169
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/MayaSublime/MEL.tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 2280.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 3,
+					"type": "text"
+				},
+				{
+					"buffer": 7,
 					"file": "supa/tools/lib/py_tools/maya/constraint.py",
 					"semi_transient": false,
 					"settings":
@@ -520,7 +902,7 @@
 						"translation.y": 546.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 1,
+					"stack_index": 6,
 					"type": "text"
 				}
 			]

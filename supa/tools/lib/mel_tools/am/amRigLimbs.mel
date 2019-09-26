@@ -152,7 +152,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					if($debug) print (amIndent(5)+"Rigging ("+arrayAsList($clavicleJnts)+" "+arrayAsList($armJnts)+" "+arrayAsList($handJnts)+")\n");
 					amRigArm( $clavicleJnts, $armJnts, $handJnts, $shoulderAverageJnts, $footPivot, $minuscule);																	// rig arm and hand
 					$single = 0;
-					amConfirm("check 1");
+					//amConfirm("check 1");
 				}
 				else if($jntLimbType == "shoulderAverage")
 				{
