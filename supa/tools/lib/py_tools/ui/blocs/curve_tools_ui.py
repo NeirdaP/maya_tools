@@ -1,3 +1,4 @@
+"""Curve Tools Ui."""
 import os
 import pprint
 import logging
@@ -13,9 +14,10 @@ reload(g_crv_ui)
 
 
 class CurveToolsUi(QtWidgets.QWidget):
-    '''Curve Tools'''
-    def __init__(self, model=None, parent=None):
+    """Curve Tools Ui."""
 
+    def __init__(self, model=None, parent=None):
+        """Constructor."""
         super(CurveToolsUi, self).__init__(parent=parent)
 
         self.model = model
@@ -49,10 +51,13 @@ class CurveToolsUi(QtWidgets.QWidget):
         self.setLayout(layout)
 
     def create_curve(self):
+        """Create Curve."""
         shapes.get_ring_centers(c=1, j=0)
 
     def create_joints(self):
+        """Create Joints."""
         shapes.get_ring_centers(c=0, j=1)
 
     def create_both(self):
+        """Create Both."""
         shapes.get_ring_centers(c=1, j=1)

@@ -113,6 +113,7 @@ class AutomonkView(dockable_ui.DockableUi):
         self.update_new_limb_type_combo_box()
         self.set_selected_limbs([], [])
 
+
     def update_characters_combo_box(self):
         characters = self.controller.get_characters()
         self.characters_combo_box.clear()

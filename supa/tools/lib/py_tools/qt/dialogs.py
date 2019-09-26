@@ -199,15 +199,16 @@ class ThumbnailDialog(QtWidgets.QDialog):
 
 
 class InputDialog(QtWidgets.QInputDialog):
-    def __init__(self, parent=None):
-        super(InputDialog, self).__init__(parent=parent)
-        self.setLabelText('Please enter squash base name')
+    def __init__(self, option_label='', *args, **kwargs):
+        super(InputDialog, self).__init__(*args, **kwargs)
+        self.setLabelText('\n'.join([option_label, 'Please enter a name']))
         self.setTextValue('pre filled text')
 
 
 class NameInputDialog(InputDialog):
-    def __init__(self, name='', parent=None):
-        super(NameInputDialog, self).__init__(parent=parent)
+    def __init__(self, name='', option_label='', *args, **kwargs):
+        super(NameInputDialog, self).__init__(
+            option_label=option_label, *args, **kwargs)
         self.setLabelText('Please enter a base name')
         if name:
             self.setTextValue(name)

@@ -1,15 +1,17 @@
+"""Script Curve."""
 import logging
 import maya.cmds
 
 SPACE = ' ' * 4
 
 
-def script_curve(curve_item, store_shape_name=False, suffix='scripted'):
-    '''
-    Returns a list of dictionnaries to pass as arguments to recreate the same
-    shape(s) as the given curve_item
-    '''
+def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
+    """
+    Script Curve.
 
+    Return a list of dictionnaries to pass as arguments to recreate the same
+    shape(s) as the given curve_item.
+    """
     logger = logging.getLogger(':')
     logger.setLevel(logging.INFO)
 
@@ -135,6 +137,7 @@ def script_curve(curve_item, store_shape_name=False, suffix='scripted'):
 
 
 def generate_test_curves():
+    """Create test curves."""
     # This command creates a curve with five control vertices,
     # with a knot vector. Notice that there must be
     # (number of CVs + degree - 1) knots and that the knot

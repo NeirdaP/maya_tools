@@ -1,4 +1,5 @@
 import logging
+import pprint
 import maya.cmds
 from supa.tools.lib.py_tools.maya import lib
 
@@ -167,7 +168,7 @@ def get_single_influenced_items(items):
     return single_influenced_items
 
 
-def extract_skin(raw_item, progress_callback=None):
+def get_skin_data(raw_item, progress_callback=None):
     logging.info('raw_item: {}'.format(raw_item))
     item = raw_item.split('|')[-1]
     # item = raw_item.split(':')[-1]
@@ -219,13 +220,13 @@ def extract_skin(raw_item, progress_callback=None):
 
         vertex_dict = {}
         # query influences
-        for influence in influences:
+        for i, influence in enumerate(influences):
             weight = maya.cmds.skinPercent(
                 skin_cluster, vertex, transform=influence, query=True)
             if weight:
                 logging.debug('{}influence: {}'.format(SPACE * 2, influence))
                 logging.debug('{}weight: {}'.format(SPACE * 3, weight))
-                vertex_dict[influence] = weight
+                vertex_dict[i] = weight
         weights.append(vertex_dict)
         if progress_callback:
             # emit progress signal...
@@ -241,21 +242,27 @@ def extract_skin(raw_item, progress_callback=None):
 
     return skin_dict
 
-def apply_skin(item, skin_dict):
+
+def set_skin_data(item, skin_dict):
+    """Apply Dict."""
     if not maya.cmds.objExists(item):
         raise NameError('item {} does not exist'.format(item))
 
+    # logging.info('{0}skin_dict{0}'.format(' ' * 80))
+    # pprint.pprint(skin_dict)
     influences = skin_dict.get('influences')
     weights = skin_dict.get('weights')
-
-    logging.info('influences: {}'.format(influences))
-    logging.info('weights: {}'.format(weights))
 
     # create skinCluster
     max_influences = skin_dict.get('max_influences', 5)
     omi = False
     if max_influences:
         omi = True
+
+    logging.info('influences: {}'.format(influences))
+    logging.info('weights: {}'.format(weights))
+    logging.info('max_influences: {}'.format(max_influences))
+    logging.info('omi: {}'.format(omi))
     skin_cluster = maya.cmds.skinCluster(
         item,
         influences,
@@ -268,8 +275,9 @@ def apply_skin(item, skin_dict):
     for i, vertex_weights in enumerate(weights):
         vertex = '{}.vtx[{}]'.format(item, i)
         weights_list = []
-        for key, value in vertex_weights.iteritems():
-            weights_list.append((key, value))
+        for inf_index, weight_value in vertex_weights.iteritems():
+            influence = influences[inf_index]
+            weights_list.append((influence, weight_value))
         logging.info('{}weights_list: {}'.format(SPACE, weights_list))
 
         maya.cmds.skinPercent(

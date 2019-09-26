@@ -273,7 +273,15 @@ class CopySkin(QtWidgets.QWidget):
 
     def _restore_skin(self):
         """Apply skin data from selected skin backup null item."""
+
         selected_transforms = selection.get_selected_transforms()
+        skin_dict = skin_tools.get_skin_dict()
+        missing_influences = skin_tools.check_skin_dict_missing_influences()
+        if missing_influences:
+            for influence in missing_influences:
+                dialogs.InputDialog(name=influence)
+
+
         skin_tools.restore_skin(
             geometry=self.model.deformable_item,
             skin_backup=selected_transforms[0])

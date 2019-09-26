@@ -108,7 +108,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         selected_items = selection.get_selected_items()
         if selected_items:
             item = selected_items[-1]
-            self.model.curve_scripts = script_curve.script_curve(item)
+            self.model.curve_scripts = script_curve.get_curve_script(item)
             LOGGER.debug(
                 'self.model.curve_scripts: {} (type: {})'
                 .format(

@@ -21,6 +21,7 @@ SPACE = ' ' * 4
 
 
 def copy_skin(source_geo, destination_geo, component_selection=[]):
+    """Copy Skin form source geometry to destination geometry."""
     LOGGER.setLevel(logging.DEBUG)
     LOGGER.debug('-' * 79)
     LOGGER.debug('Copying skin...')
@@ -242,43 +243,30 @@ def copy_skin_vertices(source_geo, destination_items):
         copy_skin(source_geo, geo, component_selection=components)
 
 
-def store_skin_yz_weightSave(geometry):
-    maya.mel.eval('amSrc(amPath()+"external/yzWeightSaveUI.mel");')
-    maya.cmds.select(geometry, replace=True)
-    skin_backup = maya.mel.eval('yzwsStore(0);')
-    print skin_backup
-    return skin_backup
+def get_skin_dict(skin_backup):
+    """Get skin Dict from skin backup."""
+    skin_data = maya.cmds.getAttr('.'.join([skin_backup, lib.SKIN_ATTR_NAME]))
+    logging.info('skin_data: {}'.format(skin_data))
 
-
-def restore_skin_yz_weightSave(geometry, skin_backup):
-    maya.mel.eval('amSrc(amPath()+"external/yzWeightSaveUI.mel");')
-    maya.cmds.select(skin_backup, geometry, replace=True)
-    maya.mel.eval('yzwsRestore(0, 0);')
-    maya.cmds.select(clear=True)
-    return True
+    skin_data = ast.literal_eval(skin_data)
+    # skin_data = dict(skin_data)
+    logging.info('skin_data: {}'.format(skin_data))
+    return skin_data
 
 
 def set_skin_dict(skin_backup, value):
+    """Set Skin dict as new string attribute's value."""
     return attributes.add_attr(
         skin_backup, 'string', ln=lib.SKIN_ATTR_NAME, dv=value)
 
 
-def get_skin_dict(skin_backup):
-    skin_data = maya.cmds.getAttr('.'.join([skin_backup, lib.SKIN_ATTR_NAME]))
-    logging.info('skin_data: {}'.format(skin_data))
-
-    skin_dict = ast.literal_eval(skin_data)
-    # skin_dict = dict(skin_data)
-    logging.info('skin_dict: {}'.format(skin_dict))
-    return skin_dict
-
-
 def store_skin(geometry, progress_callback=None):
+    """Store geometry's skin data."""
     logging.info('geometry: {}'.format(geometry))
 
-    skin_dict = skin.extract_skin(
+    skin_data = skin.get_skin_data(
         geometry, progress_callback=progress_callback)
-    logging.debug('skin_dict: {}'.format(skin_dict))
+    logging.debug('skin_data: {}'.format(skin_data))
 
     nice_name = geometry
     for separator in '|:':
@@ -289,17 +277,21 @@ def store_skin(geometry, progress_callback=None):
         'transform', name='{}_skin_data'.format(nice_name))
     logging.debug(skin_backup)
 
-    set_skin_dict(skin_backup, skin_dict)
+    set_skin_dict(skin_backup, skin_data)
     return skin_backup
 
 
-def restore_skin(geometry, skin_backup):
-    skin_dict = get_skin_dict(skin_backup)
-    skin.apply_skin(geometry, skin_dict)
+def restore_skin(geometry, skin_backup, new_influences=[]):
+    """Restore skin data from a skin_backup item onto given geometry."""
+    skin_data = get_skin_dict(skin_backup)
+    updated_skin_dict = update_skin_dict_missing_influences(
+        skin_data, new_influences)
+    skin.set_skin_data(geometry, updated_skin_dict)
     return True
 
 
 def import_skin(item, stored_skin_file_path):
+    """Import a specific item's skin data from an external sfile."""
     print 'looking for file at: {}'.format(stored_skin_file_path)
     if not os.path.isfile(stored_skin_file_path):
         LOGGER.error('No File Found')
@@ -348,6 +340,7 @@ def import_skin(item, stored_skin_file_path):
 
 def export_skin(
         item, store_destination_skin_file_path, progress_callback=None):
+    """Export item's skin data into an external dedicated file."""
     LOGGER.info("Storing item '{}' Weights...".format(item))
     skin_backup = store_skin(item, progress_callback=progress_callback)
     logging.info('skin_backup: {}'.format(skin_backup))
@@ -372,3 +365,68 @@ def export_skin(
         type='mayaAscii', preserveReferences=True, exportSelected=True)
 
     return skin_backup
+
+
+def get_missing_influences(skin_data):
+    """Get a list of every missing influence from a skin data."""
+    influences = skin_data.get('influences')
+    base_amount = len(influences)
+    missing_influences = []
+    for influence in influences:
+        if not maya.cmds.objExists(influence):
+            logging.warning(
+                "{}- influence: '{}' does not exist in the current scene and "
+                "will be ignored.".format(SPACE, influence))
+            missing_influences.append(influence)
+
+    # logging.info(base_amount)
+    # logging.info(len(influences))
+    logging.info(
+        'influences ({}/{}): {}'.format(
+            len(influences), base_amount, influences))
+    for influence in influences:
+        logging.info('{}- {}'.format(SPACE, influence))
+    # logging.info('weights: {}'.format(weights))
+
+    return missing_influences
+
+
+def update_skin_dict_missing_influences(skin_data, new_influences):
+    logging.info('skin_data')
+    pprint.pprint(skin_data)
+    influences = skin_data.get('influences')
+
+    updated_influences = []
+    for i, influence in enumerate(influences):
+        logging.info('{}- [{}] {}'.format(SPACE, i, influence))
+        updated_influences.append(influence)
+        if not maya.cmds.objExists(influence):
+            logging.warning("{}influence '{}' does not exist!".format(
+                SPACE * 2, influence))
+            if influence in new_influences:
+                new_influence = new_influences.get(influence)
+                logging.info("{}Found one matching new influence: '{}'".format(
+                    SPACE * 3, new_influence))
+                if maya.cmds.objExists(new_influence):
+                    updated_influences[i] = new_influence
+                else:
+                    raise RuntimeError(
+                        "new_influence '{}' meant to replace '{}' does not "
+                        "exist either!".format(new_influence, influence))
+
+    if len(updated_influences) != len(influences):
+        raise IndexError(
+            'updated_influences ({}) and influences ({}) do not have the same '
+            'length!'.format(len(updated_influences), len(influences)))
+
+    updated_skin_dict = {}
+    for key, value in skin_data.iteritems():
+        if key == 'influences':
+            updated_skin_dict[key] = updated_influences
+        else:
+            updated_skin_dict[key] = value
+
+    logging.info('updated_skin_dict')
+    pprint.pprint(updated_skin_dict)
+
+    return updated_skin_dict

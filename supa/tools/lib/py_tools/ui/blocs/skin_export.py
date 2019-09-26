@@ -5,16 +5,18 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl, holders
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.maya import selection
+from supa.tools.lib.py_tools.maya import name, selection
 from supa.tools.lib.py_tools.rigging import skin_tools
 
 reload(sw)
 reload(qtl)
 reload(dialogs)
 reload(tools)
+reload(name)
 reload(selection)
 reload(skin_tools)
 
+SPACE = ' ' * 4
 
 class SkinExportModel():
     """Copy Skin Model."""
@@ -192,6 +194,38 @@ class SkinExport(QtWidgets.QWidget):
     def _restore_skin(self):
         """Apply skin data from selected skin backup null item."""
         selected_transforms = selection.get_selected_transforms()
+        if not selected_transforms:
+            raise RuntimeError(
+                'Please selected a skin backup transform first.')
+        skin_backup_transform = selected_transforms[0]
+        skin_dict = skin_tools.get_skin_dict(skin_backup_transform)
+        missing_influences = skin_tools.get_missing_influences(
+            skin_dict)
+        new_influences = {}
+        if missing_influences:
+            for influence in missing_influences:
+                new_influence = ''
+                i = 1
+                logging.info(
+                    'Querying missing influence replacement...')
+                while not name.check_homonyms(new_influence):
+                    name_input_dialog = dialogs.NameInputDialog(
+                        name=influence, option_label='Item {} does not exist.'
+                        .format(influence))
+                    if name_input_dialog.exec_():
+                        new_influence = name_input_dialog.textValue()
+                        logging.info(
+                            '{}new_influence: {}'.format(SPACE, new_influence))
+                    print(i)
+                    i += 1
+                logging.info('Valid new_influence: {}'.format(new_influence))
+                new_influences[influence] = new_influence
+
+        logging.info('new_influences dict')
+        for key, value in new_influences.iteritems():
+            logging.info('{}- {}: {}'.format(SPACE, key, value))
+
         skin_tools.restore_skin(
             geometry=self.model.deformable_item,
-            skin_backup=selected_transforms[0])
+            skin_backup=skin_backup_transform,
+            new_influences=new_influences)
