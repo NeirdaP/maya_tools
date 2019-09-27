@@ -1,11 +1,16 @@
 """Curve Tools."""
+import os
 import copy
+import pprint
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import shapes as maya_shapes
-from . import shapes_lib_manager
+from supa.tools.lib.py_tools import supa_json
+from . import shapes_lib_manager, script_curve, update_item_shape
 reload(maya_shapes)
 reload(shapes_lib_manager)
+reload(script_curve)
+reload(update_item_shape)
 
 
 SPACE = ' ' * 4
@@ -163,8 +168,11 @@ def set_lib_curve_direction(transform, direction):
 
 
 def build_curve(
-        curve_script={}, replace_existing=False, direction=(0, 1, 0),
-        scale=(1, 1, 1), name='', suffix='scripted#'):
+        curve_script={},
+        direction=(0, 1, 0),
+        scale=(1, 1, 1),
+        name='',
+        suffix='scripted#'):
     """Build curve."""
     maya.cmds.undoInfo(openChunk=True)
     root_transform = ''
@@ -240,7 +248,11 @@ def build_curve(
                     transform = maya.cmds.rename(transform, name)
                 logging.debug("transform: '{}'".format(transform))
 
-                set_lib_curve_direction(transform, direction)
+                if direction != (0, 0, 0):
+                    logging.info('Applying curve direction...')
+                    set_lib_curve_direction(transform, direction)
+                else:
+                    logging.info('No direction provided')
 
                 # Parent transform's shape(s) to root_transform
                 # Get shapes
@@ -262,3 +274,108 @@ def build_curve(
         maya.cmds.undoInfo(closeChunk=True)
 
     return root_transform
+
+
+def export_curve_scripts(
+        items,
+        destination_file_path=None,
+        progress_callback=None):
+    """Export Curve Scripts."""
+    curve_scripts_dict = script_curve.get_curve_scripts(items)
+
+    # Verify that destination_file_path is not empty
+    if not destination_file_path:
+        raise RuntimeError(
+            "Can't export animation to an empty location.")
+
+    # Check if destination_file_path already exists
+    override = 1
+    if os.path.isfile(destination_file_path):
+        if override:
+            maya.cmds.warning(
+                "destination_file_path '{}' already exists."
+                "\nOverriding it..."
+                .format(destination_file_path))
+        else:
+            raise RuntimeError(
+                "destination_file_path '{}' already exists."
+                "\nSaving aborted."
+                .format(destination_file_path))
+
+    # Get items to save
+    if not items:
+        raise RuntimeError(
+            "No item given to export curve scripts from.")
+
+    # get_items_anim_data #################################################
+    if progress_callback:
+        # 1: get_items_anim_data
+        logging.debug(
+            'progress_callback: {}'.format(progress_callback))
+        progress_callback(
+            maximum=10000,
+            progress=0,
+            label_text='Getting items animation data...')
+
+    logging.debug('curve_scripts_dict: {}'.format(curve_scripts_dict))
+
+    # Write file ##########################################################
+    if progress_callback:
+        # 2: file
+        progress_callback(
+            maximum=10000,
+            progress=9000,
+            label_text='Writing file...')
+    if supa_json.write_file(
+            curve_scripts_dict,
+            destination_file_path,
+            progress_callback=progress_callback):
+        logging.info('Succesfully Exported Animation Data.')
+        logging.info(destination_file_path)
+        return True
+    else:
+        return False
+
+
+def import_curve_scripts(
+        items,
+        source_file_path=None,
+        progress_callback=None):
+    """Import curve scripts."""
+    # Verify that source_file_path is not empty
+    if not source_file_path:
+        raise RuntimeError(
+            "Given path is empty.")
+
+    # Check if source_file_path exists
+    if not os.path.isfile(source_file_path):
+        raise RuntimeError(
+            "source_file_path '{}' doesn't exist."
+            .format(source_file_path))
+
+    shape_data = supa_json.get_dict_from_file(source_file_path)
+    pprint.pprint(shape_data)
+
+    for item in items:
+        item_short_name = item.split('|')[-1]
+        shape_dicts = shape_data.get(item)
+        logging.info('shape_dicts: {}'.format(shape_dicts))
+        if shape_dicts:
+            shape_amount = len(shape_dicts)
+            ref_shape_item = build_curve(
+                    curve_script={item: shape_dicts},
+                    direction=(0, 0, 0),
+                    name=item,
+                    suffix='import#')
+
+            logging.info('ref_shape_item: {}'.format(ref_shape_item))
+            update_item_shape.add_shape_to_item(
+                item,
+                ref_shape_item,
+                replace_shape=False,
+                scale=(1, 1, 1),
+                smart_resize=False)
+
+            logging.info(
+                "Deleting ref_shape_item '{}'...".format(ref_shape_item))
+            maya.cmds.delete(ref_shape_item)

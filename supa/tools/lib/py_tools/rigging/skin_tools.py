@@ -392,8 +392,8 @@ def get_missing_influences(skin_data):
 
 
 def update_skin_dict_missing_influences(skin_data, new_influences):
-    logging.info('skin_data')
-    pprint.pprint(skin_data)
+    # logging.info('skin_data')
+    # pprint.pprint(skin_data)
     influences = skin_data.get('influences')
 
     updated_influences = []
@@ -426,7 +426,7 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
         else:
             updated_skin_dict[key] = value
 
-    logging.info('updated_skin_dict')
-    pprint.pprint(updated_skin_dict)
+    # logging.info('updated_skin_dict')
+    # pprint.pprint(updated_skin_dict)
 
     return updated_skin_dict

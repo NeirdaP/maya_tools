@@ -1,5 +1,6 @@
+"""Skin Module."""
 import logging
-import pprint
+# import pprint
 import maya.cmds
 from supa.tools.lib.py_tools.maya import lib
 
@@ -10,9 +11,7 @@ SPACE = ' ' * 4
 
 
 def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
-    '''
-    Get skinCluster from a geometry transform
-    '''
+    """Get skinCluster from a geometry transform."""
     logger = logging.getLogger('get_relatedSkinClusters')
     logger.setLevel(logging.INFO)
 
@@ -120,6 +119,7 @@ def get_relatedSkinClusters(source_input, seeked_deformer_type='skinCluster'):
 
 
 def get_single_influenced_items(items):
+    """Get Single Skin Influenced Items Usefull to switch for a constraint."""
     logger = logging.getLogger('skin_to_constraint')
     logger.setLevel(logging.DEBUG)
 
@@ -169,6 +169,7 @@ def get_single_influenced_items(items):
 
 
 def get_skin_data(raw_item, progress_callback=None):
+    """Get Skin Data from a skinned object."""
     logging.info('raw_item: {}'.format(raw_item))
     item = raw_item.split('|')[-1]
     # item = raw_item.split(':')[-1]

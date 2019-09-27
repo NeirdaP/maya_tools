@@ -23,7 +23,7 @@ def create_controller(
         suffix='anim',
         direction=(0, 1, 0),
         scale=(1, 1, 1)):
-
+    """Create Controller."""
     shapes_dicts = shapes_lib_manager.get_shape_dicts(shape_type)
 
     curve_item = curve_tools.build_curve(
@@ -35,10 +35,7 @@ def create_controller(
 
 
 def add_null(item, suffix='null'):
-    '''
-    Add a null as a parent of the given item
-    '''
-
+    """Add a null as a parent of the given item."""
     logging.debug('item: {}'.format(item))
 
     # Get parent_name ---------------------------------------------------------
@@ -154,9 +151,7 @@ def rig_items(
         scale=None,
         rig_mode=lib.RIG_MODES[0],
         force_parent=None):
-    '''
-    Add a controller on given item
-    '''
+    """Add a controller on given item."""
     if rig_mode not in lib.RIG_MODES:
         raise RuntimeError(
             "Queried rig_mode '{}' is not valid.".format(rig_mode))
@@ -361,9 +356,11 @@ def rig_items(
 
 
 def joints_from_cvs(long_name_curve, parent=False):
-    '''
-        Create a join chain with one joint per control vertex on the input crv
-    '''
+    """
+    joints_from_cvs.
+
+    Create a join chain with one joint per control vertex on the input crv.
+    """
     logging.info('long_name_curve: {}'.format(long_name_curve))
     if not maya.cmds.objExists(long_name_curve):
         raise RuntimeError('Given curve does not exist.')
@@ -388,15 +385,17 @@ def joints_from_cvs(long_name_curve, parent=False):
 
 
 def rig_curve(long_name_curve):
-    '''
-        Create controllers for each control vertex of the input crv
-    '''
+    """
+    Rig Curve.
 
+    Create controllers for each control vertex of the input crv.
+    """
     joints = joints_from_cvs(long_name_curve)
     rig_items(joints)
 
 
 def create_snapped_controller():
+    """Create Snapped Controller."""
     locators = create_items.create_snapped_locators()
     print 'locators: {}'.format(locators)
     if locators:
@@ -413,6 +412,7 @@ def create_snapped_controller():
 
 
 def lock_rig(lock=True):
+    """Lock Rig."""
     logging.info('Locking rig...')
 
     # Hide items

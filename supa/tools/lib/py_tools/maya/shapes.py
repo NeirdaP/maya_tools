@@ -11,14 +11,13 @@ LOGGER.setLevel(logging.INFO)
 
 
 def get_shapes(item):
-    '''
-    get item's shapes
-    '''
+    """Get item's shapes."""
     shapes = maya.cmds.listRelatives(item, c=True, s=True, fullPath=True)
     return shapes
 
 
 def get_ghost_shapes(item):
+    """Get Ghost Shapes."""
     shapes = maya.cmds.listRelatives(item, c=True, s=True, fullPath=True)
     if maya.cmds.objectType(item) in lib.DEFORMABLE_TYPES:
         shapes = [item]
@@ -54,6 +53,7 @@ def get_ghost_shapes(item):
 
 
 def get_deformable_items():
+    """Get Deformable Items."""
     deformable_items = []
     items = maya.cmds.ls(type=lib.DEFORMABLE_TYPES)
     for item in items:
@@ -69,6 +69,7 @@ def get_deformable_items():
 
 
 def get_items_ghost_shapes(items=[]):
+    """Get Items Ghost Shapes."""
     items_ghost_shapes = []
     if not items:
         LOGGER.info(
@@ -87,6 +88,7 @@ def get_items_ghost_shapes(items=[]):
 import re
 import maya.mel
 def get_ring_centers(c=True, j=True):
+    """Get Ring Centers."""
     points = 'curve -d 1 '
     sel = maya.cmds.ls(os=True, fl = True)
     ob = maya.cmds.ls(o=True, sl=True)
@@ -137,9 +139,7 @@ def get_ring_centers(c=True, j=True):
 
 
 def add_locator_shape(item):
-    '''
-    Adds a locator shape to the given item (should be a transform)
-    '''
+    """Add a locator shape to the given item (should be a transform)."""
     LOGGER.debug("Adding locator shape to item {}...".format(item))
     locator = maya.cmds.spaceLocator()
 
@@ -155,9 +155,7 @@ def add_locator_shape(item):
 
 
 def add_locator_shape_to_items(items=None):
-    '''
-    If no items are provided, then the current selection will be used
-    '''
+    """If no items are provided, then the current selection will be used."""
     if not items:
         items = maya.cmds.ls(sl=True)
     maya.cmds.undoInfo(openChunk=True)
@@ -170,6 +168,7 @@ def add_locator_shape_to_items(items=None):
 
 
 def get_geometry_nearest_uv(input_geometry, item_ref_position):
+    """Get geometry nearest UV."""
     LOGGER = logging.getLogger('{}.get_geometry_nearest_uv'.format(__name__))
     # Get input_surface's shape (taking only shape 0, ignoring every other
     # potential shape)
@@ -218,10 +217,7 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
 
 
 def set_smooth_level(shape, smooth_level):
-    '''
-    set smooth level
-    '''
-
+    """Set smooth level."""
     sub_shapes = maya.cmds.ls(shape, sn=True)
     for sub_shape in sub_shapes:
         if maya.cmds.objExists(sub_shape):
@@ -239,9 +235,7 @@ def set_smooth_level(shape, smooth_level):
 
 
 def optimize_smooth(items):
-    '''
-    optimize smooth
-    '''
+    """Optimize smooth."""
     if items:
         for item in items:
             shapes = []
@@ -268,6 +262,7 @@ def optimize_smooth(items):
 
 
 def get_shape_atomic_components(shape):
+    """Get Shape Atomic Componnet."""
     logger = logging.getLogger('get_shape_atomic_components')
     logger.setLevel(logging.INFO)
 
@@ -301,13 +296,15 @@ def get_shape_atomic_components(shape):
 
 
 def get_atomic_components(items):
-    '''
+    """
+    Get Atomic Components.
+
     returns a list of atomic components:
         - vertices (mesh),
         - lattice points (lattice),
         - control vert (nurbs)
     from selected items (which can be components or objects)
-    '''
+    """
     # Convert Items into vertices
     logger = logging.getLogger('get_atomic_components')
     logger.setLevel(logging.INFO)
@@ -352,11 +349,13 @@ def get_atomic_components(items):
 
 
 def rotate_shapes(item, rotation=(0, 0, 0)):
+    """Rotate Shapes."""
     components = get_atomic_components([item])
     maya.cmds.xform(components, rotation=rotation)
 
 
 def scale_shapes(item, scale=(1, 1, 1)):
+    """Scale Shapes."""
     if not maya.cmds.objExists(item):
         raise RuntimeError("Given item {} doesn't exist".format(item))
     components = get_atomic_components([item])

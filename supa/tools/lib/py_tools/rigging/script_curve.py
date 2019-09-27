@@ -136,6 +136,20 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
     return {curve_item: shape_dicts}
 
 
+def get_curve_scripts(items):
+    """Get Curve Scripts from Items."""
+    logging.info('Getting curve scripts from items...')
+    curve_scripts = {}
+    for item in items:
+        logging.info('{}- {}'.format(SPACE, item))
+        curve_script = get_curve_script(item)
+        logging.info('{}curve_script: {}'.format(SPACE * 2, curve_script))
+        curve_scripts.update(curve_script)
+
+    logging.info('curve_scripts: {}'.format(curve_scripts))
+    return curve_scripts
+
+
 def generate_test_curves():
     """Create test curves."""
     # This command creates a curve with five control vertices,

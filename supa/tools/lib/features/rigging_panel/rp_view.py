@@ -39,6 +39,7 @@ reload(skin_tools)
 reload(skin_export)
 reload(sa_model)
 reload(sa_view)
+reload(shapes_export)
 reload(sa_controller)
 
 SPACE = ' ' * 4

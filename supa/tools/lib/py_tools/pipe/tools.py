@@ -258,11 +258,12 @@ def asset_smart_split(item=None):
 
 
 def get_selected_assets(get_ids=False):
-    '''
-    Returns the asset_name of selected objects
-    # (if asset_smart_split can identify it).
-    '''
+    """
+    Get Selected Assets.
 
+    Returns the asset_name of selected objects
+    (if asset_smart_split can identify it).
+    """
     selected_items = scene.get_selection(long_name=False)
 
     asset_names = []
@@ -294,11 +295,12 @@ def get_selected_assets(get_ids=False):
 
 
 def add_to_BKSN(items, name_pattern='msh_grp'):
-    '''
-    Adds given items to the '#asset#_BKSN' selection set
-    Note: This function creates the BKSN set first if it does not already exist
-    '''
+    """
+    Add To BKSN.
 
+    Adds given items to the '#asset#_BKSN' selection set
+    Note: This function creates the BKSN set first if it does not already exist.
+    """
     # get asset
     asset = get_scene_info('asset')
     logging.info('asset: {}'.format(asset))
@@ -311,20 +313,40 @@ def add_to_BKSN(items, name_pattern='msh_grp'):
     logging.info('bksn: {}'.format(bksn))
 
 
-def get_skin_file_path(item):
-    root = get_scene_info('root')
-    project = get_scene_info('project')
-    asset = get_scene_info('asset')
-    current_user = getpass.getuser()
+def get_away_file_path():
+    """Get Away File Path."""
+    return os.path.join(
+        get_scene_info('root'), get_scene_info('project'), 'AWAY')
 
-    skin_file_path = os.path.join(
-        root, project, 'AWAY', 'Users', current_user, asset, 'skin_export',
+
+def get_user_file_path():
+    """Get User File Path."""
+    current_user = getpass.getuser()
+    return os.path.join(get_away_file_path(), 'Users', current_user)
+
+
+def get_skin_file_path(item):
+    """Get Skin Fil Path."""
+    asset = get_scene_info('asset')
+    return os.path.join(
+        get_user_file_path(),
+        asset,
+        'skin_export',
         '{}_skin_export.ma'.format(item))
 
-    return skin_file_path
+
+def get_shapes_file_path(scene_type):
+    """Get shapes file path."""
+    asset = get_scene_info('asset')
+    return os.path.join(
+        get_user_file_path(),
+        asset,
+        'shapes_data',
+        '{}_shapes_data_export.json'.format(scene_type))
 
 
-def get_default_file_path(scene_type, valid=True, version='VALID', item=None):
+def get_default_file_path(scene_type, version='VALID', item=None):
+    """Get DEfault Fil Path."""
     # get current scene path --------------------------------------------------
     current_file_path = get_scene_info('file_path')
     logging.info('current_file_path: {}'.format(current_file_path))
@@ -343,8 +365,9 @@ def get_default_file_path(scene_type, valid=True, version='VALID', item=None):
     if current_scene_type == scene_type:
         return current_file_path
     elif scene_type == 'skin':
-        skin_file_path = get_skin_file_path(item)
-        return skin_file_path
+        return get_skin_file_path(item)
+    elif scene_type == 'shapes':
+        return get_shapes_file_path(current_scene_type)
 
     # get file_path -----------------------------------------------------------
     file_path = current_file_path.replace(current_scene_type, scene_type)
@@ -370,11 +393,12 @@ def get_default_file_path(scene_type, valid=True, version='VALID', item=None):
 
 
 def check_file_exists(file_path):
+    """Check if file exists."""
     return os.path.isfile(file_path)
 
 
 def update_vray_attr(msh_grp='msh_grp', asset=''):
-
+    """Update Vray Attribute."""
     # Get  attr full name
     attr = lib.VRAY_ATTR
     vray_user_attr = '{}.{}'.format(msh_grp, attr)
@@ -386,6 +410,7 @@ def update_vray_attr(msh_grp='msh_grp', asset=''):
 
 
 def update_vray_attr_from_asset(msh_grp='msh_grp'):
+    """Update Vray user attribute from current asset."""
     asset = get_scene_info('asset').split('=')[-1]
     # Patch msh_grp
     update_vray_attr(msh_grp=msh_grp, asset=asset)
