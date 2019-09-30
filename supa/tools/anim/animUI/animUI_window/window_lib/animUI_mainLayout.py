@@ -6,6 +6,7 @@ from .animUI_secondaryLayout import win_SL
 from ..utilities_lib.window_utilities    import procedural_commands
 from ..utilities_lib.animUI_utilities    import aui_utilities
 from ..command_lib.animUI_buttonCommands import buttonCommands
+from ..command_lib.animUI_scriptJobs        import win_SJ
 
 class createWindow:
     def __init__(self):
@@ -43,7 +44,7 @@ class createWindow:
         procedural_commands().formLayoutMultiEdit(['af', 'af', 'af', 'af'], baseLayout, mainLayout, ['top', 'right', 'left', 'bottom'], [0, 0, 0, 0], ['', '', '', ''])
 
         # ScriptJobs
-        cmds.scriptJob(p=mainLayout, e=["SelectionChanged", 'win_SJ().selectChange()'])
+        cmds.scriptJob(p=mainLayout, e=["SelectionChanged", win_SJ().selectChange])
 
         # Open window
         self.selectOnOpenning()
