@@ -213,6 +213,10 @@ def build_curve(
                 # pprint.pprint(shape_dict)
                 logging.debug('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
                 fresh_dict = copy.deepcopy(shape_dict)
+                logging.info('Removing overrideColor Index from dict...')
+                removed_index = fresh_dict.pop('overrideColor', None)
+                logging.info(
+                    '{}Removed index: {}'.format(SPACE, removed_index))
 
                 # Mirror ------------------------------------------------------
                 if scale != (1, 1, 1):
@@ -265,6 +269,18 @@ def build_curve(
                     '{}{} shape{} found...'
                     .format(SPACE * 5, shapes_amount, plural))
                 if shapes:
+                    if removed_index is not None:
+                        for shape in shapes:
+                            logging.info(
+                                'setting shape overrideColor to {}'.format(
+                                    removed_index))
+                            settings = (
+                                ('overrideEnabled', True),
+                                ('overrideColor', removed_index),
+                            )
+                            for attr, value in settings:
+                                maya.cmds.setAttr(
+                                    '.'.join([shape, attr]), value)
                     logging.debug(
                         '{}Parenting shapes ({}) to matching_name ({})...'
                         .format(SPACE * 6, shapes, root_transform))

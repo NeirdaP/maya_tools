@@ -118,6 +118,8 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
         for knot in knots:
             logger.debug('{}- {}'.format(SPACE * 4, knot))
 
+        override_color = maya.cmds.getAttr('.'.join([shape, 'overrideColor']))
+
         # ---------------------------------------------------------------------
 
         # Build name ----------------------------------------------------------
@@ -130,6 +132,7 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
         shape_dict[str('knot')] = knots
         if store_shape_name:
             shape_dict[str('name')] = name
+        shape_dict[str('overrideColor')] = override_color
         # ----------------------------------------------------------------------
         shape_dicts.append(shape_dict)
 
