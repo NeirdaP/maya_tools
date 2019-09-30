@@ -1,0 +1,467 @@
+global proc copyValue(string $master,string $slave){
+    $doPosition =1;
+    $doOrient =1;
+    $doScale =0;
+
+    vector $Pos = (`xform -q -ws -t $master`);
+    vector $Rot = (`xform -q -ws -ro $master`);
+    vector $Scl = (`xform -q -r -s $master`);
+    
+    if($doPosition){
+        xform -ws -t ($Pos.x) ($Pos.y) ($Pos.z) $slave;
+    }
+    if($doOrient){
+        xform -ws -ro ($Rot.x) ($Rot.y) ($Rot.z) $slave;
+    }
+    if($doScale){
+        xform -ws -s ($Scl.x) ($Scl.y) ($Scl.z) $slave;
+    }
+}
+
+
+// reversePose.mel
+//Version: 02/10/2014
+// by Simon REYNAUD
+
+//----------------------------------------------------------------------------
+// scatter.mel - MEL Script
+//----------------------------------------------------------------------------
+// version du 04/11/2013
+//
+// DESCRIPTION:	Decompose a Name by decomposing it's structure with separator
+//
+//----------------------------------------------------------------------------
+global proc string[] scatter(string $string,string $separator){
+    string $array[];
+	$array = stringToStringArray($string, $separator);
+    
+    string $list[] = $array;
+    return $list;
+}
+//----------------------------------------------------------------------------
+
+
+
+//----------------------------------------------------------------------------
+// getOpposite() 
+// version: 02/10/2014 for BDS
+//----------------------------------------------------------------------------
+global proc string getOpposite(string $object){
+    global string $pickrPrefix;
+    string $pfx = $pickrPrefix;
+    int $debug = 0;
+    
+    //check if opposite exists
+    string $noNameSpace[] = scatter($object,":");
+    string $nmSpace = $noNameSpace[0];
+    string $parts[] = scatter($noNameSpace[1],"_");
+    string $oppositeSide;
+    string $opposite = "";
+    int $changed = 0;
+    if(($parts[0]!= "r")&&($parts[0]!= "l")&&($parts[0]!= "c")){
+        print ("\nWarning: Unable to detect object's side");
+    }
+    else{
+        if($parts[0] == "r"){
+            $parts[0] = "l";
+            $changed = 1;
+        }
+        else if(($parts[0] == "l")||($changed = 0)){
+            $parts[0] = "r";
+            $changed = 1;
+        }
+        else if($parts[0] == "c"){
+            $opposite = $object;
+        }
+        $changed = 0;
+        $opposite = stringArrayToString($parts, "_");
+        $opposite = ($pfx+$opposite);
+        if(catch(`select -r $opposite`)){
+            print ("\nWarning: Opposite object ("+$opposite+") could not be found");
+        }
+        else{
+            select -d $opposite;
+            
+        }
+    }
+    //print ("\n$opposite: "+$opposite);
+    return $opposite;
+}
+//----------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+
+
+
+
+//----------------------------------------------------------------------------
+// Switch procs 
+// version: 02/10/2014 for BDS
+//----------------------------------------------------------------------------
+global proc BDS_r_armSwitch(){
+    global string $pickrPrefix;
+    string $pfx = $pickrPrefix;
+    print $pfx;
+    if(`getAttr ($pfx+"r_arm_switch_anim.ik")`==0){
+        print "\n\n    R Arm Ik mode";
+        copyValue(($pfx+"r_arm3_ik_copy"),($pfx+"r_arm3_ik_anim"));
+        copyValue(($pfx+"r_arm1_fk_pv"),($pfx+"r_arm1_ik_pv_anim"));
+        setAttr ($pfx+"r_arm_switch_anim.ik") 1;
+        setKeyframe -itt step -ott step ($pfx+"r_arm_switch_anim.ik");
+    }
+    else if(`getAttr ($pfx+"r_arm_switch_anim.ik")`==1){
+        print "\n\n    R Arm Fk mode";
+        copyValue(($pfx+"r_arm1_ik"),($pfx+"r_arm1_fk_anim"));
+        copyValue(($pfx+"r_arm2_ik"),($pfx+"r_arm2_fk_anim"));
+        copyValue(($pfx+"r_arm3_fk_copy"),($pfx+"r_arm3_fk_anim"));
+        setAttr ($pfx+"r_arm_switch_anim.ik") 0;
+        setKeyframe -itt step -ott step ($pfx+"r_arm_switch_anim.ik");
+    }
+}
+
+global proc BDS_l_armSwitch(){
+    global string $pickrPrefix;
+    string $pfx = $pickrPrefix;
+    print $pfx;
+    if(`getAttr ($pfx+"l_arm_switch_anim.ik")`==0){
+        print "\n\n    L Arm Ik mode";
+        copyValue(($pfx+"l_arm3_ik_copy"),($pfx+"l_arm3_ik_anim"));
+        copyValue(($pfx+"l_arm1_fk_pv"),($pfx+"l_arm1_ik_pv_anim"));
+        setAttr ($pfx+"l_arm_switch_anim.ik") 1;
+        setKeyframe -itt step -ott step ($pfx+"l_arm_switch_anim.ik");
+    }
+    else if(`getAttr ($pfx+"l_arm_switch_anim.ik")`==1){
+        print "\n\n    L Arm Fk mode";
+        copyValue(($pfx+"l_arm1_ik"),($pfx+"l_arm1_fk_anim"));
+        copyValue(($pfx+"l_arm2_ik"),($pfx+"l_arm2_fk_anim"));
+        copyValue(($pfx+"l_arm3_fk_copy"),($pfx+"l_arm3_fk_anim"));
+        setAttr ($pfx+"l_arm_switch_anim.ik") 0;
+        setKeyframe -itt step -ott step ($pfx+"l_arm_switch_anim.ik");
+    }
+}
+
+global proc BDS_l_legSwitch(){
+    global string $pickrPrefix;
+    string $pfx = $pickrPrefix;
+    print $pfx;
+    if(`getAttr ($pfx+"l_leg_switch_anim.ik")`==0){
+        print "\n\n    L Leg Ik mode";
+        copyValue(($pfx+"l_foot_ik_copy"),($pfx+"l_foot_ik_anim"));
+        copyValue(($pfx+"l_leg1_fk_pv"),($pfx+"l_leg1_ik_pv_anim"));
+        setAttr ($pfx+"l_leg_switch_anim.ik") 1;
+        setKeyframe -itt step -ott step ($pfx+"l_leg_switch_anim.ik");
+    }
+    else if(`getAttr ($pfx+"l_leg_switch_anim.ik")`==1){
+        print "\n\n    L Leg Fk mode";
+        copyValue(($pfx+"l_leg1_ik"),($pfx+"l_leg1_fk_anim"));
+        copyValue(($pfx+"l_leg2_ik"),($pfx+"l_leg2_fk_anim"));
+        copyValue(($pfx+"l_foot1_ik"),($pfx+"l_foot1_fk_anim"));
+        copyValue(($pfx+"l_foot2_ik"),($pfx+"l_foot2_fk_anim"));
+        setAttr ($pfx+"l_leg_switch_anim.ik") 0;
+        setKeyframe -itt step -ott step ($pfx+"l_leg_switch_anim.ik");          
+    }
+}
+
+global proc BDS_r_legSwitch(){
+    global string $pickrPrefix;
+    string $pfx = $pickrPrefix;
+    print $pfx;
+    if(`getAttr ($pfx+"r_leg_switch_anim.ik")`==0){
+        print "\n\n    R Leg Ik mode";
+        copyValue(($pfx+"r_foot_ik_copy"),($pfx+"r_foot_ik_anim"));
+        copyValue(($pfx+"r_leg1_fk_pv"),($pfx+"r_leg1_ik_pv_anim"));
+        setAttr ($pfx+"r_leg_switch_anim.ik") 1;
+        setKeyframe -itt step -ott step ($pfx+"r_leg_switch_anim.ik");
+    }
+    else if(`getAttr ($pfx+"r_leg_switch_anim.ik")`==1){
+        print "\n\n    R Leg Fk mode";
+        copyValue(($pfx+"r_leg1_ik"),($pfx+"r_leg1_fk_anim"));
+        copyValue(($pfx+"r_leg2_ik"),($pfx+"r_leg2_fk_anim"));
+        copyValue(($pfx+"r_foot1_ik"),($pfx+"r_foot1_fk_anim"));
+        copyValue(($pfx+"r_foot2_ik"),($pfx+"r_foot2_fk_anim"));
+        setAttr ($pfx+"r_leg_switch_anim.ik") 0;
+        setKeyframe -itt step -ott step ($pfx+"r_leg_switch_anim.ik");
+    }
+}
+//----------------------------------------------------------------------------
+//----------------------------------------------------------------------------
+
+
+
+
+
+//----------------------------------------------------------------------------
+// reverseCenter()
+//----------------------------------------------------------------------------
+global proc reverseCenter(string $current){
+    print ("\nreverseCenter("+$current+")");
+    //get current pose
+    int $nKey = 0;
+    string $atList[] = `listAttr -k -u $current`;
+    string $atRevList[] = {"translateZ","rotateX","rotateY"};
+    for($atR in $atRevList){
+        float $oldVal = `getAttr ($current+"."+$atR)`;
+        float $newVal = -1*$oldVal;
+        setAttr ($current+"."+$atR) $newVal;
+        setKeyframe -at $atR $current;
+    }
+    for($at in $atList){
+        setKeyframe ($current+"."+$at);
+    }
+}
+//----------------------------------------------------------------------------
+
+
+
+
+//----------------------------------------------------------------------------
+// reversePose()
+//----------------------------------------------------------------------------
+global proc reversePose(string $current,string $opposite,int $mirror){
+    print ("\nreversePose("+$current+","+$opposite+")");
+    //get current pose
+    string $atList[] = `listAttr -k -u $current`;
+    for($at in $atList){
+        //store current pose
+        float $oldVal = `getAttr ($current+"."+$at)`;
+        
+        //store opposite pose
+        float $newVal = `getAttr ($opposite+"."+$at)`;
+        
+        //set selected at opposite pose
+        setAttr ($current+"."+$at) $newVal;
+        setKeyframe -at $at $current;
+        //print ("\n"+$nKey+" keys created");
+        if($mirror==0){
+            //set opposite at current pose
+            setAttr ($opposite+"."+$at) $oldVal;
+            setKeyframe -at $at $opposite;
+        }
+        
+    }
+}
+//----------------------------------------------------------------------------
+
+
+
+//----------------------------------------------------------------------------
+// reverseSel()
+//----------------------------------------------------------------------------
+global proc reverseSel(){
+    // get prefix from abxPicker
+    global string $pickrPrefix;
+    string $pfx = $pickrPrefix;
+    print $pfx;
+    // get Selection
+    string $sel[] = `ls -sl`;
+    // loop on every item of the selection 
+    for($s in $sel){
+        // define current and opposite items
+        string $current = $s;
+        print ("\n$current: "+$current);
+        string $opposite = getOpposite($current);
+        print ("\n$opposite: "+$opposite);
+        string $centerList[];
+        string $sideList[];
+        string $oppositeList[];
+        int $ik = 0;
+        int $arm = 0;
+        int $leg = 0;
+        int $armSwitch = 0;
+        int $legSwitch = 0;
+        print "\nTest if center detected";
+        //if center
+        if($opposite == $current){
+            // center
+            print "\nCenter detected";
+            $centerList[`size $centerList`] = $current;
+        }
+        else if($opposite == ""){
+            // no opposite exists
+            print "\nNo opposite exists";
+        }
+        else{
+            print "\nSide detected";
+            print "\nLooking for Ik";
+            //detect if ik
+            $ik = 0;
+            $arm = 0;
+            $leg = 0;
+            $armSwitch = 0;
+            $legSwitch = 0;
+            string $noNameSpace[] = scatter($current,":");
+            string $parts[] = scatter($noNameSpace[1],"_");
+            string $side = $parts[0];
+            string $currentAdd[];
+            for($p in $parts){
+                if($p == "arm3"){
+                    $arm = 1;
+                    print "\nArm ";
+                }
+                else if($p == "foot"){
+                    $leg = 1;
+                    print "\nLeg ";
+                }
+                else if($p == "ik"){
+                    $ik = 1;
+                    print "Ik detected";
+                }
+            }
+            if(($arm==1)&&($ik=1)){
+                $currentAdd = {($pfx+$side+"_arm1_fk_anim"), ($pfx+$side+"_arm2_fk_anim"), ($pfx+$side+"_arm3_fk_anim")};
+                r_armSwitch();
+                l_armSwitch();
+                $armSwitch = 1;
+            }
+            else if(($leg==1)&&($ik=1)){
+                $currentAdd = {($pfx+$side+"_leg1_fk_anim"), ($pfx+$side+"_leg2_fk_anim"), ($pfx+$side+"_foot1_fk_anim"), ($pfx+$side+"_foot2_fk_anim")};
+                r_legSwitch();
+                l_legSwitch();
+                $legSwitch = 1;
+            }
+            else{
+                clear $currentAdd;
+                $currentAdd[0] = $current;
+            }
+            for($cA in $currentAdd){
+                $sideList[`size $sideList`] = $cA;
+                $oppositeList[`size $oppositeList`] = getOpposite($cA);
+            }
+        }
+        for($cL in $centerList){
+            print ("\nreverseCenter("+$cL+")");
+            reverseCenter($cL);
+        }
+        for($i=0;$i<`size $sideList`;$i++){
+            print ("\nReverse");
+            // reverse
+            reversePose($sideList[$i],$oppositeList[$i],0);
+        }
+        if($armSwitch==1){
+            r_armSwitch();
+            l_armSwitch();
+            $armSwitch = 0;
+        }
+        if($legSwitch==1){
+            r_legSwitch();
+            l_legSwitch();
+            $legSwitch = 0;
+        }
+        clear $centerList;
+        clear $sideList;
+        clear $oppositeList;
+        select -r $sel;
+    }
+}
+//----------------------------------------------------------------------------
+
+
+
+//----------------------------------------------------------------------------
+// mirrorSel()
+//----------------------------------------------------------------------------
+global proc mirrorSel(){
+    // get prefix from abxPicker
+    global string $pickrPrefix;
+    string $pfx = $pickrPrefix;
+    print $pfx;
+    // get Selection
+    string $sel[] = `ls -sl`;
+    // loop on every item of the selection 
+    for($s in $sel){
+        // define current and opposite items
+        string $current = $s;
+        print ("\n$current: "+$current);
+        string $opposite = getOpposite($current);
+        print ("\n$opposite: "+$opposite);
+        string $centerList[];
+        string $sideList[];
+        string $oppositeList[];
+        int $ik = 0;
+        int $arm = 0;
+        int $leg = 0;
+        int $armSwitch = 0;
+        int $legSwitch = 0;
+        print "\nTest if center detected";
+        //if center
+        if($opposite == $current){
+            // center
+            print "\nCenter detected";
+            $centerList[`size $centerList`] = $current;
+        }
+        else if($opposite == ""){
+            // no opposite exists
+            print "\nNo opposite exists";
+        }
+        else{
+            print "\nSide detected";
+            print "\nLooking for Ik";
+            //detect if ik
+            $ik = 0;
+            $arm = 0;
+            $leg = 0;
+            $armSwitch = 0;
+            $legSwitch = 0;
+            string $noNameSpace[] = scatter($current,":");
+            string $parts[] = scatter($noNameSpace[1],"_");
+            string $side = $parts[0];
+            string $currentAdd[];
+            for($p in $parts){
+                if($p == "arm3"){
+                    $arm = 1;
+                    print "\nArm ";
+                }
+                else if($p == "foot"){
+                    $leg = 1;
+                    print "\nLeg ";
+                }
+                else if($p == "ik"){
+                    $ik = 1;
+                    print "Ik detected";
+                }
+            }
+            if(($arm==1)&&($ik=1)){
+                $currentAdd = {($pfx+$side+"_arm1_fk_anim"), ($pfx+$side+"_arm2_fk_anim"), ($pfx+$side+"_arm3_fk_anim")};
+                r_armSwitch();
+                l_armSwitch();
+                $armSwitch = 1;
+            }
+            else if(($leg==1)&&($ik=1)){
+                $currentAdd = {($pfx+$side+"_leg1_fk_anim"), ($pfx+$side+"_leg2_fk_anim"), ($pfx+$side+"_foot1_fk_anim"), ($pfx+$side+"_foot2_fk_anim")};
+                r_legSwitch();
+                l_legSwitch();
+                $legSwitch = 1;
+            }
+            else{
+                clear $currentAdd;
+                $currentAdd[0] = $current;
+            }
+            for($cA in $currentAdd){
+                $sideList[`size $sideList`] = $cA;
+                $oppositeList[`size $oppositeList`] = getOpposite($cA);
+            }
+        }
+        for($cL in $centerList){
+            print ("\nreverseCenter("+$cL+")");
+            reverseCenter($cL);
+        }
+        for($i=0;$i<`size $sideList`;$i++){
+            print ("\nReverse");
+            // reverse
+            reversePose($sideList[$i],$oppositeList[$i],1);
+        }
+        if($armSwitch==1){
+            r_armSwitch();
+            l_armSwitch();
+            $armSwitch = 0;
+        }
+        if($legSwitch==1){
+            r_legSwitch();
+            l_legSwitch();
+            $legSwitch = 0;
+        }
+        clear $centerList;
+        clear $sideList;
+        clear $oppositeList;
+        select -r $sel;
+    }
+}
