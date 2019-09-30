@@ -16,7 +16,6 @@ SPACE = ' ' * 4
 def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[]):
-    # logger = _init_logger('add_attr')
     logging.debug('nn: {}'.format(nn))
     if '.' in ln:
         raise RuntimeError(
@@ -192,13 +191,14 @@ def add_attr(
 
 
 def get_item_attrs(item, ignore_parents_for_multi=False):
-    '''
-        Returns a list of given item's attributes
-        Note: if optionnal 'ignore_parents_for_multi' argument is set to True,
-        the returned list will never contain the multi attributes parent name
-        (only it's children)
-    '''
-    logger = _init_logger('get_item_attrs')
+    """
+    Get Item Attrs.
+
+    Returns a list of given item's attributes
+    Note: if optionnal 'ignore_parents_for_multi' argument is set to True,
+    the returned list will never contain the multi attributes parent name
+    (only it's children).
+    """
     logging.debug("item: {}".format(item))
 
     if maya.cmds.objExists(item) == 0:
@@ -230,7 +230,6 @@ def copy_attributes(source_item, destination_item, copy_value=False):
         Function that copies attributes from source_item to destination_item
         (and copies the value as well if argument is provided as 'True')
     '''
-    logger = _init_logger('copy_attributes')
     if maya.cmds.objExists(source_item) == 0:
         raise NameError(
             "source_item '{}' doesn't exist.".format(source_item)
@@ -393,8 +392,6 @@ def get_mismatching_items(list1, list2):
 
     if not list2:
         raise NameError("list2 is empty")
-
-    logger = _init_logger('get_mismatching_items')
 
     if list1 and list2:
         mismatching_list1 = []
@@ -712,7 +709,7 @@ def update_similar_attributes(
 
 
 def lock_attributes(attributes, lock=True, keyable=False, channelBox=True):
-    logger = _init_logger('lock_attributes')
+    """Lock Attributes."""
     if not attributes:
         raise NameError("No attribute given.")
     for attribute in attributes:
@@ -727,13 +724,12 @@ def lock_attributes(attributes, lock=True, keyable=False, channelBox=True):
 
 
 def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
-    '''
+    """
+    Get Att Variations.
+
     function that returns the variation on an attribute's value over time_range
-    by time_step (which is set to 1 by default)
-    '''
-
-    logger = logging.getLogger('|')
-
+    by time_step (which is set to 1 by default).
+    """
     if not time_range:
         logging.warning('Need to specify a time_range.')
         return None
@@ -754,8 +750,6 @@ def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
     if not maya.cmds.objExists(attribute):
         logging.warning('attribute {} does not exist'.format(attribute))
         return None
-
-    logger = _init_logger('get_attr_variations')
 
     min_time = time_range[0]
     max_time = time_range[1]
