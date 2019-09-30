@@ -1,5 +1,3 @@
-import inspect
+import os
 
-filePath = inspect.getsourcefile(lambda: 0)
-toto     = filePath.replace('\\', '/')
-path     = toto.replace('/path.py', '')
+path = os.path.dirname(__file__).replace('\\', '/')
