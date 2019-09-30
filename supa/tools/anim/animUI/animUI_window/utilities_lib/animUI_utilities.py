@@ -34,6 +34,7 @@ class aui_utilities:
         return list_chars
 
     def character_search(self, *args):
+        import functools
         parentForMenu, text_char = args[0], args[1]
         # Set Name of first listed character
         # Create constraint on animUI_cam_grp
@@ -49,8 +50,9 @@ class aui_utilities:
         # Create PopUp menu on right click and call Switch command
         procedural_commands().popUpMenu_creation('charsChoice', parentForMenu)
         for i in range(len(self.list_chars)):
-            switchCommand = 'aui_utilities().switchCharacter("' +  text_char + '","' + self.list_animUI[i] + '","' + self.list_chars[i] +  '")'
-            procedural_commands().menuItem_creation(self.list_chars[i], switchCommand)
+            procedural_commands().menuItem_creation(self.list_chars[i],
+                                                    functools.partial(aui_utilities().switchCharacter, text_char,
+                                                                      self.list_animUI[i], self.list_chars[i]))
 
     def switchCharacter(self, *args):
         textC, animUI, char = args[0], args[1], args[2]
