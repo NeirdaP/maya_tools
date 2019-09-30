@@ -1,6 +1,7 @@
 import logging
 import traceback
 import maya.cmds
+import ast
 from . import lib
 reload(lib)
 

@@ -1,3 +1,4 @@
+"""Update Item Shape."""
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import name, selection, xforms
@@ -19,6 +20,7 @@ def add_shape_to_item(
         replace_shape=False,
         scale=(1, 1, 1),
         smart_resize=False):
+    """Add Shape To Item."""
     maya.cmds.undoInfo(openChunk=True)
     try:
         logging.debug(
@@ -122,6 +124,7 @@ def add_shape_to_item(
 
 
 def add_shape_to_items(items, ref_shape_item, replace_shape=False):
+    """Add Shape To Items."""
     maya.cmds.undoInfo(openChunk=True)
     try:
         for item in items:
@@ -135,6 +138,7 @@ def add_shape_to_items(items, ref_shape_item, replace_shape=False):
 def update_items_shape(
         items, shape_ref_item, replace_shape=True, mirror_axis='None',
         scale=(1, 1, 1)):
+    """Update Items Shape."""
     logging.debug('Start...')
     selected_items = selection.get_selected_items()
     for item in items:
