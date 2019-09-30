@@ -293,6 +293,7 @@ def get_selected_locators(orderedSelection=False):
 def get_selected_sets():
     return maya.cmds.ls(sl=True, type='objectSet')
 
+
 def get_selected_curves(orderedSelection=False):
     return get_selected_items_of_shape_type(
         typ='nurbsCurve', orderedSelection=orderedSelection)

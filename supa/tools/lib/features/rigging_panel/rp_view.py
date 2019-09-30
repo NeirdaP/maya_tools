@@ -191,7 +191,7 @@ class View(dockable_ui.DockableUi):
             (skin_tools.SkinTools, 'copy'),
             (skin_export.SkinExport, 'export'),
             (sa_view.SmartArcsView, 'smart_arc'),
-            (shapes_export.ShapesExport, 'export'),
+            (shapes_export.ShapesExport, 'shape_export'),
         )
         smart_arc_view_widget = None
         for i, (feature, icon_name) in enumerate(feature_settings):

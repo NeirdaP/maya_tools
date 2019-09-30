@@ -82,7 +82,7 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
                 n = i - cv_amount
             logger.debug('{}n: {}/{}'.format(SPACE * 3, n, max_cvs))
             cv = shape_cvs[n]
-            points.append(maya.cmds.xform(cv, q=True, ws=True, t=True))
+            points.append(maya.cmds.xform(cv, q=True, os=True, t=True))
             logger.debug('')
         logger.debug('{}points:'.format(SPACE * 3))
         for point in points:

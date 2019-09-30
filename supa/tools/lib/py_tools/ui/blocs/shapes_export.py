@@ -29,8 +29,8 @@ class ShapesExport(QtWidgets.QWidget):
         h_layout = QtWidgets.QHBoxLayout()
 
         settings = (
-            (self.export_shape_data, 'export'),
-            (self.import_shape_data, 'import')
+            (self.export_shape_data, 'shape_export'),
+            (self.import_shape_data, 'shape_import')
         )
         for callback, icon in settings:
             button = sw.SmartButton(

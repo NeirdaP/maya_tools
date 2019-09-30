@@ -21,9 +21,7 @@ def add_shape_to_item(
         smart_resize=False):
     maya.cmds.undoInfo(openChunk=True)
     try:
-        logger = logging.getLogger('add_shape_to_item')
-        logger.setLevel(logging.DEBUG)
-        logger.debug(
+        logging.debug(
             "Adding ref_shape_item's '{}' shapes to item '{}'..."
             .format(ref_shape_item, item))
         shapes = maya_shapes.get_shapes(item)
@@ -33,7 +31,7 @@ def add_shape_to_item(
         sizes = []
         if shapes:
             for shape in shapes:
-                logger.debug('{}- {}'.format(SPACE * 3, shape))
+                logging.debug('{}- {}'.format(SPACE * 3, shape))
 
                 if not name.check_homonyms(shape):
                     raise RuntimeError(
@@ -45,6 +43,7 @@ def add_shape_to_item(
                     color_indexes.append(color_index)
 
                 if smart_resize:
+                    logging.info('smart_resize is on...')
                     # Get shape size
                     shape_components = maya_shapes.get_shape_atomic_components(
                         shape)
@@ -53,20 +52,20 @@ def add_shape_to_item(
                 maya.cmds.delete(shapes)
 
         if color_indexes:
-            logger.debug('{}color_indexes'.format(SPACE))
+            logging.debug('{}color_indexes'.format(SPACE))
             for _ in color_indexes:
-                logger.debug('{}- {}'.format(SPACE * 2, _))
+                logging.debug('{}- {}'.format(SPACE * 2, _))
         else:
-            logger.info('No color_indexes could be found from shapes.')
+            logging.info('No color_indexes could be found from shapes.')
 
         size = lib.DEFAULT_SIZE
         if sizes:
-            logger.debug('{}sizes'.format(SPACE))
+            logging.debug('{}sizes'.format(SPACE))
             for _ in sizes:
-                logger.debug('{}- {}'.format(SPACE * 2, _))
+                logging.debug('{}- {}'.format(SPACE * 2, _))
             size = max(sizes)
         else:
-            logger.info('No sizes could be found from shapes.')
+            logging.info('No sizes could be found from shapes.')
         # ---------------------------------------------------------------------
 
         # Create ref_shapes ---------------------------------------------------
@@ -82,19 +81,24 @@ def add_shape_to_item(
         ref_size = max(ref_sizes)
 
         if ref_size and size > ref_size:
-            logger.debug('Calculating ratio {}/{}...'.format(size, ref_size))
+            logging.debug('Calculating ratio {}/{}...'.format(size, ref_size))
             ratio = float(size) / float(ref_size)
-            logger.debug('ratio: {}'.format(ratio))
+            logging.debug('ratio: {}'.format(ratio))
             scale = [s * ratio for s in scale]
 
+        allow_rescale = False
         # Parent ref_shapes ---------------------------------------------------
         for i, ref_shape in enumerate(ref_shapes):
-            logger.debug("{}- '{}'".format(SPACE * 3, ref_shape))
+            logging.debug("{}- '{}'".format(SPACE * 3, ref_shape))
             if scale != (1, 1, 1):
-                logger.debug(
-                    "{}Rescaling at scale '{}'...".format(SPACE * 4, scale))
-                maya_shapes.scale_shapes(ref_shape, scale=scale)
-            logger.debug("{}Parenting to item '{}'...".format(SPACE, item))
+                if allow_rescale:
+                    logging.debug(
+                        "{}Rescaling at scale '{}'...".format(
+                            SPACE * 4, scale))
+                    maya_shapes.scale_shapes(ref_shape, scale=scale)
+                else:
+                    logging.info('Rescale if not allowed!!!!!!!!!!!!!!!!!')
+            logging.debug("{}Parenting to item '{}'...".format(SPACE, item))
             ref_shape = maya.cmds.parent(ref_shape, item, r=True, s=True)[0]
             logging.info('ref_shape: {}'.format(ref_shape))
             nice_name = '{}Shape'.format(item.split('|')[-1])
@@ -102,7 +106,7 @@ def add_shape_to_item(
             maya.cmds.rename(ref_shape, '{}#'.format(nice_name))
 
             if color_indexes:
-                logger.info(
+                logging.info(
                     "Applying color index '{}' from 'color_indexes'...".format(
                         i))
                 try:
@@ -131,9 +135,7 @@ def add_shape_to_items(items, ref_shape_item, replace_shape=False):
 def update_items_shape(
         items, shape_ref_item, replace_shape=True, mirror_axis='None',
         scale=(1, 1, 1)):
-    logger = logging.getLogger('update_items_shape')
-    logger.setLevel(logging.DEBUG)
-    logger.debug('Start...')
+    logging.debug('Start...')
     selected_items = selection.get_selected_items()
     for item in items:
         shape_ref_duplicate = maya.cmds.duplicate(
