@@ -1,7 +1,7 @@
 """Curve Tools."""
 import os
 import copy
-import pprint
+# import pprint
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import shapes as maya_shapes
@@ -30,8 +30,8 @@ def copy_cv_position(curves):
         return False
 
     src_crv, dest_crv = curves
-    logging.info('src_crv: {}'.format(src_crv))
-    logging.info('dest_crv: {}'.format(dest_crv))
+    logging.debug('src_crv: {}'.format(src_crv))
+    logging.debug('dest_crv: {}'.format(dest_crv))
 
     src_cvs = maya.cmds.ls('{}.cv[*]'.format(src_crv), flatten=True)
     dest_cvs = maya.cmds.ls('{}.cv[*]'.format(dest_crv), flatten=True)
@@ -44,23 +44,23 @@ def copy_cv_position(curves):
     try:
         base_offset = None
         for src_cv, dest_cv in zip(src_cvs, dest_cvs):
-            logging.info('{}src_cv: {}'.format(SPACE, src_cv))
-            logging.info('{}dest_cv: {}'.format(SPACE, dest_cv))
+            logging.debug('{}src_cv: {}'.format(SPACE, src_cv))
+            logging.debug('{}dest_cv: {}'.format(SPACE, dest_cv))
 
-            logging.info(
+            logging.debug(
                 '{}Calculating source_position from src_cv...'.format(
                     SPACE * 2))
             source_position = maya.cmds.xform(src_cv, q=True, os=True, t=True)
-            logging.info(
+            logging.debug(
                 '{}source_position: {}'.format(SPACE * 2, source_position))
             if base_offset is None:
-                logging.info('{}Calculating base_offset...'.format(SPACE * 3))
+                logging.debug('{}Calculating base_offset...'.format(SPACE * 3))
                 dest_position = maya.cmds.xform(
                     dest_cv, q=True, os=True, t=True)
                 base_offset = []
                 for s_pos, d_pos in zip(source_position, dest_position):
                     base_offset.append(d_pos - s_pos)
-                logging.info(
+                logging.debug(
                     '{}base_offset: {}'.format(SPACE * 4, base_offset))
             maya.cmds.xform(
                 dest_cv,
@@ -213,9 +213,9 @@ def build_curve(
                 # pprint.pprint(shape_dict)
                 logging.debug('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
                 fresh_dict = copy.deepcopy(shape_dict)
-                logging.info('Removing overrideColor Index from dict...')
+                logging.debug('Removing overrideColor Index from dict...')
                 removed_index = fresh_dict.pop('overrideColor', None)
-                logging.info(
+                logging.debug(
                     '{}Removed index: {}'.format(SPACE, removed_index))
 
                 # Mirror ------------------------------------------------------
@@ -253,14 +253,15 @@ def build_curve(
                 logging.debug("transform: '{}'".format(transform))
 
                 if direction != (0, 0, 0):
-                    logging.info('Applying curve direction...')
+                    logging.debug('Applying curve direction...')
                     set_lib_curve_direction(transform, direction)
                 else:
-                    logging.info('No direction provided')
+                    logging.debug('No direction provided')
 
                 # Parent transform's shape(s) to root_transform
                 # Get shapes
-                shapes = maya.cmds.listRelatives(transform, shapes=True)
+                shapes = maya.cmds.listRelatives(
+                    transform, shapes=True, fullPath=True)
                 plural = ''
                 shapes_amount = len(shapes)
                 if shapes_amount > 1:
@@ -271,16 +272,22 @@ def build_curve(
                 if shapes:
                     if removed_index is not None:
                         for shape in shapes:
-                            logging.info(
-                                'setting shape overrideColor to {}'.format(
+                            logging.debug(
+                                'setting shape overrideColor to {}...'.format(
                                     removed_index))
                             settings = (
-                                ('overrideEnabled', True),
-                                ('overrideColor', removed_index),
+                                ('overrideEnabled', 1),
+                                ('overrideColor', removed_index)
                             )
                             for attr, value in settings:
-                                maya.cmds.setAttr(
-                                    '.'.join([shape, attr]), value)
+                                try:
+                                    logging.debug(
+                                        'Setting attr {} to value {}...'.format(
+                                            attr, value))
+                                    maya.cmds.setAttr(
+                                        '.'.join([shape, attr]), value)
+                                except Exception as e:
+                                    logging.warning('Exception: {}'.format(e))
                     logging.debug(
                         '{}Parenting shapes ({}) to matching_name ({})...'
                         .format(SPACE * 6, shapes, root_transform))
@@ -346,8 +353,8 @@ def export_curve_scripts(
             curve_scripts_dict,
             destination_file_path,
             progress_callback=progress_callback):
-        logging.info('Succesfully Exported Animation Data.')
-        logging.info(destination_file_path)
+        logging.debug('Succesfully Exported Animation Data.')
+        logging.debug(destination_file_path)
         return True
     else:
         return False
@@ -370,28 +377,34 @@ def import_curve_scripts(
             .format(source_file_path))
 
     shape_data = supa_json.get_dict_from_file(source_file_path)
-    pprint.pprint(shape_data)
-
+    # pprint.pprint(shape_data)
+    found_shape_data = 0
     for item in items:
         item_short_name = item.split('|')[-1]
-        shape_dicts = shape_data.get(item)
-        logging.info('shape_dicts: {}'.format(shape_dicts))
+        shape_dicts = shape_data.get(item, None)
+        logging.debug('shape_dicts: {}'.format(shape_dicts))
         if shape_dicts:
+            found_shape_data += 1
             shape_amount = len(shape_dicts)
             ref_shape_item = build_curve(
-                    curve_script={item: shape_dicts},
-                    direction=(0, 0, 0),
-                    name=item,
-                    suffix='import#')
+                curve_script={item: shape_dicts},
+                direction=(0, 0, 0),
+                name=item,
+                suffix='import#')
 
-            logging.info('ref_shape_item: {}'.format(ref_shape_item))
+            logging.debug('ref_shape_item: {}'.format(ref_shape_item))
             update_item_shape.add_shape_to_item(
                 item,
                 ref_shape_item,
-                replace_shape=False,
+                replace_shape=True,
                 scale=(1, 1, 1),
                 smart_resize=False)
 
-            logging.info(
+            logging.debug(
                 "Deleting ref_shape_item '{}'...".format(ref_shape_item))
             maya.cmds.delete(ref_shape_item)
+        else:
+            logging.info('{}Unable to find item: {}'.format(SPACE, item))
+
+    logging.info(
+        'Found {}/{} shape data.'.format(found_shape_data, len(items)))

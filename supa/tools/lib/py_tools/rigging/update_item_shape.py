@@ -45,7 +45,7 @@ def add_shape_to_item(
                     color_indexes.append(color_index)
 
                 if smart_resize:
-                    logging.info('smart_resize is on...')
+                    logging.debug('smart_resize is on...')
                     # Get shape size
                     shape_components = maya_shapes.get_shape_atomic_components(
                         shape)
@@ -58,7 +58,7 @@ def add_shape_to_item(
             for _ in color_indexes:
                 logging.debug('{}- {}'.format(SPACE * 2, _))
         else:
-            logging.info('No color_indexes could be found from shapes.')
+            logging.debug('No color_indexes could be found from shapes.')
 
         size = lib.DEFAULT_SIZE
         if sizes:
@@ -67,7 +67,7 @@ def add_shape_to_item(
                 logging.debug('{}- {}'.format(SPACE * 2, _))
             size = max(sizes)
         else:
-            logging.info('No sizes could be found from shapes.')
+            logging.debug('No sizes could be found from shapes.')
         # ---------------------------------------------------------------------
 
         # Create ref_shapes ---------------------------------------------------
@@ -99,16 +99,16 @@ def add_shape_to_item(
                             SPACE * 4, scale))
                     maya_shapes.scale_shapes(ref_shape, scale=scale)
                 else:
-                    logging.info('Rescale if not allowed!!!!!!!!!!!!!!!!!')
+                    logging.debug('Rescale if not allowed!')
             logging.debug("{}Parenting to item '{}'...".format(SPACE, item))
             ref_shape = maya.cmds.parent(ref_shape, item, r=True, s=True)[0]
-            logging.info('ref_shape: {}'.format(ref_shape))
+            logging.debug('ref_shape: {}'.format(ref_shape))
             nice_name = '{}Shape'.format(item.split('|')[-1])
-            logging.info('nice_name: {}'.format(nice_name))
+            logging.debug('nice_name: {}'.format(nice_name))
             maya.cmds.rename(ref_shape, '{}#'.format(nice_name))
 
             if color_indexes:
-                logging.info(
+                logging.debug(
                     "Applying color index '{}' from 'color_indexes'...".format(
                         i))
                 try:
