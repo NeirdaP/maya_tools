@@ -42,11 +42,13 @@ def report_attributes(deformer, dest_item):
                     "{}Creating new '{}' attribute on dest_item...".format(
                         SPACE * 2, deformer_attribute))
                 full_src_attribute = '.'.join([deformer, deformer_attribute])
+                short_name = deformer_attribute.split('|')[-1]
+                logging.info('{}short_name: {}'.format(SPACE * 2, short_name))
                 new_leader_attr = attributes.add_attr(
                     dest_item,
                     'double',
-                    '_'.join([deformer, deformer_attribute]),
-                    nn=deformer_attribute,
+                    '_'.join([deformer, short_name]),
+                    nn=short_name,
                     dv=mc.getAttr(full_src_attribute))
                 mc.connectAttr(
                     new_leader_attr, full_src_attribute)
@@ -60,6 +62,7 @@ def report_attributes(deformer, dest_item):
 
 def add_nonLinear(
         geometries, deformer_type, name=None, controller=None, remove_list=[]):
+    """Add Non Linear."""
     if deformer_type not in ('wave', 'bend', 'squash'):
         raise TypeError(
             "Deformer type '{}' is not valid.".format(deformer_type))

@@ -16,14 +16,18 @@ SPACE = ' ' * 4
 def add_attr(
         item, attr_type, ln, nn=None, dt=None, at=None, en=None,
         min_value=None, max_value=None, dv=None, parent=None, children=[]):
+    logging.debug('attr_type: {}'.format(attr_type))
     logging.debug('nn: {}'.format(nn))
+    logging.info('dv: {}'.format(dv))
+    # logging.debug('nn: {}'.format(nn))
+
     if '.' in ln:
         raise RuntimeError(
             "Attribute long name '{}' contains forbidden caracter '.'"
             .format(ln))
 
     smart_types = [attr_type]
-    smart_lns = [ln]
+    smart_lns = [ln.split('|')[-1]]
     smart_dvs = []
     smart_nns = []
 
@@ -80,9 +84,17 @@ def add_attr(
                     smart_dvs.append(value)
             if type(dv) == float:
                 smart_dvs = [dv] * 3
-    # elif attr_type in ('double'):
-    #     if type(dv) == float:
-    #         smart_dvs[0] = dv
+    elif attr_type in ('double'):
+        if dv is not None:
+            logging.info('smart_dvs: {}'.format(smart_dvs))
+            logging.info('float(dv): {}'.format(float(dv)))
+            smart_dvs.append(float(dv))
+        else:
+            smart_dvs[0] = 0.0
+    elif attr_type in ('separator'):
+        print dv
+    else:
+        raise RuntimeError('Unrecognized attr_type: {}'.format(attr_type))
 
     # Define new attributes arguments list
     attrs_args = []
@@ -143,6 +155,8 @@ def add_attr(
         n += 1
 
     # Create all Attributes in a row (because of maya API)
+    logging.info('Creating all the attributes...')
+    logging.info('attrs_args: {}'.format(attrs_args))
     for args in attrs_args:
         logging.debug('maya.cmds.addAttr({}, {})'.format(item, args))
         maya.cmds.addAttr(item, **args)

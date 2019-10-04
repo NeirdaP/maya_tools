@@ -1,3 +1,4 @@
+"""Rig Wheel Module."""
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import attributes
@@ -5,12 +6,10 @@ from supa.tools.lib.py_tools.maya import attributes
 reload(attributes)
 
 
-def rig_wheel(
+def _rig_wheel(
         radius_value, translate_input, rotation_attr, blend_controller,
         rotation_sign=1):
-    logger = logging.getLogger('rig_wheel')
-    logger.setLevel(logging.DEBUG)
-
+    """Rig Wheel."""
     # 2Pi * radius
     # Calculate the wheel Perimeter with a multDoubleLinear
     perimeter_mult = maya.cmds.createNode(
@@ -28,9 +27,12 @@ def rig_wheel(
     blend_mult = maya.cmds.createNode(
         'multDoubleLinear', name='{}_blend_mult'.format(rotation_attr))
 
+    logging.info('Adding blend_attr to blend_controller...')
+    logging.info('blend_controller: {}'.format(blend_controller))
     blend_attr = attributes.add_attr(
         blend_controller, 'double', 'auto_roll', min_value=0, max_value=1,
         dv=1)
+    logging.info('blend_attr: {}'.format(blend_attr))
 
     # Set Values
     maya.cmds.setAttr(blend_attr, 1)
@@ -38,10 +40,11 @@ def rig_wheel(
     # Set Radius into input1
     maya.cmds.setAttr('{}.input1'.format(perimeter_mult), radius_value)
 
-    rotation_ratio = 360
-    if rotation_sign != 1:
-        rotation_ratio = rotation_ratio * rotation_sign
-    maya.cmds.setAttr('{}.input2'.format(rotation_mult), 360)
+    logging.info('rotation_sign: {}'.format(rotation_sign))
+    rotation_ratio = 360 * rotation_sign
+    logging.info('rotation_ratio: {}'.format(rotation_ratio))
+
+    maya.cmds.setAttr('{}.input2'.format(rotation_mult), rotation_ratio)
 
     # set 2*Pi into input 2
     maya.cmds.setAttr(
@@ -62,6 +65,14 @@ def rig_wheel(
     for source, destination in connections:
         maya.cmds.connectAttr(source, destination)
 
+
+def rig_wheel(*args, **kwargs):
+    """Rig Wheel."""
+    maya.cmds.undoInfo(openChunk=True)
+    try:
+        _rig_wheel(*args, **kwargs)
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
 
 # def rig_wheel(input_circle, name='wheel#'):
 #     logger = logging.getLogger('rig_wheel')

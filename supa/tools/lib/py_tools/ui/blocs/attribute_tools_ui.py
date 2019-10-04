@@ -1,14 +1,17 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
-from supa.tools.lib.py_tools.maya import attributes
+from supa.tools.lib.py_tools.maya import attributes, selection
 from supa.tools.lib.py_tools.rigging import deformers, attribute_tools
+from supa.tools.lib.py_tools.qt import dialogs
 
 reload(sw)
 reload(holders)
 reload(attributes)
+reload(selection)
 reload(deformers)
 reload(attribute_tools)
+reload(dialogs)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -105,10 +108,14 @@ class AttributeToolsUi(QtWidgets.QWidget):
             'blend_attributes'))
         v_layout2.addWidget(button)
 
+
         grid_layout.addLayout(v_layout1, 0, 0)
         grid_layout.addLayout(v_layout2, 0, 1)
 
+        separator_button = sw.SmartButton(self._add_separator)
+
         layout.addLayout(grid_layout)
+        layout.addWidget(separator_button)
         layout.addStretch()
 
         self.setLayout(layout)
@@ -165,3 +172,18 @@ class AttributeToolsUi(QtWidgets.QWidget):
     def update_dest_item(self):
         """Update Destination Item."""
         self.model.dest_item = self.dest_item_holder.get()
+
+    def query_name(self):
+        """Ask User to Provide System Base Name."""
+        my_instance = dialogs.NameInputDialog(name='', parent=self)
+        if my_instance.exec_():
+            name = my_instance.textValue()
+            return name
+
+    def _add_separator(self):
+        selected_items = selection.get_selected_items()
+
+        if selected_items:
+            name = self.query_name()
+            for item in selected_items:
+                attributes.add_attr(item, 'separator', name)

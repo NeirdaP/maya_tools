@@ -99,7 +99,6 @@ class RigWheelUi(QtWidgets.QWidget):
         # Button
         callback = self._rig_wheel
         button = sw.ExpandingButton(callback, sw.SmartIcon('wheel'))
-        button.clicked.connect(callback)
         # ---------------------------------------------------------------------
 
         layout.addLayout(grid_layout)
@@ -168,12 +167,15 @@ class RigWheelUi(QtWidgets.QWidget):
             self.model.wheel_rot_sign = -1
         else:
             self.model.wheel_rot_sign = 1
+        logging.info(
+            'self.model.wheel_rot_sign: {}'.format(self.model.wheel_rot_sign))
 
     # Launch Procedure
     def _rig_wheel(self):
         '''
         Add Auto Roll feature to given wheel rig items
         '''
+        logging.info('Executing _rig_wheel...')
         rig_wheel.rig_wheel(
             radius_value=self.model.wheel_radius,
             translate_input=self.model.wheel_translate_attr,

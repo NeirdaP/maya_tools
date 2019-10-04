@@ -5,11 +5,14 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.third_party.makecenterline import makecenterline
-from supa.tools.lib.py_tools.maya import shapes
+from supa.tools.lib.py_tools.maya import shapes, selection
+from supa.tools.lib.py_tools.rigging import rig_tools
 from supa.tools.lib.py_tools.ui.blocs import generate_from_curve_ui as g_crv_ui
 reload(sw)
 reload(makecenterline)
 reload(shapes)
+reload(selection)
+reload(rig_tools)
 reload(g_crv_ui)
 
 
@@ -31,12 +34,13 @@ class CurveToolsUi(QtWidgets.QWidget):
             (self.create_curve, 'nurbsCurve'),
             (self.create_joints, 'joint'),
             (self.create_both, 'ik_spline'),
+            (self._rig_curve, 'nurbsCurve'),
         )
         buttons = []
         for callback, icon_name in callbacks:
             buttons.append(
                 sw.SmartButton(callback, icon=sw.SmartIcon(icon_name)))
-        curve_button, joint_button, both_button = buttons
+        curve_button, joint_button, both_button, rig_curve_button = buttons
 
         h_layout = QtWidgets.QHBoxLayout()
         h_layout.addWidget(curve_button)
@@ -46,6 +50,7 @@ class CurveToolsUi(QtWidgets.QWidget):
 
         layout.addLayout(h_layout)
         layout.addWidget(both_button)
+        layout.addWidget(rig_curve_button)
         layout.addStretch()
 
         self.setLayout(layout)
@@ -61,3 +66,9 @@ class CurveToolsUi(QtWidgets.QWidget):
     def create_both(self):
         """Create Both."""
         shapes.get_ring_centers(c=1, j=1)
+
+    def _rig_curve(self):
+        selected_curves = selection.get_selected_curves()
+        if selected_curves:
+            for curve in selected_curves:
+                rig_tools.rig_curve(curve)
