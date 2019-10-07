@@ -173,11 +173,12 @@ def constraint_switch(
                     en=en, dv=None)
                 maya.cmds.setAttr(control_attr, default_leader_index)
 
-                constraint = constraint.create_constraint(
+                new_constraint = constraint.create_constraint(
                     leader_items, constrained_item, constraint_type)
-                logging.debug("Added constraint: {}".format(constraint))
+                logging.debug("Added constraint: {}".format(new_constraint))
 
-                weights_aliases = constraint.get_weight_alias_list(constraint)
+                weights_aliases = constraint.get_weight_alias_list(
+                    new_constraint)
                 logging.debug("weights_aliases: {}".format(weights_aliases))
 
                 if weights_aliases:
@@ -208,7 +209,7 @@ def constraint_switch(
                             (control_attr, '.'.join((cnd_node, 'secondTerm'))),
                             (
                                 '.'.join((cnd_node, 'outColorR')),
-                                '.'.join((constraint, weight_alias))),
+                                '.'.join((new_constraint, weight_alias))),
                         )
                         for connection in connections:
                             maya.cmds.connectAttr(*connection)

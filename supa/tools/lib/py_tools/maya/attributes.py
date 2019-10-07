@@ -91,10 +91,11 @@ def add_attr(
             smart_dvs.append(float(dv))
         else:
             smart_dvs[0] = 0.0
-    elif attr_type in ('separator'):
-        print dv
+    # elif attr_type in ('separator'):
+    #     print dv
     else:
-        raise RuntimeError('Unrecognized attr_type: {}'.format(attr_type))
+        smart_dvs.append(0.0)
+        # raise RuntimeError('Unrecognized attr_type: {}'.format(attr_type))
 
     # Define new attributes arguments list
     attrs_args = []
@@ -174,14 +175,17 @@ def add_attr(
         new_attrs.append(new_attr)
 
         # Lock State
+        if smart_dvs:
+            for smart_dv in smart_dvs:
+                if smart_type in ('string', ):
+                    maya.cmds.setAttr(new_attr, smart_dv, type=smart_type)
+                else:
+                    logging.info('setAttr({}, {})'.format(new_attr, smart_dv))
+                    maya.cmds.setAttr(new_attr, smart_dv)
+
         if lock:
             maya.cmds.setAttr(new_attr, lock=True)
-        if smart_dvs:
-            if smart_type in ('string', ):
-                maya.cmds.setAttr(new_attr, dv, type=smart_type)
-            else:
-                logging.debug('setAttr({}, {})'.format(new_attr, dv))
-                maya.cmds.setAttr(new_attr, dv)
+
     if not new_attrs:
         logging.error('No attribute were created.')
         return []
