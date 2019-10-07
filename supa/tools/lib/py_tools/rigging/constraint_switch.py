@@ -15,6 +15,8 @@ def get_nice_names_from_exceptions(leader_items, exceptions):
     nice_names = []
     for leader_item in leader_items:
         logging.info('{}- {}'.format(SPACE, leader_item))
+        # leader_items_short = leader_item.split('|')[-1]
+        # logging.info('{}leader_items_short: {}'.format(SPACE * 2, leader_items_short))
         name_parts = leader_item.split('_')
         for exception in exceptions:
             if exception in name_parts:
@@ -128,6 +130,9 @@ def constraint_switch(
                 for leader_item, short_leader_item in zip(
                         leader_items, short_leader_items):
                     logging.info('leader_item: {}'.format(leader_item))
+                    logging.info(
+                        '{}short_leader_items: {}'.format(
+                            SPACE, short_leader_items))
 
                     # Get Follower item matrix
                     matrix = maya.cmds.xform(
@@ -153,7 +158,8 @@ def constraint_switch(
                         leader_null, query=True, ws=True, matrix=True)
                     logging.debug('{}matrix: {}'.format(SPACE, matrix))
 
-                    leader_nulls.append(leader_null)
+                    leader_null_short = leader_null.split('|')[-1]
+                    leader_nulls.append(leader_null_short)
 
                 leader_items = list(leader_nulls)
 
