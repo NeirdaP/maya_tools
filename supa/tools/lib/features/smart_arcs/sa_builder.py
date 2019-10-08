@@ -2,10 +2,10 @@
 import logging
 import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import display, attributes
-from . import sa_system
-reload(attributes)
+# from . import sa_system
 reload(display)
-reload(sa_system)
+reload(attributes)
+# reload(sa_system)
 
 SPACE = ' ' * 4
 
