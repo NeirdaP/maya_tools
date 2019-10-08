@@ -15,22 +15,25 @@ def get_nice_names_from_exceptions(leader_items, exceptions):
     nice_names = []
     for leader_item in leader_items:
         logging.info('{}- {}'.format(SPACE, leader_item))
-        # leader_items_short = leader_item.split('|')[-1]
-        # logging.info('{}leader_items_short: {}'.format(SPACE * 2, leader_items_short))
         name_parts = leader_item.split('_')
         for exception in exceptions:
-            if exception in name_parts:
+            while exception in name_parts:
                 logging.info(
                     '{}Removing exception {}...'.format(SPACE * 2, exception))
                 name_parts.remove(exception)
         nice_name = ' '.join(name_parts)
         nice_names.append(nice_name)
+
+    for leader_item, nice_name in zip(leader_items, nice_names):
+        logging.info('{}- leader_item: {}'.format(SPACE, leader_item))
+        logging.info('{}nice_name: {}'.format(SPACE * 2, nice_name))
+
     return nice_names
 
 
 def get_nice_names(leader_items):
     """Return a list of nice names built from each of the given leader_items."""
-    exceptions = ['anim', 'parent']
+    exceptions = ['anim', 'parent', 'null']
     side_exceptions = list(exceptions)
     side_exceptions.extend('lcr')
     nice_names = get_nice_names_from_exceptions(leader_items, side_exceptions)
@@ -52,9 +55,13 @@ def constraint_switch(
     leader_items = list(leader_items)
     short_leader_items = [i.split('|')[-1] for i in leader_items]
     if ignore_namespaces:
-        short_leader_items = [i.split(':')[-1] for i in leader_items]
+        short_leader_items = [i.split(':')[-1] for i in short_leader_items]
+    logging.info('short_leader_items:')
+    for item in short_leader_items:
+        logging.info('{}- {}'.format(SPACE, item))
     try:
         # Check constraint_types ----------------------------------------------
+        logging.info('{}\nChecking constraint_types...'.format('-' * 80))
         valid_constraint_types = ('point', 'parent', 'orient', 'scale')
         for constraint_type in constraint_types:
             if constraint_type not in valid_constraint_types:
@@ -76,9 +83,11 @@ def constraint_switch(
                 raise RuntimeError(
                     "constrained_items must be of type: {}.".format(
                         valid_types))
+        logging.info('constraint_types checked.\n{}'.format('-' * 80))
         # ---------------------------------------------------------------------
 
         # Check leader_items --------------------------------------------------
+        logging.info('{}\nChecking eader_items...'.format('-' * 80))
         unrecognized_leader_items = []
         logging.debug('leader_items: ')
         for i, leader_item in enumerate(leader_items):
@@ -97,6 +106,8 @@ def constraint_switch(
                         "{}leader_item {} doesn't exist".format(
                             SPACE * 2, leader_item))
                     unrecognized_leader_items.append(leader_item)
+        logging.info('leader_items checked.\n{}'.format('-' * 80))
+        # ---------------------------------------------------------------------
 
         # ask user if parent must be created under the world or ignored when
         # parent could not be found
@@ -120,8 +131,14 @@ def constraint_switch(
         # ---------------------------------------------------------------------
 
         # Add Constraints -----------------------------------------------------
+        logging.info('{}\nAdding Constraints...'.format('-' * 80))
+        nice_constrained_items = get_nice_names(constrained_items)
         for constrained_item in constrained_items:
+            logging.info('{}constrained_item: {}'.format(SPACE, constrained_item))
             constrained_item_short = constrained_item.split('|')[-1]
+            logging.info(
+                '{}constrained_item_short: {}'.format(
+                    SPACE * 2, constrained_item_short))
 
             leader_nulls = []
             logging.info('maintain_offset: {}'.format(maintain_offset))
@@ -131,8 +148,8 @@ def constraint_switch(
                         leader_items, short_leader_items):
                     logging.info('leader_item: {}'.format(leader_item))
                     logging.info(
-                        '{}short_leader_items: {}'.format(
-                            SPACE, short_leader_items))
+                        '{}short_leader_item: {}'.format(
+                            SPACE, short_leader_item))
 
                     # Get Follower item matrix
                     matrix = maya.cmds.xform(
@@ -140,11 +157,13 @@ def constraint_switch(
                     logging.info('{}matrix: {}'.format(SPACE, matrix))
 
                     # Create Leader Null
+                    leader_null_name = ('_'.join(
+                        [constrained_item_short, short_leader_item, 'parent']))
+                    logging.info(
+                        '{}leader_null_name: {}'.format(
+                            SPACE * 2, leader_null_name))
                     leader_null = maya.cmds.createNode(
-                        'transform', n=('_'.join((
-                            constrained_item_short,
-                            short_leader_item,
-                            'parent'))))
+                        'transform', n=leader_null_name)
                     logging.info('leader_null: {}'.format(leader_null))
 
                     # Apply matrix to leader_null
@@ -158,8 +177,7 @@ def constraint_switch(
                         leader_null, query=True, ws=True, matrix=True)
                     logging.debug('{}matrix: {}'.format(SPACE, matrix))
 
-                    leader_null_short = leader_null.split('|')[-1]
-                    leader_nulls.append(leader_null_short)
+                    leader_nulls.append(leader_null)
 
                 leader_items = list(leader_nulls)
 
@@ -221,6 +239,7 @@ def constraint_switch(
                             maya.cmds.connectAttr(*connection)
 
                         i += 1
+        logging.info('Constraints Added.\n{}'.format('-' * 80))
         # ---------------------------------------------------------------------
     except Exception:
         traceback.print_exc()
