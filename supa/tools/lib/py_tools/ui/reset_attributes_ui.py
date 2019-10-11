@@ -43,6 +43,7 @@ class ResetAttributesUi(dockable_ui.DockableUi):
 
         self.data = ResetAttributeModel()
         layout = QtWidgets.QGridLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
 
         settings = (
             self._set_translate,

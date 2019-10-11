@@ -221,8 +221,8 @@ def get_item_attrs(item, ignore_parents_for_multi=False):
 
     if maya.cmds.objExists(item) == 0:
         raise NameError("given item '{}' doesn't exist".format(item))
-    raw_item_attrs = maya.cmds.listAttr(item, ud=True, m=False, v=True)
-
+    # raw_item_attrs = maya.cmds.listAttr(item, ud=True, m=False, v=True)
+    raw_item_attrs = maya.cmds.listAttr(item, m=False, v=True, k=True)
     if not raw_item_attrs:
         return []
     item_attrs = []

@@ -4,6 +4,7 @@ from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.maya import attributes, selection
 from supa.tools.lib.py_tools.rigging import deformers, attribute_tools
 from supa.tools.lib.py_tools.qt import dialogs
+from supa.tools.lib.py_tools.ui import reset_attributes_ui
 
 reload(sw)
 reload(holders)
@@ -12,6 +13,7 @@ reload(selection)
 reload(deformers)
 reload(attribute_tools)
 reload(dialogs)
+reload(reset_attributes_ui)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -116,6 +118,7 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         layout.addLayout(grid_layout)
         layout.addWidget(separator_button)
+        layout.addWidget(reset_attributes_ui.ResetAttributesUi())
         layout.addStretch()
 
         self.setLayout(layout)

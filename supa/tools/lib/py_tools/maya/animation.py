@@ -8,13 +8,92 @@ reload(lib)
 SPACE = ' ' * 4
 
 
-def remove_anim_curves(anim_set_name='anim_set'):
-    '''
+def remove_items_anim_curves(items):
+    """Remove Every anim curve affecting given items."""
+    for item in items:
+        logging.debug('{}Found item: {}'.format(SPACE * 4, item))
+        keyable_attributes = maya.cmds.listAttr(
+            item, k=True, c=True, u=True)
+        if keyable_attributes:
+            if len(keyable_attributes):
+                for keyable_attribute in keyable_attributes:
+                    logging.debug(
+                        'Found keyable_attribute: {} '
+                        .format(keyable_attribute))
+                    logging.debug('Computing full_name_attr...')
+                    full_name_attr = item + '.' + keyable_attribute
+
+                    logging.debug(
+                        '{}full_name_attr: {}'
+                        .format(SPACE * 2, full_name_attr))
+
+                    if maya.cmds.objExists(full_name_attr):
+                        logging.debug(
+                            "{}object: '{}' exists"
+                            .format(SPACE * 2, full_name_attr))
+                        connections = maya.cmds.listConnections(
+                            full_name_attr, d=False, s=True)
+                        if connections:
+                            for connection in connections:
+                                logging.debug(
+                                    '{}Found connection: {}'
+                                    .format(SPACE * 11, connection))
+
+                                connection_type = maya.cmds.nodeType(
+                                    connection)
+                                logging.debug(
+                                    '{}connection_type: {}'
+                                    .format(
+                                        SPACE * 11, connection_type))
+
+                                if maya.cmds.nodeType(connection) in \
+                                        [
+                                            'animCurveTA',
+                                            'animCurveTL',
+                                            'animCurveTT',
+                                            'animCurveTU']:
+                                    logging.debug(
+                                        '{}Deleting connection: {}...'
+                                        .format(
+                                            SPACE * 12, connection))
+                                    maya.cmds.delete(connection)
+
+
+def remove_all_anim_curves():
+    """Remove all the scene anim curves."""
+    logging.debug('{}Removing Anim Curves...'.format(SPACE * 2))
+    maya.cmds.currentTime(0)
+    maya.cmds.select(clear=True)
+    anim_curves = maya.cmds.ls(
+        typ=("animCurveTL", "animCurveTU", "animCurveTA", "animCurveTT"))
+
+    count = 0
+    if anim_curves:
+        logging.info('Found {} anim_curves'.format(len(anim_curves)))
+        for anim_curve in anim_curves:
+            logging.debug(
+                "{}deleting anim_curve '{}'...".format(SPACE * 3, anim_curve))
+            maya.cmds.delete(anim_curve)
+            if maya.cmds.objExists(anim_curve):
+                logging.error(
+                    "anim_curve '{}' could not be deleted.".format(anim_curve))
+            else:
+                logging.info(
+                    "anim_curve '{}' has been succesfully deleted."
+                    .format(anim_curve))
+                count += 1
+    logging.info(
+        '{}/{} Anim Curves Removed.\n'.format(count, len(anim_curves)))
+
+
+def remove_anim_curves(anim_set_name='anim_set', items=[]):
+    """
+    Remove Anim Curves.
+
     Hook script that removes time animation curves from the current scene
     In 'minuscule' remove_mode: Only removes animation curves that are
-    connected to members of ctrl_set
-    '''
-
+    connected to members of ctrl_set.
+    """
     logging.debug('Querying remove_mode...')
     remove_mode = 'minuscule'
     logging.debug("remove_mode: '{}'...".format(remove_mode))
@@ -40,76 +119,9 @@ def remove_anim_curves(anim_set_name='anim_set'):
 
         if ctrls:
             logging.debug('{}{}'.format(SPACE * 2, ctrls))
-            for ctrl in ctrls:
-                logging.debug('{}Found ctrl: {}'.format(SPACE * 4, ctrl))
-                keyable_attributes = maya.cmds.listAttr(
-                    ctrl, k=True, c=True, u=True)
-                if keyable_attributes:
-                    if len(keyable_attributes):
-                        for keyable_attribute in keyable_attributes:
-                            logging.debug(
-                                'Found keyable_attribute: {} '
-                                .format(keyable_attribute))
-                            logging.debug('Computing full_name_attr...')
-                            full_name_attr = ctrl + '.' + keyable_attribute
-
-                            logging.debug(
-                                '{}full_name_attr: {}'
-                                .format(SPACE * 2, full_name_attr))
-
-                            if maya.cmds.objExists(full_name_attr):
-                                logging.debug(
-                                    "{}object: '{}' exists"
-                                    .format(SPACE * 2, full_name_attr))
-                                connections = maya.cmds.listConnections(
-                                    full_name_attr, d=False, s=True)
-                                if connections:
-                                    for connection in connections:
-                                        logging.debug(
-                                            '{}Found connection: {}'
-                                            .format(SPACE * 11, connection))
-
-                                        connection_type = maya.cmds.nodeType(
-                                            connection)
-                                        logging.debug(
-                                            '{}connection_type: {}'
-                                            .format(
-                                                SPACE * 11, connection_type))
-
-                                        if maya.cmds.nodeType(connection) in \
-                                                [
-                                                    'animCurveTA',
-                                                    'animCurveTL',
-                                                    'animCurveTT',
-                                                    'animCurveTU']:
-                                            logging.debug(
-                                                '{}Deleting connection: {}...'
-                                                .format(
-                                                    SPACE * 12, connection))
-                                            maya.cmds.delete(connection)
-
+            remove_items_anim_curves(ctrls)
     else:
-        logging.debug('{}Removing Anim Curves...'.format(SPACE * 2))
-        maya.cmds.currentTime(0)
-        maya.cmds.select(clear=True)
-        anim_curves = maya.cmds.ls(
-            typ=("animCurveTL", "animCurveTU", "animCurveTA", "animCurveTT"))
-        count = 0
-        for anim_curve in anim_curves:
-            logging.debug(
-                "{}deleting anim_curve '{}'...".format(SPACE * 3, anim_curve))
-            maya.cmds.delete(anim_curve)
-            if maya.cmds.objExists(anim_curve):
-                logging.error(
-                    "anim_curve '{}' could not be deleted.".format(anim_curve))
-            else:
-                logging.info(
-                    "anim_curve '{}' has been succesfully deleted."
-                    .format(anim_curve))
-                count += 1
-
-        logging.info(
-            '{}/{} Anim Curves Removed.\n'.format(count, len(anim_curves)))
+        remove_all_anim_curves()
 
 
 # Animation
