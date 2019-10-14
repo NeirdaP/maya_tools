@@ -423,7 +423,8 @@ def lock_rig(lock=True):
     #         maya.cmds.setAttr('{}.v'.format(item), 0, keyable=False)
 
     # Lock items
-    items_to_lock = maya.cmds.ls('*_skin', '*_grp', '*_null', sn=True)
+    suffixes = ('skin', 'grp', 'null', 'ribbonJnt')
+    items_to_lock = maya.cmds.ls(, sn=True)
     for item in items_to_lock:
         logging.debug('{}item: {}'.format(SPACE, item))
         for channel in ('t', 'r', 's'):
