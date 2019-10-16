@@ -29,6 +29,9 @@ def rreload(module, level=-1, loaded=None):
     from types import ModuleType
     import supa.tools
     import imp
+    import socket
+    python_dir = os.path.dirname(os.path.dirname(socket.__file__))
+
 
     if level == 0:
         return
@@ -49,7 +52,8 @@ def rreload(module, level=-1, loaded=None):
         attribute = getattr(module, attribute_name)
 
         if type(attribute) is ModuleType:
-            if attribute in loaded:
+            # print(attribute)
+            if attribute.__name__ in loaded or attribute.__file__.startswith(python_dir):
                 continue
             rreload(attribute, level-1, loaded)
         elif isinstance(attribute, supa.tools.Tool):
@@ -60,7 +64,7 @@ def rreload(module, level=-1, loaded=None):
                 traceback.print_exc()
         else:
             continue
-        loaded.add(getattr(module, attribute_name))
+        loaded.add(attribute.__name__)
 
 
 def get_html_from_value(value):
@@ -511,12 +515,12 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._block_refresh = False
 
         loaded = set()
-        rreload(tools, 1, loaded)
-        for module in supa_tools_module_names:
-            module = importlib.import_module("supa.tools" + "." + module)
-            rreload(module, -1, loaded)
+        rreload(tools, -1, loaded)
+        # for module in supa_tools_module_names:
+        #     module = importlib.import_module("supa.tools" + "." + module)
+        #     rreload(module, -1, loaded)
 
-        print(loaded)
+        # print(loaded)
 
         self.project_toolbox()
 
