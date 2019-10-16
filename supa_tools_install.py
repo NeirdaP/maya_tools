@@ -53,7 +53,10 @@ def rreload(module, level=-1, loaded=None):
 
         if type(attribute) is ModuleType:
             # print(attribute)
-            if attribute.__name__ in loaded or attribute.__file__.startswith(python_dir):
+            attr_file = ''
+            if hasattr(attribute, '__file__'):
+                attr_file = attribute.__file__
+            if attribute.__name__ in loaded or attr_file.startswith(python_dir):
                 continue
             rreload(attribute, level-1, loaded)
         elif isinstance(attribute, supa.tools.Tool):
