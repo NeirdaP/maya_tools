@@ -3,8 +3,8 @@ import pprint
 import logging
 from qtpy import QtGui, QtCore, QtWidgets
 from . import graph_node, graph_edge
-reload(graph_node)
-reload(graph_edge)
+# reload(graph_node)
+# reload(graph_edge)
 
 
 class GraphWidget(QtWidgets.QGraphicsView):

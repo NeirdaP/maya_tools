@@ -5,11 +5,11 @@ from qtpy import QtWidgets, QtCore
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, qt_tools, lib
 from . import sa_builder
 # from . import sa_system
-reload(sw)
-reload(sa_builder)
-# reload(sa_system)
-reload(lib)
-reload(qt_tools)
+# reload(sw)
+# reload(sa_builder)
+# # reload(sa_system)
+# reload(lib)
+# reload(qt_tools)
 
 
 class SmartArcsView(QtWidgets.QWidget):

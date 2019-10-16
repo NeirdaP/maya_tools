@@ -1,7 +1,8 @@
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import style
 
-reload(style)
+# reload(style)
+
 Style = style.Style
 
 

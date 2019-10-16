@@ -35,7 +35,7 @@ class StickerFacePicker(Tool):
 
         from stickerface import main_picker
 
-        reload(main_picker)
+        # reload(main_picker)
         main_picker.main()
 
 

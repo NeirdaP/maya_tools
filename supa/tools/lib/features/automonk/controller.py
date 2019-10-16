@@ -2,10 +2,10 @@ import logging
 from . import limb, limbs
 from . import char
 from .ui import view
-reload(view)
-reload(char)
-reload(limb)
-reload(limbs)
+# reload(view)
+# reload(char)
+# reload(limb)
+# reload(limbs)
 
 
 class Controller(object):

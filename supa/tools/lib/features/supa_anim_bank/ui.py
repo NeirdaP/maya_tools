@@ -12,17 +12,17 @@ from supa.tools.lib.py_tools.supa_anim_bank import model
 from supa.tools.lib.py_tools.supa_anim_bank import import_widget
 from supa.tools.lib.py_tools.supa_anim_bank import export_widget
 
-reload(controller)
-reload(pipe_tools)
-reload(scene)
-reload(path)
-reload(dialog)
-reload(data_manager)
-reload(style)
-reload(model)
-reload(import_widget)
-reload(export_widget)
-reload(dockable_ui)
+# reload(controller)
+# reload(pipe_tools)
+# reload(scene)
+# reload(path)
+# reload(dialog)
+# reload(data_manager)
+# reload(style)
+# reload(model)
+# reload(import_widget)
+# reload(export_widget)
+# reload(dockable_ui)
 
 # Import satics methods
 Style = style.Style

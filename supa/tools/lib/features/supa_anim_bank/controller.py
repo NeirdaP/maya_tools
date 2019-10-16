@@ -3,8 +3,8 @@ from supa.tools.lib.py_tools.pipe import tools as pipe_tools
 from supa.tools.lib.py_tools.supa_anim_bank import path
 from supa.tools.lib.py_tools.supa_anim_bank import model
 from supa.tools.lib.py_tools.supa_anim_bank import data_manager
-reload(pipe_tools)
-reload(path)
+# reload(pipe_tools)
+# reload(path)
 
 
 class Controller(object):

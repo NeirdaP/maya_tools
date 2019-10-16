@@ -3,8 +3,8 @@ import logging
 import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import display, attributes
 # from . import sa_system
-reload(display)
-reload(attributes)
+# reload(display)
+# reload(attributes)
 # reload(sa_system)
 
 SPACE = ' ' * 4
@@ -37,6 +37,12 @@ class SmartArcsBuilder(object):
     def __init__(self):
         """Constructor."""
         super(SmartArcsBuilder, self).__init__()
+
+    def set_base_name(self, base_name):
+        self.base_name = base_name
+
+    def set_sides(self, sides):
+        self.sides = sides
 
     def _create_center_loc(self):
         self.center_loc = mc.spaceLocator(
@@ -158,7 +164,7 @@ class SmartArcsBuilder(object):
 
         return self.center_loc
 
-    def create_system(self):
+    def create(self):
         """Create a new Smart Arcs System locator."""
         logging.info('Creating new Smart Arcs System...')
 
@@ -168,17 +174,17 @@ class SmartArcsBuilder(object):
         finally:
             mc.undoInfo(chunkName='create', closeChunk=True)
 
-    def load_system(self, locator):
+    def load(self, locator):
         """Load an already existing Smart Arcs System from its locator."""
         logging.info(
             "Loading existing Smart Arcs System from '{}'...".format(locator))
 
-    def update_system(self):
+    def update(self):
         """Update system components based on system attributes."""
         logging.info(
             "Updating existing Smart Arcs System from '{}'...".format(locator))
 
-    def delete_system(self, locator):
+    def delete(self, locator):
         """Delete an already existing Smart Arcs System from its locator."""
         logging.info("Deleting Smart Arcs System from '{}'...".format(locator))
 

@@ -1,10 +1,10 @@
 import logging
 from . import char, limbs, presets, ui
 
-reload(char)
-reload(limbs)
-reload(presets)
-reload(ui)
+# reload(char)
+# reload(limbs)
+# reload(presets)
+# reload(ui)
 
 
 class ControlCenter(object):

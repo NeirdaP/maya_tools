@@ -243,16 +243,6 @@
 			}
 		},
 		{
-			"contents": "Searching 1740 files for \"No reset_attr_data could be found for item\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\reset_attributes.py:\n  184      if not reset_attr_data:\n  185          logging.warning(\n  186:             \"No reset_attr_data could be found for item: {}.\"\n  187              .format(item))\n  188          return False\n\n1 match in 1 file\n",
-			"settings":
-			{
-				"buffer_size": 414,
-				"line_ending": "Windows",
-				"name": "Find Results",
-				"scratch": true
-			}
-		},
-		{
 			"file": "supa/tools/lib/py_tools/rigging/reset_attributes.py",
 			"settings":
 			{
@@ -398,6 +388,7 @@
 	],
 	"file_history":
 	[
+		"/P/KABARET_PROJECTS/Poopy/WORK/banks/Bank/PROPS/LeafDrop/shad_anim/.log_files/.update_for_anim_2019_10_14_11h47_38_596000_simonk.log",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/rigging_panel/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/curve_tools.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/attributes.py",
@@ -524,8 +515,7 @@
 		"/E/system/profiles/simonk/AppData/Roaming/Sublime Text 3/Local/Session.sublime_session",
 		"/E/system/profiles/simonk/AppData/Roaming/Sublime Text 3/Packages/Anaconda/Anaconda.sublime-settings",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/DISNEYBOUNCE/lib.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/caterpillar.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/rig_ffd.py"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/caterpillar.py"
 	],
 	"find":
 	{
@@ -828,7 +818,7 @@
 	"groups":
 	[
 		{
-			"selected": 5,
+			"selected": 4,
 			"sheets":
 			[
 				{
@@ -867,7 +857,7 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 11,
+					"stack_index": 10,
 					"type": "text"
 				},
 				{
@@ -903,7 +893,7 @@
 						"translation.y": 1008.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 4,
+					"stack_index": 3,
 					"type": "text"
 				},
 				{
@@ -925,6 +915,9 @@
 						],
 						"settings":
 						{
+							"SL.16.region_keys":
+							[
+							],
 							"SL.24.region_keys":
 							[
 							],
@@ -936,58 +929,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 2,
+					"stack_index": 1,
 					"type": "text"
 				},
 				{
 					"buffer": 3,
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 414,
-						"regions":
-						{
-							"match":
-							{
-								"flags": 112,
-								"regions":
-								[
-									[
-										284,
-										326
-									]
-								],
-								"scope": ""
-							}
-						},
-						"selection":
-						[
-							[
-								303,
-								303
-							]
-						],
-						"settings":
-						{
-							"detect_indentation": false,
-							"line_numbers": false,
-							"output_tag": 1,
-							"result_base_dir": "",
-							"result_file_regex": "^([^ \t].*):$",
-							"result_line_regex": "^ +([0-9]+):",
-							"scroll_past_end": true,
-							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
-							"translate_tabs_to_spaces": false
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 3,
-					"type": "text"
-				},
-				{
-					"buffer": 4,
 					"file": "supa/tools/lib/py_tools/rigging/reset_attributes.py",
 					"semi_transient": false,
 					"settings":
@@ -1016,11 +962,11 @@
 						"translation.y": 1757.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 1,
+					"stack_index": 2,
 					"type": "text"
 				},
 				{
-					"buffer": 5,
+					"buffer": 4,
 					"file": "supa/tools/lib/py_tools/maya/attributes.py",
 					"semi_transient": false,
 					"settings":
@@ -1038,6 +984,37 @@
 						],
 						"settings":
 						{
+							"SL.19.region_keys":
+							[
+								"SL.pydocstyle.Highlights.|bb874eb70cb0b0702099219cd5b16326997ffb70cd4851ee7be3bd8b56008475|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|7b1bab165c31feb235bd53e2f89dacbab3ece23073f19c896363afabf2dee1a8|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|2565800cc6867ff00f2c850fada4587fa495a6d7d2bca92c8178045ca107f10e|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|7968fe04df9e039c4a0d6dc1da09aad2047593fdb78d946212e070f552b61ac2|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|1418fad54d435989e3167707ff82c704574bb3fca7cd3b109f10aaa933944bae|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|84bdaceae53e2a13af5542e3337a8cdf5ebc6de7c9058ae17bbd73c323c44215|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|8f830347110b0a4f1f0a7e9f3d16f3f0cebc5e345f7287b881295edecfd0444b|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|c79a6ffd8cd0c9b0161cff95117ed0c0a3cda5082b0fcd0d8943346776d3a921|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|8652254f3e8db801dc884d2659feef664941c0e818238e4b1b49076e6c8f7e81|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|29b8c35e556f4c04b9484761990aa86a4bf4b4ede2635260b0ebe726018a00e4|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|1fe5ff8cbf8359f687bc5a002552d41d56643c6dad7789ceec707f2170e0f9f5|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|6d3978d638c255d39cd5c41f7f18a73ae8857b39fc9d3747ad64b417c23ec8c6|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|9edaadb5443b2f7641e28e54e346492a4c7010cfd4c4a1290476eb141dea4398|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|a7df3cb1a4503b9aff0a6fb3aa8b34b7717a146f3f442244d6bbd2a5066a07fe|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|1c1d5ef15498ad4243aaf0a172c3ee23667a5d52462c41cef607aa610ec51dbe|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|eb4c23e782b8ab8171c8d6b0320c9d1bc8ad0a1bd8651062d40004b8b3a25ff5|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|a3b5e6d031e3928aafa7709d72a82c2afc363392d5e6c35b2719bb85a9f72249|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|e9e7bba969a3cc04643befabced827e0ede20dbbabab1afeb86cab42d784cec4|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|62ff049e31a7009f17d2c8e5807d8a4ffe1fc16d7a4c366dbeca1cfad20a03c9|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|d98f7dee768c522602269a6691e029e34fb05c66a299423e47e702326f5890c4|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
+								"SL.pydocstyle.Highlights.|7ee0b70155da2d6aebcedce71a2ff7194664978965247d1ba78f09b8d13dc937|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|4103b6361cc3a510515e2b2a625d224a241a6c17c5d39a9081df773c73b1b81f|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|f5c0d9fbe96c6493d2cbb5691cb658a68f8e3caea352f78ecea31e9f333882cb|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|7dd4909adb660ddb0a3f93ade2af53b87746bc1875fb269a54302286f1acc18c|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|837fbb54699a1e84b8e363fcfaddc74750b5b3a666f63ccc43d11bb0231b1039|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|aa28472f4c548b6a3afb1320b030bb55f2d5f9e64b1e2f43ebd6b8dd36e2aad9|region.yellowish markup.warning.sublime_linter|32",
+								"sublime_linter.protected_regions"
+							],
 							"SL.27.region_keys":
 							[
 								"SL.pydocstyle.Highlights.|1418fad54d435989e3167707ff82c704574bb3fca7cd3b109f10aaa933944bae|region.yellowish markup.warning.sublime_linter|32",
@@ -1087,7 +1064,7 @@
 			"sheets":
 			[
 				{
-					"buffer": 6,
+					"buffer": 5,
 					"file": "supa/tools/lib/features/smart_arcs/sa_builder.py",
 					"semi_transient": false,
 					"settings":
@@ -1119,11 +1096,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 9,
+					"stack_index": 8,
 					"type": "text"
 				},
 				{
-					"buffer": 7,
+					"buffer": 6,
 					"file": "supa/tools/lib/features/smart_arcs/sa_view.py",
 					"semi_transient": false,
 					"settings":
@@ -1155,11 +1132,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 8,
+					"stack_index": 7,
 					"type": "text"
 				},
 				{
-					"buffer": 8,
+					"buffer": 7,
 					"file": "supa/projects/Poopy/hook.py",
 					"semi_transient": false,
 					"settings":
@@ -1184,6 +1161,12 @@
 							[
 								"sublime_linter.protected_regions"
 							],
+							"SL.22.region_keys":
+							[
+							],
+							"SL.23.region_keys":
+							[
+							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
@@ -1192,11 +1175,11 @@
 						"translation.y": 378.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 5,
+					"stack_index": 4,
 					"type": "text"
 				},
 				{
-					"buffer": 9,
+					"buffer": 8,
 					"file": "supa/projects/Poopy/__init__.py",
 					"semi_transient": false,
 					"settings":
@@ -1226,11 +1209,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 6,
+					"stack_index": 5,
 					"type": "text"
 				},
 				{
-					"buffer": 10,
+					"buffer": 9,
 					"file": "supa/tools/lib/py_tools/maya/animation.py",
 					"semi_transient": false,
 					"settings":
@@ -1278,11 +1261,11 @@
 						"translation.y": 672.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 7,
+					"stack_index": 6,
 					"type": "text"
 				},
 				{
-					"buffer": 11,
+					"buffer": 10,
 					"file": "supa/tools/lib/py_tools/rigging/skin_tools.py",
 					"semi_transient": false,
 					"settings":
@@ -1322,7 +1305,7 @@
 						"translation.y": 2063.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 10,
+					"stack_index": 9,
 					"type": "text"
 				}
 			]

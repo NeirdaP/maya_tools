@@ -7,16 +7,16 @@ from supa.tools.lib.py_tools import supa_math
 from supa.tools.lib.py_tools.maya import scene, hierarchy, name, xforms, joints
 from supa.tools.lib.py_tools.maya import constraint
 from supa.tools.lib.py_tools.qt import dialogs
-reload(supa_math)
-reload(builder)
-reload(eye_model)
-reload(scene)
-reload(hierarchy)
-reload(name)
-reload(xforms)
-reload(joints)
-reload(constraint)
-reload(dialogs)
+# reload(supa_math)
+# reload(builder)
+# reload(eye_model)
+# reload(scene)
+# reload(hierarchy)
+# reload(name)
+# reload(xforms)
+# reload(joints)
+# reload(constraint)
+# reload(dialogs)
 
 SPACE = ' ' * 4
 

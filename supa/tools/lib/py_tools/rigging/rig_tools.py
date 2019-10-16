@@ -424,7 +424,7 @@ def lock_rig(lock=True):
 
     # Lock items
     suffixes = ('skin', 'grp', 'null', 'ribbonJnt')
-    items_to_lock = maya.cmds.ls(, sn=True)
+    items_to_lock = maya.cmds.ls(['*_{}'.format(sx) for sx in suffixes], sn=True)
     for item in items_to_lock:
         logging.debug('{}item: {}'.format(SPACE, item))
         for channel in ('t', 'r', 's'):

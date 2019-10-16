@@ -3,7 +3,7 @@ import json
 import logging
 import pprint
 from supa.tools.lib.features.automonk import limbs
-reload(limbs)
+# reload(limbs)
 
 
 class Char(object):

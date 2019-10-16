@@ -2,7 +2,7 @@ import os
 from supa.tools.lib.py_tools import supa_json
 import logging
 
-reload(supa_json)
+# reload(supa_json)
 
 
 def _init_logger(function_name):

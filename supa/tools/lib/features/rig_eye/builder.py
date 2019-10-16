@@ -7,9 +7,9 @@ import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import attributes
 from supa.tools.lib.py_tools.rigging import lib, rig_tools
 
-reload(attributes)
-reload(lib)
-reload(rig_tools)
+# reload(attributes)
+# reload(lib)
+# reload(rig_tools)
 
 SPACE = ' ' * 4
 

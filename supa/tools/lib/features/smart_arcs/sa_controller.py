@@ -3,11 +3,12 @@ import logging
 import pprint
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.qt import dialogs
-from . import sa_builder, sa_view
-reload(selection)
-reload(dialogs)
-reload(sa_builder)
-reload(sa_view)
+from . import sa_builder, sa_view, sa_dialogs
+# reload(selection)
+# reload(dialogs)
+# reload(sa_builder)
+# reload(sa_view)
+# reload(sa_dialogs)
 # reload(sa_system)
 
 
@@ -51,11 +52,18 @@ class SmartArcsController(object):
             name = my_instance.textValue()
             return name
 
+    def query_sides(self):
+        """Query Sides."""
+        my_instance = sa_dialogs.SidesDialog(parent=self.view)
+        if my_instance.exec_():
+            name = my_instance.textValue()
+            return name
+
     def create_smart_arcs_system(self):
         """Create a new smart arcs system."""
-        base_name = self.query_base_name()
         builder = sa_builder.SmartArcsBuilder()
-        builder.set_base_name(base_name)
+        builder.set_base_name(self.query_base_name())
+        builder.set_sides(self.query_sides())
         builder.create()
 
         logging.info(

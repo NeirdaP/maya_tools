@@ -3,8 +3,8 @@ import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import actor
-reload(selection)
-reload(actor)
+# reload(selection)
+# reload(actor)
 
 
 class SelectionError(Exception):

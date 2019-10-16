@@ -2,8 +2,8 @@ import pprint
 from . import char
 from . import limbs
 
-reload(char)
-reload(limbs)
+# reload(char)
+# reload(limbs)
 
 
 def test(

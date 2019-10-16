@@ -2,7 +2,7 @@ from . import builder
 from supa.tools.lib.py_tools import parentable_object
 import logging
 
-reload(parentable_object)
+# reload(parentable_object)
 
 
 def create_limb(limb_type, parent):

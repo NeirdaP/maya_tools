@@ -1,4 +1,5 @@
 """Smart Arcs Model."""
+import pprint
 
 class SmartArcsModel(object):
     """Smart Arc Object."""
@@ -8,3 +9,8 @@ class SmartArcsModel(object):
         super(SmartArcsModel, self).__init__()
 
         self.center_loc = None
+
+    def print_model(self):
+        """Print Model."""
+        logging.info('SmartArcsModel: {}'.format(self))
+        pprint.pprint(self.__dict__)

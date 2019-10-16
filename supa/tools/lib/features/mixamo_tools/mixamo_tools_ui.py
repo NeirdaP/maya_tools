@@ -7,14 +7,14 @@ from supa.tools.lib.py_tools.maya import selection, hierarchy, skin, files
 from . import mixamo_tools
 
 
-reload(dockable_ui)
-reload(mixamo_tools)
-reload(dialogs)
-reload(selection)
-reload(hierarchy)
-reload(skin)
-reload(ressources_manager)
-reload(files)
+# reload(dockable_ui)
+# reload(mixamo_tools)
+# reload(dialogs)
+# reload(selection)
+# reload(hierarchy)
+# reload(skin)
+# reload(ressources_manager)
+# reload(files)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

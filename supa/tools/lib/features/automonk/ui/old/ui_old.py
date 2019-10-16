@@ -3,9 +3,9 @@ from qtpy import QtGui, QtWidgets, QtCore
 from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.automonk import graph
 from supa.tools.lib.py_tools.automonk import picker
-reload(dockable_ui)
-reload(graph)
-reload(picker)
+# reload(dockable_ui)
+# reload(graph)
+# reload(picker)
 
 
 class AutomonkUi(dockable_ui.DockableUi):

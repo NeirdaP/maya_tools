@@ -36,9 +36,9 @@ try:
     # from supa.tools.lib.py_tools.rigging import squash
     # from supa.projects.DISNEYBOUNCE import sticker_switch
 
-    reload(references)
-    reload(animation)
-    reload(rig_tools)
+    # reload(references)
+    # reload(animation)
+    # reload(rig_tools)
     # reload(create_items)
     # reload(tools)
     # reload(squash)
