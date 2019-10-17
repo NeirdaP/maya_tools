@@ -6,14 +6,14 @@ from supa.tools.lib.py_tools.rigging import deformers, attribute_tools
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.ui import reset_attributes_ui
 
-reload(sw)
-reload(holders)
-reload(attributes)
-reload(selection)
-reload(deformers)
-reload(attribute_tools)
-reload(dialogs)
-reload(reset_attributes_ui)
+# reload(sw)
+# reload(holders)
+# reload(attributes)
+# reload(selection)
+# reload(deformers)
+# reload(attribute_tools)
+# reload(dialogs)
+# reload(reset_attributes_ui)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

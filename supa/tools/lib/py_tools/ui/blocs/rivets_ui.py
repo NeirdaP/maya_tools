@@ -7,14 +7,14 @@ from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rivet, riveted_controllers
 
-reload(ressources_manager)
-reload(utils)
-reload(holders)
-reload(sw)
-reload(dialogs)
-reload(selection)
-reload(rivet)
-reload(riveted_controllers)
+# reload(ressources_manager)
+# reload(utils)
+# reload(holders)
+# reload(sw)
+# reload(dialogs)
+# reload(selection)
+# reload(rivet)
+# reload(riveted_controllers)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

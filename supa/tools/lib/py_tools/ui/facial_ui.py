@@ -8,15 +8,15 @@ from supa.tools.lib.py_tools.rigging import facial_tools
 from supa.tools.lib.py_tools.pipe import lib
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
-reload(dialogs)
-reload(dockable_ui)
-reload(facial_create_ui)
-reload(create_items)
-reload(selection)
-reload(facial_tools)
-reload(ressources_manager)
-reload(lib)
-reload(sw)
+# reload(dialogs)
+# reload(dockable_ui)
+# reload(facial_create_ui)
+# reload(create_items)
+# reload(selection)
+# reload(facial_tools)
+# reload(ressources_manager)
+# reload(lib)
+# reload(sw)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.DEBUG)

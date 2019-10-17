@@ -15,7 +15,7 @@ try:
     # Import
     logger.debug('{}Importing menu modules...'.format(SPACE))
     from . import create
-    reload(create)
+    # reload(create)
 
     # for folder in ('rig', 'anim'):
     #     logger.debug('{}Creating {} menu...'.format(SPACE, folder))

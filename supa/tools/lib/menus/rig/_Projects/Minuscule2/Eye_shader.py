@@ -18,7 +18,7 @@ try:
         sys.path.append(path)
 
     from supa.tools.lib.py_tools.projects.minuscule2 import ui
-    reload(ui)
+    # reload(ui)
 
     my_ui = ui.Ui()
     my_ui.show()

@@ -8,13 +8,13 @@ from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.maya import name, selection
 from supa.tools.lib.py_tools.rigging import skin_tools
 
-reload(sw)
-reload(qtl)
-reload(dialogs)
-reload(tools)
-reload(name)
-reload(selection)
-reload(skin_tools)
+# reload(sw)
+# reload(qtl)
+# reload(dialogs)
+# reload(tools)
+# reload(name)
+# reload(selection)
+# reload(skin_tools)
 
 SPACE = ' ' * 4
 

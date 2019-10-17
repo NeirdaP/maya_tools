@@ -3,7 +3,7 @@ import traceback
 try:
     print 'Optimize'
     from supa.tools.lib.py_tools.ui import optimize_ui
-    reload(optimize_ui)
+    # reload(optimize_ui)
 
     print 'Creating SceneUi() instance...'
     # model = optimize_ui.OptimizeUiModel()

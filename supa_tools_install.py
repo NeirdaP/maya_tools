@@ -519,9 +519,9 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         loaded = set()
         rreload(tools, -1, loaded)
-        # for module in supa_tools_module_names:
-        #     module = importlib.import_module("supa.tools" + "." + module)
-        #     rreload(module, -1, loaded)
+        for module in supa_tools_module_names:
+            module = importlib.import_module("supa.tools" + "." + module)
+            rreload(module, -1, loaded)
 
         # print(loaded)
 

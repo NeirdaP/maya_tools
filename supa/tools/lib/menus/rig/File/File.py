@@ -3,7 +3,7 @@ import traceback
 try:
     print 'File'
     from supa.tools.lib.py_tools.ui import file_ui
-    reload(file_ui)
+    # reload(file_ui)
 
     print 'Creating FileUi() instance...'
     model = file_ui.FileUiModel()

@@ -294,7 +294,7 @@ def get_selected_assets(get_ids=False):
         return asset_names
 
 
-def add_to_BKSN(items, name_pattern='msh_grp'):
+def add_to_BKSN(name_pattern='msh_grp'):
     """
     Add To BKSN.
 

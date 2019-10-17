@@ -10,17 +10,17 @@ from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.maya import skin, selection, name
 from supa.tools.lib.py_tools.rigging import skin_tools
 
-reload(skin_proxy_ui)
-reload(ressources_manager)
-reload(sw)
-reload(dockable_ui)
-reload(qtl)
-reload(dialogs)
-reload(tools)
-reload(skin_tools)
-reload(skin)
-reload(selection)
-reload(name)
+# reload(skin_proxy_ui)
+# reload(ressources_manager)
+# reload(sw)
+# reload(dockable_ui)
+# reload(qtl)
+# reload(dialogs)
+# reload(tools)
+# reload(skin_tools)
+# reload(skin)
+# reload(selection)
+# reload(name)
 
 
 class CopySkinModel():

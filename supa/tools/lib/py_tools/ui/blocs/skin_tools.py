@@ -9,12 +9,12 @@ from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import skin_tools
 
-reload(skin_proxy_ui)
-reload(sw)
-reload(dialogs)
-reload(tools)
-reload(selection)
-reload(skin_tools)
+# reload(skin_proxy_ui)
+# reload(sw)
+# reload(dialogs)
+# reload(tools)
+# reload(selection)
+# reload(skin_tools)
 
 
 class SkinToolsModel():

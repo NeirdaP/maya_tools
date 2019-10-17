@@ -187,7 +187,7 @@ def create_menu(folder, callbacks=[]):
                                 'print "Importing module \'{}\'..."'.format(
                                     base),
                                 'import {}'.format(base),
-                                'reload({})'.format(base)
+                                # 'reload({})'.format(base)
                             ]
                         )
 

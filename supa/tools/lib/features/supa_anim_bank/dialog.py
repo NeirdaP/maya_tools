@@ -19,7 +19,6 @@ class ProgressDialog(QtWidgets.QProgressDialog):
 
         self.show()
 
-
 class Dialog(QtWidgets.QDialog):
     def __init__(self, message):
         super(Dialog, self).__init__()

@@ -4,7 +4,7 @@ import logging
 
 try:
     from supa.tools.lib.mixamo_tools import mixamo_tools_ui
-    reload(mixamo_tools_ui)
+    # reload(mixamo_tools_ui)
     logger = logging.getLogger(':')
     logger.setLevel(logging.INFO)
 

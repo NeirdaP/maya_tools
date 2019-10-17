@@ -8,14 +8,14 @@ from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.maya import files, scene
 from supa.tools.lib.py_tools.rigging import facial_tools
 
-reload(dockable_ui)
-reload(dialogs)
-reload(lib)
-reload(qtl)
-reload(tools)
-reload(files)
-reload(scene)
-reload(facial_tools)
+# reload(dockable_ui)
+# reload(dialogs)
+# reload(lib)
+# reload(qtl)
+# reload(tools)
+# reload(files)
+# reload(scene)
+# reload(facial_tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

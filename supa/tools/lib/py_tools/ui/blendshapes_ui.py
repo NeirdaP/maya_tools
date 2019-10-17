@@ -7,13 +7,13 @@ from supa.tools.lib.py_tools.rigging import extract_blendshapes
 from supa.tools.lib.py_tools.rigging import blendshape_tools
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
-reload(dialogs)
-reload(blendshapes)
-reload(selection)
-reload(deformers)
-reload(extract_blendshapes)
-reload(blendshape_tools)
-reload(sw)
+# reload(dialogs)
+# reload(blendshapes)
+# reload(selection)
+# reload(deformers)
+# reload(extract_blendshapes)
+# reload(blendshape_tools)
+# reload(sw)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

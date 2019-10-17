@@ -74,6 +74,7 @@ class Dialog(QtWidgets.QDialog):
     def cancel_button_clicked(self):
         self.close()
 
+print ('before', Dialog)
 
 class ConfirmDialog(Dialog):
     def __init__(self, message):

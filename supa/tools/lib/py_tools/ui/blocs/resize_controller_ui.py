@@ -5,11 +5,11 @@ from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.py_tools.rigging import script_curve, shapes_lib_manager
 
-reload(dialogs)
-reload(selection)
-reload(shapes)
-reload(script_curve)
-reload(shapes_lib_manager)
+# reload(dialogs)
+# reload(selection)
+# reload(shapes)
+# reload(script_curve)
+# reload(shapes_lib_manager)
 
 
 LOGGER = logging.getLogger(':')

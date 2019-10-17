@@ -1,7 +1,7 @@
 
 def updateHoofsSkin_ui():
 	import updateHoofsSkin
-	reload(updateHoofsSkin)
+	# reload(updateHoofsSkin)
 
 	updateHoofsSkin.updateHoofsSkin()
 

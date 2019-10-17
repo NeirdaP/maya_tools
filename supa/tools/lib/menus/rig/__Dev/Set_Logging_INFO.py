@@ -5,7 +5,7 @@ try:
     def reset():
         logging.getLogger('').handlers = []
         logging.getLogger(maya_logging.NAME).handlers = []
-        reload(maya_logging)
+        # reload(maya_logging)
     reset()
 
     logger = maya_logging.set()

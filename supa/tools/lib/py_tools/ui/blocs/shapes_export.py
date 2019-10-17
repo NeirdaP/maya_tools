@@ -8,11 +8,11 @@ from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.rigging import curve_tools
-reload(selection)
-reload(dialogs)
-reload(sw)
-reload(tools)
-reload(curve_tools)
+# reload(selection)
+# reload(dialogs)
+# reload(sw)
+# reload(tools)
+# reload(curve_tools)
 
 
 class ShapesExport(QtWidgets.QWidget):

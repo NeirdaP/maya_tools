@@ -1,7 +1,7 @@
 try:
     print 'sys.path'
     from supa.tools.lib.py_tools._examples import window_flags
-    reload(window_flags)
+    # reload(window_flags)
 
     controller = window_flags.ControllerWindow()
     controller.show()

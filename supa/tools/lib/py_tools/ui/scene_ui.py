@@ -6,11 +6,11 @@ from supa.tools.lib.py_tools.qt import dialogs, dockable_ui
 from supa.tools.lib.py_tools.maya import shapes, scene
 from supa.tools.lib.py_tools.maya import name
 
-reload(sw)
-reload(dockable_ui)
-reload(dialogs)
-reload(shapes)
-reload(name)
+# reload(sw)
+# reload(dockable_ui)
+# reload(dialogs)
+# reload(shapes)
+# reload(name)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
