@@ -197,6 +197,9 @@ class RunPythonTool(Tool):
             module = importlib.import_module(module)
         else:
             module = imp.reload(importlib.import_module(module))
+        for attribute in dir(module):
+            if attribute == 'run':
+                module.run(session, environment, context_oid)
         return module
 
 
@@ -268,7 +271,7 @@ def get_toolbox(name):
 def get_toolbox_for(file_path):
     import os
     if os.path.isdir(file_path):
-        return get_toolbox(file_path.title())
+        return get_toolbox(os.path.basename(file_path).title())
     return get_toolbox(os.path.basename(os.path.dirname(file_path)).title())
 
 
