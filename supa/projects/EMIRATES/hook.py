@@ -13,7 +13,7 @@ SPACE = ' ' * 4
 if tools.get_scene_info('asset_type') == 'PROPS':
     asset = tools.get_scene_info('asset')
     print "Asset '{}' is a 'PROP'...".format(asset)
-    if asset in ('Briefcase',):
+    if asset in ('Briefcase', 'Banner'):
         logging.info(
             "{}Asset '{}' is an exception and will be skipped."
             .format(SPACE, asset))
