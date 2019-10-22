@@ -5,16 +5,23 @@ from supa.tools.lib.py_tools.maya import references, selection
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.rigging import actor
 
-logging.info('Importing references...')
+logger = logging.getLogger()
+handler = logging.StreamHandler(sys.stdout)
+formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
+
+logger.info('Importing references...')
 references.import_references()
 
 SPACE = ' ' * 4
 
 if tools.get_scene_info('asset_type') == 'PROPS':
     asset = tools.get_scene_info('asset')
-    print "Asset '{}' is a 'PROP'...".format(asset)
+    logger.info("Asset '{}' is a 'PROP'...".format(asset))
     if asset in ('Briefcase', 'Banner'):
-        logging.info(
+        logger.info(
             "{}Asset '{}' is an exception and will be skipped."
             .format(SPACE, asset))
     else:
