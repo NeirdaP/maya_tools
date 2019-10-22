@@ -41,9 +41,15 @@ def actorize(items, detect_size=True):
                 size = max(sizes)
 
         logger.debug('size: {}'.format(size))
-        settings = (
-            ('position', 'Square', 'green'), ('traj', 'Arrow4', 'yellow'))
-        for part, shape_preset, color in settings:
+        controllers_dict = {
+            'position': {'color': 'green'},
+            'traj': {'shape': 'Arrow4'}
+        }
+        settings = ('position', 'traj')
+        for part in settings:
+            ctrl_dict = controllers_dict.get(part)
+            shape_preset = ctrl_dict.get('shape', 'Square')
+            color = ctrl_dict.get('color', 'yellow')
             name = '_'.join(['c', part, 'anim'])
             anim = create.create_item(
                 # transform_type=DEFAULT_TRANSFORM_TYPE,
