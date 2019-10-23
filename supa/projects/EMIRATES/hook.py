@@ -20,7 +20,14 @@ SPACE = ' ' * 4
 if tools.get_scene_info('asset_type') == 'PROPS':
     asset = tools.get_scene_info('asset')
     logger.info("Asset '{}' is a 'PROP'...".format(asset))
-    if asset in ('Briefcase', 'Banner', 'Micro'):
+    exception_assets = (
+        'Briefcase',
+        'Banner',
+        'Micro',
+        'Certificate',
+        'File',
+    )
+    if asset in exception_assets:
         logger.info(
             "{}Asset '{}' is an exception and will be skipped."
             .format(SPACE, asset))
