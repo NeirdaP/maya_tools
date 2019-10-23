@@ -58,7 +58,9 @@ def rreload(module, level=-1, loaded=None):
                 attr_file = attribute.__file__
             if attribute.__name__ in loaded or attr_file.startswith(python_dir):
                 continue
-            rreload(attribute, level-1, loaded)
+            else:
+                rreload(attribute, level-1, loaded)
+
         elif isinstance(attribute, supa.tools.Tool):
             try:
                 reload(attribute)
