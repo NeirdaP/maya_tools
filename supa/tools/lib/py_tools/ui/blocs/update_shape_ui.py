@@ -51,7 +51,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         # update_shape_layout.setContentsMargins(0, 0, 0, 0)
 
         # Replace check Box ---------------------------------------------------
-        replace_shape_label = QtWidgets.QLabel('Replace Shape')
+        replace_shape_layout = QtWidgets.QHBoxLayout()
 
         self.replace_shape_check_box = QtWidgets.QCheckBox()
         self.replace_shape_check_box.setToolTip(
@@ -61,9 +61,28 @@ class UpdateShapeUi(QtWidgets.QWidget):
         self.replace_shape_check_box.stateChanged.connect(
             self._replace_shape_check_box_state_changed)
 
-        replace_shape_layout = QtWidgets.QHBoxLayout()
+        replace_shape_label = QtWidgets.QLabel('Replace Shape')
+
+        # Update from Selected ------------------------------------------------
+        update_from_selected_layout = QtWidgets.QGridLayout()
+        reverse_axis_label = QtWidgets.QLabel('Mirror Axis')
+        reverse_axis_combo_box = QtWidgets.QComboBox()
+        reverse_axis_combo_box.setToolTip(
+            'Choose a local axis if you want to mirror the new updated shape '
+            'along.')
+        for axis in ('None', 'X', 'Y', 'Z'):
+            reverse_axis_combo_box.addItem(axis)
+        reverse_axis_combo_box.currentIndexChanged[unicode].connect(
+            self._reverse_axis_combo_box_current_index_changed)
+        reverse_axis_combo_box.setCurrentIndex(0)
+        self.model.shape_scale = (1, 1, 1)
+        update_from_selected_layout.addWidget(reverse_axis_label, 0, 1)
+        update_from_selected_layout.addWidget(reverse_axis_combo_box, 1, 1)
+        # ----------------------------------------------------------------------
+
         replace_shape_layout.addWidget(self.replace_shape_check_box)
         replace_shape_layout.addWidget(replace_shape_label)
+        replace_shape_layout.addLayout(update_from_selected_layout)
         replace_shape_layout.addStretch()
         # ----------------------------------------------------------------------
 
@@ -110,26 +129,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             self._from_shape_preset)
         # ----------------------------------------------------------------------
 
-        # Update from Selected ------------------------------------------------
-        reverse_axis_label = QtWidgets.QLabel('Mirror Axis')
 
-        reverse_axis_combo_box = QtWidgets.QComboBox()
-        reverse_axis_combo_box.setToolTip(
-            'Choose a local axis if you want to mirror the new updated shape '
-            'along.')
-        for axis in ('None', 'X', 'Y', 'Z'):
-            reverse_axis_combo_box.addItem(axis)
-        reverse_axis_combo_box.currentIndexChanged[unicode].connect(
-            self._reverse_axis_combo_box_current_index_changed)
-        reverse_axis_combo_box.setCurrentIndex(0)
-        self.model.shape_scale = (1, 1, 1)
-
-        update_from_selected_layout = QtWidgets.QGridLayout()
-
-        # Update Shapes From Selection
-        update_from_selected_layout.addWidget(reverse_axis_label, 0, 1)
-        update_from_selected_layout.addWidget(reverse_axis_combo_box, 1, 1)
-        # ----------------------------------------------------------------------
 
         layout.addStretch()
         self.setLayout(layout)

@@ -1,4 +1,8 @@
+"""Rigging_Panel Loader Module"""
 import traceback
+import logging
+
+logging.info('Rigging_Panel Module Imported')
 
 try:
     from supa.tools.lib.features.rigging_panel import rp_model as model
@@ -12,7 +16,9 @@ try:
     print MODEL
     print super(type(MODEL), MODEL)
     controller = controller.Controller(MODEL)
+    logging.info('controller: {}'.format(controller))
     controller.show()
+    logging.info('controller.show(): {}'.format(controller.show()))
 
 except Exception:
     traceback.print_exc()
