@@ -221,7 +221,7 @@ def get_selected_meshes():
     mesh_transforms = []
     for item in selected_items:
         logging.debug('{}- {}'.format(SPACE, item))
-        shapes = maya.cmds.listRelatives(item, shapes=True)
+        shapes = maya.cmds.listRelatives(item, shapes=True, fullPath=True)
         logging.debug('{}shapes:'.format(SPACE * 2))
         if shapes:
             for shape in shapes:
