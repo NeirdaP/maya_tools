@@ -16,21 +16,23 @@ logger.info('Importing references...')
 references.import_references()
 
 SPACE = ' ' * 4
-
-if tools.get_scene_info('asset_type') == 'PROPS':
+asset_type = tools.get_scene_info('asset_type')
+if asset_type in ('PROPS',):
     asset = tools.get_scene_info('asset')
-    logger.info("Asset '{}' is a 'PROP'...".format(asset))
+    logger.info("Asset '{}' is a '{}'...".format(asset, asset_type))
     exception_assets = (
         'Briefcase',
         'Banner',
         'Micro',
-        'Certificate',
-        'File',
     )
     if asset in exception_assets:
         logger.info(
             "{}Asset '{}' is an exception and will be skipped."
             .format(SPACE, asset))
+    elif maya.cmds.objExists('position'):
+        logger.info(
+            "{}Asset '{}' already has a position controller and will be "
+            "skipped.".format(SPACE, asset))
     else:
         transforms = maya.cmds.ls(type='transform')
         maya.cmds.select(transforms, replace=True)
