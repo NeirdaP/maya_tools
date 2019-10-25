@@ -29,7 +29,7 @@ if asset_type in ('PROPS',):
         logger.info(
             "{}Asset '{}' is an exception and will be skipped."
             .format(SPACE, asset))
-    elif maya.cmds.objExists('position'):
+    elif maya.cmds.objExists('position') or maya.cmds.objExists('world_CTRL'):
         logger.info(
             "{}Asset '{}' already has a position controller and will be "
             "skipped.".format(SPACE, asset))
