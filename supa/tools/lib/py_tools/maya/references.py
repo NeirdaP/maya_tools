@@ -173,3 +173,55 @@ def import_references(delete_namespace=True):
     logger.info('Successfully imported {} reference nodes'.format(
         len(reference_nodes)))
     return True
+
+
+def replace_reference(search, replace):
+    """Function that allows to replace an existing reference by another."""
+    logging.info('Getting reference nodes...')
+    ref_nodes = get_references(2)
+
+    for ref_node in ref_nodes:
+        logging.info('{}- {}'.format(SPACE, ref_node))
+        if search in ref_node:
+            new_name = ref_node.replace(search, replace)
+            print new_name
+
+            # Change ForAnim Path
+            logging.info('{}Changing ForAnim Path...'.format(SPACE))
+            current_path = maya.cmds.referenceQuery(
+                ref_node, filename=True)
+            logging.info(
+                '{}current_path: {}'.format(SPACE * 2, current_path))
+            new_path = current_path.replace(search, replace)
+            logging.info('{}new_path: {}'.format(SPACE * 2, new_path))
+            # file_name = maya.cmds.getAttr(
+            #     '{}.fileNames[0]'.format(ref_node))
+            # logging.info('{}file_name: {}'.format(SPACE * 2, file_name))
+            logging.info('{}Reloading reference from new_path...'.format(SPACE))
+            maya.cmds.file(new_path, loadReference=ref_node)
+
+            # Rename Namespace
+            logging.info('{}Renaming Namespace...'.format(SPACE))
+            current_namespace = maya.cmds.referenceQuery(
+                ref_node, namespace=True).split(':')[-1]
+            logging.info('{}current_namespace: {}'.format(
+                SPACE * 2, current_namespace))
+            new_namespace = current_namespace.replace(search, replace)
+            logging.info(
+                '{}new_namespace: {}'.format(SPACE * 2, new_namespace))
+            maya.cmds.namespace(
+                rename=[current_namespace, new_namespace])
+
+            # Unlocking Ref Node
+            logging.info('{}Unlocking Ref Node...'.format(SPACE))
+            maya.cmds.lockNode(ref_node, lock=False)
+
+            # Rename Ref Node
+            logging.info('Renaming Ref Node {} into {}...'.format(
+                SPACE, ref_node, new_name))
+            new_ref_node = maya.cmds.rename(ref_node, new_name)
+            logging.info(
+                '{}new_ref_node: {}'.format(SPACE * 2, new_ref_node))
+
+            # Relocking Ref Node
+            maya.cmds.lockNode(new_ref_node, lock=True)
