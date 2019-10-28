@@ -69,7 +69,18 @@ def get_references(mode=0):
         if maya.cmds.referenceQuery(ref_node, isNodeReferenced=True):
             logger.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
             continue
-        if not maya.cmds.referenceQuery(ref_node, isLoaded=True):
+        if ref_node == '_UNKNOWN_REF_NODE_':
+            logger.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
+            continue
+
+        load_state = False
+        try:
+            load_state = maya.cmds.referenceQuery(ref_node, isLoaded=True)
+        except Exception:
+            logger.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
+            continue
+
+        if not load_state:
             logger.debug('{}Not loaded.'.format(SPACE * 2))
             continue
         namespace = maya.cmds.referenceQuery(ref_node, namespace=True)

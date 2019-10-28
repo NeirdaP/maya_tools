@@ -1,7 +1,7 @@
 """EMIRATES HOOK SCRIPT Module."""
 import maya.cmds
 import logging
-from supa.tools.lib.py_tools.maya import references, selection
+from supa.tools.lib.py_tools.maya import references, selection, name
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.rigging import actor
 
@@ -14,6 +14,9 @@ logger.setLevel(logging.INFO)
 
 logger.info('Importing references...')
 references.import_references()
+
+logger.info('Removing all Namespaces...')
+name.remove_all_namespaces()
 
 SPACE = ' ' * 4
 asset_type = tools.get_scene_info('asset_type')

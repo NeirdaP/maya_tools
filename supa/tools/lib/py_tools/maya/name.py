@@ -303,3 +303,16 @@ def derivate_name(name, replace, search_list=('skin', 'jnt')):
         if replaced_name != name:
             return replaced_name
     return None
+
+
+def remove_all_namespaces():
+    maya.cmds.namespace(setNamespace=':')
+    namespaces = maya.cmds.namespaceInfo(listOnlyNamespaces=True, recurse=True)
+    if namespaces:
+        logging.info('Found {} namespaces'.format(len(namespaces)))
+        for ns in namespaces:
+            logging.debug('{}- {}'.format(SPACE, ns))
+            if ns not in ('UI', 'shared'):
+                logging.info('{}Removing namespace {}...'.format(SPACE, ns))
+                maya.cmds.namespace(
+                    removeNamespace=ns, mergeNamespaceWithRoot=True)
