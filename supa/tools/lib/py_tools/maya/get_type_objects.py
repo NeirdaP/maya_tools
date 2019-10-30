@@ -1,55 +1,54 @@
+"""Get Type Objects Module."""
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import shapes as supa_shapes
-from supa.tools.lib.py_tools.maya import selection
-reload(supa_shapes)
-reload(selection)
+from supa.tools.lib.py_tools.maya import lib, selection
+
 
 SPACE = ' ' * 4
-LOGGER = logging.getLogger('|')
-LOGGER.setLevel(logging.INFO)
 
 
 def get_type_objects_from_selected(object_type, full_scene=False):
-    '''
-    Returns a list of transform with shapes of type 'object_type'
-    '''
-    logger = logging.getLogger('get_type_objects_from_selected')
-    logger.setLevel(logging.DEBUG)
-
-    LOGGER.debug('Getting objects of type {}...'.format(object_type))
-    LOGGER.debug('full_scene set to: {}'.format(full_scene))
+    """Return a list of transform with shapes of type 'object_type'."""
+    logging.debug('Getting objects of type {}...'.format(object_type))
+    logging.debug('full_scene set to: {}'.format(full_scene))
 
     selected_items = selection.get_selected_items()
+    items = []
     if not selected_items:
         if full_scene:
-            return maya.cmds.ls(type=object_type)
+            items = maya.cmds.ls(type=object_type)
         else:
             return []
+    else:
+        items = list(selected_items)
 
     items_of_type = []
-    deform_types = supa_shapes.SHAPE_TYPES
-    logger.debug('deform_types: {}'.format(deform_types))
-    logger.debug('Filtering {} items...'.format(len(selected_items)))
-    for item in selected_items:
-        logger.debug('{}- item: {}'.format(SPACE, item))
-        if maya.cmds.objectType(item) == object_type:
-            transform = maya.cmds.listRelatives(item, p=True)
+    deform_types = lib.SHAPE_TYPES
+    logging.debug('deform_types: {}'.format(deform_types))
+    logging.debug('Filtering {} items...'.format(len(items)))
+    for item in items:
+        item_type = maya.cmds.objectType(item)
+        logging.debug('{}- {} ({})'.format(SPACE, item, item_type))
+        if item_type == object_type:
+            transform = maya.cmds.listRelatives(item, p=True, fullPath=True)[0]
             if object_type in deform_types:
+                logging.info('{}Adding transform {} to items_of_type...'.format(
+                    SPACE * 2, transform))
                 items_of_type.append(transform)
             else:
                 items_of_type.append(item)
-        elif maya.cmds.objectType(item) == 'transform':
-            shapes = maya.cmds.listRelatives(item, shapes=True)
+        elif item_type == 'transform':
+            shapes = maya.cmds.listRelatives(item, shapes=True, fullPath=True)
             if shapes:
                 for shape in shapes:
                     if maya.cmds.objectType(shape) == object_type:
                         if item not in items_of_type:
                             items_of_type.append(item)
 
-    logger.debug('items_of_type: {}'.format(items_of_type))
+    logging.debug('items_of_type: {}'.format(items_of_type))
     return items_of_type
 
 
 def get_selected_curves():
+    """Return a list of selected nurbs curve items."""
     return get_type_objects_from_selected('nurbsCurve')

@@ -10,8 +10,6 @@ Query maya current scene informations
 '''
 
 SPACE = ' ' * 4
-LOGGER = logging.getLogger('|')
-LOGGER.setLevel(logging.INFO)
 
 
 # Display ---------------------------------------------------------------------
@@ -25,32 +23,32 @@ def get_scene_full_path():
 
 
 def delete_unused_nodes():
-    LOGGER.info('Looking for unused nodes in the scene...')
+    logging.info('Looking for unused nodes in the scene...')
     maya.mel.eval('MLdeleteUnused;')
 
 
 # Plug-ins --------------------------------------------------------------------
 def wipe_plugins():
-    LOGGER.info('Looking for unknown plugins in the scene...')
+    logging.info('Looking for unknown plugins in the scene...')
     unknownPlugins = maya.cmds.unknownPlugin(q=True, list=True)
     if unknownPlugins:
-        LOGGER.info(
+        logging.info(
             '{}Found {} unknown plugins:'.format(SPACE, len(unknownPlugins)))
         for plugin in unknownPlugins:
-            LOGGER.debug('{}- {}'.format(SPACE * 2, plugin))
+            logging.debug('{}- {}'.format(SPACE * 2, plugin))
 
-        LOGGER.debug('')
-        LOGGER.debug("{}Removing plugins...".format(SPACE * 2))
+        logging.debug('')
+        logging.debug("{}Removing plugins...".format(SPACE * 2))
         for plugin in unknownPlugins:
-            LOGGER.debug("{}Removing '{}'...".format(SPACE * 3, plugin))
+            logging.debug("{}Removing '{}'...".format(SPACE * 3, plugin))
             try:
                 maya.cmds.unknownPlugin(plugin, remove=True)
             except Exception:
                 traceback.print_exc()
-        LOGGER.info('Scene was cleaned from Unknown plugins.')
+        logging.info('Scene was cleaned from Unknown plugins.')
 
     else:
-        LOGGER.info('No Unknown plugins found in the scene.')
+        logging.info('No Unknown plugins found in the scene.')
 
 
 # Selection -------------------------------------------------------------------
@@ -120,9 +118,7 @@ def check_namespace(namespace):
 
 
 def delete_namespace(namespace):
-    '''
-    Deletes given namespace (and its content) from the scene
-    '''
+    """Delete given namespace (and its content) from the scene."""
     if maya.cmds.namespaceInfo(currentNamespace=True) == namespace:
         maya.cmds.namespace(setNamespace=':')
 

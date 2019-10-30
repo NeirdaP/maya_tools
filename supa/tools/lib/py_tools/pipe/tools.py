@@ -2,13 +2,16 @@ import getpass
 import os
 import logging
 import maya.utils
-from supa.tools.lib.py_tools.maya import attributes, create_items, scene
+from supa.tools.lib.py_tools.maya import attributes, create_items, scene, name
 from . import lib
 
 reload(attributes)
 reload(create_items)
 reload(scene)
+reload(name)
 reload(lib)
+
+SPACE = ' ' * 4
 
 
 def get_current_user():
@@ -294,6 +297,28 @@ def get_selected_assets(get_ids=False):
         return asset_names
 
 
+def get_bksn_name():
+    # get asset$
+    logging.info('Getting bksn_name from scene info...')
+    asset = get_scene_info('asset')
+    logging.info('{}asset: {}'.format(SPACE, asset))
+
+    bksn_name = '_'.join((asset, 'BKSN'))
+    logging.info('{}bksn_name: {}'.format(SPACE, bksn_name))
+    return bksn_name
+
+
+def get_static_bksn_name():
+    # get asset$
+    logging.info('Getting bksn_name from scene info...')
+    asset = get_scene_info('asset')
+    logging.info('{}asset: {}'.format(SPACE, asset))
+
+    bksn_name = '_'.join((asset, 'BKSN', 'STATIC'))
+    logging.info('{}bksn_name: {}'.format(SPACE, bksn_name))
+    return bksn_name
+
+
 def add_to_BKSN(name_pattern='msh_grp'):
     """
     Add To BKSN.
@@ -301,17 +326,30 @@ def add_to_BKSN(name_pattern='msh_grp'):
     Adds given items to the '#asset#_BKSN' selection set
     Note: This function creates the BKSN set first if it does not already exist.
     """
-    # get asset
-    asset = get_scene_info('asset')
-    logging.info('asset: {}'.format(asset))
-
-    bksn_name = '_'.join((asset, 'BKSN'))
-    logging.info('bksn_name: {}'.format(bksn_name))
 
     bksn = create_items.create_pattern_set(
-        name_pattern=name_pattern, set_name=bksn_name, fill_existing=True)
+        name_pattern=name_pattern, set_name=get_bksn_name(), fill_existing=True)
     logging.info('bksn: {}'.format(bksn))
 
+
+def add_type_to_BKSN(item_type='mesh'):
+    """
+    Add To BKSN.
+
+    Adds given items to the '#asset#_BKSN' selection set
+    Note: This function creates the BKSN set first if it does not already exist.
+    """
+    bksn = create_items.create_type_set(
+        item_type=item_type, set_name=get_bksn_name(), fill_existing=True)
+    logging.info('bksn: {}'.format(bksn))
+    return bksn
+
+
+def add_type_to_static_bksn(item_type='mesh'):
+    bksn = create_items.create_type_set(
+        item_type=item_type, set_name=get_static_bksn_name(), fill_existing=True)
+    logging.info('bksn: {}'.format(bksn))
+    return bksn
 
 def get_away_file_path():
     """Get Away File Path."""
@@ -414,3 +452,60 @@ def update_vray_attr_from_asset(msh_grp='msh_grp'):
     asset = get_scene_info('asset').split('=')[-1]
     # Patch msh_grp
     update_vray_attr(msh_grp=msh_grp, asset=asset)
+
+
+def tidy_asset(root_node):
+    """Tidy Asset root node accoding to the pipe."""
+    namespace = name.get_namespaces_from_item(root_node)
+    logging.info('namespace: {}'.format(namespace))
+
+    asset, asset_id = namespace[0].split('_id')
+    logging.info('{}asset: {}'.format(SPACE, asset))
+    logging.info('{}asset_id: {}'.format(SPACE, asset_id))
+
+    id_grp = maya.cmds.listRelatives(root_node, p=True, fullPath=True)[0]
+    logging.info('{}id_grp: {}'.format(SPACE, id_grp))
+    id_group_short = id_grp.split('|')[-1]
+    logging.info('{}id_group_short: {}'.format(SPACE * 2, id_group_short))
+
+    update_id_grp = False
+    if asset_id not in id_group_short:
+        logging.info(
+            '{}Wrong id_grp {} detected!'.format(SPACE * 3, id_grp))
+        update_id_grp = True
+    else:
+        logging.info('{}id_grp {} is OK'.format(
+            SPACE * 3, id_grp))
+
+    asset_grp = maya.cmds.listRelatives(id_grp, p=True, fullPath=True)[0]
+    logging.info('{}asset_grp: {}'.format(SPACE, asset_grp))
+    asset_grp_short = asset_grp.split('|')[-1]
+    logging.info('{}asset_grp_short: {}'.format(SPACE * 2, asset_grp_short))
+
+    update_asset_grp = False
+    if asset not in asset_grp_short:
+        logging.info('{}Wrong asset_grp {} detected!'.format(
+            SPACE * 3, asset_grp))
+        update_asset_grp = True
+    else:
+        logging.info('{}asset_grp {} is OK'.format(SPACE * 3, asset_grp))
+
+    if update_asset_grp:
+        logging.info('Updating asset_grp...')
+        if not maya.cmds.objExists(asset):
+            logging.info('{}Creating id_grp {}'.format(SPACE, asset_grp))
+            asset_grp = maya.cmds.createNode(
+                'transform', name=asset, parent='Char')
+            logging.info('{}asset_grp: {}'.format(SPACE, asset_grp))
+
+    if update_id_grp:
+        id_grp = 'id{}'.format(asset_id)
+        logging.info('Updating id_grp {}...'.format(id_grp))
+        if not maya.cmds.objExists('|'.join([asset_grp, id_grp])):
+            logging.info('{}Creating id_grp {}'.format(SPACE, id_grp))
+            id_grp = maya.cmds.createNode(
+                'transform', name=id_grp, parent=asset_grp)
+            logging.info('{}id_grp: {}'.format(SPACE, id_grp))
+        logging.info('Parenting {} to {}...'.format(root_node, id_grp))
+        maya.cmds.parent(root_node, id_grp)
+

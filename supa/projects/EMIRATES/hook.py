@@ -3,26 +3,36 @@ import maya.cmds
 import logging
 from supa.tools.lib.py_tools.maya import references, selection, name
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.rigging import actor
+from supa.tools.lib.py_tools.rigging import actor, clean
 
-logger = logging.getLogger()
+# Logger ----------------------------------------------------------------------
+logger = logging.getLogger('hook')
 handler = logging.StreamHandler(sys.stdout)
 formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
 logger.setLevel(logging.INFO)
+SPACE = ' ' * 4
 
+# Import References -----------------------------------------------------------
 logger.info('Importing references...')
 references.import_references()
 
+# Remove Namespaces -----------------------------------------------------------
 logger.info('Removing all Namespaces...')
 name.remove_all_namespaces()
 
-SPACE = ' ' * 4
+# Remove hidden meshes
+# clean.delete_hidden_items(object_type='mesh')
+
+# Actorize when necessary -----------------------------------------------------
+asset = tools.get_scene_info('asset')
+logger.info("Asset: '{}'".format(asset))
+
 asset_type = tools.get_scene_info('asset_type')
+logger.info("{}type: '{}'".format(SPACE, asset_type))
+
 if asset_type in ('PROPS',):
-    asset = tools.get_scene_info('asset')
-    logger.info("Asset '{}' is a '{}'...".format(asset, asset_type))
     exception_assets = (
         'Briefcase',
         'Banner',
@@ -41,4 +51,19 @@ if asset_type in ('PROPS',):
         maya.cmds.select(transforms, replace=True)
         meshes = selection.get_selected_meshes()
         actor.actorize(meshes)
-tools.add_to_BKSN(name_pattern='MODEL__grp')
+
+# Update BKSN -----------------------------------------------------------------
+logger.info('Updating BKSN...')
+if asset_type == 'SETS':
+    # Create an empty BKSN
+    bksn = tools.add_type_to_static_bksn(item_type='mesh')
+    logger.info('static bksn content: {}'.format(maya.cmds.sets(bksn, q=True)))
+else:
+    bksn = tools.add_type_to_BKSN(item_type='mesh')
+logger.info('bksn: {}'.format(bksn))
+
+# logger.info('set_members: {}'.format(maya.cmds.sets(bksn, q=True)))
+# logger.info('select: {}'.format(maya.cmds.select(bksn)))
+
+# model_grp_name = 'MODEL__grp'
+# tools.add_to_BKSN(name_pattern=model_grp_name)

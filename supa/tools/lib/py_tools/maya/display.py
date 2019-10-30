@@ -95,7 +95,7 @@ def get_rgb_code_from_index(queried_index):
     return rgb_code
 
 
-def get_viewport_visiblity(items):
+def get_viewport_visiblity(items, mode=0):
     logging.debug('items: {}'.format(items))
     for item in items:
         logging.debug('{}{}'.format(SPACE, item))
@@ -171,8 +171,12 @@ def get_viewport_visiblity(items):
 
     logging.debug(
         'visible_items: {}/{} .'.format(len(visible_items), len(items)))
-
-    return visible_items
+    if mode == 0:
+        return visible_items
+    elif mode == 1:
+        return invisible_items
+    elif mode == 2:
+        return invisible_ancestors
 
 
 def get_index_color(item):
