@@ -3,7 +3,7 @@ import maya.cmds
 from qtpy import QtGui, QtWidgets, QtCore
 from supa.tools.lib.py_tools.maya import name
 
-reload(name)
+# reload(name)
 
 SPACE = ' ' * 4
 

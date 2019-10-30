@@ -6,14 +6,14 @@ from supa.tools.lib.py_tools.maya import xforms, selection
 from supa.tools.lib.py_tools.rigging import create_placed_item, snap_items
 from supa.tools.lib.py_tools.rigging import scale_tools
 
-reload(extendable_model)
-reload(sw)
-reload(holders)
-reload(xforms)
-reload(selection)
-reload(create_placed_item)
-reload(snap_items)
-reload(scale_tools)
+# reload(extendable_model)
+# reload(sw)
+# reload(holders)
+# reload(xforms)
+# reload(selection)
+# reload(create_placed_item)
+# reload(snap_items)
+# reload(scale_tools)
 
 
 LOGGER = logging.getLogger(':')

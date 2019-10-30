@@ -5,11 +5,11 @@ from supa.tools.lib.py_tools.spl import spl_widPose
 
 import supa.tools.lib.py_tools.debug_lib as dg
 
-reload(spl_windowUtilities)
-reload(spl_generalUtilities)
-reload(parameters)
-reload(spl_widPose)
-reload(dg)
+# reload(spl_windowUtilities)
+# reload(spl_generalUtilities)
+# reload(parameters)
+# reload(spl_widPose)
+# reload(dg)
 
 # from spl_window.spl_utilities_lib.spl_windowUtilities \
 # import spl_windowUt        as wut

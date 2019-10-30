@@ -1,7 +1,6 @@
 import maya.cmds
 import logging
 from supa.tools.lib.py_tools.maya import display, name, get_type_objects
-reload(get_type_objects)
 
 SPACE = ' ' * 4
 
@@ -81,10 +80,11 @@ def create_type_set(
         fill_existing=False, delete_old=False):
     logging.info("Creating type set with set_name '{}'".format(set_name))
     logging.info("{}item_type: '{}'".format(SPACE, item_type))
-    logging.info("{}remove_name_pattern '{}'".format(SPACE, remove_name_pattern))
+    logging.info("{}remove_name_pattern '{}'".format(
+        SPACE, remove_name_pattern))
 
-    items_from_pattern = get_type_objects.get_type_objects_from_selected(
-        item_type, full_scene=True)
+    items_from_pattern = get_type_objects.get_items_of_type(
+        object_type=item_type)
 
     logging.info(
         '{} members found from item_type'.format(len(items_from_pattern)))

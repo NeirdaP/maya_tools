@@ -17,7 +17,7 @@ from supa.tools.lib.py_tools import lock_connected_anim_attr
 from supa.tools.lib.py_tools.maya import animation
 from supa.tools.lib.py_tools.pipe import tools
 
-reload(animation)
+# reload(animation)
 
 current_user = getpass.getuser()
 current_project = tools.get_scene_info('project')

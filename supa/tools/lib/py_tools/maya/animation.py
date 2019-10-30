@@ -3,7 +3,7 @@ import logging
 import maya.cmds
 import pprint
 from . import lib
-reload(lib)
+# reload(lib)
 
 SPACE = ' ' * 4
 

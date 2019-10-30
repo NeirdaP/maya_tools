@@ -2,11 +2,11 @@ import logging
 import maya.cmds
 from . import lib, create, rig_tools, rivet, script_curve
 
-reload(lib)
-reload(create)
-reload(rig_tools)
-reload(rivet)
-reload(script_curve)
+# reload(lib)
+# reload(create)
+# reload(rig_tools)
+# reload(rivet)
+# reload(script_curve)
 
 SPACE = ' ' * 4
 

@@ -8,9 +8,9 @@ from supa.tools.lib.py_tools.spl import spl_mainWidget
 from supa.tools.lib.py_tools.spl import spl_windowUtilities
 import supa.tools.lib.py_tools.debug_lib as dg
 
-reload(spl_mainWidget)
-reload(spl_windowUtilities)
-reload(dg)
+# reload(spl_mainWidget)
+# reload(spl_windowUtilities)
+# reload(dg)
 
 # from spl_window.spl_window_lib.spl_mainDialog_lib.spl_mainWidget \
 # import spl_mainWidget as mw

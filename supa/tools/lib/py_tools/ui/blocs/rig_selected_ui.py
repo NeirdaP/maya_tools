@@ -6,15 +6,15 @@ from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui.blocs import rivets_ui, display_ui
 
-reload(selection)
-reload(display)
-reload(lib)
-reload(rig_tools)
-reload(sw)
-reload(create_nulls_ui)
-reload(snap_items_ui)
-reload(rivets_ui)
-reload(display_ui)
+# reload(selection)
+# reload(display)
+# reload(lib)
+# reload(rig_tools)
+# reload(sw)
+# reload(create_nulls_ui)
+# reload(snap_items_ui)
+# reload(rivets_ui)
+# reload(display_ui)
 
 
 LOGGER = logging.getLogger(':')

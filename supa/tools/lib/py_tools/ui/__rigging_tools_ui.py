@@ -11,16 +11,16 @@ from . import shape_aspect_widget, rigging_features_widget, skinning_widget
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.rigging import lib
 
-reload(extendable_model)
-reload(dockable_ui)
-reload(rigging_ui_generate_widget)
-reload(rigging_features_widget)
-reload(shape_tools_widget)
-reload(shape_aspect_widget)
-reload(skinning_widget)
-reload(lib)
-reload(ressources_manager)
-reload(dialogs)
+# reload(extendable_model)
+# reload(dockable_ui)
+# reload(rigging_ui_generate_widget)
+# reload(rigging_features_widget)
+# reload(shape_tools_widget)
+# reload(shape_aspect_widget)
+# reload(skinning_widget)
+# reload(lib)
+# reload(ressources_manager)
+# reload(dialogs)
 
 
 SPACE = ' ' * 4

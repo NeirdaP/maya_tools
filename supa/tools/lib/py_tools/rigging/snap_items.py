@@ -5,9 +5,9 @@ import maya.cmds
 from supa.tools.lib.py_tools.maya import xforms, shapes
 from ..maya import lib
 
-reload(shapes)
-reload(xforms)
-reload(lib)
+# reload(shapes)
+# reload(xforms)
+# reload(lib)
 
 SPACE = ' ' * 4
 

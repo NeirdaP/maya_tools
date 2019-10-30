@@ -7,10 +7,10 @@ import maya.cmds
 from supa.tools.lib.py_tools.maya import shapes as maya_shapes
 from supa.tools.lib.py_tools import supa_json
 from . import shapes_lib_manager, script_curve, update_item_shape
-reload(maya_shapes)
-reload(shapes_lib_manager)
-reload(script_curve)
-reload(update_item_shape)
+# reload(maya_shapes)
+# reload(shapes_lib_manager)
+# reload(script_curve)
+# reload(update_item_shape)
 
 
 SPACE = ' ' * 4

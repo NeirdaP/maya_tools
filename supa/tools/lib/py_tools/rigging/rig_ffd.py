@@ -3,10 +3,10 @@ import logging
 import pprint
 from supa.tools.lib.py_tools.maya import axes, shapes as maya_shapes
 from supa.tools.lib.py_tools.rigging import create_placed_item, rig_tools
-reload(maya_shapes)
-reload(axes)
-reload(create_placed_item)
-reload(rig_tools)
+# reload(maya_shapes)
+# reload(axes)
+# reload(create_placed_item)
+# reload(rig_tools)
 
 SPACE = ' ' * 4
 

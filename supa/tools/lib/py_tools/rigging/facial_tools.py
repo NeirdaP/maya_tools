@@ -3,9 +3,9 @@ import traceback
 import maya.cmds
 from supa.tools.lib.py_tools.maya import blendshapes
 from supa.tools.lib.py_tools.pipe import tools, lib
-reload(blendshapes)
-reload(tools)
-reload(lib)
+# reload(blendshapes)
+# reload(tools)
+# reload(lib)
 
 
 SPACE = ' ' * 4

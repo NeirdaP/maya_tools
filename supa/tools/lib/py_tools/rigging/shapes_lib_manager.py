@@ -2,7 +2,7 @@ import os
 import logging
 from supa.tools.lib.py_tools import supa_json
 
-reload(supa_json)
+# reload(supa_json)
 
 logger = logging.getLogger(':')
 logger.setLevel(logging.INFO)

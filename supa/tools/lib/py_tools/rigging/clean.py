@@ -26,13 +26,26 @@ def clean_scene():
     scene.wipe_plugins()
 
 
-def get_hidden_items(object_type=None):
+def get_hidden_items(items=[], children=False, object_type=None):
     """Get Hidden Items."""
+    search_items = []
+    for item in items:
+        search_items.append(item)
+        if children:
+            search_items.extend(
+                maya.cmds.listRelatives(
+                    item, fullPath=True, allDescendents=True))
+    search_items = list(set(search_items))
+    logging.info('search_items:')
+    for item in search_items:
+        logging.info('{}- {}'.format(SPACE, item))
+
     if object_type:
-        type_objects = get_type_objects.get_type_objects_from_selected(
-            'mesh', full_scene=True)
+        type_objects = get_type_objects.get_items_of_type(
+            object_type=object_type, items=search_items)
+        logging.info('type_objects:')
         for item in type_objects:
-            logging.debug('- [{}]: {}'.format(maya.cmds.objectType(item), item))
+            logging.info('- [{}]: {}'.format(maya.cmds.objectType(item), item))
         # invisible_items = maya.cmds.ls(type_objects, iv=True, type='transform')
         invisible_items = display.get_viewport_visiblity(
             type_objects, mode=1)
@@ -40,10 +53,10 @@ def get_hidden_items(object_type=None):
             type_objects, mode=2)
         return invisible_items + invisible_ancestors
     else:
-        return maya.cmds.ls(iv=True, type='transform')
+        return maya.cmds.ls(search_items, iv=True, type='transform')
 
 
-def delete_hidden_items(object_type=None):
+def delete_hidden_items(items=[], children=False, object_type=None):
     """
     Delete Hidden Items.
 
@@ -53,8 +66,9 @@ def delete_hidden_items(object_type=None):
     maya.cmds.undoInfo(openChunk=True)
     try:
         stored_selection = maya.cmds.ls(sl=True)
-        hidden_items = get_hidden_items(object_type=object_type)
         maya.cmds.select(clear=True)
+        hidden_items = get_hidden_items(
+            items, children=children, object_type=object_type)
         for item in hidden_items:
             if maya.cmds.objExists(item):
                 logging.debug('{}- Deleting item {} ({})...'.format(
@@ -63,4 +77,3 @@ def delete_hidden_items(object_type=None):
         maya.cmds.select(stored_selection, replace=True)
     finally:
         maya.cmds.undoInfo(closeChunk=True)
-

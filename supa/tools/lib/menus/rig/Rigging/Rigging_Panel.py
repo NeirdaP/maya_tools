@@ -7,8 +7,8 @@ logging.info('Rigging_Panel Module Imported')
 try:
     from supa.tools.lib.features.rigging_panel import rp_model as model
     from supa.tools.lib.features.rigging_panel import rp_controller as controller
-    # reload(model)
-    # reload(controller)
+    reload(model)
+    reload(controller)
 
     force_init_model = False
     if force_init_model or 'MODEL' not in locals():

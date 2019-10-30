@@ -4,7 +4,7 @@ import maya.cmds
 from supa.tools.lib.py_tools import supa_math
 from supa.tools.lib.py_tools.maya import shapes as maya_shapes
 
-reload(supa_math)
+# reload(supa_math)
 
 SPACE = ' ' * 4
 LOGGER = logging.getLogger('|')

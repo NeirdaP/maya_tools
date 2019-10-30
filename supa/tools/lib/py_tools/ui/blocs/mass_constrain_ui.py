@@ -5,11 +5,11 @@ from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.maya import selection, constraint
 
-reload(sw)
-reload(ressources_manager)
-reload(utils)
-reload(selection)
-reload(constraint)
+# reload(sw)
+# reload(ressources_manager)
+# reload(utils)
+# reload(selection)
+# reload(constraint)
 
 
 SPACE = ' ' * 4

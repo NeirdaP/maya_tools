@@ -1,7 +1,7 @@
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.pipe import user_prefs
-reload(user_prefs)
+# reload(user_prefs)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

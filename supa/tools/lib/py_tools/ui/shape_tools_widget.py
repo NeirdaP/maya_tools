@@ -5,10 +5,10 @@ from supa.tools.lib.py_tools.ui.blocs import curve_script_ui
 from supa.tools.lib.ressources import ressources_manager
 
 
-reload(selection)
-reload(shapes)
-reload(curve_script_ui)
-reload(ressources_manager)
+# reload(selection)
+# reload(shapes)
+# reload(curve_script_ui)
+# reload(ressources_manager)
 
 
 LOGGER = logging.getLogger(':')

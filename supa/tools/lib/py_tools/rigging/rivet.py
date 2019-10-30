@@ -4,10 +4,10 @@ import traceback
 from supa.tools.lib.py_tools import supa_math
 from supa.tools.lib.py_tools.maya import xforms, shapes as maya_shapes
 from . import create, lib
-reload(supa_math)
-reload(maya_shapes)
-reload(create)
-reload(lib)
+# reload(supa_math)
+# reload(maya_shapes)
+# reload(create)
+# reload(lib)
 
 
 SPACE = ' ' * 4

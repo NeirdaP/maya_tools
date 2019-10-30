@@ -6,8 +6,8 @@ import random
 from . import lib
 from supa.tools.lib.py_tools import list_tools
 
-reload(lib)
-reload(list_tools)
+# reload(lib)
+# reload(list_tools)
 
 # Attributes definitions ######################################################
 SPACE = ' ' * 4

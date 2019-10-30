@@ -20,7 +20,7 @@ from supa.tools.lib.py_tools.spl import error_popup_dialog
 # import utilities_lib.window_utilities.UI_premade.error_popup_dialog \
 # as error_popup_dialog
 
-reload(error_popup_dialog)
+# reload(error_popup_dialog)
 
 
 class spl_updateAnim_dialog(QtWidgets.QDialog):

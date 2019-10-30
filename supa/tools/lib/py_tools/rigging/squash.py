@@ -5,8 +5,8 @@ import logging
 from supa.tools.lib.py_tools.maya import display
 from supa.tools.lib.py_tools.maya import attributes
 
-reload(display)
-reload(attributes)
+# reload(display)
+# reload(attributes)
 
 
 def create_squash(item):

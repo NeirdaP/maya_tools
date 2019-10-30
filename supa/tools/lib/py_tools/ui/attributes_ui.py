@@ -4,9 +4,9 @@ from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.maya import attributes
 from supa.tools.lib.py_tools.maya import scene
 
-reload(dockable_ui)
-reload(attributes)
-reload(scene)
+# reload(dockable_ui)
+# reload(attributes)
+# reload(scene)
 
 
 class AttributesUi(dockable_ui.DockableUi):

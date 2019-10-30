@@ -5,10 +5,10 @@ from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import rig_fingers_mel_ui
 
-reload(dockable_ui)
-reload(extendable_model)
-reload(sw)
-reload(rig_fingers_mel_ui)
+# reload(dockable_ui)
+# reload(extendable_model)
+# reload(sw)
+# reload(rig_fingers_mel_ui)
 
 # from supa.tools.lib.py_tools.qt import smart_widgets as sw
 # from supa.tools.lib.ressources import ressources_manager

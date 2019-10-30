@@ -5,9 +5,9 @@ import supa.tools.lib.py_tools.maya.attributes as maya_attr
 from supa.tools.lib.py_tools.maya import bounding_boxes
 from supa.tools.lib.py_tools import supa_math
 
-reload(maya_attr)
-reload(bounding_boxes)
-reload(supa_math)
+# reload(maya_attr)
+# reload(bounding_boxes)
+# reload(supa_math)
 
 
 def create_locators_from_attributes(source_item):

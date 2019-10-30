@@ -15,8 +15,8 @@ from supa.tools.lib.py_tools.cgirard_utilities import mirrorReverse_pose
 # buttonOnly_dialog
 # import mirrorReverse_pose
 
-reload(buttonOnly_dialog)
-reload(mirrorReverse_pose)
+# reload(buttonOnly_dialog)
+# reload(mirrorReverse_pose)
 
 
 def mirrorPose_conf_dial(command_spec=None):

@@ -6,9 +6,9 @@ from supa.tools.lib.py_tools.rigging import rig_ik_chain
 from supa.tools.lib.py_tools.maya import selection, get_type_objects
 
 
-reload(rig_ik_chain)
-reload(selection)
-reload(get_type_objects)
+# reload(rig_ik_chain)
+# reload(selection)
+# reload(get_type_objects)
 
 
 LOGGER = logging.getLogger(':')
@@ -139,7 +139,7 @@ class SelectionUi(dockable_ui.DockableUi):
         LOGGER.debug(self.model.selected_object_type)
 
         self.model.found_items = \
-            get_type_objects.get_type_objects_from_selected(
+            get_type_objects.get_items_of_type(
                 self.model.selected_object_type, self.model.full_scene)
         LOGGER.info(
             'self.model.found_items: {}'.format(self.model.found_items))

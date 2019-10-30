@@ -4,9 +4,9 @@ from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.projects.minuscule2 import eye_shader
 from supa.tools.lib.py_tools.maya import attributes as maya_attr
 
-reload(dockable_ui)
-reload(eye_shader)
-reload(maya_attr)
+# reload(dockable_ui)
+# reload(eye_shader)
+# reload(maya_attr)
 
 
 class Ui(dockable_ui.DockableUi):

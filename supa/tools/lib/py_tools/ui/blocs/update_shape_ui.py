@@ -11,16 +11,16 @@ from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.qt import utils
 
 
-reload(selection)
-reload(shapes)
-reload(update_item_shape)
-reload(curve_tools)
-reload(create)
-reload(ressources_manager)
-reload(extendable_model)
-reload(sw)
-reload(holders)
-reload(utils)
+# reload(selection)
+# reload(shapes)
+# reload(update_item_shape)
+# reload(curve_tools)
+# reload(create)
+# reload(ressources_manager)
+# reload(extendable_model)
+# reload(sw)
+# reload(holders)
+# reload(utils)
 
 
 class UpdateShapeUiModel():

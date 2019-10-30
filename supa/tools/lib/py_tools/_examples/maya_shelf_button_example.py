@@ -4,7 +4,7 @@ import shiboken
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.ui import name_ui
 
-reload(name_ui)
+# reload(name_ui)
 
 try:
     def get_main_window():

@@ -3,10 +3,10 @@ import logging
 from supa.tools.lib.py_tools.rigging import create_placed_item, switch
 from supa.tools.lib.py_tools.maya import name, attributes
 
-reload(create_placed_item)
-reload(switch)
-reload(name)
-reload(attributes)
+# reload(create_placed_item)
+# reload(switch)
+# reload(name)
+# reload(attributes)
 
 LOGGER = logging.getLogger('|')
 LOGGER.setLevel(logging.INFO)

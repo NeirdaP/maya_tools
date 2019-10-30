@@ -5,9 +5,9 @@ except ImportError:
 import logging
 from supa.tools.lib.py_tools.maya import blendshapes, deformers, shapes
 
-reload(blendshapes)
-reload(deformers)
-reload(shapes)
+# reload(blendshapes)
+# reload(deformers)
+# reload(shapes)
 
 SPACE = ' ' * 4
 LOGGER = logging.getLogger(':')

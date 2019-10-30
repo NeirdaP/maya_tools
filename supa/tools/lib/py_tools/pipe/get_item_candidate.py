@@ -1,8 +1,8 @@
 import logging
 from supa.tools.lib.py_tools.maya import name
 from . import lib
-reload(name)
-reload(lib)
+# reload(name)
+# reload(lib)
 
 
 def get_best_item_candidate(

@@ -1,8 +1,8 @@
 import logging
 from qtpy import QtWidgets, QtCore, QtGui
 from supa.tools.lib.py_tools.maya import display, selection
-reload(display)
-reload(selection)
+# reload(display)
+# reload(selection)
 
 COLORS = display.supa_colors()
 

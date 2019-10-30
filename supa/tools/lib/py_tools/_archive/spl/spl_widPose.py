@@ -16,10 +16,10 @@ from supa.tools.lib.py_tools.cgirard_utilities import mirrorPose_conf_dial
 
 import supa.tools.lib.py_tools.debug_lib as dg
 
-reload(snapshot_dialog)
-reload(mirrorReverse_pose)
-reload(mirrorPose_conf_dial)
-reload(dg)
+# reload(snapshot_dialog)
+# reload(mirrorReverse_pose)
+# reload(mirrorPose_conf_dial)
+# reload(dg)
 
 snap_dial = snapshot_dialog.SnapshotDialog
 

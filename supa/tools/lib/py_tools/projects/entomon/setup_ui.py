@@ -9,8 +9,8 @@ from supa.tools.lib.py_tools.projects.entomon import tests
 from supa.tools.lib.py_tools.qt import supa_dialog
 from supa.tools.lib.py_tools.qt import dockable_ui
 
-reload(hierarchy)
-reload(supa_dialog)
+# reload(hierarchy)
+# reload(supa_dialog)
 
 
 ICON_PATH = os.path.join(

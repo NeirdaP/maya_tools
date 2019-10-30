@@ -6,11 +6,11 @@ from supa.tools.lib.py_tools.maya import attributes, axes
 from supa.tools.lib.py_tools.rigging import rig_tools, mass_compensation
 from supa.tools.lib.py_tools.rigging import skin_proxy as skin_proxy_tools
 
-reload(attributes)
-reload(axes)
-reload(rig_tools)
-reload(mass_compensation)
-reload(skin_proxy_tools)
+# reload(attributes)
+# reload(axes)
+# reload(rig_tools)
+# reload(mass_compensation)
+# reload(skin_proxy_tools)
 
 SPACE = ' ' * 4
 

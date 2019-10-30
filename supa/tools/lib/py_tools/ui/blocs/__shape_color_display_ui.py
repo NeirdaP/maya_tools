@@ -3,9 +3,9 @@ from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import color_picker
 from supa.tools.lib.py_tools.maya import display, shapes, selection
 
-reload(display)
-reload(shapes)
-reload(selection)
+# reload(display)
+# reload(shapes)
+# reload(selection)
 
 
 class ShapeColorDisplayUi(QtWidgets.QGroupBox):

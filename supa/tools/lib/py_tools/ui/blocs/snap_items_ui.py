@@ -7,11 +7,11 @@ from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import snap_items
 
-reload(ressources_manager)
-reload(utils)
-reload(sw)
-reload(selection)
-reload(snap_items)
+# reload(ressources_manager)
+# reload(utils)
+# reload(sw)
+# reload(selection)
+# reload(snap_items)
 
 SPACE = ' ' * 4
 

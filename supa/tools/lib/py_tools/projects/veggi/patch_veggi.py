@@ -10,13 +10,13 @@ from supa.tools.lib.py_tools.maya import skin
 from supa.tools.lib.py_tools.projects.veggi import veggiHairControl
 from supa.tools.lib.py_tools.rigging import rivet
 
-reload(tools)
-reload(squash)
-reload(attributes)
-reload(deformers)
-reload(skin)
-reload(rivet)
-reload(veggiHairControl)
+# reload(tools)
+# reload(squash)
+# reload(attributes)
+# reload(deformers)
+# reload(skin)
+# reload(rivet)
+# reload(veggiHairControl)
 
 
 SIDES = ('l', 'r')

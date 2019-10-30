@@ -11,17 +11,17 @@ from supa.tools.lib.py_tools.ui.blocs import controller_type_ui
 from supa.tools.lib.py_tools.rigging import lib
 
 
-reload(ressources_manager)
-reload(create_from_loops_ui)
-reload(gen_from_curve_ui)
-reload(generate_from_ffd_ui)
-reload(rig_selected_ui)
-reload(display_ui)
-reload(create_nulls_ui)
-reload(update_shape_ui)
-reload(rivets_ui)
-reload(controller_type_ui)
-reload(lib)
+# reload(ressources_manager)
+# reload(create_from_loops_ui)
+# reload(gen_from_curve_ui)
+# reload(generate_from_ffd_ui)
+# reload(rig_selected_ui)
+# reload(display_ui)
+# reload(create_nulls_ui)
+# reload(update_shape_ui)
+# reload(rivets_ui)
+# reload(controller_type_ui)
+# reload(lib)
 
 SPACE = ' ' * 4
 

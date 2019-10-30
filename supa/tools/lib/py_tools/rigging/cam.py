@@ -2,15 +2,15 @@ import logging
 import maya.cmds
 from ..maya import lib as maya_lib, name, display, attributes, animation
 from . import lib, create, rig_tools, constraint_switch
-reload(maya_lib)
-reload(name)
-reload(display)
-reload(attributes)
-reload(animation)
-reload(lib)
-reload(create)
-reload(rig_tools)
-reload(constraint_switch)
+# reload(maya_lib)
+# reload(name)
+# reload(display)
+# reload(attributes)
+# reload(animation)
+# reload(lib)
+# reload(create)
+# reload(rig_tools)
+# reload(constraint_switch)
 
 SPACE = ' ' * 4
 

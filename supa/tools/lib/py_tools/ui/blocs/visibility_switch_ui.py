@@ -4,9 +4,9 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
 from supa.tools.lib.py_tools.rigging import attribute_switches
 
-reload(holders)
-reload(sw)
-reload(attribute_switches)
+# reload(holders)
+# reload(sw)
+# reload(attribute_switches)
 
 
 LOGGER = logging.getLogger(':')

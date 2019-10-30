@@ -3,8 +3,8 @@ import logging
 from supa.tools.lib.py_tools import supa_math
 from . import lib
 
-reload(supa_math)
-reload(lib)
+# reload(supa_math)
+# reload(lib)
 
 SPACE = ' ' * 4
 LOGGER = logging.getLogger(':')

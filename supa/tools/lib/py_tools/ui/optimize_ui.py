@@ -5,11 +5,11 @@ from supa.tools.lib.py_tools.qt import lib
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import optimize
 
-reload(dockable_ui)
-reload(qtl)
-reload(lib)
-reload(selection)
-reload(optimize)
+# reload(dockable_ui)
+# reload(qtl)
+# reload(lib)
+# reload(selection)
+# reload(optimize)
 
 
 # class OptimizeUiModel():

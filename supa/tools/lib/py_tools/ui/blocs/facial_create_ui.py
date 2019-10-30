@@ -3,8 +3,8 @@ from qtpy import QtGui, QtWidgets
 from . import create_nulls_ui
 from supa.tools.lib.ressources import ressources_manager
 
-reload(ressources_manager)
-reload(create_nulls_ui)
+# reload(ressources_manager)
+# reload(create_nulls_ui)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.DEBUG)

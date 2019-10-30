@@ -3,10 +3,10 @@ import logging
 import maya.cmds
 from ..maya import lib as maya_lib, xforms
 from . import lib as rig_lib, create
-reload(maya_lib)
-reload(xforms)
-reload(create)
-reload(rig_lib)
+# reload(maya_lib)
+# reload(xforms)
+# reload(create)
+# reload(rig_lib)
 
 IDENTITY = list(maya_lib.IDENTITY)
 DEFAULT_MATRICES = [list(IDENTITY),]

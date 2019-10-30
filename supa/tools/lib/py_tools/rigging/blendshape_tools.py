@@ -3,17 +3,17 @@ import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import attributes, blendshapes, deformers
 from supa.tools.lib.py_tools.rigging import add_grouped_blendshapes
 
-reload(attributes)
-reload(blendshapes)
-reload(deformers)
-reload(add_grouped_blendshapes)
+# reload(attributes)
+# reload(blendshapes)
+# reload(deformers)
+# reload(add_grouped_blendshapes)
 
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.DEBUG)
 
-reload(deformers)
-reload(blendshapes)
+# reload(deformers)
+# reload(blendshapes)
 
 SPACE = ' ' * 4
 

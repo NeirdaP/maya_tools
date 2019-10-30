@@ -9,8 +9,8 @@ from supa.tools.lib.py_tools.maya import hierarchy
 from supa.tools.lib.py_tools.projects.entomon import tests
 from supa.tools.lib.py_tools.qt import supa_dialog
 
-reload(hierarchy)
-reload(supa_dialog)
+# reload(hierarchy)
+# reload(supa_dialog)
 
 
 ICON_PATH = os.path.join(

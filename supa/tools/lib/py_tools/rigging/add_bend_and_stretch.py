@@ -3,8 +3,8 @@ import maya.cmds
 from supa.tools.lib.py_tools.maya import joints
 from supa.tools.lib.py_tools.rigging import create
 
-reload(joints)
-reload(create)
+# reload(joints)
+# reload(create)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

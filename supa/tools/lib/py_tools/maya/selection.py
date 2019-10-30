@@ -2,9 +2,9 @@ import maya.cmds
 import logging
 from . import lib, name, scene
 
-reload(lib)
-reload(name)
-reload(scene)
+# reload(lib)
+# reload(name)
+# reload(scene)
 
 
 SPACE = ' ' * 4

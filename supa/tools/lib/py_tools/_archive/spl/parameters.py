@@ -3,7 +3,7 @@ import getpass
 from supa.tools.lib.py_tools.spl import spl_mayaUtilities
 
 import supa.tools.lib.py_tools.debug_lib as dg
-reload(dg)
+# reload(dg)
 
 
 class Parameters(object):

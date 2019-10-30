@@ -3,8 +3,8 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.spl import spl_windowUtilities
 from supa.tools.lib.py_tools.spl import spl_commands
 
-reload(spl_windowUtilities)
-reload(spl_commands)
+# reload(spl_windowUtilities)
+# reload(spl_commands)
 
 # from spl_window.spl_commands_lib.spl_commands import spl_commands as cmdSPL
 # from spl_window.spl_utilities_lib.spl_windowUtilities \

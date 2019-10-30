@@ -3,9 +3,9 @@ import maya.cmds
 from supa.tools.lib.py_tools.maya import attributes
 from supa.tools.lib.py_tools.maya import display
 from supa.tools.lib.py_tools.rigging import attribute_switches
-reload(attributes)
-reload(attribute_switches)
-reload(display)
+# reload(attributes)
+# reload(attribute_switches)
+# reload(display)
 
 AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')

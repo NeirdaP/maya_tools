@@ -4,10 +4,10 @@ from supa.tools.lib.py_tools.maya import lib
 from supa.tools.lib.py_tools.rigging import shapes_lib_manager, lib as rig_lib
 from supa.tools.lib.ressources import ressources_manager
 
-reload(lib)
-reload(shapes_lib_manager)
-reload(ressources_manager)
-reload(rig_lib)
+# reload(lib)
+# reload(shapes_lib_manager)
+# reload(ressources_manager)
+# reload(rig_lib)
 
 SPACE = ' ' * 4
 

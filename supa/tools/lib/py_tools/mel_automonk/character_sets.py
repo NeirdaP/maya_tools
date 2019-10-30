@@ -3,8 +3,8 @@ import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import create_items, name
 
-reload(name)
-reload(create_items)
+# reload(name)
+# reload(create_items)
 
 
 def create_character_sets(type_suffix):

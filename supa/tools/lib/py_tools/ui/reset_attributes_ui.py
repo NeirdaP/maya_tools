@@ -6,10 +6,10 @@ from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import reset_attributes
 
-reload(dockable_ui)
-reload(sw)
-reload(selection)
-reload(reset_attributes)
+# reload(dockable_ui)
+# reload(sw)
+# reload(selection)
+# reload(reset_attributes)
 
 SPACE = ' ' * 4
 

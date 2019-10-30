@@ -4,10 +4,10 @@ from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rig_ik_chain
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
 
-reload(rig_ik_chain)
-reload(selection)
-reload(holders)
-reload(sw)
+# reload(rig_ik_chain)
+# reload(selection)
+# reload(holders)
+# reload(sw)
 
 
 LOGGER = logging.getLogger(':')

@@ -7,13 +7,13 @@ from supa.tools.lib.py_tools.spl import spl_researchWidget
 from supa.tools.lib.py_tools.spl import spl_animOptionsWidget
 import supa.tools.lib.py_tools.debug_lib as dg
 
-reload(spl_windowUtilities)
-reload(spl_mainMenuBar)
-reload(spl_charWidget)
-reload(spl_saved_items_widget)
-reload(spl_researchWidget)
-reload(spl_animOptionsWidget)
-reload(dg)
+# reload(spl_windowUtilities)
+# reload(spl_mainMenuBar)
+# reload(spl_charWidget)
+# reload(spl_saved_items_widget)
+# reload(spl_researchWidget)
+# reload(spl_animOptionsWidget)
+# reload(dg)
 
 # from spl_window.spl_utilities_lib.spl_windowUtilities \
 # import spl_windowUt as wut

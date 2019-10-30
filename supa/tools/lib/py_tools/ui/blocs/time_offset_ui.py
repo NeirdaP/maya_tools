@@ -2,7 +2,7 @@ import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from supa.tools.lib.py_tools.maya import animation, scene
 
-reload(animation)
+# reload(animation)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

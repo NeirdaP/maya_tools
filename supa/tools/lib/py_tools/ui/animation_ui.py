@@ -7,16 +7,16 @@ from supa.tools.lib.py_tools.ui.blocs import mass_constrain_ui
 from supa.tools.lib.py_tools.maya import animation, create_items, selection
 from supa.tools.lib.py_tools.rigging import rig_tools
 
-reload(extendable_model)
-reload(dockable_ui)
-reload(ressources_manager)
-reload(animation)
-reload(create_items)
-reload(selection)
-reload(rig_tools)
-reload(tangent_ui)
-reload(time_offset_ui)
-reload(mass_constrain_ui)
+# reload(extendable_model)
+# reload(dockable_ui)
+# reload(ressources_manager)
+# reload(animation)
+# reload(create_items)
+# reload(selection)
+# reload(rig_tools)
+# reload(tangent_ui)
+# reload(time_offset_ui)
+# reload(mass_constrain_ui)
 
 
 class AnimationUiModel(extendable_model.ExtendableModel):

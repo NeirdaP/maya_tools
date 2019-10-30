@@ -2,9 +2,9 @@ import logging
 import maya.cmds as mc
 from . import deformers, rig_tools
 from ..maya import bounding_boxes
-reload(deformers)
-reload(rig_tools)
-reload(bounding_boxes)
+# reload(deformers)
+# reload(rig_tools)
+# reload(bounding_boxes)
 
 SPACE = ' ' * 4
 

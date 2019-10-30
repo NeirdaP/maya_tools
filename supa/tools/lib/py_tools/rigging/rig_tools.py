@@ -4,15 +4,15 @@ from supa.tools.lib.py_tools.maya import attributes, name, shapes
 from supa.tools.lib.py_tools.maya import display, create_items, lib as maya_lib
 from . import lib, shapes_lib_manager, curve_tools, create
 
-reload(attributes)
-reload(name)
-reload(shapes)
-reload(display)
-reload(create_items)
-reload(maya_lib)
-reload(shapes_lib_manager)
-reload(curve_tools)
-reload(create)
+# reload(attributes)
+# reload(name)
+# reload(shapes)
+# reload(display)
+# reload(create_items)
+# reload(maya_lib)
+# reload(shapes_lib_manager)
+# reload(curve_tools)
+# reload(create)
 
 SPACE = ' ' * 4
 

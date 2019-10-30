@@ -6,11 +6,11 @@ from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rig_wheel
 
-reload(sw)
-reload(ressources_manager)
-reload(utils)
-reload(selection)
-reload(rig_wheel)
+# reload(sw)
+# reload(ressources_manager)
+# reload(utils)
+# reload(selection)
+# reload(rig_wheel)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

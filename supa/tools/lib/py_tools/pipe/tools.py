@@ -5,11 +5,11 @@ import maya.utils
 from supa.tools.lib.py_tools.maya import attributes, create_items, scene, name
 from . import lib
 
-reload(attributes)
-reload(create_items)
-reload(scene)
-reload(name)
-reload(lib)
+# reload(attributes)
+# reload(create_items)
+# reload(scene)
+# reload(name)
+# reload(lib)
 
 SPACE = ' ' * 4
 

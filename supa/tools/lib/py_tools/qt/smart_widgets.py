@@ -5,8 +5,8 @@ from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
 from supa.tools.lib.ressources import ressources_manager
 
-reload(utils)
-reload(ressources_manager)
+# reload(utils)
+# reload(ressources_manager)
 
 
 class SmartIcon(QtGui.QIcon):

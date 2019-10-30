@@ -3,7 +3,7 @@ import traceback
 try:
     print 'Picker'
     from supa.tools.lib.picker import control_center
-    reload(control_center)
+    # reload(control_center)
 
     print 'Creating ControlCenter() instance...'
     new_control_center = control_center.ControlCenter()

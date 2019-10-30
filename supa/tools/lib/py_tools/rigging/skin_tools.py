@@ -8,12 +8,12 @@ import ast
 from supa.tools.lib.py_tools.maya import scene, skin, shapes, attributes
 from . import lib, create_placed_item
 
-reload(attributes)
-reload(scene)
-reload(skin)
-reload(shapes)
-reload(lib)
-reload(create_placed_item)
+# reload(attributes)
+# reload(scene)
+# reload(skin)
+# reload(shapes)
+# reload(lib)
+# reload(create_placed_item)
 
 
 LOGGER = logging.getLogger('TMP')

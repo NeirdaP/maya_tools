@@ -6,12 +6,12 @@ from ..maya import attributes, display
 from ..pipe import tools
 from . import lib, create, rig_tools
 
-reload(attributes)
-reload(display)
-reload(tools)
-reload(lib)
-reload(create)
-reload(rig_tools)
+# reload(attributes)
+# reload(display)
+# reload(tools)
+# reload(lib)
+# reload(create)
+# reload(rig_tools)
 
 
 SPACE = ' ' * 4

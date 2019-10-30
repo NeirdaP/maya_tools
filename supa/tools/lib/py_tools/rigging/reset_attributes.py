@@ -5,8 +5,8 @@ import maya.cmds
 import ast
 from . import lib
 from supa.tools.lib.py_tools.maya import attributes
-reload(attributes)
-reload(lib)
+# reload(attributes)
+# reload(lib)
 
 
 def add_resetAttribut(listObj=[]):

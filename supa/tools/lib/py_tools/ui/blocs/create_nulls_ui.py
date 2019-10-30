@@ -5,9 +5,9 @@ from supa.tools.lib.py_tools.rigging import rig_tools
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
 
-reload(selection)
-reload(sw)
-reload(ressources_manager)
+# reload(selection)
+# reload(sw)
+# reload(ressources_manager)
 
 SPACE = ' ' * 4
 

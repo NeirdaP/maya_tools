@@ -2,9 +2,9 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui
 
-reload(rig_wheel_ui)
-reload(constraint_switch_ui)
-reload(snap_items_ui)
+# reload(rig_wheel_ui)
+# reload(constraint_switch_ui)
+# reload(snap_items_ui)
 
 
 class RiggingFeaturesWidget(QtWidgets.QWidget):

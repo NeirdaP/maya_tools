@@ -6,12 +6,12 @@ from supa.tools.lib.py_tools.qt import combo_boxes
 from supa.tools.lib.py_tools.rigging import skin_proxy
 from supa.tools.lib.py_tools.maya import selection, name as maya_name
 
-reload(utils)
-reload(sw)
-reload(combo_boxes)
-reload(skin_proxy)
-reload(selection)
-reload(maya_name)
+# reload(utils)
+# reload(sw)
+# reload(combo_boxes)
+# reload(skin_proxy)
+# reload(selection)
+# reload(maya_name)
 
 
 class SkinProxyNameInputDialog(QtWidgets.QInputDialog):

@@ -44,6 +44,7 @@ from supa.tools.lib.features.smart_arcs import sa_model, sa_view, sa_controller
 
 SPACE = ' ' * 4
 
+print 'je me fais reload venere'
 
 class View(dockable_ui.DockableUi):
     """Build Rigging Panel."""
@@ -95,6 +96,7 @@ class View(dockable_ui.DockableUi):
         self.setWindowIcon(self.get_new_icon('gears'))
 
         layout = QtWidgets.QVBoxLayout()
+        layout.addWidget(QtWidgets.QLabel('Je suis ta mere'))
 
         # tab = QtWidgets.QTabWidget()
 

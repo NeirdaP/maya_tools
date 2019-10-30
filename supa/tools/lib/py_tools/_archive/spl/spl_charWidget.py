@@ -6,14 +6,14 @@ from supa.tools.lib.py_tools.spl import (
     spl_mayaUtilities, spl_commands, spl_addProjectDialog, add_asset_dialog,
     spl_poseDialog)
 
-reload(spl_windowUtilities)
-reload(parameters)
-reload(spl_generalUtilities)
-reload(spl_mayaUtilities)
-reload(spl_commands)
-reload(spl_addProjectDialog)
-reload(add_asset_dialog)
-reload(spl_poseDialog)
+# reload(spl_windowUtilities)
+# reload(parameters)
+# reload(spl_generalUtilities)
+# reload(spl_mayaUtilities)
+# reload(spl_commands)
+# reload(spl_addProjectDialog)
+# reload(add_asset_dialog)
+# reload(spl_poseDialog)
 
 
 class SplCharWidget(QtWidgets.QWidget):

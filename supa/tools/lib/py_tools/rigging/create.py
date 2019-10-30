@@ -3,11 +3,11 @@ import traceback
 import maya.cmds
 from ..maya import shapes as maya_shapes, lib as maya_lib
 from . import shapes_lib_manager, curve_tools, lib as rig_lib
-reload(maya_shapes)
-reload(maya_lib)
-reload(shapes_lib_manager)
-reload(curve_tools)
-reload(rig_lib)
+# reload(maya_shapes)
+# reload(maya_lib)
+# reload(shapes_lib_manager)
+# reload(curve_tools)
+# reload(rig_lib)
 
 
 IDENTITY = list(maya_lib.IDENTITY)

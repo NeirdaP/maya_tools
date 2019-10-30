@@ -3,13 +3,13 @@ import maya.cmds
 from supa.tools.lib.py_tools.maya import lib, scene, shapes, name as maya_name
 from supa.tools.lib.py_tools.maya import xforms, joints
 from . import create, shapes_lib_manager
-reload(lib)
-reload(scene)
-reload(shapes)
-reload(maya_name)
-reload(xforms)
-reload(joints)
-reload(shapes_lib_manager)
+# reload(lib)
+# reload(scene)
+# reload(shapes)
+# reload(maya_name)
+# reload(xforms)
+# reload(joints)
+# reload(shapes_lib_manager)
 
 SPACE = ' ' * 4
 

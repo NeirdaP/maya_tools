@@ -1,5 +1,5 @@
 from supa.tools.lib.py_tools.spl import spl_mainDialog
-reload(spl_mainDialog)
+# reload(spl_mainDialog)
 
 
 def spl_run():

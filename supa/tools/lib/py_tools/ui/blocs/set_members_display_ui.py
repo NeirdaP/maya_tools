@@ -2,7 +2,7 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import shapes_visibility_from_sets
 
-reload(shapes_visibility_from_sets)
+# reload(shapes_visibility_from_sets)
 
 
 LOGGER = logging.getLogger(':')

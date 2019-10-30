@@ -3,9 +3,9 @@ from qtpy import QtGui, QtWidgets, QtCore
 from supa.tools.lib.py_tools.maya import lib, animation
 from supa.tools.lib.ressources import ressources_manager
 
-reload(lib)
-reload(animation)
-reload(ressources_manager)
+# reload(lib)
+# reload(animation)
+# reload(ressources_manager)
 
 
 class TangentUi(QtWidgets.QGroupBox):

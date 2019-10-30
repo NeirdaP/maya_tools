@@ -9,11 +9,11 @@ from supa.tools.lib.py_tools.maya import hierarchy
 from supa.tools.lib.mel_tools import utils
 from supa.tools.lib.py_tools.maya import lists
 
-reload(sw)
-reload(holders)
-reload(hierarchy)
-reload(utils)
-reload(lists)
+# reload(sw)
+# reload(holders)
+# reload(hierarchy)
+# reload(utils)
+# reload(lists)
 
 SPACE = ' ' * 4
 

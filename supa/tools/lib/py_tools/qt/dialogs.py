@@ -2,7 +2,7 @@ from qtpy import QtCore, QtGui, QtWidgets
 from . import style
 import logging
 
-reload(style)
+# reload(style)
 Style = style.Style
 
 

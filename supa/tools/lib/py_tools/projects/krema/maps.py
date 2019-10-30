@@ -3,7 +3,7 @@ import logging
 import maya.cmds
 from supa.tools.lib.py_tools.pipe import tools
 
-reload(tools)
+# reload(tools)
 
 SPACE = ' ' * 4
 

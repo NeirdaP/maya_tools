@@ -1,8 +1,8 @@
 import logging
 import maya.cmds
 from . import lib, name
-reload(lib)
-reload(name)
+# reload(lib)
+# reload(name)
 
 
 SPACE = ' ' * 4

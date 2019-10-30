@@ -2,10 +2,10 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.ui.blocs import display_ui, resize_controller_ui as resize_ui
 from supa.tools.lib.py_tools.ui.blocs import set_members_display_ui, shape_color_display_ui
 
-reload(display_ui)
-reload(resize_ui)
-reload(set_members_display_ui)
-reload(shape_color_display_ui)
+# reload(display_ui)
+# reload(resize_ui)
+# reload(set_members_display_ui)
+# reload(shape_color_display_ui)
 
 
 class ShapeAspectWidget(QtWidgets.QWidget):

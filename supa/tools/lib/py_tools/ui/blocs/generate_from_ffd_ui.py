@@ -4,12 +4,12 @@ from supa.tools.lib.py_tools.maya import selection, display
 from supa.tools.lib.py_tools.rigging import rig_ffd, rig_tools
 from supa.tools.lib.py_tools.qt import combo_boxes, smart_widgets as sw
 
-reload(selection)
-reload(display)
-reload(rig_ffd)
-reload(rig_tools)
-reload(combo_boxes)
-reload(sw)
+# reload(selection)
+# reload(display)
+# reload(rig_ffd)
+# reload(rig_tools)
+# reload(combo_boxes)
+# reload(sw)
 
 SPACE = ' ' * 4
 

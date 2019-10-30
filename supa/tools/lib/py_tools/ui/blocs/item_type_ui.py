@@ -2,7 +2,7 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ressources import ressources_manager
 
-reload(ressources_manager)
+# reload(ressources_manager)
 
 
 ITEM_TYPES = ('locator', 'joint', 'transform')

@@ -3,12 +3,12 @@ from qtpy import QtGui, QtWidgets, QtCore
 from supa.tools.lib.py_tools.maya import joints, selection, axes, attributes
 from supa.tools.lib.py_tools.qt import utils, smart_widgets as sw
 
-reload(joints)
-reload(selection)
-reload(axes)
-reload(attributes)
-reload(utils)
-reload(sw)
+# reload(joints)
+# reload(selection)
+# reload(axes)
+# reload(attributes)
+# reload(utils)
+# reload(sw)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

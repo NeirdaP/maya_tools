@@ -3,9 +3,9 @@ from qtpy import QtWidgets
 from . import smart_widgets
 from supa.tools.lib.py_tools.maya import selection, animation
 
-reload(smart_widgets)
-reload(selection)
-reload(animation)
+# reload(smart_widgets)
+# reload(selection)
+# reload(animation)
 
 SPACE = ' ' * 4
 
