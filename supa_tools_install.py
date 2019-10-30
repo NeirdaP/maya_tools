@@ -25,51 +25,85 @@ existing_tools = ['common', 'mod', 'setup', 'anim', 'surfacing', 'lighting', 're
 supa_tools_module_names = existing_tools
 
 
-def rreload(module, level=-1, loaded=None):
+# def rreload(module, level=-1, loaded=None):
+#     from types import ModuleType
+#     import supa.tools
+#     import imp
+#     import socket
+#     python_dir = os.path.dirname(os.path.dirname(socket.__file__))
+
+
+#     if level == 0:
+#         return
+
+#     if loaded is None:
+#         loaded = set()
+
+#     """Recursively reload modules."""
+#     if module != supa.tools:
+#         try:
+#             imp.reload(module)
+#         except Exception:
+#             import traceback
+#             traceback.print_exc()
+#             return
+
+#     for attribute_name in dir(module):
+#         attribute = getattr(module, attribute_name)
+
+#         if type(attribute) is ModuleType:
+#             # print(attribute)
+#             attr_file = ''
+#             if hasattr(attribute, '__file__'):
+#                 attr_file = attribute.__file__
+#             if attribute.__name__ in loaded or attr_file.startswith(python_dir):
+#                 continue
+#             else:
+#                 rreload(attribute, level-1, loaded)
+
+#         elif isinstance(attribute, supa.tools.Tool):
+#             try:
+#                 reload(attribute)
+#             except Exception:
+#                 import traceback
+#                 traceback.print_exc()
+#         else:
+#             continue
+#         loaded.add(attribute.__name__)
+
+
+def rreload(module, loaded=None):
+    import sys
+    from importlib import import_module
     from types import ModuleType
-    import supa.tools
-    import imp
-    import socket
-    python_dir = os.path.dirname(os.path.dirname(socket.__file__))
-
-
-    if level == 0:
-        return
 
     if loaded is None:
         loaded = set()
 
-    """Recursively reload modules."""
-    if module != supa.tools:
-        try:
-            imp.reload(module)
-        except Exception:
-            import traceback
-            traceback.print_exc()
+    if type(module) is not ModuleType:
+        if module in sys.modules:
+            module = sys.modules[module]
+        else:
             return
 
-    for attribute_name in dir(module):
-        attribute = getattr(module, attribute_name)
+    to_reload = dict()
+    """Recursively reload modules."""
+    parent_module = module.__name__ + '.'
 
-        if type(attribute) is ModuleType:
-            # print(attribute)
-            attr_file = ''
-            if hasattr(attribute, '__file__'):
-                attr_file = attribute.__file__
-            if attribute.__name__ in loaded or attr_file.startswith(python_dir):
-                continue
-            else:
-                rreload(attribute, level-1, loaded)
+    module_name = module.__name__
+    del sys.modules[module_name]
+    import_module(module_name)
 
-        elif isinstance(attribute, supa.tools.Tool):
-            try:
-                reload(attribute)
-            except Exception:
-                import traceback
-                traceback.print_exc()
-        else:
-            continue
-        loaded.add(attribute.__name__)
+    for k, sub_module in sys.modules.items():
+        if sub_module and sub_module.__name__ not in loaded and k.startswith(parent_module):
+            to_reload[sub_module.__name__] = dir(sub_module)
+            loaded.add(sub_module.__name__)
+
+    for sub_module in to_reload:
+        del sys.modules[sub_module]
+    for sub_module, attributes in to_reload.items():
+        import_module(sub_module)
+
 
 
 def get_html_from_value(value):
@@ -507,7 +541,28 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self.addAction(a)
 
         self.allow_drag = False
-        self.refresh()
+
+        # self.refresh()
+        from supa import tools
+        import importlib
+        import fnmatch
+
+        logger = logging.getLogger("maya_tools")
+        if self._block_refresh:
+            return
+        self._block_refresh = False
+
+        loaded = set()
+        for module in supa_tools_module_names:
+            module = importlib.import_module("supa.tools" + "." + module)
+
+        # print(loaded)
+
+        self.project_toolbox()
+
+        if self._tools_tabs:
+            self._tools_tabs.rebuild()
+        self._block_refresh = False
 
     def refresh(self):
         from supa import tools
@@ -520,10 +575,10 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._block_refresh = False
 
         loaded = set()
-        rreload(tools, -1, loaded)
-        for module in supa_tools_module_names:
-            module = importlib.import_module("supa.tools" + "." + module)
-            rreload(module, -1, loaded)
+        rreload(tools, loaded)
+        # for module in supa_tools_module_names:
+        #     module = importlib.import_module("supa.tools" + "." + module)
+        #     rreload(module, loaded)
 
         # print(loaded)
 
