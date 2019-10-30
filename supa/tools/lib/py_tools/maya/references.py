@@ -236,3 +236,33 @@ def replace_reference(search, replace):
 
             # Relocking Ref Node
             maya.cmds.lockNode(new_ref_node, lock=True)
+
+
+def rename_ref_node(ref_node):
+    # Rename Namespace
+    logging.info('{}Getting Namespace from Ref Node...'.format(SPACE))
+    current_namespace = maya.cmds.referenceQuery(
+        ref_node, namespace=True).split(':')[-1]
+    logging.info('{}current_namespace: {}'.format(
+        SPACE * 2, current_namespace))
+    # new_namespace = current_namespace.replace(search, replace)
+    # logging.info(
+    #     '{}new_namespace: {}'.format(SPACE * 2, new_namespace))
+    # maya.cmds.namespace(
+    #     rename=[current_namespace, new_namespace])
+
+    # Unlocking Ref Node
+    logging.info('{}Unlocking Ref Node...'.format(SPACE))
+    maya.cmds.lockNode(ref_node, lock=False)
+
+    # Rename Ref Node
+    new_name = '{}RN'.format(current_namespace)
+
+    logging.info('Renaming Ref Node {} into {}...'.format(
+        SPACE, ref_node, new_name))
+    new_ref_node = maya.cmds.rename(ref_node, new_name)
+    logging.info(
+        '{}new_ref_node: {}'.format(SPACE * 2, new_ref_node))
+
+    # Relocking Ref Node
+    maya.cmds.lockNode(new_ref_node, lock=True)

@@ -498,6 +498,7 @@ def tidy_asset(root_node):
     if asset not in asset_grp_short:
         logging.info('{}Wrong asset_grp {} detected!'.format(
             SPACE * 3, asset_grp))
+        update_id_grp = True
         update_asset_grp = True
     else:
         logging.info('{}asset_grp {} is OK'.format(SPACE * 3, asset_grp))
@@ -509,15 +510,21 @@ def tidy_asset(root_node):
             asset_grp = maya.cmds.createNode(
                 'transform', name=asset, parent='Char')
             logging.info('{}asset_grp: {}'.format(SPACE, asset_grp))
+        else:
+            asset_grp = asset
 
     if update_id_grp:
+        logging.info('Updating id_grp...')
         id_grp = 'id{}'.format(asset_id)
+        logging.info('{}id_grp: {}'.format(SPACE, id_grp))
+        id_grp_long = '|'.join([asset_grp, id_grp])
+        logging.info('{}id_grp_long: {}'.format(SPACE, id_grp_long))
         logging.info('Updating id_grp {}...'.format(id_grp))
-        if not maya.cmds.objExists('|'.join([asset_grp, id_grp])):
+        if not maya.cmds.objExists(id_grp_long):
             logging.info('{}Creating id_grp {}'.format(SPACE, id_grp))
-            id_grp = maya.cmds.createNode(
+            id_grp_long = maya.cmds.createNode(
                 'transform', name=id_grp, parent=asset_grp)
-            logging.info('{}id_grp: {}'.format(SPACE, id_grp))
-        logging.info('Parenting {} to {}...'.format(root_node, id_grp))
-        maya.cmds.parent(root_node, id_grp)
+            logging.info('{}id_grp_long: {}'.format(SPACE, id_grp_long))
+        logging.info('Parenting {} to {}...'.format(root_node, id_grp_long))
+        maya.cmds.parent(root_node, id_grp_long)
 
