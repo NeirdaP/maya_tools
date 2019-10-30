@@ -23,7 +23,12 @@ logger.info('Removing all Namespaces...')
 name.remove_all_namespaces()
 
 # Remove hidden meshes
-# clean.delete_hidden_items(object_type='mesh')
+if maya.cmds.objExists('mod:MODEL__grp'):
+    clean.delete_hidden_items(
+        ['mod:MODEL__grp',], children=True, object_type='mesh')
+if maya.cmds.objExists('MODEL__grp'):
+    clean.delete_hidden_items(
+        ['MODEL__grp',], children=True, object_type='mesh')
 
 # Actorize when necessary -----------------------------------------------------
 asset = tools.get_scene_info('asset')
