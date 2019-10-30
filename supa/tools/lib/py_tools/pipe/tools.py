@@ -463,7 +463,12 @@ def tidy_asset(root_node):
     logging.info('{}asset: {}'.format(SPACE, asset))
     logging.info('{}asset_id: {}'.format(SPACE, asset_id))
 
-    id_grp = maya.cmds.listRelatives(root_node, p=True, fullPath=True)[0]
+    relatives = maya.cmds.listRelatives(root_node, p=True, fullPath=True)
+    if relatives:
+        id_grp = relatives[0]
+    else:
+        id_grp = ''
+
     logging.info('{}id_grp: {}'.format(SPACE, id_grp))
     id_group_short = id_grp.split('|')[-1]
     logging.info('{}id_group_short: {}'.format(SPACE * 2, id_group_short))
@@ -477,7 +482,14 @@ def tidy_asset(root_node):
         logging.info('{}id_grp {} is OK'.format(
             SPACE * 3, id_grp))
 
-    asset_grp = maya.cmds.listRelatives(id_grp, p=True, fullPath=True)[0]
+    if id_grp:
+        relatives = maya.cmds.listRelatives(id_grp, p=True, fullPath=True)
+        if relatives:
+            asset_grp = relatives[0]
+        else:
+            asset_grp = ''
+    else:
+        asset_grp = ''
     logging.info('{}asset_grp: {}'.format(SPACE, asset_grp))
     asset_grp_short = asset_grp.split('|')[-1]
     logging.info('{}asset_grp_short: {}'.format(SPACE * 2, asset_grp_short))
