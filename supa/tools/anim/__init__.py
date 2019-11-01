@@ -12,3 +12,4 @@ import zoom_pan_cam
 import studio_library
 import anim_ui
 import js_anim_polish
+import fix_skin

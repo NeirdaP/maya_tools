@@ -118,3 +118,25 @@ def disable_deformers(item, exclude_types=[]):
             )
             maya.cmds.setAttr(envelope_attr, 0)
     return True
+
+
+def force_eval():
+    """Force Maya to Reevaluate SkinClusters deformation by settings all the scene skinCluster's enveloppe to 0 and then back to 1."""
+    skinClusters = maya.cmds.ls(type='skinCluster')
+    if not skinClusters:
+
+        return 0
+    total_amount = len(skinClusters)
+    maya.cmds.headsUpMessage(
+        'Reevaluating {} skinClusters...'.format(total_amount))
+    count = 0
+    for node in skinClusters:
+        envelope_attr = '{}.envelope'.format(node)
+        current_value = maya.cmds.getAttr(envelope_attr)
+        if current_value:
+            for value in (0, current_value):
+                maya.cmds.setAttr(envelope_attr, value)
+            count += 1
+    maya.cmds.headsUpMessage(
+        'Reevaluated {}/{} skinClusters.'.format(count, total_amount))
+    return count
