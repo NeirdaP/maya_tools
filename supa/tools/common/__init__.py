@@ -10,3 +10,4 @@ import export_mesh
 import toggle_camera
 import vray_attr_manager
 import import_ref
+import ref_manager

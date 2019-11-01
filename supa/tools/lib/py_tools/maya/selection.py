@@ -1,24 +1,20 @@
+"""Selection Module."""
 import maya.cmds
 import logging
 from . import lib, name, scene
 
-# reload(lib)
-# reload(name)
-# reload(scene)
-
 
 SPACE = ' ' * 4
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
 
 def track_select_order():
-    LOGGER.info('Now Tracking The Selection Order...')
+    """Activate Selection Order Tracking."""
     maya.cmds.headsUpMessage('Now Tracking The Selection Order...')
     maya.cmds.selectPref(trackSelectionOrder=True)
 
 
 def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
+    """Return controllers from namespace sequence."""
     logging.debug('ns_seq: {}'.format(ns_seq))
 
     body_controllers_pattern = name.get_pattern_from_name_parts(
@@ -34,12 +30,13 @@ def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
 
 def select_controllers(
         pattern='all', anim_suffix='*_anim', facial_namespace='facial'):
-    '''
+    """
+    Select Controllers.
+
     Select all maya items by name, following this pattern example:
     'Character_id0:*_anim'
-    'Character_id0:facial:*_anim'
-    '''
-
+    'Character_id0:facial:*_anim'.
+    """
     # Get namespace_seqs
     logging.debug('Getting namespace_seqs from selection...')
     namespace_seqs = name.get_namespaces_from_items(get_selected_items())
@@ -137,6 +134,7 @@ def select_controllers(
 
 
 def select_replaced_items(items=[], search='', replace=''):
+    """Select Replaced Items."""
     if not items:
         scene.mPrint("items argument can not be empty!")
 
@@ -150,13 +148,15 @@ def select_replaced_items(items=[], search='', replace=''):
 
 
 def select_items(items=[], replace=True):
-    LOGGER.debug('Items ({}):'.format(len(items)))
+    """Select Specified items in a replace fashion (by default)."""
+    logging.debug('Items ({}):'.format(len(items)))
     for item in items:
-        LOGGER.debug('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
     maya.cmds.select(items, replace=replace)
 
 
 def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
+    """Return selected Items."""
     ls_arguments = {
         'fl': fl,
         'sl': True,
@@ -174,32 +174,38 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
     selected_items = maya.cmds.ls(**ls_arguments)
     logging.debug('selected_items: {}'.format(selected_items))
     if not selected_items:
-        LOGGER.warning('No item selected')
+        logging.warning('No item selected')
     return selected_items
 
 
 def get_selected_vertices(ex=True):
+    """Return selected Vertices."""
     return maya.cmds.filterExpand(ex=ex, sm=31)
 
 
 def get_selected_edges(ex=True):
+    """Return selected Edges."""
     return maya.cmds.filterExpand(ex=ex, sm=32)
 
 
 def get_selected_faces(ex=True):
+    """Return selected Faces."""
     return maya.cmds.filterExpand(ex=ex, sm=34)
 
 
 def get_selected_cvs(ex=True):
+    """Return selected Control Vertices."""
     return maya.cmds.filterExpand(ex=ex, sm=28)
 
 
 def get_selected_transforms(from_components=True):
-    '''
-        Returns every transform that is selected or associated with selected
-        items such as components
-        Return strictly selected transforms if from_components is set to False
-    '''
+    """
+    Get Selected Transforms.
+
+    Return every transform that is selected or associated with selected
+    items such as components
+    Return strictly selected transforms if from_components is set to False.
+    """
     strictly_transforms = maya.cmds.ls(type='transform', sl=True)
     if not from_components:
         return strictly_transforms
@@ -212,40 +218,12 @@ def get_selected_transforms(from_components=True):
             transforms.append(transform)
 
     if not transforms:
-        LOGGER.warning('No transform selected')
+        logging.warning('No transform selected')
     return transforms
 
 
-def get_selected_meshes():
-    selected_items = get_selected_items()
-    mesh_transforms = []
-    for item in selected_items:
-        logging.debug('{}- {}'.format(SPACE, item))
-        shapes = maya.cmds.listRelatives(item, shapes=True, fullPath=True)
-        logging.debug('{}shapes:'.format(SPACE * 2))
-        if shapes:
-            for shape in shapes:
-                logging.debug('{}- {}'.format(SPACE * 3, shape))
-                if maya.cmds.objectType(shape) == 'mesh':
-                    mesh_transforms.append(item)
-    amount = 0
-    plural = ''
-
-    meshes = set(mesh_transforms)
-    if meshes:
-        amount = len(meshes)
-        if amount > 1:
-            plural = 'es'
-    logging.debug('Found {} mesh{} from selection'.format(amount, plural))
-    for mesh in meshes:
-        logging.debug('{}- {}'.format(SPACE, mesh))
-
-    if not meshes:
-        LOGGER.warning('No mesh selected')
-    return list(meshes)
-
-
 def get_selected_items_of_shape_type(typ, orderedSelection=False):
+    """Return Selected Items of Shape Type."""
     selected_items = get_selected_items(orderedSelection=orderedSelection)
     logging.info('selected_items: {}'.format(selected_items))
     transforms = []
@@ -263,7 +241,7 @@ def get_selected_items_of_shape_type(typ, orderedSelection=False):
         amount = len(transforms)
         if amount > 1:
             plural = 'es'
-    LOGGER.info(
+    logging.info(
         "Found {} transform{} of type '{}' from selection".format(
             amount, plural, typ))
     for transform in transforms:
@@ -272,6 +250,7 @@ def get_selected_items_of_shape_type(typ, orderedSelection=False):
 
 
 def get_selected_deformables(orderedSelection=False):
+    """Return Selected Deformables."""
     deformables = []
     for typ in lib.DEFORMABLE_TYPES:
         items = get_selected_items_of_shape_type(
@@ -280,40 +259,42 @@ def get_selected_deformables(orderedSelection=False):
     return deformables
 
 
-def get_selected_nonlinears(orderedSelection=False):
-    return get_selected_items_of_shape_type(
-            typ='nonLinear', orderedSelection=orderedSelection)
-
-
 def get_selected_locators(orderedSelection=False):
+    """Return Selected Locators."""
     return get_selected_items_of_shape_type(
         typ='locator', orderedSelection=orderedSelection)
 
 
 def get_selected_sets():
+    """Return Selected Sets."""
     return maya.cmds.ls(sl=True, type='objectSet')
 
 
+def get_selected_reference():
+    """Return selected Reference."""
+    return maya.cmds.ls(ls=True, type='reference')
+
+
+def get_selected_meshes():
+    """Return every selected item that is or has a mesh shape."""
+    return get_selected_items_of_shape_type(
+        typ='mesh', orderedSelection=orderedSelection)
+
+
 def get_selected_curves(orderedSelection=False):
+    """Return every selected item that is or has a nurbsCurve shape."""
     return get_selected_items_of_shape_type(
         typ='nurbsCurve', orderedSelection=orderedSelection)
 
 
-def get_selected_items_of_type(item_type):
-        callback_dict = {
-            'deformer': get_selected_deformers,
-            'transform': get_selected_transforms,
-            'objectSet': get_selected_sets,
-            'mesh': get_selected_meshes,
-            'attribute': get_selected_attributes,
-            'nurbsCurve': get_selected_curves,
-            # get_selected_items_of_shape_type('mesh')
-        }
-        callback = callback_dict.get(item_type, get_selected_items)
-        return callback()
+def get_selected_nonlinears(orderedSelection=False):
+    """Return Selected NonLinear deformers."""
+    return get_selected_items_of_shape_type(
+            typ='nonLinear', orderedSelection=orderedSelection)
 
 
 def get_selected_deformers():
+    """Get deformers list."""
     selected_deformers = []
     selected_items = get_selected_items()
     for item in selected_items:
@@ -332,22 +313,38 @@ def get_selected_deformers():
     plural = False
     if amount > 1:
         plural = True
-    LOGGER.info('Found {} deformer{} from {} selected_items'.format(
+    logging.info('Found {} deformer{} from {} selected_items'.format(
         amount, 's' * plural, len(selected_items)))
     return selected_deformers
 
 
 def get_selected_joints():
+    """Return selected items of type joint."""
     selected_joints = []
     for item in get_selected_items():
         if maya.cmds.objectType(item) == 'joint':
             selected_joints.append(item)
     return selected_joints
 
+def get_selected_items_of_type(item_type):
+    """Return a list."""
+    callback_dict = {
+        'transform': get_selected_transforms,
+        'joint': get_selected_joints,
+        'objectSet': get_selected_sets,
+        'mesh': get_selected_meshes,
+        'attribute': get_selected_attributes,
+        'nurbsCurve': get_selected_curves,
+        'deformer': get_selected_deformers,
+        'reference': get_selected_reference,
+    }
+    callback = callback_dict.get(item_type, get_selected_items)
+    return callback()
+
 
 def get_selected_attributes(
         main=True, shape=True, history=True, output=True):
-
+    """Return Selected Attributes from the Channel Box."""
     channel_box = 'mainChannelBox'
     return_list = []
 
@@ -403,5 +400,5 @@ def get_selected_attributes(
 
     logging.debug('return_list: {}'.format(return_list))
     if not return_list:
-        LOGGER.warning('No attribute selected')
+        logging.warning('No attribute selected')
     return return_list
