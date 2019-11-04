@@ -25,6 +25,9 @@ class ReferencesUi(dockable_ui.DockableUi):
         for callback, icon in callbacks:
             layout.addWidget(
                 sw.SmartButton(callback=callback, icon=sw.SmartIcon(icon)))
+
+        combo_box = QtWidgets.QComboBox()
+        layout.addwidget(combo_box)
         layout.addStretch()
         self.setLayout(layout)
 
@@ -53,11 +56,18 @@ class ReferencesUi(dockable_ui.DockableUi):
     @on_selection
     def _tidy_root_nodes(selected_items):
         """Tidy selected asset root node under a proper asset group."""
+        selected_items = selection.get_selected_transforms()
+            if not selected_items:
+                logging.error('Please select a root item first!')
         for item in selected_items:
             tools.tidy_asset(item)
 
     @on_selected_references
     def _rename_ref_nodes(selected_items):
         """Rename selected ref nodes according to their associated namespace."""
+        selected_items = selection.get_selected_reference()
+        if not selected_items:
+            logging.error('Please select a reference item first!')
+            return
         for item in selected_items:
             references.rename_ref_node(item)

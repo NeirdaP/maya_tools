@@ -275,7 +275,7 @@ def get_selected_reference():
     return maya.cmds.ls(ls=True, type='reference')
 
 
-def get_selected_meshes():
+def get_selected_meshes(orderedSelection=False):
     """Return every selected item that is or has a mesh shape."""
     return get_selected_items_of_shape_type(
         typ='mesh', orderedSelection=orderedSelection)

@@ -22,13 +22,23 @@ references.import_references()
 logger.info('Removing all Namespaces...')
 name.remove_all_namespaces()
 
+model_grp = 'MODEL__grp'
 # Remove hidden meshes
-if maya.cmds.objExists('mod:MODEL__grp'):
+if maya.cmds.objExists(model_grp):
     clean.delete_hidden_items(
-        ['mod:MODEL__grp',], children=True, object_type='mesh')
-if maya.cmds.objExists('MODEL__grp'):
-    clean.delete_hidden_items(
-        ['MODEL__grp',], children=True, object_type='mesh')
+        [model_grp,], children=True, object_type='mesh')
+
+items = (
+    'hatAcademia',
+    'group_casquette',
+    'Hat',
+)
+for item in items:
+    if maya.cmds.objExists(item):
+        logger.info('Parenting item {} to {}...'.format(item, model_grp))
+        maya.cmds.parent(item, model_grp)
+        if item == 'Hat':
+            maya.cmds.scaleConstraint('skull_up_02', item, mo=1)
 
 # Actorize when necessary -----------------------------------------------------
 asset = tools.get_scene_info('asset')
@@ -72,3 +82,5 @@ logger.info('bksn: {}'.format(bksn))
 
 # model_grp_name = 'MODEL__grp'
 # tools.add_to_BKSN(name_pattern=model_grp_name)
+
+logger.info('Hook Done.')
