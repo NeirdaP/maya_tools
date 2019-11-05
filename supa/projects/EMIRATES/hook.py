@@ -33,6 +33,7 @@ items = (
     'group_casquette',
     'Hat',
     'casquette',
+    'chinion',
 )
 for item in items:
     if maya.cmds.objExists(item):

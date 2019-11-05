@@ -1,9 +1,9 @@
 """Extendable Model."""
+print 'extendable_model module'
 import logging
 
 SPACE = ' ' * 4
 
-print 'I am reloaded'
 class ExtendableModel(object):
     """Extendable Model."""
 
@@ -16,7 +16,6 @@ class ExtendableModel(object):
 
     def extend_model(self, new_model):
         """Extend Model."""
-
         # update dict
         logging.debug(
             'Parsing new_model {} parameters...'.format(new_model))

@@ -1,3 +1,4 @@
+"""Tools Module."""
 import getpass
 import os
 import logging
@@ -5,20 +6,12 @@ import maya.utils
 from supa.tools.lib.py_tools.maya import attributes, create_items, scene, name
 from . import lib
 
-# reload(attributes)
-# reload(create_items)
-# reload(scene)
-# reload(name)
-# reload(lib)
 
 SPACE = ' ' * 4
 
 
 def get_current_user():
-    '''
-    Gets and returns the current user using getpass.getuser()
-    '''
-    logger = _init_logger('get_current_user')
+    """Return the current user using getpass.getuser()."""
     current_user = getpass.getuser()
     if current_user:
         logging.debug("current_user: '{}'".format(current_user))
@@ -29,11 +22,7 @@ def get_current_user():
 
 
 def get_current_project():
-    '''
-    Gets and returns the currrent project from file name
-    '''
-    logger = _init_logger('get_current_project')
-
+    """Return the currrent project from file name."""
     logging.debug('Getting current project...')
     current_project = get_project_from_scene()
     if current_project:
@@ -49,11 +38,8 @@ def check_file(file_path):
 
 
 # Scene Info
-def get_scene_info(queried_part):
-    '''
-    Query scene name infos (project or root_name)
-    '''
-
+def get_scene_info(queried_part, path=None):
+    """Query scene name infos (project or root_name)."""
     logging.debug('Queried part: {}'.format(queried_part))
     queriable_parts = (
         'root', 'project', 'asset_type', 'scene_type', 'file_path',
@@ -64,13 +50,18 @@ def get_scene_info(queried_part):
             "queried_part '{}' is not queriable.".format(queried_part))
     # -------------------------------------------------------------------------
 
-    # Get scene_full_path -----------------------------------------------------
-    scene_full_path = scene.get_scene_full_path()
-    if not scene_full_path:
-        logging.warning("Current scene is untitled.")
-        return ''
-    logging.debug('scene_full_path: {}'.format(scene_full_path))
-    # -------------------------------------------------------------------------
+    if not path:
+        # Get scene_full_path -------------------------------------------------
+        scene_full_path = scene.get_scene_full_path()
+        if not scene_full_path:
+            logging.warning("Current scene is untitled.")
+            return ''
+        logging.debug('scene_full_path: {}'.format(scene_full_path))
+        # ----------------------------------------------------------------------
+    else:
+        if not os.path.isfile(path):
+            RuntimeError("provided path \n'{}'\n does not exist!".format(path))
+        scene_full_path = path
 
     scene_parts = scene_full_path.split('/')
     logging.debug('scene_parts: {}'.format(scene_parts))
@@ -153,18 +144,14 @@ def get_scene_info(queried_part):
 
 
 def get_project_from_scene():
-    '''
-    example: P:/KABARET_PROJECTS
-    '''
-    logger = _init_logger('get_project_from_scene')
-    logging.debug('get_project_from_scene()...')
-
+    """Return project example: P:/KABARET_PROJECTS."""
     project = get_scene_info('project')
     return project
 
 
 def asset_smart_split(item=None):
-    '''
+    """Asset Smart Split.
+
     Reads an item name to guess the namespace pattern
     Return asset_name, asset_id and core_name
     # examples:
@@ -174,8 +161,7 @@ def asset_smart_split(item=None):
     # - CHR_ENM_name_rig_id (RKB)
     # - CHR_HER_name_rig_id (RKB)
     # - CHR_HER_ANG_name_rig_id (RKB)
-    '''
-
+    """
     if not item:
         raise NameError("No item given")
 
@@ -298,6 +284,7 @@ def get_selected_assets(get_ids=False):
 
 
 def get_bksn_name():
+    """Return BKSN Name."""
     # get asset$
     logging.info('Getting bksn_name from scene info...')
     asset = get_scene_info('asset')
@@ -309,6 +296,7 @@ def get_bksn_name():
 
 
 def get_static_bksn_name():
+    """Return STATIC BKSN Name."""
     # get asset$
     logging.info('Getting bksn_name from scene info...')
     asset = get_scene_info('asset')
@@ -326,7 +314,6 @@ def add_to_BKSN(name_pattern='msh_grp'):
     Adds given items to the '#asset#_BKSN' selection set
     Note: This function creates the BKSN set first if it does not already exist.
     """
-
     bksn = create_items.create_pattern_set(
         name_pattern=name_pattern, set_name=get_bksn_name(), fill_existing=True)
     logging.info('bksn: {}'.format(bksn))
@@ -452,6 +439,35 @@ def update_vray_attr_from_asset(msh_grp='msh_grp'):
     asset = get_scene_info('asset').split('=')[-1]
     # Patch msh_grp
     update_vray_attr(msh_grp=msh_grp, asset=asset)
+
+
+def get_asset_file_path(
+        asset_name,
+        drive='P:',
+        project='current',
+        asset_type='same',
+        version='VALID'):
+    """Return a file path from a given asset name."""
+    if project == 'current':
+        project = get_project_from_scene()
+
+    if asset_type == 'same':
+        asset_type = get_scene_info('asset_type')
+
+    os.path.join(
+        drive,
+        os.path.sep,
+        'KABARET_PROJECTS',
+        project,
+        'WORK',
+        'banks',
+        'Bank',
+        asset_type,
+        asset_name,
+        'shad_anim',
+        '{}={}_for_anim.ma'.format(version, asset_name),
+    )
+    # P:/KABARET_PROJECTS/EMIRATES/WORK/banks/Bank/CHARS/Pretre/shad_anim/VALID=Pretre_for_anim.ma
 
 
 def tidy_asset(root_node):

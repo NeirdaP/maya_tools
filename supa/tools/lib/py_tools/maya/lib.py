@@ -52,3 +52,7 @@ IDENTITY = [
 ]
 
 DEFAULT_SCALE = (1,) * 3
+
+ROOT_NS = ':'
+
+SHARED_REF_NODE = 'sharedReferenceNode'
