@@ -3,8 +3,8 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import references, selection
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from supa.tools.lib.py_tools.qt import extendable_model, dockable_ui
+from supa.tools.lib.py_tools.qt import lib, qt_tools, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import dialogs, extendable_model, dockable_ui
 
 
 class ReferencesUi(dockable_ui.DockableUi):
@@ -22,7 +22,7 @@ class ReferencesUi(dockable_ui.DockableUi):
         h_btn_layout = QtWidgets.QHBoxLayout()
         callbacks = (
             (self._tidy_root_nodes, 'referenced_transform'),
-            (self._rename_ref_nodes, 'reference'))
+            (self._rename_ref_nodes_from_namespace, 'reference'))
         for callback, icon in callbacks:
             h_btn_layout.addWidget(
                 sw.SmartButton(callback=callback, icon=sw.SmartIcon(icon)))
@@ -30,28 +30,35 @@ class ReferencesUi(dockable_ui.DockableUi):
         self.ref_combo_box = QtWidgets.QComboBox()
         self._fill_combo_box()
 
+        ref_properties_group_box = QtWidgets.QGroupBox('Reference Properties')
+
         settings = ('Current Namespace', 'File Path')
-        labels = []
+        lines = []
         v_layout = QtWidgets.QVBoxLayout()
         for element in settings:
             curr_ns_group_box = QtWidgets.QGroupBox(element)
             curr_ns_layout = QtWidgets.QVBoxLayout()
             curr_ns_layout.setContentsMargins(1, 1, 1, 1)
-            label = QtWidgets.QLineEdit()
-            label.setReadOnly(True)
-            curr_ns_layout.addWidget(label)
+            line = QtWidgets.QLineEdit()
+            line.setReadOnly(True)
+            line.setPalette(qt_tools.CustomPalette(lib.GREY).get())
+            curr_ns_layout.addWidget(line)
             curr_ns_group_box.setLayout(curr_ns_layout)
             v_layout.addWidget(curr_ns_group_box)
-            labels.append(label)
-        print 'labels:'
-        print labels
+            lines.append(line)
+        print 'lines:'
+        print lines
 
-        self.current_ns_lbl, self.file_path_lbl = labels
+        self.current_ns_lbl, self.file_path_lbl = lines
 
+        ref_properties_group_box.setLayout(v_layout)
+
+        edit_ref_group_box = QtWidgets.QGroupBox('Edit Reference')
+        edit_ref_layout = QtWidgets.QVBoxLayout()
         settings = (('asset', 80), ('id', 20))
-        h_layout = QtWidgets.QHBoxLayout()
+        grid_layout = QtWidgets.QGridLayout()
         line_edits = []
-        for element, stretch in settings:
+        for i, (element, stretch) in enumerate(settings):
             group_box = QtWidgets.QGroupBox(element.capitalize())
             element_layout = QtWidgets.QVBoxLayout()
             element_layout.setContentsMargins(1, 1, 1, 1)
@@ -60,21 +67,26 @@ class ReferencesUi(dockable_ui.DockableUi):
             element_layout.addWidget(line_edit)
             line_edits.append(line_edit)
             group_box.setLayout(element_layout)
-            h_layout.addWidget(group_box)
+            grid_layout.addWidget(group_box, 0, i)
+            grid_layout.setColumnStretch(i, stretch)
 
 
         self.asset_line, self.id_line = line_edits
         self.id_line.setValidator(QtGui.QIntValidator())
 
-        change_ref_button = sw.SmartButton(callback=self._replace_reference)
+        edit_ref_button = sw.SmartButton(callback=self._edit_reference)
+        edit_ref_layout.addLayout(grid_layout)
+        edit_ref_layout.addWidget(edit_ref_button)
+        edit_ref_layout.addStretch()
+
+        edit_ref_group_box.setLayout(edit_ref_layout)
 
         layout.addLayout(h_btn_layout)
         layout.addWidget(self.ref_combo_box)
-        layout.addLayout(v_layout)
-        layout.addLayout(h_layout)
-        layout.addWidget(change_ref_button)
-
+        layout.addWidget(ref_properties_group_box)
+        layout.addWidget(edit_ref_group_box)
         layout.addStretch()
+
         self.setLayout(layout)
 
         self._initialize()
@@ -117,7 +129,7 @@ class ReferencesUi(dockable_ui.DockableUi):
         for item in selected_items:
             tools.tidy_asset(item)
 
-    def _rename_ref_nodes(selected_items):
+    def _rename_ref_nodes_from_namespace(selected_items):
         """Rename selected ref nodes according to their associated namespace."""
         selected_items = selection.get_selected_reference()
         if not selected_items:
@@ -135,26 +147,47 @@ class ReferencesUi(dockable_ui.DockableUi):
     def _get_new_file_path(self):
         ref_node = self.ref_combo_box.currentText()
         asset = self.asset_line.text()
-        new_file_path = tools.get_asset_file_path(asset)
+        curr_file_path = self.file_path_lbl.text()
+        asset_type = tools.get_scene_info('asset_type', path=curr_file_path)
+        new_file_path = tools.get_asset_file_path(asset, asset_type=asset_type)
+        logging.info('new_file_path:{}'.format(new_file_path))
         return new_file_path
 
-    def _replace_reference(self):
+    def _edit_reference(self):
         """Replace selected reference with given Asset and Id."""
-        ref_node = self.ref_combo_box.currentText()
-        logging.info('ref_node: {}'.format(ref_node))
+        curr_node_name = self.ref_combo_box.currentText()
+        new_node_name = self._get_new_node_name()
+        logging.info('curr_node_name: {}'.format(curr_node_name))
+        logging.info('new_node_name: {}'.format(new_node_name))
 
-        file_path = self._get_new_file_path()
-        logging.info('file_path: {}'.format(file_path))
+        curr_file_path = self.file_path_lbl.text()
+        new_file_path = self._get_new_file_path()
+        logging.info('curr_file_path: {}'.format(curr_file_path))
+        logging.info('new_file_path: {}'.format(new_file_path))
 
-        namespace = self._get_new_namespace()
-        logging.info('namespace: {}'.format(namespace))
+        current_namespace = self.current_ns_lbl.text()
+        new_namespace = self._get_new_namespace()
+        logging.info('current_namespace: {}'.format(current_namespace))
+        logging.info('new_namespace: {}'.format(new_namespace))
 
-        node_name = self._get_new_node_name()
-        logging.info('node_name: {}'.format(node_name))
 
-        references.edit_ref(
-            ref_node=ref_node,
-            file_path=file_path,
-            namespace=namespace,
-            node_name=node_name,
+
+        message = (
+            "You are about to replace reference node '{}' with:"
+            "\nnode_name: {}"
+            "\nfile_path: {}"
+            "\nnamespace: {}"
+            "\n Do you want to continue?"
+            .format(curr_node_name, new_node_name, new_file_path, new_namespace)
         )
+
+        self.confirm_dialog = dialogs.ConfirmDialog(message)
+        if self.confirm_dialog.exec_():
+            references.edit_ref(
+                ref_node=curr_node_name,
+                file_path=new_file_path,
+                namespace=new_namespace,
+                node_name=new_node_name,
+            )
+        else:
+            logging.warning('Cancelled by user.')

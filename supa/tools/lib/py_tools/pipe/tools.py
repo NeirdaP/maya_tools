@@ -454,7 +454,7 @@ def get_asset_file_path(
     if asset_type == 'same':
         asset_type = get_scene_info('asset_type')
 
-    os.path.join(
+    return os.path.join(
         drive,
         os.path.sep,
         'KABARET_PROJECTS',
