@@ -13,12 +13,12 @@ class ReferencesUi(dockable_ui.DockableUi):
     ui_name = 'reference_ui'
 
     def __init__(self, parent=None):
-        print 'self.ui_name: {}'.format(self.ui_name)
         """Constructor."""
         super(ReferencesUi, self).__init__(parent=parent)
 
         layout = QtWidgets.QVBoxLayout()
 
+        # Buttons -------------------------------------------------------------
         h_btn_layout = QtWidgets.QHBoxLayout()
         callbacks = (
             (self._tidy_root_nodes, 'referenced_transform'),
@@ -26,65 +26,58 @@ class ReferencesUi(dockable_ui.DockableUi):
         for callback, icon in callbacks:
             h_btn_layout.addWidget(
                 sw.SmartButton(callback=callback, icon=sw.SmartIcon(icon)))
+        # ---------------------------------------------------------------------
 
-        self.ref_combo_box = QtWidgets.QComboBox()
-        self._fill_combo_box()
+        # Reference -----------------------------------------------------------
+        ref_properties_group_box = QtWidgets.QGroupBox('Reference')
+        ref_layout = QtWidgets.QVBoxLayout()
 
-        ref_properties_group_box = QtWidgets.QGroupBox('Reference Properties')
-
-        settings = ('Current Namespace', 'File Path')
+        settings = (
+            ('Ref Node', QtWidgets.QComboBox),
+            ('Namespace', QtWidgets.QLabel),
+            ('Path', QtWidgets.QLabel),
+        )
         lines = []
-        v_layout = QtWidgets.QVBoxLayout()
-        for element in settings:
-            curr_ns_group_box = QtWidgets.QGroupBox(element)
-            curr_ns_layout = QtWidgets.QVBoxLayout()
-            curr_ns_layout.setContentsMargins(1, 1, 1, 1)
-            line = QtWidgets.QLineEdit()
-            line.setReadOnly(True)
-            line.setPalette(qt_tools.CustomPalette(lib.GREY).get())
-            curr_ns_layout.addWidget(line)
-            curr_ns_group_box.setLayout(curr_ns_layout)
-            v_layout.addWidget(curr_ns_group_box)
-            lines.append(line)
-        print 'lines:'
-        print lines
+        properties_layout = QtWidgets.QGridLayout()
+        properties_layout.setColumnMinimumWidth(0, 40)
+        for i, (element, widget_type) in enumerate(settings):
+            label = QtWidgets.QLabel('{}:'.format(element))
+            widget = widget_type()
+            properties_layout.addWidget(label, i, 0)
+            properties_layout.addWidget(widget, i, 1)
+            lines.append(widget)
+        self.ref_combo_box = lines[0]
+        self.current_ns_lbl = lines[1]
+        self.file_path_lbl = lines[2]
 
-        self.current_ns_lbl, self.file_path_lbl = lines
+        settings = (
+            ('Asset', QtWidgets.QLineEdit),
+            ('Id', QtWidgets.QSpinBox),
+        )
+        lines = []
+        edit_layout = QtWidgets.QGridLayout()
+        edit_layout.setColumnStretch(0, 90)
+        edit_layout.setColumnStretch(1, 10)
+        for i, (element, widget_type) in enumerate(settings):
+            h_layout = QtWidgets.QHBoxLayout()
+            label = QtWidgets.QLabel('{}:'.format(element))
+            widget = widget_type()
+            lines.append(widget)
+            h_layout.addWidget(label)
+            h_layout.addWidget(widget)
+            edit_layout.addLayout(h_layout, 0, i)
+        self.asset_line, self.id_line = lines
 
-        ref_properties_group_box.setLayout(v_layout)
-
-        edit_ref_group_box = QtWidgets.QGroupBox('Edit Reference')
-        edit_ref_layout = QtWidgets.QVBoxLayout()
-        settings = (('asset', 80), ('id', 20))
-        grid_layout = QtWidgets.QGridLayout()
-        line_edits = []
-        for i, (element, stretch) in enumerate(settings):
-            group_box = QtWidgets.QGroupBox(element.capitalize())
-            element_layout = QtWidgets.QVBoxLayout()
-            element_layout.setContentsMargins(1, 1, 1, 1)
-            element_layout.addStretch(stretch)
-            line_edit = QtWidgets.QLineEdit()
-            element_layout.addWidget(line_edit)
-            line_edits.append(line_edit)
-            group_box.setLayout(element_layout)
-            grid_layout.addWidget(group_box, 0, i)
-            grid_layout.setColumnStretch(i, stretch)
-
-
-        self.asset_line, self.id_line = line_edits
-        self.id_line.setValidator(QtGui.QIntValidator())
-
+        ref_properties_group_box.setLayout(ref_layout)
         edit_ref_button = sw.SmartButton(callback=self._edit_reference)
-        edit_ref_layout.addLayout(grid_layout)
-        edit_ref_layout.addWidget(edit_ref_button)
-        edit_ref_layout.addStretch()
 
-        edit_ref_group_box.setLayout(edit_ref_layout)
+        ref_layout.addLayout(properties_layout)
+        ref_layout.addLayout(edit_layout)
+        ref_layout.addWidget(edit_ref_button)
+        # ---------------------------------------------------------------------
 
         layout.addLayout(h_btn_layout)
-        layout.addWidget(self.ref_combo_box)
         layout.addWidget(ref_properties_group_box)
-        layout.addWidget(edit_ref_group_box)
         layout.addStretch()
 
         self.setLayout(layout)
@@ -92,6 +85,7 @@ class ReferencesUi(dockable_ui.DockableUi):
         self._initialize()
 
     def _initialize(self):
+        self._fill_combo_box()
         self.ref_combo_box.currentIndexChanged[unicode].connect(
             self._update_properties)
         for i in (1, 0):
@@ -109,6 +103,8 @@ class ReferencesUi(dockable_ui.DockableUi):
         return asset
 
     def _update_properties(self, ref_node):
+        # self.ref_node_lbl.setText(ref_node)
+
         namespace = references.get_ref_namespace(ref_node)
         logging.info('namespace: {}'.format(namespace))
         self.current_ns_lbl.setText(namespace)
@@ -119,7 +115,7 @@ class ReferencesUi(dockable_ui.DockableUi):
 
         asset_name, asset_id = namespace.split('_id')
         self.asset_line.setText(asset_name)
-        self.id_line.setText(asset_id)
+        self.id_line.setValue(int(asset_id))
 
     def _tidy_root_nodes(selected_items):
         """Tidy selected asset root node under a proper asset group."""
@@ -139,7 +135,8 @@ class ReferencesUi(dockable_ui.DockableUi):
             references.rename_ref_node(item)
 
     def _get_new_namespace(self):
-        return '_id'.join([self.asset_line.text(), self.id_line.text()])
+        return '_id'.join(
+            [self.asset_line.text(), str(self.id_line.value())])
 
     def _get_new_node_name(self):
         return '{}RN'.format(self._get_new_namespace())
@@ -169,8 +166,6 @@ class ReferencesUi(dockable_ui.DockableUi):
         new_namespace = self._get_new_namespace()
         logging.info('current_namespace: {}'.format(current_namespace))
         logging.info('new_namespace: {}'.format(new_namespace))
-
-
 
         message = (
             "You are about to replace reference node '{}' with:"

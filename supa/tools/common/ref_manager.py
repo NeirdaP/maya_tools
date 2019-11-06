@@ -7,7 +7,7 @@ class RefManager(AMTool):
     """
     <p><h3>Ref Manager</h3></p>
 
-    Provides Tools to manager references and easily switch assets.
+    Provides Tools to manage reference properties and easily switch assets.
     """
 
     def __init__(self, toolbox):
@@ -20,7 +20,7 @@ class RefManager(AMTool):
 
     def icon(self):
         """Tool Icon."""
-        return "checklist"
+        return "references"
 
     def color(self):
         """Label Color."""
