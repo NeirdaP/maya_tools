@@ -112,15 +112,12 @@ class ReferencesUi(dockable_ui.DockableUi):
         ref_properties_group_box.setLayout(ref_layout)
 
         model = object()
-        # self.new_path_line = qt_tools.FilePath(model)
-        self.message_lbl = QtWidgets.QLabel()
-        self.message_lbl.setAlignment(QtCore.Qt.AlignCenter)
+        self.new_path_line = QtWidgets.QLineEdit()
         self.edit_ref_button = sw.SmartButton(
             callback=self._edit_reference, icon=sw.SmartIcon('edit'))
 
         ref_layout.addLayout(properties_layout)
-        # ref_layout.addWidget(self.new_path_line)
-        ref_layout.addWidget(self.message_lbl)
+        ref_layout.addWidget(self.new_path_line)
         ref_layout.addWidget(self.edit_ref_button)
         # ---------------------------------------------------------------------
 
@@ -161,20 +158,18 @@ class ReferencesUi(dockable_ui.DockableUi):
 
     def _check_file_path(self):
         new_file_path = self._get_new_file_path()
+        self.new_path_line.setText(new_file_path)
         if not tools.check_file(new_file_path):
-            message = 'Please enter a valid asset name.'
-            color = 'red'
             state = False
             logging.error('{} does not exist.'.format(new_file_path))
+            self.new_path_line.setPalette(qt_tools.CustomPalette(lib.RED).get())
+            self.new_path_line.setToolTip('File does not exist.')
         else:
-            message = 'This asset is Valid.'
-            color = 'green'
             state =True
-
             logging.info('Valid path: {}'.format(new_file_path))
+            self.new_path_line.setPalette(qt_tools.CustomPalette(lib.GREEN).get())
+            self.new_path_line.setToolTip('File exists.')
         self.edit_ref_button.setEnabled(state)
-        self.message_lbl.setText(message)
-        self.message_lbl.setStyleSheet('QLabel {color: %s}' %(color))
 
     def _update_asset_type(self, asset_type):
         logging.info('asset_type is now: {}'.format(asset_type))

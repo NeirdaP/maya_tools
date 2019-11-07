@@ -64,7 +64,7 @@ def get_scene_info(queried_part, path=None):
         scene_full_path = path
 
     scene_parts = scene_full_path.split('/')
-    logging.debug('scene_parts: {}'.format(scene_parts))
+    logging.info('scene_parts: {}'.format(scene_parts))
 
     file_path = '/'.join(scene_parts[:-1])
     logging.debug('file_path: {}'.format(file_path))
@@ -73,6 +73,7 @@ def get_scene_info(queried_part, path=None):
     expected_root_names = ['PROJECTS', 'KABARET_PROJECTS']
     if not scene_parts:
         return ''
+    logging.info('scene_parts[1]: {}'.format(scene_parts[1]))
     if scene_parts[1] not in expected_root_names:
         raise NameError(
             "scene_parts[1] {} is not in expected_root_names {}"
