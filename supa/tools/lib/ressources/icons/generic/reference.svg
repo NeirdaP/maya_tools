@@ -50,7 +50,7 @@
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
      inkscape:zoom="3.959798"
-     inkscape:cx="20.911287"
+     inkscape:cx="-20.12616"
      inkscape:cy="46.173299"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
@@ -122,7 +122,7 @@
        sodipodi:nodetypes="cccccccccc"
        inkscape:label="Arrow" />
     <rect
-       style="opacity:1;fill:#77b2e2;fill-opacity:1;stroke:none;stroke-width:2.06691289;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:187;stroke-opacity:1;paint-order:fill markers stroke"
+       style="opacity:1;fill:#ffff00;fill-opacity:1;stroke:none;stroke-width:2.06691289;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:187;stroke-opacity:1;paint-order:fill markers stroke"
        id="rect5161"
        width="22.330044"
        height="22.330044"
@@ -135,10 +135,10 @@
        id="path5170"
        d="M 16.933462,280.06659 H 1.1436961 L 16.933415,264.27683 Z"
        inkscape:transform-center-y="-2.5396308"
-       style="opacity:1;fill:#a8d5fb;fill-opacity:1;stroke:none;stroke-width:2.06691289;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:187;stroke-opacity:1;paint-order:fill markers stroke"
+       style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:2.06691289;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:187;stroke-opacity:1;paint-order:fill markers stroke"
        inkscape:transform-center-x="2.5396236" />
     <path
-       style="opacity:1;fill:#3070a3;fill-opacity:1;stroke:none;stroke-width:2.06691289;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:187;stroke-opacity:1;paint-order:fill markers stroke"
+       style="opacity:1;fill:#deb500;fill-opacity:1;stroke:none;stroke-width:2.06691289;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:187;stroke-opacity:1;paint-order:fill markers stroke"
        inkscape:transform-center-y="2.5395883"
        d="m 16.933462,280.06659 15.789759,8e-5 -15.78972,15.78968 z"
        id="path5165"
@@ -152,6 +152,6 @@
        height="22.330044"
        width="22.330044"
        id="rect5168"
-       style="opacity:1;fill:none;fill-opacity:0.39393945;stroke:#144068;stroke-width:1.61730504;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:187;stroke-opacity:0.94411765;paint-order:fill markers stroke" />
+       style="opacity:1;fill:none;fill-opacity:0.39393945;stroke:#de9500;stroke-width:1.61730504;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:187;stroke-opacity:1;paint-order:fill markers stroke" />
   </g>
 </svg>

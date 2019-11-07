@@ -20,11 +20,11 @@ class RefManager(AMTool):
 
     def icon(self):
         """Tool Icon."""
-        return "references"
+        return "reference"
 
     def color(self):
         """Label Color."""
-        return 55, 220, 55
+        return 255, 255, 0
 
     def run(self, session, environment, context_oid):
         """Run Tool."""

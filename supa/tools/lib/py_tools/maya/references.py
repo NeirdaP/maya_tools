@@ -201,6 +201,15 @@ def import_references(delete_namespace=True):
     return True
 
 
+def get_ref_root_nodes(ref_node):
+    """Return transform type root nodes of a given reference."""
+    content_nodes = maya.cmds.referenceQuery(ref_node, nodes=True)
+    transforms = maya.cmds.ls(content_nodes[0], l=True, type='transform')
+    for transform in transforms:
+        logging.debug(transform)
+    return transforms
+
+
 def edit_ref(ref_node, file_path='', namespace='', node_name=''):
     """Edit any given refenrece's properties."""
     if not maya.cmds.objExists(ref_node):
@@ -233,7 +242,8 @@ def edit_ref(ref_node, file_path='', namespace='', node_name=''):
 
         # Relocking Ref Node
         maya.cmds.lockNode(new_ref_node, lock=True)
-
+        return new_ref_node
+    return ref_node
 
 def replace_reference(search, replace):
     """Replace a reference by another existing reference."""

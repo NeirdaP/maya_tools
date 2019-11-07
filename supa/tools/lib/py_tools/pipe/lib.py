@@ -13,6 +13,8 @@ project_settings = {
     },
 }
 
+ASSET_TYPES = ('CHARS', 'PROPS', 'CAMS', 'SETS')
+
 # Namespace settings
 FACIAL_NS = 'facial'
 MINUS_NS = project_settings.get('minus').get('NS')
