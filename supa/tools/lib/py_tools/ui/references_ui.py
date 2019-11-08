@@ -3,8 +3,8 @@ import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import references, selection, name
 from supa.tools.lib.py_tools.pipe import tools, lib as pipe_lib
-from supa.tools.lib.py_tools.qt import lib, qt_tools, smart_widgets as sw
-from supa.tools.lib.py_tools.qt import dialogs, extendable_model, dockable_ui
+from supa.tools.lib.py_tools.qt import lib, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import dialogs, dockable_ui
 from supa.tools.lib.ressources import ressources_manager
 
 
@@ -39,6 +39,8 @@ class ReferencesUi(dockable_ui.DockableUi):
         self.setWindowIcon(sw.SmartIcon('reference'))
 
         self.auto_tidy_asset = True
+        self.red = 'coral'
+        self.green = 'palegreen'
 
         layout = QtWidgets.QVBoxLayout()
 
@@ -65,7 +67,9 @@ class ReferencesUi(dockable_ui.DockableUi):
             ('Ref Node', ref_nodes_layout),
             ('Namespace', QtWidgets.QLabel),
             ('Path', QtWidgets.QLabel),
-            ('Asset', None)
+            ('Asset', None),
+            ('New Namespace', QtWidgets.QLabel),
+            ('New Path', QtWidgets.QLabel)
         )
         lines = []
         properties_layout = QtWidgets.QGridLayout()
@@ -80,7 +84,10 @@ class ReferencesUi(dockable_ui.DockableUi):
                     lines.append(widget)
             else:
                 properties_layout.addLayout(widget_type , i, 1)
-        self.current_ns_lbl, self.file_path_lbl = lines
+        self.current_ns_lbl = lines[0]
+        self.file_path_lbl = lines[1]
+        self.new_ns_lbl = lines[2]
+        self.new_file_path_lbl = lines[3]
 
         settings = (
             QtWidgets.QComboBox,
@@ -112,19 +119,11 @@ class ReferencesUi(dockable_ui.DockableUi):
         properties_layout.addLayout(edit_layout, 3, 1)
         ref_properties_group_box.setLayout(ref_layout)
 
-        model = object()
-        self.new_namespace_line = QtWidgets.QLineEdit()
-        self.new_namespace_line.setReadOnly(True)
-
-        self.new_path_line = QtWidgets.QLineEdit()
-        self.new_path_line.setReadOnly(True)
-
         self.edit_ref_button = sw.SmartButton(
             callback=self._edit_reference, icon=sw.SmartIcon('edit'))
 
         ref_layout.addLayout(properties_layout)
-        ref_layout.addWidget(self.new_namespace_line)
-        ref_layout.addWidget(self.new_path_line)
+
         ref_layout.addWidget(self.edit_ref_button)
         # ---------------------------------------------------------------------
 
@@ -165,47 +164,46 @@ class ReferencesUi(dockable_ui.DockableUi):
 
     def _check_file_path(self):
         new_file_path = self._get_new_file_path()
-        self.new_path_line.setText(new_file_path)
-        if not tools.check_file(new_file_path):
-            logging.error('{} does not exist.'.format(new_file_path))
-            self.new_path_line.setPalette(qt_tools.CustomPalette(lib.RED).get())
-            self.new_path_line.setToolTip('File does not exist.')
-            return False
-        else:
-            logging.info('Valid path: {}'.format(new_file_path))
-            self.new_path_line.setPalette(qt_tools.CustomPalette(lib.GREEN).get())
-            self.new_path_line.setToolTip('File exists.')
-            return True
+        logging.info('new_file_path: {}'.format(new_file_path))
+        self.new_file_path_lbl.setText(new_file_path)
+        state = tools.check_file(new_file_path)
+        message = 'File {}exist{}.'.format(
+            'does not ' * (1 - state), 's' * state)
+        color = '{}'.format(self.green * state + self.red * (1 - state))
+        self.new_file_path_lbl.setStyleSheet("QLabel{color: %s}" % (color))
+        self.new_file_path_lbl.setToolTip(message)
+        logging.info(message)
+        return state
 
     def _check_namespace(self):
         new_namespace = self._get_new_namespace()
-        self.new_namespace_line.setText(new_namespace)
         logging.info('new_namespace: {}'.format(new_namespace))
-        message = "Namespace '{}'".format(new_namespace)
-        if not name.check_namespace(new_namespace):
-            message += 'does not exist yet.'
-            self.new_namespace_line.setPalette(
-                qt_tools.CustomPalette(lib.GREEN).get())
-            logging.error(message)
-            self.new_namespace_line.setToolTip(message)
-            return True
-        else:
-            message += 'already exists!'
-            self.new_namespace_line.setPalette(
-                qt_tools.CustomPalette(lib.RED).get())
-            logging.error(message)
-            self.new_namespace_line.setToolTip(message)
-            return False
+        self.new_ns_lbl.setText(new_namespace)
+        state = 1 - name.check_namespace(new_namespace)
+        message = 'Namespace {} exist{}.'.format(
+            'does not' * state + 'already' * (1 - state), 's' * (1 - state))
+        color = '{}'.format(self.green * state + self.red * (1 - state))
+        self.new_ns_lbl.setStyleSheet("QLabel{color: %s}" % (color))
+        self.new_ns_lbl.setToolTip(message)
+        logging.info(message)
+        return state
 
     def _update_button_state(self):
         valid_path = self._check_file_path()
         valid_namespace = self._check_namespace()
-        if valid_path and valid_namespace:
+        error = False
+        if not self._check_file_path():
+            logging.error('New file_path is not valid.')
+            error = True
+        if not self._check_namespace():
+            logging.error('New namespace is not valid')
+            error = True
+        if error:
+            self.edit_ref_button.setEnabled(False)
+            return
+        else:
             logging.info('Both file path and namespace are valid.')
             self.edit_ref_button.setEnabled(True)
-        else:
-            logging.info('file path and/or namespace are/is not valid.')
-            self.edit_ref_button.setEnabled(False)
 
     def _update_asset_name(self, asset_name):
         logging.info('asset_name is now: {}'.format(asset_name))
