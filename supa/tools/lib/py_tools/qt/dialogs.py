@@ -77,7 +77,10 @@ class Dialog(QtWidgets.QDialog):
 print ('before', Dialog)
 
 class ConfirmDialog(Dialog):
+    """Confirm Dialog."""
+
     def __init__(self, message):
+        """Constructor."""
         super(ConfirmDialog, self).__init__(message)
         self.buttons_layout.addWidget(self.reject_button)
 
@@ -86,21 +89,30 @@ class ConfirmDialog(Dialog):
 
 
 class WarningDialog(Dialog):
+    """Warning Dialog."""
+
     def __init__(self, message):
+        """Constructor."""
         super(WarningDialog, self).__init__(message)
         self.setStyleSheet(Style.get_style(
             bg_color='yellow', text_color='dark grey', font='bold'))
 
 
 class ErrorDialog(Dialog):
+    """Error Dialog."""
+
     def __init__(self, message):
+        """Constructor."""
         super(ErrorDialog, self).__init__(message)
         self.setStyleSheet(Style.get_style(
             bg_color='red', text_color='dark grey', font='bold'))
 
 
 class ThumbnailDialog(QtWidgets.QDialog):
+    """Thumbnail Dialog."""
+
     def __init__(self, parent):
+        """Constructor."""
         super(ThumbnailDialog, self).__init__()
         self.parent = parent
         offsetSize = self.parent.size()
@@ -132,6 +144,7 @@ class ThumbnailDialog(QtWidgets.QDialog):
         self.thumbnail_layout.addWidget(self.create_save_button())
 
     def create_graphics_view(self):
+        """Create and return a new QGraphicsView."""
         self.graphics_view = QtWidgets.QGraphicsView(self)
         self.graphics_view.setHorizontalScrollBarPolicy(
             QtCore.Qt.ScrollBarAlwaysOff)
@@ -170,6 +183,7 @@ class ThumbnailDialog(QtWidgets.QDialog):
         return self.desktop_pixmap
 
     def resizeEvent(self, QResizeEvent):
+        """Subclassed resizeEvent."""
         current_width = self.width()
         current_height = self.height()
 
@@ -184,17 +198,17 @@ class ThumbnailDialog(QtWidgets.QDialog):
         self.graphics_view.resize(ideal_width, ideal_height)
 
     def save_button_clicked(self):
+        """Save."""
         print "save_button_clicked..."
         print "Graphics Size: {}".format(self.graphics_view.frameSize())
 
     def get_thumbnail(self):
+        """Return Thumbnail pixmap."""
         thumbnail_pixmap = QtGui.QPixmap.grabWidget(self.graphics_view)
         return thumbnail_pixmap
 
     def moveEvent(self, event):
-        '''
-        Redefined QWidget.moveEven()
-        '''
+        """Redefined QWidget.moveEven()."""
         pos = event.pos()
         x = pos.x()
         y = pos.y()
@@ -209,14 +223,20 @@ class ThumbnailDialog(QtWidgets.QDialog):
 
 
 class InputDialog(QtWidgets.QInputDialog):
+    """Input Dialog."""
+
     def __init__(self, option_label='', *args, **kwargs):
+        """Constructor."""
         super(InputDialog, self).__init__(*args, **kwargs)
         self.setLabelText('\n'.join([option_label, 'Please enter a name']))
         self.setTextValue('pre filled text')
 
 
 class NameInputDialog(InputDialog):
+    """Name Input Dialog."""
+
     def __init__(self, name='', option_label='', *args, **kwargs):
+        """Constructor."""
         super(NameInputDialog, self).__init__(
             option_label=option_label, *args, **kwargs)
         self.setLabelText('Please enter a base name')
@@ -227,6 +247,7 @@ class NameInputDialog(InputDialog):
 
 
 def input_dialog_test():
+    """Test."""
     my_instance = InputDialog()
     if my_instance.exec_():
         user_input = my_instance.textValue()

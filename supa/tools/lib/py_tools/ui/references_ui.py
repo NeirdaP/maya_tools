@@ -4,8 +4,77 @@ from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import references, selection, name
 from supa.tools.lib.py_tools.pipe import tools, lib as pipe_lib
 from supa.tools.lib.py_tools.qt import lib, smart_widgets as sw
-from supa.tools.lib.py_tools.qt import dialogs, dockable_ui
+from supa.tools.lib.py_tools.qt import style, dockable_ui
 from supa.tools.lib.ressources import ressources_manager
+
+# reload(style)
+Style = style.Style
+
+
+class EditDialog(QtWidgets.QDialog):
+    """Edit Dialog."""
+
+    def __init__(
+            self,
+            parameters,
+            *args,
+            **kwargs):
+        """Constructor."""
+        super(EditDialog, self).__init__(*args, **kwargs)
+        # self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+        self.setModal(True)
+
+        self.red = 'coral'
+        self.green = 'palegreen'
+
+        self.setStyleSheet(Style.get_style(font='bold'))
+
+        self.layout = QtWidgets.QVBoxLayout()
+
+        # Label
+        label = QtWidgets.QLabel('You are about to edit a reference node')
+        kwargs.get('curr_namespace', '')
+        kwargs.get('curr_namespace', '')
+        self.layout.addWidget(label)
+
+        for label, (curr, new) in parameters:
+            lbl_layout = QtWidgets.QHBoxLayout()
+            title_lbl = QtWidgets.QLabel(label)
+            if new != curr:
+                value_lbl = QtWidgets.QLabel('{} (New)'.format(new))
+                value_lbl.setStyleSheet('QLabel {color: %s}' % (self.green))
+            else:
+                value_lbl = QtWidgets.QLabel(new)
+            lbl_layout.addWidget(title_lbl)
+            lbl_layout.addWidget(value_lbl)
+            self.layout.addLayout(lbl_layout)
+
+        # Buttons
+        self.buttons_widget = QtWidgets.QWidget()
+        self.layout.addWidget(self.buttons_widget)
+
+        self.buttons_layout = QtWidgets.QHBoxLayout()
+        self.buttons_widget.setLayout(self.buttons_layout)
+
+        self.accept_button = QtWidgets.QPushButton('Ok')
+        self.accept_button.clicked.connect(self.accept)
+        self.accept_button.setStyleSheet(
+            Style.get_style(
+                bg_color='green', text_color='dark grey', font='bold'))
+
+        self.reject_button = QtWidgets.QPushButton('Cancel')
+        self.reject_button.clicked.connect(self.reject)
+        self.reject_button.setStyleSheet(
+            Style.get_style(
+                bg_color='red', text_color='dark grey', font='bold'))
+
+        self.buttons_layout.addWidget(self.accept_button)
+        self.buttons_layout.addWidget(self.reject_button)
+
+        self.setLayout(self.layout)
+
+        self.setWindowFlags(
+            self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
 
 
 class ReferencesUi(dockable_ui.DockableUi):
@@ -314,7 +383,11 @@ class ReferencesUi(dockable_ui.DockableUi):
             .format(curr_node_name, new_node_name, new_file_path, new_namespace)
         )
 
-        self.confirm_dialog = dialogs.ConfirmDialog(message)
+        parameters = [
+            ('Node name', (curr_node_name, new_node_name)),
+            ('Namespace', (current_namespace, new_namespace)),
+            ('File Path', (curr_file_path, new_file_path))]
+        self.confirm_dialog = EditDialog(parameters)
         if self.confirm_dialog.exec_():
             new_ref_node = references.edit_ref(
                 ref_node=curr_node_name,
