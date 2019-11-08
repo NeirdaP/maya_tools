@@ -33,7 +33,22 @@ def get_current_project():
     return current_project
 
 
+def split_path(file_path):
+    """
+    split_path.
+
+    Return a list of split path parts whatever separator has been provided.
+    """
+    split_parts = []
+    for separator in ('/', '\\'):
+        path_parts = file_path.split(separator)
+        if len(path_parts) > len(split_parts):
+            split_parts = list(path_parts)
+    return split_parts
+
+
 def check_file(file_path):
+    """Return True if given file_apth exists of False otherwise."""
     return os.path.isfile(file_path)
 
 
@@ -62,8 +77,9 @@ def get_scene_info(queried_part, path=None):
         if not os.path.isfile(path):
             RuntimeError("provided path \n'{}'\n does not exist!".format(path))
         scene_full_path = path
+    logging.info('scene_full_path: {}'.format(scene_full_path))
 
-    scene_parts = scene_full_path.split('/')
+    scene_parts = split_path(scene_full_path)
     logging.info('scene_parts: {}'.format(scene_parts))
 
     file_path = '/'.join(scene_parts[:-1])
@@ -468,7 +484,6 @@ def get_asset_file_path(
         'shad_anim',
         '{}={}_for_anim.ma'.format(version, asset_name),
     )
-    # P:/KABARET_PROJECTS/EMIRATES/WORK/banks/Bank/CHARS/Pretre/shad_anim/VALID=Pretre_for_anim.ma
 
 
 def tidy_asset(root_node):

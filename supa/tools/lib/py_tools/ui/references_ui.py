@@ -178,6 +178,7 @@ class ReferencesUi(dockable_ui.DockableUi):
     def _refresh_ref_nodes(self):
         """Refresh Reference Nodes."""
         scene_references = references.get_ref_nodes()
+        self.ref_combo_box.clear()
         for ref in scene_references:
             self.ref_combo_box.addItem(sw.SmartIcon('reference'), ref)
 
