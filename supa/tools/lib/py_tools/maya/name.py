@@ -280,6 +280,10 @@ def find_homonyms_inside_lists(list1, list2):
     return homonyms
 
 
+def check_namespace(namespace):
+    return maya.cmds.namespace(exists=namespace)
+
+
 def filter_name(name, show_namespace=True, search_replace={}):
     """."""
     filtered_name = ''

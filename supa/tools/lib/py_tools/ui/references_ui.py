@@ -1,7 +1,7 @@
 """References Ui Module."""
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.tools.lib.py_tools.maya import references, selection
+from supa.tools.lib.py_tools.maya import references, selection, name
 from supa.tools.lib.py_tools.pipe import tools, lib as pipe_lib
 from supa.tools.lib.py_tools.qt import lib, qt_tools, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, extendable_model, dockable_ui
@@ -106,17 +106,24 @@ class ReferencesUi(dockable_ui.DockableUi):
         self.type_combo_box.currentIndexChanged[unicode].connect(
             self._update_asset_type)
 
-        self.asset_line.textChanged.connect(self._check_file_path)
+        self.asset_line.textChanged.connect(self._update_asset_name)
+        self.id_line.valueChanged.connect(self._update_id)
 
         properties_layout.addLayout(edit_layout, 3, 1)
         ref_properties_group_box.setLayout(ref_layout)
 
         model = object()
+        self.new_namespace_line = QtWidgets.QLineEdit()
+        self.new_namespace_line.setReadOnly(True)
+
         self.new_path_line = QtWidgets.QLineEdit()
+        self.new_path_line.setReadOnly(True)
+
         self.edit_ref_button = sw.SmartButton(
             callback=self._edit_reference, icon=sw.SmartIcon('edit'))
 
         ref_layout.addLayout(properties_layout)
+        ref_layout.addWidget(self.new_namespace_line)
         ref_layout.addWidget(self.new_path_line)
         ref_layout.addWidget(self.edit_ref_button)
         # ---------------------------------------------------------------------
@@ -160,20 +167,57 @@ class ReferencesUi(dockable_ui.DockableUi):
         new_file_path = self._get_new_file_path()
         self.new_path_line.setText(new_file_path)
         if not tools.check_file(new_file_path):
-            state = False
             logging.error('{} does not exist.'.format(new_file_path))
             self.new_path_line.setPalette(qt_tools.CustomPalette(lib.RED).get())
             self.new_path_line.setToolTip('File does not exist.')
+            return False
         else:
-            state =True
             logging.info('Valid path: {}'.format(new_file_path))
             self.new_path_line.setPalette(qt_tools.CustomPalette(lib.GREEN).get())
             self.new_path_line.setToolTip('File exists.')
-        self.edit_ref_button.setEnabled(state)
+            return True
+
+    def _check_namespace(self):
+        new_namespace = self._get_new_namespace()
+        self.new_namespace_line.setText(new_namespace)
+        logging.info('new_namespace: {}'.format(new_namespace))
+        message = "Namespace '{}'".format(new_namespace)
+        if not name.check_namespace(new_namespace):
+            message += 'does not exist yet.'
+            self.new_namespace_line.setPalette(
+                qt_tools.CustomPalette(lib.GREEN).get())
+            logging.error(message)
+            self.new_namespace_line.setToolTip(message)
+            return True
+        else:
+            message += 'already exists!'
+            self.new_namespace_line.setPalette(
+                qt_tools.CustomPalette(lib.RED).get())
+            logging.error(message)
+            self.new_namespace_line.setToolTip(message)
+            return False
+
+    def _update_button_state(self):
+        valid_path = self._check_file_path()
+        valid_namespace = self._check_namespace()
+        if valid_path and valid_namespace:
+            logging.info('Both file path and namespace are valid.')
+            self.edit_ref_button.setEnabled(True)
+        else:
+            logging.info('file path and/or namespace are/is not valid.')
+            self.edit_ref_button.setEnabled(False)
+
+    def _update_asset_name(self, asset_name):
+        logging.info('asset_name is now: {}'.format(asset_name))
+        self._update_button_state()
 
     def _update_asset_type(self, asset_type):
         logging.info('asset_type is now: {}'.format(asset_type))
-        self._check_file_path()
+        self._update_button_state()
+
+    def _update_id(self, value):
+        logging.info('asset_id is now: {}'.format(value))
+        self._update_button_state()
 
     def _refresh_ref_nodes(self):
         """Refresh Reference Nodes."""
