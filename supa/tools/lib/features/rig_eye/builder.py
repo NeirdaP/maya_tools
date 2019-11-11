@@ -7,10 +7,6 @@ import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import attributes
 from supa.tools.lib.py_tools.rigging import lib, rig_tools
 
-# reload(attributes)
-# reload(lib)
-# reload(rig_tools)
-
 SPACE = ' ' * 4
 
 
@@ -82,6 +78,21 @@ class EyeBuilder(object):
                 groups[i] = group_name
         return groups
 
+
+    def _create_build_curves(self):
+        """ Create every geometry used to build the final eye model."""
+        # Cornea
+        self.model.cornea_nurbs, self.model.cornea_node = mc.sphere(
+            name=self._set_node_name('nurbs', ['cornea',]))
+        self.model.cornea_skin_geo = convert_nurb_to_poly(
+            self.model.cornea_nurbs)
+        mc.polyNormalizeUV(self.model.cornea_skin_geo, pa=False)
+
+        # Eyeball
+        self.model.eyeball_circle, self.model.eyeball_node = mc.circle(
+            nr=(0, 1, 0), sw=180, r=1.0)
+
+
     def create_items(self):
         """Create as many items as necessary for the eye rig."""
         logging.info("{}Creating items...".format(SPACE))
@@ -144,6 +155,7 @@ class EyeBuilder(object):
         self.model.eyeball_loft_crv_grp = mc.parent(
             self.model.eyeball_loft_crv_grp, self.model.crv_grp)
 
+        self._create_build_curves()
 
         return True
 
@@ -307,11 +319,25 @@ class EyeBuilder(object):
 
     def connect(self):
         """Connect."""
-        connections = ((
-            self.model.attrs['iris']['radius_dyn'],
-            '.'.join([self.model.aim_anim_node, 'radius'])), (
-            self.model.attrs['eye']['radius'],
-            '.'.join([self.model.eyeball_crv_node, 'radius'])))
+        connections = (
+            (
+                self.model.attrs['iris']['radius_dyn'],
+                '.'.join([self.model.aim_anim_node, 'radius'])
+            ),
+            (
+                self.model.attrs['eye']['radius'],
+                '.'.join([self.model.eyeball_crv_node, 'radius'])
+            ),
+            (
+                self.model.attrs['eye']['radius'],
+                '.'.join([self.model.cornea_node, 'radius'])
+            ),
+            (
+                self.model.attrs['eyeball']['radius'],
+                '.'.join([self.model.eyeball_node, 'radius'])
+            ),
+
+        )
 
         for src, dest in connections:
             mc.connectAttr(src, dest)

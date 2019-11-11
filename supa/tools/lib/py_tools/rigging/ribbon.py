@@ -1,3 +1,4 @@
+"""Ribbon Module."""
 import traceback
 import logging
 import maya.cmds
@@ -18,11 +19,12 @@ SPACE = ' ' * 4
 class Ribbon(object):
 
     @staticmethod
-    def get_string_axis(axis):
+    def _get_string_axis(axis):
         if all([axis[0] != 0, not axis[1], not axis[2]]):
             return 'x'
 
     def __init__(self):
+        """Constructor."""
         self.sections = 5
 
         self.width = 1
@@ -99,29 +101,26 @@ class Ribbon(object):
         return self.geometry
 
     def add_follicles(self):
-        logger = logging.getLogger('add_follicles')
-        logger.setLevel(logging.DEBUG)
-
         # Store initial selection
         initial_selection = maya.cmds.ls(sl=True)
 
         if not self.geometry:
             message = 'No geometry.'
-            logger.error(message)
+            logging.error(message)
             raise RuntimeError(message)
 
         if not maya.cmds.objExists(self.geometry):
             message = "Geometry doesn't exist"
-            logger.error(message)
+            logging.error(message)
             raise RuntimeError(message)
 
         maya.cmds.select(self.geometry, replace=True)
 
         previous_hair_systems = maya.cmds.ls(type='hairSystem')
-        logger.debug('previous_hair_systems: {}'.format(previous_hair_systems))
+        logging.debug('previous_hair_systems: {}'.format(previous_hair_systems))
 
         previous_nucleus_nodes = maya.cmds.ls(type='nucleus')
-        logger.debug(
+        logging.debug(
             'previous_nucleus_nodes: {}'.format(previous_nucleus_nodes))
 
         # Pymel's evals are easier to debug and more robust
@@ -145,23 +144,23 @@ class Ribbon(object):
             return False
 
         created_hairsystem = pm.PyNode(new_hair_systems[0])
-        logger.debug('created_hairsystem: {}'.format(created_hairsystem))
+        logging.debug('created_hairsystem: {}'.format(created_hairsystem))
 
         created_nucleus_node = pm.PyNode(new_nucleus_nodes[0])
-        logger.debug('created_nucleus_node: {}'.format(created_nucleus_node))
+        logging.debug('created_nucleus_node: {}'.format(created_nucleus_node))
 
         # Rename Follicles group
         follicles_created = created_hairsystem.listFuture(
             type='follicle')
         follicles_group = pm.nodetypes.DagNode(
             follicles_created[0]).getParent(generations=2)
-        logger.debug('follicles_group: {}'.format(follicles_group))
+        logging.debug('follicles_group: {}'.format(follicles_group))
         maya.cmds.rename(
             str(follicles_group), '{}_follicles_grp'.format(self.base_name))
 
         # Remove curves
         curves_created = created_hairsystem.listFuture(type='nurbsCurve')
-        logger.debug('curves_created: {}'.format(curves_created))
+        logging.debug('curves_created: {}'.format(curves_created))
         curves_group = pm.nodetypes.DagNode(
             curves_created[0]).getParent(generations=2)
 
@@ -191,9 +190,7 @@ class Ribbon(object):
         return follicles
 
     def add_mass_compensation(self):
-        logger = logging.getLogger('add_mass_compensation')
-        logger.setLevel(logging.DEBUG)
-
+        """Add Mass Compensation."""
         loft_shape = maya.cmds.listRelatives(self.geometry, shapes=True)[0]
         curve_from_surf_node = maya.cmds.createNode(
             'curveFromSurfaceIso',
@@ -252,11 +249,11 @@ class Ribbon(object):
                 destination = '{}.s{}'.format(joint, axis)
                 connections = maya.cmds.listConnections(destination, p=True)
                 if connections:
-                    logger.info(
+                    logging.info(
                         'Found {} already existing connection on destination '
                         'attr {}'.format(len(connections), destination))
                     for connection in connections:
-                        logger.info('{}- {}'.format(SPACE, connection))
+                        logging.info('{}- {}'.format(SPACE, connection))
                         mult = maya.cmds.createNode(
                             'multDoubleLinear',
                             name='_'.join(
@@ -271,16 +268,14 @@ class Ribbon(object):
                 maya.cmds.connectAttr(source, destination)
 
     def add_skin_proxy(self):
-        logger = logging.getLogger('add_skin_proxy')
-        logger.setLevel(logging.DEBUG)
-
+        """Add Skin Proxy."""
         if not self.follower_joints:
-            logger.error('No follower_joints created yet.')
+            logging.error('No follower_joints created yet.')
         if not self.leader_skin_joints:
-            logger.error('No leader_skin_joints created yet.')
+            logging.error('No leader_skin_joints created yet.')
         amount = len(self.leader_skin_joints)
         if amount != 2:
-            logger.error(
+            logging.error(
                 'There should only be 2 leader_skin_joints and not {}.'.format(
                     amount))
 
@@ -291,13 +286,16 @@ class Ribbon(object):
         maya.cmds.parent([skin_proxy, build_grp], self.system_grp)
 
     def skin_build_curves(self):
+        """Skin Build Curves."""
         for curve, joint in zip(self.curves, self.leader_skin_joints):
             maya.cmds.skinCluster(curve, joint, tsb=True)
 
     def skin_geometry(self):
+        """Skin Geometry."""
         maya.cmds.skinCluster(self.geometry, self.leader_skin_joints, tsb=True)
 
     def add_controllers(self):
+        """Add Controllers to Ribbon."""
         if not self.create_anim_grp():
             raise RuntimeError('No anim_grp could be created')
 
@@ -319,12 +317,7 @@ class Ribbon(object):
                 force_parent=anim_grp)
 
     def create(self):
-        '''
-        Create a n subdivisions nurbs plane with sticked joints on it
-        '''
-        logger = logging.getLogger('create_ribbon')
-        logger.setLevel(logging.DEBUG)
-
+        """Create a n subdivisions nurbs plane with sticked joints on it."""
         maya.cmds.undoInfo(openChunk=True)
         try:
             # Create system_grp
@@ -346,7 +339,7 @@ class Ribbon(object):
 
             # Create Follicles
             follicles = self.add_follicles()
-            logger.debug('follicles: {}'.format(follicles))
+            logging.debug('follicles: {}'.format(follicles))
 
             # Create follower joints
             for i, follicle in enumerate(follicles):
@@ -385,6 +378,5 @@ class Ribbon(object):
         maya.cmds.undoInfo(closeChunk=True)
 
     def attach_ribbon():
-        '''
-        '''
+        """Constrain Ribbon."""
         pass
