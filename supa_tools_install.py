@@ -25,53 +25,6 @@ existing_tools = ['common', 'mod', 'setup', 'anim', 'surfacing', 'lighting', 're
 supa_tools_module_names = existing_tools
 
 
-# def rreload(module, level=-1, loaded=None):
-#     from types import ModuleType
-#     import supa.tools
-#     import imp
-#     import socket
-#     python_dir = os.path.dirname(os.path.dirname(socket.__file__))
-
-
-#     if level == 0:
-#         return
-
-#     if loaded is None:
-#         loaded = set()
-
-#     """Recursively reload modules."""
-#     if module != supa.tools:
-#         try:
-#             imp.reload(module)
-#         except Exception:
-#             import traceback
-#             traceback.print_exc()
-#             return
-
-#     for attribute_name in dir(module):
-#         attribute = getattr(module, attribute_name)
-
-#         if type(attribute) is ModuleType:
-#             # print(attribute)
-#             attr_file = ''
-#             if hasattr(attribute, '__file__'):
-#                 attr_file = attribute.__file__
-#             if attribute.__name__ in loaded or attr_file.startswith(python_dir):
-#                 continue
-#             else:
-#                 rreload(attribute, level-1, loaded)
-
-#         elif isinstance(attribute, supa.tools.Tool):
-#             try:
-#                 reload(attribute)
-#             except Exception:
-#                 import traceback
-#                 traceback.print_exc()
-#         else:
-#             continue
-#         loaded.add(attribute.__name__)
-
-
 def rreload(module, loaded=None):
     import sys
     from importlib import import_module
@@ -102,7 +55,9 @@ def rreload(module, loaded=None):
     for sub_module in to_reload:
         del sys.modules[sub_module]
     for sub_module, attributes in to_reload.items():
-        import_module(sub_module)
+        if sub_module not in sys.modules.keys():
+            module = import_module(sub_module)
+            reload(module)
 
 
 

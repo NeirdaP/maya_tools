@@ -1,12 +1,8 @@
+"""Rig Ik Chain Module."""
 import maya.cmds
 import logging
 from supa.tools.lib.py_tools.rigging import create_placed_item, switch
 from supa.tools.lib.py_tools.maya import name, attributes
-
-# reload(create_placed_item)
-# reload(switch)
-# reload(name)
-# reload(attributes)
 
 LOGGER = logging.getLogger('|')
 LOGGER.setLevel(logging.INFO)
@@ -16,10 +12,7 @@ SPACE = '   '
 
 def create_joint_chain_from_curve(
         n, curve, up_object='', joints_parent='', radius=1.0):
-    '''
-    Creates an ik joint chain from selected curve with n joints
-    '''
-
+    """Create an ik joint chain from selected curve with n joints."""
     if n < 1:
         LOGGER.error("Please provide a positive amount")
         return False
@@ -67,7 +60,7 @@ def create_smart_ik_system(
         joints=[], pattern=None, up_object=None, alt_up_object=None,
         add_straight_chain=True, switch_duplicate=True,
         base_name='default_name#'):
-
+    """Create a smart ik system."""
     smart_ik_joints = []
     if not joints and not pattern:
         raise RuntimeError(
@@ -170,10 +163,16 @@ def create_smart_ik_system(
 
 
 def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
+    """
+    Create an n joints Ik Chain from given curve.
+
+    Optionnal up_object can be specified as well as smart mode and joint radius.
+    """
     maya.cmds.undoInfo(openChunk=True)
     logging.info('radius: {}'.format(radius))
     try:
-        curve_shapes = maya.cmds.listRelatives(curve, shapes=True)
+        curve_shapes = maya.cmds.listRelatives(
+            curve, shapes=True, noIntermediate=True)
         shapes_amount = len(curve_shapes)
         if shapes_amount > 1:
             raise RuntimeError(
@@ -232,6 +231,7 @@ def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
 
 
 def connect_scales(pattern):
+    """Connect Scales on a pattern-based joints list."""
     joints = maya.cmds.ls(pattern, sn=True)
 
     print 'joints ({}):'.format(len(joints))
@@ -241,6 +241,7 @@ def connect_scales(pattern):
 
 
 def update_up(pattern, new_up):
+    """Update upObject with new_up on a pattern-based aimConstraints list."""
     constraints = maya.cmds.ls(pattern, sn=True)
     for constraint in constraints:
         maya.cmds.aimConstraint(constraint, e=True, worldUpObject=new_up)

@@ -36,16 +36,6 @@ try:
     from supa.projects.DISNEYBOUNCE import sticker_switch
     from supa.tools.lib.py_tools.pipe import tools
 
-    # reload(lib)
-    # reload(references)
-    # reload(create_items)
-    # reload(animation)
-    # reload(tools)
-    # reload(rig_tools)
-    # reload(squash)
-    # reload(sticker_switch)
-    # reload(tools)
-
     # Set Env Variables from Project.Lib --------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
     ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)

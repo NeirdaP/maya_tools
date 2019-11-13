@@ -90,7 +90,7 @@ def add_attr(
             logging.info('float(dv): {}'.format(float(dv)))
             smart_dvs.append(float(dv))
         else:
-            smart_dvs[0] = 0.0
+            smart_dvs.append(0.0)
     # elif attr_type in ('separator'):
     #     print dv
     else:

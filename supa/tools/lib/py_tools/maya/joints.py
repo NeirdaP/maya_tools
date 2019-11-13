@@ -214,3 +214,135 @@ def mirror_joint(joint):
         renamed_mirrored_joints.append(renamed_joint)
 
     return renamed_mirrored_joints
+
+
+def unparent(item):
+    """Unparent item and returns his previous parent's name."""
+    logging.info('Unparenting item from its parent...')
+    stored_item_parent = maya.cmds.listRelatives(item, p=True)
+    logging.info('{}stored_item_parent: {}'.format(SPACE, stored_item_parent))
+    maya.cmds.parent(item, world=True)
+    return stored_item_parent
+
+def orient_joint(
+        args, maintainOffset=False,
+        aimVector=(1, 0, 0),
+        upVector=(0, 1, 0),
+        worldUpVector=(0, 1, 0)):
+    """
+    orient_joint.
+
+    aimConstraint(
+        [target...] object ,
+        [aimVector=[float, float, float]],
+        [layer=string],
+        [maintainOffset=boolean],
+        [name=string],
+        [offset=[float, float, float]],
+        [remove=boolean],
+        [skip=string],
+        [targetList=boolean],
+        [upVector=[float, float, float]],
+        [weight=float],
+        [weightAliasList=boolean],
+        [worldUpObject=name],
+        [worldUpType=string],
+        [worldUpVector=[float, float, float]])
+    """
+    stored_selection = maya.cmds.ls(sl=True)
+    maya.cmds.select(clear=True)
+    maya.cmds.undoInfo(openChunk=True)
+    try:
+        item = None
+        aim = None
+        up = None
+        if args:
+            args_amount = len(args)
+            item = args[0]
+            if args_amount > 1:
+                aim = args[1]
+                if args_amount > 2:
+                    up = args[2]
+        else:
+            logging.error('args: {}'.format(args))
+            RuntimeError('Wrong args were passed.')
+        logging.info('item: {}'.format(item))
+        logging.info('aim: {}'.format(aim))
+        logging.info('up: {}'.format(up))
+
+        if not maya.cmds.objExists(item):
+            raise RuntimeError('Please provide at least one joint to orient')
+
+        is_joint = False
+        if maya.cmds.objectType(item) == 'joint':
+            is_joint = True
+
+        if args_amount == 1 and is_joint:
+            logging.info('Reorienting single joint...')
+            for attr in ('r', 'jo'):
+                full_attr = '.'.join([item, attr])
+                logging.info(
+                    'setting full_attr {} value to (0, 0, 0) ...'.format(
+                        full_attr))
+                maya.cmds.setAttr(full_attr, 0, 0, 0)
+            return True
+
+        if not maya.cmds.objExists(aim):
+            raise RuntimeError(
+                'Please provide at least two items to aim at each other')
+
+        params_dict = {
+            'maintainOffset': maintainOffset,
+            'aimVector': aimVector,
+            'upVector': upVector,
+            'worldUpVector': worldUpVector,
+        }
+        if up:
+            if maya.cmds.objExists(up):
+                params_dict['worldUpType'] = 'object'
+                params_dict['worldUpObject'] = up
+
+        relatives_dict = {}
+        for maya_obj in (item, aim, up):
+            relatives_dict[maya_obj] = maya.cmds.listRelatives(maya_obj, ad=True)
+
+        sequences = ((item, aim), (item, up), (aim, item), (up, item))
+        parents_dict = {}
+        for a, b in sequences:
+            if a and relatives_dict[b]:
+                if a in relatives_dict[b]:
+                    parents_dict[a] = unparent(a)
+
+        for child, parent in parents_dict.iteritems():
+            logging.info(
+                'child {} is now unparented and his parent {} has been stored'
+                .format(child, parent))
+
+        logging.info('Creating aimConstraint...')
+        logging.info('params_dict:')
+        for key, value in params_dict.iteritems():
+            logging.info('{}- {}: {}'.format(SPACE, key, value))
+
+        logging.info(
+            'maya.cmds.aimConstraint({}, {}, **{}'.format(
+                aim, item, params_dict))
+        # return False
+        aim_constraint = maya.cmds.aimConstraint(aim, item, **params_dict)
+        logging.info('{}aim_constraint: {}'.format(SPACE, aim_constraint))
+
+        maya.cmds.delete(aim_constraint)
+
+        if parents_dict:
+            for child, parent in parents_dict.iteritems():
+                logging.info(
+                    'Reparenting child {} to its previous parent {}...'.format(
+                        child, parent))
+                maya.cmds.parent(child, parent)
+
+        if is_joint:
+            logging.info("Resetting {}'s rotations...".format(item))
+            maya.cmds.makeIdentity(item, apply=True, t=False, r=True, s=False)
+        maya.cmds.select(stored_selection, replace=True)
+
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)

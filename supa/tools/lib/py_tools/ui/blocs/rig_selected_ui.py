@@ -1,3 +1,4 @@
+"""Rig Selected Ui Module."""
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection, display
@@ -5,17 +6,7 @@ from supa.tools.lib.py_tools.rigging import lib, rig_tools
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui.blocs import rivets_ui, display_ui
-
-# reload(selection)
-# reload(display)
-# reload(lib)
-# reload(rig_tools)
-# reload(sw)
-# reload(create_nulls_ui)
-# reload(snap_items_ui)
-# reload(rivets_ui)
-# reload(display_ui)
-
+from supa.tools.lib.py_tools.maya import joints
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -47,7 +38,8 @@ class RigSelectedUi(QtWidgets.QWidget):
         layout = QtWidgets.QVBoxLayout()
 
         self.rig_selected_transforms_button = sw.SmartButton(
-            self._rig_selected_transforms, sw.SmartIcon('rig'))
+            self._rig_selected_transforms, sw.SmartIcon('rig'),
+            self._orient_selected_items, sw.SmartIcon('xform'))
         layout.addWidget(self.rig_selected_transforms_button)
 
         settings = (
@@ -92,3 +84,10 @@ class RigSelectedUi(QtWidgets.QWidget):
                 LOGGER.info('Applying auto_color ...')
                 display.set_auto_color(controllers)
             return True
+
+    def _orient_selected_items(self):
+        selected_transforms = selection.get_selected_transforms()
+        if not selected_transforms:
+            LOGGER.error('Please select transforms first.')
+            return False
+        joints.orient_joint(selected_transforms)

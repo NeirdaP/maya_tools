@@ -18,30 +18,6 @@ from supa.tools.lib.py_tools.ui.blocs import shapes_export
 from supa.tools.lib.features.rig_eye import view as rig_eye_ui
 from supa.tools.lib.features.smart_arcs import sa_model, sa_view, sa_controller
 
-# reload(dockable_ui)
-# reload(sw)
-# reload(ressources_manager)
-# reload(utils)
-# reload(combo_boxes)
-# reload(create_from_loops_ui)
-# reload(rig_wheel_ui)
-# reload(rig_eye_ui)
-# reload(constraint_switch_ui)
-# reload(update_shape_ui)
-# reload(rig_selected_ui)
-# reload(curve_tools_ui)
-# reload(attribute_tools_ui)
-# reload(display_ui)
-# reload(xforms_ui)
-# reload(visibility_switch_ui)
-# reload(generate_from_ffd_ui)
-# reload(skin_tools)
-# reload(skin_export)
-# reload(sa_model)
-# reload(sa_view)
-# reload(shapes_export)
-# reload(sa_controller)
-
 SPACE = ' ' * 4
 
 print 'je me fais reload venere'
