@@ -8,27 +8,15 @@ from supa.tools.lib.py_tools.rigging import facial_tools
 from supa.tools.lib.py_tools.pipe import lib
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
-# reload(dialogs)
-# reload(dockable_ui)
-# reload(facial_create_ui)
-# reload(create_items)
-# reload(selection)
-# reload(facial_tools)
-# reload(ressources_manager)
-# reload(lib)
-# reload(sw)
-
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.DEBUG)
 
-check_icon_path = ressources_manager.get_icon_path('zoom.png')
-results_set_icon_path = ressources_manager.get_icon_path('objectSet')
-head_children_icon_path = ressources_manager.get_icon_path('parent.png')
-hide_icon_path = ressources_manager.get_icon_path('visible.png')
-
 
 class FacialUiModel():
+    """Facial Ui Model Class."""
+
     def __init__(self):
+        """Constructor."""
         LOGGER.debug('FacialUiModel')
         self.replace_result_set = False
         self.replace_head_children_set = False
@@ -36,10 +24,13 @@ class FacialUiModel():
 
 
 class FacialUi(dockable_ui.DockableUi):
+    """Facial Ui Model."""
+
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'facial_ui'
 
     def __init__(self, model_instance, parent=None):
+        """Constructor."""
         logger = logging.getLogger('__init__')
         logger.setLevel(logging.DEBUG)
 
@@ -74,38 +65,29 @@ class FacialUi(dockable_ui.DockableUi):
             (
                 'Add Selection to results_set',
                 self._add_to_results_set_check_box_changed,
-                'This set must contain geomtries that will become blenshapes',
-                self._add_to_results_set_button_pushed,
-                results_set_icon_path,
+                self._add_to_results_set,
+                'objectSet',
             ),
             (
                 'Add Selection to head_children_set',
                 self._add_to_head_children_set_check_box_changed,
-                'This set must contain the root item to be parented to head '
-                'controller',
-                self._add_to_head_children_set_button_pushed,
-                head_children_icon_path,
+                self._add_to_head_children_set,
+                'parent',
             ),
             (
                 'Add Selection to hide_set',
                 self._add_to_hide_set_check_box_changed,
-                'This set must contain the root items whose the entire '
-                'hierarchy shall be hidden',
-                self._add_to_hide_set_button_pushed,
-                hide_icon_path,
+                self._add_to_hide_set,
+                'visible',
             ),
         )
         i = 0
-        for label, cb_callback, tooltip, bt_callback, icon_path in settings:
+        for label, cb_callback, bt_callback, icon_name in settings:
             replace_label = QtWidgets.QLabel('Replace old')
             check_box = QtWidgets.QCheckBox()
             check_box.stateChanged.connect(cb_callback)
-            button = QtWidgets.QPushButton(label)
-            button.setToolTip(tooltip)
-            button.clicked.connect(bt_callback)
-            pixmap = QtGui.QPixmap(icon_path)
-            icon = QtGui.QIcon(pixmap)
-            button.setIcon(icon)
+            button = sw.SmartButton(
+                callback=bt_callback, icon=sw.SmartIcon(icon_name))
             stretch_layout = QtWidgets.QHBoxLayout()
 
             stretch_layout.addWidget(replace_label)
@@ -120,12 +102,12 @@ class FacialUi(dockable_ui.DockableUi):
 
         # Check Button --------------------------------------------------------
         # check_scene_button = QtWidgets.QPushButton('Check Facial Scene')
-        # check_scene_button.clicked.connect(self._check_scene_button_pushed)
+        # check_scene_button.clicked.connect(self._check_scene)
         # check_pixmap = QtGui.QPixmap(check_icon_path)
         # check_icon = QtGui.QIcon(check_pixmap)
         # check_scene_button.setIcon(check_icon)
 
-        check_scene_button = sw.SmartButton(self._check_scene_button_pushed, )
+        check_scene_button = sw.SmartButton(self._check_scene, )
 
         check_layout.addWidget(check_scene_button)
         check_layout.addStretch()
@@ -133,7 +115,7 @@ class FacialUi(dockable_ui.DockableUi):
         # ---------------------------------------------------------------------
 
     @staticmethod
-    def _check_scene_button_pushed():
+    def _check_scene():
         result = facial_tools.check_facial_scene()
         LOGGER.debug('result: {}'.format(result))
         success, message = result
@@ -154,7 +136,18 @@ class FacialUi(dockable_ui.DockableUi):
                 .format(amount, plural, message_str))
         dialog.exec_()
 
-    def _add_to_results_set_button_pushed(self):
+    def _add_to_results_set(self):
+        """
+        Add To Result Set.
+
+        Add selected items to the result set which should contain any
+        final geometry that should affect the main model as blendshapes
+        (head, eyebrows, eyelids, etc...)
+        Their name should follow that pattern:
+        - head_result_bs -> head_msh or body_msh
+        - eyebrows_result_bs -> eyebrows_msh
+        - lidHigh_result_bs -> lidHigh_msh
+        """
         set_members = selection.get_selected_items()
         result_set = create_items.create_set(
             set_members, set_name=lib.RESULTS_SET_NAME,
@@ -162,7 +155,13 @@ class FacialUi(dockable_ui.DockableUi):
             delete_old=self.model.replace_result_set)
         LOGGER.info('Updated result_set: {}'.format(result_set))
 
-    def _add_to_head_children_set_button_pushed(self):
+    def _add_to_head_children_set(self):
+        """
+        Add To Head Children Set.
+
+        This set must contain the root item to be parented to the
+        head controller.
+        """
         set_members = selection.get_selected_items()
         head_children_set = create_items.create_set(
             set_members, set_name=lib.HEAD_CHILDREN_SET_NAME,
@@ -170,7 +169,13 @@ class FacialUi(dockable_ui.DockableUi):
             delete_old=self.model.replace_head_children_set)
         LOGGER.info('Updated head_children_set: {}'.format(head_children_set))
 
-    def _add_to_hide_set_button_pushed(self):
+    def _add_to_hide_set(self):
+        """
+        Add To Hide Set.
+
+        This set must contain the root items whose the entire hierarchy should
+        be hidden during animation process.
+        """
         set_members = selection.get_selected_items()
         head_children_set = create_items.create_set(
             set_members, set_name=lib.HIDE_SET_NAME,
@@ -210,3 +215,4 @@ class FacialUi(dockable_ui.DockableUi):
         LOGGER.info(
             'self.model.replace_hide_set: {}'
             .format(self.model.replace_hide_set))
+
