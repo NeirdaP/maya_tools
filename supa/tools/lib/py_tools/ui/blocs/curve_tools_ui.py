@@ -8,12 +8,6 @@ from supa.tools.lib.third_party.makecenterline import makecenterline
 from supa.tools.lib.py_tools.maya import shapes, selection
 from supa.tools.lib.py_tools.rigging import rig_tools
 from supa.tools.lib.py_tools.ui.blocs import generate_from_curve_ui as g_crv_ui
-# reload(sw)
-# reload(makecenterline)
-# reload(shapes)
-# reload(selection)
-# reload(rig_tools)
-# reload(g_crv_ui)
 
 
 class CurveToolsUi(QtWidgets.QWidget):

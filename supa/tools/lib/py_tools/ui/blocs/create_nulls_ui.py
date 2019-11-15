@@ -67,7 +67,7 @@ class CreateNullsUi(QtWidgets.QWidget):
         logger.setLevel(logging.DEBUG)
 
         selected_items = selection.get_selected_transforms()
-        root_nulls = rig_tools.add_cancel_nulls(selected_items)
+        root_nulls, selected_items = rig_tools.add_cancel_nulls(selected_items)
         amount = len(root_nulls)
         plural = ''
         if amount > 1:

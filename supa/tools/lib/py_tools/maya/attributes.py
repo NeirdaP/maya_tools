@@ -571,7 +571,7 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
             .format(source_attr, dest_attr))
         if maya.cmds.objExists(source_attr) and maya.cmds.objExists(dest_attr):
             if action == 'connect':
-                connect_att(source_attr, dest_attr)
+                connect_attribute(source_attr, dest_attr)
             elif action == 'update':
                 update_attr(source_attr, dest_attr, force=force)
             elif action == 'disconnect':

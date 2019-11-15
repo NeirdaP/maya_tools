@@ -10,5 +10,3 @@ import am_wipe_plugins
 import actorize
 import rig_cam
 import yzWeightSaveUI
-import bcs_mirror
-import bcs_window

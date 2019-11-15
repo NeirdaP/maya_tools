@@ -1,0 +1,30 @@
+"""Facial Ui Module."""
+from supa.tools import get_toolbox_for
+from supa.tools.lib.mel_tools.am.am_tool import AMTool
+
+
+class FacialRigUi(AMTool):
+    """<p><h3>Facial Tool Box</h3></p><br>"""
+
+    def __init__(self, toolbox):
+        """Constructor."""
+        super(FacialRigUi, self).__init__(toolbox)
+
+    def title(self):
+        return self.__class__.__name__
+
+    def icon(self):
+        return "facial"
+
+    def color(self):
+        return 255, 255, 0
+
+    def run(self, session, environment, context_oid):
+        super(FacialRigUi, self).run(session, environment, context_oid)
+        from supa.tools.lib.py_tools.ui import facial_ui
+        print 'Creating FacialRigUi() instance...'
+        MODEL = facial_ui.FacialUiModel()
+        new_ui = facial_ui.FacialUi(MODEL)
+        new_ui.show()
+
+FacialRigUi(get_toolbox_for(__file__))

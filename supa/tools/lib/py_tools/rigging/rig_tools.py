@@ -78,9 +78,7 @@ def add_null(item, suffix='null'):
 
 
 def add_nulls(items):
-    '''
-    Add nulls as parent of each given items
-    '''
+    """Add nulls as parent of each given items."""
     maya.cmds.undoInfo(openChunk=True)
     nulls = []
     renamed_items = []
@@ -93,9 +91,7 @@ def add_nulls(items):
 
 
 def add_cancel_null(item, cancel_attrs=('t',)):
-    '''
-    Add a cancel null as parent of the given item
-    '''
+    """Add a cancel null as parent of the given item."""
     maya.cmds.undoInfo(openChunk=True)
     root_null = None
     try:
@@ -125,21 +121,22 @@ def add_cancel_null(item, cancel_attrs=('t',)):
             attributes.connect_attributes([md_output], [cancel_attr])
     finally:
         maya.cmds.undoInfo(closeChunk=True)
-    return root_null
+    return root_null, item
 
 
 def add_cancel_nulls(items, cancel_attrs=('t',)):
-    '''
-    Add cancel nulls as parent of each given items
-    '''
+    """Add cancel nulls as parent of each given items."""
     maya.cmds.undoInfo(openChunk=True)
     try:
         root_nulls = []
+        renamed_items = []
         for item in items:
-            root_nulls.append(add_cancel_null(item, cancel_attrs=cancel_attrs))
+            root_null, item = add_cancel_null(item, cancel_attrs=cancel_attrs)
+            root_nulls.append(root_null)
+            renamed_items.append(item)
     finally:
         maya.cmds.undoInfo(closeChunk=True)
-    return root_nulls
+    return root_nulls, renamed_items
 
 
 def rig_items(

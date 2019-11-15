@@ -4,11 +4,6 @@ from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import rig_ik_chain
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
 
-# reload(rig_ik_chain)
-# reload(selection)
-# reload(holders)
-# reload(sw)
-
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -22,11 +17,13 @@ class RigIkChainUiModel():
 
 
 class GenerateFromCurveUi(QtWidgets.QWidget):
+    """Generate From Curve Ui Class."""
+
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'rig_ik_chain_ui'
 
     def __init__(self, model=None, parent=None):
-
+        """Constructor."""
         self.model = model
 
         super(GenerateFromCurveUi, self).__init__(parent=parent)
@@ -39,7 +36,7 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
         )
         self.setObjectName(self.__class__.ui_name)
         self.setWindowTitle(self.__class__.ui_name)
-        self.resize(400, 10)
+        # self.resize(400, 10)
 
         layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
@@ -85,6 +82,7 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
         self.up_object_holder.set(self.model.up_object)
 
     def joints_amount_changed(self, text):
+        """Update joints amount."""
         logging.debug(
             'joints_amount_changed for: {}. Updating model value...'
             .format(text))
@@ -94,6 +92,7 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
             .format(self.model.joints_amount))
 
     def joints_radius_changed(self, text):
+        """Update joints radius."""
         self.model.joints_radius = text
         logging.info(
             'self.model.joints_radius: {}'.format(self.model.joints_radius))
@@ -103,6 +102,7 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
 
     # QPushButton clicked callbacks
     def update_up_object(self):
+        """Update up object."""
         self.model.up_object = self.up_object_holder.get_short_name()
         logging.info('self.model.up_object: {}'.format(self.model.up_object))
         logging.debug('Using first selected item ({}) as up'.format(
@@ -110,10 +110,10 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
 
     def _create_ik_chain_from_curve(self):
         """
-            Create Ik Chain From Curve.
+        Create Ik Chain From Curve.
 
-            Creates a complete ik spline rig from a single curve,
-            using any given amount of joints.
+        Creates a complete ik spline rig from a single curve,
+        using any given amount of joints.
         """
         if self.model.joints_amount < 1:
             LOGGER.error("Please provide a positive amount.")

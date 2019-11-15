@@ -21,7 +21,16 @@ from layout import FlowLayout
 
 
 tool_view = None
-existing_tools = ['common', 'mod', 'setup', 'anim', 'surfacing', 'lighting', 'render']
+existing_tools = [
+    'common',
+    'mod',
+    'setup',
+    'facial',
+    'anim',
+    'surfacing',
+    'lighting',
+    'render',
+]
 supa_tools_module_names = existing_tools
 
 
