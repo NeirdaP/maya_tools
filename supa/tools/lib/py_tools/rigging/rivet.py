@@ -1,13 +1,11 @@
+"""Rivet Module."""
 import maya.mel
 import logging
 import traceback
 from supa.tools.lib.py_tools import supa_math
+from supa.tools.lib.py_tools.maya import attributes
 from supa.tools.lib.py_tools.maya import xforms, shapes as maya_shapes
 from . import create, lib
-# reload(supa_math)
-# reload(maya_shapes)
-# reload(create)
-# reload(lib)
 
 
 SPACE = ' ' * 4
@@ -25,15 +23,20 @@ def create_rivet(
         delete_tmp_curves=True,
         rivet_suffix='rivet',
 ):
-    logger = logging.getLogger('rivet')
-    logger.setLevel(logging.DEBUG)
-
+    """Create rivet."""
     if len(edges) != 2:
         raise RuntimeError('Please provide 2 edges.')
 
     base_name = '_'.join([name, rivet_suffix])
     maya.cmds.undoInfo(openChunk=True)
     rivet_item = None
+
+    # Override transform and shape types if none is specified
+    if not transform_type:
+        transform_type = lib.DEFAULT_TRANSFORM_TYPE
+    if not shape_type:
+        shape_type = 'locator'
+
     try:
         # Create nodes
         nodes = []
@@ -61,7 +64,7 @@ def create_rivet(
                     'More than one index has been detected from edge {}.'
                     .format(edge))
             edge_index = edge_digits[0]
-            logger.debug('{}edge_index: {}'.format(SPACE * 2, edge_index))
+            logging.debug('{}edge_index: {}'.format(SPACE * 2, edge_index))
 
             # Create curveFromMeshEdge node
             node_type = 'curveFromMeshEdge'
@@ -77,16 +80,16 @@ def create_rivet(
 
             output_node = curveFromMeshEdge
             if check_twist:
-                logger.debug('{}checking twist...'.format(SPACE * 3))
+                logging.debug('{}checking twist...'.format(SPACE * 3))
                 curve = maya.cmds.curve(
                     d=1,
                     p=[(0, 0, 0), (0, 1, 0)],
                     name='{}_{}_{}'.format(base_name, i, 'crv'))
-                logger.debug('{}curve: {}'.format(SPACE * 3, curve))
+                logging.debug('{}curve: {}'.format(SPACE * 3, curve))
                 shapes = maya.cmds.listRelatives(curve, shapes=True)
                 cvs = []
                 for shape in shapes:
-                    logger.debug('{}- {}'.format(SPACE * 4, shape))
+                    logging.debug('{}- {}'.format(SPACE * 4, shape))
                     maya.cmds.connectAttr(
                         '{}.oc'.format(curveFromMeshEdge),
                         '{}.cr'.format(shape))
@@ -97,9 +100,9 @@ def create_rivet(
                         raise RuntimeError(
                             'No Cv could be found from curveShape {}'.format(
                                 shape))
-                    logger.debug('{}cvs:'.format(SPACE * 5))
+                    logging.debug('{}cvs:'.format(SPACE * 5))
                     for cv in cvs:
-                        logger.debug('{}- {}'.format(SPACE * 6, cv))
+                        logging.debug('{}- {}'.format(SPACE * 6, cv))
                 if l_cvs:
                     twist = False
                     for j in range(2):
@@ -107,13 +110,13 @@ def create_rivet(
                         diag_cvs = (cvs[j], l_cvs[j])
                         side_length = xforms.get_distance_between_items(
                             *side_cvs)
-                        logger.debug(
+                        logging.debug(
                             '{}side {} ({}) length: {}'.format(
                                 SPACE * 7, j, side_cvs, side_length))
 
                         diagonal_length = xforms.get_distance_between_items(
                             *diag_cvs)
-                        logger.debug(
+                        logging.debug(
                             '{}diag {} ({}) length: {}'.format(
                                 SPACE * 7,
                                 j,
@@ -121,10 +124,10 @@ def create_rivet(
                                 diagonal_length))
 
                         if side_length > diagonal_length:
-                            logger.debug(
+                            logging.debug(
                                 '{}side {}: dist({} > {})'.format(
                                     SPACE * 8, j, cvs[j], l_cvs[j]))
-                            logger.warning(
+                            logging.warning(
                                 "{}Side {} ({}) is longer than diagonal {} "
                                 "({}) which may result in a twisted loft. "
                                 "Reversing curve's direction".format(
@@ -159,7 +162,7 @@ def create_rivet(
         #     shape_direction=shape_direction,
         #     name=base_name)
 
-        logger.info('transform_type: {}'.format(transform_type))
+        logging.info('transform_type: {}'.format(transform_type))
         rivet_item = create.create_item(
             transform_type=transform_type,
             shape_type=shape_type,
@@ -170,7 +173,7 @@ def create_rivet(
             # scale=(1,)*3,
             name=base_name,
         )
-        logger.info('rivet_item: {}'.format(rivet_item))
+        logging.info('rivet_item: {}'.format(rivet_item))
 
         node_type = 'aimConstraint'
         aimConstraint = maya.cmds.createNode(
@@ -195,6 +198,7 @@ def create_rivet(
         maya.cmds.connectAttr(
             '{}.position'.format(pointOnSurfaceInfo),
             '{}.translate'.format(rivet_item))
+
         default_value = .5
         settings_dict = {
             'parameterU': default_value,
@@ -205,14 +209,25 @@ def create_rivet(
             u_value, v_value = maya_shapes.get_geometry_nearest_uv(
                 input_geometry=loft,
                 item_ref_position=item_ref_position)
+            logging.info('nearest uv position: {}, {}'.format(u_value, v_value))
             settings_dict = {
                 'parameterU': u_value,
                 'parameterV': v_value,
                 'turnOnPercentage': 0,
             }
-        logger.debug('{}settings_dict: {}'.format(SPACE, settings_dict))
+        logging.debug('{}settings_dict: {}'.format(SPACE, settings_dict))
+
+
         for key, value in settings_dict.iteritems():
-            maya.cmds.setAttr('{}.{}'.format(pointOnSurfaceInfo, key), value)
+            new_attr = attributes.add_attr(
+                rivet_item, 'double', key,
+                min_value=0,
+                max_value=1,
+                dv=value)
+            maya.cmds.connectAttr(
+                new_attr,
+                '.'.join([pointOnSurfaceInfo, key]))
+            # maya.cmds.setAttr('{}.{}'.format(pointOnSurfaceInfo, key), value)
         for source, destination in (('n', 'tg[0].tt'), ('tv', 'wu')):
             maya.cmds.connectAttr(
                 '{}.{}'.format(pointOnSurfaceInfo, source),
