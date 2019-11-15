@@ -141,6 +141,7 @@ def get_ring_centers(c=True, j=True):
 def add_locator_shape(item):
     """Add a locator shape to the given item (should be a transform)."""
     LOGGER.debug("Adding locator shape to item {}...".format(item))
+    previous_shapes = maya.cmds.listRelatives(item, hsapes=True)
     locator = maya.cmds.spaceLocator()
 
     locator_shape = maya.cmds.listRelatives(locator, shapes=True)
@@ -159,11 +160,12 @@ def add_locator_shape_to_items(items=None):
     if not items:
         items = maya.cmds.ls(sl=True)
     maya.cmds.undoInfo(openChunk=True)
-    for item in items:
-        add_locator_shape(item)
-
-    maya.cmds.select(items, replace=True)
-    maya.cmds.undoInfo(closeChunk=True)
+    try:
+        for item in items:
+            add_locator_shape(item)
+        maya.cmds.select(items, replace=True)
+    finally:
+        maya.cmds.undoInfo(closeChunk=True)
     return True
 
 

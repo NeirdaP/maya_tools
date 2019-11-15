@@ -3,7 +3,7 @@ import logging
 import maya.utils
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection, shapes
-from supa.tools.lib.py_tools.rigging import update_item_shape
+from supa.tools.lib.py_tools.rigging import lib, update_item_shape
 from supa.tools.lib.py_tools.rigging import curve_tools, create
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import extendable_model
@@ -11,33 +11,23 @@ from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.qt import utils
 
 
-# reload(selection)
-# reload(shapes)
-# reload(update_item_shape)
-# reload(curve_tools)
-# reload(create)
-# reload(ressources_manager)
-# reload(extendable_model)
-# reload(sw)
-# reload(holders)
-# reload(utils)
-
-
-class UpdateShapeUiModel():
-    """."""
+class UpdateShapeUiModel(extendable_model.ExtendableModel):
+    """UpdateShapeUiModel Class."""
 
     def __init__(self):
         """Constructor."""
-        # super(UpdateShapeUiModel, self).__init__()
+        super(UpdateShapeUiModel, self).__init__()
         self.replace_shape = 2
 
 
 class UpdateShapeUi(QtWidgets.QWidget):
-    """Update (add/replace) selected item's shape."""
+    """
+    UpdateShapeUi Class.
 
-    def __init__(
-            self, model=None, controller=None,
-            parent=None):
+    Update (add/replace) selected item's shape.
+    """
+
+    def __init__(self, model=None, controller=None, parent=None):
         """Constructor."""
         super(UpdateShapeUi, self).__init__(parent=parent)
         self.model = model
@@ -94,16 +84,14 @@ class UpdateShapeUi(QtWidgets.QWidget):
         buttons = []
         settings = (
             (self._from_shape_preset, 'switch'),
+            (self._with_locator_shape, 'locator'),
             (self._from_last_selected_item, 'switch'),
             (self._from_selected_vertices, 'switch'))
         for callback, icon in settings:
             buttons.append(sw.SmartButton(callback, icon=sw.SmartIcon(icon)))
-        _from_shape_preset_button = buttons[0]
-        _from_last_selected_item_button= buttons[1]
-        _from_selected_vertices_button = buttons[2]
         settings = (
-            (_from_shape_preset_button, _from_last_selected_item_button),
-            (self.controller_holder, _from_selected_vertices_button))
+            (buttons[:3]),
+            (self.controller_holder, buttons[3]))
         for widgets in settings:
             group_box = QtWidgets.QWidget()
             group_layout = QtWidgets.QVBoxLayout()
@@ -128,8 +116,6 @@ class UpdateShapeUi(QtWidgets.QWidget):
         self.update_shape_from_lib_button = sw.SmartButton(
             self._from_shape_preset)
         # ----------------------------------------------------------------------
-
-
 
         layout.addStretch()
         self.setLayout(layout)
@@ -190,7 +176,6 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
     def _from_last_selected_item(self):
         """Update Selected items' shapes from the last item's shape."""
-
         logging.debug('Updating shapes...')
         selected_items = selection.get_selected_items()
         if not selected_items:
@@ -235,19 +220,50 @@ class UpdateShapeUi(QtWidgets.QWidget):
                     self.model.selected_shape, plural))
             button.setIcon(icon)
 
-    def _add_locator_shape_to_selection_button_clicked(self):
-        logger = logging.getLogger(
-            '_add_locator_shape_to_selection_button_clicked')
-        logging.debug('start...')
-        selected_transforms = selection.get_selected_transforms()
-        if not selected_transforms:
-            logging.error('Please select transforms first.')
-            return False
-        shapes.add_locator_shape_to_items(selected_transforms)
-        return True
+    # def _with_locator_shape(self):
+    #     logger = logging.getLogger(
+    #         '_add_locator_shape_to_selection_button_clicked')
+    #     logging.debug('start...')
+    #     selected_transforms = selection.get_selected_transforms()
+    #     if not selected_transforms:
+    #         logging.error('Please select transforms first.')
+    #         return False
+    #     shapes.add_locator_shape_to_items(selected_transforms)
+    #     return True
+
+    def _with_locator_shape(self):
+        selected_items = selection.get_selected_items()
+
+        ref_shape_item = create.create_items(
+            transform_type=lib.DEFAULT_TRANSFORM_TYPE,
+            shape_type='locator',
+            shape_preset=None,
+            shape_direction=None,
+            # ref_transforms=selected_items,
+            # matrix=list(IDENTITY),
+            # scale=(1,)*3,
+            # name='new_item#',
+        )
+        logging.info('Created item: {}'.format(ref_shape_item))
+        # ref_shape_item = create.create_preset_curve(
+        #     shape_preset=self.model.shape_preset,
+        #     transform_type=self.model.transform_type,
+        #     shape_direction=self.model.shape_direction,
+        #     scale=(1,)*3,
+        #     name='new_preset_curve#')
+
+
+        try:
+            update_item_shape.add_shape_to_items(
+                selected_items, ref_shape_item,
+                replace_shape=self.model.replace_shape)
+            selection.select_items(selected_items, replace=True)
+        except Exception as e:
+            traceback.print_exc()
+            logging.error(e)
 
     def select_cvs(self):
-        """."""
+        """Select CVs."""
         selected_items = selection.get_selected_items()
         atomic_components = shapes.get_atomic_components(selected_items)
         selection.select_items(atomic_components)

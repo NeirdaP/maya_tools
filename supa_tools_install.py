@@ -356,11 +356,11 @@ class ToolsTab(QtWidgets.QTabWidget):
 
     def resizeEvent(self, event):
         super(ToolsTab, self).resizeEvent(event)
-        if self.width() > 250:
-            self.setTabPosition(self.TabPosition.North)
-        else:
-            self.setTabPosition(self.TabPosition.West)
-
+        # if self.width() > 250:
+        #     self.setTabPosition(self.TabPosition.North)
+        # else:
+        #     self.setTabPosition(self.TabPosition.West)
+        self.setTabPosition(self.TabPosition.West)
 
 class MessageBox(QtWidgets.QDialog):
 

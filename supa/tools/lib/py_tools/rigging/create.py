@@ -1,13 +1,9 @@
+"""Create Module."""
 import logging
 import traceback
 import maya.cmds
 from ..maya import shapes as maya_shapes, lib as maya_lib
 from . import shapes_lib_manager, curve_tools, lib as rig_lib
-# reload(maya_shapes)
-# reload(maya_lib)
-# reload(shapes_lib_manager)
-# reload(curve_tools)
-# reload(rig_lib)
 
 
 IDENTITY = list(maya_lib.IDENTITY)
@@ -223,7 +219,6 @@ def create_item(
 
     return transform
 
-
 def create_items(
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type=None,
@@ -233,7 +228,7 @@ def create_items(
         matrices=[list(IDENTITY), ],
         scale=(1,)*3,
         name='new_item#'):
-
+    """Create Items."""
     # Log inputs ##############################################################
     logging.debug('-' * 80)
     logging.debug('transform_type: {}'.format(transform_type))
