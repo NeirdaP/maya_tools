@@ -1,18 +1,10 @@
+"""Rig Tools Module."""
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import attributes, name, shapes
 from supa.tools.lib.py_tools.maya import display, create_items, lib as maya_lib
 from . import lib, shapes_lib_manager, curve_tools, create
 
-# reload(attributes)
-# reload(name)
-# reload(shapes)
-# reload(display)
-# reload(create_items)
-# reload(maya_lib)
-# reload(shapes_lib_manager)
-# reload(curve_tools)
-# reload(create)
 
 SPACE = ' ' * 4
 
@@ -211,8 +203,8 @@ def rig_items(
             if not scale:
                 scale = tuple(maya_lib.DEFAULT_SCALE)
 
-            if scale == maya_lib.DEFAULT_SCALE:
-                new_scale = []
+            new_scale = []
+            if scale != maya_lib.DEFAULT_SCALE:
                 for s in scale:
                     logging.info('{}value = s ({}) * new_radius ({})'.format(
                         SPACE * 3, s, new_radius))
@@ -220,6 +212,8 @@ def rig_items(
                     logging.info('{}value: {}'.format(SPACE * 4, value))
                     new_scale.append(value)
                 # scale = [s * new_radius for s in scale]
+            else:
+                new_scale == tuple(maya_lib.DEFAULT_SCALE)
             logging.info('new_scale: {}'.format(new_scale))
             # -----------------------------------------------------------------
 
@@ -253,7 +247,8 @@ def rig_items(
             # -----------------------------------------------------------------
 
             # Parent Controller to Last controller ----------------------------
-            if item_parent:
+            reparent = True
+            if reparent and item_parent:
                 last_item_short = name.get_short_name_from_item(items[i-1])
                 logging.debug(
                     "{}item_parent '{}' is declared.".format(
@@ -345,6 +340,9 @@ def rig_items(
             if 'orient' in rig_mode:
                 maya.cmds.orientConstraint(controller, item_short)
             if 'parent' in rig_mode:
+                logging.info(
+                    'Creating parentConstraint {} -> {}'.format(
+                        controller, item_short))
                 maya.cmds.parentConstraint(controller, item_short)
     finally:
         maya.cmds.undoInfo(closeChunk=True)

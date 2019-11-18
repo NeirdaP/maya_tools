@@ -6,7 +6,7 @@ from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.qt import combo_boxes
-from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui
+from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rig_fk_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
@@ -53,6 +53,7 @@ class View(dockable_ui.DockableUi):
             create_from_loops_ui.GenerateFromLoopsModel(),
             rig_wheel_ui.RigWheelModel(),
             constraint_switch_ui.ConstraintSwitchModel(),
+            rig_fk_ui.RigFkChainModel(),
             skin_tools.SkinToolsModel(),
             update_shape_ui.UpdateShapeUiModel(),
             rig_selected_ui.RigSelectedUiModel(),
@@ -159,6 +160,7 @@ class View(dockable_ui.DockableUi):
             (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'ffd'),
             (rig_eye_ui.RigEyeUi, 'eye'),
             (rig_wheel_ui.RigWheelUi, 'wheel'),
+            (rig_fk_ui.RigFkChainUi, 'fk_chain'),
             (constraint_switch_ui.ConstraintSwitchUi, 'constraint_switch'),
             (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),
             (skin_tools.SkinTools, 'copy'),
