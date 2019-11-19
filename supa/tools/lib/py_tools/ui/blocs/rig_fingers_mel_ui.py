@@ -25,17 +25,20 @@ handler.setFormatter(formatter)
 logger.addHandler(handler)
 
 class RigFingersMelUiModel(object):
+    """Rig Fingers Mel Ui Model."""
+
     def __init__(self):
+        """Constructor."""
         super(RigFingersMelUiModel, self).__init__()
         self.wrist_joint = ''
         self.elbow_joint = ''
 
 
 class RigFingersMelUi(QtWidgets.QGroupBox):
-    '''
-        Automonk Mel
-    '''
+    """Automonk Mel."""
+
     def __init__(self, model, parent=None):
+        """Constructor."""
         super(RigFingersMelUi, self).__init__(title='Fingers', parent=parent)
 
         self.model = model

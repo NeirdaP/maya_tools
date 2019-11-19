@@ -225,7 +225,7 @@ def rig_items(
                 controller_name = controller_name.replace('_jnt', '')
 
             if base_name:
-                controller_name = '_'.join((base_name, str(i)))
+                controller_name = '_'.join((base_name, str(i + 1)))
             logging.debug(
                 "{}controller_name: '{}'".format(SPACE * 2, controller_name))
 
@@ -346,7 +346,7 @@ def rig_items(
                 maya.cmds.parentConstraint(controller, item_short)
     finally:
         maya.cmds.undoInfo(closeChunk=True)
-    logging.debug("controllers: '{}'".format(controllers))
+    logging.info("controllers: '{}'".format(controllers))
     return controllers
 
 

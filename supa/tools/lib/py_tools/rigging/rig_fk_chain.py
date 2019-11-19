@@ -1,14 +1,26 @@
 """Rig Fk Chain Module."""
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import display
+from supa.tools.lib.py_tools.maya import display, name
 from . import rig_tools
 reload(rig_tools)
 
 SPACE = ' ' * 4
 
 def get_short_name(item):
+    """Return item's short name."""
     return item.split('|')[-1]
+
+
+def get_long_name(item):
+    """Return given item's long name."""
+    listed_items = maya.cmds.ls(item, long=True)
+    if not listed_items:
+        raise RuntimeError('No object matches name {}'.format(item))
+    if len(listed_items) > 1:
+        raise RuntimeError('More than one object matches name  {}'.format(item))
+    return listed_items[0]
+
 
 def get_weights(curr_item, prev_master, next_master, indent=0):
     """
@@ -79,7 +91,7 @@ def weight_rotations(curr_item, prev_master, next_master, indent=0):
 
 
 
-def rig_fk_chain(root, masters, _type='joint'):
+def rig_fk_chain(root, masters, _type='joint', color='green'):
     """Rig Fk Chain."""
     # Checks
     if not root:
@@ -94,41 +106,52 @@ def rig_fk_chain(root, masters, _type='joint'):
 
     logging.info('root: {}'.format(root))
     logging.info('masters ({}):'.format(len(masters)))
+    masters_short = []
+    masters_long = []
     for master in masters:
         logging.info('{}- {}'.format(SPACE, master))
+        masters_short.append(get_short_name(master))
+        masters_long.append(get_long_name(master))
 
     maya.cmds.undoInfo(openChunk=True)
     try:
         # Work
         selected_items = maya.cmds.ls(sl=True)
         maya.cmds.select(clear=True)
-        items = maya.cmds.listRelatives(root, ad=True, type=_type)
+        items = maya.cmds.listRelatives(root, ad=True, type=_type, fullPath=True)
         items.reverse()
 
         for master in masters:
             master_radius = '.'.join([master, 'radius'])
             radius_value = maya.cmds.getAttr(master_radius)
-            maya.cmds.setAttr(master_radius, radius_value * 1.2)
+            maya.cmds.setAttr(master_radius, radius_value * 1.6)
 
         # Init masters
-        prev_master = masters[0]
+        prev_master = masters_long[0]
         next_master = None
         if len(masters) > 1:
-            next_master = masters[1]
+            next_master = masters_long[1]
         for i, item in enumerate(items):
             logging.info('{}- {}'.format(SPACE, item))
-            if item in masters:
+            if item in masters_long:
                 logging.info('{}item is a declared master'.format(SPACE * 2))
-                master_index = masters.index(item)
-                prev_master = masters[master_index]
+                prev_master = item
                 logging.info(
                     '{}prev_master: {}'.format(SPACE * 3, prev_master))
 
+                prev_master_index = masters.index(item)
+                logging.info(
+                    '{}prev_master_index: {}'.format(
+                        SPACE * 3, prev_master_index))
+
+                logging.info(
+                    "{}Getting next_master index...".format(SPACE * 2))
                 logging.info(
                     "{}Calculating next_master's index...".format(SPACE * 2))
-                next_master_index = master_index + 1
+                next_master_index = prev_master_index + 1
                 logging.info('{}next_master_index: {}/{}'.format(
                     SPACE * 3, next_master_index, len(masters)))
+
                 if next_master_index < len(masters):
                     next_master = masters[next_master_index]
                 else:
@@ -143,19 +166,20 @@ def rig_fk_chain(root, masters, _type='joint'):
                     '{}next_master: {}'.format(SPACE * 4, next_master))
                 weight_rotations(item, prev_master, next_master, indent=5)
 
-        controllers = []
-        for master in masters:
-            controller = rig_tools.rig_items(
-                [master,],
-                shape_preset='Sphere',
-                add_nulls=True,
-                base_name=master,
-                scale=(1.1,) * 3,
-                rig_mode='connection',
-                force_parent=None)[0]
-            display.set_color(controller, 'green')
-            controllers.append(controller)
+        controllers = rig_tools.rig_items(
+            masters,
+            shape_preset='Sphere',
+            add_nulls=True,
+            base_name=name.get_base_name(root),
+            scale=(1.1,) * 3,
+            rig_mode='connection',
+            force_parent=None)
+        logging.info('Settings color {} on controllers...'.format(color))
+        for controller in controllers:
+            logging.info('{}- {}'.format(SPACE, controller))
+            display.set_color(controller, color)
 
         maya.cmds.select(selected_items, replace=True)
+        logging.info('rig_fk_chain has been completed succesfully.')
     finally:
         maya.cmds.undoInfo(closeChunk=True)

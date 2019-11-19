@@ -37,13 +37,16 @@ class RigFkChainUi(QtWidgets.QWidget):
         # Item inputs
         v_layout = QtWidgets.QVBoxLayout()
         callbacks = (
-            (self._update_root_item, 'root'),
-            (self._update_leader_objects, 'fk_chain'))
+            (self._update_root_item, 'root', False),
+            (self._update_leader_objects, 'fk_chain', True))
         row = 0
         holder_widgets = []
-        for callback, icon in callbacks:
+        for callback, icon, multi in callbacks:
             holder = holders.SmartHolder(
-                icon=icon, item_type='transform', callback=callback)
+                icon=icon,
+                item_type='transform',
+                callback=callback,
+                multi=multi)
             v_layout.addWidget(holder)
             holder_widgets.append(holder)
 
