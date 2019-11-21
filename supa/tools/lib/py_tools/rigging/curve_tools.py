@@ -1,16 +1,11 @@
 """Curve Tools."""
 import os
 import copy
-# import pprint
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import shapes as maya_shapes
 from supa.tools.lib.py_tools import supa_json
 from . import shapes_lib_manager, script_curve, update_item_shape
-# reload(maya_shapes)
-# reload(shapes_lib_manager)
-# reload(script_curve)
-# reload(update_item_shape)
 
 
 SPACE = ' ' * 4
@@ -158,6 +153,12 @@ def curve_from_vertices(
         maya.cmds.setAttr('{}.overrideColor'.format(shape), color_index)
 
         maya.cmds.parent(shape, transform_ref, r=True, s=True)
+
+
+def create_curve_from_transforms(transforms, name='curve_from_transforms#'):
+    """Create and return a curve generated from given transforms."""
+    curve_script = script_curve.get_curve_script_from_items(transforms)
+    return build_curve(curve_script, name=name)
 
 
 def set_lib_curve_direction(transform, direction):

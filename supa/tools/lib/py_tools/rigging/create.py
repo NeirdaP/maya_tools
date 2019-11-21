@@ -67,6 +67,8 @@ def create_curve_shape(
     tmp_transform = maya.cmds.curve(
         name=transform_name, **shape_dict)
     curve_tools.set_lib_curve_direction(tmp_transform, shape_direction)
+
+    logging.info('scale: {}'.format(scale))
     maya_shapes.scale_shapes(tmp_transform, scale)
     shapes = maya.cmds.listRelatives(tmp_transform, c=True, shapes=True)
     logging.debug(

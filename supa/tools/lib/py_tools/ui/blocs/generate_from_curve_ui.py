@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import rig_ik_chain
+from supa.tools.lib.py_tools.rigging import curve_tools, rig_ik_chain
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
 
 
@@ -10,7 +10,10 @@ LOGGER.setLevel(logging.INFO)
 
 
 class RigIkChainUiModel():
+    """Rig Ik Chain Ui Model."""
+
     def __init__(self):
+        """Constructor."""
         self.joints_amount = 100
         self.up_object = ''
         self.joints_radius = 1.0
@@ -61,7 +64,12 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
             callback=self.update_up_object)
 
         # Button
-        create_chain_button = sw.SmartButton(self._create_ik_chain_from_curve)
+        create_chain_button = sw.SmartButton(
+            self._create_ik_chain_from_curve,
+            icon=sw.SmartIcon('chain_from_curve'))
+        create_curve_from_chain_button = sw.SmartButton(
+            self._create_curve_from_chain,
+            icon=sw.SmartIcon('curve_from_chain'))
 
         grid_layout.addWidget(joints_amount_label, 0, 0)
         grid_layout.addWidget(joints_amount_line, 1, 0)
@@ -73,6 +81,7 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
         layout.addLayout(grid_layout)
         layout.addWidget(self.up_object_holder)
         layout.addWidget(create_chain_button)
+        layout.addWidget(create_curve_from_chain_button)
 
         self.setLayout(layout)
 
@@ -132,3 +141,15 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
             curve=curves[0],
             up_object=self.model.up_object,
             radius=self.model.joints_radius)
+
+    def _create_curve_from_chain(self):
+        """Create Linear Curve From selected Joint Chain."""
+        selected_transforms = selection.get_selected_transforms()
+        logging.debug('selected_transforms: {}'.format(selected_transforms))
+        if not selected_transforms:
+            LOGGER.error("Please selected a Nurbs curve.")
+            return False
+
+        logging.debug(
+            'creating a {} points curve'.format(len(selected_transforms)))
+        curve_tools.create_curve_from_transforms(selected_transforms)

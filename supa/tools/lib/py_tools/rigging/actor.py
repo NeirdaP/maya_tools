@@ -6,18 +6,11 @@ from ..maya import attributes, display
 from ..pipe import tools
 from . import lib, create, rig_tools
 
-# reload(attributes)
-# reload(display)
-# reload(tools)
-# reload(lib)
-# reload(create)
-# reload(rig_tools)
-
 
 SPACE = ' ' * 4
 
 
-def actorize(items, detect_size=True):
+def actorize(items, detect_size=True, add_username=False):
     """Create a position and traj anim controllers from selected items."""
     maya.cmds.undoInfo(openChunk=True)
     position = None
@@ -86,7 +79,7 @@ def actorize(items, detect_size=True):
         logger.debug('{}asset: {}'.format(SPACE * 2, asset))
 
         logger.debug('{}Adding vray_attrs...'.format(SPACE))
-        tools.update_vray_attr(msh_grp, asset)
+        tools.update_vray_attr(msh_grp, asset, add_username=add_username)
 
         maya.cmds.sets(msh_grp, name='{}_BKSN'.format(asset))
 

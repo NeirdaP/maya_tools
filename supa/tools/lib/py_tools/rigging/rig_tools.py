@@ -205,6 +205,7 @@ def rig_items(
 
             new_scale = []
             if scale != maya_lib.DEFAULT_SCALE:
+                logging.info('{}scale is not default.'.format(SPACE * 4))
                 for s in scale:
                     logging.info('{}value = s ({}) * new_radius ({})'.format(
                         SPACE * 3, s, new_radius))
@@ -213,7 +214,7 @@ def rig_items(
                     new_scale.append(value)
                 # scale = [s * new_radius for s in scale]
             else:
-                new_scale == tuple(maya_lib.DEFAULT_SCALE)
+                new_scale = tuple(maya_lib.DEFAULT_SCALE)
             logging.info('new_scale: {}'.format(new_scale))
             # -----------------------------------------------------------------
 

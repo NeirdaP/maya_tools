@@ -1,3 +1,4 @@
+"""Names Module."""
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import scene
@@ -14,6 +15,11 @@ def get_base_name(item):
 
 
 def resolve_name(name):
+    """
+    Return a resolved name.
+
+    that does not clash with any other name from the current scene.
+    """
     logger = logging.getLogger('resolve_name')
     logger.setLevel(logging.DEBUG)
 
@@ -39,6 +45,7 @@ def resolve_name(name):
 
 # item name -------------------------------------------------------------------
 def get_namespaces_from_items(items):
+    """Return Given Items' namespaces."""
     logger = logging.getLogger('get_namespaces_from_items')
     logger.setLevel(logging.DEBUG)
 
@@ -58,7 +65,7 @@ def get_namespaces_from_items(items):
 
 
 def get_short_name_from_item(item=None):
-    """Returns the short name of the object (may contain namespaces though)."""
+    """Return the short name of the object (may contain namespaces though)."""
     if not item:
         logging.error('No item given to get short name from.')
         return ''

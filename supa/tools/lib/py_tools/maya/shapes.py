@@ -1,13 +1,12 @@
+"""Shapes Module."""
+import re
 import logging
 import maya.cmds
+import maya.mel
 from . import lib, name
-# reload(lib)
-# reload(name)
 
 
 SPACE = ' ' * 4
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
 
 def get_shapes(item):
@@ -21,22 +20,22 @@ def get_ghost_shapes(item):
     shapes = maya.cmds.listRelatives(item, c=True, s=True, fullPath=True)
     if maya.cmds.objectType(item) in lib.DEFORMABLE_TYPES:
         shapes = [item]
-    LOGGER.info('shapes: {}'.format(shapes))
+    logging.info('shapes: {}'.format(shapes))
 
     ghost_shapes = []
     for shape in shapes:
-        LOGGER.info(
+        logging.info(
             '{}- {}'.format(SPACE, shape))
         connections = maya.cmds.listConnections(shape)
         if connections:
-            LOGGER.info(
+            logging.info(
                 '{}connections ({}): {}'
                 .format(SPACE * 2, len(connections), connections))
             real_connections = []
             for connection in connections:
                 if maya.cmds.objectType(connection) != 'hyperLayout':
                     real_connections.append(connection)
-            LOGGER.info(
+            logging.info(
                 '{}real_connections ({}): {}'
                 .format(SPACE * 2, len(real_connections), real_connections))
             if not real_connections:
@@ -44,11 +43,11 @@ def get_ghost_shapes(item):
         else:
             ghost_shapes.append(shape)
     if ghost_shapes:
-        LOGGER.info('ghost_shapes:')
+        logging.info('ghost_shapes:')
         for ghost_shape in ghost_shapes:
-            LOGGER.info('{}- {}'.format(SPACE, ghost_shape))
+            logging.info('{}- {}'.format(SPACE, ghost_shape))
     else:
-        LOGGER.info('No ghost_shape found.')
+        logging.info('No ghost_shape found.')
     return ghost_shapes
 
 
@@ -64,7 +63,7 @@ def get_deformable_items():
         if transform not in deformable_items:
             deformable_items.append(transform)
     if not deformable_items:
-        LOGGER.info('No deformable item in the scene.')
+        logging.info('No deformable item in the scene.')
     return deformable_items
 
 
@@ -72,25 +71,23 @@ def get_items_ghost_shapes(items=[]):
     """Get Items Ghost Shapes."""
     items_ghost_shapes = []
     if not items:
-        LOGGER.info(
+        logging.info(
             'No item provided, using the entire scene ({} items)...'
             .format(items))
         items = get_deformable_items()
     if items:
         for item in items:
-            LOGGER.info('item: {}'.format(item))
+            logging.info('item: {}'.format(item))
             ghost_shapes = get_ghost_shapes(item)
             if ghost_shapes:
                 items_ghost_shapes.extend(ghost_shapes)
     return items_ghost_shapes
 
 
-import re
-import maya.mel
 def get_ring_centers(c=True, j=True):
     """Get Ring Centers."""
     points = 'curve -d 1 '
-    sel = maya.cmds.ls(os=True, fl = True)
+    sel = maya.cmds.ls(os=True, fl=True)
     ob = maya.cmds.ls(o=True, sl=True)
     num = []
     out = []
@@ -140,14 +137,14 @@ def get_ring_centers(c=True, j=True):
 
 def add_locator_shape(item):
     """Add a locator shape to the given item (should be a transform)."""
-    LOGGER.debug("Adding locator shape to item {}...".format(item))
+    logging.debug("Adding locator shape to item {}...".format(item))
     previous_shapes = maya.cmds.listRelatives(item, hsapes=True)
     locator = maya.cmds.spaceLocator()
 
     locator_shape = maya.cmds.listRelatives(locator, shapes=True)
     new_name = '{}_loc_shape'.format(item)
     locator_shape = maya.cmds.rename(locator_shape, new_name)
-    LOGGER.debug('locator_shape: {}'.format(locator_shape))
+    logging.debug('locator_shape: {}'.format(locator_shape))
     maya.cmds.parent(locator_shape, item, r=True, s=True)
 
     # Delete locator transform
@@ -171,7 +168,6 @@ def add_locator_shape_to_items(items=None):
 
 def get_geometry_nearest_uv(input_geometry, item_ref_position):
     """Get geometry nearest UV."""
-    LOGGER = logging.getLogger('{}.get_geometry_nearest_uv'.format(__name__))
     # Get input_surface's shape (taking only shape 0, ignoring every other
     # potential shape)
     if maya.cmds.objectType(input_geometry) == 'transform':
@@ -179,7 +175,7 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     else:
         input_shape = input_geometry
     shape_type = maya.cmds.objectType(input_shape)
-    LOGGER.info('shape_type: {}'.format(shape_type))
+    logging.info('shape_type: {}'.format(shape_type))
 
     # Create a closestPointOn'Geometry' node
     node_name = {
@@ -196,7 +192,7 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     # Connect input_position into closestPointOnSurface node inPosition attr
     input_world_position = maya.cmds.xform(
         item_ref_position, query=True, ws=True, t=True)
-    LOGGER.info('input_world_position: {}'.format(input_world_position))
+    logging.info('input_world_position: {}'.format(input_world_position))
     maya.cmds.setAttr(
         '{}.inPosition'.format(closest_point_node), input_world_position[0],
         input_world_position[1], input_world_position[2])
@@ -214,7 +210,7 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     maya.cmds.delete(closest_point_node)
 
     # Return the output UV values
-    LOGGER.info('UV output: {}'.format(output))
+    logging.info('UV output: {}'.format(output))
     return output
 
 
@@ -224,13 +220,13 @@ def set_smooth_level(shape, smooth_level):
     for sub_shape in sub_shapes:
         if maya.cmds.objExists(sub_shape):
             if smooth_level > 3:
-                LOGGER.debug(
+                logging.debug(
                     "{}Warning: Smooth level is too high, clamping to 3"
                     .format(SPACE * 4))
                 smooth_level = 3
 
-            LOGGER.debug("{}sub_shape: '{}'".format(SPACE * 3, sub_shape))
-            LOGGER.debug("{}smooth_level: {}".format(SPACE * 3, smooth_level))
+            logging.debug("{}sub_shape: '{}'".format(SPACE * 3, sub_shape))
+            logging.debug("{}smooth_level: {}".format(SPACE * 3, smooth_level))
 
             maya.cmds.setAttr('{}.smoothLevel'.format(sub_shape, smooth_level))
             # cmds.setAttr(sub_shape+'.useSmoothPreviewForRender', 0)
@@ -242,32 +238,29 @@ def optimize_smooth(items):
         for item in items:
             shapes = []
             if maya.cmds.objectType(item) == "transform":
-                LOGGER.debug(
+                logging.debug(
                     "{}Getting '{}' 's shapes...".format(SPACE * 4, item))
                 shapes = maya.cmds.listRelatives(item, c=True, s=True)
             else:
                 shapes = items
 
-            LOGGER.debug("shapes: ".format(SPACE * 3))
+            logging.debug("shapes: ".format(SPACE * 3))
             for shape in shapes:
-                LOGGER.debug('{}- {}'.format(SPACE * 4, shape))
+                logging.debug('{}- {}'.format(SPACE * 4, shape))
 
             if shapes:
                 for shape in shapes:
                     if maya.cmds.objectType(shape) == "mesh":
-                        LOGGER.debug(
+                        logging.debug(
                             "{}optimizing shape '{}'..."
                             .format(SPACE * 6, shape))
                         set_smooth_level(shape, 1)
     else:
-        LOGGER.debug('{}No item given.'.format(SPACE * 6))
+        logging.debug('{}No item given.'.format(SPACE * 6))
 
 
 def get_shape_atomic_components(shape):
     """Get Shape Atomic Componnet."""
-    logger = logging.getLogger('get_shape_atomic_components')
-    logger.setLevel(logging.INFO)
-
     shapes_dict = {
         'mesh': 'vtx[*]',
         'lattice': 'pt[*][*][*]',
@@ -278,22 +271,22 @@ def get_shape_atomic_components(shape):
         return []
 
     shape_type = maya.cmds.objectType(shape)
-    logger.debug('shape_type: {}'.format(shape_type))
+    logging.debug('shape_type: {}'.format(shape_type))
     if shape_type not in shapes_dict:
-        logger.warning("Unrecognized shape_type: '{}'".format(shape_type))
+        logging.warning("Unrecognized shape_type: '{}'".format(shape_type))
         return []
     component_name = shapes_dict.get(shape_type)
-    logger.debug('component_name: {}'.format(component_name))
+    logging.debug('component_name: {}'.format(component_name))
     if not component_name:
-        logger.info(
+        logging.info(
             '{}Warning: No component_name could be found'.format(SPACE))
         return []
 
     pattern = '{}.{}'.format(shape, component_name)
-    logger.debug('pattern: {}'.format(pattern))
+    logging.debug('pattern: {}'.format(pattern))
 
     atomic_components = maya.cmds.ls(pattern, fl=True)
-    logger.debug('atomic_components: {}'.format(atomic_components))
+    logging.debug('atomic_components: {}'.format(atomic_components))
     return atomic_components
 
 
@@ -308,14 +301,11 @@ def get_atomic_components(items):
     from selected items (which can be components or objects)
     """
     # Convert Items into vertices
-    logger = logging.getLogger('get_atomic_components')
-    logger.setLevel(logging.INFO)
-
     stored_selection = maya.cmds.ls(sl=True)
 
     atomic_components = []
     for item in items:
-        logger.debug('item: {}'.format(item))
+        logging.debug('item: {}'.format(item))
         if '.' in item:
             maya.cmds.select(item, replace=True)
             if '.e' in item or '.f' in item:
@@ -324,7 +314,7 @@ def get_atomic_components(items):
             maya.cmds.select(clear=True)
         else:
             object_type = maya.cmds.objectType(item)
-            logger.debug('object_type: {}'.format(object_type))
+            logging.debug('object_type: {}'.format(object_type))
             if object_type in ('transform', 'joint'):
                 shapes = maya.cmds.listRelatives(
                     item, shapes=True, fullPath=True)
@@ -337,9 +327,9 @@ def get_atomic_components(items):
             else:
                 atomic_components.extend(get_shape_atomic_components(item))
 
-    logger.debug('atomic_components ({}):'.format(len(atomic_components)))
+    logging.debug('atomic_components ({}):'.format(len(atomic_components)))
     for component in atomic_components:
-        logger.debug('{}- {}'.format(SPACE, component))
+        logging.debug('{}- {}'.format(SPACE, component))
 
     # Remove duplicates
     atomic_components_set = set(atomic_components)

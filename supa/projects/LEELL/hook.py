@@ -22,6 +22,8 @@ references.import_references()
 logger.info('Removing all Namespaces...')
 name.remove_all_namespaces()
 
+actor.actorize(['ALL',], add_username=True)
+
 # Update BKSN -----------------------------------------------------------------
 logger.info('Updating BKSN...')
 bksn = tools.add_to_BKSN()

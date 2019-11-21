@@ -57,7 +57,8 @@ def get_weights(curr_item, prev_master, next_master, indent=0):
     return prev_weight, next_weight
 
 
-def weight_rotations(curr_item, prev_master, next_master, indent=0):
+def weight_attr(
+        curr_item, prev_master, next_master, attr='rotate', indent=0):
     """
     Apply weighted rotations to given curr_item.
 
@@ -79,19 +80,29 @@ def weight_rotations(curr_item, prev_master, next_master, indent=0):
         maya.cmds.setAttr('.'.join([blend, 'blender']), prev_weight)
         if next_master:
             maya.cmds.connectAttr(
-                '.'.join([next_master, 'rotate']), '.'.join([blend, 'color2']))
+                '.'.join([next_master, attr]), '.'.join([blend, 'color2']))
         else:
-            maya.cmds.setAttr('.'.join([next_master, 'rotate']), 0, 0, 0)
+            maya.cmds.setAttr('.'.join([next_master, attr]), 0, 0, 0)
     else:
         maya.cmds.setAttr('.'.join([blend, 'blender']), 1.0)
     maya.cmds.connectAttr(
-        '.'.join([prev_master, 'rotate']), '.'.join([blend, 'color1']))
-    maya.cmds.connectAttr(
-        '.'.join([blend, 'output']), '.'.join([curr_item, 'rotate']))
+        '.'.join([prev_master, attr]), '.'.join([blend, 'color1']))
+    if attr == 'translate':
+        joint_attr = '.'.join([curr_item, attr])
+        curr_translate = maya.cmds.getAttr(joint_attr)[0]
+        add_pma = maya.cmds.createNode(
+            'plusMinusAverage', name='_'.join([curr_item, 'tr', 'add', 'pma']))
+        maya.cmds.connectAttr(
+            '.'.join([blend, 'output']), '.'.join([add_pma, 'input3D[0]']))
+        maya.cmds.setAttr('.'.join([add_pma, 'input3D[1]']), *curr_translate)
+        maya.cmds.connectAttr('.'.join([add_pma, 'output3D']), joint_attr)
+    else:
+        maya.cmds.connectAttr(
+            '.'.join([blend, 'output']), '.'.join([curr_item, attr]))
 
 
 
-def rig_fk_chain(root, masters, _type='joint', color='green'):
+def rig_fk_chain(root, masters, _type='joint', color='green', attrs=(1, 1, 1)):
     """Rig Fk Chain."""
     # Checks
     if not root:
@@ -112,6 +123,12 @@ def rig_fk_chain(root, masters, _type='joint', color='green'):
         logging.info('{}- {}'.format(SPACE, master))
         masters_short.append(get_short_name(master))
         masters_long.append(get_long_name(master))
+
+    attr_names = []
+    for attr, attr_name in zip(attrs, ('translate', 'rotate', 'scale')):
+        if attr:
+            attr_names.append(attr_name)
+    logging.info('attr_names: {}'.format(attr_names))
 
     maya.cmds.undoInfo(openChunk=True)
     try:
@@ -164,7 +181,9 @@ def rig_fk_chain(root, masters, _type='joint', color='green'):
                     '{}prev_master: {}'.format(SPACE * 4, prev_master))
                 logging.info(
                     '{}next_master: {}'.format(SPACE * 4, next_master))
-                weight_rotations(item, prev_master, next_master, indent=5)
+                for attr in attr_names:
+                    weight_attr(
+                        item, prev_master, next_master, attr=attr, indent=5)
 
         controllers = rig_tools.rig_items(
             masters,
