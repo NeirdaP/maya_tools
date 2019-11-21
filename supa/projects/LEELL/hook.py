@@ -22,7 +22,11 @@ references.import_references()
 logger.info('Removing all Namespaces...')
 name.remove_all_namespaces()
 
-actor.actorize(['ALL',], add_username=True)
+if not maya.cmds.objExists('c_position_anim'):
+    group_names = ('ALL',)
+    for group_name in group_names:
+        if maya.cmds.objExists(group_name):
+            actor.actorize(group_name, add_username=True)
 
 # Update BKSN -----------------------------------------------------------------
 logger.info('Updating BKSN...')
