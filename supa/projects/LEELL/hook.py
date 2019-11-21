@@ -22,11 +22,15 @@ references.import_references()
 logger.info('Removing all Namespaces...')
 name.remove_all_namespaces()
 
+add_username = True
 if not maya.cmds.objExists('c_position_anim'):
     group_names = ('ALL',)
     for group_name in group_names:
         if maya.cmds.objExists(group_name):
-            actor.actorize(group_name, add_username=True)
+            actor.actorize(group_name, add_username=add_username)
+else:
+    asset = tools.get_scene_info('asset')
+    tools.update_vray_attr('msh_grp', asset, add_username=add_username)
 
 # Update BKSN -----------------------------------------------------------------
 logger.info('Updating BKSN...')
