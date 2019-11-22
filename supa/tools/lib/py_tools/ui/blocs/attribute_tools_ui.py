@@ -1,3 +1,4 @@
+"""Attribute Tools Ui Module."""
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
@@ -6,14 +7,6 @@ from supa.tools.lib.py_tools.rigging import deformers, attribute_tools
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.ui import reset_attributes_ui
 
-# reload(sw)
-# reload(holders)
-# reload(attributes)
-# reload(selection)
-# reload(deformers)
-# reload(attribute_tools)
-# reload(dialogs)
-# reload(reset_attributes_ui)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -71,9 +64,14 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         v_layout1.addLayout(h_layout1)
 
+        self.explicit_name_box = QtWidgets.QCheckBox('Use Explicit Long Name')
+        self.explicit_name_box.setChecked(True)
+
+        v_layout1.addWidget(self.explicit_name_box)
+
         callbacks = (
-            (self.report_deformer_attributes, 'deformer'),
-            (self.report_blendshape_attributes, 'blendshape'),
+            (self._report_deformer_attributes, 'deformer'),
+            (self._report_blendshape_attributes, 'blendshape'),
         )
         for callback, icon_name in callbacks:
             button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
@@ -81,15 +79,6 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         # V Layout 1 ----------------------------------------------------------
         v_layout2 = QtWidgets.QVBoxLayout()
-
-        # v_layout2.addWidget(QtWidgets.QGroupBox('2'))
-
-        # h_layout2 = QtWidgets.QHBoxLayout()
-
-        # h_layout1.addWidget(self.deformer_holder)
-        # h_layout1.addWidget(self.dest_item_holder)
-
-        # # layout.addLayout(h_layout1)
 
         attr_layout = QtWidgets.QGridLayout()
 
@@ -142,13 +131,14 @@ class AttributeToolsUi(QtWidgets.QWidget):
             self.model.source_attr,
             self.model.dest_item)
 
-    def report_deformer_attributes(self):
+    def _report_deformer_attributes(self):
         """Report Deformer Attributes."""
-        deformers.report_attributes(
+        deformers.report_deformer_attributes(
             deformer=self.model.deformer,
-            dest_item=self.model.dest_item)
+            dest_item=self.model.dest_item,
+            explicit_long_name=self.explicit_name_box.isChecked())
 
-    def report_blendshape_attributes(self):
+    def _report_blendshape_attributes(self):
         """Report Blendshape Attributes."""
         LOGGER.error('Not implemented yet.')
 

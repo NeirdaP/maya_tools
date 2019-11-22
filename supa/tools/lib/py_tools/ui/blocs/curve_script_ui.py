@@ -1,47 +1,39 @@
+"""Curve Script Ui Module."""
 import os
 import pprint
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.qt import dialogs
+from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.py_tools.maya import shapes, selection
 from supa.tools.lib.py_tools.rigging import script_curve, shapes_lib_manager
-
-# reload(dialogs)
-# reload(shapes)
-# reload(selection)
-# reload(script_curve)
-# reload(shapes_lib_manager)
+from supa.tools.lib.py_tools.rigging import curve_tools
 
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
-current_file_path = os.path.abspath(__file__)
-LOGGER.debug('current_file_path: {}'.format(current_file_path))
 
-current_file_path_parts = current_file_path.split(os.path.sep)
-LOGGER.debug('current_file_path_parts: {}'.format(current_file_path_parts))
+class CurveScriptModel(extendable_model.ExtendableModel):
+    """Curve Script Model Class."""
 
-current_file_dir = os.path.sep.join(current_file_path_parts[:-1])
-LOGGER.debug('current_file_dir: {}'.format(current_file_dir))
-
-script_icon_path = os.path.join(
-    current_file_dir, '_icons', 'generic',
-    'script_icon.png')
+    def __init__(self, *args, **kwargs):
+        """Constructor."""
+        super(CurveScriptModel, self).__init__(*args, **kwargs)
+        self.curve_scripts = {}
 
 
 class CurveScriptUi(QtWidgets.QGroupBox):
-    def __init__(self, title='Curve Script', model=None, parent=None):
+    """Curve Script Ui Class."""
 
+    def __init__(self, title='Curve Script', model=None, parent=None):
+        """Constructor."""
         super(CurveScriptUi, self).__init__(title, parent=parent)
 
         self.model = model
 
         self.events = {
             event: dict() for event in ['New Curve Script Stored', ]}
-
-        # self.setCheckable(True)
-        # self.clicked.connect(self._group_box_clicked)
 
         intermediate_layout = QtWidgets.QVBoxLayout()
         self.setLayout(intermediate_layout)
@@ -51,23 +43,26 @@ class CurveScriptUi(QtWidgets.QGroupBox):
 
         curve_script_layout = QtWidgets.QVBoxLayout()
         self.visibility_widget.setLayout(curve_script_layout)
-        script_selected_curve_button = QtWidgets.QPushButton(
-            'Script Selected Curve')
-        script_pixmap = QtGui.QPixmap(script_icon_path)
-        script_icon = QtGui.QIcon(script_pixmap)
-        script_selected_curve_button.setIcon(script_icon)
-        script_selected_curve_button.clicked.connect(
-            self._script_selected_curve_button_clicked)
-        curve_script_layout.addWidget(script_selected_curve_button)
+        # script_selected_curve_button = QtWidgets.QPushButton(
+        #     'Script Selected Curve')
+        # script_pixmap = QtGui.QPixmap(script_icon_path)
+        # script_icon = QtGui.QIcon(script_pixmap)
+        # script_selected_curve_button.setIcon(script_icon)
+        # script_selected_curve_button.clicked.connect(
+        #     self._script_selected_curve)
+
+        script_selected_curve_btn = sw.SmartButton(
+            callback=self._script_selected_curve, icon=sw.SmartIcon('list'))
+        curve_script_layout.addWidget(script_selected_curve_btn)
         # ----------------------------------------------------------------------
 
         # ----------------------------------------------------------------------
         curve_script_buttons_layout = QtWidgets.QHBoxLayout()
-        self.model.curve_scripts_line = QtWidgets.QLineEdit()
-        self.model.curve_scripts_line.setReadOnly(True)
-        self.model.curve_scripts_line.textChanged.connect(
+        self.curve_scripts_line = QtWidgets.QLineEdit()
+        self.curve_scripts_line.setReadOnly(True)
+        self.curve_scripts_line.textChanged.connect(
             self._curve_script_line_text_changed)
-        curve_script_layout.addWidget(self.model.curve_scripts_line)
+        curve_script_layout.addWidget(self.curve_scripts_line)
 
         # ----------------------------------------------------------------------
         curve_script_grid_layout = QtWidgets.QGridLayout()
@@ -94,7 +89,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
 
     # Private callbacks
     def _update_curve_scripts_line(self):
-        self.model.curve_scripts_line.setText(str(self.model.curve_scripts))
+        self.curve_scripts_line.setText(str(self.model.curve_scripts))
 
     def _group_box_clicked(self):
         self.visibility_widget.setVisible(self.isChecked())
@@ -104,7 +99,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         # self.setChecked(False)
         # self._group_box_clicked()
 
-    def _script_selected_curve_button_clicked(self):
+    def _script_selected_curve(self):
         selected_items = selection.get_selected_items()
         if selected_items:
             item = selected_items[-1]

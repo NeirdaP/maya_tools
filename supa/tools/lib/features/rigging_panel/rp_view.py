@@ -6,6 +6,7 @@ from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.qt import combo_boxes
+from supa.tools.lib.py_tools.ui import shape_tools_widget
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rig_fk_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
@@ -14,7 +15,7 @@ from supa.tools.lib.py_tools.ui.blocs import display_ui, xforms_ui
 from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
 from supa.tools.lib.py_tools.ui.blocs import skin_tools, skin_export
-from supa.tools.lib.py_tools.ui.blocs import shapes_export
+from supa.tools.lib.py_tools.ui.blocs import shapes_export, curve_script_ui
 from supa.tools.lib.features.rig_eye import view as rig_eye_ui
 from supa.tools.lib.features.smart_arcs import sa_model, sa_view, sa_controller
 
@@ -50,22 +51,23 @@ class View(dockable_ui.DockableUi):
         self.model = model
 
         extra_models = (
-            create_from_loops_ui.GenerateFromLoopsModel(),
-            rig_wheel_ui.RigWheelModel(),
-            constraint_switch_ui.ConstraintSwitchModel(),
-            rig_fk_ui.RigFkChainModel(),
-            skin_tools.SkinToolsModel(),
-            update_shape_ui.UpdateShapeUiModel(),
-            rig_selected_ui.RigSelectedUiModel(),
-            attribute_tools_ui.AttributeToolsUiModel(),
-            xforms_ui.XformsUiModel(),
-            visibility_switch_ui.VisibilitySwitchModel(),
-            generate_from_ffd_ui.GenerateItemsFromFfdUiModel(),
-            rig_eye_ui.RigEyeUiModel(),
-            sa_model.SmartArcsModel(),
+            create_from_loops_ui.GenerateFromLoopsModel,
+            rig_wheel_ui.RigWheelModel,
+            constraint_switch_ui.ConstraintSwitchModel,
+            rig_fk_ui.RigFkChainModel,
+            skin_tools.SkinToolsModel,
+            update_shape_ui.UpdateShapeUiModel,
+            rig_selected_ui.RigSelectedUiModel,
+            attribute_tools_ui.AttributeToolsUiModel,
+            xforms_ui.XformsUiModel,
+            visibility_switch_ui.VisibilitySwitchModel,
+            generate_from_ffd_ui.GenerateItemsFromFfdUiModel,
+            rig_eye_ui.RigEyeUiModel,
+            sa_model.SmartArcsModel,
+            curve_script_ui.CurveScriptModel,
         )
         for extra_model in extra_models:
-            self.model.extend_model(extra_model)
+            self.model.extend_model(extra_model())
         # ----------------------------------------------------------------------
 
         # Qt ##################################################################
@@ -167,6 +169,7 @@ class View(dockable_ui.DockableUi):
             (skin_export.SkinExport, 'export'),
             (sa_view.SmartArcsView, 'smart_arc'),
             (shapes_export.ShapesExport, 'shape_export'),
+            (shape_tools_widget.ShapeToolsWidget, 'shape_tools'),
         )
         smart_arc_view_widget = None
         for i, (feature, icon_name) in enumerate(feature_settings):

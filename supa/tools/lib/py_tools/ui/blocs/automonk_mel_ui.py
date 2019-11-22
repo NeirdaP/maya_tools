@@ -5,22 +5,6 @@ from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import rig_fingers_mel_ui
 
-# reload(dockable_ui)
-# reload(extendable_model)
-# reload(sw)
-# reload(rig_fingers_mel_ui)
-
-# from supa.tools.lib.py_tools.qt import smart_widgets as sw
-# from supa.tools.lib.ressources import ressources_manager
-# from supa.tools.lib.py_tools.qt import utils
-# from supa.tools.lib.py_tools.maya import selection
-# from supa.tools.lib.py_tools.rigging import rig_wheel
-
-# reload(ressources_manager)
-# reload(utils)
-# reload(selection)
-# reload(rig_wheel)
-
 
 class AutomonkMelUiModel(extendable_model.ExtendableModel):
     def __init__(self):

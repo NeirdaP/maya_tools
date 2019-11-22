@@ -220,7 +220,7 @@ def rig_items(
 
             # Create controller -----------------------------------------------
             # Create controller_name from item's name
-            item_short = name.get_short_name_from_item(item)
+            item_short = name.get_item_short_name(item)
             controller_name = item_short.replace('_skin', '')
             if controller_name == item_short:
                 controller_name = controller_name.replace('_jnt', '')
@@ -250,7 +250,7 @@ def rig_items(
             # Parent Controller to Last controller ----------------------------
             reparent = True
             if reparent and item_parent:
-                last_item_short = name.get_short_name_from_item(items[i-1])
+                last_item_short = name.get_item_short_name(items[i-1])
                 logging.debug(
                     "{}item_parent '{}' is declared.".format(
                         SPACE * 2, item_parent))
@@ -290,7 +290,7 @@ def rig_items(
             raise IndexError(message)
 
         for i, item in enumerate(items):
-            item_short = name.get_short_name_from_item(item)
+            item_short = name.get_item_short_name(item)
             if len(maya.cmds.ls(item_short)) > 1:
                 raise NameError(
                     "More than on item has short name: '{}'".format(

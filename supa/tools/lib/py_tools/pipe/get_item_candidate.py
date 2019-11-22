@@ -30,7 +30,7 @@ def get_best_item_candidate(
     item_candidate = None
 
     # Get short name by keeping only last name particle
-    saved_item_short = name.get_short_name_from_item(
+    saved_item_short = name.get_item_short_name(
         item=saved_item_long)
     logger.debug('saved_item_short: {}'.format(saved_item_short))
 

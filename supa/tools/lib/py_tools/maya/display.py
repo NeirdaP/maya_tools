@@ -1,54 +1,20 @@
+"""Display Moldule."""
 import logging
 import maya.cmds
+import collections
+import operator
+from . import lib
 from supa.tools.lib.py_tools.pipe import user_prefs
-# reload(user_prefs)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 SPACE = ' ' * 4
 
+MAYA_COLORS = list(lib.MAYA_COLORS)
 
-def supa_colors():
-    colors = [
-        ("grey", (0.50, 0.50, 0.50)),
-        ("black", (0.00, 0.00, 0.00)),
-        ("dark grey", (0.25, 0.25, 0.25)),
-        ("light grey", (0.50, 0.50, 0.50)),
-        ("dark red", (0.61, 0.00, 0.16)),
-        ("dark blue", (0.00, 0.02, 0.38)),
-        ("blue", (0.00, 0.00, 1.00)),
-        ("dark green", (0.00, 0.27, 0.10)),
-        ("dark purple", (0.15, 0.00, 0.26)),
-        ("fuchsia", (0.78, 0.00, 0.78)),
-        ("brown", (0.54, 0.28, 0.20)),
-        ("dark brown", (0.25, 0.14, 0.12)),
-        ("brown red", (0.60, 0.15, 0.00)),
-        ("red", (1.00, 0.00, 0.00)),
-        ("green", (0.00, 1.00, 0.00)),
-        ("fade blue", (0.00, 0.25, 0.60)),
-        ("white", (1.00, 1.00, 1.00)),
-        ("yellow", (1.00, 1.00, 0.00)),
-        ("light blue", (0.39, 0.86, 1.00)),
-        ("light green", (0.26, 1.00, 0.64)),
-        ("pink", (1.00, 0.69, 0.69)),
-        ("orange", (0.89, 0.67, 0.47)),
-        ("light yellow", (1.00, 1.00, 0.39)),
-        ("fade green", (0.00, 0.60, 0.33)),
-        ("light brown", (0.63, 0.42, 0.19)),
-        ("kaki", (0.62, 0.63, 0.19)),
-        ("grass green", (0.41, 0.63, 0.19)),
-        ("blue green", (0.19, 0.63, 0.36)),
-        ("turquoise", (0.19, 0.63, 0.63)),
-        ("light fade blue", (0.19, 0.40, 0.63)),
-        ("purple", (0.43, 0.19, 0.63)),
-        ("mauve", (0.63, 0.19, 0.42)),
-    ]
-    return colors
 
 def sorted_colors():
-    import collections
-    import operator
-
+    """Print sorted colors."""
     my_dict = {
         'a': 1,
         'b': 2,
@@ -62,40 +28,41 @@ def sorted_colors():
 
     items_list = my_dict.items()
     items_list.sort(reverse=True)
-    print items_list
+    logging.info(items_list)
 
     sorted_x = sorted(my_dict.items(), key=operator.itemgetter(1))
-    print sorted_x
-    for color in supa_colors():
-        print color
+    logging.info(sorted_x)
+    for color in MAYA_COLORS:
+        logging.info('{}- {}'.format(SPACE, color))
 
 
 def get_color_index(queried_color):
-    colors = supa_colors()
+    """Return Maya index matching with queried color name."""
     index = None
-    for color, rgb in colors:
+    for color, rgb in MAYA_COLORS:
         if queried_color == color:
-            index = colors.index((color, rgb))
+            index = MAYA_COLORS.index((color, rgb))
     return index
 
 
 def get_color_name_from_index(queried_index):
-    if not queried_index:
+    """Return color name  matching with queried Maya color index."""
+    if queried_index:
+        return MAYA_COLORS[queried_index][0]
+    else:
         return None
-    colors = supa_colors()
-    color_name, rgb = colors[queried_index]
-    return color_name
 
 
 def get_rgb_code_from_index(queried_index):
+    """Return base 1 RGB code. matching with queried maya color index."""
     if not queried_index:
+        return MAYA_COLORS[queried_index][1]
+    else:
         return None
-    colors = supa_colors()
-    color_name, rgb_code = colors[queried_index]
-    return rgb_code
 
 
 def get_viewport_visiblity(items, mode=0):
+    """Return items' viewport visibility."""
     logging.debug('items: {}'.format(items))
     for item in items:
         logging.debug('{}{}'.format(SPACE, item))
@@ -180,6 +147,7 @@ def get_viewport_visiblity(items, mode=0):
 
 
 def get_index_color(item):
+    """Return item's index color."""
     if not maya.cmds.objExists(item):
         LOGGER.warning('item does not exist')
         return None
@@ -192,10 +160,12 @@ def get_index_color(item):
 
 
 def get_color(item):
-    '''
-        Returns the first color found in the transform, and if none,
-        on the first coloured shape
-    '''
+    """
+    Return item's overrideColor.
+
+    preferrably transform's overrideColor.
+    else the first item's coloured shape.
+    """
     shapes = maya.cmds.listRelatives(item, shapes=True, fullPath=True)
     if maya.cmds.getAttr('.'.join([item, 'overrideEnabled'])):
         return maya.cmds.getAttr('.'.join([item, 'overrideColor']))
@@ -241,23 +211,3 @@ def set_color(item, color):
     for target in color_targets:
         color_index = get_color_index(color)
         set_color_index(target, color_index)
-
-
-def set_auto_color(items):
-    maya.cmds.undoInfo(openChunk=True)
-
-    for item in items:
-        side = item.split('|')[-1].split('_')[0]
-        logging.debug('side: {}'.format(side))
-        if side in 'lrc':
-            if side == 'l':
-                set_color(item, 'blue')
-            elif side == 'r':
-                set_color(item, 'red')
-            else:
-                if '_root_' in item or '_head_' in item:
-                    set_color(item, 'green')
-                else:
-                    set_color(item, 'yellow')
-
-    maya.cmds.undoInfo(closeChunk=True)

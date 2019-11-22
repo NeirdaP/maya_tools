@@ -64,6 +64,8 @@ def create_curve_shape(
 
     transform_name = '{}_tmp'.format(name)
     shape_name = '{}Shape'.format(name)
+    override_color = shape_dict.pop('overrideColor', None)
+
     tmp_transform = maya.cmds.curve(
         name=transform_name, **shape_dict)
     curve_tools.set_lib_curve_direction(tmp_transform, shape_direction)

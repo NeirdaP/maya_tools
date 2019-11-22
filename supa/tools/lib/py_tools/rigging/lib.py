@@ -1,6 +1,9 @@
 from supa.tools.lib.py_tools.maya import lib
 
 ################ Rigging Conventions ###########################################
+SIDE_INDEX = 0
+
+
 RIG_MODES = [
     'hierarchy',
     'connection',
@@ -20,6 +23,20 @@ TYPE_SUFFIXES = {
     'multiplyDivide': 'md',
     'addDoubleLinear': 'add',
 }
+
+SIDES = 'lrc'
+DEFAULT_COLOR = 'yellow'
+COLORS = {
+    'l': 'blue',
+    'r': 'red',
+    'c': DEFAULT_COLOR,
+    'special': 'green'
+}
+COLOR_SPECIALS = (
+    '_root_',
+    '_head_'
+)
+
 
 #  ____  _____ _____ _   _   _ _   _____  __     ___    _    _   _ _____ ____
 # |  _ \| ____|  ___/ \ | | | | | |_   _| \ \   / / \  | |  | | | | ____/ ___|
@@ -46,3 +63,4 @@ DEFAULT_SIZE = 1.0
 RESET_ATTR_NAME = 'resetAttr'
 SKIN_ATTR_NAME = 'skin_dict'
 DEFAULT_CAM_NAME = 'supa_cam'
+MULT_ATTR = 'mult'

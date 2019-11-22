@@ -3,10 +3,6 @@ from qtpy import QtGui, QtWidgets, QtCore
 from . import lib, utils
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.maya import name
-# reload(lib)
-# reload(utils)
-# reload(name)
-# reload(tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -130,7 +126,7 @@ class FilePath(QtWidgets.QWidget):
 
     def update_default_file_path_line(self, item=None):
         """Update Default File Path Line."""
-        item_short_name = name.get_short_name_from_item(item)
+        item_short_name = name.get_item_short_name(item)
         self.model.default_file_path = tools.get_default_file_path(
             self.model.scene_type, version=self.model.version, item=item)
         LOGGER.debug(

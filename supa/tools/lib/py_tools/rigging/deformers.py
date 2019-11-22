@@ -1,14 +1,14 @@
+"""Deformers Module."""
 import logging
 import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import attributes
-
-# reload(attributes)
 
 
 SPACE = ' ' * 4
 
 
-def report_attributes(deformer, dest_item):
+def report_deformer_attributes(deformer, dest_item, explicit_long_name=True):
+    """Report Deformer Attributes onto dest item."""
     if not mc.objExists(deformer):
         logging.error('Given deformer {} does not exist.'.format(deformer))
         return False
@@ -19,9 +19,11 @@ def report_attributes(deformer, dest_item):
 
     logging.info('deformer: {}'.format(deformer))
     logging.info('dest_item: {}'.format(dest_item))
+    logging.info('explicit_long_name: {}'.format(explicit_long_name))
 
+    mc.undoInfo(openChunk=True)
     try:
-        mc.undoInfo(openChunk=True)
+
         # get attr list
         deformer_attributes = mc.listAttr(deformer, k=True, v=True)
         if not deformer_attributes:
@@ -35,26 +37,32 @@ def report_attributes(deformer, dest_item):
             'separator',
             deformer.upper())
         logging.info('deformer_attributes:')
-        for deformer_attribute in deformer_attributes:
-            logging.info('{}- {}'.format(SPACE, deformer_attribute))
-            if '.' not in deformer_attribute:
-                logging.info(
-                    "{}Creating new '{}' attribute on dest_item...".format(
-                        SPACE * 2, deformer_attribute))
-                full_src_attribute = '.'.join([deformer, deformer_attribute])
-                short_name = deformer_attribute.split('|')[-1]
-                logging.info('{}short_name: {}'.format(SPACE * 2, short_name))
-                new_leader_attr = attributes.add_attr(
-                    dest_item,
-                    'double',
-                    '_'.join([deformer, short_name]),
-                    nn=short_name,
-                    dv=mc.getAttr(full_src_attribute))
-                mc.connectAttr(
-                    new_leader_attr, full_src_attribute)
-            else:
-                logging.info('{}Ignored.'.format(SPACE * 2))
-
+        attributes.report_attributes(
+            deformer,
+            deformer_attributes,
+            dest_item,
+            explicit_long_name=explicit_long_name)
+        # for deformer_attribute in deformer_attributes:
+        #     logging.info('{}- {}'.format(SPACE, deformer_attribute))
+        #     if '.' not in deformer_attribute:
+        #         logging.info(
+        #             "{}Creating new '{}' attribute on dest_item...".format(
+        #                 SPACE * 2, deformer_attribute))
+        #         full_src_attribute = '.'.join([deformer, deformer_attribute])
+        #         short_name = deformer_attribute.split('|')[-1]
+        #         logging.info('{}short_name: {}'.format(SPACE * 2, short_name))
+        #         new_leader_attr = attributes.add_attr(
+        #             dest_item,
+        #             'double',
+        #             '_'.join([deformer, short_name]),
+        #             nn=short_name,
+        #             dv=mc.getAttr(full_src_attribute))
+        #         mc.connectAttr(
+        #             new_leader_attr, full_src_attribute)
+        #     else:
+        #         logging.info(
+        #             "{}Multi Attributes containing '.' are Ignored.".format(
+        #                 SPACE * 2))
     finally:
         mc.undoInfo(closeChunk=True)
     return True
