@@ -3,298 +3,301 @@ import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import lib as maya_lib
 from supa.tools.lib.py_tools.maya import attributes, name
-from . import display, lib, rig_tools
+from . import display, lib, rig_tools, maya_abstract
 
 SPACE = ' ' * 4
 
-def get_short_name(item):
-    """Return item's short name."""
-    return item.split('|')[-1]
 
+class RigFkChain(maya_abstract.MayaAbstract):
+    """RigFkChain Class."""
 
-def get_long_name(item):
-    """Return given item's long name."""
-    listed_items = maya.cmds.ls(item, long=True)
-    if not listed_items:
-        raise RuntimeError('No object matches name {}'.format(item))
-    if len(listed_items) > 1:
-        raise RuntimeError('More than one object matches name  {}'.format(item))
-    return listed_items[0]
+    DEFAULT_TYPE = 'joint'
+    DEFAULT_ATTRS = (1,) * 3
+    MULT_ATTR = str(lib.MULT_ATTR)
 
+    @classmethod
+    def _get_mult_ratio_attr(cls, attr):
+        """Return mult_ratio_attr from given attr."""
+        return '_'.join([attr, cls.MULT_ATTR, 'ratio'])
 
-def get_weights(curr_item, prev_master, next_master, indent=0):
-    """
-    Return the previous and next weights.
+    @classmethod
+    def _get_weights(cls, curr_item, prev_master, next_master, indent=0):
+        """
+        Return the previous and next weights.
 
-    assuming that given items are all parented within the same hierarchy.
-    """
-    logging.info('{}curr_item: {}'.format(SPACE * indent, curr_item))
-    logging.info('{}prev_master: {}'.format(SPACE * indent, prev_master))
-    logging.info('{}next_master: {}'.format(SPACE * indent, next_master))
+        assuming that given items are all parented within the same hierarchy.
+        """
+        logging.info('{}curr_item: {}'.format(SPACE * indent, curr_item))
+        logging.info('{}prev_master: {}'.format(SPACE * indent, prev_master))
+        logging.info('{}next_master: {}'.format(SPACE * indent, next_master))
 
-    next_master_full_path = maya.cmds.ls(next_master, long=True)[0]
-    parts = next_master_full_path.split('|')
-    logging.info('{}parts ({}):'.format(SPACE * indent, len(parts)))
-    for part in parts:
-        logging.info('{}- {}'.format(SPACE * (1 + indent), part))
+        next_master_full_path = maya.cmds.ls(next_master, long=True)[0]
+        parts = next_master_full_path.split('|')
+        logging.info('{}parts ({}):'.format(SPACE * indent, len(parts)))
+        for part in parts:
+            logging.info('{}- {}'.format(SPACE * (1 + indent), part))
 
-    prev_index = parts.index(get_short_name(prev_master))
-    curr_index = parts.index(get_short_name(curr_item))
-    next_index = parts.index(get_short_name(next_master))
+        prev_index = parts.index(cls._get_short_name(prev_master))
+        curr_index = parts.index(cls._get_short_name(curr_item))
+        next_index = parts.index(cls._get_short_name(next_master))
 
-    logging.info('{}prev_index: {}'.format(SPACE * indent, prev_index))
-    logging.info('{}curr_index: {}'.format(SPACE * indent, curr_index))
-    logging.info('{}next_index: {}'.format(SPACE * indent, next_index))
+        logging.info('{}prev_index: {}'.format(SPACE * indent, prev_index))
+        logging.info('{}curr_index: {}'.format(SPACE * indent, curr_index))
+        logging.info('{}next_index: {}'.format(SPACE * indent, next_index))
 
-    curr_range = next_index - prev_index
-    logging.info('{}curr_range: {}'.format(SPACE * indent, curr_range))
+        curr_range = next_index - prev_index
+        logging.info('{}curr_range: {}'.format(SPACE * indent, curr_range))
 
-    prev_weight = float(next_index - curr_index) / curr_range
-    next_weight = float(curr_index - prev_index) / curr_range
+        prev_weight = float(next_index - curr_index) / curr_range
+        next_weight = float(curr_index - prev_index) / curr_range
 
-    logging.info('{}prev_weight: {}'.format(SPACE * (1 + indent), prev_weight))
-    logging.info('{}next_weight: {}'.format(SPACE * (1 + indent), next_weight))
-    return prev_weight, next_weight
-
-
-def get_joint_from_controller(controller):
-    """Return Joint connected to given controller."""
-    result = list(set(maya.cmds.listConnections(controller, type='joint')))
-    if not result:
-        logging.error(
-            "No joint could be found from controller '{}'".format(controller))
-        return None
-    if len(result) == 1:
-        return result[0]
-    else:
-        logging.error(
-            "More than one joint is connected to controller '{}'".format(
-                controller))
-
-
-def weight_attr(
-        curr_item,
-        attr,
-        prev_master,
-        next_master,
-        prev_attr=None,
-        next_attr=None,
-        indent=0):
-    """
-    Apply weighted rotations to given curr_item.
-
-    based on prev and next items' position in the joint chain.
-    """
-    logging.info('{}curr_item: {}'.format(SPACE * indent, curr_item))
-    logging.info('{}prev_master: {}'.format(SPACE * indent, prev_master))
-    logging.info('{}next_master: {}'.format(SPACE * indent, next_master))
-    logging.info('{}attr: {}'.format(SPACE * indent, attr))
-
-    blend = maya.cmds.createNode(
-        'blendColors', n='_'.join([curr_item, 'blend']))
-
-    if not next_attr:
-        next_attr = '.'.join([prev_master, attr])
-
-    if next_master:
-        prev_weight, next_weight = get_weights(
-            curr_item, prev_master, next_master, indent=indent+1)
         logging.info(
             '{}prev_weight: {}'.format(SPACE * (1 + indent), prev_weight))
         logging.info(
             '{}next_weight: {}'.format(SPACE * (1 + indent), next_weight))
-        maya.cmds.setAttr('.'.join([blend, 'blender']), prev_weight)
+        return prev_weight, next_weight
+
+    def __init__(self, *args, **kwargs):
+        """Constructor."""
+        super(RigFkChain, self).__init__()
+
+        self.type = kwargs.get('type', self.DEFAULT_TYPE)
+        self.attrs = kwargs.get('attrs', self.DEFAULT_ATTRS)
+        self.direction = kwargs.get('direction', lib.DEFAULT_DIRECTION)
+        self.masters = kwargs.get('masters', [])
+        self.root_override = kwargs.get('root_override', None)
+        self.add_mult = kwargs.get('add_mult', 0)
+        self.default_mult_ratio = kwargs.get('default_mult_ratio', 1.0)
+
+        # Checks
+        if not self.masters:
+            message = "Please provide at least one master item."
+            logging.error(message)
+            raise RuntimeError(message)
+
+        logging.info('self.masters ({}):'.format(len(self.masters)))
+
+    def _get_root(self):
+        self.root = self.masters[0]
+        if self.root_override:
+            self.root = self.root_override
+        if not self.root:
+            message = "Please provide a root item first."
+            logging.error(message)
+            raise RuntimeError(message)
+        if not maya.cmds.objExists(self.root):
+            message = "Provided root '{}' does not exist.".format(root)
+            logging.error(message)
+            raise RuntimeError(message)
+        logging.info('self.root: {}'.format(self.root))
+        self.base_name = name.get_base_name(self.root)
+        logging.info('self.base_name: {}'.format(self.base_name))
+
+    def _get_prev_next_attrs(self, prev_master, next_master, attr):
+        logging.info('{}prev_master: {}'.format(SPACE, prev_master))
+        logging.info('{}next_master: {}'.format(SPACE, next_master))
+        logging.info('self.masters:')
+        for master in self.masters:
+            logging.info('{}- {}'.format(SPACE, master))
+        master_attrs = []
+        for master in (prev_master, next_master):
+            controller = self.controllers[self.masters.index(master)]
+            attr_dict = self.attrs_dict.get(controller, None)
+            master_attr = attr_dict.get(attr, None)
+            if not master_attr:
+                master_attr = '.'.join([prev_master, attr])
+            master_attrs.append(master_attr)
+        return master_attrs
+
+    def _weight_attr(
+            self,
+            curr_item,
+            attr,
+            prev_master,
+            next_master,
+            indent=0):
+        """
+        Apply weighted rotations to given curr_item.
+
+        based on prev and next items' position in the joint chain.
+        """
+        logging.info('{}curr_item: {}'.format(SPACE * indent, curr_item))
+        logging.info('{}prev_master: {}'.format(SPACE * indent, prev_master))
+        logging.info('{}next_master: {}'.format(SPACE * indent, next_master))
+        logging.info('{}attr: {}'.format(SPACE * indent, attr))
+
+        curr_item_short = name.get_item_short_name(curr_item)
+
+        prev_attr, next_attr = self._get_prev_next_attrs(
+            prev_master, next_master, attr)
+        logging.info('{}prev_attr: {}'.format(SPACE * indent, prev_attr))
+        logging.info('{}next_attr: {}'.format(SPACE * indent, next_attr))
+
+        # Create blendColors Node
+        blend = maya.cmds.createNode(
+            'blendColors', n='_'.join([curr_item_short, attr, 'blend']))
+
         if next_master:
-            maya.cmds.connectAttr(next_attr, '.'.join([blend, 'color2']))
+            prev_weight, next_weight = self._get_weights(
+                curr_item, prev_master, next_master)
+            logging.info(
+                '{}prev_weight: {}'.format(SPACE * (1 + indent), prev_weight))
+            logging.info(
+                '{}next_weight: {}'.format(SPACE * (1 + indent), next_weight))
+            maya.cmds.setAttr('.'.join([blend, 'blender']), prev_weight)
+            if next_master:
+                maya.cmds.connectAttr(next_attr, '.'.join([blend, 'color2']))
+            else:
+                maya.cmds.setAttr(next_attr, 0, 0, 0)
         else:
-            maya.cmds.setAttr(next_attr, 0, 0, 0)
-    else:
-        maya.cmds.setAttr('.'.join([blend, 'blender']), 1.0)
+            maya.cmds.setAttr('.'.join([blend, 'blender']), 1.0)
 
-    if not prev_attr:
-        prev_attr = '.'.join([prev_master, attr])
-    maya.cmds.connectAttr(prev_attr, '.'.join([blend, 'color1']))
-    if attr == 'translate':
-        joint_attr = '.'.join([curr_item, attr])
-        curr_translate = maya.cmds.getAttr(joint_attr)[0]
-        add_pma = maya.cmds.createNode(
-            'plusMinusAverage', name='_'.join([curr_item, 'tr', 'add', 'pma']))
-        maya.cmds.connectAttr(
-            '.'.join([blend, 'output']), '.'.join([add_pma, 'input3D[0]']))
-        maya.cmds.setAttr('.'.join([add_pma, 'input3D[1]']), *curr_translate)
-        maya.cmds.connectAttr('.'.join([add_pma, 'output3D']), joint_attr)
-    else:
-        logging.info('attr: {}'.format(attr))
-        src_at = '.'.join([blend, 'output'])
-        dest_at = '.'.join([curr_item, attr])
-        logging.info('{}Connecting {} -> {}'.format(
-            SPACE * (1 + indent), src_at, dest_at))
-        maya.cmds.connectAttr(src_at, dest_at)
+        maya.cmds.connectAttr(prev_attr, '.'.join([blend, 'color1']))
+        if attr == 'translate':
+            joint_attr = '.'.join([curr_item, attr])
+            curr_translate = maya.cmds.getAttr(joint_attr)[0]
+            add_pma = maya.cmds.createNode(
+                'plusMinusAverage',
+                name='_'.join([curr_item_short, 'tr', 'add', 'pma']))
+            maya.cmds.connectAttr(
+                '.'.join([blend, 'output']), '.'.join([add_pma, 'input3D[0]']))
+            maya.cmds.setAttr(
+                '.'.join([add_pma, 'input3D[1]']), *curr_translate)
+            maya.cmds.connectAttr('.'.join([add_pma, 'output3D']), joint_attr)
+        else:
+            logging.info('attr: {}'.format(attr))
+            src_at = '.'.join([blend, 'output'])
+            dest_at = '.'.join([curr_item, attr])
+            logging.info('{}Connecting {} -> {}'.format(
+                SPACE * (1 + indent), src_at, dest_at))
+            maya.cmds.connectAttr(src_at, dest_at)
 
+    def _multiply_attr(self, item, attr, indent=0):
+        """Create mult attrs on given item."""
+        caps_axes = [a.capitalize() for a in maya_lib.AXES]
+        item_short = name.get_item_short_name(item)
 
-def get_mult_ratio_attr(attr):
-    """Return mult_ratio_attr from given attr."""
-    return '_'.join([attr, lib.MULT_ATTR, 'ratio'])
-
-
-def mult_attr(item, attr, indent=0):
-    """Create mult attrs on given item."""
-    MULT = lib.MULT_ATTR
-    caps_axes = [a.capitalize() for a in maya_lib.AXES]
-
-    # Create MultAttr
-    attributes.add_separator(item, '_'.join([MULT, attr, 'ctrl']))
-    mult_ratio_attr = attributes.add_attr(
-        item, 'double', get_mult_ratio_attr(attr), children=caps_axes, dv=1)
-    logging.info(
-        '{}mult_ratio_attr: {}'.format(SPACE * (1 + indent), mult_ratio_attr))
-
-    mult_attrs = attributes.add_attr(
-        item, 'double3', '_'.join([MULT, attr]), children=caps_axes)
-    logging.info('{}mult_attrs: {}'.format(SPACE * (1 + indent), mult_attrs))
-    mult_attr = mult_attrs[0]
-    logging.info('{}mult_attr: {}'.format(SPACE * (1 + indent), mult_attr))
-
-    md = maya.cmds.createNode('multiplyDivide', n='_'.join([item, 'md']))
-
-    source_attr = '.'.join([item, attr])
-    maya.cmds.connectAttr(source_attr, '.'.join([md, 'input1']))
-    for axis in caps_axes:
-        dest_attr = '.'.join([md, 'input2{}'.format(axis)])
+        # Create Custom Attributes
+        attributes.add_separator(
+            item_short, '_'.join([self.MULT_ATTR, attr, 'ctrl']))
+        mult_ratio_attr = attributes.add_attr(
+            item,
+            'double',
+            self._get_mult_ratio_attr(attr),
+            dv=self.default_mult_ratio)
         logging.info(
-            '{}Connecting mult_attr {} -> {}'.format(
-                SPACE * (1 + indent), mult_ratio_attr, dest_attr))
-        maya.cmds.connectAttr(mult_ratio_attr, dest_attr)
-    maya.cmds.connectAttr('.'.join([md, 'output']), mult_attr)
+            '{}mult_ratio_attr: {}'.format(
+                SPACE * (1 + indent), mult_ratio_attr))
 
-    return mult_attr
-
-
-def mult_attrs(item, attrs):
-    """Multiply Attributes."""
-    m_attrs = []
-    for attr in attrs:
-        m_attrs.append(mult_attr(item, attr))
-    return m_attrs
-
-
-def create_controllers(
-        base_name,
-        masters,
-        attr_names,
-        direction=lib.DEFAULT_DIRECTION,
-        add_mult=False):
-    """Create Controllers for each master."""
-    logging.info('Creating controllers...')
-    controllers = rig_tools.rig_items(
-        masters,
-        shape_preset='Circle',
-        add_nulls=True,
-        base_name=base_name,
-        direction=lib.DEFAULT_DIRECTION,
-        scale=(1.1,) * 3,
-        rig_mode='connection',
-        force_parent=None)
-    logging.info('Settings auto color on controllers...')
-    display.set_auto_color(controllers)
-
-    if add_mult:
+        mult_attrs = attributes.add_attr(
+            item, 'double3', '_'.join(
+                [self.MULT_ATTR, attr]), children=caps_axes)
         logging.info(
-            'Reporting mult ratio attribute from joint to controller...')
-        for controller in controllers:
-            logging.info('{}- {}'.format(SPACE, controller))
-            joint = get_joint_from_controller(controller)
-            logging.info('joint: {}'.format(joint))
-            mult_attrs = [get_mult_ratio_attr(a) for a in attr_names]
-            attributes.report_attributes(
-                joint, mult_attrs, controller, explicit_long_name=False)
+            '{}mult_attrs: {}'.format(SPACE * (1 + indent), mult_attrs))
+        mult_attr = mult_attrs[0]
+        logging.info('{}mult_attr: {}'.format(SPACE * (1 + indent), mult_attr))
 
+        # Create Multiply Divide
+        md = maya.cmds.createNode(
+            'multiplyDivide', n='_'.join([item_short, attr, 'md']))
+        source_attr = '.'.join([item, attr])
+        maya.cmds.connectAttr(source_attr, '.'.join([md, 'input1']))
+        for axis in caps_axes:
+            dest_attr = '.'.join([md, 'input2{}'.format(axis)])
+            logging.info(
+                '{}Connecting mult_attr {} -> {}'.format(
+                    SPACE * (1 + indent), mult_ratio_attr, dest_attr))
+            maya.cmds.connectAttr(mult_ratio_attr, dest_attr)
+        maya.cmds.connectAttr('.'.join([md, 'output']), mult_attr)
+        return mult_attr
 
-def rig_fk_chain(
-        root,
-        masters,
-        _type='joint',
-        attrs=(1, 1, 1),
-        direction=lib.DEFAULT_DIRECTION,
-        add_mult=False):
-    """Rig Fk Chain."""
-    # Checks
-    if not root:
-        logging.error("Please provide a root item first.")
-        return False
-    if not maya.cmds.objExists(root):
-        logging.error("Provided root '{}' does not exist.".format(root))
-        return False
-    if not masters:
-        logging.error("Please provide at least one master item.")
-        return False
+    def _multiply_attrs(self, item, attrs):
+        """Multiply Attributes."""
+        attrs_dict = {}
+        for attr in attrs:
+            attrs_dict[attr] = self._multiply_attr(item, attr)
+        return attrs_dict
 
-    logging.info('root: {}'.format(root))
-    logging.info('masters ({}):'.format(len(masters)))
-    masters_short = []
-    masters_long = []
-    for master in masters:
-        logging.info('{}- {}'.format(SPACE, master))
-        masters_short.append(get_short_name(master))
-        masters_long.append(get_long_name(master))
+    def _get_masters_short(self):
+        self.masters_short = []
+        self.masters_long = []
+        for master in self.masters:
+            logging.info('{}- {}'.format(SPACE, master))
+            self.masters_short.append(self._get_short_name(master))
+            self.masters_long.append(self._get_long_name(master))
 
-    attr_names = []
-    for attr, attr_name in zip(attrs, ('translate', 'rotate', 'scale')):
-        if attr:
-            attr_names.append(attr_name)
-    logging.info('attr_names: {}'.format(attr_names))
+    def _get_attr_names(self):
+        attr_names = []
+        for attr, attr_name in zip(self.attrs, ('translate', 'rotate', 'scale')):
+            if attr:
+                attr_names.append(attr_name)
+        logging.info('attr_names: {}'.format(attr_names))
+        self.attr_names = list(attr_names)
 
-    maya.cmds.undoInfo(openChunk=True)
-    try:
-        # Work
-        selected_items = maya.cmds.ls(sl=True)
-        maya.cmds.select(clear=True)
-        items = maya.cmds.listRelatives(root, ad=True, type=_type, fullPath=True)
+    def _get_items(self):
+        # Get self.items from root
+        list_args = {'ad' : True, 'fullPath' : True}
+        if self.type:
+            list_args['type'] = self.type
+        items = maya.cmds.listRelatives(
+            self.root, **list_args)
         items.reverse()
+        self.items = list(items)
 
-        for master in masters:
-            master_radius = '.'.join([master, 'radius'])
-            radius_value = maya.cmds.getAttr(master_radius)
-            maya.cmds.setAttr(master_radius, radius_value * 1.6)
 
+    def _create_controllers(self):
+        """Create Controllers for each master."""
+        logging.info('Creating controllers...')
+        self.controllers, self.masters = rig_tools.rig_items(
+            self.masters,
+            shape_preset='Circle',
+            add_nulls=True,
+            base_name=self.base_name,
+            direction=self.direction,
+            scale=(1.1,) * 3,
+            rig_mode='connection',
+            force_parent=None)
+        logging.info('Settings auto color on controllers...')
+        display.set_auto_color(self.controllers)
+
+        self.attrs_dict = {}
+        if self.add_mult:
+            for controller in self.controllers:
+                self.attrs_dict[controller] = self._multiply_attrs(
+                    controller, self.attr_names)
+
+    def _set_prev_master(item):
+        self.prev_master = item
+        self.prev_controller = self.controllers.index(self.items.index(item))
+
+    def _connect_attrs(self):
         # Init masters
-        prev_master = masters_long[0]
-        prev_attrs = []
-        if add_mult:
-            prev_attrs = mult_attrs(prev_master, attr_names)
-
+        masters_amount = len(self.masters)
+        prev_master = self.masters_long[0]
         next_master = None
-        next_attrs = []
-        if len(masters) > 1:
-            next_master = masters_long[1]
-            if add_mult:
-                next_attrs = mult_attrs(next_master, attr_names)
-        for i, item in enumerate(items):
+        if masters_amount > 1:
+            next_master = self.masters_long[1]
+        for i, item in enumerate(self.items):
             logging.info('{}- {}'.format(SPACE, item))
-            if item in masters_long:
+            if item in self.masters_long:
                 logging.info('{}item is a declared master'.format(SPACE * 2))
                 prev_master = item
                 logging.info(
                     '{}prev_master: {}'.format(SPACE * 3, prev_master))
-                prev_attrs = next_attrs
-
-                prev_master_index = masters.index(item)
+                prev_master_index = self.masters.index(item)
                 logging.info(
                     '{}prev_master_index: {}'.format(
                         SPACE * 3, prev_master_index))
-
                 logging.info(
                     "{}Getting next_master index...".format(SPACE * 2))
                 logging.info(
                     "{}Calculating next_master's index...".format(SPACE * 2))
                 next_master_index = prev_master_index + 1
-                logging.info('{}next_master_index: {}/{}'.format(
-                    SPACE * 3, next_master_index, len(masters)))
 
-                if next_master_index < len(masters):
-                    next_master = masters[next_master_index]
-                    if add_mult:
-                        next_attrs = mult_attrs(next_master, attr_names)
+                logging.info('{}next_master_index: {}/{}'.format(
+                    SPACE * 3, next_master_index, masters_amount))
+                if next_master_index < masters_amount:
+                    next_master = self.masters[next_master_index]
                 else:
                     next_master = None
                 logging.info(
@@ -305,30 +308,28 @@ def rig_fk_chain(
                     '{}prev_master: {}'.format(SPACE * 4, prev_master))
                 logging.info(
                     '{}next_master: {}'.format(SPACE * 4, next_master))
-                for i, attr in enumerate(attr_names):
-                    prev_attr = None
-                    if i < len(prev_attrs):
-                        prev_attr = prev_attrs[i]
-                    next_attr = None
-                    if i < len(next_attrs):
-                        next_attr = next_attrs[i]
-                    logging.info(
-                        '{}prev_attr: {}'.format(SPACE * 5, prev_attr))
-                    logging.info(
-                        '{}next_attr: {}'.format(SPACE * 5, next_attr))
-                    weight_attr(
+                for attr in self.attr_names:
+                    self._weight_attr(
                         item,
                         attr=attr,
-                        prev_master=prev_master,
-                        next_master=next_master,
-                        prev_attr=prev_attr,
-                        next_attr=next_attr,
+                        prev_master=self._get_long_name(prev_master),
+                        next_master=self._get_long_name(next_master),
                         indent=6)
 
-        base_name = name.get_base_name(root)
-        create_controllers(base_name, masters, attr_names, direction=direction)
+    def run(self):
+        """Rig Fk Chain."""
+        maya.cmds.undoInfo(openChunk=True)
+        selected_items = maya.cmds.ls(sl=True)
+        maya.cmds.select(clear=True)
+        try:
+            self._get_root()
+            self._get_masters_short()
+            self._get_attr_names()
+            self._get_items()
+            self._create_controllers()
+            self._connect_attrs()
+            logging.info('rig_fk_chain has been completed succesfully.')
+        finally:
+            maya.cmds.select(selected_items, replace=True)
+            maya.cmds.undoInfo(closeChunk=True)
 
-        logging.info('rig_fk_chain has been completed succesfully.')
-    finally:
-        maya.cmds.undoInfo(closeChunk=True)
-        maya.cmds.select(selected_items, replace=True)

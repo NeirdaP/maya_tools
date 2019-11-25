@@ -1,11 +1,9 @@
+"""Holders Module."""
 import logging, traceback
 from qtpy import QtWidgets
 from . import smart_widgets
 from supa.tools.lib.py_tools.maya import selection, animation
 
-# reload(smart_widgets)
-# reload(selection)
-# reload(animation)
 
 SPACE = ' ' * 4
 
@@ -160,6 +158,10 @@ class SmartHolder(QtWidgets.QWidget):
                     self.set(items_of_type[0])
 
         except Exception:
+            if self.multi:
+                self.set_multi([])
+            else:
+                self.set('')
             traceback.print_exc()
             n = ''
             if self.item_type[0] in ('aeiouy'):

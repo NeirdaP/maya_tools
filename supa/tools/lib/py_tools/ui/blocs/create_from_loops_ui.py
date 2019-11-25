@@ -340,7 +340,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 logging.debug(
                     "{}Auto_rigging {} placed_items...".format(
                         SPACE, len(placed_items)))
-                controllers = rig_tools.rig_items(
+                controllers, followers_dict = rig_tools.rig_items(
                     placed_items,
                     shape_preset=self.model.selected_shape,
                     add_nulls=self.model.add_nulls,

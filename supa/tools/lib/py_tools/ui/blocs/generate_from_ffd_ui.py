@@ -134,7 +134,7 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
             if self.model.auto_rig:
                 logger.debug(
                     "{}Auto_rigging {} joints...".format(SPACE, len(joints)))
-                controllers = rig_tools.rig_items(
+                controllers, followers_dict = rig_tools.rig_items(
                     joints,
                     shape_preset=self.model.shape_preset,
                     add_nulls=self.model.add_nulls,

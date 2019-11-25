@@ -71,7 +71,7 @@ class RigSelectedUi(QtWidgets.QWidget):
             'Rigging {} Selected transforms...'.format(
                 len(selected_transforms)))
 
-        controllers = rig_tools.rig_items(
+        controllers, followers_dict = rig_tools.rig_items(
             selected_transforms,
             shape_preset=self.model.shape_preset,
             add_nulls=True,

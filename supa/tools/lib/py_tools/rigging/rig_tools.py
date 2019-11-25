@@ -148,6 +148,7 @@ def rig_items(
     maya.cmds.undoInfo(openChunk=True)
     logging.info('rigging {} items...'.format(len(items)))
     controllers = []
+    followers = []
     try:
         logging.debug("items: '{}'".format(items))
 
@@ -345,10 +346,17 @@ def rig_items(
                     'Creating parentConstraint {} -> {}'.format(
                         controller, item_short))
                 maya.cmds.parentConstraint(controller, item_short)
+            long_list = maya.cmds.ls(item_short, long=True)
+            if len(long_list) != 1:
+                raise RuntimeError(
+                    'More than one item long name found for name: {}'.format(
+                        item_short))
+            item_long = long_list[0]
+            followers.append(item_long)
     finally:
         maya.cmds.undoInfo(closeChunk=True)
     logging.info("controllers: '{}'".format(controllers))
-    return controllers
+    return controllers, followers
 
 
 def joints_from_cvs(long_name_curve, parent=False):

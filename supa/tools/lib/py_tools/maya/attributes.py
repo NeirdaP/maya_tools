@@ -546,6 +546,9 @@ def report_attributes(src_item, attrs, dest_item, explicit_long_name=True):
                 "{}Creating new '{}' attribute on dest_item...".format(
                     SPACE * 2, source_attr))
             full_src_attribute = '.'.join([src_item, source_attr])
+            if not mc.objExists(full_src_attribute):
+                raise RuntimeError(
+                    'Given attr {} does not exist.'.format(full_src_attribute))
 
             attr_long_name = source_attr
             if explicit_long_name:
