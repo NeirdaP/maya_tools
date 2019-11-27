@@ -146,7 +146,7 @@ def rig_items(
             "Queried rig_mode '{}' is not valid.".format(rig_mode))
 
     maya.cmds.undoInfo(openChunk=True)
-    logging.info('rigging {} items...'.format(len(items)))
+    logging.debug('rigging {} items...'.format(len(items)))
     controllers = []
     followers = []
     try:
@@ -157,7 +157,7 @@ def rig_items(
             return controllers
 
         for i, item in enumerate(items):
-            logging.info('{}- {}'.format(SPACE, item))
+            logging.debug('{}- {}'.format(SPACE, item))
 
             # Get Matrix ------------------------------------------------------
             matrix = maya.cmds.xform(item, query=True, ws=True, matrix=True)
@@ -182,41 +182,41 @@ def rig_items(
 
             # Get Controller shape scale size ---------------------------------
             #   Get join radius
-            logging.info(
+            logging.debug(
                 '{}Setting radius to default size...'.format(SPACE * 2))
             radius = lib.DEFAULT_SIZE
-            logging.info('{}radius: {}'.format(SPACE * 3, radius))
+            logging.debug('{}radius: {}'.format(SPACE * 3, radius))
 
-            logging.info('{}Getting radius from item...'.format(SPACE * 2))
+            logging.debug('{}Getting radius from item...'.format(SPACE * 2))
             radius_attr = '{}.radius'.format(item)
             if maya.cmds.objExists(radius_attr):
                 radius = maya.cmds.getAttr(radius_attr)
             else:
-                logging.info(
+                logging.debug(
                     '{}radius_attr {} does not exist.'.format(
                         SPACE * 3, radius_attr))
-            logging.info('{}radius: {}'.format(SPACE * 3, radius))
-            logging.info('{}Dividing radius by 2...'.format(SPACE * 3))
+            logging.debug('{}radius: {}'.format(SPACE * 3, radius))
+            logging.debug('{}Dividing radius by 2...'.format(SPACE * 3))
             new_radius = radius * .6
-            logging.info('{}new_radius: {}'.format(SPACE * 4, new_radius))
+            logging.debug('{}new_radius: {}'.format(SPACE * 4, new_radius))
 
-            logging.info('scale: {}'.format(scale))
+            logging.debug('scale: {}'.format(scale))
             if not scale:
                 scale = tuple(maya_lib.DEFAULT_SCALE)
 
             new_scale = []
             if scale != maya_lib.DEFAULT_SCALE:
-                logging.info('{}scale is not default.'.format(SPACE * 4))
+                logging.debug('{}scale is not default.'.format(SPACE * 4))
                 for s in scale:
-                    logging.info('{}value = s ({}) * new_radius ({})'.format(
+                    logging.debug('{}value = s ({}) * new_radius ({})'.format(
                         SPACE * 3, s, new_radius))
                     value = s * new_radius
-                    logging.info('{}value: {}'.format(SPACE * 4, value))
+                    logging.debug('{}value: {}'.format(SPACE * 4, value))
                     new_scale.append(value)
                 # scale = [s * new_radius for s in scale]
             else:
                 new_scale = tuple(maya_lib.DEFAULT_SCALE)
-            logging.info('new_scale: {}'.format(new_scale))
+            logging.debug('new_scale: {}'.format(new_scale))
             # -----------------------------------------------------------------
 
             # Create controller -----------------------------------------------
@@ -342,7 +342,7 @@ def rig_items(
             if 'orient' in rig_mode:
                 maya.cmds.orientConstraint(controller, item_short)
             if 'parent' in rig_mode:
-                logging.info(
+                logging.debug(
                     'Creating parentConstraint {} -> {}'.format(
                         controller, item_short))
                 maya.cmds.parentConstraint(controller, item_short)
@@ -355,7 +355,7 @@ def rig_items(
             followers.append(item_long)
     finally:
         maya.cmds.undoInfo(closeChunk=True)
-    logging.info("controllers: '{}'".format(controllers))
+    logging.debug("controllers: '{}'".format(controllers))
     return controllers, followers
 
 

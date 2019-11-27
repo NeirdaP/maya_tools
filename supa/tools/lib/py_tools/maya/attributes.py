@@ -17,7 +17,7 @@ def add_attr(
     """Add Attr."""
     logging.debug('attr_type: {}'.format(attr_type))
     logging.debug('nn: {}'.format(nn))
-    logging.info('dv: {}'.format(dv))
+    logging.debug('dv: {}'.format(dv))
 
     if '.' in ln:
         raise RuntimeError(
@@ -84,8 +84,8 @@ def add_attr(
                 smart_dvs = [dv] * 3
     elif attr_type in ('double'):
         if dv is not None:
-            logging.info('smart_dvs: {}'.format(smart_dvs))
-            logging.info('float(dv): {}'.format(float(dv)))
+            logging.debug('smart_dvs: {}'.format(smart_dvs))
+            logging.debug('float(dv): {}'.format(float(dv)))
             smart_dvs.append(float(dv))
         else:
             smart_dvs.append(0.0)
@@ -154,8 +154,8 @@ def add_attr(
         n += 1
 
     # Create all Attributes in a row (because of maya API)
-    logging.info('Creating all the attributes...')
-    logging.info('attrs_args: {}'.format(attrs_args))
+    logging.debug('Creating all the attributes...')
+    logging.debug('attrs_args: {}'.format(attrs_args))
     for args in attrs_args:
         logging.debug('mc.addAttr({}, {})'.format(item, args))
         mc.addAttr(item, **args)
@@ -178,7 +178,7 @@ def add_attr(
                 if smart_type in ('string', ):
                     mc.setAttr(new_attr, smart_dv, type=smart_type)
                 else:
-                    logging.info('setAttr({}, {})'.format(new_attr, smart_dv))
+                    logging.debug('setAttr({}, {})'.format(new_attr, smart_dv))
                     mc.setAttr(new_attr, smart_dv)
 
         if lock:
@@ -540,9 +540,9 @@ def report_attributes(src_item, attrs, dest_item, explicit_long_name=True):
     - re-connecting it from the new dest attribute
     """
     for source_attr in attrs:
-        logging.info('{}- {}'.format(SPACE, source_attr))
+        logging.debug('{}- {}'.format(SPACE, source_attr))
         if '.' not in source_attr:
-            logging.info(
+            logging.debug(
                 "{}Creating new '{}' attribute on dest_item...".format(
                     SPACE * 2, source_attr))
             full_src_attribute = '.'.join([src_item, source_attr])
@@ -552,10 +552,10 @@ def report_attributes(src_item, attrs, dest_item, explicit_long_name=True):
 
             attr_long_name = source_attr
             if explicit_long_name:
-                logging.info(
+                logging.debug(
                     '{}Getting explicit long name...'.format(SPACE * 3))
                 src_item_short = src_item.split('|')[-1]
-                logging.info(
+                logging.debug(
                     '{}src_item_short: {}'.format(SPACE * 3, src_item_short))
                 attr_long_name = '_'.join([src_item_short, source_attr])
             new_leader_attr = add_attr(
@@ -567,7 +567,7 @@ def report_attributes(src_item, attrs, dest_item, explicit_long_name=True):
             mc.connectAttr(
                 new_leader_attr, full_src_attribute)
         else:
-            logging.info(
+            logging.debug(
                 "{}Multi Attributes containing '.' are Ignored.".format(
                     SPACE * 2))
 
