@@ -29,6 +29,8 @@ class CustomPalette(object):
         """Get palette."""
         return self.palette
 
+# class CustomPathValidator(QtWidgets.QValidator):
+
 
 class CustomLineEdit(QtWidgets.QLineEdit):
     """Custom Line Edit."""
@@ -36,7 +38,7 @@ class CustomLineEdit(QtWidgets.QLineEdit):
     def __init__(self, *args, **kwargs):
         """Constructo."""
         super(CustomLineEdit, self).__init__(*args, **kwargs)
-        self.textChanged.connect(self._update_palette)
+        self.textChanged.connect(self._update_text)
 
     def changeEvent(self, event):
         """Set Disabled Override."""
@@ -51,7 +53,7 @@ class CustomLineEdit(QtWidgets.QLineEdit):
                 # self.setEnabled(True)
                 self.setReadOnly(True)
         else:
-            logging.debug('event type: {}'.format(event.type()))
+            logging.info('event type: {}'.format(event.type()))
 
 
     def _get_palette(self):
@@ -71,6 +73,12 @@ class CustomLineEdit(QtWidgets.QLineEdit):
             logging.info('Returning Grey Palette')
             return CustomPalette(lib.GREY).get()
 
+    def _update_text(self, text):
+        # logging.info('text: {}'.format(text))
+        # self.setText(text.encode('unicode_escape'))
+        # logging.info('self.text(): {}'.format(self.text()))
+        self._update_palette()
+
     def _update_palette(self):
         self.setPalette(self._get_palette())
 
@@ -85,28 +93,29 @@ class FilePath(QtWidgets.QWidget):
 
         layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
-        self.setLayout(layout)
 
         # File Path Elements --------------------------------------------------
         self.default_path_label = QtWidgets.QLabel('Default File Path')
         layout.addWidget(self.default_path_label)
 
         self.default_file_path_line = CustomLineEdit()
-        layout.addWidget(self.default_file_path_line)
-
 
         callback = self._override_file_path
         nice_name = utils.get_nice_name(callback)
         tool_tip = utils.get_tool_tip(callback)
-        override_path_check_box = QtWidgets.QCheckBox(nice_name)
-        override_path_check_box.setToolTip(tool_tip)
-        override_path_check_box.stateChanged.connect(self._set_override_status)
-        layout.addWidget(override_path_check_box)
+        self.override_path_check_box = QtWidgets.QCheckBox(nice_name)
+        self.override_path_check_box.setToolTip(tool_tip)
+        self.override_path_check_box.stateChanged.connect(self._set_override_status)
 
         self.override_file_path_line = CustomLineEdit()
         self.override_file_path_line.setToolTip(tool_tip)
-        layout.addWidget(self.override_file_path_line)
         # ---------------------------------------------------------------------
+
+        layout.addWidget(self.default_file_path_line)
+        layout.addWidget(self.override_path_check_box)
+        layout.addWidget(self.override_file_path_line)
+
+        self.setLayout(layout)
 
         self.initialize()
 
@@ -143,3 +152,18 @@ class FilePath(QtWidgets.QWidget):
         self.update_default_file_path_line()
         self.update_override_file_path_line()
         self._set_override_status(False)
+
+    def set_default_path(self, text):
+        self.default_file_path_line.setText(text)
+
+    def set_override_path(self, text):
+        self.override_file_path_line.setText(text)
+
+    def set_override_state(self, state):
+        self.override_path_check_box.setChecked(state)
+
+    def get(self):
+        if self.override_path_check_box.isChecked():
+            return self.override_file_path_line.text()
+        else:
+            return self.default_file_path_line.text()

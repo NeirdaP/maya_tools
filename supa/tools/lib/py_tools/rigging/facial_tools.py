@@ -1,11 +1,9 @@
+"""Facial Tools Module."""
 import logging
 import traceback
 import maya.cmds
 from supa.tools.lib.py_tools.maya import blendshapes
 from supa.tools.lib.py_tools.pipe import tools, lib
-# reload(blendshapes)
-# reload(tools)
-# reload(lib)
 
 
 SPACE = ' ' * 4
@@ -24,7 +22,9 @@ def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
 
 
 def connect_facial(
-        facial_namespace=lib.FACIAL_NS, set_name=lib.RESULTS_SET_NAME):
+        facial_namespace=lib.FACIAL_NS,
+        et_name=lib.RESULTS_SET_NAME,
+        result_part=lib.RESULT_PART):
     # Get items to connect
     results_set_name = ':'.join((facial_namespace, set_name))
     facial_results = maya.cmds.sets(results_set_name, q=True)
@@ -36,7 +36,7 @@ def connect_facial(
     for result in facial_results:
         LOGGER.debug('{}- {}'.format(SPACE, result))
         reciever = result.split(':')[-1]
-        reciever = reciever.replace('_RESULT_', '_')
+        reciever = reciever.replace('_{}_'.format(result_part), '_')
         LOGGER.debug('{}reciever: {}'.format(SPACE * 2, reciever))
 
         alt_reciever = reciever.replace('head', 'body')

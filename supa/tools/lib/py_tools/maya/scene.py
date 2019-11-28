@@ -1,13 +1,10 @@
+"""Scene Module."""
 import sys
 import traceback
 import maya.cmds
 import maya.mel
 import logging
 
-
-'''
-Query maya current scene informations
-'''
 
 SPACE = ' ' * 4
 
