@@ -36,6 +36,11 @@ def sorted_colors():
         logging.info('{}- {}'.format(SPACE, color))
 
 
+def message(message, time=3.0):
+    """Display given message as a HeadsUp Message."""
+    maya.cmds.headsUpMessage(message, time=time)
+
+
 def get_color_index(queried_color):
     """Return Maya index matching with queried color name."""
     index = None

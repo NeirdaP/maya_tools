@@ -1,3 +1,4 @@
+"""Pipe Lib Module."""
 # Lighting settings
 VRAY_ATTR = 'vrayUserAttributes'
 

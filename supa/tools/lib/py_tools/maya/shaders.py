@@ -1,3 +1,4 @@
+"""Shaders Module."""
 import os
 import logging
 import maya.cmds
@@ -7,10 +8,7 @@ SPACE = ' ' * 4
 
 
 def getSGfromShader(shader=None):
-    '''
-    Gets the corresponding shadingGroup from a shader's name
-    '''
-
+    """Get the corresponding shadingGroup from a shader's name."""
     if shader:
         if maya.cmds.objExists(shader):
             connected_shading_engines = maya.cmds.listConnections(
@@ -21,40 +19,34 @@ def getSGfromShader(shader=None):
 
 
 def assignObjectListToShader(objList=None, shader=None):
-    '''
-    Assign the shader to the object list
+    """
+    Assign the shader to the object list.
+
     arguments:
         objList: list of objects or faces
-        shader: Name of the shader to assigne on every object
-    '''
-
-    logger = logging.getLogger('|')
-
+        shader: Name of the shader to assigne on every object.
+    """
     # assign selection to the shader
     shaderSG = getSGfromShader(shader)
     if objList:
         if shaderSG:
             maya.cmds.sets(objList, e=True, forceElement=shaderSG)
         else:
-            logger.debug(
+            logging.debug(
                 '{}The provided shader didn\'t return any shaderSG'
                 .format(SPACE * 3))
     else:
-        logger.debug('{}No objects to assign shader to'.format(SPACE * 2))
+        logging.debug('{}No objects to assign shader to'.format(SPACE * 2))
 
 
 def create_new_lambert(base_name):
-    '''
-    creates a new lambert shader named: base_name+'_lambert'
-    '''
-    logger = logging.getLogger('|')
-
+    """Create a new lambert shader named: base_name + '_lambert'."""
     # define the new shader's name
     shader_name = base_name + "_lambert"
 
     # check if it already exists
     if maya.cmds.objExists(shader_name):
-        logger.debug(
+        logging.debug(
             "{}An object called '{}' already exists. Aborting Shader "
             "Creation.".format(SPACE * 2, shader_name))
         return []
@@ -64,13 +56,13 @@ def create_new_lambert(base_name):
 
         # check if it already exists
         if maya.cmds.objExists(shader_name):
-            logger.debug(
+            logging.debug(
                 "{}An object called: '{}' already exists. Aborting "
                 "Shader Creation.".format(SPACE * 3, shading_engine))
             return []
 
         else:
-            logger.debug(
+            logging.debug(
                 "{}Creating shader named: '{}'..."
                 .format(SPACE * 3, shader_name))
 
@@ -85,10 +77,10 @@ def create_new_lambert(base_name):
                 shading_node + ".outColor",
                 set_name + ".surfaceShader", f=True)
 
-            logger.debug(
+            logging.debug(
                 "{}Created shading_node: '%s'."
                 .format(SPACE * 3, shading_node))
-            logger.debug(
+            logging.debug(
                 "{}Created shading_engine: '{}'."
                 .format(SPACE * 3, shading_engine))
 
@@ -96,20 +88,16 @@ def create_new_lambert(base_name):
 
 
 def assign_lambert(meshes, shader_base_name, debug=False):
-    '''
-    Assigns a lamber shader to given meshes
-    '''
-    logger = logging.getLogger('|')
-
+    """Assign a lamber shader to given meshes."""
     # creating a new lambert shader for eyes
     shading_node, shading_engine = create_new_lambert(shader_base_name)
 
     if not shading_node:
-        logger.debug("{}'{}' doesn't exist...".format(SPACE * 2, shading_node))
+        logging.debug("{}'{}' doesn't exist...".format(SPACE * 2, shading_node))
         return
 
     if not shading_engine:
-        logger.debug(
+        logging.debug(
             "{}'{}' doesn't exist...'".format(SPACE * 2, shader_base_name))
         return
 
@@ -120,35 +108,31 @@ def assign_lambert(meshes, shader_base_name, debug=False):
 
 
 def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
-    '''
-    Connects a file to a shader's color attribute
-    '''
+    """Connect a file to a shader's color attribute."""
     if not shader:
         return
 
-    logger = logging.getLogger('|')
-
     # check if shader exists
-    logger.debug(
+    logging.debug(
         "{}Checking if shader '{}' exists...".format(SPACE, shader))
     if not maya.cmds.objExists(shader):
-        logger.debug(
+        logging.debug(
             "{}Given shader '{}' doesn't exist. Aborting file "
             "connection.".format(SPACE * 2, shader))
         return
-    logger.debug("{}Given shader '{}' exists.".format(SPACE, shader))
+    logging.debug("{}Given shader '{}' exists.".format(SPACE, shader))
 
     # check if texture file exists
-    logger.debug(
+    logging.debug(
         "{}Checking if texture_file '{}' exists..."
         .format(SPACE, texture_file_path))
 
     if not os.path.isfile(texture_file_path):
-        logger.debug(
+        logging.debug(
             "{}Given texture_file could not be found at: '{}'. "
             "Aborting file connection.".format(SPACE * 2, texture_file_path))
         return
-    logger.debug("{}Given texture_file exists.".format(SPACE))
+    logging.debug("{}Given texture_file exists.".format(SPACE))
 
     file_name = asset_name + "_file"
     file = maya.cmds.shadingNode('file', asTexture=True, name=file_name)
@@ -164,7 +148,7 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
         'vertexCameraOne', 'uv', 'uvFilterSize']
 
     for attr in attributeToConnect:
-        logger.debug(
+        logging.debug(
             "{}Connecting '%s.%s' --> '%s'."
             .format(SPACE * 2, place2dTexture, attr, file))
 
@@ -183,20 +167,19 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
     maya.cmds.setAttr(
         file + '.fileTextureName', texture_file_path, type="string")
 
-    logger.debug('{}maps_amount: {}'.format(SPACE, maps_amount))
+    logging.debug('{}maps_amount: {}'.format(SPACE, maps_amount))
     if maps_amount > 1:
         # sets the UV tiling mode to 3 UDIM (Mari)
         maya.cmds.setAttr(file + '.uvTilingMode', 3)
 
 
 def remove_all_shaders():
-    logger = logging.getLogger('|')
-
+    """Remove All Shaders."""
     # Remove Anim Curves
-    logger.debug('{}Removing Shaders...'.format(SPACE))
+    logging.debug('{}Removing Shaders...'.format(SPACE))
 
     maya.cmds.select(clear=True)
-    logger.debug(
+    logging.debug(
         '{}Looking for every shading_item in the scene...'.format(SPACE))
 
     # list anim_curves (only time typed curves to avoid drivenKey removal)
@@ -207,33 +190,33 @@ def remove_all_shaders():
             "lightFog", "shadingEngine", "place2dTexture", "file"))
 
     if len(shading_items):
-        logger.debug('{}shading_items:'.format(SPACE * 2))
+        logging.debug('{}shading_items:'.format(SPACE * 2))
         shading_clean = []
 
         for item in shading_items:
             if item.endswith('_eye_geo_cgfxShaderSG'):
-                logger.debug('{}Remove {} from list'.format(SPACE * 4, item))
+                logging.debug('{}Remove {} from list'.format(SPACE * 4, item))
             else:
-                logger.debug('{}'.format(SPACE * 4, item))
+                logging.debug('{}'.format(SPACE * 4, item))
                 shading_clean.append(item)
 
         for item in shading_clean:
             shading_item = str(item)
-            logger.debug("{}Deleting: '{}'...".format(SPACE * 3, shading_item))
+            logging.debug("{}Deleting: '{}'...".format(SPACE * 3, shading_item))
 
             if maya.cmds.objExists(shading_item):
                 try:
                     # delete curve
                     maya.cmds.delete(shading_item)
                     if not maya.cmds.objExists(shading_item):
-                        logger.debug('{}Done.'.format(SPACE * 6))
+                        logging.debug('{}Done.'.format(SPACE * 6))
                     else:
-                        logger.debug(
+                        logging.debug(
                             '{}Cannot delete: {}.'
                             .format(SPACE * 6, shading_item))
                 except Exception:
-                    logger.debug('{}Error occured.'.format(SPACE * 5))
+                    logging.debug('{}Error occured.'.format(SPACE * 5))
             else:
-                logger.debug("{}Doesn't exist.".format(SPACE * 4))
+                logging.debug("{}Doesn't exist.".format(SPACE * 4))
 
-    logger.debug('{}Shaders Removed.'.format(SPACE))
+    logging.debug('{}Shaders Removed.'.format(SPACE))

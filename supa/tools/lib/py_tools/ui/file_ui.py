@@ -154,7 +154,8 @@ class FileUi(dockable_ui.DockableUi):
                                 self.model.result_part))
                         facial_tools.connect_facial(
                             result_part=self.model.result_part)
-                        facial_tools.parent_items(self.model.head_controller)
+                        facial_tools.parent_set_members(
+                            parent_item=self.model.head_controller)
                         facial_tools.hide_items()
                     except Exception as e:
                         traceback.print_exc()

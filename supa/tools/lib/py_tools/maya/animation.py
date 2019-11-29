@@ -1,7 +1,7 @@
+"""Animation Module."""
 import traceback
 import logging
 import maya.cmds
-import pprint
 from . import lib
 
 SPACE = ' ' * 4
@@ -125,37 +125,44 @@ def remove_anim_curves(anim_set_name='anim_set', items=[]):
 
 # Animation
 def get_current_frame():
+    """Get Current Frame."""
     current_frame = maya.cmds.currentTime(q=True)
     return current_frame
 
 
 def get_current_time_range_min():
+    """Get Current Time Range Minimum."""
     min_time = maya.cmds.playbackOptions(q=True, minTime=True)
     return min_time
 
 
 def get_current_time_range_max():
+    """Get Current Time Range Maximum."""
     max_time = maya.cmds.playbackOptions(q=True, maxTime=True)
     return max_time
 
 
 def get_global_time_range_min():
+    """Get Global Time Range Minimum."""
     global_min_time = maya.cmds.playbackOptions(
         q=True, animationStartTime=True)
     return global_min_time
 
 
 def get_global_time_range_max():
+    """Get Global Time Range Maximum."""
     global_max_time = maya.cmds.playbackOptions(
         q=True, animationEndTime=True)
     return global_max_time
 
 
 def get_playback_slider():
+    """Get Playback Slider."""
     return maya.mel.eval('$temp_variable = $gPlayBackSlider')
 
 
 def get_selected_time_range(playback_slider=None):
+    """Get Selected Time Range."""
     if not playback_slider:
         playback_slider = maya.mel.eval(
             '$temp_variable = $gPlayBackSlider')
@@ -168,6 +175,7 @@ def get_selected_time_range(playback_slider=None):
 
 def get_item_anim_data(
         item=None, min_time=None, max_time=None, progress_callback=None):
+    """Get Item animation Data."""
     logging.debug('item: {}'.format(item))
     logging.debug('min_time: {}'.format(min_time))
     logging.debug('max_time: {}'.format(max_time))
@@ -367,7 +375,7 @@ def get_item_anim_data(
 
 def get_items_anim_data(
         items=None, min_time=None, max_time=None, progress_callback=None):
-
+    """Get Items Animation Data."""
     logging.debug('get_items_anim_data()...')
     logging.debug('items: {}'.format(items))
     logging.debug('min_time: {}'.format(min_time))
@@ -430,7 +438,7 @@ def apply_anim_data_on_item(
         use_short_name=True,
         ignore_namespace=False,
         time_offset=0.0):
-
+    """Apply Animation Data on Item."""
     logging.debug('saved_asset_name: {}'.format(saved_asset_name))
     logging.debug('saved_asset_id: {}'.format(saved_asset_id))
     logging.debug('item: {}'.format(item))
@@ -565,11 +573,7 @@ def apply_anim_data_on_item(
 
 
 def set_default_tangent(tangent_mode, tangent_type):
-    '''
-    Sets the new tangent default mode for in tangent or out tangents on
-    specified tangent_type
-    '''
-
+    """Set Default In and Out Tangent Modes."""
     if tangent_mode not in ('in', 'out'):
         logging.warning(
             'Unrecognized tangent mode "{}" (must be either "in" or "out").'
@@ -598,21 +602,32 @@ def set_default_tangent(tangent_mode, tangent_type):
 
 
 def get_anim_curves():
-    # return maya.cmds.ls(
-    #     typ=['animCurveTL', 'animCurveTU', 'animCurveTA', 'animCurveTT'])
+    """Return All Anim curves."""
     return maya.cmds.ls(typ=lib.ANIM_CURVE_TYPES)
 
 
 def select_anim_curves():
-    maya.cmds.select(get_anim_curves(), r=True)
+    """Select all anim curves."""
+    anim_curves = get_anim_curves()
+    amount = 0
+    if anim_curves:
+        amount = len(anim_curves)
+        logging.info('Selecting {} animation curves...'.format(amount))
+        maya.cmds.select(anim_curves, r=True)
+        logging.info('Selected {} animation curves.'.format(amount))
+    else:
+        logging.warning('No Animation curve in current scene.')
+    return amount
 
 
 def offset_anim_curve(anim_curve, offset):
+    """Offset a single Animation Curve."""
     maya.cmds.keyframe(
         anim_curve, e=True, iub=True, r=True, o='move', tc=offset)
 
 
 def offset_anim_curves(anim_curves, offset):
+    """Offset given Animation Curves."""
     maya.cmds.undoInfo(openChunk=True)
     try:
         for anim_curve in anim_curves:
@@ -622,7 +637,7 @@ def offset_anim_curves(anim_curves, offset):
     maya.cmds.undoInfo(closeChunk=True)
 
 def get_item_anim_connections(item, attrs=[]):
-
+    """Get Item animation connections."""
     specified_amount = len(attrs)
     if not attrs:
         attrs = maya.cmds.listAttr(item, keyable=True)

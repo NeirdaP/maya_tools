@@ -1,3 +1,4 @@
+"""Rigging Lib."""
 from supa.tools.lib.py_tools.maya import lib
 
 ################ Rigging Conventions ###########################################

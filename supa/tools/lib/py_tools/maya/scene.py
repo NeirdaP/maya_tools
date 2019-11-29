@@ -22,6 +22,7 @@ def get_scene_full_path():
 def delete_unused_nodes():
     logging.info('Looking for unused nodes in the scene...')
     maya.mel.eval('MLdeleteUnused;')
+    return 0
 
 
 # Plug-ins --------------------------------------------------------------------

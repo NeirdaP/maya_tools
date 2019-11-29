@@ -1,3 +1,4 @@
+"""Smart Widgets."""
 import traceback
 import logging
 import maya.utils
@@ -5,37 +6,32 @@ from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
 from supa.tools.lib.ressources import ressources_manager
 
-# reload(utils)
-# reload(ressources_manager)
-
 
 class SmartIcon(QtGui.QIcon):
-    def __init__(self, icon_name, parent=None):
+    """Smart Icon."""
+
+    @staticmethod
+    def get_icon_path(icon_name):
+        """Get Icon File Path from given Name."""
         if not icon_name:
             raise RuntimeError(
                 'Cannot create a SmartIcon without any icon_name.')
         if icon_name[0] == '_':
             icon_name = icon_name[1:]
-
         icon_path = ressources_manager.get_icon_path(icon_name)
-        logging.debug('icon_path: {}'.format(icon_path))
+        return icon_path
 
-        pixmap = QtGui.QPixmap(icon_path)
-        scaled_pixmap = pixmap.scaled(
-            QtCore.QSize(128, 128),
-            QtCore.Qt.KeepAspectRatio,
-            QtCore.Qt.SmoothTransformation)
-        logging.debug('scaled_pixmap.size(): {}'.format(scaled_pixmap.size()))
-
-        super(SmartIcon, self).__init__(scaled_pixmap, parent=parent)
-
-        size = scaled_pixmap.size()
-        logging.debug('Setting icon to size: {}'.format(size))
-        # self.setIconSize(scaled_pixmap.size(size))
-        logging.debug('self: {}'.format(self))
+    def __init__(self, icon_name, parent=None):
+        """Constructor."""
+        super(
+            SmartIcon, self).__init__(
+            self.get_icon_path(icon_name), parent=parent)
+        self.pixmap(QtCore.QSize())
 
 
 class SmartButton(QtWidgets.QPushButton):
+    """Smart Button."""
+
     def __init__(
             self,
             callback,
@@ -43,6 +39,7 @@ class SmartButton(QtWidgets.QPushButton):
             label=True,
             smart_icon=False,
             parent=None):
+        """Constructor."""
         logging.debug('icon: {}'.format(icon))
 
         nice_name = utils.get_nice_name(callback)
@@ -69,10 +66,10 @@ class SmartButton(QtWidgets.QPushButton):
 
 
 class ExpandingButton(SmartButton):
-    '''
-        Same as Smart Button but with Expanding Icon feature
-    '''
+    """Same as Smart Button but with Expanding Icon feature."""
+
     def __init__(self, callback, icon=None, label=True, parent=None):
+        """Constructor."""
         super(ExpandingButton, self).__init__(
             callback=callback, icon=icon, label=label, parent=parent)
 
@@ -84,7 +81,7 @@ class ExpandingButton(SmartButton):
         self.setSizePolicy(size_policy)
 
     def paintEvent(self, event):
-
+        """Redefine SubClassed event."""
         painter = QtGui.QPainter()
         painter.begin(self)
 
