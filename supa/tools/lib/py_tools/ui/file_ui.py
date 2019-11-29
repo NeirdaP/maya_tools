@@ -153,7 +153,9 @@ class FileUi(dockable_ui.DockableUi):
                             'self.model.result_part: {}'.format(
                                 self.model.result_part))
                         facial_tools.connect_facial(
-                            result_part=self.model.result_part)
+                            # result_part=self.model.result_part,
+                            result_part='result',
+                        )
                         facial_tools.parent_set_members(
                             parent_item=self.model.head_controller)
                         facial_tools.hide_items()
