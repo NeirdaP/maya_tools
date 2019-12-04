@@ -1,13 +1,7 @@
-try:
-    import maya.cmds
-except ImportError:
-    print "Warning: cannot import maya.cmds"
+"""Extract BlendShapes Module."""
+import maya.cmds
 import logging
 from supa.tools.lib.py_tools.maya import blendshapes, deformers, shapes
-
-# reload(blendshapes)
-# reload(deformers)
-# reload(shapes)
 
 SPACE = ' ' * 4
 LOGGER = logging.getLogger(':')
@@ -16,6 +10,7 @@ LOGGER.setLevel(logging.DEBUG)
 
 def extract_blendshapes_from_item(
         item, values=[1], keep_current_weights=False):
+    """Extract BlendShapes from Item."""
     maya.cmds.undoInfo(openChunk=True)
     # Get bs_node -------------------------------------------------------------
     bs_nodes = blendshapes.get_blendshapes_nodes_from_item(item)

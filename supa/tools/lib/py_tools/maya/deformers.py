@@ -100,6 +100,7 @@ def disable_deformers(item, exclude_types=[]):
     """Disable Deformers."""
     SPACE = ' ' * 4
     history_entries = maya.cmds.listHistory(item)
+    disabled_envelopes = []
     if not history_entries:
         logging.error("item '{}' has no history entries.".format(item))
         return False
@@ -114,7 +115,8 @@ def disable_deformers(item, exclude_types=[]):
                 )
             )
             maya.cmds.setAttr(envelope_attr, 0)
-    return True
+            disabled_envelopes.append(envelope_attr)
+    return disabled_envelopes
 
 
 def force_eval():

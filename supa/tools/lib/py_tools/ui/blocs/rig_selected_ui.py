@@ -1,8 +1,9 @@
 """Rig Selected Ui Module."""
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.tools.lib.py_tools.maya import selection, display
+from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import lib, rig_tools
+from supa.tools.lib.py_tools.rigging import display as rig_display
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui.blocs import rivets_ui, display_ui
@@ -82,7 +83,7 @@ class RigSelectedUi(QtWidgets.QWidget):
         if controllers:
             if self.model.auto_color:
                 LOGGER.info('Applying auto_color ...')
-                display.set_auto_color(controllers)
+                rig_display.set_auto_color(controllers)
             return True
 
     def _orient_selected_items(self):

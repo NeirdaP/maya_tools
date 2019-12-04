@@ -14,3 +14,4 @@ import anim_ui
 import js_anim_polish
 import fix_skin
 import select_anim_curves
+import reset_attrs
