@@ -107,7 +107,7 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         layout.addLayout(grid_layout)
         layout.addWidget(separator_button)
-        layout.addWidget(reset_attributes_ui.ResetAttributesUi())
+        layout.addWidget(reset_attributes_ui.ResetAttributesUi(model=self.model))
         layout.addStretch()
 
         self.setLayout(layout)

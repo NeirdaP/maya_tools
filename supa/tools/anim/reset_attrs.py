@@ -27,7 +27,8 @@ class ResetAttrs(AMTool):
         print 'Attributes'
         from supa.tools.lib.py_tools.ui import reset_attributes_ui
 
-        my_ui = reset_attributes_ui.ResetAttributesUi()
+        MODEL = reset_attributes_ui.ResetAttributesModel()
+        my_ui = reset_attributes_ui.ResetAttributesUi(MODEL)
         my_ui.show()
         # maya.cmds.headsUpMessage(
         #     'Selected {} animation curves.'.format(amount))

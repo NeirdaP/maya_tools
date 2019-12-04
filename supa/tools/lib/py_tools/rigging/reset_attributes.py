@@ -1,25 +1,26 @@
 """Reset Attributes."""
 import logging
 import traceback
-import maya.cmds
+import maya.cmds as mc
 import ast
 from . import lib
 from supa.tools.lib.py_tools.maya import attributes
-# reload(attributes)
-# reload(lib)
+
+
+SPACE = ' ' * 4
 
 
 def add_resetAttribut(listObj=[]):
     """Add Reset Attribut Feature."""
     if not listObj:
-        listObj = maya.cmds.ls(sl=True)
+        listObj = mc.ls(sl=True)
 
     for obj in listObj:
         logging.debug('{}Object: {}'.format(SPACE * 3, obj))
 
         # List all keyable attributs
         logging.debug('{}List all keyable attributes...'.format(SPACE * 3))
-        all_attr = maya.cmds.listAttr(obj, k=True, u=True, se=True)
+        all_attr = mc.listAttr(obj, k=True, u=True, se=True)
         if all_attr:
             for attr in all_attr:
                 logging.debug('{}{}'.format(SPACE * 5, attr))
@@ -32,7 +33,7 @@ def add_resetAttribut(listObj=[]):
             for attribut in all_attr:
                 try:
                     # get attribut's input connections
-                    input_connections = maya.cmds.listConnections(
+                    input_connections = mc.listConnections(
                         (obj + '.' + attribut),
                         d=False,
                         s=True
@@ -41,7 +42,7 @@ def add_resetAttribut(listObj=[]):
                     if input_connections:
                         connections_amount = len(input_connections)
                     # get attribute's type
-                    typeAt = maya.cmds.getAttr(
+                    typeAt = mc.getAttr(
                         (obj + '.' + attribut),
                         type=True
                     )
@@ -101,15 +102,15 @@ def add_resetAttribut(listObj=[]):
                     '{}full_attr_name: {}'
                     .format(SPACE * 5, full_attr_name))
 
-                value_rst = round(maya.cmds.getAttr(full_attr_name), 4)
+                value_rst = round(mc.getAttr(full_attr_name), 4)
                 d_attr[attr] = value_rst
 
             rstAt_val = str(d_attr)
 
             # Create or update 'resetAttr'
-            if maya.cmds.objExists(obj + '.resetAttr'):
-                maya.cmds.setAttr((obj + '.resetAttr'), lock=False)
-                maya.cmds.setAttr(
+            if mc.objExists(obj + '.resetAttr'):
+                mc.setAttr((obj + '.resetAttr'), lock=False)
+                mc.setAttr(
                     (obj + '.resetAttr'),
                     rstAt_val, lock=True, type='string'
                 )
@@ -117,8 +118,8 @@ def add_resetAttribut(listObj=[]):
                     '{}Reset value updated on: {}'.format(SPACE * 5, obj)
                 )
             else:
-                maya.cmds.addAttr(obj, ln='resetAttr', dt='string')
-                maya.cmds.setAttr(
+                mc.addAttr(obj, ln='resetAttr', dt='string')
+                mc.setAttr(
                     (obj + '.resetAttr'), rstAt_val,
                     lock=True, type='string'
                 )
@@ -148,9 +149,9 @@ def get_stored_reset_attr_data(item):
     logging.debug('lib.RESET_ATTR_NAME: {}'.format(lib.RESET_ATTR_NAME))
     reset_data_attr = '.'.join([item, lib.RESET_ATTR_NAME])
     stored_reset_attr_data = None
-    if maya.cmds.objExists(reset_data_attr):
+    if mc.objExists(reset_data_attr):
         stored_reset_attr_data = ast.literal_eval(
-            maya.cmds.getAttr(reset_data_attr))
+            mc.getAttr(reset_data_attr))
     logging.debug('stored_reset_attr_data: {}'.format(stored_reset_attr_data))
     return stored_reset_attr_data
 
@@ -166,17 +167,17 @@ def get_reset_attr_data(item):
         attrs.remove(lib.RESET_ATTR_NAME)
     for attr in attrs:
         logging.info(attr)
-        attr_type = maya.cmds.getAttr('.'.join([item, attr]), type=True)
+        attr_type = mc.getAttr('.'.join([item, attr]), type=True)
         logging.info('    {}'.format(attr_type))
         if attr_type not in lib.NON_RESETABLE_ATTRIBUTE_TYPES:
-            reset_attr_data[attr] = maya.cmds.getAttr('.'.join([item, attr]))
+            reset_attr_data[attr] = mc.getAttr('.'.join([item, attr]))
     return reset_attr_data
 
 
 def store_reset_attr_data(item):
     """Store Reset Attribute Data."""
     logging.debug('Setting reset_attr_data...')
-    if not maya.cmds.objExists(item):
+    if not mc.objExists(item):
         logging.warning("item: {} doesn't exist.".format(item))
         return False
     # Get reset data dictionnary
@@ -189,26 +190,26 @@ def store_reset_attr_data(item):
     # Convert it as a string
     str_reset_attr_data = str(reset_attr_data)
     reset_data_attr = '.'.join([item, lib.RESET_ATTR_NAME])
-    if not maya.cmds.objExists(reset_data_attr):
+    if not mc.objExists(reset_data_attr):
         logging.info(
             "Item '{}' has no {} attribute yet. Creating it..."
             .format(item, lib.RESET_ATTR_NAME))
-        maya.cmds.addAttr(item, ln=lib.RESET_ATTR_NAME, dt='string')
-        maya.cmds.setAttr(reset_data_attr, lock=False)
+        mc.addAttr(item, ln=lib.RESET_ATTR_NAME, dt='string')
+        mc.setAttr(reset_data_attr, lock=False)
 
-    locked = maya.cmds.getAttr(reset_data_attr, lock=True)
+    locked = mc.getAttr(reset_data_attr, lock=True)
     if locked:
         logging.info(
             "reset_data_attr '{}' is locked. Unlocking it to update it..."
             .format(reset_data_attr))
-        maya.cmds.setAttr(reset_data_attr, lock=False)
+        mc.setAttr(reset_data_attr, lock=False)
     # Set reset_data_attr's value to str_reset_attr_data
-    maya.cmds.setAttr(reset_data_attr, str_reset_attr_data, type='string')
+    mc.setAttr(reset_data_attr, str_reset_attr_data, type='string')
     if locked:
         logging.info(
             "Re-locking reset_data_attr '{}'..."
             .format(reset_data_attr))
-        maya.cmds.setAttr(reset_data_attr, lock=True)
+        mc.setAttr(reset_data_attr, lock=True)
     logging.info("Successfully stored reset data.")
     return True
 
@@ -216,7 +217,7 @@ def store_reset_attr_data(item):
 def apply_resetAttribut(listObj=[]):
     """Apply Reset Attribut."""
     if not listObj:
-        listObj = maya.cmds.ls(sl=True)
+        listObj = mc.ls(sl=True)
 
     listZero = [
         'translateX', 'translateY', 'translateZ',
@@ -227,8 +228,8 @@ def apply_resetAttribut(listObj=[]):
     ]
 
     for anim in listObj:
-        if maya.cmds.objExists(anim + '.resetAttr'):
-            toto = maya.cmds.getAttr((anim + '.resetAttr'), asString=True)
+        if mc.objExists(anim + '.resetAttr'):
+            toto = mc.getAttr((anim + '.resetAttr'), asString=True)
             d_attr = eval(toto)
 
             for i, e in enumerate(d_attr.keys()):
@@ -236,24 +237,24 @@ def apply_resetAttribut(listObj=[]):
                 ctrl_attr = anim + '.' + ''.join(attr)
                 value = d_attr[e]
 
-                if maya.cmds.objExists(ctrl_attr):
-                    lockVal = maya.cmds.getAttr(ctrl_attr, lock=True)
+                if mc.objExists(ctrl_attr):
+                    lockVal = mc.getAttr(ctrl_attr, lock=True)
                     if not lockVal:
                         try:
-                            maya.cmds.setAttr(ctrl_attr, value)
+                            mc.setAttr(ctrl_attr, value)
                         except Exception:
                             logging.debug(
                                 '{}Could not set attribut: {}'
                                 .format(SPACE * 8, ctrl_attr)
                             )
         else:
-            attrs = maya.cmds.listAttr(anim, u=True, k=True)
+            attrs = mc.listAttr(anim, u=True, k=True)
             for at in attrs:
                 if 'jointOrient' not in at and 'rotateOrder' not in at:
                     animAt = anim + '.' + at
-                    lockVal = maya.cmds.getAttr(animAt, lock=True)
-                    listCo = maya.cmds.listConnections(animAt, d=0, s=1)
-                    typeAt = maya.cmds.getAttr(animAt, type=True)
+                    lockVal = mc.getAttr(animAt, lock=True)
+                    listCo = mc.listConnections(animAt, d=0, s=1)
+                    typeAt = mc.getAttr(animAt, type=True)
 
                     if typeAt in lib.NON_RESETABLE_ATTRIBUTE_TYPES:
                         print(
@@ -263,14 +264,14 @@ def apply_resetAttribut(listObj=[]):
                     else:
                         if not listCo and not lockVal:
                             if at in listZero:
-                                maya.cmds.setAttr(animAt, 0)
+                                mc.setAttr(animAt, 0)
                             elif at in listOne:
-                                maya.cmds.setAttr(animAt, 1)
+                                mc.setAttr(animAt, 1)
                             else:
-                                dv = maya.cmds.addAttr(
+                                dv = mc.addAttr(
                                     animAt, q=True, dv=True
                                 )
-                                maya.cmds.setAttr(animAt, dv)
+                                mc.setAttr(animAt, dv)
 
 def apply_reset_attr_data(item, attr_filter=(False, False, False)):
     """Apply Reset Attr Data."""
@@ -282,12 +283,15 @@ def apply_reset_attr_data(item, attr_filter=(False, False, False)):
     if attr_filter:
         translates, rotates, scales = attr_filter
         if translates:
+            logging.info('Reset translates is: ON')
             attrs_long_name.append('translate')
             attrs_short_name.append('t')
         if rotates:
+            logging.info('Reset rotates is: ON')
             attrs_long_name.append('rotate')
             attrs_short_name.append('r')
         if scales:
+            logging.info('Reset scales is: ON')
             attrs_long_name.append('scale')
             attrs_short_name.append('s')
     logging.debug('attrs_long_name: {}...'.format(attrs_long_name))
@@ -306,7 +310,7 @@ def apply_reset_attr_data(item, attr_filter=(False, False, False)):
     if reset_attr_data:
         for attr, value in reset_attr_data.iteritems():
             logging.debug('attr: {}...'.format(attr))
-            locked = maya.cmds.getAttr('.'.join([item, attr]), lock=True)
+            locked = mc.getAttr('.'.join([item, attr]), lock=True)
             if not locked:
                 if filtered_attrs:
                     if attr in filtered_attrs:
@@ -314,8 +318,63 @@ def apply_reset_attr_data(item, attr_filter=(False, False, False)):
                         logging.debug(
                             'Setting value {} on attr {}...'
                             .format(attr, value))
-                        maya.cmds.setAttr('.'.join([item, attr]), value)
+                        mc.setAttr('.'.join([item, attr]), value)
                 else:
                     logging.debug(
                         'Setting value {} on attr {}...'.format(attr, value))
-                    maya.cmds.setAttr('.'.join([item, attr]), value)
+                    mc.setAttr('.'.join([item, attr]), value)
+
+
+def reset_item_attrs(item, exceptions=[]):
+    """Reset given item's attributes."""
+    logging.info("item: '{}'".format(item))
+    keyable_attrs = mc.listAttr(item, k=True)
+    amount = len(keyable_attrs)
+    logging.info("{}Found {} keyable unlocked attrs".format(SPACE, amount))
+
+    reset_attr_data = get_stored_reset_attr_data(item)
+    logging.info("{}Found {} reset_attr data".format(
+        SPACE, len(reset_attr_data.items())))
+
+    for attr in keyable_attrs:
+        full_attr = '.'.join([item, attr])
+        logging.info('{}- {}'.format(SPACE * 2, full_attr))
+        logging.info('Getting reset value...')
+        reset_value = reset_attr_data.get(attr, None)
+        if reset_value is None:
+            logging.info('No reset_value could be found for attr: {}'.format(
+                SPACE * 3, attr))
+            logging.info('Using 0 as reset_value'.format(SPACE * 3))
+            reset_value = 0
+
+        skip = False
+        if attr in exceptions:
+            logging.info(
+                '{}is in the exceptions list and will be skipped.'.format(
+                    SPACE * 3))
+            skip = True
+        for flag in ('lock',):
+            if mc.getAttr(full_attr, **{flag: True}):
+                logging.info('{}flag: {} is True'.format(SPACE * 3, flag))
+                skip = True
+
+        if not skip:
+            logging.info("{}Resetting attr '{}' to value: {}".format(
+                SPACE * 3, attr, reset_value))
+            mc.setAttr(full_attr, reset_value)
+        else:
+            logging.info("{}Skipping attr...".format(SPACE * 3, attr))
+
+
+
+def reset_items_attrs(items, exceptions=[]):
+    """Reset given items' attributes."""
+    amount = len(items)
+    logging.info('Resetting {} items...'.format(amount))
+    logging.info('exceptions: {}'.format(exceptions))
+    mc.undoInfo(openChunk=True)
+    try:
+        for item in items:
+            reset_item_attrs(item, exceptions=exceptions)
+    finally:
+        mc.undoInfo(closeChunk=True)
