@@ -68,15 +68,17 @@ class ResetAttributesUi(dockable_ui.DockableUi):
     def _init_ui(self):
         logging.info(
             'self.model.ignored_xforms: {}'.format(self.model.ignored_xforms))
-        for xform in self.model.ignored_xforms:
-            for check_box, xform_short in zip(self.check_boxes, BASE_XFORMS):
-                state = xform == xform_short
-                logging.info('setting check_box {} at state {}'.format(
-                    check_box, state))
-                check_box.setChecked(state)
-        [
+        for check_box, xform_short in zip(self.check_boxes, BASE_XFORMS):
+            state = (1 - int(xform_short in self.model.ignored_xforms))
+            logging.info('setting check_box {} at state {}'.format(
+                check_box.text(), state))
+            check_box.setChecked(state)
+
+        logging.info(
+            'self._get_ignored_xforms(): {}'.format(
+                self._get_ignored_xforms()))
+        for check_box in self.check_boxes:
             check_box.stateChanged.connect(self._update_ignored_xforms)
-            for check_box in self.check_boxes]
         logging.info(
             'self._get_ignored_xforms(): {}'.format(
                 self._get_ignored_xforms()))
