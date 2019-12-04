@@ -66,20 +66,20 @@ class ResetAttributesUi(dockable_ui.DockableUi):
         self._init_ui()
 
     def _init_ui(self):
-        logging.info(
+        logging.debug(
             'self.model.ignored_xforms: {}'.format(self.model.ignored_xforms))
         for check_box, xform_short in zip(self.check_boxes, BASE_XFORMS):
             state = (1 - int(xform_short in self.model.ignored_xforms))
-            logging.info('setting check_box {} at state {}'.format(
+            logging.debug('setting check_box {} at state {}'.format(
                 check_box.text(), state))
             check_box.setChecked(state)
 
-        logging.info(
+        logging.debug(
             'self._get_ignored_xforms(): {}'.format(
                 self._get_ignored_xforms()))
         for check_box in self.check_boxes:
             check_box.stateChanged.connect(self._update_ignored_xforms)
-        logging.info(
+        logging.debug(
             'self._get_ignored_xforms(): {}'.format(
                 self._get_ignored_xforms()))
 
@@ -95,7 +95,7 @@ class ResetAttributesUi(dockable_ui.DockableUi):
         for xform_short, check_box in zip(BASE_XFORMS, self.check_boxes):
             self.model.ignored_xforms += xform_short * (
                 1 -  int(check_box.isChecked()))
-        logging.info('self.model.ignored_xforms are now: {}'.format(
+        logging.debug('self.model.ignored_xforms are now: {}'.format(
             self.model.ignored_xforms))
 
     def _get_ignored_xforms(self):
@@ -122,10 +122,10 @@ class ResetAttributesUi(dockable_ui.DockableUi):
             reset_attrs_data = self._get_reset_attr_data(item)
             if reset_attrs_data:
                 for key, value in reset_attrs_data.iteritems():
-                    print('{}{}: {}'.format(SPACE, key, value))
+                    logging.info('{}{}: {}'.format(SPACE, key, value))
 
     # QCheckBox stateChanged callbacks
     def _get_reset_attr_data(self, item):
         reset_attr_data = reset_attributes.get_stored_reset_attr_data(item)
-        print('{}: {}'.format(item, reset_attr_data))
+        logging.info('{}: {}'.format(item, reset_attr_data))
         return reset_attr_data

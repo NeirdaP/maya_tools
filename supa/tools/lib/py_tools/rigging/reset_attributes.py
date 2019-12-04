@@ -273,108 +273,136 @@ def apply_resetAttribut(listObj=[]):
                                 )
                                 mc.setAttr(animAt, dv)
 
-def apply_reset_attr_data(item, attr_filter=(False, False, False)):
-    """Apply Reset Attr Data."""
-    logging.info('item: {}'.format(item))
+# def apply_reset_attr_data(item, attr_filter=(False, False, False)):
+#     """Apply Reset Attr Data."""
+#     logging.info('item: {}'.format(item))
 
-    # Filtering
-    attrs_long_name = []
-    attrs_short_name = []
-    if attr_filter:
-        translates, rotates, scales = attr_filter
-        if translates:
-            logging.info('Reset translates is: ON')
-            attrs_long_name.append('translate')
-            attrs_short_name.append('t')
-        if rotates:
-            logging.info('Reset rotates is: ON')
-            attrs_long_name.append('rotate')
-            attrs_short_name.append('r')
-        if scales:
-            logging.info('Reset scales is: ON')
-            attrs_long_name.append('scale')
-            attrs_short_name.append('s')
-    logging.debug('attrs_long_name: {}...'.format(attrs_long_name))
-    logging.debug('attrs_short_name: {}...'.format(attrs_short_name))
+#     # Filtering
+#     attrs_long_name = []
+#     attrs_short_name = []
+#     if attr_filter:
+#         translates, rotates, scales = attr_filter
+#         if translates:
+#             logging.info('Reset translates is: ON')
+#             attrs_long_name.append('translate')
+#             attrs_short_name.append('t')
+#         if rotates:
+#             logging.info('Reset rotates is: ON')
+#             attrs_long_name.append('rotate')
+#             attrs_short_name.append('r')
+#         if scales:
+#             logging.info('Reset scales is: ON')
+#             attrs_long_name.append('scale')
+#             attrs_short_name.append('s')
+#     logging.debug('attrs_long_name: {}...'.format(attrs_long_name))
+#     logging.debug('attrs_short_name: {}...'.format(attrs_short_name))
 
-    filtered_attrs = []
-    for long_name_attr, short_name_attr in \
-            zip(attrs_long_name, attrs_short_name):
-        for axis in ('x', 'y', 'z'):
-            filtered_attrs.append('{}{}'.format(short_name_attr, axis))
-            filtered_attrs.append(
-                '{}{}'.format(long_name_attr, axis.capitalize()))
-    logging.debug('filtered_attrs: {}...'.format(filtered_attrs))
+#     filtered_attrs = []
+#     for long_name_attr, short_name_attr in \
+#             zip(attrs_long_name, attrs_short_name):
+#         for axis in ('x', 'y', 'z'):
+#             filtered_attrs.append('{}{}'.format(short_name_attr, axis))
+#             filtered_attrs.append(
+#                 '{}{}'.format(long_name_attr, axis.capitalize()))
+#     logging.debug('filtered_attrs: {}...'.format(filtered_attrs))
 
-    reset_attr_data = get_stored_reset_attr_data(item)
-    if reset_attr_data:
-        for attr, value in reset_attr_data.iteritems():
-            logging.debug('attr: {}...'.format(attr))
-            locked = mc.getAttr('.'.join([item, attr]), lock=True)
-            if not locked:
-                if filtered_attrs:
-                    if attr in filtered_attrs:
-                        logging.debug('Attr is in filtered_attrs...')
-                        logging.debug(
-                            'Setting value {} on attr {}...'
-                            .format(attr, value))
-                        mc.setAttr('.'.join([item, attr]), value)
-                else:
-                    logging.debug(
-                        'Setting value {} on attr {}...'.format(attr, value))
-                    mc.setAttr('.'.join([item, attr]), value)
+#     reset_attr_data = get_stored_reset_attr_data(item)
+#     if reset_attr_data:
+#         for attr, value in reset_attr_data.iteritems():
+#             logging.debug('attr: {}...'.format(attr))
+#             locked = mc.getAttr('.'.join([item, attr]), lock=True)
+#             if not locked:
+#                 if filtered_attrs:
+#                     if attr in filtered_attrs:
+#                         logging.debug('Attr is in filtered_attrs...')
+#                         logging.debug(
+#                             'Setting value {} on attr {}...'
+#                             .format(attr, value))
+#                         mc.setAttr('.'.join([item, attr]), value)
+#                 else:
+#                     logging.debug(
+#                         'Setting value {} on attr {}...'.format(attr, value))
+#                     mc.setAttr('.'.join([item, attr]), value)
 
 
 def reset_item_attrs(item, exceptions=[]):
     """Reset given item's attributes."""
-    logging.info("item: '{}'".format(item))
-    keyable_attrs = mc.listAttr(item, k=True)
-    amount = len(keyable_attrs)
-    logging.info("{}Found {} keyable unlocked attrs".format(SPACE, amount))
+    mc.undoInfo(openChunk=True)
+    reset_amount = 0
+    type_exceptions = ('string',)
+    try:
+        logging.debug("item: '{}'".format(item))
+        keyable_attrs = mc.listAttr(item, k=True)
+        amount = len(keyable_attrs)
+        logging.debug("{}Found {} keyable unlocked attrs".format(SPACE, amount))
 
-    reset_attr_data = get_stored_reset_attr_data(item)
-    logging.info("{}Found {} reset_attr data".format(
-        SPACE, len(reset_attr_data.items())))
+        reset_attr_data = get_stored_reset_attr_data(item)
+        logging.debug("{}Found {} reset_attr data".format(
+            SPACE, len(reset_attr_data.items())))
 
-    for attr in keyable_attrs:
-        full_attr = '.'.join([item, attr])
-        logging.info('{}- {}'.format(SPACE * 2, full_attr))
-        logging.info('Getting reset value...')
-        reset_value = reset_attr_data.get(attr, None)
-        if reset_value is None:
-            logging.info('No reset_value could be found for attr: {}'.format(
-                SPACE * 3, attr))
-            logging.info('Using 0 as reset_value'.format(SPACE * 3))
-            reset_value = 0
+        for attr in keyable_attrs:
+            full_attr = '.'.join([item, attr])
+            logging.debug('{}- {}'.format(SPACE * 2, full_attr))
+            logging.debug('Getting reset value...')
+            reset_value = reset_attr_data.get(attr, None)
+            if reset_value is None:
+                logging.debug('No reset_value could be found for attr: {}'.format(
+                    SPACE * 3, attr))
+                logging.debug('Using 0 as reset_value'.format(SPACE * 3))
+                reset_value = 0
 
-        skip = False
-        if attr in exceptions:
-            logging.info(
-                '{}is in the exceptions list and will be skipped.'.format(
-                    SPACE * 3))
-            skip = True
-        for flag in ('lock',):
-            if mc.getAttr(full_attr, **{flag: True}):
-                logging.info('{}flag: {} is True'.format(SPACE * 3, flag))
+            skip = False
+            if attr in exceptions:
+                logging.debug(
+                    '{}is in the exceptions list and will be skipped.'.format(
+                        SPACE * 3))
                 skip = True
 
-        if not skip:
-            logging.info("{}Resetting attr '{}' to value: {}".format(
-                SPACE * 3, attr, reset_value))
-            mc.setAttr(full_attr, reset_value)
-        else:
-            logging.info("{}Skipping attr...".format(SPACE * 3, attr))
+            for flag in ('lock',):
+                if mc.getAttr(full_attr, **{flag: True}):
+                    logging.debug('{}flag: {} is True'.format(SPACE * 3, flag))
+                    skip = True
+
+            if mc.getAttr(full_attr, type=True) in type_exceptions:
+                logging.debug(
+                    '{}is of a type exception and will be skipped.'.format(
+                        SPACE * 3))
+                skip = True
+
+            if not skip:
+                logging.debug("{}Resetting attr '{}' to value: {}".format(
+                    SPACE * 3, attr, reset_value))
+                mc.setAttr(full_attr, reset_value)
+                reset_amount += 1
+            else:
+                logging.debug("{}Skipping attr...".format(SPACE * 3, attr))
+        return True
+    finally:
+        mc.undoInfo(closeChunk=True)
+        message = 'reset {}/{} attributes.'.format(reset_amount, amount)
+        if amount:
+            message = ' '.join(['Successfully', message])
+        mc.headsUpMessage(message)
+
 
 
 
 def reset_items_attrs(items, exceptions=[]):
     """Reset given items' attributes."""
-    amount = len(items)
-    logging.info('Resetting {} items...'.format(amount))
-    logging.info('exceptions: {}'.format(exceptions))
+    items_amount = len(items)
+    logging.debug('Resetting {} items...'.format(items_amount))
+    logging.debug('exceptions: {}'.format(exceptions))
     mc.undoInfo(openChunk=True)
+    amount = 0
     try:
         for item in items:
-            reset_item_attrs(item, exceptions=exceptions)
+            if reset_item_attrs(item, exceptions=exceptions):
+                amount += 1
     finally:
         mc.undoInfo(closeChunk=True)
+        message = 'reset {}/{} item{}.'.format(
+            amount, items_amount, 's' * (items_amount > 1))
+        if amount:
+            message = ' '.join(['Successfully', message])
+        mc.headsUpMessage(message, time=3)
+        return amount
