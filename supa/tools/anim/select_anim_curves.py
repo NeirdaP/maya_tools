@@ -12,7 +12,7 @@ class SelectAnimCurves(AMTool):
 
     def title(self):
         """Tool Title."""
-        return 'Select Anim Curves'
+        return 'Sel Curves'
 
     def icon(self):
         """Tool Icon."""
@@ -20,7 +20,7 @@ class SelectAnimCurves(AMTool):
 
     def color(self):
         """Label Color."""
-        return 55, 220, 55
+        return 55, 255, 55
 
     def run(self, session, environment, context_oid):
         """Run Tool."""

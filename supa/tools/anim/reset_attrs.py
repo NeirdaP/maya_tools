@@ -4,7 +4,7 @@ from supa.tools import get_toolbox_for
 from supa.tools.lib.mel_tools.am.am_tool  import AMTool
 
 class ResetAttrs(AMTool):
-    """<p><h3>Reset Attributes</h3></p>"""
+    """<p><h3>Reset Selected Items' Attributes</h3></p>"""
 
     def __init__(self, toolbox):
         """Constructor."""
@@ -17,7 +17,7 @@ class ResetAttrs(AMTool):
 
     def icon(self):
         """Tool Icon."""
-        return "reset"
+        return "reset_attributes"
 
     def color(self):
         """Label Color."""
