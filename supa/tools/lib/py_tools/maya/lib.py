@@ -51,6 +51,8 @@ IDENTITY = [
     0.0, 0.0, 0.0, 1.0
 ]
 
+JOINT_DISPLAY_NONE = 2
+
 DEFAULT_SCALE = (1,) * 3
 
 ROOT_NS = ':'

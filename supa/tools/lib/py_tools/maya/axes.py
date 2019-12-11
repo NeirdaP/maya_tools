@@ -1,6 +1,9 @@
+"""Axes."""
 import logging
 import maya.cmds
 from . import lib
+
+SPACE = ' ' * 4
 
 
 def get_local_axes_state(item):
@@ -23,7 +26,10 @@ def show_local_axes(item):
 
 
 def hide_items_local_axes(items):
+    """Hide tems Local Axes."""
+    logging.info('{} items'.format(len(items)))
     for item in items:
+        logging.info('{}- {}'.format(SPACE, item))
         hide_local_axes(item)
 
 

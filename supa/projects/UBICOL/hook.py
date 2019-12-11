@@ -1,3 +1,4 @@
+"""Hook Module."""
 import sys
 import logging
 import traceback
@@ -17,7 +18,7 @@ handler = logging.StreamHandler(sys.stdout)
 formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.DEBUG)
+logger.setLevel(logging.INFO)
 
 # LOG SYS.PATH ################################################################
 logging.debug('sys.path:')
@@ -32,13 +33,6 @@ try:
     from supa.tools.lib.py_tools.maya import animation
     from supa.tools.lib.py_tools.pipe import tools
     from supa.tools.lib.py_tools.rigging import rig_tools
-
-    # reload(lib)
-    # reload(references)
-    # reload(create_items)
-    # reload(animation)
-    # reload(tools)
-    # reload(rig_tools)
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -80,6 +74,7 @@ try:
     logging.info('Importing references...')
     references.import_references()
 
+    rig_tools.clean_rig()
     rig_tools.lock_rig()
 
 except Exception:
