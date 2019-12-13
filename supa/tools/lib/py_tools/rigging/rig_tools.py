@@ -464,6 +464,7 @@ def lock_rig(lock=True):
     # Set Joint Draw Style to None
     joints.set_draw_style(mc.ls(type='joint'), maya_lib.JOINT_DISPLAY_NONE)
 
+    # Hide Setup grp
     setup_grp = 'setup_grp'
     try:
         logging.info("Setting '{}' visibility off...".format(setup_grp))
@@ -471,6 +472,14 @@ def lock_rig(lock=True):
     except Exceptions as e:
         print e
 
+    # Delete items to delete
+    to_delete_set = 'to_delete_set'
+    items_to_delete = maya.cmds.sets(to_delete_set, q=True)
+    try:
+        logging.info("Deleting member items '{}'...".format(to_delete_set))
+        maya.cmds.delete(items_to_delete)
+    except Exceptions as e:
+        print e
 
     logging.info('{}Rig has been successfully Locked!'.format(SPACE))
 

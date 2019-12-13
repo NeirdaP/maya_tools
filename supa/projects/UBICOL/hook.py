@@ -63,7 +63,10 @@ try:
         facial_anim_set = create_items.create_pattern_set(
             'facial:*_anim', set_name='facial:anim_set',
             remove_name_pattern=None, fill_existing=True, delete_old=False)
-        maya.cmds.sets(facial_anim_set, addElement=all_anim_set)
+        try:
+            maya.cmds.sets(facial_anim_set, addElement=all_anim_set)
+        except Exception as e:
+            print e
     # -------------------------------------------------------------------------
 
     # Animation Curves
