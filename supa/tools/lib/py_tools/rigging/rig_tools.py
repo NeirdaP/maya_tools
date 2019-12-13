@@ -422,10 +422,11 @@ def clean_rig():
     logging.info('{}Deleting items:'.format(SPACE))
     # Remove skin1
     for part in ('arm', 'hand'):
-        part_to_remove = '?_{}_skin1'.format(part)
+        items_to_remove = mc.ls('?_{}_skin1'.format(part))
         try:
-            logging.info('{}- {}'.format(SPACE * 2, part_to_remove))
-            mc.delete(part_to_remove)
+            logging.info(
+                '{}- ({}) {}'.format(SPACE * 2, len(items_to_remove), items_to_remove))
+            mc.delete(items_to_remove)
         except Exceptions as e:
             print e
 
@@ -465,6 +466,7 @@ def lock_rig(lock=True):
 
     setup_grp = 'setup_grp'
     try:
+        logging.info("Setting '{}' visibility off...".format(setup_grp))
         mc.setAttr('.'.join([setup_grp, 'v']), 0)
     except Exceptions as e:
         print e

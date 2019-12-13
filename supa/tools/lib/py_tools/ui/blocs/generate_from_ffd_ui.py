@@ -1,21 +1,19 @@
+"""Generate From Ffd Ui."""
 import logging
 from qtpy import QtWidgets
-from supa.tools.lib.py_tools.maya import selection, display
+from supa.tools.lib.py_tools.maya import display, deformers, selection
 from supa.tools.lib.py_tools.rigging import rig_ffd, rig_tools
 from supa.tools.lib.py_tools.qt import combo_boxes, smart_widgets as sw
 
-# reload(selection)
-# reload(display)
-# reload(rig_ffd)
-# reload(rig_tools)
-# reload(combo_boxes)
-# reload(sw)
 
 SPACE = ' ' * 4
 
 
 class GenerateItemsFromFfdUiModel(object):
+    """Generate From Ffd Model Class."""
+
     def __init__(self):
+        """Generate From Ffd Model."""
         super(GenerateItemsFromFfdUiModel, self).__init__()
         self.add_nulls = True
         self.auto_skin = True
@@ -26,7 +24,7 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
     """Rig Ffd."""
 
     def __init__(self, model=None, parent=None):
-
+        """Generate From Ffd Main Class."""
         super(GenerateItemsFromFfdUi, self).__init__(parent=parent)
         self.model = model
 
@@ -67,18 +65,20 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
 
             options_layout.addLayout(cb_layout)
 
+        layout.addLayout(label_layout)
+        layout.addLayout(options_layout)
+
         # Run Button ##########################################################
         # button = QtWidgets.QPushButton('Generate Items From Ffd !')
-        button = sw.SmartButton(
-            self._generate_items_from_ffd, icon=sw.SmartIcon('ffd'))
+
+        for callback in (self._generate_items_from_ffd, self._mirror_ffd):
+            layout.addWidget(
+                sw.SmartButton(callback, icon=sw.SmartIcon('ffd')))
         # button.setMinimumWidth(200)
         # button.clicked.connect(self.button_pushed)
         # button.setStyleSheet("QPushButton {background-color: green;}")
         # ######################################################################
 
-        layout.addLayout(label_layout)
-        layout.addLayout(options_layout)
-        layout.addWidget(button)
         layout.addStretch()
 
         self.setLayout(layout)
@@ -150,3 +150,16 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
                         logger.info('Applying auto_color ...')
                         display.set_auto_color(controllers)
                     return True
+
+    def _mirror_ffd(self):
+        lattices = selection.get_selected_items_of_type('lattice')
+        if lattices:
+            if not len(lattices) > 1:
+                logging.error("Please select at least 2 lattices")
+                return False
+
+            source_lattice = lattices[0]
+            for dest_lattice in lattices[1:]:
+                deformers.MirrorFfd(
+                    source_lattice, dest_lattice,
+                    mirror_axis=self.axis_combo_box.get_axis_vec())

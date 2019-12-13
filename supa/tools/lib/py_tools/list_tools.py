@@ -157,3 +157,8 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
         for alt_item1, alt_item2 in zip(alt_items1, alt_items2):
             logging.info('    {}  <->  {}'.format(alt_item1, alt_item2))
         return alt_items1, alt_items2
+
+
+def extract_digits(input_str):
+    """Return a list constaining every positive digit from the given string."""
+    return [_ for _ in input_str if _.isdigit()]
