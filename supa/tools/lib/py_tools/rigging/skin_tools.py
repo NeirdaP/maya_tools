@@ -243,7 +243,7 @@ def copy_skin(source_geo, destination_geo, component_selection=[]):
 
 def copy_skin_vertices(source_geo, destination_items):
     """Copy Skin Influences from a source geometry, on just a few components."""
-    mc.undoInfo(openChuk=True)
+    mc.undoInfo(openChunk=True)
     try:
         destination_components = shapes.get_atomic_components(
             destination_items)
