@@ -220,3 +220,47 @@ def remove_all_shaders():
                 logging.debug("{}Doesn't exist.".format(SPACE * 4))
 
     logging.debug('{}Shaders Removed.'.format(SPACE))
+
+
+def restore_shaders(items):
+    """Re Apply shaders from intermediate shapes to non intermediate shapes."""
+    for item in items:
+        logging.info('{}- item: {}'.format(SPACE, item))
+        all_shapes = maya.cmds.listRelatives(item, shapes=True)
+        no_intermediate_shapes = maya.cmds.listRelatives(
+            item, shapes=True, noIntermediate=True)
+
+        intermediate_shapes = []
+        for shape in all_shapes:
+            if shape not in no_intermediate_shapes:
+                intermediate_shapes.append(shape)
+
+        lost_shading_engines = []
+        logging.info('{}intermediate_shapes:'.format(SPACE))
+        for shape in intermediate_shapes:
+            logging.info('{}- {}'.format(SPACE * 2, shape))
+            # get shaders
+            shading_engines = maya.cmds.listConnections(
+                shape, type='shadingEngine')
+            if shading_engines:
+                lost_shading_engines += shading_engines
+
+
+        logging.info('{}no_intermediate_shapes:'.format(SPACE))
+        for shape in no_intermediate_shapes:
+            logging.info('{}- {}'.format(SPACE * 2, shape))
+
+            logging.info('{}Connecting shader...'.format(SPACE * 3))
+            try:
+                lost_shading_engine = lost_shading_engines[0]
+                connection_index = 0
+                members_attr = '{}.dagSetMembers'.format(lost_shading_engine)
+                shaded_members = maya.cmds.listAttr(members_attr, multi=True)
+                maya.cmds.connectAttr(
+                    '{}.instObjGroups[0]'.format(shape),
+                    '{}[{}]'.format(members_attr, len(shaded_members)), f=True)
+            except Exception as e:
+                logging.info('{}{}'.format(SPACE * 4, '-' * 80))
+                print(e)
+                logging.info('{}{}'.format(SPACE * 4, '-' * 80))
+
