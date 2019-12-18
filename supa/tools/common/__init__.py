@@ -11,3 +11,4 @@ import toggle_camera
 import vray_attr_manager
 import import_ref
 import ref_manager
+import restore_shaders

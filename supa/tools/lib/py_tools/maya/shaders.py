@@ -2,6 +2,7 @@
 import os
 import logging
 import maya.cmds
+from supa.tools.lib.py_tools import list_tools
 
 
 SPACE = ' ' * 4
@@ -222,6 +223,76 @@ def remove_all_shaders():
     logging.debug('{}Shaders Removed.'.format(SPACE))
 
 
+def get_shader_connections(shape):
+    """Return given shape's shader connections."""
+    connections = maya.cmds.listConnections(
+        shape, type='shadingEngine', p=True, c=True)
+    src_attrs = []
+    dest_attrs = []
+    for connection in connections:
+        if shape in connection:
+            src_attrs.append(connection)
+        else:
+            dest_attrs.append(connection)
+
+    shader_connections = []
+    for src, dest in zip(src_attrs, dest_attrs):
+        logging.info('{} -> {}'.format(src, dest))
+        shader_connections.append([src, dest])
+    return shader_connections
+
+
+def get_new_dest_attr(dest_attr, indent=0):
+    """Return a well computed dest_attribute with proper unused index."""
+    logging.info(
+        '{}[INPUT]: dest_attr: {}'.format(SPACE * (0 + indent), dest_attr))
+
+    dest_attr_parts = dest_attr.split('.')
+    raw_dest_attr = dest_attr.split('[')[0]
+    new_parts = []
+    for i, part in enumerate(dest_attr_parts):
+        new_part = str(part)
+        if i:
+            logging.info('{}- {}'.format(SPACE * (1 + indent), part))
+            logging.info(
+                '{}Extracting digits...'.format(SPACE * (2 + indent)))
+            digits = list_tools.extract_digits(part)
+            if digits:
+                amnt = len(digits)
+                logging.info(
+                    '{}Part has {} digit{}: {}'.format(
+                        SPACE * (4 + indent), amnt, 's' * (1 - amnt), digits))
+                if len(digits) > 1:
+                    raise RuntimeError(
+                        'More than one digit has been found in part: {}'
+                        .format(part))
+                digit = digits[0]
+                logging.info(
+                    '{}digit: {}'.format(SPACE * (5 + indent), digit))
+
+                new_digit = len(maya.cmds.listAttr(
+                    raw_dest_attr, multi=True))
+                logging.info(
+                    '{}new_digit: {}'.format(SPACE * (5 + indent), new_digit))
+
+                sub_parts = part.split('[')
+                new_part = '['.join(
+                    [_.replace(str(digit), str(new_digit)) for _ in sub_parts])
+                logging.info(
+                    '{}new_part: {}'.format(SPACE * (6 + indent), new_part))
+        new_parts.append(new_part)
+
+    logging.info('{}new_parts'.format(SPACE * (0 + indent)))
+    for part in new_parts:
+        logging.info('{}- {}'.format(SPACE * (1 + indent), part))
+
+    new_dest_attr = '.'.join(new_parts)
+
+    logging.info('{}[OUTPUT]: new_dest_attr: {}'.format(
+        SPACE * (0 + indent), new_dest_attr))
+    return new_dest_attr
+
+
 def restore_shaders(items):
     """Re Apply shaders from intermediate shapes to non intermediate shapes."""
     for item in items:
@@ -235,32 +306,54 @@ def restore_shaders(items):
             if shape not in no_intermediate_shapes:
                 intermediate_shapes.append(shape)
 
-        lost_shading_engines = []
+        connection_dict = {}
         logging.info('{}intermediate_shapes:'.format(SPACE))
         for shape in intermediate_shapes:
             logging.info('{}- {}'.format(SPACE * 2, shape))
-            # get shaders
-            shading_engines = maya.cmds.listConnections(
-                shape, type='shadingEngine')
-            if shading_engines:
-                lost_shading_engines += shading_engines
+            shader_connections = get_shader_connections(shape)
+            if shader_connections:
+                logging.info('{}Found {} shader_connections'.format(
+                    SPACE * 3, len(shader_connections)))
+                connection_dict[shape] = shader_connections
 
+        logging.info(
+            '{}found {} shading plugs'.format(SPACE, len(connection_dict)))
+        for shape, connection in connection_dict.iteritems():
+            logging.info('{}- {}'.format(SPACE * 2, shape))
+            logging.info('{}{}'.format(SPACE * 3, connection))
 
         logging.info('{}no_intermediate_shapes:'.format(SPACE))
         for shape in no_intermediate_shapes:
             logging.info('{}- {}'.format(SPACE * 2, shape))
 
             logging.info('{}Connecting shader...'.format(SPACE * 3))
-            try:
-                lost_shading_engine = lost_shading_engines[0]
-                connection_index = 0
-                members_attr = '{}.dagSetMembers'.format(lost_shading_engine)
-                shaded_members = maya.cmds.listAttr(members_attr, multi=True)
-                maya.cmds.connectAttr(
-                    '{}.instObjGroups[0]'.format(shape),
-                    '{}[{}]'.format(members_attr, len(shaded_members)), f=True)
-            except Exception as e:
-                logging.info('{}{}'.format(SPACE * 4, '-' * 80))
-                print(e)
-                logging.info('{}{}'.format(SPACE * 4, '-' * 80))
+            lost_shading_engine = None
+            for interm_shape, connections in connection_dict.iteritems():
+                logging.info('{}interm_shape: {}'.format(
+                    SPACE * 4, interm_shape))
+                logging.info('{}connections:'.format(SPACE * 4))
+                for src_attr, dest_attr in connections:
+                    logging.info(
+                        '{}- {} -> {}'.format(SPACE, src_attr, dest_attr))
+                    logging.info(
+                        '{}src_attr: {}'.format(SPACE * 4, src_attr))
+                    src_attr_parts = src_attr.split('.')
+                    src_attr_parts[0] = shape
+                    new_src_attr = '.'.join(src_attr_parts)
+                    logging.info(
+                        '{}new_src_attr: {}'.format(
+                            SPACE * 5, new_src_attr))
 
+                    logging.info(
+                        '{}dest_attr: {}'.format(SPACE * 4, dest_attr))
+                    new_dest_attr = get_new_dest_attr(dest_attr, indent=5)
+                    logging.info(
+                        '{}new_dest_attr: {}'.format(
+                            SPACE * 5, new_dest_attr))
+
+                    logging.info('{}Connecting {} -> {}...'.format(
+                        SPACE * 4, new_src_attr, new_dest_attr))
+                    try:
+                        maya.cmds.connectAttr(new_src_attr, new_dest_attr)
+                    except RuntimeError:
+                        print 'Found a runtime Error'
