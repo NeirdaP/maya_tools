@@ -14,7 +14,7 @@ LOGGER = logging.getLogger('TMP')
 SPACE = ' ' * 4
 
 
-def copy_skin(source_geo, destination_geo, component_selection=[]):
+def copy_skin(source_geo, destination_geo, component_selection=[], mirror=None):
     """Copy Skin form source geometry to destination geometry."""
     logging.debug('-' * 79)
     logging.debug('Copying skin...')
@@ -90,10 +90,28 @@ def copy_skin(source_geo, destination_geo, component_selection=[]):
 
         # Extract (and remove) influences from source_dict
         source_influences = source_dict.get('influence')
-        logging.debug(
+        logging.info(
             "{}source_influences ({}): ".format(
                 SPACE * 4, len(source_influences)))
         source_dict.pop('influence', None)
+
+        if mirror:
+            search, replace = mirror
+            for i, influence in enumerate(source_influences):
+                influence_parts = influence.split('_')
+                for p, part in enumerate(influence_parts):
+                    if part == search:
+                        influence_parts[p] = part.replace(search, replace)
+                mirror_influence = '_'.join(influence_parts)
+
+                if mc.objExists(mirror_influence):
+                    logging.info(
+                        '{}Found matching mirror influence that exists: {}'
+                        .format(SPACE * 5, mirror_influence))
+                    source_influences[i] = mirror_influence
+            logging.info(
+                "{}source_influences (after mirror) ({}): ".format(
+                    SPACE * 4, len(source_influences)))
 
         logging.info(
             "{}source_dict ({}): ".format(SPACE * 4, len(source_dict)))
@@ -202,40 +220,56 @@ def copy_skin(source_geo, destination_geo, component_selection=[]):
                 "source_skinCluster ({})..."
                 .format(
                     SPACE * 3, destination_skinCluster, source_skinCluster))
-            if component_selection:
-                current_selection = mc.ls(sl=True)
-                logging.debug(
-                    "{}Selecting source_geo ({}) and "
-                    "component_selection ({})..."
-                    .format(
-                        SPACE * 3, source_geo, component_selection))
-                mc.select(source_geo, component_selection, replace=True)
-                logging.debug(
-                    "{}Copying skin weights from selection..."
-                    .format(
-                        SPACE * 3,
-                        source_skinCluster, destination_skinCluster))
+            if mirror:
+                if mirror == ('l', 'r'):
+                    mirrorInverse = True
+                elif mirror == ('r', 'l'):
+                    mirrorInverse = False
+                else:
+                    raise RuntimeError(
+                        'Unrecognized mirror tuple {}'.format(mirror))
                 mc.copySkinWeights(
-                    noMirror=True,
+                    ss=source_skinCluster,
+                    ds=destination_skinCluster,
+                    mirrorMode='YZ',
+                    mirrorInverse=mirrorInverse,
                     surfaceAssociation='closestPoint',
-                    influenceAssociation=("oneToOne", "name"),
-                    # sourceSkin=source_skinCluster,
-                    # destinationSkin=destination_skinCluster
-                )
-                mc.select(current_selection, replace=True)
+                    influenceAssociation=('closestJoint', 'oneToOne'))
             else:
-                logging.debug(
-                    "{}Copying skin weights from source_skinCluster ({}) to "
-                    "destination_skinCluster ({})"
-                    .format(
-                        SPACE * 3,
-                        source_skinCluster, destination_skinCluster))
-                mc.copySkinWeights(
-                    noMirror=True,
-                    surfaceAssociation='closestPoint',
-                    influenceAssociation=("oneToOne", "name"),
-                    sourceSkin=source_skinCluster,
-                    destinationSkin=destination_skinCluster)
+                if component_selection:
+                    current_selection = mc.ls(sl=True)
+                    logging.debug(
+                        "{}Selecting source_geo ({}) and "
+                        "component_selection ({})..."
+                        .format(
+                            SPACE * 3, source_geo, component_selection))
+                    mc.select(source_geo, component_selection, replace=True)
+                    logging.debug(
+                        "{}Copying skin weights from selection..."
+                        .format(
+                            SPACE * 3,
+                            source_skinCluster, destination_skinCluster))
+                    mc.copySkinWeights(
+                        noMirror=True,
+                        surfaceAssociation='closestPoint',
+                        influenceAssociation=("oneToOne", "name"),
+                        # sourceSkin=source_skinCluster,
+                        # destinationSkin=destination_skinCluster
+                    )
+                    mc.select(current_selection, replace=True)
+                else:
+                    logging.debug(
+                        "{}Copying skin weights from source_skinCluster ({}) to "
+                        "destination_skinCluster ({})"
+                        .format(
+                            SPACE * 3,
+                            source_skinCluster, destination_skinCluster))
+                    mc.copySkinWeights(
+                        noMirror=True,
+                        surfaceAssociation='closestPoint',
+                        influenceAssociation=("oneToOne", "name"),
+                        sourceSkin=source_skinCluster,
+                        destinationSkin=destination_skinCluster)
             # -----------------------------------------------------------------
     finally:
         mc.undoInfo(closeChunk=True)
@@ -450,3 +484,16 @@ def update_skin_dict_missing_influences(skin_data, new_influences):
     # pprint.pprint(updated_skin_dict)
 
     return updated_skin_dict
+
+
+# def get_mirror_influences(src_item, dest_item, replace=('l', 'r')):
+#     skinCluser = skin.get_relatedSkinClusters(src_item)
+#     influences = mc.skinCluer(skinCluser, q=True, inf=True)
+
+#     return [inf.replace() for inf in influences]
+
+# def mirror_skin_item(dest_item, src_item, replace=('l', 'r')):
+#     mirror_influences = get_mirror_influences(src_item, replace=replace)
+#     mc.skinCluster(
+#         mirror_influences, dest_item, tsb=True,
+#         name='_'.join([dest_item, 'skinCluster']), **source_dict)[0]
