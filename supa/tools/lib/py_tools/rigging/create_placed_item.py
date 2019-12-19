@@ -105,9 +105,9 @@ def create_placed_item(
     if not atomic_components:
         raise RuntimeError(
             'No atomic components could be found from items {}'.format(items))
-    logging.debug('atomic_components ({}):'.format(len(atomic_components)))
+    logging.info('atomic_components ({}):'.format(len(atomic_components)))
     for vertex in atomic_components:
-        logging.debug('{}- {}'.format(SPACE, vertex))
+        logging.info('{}- {}'.format(SPACE, vertex))
 
     # Get Center from atomic_components
     center = xforms.get_pivots_center(atomic_components)

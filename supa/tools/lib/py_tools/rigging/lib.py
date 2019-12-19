@@ -4,7 +4,6 @@ from supa.tools.lib.py_tools.maya import lib
 ################ Rigging Conventions ###########################################
 SIDE_INDEX = 0
 
-
 RIG_MODES = [
     'hierarchy',
     'connection',
@@ -45,7 +44,9 @@ COLOR_SPECIALS = (
 # | |_| | |___|  _/ ___ \ |_| | |___| |     \ V / ___ \| |__| |_| | |___ ___) |
 # |____/|_____|_|/_/   \_\___/|_____|_|      \_/_/   \_\_____\___/|_____|____/
 
+################ Rigging Conventions ###########################################
 DEFAULT_RIG_MODE = str(RIG_MODES[0])
+DEFAULT_FFD_RIG_MODE = str(RIG_MODES[1])
 
 ################ Orientation Conventions #######################################
 DEFAULT_DIRECTION = lib.ALL_AXES_VEC[0]
@@ -58,7 +59,9 @@ NON_RESETABLE_ATTRIBUTE_TYPES.append('string')
 
 ################ Display Conventions ###########################################
 DEFAULT_CONTROLLER = 'Circle'
+DEFAULT_FFD_CONTROLLER = 'Sphere'
 DEFAULT_SIZE = 1.0
+DEFAULT_AUTO_COLOR_STATE = True
 
 ################ Naming Conventions ############################################
 RESET_ATTR_NAME = 'resetAttr'

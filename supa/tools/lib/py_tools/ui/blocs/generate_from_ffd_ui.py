@@ -1,10 +1,9 @@
 """Generate From Ffd Ui."""
-import logging
+import logging, traceback
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import display, deformers, selection
-from supa.tools.lib.py_tools.rigging import rig_ffd, rig_tools
-from supa.tools.lib.py_tools.qt import combo_boxes, smart_widgets as sw
-
+from supa.tools.lib.py_tools.rigging import rig_ffd, lib
+from supa.tools.lib.py_tools.qt import combo_boxes, dialogs, smart_widgets as sw
 
 SPACE = ' ' * 4
 
@@ -18,6 +17,8 @@ class GenerateItemsFromFfdUiModel(object):
         self.add_nulls = True
         self.auto_skin = True
         self.auto_rig = True
+        self.auto_color = lib.DEFAULT_AUTO_COLOR_STATE
+        self.rig_mode = lib.DEFAULT_FFD_RIG_MODE
 
 
 class GenerateItemsFromFfdUi(QtWidgets.QWidget):
@@ -84,72 +85,56 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
         self.setLayout(layout)
 
     def _add_nulls_state_changed(self, state):
-        logger = logging.getLogger('_add_nulls_state_changed')
-        logger.setLevel(logging.DEBUG)
         self.model.add_nulls = state
-        logger.debug('self.model.add_nulls: {}'.format(self.model.add_nulls))
+        logging.debug('self.model.add_nulls: {}'.format(self.model.add_nulls))
 
     def _auto_skin_state_changed(self, state):
-        logger = logging.getLogger('_auto_skin_state_changed')
-        logger.setLevel(logging.DEBUG)
         self.model.auto_skin = state
-        logger.debug('self.model.auto_skin: {}'.format(self.model.auto_skin))
+        logging.debug('self.model.auto_skin: {}'.format(self.model.auto_skin))
 
     def _auto_rig_state_changed(self, state):
-        logger = logging.getLogger('_auto_rig_state_changed')
-        logger.setLevel(logging.DEBUG)
         self.model.auto_rig = state
-        logger.debug('self.model.auto_rig: {}'.format(self.model.auto_rig))
+        logging.debug('self.model.auto_rig: {}'.format(self.model.auto_rig))
 
-    def get_selected_ffd(self):
+    def _get_selected_ffd(self):
         selected_ffd = selection.get_selected_items_of_type('lattice')
         if selected_ffd:
             return selected_ffd[-1]
         else:
             return ''
 
+    def _query_base_name(self, pre_filled_base_name=''):
+        my_instance = dialogs.NameInputDialog(
+            pre_filled_base_name, parent=self)
+        if my_instance.exec_():
+            return my_instance.textValue()
+        else:
+            raise RuntimeError('Cancelled by user.')
+
     def _generate_items_from_ffd(self):
         """Generate Items From Ffd."""
-        logger = logging.getLogger('button_pushed')
-        logger.setLevel(logging.DEBUG)
+        try:
+            selected_ffd = self._get_selected_ffd()
+            if not selected_ffd:
+                raise RuntimeError('No ffd selected.')
 
-        selected_ffd = self.get_selected_ffd()
-        if selected_ffd:
-            joints = rig_ffd.rig_ffd(
+            base_name = self._query_base_name(selected_ffd.split('|')[-1])
+            created_items = rig_ffd.rig_ffd(
                 selected_ffd,
                 axis=self.axis_combo_box.get_axis_vec(),
                 shape_aspect=self.model.shape_preset,
                 add_nulls=self.model.add_nulls,
                 auto_skin=self.model.auto_skin,
-                auto_rig=self.model.auto_rig)
-
-            if not joints:
-                logger.warning('No joint created during rig_ffd!')
-                return False
-
-            logger.debug('joints:')
-            for joint in joints:
-                logger.debug('{}- {}'.format(SPACE, joint))
-
-            if self.model.auto_rig:
-                logger.debug(
-                    "{}Auto_rigging {} joints...".format(SPACE, len(joints)))
-                controllers, followers_dict = rig_tools.rig_items(
-                    joints,
-                    shape_preset=self.model.shape_preset,
-                    add_nulls=self.model.add_nulls,
-                    base_name=self.model.base_name,
-                    direction=self.model.shape_direction,
-                    scale=(1, 1, 1),
-                    rig_mode=self.model.rig_mode)
-                logger.debug('controllers:')
-                for controller in controllers:
-                    logger.debug('{}- {}'.format(SPACE, controller))
-                if controllers:
-                    if self.model.auto_color:
-                        logger.info('Applying auto_color ...')
-                        display.set_auto_color(controllers)
-                    return True
+                auto_rig=self.model.auto_rig,
+                auto_color=self.model.auto_color,
+                rig_mode=self.model.rig_mode,
+                base_name=base_name)
+            if not created_items:
+                raise RuntimeError('No items created during rig_ffd!')
+        except Exception as e:
+            traceback.print_exc()
+            for action in (display.message, logging.error):
+                action(str(e))
 
     def _mirror_ffd(self):
         lattices = selection.get_selected_items_of_type('lattice')
