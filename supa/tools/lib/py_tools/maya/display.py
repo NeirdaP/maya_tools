@@ -219,20 +219,24 @@ def set_color(item, color):
         set_color_index(target, color_index)
 
 
-
 def set_display_type(items, new_value=0):
-    for item in items:
-        logging.info('{}- {}'.format(SPACE, item))
-        shapes = mc.listRelatives(item, shapes=True, fullPath=True)
-        if shapes:
-            for shape in shapes:
-                logging.info('{}- {}'.format(SPACE, shape))
+    """Set given items' display type to new_value."""
+    mc.undoInfo(openChunk=True)
+    try:
+        for item in items:
+            logging.info('{}- {}'.format(SPACE, item))
+            shapes = mc.listRelatives(item, shapes=True, fullPath=True)
+            if shapes:
+                for shape in shapes:
+                    logging.info('{}- {}'.format(SPACE, shape))
 
-                ov_en_attr = '{}.overrideEnabled'.format(shape)
-                ov_disp_attr = '{}.overrideDisplayType'.format(shape)
+                    ov_en_attr = '{}.overrideEnabled'.format(shape)
+                    ov_disp_attr = '{}.overrideDisplayType'.format(shape)
 
-                if mc.getAttr(ov_en_attr):
-                    logging.info(
-                        'Setting {} to new_value: {}'.format(
-                            ov_disp_attr, new_value))
-                    mc.setAttr(ov_disp_attr, new_value)
+                    if mc.getAttr(ov_en_attr):
+                        logging.info(
+                            'Setting {} to new_value: {}'.format(
+                                ov_disp_attr, new_value))
+                        mc.setAttr(ov_disp_attr, new_value)
+    finally:
+        mc.undoInfo(closeChunk=True)
