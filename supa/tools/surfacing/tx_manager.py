@@ -149,7 +149,7 @@ class TXManager(UITool):
         cmds.progressBar(self.progress_bar, e=True, maxValue=length)
         threading.Thread(target=self.run_tx).start()
 
-    def make_tx_from_folder(self):
+    def make_tx_from_folder(self, *args):
         import maya.cmds as cmds
         import os
         folders = cmds.fileDialog2(dialogStyle=2, fm=2, okc='Select')
