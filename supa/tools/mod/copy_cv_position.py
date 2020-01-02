@@ -1,12 +1,13 @@
+"""Copy Cv Position Module."""
 from supa.tools import get_toolbox_for
 from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
 class CopyCvPosition(AMTool):
-    '''
-        Rig a selected camera, or create a new one and rig it
-    '''
+    """Copy Cv Position."""
+
     def __init__(self, toolbox):
+        """Constructor."""
         super(CopyCvPosition, self).__init__(toolbox)
 
     def title(self):

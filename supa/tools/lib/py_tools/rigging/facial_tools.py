@@ -1,11 +1,9 @@
+"""Facial Tools Module."""
 import logging
 import traceback
 import maya.cmds
 from supa.tools.lib.py_tools.maya import blendshapes
 from supa.tools.lib.py_tools.pipe import tools, lib
-# reload(blendshapes)
-# reload(tools)
-# reload(lib)
 
 
 SPACE = ' ' * 4
@@ -14,6 +12,7 @@ LOGGER.setLevel(logging.INFO)
 
 
 def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
+    """Connect Facial Result Geometry."""
     maya.cmds.namespace(setNamespace=facial_namespace)
     try:
         blendshapes.add_input_blendshape(
@@ -24,7 +23,10 @@ def connect_facial_result(result, reciever, facial_namespace=lib.FACIAL_NS):
 
 
 def connect_facial(
-        facial_namespace=lib.FACIAL_NS, set_name=lib.RESULTS_SET_NAME):
+        facial_namespace=lib.FACIAL_NS,
+        set_name=lib.RESULTS_SET_NAME,
+        result_part=lib.RESULT_PART):
+    """Connect Facial Rig to the Main Body Rig Geometry."""
     # Get items to connect
     results_set_name = ':'.join((facial_namespace, set_name))
     facial_results = maya.cmds.sets(results_set_name, q=True)
@@ -36,7 +38,7 @@ def connect_facial(
     for result in facial_results:
         LOGGER.debug('{}- {}'.format(SPACE, result))
         reciever = result.split(':')[-1]
-        reciever = reciever.replace('_RESULT_', '_')
+        reciever = reciever.replace('_{}_'.format(result_part), '_')
         LOGGER.debug('{}reciever: {}'.format(SPACE * 2, reciever))
 
         alt_reciever = reciever.replace('head', 'body')
@@ -93,14 +95,11 @@ def connect_facial(
             .format(message, amount, plural))
 
 
-def parent_items(
+def parent_set_members(
         parent_item='c_head_anim',
         facial_namespace=lib.FACIAL_NS,
         set_name=lib.HEAD_CHILDREN_SET_NAME):
-    '''
-    Function that parents every member of the given set as a child of given
-    parent_item
-    '''
+    """Parent given set's member as children of the given parent_item."""
     # Get items to parent_item
     head_children_set_name = ':'.join((facial_namespace, set_name))
     if not maya.cmds.objExists(parent_item):
@@ -127,9 +126,7 @@ def parent_items(
 
 
 def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
-    '''
-    Function that sets off the visibility of every member of the given set
-    '''
+    """Turn off the visibility of the given set's members."""
     hide_set_name = ':'.join((facial_namespace, set_name))
 
     if not maya.cmds.objExists(hide_set_name):
@@ -150,6 +147,7 @@ def hide_items(facial_namespace=lib.FACIAL_NS, set_name=lib.HIDE_SET_NAME):
 
 
 def check_facial_scene():
+    """Check Facial Scene."""
     successes = []
     warnings = []
     output = ()

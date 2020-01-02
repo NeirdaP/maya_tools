@@ -1,63 +1,54 @@
+"""Joints Module."""
 import logging
-import maya.cmds
+import maya.cmds as mc
 
 SPACE = ' ' * 4
 
 
 def get_radius(item):
-    logger = logging.getLogger('get_radius')
-    logger.setLevel(logging.INFO)
-
+    """Return item radius."""
     radius = 1.0  # default radius
-    if maya.cmds.nodeType(item) == 'joint':
-        return maya.cmds.getAttr('{}.radius'.format(item))
+    if mc.nodeType(item) == 'joint':
+        return mc.getAttr('{}.radius'.format(item))
     else:
-        logger.warning(
+        logging.warning(
             "item '{}' is not a joint thus a default radius of 1.0 will be"
             " used.")
     return radius
 
 
 def get_main_axis_old(item, tolerance=0.001):
-    logger = logging.getLogger('get_main_axis')
-    logger.setLevel(logging.INFO)
-
+    """Get Main Axis (Deprecated)."""
     main_axis = None
-    translates = maya.cmds.xform(item, query=True, t=True)
-    logger.debug('translates: {}'.format(translates))
+    translates = mc.xform(item, query=True, t=True)
+    logging.debug('translates: {}'.format(translates))
 
     main_axis = [0, 0, 0]
     for i in range(len(main_axis)):
         if abs(translates[i]) > tolerance:
             main_axis[i] = translates[i] / abs(translates[i])
 
-    logger.debug('main_axis: {}'.format(main_axis))
+    logging.debug('main_axis: {}'.format(main_axis))
 
     return main_axis
 
 
 def set_draw_style(items, state_index):
-    """Set items' draw style"""
-
-    logger = logging.getLogger('set_draw_style')
-    logger.setLevel(logging.INFO)
-
+    """Set items' draw style."""
     if state_index not in range(3):
-        logger.error(
+        logging.error(
             'Invalid state_index {} to set draw style'.format(state_index))
         return False
     for item in items:
-        maya.cmds.setAttr('{}.drawStyle'.format(item), state_index)
+        mc.setAttr('{}.drawStyle'.format(item), state_index)
 
 
 def valid_axis(axis):
-    logger = logging.getLogger('valid_axis')
-    logger.setLevel(logging.INFO)
-
+    """Return True if given axis is valid or False otherwise."""
     x, y, z = axis
-    logger.debug('x: {}'.format(x))
-    logger.debug('y: {}'.format(y))
-    logger.debug('z: {}'.format(z))
+    logging.debug('x: {}'.format(x))
+    logging.debug('y: {}'.format(y))
+    logging.debug('z: {}'.format(z))
     if x and not y and not z:
         return True
     elif not x and y and not z:
@@ -69,50 +60,46 @@ def valid_axis(axis):
 
 
 def get_smart_main_axis(main_item, ref_item):
-    logger = logging.getLogger('get_smart_main_axis')
-    logger.setLevel(logging.INFO)
-
+    """Get Smart Main Axis."""
     main_axis = get_main_axis([main_item, ref_item])
     valid_main_axis = valid_axis(main_axis)
-    logger.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
+    logging.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
     if not valid_main_axis:
-        logger.debug('{}main_item: {}'.format(SPACE * 2, main_item))
+        logging.debug('{}main_item: {}'.format(SPACE * 2, main_item))
 
-        main_duplicate = maya.cmds.duplicate(main_item, po=True)[0]
-        ref_duplicate = maya.cmds.duplicate(ref_item, po=True)[0]
-        maya.cmds.parent(ref_duplicate, main_duplicate)
-        logger.debug('{}main_duplicate: {}'.format(SPACE * 2, main_duplicate))
-        logger.debug('{}ref_duplicate: {}'.format(SPACE * 2, ref_duplicate))
+        main_duplicate = mc.duplicate(main_item, po=True)[0]
+        ref_duplicate = mc.duplicate(ref_item, po=True)[0]
+        mc.parent(ref_duplicate, main_duplicate)
+        logging.debug('{}main_duplicate: {}'.format(SPACE * 2, main_duplicate))
+        logging.debug('{}ref_duplicate: {}'.format(SPACE * 2, ref_duplicate))
         main_axis = get_main_axis([main_duplicate, ref_duplicate])
-        logger.debug(
+        logging.debug(
             '{}main_axis (from duplicate): {}'.format(SPACE * 2, main_axis))
         valid_main_axis = valid_axis(main_axis)
-        maya.cmds.delete(main_duplicate, ref_duplicate)
-    logger.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
+        mc.delete(main_duplicate, ref_duplicate)
+    logging.debug('{}valid_main_axis: {}'.format(SPACE, valid_main_axis))
     if valid_main_axis:
         return main_axis
     else:
-        logger.info('{}main_axis: {}'.format(SPACE * 2, main_axis))
+        logging.info('{}main_axis: {}'.format(SPACE * 2, main_axis))
         msg = (
             "Unable to get any valid main axis from ref_item '{}'."
             .format(ref_item))
-        logger.error(msg)
+        logging.error(msg)
         raise RuntimeError(msg)
 
 
 def get_main_axis(items):
-    logger = logging.getLogger('get_main_axis')
-    logger.setLevel(logging.INFO)
-
-    relatives = maya.cmds.listRelatives(
+    """Get Main Axis."""
+    relatives = mc.listRelatives(
         items[1], parent=True, fullPath=True)
     parent_name = None
     if relatives:
         parent_name = relatives[0]
-    logger.debug('parent_name: {}'.format(parent_name))
+    logging.debug('parent_name: {}'.format(parent_name))
 
-    logger.debug('items[0]: {}'.format(items[0]))
-    listed_homonyms = maya.cmds.ls(items[0], long=True)
+    logging.debug('items[0]: {}'.format(items[0]))
+    listed_homonyms = mc.ls(items[0], long=True)
     root_item = ''
 
     chain_main_axis = [0, 0, 0]
@@ -121,49 +108,44 @@ def get_main_axis(items):
             message = (
                 "More than one listed_homonyms '{}'."
                 .format(items[1], listed_homonyms))
-            logger.error(message)
+            logging.error(message)
             return tuple(chain_main_axis)
         else:
             root_item = listed_homonyms[0]
-    logger.debug('root_item: {}'.format(root_item))
+    logging.debug('root_item: {}'.format(root_item))
 
     if not parent_name == root_item:
         message = (
             "Second item '{}' is not a child of first item '{}'."
             .format(items[1], root_item))
-        logger.error(message)
+        logging.error(message)
         return tuple(chain_main_axis)
         # raise RuntimeError(message)
 
-    translates = maya.cmds.getAttr('.'.join((items[1], 't')))[0]
+    translates = mc.getAttr('.'.join((items[1], 't')))[0]
     abs_translates = [abs(t) for t in translates]
-    logger.debug('abs_translates:')
+    logging.debug('abs_translates:')
     max_value = max(abs_translates)
     for i, abs_translate in enumerate(abs_translates):
-        logger.debug('    - translate [{}]: {}'.format(i, translates[i]))
-        logger.debug('    - abs_translate [{}]: {}'.format(i, abs_translates))
+        logging.debug('    - translate [{}]: {}'.format(i, translates[i]))
+        logging.debug('    - abs_translate [{}]: {}'.format(i, abs_translates))
         if abs_translate == max_value:
             chain_main_axis[i] = translates[i] / abs_translate
 
-    logger.debug("chain_main_axis: {}".format(chain_main_axis))
+    logging.debug("chain_main_axis: {}".format(chain_main_axis))
     return tuple(chain_main_axis)
 
 
 def mirror_joint(joint):
-    '''
-    Function that mirrors given joints and rename them appropriately
-    '''
-    logger = logging.getLogger('mirror_joint')
-    logger.setLevel(logging.INFO)
-
+    """Mirror given joints and rename them appropriately."""
     joints_to_mirror = [joint]
-    relatives = maya.cmds.listRelatives(joint, ad=True)
+    relatives = mc.listRelatives(joint, ad=True)
     joints_to_mirror.extend(list(reversed(relatives)))
-    logger.debug('joints_to_mirror: {}'.format(joints_to_mirror))
+    logging.debug('joints_to_mirror: {}'.format(joints_to_mirror))
 
-    mirrored_joints = maya.cmds.mirrorJoint(
+    mirrored_joints = mc.mirrorJoint(
         joint, mirrorYZ=True, mirrorBehavior=True)
-    logger.debug('mirrored_joints: {}'.format(mirrored_joints))
+    logging.debug('mirrored_joints: {}'.format(mirrored_joints))
 
     joints_to_mirror_length = len(joints_to_mirror)
     mirrored_joints_length = len(mirrored_joints)
@@ -173,11 +155,11 @@ def mirror_joint(joint):
             'lengths.'.format(joints_to_mirror_length, mirrored_joints_length))
 
     # Rename mirrored_joints
-    logger.debug('Renaming mirrored_joints...')
+    logging.debug('Renaming mirrored_joints...')
     renamed_mirrored_joints = []
     replace_table = {'l': 'r', 'r': 'l'}
     for j, joint_name in enumerate(mirrored_joints):
-        logger.debug('{}- {}'.format(SPACE, joint_name))
+        logging.debug('{}- {}'.format(SPACE, joint_name))
         name_parts = joint_name.split('_')
         for i, name_part in enumerate(name_parts):
             if name_part in replace_table:
@@ -185,14 +167,14 @@ def mirror_joint(joint):
 
         joint_name_last_character = name_part[-1][-1]
         joints_to_mirror_last_character = joints_to_mirror[j][-1]
-        logger.debug(
+        logging.debug(
             '{}joint_name_last_character: {}'.format(
                 SPACE * 2, joint_name_last_character))
-        logger.debug(
+        logging.debug(
             '{}joints_to_mirror_last_character: {}'.format(
                 SPACE * 2, joints_to_mirror_last_character))
         if joint_name_last_character.isdigit():
-            logger.debug(
+            logging.debug(
                 '{}- joint_name_last_character is digit'.format(SPACE * 2))
             if not joints_to_mirror_last_character.isdigit():
                 name_parts[i] = name_parts[i][:-1]
@@ -202,15 +184,15 @@ def mirror_joint(joint):
                     name_parts[i] = name_parts[i][:-1]
 
         new_name = '_'.join(name_parts)
-        logger.debug('{}new_name: {}'.format(SPACE * 2, new_name))
+        logging.debug('{}new_name: {}'.format(SPACE * 2, new_name))
 
         # Insert a 'mirrored' name part
-        if new_name != joint_name and maya.cmds.objExists(new_name):
+        if new_name != joint_name and mc.objExists(new_name):
             name_parts.insert(-1, 'mirrored')
             new_name = '_'.join(name_parts)
 
-        renamed_joint = maya.cmds.rename(joint_name, new_name)
-        logger.debug('{}renamed_joint: {}'.format(SPACE * 2, renamed_joint))
+        renamed_joint = mc.rename(joint_name, new_name)
+        logging.debug('{}renamed_joint: {}'.format(SPACE * 2, renamed_joint))
         renamed_mirrored_joints.append(renamed_joint)
 
     return renamed_mirrored_joints
@@ -219,9 +201,9 @@ def mirror_joint(joint):
 def unparent(item):
     """Unparent item and returns his previous parent's name."""
     logging.info('Unparenting item from its parent...')
-    stored_item_parent = maya.cmds.listRelatives(item, p=True)
+    stored_item_parent = mc.listRelatives(item, p=True)
     logging.info('{}stored_item_parent: {}'.format(SPACE, stored_item_parent))
-    maya.cmds.parent(item, world=True)
+    mc.parent(item, world=True)
     return stored_item_parent
 
 def orient_joint(
@@ -249,9 +231,9 @@ def orient_joint(
         [worldUpType=string],
         [worldUpVector=[float, float, float]])
     """
-    stored_selection = maya.cmds.ls(sl=True)
-    maya.cmds.select(clear=True)
-    maya.cmds.undoInfo(openChunk=True)
+    stored_selection = mc.ls(sl=True)
+    mc.select(clear=True)
+    mc.undoInfo(openChunk=True)
     try:
         item = None
         aim = None
@@ -270,11 +252,11 @@ def orient_joint(
         logging.info('aim: {}'.format(aim))
         logging.info('up: {}'.format(up))
 
-        if not maya.cmds.objExists(item):
+        if not mc.objExists(item):
             raise RuntimeError('Please provide at least one joint to orient')
 
         is_joint = False
-        if maya.cmds.objectType(item) == 'joint':
+        if mc.objectType(item) == 'joint':
             is_joint = True
 
         if args_amount == 1 and is_joint:
@@ -284,10 +266,10 @@ def orient_joint(
                 logging.info(
                     'setting full_attr {} value to (0, 0, 0) ...'.format(
                         full_attr))
-                maya.cmds.setAttr(full_attr, 0, 0, 0)
+                mc.setAttr(full_attr, 0, 0, 0)
             return True
 
-        if not maya.cmds.objExists(aim):
+        if not mc.objExists(aim):
             raise RuntimeError(
                 'Please provide at least two items to aim at each other')
 
@@ -298,13 +280,13 @@ def orient_joint(
             'worldUpVector': worldUpVector,
         }
         if up:
-            if maya.cmds.objExists(up):
+            if mc.objExists(up):
                 params_dict['worldUpType'] = 'object'
                 params_dict['worldUpObject'] = up
 
         relatives_dict = {}
         for maya_obj in (item, aim, up):
-            relatives_dict[maya_obj] = maya.cmds.listRelatives(maya_obj, ad=True)
+            relatives_dict[maya_obj] = mc.listRelatives(maya_obj, ad=True)
 
         sequences = ((item, aim), (item, up), (aim, item), (up, item))
         parents_dict = {}
@@ -324,25 +306,25 @@ def orient_joint(
             logging.info('{}- {}: {}'.format(SPACE, key, value))
 
         logging.info(
-            'maya.cmds.aimConstraint({}, {}, **{}'.format(
+            'mc.aimConstraint({}, {}, **{}'.format(
                 aim, item, params_dict))
         # return False
-        aim_constraint = maya.cmds.aimConstraint(aim, item, **params_dict)
+        aim_constraint = mc.aimConstraint(aim, item, **params_dict)
         logging.info('{}aim_constraint: {}'.format(SPACE, aim_constraint))
 
-        maya.cmds.delete(aim_constraint)
+        mc.delete(aim_constraint)
 
         if parents_dict:
             for child, parent in parents_dict.iteritems():
                 logging.info(
                     'Reparenting child {} to its previous parent {}...'.format(
                         child, parent))
-                maya.cmds.parent(child, parent)
+                mc.parent(child, parent)
 
         if is_joint:
             logging.info("Resetting {}'s rotations...".format(item))
-            maya.cmds.makeIdentity(item, apply=True, t=False, r=True, s=False)
-        maya.cmds.select(stored_selection, replace=True)
+            mc.makeIdentity(item, apply=True, t=False, r=True, s=False)
+        mc.select(stored_selection, replace=True)
 
     finally:
-        maya.cmds.undoInfo(closeChunk=True)
+        mc.undoInfo(closeChunk=True)

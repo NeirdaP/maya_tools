@@ -11,23 +11,10 @@ from supa.tools.lib.py_tools.ui.blocs import controller_type_ui
 from supa.tools.lib.py_tools.rigging import lib
 
 
-# reload(ressources_manager)
-# reload(create_from_loops_ui)
-# reload(gen_from_curve_ui)
-# reload(generate_from_ffd_ui)
-# reload(rig_selected_ui)
-# reload(display_ui)
-# reload(create_nulls_ui)
-# reload(update_shape_ui)
-# reload(rivets_ui)
-# reload(controller_type_ui)
-# reload(lib)
-
 SPACE = ' ' * 4
 
 
 CUSTOM_ITEM_TYPES = ('locator', 'joint', 'transform', 'rivet')
-
 
 
 class RiggingUiGenerateWidget(QtWidgets.QWidget):
@@ -223,8 +210,6 @@ class RiggingUiGenerateWidget(QtWidgets.QWidget):
         self.dispatch('Item Type Changed', '')
 
         self.model.shape_manager_ui.set_a_curve_script_ui()
-        # self.model.rig_selected_ui.set_a_shape_manager_ui()
-        # self.model.update_shape_ui.set_a_shape_manager_ui()
         self.model.rivets_ui.set_a_shape_manager_ui()
 
     def _update_auto_rig(self, state):

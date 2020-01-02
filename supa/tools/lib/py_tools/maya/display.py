@@ -1,6 +1,7 @@
 """Display Moldule."""
 import logging
 import maya.cmds
+import maya.cmds as mc
 import collections
 import operator
 from . import lib
@@ -34,6 +35,11 @@ def sorted_colors():
     logging.info(sorted_x)
     for color in MAYA_COLORS:
         logging.info('{}- {}'.format(SPACE, color))
+
+
+def message(message, time=3.0):
+    """Display given message as a HeadsUp Message."""
+    mc.headsUpMessage(message, time=time)
 
 
 def get_color_index(queried_color):
@@ -73,11 +79,11 @@ def get_viewport_visiblity(items, mode=0):
 
     for item in items:
         logging.debug('looking for item({}) long name...'.format(item))
-        long_name = maya.cmds.ls(item, long=True)[0]
+        long_name = mc.ls(item, long=True)[0]
         logging.debug('long_name: {}'.format(long_name))
-        visible = maya.cmds.getAttr('{}.v'.format(long_name))
-        if maya.cmds.objectType(item) == 'joint':
-            if maya.cmds.getAttr("{}.drawStyle".format(item)):
+        visible = mc.getAttr('{}.v'.format(long_name))
+        if mc.objectType(item) == 'joint':
+            if mc.getAttr("{}.drawStyle".format(item)):
                 visible = False
         if visible:
             ancestors = long_name.split('|')
@@ -93,12 +99,12 @@ def get_viewport_visiblity(items, mode=0):
                         if item not in invisible_items:
                             invisible_items.append(item)
                     else:
-                        if maya.cmds.objExists(ancestor):
+                        if mc.objExists(ancestor):
                             logging.debug(
                                 "Checking ancestor {}'s visiblity..."
                                 .format(ancestor))
                             attr = '{}.v'.format(ancestor)
-                            if not maya.cmds.getAttr(attr):
+                            if not mc.getAttr(attr):
                                 logging.debug(
                                     "{}visiblity is off".format(SPACE))
                                 visible = False
@@ -148,13 +154,13 @@ def get_viewport_visiblity(items, mode=0):
 
 def get_index_color(item):
     """Return item's index color."""
-    if not maya.cmds.objExists(item):
+    if not mc.objExists(item):
         LOGGER.warning('item does not exist')
         return None
 
     color_index = None
-    if maya.cmds.getAttr('{}.overrideEnabled'.format(item)):
-        color_index = maya.cmds.getAttr(
+    if mc.getAttr('{}.overrideEnabled'.format(item)):
+        color_index = mc.getAttr(
             '{}.overrideColor'.format(item))
     return color_index
 
@@ -166,23 +172,23 @@ def get_color(item):
     preferrably transform's overrideColor.
     else the first item's coloured shape.
     """
-    shapes = maya.cmds.listRelatives(item, shapes=True, fullPath=True)
-    if maya.cmds.getAttr('.'.join([item, 'overrideEnabled'])):
-        return maya.cmds.getAttr('.'.join([item, 'overrideColor']))
+    shapes = mc.listRelatives(item, shapes=True, fullPath=True)
+    if mc.getAttr('.'.join([item, 'overrideEnabled'])):
+        return mc.getAttr('.'.join([item, 'overrideColor']))
     else:
         for shape in shapes:
-            if maya.cmds.getAttr('.'.join([shape, 'overrideEnabled'])):
-                return maya.cmds.getAttr('.'.join([shape, 'overrideColor']))
+            if mc.getAttr('.'.join([shape, 'overrideEnabled'])):
+                return mc.getAttr('.'.join([shape, 'overrideColor']))
 
 
 def get_color_targets(item):
     logging.debug('item: {}'.format(item))
-    if not maya.cmds.objExists(item):
+    if not mc.objExists(item):
         msg = "Item '{}' does not exist.'".format(item)
         logging.error(msg)
         raise RuntimeError(msg)
 
-    shapes = maya.cmds.listRelatives(item, shapes=True, fullPath=True)
+    shapes = mc.listRelatives(item, shapes=True, fullPath=True)
 
     if shapes:
         color_targets = list(shapes)
@@ -198,7 +204,7 @@ def set_color_index(item, color_index):
             attr = '.'.join([item, attr_name])
             logging.debug(
                 'Setting attr {} value to {}...'.format(attr, value))
-            maya.cmds.setAttr(attr, value)
+            mc.setAttr(attr, value)
     else:
         LOGGER.warning(
             'Given color_index is {} and override will be disabled'.format(
@@ -211,3 +217,26 @@ def set_color(item, color):
     for target in color_targets:
         color_index = get_color_index(color)
         set_color_index(target, color_index)
+
+
+def set_display_type(items, new_value=0):
+    """Set given items' display type to new_value."""
+    mc.undoInfo(openChunk=True)
+    try:
+        for item in items:
+            logging.info('{}- {}'.format(SPACE, item))
+            shapes = mc.listRelatives(item, shapes=True, fullPath=True)
+            if shapes:
+                for shape in shapes:
+                    logging.info('{}- {}'.format(SPACE, shape))
+
+                    ov_en_attr = '{}.overrideEnabled'.format(shape)
+                    ov_disp_attr = '{}.overrideDisplayType'.format(shape)
+
+                    if mc.getAttr(ov_en_attr):
+                        logging.info(
+                            'Setting {} to new_value: {}'.format(
+                                ov_disp_attr, new_value))
+                        mc.setAttr(ov_disp_attr, new_value)
+    finally:
+        mc.undoInfo(closeChunk=True)

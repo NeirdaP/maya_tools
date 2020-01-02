@@ -1,8 +1,10 @@
+"""Pipe Lib Module."""
 # Lighting settings
 VRAY_ATTR = 'vrayUserAttributes'
 
 # Facial -> Setup settings
 RESULTS_SET_NAME = 'results_set'
+RESULT_PART = 'RESULT'
 HIDE_SET_NAME = 'hide_set'
 HEAD_CHILDREN_SET_NAME = 'head_children_set'
 

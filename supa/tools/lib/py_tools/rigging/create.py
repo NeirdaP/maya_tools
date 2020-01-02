@@ -57,8 +57,8 @@ def create_curve_shape(
         scale=(1,)*3,
         name='new_curve_shape#'):
     """Create a curve shape."""
-    logging.info('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
-    logging.info('{}shape_direction: {}'.format(SPACE * 3, shape_direction))
+    logging.debug('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
+    logging.debug('{}shape_direction: {}'.format(SPACE * 3, shape_direction))
     logging.debug("{}maya.cmds.curve(name='{}', **{})".format(
         SPACE * 3, name, shape_dict))
 
@@ -70,7 +70,7 @@ def create_curve_shape(
         name=transform_name, **shape_dict)
     curve_tools.set_lib_curve_direction(tmp_transform, shape_direction)
 
-    logging.info('scale: {}'.format(scale))
+    logging.debug('scale: {}'.format(scale))
     maya_shapes.scale_shapes(tmp_transform, scale)
     shapes = maya.cmds.listRelatives(tmp_transform, c=True, shapes=True)
     logging.debug(
@@ -147,7 +147,7 @@ def create_item(
     logging.debug('transform_type: {}'.format(transform_type))
     logging.debug('shape_type: {}'.format(shape_type))
     logging.debug('shape_preset: {}'.format(shape_preset))
-    logging.info('shape_direction: {}'.format(shape_direction))
+    logging.debug('shape_direction: {}'.format(shape_direction))
     logging.debug('ref_transform: {}'.format(ref_transform))
     logging.debug('matrix: {}'.format(matrix))
     logging.debug('scale: {}'.format(scale))
@@ -238,7 +238,7 @@ def create_items(
     logging.debug('transform_type: {}'.format(transform_type))
     logging.debug('shape_type: {}'.format(shape_type))
     logging.debug('shape_preset: {}'.format(shape_preset))
-    logging.info('shape_direction: {}'.format(shape_direction))
+    logging.debug('shape_direction: {}'.format(shape_direction))
     logging.debug('ref_transforms: {}'.format(ref_transforms))
     logging.debug('matrices: {}'.format(matrices))
     logging.debug('scale: {}'.format(scale))
@@ -283,7 +283,7 @@ def create_preset_curve(
     logging.debug('-' * 80)
     logging.debug('shape_preset: {}'.format(shape_preset))
     logging.debug('transform_type: {}'.format(transform_type))
-    logging.info('shape_direction: {}'.format(shape_direction))
+    logging.debug('shape_direction: {}'.format(shape_direction))
     logging.debug('scale: {}'.format(scale))
     logging.debug('name: {}'.format(name))
     logging.debug('-' * 80)

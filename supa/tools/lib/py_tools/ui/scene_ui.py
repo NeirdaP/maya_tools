@@ -3,14 +3,8 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, dockable_ui
-from supa.tools.lib.py_tools.maya import shapes, scene
-from supa.tools.lib.py_tools.maya import name
-
-# reload(sw)
-# reload(dockable_ui)
-# reload(dialogs)
-# reload(shapes)
-# reload(name)
+from supa.tools.lib.py_tools.maya import name, references
+from supa.tools.lib.py_tools.maya import shapes, scene, display
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -44,16 +38,17 @@ class SceneUi(dockable_ui.DockableUi):
             self._delete_unused_nodes,
             self._remove_unkown_plugins,
             self._delete_ghost_shapes,
+            self._delete_ref_nodes
         )
         icons_dict = {
             self._delete_unused_nodes: 'unused_node',
             self._remove_unkown_plugins: 'unknown',
-            self._delete_ghost_shapes: 'ghost',
+            self._delete_ghost_shapes: 'ghost_shape',
+            self._delete_ref_nodes: 'reference',
         }
         for callback in self.callbacks:
             icon_name = icons_dict.get(callback)
-            button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
-            # button.setAlignment(QtCore.Qt.AlignLeft)
+            button = sw.ExpandingButton(callback, icon=sw.SmartIcon(icon_name))
             buttons_layout.addWidget(button)
         # ---------------------------------------------------------------------
 
@@ -62,34 +57,45 @@ class SceneUi(dockable_ui.DockableUi):
 
         layout.addLayout(h_layout)
 
+        self.setMinimumWidth(400)
+        self.setMinimumHeight(200)
+
         self.setLayout(layout)
         ########################################################################
 
     # Private methods #########################################################
     @staticmethod
     def _confirm_and_run(message, callbacks):
-        LOGGER.debug('callbacks:')
+        parts = message.split(' ')
+        action = parts[0]
+        targets = ' '.join(parts[1:])
+        logging.debug('callbacks:')
         for callback in callbacks:
-            LOGGER.debug('{}- {}'.format(SPACE, callback))
+            logging.debug('{}- {}'.format(SPACE, callback))
         confirm_dialog = dialogs.ConfirmDialog(
-            'Current scene will be cleaned from:\n- {}\nDo you want to continue?'
+            'The Following actions will be performed:\n\n- {}'
+            '\n\nDo you want to continue?'
             .format(message))
         if not confirm_dialog.exec_():
-            LOGGER.info('cleaning cancelled.')
+            logging.info('cleaning cancelled.')
             return False
         for callback in callbacks:
-            callback()
+            logging.info('{}- callback: {}'.format(SPACE, callback))
+            amount = callback()
+            if amount is not None:
+                display.message('{}d {} {}{}'.format(
+                    action, amount, targets[:-2], 's' * (amount > 1)))
         return True
+
+    def _get_message(self):
+        message = '\n- '.join([c.__doc__ for c in self.callbacks])
+        logging.debug('message:')
+        logging.debug(message)
+        return message
 
     def _clean_scene(self):
         """Run a complete cleanup of the current scene."""
-        message = '\n- '.join([
-            self._delete_unused_nodes.__doc__,
-            self._remove_unkown_plugins.__doc__,
-            self._delete_ghost_shapes.__doc__,
-        ])
-        print message
-        self._confirm_and_run(message, self.callbacks)
+        self._confirm_and_run(self._get_message(), self.callbacks)
 
     def _delete_unused_nodes(self):
         """Delete unused nodes."""
@@ -98,7 +104,6 @@ class SceneUi(dockable_ui.DockableUi):
 
     def _remove_unkown_plugins(self):
         """Remove unkown plugins."""
-        message = ()
         self._confirm_and_run(
             self._remove_unkown_plugins.__doc__, [scene.wipe_plugins])
 
@@ -106,8 +111,13 @@ class SceneUi(dockable_ui.DockableUi):
         """Delete ghost shapes."""
         self._confirm_and_run(
             self._delete_ghost_shapes.__doc__,
-            [shapes.get_items_ghost_shapes])
+            [shapes.delete_items_ghost_shapes])
 
     def _get_scene_homonyms(self):
         """Get scene homonyms."""
         print name.get_scene_homonyms()
+
+    def _delete_ref_nodes(self):
+        """Delete Reference Nodes."""
+        self._confirm_and_run(
+            self._delete_ref_nodes.__doc__, [references.delete_ref_nodes])

@@ -2,13 +2,12 @@
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import attributes
-
-# reload(attributes)
+from . import lib
 
 
 def _rig_wheel(
         radius_value, translate_input, rotation_attr, blend_controller,
-        rotation_sign=1):
+        rotation_sign=1, blend_attr_name=lib.DEFAULT_BLEND_ATTR):
     """Rig Wheel."""
     # 2Pi * radius
     # Calculate the wheel Perimeter with a multDoubleLinear
@@ -27,11 +26,18 @@ def _rig_wheel(
     blend_mult = maya.cmds.createNode(
         'multDoubleLinear', name='{}_blend_mult'.format(rotation_attr))
 
-    logging.info('Adding blend_attr to blend_controller...')
+    blend_attr = '.'.join([blend_controller, blend_attr_name])
+    logging.info(
+        'Adding blend_attr {} to blend_controller...'.format(blend_attr))
+
     logging.info('blend_controller: {}'.format(blend_controller))
-    blend_attr = attributes.add_attr(
-        blend_controller, 'double', 'auto_roll', min_value=0, max_value=1,
-        dv=1)
+
+    if not maya.cmds.objExists(blend_attr):
+        blend_attr = attributes.add_attr(
+            blend_controller, 'double', blend_attr_name, min_value=0, max_value=1,
+            dv=1)
+    else:
+        raise RuntimeError('blend_attr {} already exists.'.format(blend_attr))
     logging.info('blend_attr: {}'.format(blend_attr))
 
     # Set Values

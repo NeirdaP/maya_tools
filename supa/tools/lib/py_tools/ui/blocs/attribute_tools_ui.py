@@ -2,6 +2,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
+from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.py_tools.maya import attributes, selection
 from supa.tools.lib.py_tools.rigging import deformers, attribute_tools
 from supa.tools.lib.py_tools.qt import dialogs
@@ -12,7 +13,7 @@ LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
 
 
-class AttributeToolsUiModel(object):
+class AttributeToolsUiModel(extendable_model.ExtendableModel):
     """Attribute Toold Ui Model."""
 
     def __init__(self):
@@ -31,6 +32,7 @@ class AttributeToolsUi(QtWidgets.QWidget):
         super(AttributeToolsUi, self).__init__(parent=parent)
 
         self.model = model
+        self.model.extend_model(reset_attributes_ui.ResetAttributesModel())
 
         # Widget creation
         self.deformer_holder = holders.SmartHolder(
@@ -107,7 +109,7 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         layout.addLayout(grid_layout)
         layout.addWidget(separator_button)
-        layout.addWidget(reset_attributes_ui.ResetAttributesUi())
+        layout.addWidget(reset_attributes_ui.ResetAttributesUi(model=self.model))
         layout.addStretch()
 
         self.setLayout(layout)

@@ -4,6 +4,7 @@ from supa.tools import RunMELTool, get_toolbox_for
 class CometMenu(RunMELTool):
     """
     <h3>Comet Menu</h3><br>
+
     <b>- autoTangent:</b> Animation utility for nicely smoothing tangents but without overshoot.<br>
     <b>- cometAttrEditor:</b> Quick attribute utility to re-order attrs up or down in the channel box.<br>
     <b>- cometJointOrient:</b> Complete Joint Orient script for properly setting up joint axis<br>

@@ -20,12 +20,9 @@ def resolve_name(name):
 
     that does not clash with any other name from the current scene.
     """
-    logger = logging.getLogger('resolve_name')
-    logger.setLevel(logging.DEBUG)
-
     short_name = name.split('|')[-1]
     if not maya.cmds.objExists(short_name):
-        logger.debug(
+        logging.debug(
             "short_name '{}' doesn't exist yet. No need to resolve it.".format(
                 short_name))
         return short_name
@@ -34,7 +31,7 @@ def resolve_name(name):
     while maya.cmds.objExists(resolved_name):
         resolved_name = '{}{}'.format(short_name, i)
         i += 1
-    logger.debug(
+    logging.debug(
         "short_name '{}' already existed. Using resolved_name '{}' instead."
         .format(short_name, resolved_name))
 
@@ -46,21 +43,18 @@ def resolve_name(name):
 # item name -------------------------------------------------------------------
 def get_namespaces_from_items(items):
     """Return Given Items' namespaces."""
-    logger = logging.getLogger('get_namespaces_from_items')
-    logger.setLevel(logging.DEBUG)
-
     items_namespaces = []
     if items:
-        logger.debug('items ({}):'.format(len(items)))
+        logging.debug('items ({}):'.format(len(items)))
         for item in items:
-            logger.debug('{} - {}'.format(SPACE, item))
+            logging.debug('{} - {}'.format(SPACE, item))
             char_namespaces = get_namespaces_from_item(item)
             if char_namespaces:
                 if char_namespaces not in items_namespaces:
                     items_namespaces.append(char_namespaces)
-        logger.debug('items_namespaces: {}:'.format(items_namespaces))
+        logging.debug('items_namespaces: {}:'.format(items_namespaces))
     else:
-        logger.error('No item provided to get namespaces from')
+        logging.error('No item provided to get namespaces from')
     return items_namespaces
 
 
@@ -127,13 +121,10 @@ def get_core_name_from_item(item=None):
 
 
 def get_pattern_from_name_parts(namespaces=[], core_name=''):
-    logger = logging.getLogger('Maya')
-    logger.setLevel(logging.INFO)
-
-    logger.debug('namespaces: {}'.format(namespaces))
+    logging.debug('namespaces: {}'.format(namespaces))
     name_parts = list(namespaces)
     name_parts.append(core_name)
-    logger.debug('name_parts: {}'.format(name_parts))
+    logging.debug('name_parts: {}'.format(name_parts))
 
     if name_parts:
         return ':'.join(name_parts)
@@ -173,12 +164,9 @@ def check_item_candidate(item_candidate):
 def swap_name_parts(
         items, search_part=0, swap_part=1, search_strings=('l', 'r')):
     """Swap first name particle with second one if side comes first."""
-    logger = logging.getLogger('swap_name_parts')
-    logger.setLevel(logging.INFO)
-
     rename = 0
     for item in items:
-        logger.info('old_name: {}'.format(item))
+        logging.info('old_name: {}'.format(item))
 
         name_parts = item.split('_')
 
@@ -191,23 +179,20 @@ def swap_name_parts(
             new_name_parts[swap_part] = name_parts[search_part]
 
         new_name = '_'.join(new_name_parts)
-        logger.info('new_name: {}\n'.format(new_name))
+        logging.info('new_name: {}\n'.format(new_name))
 
         if new_name != item:
             maya.cmds.rename(item, new_name)
             rename += 1
 
-    logger.info('Renamed {}/{} items'.format(rename, len(items)))
+    logging.info('Renamed {}/{} items'.format(rename, len(items)))
     return rename
 
 
 def get_items_from_name_pattern(name_pattern):
-    logger = logging.getLogger('get_items_from_name_pattern')
-    logger.setLevel(logging.INFO)
-
-    logger.debug('listing items from name_pattern {}...'.format(name_pattern))
+    logging.debug('listing items from name_pattern {}...'.format(name_pattern))
     items = maya.cmds.ls(name_pattern, sn=True)
-    logger.debug('found {} items'.format(len(items)))
+    logging.debug('found {} items'.format(len(items)))
     return items
 
 

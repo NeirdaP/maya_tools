@@ -1,4 +1,4 @@
-"""Skin Tools."""
+"""Skin Tools Module."""
 import logging
 import maya.cmds
 from qtpy import QtGui, QtWidgets
@@ -8,13 +8,6 @@ from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import skin_tools
-
-# reload(skin_proxy_ui)
-# reload(sw)
-# reload(dialogs)
-# reload(tools)
-# reload(selection)
-# reload(skin_tools)
 
 
 class SkinToolsModel():
@@ -33,6 +26,8 @@ class SkinToolsModel():
         self.dest_items = ''
         self.pre_inter = 0
         self.post_inter = 0
+        self.search = 'l'
+        self.replace = 'r'
 
 
 class SkinTools(QtWidgets.QWidget):
@@ -52,7 +47,8 @@ class SkinTools(QtWidgets.QWidget):
 
         copy_skin_layout = QtWidgets.QGridLayout()
         copy_skin_layout.setColumnStretch(0, 20)
-        copy_skin_layout.setColumnStretch(1, 80)
+        copy_skin_layout.setColumnStretch(1, 20)
+        copy_skin_layout.setColumnStretch(2, 80)
 
         # Copy Skin vertices Layout -------------------------------------------
         copy_skin_vertices_layout = QtWidgets.QVBoxLayout()
@@ -62,6 +58,12 @@ class SkinTools(QtWidgets.QWidget):
             self._copy_skin,  sw.SmartIcon('copy'), label=False)
         copy_skin_btn.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+
+        mirror_skin_btn = sw.ExpandingButton(
+            self._mirror_skin,  sw.SmartIcon('mirror'), label=False)
+        mirror_skin_btn.setSizePolicy(
+            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+
         source_item_btn = sw.SmartButton(
             self._source_item,  sw.SmartIcon('source_item'))
         dest_item_btn = sw.SmartButton(
@@ -93,7 +95,8 @@ class SkinTools(QtWidgets.QWidget):
         copy_skin_vertices_layout.addWidget(copy_skin_vertices_btn)
 
         copy_skin_layout.addWidget(copy_skin_btn, 0, 0)
-        copy_skin_layout.addLayout(copy_skin_vertices_layout, 0, 1)
+        copy_skin_layout.addWidget(mirror_skin_btn, 0, 1)
+        copy_skin_layout.addLayout(copy_skin_vertices_layout, 0, 2)
 
         tools_layout.addWidget(QtWidgets.QGroupBox('Copy Skin'), 0, 0)
         tools_layout.addWidget(QtWidgets.QGroupBox('Skin Proxy'), 1, 0)
@@ -130,9 +133,11 @@ class SkinTools(QtWidgets.QWidget):
     def _update_dest_item_line(self):
         self.dest_item_line.setText(str(self.model.dest_items))
 
+    def _get_mirror(self):
+        return (self.model.search, self.model.replace)
+
     # QPushButton pushed callbacks ############################################
-    def _copy_skin(self):
-        """Select destination items and a source item last."""
+    def _skin_action(self, mirror):
         selected_items = selection.get_selected_items()
         destination_geometries = selected_items[:-1]
         source_geo = selected_items[-1]
@@ -143,7 +148,25 @@ class SkinTools(QtWidgets.QWidget):
         for destination_geo in destination_geometries:
             logging.info('destination_geo: {}'.format(destination_geo))
             skin_tools.copy_skin(
-                source_geo=source_geo, destination_geo=destination_geo)
+                source_geo=source_geo,
+                destination_geo=destination_geo,
+                mirror=mirror)
+
+    def _copy_skin(self):
+        """
+        Copy Skin.
+
+        Select destination items and a source item last.
+        """
+        self._skin_action(mirror=None)
+
+    def _mirror_skin(self):
+        """
+        Mirror Skin.
+
+        Select destination items and a source item last.
+        """
+        self._skin_action(mirror=self._get_mirror())
 
     def _source_item(self):
         """Load skin source objects or components."""

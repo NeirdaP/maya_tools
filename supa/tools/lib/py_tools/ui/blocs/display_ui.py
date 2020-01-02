@@ -1,14 +1,10 @@
+"""Display Ui Module."""
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.maya import joints, selection, axes, attributes
+from supa.tools.lib.py_tools.maya import attributes, axes, display, joints
+from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.qt import utils, smart_widgets as sw
 
-# reload(joints)
-# reload(selection)
-# reload(axes)
-# reload(attributes)
-# reload(utils)
-# reload(sw)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -51,25 +47,19 @@ class DisplayUi(QtWidgets.QWidget):
             (self.hide_jo, 'joint_orient_off'),
             (self.show_laxis, 'local_axes_on'),
             (self.hide_laxis, 'local_axes_off'),
+            (self._set_normal_display, 'normal_display'),
+            (self._set_template_display, 'template_display'),
+            (self._set_reference_display, 'reference_display'),
         )
 
         btn_layout = None
         for i, (callback, icon) in enumerate(settings):
-            if not i % 2:
+            if not i % 2 and i < len(settings) - 1:
                 btn_layout = QtWidgets.QHBoxLayout()
                 btn_layout.setSpacing(0)
                 h_layout.addLayout(btn_layout)
-                btn_label = 'Show'
-                btn_color = 'lightgreen'
-            else:
-                btn_label = 'Hide'
-                btn_color = 'salmon'
-            button = QtWidgets.QPushButton(btn_label)
-            if icon:
-                button = sw.SmartButton(
-                    callback, icon=sw.SmartIcon(icon), label=False)
-            else:
-                button = sw.SmartButton(callback)
+            button = sw.SmartButton(
+                callback, icon=sw.SmartIcon(icon), label=False)
             btn_layout.addWidget(button)
         # ---------------------------------------------------------------------
 
@@ -105,3 +95,18 @@ class DisplayUi(QtWidgets.QWidget):
         logging.debug('index: {}'.format(index))
         selected_joints = selection.get_selected_joints()
         joints.set_draw_style(selected_joints, index)
+
+    def _set_normal_display(self):
+        """Set normal display."""
+        display.set_display_type(
+            selection.get_selected_transforms(), new_value=0)
+
+    def _set_template_display(self):
+        """Set template display."""
+        display.set_display_type(
+            selection.get_selected_transforms(), new_value=1)
+
+    def _set_reference_display(self):
+        """Set reference display."""
+        display.set_display_type(
+            selection.get_selected_transforms(), new_value=2)

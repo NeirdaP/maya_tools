@@ -1,21 +1,14 @@
+"""File Ui Podule."""
 import logging
 import traceback
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui, qt_tools as qtl
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.qt import lib
-from supa.tools.lib.py_tools.pipe import tools
+from supa.tools.lib.py_tools.pipe import tools, lib as pipe_lib
 from supa.tools.lib.py_tools.maya import files, scene
 from supa.tools.lib.py_tools.rigging import facial_tools
 
-# reload(dockable_ui)
-# reload(dialogs)
-# reload(lib)
-# reload(qtl)
-# reload(tools)
-# reload(files)
-# reload(scene)
-# reload(facial_tools)
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -24,7 +17,6 @@ LOGGER.setLevel(logging.INFO)
 class FileUiModel():
     def __init__(self):
         print('FileUiModel')
-
         self.scene_type = 'facial'
         self.import_mode = 'import'
         self.version = 'VALID'
@@ -33,6 +25,7 @@ class FileUiModel():
         self.override_file_path = False
         self.auto_connect_facial = True
         self.head_controller = 'c_head_anim'
+        self.result_part = pipe_lib.RESULT_PART
 
 
 class FileUi(dockable_ui.DockableUi):
@@ -141,9 +134,8 @@ class FileUi(dockable_ui.DockableUi):
         LOGGER.info('scene_type: {}'.format(self.model.scene_type))
         LOGGER.info('import_mode: {}'.format(self.model.import_mode))
         LOGGER.info('version: {}'.format(self.model.version))
-        import_file_path = self.model.default_file_path
-        if self.model.override_file_path:
-            import_file_path = self.model.overriding_file_path
+
+        import_file_path = self.file_path_module.get()
 
         namespace = self.model.scene_type
         if tools.check_file(import_file_path):
@@ -157,8 +149,15 @@ class FileUi(dockable_ui.DockableUi):
                     namespace=namespace)
                 if namespace == 'facial' and self.model.auto_connect_facial:
                     try:
-                        facial_tools.connect_facial()
-                        facial_tools.parent_items(self.model.head_controller)
+                        logging.info(
+                            'self.model.result_part: {}'.format(
+                                self.model.result_part))
+                        facial_tools.connect_facial(
+                            # result_part=self.model.result_part,
+                            result_part='result',
+                        )
+                        facial_tools.parent_set_members(
+                            parent_item=self.model.head_controller)
                         facial_tools.hide_items()
                     except Exception as e:
                         traceback.print_exc()
@@ -170,9 +169,10 @@ class FileUi(dockable_ui.DockableUi):
 
             elif self.model.import_mode == 'reference':
                 files.reference_file(
-                    file_path=import_file_path,
+                    file_path=self.file_path_module.get(),
                     namespace=namespace)
         else:
+            logging.info('import_file_path: {}'.format(import_file_path))
             LOGGER.error('Given file path does not exist')
 
     def _remove_file_button_clicked(self):

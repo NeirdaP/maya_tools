@@ -84,6 +84,21 @@ def get_items_ghost_shapes(items=[]):
     return items_ghost_shapes
 
 
+def delete_items_ghost_shapes(items=[]):
+    """Delete Item Ghost Shapes."""
+    ghost_shapes = get_items_ghost_shapes(items=items)
+    amount = 0
+    if ghost_shapes:
+        amount = len(ghost_shapes)
+        plural = 's' * (amount > 1)
+        logging.info('Deleting {} ghost shape{}...'.format(amount, plural))
+        for shape in ghost_shapes:
+            logging.info('{}- {}'.format(SPACE, shape))
+            maya.cmds.delete(shape)
+        logging.info(
+            'Successfully deleted {} ghost shape{}.'.format(amount, plural))
+    return amount
+
 def get_ring_centers(c=True, j=True):
     """Get Ring Centers."""
     points = 'curve -d 1 '

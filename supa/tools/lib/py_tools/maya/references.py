@@ -4,13 +4,6 @@ import logging
 import maya.utils
 from . import lib
 
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.DEBUG)
-handler = maya.utils.MayaGuiLogHandler()
-formatter = logging.Formatter("%(asctime)s %(message)s")
-handler.setFormatter(formatter)
-logger.addHandler(handler)
-
 SPACE = ' ' * 4
 
 
@@ -18,7 +11,7 @@ def get_ref_nodes(ignore_shared_ref_node=True):
     """Return every ref node from the current scene."""
     ref_nodes = maya.cmds.ls(type='reference')
     if ignore_shared_ref_node:
-        logger.info('{} is the default ref node and will be ignored.'.format(
+        logging.info('{} is the default ref node and will be ignored.'.format(
             lib.SHARED_REF_NODE))
         if lib.SHARED_REF_NODE in ref_nodes:
             ref_nodes.remove(lib.SHARED_REF_NODE)
@@ -26,6 +19,7 @@ def get_ref_nodes(ignore_shared_ref_node=True):
 
 
 def get_refEdits(file_path=''):
+    """Return Reference Edits."""
     edit_nodes = maya.cmds.referenceQuery(file_path, en=True)
     print "\n\nEdit Nodes: %d" % len(edit_nodes)
     for edit_node in edit_nodes:
@@ -51,8 +45,8 @@ def get_refEdits(file_path=''):
 
 
 def remove_reference_editCommands(file_path='', editCommand=''):
-    logger = logging.getLogger('|')
-    logger.info("Make sure that reference is unloaded")
+    """Remove Reference Edit."""
+    logging.info("Make sure that reference is unloaded")
     load_state = maya.cmds.referenceQuery(file_path, il=True)
     print "\nLoad State of the Reference: %d" % load_state
 
@@ -64,34 +58,34 @@ def remove_reference_editCommands(file_path='', editCommand=''):
 def get_references(mode=0):
     """Return every reference nodes from current scene."""
     ref_nodes = get_ref_nodes()
-    logger.debug('ref_nodes:')
+    logging.debug('ref_nodes:')
 
     loaded_ref_nodes = []
     namespaces = []
     for ref_node in ref_nodes:
-        logger.debug('{}- {}'.format(SPACE, ref_node))
+        logging.debug('{}- {}'.format(SPACE, ref_node))
         if ref_node == lib.SHARED_REF_NODE:
 
             continue
         if maya.cmds.referenceQuery(ref_node, isNodeReferenced=True):
-            logger.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
+            logging.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
             continue
         if ref_node == '_UNKNOWN_REF_NODE_':
-            logger.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
+            logging.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
             continue
 
         load_state = False
         try:
             load_state = maya.cmds.referenceQuery(ref_node, isLoaded=True)
         except Exception:
-            logger.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
+            logging.debug('{}Is Weird and will be ignored.'.format(SPACE * 2))
             continue
 
         if not load_state:
-            logger.debug('{}Not loaded.'.format(SPACE * 2))
+            logging.debug('{}Not loaded.'.format(SPACE * 2))
             continue
         namespace = maya.cmds.referenceQuery(ref_node, namespace=True)
-        logger.debug('{}namespace: {}'.format(SPACE * 2, namespace))
+        logging.debug('{}namespace: {}'.format(SPACE * 2, namespace))
         loaded_ref_nodes.append(ref_node)
         namespaces.append(namespace)
 
@@ -119,6 +113,7 @@ def get_ref_file_path(ref_node):
 
 
 def get_references_namespace():
+    """Get Reference's associated namespace."""
     namespaces = []
     references = get_references()
     logging.info('references:')
@@ -133,62 +128,62 @@ def get_references_namespace():
 def import_references(delete_namespace=True):
     """Import every file from reference in the scene."""
     # List all references
-    logger.info("Getting ref_nodes...")
+    logging.info("Getting ref_nodes...")
     ref_nodes = get_ref_nodes()
-    logger.info(
+    logging.info(
         "{}Found {} ref_nodes.".format(SPACE, len(ref_nodes)))
 
     if not ref_nodes:
-        logger.info('No reference_node to import.')
+        logging.info('No reference_node to import.')
         return True
 
-    logger.info("Importing ref_nodes...")
+    logging.info("Importing ref_nodes...")
     for ref_node in ref_nodes:
         # Get file name for each reference
-        logger.info("{}- {}...".format(SPACE, ref_node))
+        logging.info("{}- {}...".format(SPACE, ref_node))
         if ref_node != 'sharedReferenceNode':
             filename = maya.cmds.referenceQuery(ref_node, filename=True)
-            logger.info("{}filename: '{}'...".format(SPACE * 2, filename))
+            logging.info("{}filename: '{}'...".format(SPACE * 2, filename))
 
             reference_namespace = maya.cmds.referenceQuery(ref_node, namespace=True)
-            logger.info(
+            logging.info(
                 "{}reference_namespace: '{}'...".format(SPACE * 2, reference_namespace))
 
             # import reference filename
-            logger.info(
+            logging.info(
                 "{}Importing reference from '{}'...".format(
                     SPACE * 3, filename))
             maya.cmds.file(filename, importReference=True)
 
-            logger.info(
+            logging.info(
                 "{}Checking current namespace...".format(SPACE * 3))
             current_namespace = maya.cmds.namespaceInfo(
                 currentNamespace=True)
-            logger.info("{}current_namespace: '{}'".format(
+            logging.info("{}current_namespace: '{}'".format(
                 SPACE * 4, current_namespace))
 
             if current_namespace == reference_namespace:
-                logger.info(
+                logging.info(
                     "{}current_namespace is reference_namespace :'{}'."
                     .format(SPACE * 5, reference_namespace))
-                logger.info(
+                logging.info(
                     "{}Setting current_namespace to root namespace '{}' "
                     "instead...".format(SPACE * 6, lib.ROOT_NS))
                 maya.cmds.namespace(setNamespace=lib.ROOT_NS)
-                logger.info(
+                logging.info(
                     "{}current_namespace: '{}'"
                     .format(
                         SPACE * 7, maya.cmds.namespaceInfo(
                             currentNamespace=True)))
 
-            logger.info(
+            logging.info(
                 "{}Moving reference_namespace ({})'s content to "
                 "lib.ROOT_NS...".format(SPACE * 5, reference_namespace))
             maya.cmds.namespace(
                 moveNamespace=[reference_namespace, lib.ROOT_NS],
                 force=True)
 
-            logger.info(
+            logging.info(
                 "{}Deleting (now empty) reference_namespace '{}' with all"
                 " of its content...".format(
                     SPACE * 5, reference_namespace))
@@ -196,7 +191,7 @@ def import_references(delete_namespace=True):
                 deleteNamespaceContent=True,
                 removeNamespace=reference_namespace)
 
-    logger.info('Successfully imported {} reference nodes'.format(
+    logging.info('Successfully imported {} reference nodes'.format(
         len(ref_nodes)))
     return True
 
@@ -208,6 +203,30 @@ def get_ref_root_nodes(ref_node):
     for transform in transforms:
         logging.debug(transform)
     return transforms
+
+
+def get_ref_nodes():
+    """Return scene's reference nodes."""
+    return maya.cmds.ls(type="reference")
+
+
+def delete_ref_nodes():
+    """Delete scene's reference nodes."""
+    ref_nodes = get_ref_nodes()
+    amount = 0
+    if ref_nodes:
+        amount = len(ref_nodes)
+        logging.info('Deleting {} reference nodes...'.format(amount))
+        for ref_node in ref_nodes:
+            logging.info('{}- {}'.format(SPACE, ref_node))
+            maya.cmds.lockNode(ref_node, lock=False)
+            maya.cmds.delete(ref_node)
+        logging.info(
+            'Deleted {} reference node{} (see script editor for more details).'
+            .format(amount, 's' * (amount > 1)))
+    else:
+        logging.info('No reference node in the current scene.')
+    return amount
 
 
 def edit_ref(ref_node, file_path='', namespace='', node_name=''):
@@ -298,6 +317,7 @@ def replace_reference(search, replace):
 
 
 def rename_ref_node(ref_node):
+    """Rename Given Reference Node."""
     # Rename Namespace
     logging.info('{}Getting Namespace from Ref Node...'.format(SPACE))
     current_namespace = maya.cmds.referenceQuery(

@@ -1,33 +1,23 @@
+"""BlendShape Tools Module."""
 import logging
 import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import attributes, blendshapes, deformers
+from supa.tools.lib.py_tools.maya import name as maya_name
 from supa.tools.lib.py_tools.rigging import add_grouped_blendshapes
-
-# reload(attributes)
-# reload(blendshapes)
-# reload(deformers)
-# reload(add_grouped_blendshapes)
 
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.DEBUG)
 
-# reload(deformers)
-# reload(blendshapes)
-
 SPACE = ' ' * 4
 
 
 def get_input_blendshapes_from_item(item=''):
-    '''
-    Returns a list of input blendshapes of a given item
-    '''
-    logger = logging.GetLogger('|')
-
+    """Return a list of input blendshapes of a given item."""
     related_blendshape_nodes = deformers.get_related_deformer(
         item=item, deformer_type='blendshape')
     if not related_blendshape_nodes:
-        logger.debug(
+        logging.debug(
             "{}Error: item '{}' is not connected to a blendshape node"
             .format(SPACE * 2, item))
 
@@ -42,7 +32,7 @@ def get_input_blendshapes_from_item(item=''):
 
 
 def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
-    logger = logging.getLogger('|')
+    """Copy Blendshape Node."""
     if mc.objExists(source_item) == 0:
         print(
             "Error: Given source_item '{}' doesn't exist.".format(source_item))
@@ -66,12 +56,12 @@ def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
 
         new_bsNode_name = '{}_bsNode' % destination_item
         if mc.objExists(new_bsNode_name):
-            logger.debug(
+            logging.debug(
                 '{}A blendshape node named "{}" already exists in the scene. '
                 'Renaming it...'.format(SPACE * 3, new_bsNode_name))
             mc.rename(new_bsNode_name, '{}_old' % new_bsNode_name)
             if mc.objExists(new_bsNode_name):
-                logger.debug(
+                logging.debug(
                     '{}Error: A blendshape node named "{}" still exists in the'
                     ' scene even after renaming it!'
                     .format(SPACE * 4, new_bsNode_name))
@@ -87,6 +77,7 @@ def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
 
 
 def add_grouped_attrs(base_item, attrs_hierarchy_dict, search_replace={}):
+    """Add Grouped Attrs."""
     attrs = []
     separators = []
     for attr_name, children_dict in attrs_hierarchy_dict.iteritems():
@@ -110,7 +101,7 @@ def add_grouped_attrs(base_item, attrs_hierarchy_dict, search_replace={}):
 def remote_blendshapes(
         bs_node='', bs_grp='', base_item='', remote_item=None,
         remote_factor=1.0):
-
+    """Remote blendShapes."""
     if (not bs_node and not bs_grp) or (bs_node and bs_grp):
         LOGGER.error('Please provide either a blendShape node or a bs group')
         return False
@@ -164,7 +155,7 @@ def remote_blendshapes(
 
 
 def add_smart_input_blendshape(item):
-    """."""
+    """Add Smart Input blendshapes."""
     mc.undoInfo(openChunk=True)
     try:
         logging.info('Disabling every deforming input node first...')
@@ -203,7 +194,7 @@ def add_smart_input_blendshape(item):
 
 
 def add_smart_input_blendshapes(items):
-    """."""
+    """Add smart Input Blendshapes."""
     mc.undoInfo(openChunk=True)
     try:
         selection = mc.ls(sl=True)
@@ -214,3 +205,55 @@ def add_smart_input_blendshapes(items):
         mc.select(selection, replace=True)
     finally:
         mc.undoInfo(closeChunk=True)
+
+
+def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
+    """
+    Create correctiv blendshape.
+
+    Return a blendshaped item from a base_geo deformed by two target shapes:
+    - a skin_geo that is applyied as an inverse blendshape (-1.0)
+    - a result_bs that is applyied as an active blendshape (1.0)
+    Note: if no result_bs item has been provided, a duplicate of base_geo item
+    will be used as a result_bs to later be modified by user.
+    """
+    # Disable all deformations before duplicate
+    disabled_envelopes = deformers.disable_deformers(skin_geo)
+
+    base_name = maya_name.get_base_name(base_geo)
+    if result_bs:
+        base_name = maya_name.get_base_name(result_bs)
+    name_parts = [base_name, ]
+    if name:
+        name_parts.append(name)
+
+    result_name = '_'.join(name_parts + ['bs'])
+    correctiv_name = '_'.join(name_parts + ['correctiv', 'bs'])
+    bs_node_name = '_'.join(name_parts + ['correctiv', 'bsNode'])
+
+    if not result_bs:
+        result_bs = mc.duplicate(base_geo, name=result_name)[0]
+    base_name = maya_name.get_base_name(skin_geo)
+
+    # Duplicate skin_geo
+    correctiv_bs = mc.duplicate(base_geo, name=correctiv_name)[0]
+
+    # Re-enable enveloppes
+    if disabled_envelopes:
+        for envelope_attr in disabled_envelopes:
+            logging.info("Setting '{}' to 1.0".format(envelope_attr))
+            mc.setAttr(envelope_attr, 1)
+
+    # Create a blendShape that starts with skin_geo as the base, and blends
+    # in result_bs and correctiv_bs as targets.
+    bsNode = mc.blendShape(
+        skin_geo, result_bs, correctiv_bs, name=bs_node_name)[0]
+
+    blendshapes = mc.blendShape(bsNode, q=True, target=True)
+
+    # Set blendshapes Weight to 1.0
+    weights = (-1.0, 1.0)
+    for i, (bs, weight) in enumerate(zip(blendshapes, weights)):
+        mc.blendShape(bsNode, e=True, weight=(i, weight))
+
+    return correctiv_bs
