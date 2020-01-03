@@ -192,7 +192,7 @@ class TXManager(UITool):
                 if ext.lower() != '.tx':
                     cmds.setAttr(file + '.fileTextureName', base + '.tx', type='string')
 
-    def switch_to_base(self):
+    def switch_to_base(self, *args):
         import maya.cmds as cmds
         import os
 
