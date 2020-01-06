@@ -425,11 +425,24 @@ def clean_rig():
         items_to_remove = mc.ls('?_{}_skin1'.format(part))
         try:
             logging.info(
-                '{}- ({}) {}'.format(SPACE * 2, len(items_to_remove), items_to_remove))
+                '{}- ({}) {}'.format(
+                    SPACE * 2, len(items_to_remove), items_to_remove))
             mc.delete(items_to_remove)
         except Exception as e:
             print e
 
+def get_shapeless_transforms(types=maya_lib.TRANSFORM_TYPES):
+    transforms = mc.ls(typ=types, sn=True, long=True)
+    shapeless_transforms = []
+    for transform in transforms:
+        if not mc.listRelatives(transform, shapes=True):
+            if transform not in shapeless_transforms:
+                logging.debug(
+                    "Found shapeless transform: '{}'".format(transform))
+                shapeless_transforms.append(transform)
+    logging.info(
+        "Found {} shapeless transforms".format(len(shapeless_transforms)))
+    return shapeless_transforms
 
 def lock_rig(lock=True):
     """Lock Rig."""
@@ -443,13 +456,19 @@ def lock_rig(lock=True):
     #         mc.setAttr('{}.v'.format(item), 0, keyable=False)
 
     # Lock items
-    suffixes = ('skin', 'grp', 'null', 'ribbonJnt')
-    items_to_lock = mc.ls(['*_{}'.format(sx) for sx in suffixes], sn=True)
+    shapeless_transforms = get_shapeless_transforms()
+
+    # Lock by suffixes
+    # items_to_lock = mc.ls(
+    #     [
+    #         '*_{}'.format(sx) for sx in ('skin', 'grp', 'null', 'ribbonJnt')
+    #     ],
+    #     sn=True, long=True)
 
     # Hide Rotation Axes
-    axes.hide_items_local_axes(items_to_lock)
+    axes.hide_items_local_axes(shapeless_transforms)
 
-    for item in items_to_lock:
+    for item in shapeless_transforms:
         logging.debug('{}item: {}'.format(SPACE, item))
         for channel in ('t', 'r', 's'):
             logging.debug('{}channel: {}'.format(SPACE * 2, channel))
@@ -462,7 +481,10 @@ def lock_rig(lock=True):
                 mc.setAttr(full_attr, lock=True)
 
     # Set Joint Draw Style to None
-    joints.set_draw_style(mc.ls(type='joint'), maya_lib.JOINT_DISPLAY_NONE)
+    try:
+        joints.set_draw_style(mc.ls(type='joint'), maya_lib.JOINT_DISPLAY_NONE)
+    except Exception as e:
+        print e
 
     # Hide Setup grp
     setup_grp = 'setup_grp'
@@ -474,12 +496,11 @@ def lock_rig(lock=True):
 
     # Delete items to delete
     to_delete_set = 'to_delete_set'
-    items_to_delete = maya.cmds.sets(to_delete_set, q=True)
+    items_to_delete = mc.sets(to_delete_set, q=True)
     try:
         logging.info("Deleting member items '{}'...".format(to_delete_set))
-        maya.cmds.delete(items_to_delete)
+        mc.delete(items_to_delete)
     except Exception as e:
         print e
 
     logging.info('{}Rig has been successfully Locked!'.format(SPACE))
-

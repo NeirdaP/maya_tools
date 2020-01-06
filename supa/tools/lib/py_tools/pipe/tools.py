@@ -3,6 +3,7 @@ import getpass
 import os
 import logging
 import maya.utils
+import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import attributes, create_items, scene, name
 from . import lib
 

@@ -93,6 +93,10 @@ def remove_anim_curves(anim_set_name='anim_set', items=[]):
     In 'minuscule' remove_mode: Only removes animation curves that are
     connected to members of ctrl_set.
     """
+
+    if not maya.cmds.objExists(anim_set_name):
+        raise NameError("No object matches anim_set_name: '{}'".format(anim_set_name))
+
     logging.debug('Querying remove_mode...')
     remove_mode = 'minuscule'
     logging.debug("remove_mode: '{}'...".format(remove_mode))

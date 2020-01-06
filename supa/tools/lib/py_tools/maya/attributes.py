@@ -756,7 +756,7 @@ def set_attr_value(attr, value):
     mc.setAttr(attr, value, **settings)
     return mc.getAttr(attr)
 
-def update_attr(full_attr, value):
+def update_attr(full_attr, value, replace=True):
     """
     Update Attr.
 
@@ -771,6 +771,9 @@ def update_attr(full_attr, value):
         value_type = type(value)
         if value_type in (str, unicode):
             attr = add_attr(item, 'string', attr_name)
+            if not replace:
+                value = ';'.join([mc.getAttr(full_attr), value])
+
         elif value_type is float:
             attr = add_attr(item, 'double', attr_name)
         else:
@@ -783,7 +786,8 @@ def update_attr(full_attr, value):
 
     # Update
     logging.debug("{}Setting value '{}'...".format(SPACE, value))
-    new_value = set_attr_value(attr, value)
+    if replace:
+        new_value = set_attr_value(attr, value)
     logging.debug("{}new_value: {}".format(SPACE, new_value))
 
 
