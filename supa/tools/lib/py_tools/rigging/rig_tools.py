@@ -427,7 +427,7 @@ def clean_rig():
             logging.info(
                 '{}- ({}) {}'.format(SPACE * 2, len(items_to_remove), items_to_remove))
             mc.delete(items_to_remove)
-        except Exceptions as e:
+        except Exception as e:
             print e
 
 
@@ -469,7 +469,7 @@ def lock_rig(lock=True):
     try:
         logging.info("Setting '{}' visibility off...".format(setup_grp))
         mc.setAttr('.'.join([setup_grp, 'v']), 0)
-    except Exceptions as e:
+    except Exception as e:
         print e
 
     # Delete items to delete
@@ -478,7 +478,7 @@ def lock_rig(lock=True):
     try:
         logging.info("Deleting member items '{}'...".format(to_delete_set))
         maya.cmds.delete(items_to_delete)
-    except Exceptions as e:
+    except Exception as e:
         print e
 
     logging.info('{}Rig has been successfully Locked!'.format(SPACE))
