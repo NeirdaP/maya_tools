@@ -431,20 +431,22 @@ def clean_rig():
         except Exception as e:
             print e
 
-def get_shapeless_transforms(types=maya_lib.TRANSFORM_TYPES):
+def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
     transforms = mc.ls(typ=types, sn=True, long=True)
     shapeless_transforms = []
     for transform in transforms:
-        if not mc.listRelatives(transform, shapes=True):
-            if transform not in shapeless_transforms:
-                logging.debug(
-                    "Found shapeless transform: '{}'".format(transform))
-                shapeless_transforms.append(transform)
+        if all([
+                not mc.listRelatives(transform, shapes=True),
+                mc.objectType(transform) in types,
+                transform not in shapeless_transforms]):
+            logging.debug(
+                "Found shapeless transform: '{}'".format(transform))
+            shapeless_transforms.append(transform)
     logging.info(
         "Found {} shapeless transforms".format(len(shapeless_transforms)))
     return shapeless_transforms
 
-def lock_rig(lock=True):
+def lock_rig(lock_by_suffix=True):
     """Lock Rig."""
     logging.info('Locking rig...')
 
@@ -455,20 +457,22 @@ def lock_rig(lock=True):
     #     if item not in exceptions:
     #         mc.setAttr('{}.v'.format(item), 0, keyable=False)
 
-    # Lock items
-    shapeless_transforms = get_shapeless_transforms()
 
-    # Lock by suffixes
-    # items_to_lock = mc.ls(
-    #     [
-    #         '*_{}'.format(sx) for sx in ('skin', 'grp', 'null', 'ribbonJnt')
-    #     ],
-    #     sn=True, long=True)
+    # Lock items
+    if lock_by_suffix:
+        # Lock by suffixes
+        items_to_lock = mc.ls(
+            [
+                '*_{}'.format(sx) for sx in ('skin', 'grp', 'null', 'ribbonJnt')
+            ],
+            sn=True, long=True)
+    else:
+        items_to_lock = get_shapeless_transforms()
 
     # Hide Rotation Axes
-    axes.hide_items_local_axes(shapeless_transforms)
+    axes.hide_items_local_axes(items_to_lock)
 
-    for item in shapeless_transforms:
+    for item in items_to_lock:
         logging.debug('{}item: {}'.format(SPACE, item))
         for channel in ('t', 'r', 's'):
             logging.debug('{}channel: {}'.format(SPACE * 2, channel))
