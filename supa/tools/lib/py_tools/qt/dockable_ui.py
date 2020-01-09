@@ -3,7 +3,7 @@ try:
     from shiboken import wrapInstance
 except ImportError:
     from shiboken2 import wrapInstance
-from qtpy import QtCore, QtWidgets
+from qtpy import QtWidgets
 import maya
 import logging
 # from maya.app.general.mayaMixin import MayaQWidgetDockableMixin

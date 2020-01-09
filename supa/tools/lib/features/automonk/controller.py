@@ -1,15 +1,14 @@
 import logging
-from . import limb, limbs
-from . import char
+from . import char, limb, limbs
 from .ui import view
-# reload(view)
-# reload(char)
-# reload(limb)
-# reload(limbs)
+from supa.tools.lib.py_tools.pipe import tools
 
 
 class Controller(object):
+    """Controller Class."""
+
     def __init__(self, model):
+        """Create a new Automonk Controller instance."""
         super(Controller, self).__init__()
         self.model = model
         self.view = view.AutomonkView(self)
@@ -17,8 +16,11 @@ class Controller(object):
         self.selected_limb_instance_index = None
 
     # Model Query methods #####################################################
-    def get_characters(self):
-        return self.model.characters
+    def get_asset(self):
+        return tools.get_scene_info('asset')
+
+    def get_chars(self):
+        return self.model.chars
 
     def get_limb_types(self):
         return limbs._MEMBER_TYPES.keys()
@@ -39,21 +41,21 @@ class Controller(object):
     def fire_view(self):
         self.view.show()
 
-    def create_character(self, character_name):
-        logger = logging.getLogger('create_character')
+    def create_char(self, char_name):
+        logger = logging.getLogger('create_char')
         logger.setLevel(logging.INFO)
-        if character_name in self.model.characters:
+        if char_name in self.model.chars:
             logger.error(
-                "A character named '{}' already exists".format(character_name))
+                "A char named '{}' already exists".format(char_name))
             return False
-        char_instance = char.Char(character_name)
+        char_instance = char.Char(char_name)
         char_instance.create_root()
         self.selected_limb_instance_index = 0
-        self.model.characters.append(character_name)
-        self.model.characters_instances[character_name] = char_instance
-        self.view.update_characters_combo_box()
+        self.model.chars.append(char_name)
+        self.model.chars_instances[char_name] = char_instance
+        self.view._update_chars()
 
-    def update_characters(self):
+    def update_chars(self):
         self.view.update_new_limb_type_combo_box()
 
     def add_limb(self, new_limb_type):
@@ -68,8 +70,8 @@ class Controller(object):
         logger.debug(
             'new_limb_object: {}'.format(new_limb_object))
 
-        selected_char_instance = self.model.characters_instances.get(
-            self.view.characters_combo_box.currentText())
+        selected_char_instance = self.model.chars_instances.get(
+            self.view.chars_combo_box.currentText())
         logger.debug(
             'selected_char_instance: {}'.format(selected_char_instance))
 
@@ -80,19 +82,19 @@ class Controller(object):
 
         new_limb_object(selected_limb_instance)
 
-        self.view.draw_character()
+        self.view.draw_char()
 
-    def get_character_instance(self, character_name):
-        return self.model.characters_instances.get(character_name)
+    def get_char_instance(self, char_name):
+        return self.model.chars_instances.get(char_name)
 
-    def set_selected_limbs(self):
+    def set_current_limbs(self):
         selected_limbs = self.view.graph.get_selected_limb_instances()
         selected_limbs_name = []
         selected_limbs_color = []
         for selected_limb in selected_limbs:
             selected_limbs_name.append(selected_limb.get_limb_name())
             selected_limbs_color.append(selected_limb.get_color())
-        self.view.set_selected_limbs(selected_limbs_name, selected_limbs_color)
+        self.view._set_current_limb(selected_limbs_name, selected_limbs_color)
 
     def parent_limb(self, child_limbs, parent_limb):
         logger = logging.getLogger('parent_limb')
@@ -102,4 +104,5 @@ class Controller(object):
                 "Reparenting child_limb '{}' to parent_limb '{}'...".format(
                     child_limb, parent_limb))
             child_limb.set_parent(parent_limb)
-        self.view.graph.draw_character()
+        # self.view.graph.draw_char()
+        self.view.draw_char()

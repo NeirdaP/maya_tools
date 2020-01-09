@@ -55,7 +55,7 @@ class GraphWidget(QtWidgets.QGraphicsView):
             logger.info(
                 'associated_limb_instance: {}'.format(
                     associated_limb_instance))
-        self.controller.set_selected_limbs()
+        self.controller.set_current_limbs()
 
     # def get_selected_limb_instance(self):
     #     logger = logging.getLogger('get_selected_limb_instance')
@@ -189,16 +189,16 @@ class GraphWidget(QtWidgets.QGraphicsView):
                             "{}child: '{}'".format(SPACE * 4, child))
                         self._draw_limbs(child, parent_node=node)
 
-    def draw_character(self, character_name):
-        logger = logging.getLogger('draw_character')
+    def draw_char(self, char_name):
+        logger = logging.getLogger('draw_char')
         logger.setLevel(logging.INFO)
-        logger.info("'{}'".format(character_name))
-        character_instance = self.controller.get_character_instance(
-            character_name)
+        logger.info("'{}'".format(char_name))
+        char_instance = self.controller.get_char_instance(
+            char_name)
         self.scene().clear()
         self.parent_node = None
-        if character_instance:
-            char_config = character_instance.get_hierarchy_dict()
+        if char_instance:
+            char_config = char_instance.get_hierarchy_dict()
             logger.debug('')
             logger.debug('char_config:')
             pprint.pprint(char_config)
@@ -257,15 +257,15 @@ class GraphWidget(QtWidgets.QGraphicsView):
 #                 # logger.info(
 #                 #     "{}children: '{}'".format(space * depth, children))
 
-#     def draw_character(self, character_name):
+#     def draw_char(self, char_name):
 #         pass
-#         # logger = logging.getLogger('draw_character')
+#         # logger = logging.getLogger('draw_char')
 #         # logger.setLevel(logging.INFO)
-#         # logger.info("'{}'".format(character_name))
-#         # character_instance = self.controller.get_character_instance(
-#         #     character_name)
-#         # if character_instance:
-#         #     char_config = character_instance.get_config()
+#         # logger.info("'{}'".format(char_name))
+#         # char_instance = self.controller.get_char_instance(
+#         #     char_name)
+#         # if char_instance:
+#         #     char_config = char_instance.get_config()
 #         #     logger.debug(char_config)
 #         #     pprint.pprint(char_config)
 #         #     for char, char_dict in char_config.iteritems():
