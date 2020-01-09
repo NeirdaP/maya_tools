@@ -94,7 +94,7 @@ class Controller(object):
         for selected_limb in selected_limbs:
             selected_limbs_name.append(selected_limb.get_limb_name())
             selected_limbs_color.append(selected_limb.get_color())
-        self.view._set_current_limb(selected_limbs_name, selected_limbs_color)
+        self.view.set_current_limb(selected_limbs_name, selected_limbs_color)
 
     def parent_limb(self, child_limbs, parent_limb):
         logger = logging.getLogger('parent_limb')
