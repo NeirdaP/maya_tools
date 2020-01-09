@@ -3,7 +3,7 @@ import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import references, selection, name
 from supa.tools.lib.py_tools.pipe import tools, lib as pipe_lib
-from supa.tools.lib.py_tools.qt import lib, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import style, dockable_ui
 from supa.tools.lib.ressources import ressources_manager
 
@@ -32,7 +32,7 @@ class EditDialog(QtWidgets.QDialog):
 
         layout = QtWidgets.QVBoxLayout()
 
-        # Label ----------------------------------------------------------------
+        # Label ---------------------------------------------------------------
 
         title_layout = QtWidgets.QGridLayout()
         title_layout.setColumnStretch(1, 100)
@@ -49,11 +49,9 @@ class EditDialog(QtWidgets.QDialog):
         warning_label2.setPixmap(warning_pixmap)
         warning_label2.setAlignment(QtCore.Qt.AlignRight)
 
-
         main_label = QtWidgets.QLabel('You are about to edit a reference node')
         main_label.setAlignment(QtCore.Qt.AlignCenter)
         main_label.setStyleSheet('QLabel {color: %s}' % (yellow))
-
 
         tooltip_layout = QtWidgets.QGridLayout()
         settings = (
@@ -120,6 +118,7 @@ class EditDialog(QtWidgets.QDialog):
 
         self.setLayout(layout)
 
+
 class ReferencesUi(dockable_ui.DockableUi):
     """References Ui Class."""
 
@@ -136,7 +135,9 @@ class ReferencesUi(dockable_ui.DockableUi):
 
     @staticmethod
     def _rename_ref_nodes_from_namespace():
-        """Rename selected ref nodes according to their associated namespace."""
+        """
+        Rename selected ref nodes according to their associated namespace.
+        """
         selected_items = selection.get_selected_reference()
         if not selected_items:
             logging.error('Please select a reference item first!')
@@ -195,7 +196,7 @@ class ReferencesUi(dockable_ui.DockableUi):
                     properties_layout.addWidget(widget, i, 1)
                     lines.append(widget)
             else:
-                properties_layout.addLayout(widget_type , i, 1)
+                properties_layout.addLayout(widget_type, i, 1)
         self.current_ns_lbl = lines[0]
         self.file_path_lbl = lines[1]
         self.new_ns_lbl = lines[2]
@@ -301,8 +302,8 @@ class ReferencesUi(dockable_ui.DockableUi):
         return state
 
     def _update_button_state(self):
-        valid_path = self._check_file_path()
-        valid_namespace = self._check_namespace()
+        # valid_path = self._check_file_path()
+        # valid_namespace = self._check_namespace()
         error = False
         if not self._check_file_path():
             logging.error('New file_path is not valid.')
@@ -353,7 +354,6 @@ class ReferencesUi(dockable_ui.DockableUi):
         for root_node in root_nodes:
             logging.info('{}- {}'.format(root_node))
 
-
     def _get_asset_from_ref(self):
         ref_node = self.ref_combo_box.currentText()
         file_path = references.get_ref_file_path(ref_node)
@@ -387,9 +387,9 @@ class ReferencesUi(dockable_ui.DockableUi):
         return '{}RN'.format(self._get_new_namespace())
 
     def _get_new_file_path(self):
-        ref_node = self.ref_combo_box.currentText()
+        # ref_node = self.ref_combo_box.currentText()
         asset = self.asset_line.text()
-        curr_file_path = self.file_path_lbl.text()
+        # curr_file_path = self.file_path_lbl.text()
         asset_type = self.type_combo_box.currentText()
         new_file_path = tools.get_asset_file_path(asset, asset_type=asset_type)
         logging.info('new_file_path:{}'.format(new_file_path))
@@ -407,24 +407,25 @@ class ReferencesUi(dockable_ui.DockableUi):
         logging.info('curr_file_path: {}'.format(curr_file_path))
         logging.info('new_file_path: {}'.format(new_file_path))
 
-        curr_asset_type = tools.get_scene_info(
-            'asset_type', path=curr_file_path)
-        new_asset_type = tools.get_scene_info(
-            'asset_type', path=new_file_path)
+        # curr_asset_type = tools.get_scene_info(
+        #     'asset_type', path=curr_file_path)
+        # new_asset_type = tools.get_scene_info(
+        #     'asset_type', path=new_file_path)
 
         current_namespace = self.current_ns_lbl.text()
         new_namespace = self._get_new_namespace()
         logging.info('current_namespace: {}'.format(current_namespace))
         logging.info('new_namespace: {}'.format(new_namespace))
 
-        message = (
-            "You are about to replace reference node '{}' with:"
-            "\nnode_name: {}"
-            "\nfile_path: {}"
-            "\nnamespace: {}"
-            "\n Do you want to continue?"
-            .format(curr_node_name, new_node_name, new_file_path, new_namespace)
-        )
+        # message = (
+        #     "You are about to replace reference node '{}' with:"
+        #     "\nnode_name: {}"
+        #     "\nfile_path: {}"
+        #     "\nnamespace: {}"
+        #     "\n Do you want to continue?"
+        #     .format(
+        #       curr_node_name, new_node_name, new_file_path, new_namespace)
+        # )
 
         parameters = [
             ('Node name', (curr_node_name, new_node_name)),

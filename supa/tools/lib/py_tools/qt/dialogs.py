@@ -2,7 +2,6 @@ from qtpy import QtCore, QtGui, QtWidgets
 from . import style
 import logging
 
-# reload(style)
 Style = style.Style
 
 
@@ -74,7 +73,9 @@ class Dialog(QtWidgets.QDialog):
     def cancel_button_clicked(self):
         self.close()
 
+
 print ('before', Dialog)
+
 
 class ConfirmDialog(Dialog):
     """Confirm Dialog."""

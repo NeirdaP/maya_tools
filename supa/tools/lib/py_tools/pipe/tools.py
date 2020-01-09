@@ -2,7 +2,7 @@
 import getpass
 import os
 import logging
-import maya.utils
+# import maya.utils
 import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import attributes, create_items, scene, name
 from . import lib
@@ -158,7 +158,6 @@ def get_scene_info(queried_part, path=None):
         return file_path
     elif queried_part == 'file_name':
         return file_name
-
 
 
 def get_project_from_scene():
@@ -330,10 +329,12 @@ def add_to_BKSN(name_pattern='msh_grp'):
     Add To BKSN.
 
     Adds given items to the '#asset#_BKSN' selection set
-    Note: This function creates the BKSN set first if it does not already exist.
+    Note: This function creates the BKSN set first if it does not
+    already exist.
     """
     bksn = create_items.create_pattern_set(
-        name_pattern=name_pattern, set_name=get_bksn_name(), fill_existing=True)
+        name_pattern=name_pattern,
+        set_name=get_bksn_name(), fill_existing=True)
     logging.info('bksn: {}'.format(bksn))
 
 
@@ -342,7 +343,8 @@ def add_type_to_BKSN(item_type='mesh'):
     Add To BKSN.
 
     Adds given items to the '#asset#_BKSN' selection set
-    Note: This function creates the BKSN set first if it does not already exist.
+    Note: This function creates the BKSN set first if it does not
+    already exist.
     """
     bksn = create_items.create_type_set(
         item_type=item_type, set_name=get_bksn_name(), fill_existing=True)
@@ -352,9 +354,11 @@ def add_type_to_BKSN(item_type='mesh'):
 
 def add_type_to_static_bksn(item_type='mesh'):
     bksn = create_items.create_type_set(
-        item_type=item_type, set_name=get_static_bksn_name(), fill_existing=True)
+        item_type=item_type,
+        set_name=get_static_bksn_name(), fill_existing=True)
     logging.info('bksn: {}'.format(bksn))
     return bksn
+
 
 def get_away_file_path():
     """Get Away File Path."""
@@ -502,7 +506,7 @@ def tidy_asset(root_node):
     logging.info('{}asset: {}'.format(SPACE, asset))
     logging.info('{}asset_id: {}'.format(SPACE, asset_id))
 
-    relatives = maya.cmds.listRelatives(root_node, p=True, fullPath=True)
+    relatives = mc.listRelatives(root_node, p=True, fullPath=True)
     if relatives:
         id_grp = relatives[0]
     else:
@@ -522,7 +526,7 @@ def tidy_asset(root_node):
             SPACE * 3, id_grp))
 
     if id_grp:
-        relatives = maya.cmds.listRelatives(id_grp, p=True, fullPath=True)
+        relatives = mc.listRelatives(id_grp, p=True, fullPath=True)
         if relatives:
             asset_grp = relatives[0]
         else:
@@ -544,9 +548,9 @@ def tidy_asset(root_node):
 
     if update_asset_grp:
         logging.info('Updating asset_grp...')
-        if not maya.cmds.objExists(asset):
+        if not mc.objExists(asset):
             logging.info('{}Creating id_grp {}'.format(SPACE, asset_grp))
-            asset_grp = maya.cmds.createNode(
+            asset_grp = mc.createNode(
                 'transform', name=asset, parent='Char')
             logging.info('{}asset_grp: {}'.format(SPACE, asset_grp))
         else:
@@ -559,11 +563,10 @@ def tidy_asset(root_node):
         id_grp_long = '|'.join([asset_grp, id_grp])
         logging.info('{}id_grp_long: {}'.format(SPACE, id_grp_long))
         logging.info('Updating id_grp {}...'.format(id_grp))
-        if not maya.cmds.objExists(id_grp_long):
+        if not mc.objExists(id_grp_long):
             logging.info('{}Creating id_grp {}'.format(SPACE, id_grp))
-            id_grp_long = maya.cmds.createNode(
+            id_grp_long = mc.createNode(
                 'transform', name=id_grp, parent=asset_grp)
             logging.info('{}id_grp_long: {}'.format(SPACE, id_grp_long))
         logging.info('Parenting {} to {}...'.format(root_node, id_grp_long))
-        maya.cmds.parent(root_node, id_grp_long)
-
+        mc.parent(root_node, id_grp_long)

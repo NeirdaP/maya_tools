@@ -2,7 +2,7 @@ import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from . import lib, utils
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.maya import name
+# from supa.tools.lib.py_tools.maya import name
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)
@@ -55,7 +55,6 @@ class CustomLineEdit(QtWidgets.QLineEdit):
         else:
             logging.info('event type: {}'.format(event.type()))
 
-
     def _get_palette(self):
         if self.isEnabled():
             logging.info('Checking if self.text() exists...')
@@ -105,7 +104,8 @@ class FilePath(QtWidgets.QWidget):
         tool_tip = utils.get_tool_tip(callback)
         self.override_path_check_box = QtWidgets.QCheckBox(nice_name)
         self.override_path_check_box.setToolTip(tool_tip)
-        self.override_path_check_box.stateChanged.connect(self._set_override_status)
+        self.override_path_check_box.stateChanged.connect(
+            self._set_override_status)
 
         self.override_file_path_line = CustomLineEdit()
         self.override_file_path_line.setToolTip(tool_tip)
@@ -135,7 +135,7 @@ class FilePath(QtWidgets.QWidget):
 
     def update_default_file_path_line(self, item=None):
         """Update Default File Path Line."""
-        item_short_name = name.get_item_short_name(item)
+        # item_short_name = name.get_item_short_name(item)
         self.model.default_file_path = tools.get_default_file_path(
             self.model.scene_type, version=self.model.version, item=item)
         LOGGER.debug(

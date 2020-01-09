@@ -268,19 +268,9 @@
 			"file": "supa/tools/lib/py_tools/maya/name.py",
 			"settings":
 			{
-				"buffer_size": 9750,
+				"buffer_size": 9470,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
-			}
-		},
-		{
-			"contents": "Searching 1793 files for \"CustomPalette\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\smart_arcs\\sa_view.py:\n   53          delete_button = buttons.get('delete')\n   54  \n   55:         delete_button.setPalette(qt_tools.CustomPalette(lib.RED).get())\n   56          model_layout = QtWidgets.QVBoxLayout()\n   57          v_layout = QtWidgets.QVBoxLayout()\n   ..\n   75              if ro_state:\n   76                  line.setReadOnly(ro_state)\n   77:                 line.setPalette(qt_tools.CustomPalette(lib.GREY).get())\n   78              self.labels[attribute] = line\n   79          columns[1].addWidget(delete_button)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\qt_tools.py:\n   15  \n   16  \n   17: class CustomPalette(object):\n   18      \"\"\"Custom Palette.\"\"\"\n   19  \n   20      def __init__(self, color):\n   21          \"\"\"Constructor.\"\"\"\n   22:         super(CustomPalette, self).__init__()\n   23  \n   24          color_r, color_g, color_b = color\n   ..\n   68              if exists:\n   69                  logging.info('Returning Green Palette')\n   70:                 return CustomPalette(lib.GREEN).get()\n   71              else:\n   72                  logging.info('Returning Red Palette')\n   73:                 return CustomPalette(lib.RED).get()\n   74          else:\n   75              logging.info('Returning Grey Palette')\n   76:             return CustomPalette(lib.GREY).get()\n   77  \n   78      def _update_palette(self):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\file_ui.py:\n   93          import_file_button = QtWidgets.QPushButton('Import File')\n   94          import_file_button.setPalette(\n   95:             qtl.CustomPalette(lib.YELLOW).get())\n   96          import_file_button.clicked.connect(self._import_file_button_clicked)\n   97          buttons_layout.addWidget(import_file_button)\n   ..\n  101          remove_file_button = QtWidgets.QPushButton('Remove File')\n  102          remove_file_button.setPalette(\n  103:             qtl.CustomPalette(lib.ORANGE).get())\n  104          remove_file_button.clicked.connect(self._remove_file_button_clicked)\n  105          buttons_layout.addWidget(remove_file_button)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\optimize_ui.py:\n   48              'Replace Skin by Constraints')\n   49          replace_skin_by_constraints_button.setPalette(\n   50:             qtl.CustomPalette(lib.YELLOW).get())\n   51          replace_skin_by_constraints_button.clicked.connect(\n   52              self._replace_skin_by_constraints_button_clicked)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\references_ui.py:\n  168              state = False\n  169              logging.error('{} does not exist.'.format(new_file_path))\n  170:             self.new_path_line.setPalette(qt_tools.CustomPalette(lib.RED))\n  171          else:\n  172              message = 'This asset is Valid.'\n  ...\n  174              state =True\n  175              logging.info('Valid path: {}'.format(new_file_path))\n  176:             self.new_path_line.setPalette(qt_tools.CustomPalette(lib.GREEN))\n  177          self.edit_ref_button.setEnabled(state)\n  178          self.message_lbl.setText(message)\n\n12 matches across 5 files\n\n\nSearching 1793 files for \"setAlign\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\facial_tools\\facialUI_win.py:\n   54  \n   55      def charLayout(self):\n   56:         self.charChoice.setAlignment(QtCore.Qt.AlignCenter)\n   57          self.charChoice.setFixedHeight(25)\n   58          reloadBtn  = UI_utilities().button('R', 20, '')\n   ..\n  119      def camLabel(self):\n  120          label = QtWidgets.QLabel('FUI_Front')\n  121:         label.setAlignment(QtCore.Qt.AlignCenter)\n  122          label.setFixedHeight(15)\n  123          label.setMinimumWidth(300)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\animUI\\animUI_window\\animUI_utilities_lib\\animUI_windowUtilities.py:\n   34          layout = QtWidgets.QVBoxLayout()\n   35          layout.setSpacing(spacing)\n   36:         layout.setAlignment(QtCore.Qt.AlignTop)\n   37          self.set_contentsMargins(layout, marges)\n   38          return layout\n   ..\n   41          layout = QtWidgets.QVBoxLayout()\n   42          layout.setSpacing(spacing)\n   43:         layout.setAlignment(QtCore.Qt.AlignTop)\n   44          self.set_contentsMargins(layout, marges)\n   45          parent.setLayout(layout)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\animUI\\animUI_window\\animUI_window_lib\\animUI_allModel_dialog.py:\n   36          self.line_project = QtWidgets.QLabel('')\n   37          wut().set_font(self.line_project, {'size': 15})\n   38:         self.line_project.setAlignment(QtCore.Qt.AlignCenter)\n   39  \n   40          self.list_models  = QtWidgets.QListWidget()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\animUI\\animUI_window\\animUI_window_lib\\animUI_photoBtn.py:\n   27          self.count_dbl = 0\n   28  \n   29:         self.setAlignment(QtCore.Qt.AlignCenter)\n   30  \n   31          self.timer = QtCore.QTimer()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\animUI\\animUI_window\\animUI_window_lib\\animUI_photoWidget.py:\n   35          # UP\n   36          self.btnI_photo.setFixedHeight(120)\n   37:         self.lbl_photo.setAlignment(QtCore.Qt.AlignCenter)\n   38          wut().set_font(self.lbl_photo, {'size':12, 'bold':1})\n   39          # DOWN\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\animUI\\animUI_window\\animUI_window_lib\\animUI_viewFitBarWidget.py:\n   18  \n   19          lyt_cbox = QtWidgets.QHBoxLayout()\n   20:         lyt_cbox.setAlignment(QtCore.Qt.AlignCenter)\n   21          self.box_select = QtWidgets.QRadioButton()\n   22          self.box_select.setStyleSheet(\"QRadioButton::indicator { width: 20px; height: 20px;}\")\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\animUI\\animUI_window\\animUI_window_lib\\animUI_viewWidget.py:\n  406          else:\n  407              lbl_main = QtWidgets.QLabel(self.lbl)\n  408:             lbl_main.setAlignment(QtCore.Qt.AlignCenter)\n  409              self.layout_main.addWidget(lbl_main)\n  410              self.btn_confirm.clicked.connect(self.save_filePeasants)\n  ...\n  466          self.btn_reload  = QtWidgets.QPushButton('Rafraichir la Selection')\n  467          wut().set_buttonBKGColor(self.btn_reload, [70,70,70], 'white')\n  468:         self.lbl_selMain.setAlignment(QtCore.Qt.AlignCenter)\n  469:         self.lbl_sel.setAlignment(QtCore.Qt.AlignCenter)\n  470          # Add groupe\n  471          self.layout_Agrp = QtWidgets.QHBoxLayout()\n  472          self.lbl_Agrp    = wut().create_labelSized('Ajouter un groupe', 120, 25)\n  473          self.le_Agrp     = QtWidgets.QLineEdit()\n  474:         self.lbl_Agrp.setAlignment(QtCore.Qt.AlignCenter)\n  475          wut().set_buttonBKGColor(self.le_Agrp, [160, 160, 160], 'black')\n  476          self.layout_Agrp.addWidget(self.lbl_Agrp)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\spl_window\\spl_utilities_lib\\spl_windowUtilities.py:\n   23          parent.resize(width, parent.size().height())\n   24          qvb.setSpacing(spacing)\n   25:         qvb.setAlignment(QtCore.Qt.AlignTop)\n   26          qvb.setContentsMargins(0, 0, 0, 0)\n   27          parent.setLayout(qvb)\n   ..\n   59          menu.setEditable(True)\n   60          menu.lineEdit().setReadOnly(True)\n   61:         menu.lineEdit().setAlignment(QtCore.Qt.AlignCenter)\n   62          return menu\n   63  \n   ..\n  159          mainLayout = QtWidgets.QVBoxLayout()\n  160          mainLayout.setSpacing(20)\n  161:         mainLayout.setAlignment(QtCore.Qt.AlignCenter)\n  162  \n  163          confirmLbl = QtWidgets.QLabel(self.label)\n  164:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n  165          confirmLbl.setWordWrap(True)\n  166          confirmLbl.setFixedWidth(250)\n  ...\n  171          mainLayout.addWidget(confirmLbl)\n  172          mainLayout.addWidget(confBtn)\n  173:         mainLayout.setAlignment(confBtn, QtCore.Qt.AlignCenter)\n  174  \n  175          self.setLayout(mainLayout)\n  ...\n  193          mainLayout = QtWidgets.QVBoxLayout()\n  194          mainLayout.setSpacing(20)\n  195:         mainLayout.setAlignment(QtCore.Qt.AlignCenter)\n  196  \n  197          confirmLbl = QtWidgets.QLabel(self.label)\n  198:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n  199          confirmLbl.setWordWrap(True)\n  200          confirmLbl.setFixedWidth(250)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\spl_window\\spl_window_lib\\spl_deletePoseDialog.py:\n   21  \n   22          confirmLbl = QtWidgets.QLabel('Do you want to delete this file ?\\n' + self.pose)\n   23:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n   24  \n   25          buttonLyt = QtWidgets.QHBoxLayout()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\spl_window\\spl_window_lib\\spl_mainDialog_lib\\spl_widAllPoses.py:\n   13          self.layout_poses = QtWidgets.QVBoxLayout()\n   14          self.layout_poses.setSpacing(5)\n   15:         self.layout_poses.setAlignment(QtCore.Qt.AlignTop)\n   16          self.layout_poses.setContentsMargins(self.l_marge, 5, self.r_marge, 5)\n   17          self.setLayout(self.layout_poses)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\spl_window\\spl_window_lib\\spl_poseDialog.py:\n   99  \n  100          snapText    = QtWidgets.QLabel('Take Snapshot')\n  101:         snapText.setAlignment(QtCore.Qt.AlignCenter)\n  102  \n  103          leftLayout.addWidget(self.btn_snap)\n  ...\n  147  \n  148          createText  = QtWidgets.QLabel(self.labels[2])\n  149:         createText.setAlignment(QtCore.Qt.AlignCenter)\n  150  \n  151          charName_lyt = QtWidgets.QHBoxLayout()\n  152:         self.poseName.setAlignment(QtCore.Qt.AlignCenter)\n  153          charName_lyt.addWidget(self.charName)\n  154          charName_lyt.addWidget(self.poseName)\n  ...\n  302  \n  303          confirmLbl = QtWidgets.QLabel(self.labels[1])\n  304:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n  305  \n  306          buttonLyt  = QtWidgets.QHBoxLayout()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\minus_commands\\minus_setupEyeShader_dialog.py:\n   72          txt += '\\nV'\n   73          self.lbl_info1.setText(txt)\n   74:         self.lbl_info1.setAlignment(QtCore.Qt.AlignCenter)\n   75  \n   76      def fill_label_info2(self):\n   ..\n   81          txt += '\\nV'\n   82          self.lbl_info2.setText(txt)\n   83:         self.lbl_info2.setAlignment(QtCore.Qt.AlignCenter)\n   84  \n   85      def layout_label(self, label, wid):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\window_utilities\\comboBox.py:\n    6          menu.setEditable(True)\n    7          menu.lineEdit().setReadOnly(True)\n    8:         menu.lineEdit().setAlignment(QtCore.Qt.AlignCenter)\n    9          return menu\n   10  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\window_utilities\\layout.py:\n    6          layout = QtWidgets.QVBoxLayout()\n    7          layout.setSpacing(spacing)\n    8:         layout.setAlignment(QtCore.Qt.AlignTop)\n    9          self.set_contentsMargins(layout, marges)\n   10          if parent:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\window_utilities\\UI_premade\\confirm_dialog.py:\n   15          mainLayout = QtWidgets.QVBoxLayout()\n   16          mainLayout.setSpacing(20)\n   17:         mainLayout.setAlignment(QtCore.Qt.AlignCenter)\n   18  \n   19          self.lbl = QtWidgets.QLabel(self.label)\n   20          if self.isCentered:\n   21:             self.lbl.setAlignment(QtCore.Qt.AlignCenter)\n   22          self.lbl.setWordWrap(True)\n   23          self.lbl.setFixedWidth(250)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\window_utilities\\UI_premade\\error_popup_dialog.py:\n   14          mainLayout = QtWidgets.QVBoxLayout()\n   15          mainLayout.setSpacing(20)\n   16:         mainLayout.setAlignment(QtCore.Qt.AlignCenter)\n   17  \n   18          confirmLbl = QtWidgets.QLabel(self.label)\n   19:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n   20          confirmLbl.setWordWrap(True)\n   21          confirmLbl.setFixedWidth(250)\n   ..\n   26          mainLayout.addWidget(confirmLbl)\n   27          mainLayout.addWidget(confBtn)\n   28:         mainLayout.setAlignment(confBtn, QtCore.Qt.AlignCenter)\n   29  \n   30          self.setLayout(mainLayout)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\window_utilities\\UI_premade\\progressBar_dialog.py:\n   10  \n   11          self.lbl_progress = QtWidgets.QLabel()\n   12:         self.lbl_progress.setAlignment(QtCore.Qt.AlignCenter)\n   13          font = QtGui.QFont()\n   14          font.setPointSize(15)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\window_utilities\\UI_premade\\snapshot_dialog.py:\n   21          self.view.setResizeAnchor(self.view.NoAnchor)\n   22          self.view.setTransformationAnchor(self.view.NoAnchor)\n   23:         self.view.setAlignment(QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)\n   24          self.view.setCursor(QtCore.Qt.SizeAllCursor)\n   25  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\window_utilities\\window_utilities.py:\n   30          layout = QtWidgets.QVBoxLayout()\n   31          layout.setSpacing(spacing)\n   32:         layout.setAlignment(QtCore.Qt.AlignTop)\n   33          self.set_contentsMargins(layout, marges)\n   34          return layout\n   ..\n   37          layout = QtWidgets.QVBoxLayout()\n   38          layout.setSpacing(spacing)\n   39:         layout.setAlignment(QtCore.Qt.AlignTop)\n   40          self.set_contentsMargins(layout, marges)\n   41          parent.setLayout(layout)\n   ..\n   46          menu.setEditable(True)\n   47          menu.lineEdit().setReadOnly(True)\n   48:         menu.lineEdit().setAlignment(QtCore.Qt.AlignCenter)\n   49          return menu\n   50  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\common\\stl\\stl_window_lib\\stl_mainDialog.py:\n   27  \n   28          self.label_wid   = QtWidgets.QLabel()\n   29:         self.label_wid.setAlignment(QtCore.Qt.AlignCenter)\n   30          self.label_wid.setWordWrap(True)\n   31          self.label_wid.setMinimumHeight(self.height - 40)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\common\\stl\\stl_window_lib\\stl_textEdit.py:\n   62          menu.setEditable(True)\n   63          menu.lineEdit().setReadOnly(True)\n   64:         menu.lineEdit().setAlignment(QtCore.Qt.AlignCenter)\n   65  \n   66          menu.addItem('HAPPY')\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\actorize\\actorize_ui.py:\n   71          continue_label = QtWidgets.QLabel('Do you wish to continue?')\n   72          continue_label.setStyleSheet('QLabel {color: orange; font: bold}')\n   73:         continue_label.setAlignment(QtCore.Qt.AlignCenter)\n   74          # ----------------------------------------------------------------------\n   75  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk\\ui\\graph_node.py:\n  103          margin = 10\n  104          text_option = QtGui.QTextOption()\n  105:         text_option.setAlignment(QtCore.Qt.AlignCenter)\n  106          text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)\n  107          label_rect = QtCore.QRectF(\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\rig_cam\\rig_cam_ui.py:\n   48          continue_label = QtWidgets.QLabel('Do you wish to continue?')\n   49          continue_label.setStyleSheet('QLabel {color: orange; font: bold}')\n   50:         continue_label.setAlignment(QtCore.Qt.AlignCenter)\n   51          # ----------------------------------------------------------------------\n   52  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\rigging_panel\\rp_view.py:\n  138  \n  139              label = QtWidgets.QLabel(combo_box_class.__doc__.strip())\n  140:             label.setAlignment(QtCore.Qt.AlignCenter)\n  141  \n  142              combo_box = combo_box_class()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\smart_arcs\\sa_view.py:\n   69              group_layout.setContentsMargins(0, 0, 0, 0)\n   70              line = QtWidgets.QLineEdit()\n   71:             line.setAlignment(QtCore.Qt.AlignCenter)\n   72              group_layout.addWidget(line)\n   73              group.setLayout(group_layout)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\dialog.py:\n  131          self.graphics_view.setResizeAnchor(self.graphics_view.NoAnchor)\n  132          self.graphics_view.setTransformationAnchor(self.graphics_view.NoAnchor)\n  133:         self.graphics_view.setAlignment(\n  134              QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)\n  135          self.graphics_view.setCursor(QtCore.Qt.SizeAllCursor)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\cgirard_utilities\\layout.py:\n    5          layout = QtWidgets.QVBoxLayout()\n    6          layout.setSpacing(spacing)\n    7:         layout.setAlignment(QtCore.Qt.AlignTop)\n    8          self.set_contentsMargins(layout, marges)\n    9          if parent:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\cgirard_utilities\\snapshot_dialog.py:\n   21          self.view.setResizeAnchor(self.view.NoAnchor)\n   22          self.view.setTransformationAnchor(self.view.NoAnchor)\n   23:         self.view.setAlignment(QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)\n   24          self.view.setCursor(QtCore.Qt.SizeAllCursor)\n   25  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\error_popup_dialog.py:\n   15          mainLayout = QtWidgets.QVBoxLayout()\n   16          mainLayout.setSpacing(20)\n   17:         mainLayout.setAlignment(QtCore.Qt.AlignCenter)\n   18  \n   19          confirmLbl = QtWidgets.QLabel(self.label)\n   20:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n   21          confirmLbl.setWordWrap(True)\n   22          confirmLbl.setFixedWidth(250)\n   ..\n   27          mainLayout.addWidget(confirmLbl)\n   28          mainLayout.addWidget(confBtn)\n   29:         mainLayout.setAlignment(confBtn, QtCore.Qt.AlignCenter)\n   30  \n   31          self.setLayout(mainLayout)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\spl_poseDialog.py:\n  137  \n  138          snapText = QtWidgets.QLabel('Take Snapshot')\n  139:         snapText.setAlignment(QtCore.Qt.AlignCenter)\n  140  \n  141          leftLayout.addWidget(self.btn_snap)\n  ...\n  184  \n  185          createText = QtWidgets.QLabel(self.labels[2])\n  186:         createText.setAlignment(QtCore.Qt.AlignCenter)\n  187  \n  188          charName_lyt = QtWidgets.QHBoxLayout()\n  189:         self.poseName.setAlignment(QtCore.Qt.AlignCenter)\n  190          charName_lyt.addWidget(self.charName)\n  191          charName_lyt.addWidget(self.poseName)\n  ...\n  398  \n  399          confirmLbl = QtWidgets.QLabel(self.labels[1])\n  400:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n  401  \n  402          buttonLyt = QtWidgets.QHBoxLayout()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\spl_saved_items_widget.py:\n   21          self.saved_items_layout = QtWidgets.QVBoxLayout()\n   22          self.saved_items_layout.setSpacing(5)\n   23:         self.saved_items_layout.setAlignment(QtCore.Qt.AlignTop)\n   24          self.saved_items_layout.setContentsMargins(\n   25              self.l_marge, 5, self.r_marge, 5)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\spl_windowUtilities.py:\n   39          parent.sizeHint()\n   40          qvb.setSpacing(spacing)\n   41:         qvb.setAlignment(QtCore.Qt.AlignTop)\n   42          qvb.setContentsMargins(0, 0, 0, 0)\n   43          parent.setLayout(qvb)\n   ..\n   77          menu.setEditable(True)\n   78          menu.lineEdit().setReadOnly(True)\n   79:         menu.lineEdit().setAlignment(QtCore.Qt.AlignCenter)\n   80          return menu\n   81  \n   ..\n  188          mainLayout = QtWidgets.QVBoxLayout()\n  189          mainLayout.setSpacing(20)\n  190:         mainLayout.setAlignment(QtCore.Qt.AlignCenter)\n  191  \n  192          confirmLbl = QtWidgets.QLabel(self.label)\n  193:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n  194          confirmLbl.setWordWrap(True)\n  195          confirmLbl.setFixedWidth(250)\n  ...\n  200          mainLayout.addWidget(confirmLbl)\n  201          mainLayout.addWidget(confBtn)\n  202:         mainLayout.setAlignment(confBtn, QtCore.Qt.AlignCenter)\n  203  \n  204          self.setLayout(mainLayout)\n  ...\n  224          mainLayout = QtWidgets.QVBoxLayout()\n  225          mainLayout.setSpacing(20)\n  226:         mainLayout.setAlignment(QtCore.Qt.AlignCenter)\n  227  \n  228          confirmLbl = QtWidgets.QLabel(self.label)\n  229:         confirmLbl.setAlignment(QtCore.Qt.AlignCenter)\n  230          confirmLbl.setWordWrap(True)\n  231          confirmLbl.setFixedWidth(250)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\connectable_nodes.py:\n  233          margin = 10\n  234          text_option = QtGui.QTextOption()\n  235:         text_option.setAlignment(QtCore.Qt.AlignCenter)\n  236          text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)\n  237          label_rect = QtCore.QRectF(\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\dialogs.py:\n  153          self.graphics_view.setResizeAnchor(self.graphics_view.NoAnchor)\n  154          self.graphics_view.setTransformationAnchor(self.graphics_view.NoAnchor)\n  155:         self.graphics_view.setAlignment(\n  156              QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)\n  157          self.graphics_view.setCursor(QtCore.Qt.SizeAllCursor)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\blocs\\skin_proxy_ui.py:\n   49              label_text = utils.get_nice_name(callback)\n   50              label = QtWidgets.QLabel(label_text)\n   51:             label.setAlignment(QtCore.Qt.AlignCenter)\n   52  \n   53              line_edit = QtWidgets.QLineEdit()\n   ..\n   62          # ----------------------------------------------------------------------\n   63          chain_axis_label = QtWidgets.QLabel('Chain Axis')\n   64:         chain_axis_label.setAlignment(QtCore.Qt.AlignCenter)\n   65          self.axis_combo_box = combo_boxes.OptionnalAxisComboBox()\n   66          options_layout.addWidget(chain_axis_label, 0, 2)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\blocs\\tangent_ui.py:\n   31              name_parts = callback.__name__.split('_')\n   32              q_label = QtWidgets.QLabel(name_parts[2].capitalize())\n   33:             q_label.setAlignment(QtCore.Qt.AlignCenter)\n   34              combo_box = QtWidgets.QComboBox()\n   35              for mode in modes:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\blocs\\time_offset_ui.py:\n   31          old_frame_label = QtWidgets.QLabel('Old')\n   32          old_frame_label.setToolTip(old_tooltip)\n   33:         old_frame_label.setAlignment(QtCore.Qt.AlignCenter)\n   34  \n   35          new_tooltip = 'New Frame you want to put the Old frame at'\n   36          new_frame_label = QtWidgets.QLabel('New')\n   37          new_frame_label.setToolTip(new_tooltip)\n   38:         new_frame_label.setAlignment(QtCore.Qt.AlignCenter)\n   39  \n   40          offset_tooltip = 'Time Offset Value (in Frames)'\n   41          offset_label = QtWidgets.QLabel('Offset')\n   42          offset_label.setToolTip(offset_tooltip)\n   43:         offset_label.setAlignment(QtCore.Qt.AlignCenter)\n   44          offset_label.setDisabled(True)\n   45  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\reset_attributes_ui.py:\n   74              button = sw.SmartButton(\n   75                  callback=callback, icon=sw.SmartIcon(icon), label=label)\n   76:             # button.setAlignment(QtCore.Qt.AlignCenter)\n   77              # button.setStyleSheet(\"QPushButton {text-align:left;}\")\n   78              layout.addWidget(button, 1, i)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\scene_ui.py:\n   54              icon_name = icons_dict.get(callback)\n   55              button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))\n   56:             # button.setAlignment(QtCore.Qt.AlignLeft)\n   57              buttons_layout.addWidget(button)\n   58          # ---------------------------------------------------------------------\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\atlas_preview.py:\n  369              for _ in [self._start_label, self._end_label, self._default_label]:\n  370                  qmisc.set_fixed_width(widget=_, num_chars=3)\n  371:                 _.setAlignment(QtCore.Qt.AlignLeft)\n  372:             self._start_label.setAlignment(QtCore.Qt.AlignRight)\n  373  \n  374          @property\n  ...\n  470          for _ in edits:\n  471              qmisc.set_line_edit_fixed_width(edit=_, num_chars=3)\n  472:             _.setAlignment(QtCore.Qt.AlignRight)\n  473              _.setValidator(QtGui.QIntValidator())\n  474          edits[0].setToolTip('Number of sprites per row')\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\fieldwidgets.py:\n   92  \n   93          if direction == \"vertical\":\n   94:             self._label.setAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter)\n   95          else:\n   96:             self._label.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)\n   97  \n   98          widget = self.createWidget()\n   ..\n  643  \n  644          widget = Label(self)\n  645:         widget.setAlignment(QtCore.Qt.AlignVCenter)\n  646          widget.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)\n  647          self.setWidget(widget)\n  ...\n  673  \n  674          widget = Label(self)\n  675:         widget.setAlignment(QtCore.Qt.AlignVCenter)\n  676          widget.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)\n  677          self.setWidget(widget)\n  ...\n 1144          self.widget().setStyleSheet(\"margin-top:2px;\")\n 1145  \n 1146:         self.label().setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignTop)\n 1147  \n 1148      def value(self):\n ....\n 1396          widget.setScaledContents(False)\n 1397          widget.setObjectName('widget')\n 1398:         widget.setAlignment(QtCore.Qt.AlignHCenter)\n 1399  \n 1400          self.setWidget(widget)\n ....\n 1439  \n 1440              self.widget().setPixmap(pixmap)\n 1441:             self.widget().setAlignment(QtCore.Qt.AlignLeft)\n 1442  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\messagebox.py:\n  367          self._icon.hide()\n  368          self._icon.setScaledContents(True)\n  369:         self._icon.setAlignment(QtCore.Qt.AlignTop)\n  370          self._icon.setSizePolicy(QtWidgets.QSizePolicy.Preferred,\n  371                                   QtWidgets.QSizePolicy.Preferred)\n  ...\n  393          self._message.setWordWrap(True)\n  394          self._message.setMinimumHeight(15)\n  395:         self._message.setAlignment(QtCore.Qt.AlignLeft)\n  396          self._message.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)\n  397          self._message.setSizePolicy(QtWidgets.QSizePolicy.Expanding,\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\statuswidget.py:\n   27  \n   28          self._label = QtWidgets.QLabel(\"\", self)\n   29:         self._label.setAlignment(\n   30              QtCore.Qt.AlignRight |\n   31              QtCore.Qt.AlignVCenter\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\toastwidget.py:\n   43  \n   44          self.setMouseTracking(True)\n   45:         self.setAlignment(QtCore.Qt.AlignCenter)\n   46          self.setAttribute(QtCore.Qt.WA_TransparentForMouseEvents)\n   47  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa_tools_install.py:\n  184          self.label = QtWidgets.QLabel(text)\n  185          self.label.setMargin(0)\n  186:         self.label.setAlignment(QtCore.Qt.AlignCenter)\n  187          self.label.setProperty(\"thumb\", False)\n  188          self.label.setMaximumSize(45, 40)\n\n89 matches across 46 files\n",
-			"settings":
-			{
-				"buffer_size": 29284,
-				"line_ending": "Windows",
-				"name": "Find Results",
-				"scratch": true
 			}
 		},
 		{
@@ -296,7 +286,7 @@
 			"file": "supa/tools/lib/py_tools/qt/qt_tools.py",
 			"settings":
 			{
-				"buffer_size": 5266,
+				"buffer_size": 5972,
 				"line_ending": "Windows"
 			}
 		},
@@ -304,7 +294,7 @@
 			"file": "supa/tools/lib/py_tools/pipe/tools.py",
 			"settings":
 			{
-				"buffer_size": 18954,
+				"buffer_size": 19214,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -313,7 +303,7 @@
 			"file": "supa/tools/lib/py_tools/pipe/lib.py",
 			"settings":
 			{
-				"buffer_size": 440,
+				"buffer_size": 486,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -322,7 +312,7 @@
 			"file": "supa/tools/lib/py_tools/maya/scene.py",
 			"settings":
 			{
-				"buffer_size": 5726,
+				"buffer_size": 5712,
 				"line_ending": "Windows"
 			}
 		},
@@ -330,7 +320,7 @@
 			"file": "supa/tools/mod/clean_scene.py",
 			"settings":
 			{
-				"buffer_size": 763,
+				"buffer_size": 851,
 				"line_ending": "Windows"
 			}
 		},
@@ -338,7 +328,7 @@
 			"file": "supa/tools/lib/py_tools/ui/scene_ui.py",
 			"settings":
 			{
-				"buffer_size": 3775,
+				"buffer_size": 4331,
 				"line_ending": "Windows"
 			}
 		},
@@ -346,7 +336,7 @@
 			"file": "supa/tools/lib/py_tools/qt/smart_widgets.py",
 			"settings":
 			{
-				"buffer_size": 3396,
+				"buffer_size": 3195,
 				"line_ending": "Windows"
 			}
 		},
@@ -354,7 +344,7 @@
 			"file": "supa/tools/lib/py_tools/maya/deformers.py",
 			"settings":
 			{
-				"buffer_size": 5116,
+				"buffer_size": 7757,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -372,6 +362,10 @@
 		"selected_items":
 		[
 			[
+				"Package Control: Install",
+				"Package Control: Install Package"
+			],
+			[
 				"Package Control: install",
 				"Package Control: Install Package"
 			],
@@ -381,10 +375,6 @@
 			],
 			[
 				"Package Control: insta",
-				"Package Control: Install Package"
-			],
-			[
-				"Package Control: Install",
 				"Package Control: Install Package"
 			],
 			[
@@ -399,6 +389,8 @@
 		"height": 331.0,
 		"history":
 		[
+			"where pycodestyle.exe",
+			"where pycodestyle",
 			"subprocess.check_call(r\"C:\\Program Files\\Python27\\python.exe\")",
 			"import subprocess",
 			"print (\"yolo\")",
@@ -428,6 +420,7 @@
 	],
 	"file_history":
 	[
+		"/E/system/profiles/simonk/AppData/Roaming/Sublime Text 3/Packages/User/Anaconda.sublime-settings",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/__shapes_export_tmp.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/EMIRATES/hook.py",
@@ -554,12 +547,11 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/_examples/maya_shelf_button_example.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/_archive/spl/supaPoseLib_call.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/_archive/spl/spl_widPose.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/_archive/spl/spl_updateAnim_dialog.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/_archive/spl/spl_researchWidget.py"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/_archive/spl/spl_updateAnim_dialog.py"
 	],
 	"find":
 	{
-		"height": 39.0
+		"height": 22.0
 	},
 	"find_in_files":
 	{
@@ -858,7 +850,7 @@
 	"groups":
 	[
 		{
-			"selected": 0,
+			"selected": 2,
 			"sheets":
 			[
 				{
@@ -874,8 +866,8 @@
 						"selection":
 						[
 							[
-								433,
-								433
+								831,
+								831
 							]
 						],
 						"settings":
@@ -890,6 +882,9 @@
 								"SL.pydocstyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
 								"sublime_linter.protected_regions"
 							],
+							"SL.44.region_keys":
+							[
+							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
@@ -898,7 +893,7 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 0,
+					"stack_index": 2,
 					"type": "text"
 				},
 				{
@@ -940,7 +935,7 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 1,
+					"stack_index": 3,
 					"type": "text"
 				},
 				{
@@ -949,15 +944,15 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 9750,
+						"buffer_size": 9470,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								8324,
-								8324
+								2828,
+								2828
 							]
 						],
 						"settings":
@@ -982,6 +977,13 @@
 								"SL.pydocstyle.Highlights.|873b1013a65ffc44996fe68275fdd5a3553f397871bd64bd19011e9c1716e2bb|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|020b4b7c118c4c28e0065fc5cee8c969b3e588c49f518adc97e9dac3b8ded2fc|region.yellowish markup.warning.sublime_linter|32"
 							],
+							"SL.16.region_keys":
+							[
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|c2b4e5ac285ab7376a18acc242d1b178cfc7441d261fcda9d84f12730fe58cd8|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|444137c4c8fc9af63986728bcb17f021904b2f15f597cea89d8b2b778be47775|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot"
+							],
 							"SL.27.region_keys":
 							[
 								"SL.pydocstyle.Highlights.|873b1013a65ffc44996fe68275fdd5a3553f397871bd64bd19011e9c1716e2bb|region.yellowish markup.warning.sublime_linter|32",
@@ -1002,462 +1004,29 @@
 								"SL.pydocstyle.Highlights.|d1b518de1f63c03cf564b85caa1774337024a5ebe20d46299c563ec8b8e3e4a5|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|7a5fb3f902f902c43a99e88db1041cc5f61ecd9a335fb19721471b7dff64f20d|region.yellowish markup.warning.sublime_linter|32"
 							],
+							"SL.33.region_keys":
+							[
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|444137c4c8fc9af63986728bcb17f021904b2f15f597cea89d8b2b778be47775|region.redish markup.error.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|c2b4e5ac285ab7376a18acc242d1b178cfc7441d261fcda9d84f12730fe58cd8|region.redish markup.error.sublime_linter|32"
+							],
+							"SL.46.region_keys":
+							[
+							],
+							"rulers":
+							[
+								80
+							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 3507.0,
+						"translation.y": 667.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 2,
-					"type": "text"
-				},
-				{
-					"buffer": 3,
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 29284,
-						"regions":
-						{
-							"match":
-							{
-								"flags": 112,
-								"regions":
-								[
-									[
-										272,
-										285
-									],
-									[
-										542,
-										555
-									],
-									[
-										799,
-										812
-									],
-									[
-										956,
-										969
-									],
-									[
-										1174,
-										1187
-									],
-									[
-										1321,
-										1334
-									],
-									[
-										1455,
-										1468
-									],
-									[
-										1769,
-										1782
-									],
-									[
-										2094,
-										2107
-									],
-									[
-										2506,
-										2519
-									],
-									[
-										2945,
-										2958
-									],
-									[
-										3209,
-										3222
-									],
-									[
-										3595,
-										3603
-									],
-									[
-										3855,
-										3863
-									],
-									[
-										4231,
-										4239
-									],
-									[
-										4467,
-										4475
-									],
-									[
-										4891,
-										4899
-									],
-									[
-										5192,
-										5200
-									],
-									[
-										5520,
-										5528
-									],
-									[
-										5873,
-										5881
-									],
-									[
-										6313,
-										6321
-									],
-									[
-										6680,
-										6688
-									],
-									[
-										6744,
-										6752
-									],
-									[
-										7039,
-										7047
-									],
-									[
-										7460,
-										7468
-									],
-									[
-										7704,
-										7712
-									],
-									[
-										7900,
-										7908
-									],
-									[
-										8027,
-										8035
-									],
-									[
-										8277,
-										8285
-									],
-									[
-										8497,
-										8505
-									],
-									[
-										8624,
-										8632
-									],
-									[
-										9007,
-										9015
-									],
-									[
-										9383,
-										9391
-									],
-									[
-										9768,
-										9776
-									],
-									[
-										9965,
-										9973
-									],
-									[
-										10092,
-										10100
-									],
-									[
-										10335,
-										10343
-									],
-									[
-										10689,
-										10697
-									],
-									[
-										10879,
-										10887
-									],
-									[
-										11209,
-										11217
-									],
-									[
-										11511,
-										11519
-									],
-									[
-										11883,
-										11891
-									],
-									[
-										12045,
-										12053
-									],
-									[
-										12427,
-										12435
-									],
-									[
-										12554,
-										12562
-									],
-									[
-										12804,
-										12812
-									],
-									[
-										13136,
-										13144
-									],
-									[
-										13539,
-										13547
-									],
-									[
-										13903,
-										13911
-									],
-									[
-										14139,
-										14147
-									],
-									[
-										14392,
-										14400
-									],
-									[
-										14667,
-										14675
-									],
-									[
-										15045,
-										15053
-									],
-									[
-										15421,
-										15429
-									],
-									[
-										15764,
-										15772
-									],
-									[
-										16207,
-										16215
-									],
-									[
-										16556,
-										16564
-									],
-									[
-										16888,
-										16896
-									],
-									[
-										17328,
-										17336
-									],
-									[
-										17703,
-										17711
-									],
-									[
-										18101,
-										18109
-									],
-									[
-										18460,
-										18468
-									],
-									[
-										18587,
-										18595
-									],
-									[
-										18837,
-										18845
-									],
-									[
-										19137,
-										19145
-									],
-									[
-										19333,
-										19341
-									],
-									[
-										19460,
-										19468
-									],
-									[
-										19703,
-										19711
-									],
-									[
-										20076,
-										20084
-									],
-									[
-										20430,
-										20438
-									],
-									[
-										20674,
-										20682
-									],
-									[
-										20870,
-										20878
-									],
-									[
-										20997,
-										21005
-									],
-									[
-										21247,
-										21255
-									],
-									[
-										21467,
-										21475
-									],
-									[
-										21594,
-										21602
-									],
-									[
-										21928,
-										21936
-									],
-									[
-										22374,
-										22382
-									],
-									[
-										22769,
-										22777
-									],
-									[
-										23057,
-										23065
-									],
-									[
-										23497,
-										23505
-									],
-									[
-										23876,
-										23884
-									],
-									[
-										24137,
-										24145
-									],
-									[
-										24385,
-										24393
-									],
-									[
-										24735,
-										24743
-									],
-									[
-										25161,
-										25169
-									],
-									[
-										25645,
-										25653
-									],
-									[
-										25716,
-										25724
-									],
-									[
-										25914,
-										25922
-									],
-									[
-										26293,
-										26301
-									],
-									[
-										26404,
-										26412
-									],
-									[
-										26588,
-										26596
-									],
-									[
-										26814,
-										26822
-									],
-									[
-										27072,
-										27080
-									],
-									[
-										27285,
-										27293
-									],
-									[
-										27466,
-										27474
-									],
-									[
-										27756,
-										27764
-									],
-									[
-										28067,
-										28075
-									],
-									[
-										28495,
-										28503
-									],
-									[
-										28804,
-										28812
-									],
-									[
-										29117,
-										29125
-									]
-								],
-								"scope": ""
-							}
-						},
-						"selection":
-						[
-							[
-								3630,
-								3595
-							]
-						],
-						"settings":
-						{
-							"detect_indentation": false,
-							"line_numbers": false,
-							"output_tag": 2,
-							"result_base_dir": "",
-							"result_file_regex": "^([^ \t].*):$",
-							"result_line_regex": "^ +([0-9]+):",
-							"scroll_past_end": true,
-							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
-							"translate_tabs_to_spaces": false
-						},
-						"translation.x": 0.0,
-						"translation.y": 1121.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 3,
+					"stack_index": 0,
 					"type": "text"
 				}
 			]
@@ -1467,7 +1036,7 @@
 			"sheets":
 			[
 				{
-					"buffer": 4,
+					"buffer": 3,
 					"file": "supa/tools/lib/py_tools/qt/dialogs.py",
 					"semi_transient": false,
 					"settings":
@@ -1479,25 +1048,35 @@
 						"selection":
 						[
 							[
-								2502,
-								2502
+								1645,
+								1645
 							]
 						],
 						"settings":
 						{
 							"SL.17.region_keys":
 							[
-								"sublime_linter.protected_regions",
-								"SL.pydocstyle.Highlights.|d33bb916d96d487faa7c50eb5c1b3df8b7911e380f922e18d4d83fe091c834b0|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|f6e85ab55fe2e36eb32e6316df12a744af42e2542c7add908ad8b8378f8ee85e|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|34f7ebf5cf56ee10063da109b7a2195be05766cfeaa4424ad8bcc9e0327133f9|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|3b9c9308408ff6efcb0b18886c174eea9655e22af5c2d6ec56309b72a85a085b|region.yellowish markup.warning.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pydocstyle.Highlights.|34f7ebf5cf56ee10063da109b7a2195be05766cfeaa4424ad8bcc9e0327133f9|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|0a21ba378d50ea05c0d8f83d873221f40061833cfa67bae442d49048be7dd5ab|region.redish markup.error.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|d33bb916d96d487faa7c50eb5c1b3df8b7911e380f922e18d4d83fe091c834b0|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|7b72aafbe02927658546edf3ec21858ebe180fb5abca642eed6a3c9460650125|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
-								"SL.pydocstyle.Highlights.|6f7eca89163d08815c5f8d726a92b5f86b1ec1e5fe52b4604fe340240fc5cfb9|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|0cf836c21abacbf2d34fc26c306b15af6f4fbea1fd4a4e4cda2ee50d9311a9cf|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|c5616a25e1a96eebc82c05a047c9b02141def2001dd3ccb8891488599bc67cac|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|25eece0a5400b9efe46465cef914ff7085f80829d037de94cc156fdc861b354d|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|c5616a25e1a96eebc82c05a047c9b02141def2001dd3ccb8891488599bc67cac|region.yellowish markup.warning.sublime_linter|32"
+								"SL.pycodestyle.Highlights.|51f4a0942a27654efa8adf42463f19778d7587173e7d202c88c26b66f98f9685|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pydocstyle.Highlights.|0cf836c21abacbf2d34fc26c306b15af6f4fbea1fd4a4e4cda2ee50d9311a9cf|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
+								"SL.pydocstyle.Highlights.|6f7eca89163d08815c5f8d726a92b5f86b1ec1e5fe52b4604fe340240fc5cfb9|region.yellowish markup.warning.sublime_linter|32"
+							],
+							"SL.18.region_keys":
+							[
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|0a21ba378d50ea05c0d8f83d873221f40061833cfa67bae442d49048be7dd5ab|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|51f4a0942a27654efa8adf42463f19778d7587173e7d202c88c26b66f98f9685|region.redish markup.error.sublime_linter|32"
 							],
 							"SL.34.region_keys":
 							[
@@ -1513,6 +1092,10 @@
 								"SL.pydocstyle.Highlights.|25eece0a5400b9efe46465cef914ff7085f80829d037de94cc156fdc861b354d|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|7b72aafbe02927658546edf3ec21858ebe180fb5abca642eed6a3c9460650125|region.yellowish markup.warning.sublime_linter|32"
 							],
+							"rulers":
+							[
+								80
+							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
@@ -1521,24 +1104,24 @@
 						"translation.y": 504.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 4,
+					"stack_index": 1,
 					"type": "text"
 				},
 				{
-					"buffer": 5,
+					"buffer": 4,
 					"file": "supa/tools/lib/py_tools/qt/qt_tools.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 5266,
+						"buffer_size": 5972,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								3098,
-								3106
+								0,
+								0
 							]
 						],
 						"settings":
@@ -1563,24 +1146,24 @@
 						"translation.y": 662.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 7,
+					"stack_index": 6,
 					"type": "text"
 				},
 				{
-					"buffer": 6,
+					"buffer": 5,
 					"file": "supa/tools/lib/py_tools/pipe/tools.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 18954,
+						"buffer_size": 19214,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								959,
-								959
+								0,
+								0
 							]
 						],
 						"settings":
@@ -1620,7 +1203,7 @@
 						"translation.y": 294.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 6,
+					"stack_index": 5,
 					"type": "text"
 				},
 				{
@@ -1629,38 +1212,48 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 9750,
+						"buffer_size": 9470,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								8390,
-								8399
+								0,
+								0
 							]
 						],
 						"settings":
 						{
 							"SL.20.region_keys":
 							[
+								"SL.pydocstyle.Highlights.|ad94de98a48b95c478874469fc1820be618cb9e935713c35cc6c067698580c6c|region.yellowish markup.warning.sublime_linter|32",
 								"sublime_linter.protected_regions",
-								"SL.pydocstyle.Highlights.|399d8621dbb18ed175441d9cefef366b894c4bff0cdbfb643d9273b0346eed8f|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|4bf1318628f476178d6c05b13202a4634e3df4c1590cfacd1c3745b624928bdb|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|f3e814565c8b10c977687e27a8f6d3c54eb1e9ee9897b2e089a5a8b17b48713c|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|d1b518de1f63c03cf564b85caa1774337024a5ebe20d46299c563ec8b8e3e4a5|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|444137c4c8fc9af63986728bcb17f021904b2f15f597cea89d8b2b778be47775|region.redish markup.error.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|399d8621dbb18ed175441d9cefef366b894c4bff0cdbfb643d9273b0346eed8f|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
 								"SL.pydocstyle.Highlights.|97c1db5924980a13a2ad0f56022bf6db0bc0c56c589bf29b4728e660f492f783|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|7a5fb3f902f902c43a99e88db1041cc5f61ecd9a335fb19721471b7dff64f20d|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|a81e6e654699b75af7c8f04d5c301f9b1a862bd5a2343520a5ea007b02e5fe81|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|ef6e3ed18245181d26ad1a328d7427ec019c3f873355e77b5e5f1b951883f19d|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|537db48b328ec4fa7072eab09ae920bb3790f2ae642555a3427a86c47746c63b|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|ad94de98a48b95c478874469fc1820be618cb9e935713c35cc6c067698580c6c|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|c2b4e5ac285ab7376a18acc242d1b178cfc7441d261fcda9d84f12730fe58cd8|region.redish markup.error.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|9a1ad08550ce65ec3c74bbdd57b18239c79dc01364adb20d1014be63b68505ea|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
 								"SL.pydocstyle.Highlights.|02bf618ebbf68b1cdf8c6f6de92381b6dabff494ecd27f0d361a77de6c17806e|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|ccfe74a64456e36b67cb4930fb517fa2d7f79052aedfceb061a19f63bd99a87e|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|ef6e3ed18245181d26ad1a328d7427ec019c3f873355e77b5e5f1b951883f19d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|7a5fb3f902f902c43a99e88db1041cc5f61ecd9a335fb19721471b7dff64f20d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
+								"SL.pydocstyle.Highlights.|020b4b7c118c4c28e0065fc5cee8c969b3e588c49f518adc97e9dac3b8ded2fc|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|4bf1318628f476178d6c05b13202a4634e3df4c1590cfacd1c3745b624928bdb|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|873b1013a65ffc44996fe68275fdd5a3553f397871bd64bd19011e9c1716e2bb|region.yellowish markup.warning.sublime_linter|32",
-								"SL.pydocstyle.Highlights.|020b4b7c118c4c28e0065fc5cee8c969b3e588c49f518adc97e9dac3b8ded2fc|region.yellowish markup.warning.sublime_linter|32"
+								"SL.pydocstyle.Highlights.|537db48b328ec4fa7072eab09ae920bb3790f2ae642555a3427a86c47746c63b|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|ccfe74a64456e36b67cb4930fb517fa2d7f79052aedfceb061a19f63bd99a87e|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pydocstyle.Highlights.|a81e6e654699b75af7c8f04d5c301f9b1a862bd5a2343520a5ea007b02e5fe81|region.yellowish markup.warning.sublime_linter|32"
+							],
+							"SL.21.region_keys":
+							[
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|444137c4c8fc9af63986728bcb17f021904b2f15f597cea89d8b2b778be47775|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|c2b4e5ac285ab7376a18acc242d1b178cfc7441d261fcda9d84f12730fe58cd8|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot"
 							],
 							"SL.27.region_keys":
 							[
@@ -1682,6 +1275,16 @@
 								"SL.pydocstyle.Highlights.|d1b518de1f63c03cf564b85caa1774337024a5ebe20d46299c563ec8b8e3e4a5|region.yellowish markup.warning.sublime_linter|32",
 								"SL.pydocstyle.Highlights.|7a5fb3f902f902c43a99e88db1041cc5f61ecd9a335fb19721471b7dff64f20d|region.yellowish markup.warning.sublime_linter|32"
 							],
+							"SL.37.region_keys":
+							[
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|444137c4c8fc9af63986728bcb17f021904b2f15f597cea89d8b2b778be47775|region.redish markup.error.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|c2b4e5ac285ab7376a18acc242d1b178cfc7441d261fcda9d84f12730fe58cd8|region.redish markup.error.sublime_linter|32"
+							],
+							"SL.51.region_keys":
+							[
+							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
@@ -1690,24 +1293,24 @@
 						"translation.y": 3526.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 5,
+					"stack_index": 4,
 					"type": "text"
 				},
 				{
-					"buffer": 7,
+					"buffer": 6,
 					"file": "supa/tools/lib/py_tools/pipe/lib.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 440,
+						"buffer_size": 486,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								440,
-								440
+								0,
+								0
 							]
 						],
 						"settings":
@@ -1724,24 +1327,24 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 8,
+					"stack_index": 7,
 					"type": "text"
 				},
 				{
-					"buffer": 8,
+					"buffer": 7,
 					"file": "supa/tools/lib/py_tools/maya/scene.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 5726,
+						"buffer_size": 5712,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								367,
-								367
+								0,
+								0
 							]
 						],
 						"settings":
@@ -1771,24 +1374,24 @@
 						"translation.y": 1470.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 9,
+					"stack_index": 8,
 					"type": "text"
 				},
 				{
-					"buffer": 9,
+					"buffer": 8,
 					"file": "supa/tools/mod/clean_scene.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 763,
+						"buffer_size": 851,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								199,
-								199
+								0,
+								0
 							]
 						],
 						"settings":
@@ -1813,24 +1416,24 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 11,
+					"stack_index": 10,
 					"type": "text"
 				},
 				{
-					"buffer": 10,
+					"buffer": 9,
 					"file": "supa/tools/lib/py_tools/ui/scene_ui.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 3775,
+						"buffer_size": 4331,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								518,
-								518
+								0,
+								0
 							]
 						],
 						"settings":
@@ -1852,24 +1455,24 @@
 						"translation.y": 168.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 10,
+					"stack_index": 9,
 					"type": "text"
 				},
 				{
-					"buffer": 11,
+					"buffer": 10,
 					"file": "supa/tools/lib/py_tools/qt/smart_widgets.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 3396,
+						"buffer_size": 3195,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								2192,
-								2207
+								0,
+								0
 							]
 						],
 						"settings":
@@ -1908,24 +1511,24 @@
 						"translation.y": 96.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 12,
+					"stack_index": 11,
 					"type": "text"
 				},
 				{
-					"buffer": 12,
+					"buffer": 11,
 					"file": "supa/tools/lib/py_tools/maya/deformers.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 5116,
+						"buffer_size": 7757,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								5116,
-								5116
+								0,
+								0
 							]
 						],
 						"settings":
@@ -1951,7 +1554,7 @@
 						"translation.y": 1309.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 13,
+					"stack_index": 12,
 					"type": "text"
 				}
 			]
@@ -1959,7 +1562,7 @@
 	],
 	"incremental_find":
 	{
-		"height": 24.0
+		"height": 22.0
 	},
 	"input":
 	{
@@ -2011,7 +1614,7 @@
 	"project": "simonk.sublime-project",
 	"replace":
 	{
-		"height": 70.0
+		"height": 40.0
 	},
 	"save_all_on_build": true,
 	"select_file":

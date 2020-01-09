@@ -85,6 +85,7 @@ class Char(object):
 
         return save_file
 
+
     def add_subscriber(self, subscriber):
         logger = self._init_logger('add_subscriber')
         logger.debug(
