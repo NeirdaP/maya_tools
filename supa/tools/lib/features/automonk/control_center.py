@@ -1,11 +1,6 @@
 import logging
 from . import char, limbs, presets, ui
 
-# reload(char)
-# reload(limbs)
-# reload(presets)
-# reload(ui)
-
 
 class ControlCenter(object):
     def __init__(self):
@@ -16,9 +11,6 @@ class ControlCenter(object):
 
         # QComboBox's default value
         self.none_value = '-- None --'
-
-        # Limb structure
-        self.limbs_structures = ('biped', 'quadruped', 'insect', 'arachnid')
 
         self.grid_size = 200
         self.grid_step = 50
@@ -72,10 +64,10 @@ class ControlCenter(object):
         return found_char_instance
 
     def _set_selected_character(self, selected_character_name):
-        '''
+        """
         Method that set selected_character attribute and updates
-        Character Graph groupBox label accodringly
-        '''
+        Character Graph groupBox label accodringly.
+        """
         logger = self._init_logger('_set_selected_character')
         logger.setLevel(logging.DEBUG)
         self.select_character_name = selected_character_name

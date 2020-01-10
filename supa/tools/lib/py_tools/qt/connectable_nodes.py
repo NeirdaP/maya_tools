@@ -1,7 +1,7 @@
 import weakref
 import math
 import logging
-from qtpy import QtCore, QtGui
+from qtpy import QtWidgets, QtCore, QtGui
 
 
 class Edge(QtWidgets.QGraphicsItem):
@@ -312,7 +312,7 @@ class GraphWidget(QtWidgets.QGraphicsView):
     def _scene_selection_changed(self):
         logger = logging.getLogger('_scene_selection_changed')
         selected_items = self.scene().selectedItems()
-        logger.info('seleted_items: {}'.format(selected_items))
+        logger.info('selected_items: {}'.format(selected_items))
 
     def create_node(self, label='New_node#', parent_node=None):
         node = Node(self, label=label)

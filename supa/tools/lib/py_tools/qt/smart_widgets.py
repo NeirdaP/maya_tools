@@ -1,7 +1,5 @@
 """Smart Widgets."""
-import traceback
 import logging
-import maya.utils
 from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
 from supa.tools.lib.ressources import ressources_manager

@@ -3,12 +3,9 @@ import pprint
 import logging
 from qtpy import QtGui, QtCore, QtWidgets
 from . import graph_node, graph_edge
-# reload(graph_node)
-# reload(graph_edge)
 
 
 class GraphWidget(QtWidgets.QGraphicsView):
-
     @staticmethod
     def get_q_color(color):
         color_dict = {
@@ -43,11 +40,12 @@ class GraphWidget(QtWidgets.QGraphicsView):
         self.setMinimumSize(400, 400)
         self.setWindowTitle(self.tr("Automonk"))
 
+    # Private methods #########################################################
     def _scene_selection_changed(self):
         logger = logging.getLogger('_scene_selection_changed')
         logger.setLevel(logging.INFO)
         selected_items = self.scene().selectedItems()
-        logger.info('seleted_items: {}'.format(selected_items))
+        logger.info('selected_items: {}'.format(selected_items))
         if selected_items:
             self.selected_node = selected_items[-1]
             logger.info('self.selected_node: {}'.format(self.selected_node))
@@ -55,89 +53,7 @@ class GraphWidget(QtWidgets.QGraphicsView):
             logger.info(
                 'associated_limb_instance: {}'.format(
                     associated_limb_instance))
-        self.controller.set_current_limbs()
-
-    # def get_selected_limb_instance(self):
-    #     logger = logging.getLogger('get_selected_limb_instance')
-    #     logger.setLevel(logging.INFO)
-    #     associated_limb_instance = self.nodes.get(self.selected_node)
-    #     logger.info(
-    #         'associated_limb_instance: {}'.format(associated_limb_instance))
-    #     return associated_limb_instance
-
-    def get_selected_limb_instances(self):
-        selected_limbs = []
-        for item in self.scene().selectedItems():
-            selected_limbs.append(self.nodes.get(item))
-        return selected_limbs
-
-    def create_node(self, limb_instance, label='New_node#', parent_node=None):
-        node = graph_node.Node(self, label=label)
-        self.scene().addItem(node)
-
-        # color =
-        # q_color = self.get_q_color(color)
-        node.set_node_color(limb_instance.get_color())
-
-        if parent_node:
-            self.scene().addItem(graph_edge.Edge(parent_node, node))
-        self.nodes[node] = limb_instance
-        return node
-
-    def keyPressEvent(self, event):
-        key = event.key()
-
-        if key == QtCore.Qt.Key_Up:
-            self.centerNode.moveBy(0, -20)
-        elif key == QtCore.Qt.Key_Down:
-            self.centerNode.moveBy(0, 20)
-        elif key == QtCore.Qt.Key_Left:
-            self.centerNode.moveBy(-20, 0)
-        elif key == QtCore.Qt.Key_Right:
-            self.centerNode.moveBy(20, 0)
-        elif key == QtCore.Qt.Key_Plus:
-            self.scaleView(1.2)
-        elif key == QtCore.Qt.Key_Minus:
-            self.scaleView(1 / 1.2)
-        elif key == QtCore.Qt.Key_Space or key == QtCore.Qt.Key_Enter:
-            for item in self.scene().items():
-                if isinstance(item, graph_node.Node):
-                    item.setPos(
-                        -150 + QtCore.qrand() % 300,
-                        -150 + QtCore.qrand() % 300)
-        else:
-            QtWidgets.QGraphicsView.keyPressEvent(self, event)
-
-    def wheelEvent(self, event):
-        self.scaleView(math.pow(2.0, event.delta() / 240.0))
-
-    def drawBackground(self, painter, rect):
-        print 'drawBackground'
-        # Shadow.
-        sceneRect = self.sceneRect()
-
-        # Text.
-        textRect = QtCore.QRectF(
-            sceneRect.left() + 4, sceneRect.top() + 4, sceneRect.width() - 4,
-            sceneRect.height() - 4)
-        message = self.tr(self.char_name)
-
-        font = painter.font()
-        font.setBold(True)
-        font.setPointSize(14)
-        painter.setFont(font)
-        painter.setPen(QtCore.Qt.green)
-        painter.drawText(textRect, message)
-
-    def scaleView(self, scaleFactor):
-        factor = self.matrix().scale(
-            scaleFactor, scaleFactor).mapRect(
-                QtCore.QRectF(0, 0, 1, 1)).width()
-
-        if factor < 0.07 or factor > 100:
-            return
-
-        self.scale(scaleFactor, scaleFactor)
+        self.controller.set_current_limbs(self.get_selected_limb_instances())
 
     def _draw_limbs(self, input_dict, parent_node=None):
         logger = logging.getLogger('draw_limbs')
@@ -188,6 +104,90 @@ class GraphWidget(QtWidgets.QGraphicsView):
                         logger.info(
                             "{}child: '{}'".format(SPACE * 4, child))
                         self._draw_limbs(child, parent_node=node)
+
+    # def get_selected_limb_instance(self):
+    #     logger = logging.getLogger('get_selected_limb_instance')
+    #     logger.setLevel(logging.INFO)
+    #     associated_limb_instance = self.nodes.get(self.selected_node)
+    #     logger.info(
+    #         'associated_limb_instance: {}'.format(associated_limb_instance))
+    #     return associated_limb_instance
+
+    # Sublcassed methods ######################################################
+    def keyPressEvent(self, event):
+        key = event.key()
+
+        if key == QtCore.Qt.Key_Up:
+            self.centerNode.moveBy(0, -20)
+        elif key == QtCore.Qt.Key_Down:
+            self.centerNode.moveBy(0, 20)
+        elif key == QtCore.Qt.Key_Left:
+            self.centerNode.moveBy(-20, 0)
+        elif key == QtCore.Qt.Key_Right:
+            self.centerNode.moveBy(20, 0)
+        elif key == QtCore.Qt.Key_Plus:
+            self.scaleView(1.2)
+        elif key == QtCore.Qt.Key_Minus:
+            self.scaleView(1 / 1.2)
+        elif key == QtCore.Qt.Key_Space or key == QtCore.Qt.Key_Enter:
+            for item in self.scene().items():
+                if isinstance(item, graph_node.Node):
+                    item.setPos(
+                        -150 + QtCore.qrand() % 300,
+                        -150 + QtCore.qrand() % 300)
+        else:
+            QtWidgets.QGraphicsView.keyPressEvent(self, event)
+
+    def wheelEvent(self, event):
+        self.scaleView(math.pow(2.0, event.delta() / 240.0))
+
+    def drawBackground(self, painter, rect):
+        logging.debug('drawBackground')
+        # Shadow.
+        sceneRect = self.sceneRect()
+
+        # Text.
+        textRect = QtCore.QRectF(
+            sceneRect.left() + 4, sceneRect.top() + 4, sceneRect.width() - 4,
+            sceneRect.height() - 4)
+        message = self.tr(self.char_name)
+
+        font = painter.font()
+        font.setBold(True)
+        font.setPointSize(14)
+        painter.setFont(font)
+        painter.setPen(QtCore.Qt.green)
+        painter.drawText(textRect, message)
+
+    def scaleView(self, scaleFactor):
+        factor = self.matrix().scale(
+            scaleFactor, scaleFactor).mapRect(
+                QtCore.QRectF(0, 0, 1, 1)).width()
+
+        if factor < 0.07 or factor > 100:
+            return
+
+        self.scale(scaleFactor, scaleFactor)
+
+    # Public methods ##########################################################
+    def get_selected_limb_instances(self):
+        selected_limbs = []
+        for item in self.scene().selectedItems():
+            selected_limbs.append(self.nodes.get(item))
+        return selected_limbs
+
+    def create_node(self, limb_instance, label='New_node#', parent_node=None):
+        node = graph_node.Node(self, label=label)
+        self.scene().addItem(node)
+
+        # color =
+        # q_color = self.get_q_color(color)
+        node.set_node_color(limb_instance.get_color())
+
+        if parent_node:
+            self.scene().addItem(graph_edge.Edge(parent_node, node))
+        self.nodes[node] = limb_instance
+        return node
 
     def draw_char(self, char_name):
         logger = logging.getLogger('draw_char')
