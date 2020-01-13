@@ -72,7 +72,7 @@ class ExpandingButton(SmartButton):
             callback=callback, icon=icon, label=label, parent=parent)
 
         self.pad = 4     # padding between the icon and the button frame
-        self.minSize = 8 # minimum size of the icon
+        self.minSize = 8  # minimum size of the icon
 
         expand_policy = QtWidgets.QSizePolicy.Expanding
         size_policy = QtWidgets.QSizePolicy(expand_policy, expand_policy)
@@ -83,13 +83,11 @@ class ExpandingButton(SmartButton):
         painter = QtGui.QPainter()
         painter.begin(self)
 
-        #---- get default style ----
-
+        # ---- get default style ----
         opt = QtWidgets.QStyleOptionButton()
         self.initStyleOption(opt)
 
-        #---- scale icon to button size ----
-
+        # ---- scale icon to button size ----
         Rect = opt.rect
 
         h = Rect.height()
@@ -98,9 +96,65 @@ class ExpandingButton(SmartButton):
 
         opt.iconSize = QtCore.QSize(iconSize, iconSize)
 
-        #---- draw button ----
-
+        # ---- draw button ----
         self.style().drawControl(
             QtWidgets.QStyle.CE_PushButton, opt, painter, self)
 
         painter.end()
+
+
+class GridGraphicsView(QtWidgets.QGraphicsView):
+    """Custom graphics View with draw_landmarks method included."""
+
+    def __init__(self, *args, **kwargs):
+        super(GridGraphicsView, self).__init__(*args, **kwargs)
+
+    def draw_landmarks(self, grid_size=10, grid_step=10):
+        grid_size = grid_size * grid_step
+
+        logging.debug("Grid Step is set to: {}".format(grid_step))
+        logging.debug("Grid Size is set to: {}".format(grid_size))
+
+        landmark_items = []
+
+        # Draw Grid
+        grid_range = range(
+            grid_step, grid_size + grid_step, grid_step)
+        logging.debug("Drawing scene grid...")
+        for i in grid_range:
+            for axis in [(1, 0), (0, 1)]:
+                for direction in (1, -1):
+                    value = i * direction
+                    x_factor, y_factor = axis
+                    x_coordinate = value * x_factor
+                    y_coordinate = value * y_factor
+
+                    for limit, color in \
+                            [
+                                (grid_size, 'dimgrey'),
+                            ]:
+                        line_p1 = QtCore.QPoint(
+                            x_coordinate - limit * y_factor,
+                            y_coordinate - limit * x_factor)
+                        line_p2 = QtCore.QPoint(
+                            x_coordinate + limit * y_factor,
+                            y_coordinate + limit * x_factor)
+                        line = QtWidgets.QGraphicsLineItem(
+                            line_p1.x(), line_p1.y(), line_p2.x(), line_p2.y())
+                        line.setPen(QtGui.QColor(color))
+                        self.scene().addItem(line)
+                        landmark_items.append(line)
+
+        # Draw Landmark
+        logging.debug("Drawing scene landmark...")
+        # pen = QtGui.QPen(QtGui.QColor('black'))
+        line_x = QtWidgets.QGraphicsLineItem(-1 * grid_size, 0, grid_size, 0)
+        line_y = QtWidgets.QGraphicsLineItem(0, -1 * grid_size, 0, grid_size)
+
+        self.scene().addItem(line_x)
+        self.scene().addItem(line_y)
+
+        landmark_items.append(line_x)
+        landmark_items.append(line_y)
+
+        return landmark_items

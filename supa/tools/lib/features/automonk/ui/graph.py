@@ -2,10 +2,11 @@ import math
 import pprint
 import logging
 from qtpy import QtGui, QtCore, QtWidgets
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from . import graph_node, graph_edge
 
 
-class GraphWidget(QtWidgets.QGraphicsView):
+class GraphWidget(sw.GridGraphicsView):
     @staticmethod
     def get_q_color(color):
         color_dict = {
@@ -13,11 +14,13 @@ class GraphWidget(QtWidgets.QGraphicsView):
             'blue': QtCore.Qt.darkBlue,
             'red': QtCore.Qt.darkRed,
         }
-        q_color = color_dict.get(color, QtCore.Qt.darkYellow)
-        return q_color
+        return color_dict.get(color, QtCore.Qt.darkYellow)
 
-    def __init__(self, controller, parent=None):
-        QtWidgets.QGraphicsView.__init__(self)
+    def __init__(self, controller, *args, **kwargs):
+        super(GraphWidget, self).__init__(*args, **kwargs)
+
+        self.grid_size = 10
+        self.grid_step = 10
 
         self.nodes = {}
         self.nodes_position = {}
@@ -40,44 +43,44 @@ class GraphWidget(QtWidgets.QGraphicsView):
         self.setMinimumSize(400, 400)
         self.setWindowTitle(self.tr("Automonk"))
 
+        self.landmark_items = self.draw_landmarks(
+            grid_size=self.grid_size,
+            grid_step=self.grid_step)
+
     # Private methods #########################################################
     def _scene_selection_changed(self):
-        logger = logging.getLogger('_scene_selection_changed')
-        logger.setLevel(logging.INFO)
         selected_items = self.scene().selectedItems()
-        logger.info('selected_items: {}'.format(selected_items))
+        logging.info('selected_items: {}'.format(selected_items))
         if selected_items:
             self.selected_node = selected_items[-1]
-            logger.info('self.selected_node: {}'.format(self.selected_node))
+            logging.info('self.selected_node: {}'.format(self.selected_node))
             associated_limb_instance = self.nodes.get(self.selected_node)
-            logger.info(
+            logging.info(
                 'associated_limb_instance: {}'.format(
                     associated_limb_instance))
         self.controller.set_current_limbs(self.get_selected_limb_instances())
 
     def _draw_limbs(self, input_dict, parent_node=None):
-        logger = logging.getLogger('draw_limbs')
-        logger.setLevel(logging.DEBUG)
-        logger.info("input_dict: '{}'".format(input_dict))
+        logging.info("input_dict: '{}'".format(input_dict))
         SPACE = ' ' * 4
         for key, value in input_dict.iteritems():
-            logger.info("{}key: '{}'".format(SPACE, key))
-            logger.info("{}value: '{}'".format(SPACE, value))
+            logging.info("{}key: '{}'".format(SPACE, key))
+            logging.info("{}value: '{}'".format(SPACE, value))
             if self.controller.check_limb_type(key):
-                logger.info(
+                logging.info(
                     "{}key '{}' is a valid limb_type!".format(
                         SPACE * 2, key))
                 limb_instance = key
-                logger.debug(
+                logging.debug(
                     "{}limb_instance: '{}'".format(SPACE * 3, limb_instance))
 
                 limb_dict = value
-                logger.debug("{}limb_dict: '{}'".format(SPACE * 3, limb_dict))
+                logging.debug("{}limb_dict: '{}'".format(SPACE * 3, limb_dict))
 
-                # logger.debug(
+                # logging.debug(
                 #     "{}parent_limb: '{}'".format(SPACE * 3, parent_limb))
                 if parent_node:
-                    logger.debug(
+                    logging.debug(
                         "{}Creating node with parent_node '{}'".format(
                             SPACE * 3, parent_node))
 
@@ -90,7 +93,7 @@ class GraphWidget(QtWidgets.QGraphicsView):
                 position = QtCore.QPointF(
                     self.nodes_position.get(
                         limb_instance, QtCore.QPointF(0, 0)))
-                logger.info("{}position: '{}'".format(SPACE * 3, position))
+                logging.info("{}position: '{}'".format(SPACE * 3, position))
                 node.setPos(position)
                 node.update_edges()
 
@@ -101,15 +104,15 @@ class GraphWidget(QtWidgets.QGraphicsView):
                 if 'children' in limb_dict:
                     children_list = limb_dict.get('children')
                     for child in children_list:
-                        logger.info(
+                        logging.info(
                             "{}child: '{}'".format(SPACE * 4, child))
                         self._draw_limbs(child, parent_node=node)
 
     # def get_selected_limb_instance(self):
     #     logger = logging.getLogger('get_selected_limb_instance')
-    #     logger.setLevel(logging.INFO)
+    #     logging.setLevel(logging.INFO)
     #     associated_limb_instance = self.nodes.get(self.selected_node)
-    #     logger.info(
+    #     logging.info(
     #         'associated_limb_instance: {}'.format(associated_limb_instance))
     #     return associated_limb_instance
 
@@ -189,21 +192,18 @@ class GraphWidget(QtWidgets.QGraphicsView):
         self.nodes[node] = limb_instance
         return node
 
-    def draw_grid(self):
-        pass
-
     def draw_char(self, char_name):
-        logger = logging.getLogger('draw_char')
-        logger.setLevel(logging.INFO)
-        logger.info("'{}'".format(char_name))
+        logging.info("'{}'".format(char_name))
         char_instance = self.controller.get_char_instance(
             char_name)
         self.scene().clear()
         self.parent_node = None
+
+        self.draw_landmarks()
         if char_instance:
             char_config = char_instance.get_hierarchy_dict()
-            logger.debug('')
-            logger.debug('char_config:')
+            logging.debug('')
+            logging.debug('char_config:')
             pprint.pprint(char_config)
             for char, hierarchy_dict in char_config.iteritems():
                 self._draw_limbs(hierarchy_dict)
@@ -229,8 +229,8 @@ class GraphWidget(QtWidgets.QGraphicsView):
 
 #     def _draw_limbs(self, input_dict):
 #         logger = logging.getLogger('draw_limbs')
-#         logger.setLevel(logging.INFO)
-#         logger.info("input_dict: '{}'".format(input_dict))
+#         logging.setLevel(logging.INFO)
+#         logging.info("input_dict: '{}'".format(input_dict))
 
 #         depth = 0
 #         space = ' ' * 4
@@ -239,10 +239,10 @@ class GraphWidget(QtWidgets.QGraphicsView):
 #             self._draw_limbs(root_dict)
 #         else:
 #             segments = 1
-#             logger.info(input_dict.keys())
+#             logging.info(input_dict.keys())
 #             if 'config' in input_dict:
 #                 segments = input_dict.get('segments')
-#                 logger.info("segments: '{}'".format(segments))
+#                 logging.info("segments: '{}'".format(segments))
 #             # Draw square
 #             position_x = 10 * depth
 #             position_y = 10 * depth
@@ -253,23 +253,23 @@ class GraphWidget(QtWidgets.QGraphicsView):
 #             self.scene().addItem(rect)
 #             if 'children' in input_dict:
 #                 children_dict = input_dict.get('children')
-#                 logger.info("children_dict: '{}'".format(children_dict))
+#                 logging.info("children_dict: '{}'".format(children_dict))
 #                 self._draw_limbs(children_dict)
 #                 # depth += 1
 #                 # children = input_dict.get('children')
-#                 # logger.info(
+#                 # logging.info(
 #                 #     "{}children: '{}'".format(space * depth, children))
 
 #     def draw_char(self, char_name):
 #         pass
 #         # logger = logging.getLogger('draw_char')
-#         # logger.setLevel(logging.INFO)
-#         # logger.info("'{}'".format(char_name))
+#         # logging.setLevel(logging.INFO)
+#         # logging.info("'{}'".format(char_name))
 #         # char_instance = self.controller.get_char_instance(
 #         #     char_name)
 #         # if char_instance:
 #         #     char_config = char_instance.get_config()
-#         #     logger.debug(char_config)
+#         #     logging.debug(char_config)
 #         #     pprint.pprint(char_config)
 #         #     for char, char_dict in char_config.iteritems():
 #         #         self._draw_char_frame(char)

@@ -84,8 +84,7 @@ class ControlCenter(object):
             prefix=prefix,
             suffix=suffix)
         if not controllers:
-            LOGGER.warning('No controllers found!')
-            return False
+            raise RuntimeError('No controllers found!')
         logging.debug('Found ({}) controllers'.format(len(controllers)))
 
         # Get controllers' color dict
@@ -112,6 +111,7 @@ class ControlCenter(object):
             "{}Create a grid at bounding box dimensions...".format(
                 SPACE * 2))
         grid_instance = grid_tools.Grid(width, height)
+        logging.info('grid_instance: {}'.format(grid_instance))
         grid_instance.controllers = controllers
         grid_instance.color_dict = color_dict
         grid_instance.coordinates_dict = coordinates_dict
@@ -150,7 +150,10 @@ class ControlCenter(object):
         self.model.suffix = text
         logging.debug('self.model.suffix: {}'.format(self.model.suffix))
 
-    def update_assets_list(self):
+    def update_assets(self):
+        """
+        Get every assets found from the current scene and add them to the
+        Selectable Assets list"""
         logging.debug('Updating assets...')
 
         self.view.assets_combo_box.clear()
@@ -167,7 +170,7 @@ class ControlCenter(object):
             self.view.assets_combo_box.addItems(self.model.assets)
             self.view.assets_combo_box.setDisabled(False)
 
-    def load_character_controllers_button_clicked(self):
+    def load_character_controllers(self):
         '''
         Load all the controllers found for the 'Selected Asset', from given
         'Name Pattern'
@@ -187,7 +190,7 @@ class ControlCenter(object):
                 self.model.selected_asset,
                 prefix,
                 self.model.suffix)
-            logging.debug(
+            logging.info(
                 '{}grid_instance: {}'.format(SPACE * 3, grid_instance))
 
             # Fill some of the empty grid cells with controllers
@@ -262,7 +265,7 @@ class ControlCenter(object):
 
         self.view.landmarks_checkbox.setChecked(False)
 
-    def reset_name_pattern_button_clicked(self):
+    def reset_name_pattern(self):
         '''
         Click to Reset Name Pattern back to default pattern: '?_*_anim'
         '''
@@ -442,5 +445,4 @@ class ControlCenter(object):
     def launch_ui(self):
         self.view.show()
         self.view.initialize()
-
-        self.update_assets_list()
+        self.update_assets()

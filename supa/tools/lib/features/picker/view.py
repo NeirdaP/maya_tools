@@ -1,5 +1,6 @@
 from qtpy import QtWidgets, QtCore
 from supa.tools.lib.py_tools.qt import dockable_ui, utils, style
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from . import picker_graph
 
 
@@ -33,13 +34,9 @@ class View(dockable_ui.DockableUi):
         # Asset Settings ------------------------------------------------------
         asset_layout = QtWidgets.QHBoxLayout()
 
-        update_assets_button = QtWidgets.QPushButton('Update Assets')
-        update_assets_button.setToolTip(
-            'Get every assets found from the current scene and add them to the'
-            ' Selectable Assets list')
+        update_assets_button = sw.SmartButton(
+            self.control_center.update_assets)
         update_assets_button.setMaximumWidth(80)
-        update_assets_button.clicked.connect(
-            self.control_center.update_assets_list)
 
         self.assets_combo_box = QtWidgets.QComboBox()
         self.assets_combo_box.setToolTip('Selected Asset')
@@ -54,11 +51,8 @@ class View(dockable_ui.DockableUi):
         # Name Pattern Settings -----------------------------------------------
         name_pattern_layout = QtWidgets.QHBoxLayout()
 
-        callback = self.control_center.reset_name_pattern_button_clicked
-        self.reset_name_pattern_button = QtWidgets.QPushButton('Name Pattern')
-        self.reset_name_pattern_button.setToolTip(
-            utils.get_tool_tip(callback))
-        self.reset_name_pattern_button.clicked.connect(callback)
+        self.reset_name_pattern_button = sw.SmartButton(
+            self.control_center.reset_name_pattern)
 
         name_pattern_layout.addWidget(self.reset_name_pattern_button)
         elements = (
@@ -83,16 +77,11 @@ class View(dockable_ui.DockableUi):
         settings_layout.addLayout(name_pattern_layout)
 
         # Load Character Controllers Button -----------------------------------
-        callback = (
-            self.control_center.load_character_controllers_button_clicked)
-        load_character_controllers_button = QtWidgets.QPushButton(
-            'Load Character Controllers')
-        load_character_controllers_button.setToolTip(
-            utils.get_tool_tip(callback))
+        load_character_controllers_button = sw.SmartButton(
+            self.control_center.load_character_controllers)
         load_character_controllers_button.setStyleSheet(
             style.Style.get_style(
                 bg_color='green', text_color='dark grey', font='bold'))
-        load_character_controllers_button.clicked.connect(callback)
         size_policy = QtWidgets.QSizePolicy()
         size_policy.setVerticalPolicy(QtWidgets.QSizePolicy.Preferred)
         load_character_controllers_button.setSizePolicy(size_policy)
@@ -116,14 +105,12 @@ class View(dockable_ui.DockableUi):
         buttons_menu_layout.setContentsMargins(0, 0, 0, 0)
 
         # Graph Option CheckBoxes ---------------------------------------------
-        callbacks = (
-            self.control_center.display_landmarks,
-            self.control_center.ignore_empty_rows,
-            self.control_center.ignore_empty_columns
-        )
         checkboxes_layout = QtWidgets.QHBoxLayout()
         checkboxes = []
-        for callback in callbacks:
+        for callback in (
+                self.control_center.display_landmarks,
+                self.control_center.ignore_empty_rows,
+                self.control_center.ignore_empty_columns):
             checkbox_layout = QtWidgets.QHBoxLayout()
             name_parts = callback.__name__.split('_')
             nice_name = ' '.join([n.capitalize() for n in name_parts])
@@ -143,27 +130,17 @@ class View(dockable_ui.DockableUi):
         view_menu_layout.addLayout(checkboxes_layout)
 
         # Graph Buttons -------------------------------------------------------
-        callbacks = (
-            self.graph.fit_view,
-            self.graph.select_loaded_controllers,
-        )
-        for callback in callbacks:
-            name_parts = callback.__name__.split('_')
-            nice_name = ' '.join([p.capitalize() for p in name_parts])
-            button = QtWidgets.QPushButton(nice_name)
-            button.clicked.connect(callback)
-            if callback.__doc__:
-                button.setToolTip(utils.get_tool_tip(callback))
-            view_menu_layout.addWidget(button)
+        for callback in (
+                self.graph.fit_view,
+                self.graph.select_loaded_controllers):
+            view_menu_layout.addWidget(sw.SmartButton(callback))
         # ----------------------------------------------------------------------
 
-        #     Buttons from control_center callbacks
-        callbacks = (
-            self.control_center.select_anim_curves_button_clicked,
-            self.control_center.reset_selected_button_clicked,
-            self.control_center.select_all_controllers_button_clicked,
-        )
-        for callback in callbacks:
+        # Buttons from control_center callbacks
+        for callback in (
+                self.control_center.select_anim_curves_button_clicked,
+                self.control_center.reset_selected_button_clicked,
+                self.control_center.select_all_controllers_button_clicked):
             name_parts = callback.__name__.split('_')[:-2]
             nice_name = ' '.join([p.capitalize() for p in name_parts])
             button = QtWidgets.QPushButton(nice_name)
