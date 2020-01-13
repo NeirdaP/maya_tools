@@ -189,6 +189,9 @@ class GraphWidget(QtWidgets.QGraphicsView):
         self.nodes[node] = limb_instance
         return node
 
+    def draw_grid(self):
+        pass
+
     def draw_char(self, char_name):
         logger = logging.getLogger('draw_char')
         logger.setLevel(logging.INFO)

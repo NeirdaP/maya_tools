@@ -19,14 +19,11 @@ class EditWidget(QtWidgets.QWidget):
 
         layout.setContentsMargins(0, 0, 0, 0)
 
-        preset_layout = QtWidgets.QGridLayout()
-
+        self.body_preset_group = QtWidgets.QGroupBox('body Preset')
+        body_preset_layout = QtWidgets.QVBoxLayout()
         self.hierarchy_preset_combo_box = QtWidgets.QComboBox()
-        widgets = (
-            QtWidgets.QLabel('Body Preset:'), self.hierarchy_preset_combo_box)
-        for column, widget in enumerate(widgets):
-            preset_layout.addWidget(widget, 0, column)
-            preset_layout.setColumnStretch(column, column)
+        body_preset_layout.addWidget(self.hierarchy_preset_combo_box)
+        self.body_preset_group.setLayout(body_preset_layout)
 
         manual_edit_group = QtWidgets.QGroupBox('Manual Edit')
         manual_edit_group.setCheckable(True)
@@ -52,7 +49,7 @@ class EditWidget(QtWidgets.QWidget):
 
         manual_edit_group.setLayout(manual_edit_layout)
 
-        layout.addLayout(preset_layout)
+        layout.addWidget(self.body_preset_group)
         layout.addWidget(manual_edit_group)
 
         layout.addStretch()
@@ -63,9 +60,13 @@ class EditWidget(QtWidgets.QWidget):
 
     def _initialize(self):
         self._update_limb_types()
-        for preset in lib.HIERARCHY_PRESETS:
+        presets_items = list(lib.HIERARCHY_PRESETS)
+        presets_items.insert(0, 'none')
+        for preset in presets_items:
             self.hierarchy_preset_combo_box.addItem(
                 sw.SmartIcon(preset), preset)
+        self.hierarchy_preset_combo_box.activated[unicode].connect(
+            self.apply_preset)
 
     def _update_limb_types(self):
         """Update new limb valid types."""
@@ -76,6 +77,16 @@ class EditWidget(QtWidgets.QWidget):
 
     def _set_manual_edit(self, state):
         logging.info('state: {}'.format(state))
+        self.body_preset_group.setDisabled(state)
+
+    def apply_preset(self, preset):
+        message = (
+            "You are about to apply the '{}' preset to this character and "
+            "loose all the modifications previously made to it."
+            "\nDo you still want to continue?".format(preset))
+        warning_dialog = dialogs.WarningDialog(message)
+        if warning_dialog.exec_():
+            logging.info("Applying preset '{}'...".format(preset))
 
     # Decorator ---------------------------------------------------------------
     def notify_user(func):
