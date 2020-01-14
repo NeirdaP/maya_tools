@@ -1,16 +1,14 @@
 import logging
-import traceback
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from .. import lib, exceptions
 
 
-class EditWidget(QtWidgets.QWidget):
+class CharEditor(QtWidgets.QWidget):
     """Edit Panel Class."""
 
-    def __init__(self, controller, parent=None):
-        super(EditWidget, self).__init__(parent)
+    def __init__(self, controller, *args, **kwargs):
+        super(CharEditor, self).__init__(*args, **kwargs)
 
         self.controller = controller
 
@@ -60,9 +58,9 @@ class EditWidget(QtWidgets.QWidget):
 
     def _initialize(self):
         self._update_limb_types()
-        presets_items = list(lib.HIERARCHY_PRESETS)
-        presets_items.insert(0, 'none')
-        for preset in presets_items:
+
+    def init_presets(self, presets):
+        for preset in presets:
             self.hierarchy_preset_combo_box.addItem(
                 sw.SmartIcon(preset), preset)
         self.hierarchy_preset_combo_box.activated[unicode].connect(
@@ -88,51 +86,21 @@ class EditWidget(QtWidgets.QWidget):
         if warning_dialog.exec_():
             logging.info("Applying preset '{}'...".format(preset))
 
-    # Decorator ---------------------------------------------------------------
-    def notify_user(func):
-        """Decorator that allows user notification for any raise exception."""
-        def inner(*args, **kwargs):
-            logging.info('Applying safe decorator to func: {}...'.format(func))
-            try:
-                func(*args, **kwargs)
-            except Exception as e:
-                logging.info('An Exception occured!')
-                print '-' * 80
-                traceback.print_exc()
-                print '-' * 80
-                error_dialog = dialogs.ErrorDialog(e.message)
-                error_dialog.exec_()
-        inner.__name__ = func.__name__
-        inner.__doc__ = func.__doc__
-        return inner
-
     # QPushButton clicked callbacks -------------------------------------------
-    @notify_user
     def _add_limb(self):
         """
         Add a new limb child, of selected type, to the last selected limb
         in the graph view
         """
-        selected_limb_instances = self.controller.get_selected_limb_instances()
-        if not selected_limb_instances:
-            # logging.error("Please select a limb to add the new limb to.")
-            raise exceptions.LimbSelectionError('No Limb selected.')
-        self.controller.add_limb(self.get_new_limb_type())
+        self.controller.add_limb()
 
-    @notify_user
     def _parent_limbs(self):
         """Parent every selected limb as children of the last selected limb."""
-        selected_limbs = self.controller.get_selected_limb_instances()
-        if len(selected_limbs) < 2:
-            raise exceptions.LimbSelectionError(
-                'Please Select at least two limbs to reparent.')
-        self.controller.parent_limb(
-            child_limbs=selected_limbs[:-1], parent_limb=selected_limbs[-1])
+        self.controller.parent_limbs()
 
-    @notify_user
     def _print_char_dict(self):
         """Print Character's config Dict"""
-        self.draw_char()
+        self.controller.print_char_dict()
 
     def get_new_limb_type(self):
         return self.new_limb_type_combo_box.currentText()

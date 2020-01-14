@@ -2,8 +2,7 @@ import logging
 import traceback
 from qtpy import QtWidgets, QtGui
 from supa.tools.lib.py_tools.qt import dialogs
-from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from .. import lib, exceptions, limbs
+# from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 
 class LimbEditor(QtWidgets.QWidget):
@@ -79,14 +78,13 @@ class LimbEditor(QtWidgets.QWidget):
         """
         if value < 1:
             raise ValueError('Segments value cannot be inferior to 1.')
+        self.controller.set_limb_segments(value)
 
-    @notify_user
     def _set_type(self, _type):
         """
         Set Limb segments Value
         """
-        if not limbs.is_valid_type(_type):
-            raise ValueError('Segments value cannot be inferior to 1.')
+        self.controller.set_limb_type(_type)
 
     def set_current_limb(self, selected_limbs_name, selected_limbs_color):
         logging.debug('selected_limbs_name: {}'.format(selected_limbs_name))

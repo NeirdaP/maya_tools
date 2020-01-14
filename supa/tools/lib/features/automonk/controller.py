@@ -1,7 +1,9 @@
 import logging
-from . import char, limb, limbs
-from .ui import view
+import traceback
 from supa.tools.lib.py_tools.pipe import tools
+from supa.tools.lib.py_tools.qt import dialogs
+from .model_bank import lib
+from . import view
 
 
 class Controller(object):
@@ -9,35 +11,48 @@ class Controller(object):
 
     def __init__(self, model):
         """Create a new Automonk Controller instance."""
+        logging.info(model)
         super(Controller, self).__init__()
         self.model = model
-        self.view = view.AutomonkView(self)
+        self.view = view.View(self)
 
         self.selected_limb_instance_index = None
 
-    # Model Query methods #####################################################
+    # Decorator ###############################################################
+    def notify_user(func):
+        """Decorator that allows user notification for any raise exception."""
+        def inner(*args, **kwargs):
+            logging.info('Applying safe decorator to func: {}...'.format(func))
+            try:
+                func(*args, **kwargs)
+            except Exception as e:
+                logging.info('An Exception occured!')
+                print '-' * 80
+                traceback.print_exc()
+                print '-' * 80
+                error_dialog = dialogs.ErrorDialog(e.message)
+                error_dialog.exec_()
+        inner.__name__ = func.__name__
+        inner.__doc__ = func.__doc__
+        return inner
+
+    # View methods ############################################################
+    def fire_view(self):
+        self.view.controller = self
+        self.view.show()
+
+    def init_presets():
+        presets = list(lib.HIERARCHY_PRESETS)
+        presets.insert(0, 'none')
+        self.view.init_presets(presets)
+    ###########################################################################
+
+    # Model methods ###########################################################
     def get_asset(self):
         return tools.get_scene_info('asset')
 
     def get_chars(self):
         return self.model.chars
-
-    def get_limb_types(self):
-        return limbs.get_limb_types()
-
-    def check_limb_type(self, limb_instance):
-        logging.debug("Checking limb_instance '{}' ...".format(limb_instance))
-        # logging.debug(
-        #     "self.get_limb_types(): '{}' ...".format(self.get_limb_types()))
-        # if limb_type in self.get_limb_types():
-        #     logging.debug("limb_type '{}' is valid.".format(limb_type))
-        #     return True
-        # return False
-        return issubclass(type(limb_instance), limb.Limb)
-
-    # View control  methods ###################################################
-    def fire_view(self):
-        self.view.show()
 
     def create_char(self, char_name):
         if char_name in self.model.chars:
@@ -98,3 +113,35 @@ class Controller(object):
 
     def get_selected_limb_instances(self):
         return self.view.get_selected_limb_instances()
+
+    @notify_user
+    def set_limb_type(self, _type):
+        """Set Limb segments Value."""
+        self.model.set_limb_type()
+
+    @notify_user
+    def add_limb(self):
+        """
+        Add a new limb child, of selected type, to the last selected limb
+        in the graph view
+        """
+        selected_limb_instances = self.controller.get_selected_limb_instances()
+        if not selected_limb_instances:
+            # logging.error("Please select a limb to add the new limb to.")
+            raise exceptions.LimbSelectionError('No Limb selected.')
+        self.model.add_limb()
+
+    @notify_user
+    def _parent_limbs(self):
+        """Parent every selected limb as children of the last selected limb."""
+        selected_limbs = self.controller.get_selected_limb_instances()
+        if len(selected_limbs) < 2:
+            raise exceptions.LimbSelectionError(
+                'Please Select at least two limbs to reparent.')
+        self.controller.parent_limb(
+            child_limbs=selected_limbs[:-1], parent_limb=selected_limbs[-1])
+
+    @notify_user
+    def print_char_dict(self):
+        """Print Character's config Dict"""
+        self.model.print_char_dict()

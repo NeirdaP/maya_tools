@@ -70,15 +70,6 @@ class Limb(parentable_object.ParentableObject):
         self._setup_config = {}
 
     # Private Methods #########################################################
-    def _init_logger(self, function_name):
-        # Logger setup
-        logger = logging.getLogger(
-            '{}.{}'.format(self.__class__, function_name))
-
-        logging.setLevel(logging.INFO)
-
-        return logger
-
     def _init_limb(self):
         # Init Attributes
         self.set_graph_offset(self._default_graph_offset)
@@ -359,3 +350,11 @@ class Limb(parentable_object.ParentableObject):
         """Rig the guides."""
         logging.debug('autorig_guides...')
         pass
+
+
+# Abstract limbs
+class SidedLimb(Limb):
+    def __init__(self, parent):
+        self._default_side = 'l'
+        self._default_color = 'blue'
+        super(SidedLimb, self).__init__(parent)

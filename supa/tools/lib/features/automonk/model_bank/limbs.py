@@ -22,14 +22,6 @@ def get_limb_types():
     return _LIMB_TYPES.keys()
 
 
-# Abstract limbs
-class SidedLimb(limb.Limb):
-    def __init__(self, parent):
-        super(SidedLimb, self).__init__(parent)
-        self._default_side = 'l'
-        self._default_color = 'blue'
-
-
 class Root(limb.Limb):
     def __init__(self, char):
         self._limb_count = 0
@@ -45,23 +37,21 @@ class Root(limb.Limb):
         return self.name()
 
     def finalize(self, descendant):
-        logger = self._init_logger('finalize')
-        logger.debug('finalize: {}'.format(descendant.get_type()))
+        logging.debug('finalize: {}'.format(descendant.get_type()))
         descendant._global_index = self._limb_count
         self._limb_count += 1
 
     def update_nice_names(self):
-        logger = self._init_logger('update_nice_names')
-        logger.debug('update_nice_names() {}...'.format(self))
+        logging.debug('update_nice_names() {}...'.format(self))
 
         # Update limbs_by_type dictionnary
-        logger.debug('updating limbs_by_type...')
+        logging.debug('updating limbs_by_type...')
         limbs_by_type = {}
         self._add_children_limbs(limbs_by_type=limbs_by_type)
 
-        logger.debug('')
-        logger.debug('limbs_by_type:')
-        if logger.level == logging.DEBUG:
+        logging.debug('')
+        logging.debug('limbs_by_type:')
+        if logging.level == logging.DEBUG:
             pprint.pprint(limbs_by_type)        # print limbs_by_type
 
         # Update nice_names
@@ -78,11 +68,11 @@ class Root(limb.Limb):
                 sorted_limb = index_to_limb[index]
                 nice_name = (
                     '{}{}'.format(sorted_limb.get_limb_name(), increment))
-                logger.debug('nice_name: {}'.format(nice_name))
+                logging.debug('nice_name: {}'.format(nice_name))
 
-                logger.debug("Updating limb's nice_name...".format(nice_name))
+                logging.debug("Updating limb's nice_name...".format(nice_name))
                 sorted_limb._set_nice_name(nice_name)
-                logger.debug(
+                logging.debug(
                     "{}._set_nice_name({})...".format(sorted_limb, nice_name))
 
                 increment += 1
@@ -100,10 +90,8 @@ class Spine(limb.Limb):
     def __init__(self, parent):
         super(Spine, self).__init__(parent)
         self._default_segments = 3
-        logger = self._init_logger('__init__')
-        logger.setLevel(logging.DEBUG)
         segments = self.get_segments()
-        logger.debug('segments: {}'.format(segments))
+        logging.debug('segments: {}'.format(segments))
         self._default_length = 15
         self._default_offset = [0, 2, 0]
         self._default_orient = [0, 1, 0]
@@ -148,7 +136,7 @@ class Eyes(limb.Limb):
         self._init_limb()
 
 
-class Eye(SidedLimb):
+class Eye(limb.SidedLimb):
     def __init__(self, parent):
         super(Eye, self).__init__(parent)
         self._default_segments = 2
@@ -197,7 +185,7 @@ class TeethLow(Teeth):
         self._init_limb()
 
 
-class Clavicle(SidedLimb):
+class Clavicle(limb.SidedLimb):
     def __init__(self, parent):
         super(Clavicle, self).__init__(parent)
         # self._side = 'l'
@@ -207,7 +195,7 @@ class Clavicle(SidedLimb):
         self._init_limb()
 
 
-class Arm(SidedLimb):
+class Arm(limb.SidedLimb):
     def __init__(self, parent):
         super(Arm, self).__init__(parent)
         # self._side = 'l'
@@ -218,7 +206,7 @@ class Arm(SidedLimb):
         self._init_limb()
 
 
-class Hand(SidedLimb):
+class Hand(limb.SidedLimb):
     def __init__(self, parent):
         super(Hand, self).__init__(parent)
         # self._side = 'l'
@@ -228,7 +216,7 @@ class Hand(SidedLimb):
         self._init_limb()
 
 
-class Metacarpal(SidedLimb):
+class Metacarpal(limb.SidedLimb):
     def __init__(self, parent):
         super(Metacarpal, self).__init__(parent)
         self._init_limb()
@@ -270,7 +258,7 @@ class LittleMetacarpal(Metacarpal):
         self._init_limb()
 
 
-class Finger(SidedLimb):
+class Finger(limb.SidedLimb):
     def __init__(self, parent):
         super(Finger, self).__init__(parent)
         self._default_segments = 4
@@ -320,7 +308,7 @@ class LittleFinger(Finger):
         self._init_limb()
 
 
-class Leg(SidedLimb):
+class Leg(limb.SidedLimb):
     def __init__(self, parent):
         super(Leg, self).__init__(parent)
         # self._side = 'l'
@@ -331,7 +319,7 @@ class Leg(SidedLimb):
         self._init_limb()
 
 
-class Foot(SidedLimb):
+class Foot(limb.SidedLimb):
     def __init__(self, parent):
         super(Foot, self).__init__(parent)
         # self._side = 'l'
@@ -341,7 +329,7 @@ class Foot(SidedLimb):
         self._init_limb()
 
 
-class Toe(SidedLimb):
+class Toe(limb.SidedLimb):
     def __init__(self, parent):
         super(Toe, self).__init__(parent)
         # self._side = 'l'

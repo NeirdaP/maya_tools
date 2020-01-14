@@ -1,21 +1,19 @@
 """Automonk View."""
 import traceback
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from . import edit_panel, graph as graph_module, limb_editor
+from .view_bank import char_editor, graph as graph_module, limb_editor
 
 
-class AutomonkView(dockable_ui.DockableUi):
+class View(dockable_ui.DockableUi):
     # Make this unique enough if using it to clear previous instance!
-    ui_name = 'Automonk'
+    ui_name = 'AutomonkView'
 
-    def __init__(self, controller, parent=None):
-        """Create and AutomonkView instance."""
-        logging.debug('parent: {}'.format(parent))
-
-        super(AutomonkView, self).__init__(parent)
+    def __init__(self, controller, *args, **kwargs):
+        """Create and Automonk View instance."""
+        super(View, self).__init__(*args, **kwargs)
 
         self.controller = controller
         logging.debug('self.controller: {}'.format(self.controller))
@@ -49,13 +47,20 @@ class AutomonkView(dockable_ui.DockableUi):
         # Graph Layout --------------------------------------------------------
         graph_layout = QtWidgets.QVBoxLayout()
 
-        self.graph = graph_module.GraphWidget(self.controller)
+        widgets = []
+        for widget in (
+                char_editor.CharEditor,
+                graph_module.GraphWidget,
+                limb_editor.LimbEditor,
+                ):
+            new_widget = widget(self.controller)
+            widgets.append(new_widget)
+        self.graph, limb_editor_widget, edit_widget = widgets
 
         graph_layout.addWidget(self.graph)
-        graph_layout.addWidget(limb_editor.LimbEditor(self.controller))
+        graph_layout.addWidget(limb_editor_widget)
         # ----------------------------------------------------------------------
 
-        edit_widget = edit_panel.EditWidget(self.controller)
         edit_layout.addWidget(edit_widget)
         edit_layout.addLayout(graph_layout)
 

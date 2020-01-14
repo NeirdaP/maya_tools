@@ -2,9 +2,6 @@ import pprint
 from . import char
 from . import limbs
 
-# reload(char)
-# reload(limbs)
-
 
 def test(
         build=0, save_limbs=0, load_limbs=0, create_guides=0,

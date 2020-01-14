@@ -6,8 +6,8 @@ from qtpy import QtCore, QtGui, QtWidgets
 class Node(QtWidgets.QGraphicsItem):
     Type = QtWidgets.QGraphicsItem.UserType + 1
 
-    def __init__(self, graphWidget, label=None):
-        QtWidgets.QGraphicsItem.__init__(self)
+    def __init__(self, graphWidget, label=None, *args, **kwargs):
+        super(Node, self).__init__(*args, **kwargs)
 
         # Label
         self.label = 'New_node#'
@@ -126,7 +126,7 @@ class Node(QtWidgets.QGraphicsItem):
 
     def update_edges(self):
         for edge in self.edgeList:
-                edge().adjust()
+            edge().adjust()
 
     def itemChange(self, change, value):
         logger = logging.getLogger('itemChange')

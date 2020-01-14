@@ -18,6 +18,7 @@ class GraphWidget(sw.GridGraphicsView):
 
     def __init__(self, controller, *args, **kwargs):
         super(GraphWidget, self).__init__(*args, **kwargs)
+        self._controller = None
 
         self.grid_size = 10
         self.grid_step = 10
@@ -25,7 +26,6 @@ class GraphWidget(sw.GridGraphicsView):
         self.nodes = {}
         self.nodes_position = {}
         self.char_name = ''
-        self.controller = controller
         self.selected_node = None
 
         scene = QtWidgets.QGraphicsScene(self)

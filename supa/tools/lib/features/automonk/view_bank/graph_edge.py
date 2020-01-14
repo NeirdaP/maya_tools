@@ -10,8 +10,8 @@ class Edge(QtWidgets.QGraphicsItem):
 
     Type = QtWidgets.QGraphicsItem.UserType + 2
 
-    def __init__(self, sourceNode, destNode):
-        QtWidgets.QGraphicsItem.__init__(self)
+    def __init__(self, sourceNode, destNode, *args, **kwargs):
+        super(Edge, self).__init__(*args, **kwargs)
 
         self.arrowSize = 8.0
         self.sourcePoint = QtCore.QPointF()
