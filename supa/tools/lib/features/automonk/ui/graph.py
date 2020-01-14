@@ -108,14 +108,6 @@ class GraphWidget(sw.GridGraphicsView):
                             "{}child: '{}'".format(SPACE * 4, child))
                         self._draw_limbs(child, parent_node=node)
 
-    # def get_selected_limb_instance(self):
-    #     logger = logging.getLogger('get_selected_limb_instance')
-    #     logging.setLevel(logging.INFO)
-    #     associated_limb_instance = self.nodes.get(self.selected_node)
-    #     logging.info(
-    #         'associated_limb_instance: {}'.format(associated_limb_instance))
-    #     return associated_limb_instance
-
     # Sublcassed methods ######################################################
     def keyPressEvent(self, event):
         key = event.key()
@@ -207,72 +199,3 @@ class GraphWidget(sw.GridGraphicsView):
             pprint.pprint(char_config)
             for char, hierarchy_dict in char_config.iteritems():
                 self._draw_limbs(hierarchy_dict)
-
-
-# class AutomonkGraph(QtWidgets.QGraphicsView):
-#     def __init__(self, controller, parent=None):
-#         super(AutomonkGraph, self).__init__(parent=parent)
-
-#         self.controller = controller
-#         self.selected_limb_item = None
-
-#         scene = QtWidgets.QGraphicsScene()
-#         self.setScene(scene)
-
-#     def _draw_char_frame(self, char):
-#         position_x = 0
-#         position_y = 0
-#         width = 80
-#         height = 80
-#         rect = QtWidgets.QGraphicsRectItem(position_x, position_y, width, height)
-#         self.scene().addItem(rect)
-
-#     def _draw_limbs(self, input_dict):
-#         logger = logging.getLogger('draw_limbs')
-#         logging.setLevel(logging.INFO)
-#         logging.info("input_dict: '{}'".format(input_dict))
-
-#         depth = 0
-#         space = ' ' * 4
-#         if 'Root' in input_dict:
-#             root_dict = input_dict.get('Root')
-#             self._draw_limbs(root_dict)
-#         else:
-#             segments = 1
-#             logging.info(input_dict.keys())
-#             if 'config' in input_dict:
-#                 segments = input_dict.get('segments')
-#                 logging.info("segments: '{}'".format(segments))
-#             # Draw square
-#             position_x = 10 * depth
-#             position_y = 10 * depth
-#             width = 10
-#             height = 10
-#             rect = QtWidgets.QGraphicsRectItem(
-#                 position_x, position_y, width, height)
-#             self.scene().addItem(rect)
-#             if 'children' in input_dict:
-#                 children_dict = input_dict.get('children')
-#                 logging.info("children_dict: '{}'".format(children_dict))
-#                 self._draw_limbs(children_dict)
-#                 # depth += 1
-#                 # children = input_dict.get('children')
-#                 # logging.info(
-#                 #     "{}children: '{}'".format(space * depth, children))
-
-#     def draw_char(self, char_name):
-#         pass
-#         # logger = logging.getLogger('draw_char')
-#         # logging.setLevel(logging.INFO)
-#         # logging.info("'{}'".format(char_name))
-#         # char_instance = self.controller.get_char_instance(
-#         #     char_name)
-#         # if char_instance:
-#         #     char_config = char_instance.get_config()
-#         #     logging.debug(char_config)
-#         #     pprint.pprint(char_config)
-#         #     for char, char_dict in char_config.iteritems():
-#         #         self._draw_char_frame(char)
-#         #         self._draw_limbs(char_dict)
-
-#     # def test_nodes(self):

@@ -1,8 +1,8 @@
 """Rig Tools Module."""
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import attributes, name, shapes, joints, axes
-from supa.tools.lib.py_tools.maya import display, create_items, lib as maya_lib
+from supa.tools.lib.py_tools.maya import attributes, axes, create_items
+from supa.tools.lib.py_tools.maya import display, joints, lib as maya_lib, name
 from . import lib, shapes_lib_manager, curve_tools, create
 
 
@@ -251,7 +251,7 @@ def rig_items(
             # Parent Controller to Last controller ----------------------------
             reparent = True
             if reparent and item_parent:
-                last_item_short = name.get_item_short_name(items[i-1])
+                last_item_short = name.get_item_short_name(items[i - 1])
                 logging.debug(
                     "{}item_parent '{}' is declared.".format(
                         SPACE * 2, item_parent))
@@ -263,17 +263,15 @@ def rig_items(
                     '{}last_item_short: {}'.format(SPACE * 2, last_item_short))
                 if controllers and item_parent == last_item_short:
                     logging.debug(
-                        "{}parenting controller '{}' to last controller '{}'..."
-                        .format(
-                            SPACE * 3, controller, controllers[-1]))
+                        "{}parenting controller '{}' to last controller '{}'"
+                        "...".format(SPACE * 3, controller, controllers[-1]))
                     controller = mc.parent(
                         controller, controllers[-1])[0]
                 else:
                     if item_parent not in items:
                         logging.debug(
-                            "{}parenting controller '{}' to item_parent '{}'..."
-                            .format(
-                                SPACE * 3, controller, item_parent))
+                            "{}parenting controller '{}' to item_parent '{}'"
+                            "...".format(SPACE * 3, controller, item_parent))
                         controller = mc.parent(
                             controller, item_parent)[0]
             # -----------------------------------------------------------------
@@ -431,6 +429,7 @@ def clean_rig():
         except Exception as e:
             print e
 
+
 def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
     transforms = mc.ls(typ=types, sn=True, long=True)
     shapeless_transforms = []
@@ -446,6 +445,7 @@ def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
         "Found {} shapeless transforms".format(len(shapeless_transforms)))
     return shapeless_transforms
 
+
 def lock_rig(lock_by_suffix=True):
     """Lock Rig."""
     logging.info('Locking rig...')
@@ -457,14 +457,11 @@ def lock_rig(lock_by_suffix=True):
     #     if item not in exceptions:
     #         mc.setAttr('{}.v'.format(item), 0, keyable=False)
 
-
     # Lock items
     if lock_by_suffix:
         # Lock by suffixes
         items_to_lock = mc.ls(
-            [
-                '*_{}'.format(sx) for sx in ('skin', 'grp', 'null', 'ribbonJnt')
-            ],
+            ['*_{}'.format(sx) for sx in ('skin', 'grp', 'null', 'ribbonJnt')],
             sn=True, long=True)
     else:
         items_to_lock = get_shapeless_transforms()

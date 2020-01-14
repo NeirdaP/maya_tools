@@ -1,14 +1,25 @@
 import pprint
 import logging
-from . import limb, builder
+from . import limb
 
 
-_MEMBER_TYPES = {}
+_LIMB_TYPES = {}
 
 
-def register_limb_type(LimbType):
-    global _MEMBER_TYPES
-    _MEMBER_TYPES[LimbType.limb_type()] = LimbType
+def register_limb_type(limb_type):
+    """Register given limb_type into _LIMB_TYPES gobal variable."""
+    global _LIMB_TYPES
+    _LIMB_TYPES[limb_type.get_type()] = limb_type
+
+
+def is_valid_type(limb_type):
+    """Return True if provided limb_type is valid and False otherwise."""
+    global _LIMB_TYPES
+    return limb_type in _LIMB_TYPES
+
+
+def get_limb_types():
+    return _LIMB_TYPES.keys()
 
 
 # Abstract limbs
@@ -35,7 +46,7 @@ class Root(limb.Limb):
 
     def finalize(self, descendant):
         logger = self._init_logger('finalize')
-        logger.debug('finalize: {}'.format(descendant.limb_type()))
+        logger.debug('finalize: {}'.format(descendant.get_type()))
         descendant._global_index = self._limb_count
         self._limb_count += 1
 

@@ -101,9 +101,6 @@ class View(dockable_ui.DockableUi):
         view_menu_layout = QtWidgets.QHBoxLayout()
         view_menu_layout.setContentsMargins(0, 0, 0, 0)
 
-        buttons_menu_layout = QtWidgets.QHBoxLayout()
-        buttons_menu_layout.setContentsMargins(0, 0, 0, 0)
-
         # Graph Option CheckBoxes ---------------------------------------------
         checkboxes_layout = QtWidgets.QHBoxLayout()
         checkboxes = []
@@ -137,6 +134,8 @@ class View(dockable_ui.DockableUi):
         # ----------------------------------------------------------------------
 
         # Buttons from control_center callbacks
+        buttons_menu_layout = QtWidgets.QHBoxLayout()
+        buttons_menu_layout.setContentsMargins(0, 0, 0, 0)
         for callback in (
                 self.control_center.select_anim_curves_button_clicked,
                 self.control_center.reset_selected_button_clicked,

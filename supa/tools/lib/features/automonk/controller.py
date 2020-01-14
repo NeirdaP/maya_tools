@@ -23,7 +23,7 @@ class Controller(object):
         return self.model.chars
 
     def get_limb_types(self):
-        return limbs._MEMBER_TYPES.keys()
+        return limbs.get_limb_types()
 
     def check_limb_type(self, limb_instance):
         logging.debug("Checking limb_instance '{}' ...".format(limb_instance))
@@ -56,7 +56,7 @@ class Controller(object):
 
     def add_limb(self, new_limb_type):
         logging.debug('new_limb_type: {}'.format(new_limb_type))
-        if new_limb_type not in limbs._MEMBER_TYPES:
+        if not limbs.is_valid_type(new_limb_type):
             raise RuntimeError('Invalid Limb Type {}'.format(new_limb_type))
 
         new_limb_object = limbs._MEMBER_TYPES.get(new_limb_type)

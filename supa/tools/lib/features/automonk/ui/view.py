@@ -4,7 +4,7 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from . import edit_panel, graph as graph_module
+from . import edit_panel, graph as graph_module, limb_editor
 
 
 class AutomonkView(dockable_ui.DockableUi):
@@ -51,24 +51,8 @@ class AutomonkView(dockable_ui.DockableUi):
 
         self.graph = graph_module.GraphWidget(self.controller)
 
-        # Selected limbs layout
-        selected_limbs_layout = QtWidgets.QGridLayout()
-
-        self.selected_nodes_amount_label = QtWidgets.QLabel()
-        self.last_selected_node_btn = QtWidgets.QPushButton()
-        self.last_selected_node_btn.setDisabled(True)
-
-        settings = (
-            (self.selected_nodes_amount_label, 49),
-            (QtWidgets.QLabel('Last:'), 1),
-            (self.last_selected_node_btn, 50)
-        )
-        for column, (widget, stretch) in enumerate(settings):
-            selected_limbs_layout.setColumnStretch(column, stretch)
-            selected_limbs_layout.addWidget(widget, 0, column)
-
         graph_layout.addWidget(self.graph)
-        graph_layout.addLayout(selected_limbs_layout)
+        graph_layout.addWidget(limb_editor.LimbEditor(self.controller))
         # ----------------------------------------------------------------------
 
         edit_widget = edit_panel.EditWidget(self.controller)
@@ -97,7 +81,6 @@ class AutomonkView(dockable_ui.DockableUi):
 
     def _initialize(self):
         self._update_chars()
-        self.set_current_limb([], [])
 
     def _update_char_edit_widget_display(self):
         chars = self.controller.get_chars()
@@ -147,37 +130,3 @@ class AutomonkView(dockable_ui.DockableUi):
 
     def get_selected_limb_instances(self):
         return self.graph.get_selected_limb_instances()
-
-    def set_current_limb(self, selected_limbs_name, selected_limbs_color):
-        logging.debug('selected_limbs_name: {}'.format(selected_limbs_name))
-        amount = 0
-        style_sheet = ''
-        selection_text = ''
-        last_limb = ''
-        if selected_limbs_name:
-            amount = len(selected_limbs_name)
-            palette = QtGui.QPalette()
-
-            # q_color = QtGui.QColor(
-            #     self.graph.get_q_color(selected_limbs_color[-1]))
-            # palette.setColor(QtGui.QPalette.WindowText, QtCore.Qt.black)
-            # palette.setColor(QtGui.QPalette.Background, q_color.lighter(200))
-            logging.debug(
-                'Setting styleSheet color: {}'.format(
-                    selected_limbs_color[-1]))
-            style_sheet = 'background-color: {}; color: black'.format(
-                selected_limbs_color[-1])
-            selection_text = '{} limb{} selected'.format(
-                amount, 's' * (amount > 1))
-            last_limb = str(selected_limbs_name[-1])
-            self.last_selected_node_btn.setPalette(palette)
-
-        self.last_selected_node_btn.setStyleSheet(style_sheet)
-        self.last_selected_node_btn.setText(last_limb)
-
-        self.selected_nodes_amount_label.setText(selection_text)
-        self.selected_nodes_amount_label.setToolTip(
-            '\n'.join(selected_limbs_name))
-        palette = QtGui.QPalette()
-        palette.setColor(QtGui.QPalette.WindowText, QtGui.QColor(230, 100, 0))
-        self.selected_nodes_amount_label.setPalette(palette)

@@ -4,11 +4,10 @@ SPACE = ' ' * 4
 
 
 class ParentableObject(object):
-    def __init__(self, parent):
+    def __init__(self, parent=None):
         super(ParentableObject, self).__init__()
 
-        logger = logging.getLogger('__init__')
-        logger.debug("Initializing ParentableObject {}".format(self))
+        logging.debug("Initializing ParentableObject {}".format(self))
 
         self._parent = None
         self._children = []
@@ -18,11 +17,7 @@ class ParentableObject(object):
             self.set_parent(parent)
 
     def set_parent(self, parent):
-        '''
-        Method that handles parenting of this object to another similar object
-        '''
-        logger = logging.getLogger('set_parent')
-        logger.setLevel(logging.DEBUG)
+        """Set object's new parent."""
         if not parent:
             self._parent = parent
             return True
@@ -30,60 +25,59 @@ class ParentableObject(object):
         if self._parent:
             # If any parent was declared, start by removing self from the
             # previous parent's children list
-            logger.debug(
+            logging.info(
                 "Removing child '{}' from self._parent '{}'...".format(
                     self, self._parent))
             self._parent.remove_child(self)
-            logger.debug(
+            logging.info(
                 'self._parent._children: {}'.format(self._parent._children))
 
-            logger.debug("Setting self._parent to None")
+            logging.info("Setting self._parent to None")
             self._parent = None
-            logger.debug('self._parent: {}'.format(self._parent))
+            logging.info('self._parent: {}'.format(self._parent))
 
         # Make sure that self.parent is now empty
         if not self._parent:
             self._parent = parent
             self._parent.add_child(self)
         else:
-            logger.error(
+            logging.error(
                 "Object: '{}' already has a parent and cannot be illegally "
                 "reparented".format(self))
 
+    def get_parent(self):
+        return self._parent
+
     def add_child(self, child):
-        '''
-        Method that handles adding another child object to this object
-        '''
+        """Add a new child to the object."""
         self._children.append(child)
 
-        logger = logging.getLogger('add_child')
-        logger.debug("{} children are now:")
+        logging.debug("{} children are now:")
         for child in self._children:
-            logger.debug("{}- {}".format(SPACE, child))
+            logging.debug("{}- {}".format(SPACE, child))
 
     def remove_child(self, child):
-        '''
-        Method that removes a child object from this object's children list
-        '''
-        logger = logging.getLogger('remove_child')
-        logger.setLevel(logging.DEBUG)
+        """Remove a child from object's children list."""
+        logging.setLevel(logging.DEBUG)
 
         if child not in self._children:
-            logger.error(
+            logging.error(
                 "Specified child '{}' is not a declared child of '{}' and thus"
                 " cannot be removed from it's children list".format(child))
             return False
 
-        logger.debug(
+        logging.debug(
             "Removing child '{}' from self._children...".format(child))
         self._children.remove(child)
         # child.set_parent(None)
         return True
 
+    def get_children(self):
+        """Return object's direct children."""
+        return self._children
+
     def get_hierarchy_dict(self):
-        '''
-        Method that returns a hierarchy_dict including all the children
-        '''
+        """Return a hierarchy_dict containing all the object's children."""
         attributes_dict = {}
 
         # Children
