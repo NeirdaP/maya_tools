@@ -1,6 +1,5 @@
 import traceback
 import logging
-import maya.utils
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.maya import selection, shapes
 from supa.tools.lib.py_tools.rigging import lib, update_item_shape
@@ -8,7 +7,6 @@ from supa.tools.lib.py_tools.rigging import curve_tools, create
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
-from supa.tools.lib.py_tools.qt import utils
 
 
 class UpdateShapeUiModel(extendable_model.ExtendableModel):
@@ -147,7 +145,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             shape_preset=self.model.shape_preset,
             transform_type=self.model.transform_type,
             shape_direction=self.model.shape_direction,
-            scale=(1,)*3,
+            scale=(1,) * 3,
             name='new_preset_curve#')
         try:
             update_item_shape.add_shape_to_items(
@@ -158,11 +156,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             traceback.print_exc()
             logging.error(e)
 
-
     def _reverse_axis_combo_box_current_index_changed(self, axis):
-        logger = logging.getLogger(
-            '_reverse_axis_combo_box_current_index_changed')
-
         if axis == 'X':
             self.model.shape_scale = (-1, 1, 1)
         elif axis == 'Y':
@@ -192,17 +186,12 @@ class UpdateShapeUi(QtWidgets.QWidget):
             items, shape_ref_item, replace_shape=self.model.replace_shape,
             scale=self.model.shape_scale)
 
-    def _load_controller(self):
-        selected_items = selection.get_selected_transforms()
-        if selected_items:
-            self.controller = selected_items[0]
-            self.controller_line.setText(self.controller)
-            logging.debug('self.controller: {}'.format(self.controller))
-
     def _from_selected_vertices(self):
+        """Update shape from selected vertices (Selection Order Sensitive)."""
         vtx = selection.get_selected_items(os=True, fl=True)
-        curve_tools.curve_from_vertices(
-            transform_ref=self.controller, components_selection=vtx,
+        curve_tools.CurveTools.curve_from_vertices(
+            transform_ref=self.controller_holder.get(),
+            components_selection=vtx,
             delete_original_shapes=self.model.replace_shape)
 
     def _update_update_shape_from_lib_button_label(self, message=None):
@@ -251,7 +240,6 @@ class UpdateShapeUi(QtWidgets.QWidget):
         #     shape_direction=self.model.shape_direction,
         #     scale=(1,)*3,
         #     name='new_preset_curve#')
-
 
         try:
             update_item_shape.add_shape_to_items(

@@ -1,12 +1,32 @@
-from .model_bank iport limbs
+import logging
+from .model_bank import char, limb, limbs
 print 'automonk.model module.'
 
 
 class Model(object):
     def __init__(self):
         super(Model, self).__init__()
-        self.chars = []
-        self.chars_instances = {}
+        self._chars = []
+        self._chars_instances = {}
+
+    @property
+    def chars(self):
+        return self._chars
+
+    @property
+    def chars_instances(self):
+        return self._chars_instances
+
+    def create_char(self, char_name):
+        if char_name in self.chars:
+            logging.error(
+                "A char named '{}' already exists".format(char_name))
+            return False
+        char_instance = char.Char(char_name)
+        char_instance.create_root()
+        self.selected_limb_instance_index = 0
+        self.chars.append(char_name)
+        self.chars_instances[char_name] = char_instance
 
     def get_limb_types(self):
         return limbs.get_limb_types()
@@ -27,22 +47,32 @@ class Model(object):
         """
         pass
 
-    def add_limb(self):
+    def add_limb(self, selected_limb_instance, new_limb_type):
         """
         Add a new limb child, of selected type, to the last selected limb
         in the graph view
         """
-        self.controller.add_limb(self.get_new_limb_type())
+        logging.debug('selected_limb_instance: {}'.format(
+            selected_limb_instance))
+        logging.debug('new_limb_type: {}'.format(new_limb_type))
 
-    def parent_limbs(self):
-        """Parent every selected limb as children of the last selected limb."""
-        selected_limbs = self.controller.get_selected_limb_instances()
-        if len(selected_limbs) < 2:
-            raise exceptions.LimbSelectionError(
-                'Please Select at least two limbs to reparent.')
-        self.controller.parent_limb(
-            child_limbs=selected_limbs[:-1], parent_limb=selected_limbs[-1])
+        if not limbs.is_valid_type(new_limb_type):
+            raise RuntimeError('Invalid Limb Type {}'.format(new_limb_type))
 
-    def print_char_dict(self):
+        new_limb_class = limbs._MEMBER_TYPES.get(new_limb_type)
+        logging.debug('new_limb_class: {}'.format(new_limb_class))
+
+        new_limb_instance = new_limb_class(selected_limb_instance)
+        logging.debug('new_limb_instance: {}'.format(new_limb_instance))
+
+    def parent_limbs(self, child_limbs, parent_limb):
+        """Parent children_limbs to parent_limb."""
+        for child_limb in child_limbs:
+            logging.debug(
+                "Reparenting child_limb '{}' to parent_limb '{}'...".format(
+                    child_limb, parent_limb))
+            child_limb.set_parent(parent_limb)
+
+    def print_char_dict(self, char_name):
         """Print Character's config Dict"""
-        self.draw_char()
+        logging.info('selected_char_name: {}'.format(char_name))

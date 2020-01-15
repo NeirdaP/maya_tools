@@ -74,9 +74,6 @@ class Dialog(QtWidgets.QDialog):
         self.close()
 
 
-print ('before', Dialog)
-
-
 class ConfirmDialog(Dialog):
     """Confirm Dialog."""
 

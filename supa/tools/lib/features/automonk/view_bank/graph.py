@@ -6,6 +6,9 @@ from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from . import graph_node, graph_edge
 
 
+SPACE = ' ' * 4
+
+
 class GraphWidget(sw.GridGraphicsView):
     @staticmethod
     def get_q_color(color):
@@ -18,7 +21,7 @@ class GraphWidget(sw.GridGraphicsView):
 
     def __init__(self, controller, *args, **kwargs):
         super(GraphWidget, self).__init__(*args, **kwargs)
-        self._controller = None
+        self.controller = controller
 
         self.grid_size = 10
         self.grid_step = 10
@@ -61,52 +64,42 @@ class GraphWidget(sw.GridGraphicsView):
         self.controller.set_current_limbs(self.get_selected_limb_instances())
 
     def _draw_limbs(self, input_dict, parent_node=None):
+        logging.info('drawing limbs...')
         logging.info("input_dict: '{}'".format(input_dict))
-        SPACE = ' ' * 4
-        for key, value in input_dict.iteritems():
-            logging.info("{}key: '{}'".format(SPACE, key))
-            logging.info("{}value: '{}'".format(SPACE, value))
-            if self.controller.check_limb_type(key):
-                logging.info(
-                    "{}key '{}' is a valid limb_type!".format(
-                        SPACE * 2, key))
-                limb_instance = key
-                logging.debug(
-                    "{}limb_instance: '{}'".format(SPACE * 3, limb_instance))
+        logging.info("parent_node: '{}'".format(parent_node))
+        for limb_instance, limb_dict in input_dict.iteritems():
+            logging.info("{}limb_instance: '{}'".format(SPACE, limb_instance))
+            logging.info("{}limb_dict: '{}'".format(SPACE, limb_dict))
+            logging.info("{}parent_node: '{}'".format(SPACE, parent_node))
 
-                limb_dict = value
-                logging.debug("{}limb_dict: '{}'".format(SPACE * 3, limb_dict))
+            # limb_instance = limb_dict.get('instance')
+            limb_name = limb_instance.get_limb_name()
+            logging.info("{}limb_name: '{}'".format(SPACE * 2, limb_name))
 
-                # logging.debug(
-                #     "{}parent_limb: '{}'".format(SPACE * 3, parent_limb))
-                if parent_node:
-                    logging.debug(
-                        "{}Creating node with parent_node '{}'".format(
-                            SPACE * 3, parent_node))
+            logging.info("{}Creating node...".format(SPACE * 2))
+            node = self.create_node(
+                limb_instance=limb_instance, label=limb_name,
+                parent_node=parent_node)
+            logging.info("{}node: '{}'".format(SPACE * 3, node))
 
-                # limb_instance = limb_dict.get('instance')
-                limb_name = limb_instance.get_limb_name()
-                node = self.create_node(
-                    limb_instance=limb_instance, label=limb_name,
-                    parent_node=parent_node)
+            position = QtCore.QPointF(
+                self.nodes_position.get(limb_instance, QtCore.QPointF(0, 0)))
+            logging.info("{}position: '{}'".format(SPACE * 3, position))
 
-                position = QtCore.QPointF(
-                    self.nodes_position.get(
-                        limb_instance, QtCore.QPointF(0, 0)))
-                logging.info("{}position: '{}'".format(SPACE * 3, position))
-                node.setPos(position)
-                node.update_edges()
+            logging.info("{}Applying node position...".format(SPACE * 2))
+            node.setPos(position)
+            node.update_edges()
 
-                if 'segments' in limb_dict:
-                    segments = limb_dict.get('segments')
-                    node.set_segments(segments)
+            if 'segments' in limb_dict:
+                segments = limb_dict.get('segments')
+                node.set_segments(segments)
 
-                if 'children' in limb_dict:
-                    children_list = limb_dict.get('children')
-                    for child in children_list:
-                        logging.info(
-                            "{}child: '{}'".format(SPACE * 4, child))
-                        self._draw_limbs(child, parent_node=node)
+            if 'children' in limb_dict:
+                children_list = limb_dict.get('children')
+                for child in children_list:
+                    logging.info(
+                        "{}child: '{}'".format(SPACE * 4, child))
+                    self._draw_limbs(child, parent_node=node)
 
     # Sublcassed methods ######################################################
     def keyPressEvent(self, event):
@@ -184,18 +177,20 @@ class GraphWidget(sw.GridGraphicsView):
         self.nodes[node] = limb_instance
         return node
 
-    def draw_char(self, char_name):
-        logging.info("'{}'".format(char_name))
-        char_instance = self.controller.get_char_instance(
-            char_name)
+    def draw_char(self, char_instance):
+        logging.info("char_instance: '{}'".format(char_instance))
+
+        separator = '-' * 80
         self.scene().clear()
         self.parent_node = None
 
         self.draw_landmarks()
         if char_instance:
             char_config = char_instance.get_hierarchy_dict()
-            logging.debug('')
-            logging.debug('char_config:')
+
+            logging.info('\n{}\nchar_config:'.format(separator))
             pprint.pprint(char_config)
+            logging.info('{}'.format(separator))
+
             for char, hierarchy_dict in char_config.iteritems():
                 self._draw_limbs(hierarchy_dict)

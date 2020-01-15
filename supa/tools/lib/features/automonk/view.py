@@ -4,7 +4,7 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from .view_bank import char_editor, graph as graph_module, limb_editor
+from .view_bank import char_editor, graph as graph_module, limb_editor as lb_ed
 
 
 class View(dockable_ui.DockableUi):
@@ -28,7 +28,7 @@ class View(dockable_ui.DockableUi):
 
         selected_char_label = QtWidgets.QLabel('Character')
         self.chars_combo_box = QtWidgets.QComboBox()
-        self.chars_combo_box.currentIndexChanged[unicode].connect(
+        self.chars_combo_box.activated[unicode].connect(
             self._set_selected_char)
 
         create_char_btn = sw.SmartButton(
@@ -51,17 +51,16 @@ class View(dockable_ui.DockableUi):
         for widget in (
                 char_editor.CharEditor,
                 graph_module.GraphWidget,
-                limb_editor.LimbEditor,
-                ):
+                lb_ed.LimbEditor):
             new_widget = widget(self.controller)
             widgets.append(new_widget)
-        self.graph, limb_editor_widget, edit_widget = widgets
+        self.char_editor, self.graph, self.limb_editor = widgets
 
         graph_layout.addWidget(self.graph)
-        graph_layout.addWidget(limb_editor_widget)
+        graph_layout.addWidget(self.limb_editor)
         # ----------------------------------------------------------------------
 
-        edit_layout.addWidget(edit_widget)
+        edit_layout.addWidget(self.char_editor)
         edit_layout.addLayout(graph_layout)
 
         self.char_edit_widget.setLayout(edit_layout)
@@ -72,23 +71,14 @@ class View(dockable_ui.DockableUi):
 
         self.setLayout(layout)
 
-        self._initialize()
-
     # Private Methods #########################################################
-    def _update_chars(self):
+    def update_chars_combo_box(self, chars):
         """Update character instances combo box."""
-        chars = self.controller.get_chars()
         self.chars_combo_box.clear()
-        if chars:
-            for char in chars:
-                self.chars_combo_box.addItem(char)
-        self._update_char_edit_widget_display()
+        self.chars_combo_box.addItems(chars)
+        self.controller.update_char_edit_widget_display()
 
-    def _initialize(self):
-        self._update_chars()
-
-    def _update_char_edit_widget_display(self):
-        chars = self.controller.get_chars()
+    def update_char_edit_widget_display(self, chars):
         if chars:
             self.char_edit_widget.setEnabled(True)
         else:
@@ -116,22 +106,27 @@ class View(dockable_ui.DockableUi):
     @notify_user
     def _create_new_char(self):
         """Create a new char instance."""
-        asset = self.controller.get_asset()
-        name_dialog = dialogs.NameInputDialog(name=asset, parent=self)
-        if name_dialog.exec_():
-            self.controller.create_char(name_dialog.textValue())
+        self.controller.create_char()
 
     def _set_selected_char(self):
         """Update current character from selected character in combo box."""
-        self.draw_char()
+        self.controller.draw_char()
 
     # Public Methods ##########################################################
     def get_selected_char_name(self):
         return self.chars_combo_box.currentText()
 
-    def draw_char(self):
+    # Graph methods ----------------------------------------------------------
+    def draw_char(self, selected_char_instance):
         """Draw selected Character."""
-        self.graph.draw_char(self.get_selected_char_name())
+        self.graph.draw_char(selected_char_instance)
 
     def get_selected_limb_instances(self):
         return self.graph.get_selected_limb_instances()
+
+    def get_new_limb_type(self):
+        return self.char_editor.get_new_limb_type()
+
+    def set_current_limb(self, selected_limbs_name, selected_limbs_color):
+        self.limb_editor.set_current_limb(
+            selected_limbs_name, selected_limbs_color)
