@@ -32,7 +32,7 @@ class View(dockable_ui.DockableUi):
             self._set_selected_char)
 
         create_char_btn = sw.SmartButton(
-            self._create_new_char, icon=sw.SmartIcon('new'))
+            self._create_char, icon=sw.SmartIcon('new'))
 
         select_layout.addWidget(selected_char_label, 0, 0)
         select_layout.addWidget(self.chars_combo_box, 0, 1)
@@ -41,6 +41,7 @@ class View(dockable_ui.DockableUi):
 
         # Character Edit ######################################################
         self.char_edit_widget = QtWidgets.QWidget()
+        self.char_edit_widget.setEnabled(False)
         edit_layout = QtWidgets.QHBoxLayout()
         edit_layout.setContentsMargins(0, 0, 0, 0)
 
@@ -88,11 +89,12 @@ class View(dockable_ui.DockableUi):
     def notify_user(func):
         """Decorator that allows user notification for any raise exception."""
         def inner(*args, **kwargs):
-            logging.info('Applying safe decorator to func: {}...'.format(func))
+            logging.debug('Applying safe decorator to func: {}...'.format(
+                func))
             try:
                 func(*args, **kwargs)
             except Exception as e:
-                logging.info('An Exception occured!')
+                logging.debug('An Exception occured!')
                 print '-' * 80
                 traceback.print_exc()
                 print '-' * 80
@@ -104,8 +106,10 @@ class View(dockable_ui.DockableUi):
 
     # QPushButton clicked callbacks -------------------------------------------
     @notify_user
-    def _create_new_char(self):
-        """Create a new char instance."""
+    def _create_char(self):
+        """
+        Create a new character.
+        (Asset name from scene path will be used by default)"""
         self.controller.create_char()
 
     def _set_selected_char(self):
@@ -117,16 +121,23 @@ class View(dockable_ui.DockableUi):
         return self.chars_combo_box.currentText()
 
     # Graph methods ----------------------------------------------------------
-    def draw_char(self, selected_char_instance):
+    def draw_char(self, *args, **kwargs):
         """Draw selected Character."""
-        self.graph.draw_char(selected_char_instance)
+        self.graph.draw_char(*args, **kwargs)
 
     def get_selected_limb_instances(self):
         return self.graph.get_selected_limb_instances()
 
+    # Char Editor methods -----------------------------------------------------
+    def init_presets(self, *args, **kwargs):
+        self.char_editor.init_presets(*args, **kwargs)
+
+    def init_limb_types(self, *args, **kwargs):
+        self.char_editor.init_limb_types(*args, **kwargs)
+
     def get_new_limb_type(self):
         return self.char_editor.get_new_limb_type()
 
-    def set_current_limb(self, selected_limbs_name, selected_limbs_color):
-        self.limb_editor.set_current_limb(
-            selected_limbs_name, selected_limbs_color)
+    # Limb Editor methods -----------------------------------------------------
+    def set_current_limb(self, *args, **kwargs):
+        self.limb_editor.set_current_limb(*args, **kwargs)

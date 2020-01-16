@@ -62,23 +62,16 @@ class Node(QtWidgets.QGraphicsItem):
     #     return path
 
     def set_node_color(self, color):
-        logger = logging.getLogger('set_node_color')
-        logger.setLevel(logging.DEBUG)
-
         self.color = self.graph.get_q_color(color)
-        logger.debug('self.color: {}'.format(self.color))
+        logging.debug('self.color: {}'.format(self.color))
 
     def set_segments(self, segments):
         self.segments = segments
-        logger = logging.getLogger('set_segments')
-        logger.setLevel(logging.INFO)
-        logger.debug('segments are now: {}'.format(self.segments))
+        logging.debug('segments are now: {}'.format(self.segments))
         self.update_center()
 
     def paint(self, painter, option, widget):
-        logger = logging.getLogger('paint')
-        logger.setLevel(logging.INFO)
-        logger.debug('painting...')
+        logging.debug('painting...')
 
         corner_radius_x = 10
         corner_radius_y = 10
@@ -92,7 +85,7 @@ class Node(QtWidgets.QGraphicsItem):
 
         # Alternative Color when selected -------------------------------------
         color = QtGui.QColor(self.color)
-        logger.debug('using color: {}'.format(self.color))
+        logging.debug('using color: {}'.format(self.color))
         if option.state & QtWidgets.QStyle.State_Selected:
             color = QtGui.QColor(self.color).lighter(200)
         else:
@@ -121,7 +114,7 @@ class Node(QtWidgets.QGraphicsItem):
                 self.node_width * -.5, self.node_height * 3)
             point2 = QtCore.QPointF(self.node_width * .5, self.node_height * 3)
             painter.setPen(QtGui.QPen(QtCore.Qt.black, 0))
-            logger.debug('Drawing line at {}, {}'.format(point1, point2))
+            logging.debug('Drawing line at {}, {}'.format(point1, point2))
             painter.drawLine(point1, point2)
 
     def update_edges(self):
@@ -129,15 +122,13 @@ class Node(QtWidgets.QGraphicsItem):
             edge().adjust()
 
     def itemChange(self, change, value):
-        logger = logging.getLogger('itemChange')
-        logger.setLevel(logging.INFO)
         if change == QtWidgets.QGraphicsItem.ItemPositionChange:
             self.update_edges()
 
             # store position change
             limb_instance = self.graph.nodes.get(self)
             self.graph.nodes_position[limb_instance] = value
-            logger.debug(
+            logging.debug(
                 'Position value for instance {} is now {}'.format(
                     limb_instance, value))
 

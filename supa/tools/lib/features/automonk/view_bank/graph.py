@@ -53,40 +53,40 @@ class GraphWidget(sw.GridGraphicsView):
     # Private methods #########################################################
     def _scene_selection_changed(self):
         selected_items = self.scene().selectedItems()
-        logging.info('selected_items: {}'.format(selected_items))
+        logging.debug('selected_items: {}'.format(selected_items))
         if selected_items:
             self.selected_node = selected_items[-1]
-            logging.info('self.selected_node: {}'.format(self.selected_node))
+            logging.debug('self.selected_node: {}'.format(self.selected_node))
             associated_limb_instance = self.nodes.get(self.selected_node)
-            logging.info(
+            logging.debug(
                 'associated_limb_instance: {}'.format(
                     associated_limb_instance))
         self.controller.set_current_limbs(self.get_selected_limb_instances())
 
     def _draw_limbs(self, input_dict, parent_node=None):
-        logging.info('drawing limbs...')
-        logging.info("input_dict: '{}'".format(input_dict))
-        logging.info("parent_node: '{}'".format(parent_node))
+        logging.debug('drawing limbs...')
+        logging.debug("input_dict: '{}'".format(input_dict))
+        logging.debug("parent_node: '{}'".format(parent_node))
         for limb_instance, limb_dict in input_dict.iteritems():
-            logging.info("{}limb_instance: '{}'".format(SPACE, limb_instance))
-            logging.info("{}limb_dict: '{}'".format(SPACE, limb_dict))
-            logging.info("{}parent_node: '{}'".format(SPACE, parent_node))
+            logging.debug("{}limb_instance: '{}'".format(SPACE, limb_instance))
+            logging.debug("{}limb_dict: '{}'".format(SPACE, limb_dict))
+            logging.debug("{}parent_node: '{}'".format(SPACE, parent_node))
 
             # limb_instance = limb_dict.get('instance')
             limb_name = limb_instance.get_limb_name()
-            logging.info("{}limb_name: '{}'".format(SPACE * 2, limb_name))
+            logging.debug("{}limb_name: '{}'".format(SPACE * 2, limb_name))
 
-            logging.info("{}Creating node...".format(SPACE * 2))
+            logging.debug("{}Creating node...".format(SPACE * 2))
             node = self.create_node(
                 limb_instance=limb_instance, label=limb_name,
                 parent_node=parent_node)
-            logging.info("{}node: '{}'".format(SPACE * 3, node))
+            logging.debug("{}node: '{}'".format(SPACE * 3, node))
 
             position = QtCore.QPointF(
                 self.nodes_position.get(limb_instance, QtCore.QPointF(0, 0)))
-            logging.info("{}position: '{}'".format(SPACE * 3, position))
+            logging.debug("{}position: '{}'".format(SPACE * 3, position))
 
-            logging.info("{}Applying node position...".format(SPACE * 2))
+            logging.debug("{}Applying node position...".format(SPACE * 2))
             node.setPos(position)
             node.update_edges()
 
@@ -97,7 +97,7 @@ class GraphWidget(sw.GridGraphicsView):
             if 'children' in limb_dict:
                 children_list = limb_dict.get('children')
                 for child in children_list:
-                    logging.info(
+                    logging.debug(
                         "{}child: '{}'".format(SPACE * 4, child))
                     self._draw_limbs(child, parent_node=node)
 
@@ -160,8 +160,11 @@ class GraphWidget(sw.GridGraphicsView):
     # Public methods ##########################################################
     def get_selected_limb_instances(self):
         selected_limbs = []
+        logging.info('selected_limb_instances:')
         for item in self.scene().selectedItems():
-            selected_limbs.append(self.nodes.get(item))
+            limb_instance = self.nodes.get(item)
+            logging.info('{}- {}'.format(SPACE, limb_instance))
+            selected_limbs.append(limb_instance)
         return selected_limbs
 
     def create_node(self, limb_instance, label='New_node#', parent_node=None):
@@ -178,7 +181,7 @@ class GraphWidget(sw.GridGraphicsView):
         return node
 
     def draw_char(self, char_instance):
-        logging.info("char_instance: '{}'".format(char_instance))
+        logging.debug("char_instance: '{}'".format(char_instance))
 
         separator = '-' * 80
         self.scene().clear()
@@ -188,9 +191,9 @@ class GraphWidget(sw.GridGraphicsView):
         if char_instance:
             char_config = char_instance.get_hierarchy_dict()
 
-            logging.info('\n{}\nchar_config:'.format(separator))
-            pprint.pprint(char_config)
-            logging.info('{}'.format(separator))
+            logging.debug('\n{}\nchar_config:'.format(separator))
+            # pprint.pprint(char_config)
+            logging.debug('{}'.format(separator))
 
             for char, hierarchy_dict in char_config.iteritems():
                 self._draw_limbs(hierarchy_dict)

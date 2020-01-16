@@ -8,6 +8,7 @@ class Model(object):
         super(Model, self).__init__()
         self._chars = []
         self._chars_instances = {}
+        self._limb_types = limbs.get_limb_types()
 
     @property
     def chars(self):
@@ -17,52 +18,48 @@ class Model(object):
     def chars_instances(self):
         return self._chars_instances
 
+    @property
+    def limb_types(self):
+        return self._limb_types
+
     def create_char(self, char_name):
+        """Create a new char instance and add it to self.char_instances."""
         if char_name in self.chars:
-            logging.error(
-                "A char named '{}' already exists".format(char_name))
-            return False
+            raise NameError("Name '{}' is already used!".format(char_name))
         char_instance = char.Char(char_name)
         char_instance.create_root()
         self.selected_limb_instance_index = 0
         self.chars.append(char_name)
         self.chars_instances[char_name] = char_instance
 
-    def get_limb_types(self):
-        return limbs.get_limb_types()
-
     def check_limb_type(self, limb_instance):
+        """
+        Return True is the provided limb_instance is a descendant of class Limb
+        and False otherwise.
+        """
         logging.debug("Checking limb_instance '{}' ...".format(limb_instance))
-        # logging.debug(
-        #     "self.get_limb_types(): '{}' ...".format(self.get_limb_types()))
-        # if limb_type in self.get_limb_types():
-        #     logging.debug("limb_type '{}' is valid.".format(limb_type))
-        #     return True
-        # return False
         return issubclass(type(limb_instance), limb.Limb)
 
     def set_limb_type(self, _type):
-        """
-        Set Limb segments Value
-        """
-        pass
+        """Set Limb segments Value"""
+        logging.debug("Setting new limb type '{}'...".format(_type))
+        raise RuntimeError('not implemented yet.')
 
-    def add_limb(self, selected_limb_instance, new_limb_type):
+    def add_limb(self, parent_limb_instance, new_limb_type):
         """
-        Add a new limb child, of selected type, to the last selected limb
-        in the graph view
+        Add a new limb of provided 'new_limb_type', to the provided
+        'parent_limb_instance'.
         """
-        logging.debug('selected_limb_instance: {}'.format(
-            selected_limb_instance))
+        logging.debug('parent_limb_instance: {}'.format(parent_limb_instance))
         logging.debug('new_limb_type: {}'.format(new_limb_type))
 
         if not limbs.is_valid_type(new_limb_type):
             raise RuntimeError('Invalid Limb Type {}'.format(new_limb_type))
 
-        new_limb_class = limbs._MEMBER_TYPES.get(new_limb_type)
+        new_limb_class = limbs._LIMB_TYPES.get(new_limb_type)
         logging.debug('new_limb_class: {}'.format(new_limb_class))
 
-        new_limb_instance = new_limb_class(selected_limb_instance)
+        new_limb_instance = new_limb_class(parent_limb_instance)
         logging.debug('new_limb_instance: {}'.format(new_limb_instance))
 
     def parent_limbs(self, child_limbs, parent_limb):
@@ -73,6 +70,7 @@ class Model(object):
                     child_limb, parent_limb))
             child_limb.set_parent(parent_limb)
 
-    def print_char_dict(self, char_name):
-        """Print Character's config Dict"""
-        logging.info('selected_char_name: {}'.format(char_name))
+    def print_char_dict(self, char_instance):
+        """Print Character's config dict"""
+        logging.debug('char_instance: {}'.format(char_instance))
+        char_instance._get_config()

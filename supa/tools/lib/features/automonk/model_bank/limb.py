@@ -17,6 +17,9 @@ class Limb(parentable_object.ParentableObject):
     def get_type(cls):
         return cls.__name__
 
+    def __str__(self):
+        return str('<{}>'.format(self.__class__.__name__))
+
     def __init__(self, parent):
         super(Limb, self).__init__(parent=parent)
         self._global_index = 0
@@ -328,8 +331,8 @@ class Limb(parentable_object.ParentableObject):
         """Create a guides chain for the limb."""
         self._create_items('guides')
 
-    def create_graph(self):
-        self._create_items('graph')
+    # def create_graph(self):
+    #     self._create_items('graph')
 
     def create_joints(self):
         """Create a joints chain for the limb."""

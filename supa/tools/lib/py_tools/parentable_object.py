@@ -58,8 +58,6 @@ class ParentableObject(object):
 
     def remove_child(self, child):
         """Remove a child from object's children list."""
-        logging.setLevel(logging.DEBUG)
-
         if child not in self._children:
             logging.error(
                 "Specified child '{}' is not a declared child of '{}' and thus"

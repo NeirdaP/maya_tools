@@ -1,4 +1,5 @@
 import logging
+import pprint
 import traceback
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.qt import dialogs
@@ -11,7 +12,7 @@ class Controller(object):
 
     def __init__(self, model):
         """Create a new Automonk Controller instance."""
-        logging.info(model)
+        logging.debug(model)
         super(Controller, self).__init__()
         self.model = model
         self.view = view.View(self)
@@ -22,21 +23,22 @@ class Controller(object):
 
     @property
     def selected_char_name(self):
-        self._selected_char_name = self.get_selected_char_name()
+        self._selected_char_name = self.view.get_selected_char_name()
+        logging.debug('self._selected_char_name: {}'.format(
+            self._selected_char_name))
         return self._selected_char_name
 
     @property
     def selected_char_instance(self):
-        logging.info('self._selected_char_name: {}'.format(
-            self._selected_char_name))
         self._selected_char_instance = self.model.chars_instances.get(
             self.selected_char_name)
-        logging.info('self._selected_char_instance: {}'.format(
+        logging.debug('self._selected_char_instance: {}'.format(
             self._selected_char_instance))
         return self._selected_char_instance
 
     @property
     def selected_limb_instances(self):
+        self._selected_limb_instances = self.view.get_selected_limb_instances()
         return self._selected_limb_instances
 
     # Decorator ###############################################################
@@ -49,7 +51,7 @@ class Controller(object):
             try:
                 func(*args, **kwargs)
             except Exception as e:
-                logging.info('An Exception occured!')
+                logging.debug('An Exception occured!')
                 print '-' * 80
                 traceback.print_exc()
                 print '-' * 80
@@ -62,11 +64,27 @@ class Controller(object):
     # View methods ############################################################
     def fire_view(self):
         self.view.show()
+        self.init_presets()
+        self.init_limb_types()
 
     def init_presets(self):
+        logging.debug('initializing presets...')
         presets = list(lib.HIERARCHY_PRESETS)
         presets.insert(0, 'none')
         self.view.init_presets(presets)
+
+    def init_limb_types(self):
+        logging.debug('initializing presets...')
+        self.view.init_limb_types(self.model.limb_types)
+
+    @notify_user
+    def apply_preset(self, preset):
+        warning_dialog = dialogs.ConfirmDialog(
+            "You are about to apply the '{}' preset.\nEvery modification you "
+            "made on the limbs will be lost.\n\nDo you still want to continue?"
+            .format(preset))
+        if warning_dialog.exec_():
+            logging.debug("Applying preset '{}'...".format(preset))
     ###########################################################################
 
     # Model methods ###########################################################
@@ -87,32 +105,31 @@ class Controller(object):
             selected_limbs_color.append(selected_limb.get_color())
         self.view.set_current_limb(selected_limbs_name, selected_limbs_color)
 
-    def get_selected_char_name(self):
-        return self.view.get_selected_char_name()
-
-    def get_selected_limb_instances(self):
-        return self.view.get_selected_limb_instances()
-
     def update_chars_combo_box(self):
-        logging.info('self.model.chars: {}'.format(self.model.chars))
+        logging.debug('self.model.chars: {}'.format(self.model.chars))
         self.view.update_chars_combo_box(self.model.chars)
 
     # View callbacks ----------------------------------------------------------
     @notify_user
     def create_char(self):
-        """Create a new char instance."""
+        """
+        Ask user to input a new original character name and order model to
+        create a new character instance named accordingly.
+        Triggers character representation in the graph view as well.
+        """
         asset = self.get_asset()
         name_dialog = dialogs.NameInputDialog(name=asset, parent=self.view)
         if name_dialog.exec_():
             char_name = name_dialog.textValue()
-            logging.info('Creating new char nammed: {}...'.format(char_name))
+            logging.debug('Creating new char nammed: {}...'.format(char_name))
             self.model.create_char(char_name)
             self.update_chars_combo_box()
             self.draw_char()
 
     @notify_user
     def draw_char(self):
-        logging.info('self.selected_char_instance: {}'.format(
+        """Order the view to draw the current character limb structure."""
+        logging.debug('self.selected_char_instance: {}'.format(
             self.selected_char_instance))
         self.view.draw_char(self.selected_char_instance)
 
@@ -123,7 +140,7 @@ class Controller(object):
 
     @notify_user
     def check_limb_type(self, limb_type):
-        """."""
+        """Ask model is provided limb_type is valid."""
         self.model.check_limb_type(limb_type)
 
     @notify_user
@@ -132,13 +149,12 @@ class Controller(object):
         Add a new limb child, of selected type, to the last selected limb
         in the graph view
         """
-        selected_limb_instances = self.get_selected_limb_instances()
-        if not selected_limb_instances:
+        if not self.selected_limb_instances:
             # logging.error("Please select a limb to add the new limb to.")
             raise exceptions.LimbSelectionError('No Limb selected.')
 
         if self.selected_limb_instances:
-            selected_limb_instance = selected_limb_instances[-1]
+            selected_limb_instance = self.selected_limb_instances[-1]
             logging.debug(
                 'selected_limb_instance: {}'.format(selected_limb_instance))
 
@@ -151,24 +167,28 @@ class Controller(object):
     @notify_user
     def parent_limbs(self):
         """Parent every selected limb as children of the last selected limb."""
-        selected_limbs = self.controller.get_selected_limb_instances()
-        if len(selected_limbs) < 2:
+        if len(self.selected_limb_instances) < 2:
             raise exceptions.LimbSelectionError(
                 'Please Select at least two limbs to reparent.')
-        self.model.parent_limb(
-            child_limbs=selected_limbs[:-1], parent_limb=selected_limbs[-1])
+        self.model.parent_limbs(
+            child_limbs=self.selected_limb_instances[:-1],
+            parent_limb=self.selected_limb_instances[-1])
         self.draw_char()
 
     @notify_user
     def print_char_dict(self):
         """Print Character's config Dict"""
-        logging.info('self.selected_char_instance: {}'.format(
+        logging.debug('self.selected_char_instance: {}'.format(
             self.selected_char_instance))
-        self.model.print_char_dict(self.selected_char_instance)
+        hierarchy_dict = self.selected_char_instance.get_hierarchy_dict()
+        print('{}\n'.format('-' * 80))
+        pprint.pprint(hierarchy_dict)
+        print('\n'.format('-' * 80))
 
     @notify_user
-    def get_limb_types(self):
-        self.model.get_limb_types()
+    def print_selected_limbs(self):
+        """Print selected limb instances."""
+        print self.selected_limb_instances
 
     def update_char_edit_widget_display(self):
         self.view.update_char_edit_widget_display(self.model.chars)
