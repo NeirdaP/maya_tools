@@ -1,8 +1,11 @@
 """Smart Widgets."""
 import logging
+from datetime import datetime
 from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
 from supa.tools.lib.ressources import ressources_manager
+
+SPACE = ' ' * 4
 
 
 class SmartIcon(QtGui.QIcon):
@@ -103,6 +106,38 @@ class ExpandingButton(SmartButton):
         painter.end()
 
 
+class SortableGraphicsItem(QtWidgets.QGraphicsItem):
+    Type = QtWidgets.QGraphicsItem.UserType + 1
+
+    def __init__(self, *args, **kwargs):
+        super(SortableGraphicsItem, self).__init__(*args, **kwargs)
+        self._timestamp = 0
+
+    @property
+    def timestamp(self):
+        return self._timestamp
+
+    def itemChange(self, change, value):
+        """
+        Update the timestamp property every time this item gets selected with
+        a timestamp integer composed by current:
+        year-month-day-hour-minute-second-millisecond
+        """
+        if change == QtWidgets.QGraphicsItem.ItemSelectedHasChanged:
+            logging.info("self '{}' has been selected {}".format(self, value))
+            if value:
+                now = datetime.now()
+                current_time = int(now.strftime("%Y%m%H%M%S%f"))
+                logging.info(current_time)
+                if current_time > self._timestamp:
+                    self._timestamp = current_time
+                    logging.info('self.timestamp is now: {}'.format(
+                        self._timestamp))
+            else:
+                self._timestamp = 0
+        return QtWidgets.QGraphicsItem.itemChange(change, value)
+
+
 class GridGraphicsView(QtWidgets.QGraphicsView):
     """Custom graphics View with draw_landmarks method included."""
 
@@ -158,3 +193,43 @@ class GridGraphicsView(QtWidgets.QGraphicsView):
         landmark_items.append(line_y)
 
         return landmark_items
+
+
+class SortedGraphicsView(QtWidgets.QGraphicsView):
+    """Custom graphics View with draw_landmarks method included."""
+
+    def __init__(self, *args, **kwargs):
+        super(GridGraphicsView, self).__init__(*args, **kwargs)
+        self._sorted_limbs_instances = []
+
+    @property
+    def sorted_limb_instances(self):
+        logging.info('Returning sorted selected limb instances...')
+        selected_items = self.scene().selectedItems()
+        sorted_items_dict = {}
+        logging.debug('sorted_items_dict:')
+        for item in selected_items:
+            item_type = item.type()
+            if issubclass(item_type, SortableGraphicsItem):
+                logging.debug(
+                    '- {}\n{}{}'.format(item, SPACE, item.last_selection))
+                sorted_items_dict[item.last_selection] = item
+            else:
+                raise TypeError(
+                    'item.type() {} is not a sub type of SortableGraphicsItem '
+                    'and cannot be ordered.'.format(item_type))
+
+        self._sorted_limbs_instances = []
+        last_instance = None
+        logging.info('sorted_limb_instances:')
+        for time in sorted(sorted_items_dict.keys()):
+            item = sorted_items_dict.get(time)
+            limb_instance = self.nodes.get(item)
+            logging.info('- {}\n{}{}'.format(limb_instance, SPACE, time))
+            if time:
+                self._sorted_limbs_instances.append(limb_instance)
+            else:
+                last_instance = limb_instance
+        if last_instance:
+            self._sorted_limbs_instances.append(last_instance)
+        return self._sorted_limbs_instances

@@ -1,10 +1,10 @@
 import weakref
 import logging
-from datetime import datetime
 from qtpy import QtCore, QtGui, QtWidgets
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 
-class Node(QtWidgets.QGraphicsItem):
+class Node(sw.SortableGraphicsItem):
     Type = QtWidgets.QGraphicsItem.UserType + 1
 
     def __init__(self, graphWidget, label=None, *args, **kwargs):
@@ -14,8 +14,6 @@ class Node(QtWidgets.QGraphicsItem):
         self.label = 'New_node#'
         if label:
             self.label = label
-
-        self.last_selection = 0
 
         # Size
         self.node_width = 60
@@ -125,8 +123,6 @@ class Node(QtWidgets.QGraphicsItem):
             edge().adjust()
 
     def itemChange(self, change, value):
-        # print 'change: {}'.format(change)
-        # print 'value: {}'.format(value)
         if change == QtWidgets.QGraphicsItem.ItemPositionChange:
             self.update_edges()
 
@@ -136,20 +132,6 @@ class Node(QtWidgets.QGraphicsItem):
             logging.debug(
                 'Position value for instance {} is now {}'.format(
                     limb_instance, value))
-        elif change == QtWidgets.QGraphicsItem.ItemSelectedHasChanged:
-            print "self '{}' has been selected {}".format(self, value)
-            if value:
-
-                now = datetime.now()
-                current_time = int(now.strftime("%Y%m%H%M%S%f"))
-                logging.info(current_time)
-                if current_time > self.last_selection:
-                    self.last_selection = current_time
-                    logging.info('self.last_selection is now: {}'.format(
-                        self.last_selection))
-            else:
-                self.last_selection = 0
-
         return QtWidgets.QGraphicsItem.itemChange(self, change, value)
 
     def mousePressEvent(self, event):
