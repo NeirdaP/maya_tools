@@ -1,6 +1,7 @@
 import logging
 from .model_bank import char, limb, limbs
-print 'automonk.model module.'
+
+print '(module) {}'.format(__name__)
 
 
 class Model(object):

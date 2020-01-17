@@ -1,9 +1,11 @@
 """restore_shaders module."""
 import traceback
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool  import AMTool
+from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
-print 'ref_manager'
+print '(module) {}'.format(__name__)
+
+
 class RestoreShaders(AMTool):
     """
     <p><h3>Restore Shaders</h3></p>
@@ -34,12 +36,14 @@ class RestoreShaders(AMTool):
         maya.cmds.undoInfo(openChunk=True)
         try:
             from supa.tools.lib.py_tools.maya import shaders
-            selected_transforms = maya.cmds.ls(sl=True, type='transform', long=True)
+            selected_transforms = maya.cmds.ls(
+                sl=True, type='transform', long=True)
             shaders.restore_shaders(selected_transforms)
             print "Done"
         except Exception:
             traceback.print_exc()
         finally:
             maya.cmds.undoInfo(closeChunk=True)
+
 
 RestoreShaders(get_toolbox_for(__file__))

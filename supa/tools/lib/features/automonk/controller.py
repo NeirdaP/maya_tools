@@ -6,6 +6,8 @@ from supa.tools.lib.py_tools.qt import dialogs
 from .model_bank import lib, exceptions
 from . import view
 
+print '(module) {}'.format(__name__)
+
 
 class Controller(object):
     """Controller Class."""

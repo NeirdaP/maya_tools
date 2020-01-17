@@ -1,1 +1,2 @@
-print 'automonk.model_bank package'
+"""model_bank package."""
+print '[package] {}'.format(__name__)

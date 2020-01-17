@@ -5,10 +5,9 @@ except ImportError:
     from shiboken2 import wrapInstance
 from qtpy import QtWidgets
 import maya
-import logging
 # from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
-print 'dockable_ui module imported.'
+print 'module imported: {}'.format(__name__)
 
 
 SPACE = ' ' * 4
@@ -30,26 +29,25 @@ class DockableUi(QtWidgets.QDialog):
         """
         self.delete_instances()
 
-        maya_window = self._get_maya_window()
+        self._maya_window = None
 
-        super(DockableUi, self).__init__(parent=maya_window)
+        super(DockableUi, self).__init__(parent=self.maya_window)
 
         # Setup window's properties
-        logging.debug('Setting Window Flags...')
         self.setObjectName(self.__class__.ui_name)
         self.setWindowTitle(self.__class__.ui_name)
         self.resize(10, 10)
 
-        logging.debug('self.parent().children():')
-        for _ in self.parent().children():
-            logging.debug('{}- {}'.format(SPACE, _.__class__))
+    @property
+    def maya_window(self):
+        try:
+            maya_main_window_ptr = maya.OpenMayaUI.MQtUtil.mainWindow()
 
-    def _get_maya_window(self):
-        maya_main_window_ptr = maya.OpenMayaUI.MQtUtil.mainWindow()
-
-        # Important that it's QMainWindow, and not QWidget/QDialog
-        return wrapInstance(
-            long(maya_main_window_ptr), QtWidgets.QMainWindow)
+            self._maya_window = wrapInstance(
+                long(maya_main_window_ptr), QtWidgets.QMainWindow)
+            # Important that it's QMainWindow, and not QWidget/QDialog
+        finally:
+            return self._maya_window
 
     def closeEvent(self, event):
         """
@@ -66,21 +64,11 @@ class DockableUi(QtWidgets.QDialog):
     def delete_instances(self):
         """Delete any instances of this class."""
         # Go through main window's children to find any previous instances
-        maya_main_window = self._get_maya_window()
-        for obj in maya_main_window.children():
-            logging.debug("{}- obj: '{}'".format(SPACE, obj))
-
+        for obj in self.maya_window.children():
             if obj.objectName() == self.__class__.ui_name:
                 # Compare object names
-                logging.debug(
-                    "{}Comparing names: {} with {}".format(
-                        SPACE * 2, obj.objectName(),
-                        self.__class__.ui_name))
-
                 # If they share the same name then remove it
                 # Delete it for good
-                logging.debug(
-                    "{}Deleting instance '{}'".format(SPACE * 5, obj))
                 obj.close()
                 obj.setParent(None)
                 obj.deleteLater()

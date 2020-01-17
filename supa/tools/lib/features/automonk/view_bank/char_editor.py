@@ -98,6 +98,6 @@ class CharEditor(QtWidgets.QWidget):
 
     def init_limb_types(self, limb_types):
         for limb_type in limb_types:
-            self._limb_type_combo_box.addItem(
-                sw.SmartIcon(limb_type), limb_type)
+            self._limb_type_combo_box.addItem(limb_type)
+            # sw.SmartIcon(limb_type), limb_type)
         # self._limb_type_combo_box.activated[unicode].connect()

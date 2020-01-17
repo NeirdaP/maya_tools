@@ -56,6 +56,11 @@ class Node(QtWidgets.QGraphicsItem):
             self.node_width,
             self.node_height * self.segments)
 
+    def itemChange(self, change, value):
+        print 'change: {}'.format(change)
+        print 'value: {}'.format(value)
+        return QtWidgets.QGraphicsItem(change, value)
+
     # def shape(self):
     #     path = QtGui.QPainterPath()
     #     path.addEllipse(-10, -10, 20, 20)

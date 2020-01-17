@@ -1,2 +1,2 @@
-"""Initialize Automonk."""
-print 'automonk package.'
+"""automonk package."""
+print '[package] {}'.format(__name__)

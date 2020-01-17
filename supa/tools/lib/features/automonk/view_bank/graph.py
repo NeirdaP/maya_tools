@@ -1,5 +1,4 @@
 import math
-import pprint
 import logging
 from qtpy import QtGui, QtCore, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
@@ -117,12 +116,15 @@ class GraphWidget(sw.GridGraphicsView):
             self.scaleView(1.2)
         elif key == QtCore.Qt.Key_Minus:
             self.scaleView(1 / 1.2)
-        elif key == QtCore.Qt.Key_Space or key == QtCore.Qt.Key_Enter:
-            for item in self.scene().items():
-                if isinstance(item, graph_node.Node):
-                    item.setPos(
-                        -150 + QtCore.qrand() % 300,
-                        -150 + QtCore.qrand() % 300)
+        elif key == QtCore.Qt.Key_Space:
+            # new_event = QtCore.QEvent(QtCore.Qt.Key_Enter)
+            pass
+        # elif key == QtCore.Qt.Key_Space or key == QtCore.Qt.Key_Enter:
+        #     for item in self.scene().items():
+        #         if isinstance(item, graph_node.Node):
+        #             item.setPos(
+        #                 -150 + QtCore.qrand() % 300,
+        #                 -150 + QtCore.qrand() % 300)
         else:
             QtWidgets.QGraphicsView.keyPressEvent(self, event)
 
