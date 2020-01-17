@@ -1,5 +1,6 @@
 import math
 import logging
+import pprint
 from qtpy import QtGui, QtCore, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from . import graph_node, graph_edge
@@ -117,14 +118,7 @@ class GraphWidget(sw.GridGraphicsView):
         elif key == QtCore.Qt.Key_Minus:
             self.scaleView(1 / 1.2)
         elif key == QtCore.Qt.Key_Space:
-            # new_event = QtCore.QEvent(QtCore.Qt.Key_Enter)
             pass
-        # elif key == QtCore.Qt.Key_Space or key == QtCore.Qt.Key_Enter:
-        #     for item in self.scene().items():
-        #         if isinstance(item, graph_node.Node):
-        #             item.setPos(
-        #                 -150 + QtCore.qrand() % 300,
-        #                 -150 + QtCore.qrand() % 300)
         else:
             QtWidgets.QGraphicsView.keyPressEvent(self, event)
 
@@ -163,10 +157,30 @@ class GraphWidget(sw.GridGraphicsView):
     def get_selected_limb_instances(self):
         selected_limbs = []
         logging.info('selected_limb_instances:')
+        order_dict = {}
         for item in self.scene().selectedItems():
             limb_instance = self.nodes.get(item)
-            logging.info('{}- {}'.format(SPACE, limb_instance))
+            logging.info('{}- {} ({})'.format(
+                SPACE, limb_instance, item.last_selection))
             selected_limbs.append(limb_instance)
+            order_dict[item.last_selection] = {}
+            order_dict[item.last_selection]['limb_instance'] = limb_instance
+            order_dict[item.last_selection]['item'] = item
+
+        pprint.pprint(order_dict)
+        ordered_limb_instances = []
+        for key in sorted(order_dict.keys()):
+            limb_instance = order_dict.get(key).get('limb_instance')
+            if key:
+                ordered_limb_instances.append(limb_instance)
+        last_selected = order_dict.get(0)
+        if last_selected:
+            ordered_limb_instances.append(last_selected.get('limb_instance'))
+
+        logging.info('ordered_limb_instances:')
+        for ordered_limb_instance in ordered_limb_instances:
+            logging.info('{}- {}'.format(SPACE, ordered_limb_instance))
+
         return selected_limbs
 
     def create_node(self, limb_instance, label='New_node#', parent_node=None):
