@@ -1,7 +1,8 @@
 """fix_skin Module."""
 
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool  import AMTool
+from supa.tools.lib.mel_tools.am.am_tool import AMTool
+
 
 class ResetAttrs(AMTool):
     """<p><h3>Reset Selected Items' Attributes</h3></p>"""
@@ -26,7 +27,6 @@ class ResetAttrs(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         print 'Attributes'
-        import os
         from supa.tools.lib.py_tools.ui import reset_attributes_ui
 
         force_init_model = False
@@ -38,5 +38,6 @@ class ResetAttrs(AMTool):
         my_ui.show()
         # maya.cmds.headsUpMessage(
         #     'Selected {} animation curves.'.format(amount))
+
 
 ResetAttrs(get_toolbox_for(__file__))
