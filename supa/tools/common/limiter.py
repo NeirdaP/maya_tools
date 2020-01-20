@@ -22,11 +22,15 @@ class Limiter(Tool):
     def set_limits(self, *args):
         import maya.cmds
         sel = maya.cmds.ls(sl=True)
-        self.limit = float(maya.cmds.floatFieldGrp('limit', q=True, value=True)[0])
+        self.limit = float(
+            maya.cmds.floatFieldGrp('limit', q=True, value=True)[0])
         for ctrl in sel:
-            maya.cmds.transformLimits(ctrl, tx=(-self.limit, self.limit), etx=(1, 1))
-            maya.cmds.transformLimits(ctrl, ty=(-self.limit, self.limit), ety=(1, 1))
-            maya.cmds.transformLimits(ctrl, tz=(-self.limit, self.limit), etz=(1, 1))
+            maya.cmds.transformLimits(
+                ctrl, tx=(-self.limit, self.limit), etx=(1, 1))
+            maya.cmds.transformLimits(
+                ctrl, ty=(-self.limit, self.limit), ety=(1, 1))
+            maya.cmds.transformLimits(
+                ctrl, tz=(-self.limit, self.limit), etz=(1, 1))
 
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
@@ -34,15 +38,18 @@ class Limiter(Tool):
         if self.win:
             cmds.deleteUI(self.win)
 
-        self.win = cmds.window(self.WINDOW_NAME, titleBarMenu=True, menuBar=True, title=self.WINDOW_NAME, rtf=True)
+        self.win = cmds.window(
+            self.WINDOW_NAME, titleBarMenu=True, menuBar=True,
+            title=self.WINDOW_NAME, rtf=True)
 
         tabs = cmds.tabLayout(innerMarginWidth=5, innerMarginHeight=5)
-        child1 = cmds.columnLayout(rowSpacing=10, columnAttach=('both', 5), adjustableColumn=True)
+        child1 = cmds.columnLayout(
+            rowSpacing=10, columnAttach=('both', 5), adjustableColumn=True)
         cmds.text(' ')
         cmds.text('Setup')
         cmds.text(' ')
         cmds.text('Set Limits to selection')
-        cmds.floatFieldGrp('limit', value1=2, l='Limit value', pre=3)
+        cmds.floatFieldGrp('limit', value1=2, long='Limit value', pre=3)
         cmds.button('Set', command=self.set_limits)
         cmds.text('...')
 

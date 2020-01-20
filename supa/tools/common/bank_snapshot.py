@@ -30,13 +30,15 @@ class BankSnapshot(Tool):
         tempfile = os.path.join(tempdir, "snapshot")
 
         # snapShot
-        cmds.playblast(format='image', filename=tempfile, frame=1, clearCache=0, viewer=0,
-                       showOrnaments=0, fp=4, percent=100, compression='png', quality=100)
+        cmds.playblast(
+            format='image', filename=tempfile, frame=1, clearCache=0, viewer=0,
+            showOrnaments=0, fp=4, percent=100, compression='png', quality=100)
         # copy scene
         thumbnail = os.listdir(tempdir)
         if thumbnail:
             context_parent = session.cmds.Flow.get_parent_oid(context_oid)
-            asset_oid = session.cmds.Flow.resolve_path(context_parent+"/asset")
+            asset_oid = session.cmds.Flow.resolve_path(
+                context_parent + "/asset")
             thumb_dest = session.cmds.Flow.get_value(asset_oid + "/thumbnail")
             try:
                 os.makedirs(os.path.dirname(thumb_dest))

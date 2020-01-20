@@ -31,7 +31,8 @@ class RenameShape(Tool):
                 for i, shape in enumerate(lsShapes, 1):
                     name = node + "ShapeOrig"
                     try:
-                        intermediate = cmds.getAttr(shape + '.intermediateObject')
+                        intermediate = cmds.getAttr(
+                            shape + '.intermediateObject')
                     except ValueError:
                         pass
                     else:

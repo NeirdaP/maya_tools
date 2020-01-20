@@ -12,7 +12,8 @@ class XYWeightSave(RunMELTool):
 
     def get_mel_file(self):
         import os
-        return os.path.join(os.path.dirname(__file__), os.path.splitext(os.path.basename(__file__))[0] + ".mel")
+        return os.path.join(os.path.dirname(__file__), os.path.splitext(
+            os.path.basename(__file__))[0] + ".mel")
 
     def title(self):
         return "Save Weights"
@@ -31,4 +32,3 @@ class XYWeightSave(RunMELTool):
 
 
 XYWeightSave(get_toolbox_for(__file__))
-

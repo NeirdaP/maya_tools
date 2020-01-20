@@ -16,4 +16,5 @@ class BCSMirror(Tool):
         import maya.mel
         maya.mel.eval("DPK_mirrorGeoUI;")
 
+
 BCSMirror(get_toolbox_for(__file__))

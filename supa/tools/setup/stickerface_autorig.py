@@ -20,11 +20,13 @@ class StickerFaceSetup(Tool):
         import sys
         import os
 
-        sticker_face_path = os.path.join(os.path.dirname(lib.__file__), "stickerface", "maya")
+        sticker_face_path = os.path.join(
+            os.path.dirname(lib.__file__), "stickerface", "maya")
         if sticker_face_path not in sys.path:
             sys.path.append(sticker_face_path)
 
-        sticker_face_plugin_path = os.path.join(sticker_face_path, "stickerface", "plugin")
+        sticker_face_plugin_path = os.path.join(
+            sticker_face_path, "stickerface", "plugin")
         MAYA_PLUG_IN_PATH = os.environ.get("MAYA_PLUG_IN_PATH", "")
         MAYA_PLUG_IN_PATH = MAYA_PLUG_IN_PATH.split(';')
 

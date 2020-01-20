@@ -3,7 +3,7 @@ from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
 class CopySkin(AMTool):
-    '''<p><h3>Select destination items and a source item last.</h3></p><br>'''
+    """<p><h3>Select destination items and a source item last.</h3></p><br>"""
     def __init__(self, toolbox):
         super(CopySkin, self).__init__(toolbox)
 
