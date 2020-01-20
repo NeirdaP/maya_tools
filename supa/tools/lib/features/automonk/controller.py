@@ -100,12 +100,16 @@ class Controller(object):
         return self.model.chars_instances.get(char_name)
 
     def set_current_limbs(self, selected_limbs):
-        selected_limbs_name = []
-        selected_limbs_color = []
+        limbs_dict = {}
         for selected_limb in selected_limbs:
-            selected_limbs_name.append(selected_limb.get_limb_name())
-            selected_limbs_color.append(selected_limb.get_color())
-        self.view.set_current_limb(selected_limbs_name, selected_limbs_color)
+            limb_dict = {}
+            limb_dict['name'] = selected_limb.name
+            limb_dict['instance'] = selected_limb
+            limb_dict['parent'] = selected_limb.parent
+            limb_dict['color'] = selected_limb.color
+            limb_dict['segments'] = selected_limb.segments
+            limbs_dict[selected_limb] = limb_dict
+        self.view.set_current_limb(selected_limbs, limbs_dict)
 
     def update_chars_combo_box(self):
         logging.debug('self.model.chars: {}'.format(self.model.chars))

@@ -24,7 +24,6 @@ class Limb(parentable_object.ParentableObject):
         super(Limb, self).__init__(parent=parent)
         self._global_index = 0
         self.builder = builder.Builder()
-        self.debug = 0
 
         self._increment = 0
         self._nice_name = ''
@@ -74,15 +73,7 @@ class Limb(parentable_object.ParentableObject):
 
     # Private Methods #########################################################
     def _init_limb(self):
-        # Init Attributes
-        self.set_graph_offset(self._default_graph_offset)
-        self.set_segments(self._default_segments)
-        self.set_offset(self._default_offset)
-        self.set_radius(self._default_radius)
-        self.set_color(self._default_color)
-
-    def _set_nice_name(self, nice_name):
-        self._nice_name = nice_name
+        pass
 
     # Config
     def _get_config(self):
@@ -98,118 +89,165 @@ class Limb(parentable_object.ParentableObject):
         self._limbs_config = config
         logging.debug('self._limbs_config : {}'.format(self._limbs_config))
 
-    # Public Methods ##########################################################
+    # Properties ##########################################################
+    @property
+    def nice_name(self):
+        return self._nice_name
+
+    @nice_name.setter
+    def nice_name(self, new_name):
+        self._nice_name = new_name
+
+    @property
+    def limb_name(self):
+        limb_type = self.get_type().lower()
+        if self._nice_name:
+            return self._nice_name
+        elif 'side' in self._limbs_config and self._limbs_config['side'] != '':
+            return '_'.join([self._side, limb_type])
+        else:
+            return limb_type
+
+    @property
+    def depth(self):
+        return self._parent.depth + 1
+
+    @property
     def name(self):
         return self.__class__.__name__
 
-    def get_limb_name(self):
-        limb_type = self.get_type().lower()
-        limb_name = limb_type
-        if self._nice_name:
-            limb_name = self._nice_name
-
-        if 'side' in self._limbs_config and self._limbs_config['side'] != '':
-            limb_name = '_'.join([self._side, limb_type])
-
-        return limb_name
-
-    def depth(self):
-        return self._parent.depth() + 1
-
+    @property
     def path(self):
-        return self._parent.path() + '/' + self.name()
+        return self._parent.path + '/' + self.name
 
     # Side
-    def set_side(self, side=''):
+    @property
+    def side(self):
+        return self._limbs_config.get(side, self._default_side)
+
+    @side.setter
+    def side(self, side):
         self._limbs_config['side'] = side
 
-    def get_side(self):
-        return self._limbs_config.get('side', self._default_side)
-
     # Segments
-    def set_segments(self, segments=1):
+    @property
+    def segments(self):
+        return self._limbs_config.get('segments', self._default_segments)
+
+    @segments.setter
+    def segments(self, segments):
+        if not segments > 0:
+            logging.warning('Given segments value: {}'.format(segments))
+            raise ValueError('Segments should be strictly positive.')
         logging.debug('Setting segments to {}'.format(segments))
         self._limbs_config['segments'] = segments
-        logging.debug(
-            'Segments are now set to: {}'.format(self.get_segments()))
+        logging.debug('Segments are now set to: {}'.format(self.segments))
 
-    def get_segments(self):
-        segments = self._limbs_config.get('segments', self._default_segments)
-        logging.debug('segments: {}'.format(segments))
-        return segments
+    @property
+    def color(self):
+        self._color = self._limbs_config.get('color', self._default_color)
+        logging.debug('self._color: {}'.format(self._color))
+        return self._color
 
-    def set_color(self, color):
-        logging.debug('Setting color: {}'.format(color))
-        self._template_config['color'] = color
+    @color.setter
+    def color(self, new_color):
+        logging.debug('Setting new_color: {}'.format(new_color))
+        self._template_config['color'] = new_color
 
-    def get_color(self):
-        color = self._limbs_config.get('color', self._default_color)
-        logging.debug('color: {}'.format(color))
-        return color
+    @property
+    def parent(self):
+        return self._parent
 
     # Default Orient
-    def set_default_orient(self, orient=[0, 0, 0]):
+    @property
+    def default_orient(self):
+        return self._default_orient
+
+    @default_orient.setter
+    def default_orient(self, orient=[0, 0, 0]):
         self._default_orient = orient
 
-    def set_default_offset(self, offset=[0, 0, 0]):
+    @property
+    def default_offset(self):
+        return self._default_offset
+
+    @default_offset.setter
+    def default_offset(self, offset=[0, 0, 0]):
         self._default_offset = offset
 
     # Offset
-    def set_offset(self, offset=[0, 0, 0]):             # set offset
-        self._template_config['offset'] = offset
-
-    def get_offset(self):                               # get guides
+    @property
+    def offset(self):
         return self._template_config.get('offset', self._default_offset)
 
-    # Graph Offset
-    def set_graph_offset(self, graph_offset=[0, 0]):    # set graph offset
-        self._template_config['graph_offset'] = graph_offset
+    @offset.setter
+    def set_offset(self, offset=[0, 0, 0]):
+        self._template_config['offset'] = offset
 
-    def get_graph_offset(self):                         # get graph offset
-        return self._template_config.get(
-            'graph_offset', self._default_graph_offset)
-
-    def get_size(self):                         # get graph offset
+    # Graph Size
+    @property
+    def graph_size(self):
         return self._template_config.get(
             'graph_size', self._default_graph_size)
 
-    # Guides
-    def set_guides(self, guides=[]):                    # set guides
-        self._template_config['guides'] = guides
+    # Graph Offset
+    @property
+    def graph_offset(self):
+        return self._template_config.get(
+            'graph_offset', self._default_graph_offset)
 
-    def get_guides(self):                               # get guides
+    @graph_offset.setter
+    def graph_offset(self, offset):
+        self._template_config['graph_offset'] = graph_offset
+
+    # Guides
+    @property
+    def guides(self):
         return self._template_config.get('guides', [])
 
-    # Joints
-    def set_joints(self, joints=[]):                    # set joints
-        self._setup_config['joints'] = joints
+    @guides.setter
+    def guides(self, guides=[]):
+        self._template_config['guides'] = guides
 
-    def get_joints(self):                               # get joints
-        return self._setup_config.get('joints', [])
+    # Joints
+    @property
+    def joints(self):
+        return self._template_config.get('joints', [])
+
+    @joints.setter
+    def joints(self, joints=[]):
+        self._template_config['joints'] = joints
 
     # Controllers
-    def set_controllers(self, controllers=[]):          # set controllers
-        self._setup_config['controllers'] = controllers
+    @property
+    def controllers(self):
+        return self._template_config.get(
+            'controllers', self._default_controllers)
 
-    def get_controllers(self):                          # get controllers
-        return self._setup_config.get('controllers', self._default_controllers)
+    @controllers.setter
+    def controllers(self, controllers=[]):
+        self._template_config['controllers'] = controllers
 
+    # Radius
+    @property
+    def radius(self):
+        return self._template_config.get('radius', self._default_radius)
+
+    @radius.setter
     def set_radius(self, radius=1.0):                   # set radius
         self._template_config['radius'] = radius
 
-    def get_radius(self):                               # get radius
-        return self._template_config.get('radius', self._default_radius)
-
+    # Public Methods ##########################################################
     # set root transforms
     def set_guides_xform(self, guides_xforms=[]):
         guides = self.get_guides()
         for guide, xforms in zip(guides, guides_xforms):
             self.builder.apply_translates(
-                guide, xforms.get('translates', [0, 0, 0]))
+                guide, xforms.get('translates', [0, ] * 3))
             self.builder.apply_rotates(
-                guide, xforms.get('rotates', [0, 0, 0]))
+                guide, xforms.get('rotates', [0, ] * 3))
             self.builder.apply_scales(
-                guide, xforms.get('scales', [1, 1, 1]))
+                guide, xforms.get('scales', [1, ] * 3))
 
     # get root transforms
     def get_guides_xform(self):
@@ -225,15 +263,14 @@ class Limb(parentable_object.ParentableObject):
 
     # set orient
     def set_parent_item_index(self, parent_item_index=-1):
-        segments = self.get_segments()
         if parent_item_index == 0:
             logging.debug("Error: parent_item_index Can't be '0'")
         elif parent_item_index < -1:
             logging.debug("Error: parent_item_index Can't be inferior to '-1'")
-        elif parent_item_index > segments:
+        elif parent_item_index > self.segments:
             logging.debug(
                 "Error: parent_item_index Can't be superior to '{}'"
-                .format(segments))
+                .format(self.segments))
 
         self._limbs_config['parent_item_index'] = parent_item_index
 

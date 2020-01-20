@@ -35,12 +35,12 @@ class LimbEditor(QtWidgets.QWidget):
 
         attributes_layout = QtWidgets.QGridLayout()
         attributes = ('name', 'instance', 'segments', 'parent')
-        attribute_labels = []
+        self.attribute_dict = {}
         for row, attribute in enumerate(attributes):
             label = QtWidgets.QLabel('')
             attributes_layout.addWidget(QtWidgets.QLabel(attribute), row, 0)
             attributes_layout.addWidget(label, row, 1)
-            attribute_labels.append(label)
+            self.attribute_dict[attribute] = label
 
         layout.addLayout(selected_limbs_layout)
         layout.addLayout(attributes_layout)
@@ -86,36 +86,43 @@ class LimbEditor(QtWidgets.QWidget):
         """
         self.controller.set_limb_type(_type)
 
-    def set_current_limb(self, selected_limbs_name, selected_limbs_color):
-        logging.debug('selected_limbs_name: {}'.format(selected_limbs_name))
+    def set_current_limb(self, selected_limbs, limbs_dict):
         amount = 0
         style_sheet = ''
         selection_text = ''
         last_limb = ''
-        if selected_limbs_name:
-            amount = len(selected_limbs_name)
-            palette = QtGui.QPalette()
+        if selected_limbs:
+            amount = len(selected_limbs)
+            selected_limbs_name = [
+                limbs_dict.get(_).get('name') for _ in selected_limbs]
+            last_limb = selected_limbs[-1]
+            last_dict = limbs_dict.get(last_limb)
+            last_limbs_color = last_dict.get('color')
 
+            palette = QtGui.QPalette()
             # q_color = QtGui.QColor(
             #     self.graph.get_q_color(selected_limbs_color[-1]))
             # palette.setColor(QtGui.QPalette.WindowText, QtCore.Qt.black)
             # palette.setColor(QtGui.QPalette.Background, q_color.lighter(200))
-            logging.debug(
-                'Setting styleSheet color: {}'.format(
-                    selected_limbs_color[-1]))
+            logging.debug('Setting styleSheet color: {}'.format(
+                last_limbs_color))
             style_sheet = 'background-color: {}; color: black'.format(
-                selected_limbs_color[-1])
+                last_limbs_color)
             selection_text = '{} limb{} selected'.format(
                 amount, 's' * (amount > 1))
             last_limb = str(selected_limbs_name[-1])
             self.last_selected_node_btn.setPalette(palette)
 
-        self.last_selected_node_btn.setStyleSheet(style_sheet)
-        self.last_selected_node_btn.setText(last_limb)
+            self.last_selected_node_btn.setStyleSheet(style_sheet)
+            self.last_selected_node_btn.setText(last_limb)
 
-        self.selected_nodes_amount_label.setText(selection_text)
-        self.selected_nodes_amount_label.setToolTip(
-            '\n'.join(selected_limbs_name))
-        palette = QtGui.QPalette()
-        palette.setColor(QtGui.QPalette.WindowText, QtGui.QColor(230, 100, 0))
-        self.selected_nodes_amount_label.setPalette(palette)
+            self.selected_nodes_amount_label.setText(selection_text)
+            self.selected_nodes_amount_label.setToolTip(
+                '\n'.join(selected_limbs_name))
+            palette = QtGui.QPalette()
+            palette.setColor(QtGui.QPalette.WindowText, QtGui.QColor(
+                230, 100, 0))
+            self.selected_nodes_amount_label.setPalette(palette)
+
+            for attribute, label in self.attribute_dict.iteritems():
+                label.setText(str(last_dict.get(attribute, 'Unknown')))

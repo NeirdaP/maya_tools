@@ -79,7 +79,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             logging.debug("{}parent_node: '{}'".format(SPACE, parent_node))
 
             # limb_instance = limb_dict.get('instance')
-            limb_name = limb_instance.get_limb_name()
+            limb_name = limb_instance.limb_name
             logging.debug("{}limb_name: '{}'".format(SPACE * 2, limb_name))
 
             logging.debug("{}Creating node...".format(SPACE * 2))
@@ -166,7 +166,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         # color =
         # q_color = self.get_q_color(color)
-        node.set_node_color(limb_instance.get_color())
+        node.set_node_color(limb_instance.color)
 
         if parent_node:
             self.scene().addItem(graph_edge.Edge(parent_node, node))

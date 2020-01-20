@@ -71,9 +71,9 @@ class Root(limb.Limb):
                 logging.debug('nice_name: {}'.format(nice_name))
 
                 logging.debug("Updating limb's nice_name...".format(nice_name))
-                sorted_limb._set_nice_name(nice_name)
-                logging.debug(
-                    "{}._set_nice_name({})...".format(sorted_limb, nice_name))
+                sorted_limb.nice_name(nice_name)
+                logging.debug("{}.setting nice_name({})...".format(
+                    sorted_limb, nice_name))
 
                 increment += 1
 

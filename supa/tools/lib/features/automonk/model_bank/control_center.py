@@ -276,7 +276,7 @@ class ControlCenter(object):
         if not self.selected_limb_instances:
             logging.info('Please selected a node first.')
             return None
-        side = self.selected_limb_instances[-1].get_side()
+        side = self.selected_limb_instances[-1].side
         logging.info('side: {}'.format(side))
         return side
 
