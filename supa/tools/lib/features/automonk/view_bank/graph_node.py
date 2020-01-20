@@ -132,7 +132,7 @@ class Node(sw.SortableGraphicsItem):
             logging.debug(
                 'Position value for instance {} is now {}'.format(
                     limb_instance, value))
-        return QtWidgets.QGraphicsItem.itemChange(self, change, value)
+        return super(Node, self).itemChange(change, value)
 
     def mousePressEvent(self, event):
         self.update()

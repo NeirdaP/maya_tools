@@ -20,6 +20,8 @@ class View(dockable_ui.DockableUi):
         self.controller = controller
         logging.debug('self.controller: {}'.format(self.controller))
 
+        self.setWindowIcon(sw.SmartIcon('automonk_view'))
+
         # Qt Interface
         layout = QtWidgets.QVBoxLayout()
 

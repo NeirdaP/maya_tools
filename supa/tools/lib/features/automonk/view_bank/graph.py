@@ -8,7 +8,7 @@ from . import graph_node, graph_edge
 SPACE = ' ' * 4
 
 
-class GraphWidget(sw.GridGraphicsView):
+class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     @staticmethod
     def get_q_color(color):
         color_dict = {
@@ -28,7 +28,7 @@ class GraphWidget(sw.GridGraphicsView):
         self.nodes = {}
         self.nodes_position = {}
         self.char_name = ''
-        self.selected_node = None
+        # self.selected_node = None
 
         scene = QtWidgets.QGraphicsScene(self)
         scene.setItemIndexMethod(QtWidgets.QGraphicsScene.NoIndex)
@@ -51,16 +51,23 @@ class GraphWidget(sw.GridGraphicsView):
 
     # Private methods #########################################################
     def _scene_selection_changed(self):
-        selected_items = self.scene().selectedItems()
-        logging.debug('selected_items: {}'.format(selected_items))
-        if selected_items:
-            self.selected_node = selected_items[-1]
-            logging.debug('self.selected_node: {}'.format(self.selected_node))
-            associated_limb_instance = self.nodes.get(self.selected_node)
-            logging.debug(
-                'associated_limb_instance: {}'.format(
-                    associated_limb_instance))
+        # if not self.sorted_selected_items:
+        #     logging.info('Nothing selected')
+        # else:
+        #     logging.info('self.sorted_selected_items: {}'.format(
+        #         self.sorted_selected_items))
+        #     for item in self.sorted_selected_items:
+        #         logging.info('{}- {}'.format(
+        #             SPACE, self.sorted_selected_items))
+        #     # self.selected_node = self.sorted_selected_items[-1]
+        #     # logging.info('self.selected_node: {}'.format(self.selected_node))
+        #         associated_limb_instance = self.get_instance_from_node(item)
+        #         logging.debug('associated_limb_instance: {}'.format(
+        #             associated_limb_instance))
         self.controller.set_current_limbs(self.get_selected_limb_instances())
+
+    def get_instance_from_node(self, node):
+        return self.nodes.get(node)
 
     def _draw_limbs(self, input_dict, parent_node=None):
         logging.debug('drawing limbs...')
@@ -183,3 +190,11 @@ class GraphWidget(sw.GridGraphicsView):
 
             for char, hierarchy_dict in char_config.iteritems():
                 self._draw_limbs(hierarchy_dict)
+
+    def get_selected_limb_instances(self):
+        limb_instances = []
+        for i, item in enumerate(self.sorted_selected_items):
+            logging.debug('{} - [{}] {}'.format(SPACE, i, item))
+            limb_instances.append(self.get_instance_from_node(item))
+            logging.debug('{}{}'.format(SPACE * 2, i, limb_instances))
+        return limb_instances

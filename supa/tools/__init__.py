@@ -16,7 +16,9 @@ class Tool(object):
         import maya.cmds as cmds
 
         worspace_path = cmds.workspace(q=True, rd=True)
-        path = os.path.join(os.path.dirname(os.path.dirname(worspace_path)), "Users", getpass.getuser(), 'export')
+        path = os.path.join(
+            os.path.dirname(os.path.dirname(worspace_path)),
+            "Users", getpass.getuser(), 'export')
         try:
             os.makedirs(path)
         except OSError:
@@ -67,8 +69,9 @@ class UITool(Tool):
         # kill the script windows if it exist
         self.close()
         # Create Windows
-        self.win = cmds.window(self.WINDOW_NAME, titleBarMenu=True, retain=True, menuBar=True,
-                               title=self.WINDOW_NAME, rtf=True)
+        self.win = cmds.window(
+            self.WINDOW_NAME, titleBarMenu=True, retain=True, menuBar=True,
+            title=self.WINDOW_NAME, rtf=True)
 
     def close(self, *args):
         import maya.cmds as cmds
@@ -86,7 +89,6 @@ class UITool(Tool):
             pass
 
 
-
 class MessageTool(Tool):
 
     def __init__(self, toolbox):
@@ -102,12 +104,14 @@ class MessageTool(Tool):
         return "<h3>%s</h3>" % self.tool_title
 
     def icon(self):
-        return self.tool_icon if self.tool_icon else super(MessageTool, self).icon()
+        return self.tool_icon if self.tool_icon else super(
+            MessageTool, self).icon()
 
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
-        cmds.confirmDialog(title='Information', message=self.message, button=['Ok'], cancelButton='Ok',
-                           dismissString='Ok')
+        cmds.confirmDialog(
+            title='Information', message=self.message, button=['Ok'],
+            cancelButton='Ok', dismissString='Ok')
 
 
 class RunMELTool(Tool):
@@ -276,7 +280,8 @@ def get_toolbox_for(file_path):
 
 
 def get_tools():
-    return [(toolbox.name, toolbox.tools.values()) for toolbox in _tools.values()]
+    return [
+        (toolbox.name, toolbox.tools.values()) for toolbox in _tools.values()]
 
 
 def clear_tools():

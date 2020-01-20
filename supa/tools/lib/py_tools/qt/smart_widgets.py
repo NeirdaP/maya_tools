@@ -115,6 +115,7 @@ class SortableGraphicsItem(QtWidgets.QGraphicsItem):
 
     @property
     def timestamp(self):
+        logging.debug('self._timestamp: {}'.format(self._timestamp))
         return self._timestamp
 
     def itemChange(self, change, value):
@@ -123,19 +124,20 @@ class SortableGraphicsItem(QtWidgets.QGraphicsItem):
         a timestamp integer composed by current:
         year-month-day-hour-minute-second-millisecond
         """
+        logging.debug("change '{}' value: {}".format(change, value))
         if change == QtWidgets.QGraphicsItem.ItemSelectedHasChanged:
-            logging.info("self '{}' has been selected {}".format(self, value))
+            logging.debug("self '{}' has been selected {}".format(self, value))
             if value:
                 now = datetime.now()
                 current_time = int(now.strftime("%Y%m%H%M%S%f"))
-                logging.info(current_time)
+                logging.debug(current_time)
                 if current_time > self._timestamp:
                     self._timestamp = current_time
-                    logging.info('self.timestamp is now: {}'.format(
+                    logging.debug('self.timestamp is now: {}'.format(
                         self._timestamp))
             else:
                 self._timestamp = 0
-        return QtWidgets.QGraphicsItem.itemChange(change, value)
+        return QtWidgets.QGraphicsItem.itemChange(self, change, value)
 
 
 class GridGraphicsView(QtWidgets.QGraphicsView):
@@ -199,37 +201,49 @@ class SortedGraphicsView(QtWidgets.QGraphicsView):
     """Custom graphics View with draw_landmarks method included."""
 
     def __init__(self, *args, **kwargs):
-        super(GridGraphicsView, self).__init__(*args, **kwargs)
-        self._sorted_limbs_instances = []
+        super(SortedGraphicsView, self).__init__(*args, **kwargs)
+        self._sorted_selected_items = []
 
     @property
-    def sorted_limb_instances(self):
-        logging.info('Returning sorted selected limb instances...')
+    def sorted_selected_items(self):
+        logging.debug(
+            '\n{}\nReturning sorted selected items...'.format('-' * 80))
         selected_items = self.scene().selectedItems()
+        logging.debug('{}{} items selected'.format(
+            SPACE, len(selected_items)))
         sorted_items_dict = {}
         logging.debug('sorted_items_dict:')
         for item in selected_items:
-            item_type = item.type()
+            item_type = type(item)
             if issubclass(item_type, SortableGraphicsItem):
-                logging.debug(
-                    '- {}\n{}{}'.format(item, SPACE, item.last_selection))
-                sorted_items_dict[item.last_selection] = item
+                logging.debug('{}- {}'.format(SPACE * 2, item))
+                logging.debug('{}item.timestamp: {}'.format(
+                    SPACE * 3, item.timestamp))
+                sorted_items_dict[item.timestamp] = item
             else:
                 raise TypeError(
-                    'item.type() {} is not a sub type of SortableGraphicsItem '
+                    'type(item) {} is not a sub type of SortableGraphicsItem '
                     'and cannot be ordered.'.format(item_type))
 
-        self._sorted_limbs_instances = []
-        last_instance = None
-        logging.info('sorted_limb_instances:')
+        last_item = None
+        self._sorted_selected_items = []
         for time in sorted(sorted_items_dict.keys()):
             item = sorted_items_dict.get(time)
-            limb_instance = self.nodes.get(item)
-            logging.info('- {}\n{}{}'.format(limb_instance, SPACE, time))
+            logging.debug('{}- {}{}'.format(SPACE, time, item))
             if time:
-                self._sorted_limbs_instances.append(limb_instance)
+                logging.debug('{}Appending...'.format(SPACE * 2))
+                self._sorted_selected_items.append(item)
             else:
-                last_instance = limb_instance
-        if last_instance:
-            self._sorted_limbs_instances.append(last_instance)
-        return self._sorted_limbs_instances
+                logging.debug('{}Will be last...'.format(SPACE * 2))
+                last_item = item
+        if last_item:
+            self._sorted_selected_items.append(last_item)
+
+        logging.debug('sorted_selected_items ({}):'.format(
+            len(self._sorted_selected_items)))
+        for item in self._sorted_selected_items:
+            logging.debug('{}- {}'.format(SPACE, item))
+
+        logging.debug('\n{}'.format('-' * 80))
+
+        return self._sorted_selected_items
