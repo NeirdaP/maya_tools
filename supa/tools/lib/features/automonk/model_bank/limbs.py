@@ -90,8 +90,7 @@ class Spine(limb.Limb):
     def __init__(self, parent):
         super(Spine, self).__init__(parent)
         self._default_segments = 3
-        segments = self.get_segments()
-        logging.debug('segments: {}'.format(segments))
+        logging.debug('self.segments: {}'.format(self.segments))
         self._default_length = 15
         self._default_offset = [0, 2, 0]
         self._default_orient = [0, 1, 0]

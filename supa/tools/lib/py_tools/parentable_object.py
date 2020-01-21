@@ -12,6 +12,7 @@ class ParentableObject(object):
         self._parent = None
         self._children = []
         self.data = None
+        self._depth = 0
 
         if parent:
             self.set_parent(parent)
@@ -45,8 +46,18 @@ class ParentableObject(object):
                 "Object: '{}' already has a parent and cannot be illegally "
                 "reparented".format(self))
 
-    def get_parent(self):
+    @property
+    def parent(self):
         return self._parent
+
+    @property
+    def children(self):
+        """Return object's direct children."""
+        return self._children
+
+    @property
+    def depth(self):
+        return self._parent._depth + 1
 
     def add_child(self, child):
         """Add a new child to the object."""
@@ -69,10 +80,6 @@ class ParentableObject(object):
         self._children.remove(child)
         # child.set_parent(None)
         return True
-
-    def get_children(self):
-        """Return object's direct children."""
-        return self._children
 
     def get_hierarchy_dict(self):
         """Return a hierarchy_dict containing all the object's children."""

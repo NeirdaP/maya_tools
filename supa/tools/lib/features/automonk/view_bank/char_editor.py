@@ -1,5 +1,6 @@
 import logging
 from qtpy import QtWidgets
+from . import view_buttons
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -22,13 +23,14 @@ class CharEditor(QtWidgets.QWidget):
         self._body_preset_combo_box = QtWidgets.QComboBox()
         body_preset_layout.addWidget(self._body_preset_combo_box)
         self._body_preset_group.setLayout(body_preset_layout)
+        self._body_preset_group.setEnabled(False)
         # ----------------------------------------------------------------------
 
         # Manual Edit Group ---------------------------------------------------
         manual_edit_group = QtWidgets.QGroupBox('Manual Edit')
         manual_edit_group.setCheckable(True)
-        manual_edit_group.setChecked(False)
         manual_edit_group.toggled.connect(self._set_manual_edit)
+        # manual_edit_group.setChecked(True)
         manual_edit_layout = QtWidgets.QVBoxLayout()
 
         # Add Limb Layout
@@ -36,8 +38,7 @@ class CharEditor(QtWidgets.QWidget):
         self._limb_type_combo_box = QtWidgets.QComboBox()
 
         add_limb_layout.addWidget(self._limb_type_combo_box)
-        add_limb_layout.addWidget(
-            sw.SmartButton(self._add_limb, icon=sw.SmartIcon('new')))
+        add_limb_layout.addWidget(view_buttons.AddButton(self._add_limb))
 
         # Reparent Limb Function
         parent_limbs_btn = sw.SmartButton(self._parent_limbs)
@@ -98,6 +99,7 @@ class CharEditor(QtWidgets.QWidget):
 
     def init_limb_types(self, limb_types):
         for limb_type in limb_types:
-            self._limb_type_combo_box.addItem(limb_type)
+            logging.debug('limb_type: {}'.format(limb_type))
+            self._limb_type_combo_box.addItem(str(limb_type))
             # sw.SmartIcon(limb_type), limb_type)
         # self._limb_type_combo_box.activated[unicode].connect()

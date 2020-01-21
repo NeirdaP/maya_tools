@@ -22,6 +22,22 @@ class Limb(parentable_object.ParentableObject):
 
     def __init__(self, parent):
         super(Limb, self).__init__(parent=parent)
+
+        self._default_radius = 2
+
+        # for every limb except root (that has no parent),
+        # add the current limb as child of its parent limb
+        if parent is not None:
+            self._parent = parent
+            self._root = self.parent.root
+            # self._parent.add_child(self)
+            logging.info('self.parent: {}'.format(self.parent))
+            logging.info('self.parent.depth: {}'.format(self.parent.depth))
+            # for i in range(0, (self.parent.depth + 1)):
+            #     self._default_radius *= 0.85
+        else:
+            self._root = self
+
         self._global_index = 0
         self.builder = builder.Builder()
 
@@ -31,19 +47,7 @@ class Limb(parentable_object.ParentableObject):
         self._callbacks = []
         self._position_changed_events = []
 
-        self._default_radius = 2
-
-        # for every limb except root (that has no parent),
-        # add the current limb as child of its parent limb
-        if parent is not None:
-            self._root = parent._root
-            # self._parent.add_child(self)
-            for i in range(0, (self._parent.depth() + 1)):
-                self._default_radius *= 0.85
-        else:
-            self._root = self
-
-        self._root.finalize(self)
+        self.root.finalize(self)
         logging.debug(
             'global index {}: {}'.format(self.get_type(), self._global_index))
 
@@ -80,7 +84,7 @@ class Limb(parentable_object.ParentableObject):
         return self._limbs_config
 
     def _apply_config(self, config):
-        indent = (self.depth() + 1) * (' ' * 4)
+        indent = (self.depth + 1) * (' ' * 4)
         logging.debug(
             "Applying config on '{}': '{}'..."
             .format(self.get_type(), self.name))
@@ -90,6 +94,10 @@ class Limb(parentable_object.ParentableObject):
         logging.debug('self._limbs_config : {}'.format(self._limbs_config))
 
     # Properties ##########################################################
+    @property
+    def root(self):
+        return self._root
+
     @property
     def nice_name(self):
         return self._nice_name
@@ -109,10 +117,6 @@ class Limb(parentable_object.ParentableObject):
             return limb_type
 
     @property
-    def depth(self):
-        return self._parent.depth + 1
-
-    @property
     def name(self):
         return self.__class__.__name__
 
@@ -123,7 +127,7 @@ class Limb(parentable_object.ParentableObject):
     # Side
     @property
     def side(self):
-        return self._limbs_config.get(side, self._default_side)
+        return self._limbs_config.get('side', self._default_side)
 
     @side.setter
     def side(self, side):
@@ -198,7 +202,7 @@ class Limb(parentable_object.ParentableObject):
 
     @graph_offset.setter
     def graph_offset(self, offset):
-        self._template_config['graph_offset'] = graph_offset
+        self._template_config['graph_offset'] = offset
 
     # Guides
     @property
@@ -281,7 +285,7 @@ class Limb(parentable_object.ParentableObject):
     def apply_dict(self, d):
         logging.debug(
             "Applying dict on '{}': '{}'..."
-            .format(self.depth() * '    ', self.get_type(), self.name))
+            .format(self.depth * '    ', self.get_type(), self.name))
         logging.debug('d: {}'.format(d))
         config = d.get('config', {})
         logging.debug("config: '{}'".format(config))

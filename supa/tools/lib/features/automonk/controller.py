@@ -108,6 +108,7 @@ class Controller(object):
             limb_dict['parent'] = selected_limb.parent
             limb_dict['color'] = selected_limb.color
             limb_dict['segments'] = selected_limb.segments
+            limb_dict['children'] = len(selected_limb.children)
             limbs_dict[selected_limb] = limb_dict
         self.view.set_current_limb(selected_limbs, limbs_dict)
 
@@ -186,9 +187,8 @@ class Controller(object):
         """Print Character's config Dict"""
         logging.debug('self.selected_char_instance: {}'.format(
             self.selected_char_instance))
-        hierarchy_dict = self.selected_char_instance.get_hierarchy_dict()
         print('{}\n'.format('-' * 80))
-        pprint.pprint(hierarchy_dict)
+        pprint.pprint(self.selected_char_instance.get_hierarchy_dict())
         print('\n'.format('-' * 80))
 
     @notify_user

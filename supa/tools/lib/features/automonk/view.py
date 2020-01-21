@@ -4,6 +4,7 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
+from .view_bank import view_buttons
 from .view_bank import char_editor, graph as graph_module, limb_editor as lb_ed
 
 print '(module) {}'.format(__name__)
@@ -27,7 +28,7 @@ class View(dockable_ui.DockableUi):
 
         # Character Panel #####################################################
         select_layout = QtWidgets.QGridLayout()
-        for i, stretch in enumerate([10, 80, 10]):
+        for i, stretch in enumerate([0, 100, 0]):
             select_layout.setColumnStretch(i, stretch)
 
         selected_char_label = QtWidgets.QLabel('Character')
@@ -35,8 +36,7 @@ class View(dockable_ui.DockableUi):
         self.chars_combo_box.activated[unicode].connect(
             self._set_selected_char)
 
-        create_char_btn = sw.SmartButton(
-            self._create_char, icon=sw.SmartIcon('new'))
+        create_char_btn = view_buttons.AddButton(self._create_char)
 
         select_layout.addWidget(selected_char_label, 0, 0)
         select_layout.addWidget(self.chars_combo_box, 0, 1)
