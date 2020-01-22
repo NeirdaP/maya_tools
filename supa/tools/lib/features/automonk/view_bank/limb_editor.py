@@ -3,7 +3,8 @@ import traceback
 from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.py_tools.qt import dialogs
 from . import buttons
-# from supa.tools.lib.py_tools.qt import smart_widgets as sw
+
+SPACE = ' ' * 4
 
 
 class LimbEditor(QtWidgets.QWidget):
@@ -27,6 +28,10 @@ class LimbEditor(QtWidgets.QWidget):
         selection_text_layout.addWidget(self.selected_nodes_amount_label)
         selection_text_layout.addStretch()
 
+        self.selected_node_parent_btn = buttons.RoundButton(
+            self._select_parent)
+        self.selected_node_parent_btn.setFlat(True)
+
         self.last_selected_node_btn = buttons.RoundButton(
             self._fit_last_selected)
         self.last_selected_node_btn.setFlat(True)
@@ -34,9 +39,10 @@ class LimbEditor(QtWidgets.QWidget):
 
         last_limb_group = QtWidgets.QGroupBox('Last selected')
         last_limb_layout = QtWidgets.QVBoxLayout()
+        last_limb_layout.addWidget(self.selected_node_parent_btn)
         last_limb_layout.addWidget(self.last_selected_node_btn)
 
-        attributes = ('parent', 'children', 'segments')
+        attributes = ('parent', 'children', 'side', 'segments')
         attributes_layout = QtWidgets.QGridLayout()
         attributes_layout.setColumnStretch(1, 1)
         self.attribute_dict = {}
@@ -54,10 +60,10 @@ class LimbEditor(QtWidgets.QWidget):
         layout.addWidget(last_limb_group, 0, 1)
         self.setLayout(layout)
 
-        self._initialize()
+    #     self._initialize()
 
-    def _initialize(self):
-        self.set_current_limb([], [])
+    # def _initialize(self):
+    #     self.controller.set_current_limbs([])
 
     # Decorator ---------------------------------------------------------------
     def notify_user(func):
@@ -89,22 +95,37 @@ class LimbEditor(QtWidgets.QWidget):
         """Set Limb segments Value."""
         self.controller.set_limb_type(_type)
 
-    def _update_last_selected_btn(self, last_limb, last_limb_color):
+    def _update_last_selected_btn(self, last_limb):
         """Update text and color of the last selected limb button."""
-        # palette = QtGui.QPalette(last_limb_color)
-        # style_sheet = ''
         color = ''
+        name = ''
         if last_limb:
-            logging.debug('Setting styleSheet color: {}'.format(
-                last_limb_color))
-            # style_sheet = 'background-color: {}; color: black'.format(
-            #     last_limb_color)
-            color = last_limb_color
-        # self.last_selected_node_btn.setPalette(palette)
-        # self.last_selected_node_btn.setStyleSheet(style_sheet)
+            logging.info("Querying last_limb '{}' color...".format(last_limb))
+            color = self.controller.get_limb_color(last_limb)
+            name = self.controller.get_limb_name(last_limb)
+        # if last_limb:
+        #     logging.debug('Setting styleSheet color: {}'.format(
+        #         last_limb_color))
+        #     color = last_limb_color
         self.last_selected_node_btn.bg_color = color
         self.last_selected_node_btn.tx_color = QtCore.Qt.black
-        self.last_selected_node_btn.setText(last_limb)
+        self.last_selected_node_btn.setText(name)
+
+    def _update_selected_node_parent_btn(self, parent):
+        """Update text and color of the last selected limb button."""
+        color = ''
+        name = ''
+        if parent:
+            logging.info("Querying parent '{}' color...".format(parent))
+            color = self.controller.get_limb_color(parent)
+            name = self.controller.get_limb_name(parent)
+        # if last_limb:
+        #     logging.debug('Setting styleSheet color: {}'.format(
+        #         last_limb_color))
+        #     color = last_limb_color
+        self.selected_node_parent_btn.bg_color = color
+        self.selected_node_parent_btn.tx_color = QtCore.Qt.black
+        self.selected_node_parent_btn.setText(name)
 
     def _update_selection_text(self, amount, selected_limbs_name):
         """Update text and color of the selection label."""
@@ -112,8 +133,10 @@ class LimbEditor(QtWidgets.QWidget):
         selection_text = '{} limb{} selected'.format(
             amount, 's' * (amount > 1))
         self.selected_nodes_amount_label.setText(selection_text)
-        self.selected_nodes_amount_label.setToolTip(
-            '\n'.join(selected_limbs_name))
+        tooltip = None
+        if selected_limbs_name:
+            tooltip = '\n'.join(selected_limbs_name)
+        self.selected_nodes_amount_label.setToolTip(tooltip)
         color = QtGui.QColor(230, 100, 0)
         if amount:
             color = QtGui.QColor(0, 230, 100)
@@ -124,28 +147,41 @@ class LimbEditor(QtWidgets.QWidget):
         for attribute, label in self.attribute_dict.iteritems():
             text = str(last_dict.get(attribute, None))
             label.setText(text)
-            color = QtGui.QColor(0, 230, 100)
+            color = QtGui.QColor(*self.controller.COLOR_DICT.get('green'))
             if text == 'None':
-                color = QtGui.QColor(230, 100, 0)
+                color = QtGui.QColor(*self.controller.COLOR_DICT.get('orange'))
             palette = QtGui.QPalette()
             palette.setColor(QtGui.QPalette.WindowText, color)
             label.setPalette(palette)
 
+    def _select_parent(self):
+        pass
+
     def _fit_last_selected(self):
         pass
 
-    def set_current_limb(self, selected_limbs, limbs_dict):
+    def set_current_limbs(self, selected_limbs, limbs_dict):
         """set current selection and update widgets accordingly."""
-        limb_names = [limbs_dict.get(_).get('name') for _ in selected_limbs]
+        limb_names = []
+        logging.info('Getting limb_names...')
+        for limb in selected_limbs:
+            logging.info('{}- {}'.format(SPACE, limb))
+            limb_name = self.controller.get_limb_name(limb)
+            logging.info('{}limb_name: {}'.format(SPACE * 2, limb_name))
+            limb_names.append(limb_name)
+        logging.info('limb_names: {}'.format(limb_names))
         self._update_selection_text(len(selected_limbs), limb_names)
 
         last_limb = ''
-        last_limb_color = ''
         last_dict = {}
         if selected_limbs:
             last_limb = selected_limbs[-1]
             last_dict = limbs_dict.get(last_limb)
-            last_limb_color = last_dict.get('color')
-            last_limb = str(limb_names[-1])
+
+        last_limb_parent = None
+        if last_limb:
+            last_limb_parent = self.controller.get_limb_parent(last_limb)
+
+        self._update_selected_node_parent_btn(last_limb_parent)
         self._update_limb_attributes(last_dict)
-        self._update_last_selected_btn(last_limb, last_limb_color)
+        self._update_last_selected_btn(last_limb)

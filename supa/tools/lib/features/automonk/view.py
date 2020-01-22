@@ -93,8 +93,8 @@ class View(dockable_ui.DockableUi):
     def notify_user(func):
         """Decorator that allows user notification for any raise exception."""
         def inner(*args, **kwargs):
-            logging.debug('Applying safe decorator to func: {}...'.format(
-                func))
+            logging.debug(
+                'Applying safe decorator to func: {}...'.format(func))
             try:
                 func(*args, **kwargs)
             except Exception as e:
@@ -143,5 +143,5 @@ class View(dockable_ui.DockableUi):
         return self.char_editor.get_new_limb_type()
 
     # Limb Editor methods -----------------------------------------------------
-    def set_current_limb(self, *args, **kwargs):
-        self.limb_editor.set_current_limb(*args, **kwargs)
+    def set_current_limbs(self, *args, **kwargs):
+        self.limb_editor.set_current_limbs(*args, **kwargs)

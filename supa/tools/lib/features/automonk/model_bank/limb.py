@@ -10,15 +10,14 @@ def create_limb(limb_type, parent):
 
 
 class Limb(parentable_object.ParentableObject):
-    '''
-    Class that defines the most basic limb
-    '''
+    """Class that defines the most basic limb."""
+
     @classmethod
     def get_type(cls):
         return cls.__name__
 
-    def __str__(self):
-        return str('<{}>'.format(self.__class__.__name__))
+    # def __str__(self):
+    #     return str('<{}>'.format(self.__class__.__name__))
 
     def __init__(self, parent):
         super(Limb, self).__init__(parent=parent)
@@ -399,6 +398,6 @@ class Limb(parentable_object.ParentableObject):
 # Abstract limbs
 class SidedLimb(Limb):
     def __init__(self, parent):
+        super(SidedLimb, self).__init__(parent)
         self._default_side = 'l'
         self._default_color = 'blue'
-        super(SidedLimb, self).__init__(parent)

@@ -12,6 +12,18 @@ print '(module) {}'.format(__name__)
 class Controller(object):
     """Controller Class."""
 
+    COLOR_DICT = {
+        'orange': (230, 100, 0),
+        'green': (0, 230, 100),
+        'blue': (),
+
+    }
+
+    # static methods ##########################################################
+    @staticmethod
+    def get_asset():
+        return tools.get_scene_info('asset')
+
     def __init__(self, model):
         """Create a new Automonk Controller instance."""
         logging.debug(model)
@@ -64,17 +76,20 @@ class Controller(object):
         return inner
 
     # View methods ############################################################
+    @notify_user
     def fire_view(self):
         self.view.show()
         self.init_presets()
         self.init_limb_types()
 
+    @notify_user
     def init_presets(self):
         logging.debug('initializing presets...')
         presets = list(lib.HIERARCHY_PRESETS)
         presets.insert(0, 'none')
         self.view.init_presets(presets)
 
+    @notify_user
     def init_limb_types(self):
         logging.debug('initializing presets...')
         self.view.init_limb_types(self.model.limb_types)
@@ -90,28 +105,47 @@ class Controller(object):
     ###########################################################################
 
     # Model methods ###########################################################
-    def get_asset(self):
-        return tools.get_scene_info('asset')
+    def get_limb_parent(self, limb_instance):
+        return self.model.get_limb_parent(limb_instance)
 
+    def get_limb_color(self, limb_instance):
+        return self.model.get_limb_color(limb_instance)
+
+    def get_limb_name(self, limb_instance):
+        limb_name = self.model.get_limb_name(limb_instance)
+        logging.info('Returning {} limb_name: {}'.format(
+            limb_instance, limb_name))
+        return limb_name
+
+    def get_limb_segments(self, limb_instance):
+        return self.model.get_limb_segments(limb_instance)
+
+    def get_limb_children(self, limb_instance):
+        return self.model.get_limb_children(limb_instance)
+
+    # @notify_user
     def update_chars(self):
         self.view.update_new_limb_type_combo_box()
 
+    # @notify_user
     def get_char_instance(self, char_name):
         return self.model.chars_instances.get(char_name)
 
+    @notify_user
     def set_current_limbs(self, selected_limbs):
         limbs_dict = {}
         for selected_limb in selected_limbs:
             limb_dict = {}
-            limb_dict['name'] = selected_limb.name
-            limb_dict['instance'] = selected_limb
-            limb_dict['parent'] = selected_limb.parent
-            limb_dict['color'] = selected_limb.color
+            # limb_dict['name'] = selected_limb.name
+            # limb_dict['instance'] = selected_limb
+            # limb_dict['parent'] = selected_limb.parent
+            # limb_dict['color'] = selected_limb.color
             limb_dict['segments'] = selected_limb.segments
             limb_dict['children'] = len(selected_limb.children)
             limbs_dict[selected_limb] = limb_dict
-        self.view.set_current_limb(selected_limbs, limbs_dict)
+        self.view.set_current_limbs(selected_limbs, limbs_dict)
 
+    @notify_user
     def update_chars_combo_box(self):
         logging.debug('self.model.chars: {}'.format(self.model.chars))
         self.view.update_chars_combo_box(self.model.chars)
@@ -196,5 +230,6 @@ class Controller(object):
         """Print selected limb instances."""
         print self.selected_limb_instances
 
+    @notify_user
     def update_char_edit_widget_display(self):
         self.view.update_char_edit_widget_display(self.model.chars)

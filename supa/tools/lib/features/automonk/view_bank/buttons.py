@@ -5,6 +5,24 @@ from supa.tools.lib.py_tools.qt import smart_widgets as sw
 class RoundButton(sw.SmartButton):
     DEFAULT_TX_COLOR = QtGui.QColor(QtCore.Qt.white)
     DEFAULT_BG_COLOR = QtGui.QColor(QtCore.Qt.darkGray).darker(130)
+    LIGHT_SHIFT = 150
+
+    @classmethod
+    def get_hover_color(cls, color):
+        return QtGui.QColor(color.lighter(cls.LIGHT_SHIFT))
+
+    @classmethod
+    def get_pressed_color(cls, color):
+        return QtGui.QColor(color.darker(cls.LIGHT_SHIFT))
+
+    @staticmethod
+    def get_disabled_bg_color(color):
+        lightness = color.lightness()
+        return QtGui.QColor(lightness, lightness, lightness)
+
+    @staticmethod
+    def get_disabled_tx_color(color):
+        return QtGui.QColor(QtCore.Qt.darkGray)
 
     def __init__(
             self, callback, bg_color=None, tx_color=None, *args, **kwargs):
@@ -13,6 +31,7 @@ class RoundButton(sw.SmartButton):
         self._tx_color = self.DEFAULT_TX_COLOR
         self.bg_color = bg_color
         self.tx_color = tx_color
+        print('styleSheet: {}'.format(self.styleSheet()))
 
     @property
     def bg_color(self):
@@ -39,38 +58,47 @@ class RoundButton(sw.SmartButton):
         self.set_style()
 
     def set_style(self):
-        text = self._tx_color.getRgb()
-        background = self._bg_color.getRgb()
-        disabled = self._bg_color.lightness()
-        pressed = self._bg_color.darker(150).getRgb()
-        hover = self._bg_color.lighter(150).getRgb()
+        states = [None, 'hover', 'pressed', 'disabled']
 
-        self.setStyleSheet(
-            'QPushButton{'
-            'color: rgb(%s, %s, %s);'
-            'background-color: rgb(%s, %s, %s);'
-            'border-radius: 10px; padding: 4px}'
-            'QPushButton:hover{background-color: rgb(%s, %s, %s)}'
-            'QPushButton:pressed{background-color: rgb(%s, %s, %s)}'
-            'QPushButton:disabled{background-color: rgb(%s, %s, %s)}' %
-            (
-                text[0],
-                text[1],
-                text[2],
-                background[0],
-                background[1],
-                background[2],
-                hover[0],
-                hover[1],
-                hover[2],
-                pressed[0],
-                pressed[1],
-                pressed[2],
-                disabled,
-                disabled,
-                disabled,
-            )
+        modifiers_dict = {
+            'color': {
+                'hover': self.get_hover_color,
+                'pressed': self.get_pressed_color,
+                'disabled': self.get_disabled_tx_color,
+            },
+            'background-color': {
+                'hover': self.get_hover_color,
+                'pressed': self.get_pressed_color,
+                'disabled': self.get_disabled_bg_color,
+            }
+        }
+
+        params = (
+            ['color', self._tx_color],
+            ['background-color', self._bg_color],
         )
+
+        style_sheet = ''
+        for state in states:
+            print 'state'.format(state)
+            widget = 'QPushButton'
+            if state:
+                widget = ':'.join([widget, state])
+            content = ''
+            for param, value in params:
+                if state:
+                    modifier = modifiers_dict.get(param).get(state, '')
+                    print 'modifier: {}'.format(modifier)
+                    if modifier:
+                        value = modifier(value)
+                content += '{}: rgb{};'.format(param, value.getRgb())
+                if state is None:
+                    # Add round corner parameters
+                    content += 'border-radius: 10px; padding: 4px;'
+            style_sheet += '%s {%s}' % (widget, content)
+        print style_sheet
+
+        self.setStyleSheet(style_sheet)
 
 
 class AddButton(RoundButton):

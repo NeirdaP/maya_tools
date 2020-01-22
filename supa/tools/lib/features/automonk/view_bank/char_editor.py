@@ -41,7 +41,8 @@ class CharEditor(QtWidgets.QWidget):
         add_limb_layout.addWidget(buttons.AddButton(self._add_limb))
 
         # Reparent Limb Function
-        parent_limbs_btn = buttons.RoundButton(self._parent_limbs)
+        parent_limbs_btn = buttons.RoundButton(
+            self._parent_limbs, icon=sw.SmartIcon('parent_limbs'), label=True)
 
         manual_edit_layout.addLayout(add_limb_layout)
         manual_edit_layout.addWidget(parent_limbs_btn)
@@ -98,7 +99,7 @@ class CharEditor(QtWidgets.QWidget):
             self._apply_preset)
 
     def init_limb_types(self, limb_types):
-        for limb_type in limb_types:
+        for limb_type in sorted(limb_types):
             logging.debug('limb_type: {}'.format(limb_type))
             self._limb_type_combo_box.addItem(str(limb_type))
             # sw.SmartIcon(limb_type), limb_type)

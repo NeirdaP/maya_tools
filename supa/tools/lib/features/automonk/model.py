@@ -5,6 +5,49 @@ print '(module) {}'.format(__name__)
 
 
 class Model(object):
+    @staticmethod
+    def get_limb_parent(limb_instance):
+        if not issubclass(type(limb_instance), limb.Limb):
+            raise TypeError(
+                "Given limb input '{}' is not a limb instance".format(
+                    limb_instance))
+        return limb_instance.parent
+
+    @staticmethod
+    def get_limb_color(limb_instance):
+        if not issubclass(type(limb_instance), limb.Limb):
+            raise TypeError(
+                "Given limb input '{}' is not a limb instance".format(
+                    limb_instance))
+        return limb_instance.color
+
+    @staticmethod
+    def get_limb_name(limb_instance):
+        if not issubclass(type(limb_instance), limb.Limb):
+            raise TypeError(
+                "Given limb input '{}' is not a limb instance".format(
+                    limb_instance))
+        limb_name = limb_instance.limb_name
+        logging.info('Returning {} limb_name: {}'.format(
+            limb_instance, limb_name))
+        return limb_name
+
+    @staticmethod
+    def get_limb_segments(limb_instance):
+        if not issubclass(type(limb_instance), limb.Limb):
+            raise TypeError(
+                "Given limb input '{}' is not a limb instance".format(
+                    limb_instance))
+        return limb_instance.segments
+
+    @staticmethod
+    def get_limb_children(limb_instance):
+        if not issubclass(type(limb_instance), limb.Limb):
+            raise TypeError(
+                "Given limb input '{}' is not a limb instance".format(
+                    limb_instance))
+        return limb_instance.children
+
     def __init__(self):
         super(Model, self).__init__()
         self._chars = []

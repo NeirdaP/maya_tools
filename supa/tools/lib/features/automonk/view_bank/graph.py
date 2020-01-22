@@ -197,4 +197,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             logging.debug('{} - [{}] {}'.format(SPACE, i, item))
             limb_instances.append(self.get_instance_from_node(item))
             logging.debug('{}{}'.format(SPACE * 2, i, limb_instances))
+        logging.info(
+            'returning selected_limb_instances: {}'.format(limb_instances))
         return limb_instances
