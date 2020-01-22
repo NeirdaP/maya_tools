@@ -29,7 +29,8 @@ class LimbEditor(QtWidgets.QWidget):
 
         self.last_selected_node_btn = buttons.RoundButton(
             self._fit_last_selected)
-        self.last_selected_node_btn.setDisabled(True)
+        self.last_selected_node_btn.setFlat(True)
+        # self.last_selected_node_btn.setDisabled(True)
 
         last_limb_group = QtWidgets.QGroupBox('Last selected')
         last_limb_layout = QtWidgets.QVBoxLayout()
@@ -90,15 +91,19 @@ class LimbEditor(QtWidgets.QWidget):
 
     def _update_last_selected_btn(self, last_limb, last_limb_color):
         """Update text and color of the last selected limb button."""
-        palette = QtGui.QPalette()
-        style_sheet = ''
+        # palette = QtGui.QPalette(last_limb_color)
+        # style_sheet = ''
+        color = ''
         if last_limb:
             logging.debug('Setting styleSheet color: {}'.format(
                 last_limb_color))
-            style_sheet = 'background-color: {}; color: black'.format(
-                last_limb_color)
-        self.last_selected_node_btn.setPalette(palette)
-        self.last_selected_node_btn.setStyleSheet(style_sheet)
+            # style_sheet = 'background-color: {}; color: black'.format(
+            #     last_limb_color)
+            color = last_limb_color
+        # self.last_selected_node_btn.setPalette(palette)
+        # self.last_selected_node_btn.setStyleSheet(style_sheet)
+        self.last_selected_node_btn.bg_color = color
+        self.last_selected_node_btn.tx_color = QtCore.Qt.black
         self.last_selected_node_btn.setText(last_limb)
 
     def _update_selection_text(self, amount, selected_limbs_name):

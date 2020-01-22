@@ -41,8 +41,7 @@ class CharEditor(QtWidgets.QWidget):
         add_limb_layout.addWidget(buttons.AddButton(self._add_limb))
 
         # Reparent Limb Function
-        parent_limbs_btn = buttons.RoundButton(
-            self._parent_limbs)
+        parent_limbs_btn = buttons.RoundButton(self._parent_limbs)
 
         manual_edit_layout.addLayout(add_limb_layout)
         manual_edit_layout.addWidget(parent_limbs_btn)
