@@ -2,6 +2,7 @@ import logging
 import traceback
 from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.py_tools.qt import dialogs
+from . import buttons
 # from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -26,7 +27,8 @@ class LimbEditor(QtWidgets.QWidget):
         selection_text_layout.addWidget(self.selected_nodes_amount_label)
         selection_text_layout.addStretch()
 
-        self.last_selected_node_btn = QtWidgets.QPushButton()
+        self.last_selected_node_btn = buttons.RoundButton(
+            self._fit_last_selected)
         self.last_selected_node_btn.setDisabled(True)
 
         last_limb_group = QtWidgets.QGroupBox('Last selected')
@@ -123,6 +125,9 @@ class LimbEditor(QtWidgets.QWidget):
             palette = QtGui.QPalette()
             palette.setColor(QtGui.QPalette.WindowText, color)
             label.setPalette(palette)
+
+    def _fit_last_selected(self):
+        pass
 
     def set_current_limb(self, selected_limbs, limbs_dict):
         """set current selection and update widgets accordingly."""

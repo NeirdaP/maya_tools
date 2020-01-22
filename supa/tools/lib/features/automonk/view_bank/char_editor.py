@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtWidgets
-from . import view_buttons
+from . import buttons
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -38,10 +38,11 @@ class CharEditor(QtWidgets.QWidget):
         self._limb_type_combo_box = QtWidgets.QComboBox()
 
         add_limb_layout.addWidget(self._limb_type_combo_box)
-        add_limb_layout.addWidget(view_buttons.AddButton(self._add_limb))
+        add_limb_layout.addWidget(buttons.AddButton(self._add_limb))
 
         # Reparent Limb Function
-        parent_limbs_btn = sw.SmartButton(self._parent_limbs)
+        parent_limbs_btn = buttons.RoundButton(
+            self._parent_limbs)
 
         manual_edit_layout.addLayout(add_limb_layout)
         manual_edit_layout.addWidget(parent_limbs_btn)
@@ -55,7 +56,7 @@ class CharEditor(QtWidgets.QWidget):
         # Dev Layout
         callbacks = (self._print_char_dict, self._print_selected_limbs)
         for callback in callbacks:
-            layout.addWidget(sw.SmartButton(callback))
+            layout.addWidget(buttons.RoundButton(callback))
 
         layout.addStretch()
 
