@@ -7,7 +7,6 @@ import importlib
 
 
 from qtpy import QtWidgets, QtCore, QtGui
-from maya import OpenMayaUI as omui
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
 try:
@@ -16,7 +15,6 @@ except ImportError:
     from shiboken2 import wrapInstance
 
 from supa import resources
-from supa.resources import icons
 from layout import FlowLayout
 
 
@@ -57,7 +55,8 @@ def rreload(module, loaded=None):
     import_module(module_name)
 
     for k, sub_module in sys.modules.items():
-        if sub_module and sub_module.__name__ not in loaded and k.startswith(parent_module):
+        if sub_module and sub_module.__name__ not in loaded and k.startswith(
+                parent_module):
             to_reload[sub_module.__name__] = dir(sub_module)
             loaded.add(sub_module.__name__)
 
@@ -67,7 +66,6 @@ def rreload(module, loaded=None):
         if sub_module not in sys.modules.keys():
             module = import_module(sub_module)
             reload(module)
-
 
 
 def get_html_from_value(value):
@@ -110,7 +108,8 @@ class ScrollArea(QtWidgets.QScrollArea):
         QtWidgets.QScrollArea.__init__(self, *args, **kwargs)
         self.setMouseTracking(True)
 
-        self.verticalScrollBar().valueChanged.connect(self.check_scroll_position)
+        self.verticalScrollBar().valueChanged.connect(
+            self.check_scroll_position)
 
     def check_scroll_position(self):
         slider = self.verticalScrollBar()
@@ -151,15 +150,18 @@ class ToolItem(QtWidgets.QWidget):
         self.label.setProperty("thumb", False)
         self.label.setMaximumSize(45, 40)
 
-        self.label.setStyleSheet("QLabel{font: bold 5pt \"New Century Schoolbook\";}")
+        self.label.setStyleSheet(
+            "QLabel{font: bold 5pt \"New Century Schoolbook\";}")
 
         back_color = tool.color()
         if back_color:
             font_color = (60, 60, 50)
             if sum(tool.color()) / 3 < 80:
                 font_color = (180, 180, 190)
-            self.label.setStyleSheet(self.label.styleSheet() + "\nQLabel{background-color: rgb(%s, %s, %s);\n"
-                                     % back_color + "color: rgb(%s, %s, %s);\n}" % font_color)
+            self.label.setStyleSheet(
+                self.label.styleSheet() +
+                "{}\nQLabel{background-color: rgb(%s, %s, %s);\n"
+                % back_color + "color: rgb(%s, %s, %s);\n}" % font_color)
         else:
             back_color = (100, 180, 200)
 
@@ -174,8 +176,9 @@ class ToolItem(QtWidgets.QWidget):
 
         tooltip = tool.tooltip()
         if tooltip:
-            tooltip = tooltip.replace("<h3>", "<h3 style='font-weight:bold; color:rgb(%s, %s, %s);'>"
-                            % (back_color[0], back_color[1], back_color[2]))
+            tooltip = tooltip.replace(
+                "<h3>", "<h3 style='font-weight:bold; color:rgb(%s, %s, %s);'>"
+                % (back_color[0], back_color[1], back_color[2]))
             self.setToolTip(tooltip)
 
         # Context Menu
@@ -189,14 +192,17 @@ class ToolItem(QtWidgets.QWidget):
         self.thumb.setAutoFillBackground(True)
         self.label.setAutoFillBackground(True)
 
-        self.thumb.clicked.connect(lambda _tool=self.tool: self.parent.run_tool(_tool))
+        self.thumb.clicked.connect(
+            lambda _tool=self.tool: self.parent.run_tool(_tool))
 
     @classmethod
     def get_missing_pixmap(cls):
         if not cls.image_missing:
             image_path = resources.get_file_path('icons', 'tool')
-            cls.image_missing = QtGui.QPixmap(image_path).scaled(256, 256, QtCore.Qt.KeepAspectRatioByExpanding)
-            cls.scaled_image_missing = cls.image_missing.scaled(200, 200, QtCore.Qt.KeepAspectRatioByExpanding)
+            cls.image_missing = QtGui.QPixmap(image_path).scaled(
+                256, 256, QtCore.Qt.KeepAspectRatioByExpanding)
+            cls.scaled_image_missing = cls.image_missing.scaled(
+                200, 200, QtCore.Qt.KeepAspectRatioByExpanding)
         return cls.image_missing
 
     def context_menu(self):
@@ -221,11 +227,11 @@ class ToolItem(QtWidgets.QWidget):
 
     def resizeEvent(self, event):
         super(ToolItem, self).resizeEvent(event)
-        self.thumb.setIconSize(self.size()*0.8)
+        self.thumb.setIconSize(self.size() * 0.8)
 
     def showEvent(self, event):
         super(ToolItem, self).showEvent(event)
-        self.thumb.setIconSize(self.size()*0.8)
+        self.thumb.setIconSize(self.size() * 0.8)
 
 
 class ToolsList(ScrollArea):
@@ -332,7 +338,8 @@ class ToolsList(ScrollArea):
             self._current_item.context_menu()
 
     def ensure_page_filled(self):
-        last_widget = self.flowLayout.itemAt(self.flowLayout.count() - 1).widget()
+        last_widget = self.flowLayout.itemAt(
+            self.flowLayout.count() - 1).widget()
         if not last_widget.visibleRegion().isEmpty():
             self.load_tool_items()
         else:
@@ -361,6 +368,7 @@ class ToolsTab(QtWidgets.QTabWidget):
         # else:
         #     self.setTabPosition(self.TabPosition.West)
         self.setTabPosition(self.TabPosition.West)
+
 
 class MessageBox(QtWidgets.QDialog):
 
@@ -419,7 +427,8 @@ class MessageBox(QtWidgets.QDialog):
 
 class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
-    def __init__(self, session, environment_oid, kabaret_context_oid, parent=None):
+    def __init__(
+            self, session, environment_oid, kabaret_context_oid, parent=None):
         super(ToolsView, self).__init__(parent)
         self._tools_tabs = None
         self._block_refresh = False
@@ -452,8 +461,9 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
     def handle_dock_area_changed(self, area):
         default_size = 200
         if not area:
-            self.setMaximumSize(default_size*4, default_size*4)
-        elif area in (QtCore.Qt.LeftDockWidgetArea, QtCore.Qt.RightDockWidgetArea):
+            self.setMaximumSize(default_size * 4, default_size * 4)
+        elif area in (
+                QtCore.Qt.LeftDockWidgetArea, QtCore.Qt.RightDockWidgetArea):
             self.setMaximumSize(default_size, 9999)
         else:
             self.setMaximumSize(9999, default_size)
@@ -465,22 +475,28 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         project_path = cmds.workspace(q=True, rd=True)
 
-        toolbox = tools.get_toolbox(os.path.basename(os.path.realpath(os.path.join(project_path, '..', '..'))))
+        toolbox = tools.get_toolbox(os.path.basename(
+            os.path.realpath(os.path.join(project_path, '..', '..'))))
         toolbox.clear()
 
-        project_path = os.path.realpath(os.path.join(project_path, '..', '_SCRIPT', '_MAYA'))
+        project_path = os.path.realpath(
+            os.path.join(project_path, '..', '_SCRIPT', '_MAYA'))
         if os.path.isdir(project_path):
             for root, dirs, files in os.walk(project_path):
                 for element in files:
                     if element.endswith('.mel'):
-                        tools.RunUserMELTool(toolbox, os.path.join(root, element))
+                        tools.RunUserMELTool(
+                            toolbox, os.path.join(root, element))
                     elif element.endswith('.py'):
-                        tools.RunUserPythonTool(toolbox, os.path.join(root, element))
+                        tools.RunUserPythonTool(
+                            toolbox, os.path.join(root, element))
         message_tool = tools.MessageTool(toolbox)
-        message_tool.message = "<h3>Project Scripts</h3>" \
-                                "<p>You can add scripts specific to the project into <bold>%r</bold> and use them here.</p>" \
-                                "<p>You can define a custom icon for each script by adding an " \
-                                "image file with the same name than the script</p>" % project_path
+        message_tool.message = (
+            "<h3>Project Scripts</h3>"
+            "<p>You can add scripts specific to the project into <bold>%r"
+            "</bold> and use them here.</p>"
+            "<p>You can define a custom icon for each script by adding an "
+            "image file with the same name than the script</p>" % project_path)
         message_tool.tool_title = "Help"
         message_tool.tool_icon = "help"
         return toolbox
@@ -507,20 +523,14 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self.allow_drag = False
 
         # self.refresh()
-        from supa import tools
         import importlib
-        import fnmatch
 
-        logger = logging.getLogger("maya_tools")
         if self._block_refresh:
             return
         self._block_refresh = False
 
-        loaded = set()
         for module in supa_tools_module_names:
             module = importlib.import_module("supa.tools" + "." + module)
-
-        # print(loaded)
 
         self.project_toolbox()
 
@@ -530,21 +540,13 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
     def refresh(self):
         from supa import tools
-        import importlib
-        import fnmatch
 
-        logger = logging.getLogger("maya_tools")
         if self._block_refresh:
             return
         self._block_refresh = False
 
         loaded = set()
         rreload(tools, loaded)
-        # for module in supa_tools_module_names:
-        #     module = importlib.import_module("supa.tools" + "." + module)
-        #     rreload(module, loaded)
-
-        # print(loaded)
 
         self.project_toolbox()
 
@@ -554,7 +556,9 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
     def on_current_change(self):
         if self._tool_list.current_item():
-            self._viewer.set_item(self._tool_list.current_item().category, self._tool_list.current_item().tool)
+            self._viewer.set_item(
+                self._tool_list.current_item().category,
+                self._tool_list.current_item().tool)
             self._viewer.show()
         else:
             self._viewer.reset()
@@ -586,11 +590,8 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self.message_box.hide()
 
     def run_tool(self, tool):
-        import maya.cmds as cmds
-
         self.wait_message("Processing...")
         QtCore.QTimer.singleShot(20, lambda _tool=tool: self._run_tool(_tool))
-
 
     def show_action_dialog(self, action_oid):
         pass
@@ -598,8 +599,6 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
 def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
     global tool_view
-
-    from maya import OpenMayaUI as omui
     import maya.cmds as cmds
 
     if tool_view is None:
@@ -619,10 +618,13 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
             for tab in cmds.lsUI(type='tabLayout'):
                 if 'shelf' in tab.lower():
                     shelf = cmds.shelfLayout("SupaToolsShelf", parent=tab)
-        cmds.shelfButton(label="OpenSupaTools", annotation='Open Supa Tools',
-                         image1='commandButton.png',
-                         command='from supa_tools_install import tool_view; tool_view.show();',
-                         sourceType="python", parent=shelf)
+        cmds.shelfButton(
+            label="OpenSupaTools", annotation='Open Supa Tools',
+            image1='commandButton.png',
+            command=(
+                'from supa_tools_install import tool_view; tool_view.show();'
+            ),
+            sourceType="python", parent=shelf)
         if not shelfs:
             cmds.ToggleShelf()
     settings = QtCore.QSettings()
@@ -646,8 +648,9 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
         if sibling_workspace:
             cmds.workspaceControl(workspace_control, e=True,
                                   dockToControl=[sibling_workspace, 'left'])
-            cmds.workspaceControl(workspace_control, e=True,
-                                  dockToPanel=[sibling_workspace, 'left', True])
+            cmds.workspaceControl(
+                workspace_control, e=True,
+                dockToPanel=[sibling_workspace, 'left', True])
     if showRepr and 'left' not in showRepr:
         exec 'tool_view.' + showRepr in globals(), locals()
 
@@ -655,15 +658,10 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
 
 
 def install(session, environment_oid, kabaret_context_oid):
-
-    try:
-        from shiboken import wrapInstance
-    except ImportError:
-        from shiboken2 import wrapInstance
-
     logger = logging.getLogger("maya_tools")
     log_handler = logging.StreamHandler(sys.stdout)
-    log_handler.setFormatter(logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
+    log_handler.setFormatter(logging.Formatter(
+        "%(levelname)s: %(funcName)s -- %(message)s"))
     logger.addHandler(log_handler)
 
     DockableWidgetUIScript(session, environment_oid, kabaret_context_oid)
@@ -674,6 +672,7 @@ def install_env(tools=[]):
 
     supa_tools_module_names = existing_tools[:-1]
     if tools:
-        supa_tools_module_names = [tool for tool in existing_tools if tool in tools]
+        supa_tools_module_names = [
+            tool for tool in existing_tools if tool in tools]
     for module_name in supa_tools_module_names:
         importlib.import_module("supa.tools" + "." + module_name)
