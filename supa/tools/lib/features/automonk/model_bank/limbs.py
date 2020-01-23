@@ -63,20 +63,11 @@ class Root(limb.Limb):
                 index_to_limb[limb_to_update._global_index] = limb_to_update
             indices = index_to_limb.keys()
             indices.sort()
-            increment = 1
-            for index in indices:
+            for i, index in enumerate(indices):
+                increment = i + 1
                 sorted_limb = index_to_limb[index]
-                nice_name = (
-                    '{}{}'.format(sorted_limb.get_limb_name(), increment))
-                logging.debug('nice_name: {}'.format(nice_name))
-
-                logging.debug("Updating limb's nice_name...".format(nice_name))
-                sorted_limb.nice_name(nice_name)
-                logging.debug("{}.setting nice_name({})...".format(
-                    sorted_limb, nice_name))
-
-                increment += 1
-
+                logging.debug("Updating limb's increment...".format(increment))
+                sorted_limb.increment = increment
         return limbs_by_type
 
     def _create_items(self, item_type):

@@ -91,18 +91,15 @@ class CharEditor(QtWidgets.QWidget):
         self.controller.print_char_dict()
 
     def _save_graph_config(self):
-        graph_config = {}
-        logging.info('graph_config: {}'.format(graph_config))
+        """Save current graph config to remember node's position."""
+        self.controller.save_graph_config()
 
     def _apply_graph_config(self):
-        graph_config = {}
-        logging.info('graph_config: {}'.format(graph_config))
+        """Apply buffer graph config to node's position."""
+        self.controller.apply_graph_config()
 
     def _print_selected_limbs(self):
         self.controller.print_selected_limbs()
-
-    def get_new_limb_type(self):
-        return self._limb_type_combo_box.currentText()
 
     # Public methods ##########################################################
     def init_presets(self, presets):
@@ -117,3 +114,6 @@ class CharEditor(QtWidgets.QWidget):
             self._limb_type_combo_box.addItem(str(limb_type))
             # sw.SmartIcon(limb_type), limb_type)
         # self._limb_type_combo_box.activated[unicode].connect()
+
+    def get_selected_limb_type(self):
+        return self._limb_type_combo_box.currentText()

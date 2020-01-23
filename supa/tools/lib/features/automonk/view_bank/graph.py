@@ -1,5 +1,6 @@
 import math
 import logging
+import pprint
 from qtpy import QtGui, QtCore, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from . import graph_node, graph_edge
@@ -75,11 +76,12 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         logging.debug("parent_node: '{}'".format(parent_node))
         for limb_instance, limb_dict in input_dict.iteritems():
             logging.debug("{}limb_instance: '{}'".format(SPACE, limb_instance))
+            logging.debug("{}limb_instance: '{}'".format(SPACE, limb_instance))
             logging.debug("{}limb_dict: '{}'".format(SPACE, limb_dict))
             logging.debug("{}parent_node: '{}'".format(SPACE, parent_node))
 
             # limb_instance = limb_dict.get('instance')
-            limb_name = limb_instance.limb_name
+            limb_name = limb_instance.name
             logging.debug("{}limb_name: '{}'".format(SPACE * 2, limb_name))
 
             logging.debug("{}Creating node...".format(SPACE * 2))
@@ -89,7 +91,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             logging.debug("{}node: '{}'".format(SPACE * 3, node))
 
             position = QtCore.QPointF(
-                self.nodes_position.get(limb_instance, QtCore.QPointF(0, 0)))
+                *self.nodes_position.get(limb_instance, [0, 0]))
             logging.debug("{}position: '{}'".format(SPACE * 3, position))
 
             logging.debug("{}Applying node position...".format(SPACE * 2))
@@ -185,7 +187,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             char_config = char_instance.get_hierarchy_dict()
 
             logging.debug('\n{}\nchar_config:'.format(separator))
-            # pprint.pprint(char_config)
+            pprint.pprint(char_config)
             logging.debug('{}'.format(separator))
 
             for char, hierarchy_dict in char_config.iteritems():
@@ -200,3 +202,13 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         logging.info(
             'returning selected_limb_instances: {}'.format(limb_instances))
         return limb_instances
+
+    def get_nodes_position(self):
+        return self.nodes_position
+
+    def apply_graph_config(self, config_dict):
+        for node in self.nodes:
+            position = config_dict.get(node, QtCore.QPointF(0, 0))
+            logging.info('Got position: {}'.format(position))
+            node.setPos(position)
+            node.update_edges()

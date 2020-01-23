@@ -40,6 +40,8 @@ class Limb(parentable_object.ParentableObject):
         self._global_index = 0
         self.builder = builder.Builder()
 
+        self._name = ''
+        self._side = ''
         self._increment = 0
         self._nice_name = ''
         self._subscribers = []
@@ -48,7 +50,7 @@ class Limb(parentable_object.ParentableObject):
 
         self.root.finalize(self)
         logging.debug(
-            'global index {}: {}'.format(self.get_type(), self._global_index))
+            'global index {}: {}'.format(self.type, self._global_index))
 
         self._default_side = ''
         self._default_segments = 1
@@ -86,7 +88,7 @@ class Limb(parentable_object.ParentableObject):
         indent = (self.depth + 1) * (' ' * 4)
         logging.debug(
             "Applying config on '{}': '{}'..."
-            .format(self.get_type(), self.name))
+            .format(self.type, self.name))
         logging.debug('{}config : {}'.format(indent, config))
 
         self._limbs_config = config
@@ -94,34 +96,20 @@ class Limb(parentable_object.ParentableObject):
 
     # Properties ##########################################################
     @property
-    def root(self):
-        return self._root
+    def type(self):
+        return self.get_type()
+
+    @property
+    def increment(self):
+        return self._increment
 
     @property
     def nice_name(self):
-        return self._nice_name
+        return '{}{}'.format(self.name, self.increment)
 
     @nice_name.setter
     def nice_name(self, new_name):
         self._nice_name = new_name
-
-    @property
-    def limb_name(self):
-        limb_type = self.get_type().lower()
-        if self._nice_name:
-            return self._nice_name
-        elif 'side' in self._limbs_config and self._limbs_config['side'] != '':
-            return '_'.join([self._side, limb_type])
-        else:
-            return limb_type
-
-    @property
-    def name(self):
-        return self.__class__.__name__
-
-    @property
-    def path(self):
-        return self._parent.path + '/' + self.name
 
     # Side
     @property
@@ -131,6 +119,21 @@ class Limb(parentable_object.ParentableObject):
     @side.setter
     def side(self, side):
         self._limbs_config['side'] = side
+
+    @property
+    def name(self):
+        self._name = '{}{}'.format(self.type.lower(), self.increment)
+        if self.side:
+            self._name = '_'.join([self.side, self._name])
+        return self._name
+
+    @property
+    def root(self):
+        return self._root
+
+    @property
+    def path(self):
+        return self._parent.path + '/' + self.name
 
     # Segments
     @property
@@ -240,6 +243,24 @@ class Limb(parentable_object.ParentableObject):
     def set_radius(self, radius=1.0):                   # set radius
         self._template_config['radius'] = radius
 
+    def get_parent_item_of_type(self, item_type):
+        parent_item = None
+        if self._parent:
+            parent_item_index = self.get_parent_item_index()
+            logging.debug("parent_item_index: '{}'".format(parent_item_index))
+            parent_items = self._parent._template_config[item_type]
+            if parent_items:
+                if parent_item_index == -1:
+                    # default, using last
+                    parent_item = parent_items[parent_item_index]
+                elif parent_item_index > -1:
+                    logging.debug(
+                        "len(parent_items) '{}', parent_item_index-1 '{}'"
+                        .format(len(parent_items), parent_item_index - 1))
+                    # default, using last
+                    parent_item = parent_items[parent_item_index - 1]
+        return parent_item
+
     # Public Methods ##########################################################
     # set root transforms
     def set_guides_xform(self, guides_xforms=[]):
@@ -284,7 +305,7 @@ class Limb(parentable_object.ParentableObject):
     def apply_dict(self, d):
         logging.debug(
             "Applying dict on '{}': '{}'..."
-            .format(self.depth * '    ', self.get_type(), self.name))
+            .format(self.depth * '    ', self.type, self.name))
         logging.debug('d: {}'.format(d))
         config = d.get('config', {})
         logging.debug("config: '{}'".format(config))
@@ -298,61 +319,36 @@ class Limb(parentable_object.ParentableObject):
         """
         Create multiple sort of items like guides, joints, controllers, etc...
         """
-        side = self.get_side()
-        limb_name = self.get_limb_name()
-        segments = self.get_segments()
-        offset = self.get_offset()
-        graph_offset = self.get_graph_offset()
-        size = self.get_size()
-        orient = self._default_orient
-        length = self._default_length
-        radius = self._default_radius
-        parent_item_index = self.get_parent_item_index()
-
-        logging.debug("side: '{}'".format(side))
-        logging.debug("limb_name: '{}'".format(limb_name))
-        logging.debug("segments: '{}'".format(segments))
-        logging.debug("offset: '{}'".format(offset))
-        logging.debug("graph_offset: '{}'".format(graph_offset))
-        logging.debug("orient: '{}'".format(orient))
-        logging.debug("length: '{}'".format(length))
-        logging.debug("radius: '{}'".format(radius))
-        logging.debug("parent_item_index: '{}'".format(parent_item_index))
-
-        parent_item = None
-        if self._parent:
-            parent_items = self._parent._template_config[item_type]
-            if parent_items:
-                if parent_item_index == -1:
-                    # default, using last
-                    parent_item = parent_items[parent_item_index]
-                elif parent_item_index > -1:
-                    logging.debug(
-                        "len(parent_items) '{}', parent_item_index-1 '{}'"
-                        .format(len(parent_items), parent_item_index - 1))
-                    # default, using last
-                    parent_item = parent_items[parent_item_index - 1]
+        logging.debug("self.side: '{}'".format(self.side))
+        logging.debug("self.name: '{}'".format(self.name))
+        logging.debug("self.segments: '{}'".format(self.segments))
+        logging.debug("self.offset: '{}'".format(self.offset))
+        logging.debug("self.graph_offset: '{}'".format(self.graph_offset))
+        logging.debug("self.orient: '{}'".format(self.orient))
+        logging.debug("self.length: '{}'".format(self.length))
+        logging.debug("self.radius: '{}'".format(self.radius))
 
         items = []
+        args_list = (
+            self.side,
+            self.name,
+            self.segments,
+            self.offset,
+            self.orient,
+            self.length,
+            self.radius,
+            self.parent_item
+        )
         if item_type == 'guides':
-            items = self.builder.create_guides(
-                side, limb_name, segments, offset, orient, length, radius,
-                parent_item)
+            items = self.builder.create_guides(args_list)
         elif item_type == 'joints':
-            items = self.builder.create_joints(
-                side, limb_name, segments, offset, orient, length, radius,
-                parent_item)
+            items = self.builder.create_joints(args_list)
         elif item_type == 'groups':
-            items = self.builder.create_groups(
-                side, limb_name, segments, offset, orient, length, radius,
-                parent_item)
+            items = self.builder.create_groups(args_list)
         elif item_type == 'controllers':
-            items = self.builder.create_controllers(
-                side, limb_name, segments, offset, orient, length, radius,
-                parent_item)
+            items = self.builder.create_controllers(args_list)
         elif item_type == 'graph':
-            items = self.graph_tools.create_limb_graph(
-                side, limb_name, segments, graph_offset, size, parent_item)
+            items = self.graph_tools.create_limb_graph(args_list)
 
         if not items:
             raise RuntimeError(

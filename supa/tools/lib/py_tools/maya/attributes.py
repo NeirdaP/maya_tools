@@ -335,7 +335,8 @@ def copy_attributes(source_item, destination_item, copy_value=False):
                         sub_attr_type = mc.getAttr(
                             source_sub_attr_full, typ=True
                         )
-                        logging.debug("sub_attr_type: {}".format(sub_attr_type))
+                        logging.debug("sub_attr_type: {}".format(
+                            sub_attr_type))
 
                         logging.debug("Adding:")
                         logging.debug(
@@ -424,8 +425,10 @@ def connect_attribute(source_attr, dest_attr, force=False):
         mc.connectAttr(src_at, dest_at, force=force)
 
 
-def update_attr(source_attr, dest_attr, force=False):
-    """Update Attribute."""
+def shadow_connect_attr(source_attr, dest_attr, force=False):
+    """
+    Set dest_attr's value with source_attr's value without connecting them.
+    """
     value = mc.getAttr(source_attr)
 
     locked = mc.getAttr(dest_attr, lock=True)
@@ -482,7 +485,7 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
             if action == 'connect':
                 connect_attribute(source_attr, dest_attr)
             elif action == 'update':
-                update_attr(source_attr, dest_attr, force=force)
+                shadow_connect_attr(source_attr, dest_attr, force=force)
             elif action == 'disconnect':
                 disconnect_attr(source_attr, dest_attr)
             else:
@@ -497,7 +500,7 @@ def break_connections(attr, source=True, destination=False):
     try:
         connections = mc.listConnections(
             attr, p=True, source=source, destination=destination)
-        stored_value = mc.getAttr(attr)
+        # stored_value = mc.getAttr(attr)
         if not connections:
             logging.error('No connection found.')
             return False
@@ -756,6 +759,7 @@ def set_attr_value(attr, value):
     mc.setAttr(attr, value, **settings)
     return mc.getAttr(attr)
 
+
 def update_attr(full_attr, value, replace=True):
     """
     Update Attr.
@@ -789,7 +793,6 @@ def update_attr(full_attr, value, replace=True):
     if replace:
         new_value = set_attr_value(attr, value)
     logging.debug("{}new_value: {}".format(SPACE, new_value))
-
 
 
 def set_default_value(attribute, new_value):

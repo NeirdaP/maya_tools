@@ -128,7 +128,7 @@ class Node(sw.SortableGraphicsItem):
 
             # store position change
             limb_instance = self.graph.nodes.get(self)
-            self.graph.nodes_position[limb_instance] = value
+            self.graph.nodes_position[limb_instance] = [value.x(), value.y()]
             logging.debug(
                 'Position value for instance {} is now {}'.format(
                     limb_instance, value))

@@ -28,21 +28,28 @@ class LimbEditor(QtWidgets.QWidget):
         selection_text_layout.addWidget(self.selected_nodes_amount_label)
         selection_text_layout.addStretch()
 
+        selected_limb_layout = QtWidgets.QVBoxLayout()
+
+        # Selected node's parent ----------------------------------------------
+        parent_group = QtWidgets.QGroupBox('Parent')
+        parent_layout = QtWidgets.QVBoxLayout()
+
         self.selected_node_parent_btn = buttons.RoundButton(
             self._select_parent)
         self.selected_node_parent_btn.setFlat(True)
+        parent_layout.addWidget(self.selected_node_parent_btn)
+        parent_group.setLayout(parent_layout)
 
+        # Selected Node -------------------------------------------------------
         self.last_selected_node_btn = buttons.RoundButton(
             self._fit_last_selected)
         self.last_selected_node_btn.setFlat(True)
-        # self.last_selected_node_btn.setDisabled(True)
 
-        last_limb_group = QtWidgets.QGroupBox('Last selected')
+        last_limb_group = QtWidgets.QGroupBox('Last selected limb')
         last_limb_layout = QtWidgets.QVBoxLayout()
-        last_limb_layout.addWidget(self.selected_node_parent_btn)
         last_limb_layout.addWidget(self.last_selected_node_btn)
 
-        attributes = ('parent', 'children', 'side', 'segments')
+        attributes = ('children', 'side', 'segments')
         attributes_layout = QtWidgets.QGridLayout()
         attributes_layout.setColumnStretch(1, 1)
         self.attribute_dict = {}
@@ -56,8 +63,11 @@ class LimbEditor(QtWidgets.QWidget):
 
         last_limb_group.setLayout(last_limb_layout)
 
+        selected_limb_layout.addWidget(parent_group)
+        selected_limb_layout.addWidget(last_limb_group)
+
         layout.addLayout(selection_text_layout, 0, 0)
-        layout.addWidget(last_limb_group, 0, 1)
+        layout.addLayout(selected_limb_layout, 0, 1)
         self.setLayout(layout)
 
     def init_selected_limb_buttons(self):
@@ -98,13 +108,10 @@ class LimbEditor(QtWidgets.QWidget):
         color = ''
         name = ''
         if last_limb:
-            logging.info("Querying last_limb '{}' color...".format(last_limb))
+            logging.debug("Querying last_limb '{}' color and name...".format(
+                last_limb))
             color = self.controller.get_limb_color(last_limb)
             name = self.controller.get_limb_name(last_limb)
-        # if last_limb:
-        #     logging.debug('Setting styleSheet color: {}'.format(
-        #         last_limb_color))
-        #     color = last_limb_color
         self.last_selected_node_btn.bg_color = color
         self.last_selected_node_btn.tx_color = QtCore.Qt.black
         self.last_selected_node_btn.setText(name)
@@ -117,10 +124,6 @@ class LimbEditor(QtWidgets.QWidget):
             logging.info("Querying parent '{}' color...".format(parent))
             color = self.controller.get_limb_color(parent)
             name = self.controller.get_limb_name(parent)
-        # if last_limb:
-        #     logging.debug('Setting styleSheet color: {}'.format(
-        #         last_limb_color))
-        #     color = last_limb_color
         self.selected_node_parent_btn.bg_color = color
         self.selected_node_parent_btn.tx_color = QtCore.Qt.black
         self.selected_node_parent_btn.setText(name)
@@ -161,13 +164,13 @@ class LimbEditor(QtWidgets.QWidget):
     def set_current_limbs(self, selected_limbs, limbs_dict):
         """set current selection and update widgets accordingly."""
         limb_names = []
-        logging.info('Getting limb_names...')
+        logging.debug('Getting limb_names...')
         for limb in selected_limbs:
             logging.info('{}- {}'.format(SPACE, limb))
             limb_name = self.controller.get_limb_name(limb)
-            logging.info('{}limb_name: {}'.format(SPACE * 2, limb_name))
+            logging.debug('{}limb_name: {}'.format(SPACE * 2, limb_name))
             limb_names.append(limb_name)
-        logging.info('limb_names: {}'.format(limb_names))
+        logging.debug('limb_names: {}'.format(limb_names))
         self._update_selection_text(len(selected_limbs), limb_names)
 
         last_limb = ''

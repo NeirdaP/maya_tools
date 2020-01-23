@@ -1,34 +1,66 @@
-import maya.cmds
 import logging
+import maya.cmds as mc
+from . import lib
+from supa.tools.lib.py_tools.maya import attributes
 
 
 class Builder(object):
-    '''
+    """
     Class that holds every maya commands to build maya items or interact with
-    maya (confirm dialogs etc..)
-    '''
+    maya (confirm dialogs etc..).
+    """
 
     def __init__(self):
         super(Builder, self).__init__()
 
+        self._buffer_item = None
+        self._graph_config_attr = None
+
+    # Properties ##############################################################
+    @property
+    def buffer_item(self):
+        """return buffer_item name after creating it if necessary."""
+        self._buffer_item = lib.BUFFER_ITEM
+        if not mc.objExists(self._buffer_item):
+            logging.info('Buffer item does not exist yet. Creating it...')
+            self._buffer_item = mc.createNode(
+                'transform', name=lib.BUFFER_ITEM)
+            logging.info('Created buffer_item: {}'.format(self._buffer_item))
+        return self._buffer_item
+
+    @property
+    def graph_config_attr(self):
+        """return graph_config_attr name after creating it if necessary."""
+        self._graph_config_attr = '.'.join(
+            [self.buffer_item, lib.GRAPH_CONFIG_ATTR])
+        if not mc.objExists(self._graph_config_attr):
+            logging.info('Buffer item does not exist yet. Creating it...')
+            self._graph_config_attr = attributes.add_attr(
+                self.buffer_item, 'string', lib.GRAPH_CONFIG_ATTR)
+            logging.info('Created buffer_item: {}'.format(self._buffer_item))
+        return self._graph_config_attr
+
+    # Private methods #########################################################
+
+    # Public methods ##########################################################
     def add_new_namespace(self, namespace):
         logging.debug("Adding new namespace: '{}'...".format(namespace))
-        absolute_namespace = maya.cmds.namespaceInfo(namespace, an=True)
+        absolute_namespace = mc.namespaceInfo(namespace, an=True)
         logging.debug("absolute_namespace: {}".format(absolute_namespace))
 
         logging.debug(
             "Checking if namespace '{}' exists...".format(namespace))
-        logging.debug(maya.cmds.namespace(exists=namespace))
+        logging.debug(mc.namespace(exists=namespace))
 
-        if maya.cmds.namespaceInfo(cur=True) == namespace:
+        if mc.namespaceInfo(cur=True) == namespace:
             raise NameError(
                 "New namespace name is already used by current namespace.")
-        elif maya.cmds.namespace(exists=namespace) == 1:
+        elif mc.namespace(exists=namespace) == 1:
             logging.debug("namespace '{}' already exist.".format(namespace))
-            absolute_namespace = maya.cmds.namespaceInfo(namespace, an=True)
+            absolute_namespace = mc.namespaceInfo(namespace, an=True)
         else:
-            maya.cmds.refresh()
-            absolute_namespace = maya.cmds.namespace(add=namespace)
+            mc.refresh()
+            absolute_namespace = mc.namespace(add=namespace)
             # return absolute_namespace.split(':')[-1]
 
         return absolute_namespace
@@ -52,17 +84,17 @@ class Builder(object):
                 short_namespace = namespace[0]
             else:
                 namespace = None
-        maya.cmds.namespace(set=short_namespace)
+        mc.namespace(set=short_namespace)
 
     def delete_namespace(self, namespace):
         logging.debug("Deleting namespace '{}'...".format(namespace))
-        maya.cmds.namespace(dnc=True, rm=namespace)
+        mc.namespace(dnc=True, rm=namespace)
 
     def file_override_dialog(self, message):
         override = 'Override'
         cancel = 'Cancel'
 
-        user_choice = maya.cmds.confirmDialog(
+        user_choice = mc.confirmDialog(
             title='Warning', icn='warning', message=message,
             button=[override, cancel], defaultButton=override,
             cancelButton=cancel, dismissString=cancel)
@@ -133,24 +165,24 @@ class Builder(object):
             item = ''
 
             # Clear selection
-            maya.cmds.select(cl=True)
+            mc.select(cl=True)
 
             # Item Types (guides, joints, groups, controllers...)
             if item_type == 'guides':
-                item = maya.cmds.joint(n=item_name, radius=radius)
-                sphere_transform = maya.cmds.sphere(
+                item = mc.joint(n=item_name, radius=radius)
+                sphere_transform = mc.sphere(
                     n=item_name + '_sphere',
                     radius=radius / 2)[0]
-                sphere_shape = maya.cmds.listRelatives(
+                sphere_shape = mc.listRelatives(
                     sphere_transform, s=True, c=True)[0]
-                maya.cmds.parent(sphere_shape, item, s=True, r=True)
-                maya.cmds.delete(sphere_transform)
+                mc.parent(sphere_shape, item, s=True, r=True)
+                mc.delete(sphere_transform)
             elif item_type == 'joints':
-                item = maya.cmds.joint(n=item_name, radius=radius)
+                item = mc.joint(n=item_name, radius=radius)
             elif item_type == 'groups':
-                item = maya.cmds.group(em=True, n=item_name)
+                item = mc.group(em=True, n=item_name)
             elif item_type == 'controllers':
-                controller_nodes = maya.cmds.circle(
+                controller_nodes = mc.circle(
                     normal=[1, 0, 0], n=item_name)
                 controller = ''
                 if len(controller_nodes) > 0:
@@ -161,14 +193,14 @@ class Builder(object):
             # Reduce Radius
             radius *= 0.8
 
-            if maya.cmds.objExists(item) == 0:
+            if mc.objExists(item) == 0:
                 logging.error(
                     "No item was created. (item: '{}' doesn't exist)"
                     .format(item))
                 return
 
             if parent_item:
-                if maya.cmds.objExists(parent_item) == 0:
+                if mc.objExists(parent_item) == 0:
                     logging.error(
                         "parent_item '{}' doesn't exist"
                         .format(parent_item))
@@ -176,7 +208,7 @@ class Builder(object):
                     logging.debug(
                         "Parenting item '{}' to parent_item '{}'..."
                         .format(item, parent_item))
-                    item = maya.cmds.parent(item, parent_item)[0]
+                    item = mc.parent(item, parent_item)[0]
                     parent_item = item
 
             # Offsetting and orienting items
@@ -185,9 +217,9 @@ class Builder(object):
                 logging.debug(
                     "Applying offset '{}' to item '{}'..."
                     .format(offset, item))
-                maya.cmds.setAttr('{}.t'.format(item), 0, 0, 0)
-                maya.cmds.move(offset[0], offset[1], offset[2], item, r=True)
-                maya.cmds.xform(item, ws=True, ro=offset_rotation)
+                mc.setAttr('{}.t'.format(item), 0, 0, 0)
+                mc.move(offset[0], offset[1], offset[2], item, r=True)
+                mc.xform(item, ws=True, ro=offset_rotation)
             else:
                 # Every other item generic instructions
 
@@ -203,17 +235,17 @@ class Builder(object):
                 # Apply Segment placement
                 logging.debug(
                     "Applying segment_placement to item '{}'...".format(item))
-                maya.cmds.setAttr(
+                mc.setAttr(
                     '{}.t'.format(item),
                     segment_placement[0],
                     segment_placement[1],
                     segment_placement[2])
-                maya.cmds.setAttr('{}.r'.format(item), 0, 0, 0)
+                mc.setAttr('{}.r'.format(item), 0, 0, 0)
 
                 # Set joint orient
                 joint_orient_attribute = '{}.jo'.format(item)
-                if maya.cmds.objExists(joint_orient_attribute):
-                    maya.cmds.setAttr(joint_orient_attribute, 0, 0, 0)
+                if mc.objExists(joint_orient_attribute):
+                    mc.setAttr(joint_orient_attribute, 0, 0, 0)
 
             items.append(item)
 
@@ -257,7 +289,7 @@ class Builder(object):
         for item in items:
             logging.debug(
                 "Applying offset '{}' to item '{}'...".format(offset, item))
-            maya.cmds.xform(item, r=True, t=offset)
+            mc.xform(item, r=True, t=offset)
 
     def offset_guides(self, items, offset=[0, 0, 0]):
         self._offset_items(items, offset)
@@ -274,28 +306,35 @@ class Builder(object):
     def get_translates(self, guide):
         logging.debug(
             "Querying translates from guide '{}'...".format(guide))
-        return maya.cmds.xform(guide, q=True, ws=True, t=True)
+        return mc.xform(guide, q=True, ws=True, t=True)
 
     def apply_translates(self, guide, translates=[0, 0, 0]):
         logging.debug(
             "Applying translates '{}' to guide '{}'..."
             .format(translates, guide))
-        return maya.cmds.xform(guide, translates, ws=True, t=True)
+        return mc.xform(guide, translates, ws=True, t=True)
 
     def get_rotates(self, guide):
         logging.debug("Querying rotates from guide '{}'...".format(guide))
-        return maya.cmds.xform(guide, q=True, ws=True, t=True)
+        return mc.xform(guide, q=True, ws=True, t=True)
 
     def apply_rotates(self, guide, rotates=[0, 0, 0]):
         logging.debug(
             "Applying rotates '{}' to guide '{}'...".format(rotates, guide))
-        return maya.cmds.xform(guide, rotates, ws=True, t=True)
+        return mc.xform(guide, rotates, ws=True, t=True)
 
     def get_scales(self, guide):
         logging.debug("Querying scales from guide '{}'...".format(guide))
-        return maya.cmds.xform(guide, q=True, ws=True, t=True)
+        return mc.xform(guide, q=True, ws=True, t=True)
 
     def apply_scales(self, guide, scales=[1, 1, 1]):
         logging.debug(
             "Applying scales '{}' to guide '{}'...".format(scales, guide))
-        return maya.cmds.xform(guide, scales, ws=True, t=True)
+        return mc.xform(guide, scales, ws=True, t=True)
+
+    def update_graph_config(self, str_dict):
+        attributes.update_attr(
+            self.graph_config_attr, str_dict, replace=True)
+
+    def get_graph_config(self):
+        return mc.getAttr(self.graph_config_attr)

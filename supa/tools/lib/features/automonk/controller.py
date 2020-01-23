@@ -1,9 +1,11 @@
 import logging
 import pprint
 import traceback
+import json
+import ast
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.qt import dialogs
-from .model_bank import lib, exceptions
+from .model_bank import builder, exceptions, lib
 from . import view
 
 print '(module) {}'.format(__name__)
@@ -28,9 +30,13 @@ class Controller(object):
         """Create a new Automonk Controller instance."""
         logging.debug(model)
         super(Controller, self).__init__()
+
+        # Widgets
         self.model = model
         self.view = view.View(self)
+        self.builder = builder.Builder()
 
+        # Properties
         self._selected_char_name = None
         self._selected_char_instance = None
         self._selected_limb_instances = []
@@ -113,7 +119,7 @@ class Controller(object):
 
     def get_limb_name(self, limb_instance):
         limb_name = self.model.get_limb_name(limb_instance)
-        logging.info('Returning {} limb_name: {}'.format(
+        logging.debug('Returning {} limb_name: {}'.format(
             limb_instance, limb_name))
         return limb_name
 
@@ -140,6 +146,8 @@ class Controller(object):
             # limb_dict['instance'] = selected_limb
             # limb_dict['parent'] = selected_limb.parent
             # limb_dict['color'] = selected_limb.color
+            limb_dict['side'] = selected_limb.side
+            limb_dict['increment'] = selected_limb.increment
             limb_dict['segments'] = selected_limb.segments
             limb_dict['children'] = len(selected_limb.children)
             limbs_dict[selected_limb] = limb_dict
@@ -199,7 +207,7 @@ class Controller(object):
             logging.debug(
                 'selected_limb_instance: {}'.format(selected_limb_instance))
 
-        new_limb_type = self.view.get_new_limb_type()
+        new_limb_type = self.view.get_selected_limb_type()
         logging.debug('new_limb_type: {}'.format(new_limb_type))
         self.model.add_limb(selected_limb_instance, new_limb_type)
 
@@ -233,3 +241,24 @@ class Controller(object):
     @notify_user
     def update_char_edit_widget_display(self):
         self.view.update_char_edit_widget_display(self.model.chars)
+
+    @notify_user
+    def save_graph_config(self):
+        position_dict = self.view.get_nodes_position()
+        print('{}\ngraph config:'.format('-' * 80))
+        pprint.pprint(position_dict)
+        print('-' * 80)
+
+        # convert to string
+        position_str = json.dumps(str(position_dict))
+        logging.info('position_str: {}'.format(position_str))
+
+        self.builder.update_graph_config(position_str)
+
+    @notify_user
+    def apply_graph_config(self):
+        graph_config = self.builder.get_graph_config()
+        graph_config_dict = ast.literal_eval(graph_config)
+        logging.info('type: {}'.format(type(graph_config_dict)))
+        pprint.pprint(graph_config_dict)
+        self.view.apply_graph_config(graph_config_dict)

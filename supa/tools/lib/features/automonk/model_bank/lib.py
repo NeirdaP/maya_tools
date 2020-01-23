@@ -14,3 +14,6 @@ LIMBS_FILE_SUFFIX = 'limbs.json'
 TEMPLATE_FILE_SUFFIX = 'tempalte.json'
 
 HIERARCHY_PRESETS = ('biped', 'quadruped', 'insect', 'arachnid')
+
+BUFFER_ITEM = 'am_buffer'
+GRAPH_CONFIG_ATTR = 'graph_config'

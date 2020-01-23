@@ -27,8 +27,8 @@ class Model(object):
             raise TypeError(
                 "Given limb input '{}' is not a limb instance".format(
                     limb_instance))
-        limb_name = limb_instance.limb_name
-        logging.info('Returning {} limb_name: {}'.format(
+        limb_name = limb_instance.name
+        logging.debug('Returning {} limb_name: {}'.format(
             limb_instance, limb_name))
         return limb_name
 

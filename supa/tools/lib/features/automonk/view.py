@@ -101,6 +101,9 @@ class View(dockable_ui.DockableUi):
         else:
             self.char_edit_widget.setEnabled(False)
 
+    def get_nodes_position(self):
+        return self.graph.get_nodes_position()
+
     def get_selected_char_name(self):
         return self.chars_combo_box.currentText()
 
@@ -119,9 +122,12 @@ class View(dockable_ui.DockableUi):
     def init_limb_types(self, *args, **kwargs):
         self.char_editor.init_limb_types(*args, **kwargs)
 
-    def get_new_limb_type(self):
-        return self.char_editor.get_new_limb_type()
+    def get_selected_limb_type(self):
+        return self.char_editor.get_selected_limb_type()
 
     # Limb Editor methods -----------------------------------------------------
     def set_current_limbs(self, *args, **kwargs):
         self.limb_editor.set_current_limbs(*args, **kwargs)
+
+    def apply_graph_config(self, *args, **kwargs):
+        self.graph.apply_graph_config(*args, **kwargs)
