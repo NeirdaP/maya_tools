@@ -54,7 +54,12 @@ class CharEditor(QtWidgets.QWidget):
         layout.addWidget(manual_edit_group)
 
         # Dev Layout
-        callbacks = (self._print_char_dict, self._print_selected_limbs)
+        callbacks = (
+            self._print_char_dict,
+            self._save_graph_config,
+            self._apply_graph_config,
+            self._print_selected_limbs,
+        )
         for callback in callbacks:
             layout.addWidget(buttons.RoundButton(callback))
 
@@ -84,6 +89,14 @@ class CharEditor(QtWidgets.QWidget):
     def _print_char_dict(self):
         """Print Character's config Dict"""
         self.controller.print_char_dict()
+
+    def _save_graph_config(self):
+        graph_config = {}
+        logging.info('graph_config: {}'.format(graph_config))
+
+    def _apply_graph_config(self):
+        graph_config = {}
+        logging.info('graph_config: {}'.format(graph_config))
 
     def _print_selected_limbs(self):
         self.controller.print_selected_limbs()

@@ -45,9 +45,7 @@ class Char(object):
             self.root.dispatch()
 
     def check_file_location(self, file_location):
-        '''
-        function that saves the limbs hierarchy in a json file
-        '''
+        """function that saves the limbs hierarchy in a json file."""
         if not os.path.isfile(file_location):
             return True
         message = (
@@ -75,11 +73,7 @@ class Char(object):
                 self.root.add_subscriber(subscriber)
 
     def save_limbs(self):
-        '''
-        function that saves the limbs hierarchy in a json file
-        '''
-        logging.debug('Start...')
-
+        """Saves the limbs hierarchy in a json file."""
         limbs_config = self.root.to_dict()
         file_location = self.limbs_file_location
 
@@ -94,9 +88,7 @@ class Char(object):
                 json.dump(limbs_config, fp, sort_keys=True, indent=4)
 
     def load_limbs(self):
-        '''
-        function that saves the limbs hierarchy in a json file
-        '''
+        """Load the limbs hierarchy from a json file."""
         file_location = self.limbs_file_location
         limbs_config = {}
         logging.debug(
@@ -146,9 +138,7 @@ class Char(object):
         return char_dict
 
     def save_template(self):
-        '''
-        function that saves the template configuration in a json file
-        '''
+        """Save the template configuration in a json file."""
         template_config = self.root.get_hierarchy_dict()
         file_location = self.template_file_location
 
@@ -161,9 +151,7 @@ class Char(object):
                 json.dump(template_config, fp, sort_keys=True, indent=4)
 
     def load_template(self):
-        '''
-        function that loads the template configuration from a json file
-        '''
+        """Load the template configuration from a json file."""
         file_location = self.limbs_file_location
         template_config = {}
         logging.debug(

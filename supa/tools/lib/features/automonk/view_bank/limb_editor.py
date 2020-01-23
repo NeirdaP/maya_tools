@@ -60,7 +60,7 @@ class LimbEditor(QtWidgets.QWidget):
         layout.addWidget(last_limb_group, 0, 1)
         self.setLayout(layout)
 
-    def initialize(self):
+    def init_selected_limb_buttons(self):
         self.controller.set_current_limbs([])
 
     # Decorator ---------------------------------------------------------------

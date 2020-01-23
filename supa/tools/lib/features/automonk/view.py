@@ -1,10 +1,8 @@
 """Automonk View."""
-import traceback
-import logging
 from qtpy import QtWidgets
-from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
+from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from .view_bank import view_buttons
+from .view_bank import buttons
 from .view_bank import char_editor, graph as graph_module, limb_editor as lb_ed
 
 print '(module) {}'.format(__name__)
@@ -19,7 +17,6 @@ class View(dockable_ui.DockableUi):
         super(View, self).__init__(*args, **kwargs)
 
         self.controller = controller
-        logging.debug('self.controller: {}'.format(self.controller))
 
         self.setWindowIcon(sw.SmartIcon('automonk_view'))
 
@@ -36,7 +33,7 @@ class View(dockable_ui.DockableUi):
         self.chars_combo_box.activated[unicode].connect(
             self._set_selected_char)
 
-        create_char_btn = view_buttons.AddButton(self._create_char)
+        create_char_btn = buttons.AddButton(self._create_char)
 
         select_layout.addWidget(selected_char_label, 0, 0)
         select_layout.addWidget(self.chars_combo_box, 0, 1)
@@ -76,10 +73,22 @@ class View(dockable_ui.DockableUi):
 
         self.setLayout(layout)
 
-    def initialize(self):
-        self.limb_editor.initialize()
-
     # Private Methods #########################################################
+    def _create_char(self):
+        """
+        Create a new character.
+        (Asset name from scene path will be used by default)
+        """
+        self.controller.create_char()
+
+    def _set_selected_char(self):
+        """Update current character from selected character in combo box."""
+        self.controller.draw_char()
+
+    # Public Methods ##########################################################
+    def init_selected_limb_buttons(self):
+        self.limb_editor.init_selected_limb_buttons()
+
     def update_chars_combo_box(self, chars):
         """Update character instances combo box."""
         self.chars_combo_box.clear()
@@ -92,38 +101,6 @@ class View(dockable_ui.DockableUi):
         else:
             self.char_edit_widget.setEnabled(False)
 
-    # Decorator ---------------------------------------------------------------
-    def notify_user(func):
-        """Decorator that allows user notification for any raise exception."""
-        def inner(*args, **kwargs):
-            logging.debug(
-                'Applying safe decorator to func: {}...'.format(func))
-            try:
-                func(*args, **kwargs)
-            except Exception as e:
-                logging.debug('An Exception occured!')
-                print '-' * 80
-                traceback.print_exc()
-                print '-' * 80
-                error_dialog = dialogs.ErrorDialog(e.message)
-                error_dialog.exec_()
-        inner.__name__ = func.__name__
-        inner.__doc__ = func.__doc__
-        return inner
-
-    # QPushButton clicked callbacks -------------------------------------------
-    @notify_user
-    def _create_char(self):
-        """
-        Create a new character.
-        (Asset name from scene path will be used by default)"""
-        self.controller.create_char()
-
-    def _set_selected_char(self):
-        """Update current character from selected character in combo box."""
-        self.controller.draw_char()
-
-    # Public Methods ##########################################################
     def get_selected_char_name(self):
         return self.chars_combo_box.currentText()
 

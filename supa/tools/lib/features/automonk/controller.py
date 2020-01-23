@@ -35,31 +35,6 @@ class Controller(object):
         self._selected_char_instance = None
         self._selected_limb_instances = []
 
-        self._initialize()
-
-    def _initialize(self):
-        self.view.initialize()
-
-    @property
-    def selected_char_name(self):
-        self._selected_char_name = self.view.get_selected_char_name()
-        logging.debug('self._selected_char_name: {}'.format(
-            self._selected_char_name))
-        return self._selected_char_name
-
-    @property
-    def selected_char_instance(self):
-        self._selected_char_instance = self.model.chars_instances.get(
-            self.selected_char_name)
-        logging.debug('self._selected_char_instance: {}'.format(
-            self._selected_char_instance))
-        return self._selected_char_instance
-
-    @property
-    def selected_limb_instances(self):
-        self._selected_limb_instances = self.view.get_selected_limb_instances()
-        return self._selected_limb_instances
-
     # Decorator ###############################################################
     def notify_user(func):
         """Decorator that allows user notification for any raise exception."""
@@ -80,24 +55,44 @@ class Controller(object):
         inner.__doc__ = func.__doc__
         return inner
 
+    # Properties ##############################################################
+    @property
+    def selected_char_name(self):
+        self._selected_char_name = self.view.get_selected_char_name()
+        logging.debug('self._selected_char_name: {}'.format(
+            self._selected_char_name))
+        return self._selected_char_name
+
+    @property
+    def selected_char_instance(self):
+        self._selected_char_instance = self.model.chars_instances.get(
+            self.selected_char_name)
+        logging.debug('self._selected_char_instance: {}'.format(
+            self._selected_char_instance))
+        return self._selected_char_instance
+
+    @property
+    def selected_limb_instances(self):
+        self._selected_limb_instances = self.view.get_selected_limb_instances()
+        return self._selected_limb_instances
+
     # View methods ############################################################
     @notify_user
     def fire_view(self):
         self.view.show()
-        self.init_presets()
-        self.init_limb_types()
+        self._init_view()
 
-    @notify_user
-    def init_presets(self):
+    def _init_view(self):
         logging.debug('initializing presets...')
         presets = list(lib.HIERARCHY_PRESETS)
         presets.insert(0, 'none')
         self.view.init_presets(presets)
+        self.view.init_limb_types(self.model.limb_types)
+        self.view.init_selected_limb_buttons()
 
     @notify_user
     def init_limb_types(self):
         logging.debug('initializing presets...')
-        self.view.init_limb_types(self.model.limb_types)
 
     @notify_user
     def apply_preset(self, preset):
