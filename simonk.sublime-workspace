@@ -283,7 +283,25 @@
 			"file": "supa/tools/lib/features/automonk/controller.py",
 			"settings":
 			{
-				"buffer_size": 7452,
+				"buffer_size": 8456,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/features/automonk/view_bank/buttons.py",
+			"settings":
+			{
+				"buffer_size": 3501,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/features/automonk/model.py",
+			"settings":
+			{
+				"buffer_size": 4315,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -292,16 +310,7 @@
 			"file": "supa/tools/lib/features/automonk/view_bank/graph.py",
 			"settings":
 			{
-				"buffer_size": 7576,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/view_bank/graph_node.py",
-			"settings":
-			{
-				"buffer_size": 4904,
+				"buffer_size": 7674,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -310,34 +319,7 @@
 			"file": "supa/tools/lib/features/automonk/view_bank/limb_editor.py",
 			"settings":
 			{
-				"buffer_size": 5641,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/view_bank/view_buttons.py",
-			"settings":
-			{
-				"buffer_size": 1331,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/view_bank/char_editor.py",
-			"settings":
-			{
-				"buffer_size": 3934,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/qt/smart_widgets.py",
-			"settings":
-			{
-				"buffer_size": 8852,
+				"buffer_size": 7355,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -346,16 +328,16 @@
 			"file": "supa/tools/lib/features/automonk/view.py",
 			"settings":
 			{
-				"buffer_size": 5615,
+				"buffer_size": 5617,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/lib/features/automonk/model_bank/limbs.py",
+			"file": "supa/tools/lib/features/automonk/view_bank/char_editor.py",
 			"settings":
 			{
-				"buffer_size": 10461,
+				"buffer_size": 4002,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -364,35 +346,7 @@
 			"file": "supa/tools/lib/features/automonk/model_bank/limb.py",
 			"settings":
 			{
-				"buffer_size": 13187,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/parentable_object.py",
-			"settings":
-			{
-				"buffer_size": 3057,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"contents": "Searching 1284 files for \"setStyleSheet\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\actorize\\actorize_ui.py:\n   38  \n   39          rigging_label = QtWidgets.QLabel('Actorizing')\n   40:         rigging_label.setStyleSheet('QLabel {font: bold}')\n   41  \n   42          amount_label = QtWidgets.QLabel(str(len(items)))\n   43:         amount_label.setStyleSheet('QLabel {color: yellow; font: bold}')\n   44  \n   45          sel_cam_label = QtWidgets.QLabel('selected item{}'.format(plural))\n   46:         sel_cam_label.setStyleSheet('QLabel {font: bold}')\n   47  \n   48          rigging_layout.addStretch()\n   ..\n   65          warning_label = QtWidgets.QLabel(\n   66              '\\nCheck extra group creation.')\n   67:         warning_label.setStyleSheet('QLabel {color: red; font: bold}')\n   68          # ----------------------------------------------------------------------\n   69  \n   70          # Continue Label ------------------------------------------------------\n   71          continue_label = QtWidgets.QLabel('Do you wish to continue?')\n   72:         continue_label.setStyleSheet('QLabel {color: orange; font: bold}')\n   73          continue_label.setAlignment(QtCore.Qt.AlignCenter)\n   74          # ----------------------------------------------------------------------\n   ..\n   78  \n   79          ok_button = QtWidgets.QPushButton('Ok')\n   80:         ok_button.setStyleSheet(\n   81              'QPushButton {background-color: green; font: bold}')\n   82          ok_button.clicked.connect(self.ok)\n   83  \n   84          cancel_button = QtWidgets.QPushButton('Cancel')\n   85:         cancel_button.setStyleSheet(\n   86              'QPushButton {background-color: red; font: bold}')\n   87          cancel_button.clicked.connect(self.reject)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk\\model_bank\\control_center.py:\n   80          self.graph_widget.setTitle(self.select_character_name)\n   81          if self.select_character_name == self.none_value:\n   82:             self.graph_widget.setStyleSheet(\"color: darkorange;\")\n   83          else:\n   84:             self.graph_widget.setStyleSheet(\"color: lawngreen;\")\n   85  \n   86          # self.graph.update_character(self.selected_character_instance)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk\\view.py:\n   41          )\n   42          # create_char_btn = MyButton(sw.SmartIcon('new'), '')\n   43:         create_char_btn.setStyleSheet(\n   44              'QPushButton{'\n   45              'background-color: green;'\n   ..\n   47              # 'padding: 2px;'\n   48              '}')\n   49:         create_char_btn.setStyleSheet(\n   50              'create_char_btn.pressed{'\n   51              'background-color: rgb(224, 0, 0);'\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk\\view_bank\\limb_editor.py:\n   97                  last_limb_color)\n   98          self.last_selected_node_btn.setPalette(palette)\n   99:         self.last_selected_node_btn.setStyleSheet(style_sheet)\n  100          self.last_selected_node_btn.setText(last_limb)\n  101  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\picker\\view.py:\n   80          load_character_controllers_button = sw.SmartButton(\n   81              self.control_center.load_character_controllers)\n   82:         load_character_controllers_button.setStyleSheet(\n   83              style.Style.get_style(\n   84                  bg_color='green', text_color='dark grey', font='bold'))\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\rig_cam\\rig_cam_ui.py:\n   24  \n   25          rigging_label = QtWidgets.QLabel('Rigging')\n   26:         rigging_label.setStyleSheet('QLabel {font: bold}')\n   27  \n   28          amount_label = QtWidgets.QLabel(str(len(cams)))\n   29:         amount_label.setStyleSheet('QLabel {color: yellow; font: bold}')\n   30  \n   31          sel_cam_label = QtWidgets.QLabel('selected camera{}'.format(plural))\n   32:         sel_cam_label.setStyleSheet('QLabel {font: bold}')\n   33  \n   34          rigging_layout.addStretch()\n   ..\n   42              '\\nAll animation on the following channels will be lost:\\n- '\n   43              'Translate\\n- Rotate\\n- Scale')\n   44:         warning_label.setStyleSheet('QLabel {color: red; font: bold}')\n   45          # ----------------------------------------------------------------------\n   46  \n   47          # Continue Label ------------------------------------------------------\n   48          continue_label = QtWidgets.QLabel('Do you wish to continue?')\n   49:         continue_label.setStyleSheet('QLabel {color: orange; font: bold}')\n   50          continue_label.setAlignment(QtCore.Qt.AlignCenter)\n   51          # ----------------------------------------------------------------------\n   ..\n   55  \n   56          ok_button = QtWidgets.QPushButton('Ok')\n   57:         ok_button.setStyleSheet(\n   58              'QPushButton {background-color: green; font: bold}')\n   59          ok_button.clicked.connect(self.accept)\n   60  \n   61          cancel_button = QtWidgets.QPushButton('Cancel')\n   62:         cancel_button.setStyleSheet(\n   63              'QPushButton {background-color: red; font: bold}')\n   64          cancel_button.clicked.connect(self.reject)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\rigging_panel\\rp_dialogs.py:\n   26  \n   27          amount_label = QtWidgets.QLabel(str(amount))\n   28:         amount_label.setStyleSheet('QLabel {color: yellow; font: bold}')\n   29  \n   30          plural = ' is'\n   ..\n   58              button.clicked.connect(callback)\n   59              button.setToolTip(utils.get_tool_tip(callback))\n   60:             button.setStyleSheet('QPushButton {color: %s}' % (color))\n   61              h_layout.addWidget(button)\n   62  \n   ..\n  128  \n  129          self.setWindowFlags(QtCore.Qt.FramelessWindowHint)\n  130:         self.setStyleSheet(\n  131              \"QLabel {color: black; font: bold}\"\n  132              \"QPushButton \"\n  ...\n  156          super(WarningDialog, self).__init__(message=message, parent=parent)\n  157  \n  158:         self.setStyleSheet(\n  159              \"QDialog {background-color: #fff176}\"\n  160              \"QLabel {color: black; font: bold}\"\n  ...\n  171          super(ErrorDialog, self).__init__(message=message, parent=parent)\n  172  \n  173:         self.setStyleSheet(\n  174              \"QDialog {background-color: #ff6f00}\"\n  175              \"QLabel {color: black; font: bold}\"\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\dialog.py:\n   26          self.setModal(True)\n   27  \n   28:         self.setStyleSheet(Style.get_style(font='bold'))\n   29  \n   30          self.layout = QtWidgets.QVBoxLayout()\n   ..\n   43          self.accept_button = QtWidgets.QPushButton('Ok')\n   44          self.accept_button.clicked.connect(self.accept)\n   45:         self.accept_button.setStyleSheet(\n   46              Style.get_style(\n   47                  bg_color='green', text_color='dark grey', font='bold'))\n   ..\n   49          self.reject_button = QtWidgets.QPushButton('Cancel')\n   50          self.reject_button.clicked.connect(self.reject)\n   51:         self.reject_button.setStyleSheet(\n   52              Style.get_style(\n   53                  bg_color='red', text_color='dark grey', font='bold'))\n   ..\n   73          self.buttons_layout.addWidget(self.reject_button)\n   74  \n   75:         self.setStyleSheet(Style.get_style(\n   76              bg_color='light yellow', text_color='dark grey', font='bold'))\n   77  \n   ..\n   80      def __init__(self, message):\n   81          super(WarningDialog, self).__init__(message)\n   82:         self.setStyleSheet(Style.get_style(\n   83              bg_color='yellow', text_color='dark grey', font='bold'))\n   84  \n   ..\n   87      def __init__(self, message):\n   88          super(ErrorDialog, self).__init__(message)\n   89:         self.setStyleSheet(Style.get_style(\n   90              bg_color='red', text_color='dark grey', font='bold'))\n   91  \n   ..\n  145          debug = 0\n  146          self.save_button = QtWidgets.QPushButton('Save')\n  147:         self.save_button.setStyleSheet(\n  148              Style.get_style(\n  149                  bg_color='green', text_color='dark grey', font='bold'))\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\export_widget.py:\n   55  \n   56          self.export_button = QtWidgets.QPushButton('Export')\n   57:         self.export_button.setStyleSheet(\n   58              self._main_widget.export_button_style)\n   59          self.export_button.clicked.connect(self.export_button_clicked)\n   ..\n  117              style = self._main_widget.select_all_controllers_button_style\n  118              button = QtWidgets.QPushButton(label)\n  119:             button.setStyleSheet(style)\n  120              button.clicked.connect(callback)\n  121              buttons.append(button)\n  ...\n  220          self.duration_time_line = QtWidgets.QLabel()\n  221          self.duration_time_line.setMargin(0)\n  222:         self.duration_time_line.setStyleSheet(\n  223              self._main_widget.duration_time_line_style)\n  224  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\import_widget.py:\n   65  \n   66          import_button = QtWidgets.QPushButton('Import')\n   67:         import_button.setStyleSheet(\n   68              self._main_widget.import_button_style)\n   69          import_button.clicked.connect(self.import_button_clicked)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\saved_data_filter_widget.py:\n   31  \n   32          user_label = QtWidgets.QLabel('User filter')\n   33:         user_label.setStyleSheet(\n   34              self._main_widget.author_info_style)\n   35          user_label.setMargin(0)\n   36  \n   37          asset_label = QtWidgets.QLabel('Asset filter')\n   38:         asset_label.setStyleSheet(\n   39              self._main_widget.asset_name_info_style)\n   40          asset_label.setMargin(0)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\saved_data_properties_widget.py:\n   67              label = QtWidgets.QLabel('{}:'.format(title))\n   68              info = QtWidgets.QLabel()\n   69:             info.setStyleSheet(style)\n   70              layout.addWidget(label)\n   71              layout.addWidget(info)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\supa_anim_bank\\ui.py:\n  153          # Qt Widgets and Layouts ##############################################\n  154          logger.debug('Setting Style sheet...')\n  155:         self.setStyleSheet(self.ui_style)\n  156  \n  157          logger.debug('Creating main_layout...')\n  ...\n  164          current_user_title_label = QtWidgets.QLabel('Current User: ')\n  165          self.current_user_label = QtWidgets.QLabel()\n  166:         self.current_user_label.setStyleSheet(self.author_info_style)\n  167  \n  168          user_layout.addWidget(current_user_title_label)\n  ...\n  372          # Add Project Button\n  373          self.add_project_button = QtWidgets.QPushButton('Add Project')\n  374:         self.add_project_button.setStyleSheet(self.add_project_button_style)\n  375          self.add_project_button.pressed.connect(\n  376              self.add_project_button_clicked)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\cgirard_utilities\\button.py:\n   25          button = QtWidgets.QPushButton(lbl)\n   26          color  = QtGui.QColor(c[0], c[1], c[2])\n   27:         button.setStyleSheet(\"QWidget { background-color: %s ; color: %s}\" % (color.name(), lblColor))\n   28          return button\n   29  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\cgirard_utilities\\snapshot_dialog.py:\n   26          self.snapBtn = QtWidgets.QPushButton('SnapShot')\n   27          color = QtGui.QColor(120, 75, 75)\n   28:         self.snapBtn.setStyleSheet(\n   29              \"QWidget { background-color: %s ; color: %s}\"\n   30              % (color.name(), 'white'))\n   ..\n   40          self.setLayout(self.mainLayout)\n   41          color = QtGui.QColor(89, 57, 57)\n   42:         self.setStyleSheet(\"QWidget { background-color: %s }\" % color.name())\n   43          self.move(\n   44              self.parent.pos().x() +\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\buttonOnly_dialog.py:\n  109      def set_widColor(self, wid, color, letterColor):\n  110          color_rgb = str(color[0]) + ', ' + str(color[1]) + ', ' + str(color[2])\n  111:         wid.setStyleSheet(\n  112              \"background-color: rgb(\" +\n  113              color_rgb +\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\error_popup_dialog.py:\n   32  \n   33          color = QtGui.QColor(155, 28, 28)\n   34:         self.setStyleSheet(\"QWidget { background-color: %s }\" % color.name())\n   35  \n   36          # Commands\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\spl_windowUtilities.py:\n   94          button = QtWidgets.QPushButton(lbl)\n   95          color = QtGui.QColor(c[0], c[1], c[2])\n   96:         button.setStyleSheet(\n   97              \"QWidget { background-color: %s ; color: %s}\"\n   98              % (color.name(), lblColor))\n   ..\n  205  \n  206          color = QtGui.QColor(155, 28, 28)\n  207:         self.setStyleSheet(\"QWidget { background-color: %s }\" % color.name())\n  208  \n  209          # Commands\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\color_picker.py:\n   57          self.setSelectionMode(\n   58              QtWidgets.QAbstractItemView.SelectionMode.NoSelection)\n   59:         self.setStyleSheet('QTableWidget { border: 0;}')\n   60          self.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)\n   61  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\dialogs.py:\n   33          self.setModal(True)\n   34  \n   35:         self.setStyleSheet(Style.get_style(font='bold'))\n   36  \n   37          self.layout = QtWidgets.QVBoxLayout()\n   ..\n   50          self.accept_button = QtWidgets.QPushButton('Ok')\n   51          self.accept_button.clicked.connect(self.accept)\n   52:         self.accept_button.setStyleSheet(\n   53              Style.get_style(\n   54                  bg_color='green', text_color='dark grey', font='bold'))\n   ..\n   56          self.reject_button = QtWidgets.QPushButton('Cancel')\n   57          self.reject_button.clicked.connect(self.reject)\n   58:         self.reject_button.setStyleSheet(\n   59              Style.get_style(\n   60                  bg_color='red', text_color='dark grey', font='bold'))\n   ..\n   83          self.buttons_layout.addWidget(self.reject_button)\n   84  \n   85:         self.setStyleSheet(Style.get_style(\n   86              bg_color='light yellow', text_color='dark grey', font='bold'))\n   87  \n   ..\n   93          \"\"\"Constructor.\"\"\"\n   94          super(WarningDialog, self).__init__(message)\n   95:         self.setStyleSheet(Style.get_style(\n   96              bg_color='yellow', text_color='dark grey', font='bold'))\n   97  \n   ..\n  103          \"\"\"Constructor.\"\"\"\n  104          super(ErrorDialog, self).__init__(message)\n  105:         self.setStyleSheet(Style.get_style(\n  106              bg_color='red', text_color='dark grey', font='bold'))\n  107  \n  ...\n  165          debug = 0\n  166          self.save_button = QtWidgets.QPushButton('Save')\n  167:         self.save_button.setStyleSheet(\n  168              Style.get_style(\n  169                  bg_color='green', text_color='dark grey', font='bold'))\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\blocs\\generate_from_ffd_ui.py:\n   78          # button.setMinimumWidth(200)\n   79          # button.clicked.connect(self.button_pushed)\n   80:         # button.setStyleSheet(\"QPushButton {background-color: green;}\")\n   81          # ######################################################################\n   82  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\blocs\\resize_controller_ui.py:\n   36          if checked:\n   37              color_style = 'color: {}'.format(color)\n   38:         button.setStyleSheet('QPushButton { %s }' % color_style)\n   39  \n   40      def __init__(self, parent=None):\n   ..\n   87          plus_button.setMaximumWidth(20)\n   88  \n   89:         min_button.setStyleSheet('QPushButton { color: lightBlue }')\n   90:         plus_button.setStyleSheet('QPushButton { color: yellow }')\n   91  \n   92          self.size_slider = QtWidgets.QSlider(QtCore.Qt.Horizontal)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\blocs\\snap_items_ui.py:\n   74              self.snap_items_button.setEnabled(True)\n   75              style = 'background-color: lime; color: black'\n   76:         self.snap_items_button.setStyleSheet('QPushButton {%s}' % style)\n   77  \n   78      def _load_snap_targets(self):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\references_ui.py:\n   29          green = 'palegreen'\n   30  \n   31:         self.setStyleSheet(Style.get_style(font='bold'))\n   32  \n   33          layout = QtWidgets.QVBoxLayout()\n   ..\n   52          main_label = QtWidgets.QLabel('You are about to edit a reference node')\n   53          main_label.setAlignment(QtCore.Qt.AlignCenter)\n   54:         main_label.setStyleSheet('QLabel {color: %s}' % (yellow))\n   55  \n   56          tooltip_layout = QtWidgets.QGridLayout()\n   ..\n   66              column = i + 1\n   67              label = QtWidgets.QLabel(text)\n   68:             label.setStyleSheet('QLabel {color: %s}' % (color))\n   69              tooltip_layout.addWidget(label, 0, column)\n   70          center_layout.addWidget(main_label)\n   ..\n   85              title_lbl = QtWidgets.QLabel('{}:'.format(label))\n   86              old_lbl = QtWidgets.QLabel(curr)\n   87:             old_lbl.setStyleSheet('QLabel {color: %s}' % (red))\n   88              if new != curr:\n   89                  new_lbl = QtWidgets.QLabel('{}'.format(new))\n   90:                 new_lbl.setStyleSheet('QLabel {color: %s}' % (green))\n   91              else:\n   92                  new_lbl = QtWidgets.QLabel(new)\n   ..\n  111              button = QtWidgets.QPushButton(label)\n  112              button.clicked.connect(callback)\n  113:             button.setStyleSheet(Style.get_style(\n  114                  bg_color=color, text_color='dark grey', font='bold'))\n  115              buttons_layout.addWidget(button)\n  ...\n  284              'does not ' * (1 - state), 's' * state)\n  285          color = '{}'.format(self.green * state + self.red * (1 - state))\n  286:         self.new_file_path_lbl.setStyleSheet(\"QLabel{color: %s}\" % (color))\n  287          self.new_file_path_lbl.setToolTip(message)\n  288          logging.info(message)\n  ...\n  297              'does not' * state + 'already' * (1 - state), 's' * (1 - state))\n  298          color = '{}'.format(self.green * state + self.red * (1 - state))\n  299:         self.new_ns_lbl.setStyleSheet(\"QLabel{color: %s}\" % (color))\n  300          self.new_ns_lbl.setToolTip(message)\n  301          logging.info(message)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\sys_path_manager.py:\n   20          # Update Button\n   21          update_button = QtWidgets.QPushButton('Refresh...')\n   22:         update_button.setStyleSheet(\n   23              \"QPushButton { background-color: green; color : black }\")\n   24          update_button.clicked.connect(self.update_button_clicked)\n   ..\n   34          remove_button = QtWidgets.QPushButton(\n   35              'Remove selected from sys.path...')\n   36:         remove_button.setStyleSheet(\n   37              \"QPushButton { background-color: red; color : black }\")\n   38          remove_button.clicked.connect(self.remove_button_clicked)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\atlas_preview.py:\n  507  \n  508              button.setCheckable(True)\n  509:             button.setStyleSheet('''\n  510                  QPushButton\n  511                  {\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\ctrl_preview.py:\n  124                  colorname = v\n  125  \n  126:         self._groupbox.setStyleSheet('''\n  127              QGroupBox {{\n  128                 background: none;\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\ctrl_slideshow.py:\n  144          self.setWrapping(False)\n  145          self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)\n  146:         self.setStyleSheet('''\n  147              QListWidget {\n  148                  border: none;\n  ...\n  150              }''')\n  151  \n  152:         self.horizontalScrollBar().setStyleSheet('''\n  153              QScrollBar:horizontal {\n  154                  border: none;\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\main_widget_autorig.py:\n  146              font.setBold(True)\n  147              label.setFont(font)\n  148:             label.setStyleSheet('''\n  149                  QLabel\n  150                  {\n  ...\n  257              layout.addWidget(widget)\n  258              widget.setContentsMargins(0, 0, 0, 0)\n  259:             widget.setStyleSheet('QWidget { padding: 0; } ')\n  260          layout.addStretch(1)\n  261  \n  ...\n  337              layout.addWidget(widget)\n  338              widget.setContentsMargins(0, 0, 0, 0)\n  339:             widget.setStyleSheet('QWidget { padding: 0; } ')\n  340          layout.addStretch(1)\n  341  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\main_widget_base.py:\n   63          # must be imposed.\n   64          self.setStyle(QtWidgets.QStyleFactory.create('plastique'))\n   65:         self.setStyleSheet('''\n   66              QLineEdit {\n   67                  background-color: rbga(0, 0, 0, 0);\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\main_widget_picker.py:\n   80          scroll.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)\n   81          scroll.setWidgetResizable(True)\n   82:         scroll.setStyleSheet('''\n   83              QWidget {\n   84                  background: rgba(0, 0, 0, 0);\n   ..\n  126              self)\n  127  \n  128:         frame.setStyleSheet('''\n  129              QWidget {\n  130                  background: palette(dark);\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\main_widget_vray.py:\n   76          # scroll.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)\n   77          scroll.setWidgetResizable(True)\n   78:         scroll.setStyleSheet('QWidget { background: rgba(0, 0, 0, 0); }')\n   79          scroll.setWidget(in_scroll_widget)\n   80  \n   ..\n  106              self)\n  107  \n  108:         frame.setStyleSheet('''\n  109  QWidget\n  110  {\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\proxy_card.py:\n  145          main_layout.addStretch(1)\n  146          self.setLayout(main_layout)\n  147:         self.setStyleSheet('''\n  148              QGroupBox\n  149              {\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\top_dialog.py:\n   50  \n   51          self.setLayout(main_layout)\n   52:         self.setStyleSheet('''\n   53              QWidget {\n   54                  font-size: 12px;\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\librarywindow.py:\n 2200          self.itemsWidget().setBackgroundSelectedColor(color)\n 2201  \n 2202:         self.setStyleSheet(styleSheet)\n 2203  \n 2204          # Reloading the style sheets is needed for OSX\n 2205:         self.itemsWidget().setStyleSheet(self.itemsWidget().styleSheet())\n 2206:         self.searchWidget().setStyleSheet(self.searchWidget().styleSheet())\n 2207:         self.menuBarWidget().setStyleSheet(self.menuBarWidget().styleSheet())\n 2208:         self.sidebarWidget().setStyleSheet(self.sidebarWidget().styleSheet())\n 2209:         self.previewWidget().setStyleSheet(self.previewWidget().styleSheet())\n 2210  \n 2211          if self._settingsWidget:\n 2212:             self._settingsWidget.setStyleSheet(self._settingsWidget.styleSheet())\n 2213  \n 2214          self.searchWidget().update()\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\colorpicker.py:\n  144              button = self.COLOR_BUTTON_CLASS(self)\n  145              button.setObjectName('colorButton')\n  146:             button.setStyleSheet(css)\n  147              button.setSizePolicy(\n  148                  QtWidgets.QSizePolicy.Expanding,\n  ...\n  280      picker = ColorPickerWidget()\n  281      picker.setColors(colors)\n  282:     picker.setStyleSheet(style)\n  283      picker.setBrowserColors(browserColors)\n  284      picker.colorChanged.connect(_colorChanged)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\fieldwidgets.py:\n  264          style = data.get(\"style\")\n  265          if style is not None:\n  266:             self.setStyleSheet(style)\n  267  \n  268          title = self.title() or \"\"\n  ...\n  397          self._required = required\n  398          self.setProperty('required', required)\n  399:         self.setStyleSheet(self.styleSheet())\n  400  \n  401      def isRequired(self):\n  ...\n  546              self.setProperty('error', self.hasError())\n  547  \n  548:         self.setStyleSheet(self.styleSheet())\n  549  \n  550  \n  ...\n 1141          self.setWidget(self._radioFrame)\n 1142  \n 1143:         self.label().setStyleSheet(\"margin-top:2px;\")\n 1144:         self.widget().setStyleSheet(\"margin-top:2px;\")\n 1145  \n 1146          self.label().setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignTop)\n ....\n 1393  \n 1394          widget = QtWidgets.QLabel(self)\n 1395:         self.setStyleSheet(\"min-height: 32px;\")\n 1396          widget.setScaledContents(False)\n 1397          widget.setObjectName('widget')\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\filterbymenu.py:\n   48          label.setAttribute(QtCore.Qt.WA_TransparentForMouseEvents)\n   49          label.toggled.connect(self._triggered)\n   50:         label.setStyleSheet(\"\"\"\n   51  #QCheckBox::indicator:checked {\n   52      image: url(none.png)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\formwidget.py:\n  767      w.setValidator(validator)\n  768      w.setSchema(schema)\n  769:     w.setStyleSheet(STYLE)\n  770      w.show()\n  771  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\lightbox.py:\n  214  \n  215      widget = QtWidgets.QFrame()\n  216:     widget.setStyleSheet(\"border-radius:3px;background-color:white;\")\n  217      widget.setMinimumWidth(300)\n  218      widget.setMinimumHeight(300)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\menubarwidget.py:\n  131          iconSize = self.ICON_SIZE * self.dpi()\n  132          self.setIconSize(QtCore.QSize(iconSize, iconSize))\n  133:         self.setStyleSheet(self.styleSheet())\n  134  \n  135      def collapse(self):\n  ...\n  145          self.setChildrenHidden(True)\n  146          self.setIconSize(QtCore.QSize(0, 0))\n  147:         self.setStyleSheet(self.styleSheet())\n  148  \n  149      def setIconColor(self, color):\n  ...\n  256          icon = studiolibrary.resource.icon(\"add\")\n  257          menuBarWidget.addAction(icon, \"Plus\")\n  258:         menuBarWidget.setStyleSheet(\"\"\"\n  259  background-color: rgb(0,200,100);\n  260  spacing:5px;\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\messagebox.py:\n   69          theme = Theme()\n   70  \n   71:     mb.setStyleSheet(theme.styleSheet())\n   72  \n   73      headerColor = headerColor or theme.accentColor().toString()\n   ..\n  612          :rtype: None \n  613          \"\"\"\n  614:         self.header().setStyleSheet(\"background-color:\" + color)\n  615  \n  616      def setPixmap(self, pixmap):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\searchwidget.py:\n   48          self._clearButton.setToolTip(\"Clear all search text\")\n   49          self._clearButton.clicked.connect(self._clearClicked)\n   50:         self._clearButton.setStyleSheet(\"background-color: transparent;\")\n   51  \n   52          self.setPlaceholderText(self.PLACEHOLDER_TEXT)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\sequencewidget.py:\n   46  \n   47          self._toolBar = QtWidgets.QToolBar(self)\n   48:         self._toolBar.setStyleSheet(STYLE)\n   49  \n   50          studioqt.fadeOut(self._toolBar, duration=0)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\sidebarwidget\\sidebarwidget.py:\n  361          self.setMinimumWidth(22 * dpi)\n  362          self.setIconSize(QtCore.QSize(size, size))\n  363:         self.setStyleSheet(\"height: {size}\".format(size=size))\n  364  \n  365      def update(self, *args):\n  ...\n  720  \n  721          self._treeWidget.setDpi(value)\n  722:         self._treeWidget.setStyleSheet(theme.styleSheet())\n  723  \n  724      def setData(self, *args, **kwargs):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\statuswidget.py:\n  158          \"\"\"\n  159          super(StatusWidget, self).setProperty(*args)\n  160:         self.setStyleSheet(self.styleSheet())\n  161  \n  162      def showErrorMessage(self, message, msecs=None):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrarymaya\\mayalibrarywindow.py:\n  188          \"\"\"\n  189          if self.tabWidget():\n  190:             self.tabWidget().setStyleSheet(\"border:0px;\")\n  191  \n  192  \n\n115 matches across 47 files\n\n\nSearching 1284 files for \"lighter\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk\\view_bank\\graph_node.py:\n   89          logging.debug('using color: {}'.format(self.color))\n   90          if option.state & QtWidgets.QStyle.State_Selected:\n   91:             color = QtGui.QColor(self.color).lighter(200)\n   92          else:\n   93              color = QtGui.QColor(self.color)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\picker\\graph_items.py:\n   94          logger.debug('using color: {}'.format(self.color))\n   95          if option.state & QtWidgets.QStyle.State_Selected:\n   96:             color = QtGui.QColor(self.color).lighter(180)\n   97          else:\n   98              color = QtGui.QColor(self.color)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_examples\\elastic_nodes.py:\n  232              gradient.setCenter(3, 3)\n  233              gradient.setFocalPoint(3, 3)\n  234:             gradient.setColorAt(1, QtGui.QColor(QtCore.Qt.yellow).lighter(120))\n  235              gradient.setColorAt(\n  236:                 0, QtGui.QColor(QtCore.Qt.darkYellow).lighter(120))\n  237          else:\n  238              gradient.setColorAt(0, QtCore.Qt.yellow)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_examples\\elastic_nodes_study.py:\n  216              gradient.setCenter(0, 0)\n  217              gradient.setFocalPoint(10, 10)\n  218:             gradient.setColorAt(1, QtGui.QColor(QtCore.Qt.yellow).lighter(120))\n  219              gradient.setColorAt(\n  220:                 0, QtGui.QColor(QtCore.Qt.darkYellow).lighter(120))\n  221          else:\n  222              gradient.setColorAt(0, QtCore.Qt.yellow)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\qt\\connectable_nodes.py:\n  223          logger.debug('using color: {}'.format(self.color))\n  224          # if option.state & QtWidgets.QStyle.State_Sunken:\n  225:         #     color = QtGui.QColor(self.color).lighter(200)\n  226          if option.state & QtWidgets.QStyle.State_Selected:\n  227:             color = QtGui.QColor(self.color).lighter(200)\n  228          else:\n  229              color = QtGui.QColor(self.color)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiovendor\\Qt.py:\n  292          \"QStandardItemModel\",\n  293          \"QStatusTipEvent\",\n  294:         \"QSyntaxHighlighter\",\n  295          \"QTabletEvent\",\n  296          \"QTextBlock\",\n\n9 matches across 6 files\n",
-			"settings":
-			{
-				"buffer_size": 33731,
-				"line_ending": "Windows",
-				"name": "Find Results",
-				"scratch": true
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/model_bank/control_center.py",
-			"settings":
-			{
-				"buffer_size": 12879,
+				"buffer_size": 13183,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -470,15 +424,23 @@
 	],
 	"file_history":
 	[
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/resources/__init__.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/buttons_bckp.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/__init__.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa_tools_install.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/controller.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/picker/view.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/graph.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/graph_node.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/buttons.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/control_center.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/parentable_object.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limb.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limbs.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/smart_widgets.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/resources/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/mel_tools/am/am_tool.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/connectable_nodes.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limbs.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limb.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/graph.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/controller.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/ref_manager.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/rename_shape.py",
@@ -488,8 +450,6 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/align_ground.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/bank_snapshot.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party/studiolibrary/src/studiolibrary/librarywindow.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/graph_node.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/smart_widgets.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/actorize.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/copy_skin.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/rig_cam.py",
@@ -514,7 +474,6 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/limb_editor.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/char_editor.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/__init__.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/parentable_object.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/picker/picker_graph.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/pipe/tools.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/menus/rig/Rigging/Automonk.py",
@@ -549,7 +508,6 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/rig_tools.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/UBICOL/hook.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/limbs.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/picker/view.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/picker/control_center.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/picker/grid_tools.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/lib.py",
@@ -580,7 +538,6 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/lib.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/skinning_widget.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/extendable_model.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa_tools_install.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/mod/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/anim/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/anim/fix_skin.py",
@@ -594,10 +551,7 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/shape_tools_widget.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/shape_aspect_widget.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/selection_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/reset_attributes_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/optimize_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/name_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/edges_ui.py"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/reset_attributes_ui.py"
 	],
 	"find":
 	{
@@ -608,6 +562,7 @@
 		"height": 107.0,
 		"where_history":
 		[
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\",
@@ -636,6 +591,27 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"disabled",
+			"pressed",
+			"hover",
+			"background",
+			"set_current_limbs",
+			"limbs_dict",
+			"limb_name",
+			"get_limb_name",
+			"limb_names:",
+			"get_limb_color",
+			"issubclass",
+			"get_limb_parent",
+			"set_current_limbs",
+			"set_current_limb(",
+			"default_color",
+			"create_limb",
+			"self._base_color",
+			"buttons",
+			"addTab",
+			"Tab",
+			"tab",
 			"lighter",
 			"setStyleSheet",
 			"setAlignment",
@@ -742,28 +718,7 @@
 			"setLevel",
 			"parent_limb",
 			"dict",
-			"print_char_dict",
-			"_apply_config",
-			"config",
-			"print",
-			"dict",
-			"create_guides",
-			"create_graph",
-			"_MEMBER_TYPES",
-			"selected_limb_instances",
-			"No Limb selected",
-			"get_selected_limb_instances",
-			"selected_limb_instance",
-			"_set_selected_char",
-			"is_valid_type",
-			"selected_limb_instance",
-			"get_limb_types",
-			"self.body_preset_group",
-			"body_preset_group",
-			"_apply_preset",
-			"self.body_preset_combo_box",
-			"body_preset_combo_box",
-			"self.limb_type_combo_box"
+			"print_char_dict"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -771,6 +726,12 @@
 		"regex": false,
 		"replace_history":
 		[
+			"bg_disabled",
+			"bg_pressed",
+			"bg_hover",
+			"bg",
+			"set_current_limbs(",
+			"self._bg_color",
 			"segments",
 			"depth",
 			"limb_type",
@@ -892,13 +853,7 @@
 			"logging.",
 			"leader_object",
 			"_get_nice_name_parts",
-			"iris_fade_length",
-			"logging.debug",
-			"self._new_grp(",
-			")",
-			"]",
-			"], ",
-			""
+			"iris_fade_length"
 		],
 		"reverse": false,
 		"show_context": true,
@@ -909,7 +864,7 @@
 	"groups":
 	[
 		{
-			"selected": 4,
+			"selected": 1,
 			"sheets":
 			[
 				{
@@ -918,15 +873,15 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 7452,
+						"buffer_size": 8456,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								5376,
-								5377
+								5044,
+								5061
 							]
 						],
 						"settings":
@@ -944,36 +899,68 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 1427.0,
+						"translation.y": 1122.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 8,
+					"stack_index": 1,
 					"type": "text"
 				},
 				{
 					"buffer": 1,
-					"file": "supa/tools/lib/features/automonk/view_bank/graph.py",
+					"file": "supa/tools/lib/features/automonk/view_bank/buttons.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 7576,
+						"buffer_size": 3501,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								770,
-								770
+								2244,
+								2244
 							]
 						],
 						"settings":
 						{
-							"SL.79.region_keys":
+							"SL.58.region_keys":
 							[
-								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
-								"sublime_linter.protected_regions",
-								"SL.pycodestyle.Highlights.|c568522e68276aa04789d07417d692523c4f17ea701f238eff6eb4f263971119|region.redish markup.error.sublime_linter|32"
+								"sublime_linter.protected_regions"
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 234.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				},
+				{
+					"buffer": 2,
+					"file": "supa/tools/lib/features/automonk/model.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 4315,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1087,
+								999
+							]
+						],
+						"settings":
+						{
+							"SL.49.region_keys":
+							[
+								"sublime_linter.protected_regions"
 							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
@@ -983,32 +970,73 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 11,
+					"stack_index": 6,
 					"type": "text"
 				},
 				{
-					"buffer": 2,
-					"file": "supa/tools/lib/features/automonk/view_bank/graph_node.py",
+					"buffer": 3,
+					"file": "supa/tools/lib/features/automonk/view_bank/graph.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 4904,
+						"buffer_size": 7674,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								2833,
-								2833
+								7445,
+								7467
 							]
 						],
 						"settings":
 						{
-							"SL.16.region_keys":
+							"SL.44.region_keys":
 							[
+								"SL.pycodestyle.Highlights.|c568522e68276aa04789d07417d692523c4f17ea701f238eff6eb4f263971119|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"sublime_linter.protected_regions"
 							],
-							"SL.98.region_keys":
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 2045.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 5,
+					"type": "text"
+				},
+				{
+					"buffer": 4,
+					"file": "supa/tools/lib/features/automonk/view_bank/limb_editor.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 7355,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								7355,
+								7355
+							]
+						],
+						"settings":
+						{
+							"SL.103.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"SL.17.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"SL.40.region_keys":
 							[
 								"sublime_linter.protected_regions"
 							],
@@ -1017,27 +1045,105 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 1101.0,
+						"translation.y": 49.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 9,
+					"stack_index": 2,
 					"type": "text"
 				},
 				{
-					"buffer": 3,
-					"file": "supa/tools/lib/features/automonk/view_bank/limb_editor.py",
+					"buffer": 5,
+					"file": "supa/tools/lib/features/automonk/view.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 5641,
+						"buffer_size": 5617,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								3442,
-								3442
+								5515,
+								5532
+							]
+						],
+						"settings":
+						{
+							"SL.35.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 1239.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 3,
+					"type": "text"
+				},
+				{
+					"buffer": 6,
+					"file": "supa/tools/lib/features/automonk/view_bank/char_editor.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 4002,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								189,
+								189
+							]
+						],
+						"settings":
+						{
+							"SL.19.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"SL.25.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 8,
+					"type": "text"
+				}
+			]
+		},
+		{
+			"selected": 1,
+			"sheets":
+			[
+				{
+					"buffer": 4,
+					"file": "supa/tools/lib/features/automonk/view_bank/limb_editor.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 7355,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								6895,
+								6895
 							]
 						],
 						"settings":
@@ -1055,885 +1161,43 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 941.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 3,
-					"type": "text"
-				},
-				{
-					"buffer": 4,
-					"file": "supa/tools/lib/features/automonk/view_bank/view_buttons.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 1331,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								1331,
-								1331
-							]
-						],
-						"settings":
-						{
-							"SL.32.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 0,
-					"type": "text"
-				},
-				{
-					"buffer": 5,
-					"file": "supa/tools/lib/features/automonk/view_bank/char_editor.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 3934,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								3934,
-								3934
-							]
-						],
-						"settings":
-						{
-							"SL.25.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 663.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 1,
-					"type": "text"
-				},
-				{
-					"buffer": 6,
-					"file": "supa/tools/lib/py_tools/qt/smart_widgets.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 8852,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								6777,
-								6777
-							]
-						],
-						"settings":
-						{
-							"SL.18.region_keys":
-							[
-							],
-							"SL.88.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 2184.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 13,
-					"type": "text"
-				}
-			]
-		},
-		{
-			"selected": 0,
-			"sheets":
-			[
-				{
-					"buffer": 7,
-					"file": "supa/tools/lib/features/automonk/view.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 5615,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								5615,
-								5615
-							]
-						],
-						"settings":
-						{
-							"SL.19.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.86.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 825.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 2,
-					"type": "text"
-				},
-				{
-					"buffer": 6,
-					"file": "supa/tools/lib/py_tools/qt/smart_widgets.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 8852,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								184,
-								128
-							]
-						],
-						"settings":
-						{
-							"SL.29.region_keys":
-							[
-							],
-							"SL.88.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
+						"translation.y": 1505.0,
 						"zoom_level": 1.0
 					},
 					"stack_index": 7,
 					"type": "text"
 				},
 				{
-					"buffer": 8,
-					"file": "supa/tools/lib/features/automonk/model_bank/limbs.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 10461,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								2954,
-								2954
-							]
-						],
-						"settings":
-						{
-							"SL.100.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.20.region_keys":
-							[
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 702.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 10,
-					"type": "text"
-				},
-				{
-					"buffer": 9,
+					"buffer": 7,
 					"file": "supa/tools/lib/features/automonk/model_bank/limb.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 13187,
+						"buffer_size": 13183,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								3938,
-								3938
+								1226,
+								1226
 							]
 						],
 						"settings":
 						{
-							"SL.101.region_keys":
+							"SL.52.region_keys":
 							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.21.region_keys":
-							[
-								"sublime_linter.protected_regions"
 							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 1336.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 5,
-					"type": "text"
-				},
-				{
-					"buffer": 10,
-					"file": "supa/tools/lib/py_tools/parentable_object.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 3057,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								1700,
-								1700
-							]
-						],
-						"settings":
-						{
-							"SL.26.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 6,
-					"type": "text"
-				},
-				{
-					"buffer": 11,
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 33731,
-						"regions":
-						{
-							"match":
-							{
-								"flags": 112,
-								"regions":
-								[
-									[
-										263,
-										276
-									],
-									[
-										400,
-										413
-									],
-									[
-										571,
-										584
-									],
-									[
-										795,
-										808
-									],
-									[
-										1134,
-										1147
-									],
-									[
-										1434,
-										1447
-									],
-									[
-										1671,
-										1684
-									],
-									[
-										2106,
-										2119
-									],
-									[
-										2200,
-										2213
-									],
-									[
-										2538,
-										2551
-									],
-									[
-										2731,
-										2744
-									],
-									[
-										3109,
-										3122
-									],
-									[
-										3486,
-										3499
-									],
-									[
-										3822,
-										3835
-									],
-									[
-										3958,
-										3971
-									],
-									[
-										4131,
-										4144
-									],
-									[
-										4386,
-										4399
-									],
-									[
-										4725,
-										4738
-									],
-									[
-										5025,
-										5038
-									],
-									[
-										5266,
-										5279
-									],
-									[
-										5615,
-										5628
-									],
-									[
-										5856,
-										5869
-									],
-									[
-										6061,
-										6074
-									],
-									[
-										6282,
-										6295
-									],
-									[
-										6524,
-										6537
-									],
-									[
-										6821,
-										6834
-									],
-									[
-										7093,
-										7106
-									],
-									[
-										7394,
-										7407
-									],
-									[
-										7621,
-										7634
-									],
-									[
-										7868,
-										7881
-									],
-									[
-										8107,
-										8120
-									],
-									[
-										8346,
-										8359
-									],
-									[
-										8700,
-										8713
-									],
-									[
-										9021,
-										9034
-									],
-									[
-										9293,
-										9306
-									],
-									[
-										9593,
-										9606
-									],
-									[
-										9958,
-										9971
-									],
-									[
-										10165,
-										10178
-									],
-									[
-										10543,
-										10556
-									],
-									[
-										10913,
-										10926
-									],
-									[
-										11187,
-										11200
-									],
-									[
-										11455,
-										11468
-									],
-									[
-										11855,
-										11868
-									],
-									[
-										12249,
-										12262
-									],
-									[
-										12496,
-										12509
-									],
-									[
-										12912,
-										12925
-									],
-									[
-										13198,
-										13211
-									],
-									[
-										13542,
-										13555
-									],
-									[
-										13752,
-										13765
-									],
-									[
-										14084,
-										14097
-									],
-									[
-										14375,
-										14388
-									],
-									[
-										14647,
-										14660
-									],
-									[
-										14948,
-										14961
-									],
-									[
-										15175,
-										15188
-									],
-									[
-										15416,
-										15429
-									],
-									[
-										15649,
-										15662
-									],
-									[
-										15888,
-										15901
-									],
-									[
-										16262,
-										16275
-									],
-									[
-										16637,
-										16650
-									],
-									[
-										16826,
-										16839
-									],
-									[
-										16903,
-										16916
-									],
-									[
-										17303,
-										17316
-									],
-									[
-										17559,
-										17572
-									],
-									[
-										17840,
-										17853
-									],
-									[
-										18066,
-										18079
-									],
-									[
-										18379,
-										18392
-									],
-									[
-										18557,
-										18570
-									],
-									[
-										18824,
-										18837
-									],
-									[
-										19167,
-										19180
-									],
-									[
-										19508,
-										19521
-									],
-									[
-										19873,
-										19886
-									],
-									[
-										20182,
-										20195
-									],
-									[
-										20555,
-										20568
-									],
-									[
-										20838,
-										20851
-									],
-									[
-										21196,
-										21209
-									],
-									[
-										21365,
-										21378
-									],
-									[
-										21702,
-										21715
-									],
-									[
-										21908,
-										21921
-									],
-									[
-										22127,
-										22140
-									],
-									[
-										22475,
-										22488
-									],
-									[
-										22869,
-										22882
-									],
-									[
-										23029,
-										23042
-									],
-									[
-										23410,
-										23423
-									],
-									[
-										23587,
-										23600
-									],
-									[
-										23861,
-										23874
-									],
-									[
-										24128,
-										24141
-									],
-									[
-										24445,
-										24458
-									],
-									[
-										24575,
-										24588
-									],
-									[
-										24657,
-										24670
-									],
-									[
-										24741,
-										24754
-									],
-									[
-										24826,
-										24839
-									],
-									[
-										24911,
-										24924
-									],
-									[
-										25048,
-										25061
-									],
-									[
-										25428,
-										25441
-									],
-									[
-										25644,
-										25657
-									],
-									[
-										26012,
-										26025
-									],
-									[
-										26204,
-										26217
-									],
-									[
-										26374,
-										26387
-									],
-									[
-										26513,
-										26526
-									],
-									[
-										26575,
-										26588
-									],
-									[
-										26781,
-										26794
-									],
-									[
-										27199,
-										27212
-									],
-									[
-										27508,
-										27521
-									],
-									[
-										27759,
-										27772
-									],
-									[
-										28179,
-										28192
-									],
-									[
-										28373,
-										28386
-									],
-									[
-										28601,
-										28614
-									],
-									[
-										28872,
-										28885
-									],
-									[
-										29068,
-										29081
-									],
-									[
-										29471,
-										29484
-									],
-									[
-										29825,
-										29838
-									],
-									[
-										30193,
-										30206
-									],
-									[
-										30379,
-										30392
-									],
-									[
-										30708,
-										30721
-									],
-									[
-										31042,
-										31055
-									],
-									[
-										31470,
-										31477
-									],
-									[
-										31844,
-										31851
-									],
-									[
-										32204,
-										32211
-									],
-									[
-										32319,
-										32326
-									],
-									[
-										32696,
-										32703
-									],
-									[
-										32811,
-										32818
-									],
-									[
-										33198,
-										33205
-									],
-									[
-										33329,
-										33336
-									],
-									[
-										33635,
-										33642
-									]
-								],
-								"scope": ""
-							}
-						},
-						"selection":
-						[
-							[
-								32284,
-								32331
-							]
-						],
-						"settings":
-						{
-							"detect_indentation": false,
-							"line_numbers": false,
-							"output_tag": 2,
-							"result_base_dir": "",
-							"result_file_regex": "^([^ \t].*):$",
-							"result_line_regex": "^ +([0-9]+):",
-							"scroll_past_end": true,
-							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
-							"translate_tabs_to_spaces": false
-						},
-						"translation.x": 0.0,
-						"translation.y": 8255.0,
+						"translation.y": 39.0,
 						"zoom_level": 1.0
 					},
 					"stack_index": 4,
-					"type": "text"
-				},
-				{
-					"buffer": 12,
-					"file": "supa/tools/lib/features/automonk/model_bank/control_center.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 12879,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								10785,
-								10785
-							]
-						],
-						"settings":
-						{
-							"SL.109.region_keys":
-							[
-								"SL.pycodestyle.Highlights.|7852916d6542a95bf1fd9545acfd0d0b9693e31464e23a8bcf23f768551fcf83|region.redish markup.error.sublime_linter|32",
-								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
-								"SL.pycodestyle.Highlights.|ffa327775da806279266b731b7da00223c68e1259dc9c67a2596ea4a8dbdca43|region.redish markup.error.sublime_linter|32",
-								"SL.pycodestyle.Highlights.|64898764ef1cdfce3c2b8e260d6fe0997ba4ca3a8b4cfa7b7628bb2d5c607176|region.redish markup.error.sublime_linter|32",
-								"SL.pycodestyle.Highlights.|5f6d8229674d049154efb40d99754d1e14c549dc86948658a598527632cb53e5|region.redish markup.error.sublime_linter|32",
-								"sublime_linter.protected_regions",
-								"SL.pycodestyle.Highlights.|468add0f65315db028517ee43086bfc06f14f52104765f552def2bcaef2569cd|region.redish markup.error.sublime_linter|32",
-								"SL.pycodestyle.Highlights.|c224fc92d824190e9db32e0bb6ccc825b171e7f807c22a226788353df4ad897e|region.redish markup.error.sublime_linter|32"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 3150.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 12,
 					"type": "text"
 				}
 			]
@@ -1967,7 +1231,7 @@
 		"cols":
 		[
 			0.0,
-			0.352189781022,
+			0.5,
 			1.0
 		],
 		"rows":

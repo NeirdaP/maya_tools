@@ -35,6 +35,11 @@ class Controller(object):
         self._selected_char_instance = None
         self._selected_limb_instances = []
 
+        self._initialize()
+
+    def _initialize(self):
+        self.view.initialize()
+
     @property
     def selected_char_name(self):
         self._selected_char_name = self.view.get_selected_char_name()

@@ -76,6 +76,9 @@ class View(dockable_ui.DockableUi):
 
         self.setLayout(layout)
 
+    def initialize(self):
+        self.limb_editor.initialize()
+
     # Private Methods #########################################################
     def update_chars_combo_box(self, chars):
         """Update character instances combo box."""

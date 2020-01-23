@@ -60,10 +60,8 @@ class LimbEditor(QtWidgets.QWidget):
         layout.addWidget(last_limb_group, 0, 1)
         self.setLayout(layout)
 
-    #     self._initialize()
-
-    # def _initialize(self):
-    #     self.controller.set_current_limbs([])
+    def initialize(self):
+        self.controller.set_current_limbs([])
 
     # Decorator ---------------------------------------------------------------
     def notify_user(func):
