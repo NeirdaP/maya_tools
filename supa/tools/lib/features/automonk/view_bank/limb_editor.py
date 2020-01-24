@@ -49,7 +49,8 @@ class LimbEditor(QtWidgets.QWidget):
         last_limb_layout = QtWidgets.QVBoxLayout()
         last_limb_layout.addWidget(self.last_selected_node_btn)
 
-        attributes = ('children', 'side', 'segments')
+        attributes = (
+            'global_index', 'children', 'side', 'increment', 'segments')
         attributes_layout = QtWidgets.QGridLayout()
         attributes_layout.setColumnStretch(1, 1)
         self.attribute_dict = {}
@@ -77,11 +78,12 @@ class LimbEditor(QtWidgets.QWidget):
     def notify_user(func):
         """Decorator that allows user notification for any raise exception."""
         def inner(*args, **kwargs):
-            logging.info('Applying safe decorator to func: {}...'.format(func))
+            logging.debug('Applying safe decorator to func: {}...'.format(
+                func))
             try:
                 func(*args, **kwargs)
             except Exception as e:
-                logging.info('An Exception occured!')
+                logging.warning('An Exception occured!')
                 print '-' * 80
                 traceback.print_exc()
                 print '-' * 80
@@ -121,7 +123,7 @@ class LimbEditor(QtWidgets.QWidget):
         color = ''
         name = ''
         if parent:
-            logging.info("Querying parent '{}' color...".format(parent))
+            logging.debug("Querying parent '{}' color...".format(parent))
             color = self.controller.get_limb_color(parent)
             name = self.controller.get_limb_name(parent)
         self.selected_node_parent_btn.bg_color = color
@@ -166,7 +168,7 @@ class LimbEditor(QtWidgets.QWidget):
         limb_names = []
         logging.debug('Getting limb_names...')
         for limb in selected_limbs:
-            logging.info('{}- {}'.format(SPACE, limb))
+            logging.debug('{}- {}'.format(SPACE, limb))
             limb_name = self.controller.get_limb_name(limb)
             logging.debug('{}limb_name: {}'.format(SPACE * 2, limb_name))
             limb_names.append(limb_name)
@@ -174,15 +176,15 @@ class LimbEditor(QtWidgets.QWidget):
         self._update_selection_text(len(selected_limbs), limb_names)
 
         last_limb = ''
-        last_dict = {}
+        last_limb_dict = {}
         if selected_limbs:
             last_limb = selected_limbs[-1]
-            last_dict = limbs_dict.get(last_limb)
+            last_limb_dict = limbs_dict.get(last_limb)
 
         last_limb_parent = None
         if last_limb:
             last_limb_parent = self.controller.get_limb_parent(last_limb)
 
         self._update_selected_node_parent_btn(last_limb_parent)
-        self._update_limb_attributes(last_dict)
+        self._update_limb_attributes(last_limb_dict)
         self._update_last_selected_btn(last_limb)

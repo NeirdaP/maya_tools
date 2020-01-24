@@ -59,6 +59,7 @@ class CharEditor(QtWidgets.QWidget):
             self._save_graph_config,
             self._apply_graph_config,
             self._print_selected_limbs,
+            self._draw_char
         )
         for callback in callbacks:
             layout.addWidget(buttons.RoundButton(callback))
@@ -100,6 +101,9 @@ class CharEditor(QtWidgets.QWidget):
 
     def _print_selected_limbs(self):
         self.controller.print_selected_limbs()
+
+    def _draw_char(self):
+        self.controller.draw_char()
 
     # Public methods ##########################################################
     def init_presets(self, presets):

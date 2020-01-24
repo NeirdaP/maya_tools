@@ -2,6 +2,8 @@ from . import builder
 from supa.tools.lib.py_tools import parentable_object
 import logging
 
+print '(module) {}'.format(__name__)
+
 
 def create_limb(limb_type, parent):
     global _MEMBER_TYPES
@@ -42,7 +44,6 @@ class Limb(parentable_object.ParentableObject):
 
         self._name = ''
         self._side = ''
-        self._increment = 0
         self._nice_name = ''
         self._subscribers = []
         self._callbacks = []
@@ -100,8 +101,13 @@ class Limb(parentable_object.ParentableObject):
         return self.get_type()
 
     @property
+    def global_index(self):
+        return self._global_index
+
+    @property
     def increment(self):
-        return self._increment
+        return self.root.get_increment(
+            limb_type=self.type, global_index=self.global_index)
 
     @property
     def nice_name(self):
@@ -122,7 +128,10 @@ class Limb(parentable_object.ParentableObject):
 
     @property
     def name(self):
-        self._name = '{}{}'.format(self.type.lower(), self.increment)
+        self._name = self.type.lower()
+        if self.increment > 0:
+            self._name += str(self.increment)
+
         if self.side:
             self._name = '_'.join([self.side, self._name])
         return self._name

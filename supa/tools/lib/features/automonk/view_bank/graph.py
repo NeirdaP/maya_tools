@@ -199,7 +199,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             logging.debug('{} - [{}] {}'.format(SPACE, i, item))
             limb_instances.append(self.get_instance_from_node(item))
             logging.debug('{}{}'.format(SPACE * 2, i, limb_instances))
-        logging.info(
+        logging.debug(
             'returning selected_limb_instances: {}'.format(limb_instances))
         return limb_instances
 
@@ -209,6 +209,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def apply_graph_config(self, config_dict):
         for node in self.nodes:
             position = config_dict.get(node, QtCore.QPointF(0, 0))
-            logging.info('Got position: {}'.format(position))
+            logging.debug('Got position: {}'.format(position))
             node.setPos(position)
             node.update_edges()

@@ -142,14 +142,12 @@ class Controller(object):
         limbs_dict = {}
         for selected_limb in selected_limbs:
             limb_dict = {}
-            # limb_dict['name'] = selected_limb.name
-            # limb_dict['instance'] = selected_limb
-            # limb_dict['parent'] = selected_limb.parent
-            # limb_dict['color'] = selected_limb.color
             limb_dict['side'] = selected_limb.side
             limb_dict['increment'] = selected_limb.increment
             limb_dict['segments'] = selected_limb.segments
             limb_dict['children'] = len(selected_limb.children)
+            limb_dict['global_index'] = selected_limb.global_index
+
             limbs_dict[selected_limb] = limb_dict
         self.view.set_current_limbs(selected_limbs, limbs_dict)
 

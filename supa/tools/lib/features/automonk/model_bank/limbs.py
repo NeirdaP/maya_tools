@@ -4,6 +4,7 @@ from . import limb
 
 
 _LIMB_TYPES = {}
+SPACE = ' ' * 4
 
 
 def register_limb_type(limb_type):
@@ -25,6 +26,7 @@ def get_limb_types():
 class Root(limb.Limb):
     def __init__(self, char):
         self._limb_count = 0
+        self._global_types = []
         super(Root, self).__init__(None)
         self.char = char
         self._default_offset = [0, 50, 0]
@@ -40,6 +42,28 @@ class Root(limb.Limb):
         logging.debug('finalize: {}'.format(descendant.get_type()))
         descendant._global_index = self._limb_count
         self._limb_count += 1
+        self._global_types.append(descendant.type)
+
+    def get_increment(self, limb_type, global_index):
+        logging.info('Getting increment from:')
+        logging.info('{}- limb_type: {}'.format(SPACE, limb_type))
+        logging.info('{}- global_index: {}'.format(SPACE, global_index))
+        self._global_types[global_index] = limb_type
+        increment = 0
+        type_indexes = [
+            i for i, _type in enumerate(self._global_types)
+            if _type == limb_type]
+        if type_indexes:
+            logging.info('Found {} limbs of type {}'.format(
+                len(type_indexes), limb_type))
+        for type_index in type_indexes:
+            logging.info('{}- {}'.format(SPACE * 2, type_index))
+        if type_indexes:
+            if len(type_indexes) > 1:
+                increment = type_indexes.index(global_index) + 1
+
+        logging.info('increment: {}'.format(increment))
+        return increment
 
     def update_nice_names(self):
         logging.debug('update_nice_names() {}...'.format(self))

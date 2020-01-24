@@ -1,0 +1,442 @@
+{
+	"auto_complete":
+	{
+		"selected_items":
+		[
+			[
+				"ctrl",
+				"ctrl_tools\tmodule"
+			],
+			[
+				"diagon",
+				"diagonal_length\tstatement"
+			]
+		]
+	},
+	"buffers":
+	[
+		{
+			"file": "supa/tools/lib/menus/anim/Tools/Picker.py",
+			"settings":
+			{
+				"buffer_size": 310,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"contents": "Package Control Messages\n========================\n\nAnaconda\n--------\n\n  \n                                                            |\n                _` |  __ \\    _` |   __|   _ \\   __ \\    _` |   _` |\n               (   |  |   |  (   |  (     (   |  |   |  (   |  (   |\n              \\__,_| _|  _| \\__,_| \\___| \\___/  _|  _| \\__,_| \\__,_|\n                                       The Sublime Text 3 Python IDE\n  \n  \n  Anaconda v2.1.33\n  ================\n  \n  Welcome to new anaconda v2.1.33, what can do you find in this minor release?\n  \n  ## Fixes\n      - Further fixing a bug introduced due to Windows WSL 1903 release\n\n  \n                                                            |\n                _` |  __ \\    _` |   __|   _ \\   __ \\    _` |   _` |\n               (   |  |   |  (   |  (     (   |  |   |  (   |  (   |\n              \\__,_| _|  _| \\__,_| \\___| \\___/  _|  _| \\__,_| \\__,_|\n                                       The Sublime Text 3 Python IDE\n  \n  \n  Anaconda v2.1.32\n  ================\n  \n  Welcome to new anaconda v2.1.32, what can do you find in this minor release?\n  \n  ## Fixes\n      - Fixing a nasty socket problem occurring in WSL 1903\n\n  \n                                                            |\n                _` |  __ \\    _` |   __|   _ \\   __ \\    _` |   _` |\n               (   |  |   |  (   |  (     (   |  |   |  (   |  (   |\n              \\__,_| _|  _| \\__,_| \\___| \\___/  _|  _| \\__,_| \\__,_|\n                                       The Sublime Text 3 Python IDE\n  \n  \n  Anaconda v2.1.31\n  ================\n  \n  Welcome to new anaconda v2.1.31, what can do you find in this minor release?\n  \n  ## Upgrades\n      - PyFlakes upgraded to 2.1.1 it will fix #746\n  \n  ## Fixes\n      - Upgrade pyflakes to 2.1.1 to improve the handling of type annotations\n      - Now anaconda does not ignores `$VIRTUAL_ENV` anymore\n      - Fix WSL-1903 problem\n\n  \n                                                            |\n                _` |  __ \\    _` |   __|   _ \\   __ \\    _` |   _` |\n               (   |  |   |  (   |  (     (   |  |   |  (   |  (   |\n              \\__,_| _|  _| \\__,_| \\___| \\___/  _|  _| \\__,_| \\__,_|\n                                       The Sublime Text 3 Python IDE\n  \n  \n  Anaconda v2.1.30\n  ================\n  \n  Welcome to new anaconda v2.1.30, what can do you find in this minor release?\n  \n  ## Fixes\n      - Fix typos on configuration file documenation\n      - Add custom settings to expose socket stablishment timeout to the users\n      - Upgrade pyflakes to 2.1.1 to improve the handling of type annotations\n",
+			"settings":
+			{
+				"buffer_size": 2576,
+				"line_ending": "Windows",
+				"name": "Package Control Messages",
+				"read_only": true,
+				"scratch": true
+			}
+		},
+		{
+			"contents": "Searching 661 files for \"supa.tools.lib.py_tools.picker\" (whole word)\n\nE:\\[Work]\\Script\\maya_tools\\supa\\tools\\lib\\picker\\control_center.py:\n    2  import math\n    3  import logging\n    4: from supa.tools.lib.py_tools.picker import model\n    5: from supa.tools.lib.py_tools.picker import view\n    6: from supa.tools.lib.py_tools.picker import ctrl_tools\n    7: from supa.tools.lib.py_tools.picker import grid_tools\n    8  from supa.tools.lib.py_tools.maya import references\n    9  from supa.tools.lib.py_tools.qt import dialogs\n\nE:\\[Work]\\Script\\maya_tools\\supa\\tools\\lib\\picker\\dev\\grid_tools_unit_tests.py:\n    1  import logging\n    2: from supa.tools.lib.py_tools.picker import grid_tools\n    3  reload(grid_tools)\n    4  \n\nE:\\[Work]\\Script\\maya_tools\\supa\\tools\\lib\\picker\\picker_graph.py:\n    2  import logging\n    3  from qtpy import QtCore, QtGui, QtWidgets\n    4: from supa.tools.lib.py_tools.picker import model\n    5: from supa.tools.lib.py_tools.picker import graph_items\n    6  \n    7  reload(model)\n\nE:\\[Work]\\Script\\maya_tools\\supa\\tools\\lib\\picker\\view.py:\n    1  from qtpy import QtWidgets, QtCore\n    2  from supa.tools.lib.ui.templates import dockable_ui\n    3: from supa.tools.lib.py_tools.picker import picker_graph\n    4  from supa.tools.lib.py_tools.qt import style\n    5  from supa.tools.lib.ui.tools import ui_tools\n\n8 matches across 4 files\n",
+			"settings":
+			{
+				"buffer_size": 1365,
+				"line_ending": "Windows",
+				"name": "Find Results",
+				"scratch": true
+			}
+		}
+	],
+	"build_system": "",
+	"build_system_choices":
+	[
+	],
+	"build_varint": "",
+	"command_palette":
+	{
+		"height": 392.0,
+		"last_filter": "",
+		"selected_items":
+		[
+			[
+				"Package Control: ",
+				"Package Control: Install Package"
+			]
+		],
+		"width": 432.0
+	},
+	"console":
+	{
+		"height": 51.0,
+		"history":
+		[
+			"import urllib.request,os,hashlib; h = 'df21e130d211cfc94d9b0905775a7c0f' + '1e3d39e33b79698005270310898eea76'; pf = 'Package Control.sublime-package'; ipp = sublime.installed_packages_path(); urllib.request.install_opener( urllib.request.build_opener( urllib.request.ProxyHandler()) ); by = urllib.request.urlopen( 'http://packagecontrol.io/' + pf.replace(' ', '%20')).read(); dh = hashlib.sha256(by).hexdigest(); print('Error validating download (got %s instead of %s), please try manual install' % (dh, h)) if dh != h else open(os.path.join( ipp, pf), 'wb' ).write(by)"
+		]
+	},
+	"distraction_free":
+	{
+		"menu_visible": true,
+		"show_minimap": false,
+		"show_open_files": false,
+		"show_tabs": false,
+		"side_bar_visible": false,
+		"status_bar_visible": false
+	},
+	"file_history":
+	[
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/picker/dev/grid_tools_unit_tests.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/picker/view.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/picker/picker_graph.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/picker/control_center.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/picker/ctrl_tools.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/menus/create.py",
+		"/C/Users/user/Documents/maya/scripts/userSetup.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/rigging/create.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/rigging/rivet.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/pipe/get_item_candidate.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/pipe/tools.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/menus/__init__.py",
+		"/C/Users/user/Documents/maya/scripts/userSetup.mel",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/maya/name.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/supa_anim_bank/animation.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/pipe/lib.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/setup/am/python/am/maya/name.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/supa_math.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/maya/shapes.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/rigging/create_placed_item.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/rigging/snap_items.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/setup/am/python/am/maya/average_system.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/rigging_panel/controller.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/mel_tools/am/librairies/amCreate_lib.mel",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/rigging/create_connected_clone.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/rigging/average_system.py",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/rigging/xforms.py",
+		"/E/[Work]/Script/maya_tools/maya_tools.sublime-project",
+		"/C/Users/user/AppData/Roaming/Sublime Text 3/Packages/Anaconda/Anaconda.sublime-settings",
+		"/E/[Work]/Script/maya_tools/supa/tools/lib/py_tools/ui/create_ui.py",
+		"/E/Program Files (x86)/EasyPHP-12.1/www/data/lib/index.php",
+		"/E/Program Files/Unity/Projects/2DFight/2DFight/Assets/CharacterMotor.cs",
+		"/C/Windows/System32/drivers/etc/hosts",
+		"/C/Users/user/Documents/maya/scripts/am/amDuplicate.mel",
+		"/C/Users/user/Documents/maya/scripts/am/autoMonk2.mel",
+		"/C/Users/user/Documents/maya/scripts/amSrc.mel",
+		"/E/Work/3D/[Scripts]/mayaScript/[ automonk ]/mel/amSrc.mel",
+		"/C/Users/user/Desktop/hosts",
+		"/E/Ressources/Softwares/_Video/After Effect/[www.Cpasbien.pe] ADOBE_AFTEREFFECTS_CC_V2014_MULTI-XFORCE/Crack-Windows/install.txt",
+		"/E/Program Files (x86)/EasyPHP-12.1/www/data/lib/work/scripts/script 2.txt",
+		"/C/Users/user/Downloads/PaintersWheel_CS6/README.txt"
+	],
+	"find":
+	{
+		"height": 22.0
+	},
+	"find_in_files":
+	{
+		"height": 101.0,
+		"where_history":
+		[
+			"E:\\[Work]\\Script\\maya_tools\\supa\\tools\\lib",
+			"E:\\[Work]\\Script\\maya_tools\\lib",
+			"E:\\[Work]\\Script\\maya_tools"
+		]
+	},
+	"find_state":
+	{
+		"case_sensitive": false,
+		"find_history":
+		[
+			"ctrl_tools",
+			"view",
+			"model",
+			"grid_tools",
+			"ctr_tools",
+			"supa.tools.lib.py_tools.picker",
+			"_init_logger",
+			"item_candidate",
+			"name",
+			"get_best_item_candidate",
+			"MINUS_NS",
+			"FACIAL_NS",
+			"get_best_item_candidate",
+			"MINUS_NS",
+			"allowed_types",
+			"original_object_rename",
+			"clean_scene",
+			"clean_base_joints",
+			"xforms",
+			"xform",
+			"import xforms",
+			"xforms",
+			"get_distance_between_items",
+			"rivet.create_rivet",
+			".create_rivet",
+			"create_rivet",
+			"check_input",
+			"shapes",
+			"filepath",
+			"lien",
+			"link",
+			"dossier",
+			"fichier",
+			"hip"
+		],
+		"highlight": true,
+		"in_selection": false,
+		"preserve_case": false,
+		"regex": false,
+		"replace_history":
+		[
+			"ctrl_t",
+			"supa.tools.lib.picker",
+			"logging.getLogger",
+			"original_object_renamed",
+			"folder",
+			"file",
+			"filepath",
+			"folders",
+			"files",
+			"file"
+		],
+		"reverse": false,
+		"show_context": true,
+		"use_buffer2": true,
+		"whole_word": true,
+		"wrap": true
+	},
+	"groups":
+	[
+		{
+			"selected": 1,
+			"sheets":
+			[
+				{
+					"buffer": 0,
+					"file": "supa/tools/lib/menus/anim/Tools/Picker.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 310,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								0
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Python/Python.sublime-syntax"
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 2,
+					"type": "text"
+				},
+				{
+					"buffer": 1,
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 2576,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								2576,
+								2576
+							]
+						],
+						"settings":
+						{
+							"auto_indent": false,
+							"syntax": "Packages/Text/Plain text.tmLanguage",
+							"tab_size": 2,
+							"tab_width": 2,
+							"translate_tabs_to_spaces": true,
+							"word_wrap": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				},
+				{
+					"buffer": 2,
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 1365,
+						"regions":
+						{
+							"match":
+							{
+								"flags": 112,
+								"regions":
+								[
+									[
+										193,
+										223
+									],
+									[
+										249,
+										279
+									],
+									[
+										304,
+										334
+									],
+									[
+										365,
+										395
+									],
+									[
+										642,
+										672
+									],
+									[
+										876,
+										906
+									],
+									[
+										932,
+										962
+									],
+									[
+										1184,
+										1214
+									]
+								],
+								"scope": ""
+							}
+						},
+						"selection":
+						[
+							[
+								0,
+								0
+							]
+						],
+						"settings":
+						{
+							"detect_indentation": false,
+							"line_numbers": false,
+							"output_tag": 1,
+							"result_base_dir": "",
+							"result_file_regex": "^([^ \t].*):$",
+							"result_line_regex": "^ +([0-9]+):",
+							"scroll_past_end": true,
+							"syntax": "Packages/Default/Find Results.hidden-tmLanguage"
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				}
+			]
+		},
+		{
+			"sheets":
+			[
+			]
+		}
+	],
+	"incremental_find":
+	{
+		"height": 22.0
+	},
+	"input":
+	{
+		"height": 34.0
+	},
+	"layout":
+	{
+		"cells":
+		[
+			[
+				0,
+				0,
+				1,
+				1
+			],
+			[
+				1,
+				0,
+				2,
+				1
+			]
+		],
+		"cols":
+		[
+			0.0,
+			0.5,
+			1.0
+		],
+		"rows":
+		[
+			0.0,
+			1.0
+		]
+	},
+	"menu_visible": true,
+	"output.find_results":
+	{
+		"height": 0.0
+	},
+	"pinned_build_system": "",
+	"project": "maya_tools.sublime-project",
+	"replace":
+	{
+		"height": 40.0
+	},
+	"save_all_on_build": true,
+	"select_file":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"select_project":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"select_symbol":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"selected_group": 0,
+	"settings":
+	{
+	},
+	"show_minimap": true,
+	"show_open_files": false,
+	"show_tabs": true,
+	"side_bar_visible": true,
+	"side_bar_width": 309.0,
+	"status_bar_visible": true,
+	"template_settings":
+	{
+	}
+}
