@@ -125,6 +125,9 @@ class View(dockable_ui.DockableUi):
     def get_selected_limb_type(self):
         return self.char_editor.get_selected_limb_type()
 
+    def get_nodes(self):
+        return self.graph.nodes
+
     # Limb Editor methods -----------------------------------------------------
     def set_current_limbs(self, *args, **kwargs):
         self.limb_editor.set_current_limbs(*args, **kwargs)

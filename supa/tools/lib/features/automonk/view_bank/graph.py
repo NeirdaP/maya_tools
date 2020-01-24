@@ -26,7 +26,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.grid_size = 10
         self.grid_step = 10
 
-        self.nodes = {}
+        self._nodes = {}
         self.nodes_position = {}
         self.char_name = ''
         # self.selected_node = None
@@ -52,23 +52,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     # Private methods #########################################################
     def _scene_selection_changed(self):
-        # if not self.sorted_selected_items:
-        #     logging.info('Nothing selected')
-        # else:
-        #     logging.info('self.sorted_selected_items: {}'.format(
-        #         self.sorted_selected_items))
-        #     for item in self.sorted_selected_items:
-        #         logging.info('{}- {}'.format(
-        #             SPACE, self.sorted_selected_items))
-        #     # self.selected_node = self.sorted_selected_items[-1]
-        #     # logging.info('self.selected_node: {}'.format(self.selected_node))
-        #         associated_limb_instance = self.get_instance_from_node(item)
-        #         logging.debug('associated_limb_instance: {}'.format(
-        #             associated_limb_instance))
         self.controller.set_current_limbs(self.get_selected_limb_instances())
-
-    def get_instance_from_node(self, node):
-        return self.nodes.get(node)
 
     def _draw_limbs(self, input_dict, parent_node=None):
         logging.debug('drawing limbs...')
@@ -80,7 +64,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             logging.debug("{}limb_dict: '{}'".format(SPACE, limb_dict))
             logging.debug("{}parent_node: '{}'".format(SPACE, parent_node))
 
-            # limb_instance = limb_dict.get('instance')
             limb_name = limb_instance.name
             logging.debug("{}limb_name: '{}'".format(SPACE * 2, limb_name))
 
@@ -97,6 +80,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             logging.debug("{}Applying node position...".format(SPACE * 2))
             node.setPos(position)
             node.update_edges()
+            self._register_node(node, limb_instance)
 
             if 'segments' in limb_dict:
                 segments = limb_dict.get('segments')
@@ -108,6 +92,9 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
                     logging.debug(
                         "{}child: '{}'".format(SPACE * 4, child))
                     self._draw_limbs(child, parent_node=node)
+
+    def _register_node(self, node, limb_instance):
+        self._nodes[node] = limb_instance
 
     # Sublcassed methods ######################################################
     def keyPressEvent(self, event):
@@ -172,8 +159,30 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         if parent_node:
             self.scene().addItem(graph_edge.Edge(parent_node, node))
-        self.nodes[node] = limb_instance
+        self._register_node(node, limb_instance)
         return node
+
+    @property
+    def nodes(self):
+        return self._nodes.keys()
+
+    def get_instance_from_node(self, node):
+        return self._nodes.get(node)
+
+    def get_node_from_instance(self, limb_instance):
+        found_node = None
+        for node, registered_instance in self._nodes.iteritems():
+            if registered_instance is limb_instance:
+                found_node = node
+        return found_node
+
+    def get_limb_node_from_name(self, name):
+        limb_node = None
+        for node, registered_instance in self._nodes.iteritems():
+            if name == registered_instance.name:
+                limb_node = node
+        logging.info('limb_node: {}'.format(limb_node))
+        return limb_node
 
     def draw_char(self, char_instance):
         logging.debug("char_instance: '{}'".format(char_instance))
@@ -205,19 +214,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     def get_nodes_position(self):
         return self.nodes_position
-
-    def get_limb_node_from_name(self, name):
-        limb_node = None
-        logging.info('geting limb_node from name: {}...'.format(name))
-        for key, value in self.nodes.iteritems():
-            logging.info('{}- {}: {}'.format(SPACE, key, value))
-            # logging.info('{}- node: {}'.format(SPACE, node))
-            # instance = self.get_instance_from_node(node)
-            # logging.info('{}- instance: {}'.format(SPACE * 2, instance))
-            # if instance.name == name:
-            #     limb_node = node
-        logging.info('limb_node: {}'.format(limb_node))
-        return limb_node
 
     def apply_graph_config(self, config_dict):
         for limb_name, position in config_dict.iteritems():

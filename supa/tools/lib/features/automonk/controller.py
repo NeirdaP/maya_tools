@@ -278,3 +278,9 @@ class Controller(object):
         # pprint.pprint(graph_config_dict)
         self.view.apply_graph_config(graph_config_dict)
         print('{}'.format('-' * 80))
+
+    def print_nodes(self):
+        nodes = self.view.get_nodes()
+        logging.info('nodes:')
+        for node in nodes:
+            logging.info('{}- {}'.format(SPACE, node))
