@@ -45,24 +45,24 @@ class Root(limb.Limb):
         self._global_types.append(descendant.type)
 
     def get_increment(self, limb_type, global_index):
-        logging.info('Getting increment from:')
-        logging.info('{}- limb_type: {}'.format(SPACE, limb_type))
-        logging.info('{}- global_index: {}'.format(SPACE, global_index))
+        logging.debug('Getting increment from:')
+        logging.debug('{}- limb_type: {}'.format(SPACE, limb_type))
+        logging.debug('{}- global_index: {}'.format(SPACE, global_index))
         self._global_types[global_index] = limb_type
         increment = 0
         type_indexes = [
             i for i, _type in enumerate(self._global_types)
             if _type == limb_type]
         if type_indexes:
-            logging.info('Found {} limbs of type {}'.format(
+            logging.debug('Found {} limbs of type {}'.format(
                 len(type_indexes), limb_type))
         for type_index in type_indexes:
-            logging.info('{}- {}'.format(SPACE * 2, type_index))
+            logging.debug('{}- {}'.format(SPACE * 2, type_index))
         if type_indexes:
             if len(type_indexes) > 1:
                 increment = type_indexes.index(global_index) + 1
 
-        logging.info('increment: {}'.format(increment))
+        logging.debug('increment: {}'.format(increment))
         return increment
 
     def update_nice_names(self):

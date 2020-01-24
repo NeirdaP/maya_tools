@@ -10,6 +10,8 @@ from . import view
 
 print '(module) {}'.format(__name__)
 
+SPACE = ' ' * 4
+
 
 class Controller(object):
     """Controller Class."""
@@ -242,8 +244,16 @@ class Controller(object):
 
     @notify_user
     def save_graph_config(self):
-        position_dict = self.view.get_nodes_position()
-        print('{}\ngraph config:'.format('-' * 80))
+        raw_dict = self.view.get_nodes_position()
+        position_dict = {}
+        for limb_instance, position in raw_dict.iteritems():
+            print('{}limb_instance: {}'.format(SPACE, limb_instance))
+            limb_name = limb_instance.name
+            print('{}limb_name: {}'.format(SPACE * 2, limb_name))
+            print('{}position: {}'.format(SPACE * 2, position))
+            position_dict[limb_name] = position
+
+        print('{}\nposition_dict:'.format('-' * 80))
         pprint.pprint(position_dict)
         print('-' * 80)
 
@@ -253,10 +263,18 @@ class Controller(object):
 
         self.builder.update_graph_config(position_str)
 
-    @notify_user
+    # @notify_user
     def apply_graph_config(self):
+        print('\n{}'.format('-' * 80))
+        print('apply_graph_config')
         graph_config = self.builder.get_graph_config()
-        graph_config_dict = ast.literal_eval(graph_config)
-        logging.info('type: {}'.format(type(graph_config_dict)))
-        pprint.pprint(graph_config_dict)
+        # print graph_config
+        logging.info('graph_config ({}): {}'.format(
+            type(graph_config), graph_config))
+        print 'ast.literal_eval(json.loads({}))'.format(graph_config)
+        graph_config_dict = ast.literal_eval(json.loads(graph_config))
+        logging.info('graph_config_dict ({}): {}'.format(
+            type(graph_config_dict), graph_config_dict))
+        # pprint.pprint(graph_config_dict)
         self.view.apply_graph_config(graph_config_dict)
+        print('{}'.format('-' * 80))

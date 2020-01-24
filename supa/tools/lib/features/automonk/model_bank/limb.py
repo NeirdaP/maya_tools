@@ -32,8 +32,8 @@ class Limb(parentable_object.ParentableObject):
             self._parent = parent
             self._root = self.parent.root
             # self._parent.add_child(self)
-            logging.info('self.parent: {}'.format(self.parent))
-            logging.info('self.parent.depth: {}'.format(self.parent.depth))
+            logging.debug('self.parent: {}'.format(self.parent))
+            logging.debug('self.parent.depth: {}'.format(self.parent.depth))
             # for i in range(0, (self.parent.depth + 1)):
             #     self._default_radius *= 0.85
         else:

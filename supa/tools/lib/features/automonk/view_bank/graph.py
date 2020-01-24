@@ -206,9 +206,24 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def get_nodes_position(self):
         return self.nodes_position
 
+    def get_limb_node_from_name(self, name):
+        limb_node = None
+        logging.info('geting limb_node from name: {}...'.format(name))
+        for key, value in self.nodes.iteritems():
+            logging.info('{}- {}: {}'.format(SPACE, key, value))
+            # logging.info('{}- node: {}'.format(SPACE, node))
+            # instance = self.get_instance_from_node(node)
+            # logging.info('{}- instance: {}'.format(SPACE * 2, instance))
+            # if instance.name == name:
+            #     limb_node = node
+        logging.info('limb_node: {}'.format(limb_node))
+        return limb_node
+
     def apply_graph_config(self, config_dict):
-        for node in self.nodes:
-            position = config_dict.get(node, QtCore.QPointF(0, 0))
-            logging.debug('Got position: {}'.format(position))
-            node.setPos(position)
-            node.update_edges()
+        for limb_name, position in config_dict.iteritems():
+            limb_node = self.get_limb_node_from_name(limb_name)
+            logging.info('{}- limb_node: {}'.format(SPACE, limb_node))
+            logging.info('{}- position: {}'.format(SPACE, position))
+            logging.debug('{}Got position: {}'.format(SPACE * 3, position))
+            limb_node.setPos(QtCore.QPointF(position))
+            limb_node.update_edges()
