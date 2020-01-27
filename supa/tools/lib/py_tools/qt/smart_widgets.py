@@ -41,8 +41,7 @@ class SmartButton(QtWidgets.QPushButton):
             smart_icon=False,
             parent=None):
         """Constructor."""
-        logging.debug('icon: {}'.format(icon))
-
+        logging.info('icon: {}'.format(icon))
         nice_name = utils.get_nice_name(callback)
         logging.debug('nice_name: {}'.format(nice_name))
 
@@ -51,6 +50,7 @@ class SmartButton(QtWidgets.QPushButton):
 
         if smart_icon:
             icon = SmartIcon(callback.__name__)
+            logging.info('icon: {}'.format(icon))
 
         if isinstance(icon, QtGui.QIcon):
             if label:

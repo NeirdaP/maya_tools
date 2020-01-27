@@ -166,6 +166,9 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def nodes(self):
         return self._nodes.keys()
 
+    def clear_nodes(self):
+        self._nodes = {}
+
     def get_instance_from_node(self, node):
         return self._nodes.get(node)
 
@@ -186,6 +189,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     def draw_char(self, char_instance):
         logging.debug("char_instance: '{}'".format(char_instance))
+
+        self.clear_nodes()
 
         separator = '-' * 80
         self.scene().clear()
@@ -218,8 +223,19 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def apply_graph_config(self, config_dict):
         for limb_name, position in config_dict.iteritems():
             limb_node = self.get_limb_node_from_name(limb_name)
-            logging.info('{}- limb_node: {}'.format(SPACE, limb_node))
-            logging.info('{}- position: {}'.format(SPACE, position))
-            logging.debug('{}Got position: {}'.format(SPACE * 3, position))
-            limb_node.setPos(QtCore.QPointF(position))
-            limb_node.update_edges()
+            if limb_node:
+                logging.info('{}- limb_node: {}'.format(SPACE, limb_node))
+                logging.info('{}- position: {}'.format(SPACE, position))
+                logging.debug('{}Got position: {}'.format(SPACE * 3, position))
+                limb_node.setPos(QtCore.QPointF(*position))
+                limb_node.update_edges()
+
+    def apply_limbs_config(self, config_dict):
+        for limb_name, position in config_dict.iteritems():
+            limb_node = self.get_limb_node_from_name(limb_name)
+            if limb_node:
+                logging.info('{}- limb_node: {}'.format(SPACE, limb_node))
+                logging.info('{}- position: {}'.format(SPACE, position))
+                logging.debug('{}Got position: {}'.format(SPACE * 3, position))
+                limb_node.setPos(QtCore.QPointF(*position))
+                limb_node.update_edges()

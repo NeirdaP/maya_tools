@@ -16,19 +16,8 @@ class LimbEditor(QtWidgets.QWidget):
         self.controller = controller
 
         # Controls ------------------------------------------------------------
-        layout = QtWidgets.QGridLayout()
+        layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setColumnStretch(0, 30)
-        layout.setColumnStretch(1, 70)
-
-        # Selected limbs layout
-        selection_text_layout = QtWidgets.QVBoxLayout()
-
-        self.selected_nodes_amount_label = QtWidgets.QLabel()
-        selection_text_layout.addWidget(self.selected_nodes_amount_label)
-        selection_text_layout.addStretch()
-
-        selected_limb_layout = QtWidgets.QVBoxLayout()
 
         # Selected node's parent ----------------------------------------------
         parent_group = QtWidgets.QGroupBox('Parent')
@@ -64,11 +53,9 @@ class LimbEditor(QtWidgets.QWidget):
 
         last_limb_group.setLayout(last_limb_layout)
 
-        selected_limb_layout.addWidget(parent_group)
-        selected_limb_layout.addWidget(last_limb_group)
-
-        layout.addLayout(selection_text_layout, 0, 0)
-        layout.addLayout(selected_limb_layout, 0, 1)
+        layout.addWidget(parent_group)
+        layout.addWidget(last_limb_group)
+        layout.addStretch()
         self.setLayout(layout)
 
     def init_selected_limb_buttons(self):
@@ -130,22 +117,6 @@ class LimbEditor(QtWidgets.QWidget):
         self.selected_node_parent_btn.tx_color = QtCore.Qt.black
         self.selected_node_parent_btn.setText(name)
 
-    def _update_selection_text(self, amount, selected_limbs_name):
-        """Update text and color of the selection label."""
-        palette = QtGui.QPalette()
-        selection_text = '{} limb{} selected'.format(
-            amount, 's' * (amount > 1))
-        self.selected_nodes_amount_label.setText(selection_text)
-        tooltip = None
-        if selected_limbs_name:
-            tooltip = '\n'.join(selected_limbs_name)
-        self.selected_nodes_amount_label.setToolTip(tooltip)
-        color = QtGui.QColor(230, 100, 0)
-        if amount:
-            color = QtGui.QColor(0, 230, 100)
-        palette.setColor(QtGui.QPalette.WindowText, color)
-        self.selected_nodes_amount_label.setPalette(palette)
-
     def _update_limb_attributes(self, last_dict):
         for attribute, label in self.attribute_dict.iteritems():
             text = str(last_dict.get(attribute, None))
@@ -173,7 +144,6 @@ class LimbEditor(QtWidgets.QWidget):
             logging.debug('{}limb_name: {}'.format(SPACE * 2, limb_name))
             limb_names.append(limb_name)
         logging.debug('limb_names: {}'.format(limb_names))
-        self._update_selection_text(len(selected_limbs), limb_names)
 
         last_limb = ''
         last_limb_dict = {}

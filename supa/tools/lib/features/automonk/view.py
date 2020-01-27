@@ -2,8 +2,8 @@
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from .view_bank import buttons
-from .view_bank import char_editor, graph as graph_module, limb_editor as lb_ed
+from .view_bank import buttons, char_editor, graph as graph_module
+from .view_bank import lib, limb_editor as lb_ed, selected_limbs_label
 
 print '(module) {}'.format(__name__)
 
@@ -49,6 +49,9 @@ class View(dockable_ui.DockableUi):
         # Graph Layout --------------------------------------------------------
         graph_layout = QtWidgets.QVBoxLayout()
 
+        self.selected_limbs_label = selected_limbs_label.SelectedLimbsLabel(
+            self.controller)
+
         widgets = []
         for widget in (
                 char_editor.CharEditor,
@@ -59,11 +62,12 @@ class View(dockable_ui.DockableUi):
         self.char_editor, self.graph, self.limb_editor = widgets
 
         graph_layout.addWidget(self.graph)
-        graph_layout.addWidget(self.limb_editor)
+        graph_layout.addWidget(self.selected_limbs_label)
         # ----------------------------------------------------------------------
 
         edit_layout.addWidget(self.char_editor)
         edit_layout.addLayout(graph_layout)
+        edit_layout.addWidget(self.limb_editor)
 
         self.char_edit_widget.setLayout(edit_layout)
         #######################################################################
@@ -129,8 +133,12 @@ class View(dockable_ui.DockableUi):
         return self.graph.nodes
 
     # Limb Editor methods -----------------------------------------------------
-    def set_current_limbs(self, *args, **kwargs):
-        self.limb_editor.set_current_limbs(*args, **kwargs)
+    def set_current_limbs(self, selected_limbs, limbs_dict):
+        self.limb_editor.set_current_limbs(selected_limbs, limbs_dict)
+        self.selected_limbs_label.set_selected_limbs(selected_limbs)
 
     def apply_graph_config(self, *args, **kwargs):
         self.graph.apply_graph_config(*args, **kwargs)
+
+    def get_preset_config(self, preset):
+        return lib.PRESETS.get(preset, {})

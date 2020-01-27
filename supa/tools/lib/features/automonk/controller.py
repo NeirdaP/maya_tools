@@ -110,6 +110,8 @@ class Controller(object):
             .format(preset))
         if warning_dialog.exec_():
             logging.debug("Applying preset '{}'...".format(preset))
+            preset_config = self.view.get_preset_config(preset)
+            self.apply_graph_config(preset_config)
     ###########################################################################
 
     # Model methods ###########################################################
@@ -263,8 +265,7 @@ class Controller(object):
 
         self.builder.update_graph_config(position_str)
 
-    # @notify_user
-    def apply_graph_config(self):
+    def get_buffered_config(self):
         print('\n{}'.format('-' * 80))
         print('apply_graph_config')
         graph_config = self.builder.get_graph_config()
@@ -275,9 +276,15 @@ class Controller(object):
         graph_config_dict = ast.literal_eval(json.loads(graph_config))
         logging.info('graph_config_dict ({}): {}'.format(
             type(graph_config_dict), graph_config_dict))
-        # pprint.pprint(graph_config_dict)
-        self.view.apply_graph_config(graph_config_dict)
         print('{}'.format('-' * 80))
+        return graph_config_dict
+
+    # @notify_user
+    def load_graph_config(self):
+        self.view.apply_graph_config(self.get_buffered_config())
+
+    def apply_graph_config(self, config_dict):
+        self.view.apply_graph_config(config_dict)
 
     def print_nodes(self):
         nodes = self.view.get_nodes()

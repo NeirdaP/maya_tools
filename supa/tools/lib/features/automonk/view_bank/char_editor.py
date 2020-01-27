@@ -50,22 +50,50 @@ class CharEditor(QtWidgets.QWidget):
         manual_edit_group.setLayout(manual_edit_layout)
         # ----------------------------------------------------------------------
 
-        layout.addWidget(self._body_preset_group)
-        layout.addWidget(manual_edit_group)
+        save_load_group = QtWidgets.QGroupBox('Save/Load Config')
+        blocks = {
+            'Positions': (
+                self._save_graph_config, self._load_graph_config),
+            'Hierarchy': (
+                self._save_hierarchy_config, self._apply_hierarchy_config),
+        }
+        grid_layout = QtWidgets.QGridLayout()
+        row = 0
+        for label, callbacks in blocks.iteritems():
+            q_label = QtWidgets.QLabel(label)
+            grid_layout.addWidget(q_label, row, 0)
+            col = 1
+            for callback, icon in zip(callbacks, ('save_graph', 'load_graph')):
+                grid_layout.addWidget(buttons.RoundButton(
+                    callback, icon=sw.SmartIcon(icon), label=False), row, col)
+                col += 1
+            row += 1
+
+        save_load_group.setLayout(grid_layout)
 
         # Dev Layout
-        callbacks = (
-            self._print_char_dict,
-            self._save_graph_config,
-            self._apply_graph_config,
-            self._print_selected_limbs,
-            self._draw_char,
-            self._print_nodes,
+        dev_group = QtWidgets.QGroupBox('Dev')
+        dev_group.setCheckable(True)
+        dev_group.setChecked(False)
+        dev_layout = QtWidgets.QHBoxLayout()
+        dev_settings = (
+            (self._print_char_dict, 'print'),
+            (self._print_selected_limbs, 'select'),
+            (self._draw_char, 'edit'),
+            (self._print_nodes, 'node'),
         )
-        for callback in callbacks:
-            layout.addWidget(buttons.RoundButton(callback))
+        for callback, icon in dev_settings:
+            if icon:
+                icon = sw.SmartIcon(icon)
+            dev_layout.addWidget(
+                buttons.RoundButton(callback, icon=icon, label=False))
 
+        dev_group.setLayout(dev_layout)
+        layout.addWidget(self._body_preset_group)
+        layout.addWidget(manual_edit_group)
+        layout.addWidget(save_load_group)
         layout.addStretch()
+        layout.addWidget(dev_group)
 
         self.setLayout(layout)
 
@@ -75,6 +103,7 @@ class CharEditor(QtWidgets.QWidget):
         self._body_preset_group.setDisabled(state)
 
     def _apply_preset(self, preset):
+        """Apply a hierarchy preset."""
         self.controller.apply_preset(preset)
 
     def _add_limb(self):
@@ -96,17 +125,28 @@ class CharEditor(QtWidgets.QWidget):
         """Save current graph config to remember node's position."""
         self.controller.save_graph_config()
 
-    def _apply_graph_config(self):
+    def _load_graph_config(self):
         """Apply buffer graph config to node's position."""
         self.controller.apply_graph_config()
 
+    def _save_hierarchy_config(self):
+        """Save current graph config to remember node's position."""
+        self.controller.save_hierarchy_config()
+
+    def _apply_hierarchy_config(self):
+        """Apply buffer graph config to node's position."""
+        self.controller.apply_hierarchy_config()
+
     def _print_selected_limbs(self):
+        """Print the list of selected limbs in the graph."""
         self.controller.print_selected_limbs()
 
     def _draw_char(self):
+        """Force re-drawing the character graph nodes."""
         self.controller.draw_char()
 
     def _print_nodes(self):
+        """Print the list of all the nodes registered in the graph."""
         self.controller.print_nodes()
 
     # Public methods ##########################################################
