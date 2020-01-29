@@ -15,6 +15,7 @@ class Builder(object):
 
         self._buffer_item = None
         self._graph_config_attr = None
+        self._hierarchy_config_attr = None
 
     # Properties ##############################################################
     @property
@@ -26,6 +27,7 @@ class Builder(object):
             self._buffer_item = mc.createNode(
                 'transform', name=lib.BUFFER_ITEM)
             logging.info('Created buffer_item: {}'.format(self._buffer_item))
+        logging.info('self._buffer_item: {}'.format(self._buffer_item))
         return self._buffer_item
 
     @property
@@ -34,13 +36,32 @@ class Builder(object):
         self._graph_config_attr = '.'.join(
             [self.buffer_item, lib.GRAPH_CONFIG_ATTR])
         if not mc.objExists(self._graph_config_attr):
-            logging.info('Buffer item does not exist yet. Creating it...')
+            logging.info(
+                'Graph Config Attribute does not exist yet. Creating it...')
             self._graph_config_attr = attributes.add_attr(
                 self.buffer_item, 'string', lib.GRAPH_CONFIG_ATTR)
-            logging.info('Created buffer_item: {}'.format(self._buffer_item))
+            logging.info('Added self._graph_config_attr: {}'.format(
+                self._graph_config_attr))
+        logging.info('self._graph_config_attr: {}'.format(
+            self._graph_config_attr))
         return self._graph_config_attr
 
-    # Private methods #########################################################
+    @property
+    def hierarchy_config_attr(self):
+        """return graph_config_attr name after creating it if necessary."""
+        self._hierarchy_config_attr = '.'.join(
+            [self.buffer_item, lib.HIERARCHY_CONFIG_ATTR])
+        if not mc.objExists(self._hierarchy_config_attr):
+            logging.info(
+                'Hierarchy Config Attribute does not exist yet. Creating it...'
+            )
+            self._hierarchy_config_attr = attributes.add_attr(
+                self.buffer_item, 'string', lib.HIERARCHY_CONFIG_ATTR)
+            logging.info('Added self._hierarchy_config_attr: {}'.format(
+                self._hierarchy_config_attr))
+        logging.info('self._hierarchy_config_attr: {}'.format(
+            self._hierarchy_config_attr))
+        return self._hierarchy_config_attr
 
     # Public methods ##########################################################
     def add_new_namespace(self, namespace):
@@ -336,5 +357,12 @@ class Builder(object):
         attributes.update_attr(
             self.graph_config_attr, str_dict, replace=True)
 
+    def update_hierarchy_config(self, str_dict):
+        attributes.update_attr(
+            self.hierarchy_config_attr, str_dict, replace=True)
+
     def get_graph_config(self):
         return mc.getAttr(self.graph_config_attr)
+
+    def get_hierarchy_config(self):
+        return mc.getAttr(self.hierarchy_config_attr)

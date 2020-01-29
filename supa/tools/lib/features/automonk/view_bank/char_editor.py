@@ -14,7 +14,6 @@ class CharEditor(QtWidgets.QWidget):
 
         # Controls ------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
-
         layout.setContentsMargins(0, 0, 0, 0)
 
         # Body Preset Group ---------------------------------------------------
@@ -55,7 +54,7 @@ class CharEditor(QtWidgets.QWidget):
             'Positions': (
                 self._save_graph_config, self._load_graph_config),
             'Hierarchy': (
-                self._save_hierarchy_config, self._apply_hierarchy_config),
+                self._save_hierarchy_config, self._load_hierarchy_config),
         }
         grid_layout = QtWidgets.QGridLayout()
         row = 0
@@ -127,15 +126,15 @@ class CharEditor(QtWidgets.QWidget):
 
     def _load_graph_config(self):
         """Apply buffer graph config to node's position."""
-        self.controller.apply_graph_config()
+        self.controller.load_graph_config()
 
     def _save_hierarchy_config(self):
         """Save current graph config to remember node's position."""
         self.controller.save_hierarchy_config()
 
-    def _apply_hierarchy_config(self):
+    def _load_hierarchy_config(self):
         """Apply buffer graph config to node's position."""
-        self.controller.apply_hierarchy_config()
+        self.controller.load_hierarchy_config()
 
     def _print_selected_limbs(self):
         """Print the list of selected limbs in the graph."""
@@ -160,8 +159,6 @@ class CharEditor(QtWidgets.QWidget):
         for limb_type in sorted(limb_types):
             logging.debug('limb_type: {}'.format(limb_type))
             self._limb_type_combo_box.addItem(str(limb_type))
-            # sw.SmartIcon(limb_type), limb_type)
-        # self._limb_type_combo_box.activated[unicode].connect()
 
     def get_selected_limb_type(self):
         return self._limb_type_combo_box.currentText()

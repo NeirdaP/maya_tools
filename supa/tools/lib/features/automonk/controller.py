@@ -19,14 +19,24 @@ class Controller(object):
     COLOR_DICT = {
         'orange': (230, 100, 0),
         'green': (0, 230, 100),
-        'blue': (),
-
+        'blue': (0, 100, 230),
     }
 
     # static methods ##########################################################
     @staticmethod
     def get_asset():
         return tools.get_scene_info('asset')
+
+    @staticmethod
+    def get_dict_from_str(config_str):
+        logging.info('config_str ({}): {}'.format(
+            type(config_str), config_str))
+        print 'ast.literal_eval(json.loads({}))'.format(config_str)
+        config_dict = ast.literal_eval(json.loads(config_str))
+        logging.info('config_dict ({}): {}'.format(
+            type(config_dict), config_dict))
+        print('{}'.format('-' * 80))
+        return config_dict
 
     def __init__(self, model):
         """Create a new Automonk Controller instance."""
@@ -63,6 +73,21 @@ class Controller(object):
         inner.__doc__ = func.__doc__
         return inner
 
+    def smart_print(func):
+        """Decorator that prints given informations in a nice way."""
+        def inner(*args, **kwargs):
+            hard_balise = '*' * 80
+            soft_balise = '-' * 80
+            logging.debug(
+                "Applying 'smart_print' decorator to func: {}...".format(
+                    func.__name__))
+            print('{}\nSmart Print:\n{}'.format(hard_balise, soft_balise))
+            pprint.pprint(func(*args, **kwargs))
+            print('\n'.format(hard_balise))
+        inner.__name__ = func.__name__
+        inner.__doc__ = func.__doc__
+        return inner
+
     # Properties ##############################################################
     @property
     def selected_char_name(self):
@@ -84,7 +109,24 @@ class Controller(object):
         self._selected_limb_instances = self.view.get_selected_limb_instances()
         return self._selected_limb_instances
 
-    # View methods ############################################################
+    # Builder Private Methods #################################################
+    def _get_buffered_graph_config(self):
+        """Return a node position dict from buffer item."""
+        return self.get_dict_from_str(self.builder.get_graph_config())
+
+    def _get_buffered_hierarchy_config(self):
+        """Return a hierarchy dict from buffer item."""
+        return self.get_dict_from_str(self.builder.get_hierarchy_config())
+
+    # View Private Methods ####################################################
+    def _apply_graph_config(self, config_dict):
+        self.view.apply_graph_config(config_dict)
+
+    # Model Private Method ####################################################
+    def _apply_hierarchy_config(self, hierarchy_config):
+        self.model.apply_hierarchy_config(hierarchy_config)
+
+    # View Public methods #####################################################
     @notify_user
     def fire_view(self):
         self.view.show()
@@ -111,10 +153,10 @@ class Controller(object):
         if warning_dialog.exec_():
             logging.debug("Applying preset '{}'...".format(preset))
             preset_config = self.view.get_preset_config(preset)
-            self.apply_graph_config(preset_config)
+            self._apply_graph_config(preset_config)
     ###########################################################################
 
-    # Model methods ###########################################################
+    # Model Public methods ####################################################
     def get_limb_parent(self, limb_instance):
         return self.model.get_limb_parent(limb_instance)
 
@@ -156,11 +198,32 @@ class Controller(object):
         self.view.set_current_limbs(selected_limbs, limbs_dict)
 
     @notify_user
+    def set_limb_type(self, _type):
+        """Set Limb segments Value."""
+        self.model.set_limb_type()
+
+    @notify_user
+    def check_limb_type(self, limb_type):
+        """Ask model is provided limb_type is valid."""
+        self.model.check_limb_type(limb_type)
+
+    @notify_user
+    def parent_limbs(self):
+        """Parent every selected limb as children of the last selected limb."""
+        if len(self.selected_limb_instances) < 2:
+            raise exceptions.LimbSelectionError(
+                'Please Select at least two limbs to reparent.')
+        self.model.parent_limbs(
+            child_limbs=self.selected_limb_instances[:-1],
+            parent_limb=self.selected_limb_instances[-1])
+        self.draw_char()
+
+    # View callbacks ----------------------------------------------------------
+    @notify_user
     def update_chars_combo_box(self):
         logging.debug('self.model.chars: {}'.format(self.model.chars))
         self.view.update_chars_combo_box(self.model.chars)
 
-    # View callbacks ----------------------------------------------------------
     @notify_user
     def create_char(self):
         """
@@ -182,17 +245,9 @@ class Controller(object):
         """Order the view to draw the current character limb structure."""
         logging.debug('self.selected_char_instance: {}'.format(
             self.selected_char_instance))
-        self.view.draw_char(self.selected_char_instance)
-
-    @notify_user
-    def set_limb_type(self, _type):
-        """Set Limb segments Value."""
-        self.model.set_limb_type()
-
-    @notify_user
-    def check_limb_type(self, limb_type):
-        """Ask model is provided limb_type is valid."""
-        self.model.check_limb_type(limb_type)
+        hierarchy_dict = self.model.config(
+            self.selected_char_instance)
+        self.view.draw_char(hierarchy_dict)
 
     @notify_user
     def add_limb(self):
@@ -215,30 +270,15 @@ class Controller(object):
 
         self.draw_char()
 
-    @notify_user
-    def parent_limbs(self):
-        """Parent every selected limb as children of the last selected limb."""
-        if len(self.selected_limb_instances) < 2:
-            raise exceptions.LimbSelectionError(
-                'Please Select at least two limbs to reparent.')
-        self.model.parent_limbs(
-            child_limbs=self.selected_limb_instances[:-1],
-            parent_limb=self.selected_limb_instances[-1])
-        self.draw_char()
-
-    @notify_user
+    @smart_print
     def print_char_dict(self):
         """Print Character's config Dict"""
-        logging.debug('self.selected_char_instance: {}'.format(
-            self.selected_char_instance))
-        print('{}\n'.format('-' * 80))
-        pprint.pprint(self.selected_char_instance.get_hierarchy_dict())
-        print('\n'.format('-' * 80))
+        return self.model.config(self.selected_char_instance)
 
-    @notify_user
+    @smart_print
     def print_selected_limbs(self):
         """Print selected limb instances."""
-        print self.selected_limb_instances
+        return self.selected_limb_instances
 
     @notify_user
     def update_char_edit_widget_display(self):
@@ -265,26 +305,20 @@ class Controller(object):
 
         self.builder.update_graph_config(position_str)
 
-    def get_buffered_config(self):
-        print('\n{}'.format('-' * 80))
-        print('apply_graph_config')
-        graph_config = self.builder.get_graph_config()
-        # print graph_config
-        logging.info('graph_config ({}): {}'.format(
-            type(graph_config), graph_config))
-        print 'ast.literal_eval(json.loads({}))'.format(graph_config)
-        graph_config_dict = ast.literal_eval(json.loads(graph_config))
-        logging.info('graph_config_dict ({}): {}'.format(
-            type(graph_config_dict), graph_config_dict))
-        print('{}'.format('-' * 80))
-        return graph_config_dict
-
-    # @notify_user
     def load_graph_config(self):
-        self.view.apply_graph_config(self.get_buffered_config())
+        """Return a node position dict from buffer item."""
+        self._apply_graph_config(self._get_buffered_graph_config())
 
-    def apply_graph_config(self, config_dict):
-        self.view.apply_graph_config(config_dict)
+    def save_hierarchy_config(self):
+        hierarchy_config = self.model.config(
+            self.selected_char_instance)
+        hierarchy_config_str = json.dumps(str(hierarchy_config))
+        logging.info('hierarchy_config_str: {}'.format(hierarchy_config_str))
+        self.builder.update_hierarchy_config(hierarchy_config_str)
+
+    def load_hierarchy_config(self):
+        self._apply_hierarchy_config(self._get_buffered_hierarchy_config())
+        self.draw_char()
 
     def print_nodes(self):
         nodes = self.view.get_nodes()

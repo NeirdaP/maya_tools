@@ -29,7 +29,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self._nodes = {}
         self.nodes_position = {}
         self.char_name = ''
-        # self.selected_node = None
 
         scene = QtWidgets.QGraphicsScene(self)
         scene.setItemIndexMethod(QtWidgets.QGraphicsScene.NoIndex)
@@ -58,40 +57,38 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         logging.debug('drawing limbs...')
         logging.debug("input_dict: '{}'".format(input_dict))
         logging.debug("parent_node: '{}'".format(parent_node))
-        for limb_instance, limb_dict in input_dict.iteritems():
-            logging.debug("{}limb_instance: '{}'".format(SPACE, limb_instance))
-            logging.debug("{}limb_instance: '{}'".format(SPACE, limb_instance))
-            logging.debug("{}limb_dict: '{}'".format(SPACE, limb_dict))
-            logging.debug("{}parent_node: '{}'".format(SPACE, parent_node))
+        limb_instance = input_dict.get('instance')
+        logging.debug("{}limb_instance: '{}'".format(SPACE, limb_instance))
+        # logging.debug("{}limb_dict: '{}'".format(SPACE, limb_dict))
+        logging.debug("{}parent_node: '{}'".format(SPACE, parent_node))
 
-            limb_name = limb_instance.name
-            logging.debug("{}limb_name: '{}'".format(SPACE * 2, limb_name))
+        limb_name = limb_instance.name
+        logging.debug("{}limb_name: '{}'".format(SPACE * 2, limb_name))
 
-            logging.debug("{}Creating node...".format(SPACE * 2))
-            node = self.create_node(
-                limb_instance=limb_instance, label=limb_name,
-                parent_node=parent_node)
-            logging.debug("{}node: '{}'".format(SPACE * 3, node))
+        logging.debug("{}Creating node...".format(SPACE * 2))
+        node = self.create_node(
+            limb_instance=limb_instance, label=limb_name,
+            parent_node=parent_node)
+        logging.debug("{}node: '{}'".format(SPACE * 3, node))
 
-            position = QtCore.QPointF(
-                *self.nodes_position.get(limb_instance, [0, 0]))
-            logging.debug("{}position: '{}'".format(SPACE * 3, position))
+        position = QtCore.QPointF(
+            *self.nodes_position.get(limb_instance, [0, 0]))
+        logging.debug("{}position: '{}'".format(SPACE * 3, position))
 
-            logging.debug("{}Applying node position...".format(SPACE * 2))
-            node.setPos(position)
-            node.update_edges()
-            self._register_node(node, limb_instance)
+        logging.debug("{}Applying node position...".format(SPACE * 2))
+        node.setPos(position)
+        node.update_edges()
+        self._register_node(node, limb_instance)
 
-            if 'segments' in limb_dict:
-                segments = limb_dict.get('segments')
-                node.set_segments(segments)
+        segments = input_dict.get('segments', None)
+        if segments:
+            node.set_segments(segments)
 
-            if 'children' in limb_dict:
-                children_list = limb_dict.get('children')
-                for child in children_list:
-                    logging.debug(
-                        "{}child: '{}'".format(SPACE * 4, child))
-                    self._draw_limbs(child, parent_node=node)
+        children = input_dict.get('children', [])
+        if children:
+            for child in children:
+                logging.debug("{}child: '{}'".format(SPACE * 4, child))
+                self._draw_limbs(child, parent_node=node)
 
     def _register_node(self, node, limb_instance):
         self._nodes[node] = limb_instance
@@ -187,24 +184,22 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         logging.info('limb_node: {}'.format(limb_node))
         return limb_node
 
-    def draw_char(self, char_instance):
-        logging.debug("char_instance: '{}'".format(char_instance))
+    def draw_char(self, hierarchy_dict):
+        # separator = '-' * 80
 
-        self.clear_nodes()
+        # logging.debug('\n{}\nhierarchy_dict:'.format(separator))
+        # if logging.level == logging.DEBUG:
+        # pprint.pprint(hierarchy_dict)
+        # logging.debug('{}'.format(separator))
 
-        separator = '-' * 80
+        # Re-init scene
         self.scene().clear()
+        self.clear_nodes()
+        self.draw_landmarks()
         self.parent_node = None
 
-        self.draw_landmarks()
-        if char_instance:
-            char_config = char_instance.get_hierarchy_dict()
-
-            logging.debug('\n{}\nchar_config:'.format(separator))
-            pprint.pprint(char_config)
-            logging.debug('{}'.format(separator))
-
-            for char, hierarchy_dict in char_config.iteritems():
+        if hierarchy_dict:
+            for char, hierarchy_dict in hierarchy_dict.iteritems():
                 self._draw_limbs(hierarchy_dict)
 
     def get_selected_limb_instances(self):

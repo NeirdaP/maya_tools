@@ -1,4 +1,5 @@
 import logging
+import pprint
 from .model_bank import char, limb, limbs
 
 print '(module) {}'.format(__name__)
@@ -47,6 +48,14 @@ class Model(object):
                 "Given limb input '{}' is not a limb instance".format(
                     limb_instance))
         return limb_instance.children
+
+    @staticmethod
+    def config(char_instance):
+        """Print Character's config Dict"""
+        logging.debug('char_instance: {}'.format(char_instance))
+        hierarchy_dict = char_instance.config
+        logging.debug('hierarchy_dict: {}'.format(hierarchy_dict))
+        return hierarchy_dict
 
     def __init__(self):
         super(Model, self).__init__()
@@ -117,4 +126,4 @@ class Model(object):
     def print_char_dict(self, char_instance):
         """Print Character's config dict"""
         logging.debug('char_instance: {}'.format(char_instance))
-        char_instance._get_config()
+        return char_instance.config

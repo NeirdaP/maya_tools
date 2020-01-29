@@ -10,7 +10,7 @@ SPACE = ' ' * 4
 def register_limb_type(limb_type):
     """Register given limb_type into _LIMB_TYPES gobal variable."""
     global _LIMB_TYPES
-    _LIMB_TYPES[limb_type.get_type()] = limb_type
+    _LIMB_TYPES[limb_type._get_type()] = limb_type
 
 
 def is_valid_type(limb_type):
@@ -32,19 +32,20 @@ class Root(limb.Limb):
         self._default_offset = [0, 50, 0]
         self._default_color = 'green'
 
-    def depth(self):
-        return 0
-
     def path(self):
         return self.name()
 
     def finalize(self, descendant):
-        logging.debug('finalize: {}'.format(descendant.get_type()))
+        logging.debug('finalize: {}'.format(descendant.type))
         descendant._global_index = self._limb_count
         self._limb_count += 1
         self._global_types.append(descendant.type)
 
     def get_increment(self, limb_type, global_index):
+        """
+        Return the computed increment for any given limb_type and global_index
+        in the hierarchy.
+        """
         logging.debug('Getting increment from:')
         logging.debug('{}- limb_type: {}'.format(SPACE, limb_type))
         logging.debug('{}- global_index: {}'.format(SPACE, global_index))

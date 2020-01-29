@@ -25,6 +25,7 @@ class View(dockable_ui.DockableUi):
 
         # Character Panel #####################################################
         select_layout = QtWidgets.QGridLayout()
+        select_layout.setContentsMargins(0, 0, 0, 0)
         for i, stretch in enumerate([0, 100, 0]):
             select_layout.setColumnStretch(i, stretch)
 
@@ -43,31 +44,28 @@ class View(dockable_ui.DockableUi):
         # Character Edit ######################################################
         self.char_edit_widget = QtWidgets.QWidget()
         self.char_edit_widget.setEnabled(False)
-        edit_layout = QtWidgets.QHBoxLayout()
+        edit_layout = QtWidgets.QGridLayout()
         edit_layout.setContentsMargins(0, 0, 0, 0)
+        for col, stretch in enumerate([10, 10, 50]):
+            edit_layout.setColumnStretch(col, stretch)
+
+        self.char_editor = char_editor.CharEditor(self.controller)
 
         # Graph Layout --------------------------------------------------------
         graph_layout = QtWidgets.QVBoxLayout()
-
+        graph_layout.setContentsMargins(0, 0, 0, 0)
+        self.graph = graph_module.GraphWidget(self.controller)
         self.selected_limbs_label = selected_limbs_label.SelectedLimbsLabel(
             self.controller)
-
-        widgets = []
-        for widget in (
-                char_editor.CharEditor,
-                graph_module.GraphWidget,
-                lb_ed.LimbEditor):
-            new_widget = widget(self.controller)
-            widgets.append(new_widget)
-        self.char_editor, self.graph, self.limb_editor = widgets
-
         graph_layout.addWidget(self.graph)
         graph_layout.addWidget(self.selected_limbs_label)
         # ----------------------------------------------------------------------
 
-        edit_layout.addWidget(self.char_editor)
-        edit_layout.addLayout(graph_layout)
-        edit_layout.addWidget(self.limb_editor)
+        self.limb_editor = lb_ed.LimbEditor(self.controller)
+
+        edit_layout.addWidget(self.char_editor, 0, 0)
+        edit_layout.addLayout(graph_layout, 0, 1)
+        edit_layout.addWidget(self.limb_editor, 0, 2)
 
         self.char_edit_widget.setLayout(edit_layout)
         #######################################################################

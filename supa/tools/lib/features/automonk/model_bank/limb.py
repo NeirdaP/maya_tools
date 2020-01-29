@@ -1,4 +1,4 @@
-from . import builder
+# from . import builder
 from supa.tools.lib.py_tools import parentable_object
 import logging
 
@@ -14,10 +14,6 @@ def create_limb(limb_type, parent):
 class Limb(parentable_object.ParentableObject):
     """Class that defines the most basic limb."""
 
-    @classmethod
-    def get_type(cls):
-        return cls.__name__
-
     # def __str__(self):
     #     return str('<{}>'.format(self.__class__.__name__))
 
@@ -28,19 +24,19 @@ class Limb(parentable_object.ParentableObject):
 
         # for every limb except root (that has no parent),
         # add the current limb as child of its parent limb
-        if parent is not None:
-            self._parent = parent
-            self._root = self.parent.root
-            # self._parent.add_child(self)
-            logging.debug('self.parent: {}'.format(self.parent))
-            logging.debug('self.parent.depth: {}'.format(self.parent.depth))
-            # for i in range(0, (self.parent.depth + 1)):
-            #     self._default_radius *= 0.85
-        else:
-            self._root = self
+        # if parent is not None:
+        #     self._parent = parent
+        #     self._root = self.parent.root
+        #     # self._parent.add_child(self)
+        #     logging.debug('self.parent: {}'.format(self.parent))
+        #     logging.debug('self.parent.depth: {}'.format(self.parent.depth))
+        #     # for i in range(0, (self.parent.depth + 1)):
+        #     #     self._default_radius *= 0.85
+        # else:
+        #     self._root = self
 
         self._global_index = 0
-        self.builder = builder.Builder()
+        # self.builder = builder.Builder()
 
         self._name = ''
         self._side = ''
@@ -50,8 +46,8 @@ class Limb(parentable_object.ParentableObject):
         self._position_changed_events = []
 
         self.root.finalize(self)
-        logging.debug(
-            'global index {}: {}'.format(self.type, self._global_index))
+        logging.info(
+            'global index {}: {}'.format(self.type, self.global_index))
 
         self._default_side = ''
         self._default_segments = 1
@@ -81,25 +77,7 @@ class Limb(parentable_object.ParentableObject):
     def _init_limb(self):
         pass
 
-    # Config
-    def _get_config(self):
-        return self._limbs_config
-
-    def _apply_config(self, config):
-        indent = (self.depth + 1) * (' ' * 4)
-        logging.debug(
-            "Applying config on '{}': '{}'..."
-            .format(self.type, self.name))
-        logging.debug('{}config : {}'.format(indent, config))
-
-        self._limbs_config = config
-        logging.debug('self._limbs_config : {}'.format(self._limbs_config))
-
     # Properties ##########################################################
-    @property
-    def type(self):
-        return self.get_type()
-
     @property
     def global_index(self):
         return self._global_index
@@ -136,14 +114,6 @@ class Limb(parentable_object.ParentableObject):
             self._name = '_'.join([self.side, self._name])
         return self._name
 
-    @property
-    def root(self):
-        return self._root
-
-    @property
-    def path(self):
-        return self._parent.path + '/' + self.name
-
     # Segments
     @property
     def segments(self):
@@ -168,10 +138,6 @@ class Limb(parentable_object.ParentableObject):
     def color(self, new_color):
         logging.debug('Setting new_color: {}'.format(new_color))
         self._template_config['color'] = new_color
-
-    @property
-    def parent(self):
-        return self._parent
 
     # Default Orient
     @property
@@ -272,24 +238,24 @@ class Limb(parentable_object.ParentableObject):
 
     # Public Methods ##########################################################
     # set root transforms
-    def set_guides_xform(self, guides_xforms=[]):
-        guides = self.get_guides()
-        for guide, xforms in zip(guides, guides_xforms):
-            self.builder.apply_translates(
-                guide, xforms.get('translates', [0, ] * 3))
-            self.builder.apply_rotates(
-                guide, xforms.get('rotates', [0, ] * 3))
-            self.builder.apply_scales(
-                guide, xforms.get('scales', [1, ] * 3))
+    # def set_guides_xform(self, guides_xforms=[]):
+    #     guides = self.get_guides()
+    #     for guide, xforms in zip(guides, guides_xforms):
+    #         self.builder.apply_translates(
+    #             guide, xforms.get('translates', [0, ] * 3))
+    #         self.builder.apply_rotates(
+    #             guide, xforms.get('rotates', [0, ] * 3))
+    #         self.builder.apply_scales(
+    #             guide, xforms.get('scales', [1, ] * 3))
 
-    # get root transforms
-    def get_guides_xform(self):
-        guides = self.get_guides()
-        guides_xforms = {}
-        for guide in guides:
-            guides_xforms['translates'] = self.builder.get_translates(guide)
-            guides_xforms['rotates'] = self.builder.get_rotates(guide)
-            guides_xforms['scales'] = self.builder.get_scales(guide)
+    # # get root transforms
+    # def get_guides_xform(self):
+    #     guides = self.get_guides()
+    #     guides_xforms = {}
+    #     for guide in guides:
+    #         guides_xforms['translates'] = self.builder.get_translates(guide)
+    #         guides_xforms['rotates'] = self.builder.get_rotates(guide)
+    #         guides_xforms['scales'] = self.builder.get_scales(guide)
 
         return self._limbs_config.get(
             'root_world_translates', self._default_world_translates)
@@ -311,93 +277,80 @@ class Limb(parentable_object.ParentableObject):
         return self._limbs_config.get(
             'parent_item_index', self._default_parent_item_index)
 
-    def apply_dict(self, d):
-        logging.debug(
-            "Applying dict on '{}': '{}'..."
-            .format(self.depth * '    ', self.type, self.name))
-        logging.debug('d: {}'.format(d))
-        config = d.get('config', {})
-        logging.debug("config: '{}'".format(config))
-        self._apply_config(config)
-        children_d = d.get('children', {})
-        for child_limb_type, child_d in children_d.items():
-            child = create_limb(child_limb_type, self)
-            child.apply_dict(child_d)
+    # def _create_items(self, item_type):
+    #     """
+    #     Create multiple sort of items like guides, joints, controllers, etc...
+    #     """
+    #     logging.debug("self.side: '{}'".format(self.side))
+    #     logging.debug("self.name: '{}'".format(self.name))
+    #     logging.debug("self.segments: '{}'".format(self.segments))
+    #     logging.debug("self.offset: '{}'".format(self.offset))
+    #     logging.debug("self.graph_offset: '{}'".format(self.graph_offset))
+    #     logging.debug("self.orient: '{}'".format(self.orient))
+    #     logging.debug("self.length: '{}'".format(self.length))
+    #     logging.debug("self.radius: '{}'".format(self.radius))
 
-    def _create_items(self, item_type):
-        """
-        Create multiple sort of items like guides, joints, controllers, etc...
-        """
-        logging.debug("self.side: '{}'".format(self.side))
-        logging.debug("self.name: '{}'".format(self.name))
-        logging.debug("self.segments: '{}'".format(self.segments))
-        logging.debug("self.offset: '{}'".format(self.offset))
-        logging.debug("self.graph_offset: '{}'".format(self.graph_offset))
-        logging.debug("self.orient: '{}'".format(self.orient))
-        logging.debug("self.length: '{}'".format(self.length))
-        logging.debug("self.radius: '{}'".format(self.radius))
+    #     items = []
+    #     args_list = (
+    #         self.side,
+    #         self.name,
+    #         self.segments,
+    #         self.offset,
+    #         self.orient,
+    #         self.length,
+    #         self.radius,
+    #         self.parent_item
+    #     )
+    #     if item_type == 'guides':
+    #         items = self.builder.create_guides(args_list)
+    #     elif item_type == 'joints':
+    #         items = self.builder.create_joints(args_list)
+    #     elif item_type == 'groups':
+    #         items = self.builder.create_groups(args_list)
+    #     elif item_type == 'controllers':
+    #         items = self.builder.create_controllers(args_list)
+    #     elif item_type == 'graph':
+    #         items = self.graph_tools.create_limb_graph(args_list)
 
-        items = []
-        args_list = (
-            self.side,
-            self.name,
-            self.segments,
-            self.offset,
-            self.orient,
-            self.length,
-            self.radius,
-            self.parent_item
-        )
-        if item_type == 'guides':
-            items = self.builder.create_guides(args_list)
-        elif item_type == 'joints':
-            items = self.builder.create_joints(args_list)
-        elif item_type == 'groups':
-            items = self.builder.create_groups(args_list)
-        elif item_type == 'controllers':
-            items = self.builder.create_controllers(args_list)
-        elif item_type == 'graph':
-            items = self.graph_tools.create_limb_graph(args_list)
+    #     if not items:
+    #         raise RuntimeError(
+    #             "No item were created for {}."
+    #             .format(self.get_limb_name))
 
-        if not items:
-            raise RuntimeError(
-                "No item were created for {}."
-                .format(self.get_limb_name))
+    #     self._template_config[item_type] = items
+    #     logging.debug(
+    #         "self._template_config[{}]: '{}'\n"
+    #         .format(item_type, self._template_config[item_type]))
 
-        self._template_config[item_type] = items
-        logging.debug(
-            "self._template_config[{}]: '{}'\n"
-            .format(item_type, self._template_config[item_type]))
+    #     for child in self._children:
+    #         child._create_items(item_type)
 
-        for child in self._children:
-            child._create_items(item_type)
+    # def create_guides(self):
+    #     """Create a guides chain for the limb."""
+    #     self._create_items('guides')
 
-    def create_guides(self):
-        """Create a guides chain for the limb."""
-        self._create_items('guides')
+    # # def create_graph(self):
+    # #     self._create_items('graph')
 
-    # def create_graph(self):
-    #     self._create_items('graph')
+    # def create_joints(self):
+    #     """Create a joints chain for the limb."""
+    #     self._create_items('joints')
 
-    def create_joints(self):
-        """Create a joints chain for the limb."""
-        self._create_items('joints')
+    # def create_groups(self):
+    #     """Create groups for the limb."""
+    #     self._create_items('groups')
 
-    def create_groups(self):
-        """Create groups for the limb."""
-        self._create_items('groups')
+    # def create_controllers(self):
+    #     """Create controllers."""
+    #     self._create_items('controllers')
 
-    def create_controllers(self):
-        """Create controllers."""
-        self._create_items('controllers')
+    # def get_graph_position(self):
+    #     return [0, 0]
 
-    def get_graph_position(self):
-        return [0, 0]
-
-    def autorig_guides(self):
-        """Rig the guides."""
-        logging.debug('autorig_guides...')
-        pass
+    # def autorig_guides(self):
+    #     """Rig the guides."""
+    #     logging.debug('autorig_guides...')
+    #     pass
 
 
 # Abstract limbs

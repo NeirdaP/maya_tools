@@ -1,7 +1,5 @@
 import logging
-import traceback
 from qtpy import QtWidgets, QtGui, QtCore
-from supa.tools.lib.py_tools.qt import dialogs
 from . import buttons
 
 SPACE = ' ' * 4
@@ -61,27 +59,7 @@ class LimbEditor(QtWidgets.QWidget):
     def init_selected_limb_buttons(self):
         self.controller.set_current_limbs([])
 
-    # Decorator ---------------------------------------------------------------
-    def notify_user(func):
-        """Decorator that allows user notification for any raise exception."""
-        def inner(*args, **kwargs):
-            logging.debug('Applying safe decorator to func: {}...'.format(
-                func))
-            try:
-                func(*args, **kwargs)
-            except Exception as e:
-                logging.warning('An Exception occured!')
-                print '-' * 80
-                traceback.print_exc()
-                print '-' * 80
-                error_dialog = dialogs.ErrorDialog(e.message)
-                error_dialog.exec_()
-        inner.__name__ = func.__name__
-        inner.__doc__ = func.__doc__
-        return inner
-
     # QPushButton clicked callbacks -------------------------------------------
-    @notify_user
     def _set_segments(self, value):
         """Set Limb segments Value."""
         if value < 1:

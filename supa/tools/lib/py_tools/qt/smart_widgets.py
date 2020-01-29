@@ -24,8 +24,7 @@ class SmartIcon(QtGui.QIcon):
 
     def __init__(self, icon_name, parent=None):
         """Constructor."""
-        super(
-            SmartIcon, self).__init__(
+        super(SmartIcon, self).__init__(
             self.get_icon_path(icon_name), parent=parent)
         self.pixmap(QtCore.QSize())
 
@@ -41,7 +40,7 @@ class SmartButton(QtWidgets.QPushButton):
             smart_icon=False,
             parent=None):
         """Constructor."""
-        logging.info('icon: {}'.format(icon))
+        logging.debug('icon: {}'.format(icon))
         nice_name = utils.get_nice_name(callback)
         logging.debug('nice_name: {}'.format(nice_name))
 
@@ -50,7 +49,7 @@ class SmartButton(QtWidgets.QPushButton):
 
         if smart_icon:
             icon = SmartIcon(callback.__name__)
-            logging.info('icon: {}'.format(icon))
+            logging.debug('icon: {}'.format(icon))
 
         if isinstance(icon, QtGui.QIcon):
             if label:

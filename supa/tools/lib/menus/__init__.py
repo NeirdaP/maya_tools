@@ -1,11 +1,11 @@
 """Package that creates custom maya menus."""
-import logging
-import traceback
+# import logging
+# import traceback
 """model_bank package."""
 print '[package] {}'.format(__name__)
 
-logging.debug('Importing menu modules...')
-try:
-    from . import create
-except Exception:
-    traceback.print_exc()
+# logging.debug('Importing menu modules...')
+# try:
+#     from supa.tools.lib.menus import create
+# except Exception:
+#     traceback.print_exc()
