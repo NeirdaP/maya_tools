@@ -134,6 +134,11 @@ class Char(object):
         return {self.name: self.root.config}
 
     def set_config(self, char_config):
+        input_type = type(char_config)
+        if input_type is not dict:
+            raise TypeError(
+                "Please provide a valid char_config of type 'dict' "
+                "(current input_type is: '{}')".format(input_type))
         for char_name, limbs_config in char_config.iteritems():
             self.root.set_config(limbs_config)
 

@@ -1,13 +1,12 @@
-# from . import builder
-from supa.tools.lib.py_tools import parentable_object
 import logging
+from supa.tools.lib.py_tools import parentable_object
+from . import lib
 
 print '(module) {}'.format(__name__)
 
 
 def create_limb(limb_type, parent):
-    global _MEMBER_TYPES
-    LimbType = _MEMBER_TYPES[limb_type]
+    LimbType = lib.LIMB_TYPES.get(limb_type)
     return LimbType(parent)
 
 
@@ -46,7 +45,7 @@ class Limb(parentable_object.ParentableObject):
         self._position_changed_events = []
 
         self.root.finalize(self)
-        logging.info(
+        logging.debug(
             'global index {}: {}'.format(self.type, self.global_index))
 
         self._default_side = ''
@@ -351,6 +350,32 @@ class Limb(parentable_object.ParentableObject):
     #     """Rig the guides."""
     #     logging.debug('autorig_guides...')
     #     pass
+
+    def set_config(self, config):
+        param_exceptions = ()
+        logging.debug('{}config: {}'.format(
+            self.d_space(2), config))
+        for param, value in config.iteritems():
+            logging.debug('{}param: {}'.format(self.d_space(3), param))
+            if param == 'children':
+                logging.debug('{}value: {}'.format(self.d_space(4), value))
+                for child_config in value:
+                    child_type = child_config.get('type')
+                    child_instance = create_limb(child_type, self)
+                    # child_instance = eval(child_type + '()')
+                    # logging.debug('{}child_instance: {}'.format(
+                    #     self.d_space(5), child_instance))
+                    # logging.debug('{}self: {}'.format(
+                    #     self.d_space(5), self))
+                    # child_instance.set_parent(self)
+                    child_instance.set_config(child_config)
+            elif param in param_exceptions or param not in self._config:
+                logging.debug("{}ignoring parameter '{}'".format(
+                    self.d_space(4), param))
+            else:
+                logging.debug("{}copying parameter '{}'".format(
+                    self.d_space(4), param))
+                self._config[param] = config[param]
 
 
 # Abstract limbs

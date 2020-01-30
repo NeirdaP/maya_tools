@@ -3,6 +3,7 @@ import pprint
 import traceback
 import json
 import ast
+import re
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.qt import dialogs
 from .model_bank import builder, exceptions, lib
@@ -32,7 +33,8 @@ class Controller(object):
         logging.info('config_str ({}): {}'.format(
             type(config_str), config_str))
         print 'ast.literal_eval(json.loads({}))'.format(config_str)
-        config_dict = ast.literal_eval(json.loads(config_str))
+        safe_config_str = re.sub(r"<[^>]*>", r'None', config_str)
+        config_dict = ast.literal_eval(json.loads(safe_config_str))
         logging.info('config_dict ({}): {}'.format(
             type(config_dict), config_dict))
         print('{}'.format('-' * 80))
@@ -116,7 +118,8 @@ class Controller(object):
 
     def _get_buffered_hierarchy_config(self):
         """Return a hierarchy dict from buffer item."""
-        return self.get_dict_from_str(self.builder.get_hierarchy_config())
+        buffered_hierarchy_config_str = self.builder.get_hierarchy_config()
+        return self.get_dict_from_str(buffered_hierarchy_config_str)
 
     # View Private Methods ####################################################
     def _apply_graph_config(self, config_dict):
@@ -124,7 +127,8 @@ class Controller(object):
 
     # Model Private Method ####################################################
     def _apply_hierarchy_config(self, hierarchy_config):
-        self.model.apply_hierarchy_config(hierarchy_config)
+        self.model.apply_hierarchy_config(
+            self.selected_char_instance, hierarchy_config)
 
     # View Public methods #####################################################
     @notify_user
@@ -152,8 +156,30 @@ class Controller(object):
             .format(preset))
         if warning_dialog.exec_():
             logging.debug("Applying preset '{}'...".format(preset))
-            preset_config = self.view.get_preset_config(preset)
-            self._apply_graph_config(preset_config)
+
+            logging.debug("{}Applying Hierarchy Config...".format(SPACE))
+            preset_hierarchy_config = self.model.get_preset_config(preset)
+            logging.debug('{}preset_hierarchy_config: {}'.format(
+                SPACE * 2, preset_hierarchy_config))
+            if not preset_hierarchy_config:
+                raise exceptions.ConfigError(
+                    "Preset '{}' returned an empty hierarchy config dict."
+                    .format(preset))
+            self._apply_hierarchy_config(preset_hierarchy_config)
+
+            logging.debug("{}Updating Character Graph...".format(SPACE))
+            self.draw_char()
+
+            logging.debug("{}Applying Graph Config...".format(SPACE))
+            preset_graph_config = self.view.get_preset_config(preset)
+            logging.debug('{}preset_graph_config: {}'.format(
+                SPACE * 2, preset_graph_config))
+            if not preset_graph_config:
+                raise exceptions.ConfigError(
+                    "Preset '{}' returned an empty graph config dict."
+                    .format(preset))
+            self._apply_graph_config(preset_graph_config)
+
     ###########################################################################
 
     # Model Public methods ####################################################
@@ -317,7 +343,9 @@ class Controller(object):
         self.builder.update_hierarchy_config(hierarchy_config_str)
 
     def load_hierarchy_config(self):
-        self._apply_hierarchy_config(self._get_buffered_hierarchy_config())
+        buffered_hierarchy_config = self._get_buffered_hierarchy_config()
+        logging.info(buffered_hierarchy_config)
+        self._apply_hierarchy_config(buffered_hierarchy_config)
         self.draw_char()
 
     def print_nodes(self):

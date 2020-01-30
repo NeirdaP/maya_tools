@@ -1,6 +1,5 @@
 import logging
-import pprint
-from .model_bank import char, limb, limbs
+from .model_bank import char, lib, limb, limbs, presets
 
 print '(module) {}'.format(__name__)
 
@@ -109,7 +108,7 @@ class Model(object):
         if not limbs.is_valid_type(new_limb_type):
             raise RuntimeError('Invalid Limb Type {}'.format(new_limb_type))
 
-        new_limb_class = limbs._LIMB_TYPES.get(new_limb_type)
+        new_limb_class = lib.LIMB_TYPES.get(new_limb_type)
         logging.debug('new_limb_class: {}'.format(new_limb_class))
 
         new_limb_instance = new_limb_class(parent_limb_instance)
@@ -127,3 +126,9 @@ class Model(object):
         """Print Character's config dict"""
         logging.debug('char_instance: {}'.format(char_instance))
         return char_instance.config
+
+    def get_preset_config(self, preset):
+        return presets.PRESETS.get(preset, {})
+
+    def apply_hierarchy_config(self, char_instance, hierarchy_config):
+        char_instance.set_config(hierarchy_config)

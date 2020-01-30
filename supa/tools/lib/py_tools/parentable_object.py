@@ -52,14 +52,25 @@ class ParentableObject(object):
         self._path = '{} | {}'.format(self.parent.path, self.type)
         return self._path
 
-    # @parent.setter
     def set_parent(self, parent):
         """Set object's new parent."""
+
+        # First check if a previous parent existed
+        # Very important in order to notify it that it looses a child!
+        if self._parent:
+            self.parent.remove_child(self)
+
+        # Update new current parent name
         self._parent = parent
+
         if self.parent is None:
+            # If new parent is 'None', then current limb becomes a root
             self._root = self
         else:
+            # Otherwise:
+            # - Update current root with new parent's root
             self._root = self.parent.root
+            # - Add current limb as a new child of new parent
             self.parent.add_child(self)
 
     @property

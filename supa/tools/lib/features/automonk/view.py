@@ -3,7 +3,7 @@ from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from .view_bank import buttons, char_editor, graph as graph_module
-from .view_bank import lib, limb_editor as lb_ed, selected_limbs_label
+from .view_bank import limb_editor as lb_ed, presets, selected_limbs_label
 
 print '(module) {}'.format(__name__)
 
@@ -139,4 +139,4 @@ class View(dockable_ui.DockableUi):
         self.graph.apply_graph_config(*args, **kwargs)
 
     def get_preset_config(self, preset):
-        return lib.PRESETS.get(preset, {})
+        return presets.PRESETS.get(preset, {})

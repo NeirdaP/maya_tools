@@ -1,26 +1,23 @@
 import pprint
 import logging
-from . import limb
+from . import lib, limb
 
 
-_LIMB_TYPES = {}
 SPACE = ' ' * 4
 
 
 def register_limb_type(limb_type):
     """Register given limb_type into _LIMB_TYPES gobal variable."""
-    global _LIMB_TYPES
-    _LIMB_TYPES[limb_type._get_type()] = limb_type
+    lib.LIMB_TYPES[limb_type._get_type()] = limb_type
 
 
 def is_valid_type(limb_type):
     """Return True if provided limb_type is valid and False otherwise."""
-    global _LIMB_TYPES
-    return limb_type in _LIMB_TYPES
+    return limb_type in lib.LIMB_TYPES
 
 
 def get_limb_types():
-    return _LIMB_TYPES.keys()
+    return lib.LIMB_TYPES.keys()
 
 
 class Root(limb.Limb):

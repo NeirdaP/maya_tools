@@ -177,11 +177,21 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         return found_node
 
     def get_limb_node_from_name(self, name):
+        logging.debug('Getting limb_node from name: {}...'.format(name))
         limb_node = None
+        logging.debug(
+            '{}Looking through {} nodes...'.format(SPACE, len(self._nodes)))
         for node, registered_instance in self._nodes.iteritems():
+            logging.debug('{}- {}'.format(SPACE * 2, node))
+            logging.debug('{}{}'.format(SPACE * 3, registered_instance))
+
+            logging.debug(
+                "{}Checking if name '{}' is the same as "
+                "registered_instance.name '{}'".format(
+                    SPACE * 3, name, registered_instance.name))
             if name == registered_instance.name:
                 limb_node = node
-        logging.info('limb_node: {}'.format(limb_node))
+        logging.debug('limb_node: {}'.format(limb_node))
         return limb_node
 
     def draw_char(self, hierarchy_dict):
@@ -217,11 +227,12 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     def apply_graph_config(self, config_dict):
         for limb_name, position in config_dict.iteritems():
+            logging.debug('{}- limb_name: {}'.format(SPACE, limb_name))
+            logging.debug('{}- position: {}'.format(SPACE, position))
             limb_node = self.get_limb_node_from_name(limb_name)
+            logging.debug('{}- limb_node: {}'.format(SPACE * 2, limb_node))
             if limb_node:
-                logging.info('{}- limb_node: {}'.format(SPACE, limb_node))
-                logging.info('{}- position: {}'.format(SPACE, position))
-                logging.debug('{}Got position: {}'.format(SPACE * 3, position))
+                logging.debug('{}position: {}'.format(SPACE * 3, position))
                 limb_node.setPos(QtCore.QPointF(*position))
                 limb_node.update_edges()
 
@@ -229,8 +240,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         for limb_name, position in config_dict.iteritems():
             limb_node = self.get_limb_node_from_name(limb_name)
             if limb_node:
-                logging.info('{}- limb_node: {}'.format(SPACE, limb_node))
-                logging.info('{}- position: {}'.format(SPACE, position))
+                logging.debug('{}- limb_node: {}'.format(SPACE, limb_node))
+                logging.debug('{}- position: {}'.format(SPACE, position))
                 logging.debug('{}Got position: {}'.format(SPACE * 3, position))
                 limb_node.setPos(QtCore.QPointF(*position))
                 limb_node.update_edges()

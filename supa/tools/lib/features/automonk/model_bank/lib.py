@@ -18,3 +18,5 @@ HIERARCHY_PRESETS = ('biped', 'quadruped', 'insect', 'arachnid')
 BUFFER_ITEM = 'am_buffer'
 GRAPH_CONFIG_ATTR = 'graph_config'
 HIERARCHY_CONFIG_ATTR = 'hierarchy_config'
+
+LIMB_TYPES = {}
