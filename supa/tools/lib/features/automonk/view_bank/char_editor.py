@@ -73,13 +73,14 @@ class CharEditor(QtWidgets.QWidget):
         # Dev Layout
         dev_group = QtWidgets.QGroupBox('Dev')
         dev_group.setCheckable(True)
-        dev_group.setChecked(False)
+        dev_group.setChecked(True)
         dev_layout = QtWidgets.QHBoxLayout()
         dev_settings = (
             (self._print_char_dict, 'print'),
             (self._print_selected_limbs, 'select'),
             (self._draw_char, 'edit'),
             (self._print_nodes, 'node'),
+            (self._apply_default_config, 'none')
         )
         for callback, icon in dev_settings:
             if icon:
@@ -147,6 +148,9 @@ class CharEditor(QtWidgets.QWidget):
     def _print_nodes(self):
         """Print the list of all the nodes registered in the graph."""
         self.controller.print_nodes()
+
+    def _apply_default_config(self):
+        self.controller.apply_default_hierarchy_config()
 
     # Public methods ##########################################################
     def init_presets(self, presets):

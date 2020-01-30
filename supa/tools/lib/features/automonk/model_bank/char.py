@@ -1,7 +1,6 @@
 import os
 import json
 import logging
-import pprint
 from . import lib, limbs
 
 
@@ -43,6 +42,10 @@ class Char(object):
                 self.root.add_subscriber(subscriber)
 
             self.root.dispatch()
+
+    def init(self):
+        del(self.root)
+        self.create_root()
 
     def check_file_location(self, file_location):
         """function that saves the limbs hierarchy in a json file."""
@@ -118,10 +121,6 @@ class Char(object):
         self.root.create_guides()
         self.builder.set_namespace(':')
 
-    # def create_graph(self):
-    #     logging.debug("Creating a graph...")
-    #     self.root.create_graph()
-
     def delete_guides(self):
         self.builder.delete_namespace(self.template_namespace)
 
@@ -140,35 +139,9 @@ class Char(object):
                 "Please provide a valid char_config of type 'dict' "
                 "(current input_type is: '{}')".format(input_type))
         for char_name, limbs_config in char_config.iteritems():
+            # self.root.set_config(presets.DEFAULT_HIERARCHY_CONFIG)
+            self.init()
             self.root.set_config(limbs_config)
-
-    # def save_template(self):
-    #     """Save the template configuration in a json file."""
-    #     template_config = self.root.config()
-    #     file_location = self.template_file_location
-
-    #     if self.check_file_location(file_location):
-    #         logging.debug(
-    #             "Saving Template '{}' as json file at location: "
-    #             "\n'{}'...\n".format(self.name, file_location)
-    #         )
-    #         with open(file_location, 'w') as fp:
-    #             json.dump(template_config, fp, sort_keys=True, indent=4)
-
-    # def load_template(self):
-    #     """Load the template configuration from a json file."""
-    #     file_location = self.limbs_file_location
-    #     template_config = {}
-    #     logging.debug(
-    #         "Loading '{}' Char config from json file located at: "
-    #         "\n'{}'...\n".format(self.name, file_location)
-    #     )
-    #     with open(file_location, 'r') as fp:
-    #         template_config = json.load(fp)
-
-    #     print "template_config after json loarding: {}".format(template_config)
-
-    #     self.root.apply_dict(template_config)
 
     def autorig_guides(self):
         self.root.autorig_guides()

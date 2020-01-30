@@ -4,9 +4,10 @@ import traceback
 import json
 import ast
 import re
+import copy
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.qt import dialogs
-from .model_bank import builder, exceptions, lib
+from .model_bank import builder, exceptions, presets as model_presets
 from . import view
 
 print '(module) {}'.format(__name__)
@@ -129,6 +130,8 @@ class Controller(object):
     def _apply_hierarchy_config(self, hierarchy_config):
         self.model.apply_hierarchy_config(
             self.selected_char_instance, hierarchy_config)
+        logging.debug("{}Updating Character Graph...".format(SPACE))
+        self.draw_char()
 
     # View Public methods #####################################################
     @notify_user
@@ -138,7 +141,7 @@ class Controller(object):
 
     def _init_view(self):
         logging.debug('initializing presets...')
-        presets = list(lib.HIERARCHY_PRESETS)
+        presets = list(model_presets.PRESETS_LIST)
         presets.insert(0, 'none')
         self.view.init_presets(presets)
         self.view.init_limb_types(self.model.limb_types)
@@ -167,9 +170,6 @@ class Controller(object):
                     .format(preset))
             self._apply_hierarchy_config(preset_hierarchy_config)
 
-            logging.debug("{}Updating Character Graph...".format(SPACE))
-            self.draw_char()
-
             logging.debug("{}Applying Graph Config...".format(SPACE))
             preset_graph_config = self.view.get_preset_config(preset)
             logging.debug('{}preset_graph_config: {}'.format(
@@ -179,6 +179,12 @@ class Controller(object):
                     "Preset '{}' returned an empty graph config dict."
                     .format(preset))
             self._apply_graph_config(preset_graph_config)
+
+    @notify_user
+    def apply_default_hierarchy_config(self):
+        default_config = copy.deepcopy(model_presets.DEFAULT_HIERARCHY_CONFIG)
+        logging.info('default_config: {}'.format(default_config))
+        self._apply_hierarchy_config(default_config)
 
     ###########################################################################
 
