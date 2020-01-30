@@ -172,7 +172,7 @@ class Controller(object):
 
             logging.debug("{}Applying Graph Config...".format(SPACE))
             preset_graph_config = self.view.get_preset_config(preset)
-            logging.debug('{}preset_graph_config: {}'.format(
+            logging.info('{}preset_graph_config: {}'.format(
                 SPACE * 2, preset_graph_config))
             if not preset_graph_config:
                 raise exceptions.ConfigError(

@@ -139,7 +139,6 @@ class Char(object):
                 "Please provide a valid char_config of type 'dict' "
                 "(current input_type is: '{}')".format(input_type))
         for char_name, limbs_config in char_config.iteritems():
-            # self.root.set_config(presets.DEFAULT_HIERARCHY_CONFIG)
             self.init()
             self.root.set_config(limbs_config)
 
