@@ -80,7 +80,9 @@ class CharEditor(QtWidgets.QWidget):
             (self._print_selected_limbs, 'select'),
             (self._draw_char, 'edit'),
             (self._print_nodes, 'node'),
-            (self._apply_default_config, 'none')
+            (self._apply_default_config, 'none'),
+            (self._print_ancestors, 'ancestor'),
+            (self._delete_limbs, 'delete'),
         )
         for callback, icon in dev_settings:
             if icon:
@@ -96,6 +98,10 @@ class CharEditor(QtWidgets.QWidget):
         layout.addWidget(dev_group)
 
         self.setLayout(layout)
+
+    @property
+    def selected_limb_type(self):
+        return self._limb_type_combo_box.currentText()
 
     # Private methods #########################################################
     def _set_manual_edit(self, state):
@@ -116,6 +122,10 @@ class CharEditor(QtWidgets.QWidget):
     def _parent_limbs(self):
         """Parent every selected limb as children of the last selected limb."""
         self.controller.parent_limbs()
+
+    def _delete_limbs(self):
+        """Delete selected limbs."""
+        self.controller.delete_selected_limbs()
 
     def _print_char_dict(self):
         """Print Character's config Dict"""
@@ -150,7 +160,12 @@ class CharEditor(QtWidgets.QWidget):
         self.controller.print_nodes()
 
     def _apply_default_config(self):
+        """Apply default config (root only) to current character."""
         self.controller.apply_default_hierarchy_config()
+
+    def _print_ancestors(self):
+        """Print Selected Limb's ancestors."""
+        self.controller.print_ancestors()
 
     # Public methods ##########################################################
     def init_presets(self, presets):
@@ -163,9 +178,6 @@ class CharEditor(QtWidgets.QWidget):
         for limb_type in sorted(limb_types):
             logging.debug('limb_type: {}'.format(limb_type))
             self._limb_type_combo_box.addItem(str(limb_type))
-
-    def get_selected_limb_type(self):
-        return self._limb_type_combo_box.currentText()
 
     def get_nodes(self):
         return self.graph.get_nodes()

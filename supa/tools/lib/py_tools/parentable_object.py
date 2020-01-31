@@ -5,6 +5,11 @@ import copy
 SPACE = ' ' * 4
 
 
+class HierarchyError(Exception):
+    def __init__(self, message):
+        super(HierarchyError, self).__init__(message)
+
+
 class ParentableObject(object):
     @classmethod
     def _get_type(cls):
@@ -16,6 +21,7 @@ class ParentableObject(object):
         logging.debug("Initializing ParentableObject {}".format(self))
         logging.debug("parent: {}".format(parent))
 
+        self._ancestors = []
         self._parent = None
         self._root = None
         self._children = []
@@ -27,6 +33,10 @@ class ParentableObject(object):
 
         self.set_parent(parent)
 
+#  __   __   __   __   ___  __  ___    ___  __
+# |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+# |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+#
     @property
     def instance(self):
         return self
@@ -48,14 +58,49 @@ class ParentableObject(object):
         return self._parent
 
     @property
+    def name(self):
+        return self.type.lower()
+
+    @property
     def path(self):
-        self._path = '{} | {}'.format(self.parent.path, self.type)
+        self._path = '{} | {}'.format(self.parent.path, self.name)
         return self._path
+
+    @property
+    def ancestors(self):
+        return self._get_ancestors([])
+
+    def _get_ancestors(self, ancestors_list=[]):
+        if self is self.root:
+            logging.info(
+                '{}Self {} is root: Returning ancestors_list'.format(
+                    self.d_space(1), self.name))
+            # pprint.pprint(ancestors_list)
+            return ancestors_list
+        else:
+            ancestors_list.append(self.parent)
+            logging.info('{}Adding {} to ancestors_list'.format(
+                self.d_space(1), self.name))
+            return self.parent._get_ancestors(
+                ancestors_list=ancestors_list)
 
     def set_parent(self, parent):
         """Set object's new parent."""
 
-        # First check if a previous parent existed
+        # Raise an error if current_limb is an ancestor of new parent.
+        if parent:
+            if self in parent.ancestors:
+                raise HierarchyError(
+                    "Ancestors cannot be parented to their descendants."
+                    .format(self.name, parent.name))
+
+        # Raise an error if current parent is the same as new parent
+        if self.parent and parent is self.parent:
+            raise HierarchyError(
+                "{} is already {}'s parent.".format(
+                    self.parent.name, self.name))
+
+        # Then check if a previous parent existed
         # Very important in order to notify it that it looses a child!
         if self._parent:
             self.parent.remove_child(self)
@@ -85,31 +130,6 @@ class ParentableObject(object):
         else:
             return 0
 
-    def add_child(self, child):
-        """Add a new child to the object."""
-        self._children.append(child)
-
-        logging.debug("{} children are now:")
-        for child in self._children:
-            logging.debug("{}- {}".format(SPACE, child))
-
-    def remove_child(self, child):
-        """Remove a child from object's children list."""
-        if child not in self._children:
-            logging.error(
-                "Specified child '{}' is not a declared child of '{}' and thus"
-                " cannot be removed from it's children list".format(child))
-            return False
-
-        logging.debug(
-            "Removing child '{}' from self._children...".format(child))
-        self._children.remove(child)
-        # child.set_parent(None)
-        return True
-
-    def d_space(self, indent):
-        return (SPACE * self.depth) + (SPACE * indent)
-
     @property
     def config(self):
         """Return a config dict containing all the object's children."""
@@ -127,7 +147,39 @@ class ParentableObject(object):
         limb_dict['type'] = self.type
         return limb_dict
 
-    # @config.setter
+#  __        __          __            ___ ___       __   __   __
+# |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+# |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+#
+    def add_child(self, child):
+        """Add a new child to the object."""
+        self._children.append(child)
+
+        logging.debug("{} children are now:")
+        for child in self._children:
+            logging.debug("{}- {}".format(SPACE, child))
+
+    def remove_child(self, child):
+        """Remove a child from object's children list."""
+        if child not in self._children:
+            raise HierarchyError(
+                "Specified child '{}' is not a declared child of '{}' and thus"
+                " cannot be removed from it's children list".format(child))
+
+        logging.info(
+            "Removing child '{}' from {}._children...".format(
+                child, self.name))
+        self._children.remove(child)
+        # child.set_parent(None)
+
+    def delete(self):
+        logging.info('Deleting {} ({})...'.format(self, self.name))
+        self.parent.remove_child(self)
+        del(self)
+
+    def d_space(self, indent):
+        return (SPACE * self.depth) + (SPACE * indent)
+
     def set_config(self, config):
         param_exceptions = ()
         logging.debug('{}config: {}'.format(
@@ -160,7 +212,10 @@ class ParentableObject(object):
         print('{}\n'.format(balise))
 
 
-# Unit Tests ##################################################################
+#             ___    ___  ___  __  ___  __
+# |  | |\ | |  |      |  |__  /__`  |  /__`
+# \__/ | \| |  |      |  |___ .__/  |  .__/
+#
 def set_config_test():
     # import pprint
     import traceback

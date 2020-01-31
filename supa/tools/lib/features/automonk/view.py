@@ -75,6 +75,10 @@ class View(dockable_ui.DockableUi):
 
         self.setLayout(layout)
 
+    @property
+    def selected_limb_type(self):
+        return self.char_editor.selected_limb_type
+
     # Private Methods #########################################################
     def _create_char(self):
         """
@@ -123,9 +127,6 @@ class View(dockable_ui.DockableUi):
 
     def init_limb_types(self, *args, **kwargs):
         self.char_editor.init_limb_types(*args, **kwargs)
-
-    def get_selected_limb_type(self):
-        return self.char_editor.get_selected_limb_type()
 
     def get_nodes(self):
         return self.graph.nodes

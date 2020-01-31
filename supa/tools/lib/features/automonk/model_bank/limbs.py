@@ -63,6 +63,13 @@ class Root(limb.Limb):
         logging.debug('increment: {}'.format(increment))
         return increment
 
+    def delete_descendant(self, descendant_index):
+        deleted_type = self._global_types[descendant_index]
+        self._global_types[descendant_index] = 'deleted'
+        logging.info(
+            "Removed descendant index '{}' and type '{}' from global types."
+            .format(descendant_index, deleted_type))
+
     def update_nice_names(self):
         logging.debug('update_nice_names() {}...'.format(self))
 

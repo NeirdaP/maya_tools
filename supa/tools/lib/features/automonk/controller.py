@@ -24,7 +24,10 @@ class Controller(object):
         'blue': (0, 100, 230),
     }
 
-    # static methods ##########################################################
+#  __  ___      ___    __            ___ ___       __   __   __
+# /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+# .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
+#
     @staticmethod
     def get_asset():
         return tools.get_scene_info('asset')
@@ -56,7 +59,10 @@ class Controller(object):
         self._selected_char_instance = None
         self._selected_limb_instances = []
 
-    # Decorator ###############################################################
+#  __   ___  __   __   __       ___  __   __   __
+# |  \ |__  /  ` /  \ |__)  /\   |  /  \ |__) /__`
+# |__/ |___ \__, \__/ |  \ /~~\  |  \__/ |  \ .__/
+#
     def notify_user(func):
         """Decorator that allows user notification for any raise exception."""
         def inner(*args, **kwargs):
@@ -91,7 +97,10 @@ class Controller(object):
         inner.__doc__ = func.__doc__
         return inner
 
-    # Properties ##############################################################
+#  __   __   __   __   ___  __  ___    ___  __
+# |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+# |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+#
     @property
     def selected_char_name(self):
         self._selected_char_name = self.view.get_selected_char_name()
@@ -112,7 +121,18 @@ class Controller(object):
         self._selected_limb_instances = self.view.get_selected_limb_instances()
         return self._selected_limb_instances
 
-    # Builder Private Methods #################################################
+    @property
+    def selected_limb_instance(self):
+        return self.selected_limb_instances[-1]
+
+    @property
+    def new_limb_type(self):
+        return self.view.selected_limb_type
+
+#  __               __   ___  __            ___ ___       __   __   __
+# |__) |  | | |    |  \ |__  |__)     |\/| |__   |  |__| /  \ |  \ /__`
+# |__) \__/ | |___ |__/ |___ |  \     |  | |___  |  |  | \__/ |__/ .__/
+#
     def _get_buffered_graph_config(self):
         """Return a node position dict from buffer item."""
         return self.get_dict_from_str(self.builder.get_graph_config())
@@ -122,18 +142,14 @@ class Controller(object):
         buffered_hierarchy_config_str = self.builder.get_hierarchy_config()
         return self.get_dict_from_str(buffered_hierarchy_config_str)
 
+#         ___                ___ ___       __   __   __
+# \  / | |__  |  |     |\/| |__   |  |__| /  \ |  \ /__`
+#  \/  | |___ |/\|     |  | |___  |  |  | \__/ |__/ .__/
+#
     # View Private Methods ####################################################
     def _apply_graph_config(self, config_dict):
         self.view.apply_graph_config(config_dict)
 
-    # Model Private Method ####################################################
-    def _apply_hierarchy_config(self, hierarchy_config):
-        self.model.apply_hierarchy_config(
-            self.selected_char_instance, hierarchy_config)
-        logging.debug("{}Updating Character Graph...".format(SPACE))
-        self.draw_char()
-
-    # View Public methods #####################################################
     @notify_user
     def fire_view(self):
         self.view.show()
@@ -186,9 +202,22 @@ class Controller(object):
         logging.info('default_config: {}'.format(default_config))
         self._apply_hierarchy_config(default_config)
 
-    ###########################################################################
+#       __   __   ___                ___ ___       __   __   __
+# |\/| /  \ |  \ |__  |        |\/| |__   |  |__| /  \ |  \ /__`
+# |  | \__/ |__/ |___ |___     |  | |___  |  |  | \__/ |__/ .__/
+#
+    #  __   __              ___  ___
+    # |__) |__) | \  /  /\   |  |__
+    # |    |  \ |  \/  /~~\  |  |___
+    def _apply_hierarchy_config(self, hierarchy_config):
+        self.model.apply_hierarchy_config(
+            self.selected_char_instance, hierarchy_config)
+        logging.debug("{}Updating Character Graph...".format(SPACE))
+        self.draw_char()
 
-    # Model Public methods ####################################################
+    #  __        __          __
+    # |__) |  | |__) |    | /  `
+    # |    \__/ |__) |___ | \__,
     def get_limb_parent(self, limb_instance):
         return self.model.get_limb_parent(limb_instance)
 
@@ -291,14 +320,10 @@ class Controller(object):
             # logging.error("Please select a limb to add the new limb to.")
             raise exceptions.LimbSelectionError('No Limb selected.')
 
-        if self.selected_limb_instances:
-            selected_limb_instance = self.selected_limb_instances[-1]
-            logging.debug(
-                'selected_limb_instance: {}'.format(selected_limb_instance))
+        logging.debug('self.selected_limb_instance: {}'.format(
+            self.selected_limb_instance))
 
-        new_limb_type = self.view.get_selected_limb_type()
-        logging.debug('new_limb_type: {}'.format(new_limb_type))
-        self.model.add_limb(selected_limb_instance, new_limb_type)
+        self.model.add_limb(self.selected_limb_instance, self.new_limb_type)
 
         self.draw_char()
 
@@ -359,3 +384,17 @@ class Controller(object):
         logging.info('nodes:')
         for node in nodes:
             logging.info('{}- {}'.format(SPACE, node))
+
+    def print_ancestors(self):
+        pprint.pprint(self.selected_limb_instance.ancestors)
+
+    def delete_selected_limbs(self):
+        for limb_instance in self.selected_limb_instances:
+            warning_dialog = dialogs.ConfirmDialog(
+                "You are about to delete '{}' limb and all of it's children."
+                "\n\nDo you still want to continue?".format(
+                    self.model.get_limb_name(limb_instance)))
+            if warning_dialog.exec_():
+                logging.info('Deleting limb {}...'.format(limb_instance))
+                self.model.delete_limb(limb_instance)
+            self.draw_char()
