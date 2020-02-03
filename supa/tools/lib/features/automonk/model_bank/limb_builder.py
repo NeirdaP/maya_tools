@@ -60,7 +60,10 @@ class LimbBuilder(object):
         return joints
 
     def recursive_builder(self, limb, parent=None):
-        """Build Limb joints and return a list of joints."""
+        """
+        Build joints for given limb and all of its children and return a
+        joints dict.
+        """
         logging.info('{}Limb: {}'.format(SPACE * limb.depth, limb.name))
         limb_joints = self.build_limb_skeleton(limb, parent=parent)
         self.joints_dict[limb.name] = limb_joints
