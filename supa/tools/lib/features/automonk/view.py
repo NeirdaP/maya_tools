@@ -31,8 +31,7 @@ class View(dockable_ui.DockableUi):
 
         selected_char_label = QtWidgets.QLabel('Character')
         self.chars_combo_box = QtWidgets.QComboBox()
-        self.chars_combo_box.activated[unicode].connect(
-            self._set_selected_char)
+        self.chars_combo_box.activated[unicode].connect(self._draw_char)
 
         create_char_btn = buttons.AddButton(self._create_char)
 
@@ -76,6 +75,10 @@ class View(dockable_ui.DockableUi):
         self.setLayout(layout)
 
     @property
+    def selected_char_name(self):
+        return self.chars_combo_box.currentText()
+
+    @property
     def selected_limb_type(self):
         return self.char_editor.selected_limb_type
 
@@ -87,7 +90,7 @@ class View(dockable_ui.DockableUi):
         """
         self.controller.create_char()
 
-    def _set_selected_char(self):
+    def _draw_char(self):
         """Update current character from selected character in combo box."""
         self.controller.draw_char()
 
@@ -109,9 +112,6 @@ class View(dockable_ui.DockableUi):
 
     def get_nodes_position(self):
         return self.graph.get_nodes_position()
-
-    def get_selected_char_name(self):
-        return self.chars_combo_box.currentText()
 
     # Graph methods ----------------------------------------------------------
     def draw_char(self, *args, **kwargs):

@@ -72,14 +72,14 @@ class ParentableObject(object):
 
     def _get_ancestors(self, ancestors_list=[]):
         if self is self.root:
-            logging.info(
+            logging.debug(
                 '{}Self {} is root: Returning ancestors_list'.format(
                     self.d_space(1), self.name))
             # pprint.pprint(ancestors_list)
             return ancestors_list
         else:
             ancestors_list.append(self.parent)
-            logging.info('{}Adding {} to ancestors_list'.format(
+            logging.debug('{}Adding {} to ancestors_list'.format(
                 self.d_space(1), self.name))
             return self.parent._get_ancestors(
                 ancestors_list=ancestors_list)
@@ -166,14 +166,14 @@ class ParentableObject(object):
                 "Specified child '{}' is not a declared child of '{}' and thus"
                 " cannot be removed from it's children list".format(child))
 
-        logging.info(
+        logging.debug(
             "Removing child '{}' from {}._children...".format(
                 child, self.name))
         self._children.remove(child)
         # child.set_parent(None)
 
     def delete(self):
-        logging.info('Deleting {} ({})...'.format(self, self.name))
+        logging.debug('Deleting {} ({})...'.format(self, self.name))
         self.parent.remove_child(self)
         del(self)
 

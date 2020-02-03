@@ -22,13 +22,13 @@ class CharEditor(QtWidgets.QWidget):
         self._body_preset_combo_box = QtWidgets.QComboBox()
         body_preset_layout.addWidget(self._body_preset_combo_box)
         self._body_preset_group.setLayout(body_preset_layout)
-        self._body_preset_group.setEnabled(False)
+        # self._body_preset_group.setEnabled(False)
         # ----------------------------------------------------------------------
 
         # Manual Edit Group ---------------------------------------------------
         manual_edit_group = QtWidgets.QGroupBox('Manual Edit')
-        manual_edit_group.setCheckable(True)
-        manual_edit_group.toggled.connect(self._set_manual_edit)
+        # manual_edit_group.setCheckable(True)
+        # manual_edit_group.toggled.connect(self._set_manual_edit)
         # manual_edit_group.setChecked(True)
         manual_edit_layout = QtWidgets.QVBoxLayout()
 
@@ -70,6 +70,8 @@ class CharEditor(QtWidgets.QWidget):
 
         save_load_group.setLayout(grid_layout)
 
+        build_button = sw.SmartButton(self._build_rig)
+
         # Dev Layout
         dev_group = QtWidgets.QGroupBox('Dev')
         dev_group.setCheckable(True)
@@ -94,6 +96,7 @@ class CharEditor(QtWidgets.QWidget):
         layout.addWidget(self._body_preset_group)
         layout.addWidget(manual_edit_group)
         layout.addWidget(save_load_group)
+        layout.addWidget(build_button)
         layout.addStretch()
         layout.addWidget(dev_group)
 
@@ -104,9 +107,9 @@ class CharEditor(QtWidgets.QWidget):
         return self._limb_type_combo_box.currentText()
 
     # Private methods #########################################################
-    def _set_manual_edit(self, state):
-        logging.debug("Turning manual editing '{}'.".format(state))
-        self._body_preset_group.setDisabled(state)
+    # def _set_manual_edit(self, state):
+    #     logging.debug("Turning manual editing '{}'.".format(state))
+    #     self._body_preset_group.setDisabled(state)
 
     def _apply_preset(self, preset):
         """Apply a hierarchy preset."""
@@ -166,6 +169,9 @@ class CharEditor(QtWidgets.QWidget):
     def _print_ancestors(self):
         """Print Selected Limb's ancestors."""
         self.controller.print_ancestors()
+
+    def _build_rig(self):
+        self.controller.build_rig()
 
     # Public methods ##########################################################
     def init_presets(self, presets):

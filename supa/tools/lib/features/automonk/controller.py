@@ -8,6 +8,7 @@ import copy
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.qt import dialogs
 from .model_bank import builder, exceptions, presets as model_presets
+from .model_bank import limb_builder
 from . import view
 
 print '(module) {}'.format(__name__)
@@ -103,23 +104,16 @@ class Controller(object):
 #
     @property
     def selected_char_name(self):
-        self._selected_char_name = self.view.get_selected_char_name()
-        logging.debug('self._selected_char_name: {}'.format(
-            self._selected_char_name))
-        return self._selected_char_name
+        return self.view.selected_char_name
 
     @property
     def selected_char_instance(self):
-        self._selected_char_instance = self.model.chars_instances.get(
+        return self.model.get_selected_char_instance(
             self.selected_char_name)
-        logging.debug('self._selected_char_instance: {}'.format(
-            self._selected_char_instance))
-        return self._selected_char_instance
 
     @property
     def selected_limb_instances(self):
-        self._selected_limb_instances = self.view.get_selected_limb_instances()
-        return self._selected_limb_instances
+        return self.view.get_selected_limb_instances()
 
     @property
     def selected_limb_instance(self):
@@ -236,13 +230,13 @@ class Controller(object):
     def get_limb_children(self, limb_instance):
         return self.model.get_limb_children(limb_instance)
 
-    # @notify_user
-    def update_chars(self):
-        self.view.update_new_limb_type_combo_box()
+    # # @notify_user
+    # def update_chars(self):
+    #     self.view.update_new_limb_type_combo_box()
 
-    # @notify_user
-    def get_char_instance(self, char_name):
-        return self.model.chars_instances.get(char_name)
+    # # @notify_user
+    # def get_char_instance(self, char_name):
+    #     return self.model.chars_instances.get(char_name)
 
     @notify_user
     def set_current_limbs(self, selected_limbs):
@@ -263,10 +257,10 @@ class Controller(object):
         """Set Limb segments Value."""
         self.model.set_limb_type()
 
-    @notify_user
-    def check_limb_type(self, limb_type):
-        """Ask model is provided limb_type is valid."""
-        self.model.check_limb_type(limb_type)
+    # @notify_user
+    # def check_limb_type(self, limb_type):
+    #     """Ask model is provided limb_type is valid."""
+    #     self.model.check_limb_type(limb_type)
 
     @notify_user
     def parent_limbs(self):
@@ -306,8 +300,7 @@ class Controller(object):
         """Order the view to draw the current character limb structure."""
         logging.debug('self.selected_char_instance: {}'.format(
             self.selected_char_instance))
-        hierarchy_dict = self.model.config(
-            self.selected_char_instance)
+        hierarchy_dict = self.model.config(self.selected_char_instance)
         self.view.draw_char(hierarchy_dict)
 
     @notify_user
@@ -317,14 +310,11 @@ class Controller(object):
         in the graph view
         """
         if not self.selected_limb_instances:
-            # logging.error("Please select a limb to add the new limb to.")
-            raise exceptions.LimbSelectionError('No Limb selected.')
-
+            raise exceptions.LimbSelectionError(
+                'No Limb selected!\n\nPlease select a parent limb first.')
         logging.debug('self.selected_limb_instance: {}'.format(
             self.selected_limb_instance))
-
         self.model.add_limb(self.selected_limb_instance, self.new_limb_type)
-
         self.draw_char()
 
     @smart_print
@@ -386,7 +376,8 @@ class Controller(object):
             logging.info('{}- {}'.format(SPACE, node))
 
     def print_ancestors(self):
-        pprint.pprint(self.selected_limb_instance.ancestors)
+        """Print selected limb's ancestors."""
+        pprint.pprint(self.model.get_limb_ancestors())
 
     def delete_selected_limbs(self):
         for limb_instance in self.selected_limb_instances:
@@ -398,3 +389,10 @@ class Controller(object):
                 logging.info('Deleting limb {}...'.format(limb_instance))
                 self.model.delete_limb(limb_instance)
             self.draw_char()
+
+    def build_rig(self):
+        """Build Rig."""
+        logging.info(
+            'Building character {}...'.format(self.selected_char_instance))
+        l_builder = limb_builder.LimbBuilder(self.selected_char_instance)
+        l_builder.build()

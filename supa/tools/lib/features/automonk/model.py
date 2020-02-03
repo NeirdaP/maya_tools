@@ -73,14 +73,14 @@ class Model(object):
     def get_preset_config(preset):
         return presets.PRESETS.get(preset, {})
 
-    @staticmethod
-    def check_limb_type(limb_instance):
-        """
-        Return True is the provided limb_instance is a descendant of class Limb
-        and False otherwise.
-        """
-        logging.debug("Checking limb_instance '{}' ...".format(limb_instance))
-        return issubclass(type(limb_instance), limb.Limb)
+    # @staticmethod
+    # def check_limb_type(limb_instance):
+    #     """
+    #     Return True is the provided limb_instance is a descendant of class Limb
+    #     and False otherwise.
+    #     """
+    #     logging.debug("Checking limb_instance '{}' ...".format(limb_instance))
+    #     return issubclass(type(limb_instance), limb.Limb)
 
     @staticmethod
     def set_limb_type(_type):
@@ -121,6 +121,11 @@ class Model(object):
         logging.debug('char_instance: {}'.format(char_instance))
         return char_instance.config
 
+    @staticmethod
+    def get_limb_ancestors(limb_instance):
+        """Get given limb's ancestors."""
+        return limb_instance.ancestors
+
     #          ___
     # | |\ | |  |
     # | | \| |  |
@@ -145,6 +150,7 @@ class Model(object):
 
     @property
     def limb_types(self):
+        """Return registered limb_types."""
         return self._limb_types
 
     #  __        __          __
@@ -160,3 +166,6 @@ class Model(object):
         self.selected_limb_instance_index = 0
         self.chars.append(char_name)
         self.chars_instances[char_name] = char_instance
+
+    def get_selected_char_instance(self, selected_char_name):
+        return self.chars_instances.get(selected_char_name)

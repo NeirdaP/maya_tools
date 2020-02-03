@@ -1,6 +1,6 @@
 import pprint
 import logging
-from . import lib, limb
+from . import lib, limb, sided_limb
 
 
 SPACE = ' ' * 4
@@ -66,7 +66,7 @@ class Root(limb.Limb):
     def delete_descendant(self, descendant_index):
         deleted_type = self._global_types[descendant_index]
         self._global_types[descendant_index] = 'deleted'
-        logging.info(
+        logging.debug(
             "Removed descendant index '{}' and type '{}' from global types."
             .format(descendant_index, deleted_type))
 
@@ -155,7 +155,7 @@ class Eyes(limb.Limb):
         self._init_limb()
 
 
-class Eye(limb.SidedLimb):
+class Eye(sided_limb.SidedLimb):
     def __init__(self, parent):
         super(Eye, self).__init__(parent)
         self._default_segments = 2
@@ -204,7 +204,7 @@ class TeethLow(Teeth):
         self._init_limb()
 
 
-class Clavicle(limb.SidedLimb):
+class Clavicle(sided_limb.SidedLimb):
     def __init__(self, parent):
         super(Clavicle, self).__init__(parent)
         # self._side = 'l'
@@ -214,7 +214,7 @@ class Clavicle(limb.SidedLimb):
         self._init_limb()
 
 
-class Arm(limb.SidedLimb):
+class Arm(sided_limb.SidedLimb):
     def __init__(self, parent):
         super(Arm, self).__init__(parent)
         # self._side = 'l'
@@ -225,7 +225,7 @@ class Arm(limb.SidedLimb):
         self._init_limb()
 
 
-class Hand(limb.SidedLimb):
+class Hand(sided_limb.SidedLimb):
     def __init__(self, parent):
         super(Hand, self).__init__(parent)
         # self._side = 'l'
@@ -235,7 +235,7 @@ class Hand(limb.SidedLimb):
         self._init_limb()
 
 
-class Metacarpal(limb.SidedLimb):
+class Metacarpal(sided_limb.SidedLimb):
     def __init__(self, parent):
         super(Metacarpal, self).__init__(parent)
         self._init_limb()
@@ -277,7 +277,7 @@ class LittleMetacarpal(Metacarpal):
         self._init_limb()
 
 
-class Finger(limb.SidedLimb):
+class Finger(sided_limb.SidedLimb):
     def __init__(self, parent):
         super(Finger, self).__init__(parent)
         self._default_segments = 4
@@ -327,7 +327,7 @@ class LittleFinger(Finger):
         self._init_limb()
 
 
-class Leg(limb.SidedLimb):
+class Leg(sided_limb.SidedLimb):
     def __init__(self, parent):
         super(Leg, self).__init__(parent)
         # self._side = 'l'
@@ -338,7 +338,7 @@ class Leg(limb.SidedLimb):
         self._init_limb()
 
 
-class Foot(limb.SidedLimb):
+class Foot(sided_limb.SidedLimb):
     def __init__(self, parent):
         super(Foot, self).__init__(parent)
         # self._side = 'l'
@@ -348,7 +348,7 @@ class Foot(limb.SidedLimb):
         self._init_limb()
 
 
-class Toe(limb.SidedLimb):
+class Toe(sided_limb.SidedLimb):
     def __init__(self, parent):
         super(Toe, self).__init__(parent)
         # self._side = 'l'
