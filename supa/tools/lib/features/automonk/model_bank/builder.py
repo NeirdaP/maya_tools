@@ -1,3 +1,6 @@
+import ast
+import re
+import json
 import logging
 import maya.cmds as mc
 from . import lib
@@ -10,6 +13,26 @@ class Builder(object):
     maya (confirm dialogs etc..).
     """
 
+    #  __  ___      ___    __            ___ ___       __   __   __
+    # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    #
+    @staticmethod
+    def get_dict_from_str(config_str):
+        logging.info('config_str ({}): {}'.format(
+            type(config_str), config_str))
+        print 'ast.literal_eval(json.loads({}))'.format(config_str)
+        safe_config_str = re.sub(r"<[^>]*>", r'None', config_str)
+        config_dict = ast.literal_eval(json.loads(safe_config_str))
+        logging.info('config_dict ({}): {}'.format(
+            type(config_dict), config_dict))
+        print('{}'.format('-' * 80))
+        return config_dict
+
+    #          ___
+    # | |\ | |  |
+    # | | \| |  |
+    #
     def __init__(self):
         super(Builder, self).__init__()
 
@@ -17,7 +40,10 @@ class Builder(object):
         self._graph_config_attr = None
         self._hierarchy_config_attr = None
 
-    # Properties ##############################################################
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #
     @property
     def buffer_item(self):
         """return buffer_item name after creating it if necessary."""
@@ -62,6 +88,30 @@ class Builder(object):
         logging.info('self._hierarchy_config_attr: {}'.format(
             self._hierarchy_config_attr))
         return self._hierarchy_config_attr
+
+    @property
+    def graph_config(self):
+        return self.get_dict_from_str(mc.getAttr(self.graph_config_attr))
+
+    @graph_config.setter
+    def graph_config(self, position_dict):
+        # convert to string
+        position_str = json.dumps(str(position_dict))
+        logging.info('position_str: {}'.format(position_str))
+        attributes.update_attr(
+            self.graph_config_attr, position_str, replace=True)
+
+    @property
+    def hierarchy_config(self):
+        return self.get_dict_from_str(mc.getAttr(self.hierarchy_config_attr))
+
+    @hierarchy_config.setter
+    def hierarchy_config(self, hierarchy_config):
+        logging.info('hierarchy_config: {}'.format(hierarchy_config))
+        hierarchy_config_str = json.dumps(str(hierarchy_config))
+        logging.info('hierarchy_config_str: {}'.format(hierarchy_config_str))
+        attributes.update_attr(
+            self.hierarchy_config_attr, hierarchy_config_str, replace=True)
 
     # Public methods ##########################################################
     def add_new_namespace(self, namespace):
@@ -352,17 +402,3 @@ class Builder(object):
         logging.debug(
             "Applying scales '{}' to guide '{}'...".format(scales, guide))
         return mc.xform(guide, scales, ws=True, t=True)
-
-    def update_graph_config(self, str_dict):
-        attributes.update_attr(
-            self.graph_config_attr, str_dict, replace=True)
-
-    def update_hierarchy_config(self, str_dict):
-        attributes.update_attr(
-            self.hierarchy_config_attr, str_dict, replace=True)
-
-    def get_graph_config(self):
-        return mc.getAttr(self.graph_config_attr)
-
-    def get_hierarchy_config(self):
-        return mc.getAttr(self.hierarchy_config_attr)

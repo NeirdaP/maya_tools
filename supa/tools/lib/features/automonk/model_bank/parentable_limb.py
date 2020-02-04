@@ -51,17 +51,17 @@ class ParentableLimb(parentable_object.ParentableObject):
         # the setup (joints name, positions and orient)
         self._setup_config = {}
 
-#  __   __              ___  ___           ___ ___       __   __   __
-# |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
-# |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-#
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    #
     def _init_limb(self):
         pass
 
-#  __   __   __   __   ___  __  ___    ___  __
-# |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-# |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-#
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #
     @property
     def global_index(self):
         return self._global_index
@@ -131,10 +131,10 @@ class ParentableLimb(parentable_object.ParentableObject):
     def set_radius(self, radius=1.0):                   # set radius
         self._template_config['radius'] = radius
 
-#  __        __          __            ___ ___       __   __   __
-# |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-# |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-#
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    #
     def delete(self):
         for child in self.children:
             child.delete()

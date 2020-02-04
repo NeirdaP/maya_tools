@@ -18,10 +18,11 @@ class CharEditor(QtWidgets.QWidget):
 
         # Body Preset Group ---------------------------------------------------
         self._body_preset_group = QtWidgets.QGroupBox('body Preset')
-        body_preset_layout = QtWidgets.QVBoxLayout()
-        self._body_preset_combo_box = QtWidgets.QComboBox()
-        body_preset_layout.addWidget(self._body_preset_combo_box)
-        self._body_preset_group.setLayout(body_preset_layout)
+        self.body_preset_layout = QtWidgets.QHBoxLayout()
+        self.body_preset_layout.setContentsMargins(0, 0, 0, 0)
+        # self._body_preset_combo_box = QtWidgets.QComboBox()
+        # self.body_preset_layout.addWidget(self._body_preset_combo_box)
+        self._body_preset_group.setLayout(self.body_preset_layout)
         # self._body_preset_group.setEnabled(False)
         # ----------------------------------------------------------------------
 
@@ -43,8 +44,12 @@ class CharEditor(QtWidgets.QWidget):
         parent_limbs_btn = buttons.RoundButton(
             self._parent_limbs, icon=sw.SmartIcon('parent_limbs'), label=True)
 
+        delete_limbs_btn = buttons.RoundButton(
+            self._delete_limbs, icon=sw.SmartIcon('delete'), label=True)
+
         manual_edit_layout.addLayout(add_limb_layout)
         manual_edit_layout.addWidget(parent_limbs_btn)
+        manual_edit_layout.addWidget(delete_limbs_btn)
 
         manual_edit_group.setLayout(manual_edit_layout)
         # ----------------------------------------------------------------------
@@ -62,7 +67,7 @@ class CharEditor(QtWidgets.QWidget):
             q_label = QtWidgets.QLabel(label)
             grid_layout.addWidget(q_label, row, 0)
             col = 1
-            for callback, icon in zip(callbacks, ('save_graph', 'load_graph')):
+            for callback, icon in zip(callbacks, ('save', 'load')):
                 grid_layout.addWidget(buttons.RoundButton(
                     callback, icon=sw.SmartIcon(icon), label=False), row, col)
                 col += 1
@@ -70,13 +75,13 @@ class CharEditor(QtWidgets.QWidget):
 
         save_load_group.setLayout(grid_layout)
 
-        build_button = sw.SmartButton(self._build_rig)
+        build_button = buttons.BuildButton(self._build_rig)
 
         # Dev Layout
         dev_group = QtWidgets.QGroupBox('Dev')
         dev_group.setCheckable(True)
         dev_group.setChecked(True)
-        dev_layout = QtWidgets.QHBoxLayout()
+        dev_layout = QtWidgets.QGridLayout()
         dev_settings = (
             (self._print_char_dict, 'print'),
             (self._print_selected_limbs, 'select'),
@@ -84,13 +89,19 @@ class CharEditor(QtWidgets.QWidget):
             (self._print_nodes, 'node'),
             (self._apply_default_config, 'none'),
             (self._print_ancestors, 'ancestor'),
-            (self._delete_limbs, 'delete'),
         )
+        row = 0
+        col = 0
         for callback, icon in dev_settings:
             if icon:
                 icon = sw.SmartIcon(icon)
-            dev_layout.addWidget(
-                buttons.RoundButton(callback, icon=icon, label=False))
+            dev_layout.addWidget(buttons.RoundButton(
+                callback, icon=icon, label=False), row, col)
+            if col < 2:
+                col += 1
+            else:
+                row += 1
+                col = 0
 
         dev_group.setLayout(dev_layout)
         layout.addWidget(self._body_preset_group)
@@ -114,6 +125,21 @@ class CharEditor(QtWidgets.QWidget):
     def _apply_preset(self, preset):
         """Apply a hierarchy preset."""
         self.controller.apply_preset(preset)
+
+    def _apply_none_preset(self):
+        self.controller.apply_preset('none')
+
+    def _apply_biped_preset(self):
+        self.controller.apply_preset('biped')
+
+    def _apply_quadruped_preset(self):
+        self.controller.apply_preset('quadruped')
+
+    def _apply_insect_preset(self):
+        self.controller.apply_preset('insect')
+
+    def _apply_arachnid_preset(self):
+        self.controller.apply_preset('arachnid')
 
     def _add_limb(self):
         """
@@ -174,11 +200,25 @@ class CharEditor(QtWidgets.QWidget):
         self.controller.build_rig()
 
     # Public methods ##########################################################
+    # def init_presets(self, presets):
+    #     for preset in presets:
+    #         self._body_preset_combo_box.addItem(sw.SmartIcon(preset), preset)
+    #     self._body_preset_combo_box.activated[unicode].connect(
+    #         self._apply_preset)
+
     def init_presets(self, presets):
+        preset_callbacks = {
+            'none': self._apply_none_preset,
+            'biped': self._apply_biped_preset,
+            'quadruped': self._apply_quadruped_preset,
+            'insect': self._apply_insect_preset,
+            'arachnid': self._apply_arachnid_preset,
+        }
         for preset in presets:
-            self._body_preset_combo_box.addItem(sw.SmartIcon(preset), preset)
-        self._body_preset_combo_box.activated[unicode].connect(
-            self._apply_preset)
+            icon = sw.SmartIcon(preset)
+            callback = preset_callbacks.get(preset)
+            button = buttons.RoundButton(callback, icon=icon, label=False)
+            self.body_preset_layout.addWidget(button)
 
     def init_limb_types(self, limb_types):
         for limb_type in sorted(limb_types):

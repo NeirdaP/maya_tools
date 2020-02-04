@@ -10,7 +10,7 @@ print '(module) {}'.format(__name__)
 
 class View(dockable_ui.DockableUi):
     # Make this unique enough if using it to clear previous instance!
-    ui_name = 'AutomonkView'
+    ui_name = 'PyMonk   -   by SupamonkS'
 
     def __init__(self, controller, *args, **kwargs):
         """Create and Automonk View instance."""
@@ -18,7 +18,7 @@ class View(dockable_ui.DockableUi):
 
         self.controller = controller
 
-        self.setWindowIcon(sw.SmartIcon('automonk_view'))
+        self.setWindowIcon(sw.SmartIcon('pymonk'))
 
         # Qt Interface
         layout = QtWidgets.QVBoxLayout()

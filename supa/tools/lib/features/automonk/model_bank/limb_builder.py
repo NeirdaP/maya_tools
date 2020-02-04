@@ -1,11 +1,27 @@
 import logging
 import maya.cmds as mc
-from . import builder
+# from . import builder
+from supa.tools.lib.py_tools.rigging import lib
 
 SPACE = ' ' * 4
 
 
 class LimbBuilder(object):
+    #  __  ___      ___    __            ___ ___       __   __   __
+    # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    #
+    @staticmethod
+    def get_joint_name(limb, iteration):
+        name_parts = [limb.name, lib.TYPE_SUFFIXES.get('joint')]
+        if limb.segments > 1:
+            name_parts.insert(1, str(iteration + 1))
+        return '_'.join(name_parts)
+
+    #          ___
+    # | |\ | |  |
+    # | | \| |  |
+    #
     def __init__(self, char_instance):
         super(LimbBuilder, self).__init__()
         self.char_instance = char_instance
@@ -39,6 +55,10 @@ class LimbBuilder(object):
 
         self.build_skeleton()
 
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    #
     def build_skeleton(self):
         """Build basic sekeleton."""
         root = self.char_instance.root
@@ -54,7 +74,11 @@ class LimbBuilder(object):
         if parent:
             mc.select(parent, replace=True)
         for i in range(limb.segments):
-            joint = mc.joint(name='_'.join([limb.name, str(i + 1), 'jnt']))
+            name_parts = [limb.name, 'jnt']
+            if limb.segments > 1:
+                name_parts.insert(1, str(i + 1))
+
+            joint = mc.joint(name=self.get_joint_name(limb, i))
             joints.append(joint)
         logging.info('joints: {}'.format(joints))
         return joints

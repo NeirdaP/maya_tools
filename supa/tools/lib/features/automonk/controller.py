@@ -1,14 +1,10 @@
 import logging
 import pprint
 import traceback
-import json
-import ast
-import re
 import copy
 from supa.tools.lib.py_tools.pipe import tools
 from supa.tools.lib.py_tools.qt import dialogs
-from .model_bank import builder, exceptions, presets as model_presets
-from .model_bank import limb_builder
+from .model_bank import exceptions, presets as model_presets
 from . import view
 
 print '(module) {}'.format(__name__)
@@ -25,25 +21,13 @@ class Controller(object):
         'blue': (0, 100, 230),
     }
 
-#  __  ___      ___    __            ___ ___       __   __   __
-# /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-# .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
-#
+    #  __  ___      ___    __            ___ ___       __   __   __
+    # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    #
     @staticmethod
     def get_asset():
         return tools.get_scene_info('asset')
-
-    @staticmethod
-    def get_dict_from_str(config_str):
-        logging.info('config_str ({}): {}'.format(
-            type(config_str), config_str))
-        print 'ast.literal_eval(json.loads({}))'.format(config_str)
-        safe_config_str = re.sub(r"<[^>]*>", r'None', config_str)
-        config_dict = ast.literal_eval(json.loads(safe_config_str))
-        logging.info('config_dict ({}): {}'.format(
-            type(config_dict), config_dict))
-        print('{}'.format('-' * 80))
-        return config_dict
 
     def __init__(self, model):
         """Create a new Automonk Controller instance."""
@@ -53,17 +37,11 @@ class Controller(object):
         # Widgets
         self.model = model
         self.view = view.View(self)
-        self.builder = builder.Builder()
 
-        # Properties
-        self._selected_char_name = None
-        self._selected_char_instance = None
-        self._selected_limb_instances = []
-
-#  __   ___  __   __   __       ___  __   __   __
-# |  \ |__  /  ` /  \ |__)  /\   |  /  \ |__) /__`
-# |__/ |___ \__, \__/ |  \ /~~\  |  \__/ |  \ .__/
-#
+    #  __   ___  __   __   __       ___  __   __   __
+    # |  \ |__  /  ` /  \ |__)  /\   |  /  \ |__) /__`
+    # |__/ |___ \__, \__/ |  \ /~~\  |  \__/ |  \ .__/
+    #
     def notify_user(func):
         """Decorator that allows user notification for any raise exception."""
         def inner(*args, **kwargs):
@@ -98,10 +76,10 @@ class Controller(object):
         inner.__doc__ = func.__doc__
         return inner
 
-#  __   __   __   __   ___  __  ___    ___  __
-# |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-# |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-#
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #
     @property
     def selected_char_name(self):
         return self.view.selected_char_name
@@ -123,43 +101,26 @@ class Controller(object):
     def new_limb_type(self):
         return self.view.selected_limb_type
 
-#  __               __   ___  __            ___ ___       __   __   __
-# |__) |  | | |    |  \ |__  |__)     |\/| |__   |  |__| /  \ |  \ /__`
-# |__) \__/ | |___ |__/ |___ |  \     |  | |___  |  |  | \__/ |__/ .__/
-#
-    def _get_buffered_graph_config(self):
-        """Return a node position dict from buffer item."""
-        return self.get_dict_from_str(self.builder.get_graph_config())
-
-    def _get_buffered_hierarchy_config(self):
-        """Return a hierarchy dict from buffer item."""
-        buffered_hierarchy_config_str = self.builder.get_hierarchy_config()
-        return self.get_dict_from_str(buffered_hierarchy_config_str)
-
-#         ___                ___ ___       __   __   __
-# \  / | |__  |  |     |\/| |__   |  |__| /  \ |  \ /__`
-#  \/  | |___ |/\|     |  | |___  |  |  | \__/ |__/ .__/
-#
+    #         ___                ___ ___       __   __   __
+    # \  / | |__  |  |     |\/| |__   |  |__| /  \ |  \ /__`
+    #  \/  | |___ |/\|     |  | |___  |  |  | \__/ |__/ .__/
+    #
     # View Private Methods ####################################################
     def _apply_graph_config(self, config_dict):
         self.view.apply_graph_config(config_dict)
 
-    @notify_user
-    def fire_view(self):
-        self.view.show()
-        self._init_view()
-
     def _init_view(self):
         logging.debug('initializing presets...')
-        presets = list(model_presets.PRESETS_LIST)
+        presets = self.model.presets
         presets.insert(0, 'none')
         self.view.init_presets(presets)
         self.view.init_limb_types(self.model.limb_types)
         self.view.init_selected_limb_buttons()
 
     @notify_user
-    def init_limb_types(self):
-        logging.debug('initializing presets...')
+    def fire_view(self):
+        self.view.show()
+        self._init_view()
 
     @notify_user
     def apply_preset(self, preset):
@@ -196,22 +157,22 @@ class Controller(object):
         logging.info('default_config: {}'.format(default_config))
         self._apply_hierarchy_config(default_config)
 
-#       __   __   ___                ___ ___       __   __   __
-# |\/| /  \ |  \ |__  |        |\/| |__   |  |__| /  \ |  \ /__`
-# |  | \__/ |__/ |___ |___     |  | |___  |  |  | \__/ |__/ .__/
-#
-    #  __   __              ___  ___
-    # |__) |__) | \  /  /\   |  |__
-    # |    |  \ |  \/  /~~\  |  |___
+    #       __   __   ___                ___ ___       __   __   __
+    # |\/| /  \ |  \ |__  |        |\/| |__   |  |__| /  \ |  \ /__`
+    # |  | \__/ |__/ |___ |___     |  | |___  |  |  | \__/ |__/ .__/
+    #
+        #  __   __              ___  ___
+        # |__) |__) | \  /  /\   |  |__
+        # |    |  \ |  \/  /~~\  |  |___
     def _apply_hierarchy_config(self, hierarchy_config):
         self.model.apply_hierarchy_config(
             self.selected_char_instance, hierarchy_config)
         logging.debug("{}Updating Character Graph...".format(SPACE))
         self.draw_char()
 
-    #  __        __          __
-    # |__) |  | |__) |    | /  `
-    # |    \__/ |__) |___ | \__,
+        #  __        __          __
+        # |__) |  | |__) |    | /  `
+        # |    \__/ |__) |___ | \__,
     def get_limb_parent(self, limb_instance):
         return self.model.get_limb_parent(limb_instance)
 
@@ -346,27 +307,19 @@ class Controller(object):
         pprint.pprint(position_dict)
         print('-' * 80)
 
-        # convert to string
-        position_str = json.dumps(str(position_dict))
-        logging.info('position_str: {}'.format(position_str))
-
-        self.builder.update_graph_config(position_str)
+        self.model.buffered_graph_config = position_dict
 
     def load_graph_config(self):
         """Return a node position dict from buffer item."""
-        self._apply_graph_config(self._get_buffered_graph_config())
+        self._apply_graph_config(self.model.buffered_graph_config)
 
     def save_hierarchy_config(self):
         hierarchy_config = self.model.config(
             self.selected_char_instance)
-        hierarchy_config_str = json.dumps(str(hierarchy_config))
-        logging.info('hierarchy_config_str: {}'.format(hierarchy_config_str))
-        self.builder.update_hierarchy_config(hierarchy_config_str)
+        self.model.buffered_hierarchy_config = hierarchy_config
 
     def load_hierarchy_config(self):
-        buffered_hierarchy_config = self._get_buffered_hierarchy_config()
-        logging.info(buffered_hierarchy_config)
-        self._apply_hierarchy_config(buffered_hierarchy_config)
+        self._apply_hierarchy_config(self.model.buffered_hierarchy_config)
         self.draw_char()
 
     def print_nodes(self):
@@ -392,7 +345,4 @@ class Controller(object):
 
     def build_rig(self):
         """Build Rig."""
-        logging.info(
-            'Building character {}...'.format(self.selected_char_instance))
-        l_builder = limb_builder.LimbBuilder(self.selected_char_instance)
-        l_builder.build()
+        self.model.build_rig(self.selected_char_instance)

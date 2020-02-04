@@ -107,3 +107,13 @@ class AddButton(RoundButton):
             icon=sw.SmartIcon('create'),
             label=False,
             *args, **kwargs)
+
+
+class BuildButton(RoundButton):
+    def __init__(self, callback, *args, **kwargs):
+        super(BuildButton, self).__init__(
+            callback=callback,
+            bg_color=QtGui.QColor(QtCore.Qt.darkGreen),
+            icon=sw.SmartIcon('tool_white'),
+            label=True,
+            *args, **kwargs)

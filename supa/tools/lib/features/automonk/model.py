@@ -1,7 +1,9 @@
 import logging
-from .model_bank import char, lib, limb, limbs, presets
+from .model_bank import builder, char, lib, limb, limbs, limb_builder, presets
 
 print '(module) {}'.format(__name__)
+
+SPACE = ' ' * 4
 
 
 class Model(object):
@@ -132,6 +134,10 @@ class Model(object):
     #
     def __init__(self):
         super(Model, self).__init__()
+
+        self.builder = builder.Builder()
+
+        # Properties
         self._chars = []
         self._chars_instances = {}
         self._limb_types = limbs.get_limb_types()
@@ -140,6 +146,10 @@ class Model(object):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #
+    @property
+    def presets(self):
+        return list(presets.PRESETS_LIST)
+
     @property
     def chars(self):
         return self._chars
@@ -152,6 +162,24 @@ class Model(object):
     def limb_types(self):
         """Return registered limb_types."""
         return self._limb_types
+
+    @property
+    def buffered_graph_config(self):
+        """Return a node position dict from buffer item."""
+        return self.builder.graph_config
+
+    @buffered_graph_config.setter
+    def buffered_graph_config(self, position_dict):
+        self.builder.graph_config = position_dict
+
+    @property
+    def buffered_hierarchy_config(self):
+        """Return a hierarchy dict from buffer item."""
+        return self.builder.hierarchy_config
+
+    @buffered_hierarchy_config.setter
+    def buffered_hierarchy_config(self, hierarchy_config):
+        self.builder.hierarchy_config = hierarchy_config
 
     #  __        __          __
     # |__) |  | |__) |    | /  `
@@ -169,3 +197,10 @@ class Model(object):
 
     def get_selected_char_instance(self, selected_char_name):
         return self.chars_instances.get(selected_char_name)
+
+    def build_rig(self, char_instance):
+        """Build Rig."""
+        logging.info("Building character '{}'...".format(char_instance.name))
+        logging.debug('{}char_instance: {}'.format(SPACE, char_instance))
+        l_builder = limb_builder.LimbBuilder(char_instance)
+        l_builder.build()
