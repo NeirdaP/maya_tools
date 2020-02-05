@@ -343,6 +343,9 @@ class Controller(object):
                 self.model.delete_limb(limb_instance)
             self.draw_char()
 
+    def create_guides(self):
+        self.model.create_guides(self.selected_char_instance)
+
     def build_rig(self):
         """Build Rig."""
         self.model.build_rig(self.selected_char_instance)

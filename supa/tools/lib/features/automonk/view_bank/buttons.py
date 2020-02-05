@@ -25,7 +25,17 @@ class RoundButton(sw.SmartButton):
         return QtGui.QColor(QtCore.Qt.darkGray)
 
     def __init__(
-            self, callback, bg_color=None, tx_color=None, *args, **kwargs):
+            self,
+            callback,
+            bg_color=None,
+            tx_color=None,
+            icon_color=None,
+            *args,
+            **kwargs):
+        if 'icon' in kwargs:
+            icon_name = kwargs.get('icon')
+            kwargs['icon'] = sw.SmartIcon(
+                icon_name=icon_name, color=icon_color)
         super(RoundButton, self).__init__(callback=callback, *args, **kwargs)
         self._bg_color = self.DEFAULT_BG_COLOR
         self._tx_color = self.DEFAULT_TX_COLOR
@@ -99,21 +109,73 @@ class RoundButton(sw.SmartButton):
         self.setStyleSheet(style_sheet)
 
 
-class AddButton(RoundButton):
+class GreenButton(RoundButton):
+    def __init__(self, callback, icon_color=None, *args, **kwargs):
+        super(GreenButton, self).__init__(
+            callback=callback,
+            bg_color=QtGui.QColor(QtCore.Qt.darkGreen),
+            icon_color=QtCore.Qt.green,
+            *args, **kwargs)
+
+
+class YellowButton(RoundButton):
+    def __init__(self, callback, icon_color=None, *args, **kwargs):
+        super(YellowButton, self).__init__(
+            callback=callback,
+            bg_color=QtGui.QColor(QtCore.Qt.darkYellow),
+            icon_color=QtCore.Qt.yellow,
+            *args, **kwargs)
+
+
+class RedButton(RoundButton):
+    def __init__(self, callback, icon_color=None, *args, **kwargs):
+        super(RedButton, self).__init__(
+            callback=callback,
+            bg_color=QtGui.QColor(QtCore.Qt.darkRed),
+            icon_color=QtCore.Qt.red,
+            *args, **kwargs)
+
+
+class AddButton(GreenButton):
     def __init__(self, callback, *args, **kwargs):
         super(AddButton, self).__init__(
             callback=callback,
-            bg_color=QtGui.QColor(QtCore.Qt.darkGreen),
-            icon=sw.SmartIcon('create'),
+            icon='create',
             label=False,
             *args, **kwargs)
 
 
-class BuildButton(RoundButton):
+class BuildButton(GreenButton):
     def __init__(self, callback, *args, **kwargs):
         super(BuildButton, self).__init__(
             callback=callback,
-            bg_color=QtGui.QColor(QtCore.Qt.darkGreen),
-            icon=sw.SmartIcon('tool_white'),
+            icon='tool_white',
             label=True,
+            *args, **kwargs)
+
+
+class GuidesButton(YellowButton):
+    def __init__(self, callback, *args, **kwargs):
+        super(GuidesButton, self).__init__(
+            callback=callback,
+            icon='ref_position',
+            label=True,
+            *args, **kwargs)
+
+
+class ParentLimbsButton(YellowButton):
+    def __init__(self, callback, *args, **kwargs):
+        super(ParentLimbsButton, self).__init__(
+            callback=callback,
+            icon='parent_limbs', icon_color=QtCore.Qt.yellow,
+            label=False,
+            *args, **kwargs)
+
+
+class DeleteLimbsButton(RedButton):
+    def __init__(self, callback, *args, **kwargs):
+        super(DeleteLimbsButton, self).__init__(
+            callback=callback,
+            icon='delete',
+            label=False,
             *args, **kwargs)

@@ -1,5 +1,5 @@
 """Selection Module."""
-import maya.cmds
+import maya.cmds as mc
 import logging
 from . import lib, name, scene
 
@@ -7,10 +7,15 @@ from . import lib, name, scene
 SPACE = ' ' * 4
 
 
+def clear_selection():
+    """Clear current Maya Selection."""
+    mc.select(clear=True)
+
+
 def track_select_order():
     """Activate Selection Order Tracking."""
-    maya.cmds.headsUpMessage('Now Tracking The Selection Order...')
-    maya.cmds.selectPref(trackSelectionOrder=True)
+    mc.headsUpMessage('Now Tracking The Selection Order...')
+    mc.selectPref(trackSelectionOrder=True)
 
 
 def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
@@ -19,7 +24,7 @@ def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
 
     body_controllers_pattern = name.get_pattern_from_name_parts(
         ns_seq, anim_suffix)
-    controllers = maya.cmds.ls(body_controllers_pattern)
+    controllers = mc.ls(body_controllers_pattern)
 
     logging.debug(
         '{}controllers: {}'.format(SPACE, controllers))
@@ -104,8 +109,8 @@ def select_controllers(
         controllers = body_controllers
     logging.debug('controllers: {}'.format(controllers))
 
-    maya.cmds.select(controllers, r=True)
-    selected = maya.cmds.ls(sl=True)
+    mc.select(controllers, r=True)
+    selected = mc.ls(sl=True)
 
     sel_amount = len(selected)
     ctrl_amount = len(controllers)
@@ -144,7 +149,7 @@ def select_replaced_items(items=[], search='', replace=''):
             " select_replaced_items() aborted.")
 
     replaced_items = name.get_replaced_items(items, search, replace)
-    maya.cmds.select(replaced_items, r=True)
+    mc.select(replaced_items, r=True)
 
 
 def select_items(items=[], replace=True):
@@ -152,7 +157,7 @@ def select_items(items=[], replace=True):
     logging.debug('Items ({}):'.format(len(items)))
     for item in items:
         logging.debug('{}- {}'.format(SPACE, item))
-    maya.cmds.select(items, replace=replace)
+    mc.select(items, replace=replace)
 
 
 def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
@@ -171,7 +176,7 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
         ls_arguments['typ'] = typ
     logging.debug('ls_arguments: {}'.format(ls_arguments))
 
-    selected_items = maya.cmds.ls(**ls_arguments)
+    selected_items = mc.ls(**ls_arguments)
     logging.debug('selected_items: {}'.format(selected_items))
     if not selected_items:
         logging.warning('No item selected')
@@ -180,22 +185,22 @@ def get_selected_items(os=False, fl=False, orderedSelection=False, typ=None):
 
 def get_selected_vertices(ex=True):
     """Return selected Vertices."""
-    return maya.cmds.filterExpand(ex=ex, sm=31)
+    return mc.filterExpand(ex=ex, sm=31)
 
 
 def get_selected_edges(ex=True):
     """Return selected Edges."""
-    return maya.cmds.filterExpand(ex=ex, sm=32)
+    return mc.filterExpand(ex=ex, sm=32)
 
 
 def get_selected_faces(ex=True):
     """Return selected Faces."""
-    return maya.cmds.filterExpand(ex=ex, sm=34)
+    return mc.filterExpand(ex=ex, sm=34)
 
 
 def get_selected_cvs(ex=True):
     """Return selected Control Vertices."""
-    return maya.cmds.filterExpand(ex=ex, sm=28)
+    return mc.filterExpand(ex=ex, sm=28)
 
 
 def get_selected_transforms(from_components=True):
@@ -206,7 +211,7 @@ def get_selected_transforms(from_components=True):
     items such as components
     Return strictly selected transforms if from_components is set to False.
     """
-    strictly_transforms = maya.cmds.ls(type='transform', sl=True)
+    strictly_transforms = mc.ls(type='transform', sl=True)
     if not from_components:
         return strictly_transforms
 
@@ -229,7 +234,7 @@ def get_selected_items_of_shape_type(typ, orderedSelection=False):
     transforms = []
     for item in selected_items:
         logging.debug('{}- {}'.format(SPACE, item))
-        shapes = maya.cmds.listRelatives(item, shapes=True, typ=typ)
+        shapes = mc.listRelatives(item, shapes=True, typ=typ)
         logging.debug('{}shapes:'.format(SPACE * 2))
         if shapes and item not in transforms:
             transforms.append(item)
@@ -267,12 +272,12 @@ def get_selected_locators(orderedSelection=False):
 
 def get_selected_sets():
     """Return Selected Sets."""
-    return maya.cmds.ls(sl=True, type='objectSet')
+    return mc.ls(sl=True, type='objectSet')
 
 
 def get_selected_reference():
     """Return selected Reference."""
-    return maya.cmds.ls(ls=True, type='reference')
+    return mc.ls(ls=True, type='reference')
 
 
 def get_selected_meshes(orderedSelection=False):
@@ -298,15 +303,15 @@ def get_selected_deformers():
     selected_deformers = []
     selected_items = get_selected_items()
     for item in selected_items:
-        object_type = maya.cmds.objectType(item)
+        object_type = mc.objectType(item)
         if object_type in 'nonLinear':
             selected_deformers.append(item)
         elif object_type in lib.TRANSFORM_TYPES:
-            raw_connections = maya.cmds.listConnections(item, s=True)
+            raw_connections = mc.listConnections(item, s=True)
             if raw_connections:
                 connections = list(set(raw_connections))
                 for connection in connections:
-                    if maya.cmds.objectType(connection) in 'nonLinear':
+                    if mc.objectType(connection) in 'nonLinear':
                         selected_deformers.append(connection)
 
     amount = len(selected_deformers)
@@ -322,7 +327,7 @@ def get_selected_joints():
     """Return selected items of type joint."""
     selected_joints = []
     for item in get_selected_items():
-        if maya.cmds.objectType(item) == 'joint':
+        if mc.objectType(item) == 'joint':
             selected_joints.append(item)
     return selected_joints
 
@@ -372,7 +377,7 @@ def get_selected_attributes(
         logging.debug("{}Getting '{}'...".format(SPACE * 2, obj_setting))
         object_dict = {'query': True}
         object_dict[obj_setting] = True
-        objects = maya.cmds.channelBox(channel_box, **object_dict)
+        objects = mc.channelBox(channel_box, **object_dict)
 
         if objects:
             logging.debug(
@@ -383,7 +388,7 @@ def get_selected_attributes(
             logging.debug("{}Getting '{}'...".format(SPACE * 3, attr_setting))
             attributes_dict = {'query': True}
             attributes_dict[attr_setting] = True
-            attributes = maya.cmds.channelBox(
+            attributes = mc.channelBox(
                 channel_box, **attributes_dict)
 
             if attributes:

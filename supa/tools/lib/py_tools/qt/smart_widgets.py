@@ -8,9 +8,29 @@ from supa.tools.lib.ressources import ressources_manager
 SPACE = ' ' * 4
 
 
+# class SmartIcon(QtGui.QIcon):
+#     """Smart Icon."""
+
+#     @staticmethod
+#     def get_icon_path(icon_name):
+#         """Get Icon File Path from given Name."""
+#         if not icon_name:
+#             raise RuntimeError(
+#                 'Cannot create a SmartIcon without any icon_name.')
+#         if icon_name[0] == '_':
+#             icon_name = icon_name[1:]
+#         icon_path = ressources_manager.get_icon_path(icon_name)
+#         return icon_path
+
+#     def __init__(self, icon_name, parent=None):
+#         """Constructor."""
+#         super(SmartIcon, self).__init__(
+#             self.get_icon_path(icon_name), parent=parent)
+#         self.pixmap(QtCore.QSize())
+
+
 class SmartIcon(QtGui.QIcon):
     """Smart Icon."""
-
     @staticmethod
     def get_icon_path(icon_name):
         """Get Icon File Path from given Name."""
@@ -22,10 +42,15 @@ class SmartIcon(QtGui.QIcon):
         icon_path = ressources_manager.get_icon_path(icon_name)
         return icon_path
 
-    def __init__(self, icon_name, parent=None):
+    def __init__(self, icon_name, color=None, parent=None):
         """Constructor."""
-        super(SmartIcon, self).__init__(
-            self.get_icon_path(icon_name), parent=parent)
+        pixmap = QtGui.QPixmap(self.get_icon_path(icon_name))
+        if color:
+            painter = QtGui.QPainter(pixmap)
+            painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
+            painter.fillRect(pixmap.rect(), color)
+            painter.end()
+        super(SmartIcon, self).__init__(pixmap, parent=parent)
         self.pixmap(QtCore.QSize())
 
 

@@ -1,5 +1,5 @@
 """Automonk View."""
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtCore
 from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from .view_bank import buttons, char_editor, graph as graph_module

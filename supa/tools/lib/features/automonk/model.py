@@ -198,8 +198,12 @@ class Model(object):
     def get_selected_char_instance(self, selected_char_name):
         return self.chars_instances.get(selected_char_name)
 
+    def create_guides(self, char_instance):
+        char_instance.create_guides()
+
     def build_rig(self, char_instance):
         """Build Rig."""
+        char_instance.build()
         logging.info("Building character '{}'...".format(char_instance.name))
         logging.debug('{}char_instance: {}'.format(SPACE, char_instance))
         l_builder = limb_builder.LimbBuilder(char_instance)

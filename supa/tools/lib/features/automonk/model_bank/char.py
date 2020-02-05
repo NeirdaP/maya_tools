@@ -3,9 +3,14 @@ import json
 import logging
 from . import lib, limbs
 
+SPACE = ' ' * 4
+
 
 class Char(object):
-
+    #          ___
+    # | |\ | |  |
+    # | | \| |  |
+    #
     def __init__(self, name):
         self.name = name
         self.root = None
@@ -27,6 +32,15 @@ class Char(object):
 
         logging.debug(
             "\n#### Created new Char named: '{}' ####\n".format(self.name))
+
+    @property
+    def config(self):
+        return {self.name: self.root.config}
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    #
 
     def create_root(self):
         self.root = limbs.Root(self)
@@ -128,10 +142,6 @@ class Char(object):
         logging.debug("Creating controllers...")
         self.root.create_controllers()
 
-    @property
-    def config(self):
-        return {self.name: self.root.config}
-
     def set_config(self, char_config):
         input_type = type(char_config)
         if input_type is not dict:
@@ -144,3 +154,26 @@ class Char(object):
 
     def autorig_guides(self):
         self.root.autorig_guides()
+
+    def recursive_builder(self, limb, parent=None):
+        """
+        Build joints for given limb and all of its children and return a
+        joints dict.
+        """
+        logging.info('{}Limb: {}'.format(SPACE * limb.depth, limb.name))
+        limb_joints = self.build_limb_skeleton(limb, parent=parent)
+        self.joints_dict[limb.name] = limb_joints
+        children = limb.children
+        logging.info('{}{} children'.format(SPACE * limb.depth, len(children)))
+        for child in children:
+            self.recursive_builder(child, parent=limb_joints[-1])
+
+    def build_skeleton(self):
+        """Build basic sekeleton."""
+        root = self.root
+        logging.info('root: {}'.format(root))
+
+        self.recursive_builder(root)
+
+    def build_rig(self):
+        self.build_skeleton()
