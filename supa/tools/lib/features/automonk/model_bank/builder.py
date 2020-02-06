@@ -7,6 +7,22 @@ from . import lib
 from supa.tools.lib.py_tools.maya import attributes
 
 
+def undoable(func):
+    """Decorator that allows user notification for any raise exception."""
+    def inner(*args, **kwargs):
+        logging.debug(
+            "Applying 'undoable' decorator to func: {}...".format(
+                func.__name__))
+        mc.undoInfo(openChunk=True)
+        try:
+            func(*args, **kwargs)
+        finally:
+            mc.undoInfo(closeChunk=True)
+    inner.__name__ = func.__name__
+    inner.__doc__ = func.__doc__
+    return inner
+
+
 class Builder(object):
     """
     Class that holds every maya commands to build maya items or interact with

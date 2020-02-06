@@ -29,13 +29,14 @@ class View(dockable_ui.DockableUi):
         for i, stretch in enumerate([0, 100, 0]):
             select_layout.setColumnStretch(i, stretch)
 
-        selected_char_label = QtWidgets.QLabel('Character')
+        # selected_char_label = QtWidgets.QLabel('Character')
         self.chars_combo_box = QtWidgets.QComboBox()
         self.chars_combo_box.activated[unicode].connect(self._draw_char)
 
-        create_char_btn = buttons.AddButton(self._create_char)
+        create_char_btn = buttons.GreenButton(
+            self._create_char, icon='plus')
 
-        select_layout.addWidget(selected_char_label, 0, 0)
+        # select_layout.addWidget(selected_char_label, 0, 0)
         select_layout.addWidget(self.chars_combo_box, 0, 1)
         select_layout.addWidget(create_char_btn, 0, 2)
         #######################################################################
@@ -82,6 +83,10 @@ class View(dockable_ui.DockableUi):
     def selected_limb_type(self):
         return self.char_editor.selected_limb_type
 
+    @property
+    def nodes_position(self):
+        return self.graph.nodes_position
+
     # Private Methods #########################################################
     def _create_char(self):
         """
@@ -109,9 +114,6 @@ class View(dockable_ui.DockableUi):
             self.char_edit_widget.setEnabled(True)
         else:
             self.char_edit_widget.setEnabled(False)
-
-    def get_nodes_position(self):
-        return self.graph.get_nodes_position()
 
     # Graph methods ----------------------------------------------------------
     def draw_char(self, *args, **kwargs):

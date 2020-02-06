@@ -78,10 +78,11 @@ class Model(object):
     # @staticmethod
     # def check_limb_type(limb_instance):
     #     """
-    #     Return True is the provided limb_instance is a descendant of class Limb
-    #     and False otherwise.
+    #     Return True is the provided limb_instance is a descendant of class
+    #     Limb and False otherwise.
     #     """
-    #     logging.debug("Checking limb_instance '{}' ...".format(limb_instance))
+    #     logging.debug("Checking limb_instance '{}' ...".format(
+    #         limb_instance))
     #     return issubclass(type(limb_instance), limb.Limb)
 
     @staticmethod
@@ -203,8 +204,8 @@ class Model(object):
 
     def build_rig(self, char_instance):
         """Build Rig."""
-        char_instance.build()
-        logging.info("Building character '{}'...".format(char_instance.name))
-        logging.debug('{}char_instance: {}'.format(SPACE, char_instance))
-        l_builder = limb_builder.LimbBuilder(char_instance)
-        l_builder.build()
+        char_instance.build_rig()
+        # logging.info("Building character '{}'...".format(char_instance.name))
+        # logging.debug('{}char_instance: {}'.format(SPACE, char_instance))
+        # l_builder = limb_builder.LimbBuilder(char_instance)
+        # l_builder.build()

@@ -1,7 +1,6 @@
 import logging
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets
 from . import buttons
-from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 
 class CharEditor(QtWidgets.QWidget):
@@ -17,41 +16,28 @@ class CharEditor(QtWidgets.QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
 
         # Body Preset Group ---------------------------------------------------
-        # self._body_preset_group = QtWidgets.QGroupBox('body Preset')
         self.body_preset_layout = QtWidgets.QHBoxLayout()
         self.body_preset_layout.setContentsMargins(0, 0, 0, 0)
         self.body_preset_layout.setSpacing(2)
-        # self._body_preset_combo_box = QtWidgets.QComboBox()
-        # self.body_preset_layout.addWidget(self._body_preset_combo_box)
-        # self._body_preset_group.setLayout(self.body_preset_layout)
-        # self._body_preset_group.setEnabled(False)
         # ----------------------------------------------------------------------
 
         # Manual Edit Group ---------------------------------------------------
-        # manual_edit_group = QtWidgets.QGroupBox('Manual Edit')
-        # manual_edit_group.setCheckable(True)
-        # manual_edit_group.toggled.connect(self._set_manual_edit)
-        # manual_edit_group.setChecked(True)
-        manual_edit_layout = QtWidgets.QVBoxLayout()
-
+        limbs_edit_layout = QtWidgets.QGridLayout()
+        limbs_edit_layout.setColumnStretch(0, 100)
         # Add Limb Layout
-        add_limb_layout = QtWidgets.QHBoxLayout()
         self._limb_type_combo_box = QtWidgets.QComboBox()
 
-        add_limb_layout.addWidget(self._limb_type_combo_box)
-        add_limb_layout.addWidget(buttons.AddButton(self._add_limb))
+        limbs_edit_layout.addWidget(self._limb_type_combo_box, 0, 0)
+        limbs_edit_layout.addWidget(buttons.GreenButton(
+            self._add_limb, icon='plus', label=False), 0, 1)
 
-        buttons_layout = QtWidgets.QHBoxLayout()
         # Reparent Limb Function
-        parent_limbs_btn = buttons.ParentLimbsButton(self._parent_limbs)
-        delete_limbs_btn = buttons.DeleteLimbsButton(self._delete_limbs)
-        buttons_layout.addWidget(parent_limbs_btn)
-        buttons_layout.addWidget(delete_limbs_btn)
-
-        manual_edit_layout.addLayout(add_limb_layout)
-        manual_edit_layout.addLayout(buttons_layout)
-
-        # manual_edit_group.setLayout(manual_edit_layout)
+        parent_limbs_btn = buttons.YellowButton(
+            self._parent_limbs, icon='parent_limbs', label=False)
+        delete_limbs_btn = buttons.RedButton(
+            self._delete_limbs, icon='minus', label=False)
+        limbs_edit_layout.addWidget(parent_limbs_btn, 1, 0)
+        limbs_edit_layout.addWidget(delete_limbs_btn, 1, 1)
         # ----------------------------------------------------------------------
 
         save_load_group = QtWidgets.QGroupBox('Save/Load Config')
@@ -60,23 +46,27 @@ class CharEditor(QtWidgets.QWidget):
                 self._save_graph_config, self._load_graph_config),
             'Hierarchy': (
                 self._save_hierarchy_config, self._load_hierarchy_config),
+            'Both': (self._save_config, self._load_config),
+
         }
         grid_layout = QtWidgets.QGridLayout()
         row = 0
-        for label, callbacks in blocks.iteritems():
+        for label, callbacks in sorted(blocks.iteritems()):
             q_label = QtWidgets.QLabel(label)
             grid_layout.addWidget(q_label, row, 0)
             col = 1
             for callback, icon in zip(callbacks, ('save', 'load')):
-                grid_layout.addWidget(buttons.RoundButton(
+                grid_layout.addWidget(buttons.YellowButton(
                     callback, icon=icon, label=False), row, col)
                 col += 1
             row += 1
 
         save_load_group.setLayout(grid_layout)
 
-        guides_button = buttons.GuidesButton(self._create_guides)
-        build_button = buttons.BuildButton(self._build_rig)
+        guides_button = buttons.YellowButton(
+            self._create_guides, icon='ref_position', label=True)
+        build_button = buttons.GreenButton(
+            self._build_rig, icon='tool', label=True)
 
         # Dev Layout
         dev_group = QtWidgets.QGroupBox('Dev')
@@ -94,7 +84,7 @@ class CharEditor(QtWidgets.QWidget):
         row = 0
         col = 0
         for callback, icon in dev_settings:
-            dev_layout.addWidget(buttons.RoundButton(
+            dev_layout.addWidget(buttons.YellowButton(
                 callback, icon=icon, label=False), row, col)
             if col < 2:
                 col += 1
@@ -104,7 +94,7 @@ class CharEditor(QtWidgets.QWidget):
 
         dev_group.setLayout(dev_layout)
         layout.addLayout(self.body_preset_layout)
-        layout.addLayout(manual_edit_layout)
+        layout.addLayout(limbs_edit_layout)
         layout.addWidget(save_load_group)
         layout.addWidget(guides_button)
         layout.addWidget(build_button)
@@ -183,6 +173,14 @@ class CharEditor(QtWidgets.QWidget):
         """Apply buffer graph config to node's position."""
         self.controller.load_hierarchy_config()
 
+    def _save_config(self):
+        self._save_hierarchy_config()
+        self._save_graph_config()
+
+    def _load_config(self):
+        self._load_hierarchy_config()
+        self._load_graph_config()
+
     def _print_selected_limbs(self):
         """Print the list of selected limbs in the graph."""
         self.controller.print_selected_limbs()
@@ -210,12 +208,6 @@ class CharEditor(QtWidgets.QWidget):
         self.controller.build_rig()
 
     # Public methods ##########################################################
-    # def init_presets(self, presets):
-    #     for preset in presets:
-    #         self._body_preset_combo_box.addItem(sw.SmartIcon(preset), preset)
-    #     self._body_preset_combo_box.activated[unicode].connect(
-    #         self._apply_preset)
-
     def init_presets(self, presets):
         preset_callbacks = {
             'none': self._apply_none_preset,
@@ -225,13 +217,11 @@ class CharEditor(QtWidgets.QWidget):
             'arachnid': self._apply_arachnid_preset,
         }
         for i, preset in enumerate(presets):
-            if i:
-                color = QtCore.Qt.yellow
-            else:
-                color = QtCore.Qt.red
+            button_type = buttons.YellowButton
+            if preset == 'none':
+                button_type = buttons.RedButton
             callback = preset_callbacks.get(preset)
-            button = buttons.YellowButton(
-                callback, icon=preset, icon_color=color, label=False)
+            button = button_type(callback, icon=preset, label=False)
             self.body_preset_layout.addWidget(button)
 
     def init_limb_types(self, limb_types):

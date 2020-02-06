@@ -1,7 +1,7 @@
 import os
 import json
 import logging
-from . import lib, limbs
+from . import builder, lib, limbs
 
 SPACE = ' ' * 4
 
@@ -138,8 +138,20 @@ class Char(object):
     def delete_guides(self):
         self.builder.delete_namespace(self.template_namespace)
 
+    def create_base_joints(self):
+        """
+        Build joints for given limb and all of its children and return a
+        joints dict.
+        """
+        logging.debug("Creating {} base_joints...".format(self.name))
+        self.root.create_base_joints()
+
     def create_controllers(self):
-        logging.debug("Creating controllers...")
+        """
+        Build joints for given limb and all of its children and return a
+        joints dict.
+        """
+        logging.debug("Creating {} controllers...".format(self.name))
         self.root.create_controllers()
 
     def set_config(self, char_config):
@@ -155,25 +167,28 @@ class Char(object):
     def autorig_guides(self):
         self.root.autorig_guides()
 
-    def recursive_builder(self, limb, parent=None):
-        """
-        Build joints for given limb and all of its children and return a
-        joints dict.
-        """
-        logging.info('{}Limb: {}'.format(SPACE * limb.depth, limb.name))
-        limb_joints = self.build_limb_skeleton(limb, parent=parent)
-        self.joints_dict[limb.name] = limb_joints
-        children = limb.children
-        logging.info('{}{} children'.format(SPACE * limb.depth, len(children)))
-        for child in children:
-            self.recursive_builder(child, parent=limb_joints[-1])
+    # def create_base_joints(self, limb, parent=None):
+    #     logging.info('{}Limb: {}'.format(SPACE * limb.depth, limb.name))
+    #     limb.create_base_joints(parent=parent)
+    #     logging.info('{}{} limb.children'.format(
+    #         SPACE * limb.depth, len(limb.children)))
+    #     for child in limb.children:
+    #         self.create_base_joints(child, parent=limb.base_joints[-1])
+
+    # def create_controllers(self, limb, parent=None):
+    #     logging.info('{}Limb: {}'.format(SPACE * limb.depth, limb.name))
+    #     limb.create_base_joints(parent=parent)
+    #     logging.info('{}{} limb.children'.format(
+    #         SPACE * limb.depth, len(limb.children)))
+    #     for child in limb.children:
+    #         self.create_controllers(child, parent=limb.base_joints[-1])
 
     def build_skeleton(self):
         """Build basic sekeleton."""
-        root = self.root
-        logging.info('root: {}'.format(root))
+        logging.info('self.root: {}'.format(self.root))
+        self.create_base_joints()
+        self.create_controllers()
 
-        self.recursive_builder(root)
-
+    @builder.undoable
     def build_rig(self):
         self.build_skeleton()

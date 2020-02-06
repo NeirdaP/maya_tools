@@ -27,7 +27,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.grid_step = 10
 
         self._nodes = {}
-        self.nodes_position = {}
+        self._nodes_position = {}
         self.char_name = ''
 
         scene = QtWidgets.QGraphicsScene(self)
@@ -163,6 +163,10 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def nodes(self):
         return self._nodes.keys()
 
+    @property
+    def nodes_position(self):
+        return self._nodes_position
+
     def clear_nodes(self):
         self._nodes = {}
 
@@ -221,9 +225,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         logging.debug(
             'returning selected_limb_instances: {}'.format(limb_instances))
         return limb_instances
-
-    def get_nodes_position(self):
-        return self.nodes_position
 
     def apply_graph_config(self, config_dict):
         for limb_name, position in config_dict.iteritems():

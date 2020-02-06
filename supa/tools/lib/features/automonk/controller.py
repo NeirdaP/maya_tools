@@ -105,18 +105,23 @@ class Controller(object):
     # \  / | |__  |  |     |\/| |__   |  |__| /  \ |  \ /__`
     #  \/  | |___ |/\|     |  | |___  |  |  | \__/ |__/ .__/
     #
-    # View Private Methods ####################################################
+        #  __   __              ___  ___
+        # |__) |__) | \  /  /\   |  |__
+        # |    |  \ |  \/  /~~\  |  |___
     def _apply_graph_config(self, config_dict):
         self.view.apply_graph_config(config_dict)
 
     def _init_view(self):
         logging.debug('initializing presets...')
         presets = self.model.presets
-        presets.insert(0, 'none')
+        presets.append('none')
         self.view.init_presets(presets)
         self.view.init_limb_types(self.model.limb_types)
         self.view.init_selected_limb_buttons()
 
+        #  __        __          __
+        # |__) |  | |__) |    | /  `
+        # |    \__/ |__) |___ | \__,
     @notify_user
     def fire_view(self):
         self.view.show()
@@ -294,7 +299,7 @@ class Controller(object):
 
     @notify_user
     def save_graph_config(self):
-        raw_dict = self.view.get_nodes_position()
+        raw_dict = copy.deepcopy(self.view.nodes_position)
         position_dict = {}
         for limb_instance, position in raw_dict.iteritems():
             print('{}limb_instance: {}'.format(SPACE, limb_instance))
