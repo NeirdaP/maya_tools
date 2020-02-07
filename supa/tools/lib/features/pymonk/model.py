@@ -1,5 +1,5 @@
 import logging
-from .model_bank import builder, char, lib, limb, limbs, limb_builder, presets
+from .model_bank import builder, char, lib, limb, limbs, presets
 
 print '(module) {}'.format(__name__)
 
@@ -201,6 +201,15 @@ class Model(object):
 
     def create_guides(self, char_instance):
         char_instance.create_guides()
+
+    def create_base_joints(self, char_instance):
+        char_instance.create_base_joints()
+
+    def create_skin_joints(self, char_instance):
+        char_instance.create_skin_joints()
+
+    def create_controllers(self, char_instance):
+        char_instance.create_controllers()
 
     def build_rig(self, char_instance):
         """Build Rig."""

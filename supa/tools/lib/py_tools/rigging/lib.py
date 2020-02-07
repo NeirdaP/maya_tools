@@ -19,6 +19,9 @@ RIG_MODES = [
 TYPE_SUFFIXES = {
     'locator': 'loc',
     'joint': 'skin',
+    'skin_joint': 'skin',
+    'base_joint': 'jnt',
+    'guide': 'guide',
     'transform': 'null',
     'rivet': 'rivet',
     'setRange': 'setRange',

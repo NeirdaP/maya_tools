@@ -1,6 +1,5 @@
 import math
 import logging
-import pprint
 from qtpy import QtGui, QtCore, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from . import graph_node, graph_edge

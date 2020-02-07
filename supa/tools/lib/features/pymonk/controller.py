@@ -3,7 +3,7 @@ import pprint
 import traceback
 import copy
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.qt import dialogs
+from .view_bank import dialogs
 from .model_bank import exceptions, presets as model_presets
 from . import view
 
@@ -350,6 +350,15 @@ class Controller(object):
 
     def create_guides(self):
         self.model.create_guides(self.selected_char_instance)
+
+    def create_base_joints(self):
+        self.model.create_base_joints(self.selected_char_instance)
+
+    def create_skin_joints(self):
+        self.model.create_skin_joints(self.selected_char_instance)
+
+    def create_controllers(self):
+        self.model.create_controllers(self.selected_char_instance)
 
     def build_rig(self):
         """Build Rig."""

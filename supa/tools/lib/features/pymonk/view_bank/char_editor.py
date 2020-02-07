@@ -63,10 +63,27 @@ class CharEditor(QtWidgets.QWidget):
 
         save_load_group.setLayout(grid_layout)
 
-        guides_button = buttons.YellowButton(
-            self._create_guides, icon='ref_position', label=True)
+        layout.addLayout(self.body_preset_layout)
+        layout.addLayout(limbs_edit_layout)
+        layout.addWidget(save_load_group)
+
+        # Build Buttons
+        yellow_callbacks = (
+            self._create_guides,
+            self._create_base_joints,
+            self._create_skin_joints,
+            self._create_controllers,
+        )
+        for callback in yellow_callbacks:
+            layout.addWidget(buttons.YellowButton(
+                callback, icon='ref_position', label=True))
+
         build_button = buttons.GreenButton(
             self._build_rig, icon='tool', label=True)
+
+        layout.addWidget(build_button)
+
+        layout.addStretch()
 
         # Dev Layout
         dev_group = QtWidgets.QGroupBox('Dev')
@@ -91,14 +108,8 @@ class CharEditor(QtWidgets.QWidget):
             else:
                 row += 1
                 col = 0
-
         dev_group.setLayout(dev_layout)
-        layout.addLayout(self.body_preset_layout)
-        layout.addLayout(limbs_edit_layout)
-        layout.addWidget(save_load_group)
-        layout.addWidget(guides_button)
-        layout.addWidget(build_button)
-        layout.addStretch()
+
         layout.addWidget(dev_group)
 
         self.setLayout(layout)
@@ -203,6 +214,15 @@ class CharEditor(QtWidgets.QWidget):
 
     def _create_guides(self):
         self.controller.create_guides()
+
+    def _create_base_joints(self):
+        self.controller.create_base_joints()
+
+    def _create_skin_joints(self):
+        self.controller.create_skin_joints()
+
+    def _create_controllers(self):
+        self.controller.create_controllers()
 
     def _build_rig(self):
         self.controller.build_rig()

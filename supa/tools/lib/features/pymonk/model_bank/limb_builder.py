@@ -1,6 +1,5 @@
 import logging
 import maya.cmds as mc
-from . import guides
 from supa.tools.lib.py_tools.rigging import lib
 
 SPACE = ' ' * 4
@@ -20,9 +19,31 @@ class LimbBuilder(object):
         super(LimbBuilder, self).__init__()
         self._limb = limb
 
+        self._items = {}
+
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #
     @property
     def limb(self):
         return self._limb
+
+    @property
+    def guides(self):
+        return self._items.get('guides', [])
+
+    @property
+    def base_joints(self):
+        return self._items.get('base_joints', [])
+
+    @property
+    def skin_joints(self):
+        return self._items.get('skin_joints', [])
+
+    @property
+    def controllers(self):
+        return self._items.get('controllers', [])
 
     #  __   ___  __   __   __       ___  __   __   __
     # |  \ |__  /  ` /  \ |__)  /\   |  /  \ |__) /__`
@@ -47,11 +68,18 @@ class LimbBuilder(object):
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     #
-    def _get_joint_name(self, iteration):
-        name_parts = [self.limb.name, lib.TYPE_SUFFIXES.get('joint')]
+    def _get_base_name(self, iteration):
+        name_parts = [self.limb.name, ]
         if self.limb.segments > 1:
-            name_parts.insert(1, str(iteration + 1))
+            name_parts.append(str(iteration + 1))
         return '_'.join(name_parts)
+
+    def _get_suffix(self, _type):
+        return lib.TYPE_SUFFIXES.get(_type, 'item')
+
+    def _get_item_name(self, iteration, item_type):
+        return '_'.join(
+            [self._get_base_name(iteration), self._get_suffix(item_type)])
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -66,23 +94,37 @@ class LimbBuilder(object):
 
         self.build_skeleton()
 
-    def base_joints(self, parent=None):
+    def create_items(self, item_type):
+        self._items[item_type] = self._create_type_items(item_type)
+
+    def _create_type_items(self, item_type):
         """Build Limb joints and return a list of joints."""
         logging.info('self.limb: {}'.format(self.limb))
-        joints = []
-        mc.select(clear=True)
-        if parent:
-            mc.select(parent, replace=True)
-        for i in range(self.limb.segments):
-            joint = mc.joint(name=self._get_joint_name(i))
-            joints.append(joint)
+        items = []
 
-            # look for a guide
-            if self.limb.guides:
-                if len(self.limb.guides) >= i:
-                    guide = self.limb.guides[i]
-                    mc.xform(joint, ws=True, matrix=guide.matrix)
-                else:
-                    raise IndexError("No guide found for index: {}".format(i))
-        logging.info('joints: {}'.format(joints))
-        return joints
+        if self.limb.parent:
+            logging.info('self.limb.parent.name: {}'.format(
+                self.limb.parent.name))
+            parent_items = self.limb.parent.builder._items[item_type]
+            logging.info("{}parent_items of type '{}': {}".format(
+                SPACE, item_type, parent_items))
+            if parent_items:
+                mc.select(parent_items[-1], replace=True)
+        else:
+            logging.info(
+                '{}No parent found for {}.{}s'.format(
+                    SPACE, self.limb.name, item_type))
+            mc.select(clear=True)
+        for i in range(self.limb.segments):
+            item = mc.joint(name=self._get_item_name(i, item_type))
+            items.append(item)
+
+            # # look for a guide
+            # if self.limb.guides:
+            #     if len(self.limb.guides) >= i:
+            #         guide = self.limb.guides[i]
+            #         mc.xform(joint, ws=True, matrix=guide.matrix)
+            #     else:
+            #         raise IndexError("No guide found for index: {}".format(i))
+        logging.info('{}items: {}'.format(SPACE * 2, items))
+        return items

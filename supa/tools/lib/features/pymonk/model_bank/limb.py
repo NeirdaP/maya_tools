@@ -1,5 +1,5 @@
+import logging
 from . import parentable_limb, limb_builder
-from . import exceptions
 
 print '(module) {}'.format(__name__)
 
@@ -15,26 +15,34 @@ class Limb(parentable_limb.ParentableLimb):
     #
     def __init__(self, parent):
         super(Limb, self).__init__(parent=parent)
+        self._builder = None
+
         self._guides = []
         self._base_joints = []
         self._skin_joints = []
         self._controllers = []
 
     @property
+    def builder(self):
+        if self._builder is None:
+            self._builder = limb_builder.LimbBuilder(self)
+        return self._builder
+
+    @property
     def guides(self):
-        return self._guides
+        return self.builder.guides
 
     @property
     def base_joints(self):
-        return self._base_joints
+        return self.builder.base_joints
 
     @property
     def skin_joints(self):
-        return self._skin_joints
+        return self.builder.skin_joints
 
     @property
     def controllers(self):
-        return self._controllers
+        return self.builder.controllers
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -42,27 +50,23 @@ class Limb(parentable_limb.ParentableLimb):
     #
     def create_guides(self):
         """Create limb guides."""
-        builder = limb_builder.LimbBuilder(self)
-        self._guides = builder.guides(self)
+        self._guides = self.builder.create_items('guide')
         for child in self.children:
             child.create_guides()
 
-    def create_base_joints(self, parent=None):
+    def create_base_joints(self):
         """Create limb base_joints."""
-        builder = limb_builder.LimbBuilder(self)
-        self._base_joints = builder.base_joints(self)
+        self._base_joints = self.builder.create_items('base_joint')
         for child in self.children:
             child.create_base_joints()
 
     def create_controllers(self):
-        builder = limb_builder.LimbBuilder(self)
-        self._controllers = builder.controllers(self)
+        self._controllers = self.builder.create_items('controller')
         for child in self.children:
             child.create_controllers()
 
-    def create_skin_joints(self, parent=None):
+    def create_skin_joints(self):
         """Create limb skin_joints."""
-        builder = limb_builder.LimbBuilder(self)
-        self._skin_joints = builder.skin_joints(self)
+        self._skin_joints = self.builder.create_items('skin_joint')
         for child in self.children:
             child.create_skin_joints()
