@@ -70,7 +70,9 @@ def create_curve_shape(
 
     tmp_transform = maya.cmds.curve(
         name=transform_name, **shape_dict)
-    curve_tools.set_lib_curve_direction(tmp_transform, shape_direction)
+    crv_tools_instance = curve_tools.CurveTools()
+    logging.info('crv_tools_instance: {}'.format(crv_tools_instance))
+    crv_tools_instance.set_lib_curve_direction(tmp_transform, shape_direction)
 
     logging.debug('scale: {}'.format(scale))
     maya_shapes.scale_shapes(tmp_transform, scale)

@@ -196,6 +196,7 @@ class CurveTools(object):
         curve_script = script_curve.get_curve_script_from_items(transforms)
         return cls.build_curve(curve_script, name=name)
 
+    @staticmethod
     def set_lib_curve_direction(transform, direction):
         """Set lib curve direction."""
         maya_shapes.rotate_shapes(
