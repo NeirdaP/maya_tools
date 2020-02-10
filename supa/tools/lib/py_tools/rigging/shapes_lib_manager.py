@@ -121,6 +121,7 @@ def get_shapes_lib():
     # If yes get it's content
     logger.debug('Getting file content...')
 
+    logging.info('supa_json: {}'.format(supa_json))
     file_dict = supa_json.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
     logger.debug('file_dict: {}'.format(file_dict))
 
@@ -136,7 +137,6 @@ def get_ordered_shapes_list(default):
             else:
                 ordered_shapes_list.append(item)
     logging.debug(ordered_shapes_list)
-
 
     return ordered_shapes_list
 

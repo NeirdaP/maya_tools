@@ -88,12 +88,15 @@ class Char(object):
 
     @builder.undoable
     def create_base_joints(self):
-        """
-        Build joints for given limb and all of its children and return a
-        joints dict.
-        """
+        """Build joints for given limb and all of its children."""
         logging.debug("Creating {} base_joints...".format(self.name))
         self.root.create_base_joints()
+
+    @builder.undoable
+    def create_skin_joints(self):
+        """Build joints for given limb and all of its children."""
+        logging.debug("Creating {} skin_joints...".format(self.name))
+        self.root.create_skin_joints()
 
     @builder.undoable
     def build_rig(self):

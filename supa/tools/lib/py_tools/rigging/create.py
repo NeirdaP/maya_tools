@@ -1,6 +1,5 @@
 """Create Module."""
 import logging
-import traceback
 import maya.cmds
 from ..maya import shapes as maya_shapes, lib as maya_lib
 from . import shapes_lib_manager, curve_tools, lib as rig_lib
@@ -33,8 +32,8 @@ def create_group(name, children=[]):
             else:
                 if len(maya.cmds.ls(child)) > 1:
                     logging.warning(
-                    "More than one child named '{}' has been found, therefore "
-                    "Ignoring it.".format(child))
+                        "More than one child named '{}' has been found, "
+                        "therefore Ignoring it.".format(child))
                 else:
                     valid_children.append(child)
 
@@ -43,18 +42,21 @@ def create_group(name, children=[]):
         children_length = len(children)
         if valid_children_length < children_length:
             logging.warning(
-                "Only {}/{} valid children have been found from given children list.".format(valid_children_length, children_length))
+                "Only {}/{} valid children have been found from given children"
+                " list.".format(valid_children_length, children_length))
         maya.cmds.parent(valid_children, new_group)
     else:
-        logging.warning('No valid children could be fround from given children list.')
+        logging.warning(
+            'No valid children could be fround from given children list.')
 
     return new_group
+
 
 def create_curve_shape(
         shape_dict={},
         transform=DEFAULT_TRANSFORM_TYPE,
         shape_direction=DEFAULT_DIRECTION,
-        scale=(1,)*3,
+        scale=(1,) * 3,
         name='new_curve_shape#'):
     """Create a curve shape."""
     logging.debug('{}shape_dict: {}'.format(SPACE * 3, shape_dict))
@@ -64,7 +66,7 @@ def create_curve_shape(
 
     transform_name = '{}_tmp'.format(name)
     shape_name = '{}Shape'.format(name)
-    override_color = shape_dict.pop('overrideColor', None)
+    # override_color = shape_dict.pop('overrideColor', None)
 
     tmp_transform = maya.cmds.curve(
         name=transform_name, **shape_dict)
@@ -91,7 +93,7 @@ def create_shape(
         transform,
         shape_preset=rig_lib.DEFAULT_CONTROLLER,
         shape_direction=DEFAULT_DIRECTION,
-        scale=(1,)*3,
+        scale=(1,) * 3,
         name='new_shape#'):
 
     new_shapes = []
@@ -139,7 +141,7 @@ def create_item(
         shape_direction=DEFAULT_DIRECTION,
         ref_transform=None,
         matrix=list(IDENTITY),
-        scale=(1,)*3,
+        scale=(1,) * 3,
         name='new_item#'):
 
     # Log inputs ##############################################################
@@ -153,7 +155,7 @@ def create_item(
     logging.debug('scale: {}'.format(scale))
     logging.debug('name: {}'.format(name))
     logging.debug('-' * 80)
-    ############################################################################
+    ###########################################################################
 
     # Check inputs ############################################################
     if not transform_type and not ref_transform:
@@ -179,7 +181,7 @@ def create_item(
             logging.info()
             raise RuntimeError(
                 "specified shape_type '{}' is not valid.".format(shape_type))
-    ############################################################################
+    ###########################################################################
 
     maya.cmds.undoInfo(openChunk=True)
     # Log inputs ##############################################################
@@ -199,7 +201,7 @@ def create_item(
         elif ref_transform:
             transform = str(ref_transform)
         logging.debug('transform: {}'.format(transform))
-        ########################################################################
+        #######################################################################
 
         # Create Shapes #######################################################
         shapes = []
@@ -217,11 +219,12 @@ def create_item(
                     name=transform))
         logging.debug('shapes:')
         [logging.debug('{}- {}'.format(SPACE, s)) for s in shapes]
-        ########################################################################
+        #######################################################################
     finally:
         maya.cmds.undoInfo(closeChunk=True)
 
     return transform
+
 
 def create_items(
         transform_type=DEFAULT_TRANSFORM_TYPE,
@@ -230,7 +233,7 @@ def create_items(
         shape_direction=DEFAULT_DIRECTION,
         ref_transforms=[],
         matrices=[list(IDENTITY), ],
-        scale=(1,)*3,
+        scale=(1,) * 3,
         name='new_item#'):
     """Create Items."""
     # Log inputs ##############################################################
@@ -244,7 +247,7 @@ def create_items(
     logging.debug('scale: {}'.format(scale))
     logging.debug('name: {}'.format(name))
     logging.debug('-' * 80)
-    ############################################################################
+    ###########################################################################
 
     transforms = []
     if transform_type and matrices:
@@ -271,13 +274,13 @@ def create_items(
     logging.info('transforms: {}'.format(transforms))
     return transforms
 
+
 def create_preset_curve(
         shape_preset=rig_lib.DEFAULT_CONTROLLER,
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_direction=DEFAULT_DIRECTION,
-        scale=(1,)*3,
-        name='new_preset_curve#',
-    ):
+        scale=(1,) * 3,
+        name='new_preset_curve#'):
     """Create a controller using create_item function."""
     # Log inputs ##############################################################
     logging.debug('-' * 80)
@@ -287,7 +290,7 @@ def create_preset_curve(
     logging.debug('scale: {}'.format(scale))
     logging.debug('name: {}'.format(name))
     logging.debug('-' * 80)
-    ############################################################################
+    ###########################################################################
     preset_curve = create_item(
         transform_type=transform_type,
         shape_type='nurbsCurve',

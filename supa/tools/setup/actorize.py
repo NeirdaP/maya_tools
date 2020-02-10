@@ -32,7 +32,6 @@ class Actorize(AMTool):
         """Run tool."""
         super(Actorize, self).run(session, environment, context_oid)
         from supa.tools.lib.features.actorize import actorize_ui
-        reload(actorize_ui)
         actorize_ui.run()
         print "Done"
 

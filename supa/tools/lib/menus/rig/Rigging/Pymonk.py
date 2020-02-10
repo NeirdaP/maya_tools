@@ -2,7 +2,7 @@ import traceback
 print '(module) {}'.format(__name__)
 
 try:
-    from supa.tools.lib.features.automonk import model, controller
+    from supa.tools.lib.features.pymonk import model, controller
     initialize_model = True
     if initialize_model or 'MODEL' not in locals():
         MODEL = model.Model()
