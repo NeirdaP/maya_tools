@@ -4,7 +4,7 @@ try:
 except ImportError:
     from shiboken2 import wrapInstance
 from qtpy import QtWidgets
-import maya
+from maya.OpenMayaUI import MQtUtil
 # from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
 print 'module imported: {}'.format(__name__)
@@ -27,9 +27,8 @@ class DockableUi(QtWidgets.QDialog):
         Delete any previous instances that is detected.
         (Do this before parenting self to main window!)
         """
-        self.delete_instances()
-
         self._maya_window = None
+        self.delete_instances()
 
         super(DockableUi, self).__init__(parent=self.maya_window)
 
@@ -40,14 +39,12 @@ class DockableUi(QtWidgets.QDialog):
 
     @property
     def maya_window(self):
-        try:
-            maya_main_window_ptr = maya.OpenMayaUI.MQtUtil.mainWindow()
+        maya_main_window_ptr = MQtUtil.mainWindow()
 
-            self._maya_window = wrapInstance(
-                long(maya_main_window_ptr), QtWidgets.QMainWindow)
-            # Important that it's QMainWindow, and not QWidget/QDialog
-        finally:
-            return self._maya_window
+        self._maya_window = wrapInstance(
+            long(maya_main_window_ptr), QtWidgets.QMainWindow)
+        # Important that it's QMainWindow, and not QWidget/QDialog
+        return self._maya_window
 
     def closeEvent(self, event):
         """
