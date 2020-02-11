@@ -10,7 +10,7 @@ print '(module) {}'.format(__name__)
 
 class View(dockable_ui.DockableUi):
     # Make this unique enough if using it to clear previous instance!
-    ui_name = 'PyMonk   -   by SupamonkS'
+    ui_name = 'PyMonk - Python Autorig - by Simon Reynaud @ SupamonkS'
 
     def __init__(self, controller, *args, **kwargs):
         """Create and Automonk View instance."""

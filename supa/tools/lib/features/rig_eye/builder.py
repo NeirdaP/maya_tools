@@ -1,6 +1,5 @@
 """Eye building module."""
 import pprint
-import traceback
 import logging
 import maya.cmds as mc
 
@@ -78,12 +77,12 @@ class EyeBuilder(object):
                 groups[i] = group_name
         return groups
 
-
     def _create_build_curves(self):
         """ Create every geometry used to build the final eye model."""
         # Cornea
         self.model.cornea_nurbs, self.model.cornea_node = mc.sphere(
-            name=self._set_node_name('nurbs', ['cornea',]))
+            name=self._set_node_name(
+                'nurbs', ['cornea', ]))
         self.model.cornea_skin_geo = convert_nurb_to_poly(
             self.model.cornea_nurbs)
         mc.polyNormalizeUV(self.model.cornea_skin_geo, pa=False)
@@ -91,7 +90,6 @@ class EyeBuilder(object):
         # Eyeball
         self.model.eyeball_circle, self.model.eyeball_node = mc.circle(
             nr=(0, 1, 0), sw=180, r=1.0)
-
 
     def create_items(self):
         """Create as many items as necessary for the eye rig."""
@@ -130,14 +128,14 @@ class EyeBuilder(object):
             self.model.aim_anim)
 
         self.model.aim_anim_null = mc.parent(
-                self.model.aim_anim_null,
-                self.model.default_orient_null, r=True)
+            self.model.aim_anim_null,
+            self.model.default_orient_null, r=True)
 
         # Offset aim_anim_null
         mc.xform(
             self.model.aim_anim_null,
             r=True,
-            t=[self.model.sign * 10 * self.model.radius, 0,  0])
+            t=[self.model.sign * 10 * self.model.radius, 0, 0])
 
         self.model.aim_anim_null = mc.parent(
             self.model.aim_anim_null, self.model.anim_grp, a=True)
@@ -220,7 +218,8 @@ class EyeBuilder(object):
                 pprint.pprint(attribute_settings)
 
                 logging.info(
-                    '{}nodes[node_type]: {}'.format(SPACE * 2, nodes[node_type]))
+                    '{}nodes[node_type]: {}'.format(
+                        SPACE * 2, nodes[node_type]))
                 node = nodes[node_type][node_name]
                 logging.info('{}node: {}'.format(SPACE * 3, node))
                 node_count += 1

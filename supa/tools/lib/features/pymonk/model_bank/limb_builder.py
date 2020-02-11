@@ -1,6 +1,8 @@
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.rigging import lib
+from . import lib as pymonk_lib
+from supa.tools.lib.py_tools.maya import lib as maya_lib
+from supa.tools.lib.py_tools.rigging import create, lib as rigging_lib
 
 SPACE = ' ' * 4
 
@@ -75,11 +77,14 @@ class LimbBuilder(object):
         return '_'.join(name_parts)
 
     def _get_suffix(self, _type):
-        return lib.TYPE_SUFFIXES.get(_type, 'item')
+        return rigging_lib.TYPE_SUFFIXES.get(_type, 'item')
 
     def _get_item_name(self, iteration, item_type):
         return '_'.join(
             [self._get_base_name(iteration), self._get_suffix(item_type)])
+
+    def _get_item_position(self):
+        return list(maya_lib.IDENTITY)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -115,7 +120,27 @@ class LimbBuilder(object):
                 '{}No parent found for {}.{}s'.format(
                     SPACE, self.limb.name, item_type))
             mc.select(clear=True)
+
+        # create_items(
+        #     transform_type=DEFAULT_TRANSFORM_TYPE,
+        #     shape_type=None,
+        #     shape_preset=rig_lib.DEFAULT_CONTROLLER,
+        #     shape_direction=DEFAULT_DIRECTION,
+        #     ref_transforms=[],
+        #     matrices=[list(IDENTITY), ],
+        #     scale=(1,) * 3,
+        #     name='new_item#')
         for i in range(self.limb.segments):
+            type_dict = pymonk_lib.ITEMS_DICT.get(item_type)
+            item = create.create_item(
+                transform_type=type_dict.get('transform'),
+                shape_type=type_dict.get('shape', None),
+                shape_preset=type_dict.get('preset', None),
+                shape_direction=type_dict.get('direction', [1, 0, 0]),
+                ref_transform=None,
+                matrix=self._get_item_position(i, item_type),
+                scale=(1,) * 3,
+                name='new_item#')
             item = mc.joint(name=self._get_item_name(i, item_type))
             items.append(item)
 

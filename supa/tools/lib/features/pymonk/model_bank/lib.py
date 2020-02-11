@@ -18,3 +18,22 @@ GRAPH_CONFIG_ATTR = 'graph_config'
 HIERARCHY_CONFIG_ATTR = 'hierarchy_config'
 
 LIMB_TYPES = {}
+
+ITEMS_DICT = {
+    'base_joint': {
+        'transform': 'joint',
+    },
+    'skin_joint': {
+        'transform': 'joint',
+    },
+    'controller': {
+        'transform': 'transform',
+        'shape': 'nurbs',
+        'direction': [1, 0, 0],
+        'preset': 'Circle',
+    },
+    'controller': {
+        'transform': 'transform',
+        'shape': 'nurbs',
+    },
+}

@@ -328,116 +328,15 @@
 	"buffers":
 	[
 		{
-			"file": "supa/tools/lib/py_tools/parentable_object.py",
+			"file": "supa/tools/lib/features/pymonk/model.py",
 			"settings":
 			{
-				"buffer_size": 7556,
-				"encoding": "UTF-8",
+				"buffer_size": 7366,
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/lib/features/automonk/model_bank/char.py",
-			"settings":
-			{
-				"buffer_size": 6045,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/qt/smart_widgets.py",
-			"settings":
-			{
-				"buffer_size": 9833,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/model_bank/limbs.py",
-			"settings":
-			{
-				"buffer_size": 11582,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/controller.py",
-			"settings":
-			{
-				"buffer_size": 13006,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/model_bank/limb.py",
-			"settings":
-			{
-				"buffer_size": 2242,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/model_bank/guides.py",
-			"settings":
-			{
-				"buffer_size": 315,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/model_bank/parentable_limb.py",
-			"settings":
-			{
-				"buffer_size": 7061,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/model_bank/sided_limb.py",
-			"settings":
-			{
-				"buffer_size": 199,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/_examples/icon_color.py",
-			"settings":
-			{
-				"buffer_size": 740,
-				"encoding": "UTF-8",
-				"line_ending": "Windows",
-				"name": "from qtpy import QtWidgets, QtCore, QtGui"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/model_bank/limb_builder.py",
-			"settings":
-			{
-				"buffer_size": 3050,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/view.py",
-			"settings":
-			{
-				"buffer_size": 5481,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/view_bank/buttons.py",
+			"file": "supa/tools/lib/features/pymonk/view.py",
 			"settings":
 			{
 				"buffer_size": 5538,
@@ -446,65 +345,61 @@
 			}
 		},
 		{
-			"file": "supa/tools/lib/features/automonk/model.py",
+			"file": "supa/tools/lib/features/pymonk/controller.py",
 			"settings":
 			{
-				"buffer_size": 7074,
+				"buffer_size": 13454,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/features/pymonk/model_bank/builder.py",
+			"settings":
+			{
+				"buffer_size": 16176,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/features/pymonk/model_bank/lib.py",
+			"settings":
+			{
+				"buffer_size": 766,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/lib/features/automonk/view_bank/char_editor.py",
+			"file": "supa/tools/lib/py_tools/maya/lib.py",
 			"settings":
 			{
-				"buffer_size": 9018,
+				"buffer_size": 2495,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/rigging/actor.py",
+			"settings":
+			{
+				"buffer_size": 3090,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/features/rig_eye/builder.py",
+			"settings":
+			{
+				"buffer_size": 13789,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"contents": "Searching 27 files for \"SmartIcon\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk\\view.py:\n   19          self.controller = controller\n   20  \n   21:         self.setWindowIcon(sw.SmartIcon('pymonk'))\n   22  \n   23          # Qt Interface\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk\\view_bank\\buttons.py:\n   34          if 'icon' in kwargs:\n   35              icon_name = kwargs.get('icon')\n   36:             kwargs['icon'] = sw.SmartIcon(\n   37                  icon_name=icon_name, color=kwargs.pop('color', None))\n   38          super(RoundButton, self).__init__(callback=callback, *args, **kwargs)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk\\view_bank\\char_editor.py:\n   96          for callback, icon in dev_settings:\n   97              if icon:\n   98:                 icon = sw.SmartIcon(icon)\n   99              dev_layout.addWidget(buttons.RoundButton(\n  100                  callback, icon=icon, label=False), row, col)\n  ...\n  215      # def init_presets(self, presets):\n  216      #     for preset in presets:\n  217:     #         self._body_preset_combo_box.addItem(sw.SmartIcon(preset), preset)\n  218      #     self._body_preset_combo_box.activated[unicode].connect(\n  219      #         self._apply_preset)\n\n4 matches across 3 files\n\n\nSearching 27 files for \"color=\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk\\view_bank\\buttons.py:\n   28              self,\n   29              callback,\n   30:             bg_color=None,\n   31:             tx_color=None,\n   32:             icon_color=None,\n   33              *args,\n   34              **kwargs):\n   ..\n   36              icon_name = kwargs.get('icon')\n   37              kwargs['icon'] = sw.SmartIcon(\n   38:                 icon_name=icon_name, color=icon_color)\n   39          super(RoundButton, self).__init__(callback=callback, *args, **kwargs)\n   40          self._bg_color = self.DEFAULT_BG_COLOR\n   ..\n  114          super(GreenButton, self).__init__(\n  115              callback=callback,\n  116:             bg_color=QtGui.QColor(QtCore.Qt.darkGreen),\n  117              *args, **kwargs)\n  118  \n  ...\n  122          super(YellowButton, self).__init__(\n  123              callback=callback,\n  124:             bg_color=QtGui.QColor(QtCore.Qt.darkYellow),\n  125              *args, **kwargs)\n  126  \n  ...\n  130          super(RedButton, self).__init__(\n  131              callback=callback,\n  132:             bg_color=QtGui.QColor(QtCore.Qt.darkRed),\n  133              *args, **kwargs)\n  134  \n  ...\n  139              callback=callback,\n  140              icon='create',\n  141:             color=QtCore.Qt.green,\n  142              label=False,\n  143              *args, **kwargs)\n  ...\n  166          super(ParentLimbsButton, self).__init__(\n  167              callback=callback,\n  168:             icon='parent_limbs', color=QtCore.Qt.yellow,\n  169              label=False,\n  170              *args, **kwargs)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk\\view_bank\\char_editor.py:\n  232              callback = preset_callbacks.get(preset)\n  233              button = buttons.YellowButton(\n  234:                 callback, icon=preset, color=color, label=False)\n  235              self.body_preset_layout.addWidget(button)\n  236  \n\n10 matches across 2 files\n",
+			"file": "supa/tools/lib/features/pymonk/model_bank/limb_builder.py",
 			"settings":
 			{
-				"buffer_size": 3499,
-				"line_ending": "Windows",
-				"name": "Find Results",
-				"scratch": true
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/rigging/lib.py",
-			"settings":
-			{
-				"buffer_size": 1909,
+				"buffer_size": 5474,
 				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/features/automonk/model_bank/builder.py",
-			"settings":
-			{
-				"buffer_size": 15699,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/maya/selection.py",
-			"settings":
-			{
-				"buffer_size": 13450,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/maya/create_items.py",
-			"settings":
-			{
-				"buffer_size": 5602,
 				"line_ending": "Windows"
 			}
 		}
@@ -573,44 +468,59 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/model_bank",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/view_bank",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup"
 	],
 	"file_history":
 	[
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/add_bend_and_stretch.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/Pymonk.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/__init__.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/view_bank/char_editor.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/model_bank/char.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/parentable_object.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/smart_widgets.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/lib.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/builder.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limb_builder.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/char.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limb.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limbs.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/controller.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/sided_limb.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/parentable_limb.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/guides.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/graph.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/selection.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/char_editor.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/buttons.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/_examples/icon_color.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/controller_bank/model_controller.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/controller_bank/view_controller.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/limb_editor.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/exceptions.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/char_editor.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/parentable_limb.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/buildable_limb.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limb.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/controller.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/parentable_object.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/graph.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/presets.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limbs.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/presets.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/char.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/lib.py",
 		"/E/system/profiles/simonk/Documents/_scripts/font_tests.txt.txt",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/test.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/attributes.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/smart_widgets.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party/studiolibrary/src/studioqt/stylesheet.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/builder.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/lib.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/curve_tools.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/selected_limbs_label.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/graph_node.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/menus/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/menus/rig/__init__.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/buttons.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/control_center.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/view_bank/buttons_bckp.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/__init__.py",
@@ -635,7 +545,6 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/yzWeightSaveUI.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/anim/anim_menu.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/facial/facial_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/facial/bcs_window.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/facial/bcs_mirror.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/cometRename.py",
@@ -697,17 +606,7 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/scene.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/pipe/lib.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/name.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/qt_tools.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/style.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/references_ui.py",
-		"/E/system/profiles/simonk/AppData/Roaming/Sublime Text 3/Packages/User/Anaconda.sublime-settings",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/__shapes_export_tmp.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/EMIRATES/hook.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/references.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/smart_arcs/sa_view.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/selection.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/lib.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/skinning_widget.py"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/qt_tools.py"
 	],
 	"find":
 	{
@@ -718,6 +617,10 @@
 		"height": 107.0,
 		"where_history":
 		[
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\",
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\pymonk",
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk",
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\automonk",
@@ -753,6 +656,53 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"lib.",
+			"lib",
+			"create.",
+			"create",
+			"convert_nurb_to_poly",
+			"add_null",
+			"LOGGER",
+			"create",
+			"rigging import create",
+			"maya import create_items",
+			"import limb_builder",
+			"import builder",
+			"_create_controllers",
+			"notify_user",
+			"dialogs",
+			"build",
+			"limb_builder",
+			"undoable",
+			"create_base_joints",
+			"create_controllers",
+			"joints_dict",
+			"build_skeleton",
+			"build_limb_skeleton",
+			"'Dev'",
+			"_apply_none_preset",
+			"supa_logo_white",
+			"supa_logo_black",
+			"_build_rig",
+			"build_rig",
+			"deepcopy",
+			"nodes_position",
+			"edit_limbs_layout",
+			"'minus'",
+			"4PLUS4",
+			"'delete'",
+			"'create'",
+			", label=False",
+			"label=False",
+			"create_char",
+			"create_guides",
+			"RoundButton",
+			"LIGHT_SHIFT",
+			"_parent_limbs",
+			", label=False",
+			"label=False",
+			"delete",
+			"get_disabled_tx_color",
 			"color=",
 			"add_limb",
 			"Layout",
@@ -833,54 +783,7 @@
 			"get_char_instance",
 			"new_limb_type",
 			"self.view",
-			"limb.SidedLimb",
-			"SidedLimb",
-			"_color",
-			"_template_config",
-			"default_offset",
-			"_default_offset",
-			"_name",
-			"_side",
-			"_nice_name",
-			"_position_changed_events",
-			"_subscribers",
-			"_callbacks",
-			".info",
-			"_set_manual_edit",
-			"segments",
-			"_selected_char_instance",
-			"char",
-			"_children",
-			"global_index",
-			"get_increment",
-			"self.root",
-			"get_preset_config",
-			"remove_child",
-			"remove_child(",
-			"name",
-			"remove_child",
-			"get_name_from",
-			"dialog",
-			"parent_limbs",
-			"Please Select at least two limbs to reparent",
-			"set_parent",
-			".type",
-			"name",
-			"graph",
-			"selected_limb_type",
-			"get_selected_limb_type",
-			"[-1]",
-			"selected_limb_instance",
-			"name",
-			"HierarchyError",
-			"_template_config",
-			"_global_index",
-			"DEFAULT",
-			"update_chars_combo_box",
-			"_apply_hierarchy_config",
-			"draw_char",
-			"apply_default_hierarchy_config",
-			"model_presets"
+			"limb.SidedLimb"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -888,6 +791,10 @@
 		"regex": false,
 		"replace_history":
 		[
+			"rigging_lib.",
+			"logging",
+			"limbs_edit_layout",
+			"",
 			"mc.",
 			"self.body_preset_layout",
 			"sided_limb.SidedLimb",
@@ -1011,10 +918,6 @@
 			": ",
 			"logging.",
 			"mc.",
-			"SkinTools",
-			"SkinExport",
-			"CopySkin",
-			"SkinToolsModel",
 			"SkinTools"
 		],
 		"reverse": false,
@@ -1026,470 +929,45 @@
 	"groups":
 	[
 		{
-			"selected": 2,
+			"selected": 5,
 			"sheets":
 			[
 				{
 					"buffer": 0,
-					"file": "supa/tools/lib/py_tools/parentable_object.py",
+					"file": "supa/tools/lib/features/pymonk/model.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 7556,
+						"buffer_size": 7366,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								7187,
-								7187
+								0,
+								0
 							]
 						],
 						"settings":
 						{
-							"SL.14.region_keys":
+							"SL.34.region_keys":
 							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.36.region_keys":
-							[
-								"sublime_linter.protected_regions"
 							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 1959.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 14,
-					"type": "text"
-				},
-				{
-					"buffer": 1,
-					"file": "supa/tools/lib/features/automonk/model_bank/char.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 6045,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								2324,
-								2324
-							]
-						],
-						"settings":
-						{
-							"SL.29.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 624.0,
+						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
 					"stack_index": 7,
 					"type": "text"
 				},
 				{
-					"buffer": 2,
-					"file": "supa/tools/lib/py_tools/qt/smart_widgets.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 9833,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								2028,
-								2028
-							]
-						],
-						"settings":
-						{
-							"SL.16.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.37.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 39.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 5,
-					"type": "text"
-				},
-				{
-					"buffer": 3,
-					"file": "supa/tools/lib/features/automonk/model_bank/limbs.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 11582,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								7783,
-								7783
-							]
-						],
-						"settings":
-						{
-							"SL.15.region_keys":
-							[
-							],
-							"SL.47.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 3041.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 13,
-					"type": "text"
-				},
-				{
-					"buffer": 4,
-					"file": "supa/tools/lib/features/automonk/controller.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 13006,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								12854,
-								12867
-							]
-						],
-						"settings":
-						{
-							"SL.16.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.17.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.39.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 3740.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 9,
-					"type": "text"
-				},
-				{
-					"buffer": 5,
-					"file": "supa/tools/lib/features/automonk/model_bank/limb.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 2242,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								637,
-								637
-							]
-						],
-						"settings":
-						{
-							"SL.17.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.20.region_keys":
-							[
-							],
-							"SL.29.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 156.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 11,
-					"type": "text"
-				},
-				{
-					"buffer": 6,
-					"file": "supa/tools/lib/features/automonk/model_bank/guides.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 315,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								315,
-								315
-							]
-						],
-						"settings":
-						{
-							"SL.35.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 12,
-					"type": "text"
-				},
-				{
-					"buffer": 7,
-					"file": "supa/tools/lib/features/automonk/model_bank/parentable_limb.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 7061,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								7061,
-								7061
-							]
-						],
-						"settings":
-						{
-							"SL.18.region_keys":
-							[
-							],
-							"SL.30.region_keys":
-							[
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 1686.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 18,
-					"type": "text"
-				},
-				{
-					"buffer": 8,
-					"file": "supa/tools/lib/features/automonk/model_bank/sided_limb.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 199,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								42,
-								46
-							]
-						],
-						"settings":
-						{
-							"SL.31.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"auto_name": "",
-							"syntax": "Packages/Python/Python.sublime-syntax"
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 21,
-					"type": "text"
-				}
-			]
-		},
-		{
-			"selected": 3,
-			"sheets":
-			[
-				{
-					"buffer": 9,
-					"file": "supa/tools/lib/py_tools/_examples/icon_color.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 740,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								740,
-								740
-							]
-						],
-						"settings":
-						{
-							"SL.35.region_keys":
-							[
-								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
-								"sublime_linter.protected_regions",
-								"SL.pycodestyle.Highlights.|51adb1cc06e51173f99236e53b98252a23647b8caadf94086b4b538aebb1e3a3|region.redish markup.error.sublime_linter|32"
-							],
-							"auto_name": "from qtpy import QtWidgets, QtCore, QtGui",
-							"syntax": "Packages/Python/Python.sublime-syntax"
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 6,
-					"type": "text"
-				},
-				{
-					"buffer": 10,
-					"file": "supa/tools/lib/features/automonk/model_bank/limb_builder.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 3050,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								2875,
-								2875
-							]
-						],
-						"settings":
-						{
-							"SL.19.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.25.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax"
-						},
-						"translation.x": 0.0,
-						"translation.y": 429.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 10,
-					"type": "text"
-				},
-				{
-					"buffer": 11,
-					"file": "supa/tools/lib/features/automonk/view.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 5481,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								1318,
-								1318
-							]
-						],
-						"settings":
-						{
-							"SL.19.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.21.region_keys":
-							[
-							],
-							"SL.22.region_keys":
-							[
-							],
-							"SL.24.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.41.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 3,
-					"type": "text"
-				},
-				{
-					"buffer": 12,
-					"file": "supa/tools/lib/features/automonk/view_bank/buttons.py",
+					"buffer": 1,
+					"file": "supa/tools/lib/features/pymonk/view.py",
 					"semi_transient": false,
 					"settings":
 					{
@@ -1500,21 +978,13 @@
 						"selection":
 						[
 							[
-								4510,
-								4510
+								619,
+								619
 							]
 						],
 						"settings":
 						{
-							"SL.22.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.25.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.31.region_keys":
+							"SL.24.region_keys":
 							[
 								"sublime_linter.protected_regions"
 							],
@@ -1523,38 +993,171 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 1306.0,
+						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 0,
+					"stack_index": 8,
 					"type": "text"
 				},
 				{
 					"buffer": 2,
-					"file": "supa/tools/lib/py_tools/qt/smart_widgets.py",
+					"file": "supa/tools/lib/features/pymonk/controller.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 9833,
+						"buffer_size": 13454,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								960,
-								960
+								9641,
+								9641
 							]
 						],
 						"settings":
 						{
-							"SL.16.region_keys":
+							"SL.19.region_keys":
+							[
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 3334.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 6,
+					"type": "text"
+				},
+				{
+					"buffer": 3,
+					"file": "supa/tools/lib/features/pymonk/model_bank/builder.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 16176,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								1535,
+								1535
+							]
+						],
+						"settings":
+						{
+							"SL.33.region_keys":
+							[
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 5,
+					"type": "text"
+				},
+				{
+					"buffer": 4,
+					"file": "supa/tools/lib/features/pymonk/model_bank/lib.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 766,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								756,
+								756
+							]
+						],
+						"settings":
+						{
+							"SL.44.region_keys":
 							[
 								"sublime_linter.protected_regions"
 							],
-							"SL.37.region_keys":
+							"syntax": "Packages/Python/Python.sublime-syntax"
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 2,
+					"type": "text"
+				},
+				{
+					"buffer": 5,
+					"file": "supa/tools/lib/py_tools/maya/lib.py",
+					"semi_transient": true,
+					"settings":
+					{
+						"buffer_size": 2495,
+						"regions":
+						{
+						},
+						"selection":
+						[
 							[
-								"sublime_linter.protected_regions"
+								1084,
+								1084
+							]
+						],
+						"settings":
+						{
+							"SL.50.region_keys":
+							[
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				},
+				{
+					"buffer": 6,
+					"file": "supa/tools/lib/py_tools/rigging/actor.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 3090,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								2052,
+								2052
+							]
+						],
+						"settings":
+						{
+							"SL.43.region_keys":
+							[
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|33f21ec153c10f06c8293adcf55e29fae53df671ff998b9fb11719221bc72ad5|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|aab0d30065c63da19ac42ec8c607edab5e6d4e4abf151ac9d593bb5a82000d38|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|b21ef5b814c477db5cec22330d6654ac5100e59cec4e0e9bd0248cf69c10c5a7|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|bb7555a222a4a54bfaa4fe7a594b7f31b0741c6010991c071426e032c9243886|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|c68233458888373198a1975c9ce3062afdde1878e685c4becb76334702cd9898|region.redish markup.error.sublime_linter|32"
 							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
@@ -1568,384 +1171,81 @@
 					"type": "text"
 				},
 				{
-					"buffer": 13,
-					"file": "supa/tools/lib/features/automonk/model.py",
+					"buffer": 7,
+					"file": "supa/tools/lib/features/rig_eye/builder.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 7074,
+						"buffer_size": 13789,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								4928,
-								4928
+								1257,
+								1257
 							]
 						],
 						"settings":
 						{
-							"SL.18.region_keys":
-							[
-								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
-								"SL.pycodestyle.Highlights.|a8d25ddfdb3ece06d2cd01f97e6f8347d610b77c50fc5dd2352faae1366edd80|region.redish markup.error.sublime_linter|32",
-								"SL.pycodestyle.Highlights.|50620e336658dcbc586ee560cabd7e202f990e48cd30d7ad2a135322f5cf03fc|region.redish markup.error.sublime_linter|32",
-								"sublime_linter.protected_regions"
-							],
-							"SL.23.region_keys":
+							"SL.41.region_keys":
 							[
 								"sublime_linter.protected_regions",
-								"SL.pycodestyle.Highlights.|c5e1b73f270e783f4ef0688422f993f9f405fe86198e0acc30d9b764160b960d|region.redish markup.error.sublime_linter|32",
-								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
-								"SL.pycodestyle.Highlights.|9c8630c28deb31e5dfd4215287f19da2015edde6bbc2b0ddb8a619dacd644a83|region.redish markup.error.sublime_linter|32"
-							],
-							"SL.45.region_keys":
-							[
-								"sublime_linter.protected_regions"
+								"SL.pycodestyle.Highlights.|9521ac1d228bdf654c1fa687795b41a1bf85bb833921b7f271585ebe2251263c|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot"
 							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 1226.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 8,
-					"type": "text"
-				},
-				{
-					"buffer": 14,
-					"file": "supa/tools/lib/features/automonk/view_bank/char_editor.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 9018,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								8662,
-								8662
-							]
-						],
-						"settings":
-						{
-							"SL.24.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.25.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.27.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 2565.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 1,
-					"type": "text"
-				},
-				{
-					"buffer": 15,
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 3499,
-						"regions":
-						{
-							"match":
-							{
-								"flags": 112,
-								"regions":
-								[
-									[
-										240,
-										249
-									],
-									[
-										536,
-										545
-									],
-									[
-										937,
-										946
-									],
-									[
-										1234,
-										1243
-									],
-									[
-										1640,
-										1646
-									],
-									[
-										1674,
-										1680
-									],
-									[
-										1710,
-										1716
-									],
-									[
-										1928,
-										1934
-									],
-									[
-										2201,
-										2207
-									],
-									[
-										2403,
-										2409
-									],
-									[
-										2603,
-										2609
-									],
-									[
-										2783,
-										2789
-									],
-									[
-										3014,
-										3020
-									],
-									[
-										3377,
-										3383
-									]
-								],
-								"scope": ""
-							}
-						},
-						"selection":
-						[
-							[
-								3379,
-								3379
-							]
-						],
-						"settings":
-						{
-							"detect_indentation": false,
-							"line_numbers": false,
-							"output_tag": 2,
-							"result_base_dir": "",
-							"result_file_regex": "^([^ \t].*):$",
-							"result_line_regex": "^ +([0-9]+):",
-							"scroll_past_end": true,
-							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
-							"translate_tabs_to_spaces": false
 						},
 						"translation.x": 0.0,
 						"translation.y": 429.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 2,
+					"stack_index": 3,
 					"type": "text"
-				},
+				}
+			]
+		},
+		{
+			"selected": 0,
+			"sheets":
+			[
 				{
-					"buffer": 4,
-					"file": "supa/tools/lib/features/automonk/controller.py",
+					"buffer": 8,
+					"file": "supa/tools/lib/features/pymonk/model_bank/limb_builder.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 13006,
+						"buffer_size": 5474,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								5004,
-								5004
+								4209,
+								4209
 							]
 						],
 						"settings":
 						{
-							"SL.16.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.17.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.25.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.28.region_keys":
-							[
-							],
-							"SL.39.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 1161.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 19,
-					"type": "text"
-				},
-				{
-					"buffer": 16,
-					"file": "supa/tools/lib/py_tools/rigging/lib.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 1909,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								731,
-								731
-							]
-						],
-						"settings":
-						{
-							"SL.29.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 20,
-					"type": "text"
-				},
-				{
-					"buffer": 17,
-					"file": "supa/tools/lib/features/automonk/model_bank/builder.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 15699,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								1219,
-								1219
-							]
-						],
-						"settings":
-						{
-							"SL.18.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.27.region_keys":
-							[
-							],
-							"SL.33.region_keys":
-							[
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 234.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 17,
-					"type": "text"
-				},
-				{
-					"buffer": 18,
-					"file": "supa/tools/lib/py_tools/maya/selection.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 13450,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								4843,
-								4843
-							]
-						],
-						"settings":
-						{
-							"SL.30.region_keys":
+							"SL.35.region_keys":
 							[
 								"sublime_linter.protected_regions",
-								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
-								"SL.pycodestyle.Highlights.|d36881aa1b079b200ddc424887a7e9f940c038beba1a8ba96bc5b055b5602ba9|region.redish markup.error.sublime_linter|32"
+								"SL.pycodestyle.Highlights.|ea85c96c4b3cdf66c4e5f9942da244f6c9fc40ce486a2b732d9f475cd5c6f3d4|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot"
 							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 1518.0,
+						"translation.y": 1209.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 16,
-					"type": "text"
-				},
-				{
-					"buffer": 19,
-					"file": "supa/tools/lib/py_tools/maya/create_items.py",
-					"semi_transient": true,
-					"settings":
-					{
-						"buffer_size": 5602,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								3803,
-								3814
-							]
-						],
-						"settings":
-						{
-							"SL.33.region_keys":
-							[
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 1339.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 15,
+					"stack_index": 0,
 					"type": "text"
 				}
 			]

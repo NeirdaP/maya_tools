@@ -21,6 +21,7 @@ TYPE_SUFFIXES = {
     'joint': 'skin',
     'skin_joint': 'skin',
     'base_joint': 'jnt',
+    'controller': 'anim',
     'guide': 'guide',
     'transform': 'null',
     'rivet': 'rivet',

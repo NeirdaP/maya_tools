@@ -4,24 +4,24 @@ from supa.tools import get_toolbox_for
 from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
-print 'automonkPy'
+print 'Pymonk'
 
 
-class AutomonkPy(AMTool):
+class Pymonk(AMTool):
     """<p><h3>Automonk Python</h3></p>"""
 
     def __init__(self, toolbox):
         """Constructor."""
-        super(AutomonkPy, self).__init__(toolbox)
+        super(Pymonk, self).__init__(toolbox)
         self.model = None
 
     def title(self):
         """Tool Title."""
-        return 'AutomonkPy'
+        return 'Pymonk'
 
     def icon(self):
         """Tool Icon."""
-        return "automonk"
+        return "pymonk"
 
     def color(self):
         """Label Color."""
@@ -29,7 +29,7 @@ class AutomonkPy(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        from supa.tools.lib.features.automonk import model, controller
+        from supa.tools.lib.features.pymonk import model, controller
         initialize_model = True
         if not self.model or initialize_model:
             self.model = model.Model()
@@ -37,4 +37,4 @@ class AutomonkPy(AMTool):
         new_controller.fire_view()
 
 
-AutomonkPy(get_toolbox_for(__file__))
+Pymonk(get_toolbox_for(__file__))

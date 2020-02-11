@@ -54,14 +54,6 @@ class Char(object):
     def create_root(self):
         self._root = limbs.Root(self)
 
-    def create_controllers(self):
-        """
-        Build joints for given limb and all of its children and return a
-        joints dict.
-        """
-        logging.debug("Creating {} controllers...".format(self.name))
-        self.root.create_controllers()
-
     def set_config(self, char_config):
         input_type = type(char_config)
         if input_type is not dict:
@@ -97,6 +89,15 @@ class Char(object):
         """Build joints for given limb and all of its children."""
         logging.debug("Creating {} skin_joints...".format(self.name))
         self.root.create_skin_joints()
+
+    @builder.undoable
+    def create_controllers(self):
+        """
+        Build joints for given limb and all of its children and return a
+        joints dict.
+        """
+        logging.debug("Creating {} controllers...".format(self.name))
+        self.root.create_controllers()
 
     @builder.undoable
     def build_rig(self):

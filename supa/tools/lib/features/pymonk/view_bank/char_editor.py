@@ -15,6 +15,8 @@ class CharEditor(QtWidgets.QWidget):
         layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
 
+        layout.addWidget(QtWidgets.QLabel('Test'))
+
         # Body Preset Group ---------------------------------------------------
         self.body_preset_layout = QtWidgets.QHBoxLayout()
         self.body_preset_layout.setContentsMargins(0, 0, 0, 0)

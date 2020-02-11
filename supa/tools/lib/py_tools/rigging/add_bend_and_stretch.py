@@ -1,13 +1,7 @@
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import joints
-from supa.tools.lib.py_tools.rigging import create
-
-# reload(joints)
-# reload(create)
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+from supa.tools.lib.py_tools.rigging import create, rig_tools
 
 
 def add_bend_and_stretch(chain_items):
@@ -22,11 +16,11 @@ def add_bend_and_stretch(chain_items):
     # Create null
     null, controller = rig_tools.add_null(controller)
     maya.cmds.parent(null, world=True)
-    LOGGER.debug('null: {}'.format(null))
+    logging.debug('null: {}'.format(null))
 
-    LOGGER.debug('chain_items:')
+    logging.debug('chain_items:')
     for item in chain_items:
-        LOGGER.debug('    - {}'.format(item))
+        logging.debug('    - {}'.format(item))
 
         # Connect translates to rotate
         for trans, rot, sign in (('ty', 'rz', 1), ('tz', 'ry', -1)):
@@ -52,7 +46,7 @@ def add_bend_and_stretch(chain_items):
             ('maxX', 7.5 / 4),
         )
         for attr, value in settings:
-            LOGGER.debug(
+            logging.debug(
                 'Setting {}.{} to value {}...'
                 .format(set_range, attr, value))
             maya.cmds.setAttr('.'.join((set_range, attr)), value)
@@ -66,5 +60,5 @@ def add_bend_and_stretch(chain_items):
                 '.'.join((item, 'sx'))),
         )
         for source, dest in connections:
-            LOGGER.debug('Connecting {} --> {}...'.format(source, dest))
+            logging.debug('Connecting {} --> {}...'.format(source, dest))
             maya.cmds.connectAttr(source, dest)
