@@ -8,16 +8,16 @@ SPACE = ' ' * 4
 
 def register_limb_type(limb_type):
     """Register given limb_type into _LIMB_TYPES gobal variable."""
-    lib.LIMB_TYPES[limb_type._get_type()] = limb_type
+    lib.get('LIMB_TYPES')[limb_type._get_type()] = limb_type
 
 
 def is_valid_type(limb_type):
     """Return True if provided limb_type is valid and False otherwise."""
-    return limb_type in lib.LIMB_TYPES
+    return limb_type in lib.get('LIMB_TYPES')
 
 
 def get_limb_types():
-    return lib.LIMB_TYPES.keys()
+    return lib.get('LIMB_TYPES').keys()
 
 
 class Root(limb.Limb):

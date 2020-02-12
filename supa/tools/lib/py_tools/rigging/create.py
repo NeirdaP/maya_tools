@@ -180,7 +180,6 @@ def create_item(
             logging.info('Valid types are:')
             for valid_type in valid_types:
                 logging.info('{}- {}'.format(SPACE, valid_type))
-            logging.info()
             raise RuntimeError(
                 "specified shape_type '{}' is not valid.".format(shape_type))
     ###########################################################################

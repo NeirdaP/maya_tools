@@ -18,11 +18,13 @@ class Char(object):
         # hard drive location to save character files
         # limbs file name format
         self.limbs_file_location = os.path.join(
-            lib.SAVE_DIR, '_'.join([self.name, lib.LIMBS_FILE_SUFFIX]))
+            lib.get('SAVE_DIR'), '_'.join(
+                [self.name, lib.get('LIMBS_FILE_SUFFIX')]))
 
         # template file name format
         self.template_file_location = os.path.join(
-            lib.SAVE_DIR, '_'.join([self.name, lib.TEMPLATE_FILE_SUFFIX]))
+            lib.get('SAVE_DIR'), '_'.join(
+                [self.name, lib.get('TEMPLATE_FILE_SUFFIX')]))
 
         self.char_namespace = ''
         self.template_namespace = ''

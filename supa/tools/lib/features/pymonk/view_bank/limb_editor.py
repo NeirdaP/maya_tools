@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtWidgets, QtGui, QtCore
-from . import buttons
+from . import buttons, dev_panel
 
 SPACE = ' ' * 4
 
@@ -54,6 +54,8 @@ class LimbEditor(QtWidgets.QWidget):
         layout.addWidget(parent_group)
         layout.addWidget(last_limb_group)
         layout.addStretch()
+        # Dev Layout
+        layout.addWidget(dev_panel.DevPanel(self.controller))
         self.setLayout(layout)
 
     def init_selected_limb_buttons(self):

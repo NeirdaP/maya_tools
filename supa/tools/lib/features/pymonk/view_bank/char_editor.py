@@ -87,33 +87,6 @@ class CharEditor(QtWidgets.QWidget):
 
         layout.addStretch()
 
-        # Dev Layout
-        dev_group = QtWidgets.QGroupBox('Dev')
-        dev_group.setCheckable(True)
-        dev_group.setChecked(True)
-        dev_layout = QtWidgets.QGridLayout()
-        dev_settings = (
-            (self._print_char_dict, 'print'),
-            (self._print_selected_limbs, 'select'),
-            (self._draw_char, 'edit'),
-            (self._print_nodes, 'node'),
-            (self._apply_default_config, 'none'),
-            (self._print_ancestors, 'ancestor'),
-        )
-        row = 0
-        col = 0
-        for callback, icon in dev_settings:
-            dev_layout.addWidget(buttons.YellowButton(
-                callback, icon=icon, label=False), row, col)
-            if col < 2:
-                col += 1
-            else:
-                row += 1
-                col = 0
-        dev_group.setLayout(dev_layout)
-
-        layout.addWidget(dev_group)
-
         self.setLayout(layout)
 
     @property
@@ -166,10 +139,6 @@ class CharEditor(QtWidgets.QWidget):
         """Delete selected limbs."""
         self.controller.delete_selected_limbs()
 
-    def _print_char_dict(self):
-        """Print Character's config Dict"""
-        self.controller.print_char_dict()
-
     def _save_graph_config(self):
         """Save current graph config to remember node's position."""
         self.controller.save_graph_config()
@@ -193,26 +162,6 @@ class CharEditor(QtWidgets.QWidget):
     def _load_config(self):
         self._load_hierarchy_config()
         self._load_graph_config()
-
-    def _print_selected_limbs(self):
-        """Print the list of selected limbs in the graph."""
-        self.controller.print_selected_limbs()
-
-    def _draw_char(self):
-        """Force re-drawing the character graph nodes."""
-        self.controller.draw_char()
-
-    def _print_nodes(self):
-        """Print the list of all the nodes registered in the graph."""
-        self.controller.print_nodes()
-
-    def _apply_default_config(self):
-        """Apply default config (root only) to current character."""
-        self.controller.apply_default_hierarchy_config()
-
-    def _print_ancestors(self):
-        """Print Selected Limb's ancestors."""
-        self.controller.print_ancestors()
 
     def _create_guides(self):
         self.controller.create_guides()

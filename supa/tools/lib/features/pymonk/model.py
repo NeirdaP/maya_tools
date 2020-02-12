@@ -103,7 +103,7 @@ class Model(object):
         if not limbs.is_valid_type(new_limb_type):
             raise RuntimeError('Invalid Limb Type {}'.format(new_limb_type))
 
-        new_limb_class = lib.LIMB_TYPES.get(new_limb_type)
+        new_limb_class = lib.get('LIMB_TYPES').get(new_limb_type)
         logging.debug('new_limb_class: {}'.format(new_limb_class))
 
         new_limb_instance = new_limb_class(parent_limb_instance)

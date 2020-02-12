@@ -28,6 +28,10 @@ class LimbBuilder(object):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #
     @property
+    def items(self):
+        return self._items
+
+    @property
     def limb(self):
         return self._limb
 
@@ -83,7 +87,22 @@ class LimbBuilder(object):
         return '_'.join(
             [self._get_base_name(iteration), self._get_suffix(item_type)])
 
-    def _get_item_position(self):
+    def _get_type_items(self, item_type):
+        return self.items.get(item_type, [])
+
+    def _get_item(self, iteration, item_type):
+        type_items = self._get_type_items(item_type)
+        if type_items:
+            amount = len(type_items)
+            if iteration >= amount:
+                raise IndexError(
+                    "iteration ({}) cannot be higher than type_items' length"
+                    " ({})".format(amount))
+            return type_items[iteration]
+
+    def _get_item_position(self, iteration, item_type):
+        item = self._get_item(iteration, item_type)
+        logging.info('item: {}'.format(item))
         return list(maya_lib.IDENTITY)
 
     #  __        __          __            ___ ___       __   __   __
@@ -107,49 +126,36 @@ class LimbBuilder(object):
         logging.info('self.limb: {}'.format(self.limb))
         items = []
 
-        if self.limb.parent:
-            logging.info('self.limb.parent.name: {}'.format(
-                self.limb.parent.name))
-            parent_items = self.limb.parent.builder._items[item_type]
-            logging.info("{}parent_items of type '{}': {}".format(
-                SPACE, item_type, parent_items))
-            if parent_items:
-                mc.select(parent_items[-1], replace=True)
-        else:
-            logging.info(
-                '{}No parent found for {}.{}s'.format(
-                    SPACE, self.limb.name, item_type))
-            mc.select(clear=True)
-
-        # create_items(
-        #     transform_type=DEFAULT_TRANSFORM_TYPE,
-        #     shape_type=None,
-        #     shape_preset=rig_lib.DEFAULT_CONTROLLER,
-        #     shape_direction=DEFAULT_DIRECTION,
-        #     ref_transforms=[],
-        #     matrices=[list(IDENTITY), ],
-        #     scale=(1,) * 3,
-        #     name='new_item#')
         for i in range(self.limb.segments):
-            type_dict = pymonk_lib.ITEMS_DICT.get(item_type)
+            type_dict = pymonk_lib.get('ITEMS_DICT').get(item_type)
+            logging.info('type_dict: {}'.format(type_dict))
             item = create.create_item(
-                transform_type=type_dict.get('transform'),
+                transform_type=type_dict.get('transform', 'transform'),
                 shape_type=type_dict.get('shape', None),
                 shape_preset=type_dict.get('preset', None),
                 shape_direction=type_dict.get('direction', [1, 0, 0]),
                 ref_transform=None,
                 matrix=self._get_item_position(i, item_type),
                 scale=(1,) * 3,
-                name='new_item#')
-            item = mc.joint(name=self._get_item_name(i, item_type))
+                name=self._get_item_name(i, item_type))
+            if items:
+                # parent item with last created item
+                mc.parent(item, items[-1])
             items.append(item)
 
-            # # look for a guide
-            # if self.limb.guides:
-            #     if len(self.limb.guides) >= i:
-            #         guide = self.limb.guides[i]
-            #         mc.xform(joint, ws=True, matrix=guide.matrix)
-            #     else:
-            #         raise IndexError("No guide found for index: {}".format(i))
+        # parent first limb item to parent_limb item
+        if self.limb.parent:
+            logging.info('self.limb.parent.name: {}'.format(
+                self.limb.parent.name))
+            parent_items = self.limb.parent.builder._get_type_items(item_type)
+            logging.info("{}parent_items of type '{}': {}".format(
+                SPACE, item_type, parent_items))
+            if parent_items:
+                mc.parent(items[0], parent_items[-1])
+        else:
+            logging.info(
+                '{}No parent found for {}.{}s'.format(
+                    SPACE, self.limb.name, item_type))
+
         logging.info('{}items: {}'.format(SPACE * 2, items))
         return items
