@@ -103,7 +103,7 @@ class LimbBuilder(object):
     def _get_item_position(self, iteration, item_type):
         item = self._get_item(iteration, item_type)
         logging.info('item: {}'.format(item))
-        return list(maya_lib.IDENTITY)
+        return self.limb.get_matrix()
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

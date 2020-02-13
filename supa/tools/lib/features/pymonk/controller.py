@@ -297,8 +297,7 @@ class Controller(object):
     def update_char_edit_widget_display(self):
         self.view.update_char_edit_widget_display(self.model.chars)
 
-    @notify_user
-    def save_graph_config(self):
+    def get_position_dict(self):
         raw_dict = copy.deepcopy(self.view.nodes_position)
         position_dict = {}
         for limb_instance, position in raw_dict.iteritems():
@@ -306,13 +305,20 @@ class Controller(object):
             limb_name = limb_instance.name
             print('{}limb_name: {}'.format(SPACE * 2, limb_name))
             print('{}position: {}'.format(SPACE * 2, position))
+            if len(position) > 2:
+                raise IndexError(
+                    'More than 2 coordinates value have been found for {}'
+                    .format(limb_instance.name))
             position_dict[limb_name] = position
 
         print('{}\nposition_dict:'.format('-' * 80))
         pprint.pprint(position_dict)
         print('-' * 80)
+        return position_dict
 
-        self.model.buffered_graph_config = position_dict
+    @notify_user
+    def save_graph_config(self):
+        self.model.buffered_graph_config = self.get_position_dict()
 
     def load_graph_config(self):
         """Return a node position dict from buffer item."""
@@ -348,24 +354,25 @@ class Controller(object):
                 self.model.delete_limb(limb_instance)
             self.draw_char()
 
-    def get_limb_position(self):
-        return self.view.get_limb_position()
-
     @notify_user
     def create_guides(self):
-        self.model.create_guides(self.selected_char_instance)
+        self.model.create_guides(
+            self.selected_char_instance, self.get_position_dict())
 
     @notify_user
     def create_base_joints(self):
-        self.model.create_base_joints(self.selected_char_instance)
+        self.model.create_base_joints(
+            self.selected_char_instance, self.get_position_dict())
 
     @notify_user
     def create_skin_joints(self):
-        self.model.create_skin_joints(self.selected_char_instance)
+        self.model.create_skin_joints(
+            self.selected_char_instance, self.get_position_dict())
 
     @notify_user
     def create_controllers(self):
-        self.model.create_controllers(self.selected_char_instance)
+        self.model.create_controllers(
+            self.selected_char_instance, self.get_position_dict())
 
     @notify_user
     def build_rig(self):
