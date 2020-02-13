@@ -3,7 +3,7 @@
 # TYPES
 TRANSFORM_TYPES = ('transform', 'joint')
 
-DEFORMABLE_TYPES = ('nurbsCurve', 'mesh', 'lattice')
+DEFORMABLE_TYPES = ('nurbsCurve', 'nurbsSurface', 'mesh', 'lattice')
 
 SHAPE_TYPES = list(DEFORMABLE_TYPES)
 SHAPE_TYPES.extend(['locator', 'camera'])

@@ -48,6 +48,14 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             grid_size=self.grid_size,
             grid_step=self.grid_step)
 
+    @property
+    def nodes(self):
+        return self._nodes.keys()
+
+    @property
+    def nodes_position(self):
+        return self._nodes_position
+
     # Private methods #########################################################
     def _scene_selection_changed(self):
         self.controller.set_current_limbs(self.get_selected_limb_instances())
@@ -70,8 +78,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             parent_node=parent_node)
         logging.debug("{}node: '{}'".format(SPACE * 3, node))
 
-        position = QtCore.QPointF(
-            *self.nodes_position.get(limb_instance, [0, 0]))
+        position = QtCore.QPointF(*self.get_limb_position(limb_instance))
         logging.debug("{}position: '{}'".format(SPACE * 3, position))
 
         logging.debug("{}Applying node position...".format(SPACE * 2))
@@ -158,13 +165,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self._register_node(node, limb_instance)
         return node
 
-    @property
-    def nodes(self):
-        return self._nodes.keys()
-
-    @property
-    def nodes_position(self):
-        return self._nodes_position
+    def get_limb_position(self, limb_instance):
+        return self.nodes_position.get(limb_instance, [0, 0])
 
     def clear_nodes(self):
         self._nodes = {}

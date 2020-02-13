@@ -348,18 +348,26 @@ class Controller(object):
                 self.model.delete_limb(limb_instance)
             self.draw_char()
 
+    def get_limb_position(self):
+        return self.view.get_limb_position()
+
+    @notify_user
     def create_guides(self):
         self.model.create_guides(self.selected_char_instance)
 
+    @notify_user
     def create_base_joints(self):
         self.model.create_base_joints(self.selected_char_instance)
 
+    @notify_user
     def create_skin_joints(self):
         self.model.create_skin_joints(self.selected_char_instance)
 
+    @notify_user
     def create_controllers(self):
         self.model.create_controllers(self.selected_char_instance)
 
+    @notify_user
     def build_rig(self):
         """Build Rig."""
         self.model.build_rig(self.selected_char_instance)

@@ -75,6 +75,10 @@ class View(dockable_ui.DockableUi):
 
         self.setLayout(layout)
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #
     @property
     def selected_char_name(self):
         return self.chars_combo_box.currentText()
@@ -87,7 +91,10 @@ class View(dockable_ui.DockableUi):
     def nodes_position(self):
         return self.graph.nodes_position
 
-    # Private Methods #########################################################
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    #
     def _create_char(self):
         """
         Create a new character.
@@ -99,7 +106,10 @@ class View(dockable_ui.DockableUi):
         """Update current character from selected character in combo box."""
         self.controller.draw_char()
 
-    # Public Methods ##########################################################
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    #
     def init_selected_limb_buttons(self):
         self.limb_editor.init_selected_limb_buttons()
 
@@ -115,7 +125,13 @@ class View(dockable_ui.DockableUi):
         else:
             self.char_edit_widget.setEnabled(False)
 
-    # Graph methods ----------------------------------------------------------
+    #  __     __  ___           ___           ___ ___       __   __   __
+    # |  \ | /__`  |   /\  |\ |  |      |\/| |__   |  |__| /  \ |  \ /__`
+    # |__/ | .__/  |  /~~\ | \|  |      |  | |___  |  |  | \__/ |__/ .__/
+    #
+        #  __   __        __
+        # / _` |__)  /\  |__) |__|
+        # \__> |  \ /~~\ |    |  |
     def draw_char(self, *args, **kwargs):
         """Draw selected Character."""
         self.graph.draw_char(*args, **kwargs)
@@ -123,23 +139,34 @@ class View(dockable_ui.DockableUi):
     def get_selected_limb_instances(self):
         return self.graph.get_selected_limb_instances()
 
-    # Char Editor methods -----------------------------------------------------
+    def get_nodes(self):
+        return self.graph.nodes
+
+    def get_limb_position(self, *args, **kwargs):
+        return self.graph.get_limb_position(*args, **kwargs)
+
+    def apply_graph_config(self, *args, **kwargs):
+        self.graph.apply_graph_config(*args, **kwargs)
+
+        #  __             __      ___  __    ___  __   __
+        # /  ` |__|  /\  |__)    |__  |  \ |  |  /  \ |__)
+        # \__, |  | /~~\ |  \    |___ |__/ |  |  \__/ |  \
     def init_presets(self, *args, **kwargs):
         self.char_editor.init_presets(*args, **kwargs)
 
     def init_limb_types(self, *args, **kwargs):
         self.char_editor.init_limb_types(*args, **kwargs)
 
-    def get_nodes(self):
-        return self.graph.nodes
-
-    # Limb Editor methods -----------------------------------------------------
+        #               __      ___  __    ___  __   __
+        # |    |  |\/| |__)    |__  |  \ |  |  /  \ |__)
+        # |___ |  |  | |__)    |___ |__/ |  |  \__/ |  \
     def set_current_limbs(self, selected_limbs, limbs_dict):
         self.limb_editor.set_current_limbs(selected_limbs, limbs_dict)
         self.selected_limbs_label.set_selected_limbs(selected_limbs)
 
-    def apply_graph_config(self, *args, **kwargs):
-        self.graph.apply_graph_config(*args, **kwargs)
-
+    #  __   __   ___  __   ___ ___           ___ ___       __   __   __
+    # |__) |__) |__  /__` |__   |      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |___ .__/ |___  |      |  | |___  |  |  | \__/ |__/ .__/
+    #
     def get_preset_config(self, preset):
         return presets.PRESETS.get(preset, {})

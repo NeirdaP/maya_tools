@@ -27,6 +27,10 @@ class Lib(object):
         self.LIMB_TYPES = {}
 
         self.ITEMS_DICT = {
+            'guide': {
+                'shape': 'nurbsSurface',
+                'preset': 'Sphere',
+            },
             'base_joint': {
                 'transform': 'joint',
             },
@@ -34,7 +38,6 @@ class Lib(object):
                 'transform': 'joint',
             },
             'controller': {
-                'transform': 'transform',
                 'shape': 'nurbsCurve',
                 'direction': [1, 0, 0],
                 'preset': 'Circle',
@@ -42,9 +45,29 @@ class Lib(object):
         }
 
 
+instance = Lib()
+
+
 def get(data):
-    lib_dict = Lib().__dict__
+    lib_dict = instance.__dict__
     logging.debug('lib_dict: {}'.format(lib_dict))
     lib_data = lib_dict.get(data)
     logging.debug('lib_data: {}'.format(lib_data))
     return copy.deepcopy(lib_data)
+
+
+def get_limb_type(limb_type):
+    return get('LIMB_TYPES').get(limb_type)
+
+
+def get_item_dict(item_type):
+    items_dict = get('ITEMS_DICT')
+    if item_type not in items_dict:
+        raise RuntimeError(
+            "There is no definition of item_type '{}' in Lib.ITEMS_DICT"
+            .format(item_type))
+    return items_dict.get(item_type)
+
+
+def register_limb_type(class_type, limb_type):
+    instance.LIMB_TYPES.update({class_type: limb_type})

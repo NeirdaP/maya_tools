@@ -8,7 +8,7 @@ SPACE = ' ' * 4
 
 def register_limb_type(limb_type):
     """Register given limb_type into _LIMB_TYPES gobal variable."""
-    lib.get('LIMB_TYPES')[limb_type._get_type()] = limb_type
+    lib.register_limb_type(limb_type._get_type(), limb_type)
 
 
 def is_valid_type(limb_type):

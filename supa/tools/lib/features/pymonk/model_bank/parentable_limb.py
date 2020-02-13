@@ -6,7 +6,7 @@ print '(module) {}'.format(__name__)
 
 
 def create_limb(limb_type, parent):
-    LimbType = lib.LIMB_TYPES.get(limb_type)
+    LimbType = lib.get_limb_type(limb_type)
     return LimbType(parent)
 
 

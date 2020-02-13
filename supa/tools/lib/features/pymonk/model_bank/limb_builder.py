@@ -127,13 +127,13 @@ class LimbBuilder(object):
         items = []
 
         for i in range(self.limb.segments):
-            type_dict = pymonk_lib.get('ITEMS_DICT').get(item_type)
-            logging.info('type_dict: {}'.format(type_dict))
+            item_dict = pymonk_lib.get_item_dict(item_type)
+            logging.info('item_dict: {}'.format(item_dict))
             item = create.create_item(
-                transform_type=type_dict.get('transform', 'transform'),
-                shape_type=type_dict.get('shape', None),
-                shape_preset=type_dict.get('preset', None),
-                shape_direction=type_dict.get('direction', [1, 0, 0]),
+                transform_type=item_dict.get('transform', 'transform'),
+                shape_type=item_dict.get('shape', None),
+                shape_preset=item_dict.get('preset', None),
+                shape_direction=item_dict.get('direction', [1, 0, 0]),
                 ref_transform=None,
                 matrix=self._get_item_position(i, item_type),
                 scale=(1,) * 3,

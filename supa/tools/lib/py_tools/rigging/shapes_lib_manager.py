@@ -152,9 +152,12 @@ def get_shape_dicts(shape_name):
             'shape_name input should be a of type {}. Given {}'.format(
                 valid_types, input_type))
     shapes_lib = get_shapes_lib()
-    if shape_name in shapes_lib:
-        shape_dicts = shapes_lib.get(shape_name)
-        return shape_dicts
+    if shape_name not in shapes_lib:
+        raise NameError(
+            "shape_name '{}' has no shape_dicts definition in shapes_lib"
+            .format(shape_name))
+    shape_dicts = shapes_lib.get(shape_name)
+    return shape_dicts
 
 
 def get_shapes_name():
