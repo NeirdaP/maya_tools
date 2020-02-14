@@ -1,6 +1,7 @@
 import copy
 import pprint
 import logging
+from supa.tools.lib.py_tools import supa_math
 from . import exceptions, limb_builder, parentable_limb
 
 print '(module) {}'.format(__name__)
@@ -10,6 +11,17 @@ SPACE = ' ' * 4
 
 class Limb(parentable_limb.ParentableLimb):
     """Class that defines the most basic limb."""
+
+    @staticmethod
+    def revert_2d_position(_2d_position):
+        if len(_2d_position) != 2:
+            raise IndexError(
+                'Input should be a [x, y] list. (Given: {})'.format(
+                    _2d_position))
+        x, y = _2d_position
+        revert_2d_position = [x, -y]
+        logging.info('revert_2d_position: {}'.format(revert_2d_position))
+        return revert_2d_position
 
     #          ___
     # | |\ | |  |
@@ -54,7 +66,36 @@ class Limb(parentable_limb.ParentableLimb):
         _2d_positions = self.root._limbs_2d_positions
         logging.info('2d_positions:')
         pprint.pprint(_2d_positions)
-        return self.root._limbs_2d_positions
+        return copy.deepcopy(self.root._limbs_2d_positions)
+
+    @staticmethod
+    def get_y_min(input_dict):
+        y_dict = {}
+        for key, value in input_dict.iteritems():
+            x, y = value
+            y_dict[y] = key
+        min_val, min_limb = min(sorted(y_dict.items()))
+        logging.info('min_val: {}'.format(min_val))
+        return min_val
+
+    @property
+    def normalized_2d_positions(self):
+        """
+        Revert and Normalize between 0 to 1 meter the entire values base on
+        max Y value.
+        """
+        min_val = self.get_y_min(self.limbs_2d_positions)
+        normalized_2d_positions = {}
+        for key, values in self.limbs_2d_positions.iteritems():
+            new_values = []
+            for value in values:
+                new_values.append(
+                    supa_math.normalize(
+                        value,
+                        old_range=(0, abs(min_val)),
+                        new_range=(0, 100)))
+            normalized_2d_positions[key] = new_values
+        return normalized_2d_positions
 
     @property
     def limbs_3d_positions(self):
@@ -79,9 +120,9 @@ class Limb(parentable_limb.ParentableLimb):
 
     def get_2d_position(self):
         logging.info('Getting {} 2d coordinates...'.format(self.name))
-        _2d_position = self.limbs_2d_positions.get(self.name, [])
+        _2d_position = self.normalized_2d_positions.get(self.name)
         logging.info('_2d_position: {}'.format(_2d_position))
-        return _2d_position
+        return self.revert_2d_position(_2d_position)
 
     def get_3d_position(self):
         _2d_position = self.get_2d_position()

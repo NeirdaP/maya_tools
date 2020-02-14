@@ -1,4 +1,5 @@
 import os
+import copy
 import logging
 from supa.tools.lib.py_tools import supa_json
 
@@ -21,14 +22,30 @@ SHAPES_LIB_JSON_FILE_PATH = os.path.join(
 logger.debug('SHAPES_LIB_JSON_FILE_PATH: {}'.format(SHAPES_LIB_JSON_FILE_PATH))
 
 DEFAULT_SHAPE_PRESET = 'Circle'
-ROTATION_DICT = {
-    (0, 0, 1): (90, 0, 0),
-    (1, 0, 0): (0, 0, -90),
-    (0, 0, -1): (-90, 0, 0),
-    (-1, 0, 0): (0, 0, 90),
-    (0, -1, 0): (180, 0, 0),
-    (0, 0, 0): (0, 0, 0),
-}
+
+
+class Lib(object):
+    def __init__(self, *args, **kwargs):
+        super(Lib, self).__init__(*args, **kwargs)
+        self.ROTATION_DICT = {
+            (0, 0, 1): (90, 0, 0),
+            (1, 0, 0): (0, 0, -90),
+            (0, 0, -1): (-90, 0, 0),
+            (-1, 0, 0): (0, 0, 90),
+            (0, -1, 0): (180, 0, 0),
+            (0, 0, 0): (0, 0, 0),
+        }
+
+
+instance = Lib()
+
+
+def get(data):
+    lib_dict = instance.__dict__
+    logging.debug('lib_dict: {}'.format(lib_dict))
+    lib_data = lib_dict.get(data)
+    logging.debug('lib_data: {}'.format(lib_data))
+    return copy.deepcopy(lib_data)
 
 
 def clashing_shape_definition(shape_name):

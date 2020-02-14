@@ -199,10 +199,12 @@ class CurveTools(object):
     @staticmethod
     def set_lib_curve_direction(transform, direction):
         """Set lib curve direction."""
+        logging.info('direction: {}'.format(direction))
+        rotation_dict = shapes_lib_manager.get('ROTATION_DICT')
+        logging.info('rotation_dict: {}'.format(rotation_dict))
         maya_shapes.rotate_shapes(
             item=transform,
-            rotation=shapes_lib_manager.ROTATION_DICT.get(
-                direction, (0, 0, 0)))
+            rotation=rotation_dict.get(tuple(direction), (0, 0, 0)))
 
     @classmethod
     def build_curve(
