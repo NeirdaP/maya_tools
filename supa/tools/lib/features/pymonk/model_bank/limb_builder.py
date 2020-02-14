@@ -118,7 +118,20 @@ class LimbBuilder(object):
 
         self.build_skeleton()
 
+    def delete_items(self, item_type):
+        if item_type in self._items:
+            items = self._items[item_type]
+            if items:
+                for item in items:
+                    try:
+                        mc.delete(item)
+                    except Exception as e:
+                        logging.warning(e)
+        self.items[item_type] = []
+
     def create_items(self, item_type):
+        if item_type in self._items:
+            items = self._items[item_type]
         self._items[item_type] = self._create_type_items(item_type)
 
     def _create_type_items(self, item_type):
