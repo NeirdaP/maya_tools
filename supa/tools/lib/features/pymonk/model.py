@@ -199,20 +199,28 @@ class Model(object):
     def get_selected_char_instance(self, selected_char_name):
         return self.chars_instances.get(selected_char_name)
 
-    def create_guides(self, char_instance, limbs_positions_dict):
+    def create_guides(
+            self, char_instance, limbs_positions_dict, limbs_2d_size):
         char_instance.set_limbs_2d_positions(limbs_positions_dict)
+        char_instance.set_limbs_2d_size(limbs_2d_size)
         char_instance.create_guides()
 
-    def create_base_joints(self, char_instance, limbs_positions_dict):
+    def create_base_joints(
+            self, char_instance, limbs_positions_dict, limbs_2d_size):
         char_instance.set_limbs_2d_positions(limbs_positions_dict)
+        char_instance.set_limbs_2d_size(limbs_2d_size)
         char_instance.create_base_joints()
 
-    def create_skin_joints(self, char_instance, limbs_positions_dict):
+    def create_skin_joints(
+            self, char_instance, limbs_positions_dict, limbs_2d_size):
         char_instance.set_limbs_2d_positions(limbs_positions_dict)
+        char_instance.set_limbs_2d_size(limbs_2d_size)
         char_instance.create_skin_joints()
 
-    def create_controllers(self, char_instance, limbs_positions_dict):
+    def create_controllers(
+            self, char_instance, limbs_positions_dict, limbs_2d_size):
         char_instance.set_limbs_2d_positions(limbs_positions_dict)
+        char_instance.set_limbs_2d_size(limbs_2d_size)
         char_instance.create_controllers()
 
     def build_rig(self, char_instance):

@@ -27,6 +27,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         self._nodes = {}
         self._nodes_position = {}
+        self._nodes_size = {}
         self.char_name = ''
 
         scene = QtWidgets.QGraphicsScene(self)
@@ -55,6 +56,10 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     @property
     def nodes_position(self):
         return self._nodes_position
+
+    @property
+    def nodes_size(self):
+        return self._nodes_size
 
     # Private methods #########################################################
     def _scene_selection_changed(self):

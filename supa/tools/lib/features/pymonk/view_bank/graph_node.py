@@ -128,10 +128,11 @@ class Node(sw.SortableGraphicsItem):
 
             # store position change
             limb_instance = self.graph.get_instance_from_node(self)
-            self.graph.nodes_position[limb_instance] = [value.x(), value.y()]
+            self.graph._nodes_position[limb_instance] = [value.x(), value.y()]
             logging.debug(
                 'Position value for instance {} is now {}'.format(
                     limb_instance, value))
+            self.graph._nodes_size[limb_instance] = self.boundingRect().height()
         return super(Node, self).itemChange(change, value)
 
     def mousePressEvent(self, event):

@@ -37,6 +37,7 @@ class Limb(parentable_limb.ParentableLimb):
         self._controllers = []
         self._limbs_2d_positions = {}
         self._limbs_3d_positions = {}
+        self._limbs_2d_size = {}
 
     @property
     def builder(self):
@@ -67,6 +68,13 @@ class Limb(parentable_limb.ParentableLimb):
         logging.info('2d_positions:')
         pprint.pprint(_2d_positions)
         return copy.deepcopy(self.root._limbs_2d_positions)
+
+    @property
+    def limbs_2d_size(self):
+        _2d_size = self.root._limbs_2d_size
+        logging.info('_2d_size:')
+        pprint.pprint(_2d_size)
+        return copy.deepcopy(self.root._limbs_2d_size)
 
     @staticmethod
     def get_y_min(input_dict):
@@ -115,6 +123,13 @@ class Limb(parentable_limb.ParentableLimb):
         logging.info('self.root._limbs_2d_positions:')
         pprint.pprint(self.root._limbs_2d_positions)
 
+    def set_limbs_2d_size(self, limbs_2d_size_dict):
+        logging.info('limbs_2d_size_dict:')
+        pprint.pprint(limbs_2d_size_dict)
+        self.root._limbs_2d_size = limbs_2d_size_dict
+        logging.info('self.root._limbs_2d_size:')
+        pprint.pprint(self.root._limbs_2d_size)
+
     def set_limbs_3d_positions(self, limbs_3d_positions_dict):
         self.root._limbs_3d_positions = limbs_3d_positions_dict
 
@@ -123,6 +138,12 @@ class Limb(parentable_limb.ParentableLimb):
         _2d_position = self.normalized_2d_positions.get(self.name)
         logging.info('_2d_position: {}'.format(_2d_position))
         return self.revert_2d_position(_2d_position)
+
+    def get_2d_size(self):
+        logging.info('Getting {} 2d size...'.format(self.name))
+        _2d_size = self._limbs_2d_size.get(self.name)
+        logging.info('_2d_size: {}'.format(_2d_size))
+        return self.revert_2d_position(_2d_size)
 
     def get_3d_position(self):
         _2d_position = self.get_2d_position()
@@ -144,6 +165,9 @@ class Limb(parentable_limb.ParentableLimb):
             0.0, 0.0, 1.0, 0.0,
             x_pos, y_pos, z_pos, 1.0
         ]
+
+    def get_size(self):
+        pass
 
     def create_guides(self):
         """Create limb guides."""

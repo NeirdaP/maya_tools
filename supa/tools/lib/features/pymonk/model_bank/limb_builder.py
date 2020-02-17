@@ -1,8 +1,8 @@
 import logging
 import maya.cmds as mc
 from . import lib as pymonk_lib
-from supa.tools.lib.py_tools.maya import lib as maya_lib
 from supa.tools.lib.py_tools.rigging import create, lib as rigging_lib
+from . import shaders
 
 SPACE = ' ' * 4
 
@@ -105,35 +105,6 @@ class LimbBuilder(object):
         logging.info('item: {}'.format(item))
         return self.limb.get_matrix()
 
-    #  __        __          __            ___ ___       __   __   __
-    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    #
-    @undoable
-    def build(self):
-        logging.info('Building self.char_instance: {}'.format(
-            self.char_instance))
-        logging.info('{}self.char_instance.name: {}'.format(
-            SPACE, self.char_instance.name))
-
-        self.build_skeleton()
-
-    def delete_items(self, item_type):
-        if item_type in self._items:
-            items = self._items[item_type]
-            if items:
-                for item in items:
-                    try:
-                        mc.delete(item)
-                    except Exception as e:
-                        logging.warning(e)
-        self.items[item_type] = []
-
-    def create_items(self, item_type):
-        if item_type in self._items:
-            items = self._items[item_type]
-        self._items[item_type] = self._create_type_items(item_type)
-
     def _create_type_items(self, item_type):
         """Build Limb joints and return a list of joints."""
         logging.info('self.limb: {}'.format(self.limb))
@@ -170,5 +141,42 @@ class LimbBuilder(object):
                 '{}No parent found for {}.{}s'.format(
                     SPACE, self.limb.name, item_type))
 
+        if item_type == 'guide':
+            shaders.set_guide_display(items, self.limb.color)
+
         logging.info('{}items: {}'.format(SPACE * 2, items))
         return items
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    #
+    @undoable
+    def build(self):
+        logging.info('Building self.char_instance: {}'.format(
+            self.char_instance))
+        logging.info('{}self.char_instance.name: {}'.format(
+            SPACE, self.char_instance.name))
+
+        self.build_skeleton()
+
+    def delete_items(self, item_type):
+        if item_type in self._items:
+            items = self._items[item_type]
+            if items:
+                for item in items:
+                    try:
+                        mc.delete(item)
+                    except Exception as e:
+                        logging.warning(e)
+        self.items[item_type] = []
+
+    def create_items(self, item_type):
+        if item_type in self._items:
+            items = self._items[item_type]
+            for item in items:
+                try:
+                    mc.delete(items)
+                except Exception as e:
+                    logging.warning(e)
+        self._items[item_type] = self._create_type_items(item_type)

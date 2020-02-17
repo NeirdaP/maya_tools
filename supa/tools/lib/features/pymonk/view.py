@@ -91,6 +91,10 @@ class View(dockable_ui.DockableUi):
     def nodes_position(self):
         return self.graph.nodes_position
 
+    @property
+    def nodes_size(self):
+        return self.graph.nodes_size
+
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/

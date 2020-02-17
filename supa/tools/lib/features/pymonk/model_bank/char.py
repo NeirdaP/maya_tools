@@ -72,6 +72,9 @@ class Char(object):
     def set_limbs_3d_positions(self, *args, **kwargs):
         self.root.set_limbs_3d_positions(*args, **kwargs)
 
+    def set_limbs_2d_size(self, *args, **kwargs):
+        self.root.set_limbs_2d_size(*args, **kwargs)
+
     def autorig_guides(self):
         self.root.autorig_guides()
 
