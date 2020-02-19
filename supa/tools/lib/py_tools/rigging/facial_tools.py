@@ -84,15 +84,16 @@ def connect_facial(
 
     if missing_recievers:
         amount = len(missing_recievers)
-        LOGGER.warning('missing_recievers ({}):'.format(amount))
-        for key, value in missing_recievers.iteritems():
-            LOGGER.warning("{}{}   -->   {}".format(SPACE, key, value))
         plural = ' is'
         if amount > 1:
             plural = 's are'
-        LOGGER.warning(
-            '{} {} reciever{} missing! (Check script editor for more details)'
-            .format(message, amount, plural))
+        warning_message = (
+            '{}/{} reciever{} missing:'
+            .format(amount, len(facial_results), plural))
+        for key, value in missing_recievers.iteritems():
+            warning_message += ("\n{}{}   -->   {}".format(SPACE, key, value))
+        LOGGER.warning(warning_message)
+        raise RuntimeError(warning_message)
 
 
 def parent_set_members(
@@ -113,13 +114,12 @@ def parent_set_members(
         return
 
     items_to_parent = maya.cmds.sets(head_children_set_name, q=True)
+    if not items_to_parent:
+        LOGGER.error("set '{}' has no member.".format(head_children_set_name))
+        return
     LOGGER.debug('items_to_parent ({}):'.format(len(items_to_parent)))
 
-    if not items_to_parent:
-        LOGGER.error(
-            "No member could be found from set '{}'."
-            .format(head_children_set_name))
-        return
+
 
     for item in items_to_parent:
         maya.cmds.parent(items_to_parent, parent_item)

@@ -7,12 +7,6 @@ from . import rp_view as view
 from . import rp_dialogs as dialogs
 
 
-# reload(selection)
-# reload(smart_create)
-# reload(view)
-# reload(dialogs)
-
-
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.DEBUG)
 

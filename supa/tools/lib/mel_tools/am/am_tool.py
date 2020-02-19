@@ -19,7 +19,7 @@ def setup():
     import logging
 
     logger = logging.getLogger('setup')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
 
     am_root = os.path.join(os.path.dirname(os.path.dirname(__file__)))
 

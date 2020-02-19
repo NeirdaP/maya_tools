@@ -18,4 +18,3 @@ class BCSWindow(Tool):
 
 
 BCSWindow(get_toolbox_for(__file__))
-

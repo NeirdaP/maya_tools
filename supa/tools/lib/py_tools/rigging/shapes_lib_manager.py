@@ -1,4 +1,5 @@
 import os
+import copy
 import logging
 from supa.tools.lib.py_tools import supa_json
 
@@ -21,14 +22,30 @@ SHAPES_LIB_JSON_FILE_PATH = os.path.join(
 logger.debug('SHAPES_LIB_JSON_FILE_PATH: {}'.format(SHAPES_LIB_JSON_FILE_PATH))
 
 DEFAULT_SHAPE_PRESET = 'Circle'
-ROTATION_DICT = {
-    (0, 0, 1): (90, 0, 0),
-    (1, 0, 0): (0, 0, -90),
-    (0, 0, -1): (-90, 0, 0),
-    (-1, 0, 0): (0, 0, 90),
-    (0, -1, 0): (180, 0, 0),
-    (0, 0, 0): (0, 0, 0),
-}
+
+
+class Lib(object):
+    def __init__(self, *args, **kwargs):
+        super(Lib, self).__init__(*args, **kwargs)
+        self.ROTATION_DICT = {
+            (0, 0, 1): (90, 0, 0),
+            (1, 0, 0): (0, 0, -90),
+            (0, 0, -1): (-90, 0, 0),
+            (-1, 0, 0): (0, 0, 90),
+            (0, -1, 0): (180, 0, 0),
+            (0, 0, 0): (0, 0, 0),
+        }
+
+
+instance = Lib()
+
+
+def get(data):
+    lib_dict = instance.__dict__
+    logging.debug('lib_dict: {}'.format(lib_dict))
+    lib_data = lib_dict.get(data)
+    logging.debug('lib_data: {}'.format(lib_data))
+    return copy.deepcopy(lib_data)
 
 
 def clashing_shape_definition(shape_name):
@@ -121,6 +138,7 @@ def get_shapes_lib():
     # If yes get it's content
     logger.debug('Getting file content...')
 
+    logging.info('supa_json: {}'.format(supa_json))
     file_dict = supa_json.get_dict_from_file(SHAPES_LIB_JSON_FILE_PATH)
     logger.debug('file_dict: {}'.format(file_dict))
 
@@ -137,7 +155,6 @@ def get_ordered_shapes_list(default):
                 ordered_shapes_list.append(item)
     logging.debug(ordered_shapes_list)
 
-
     return ordered_shapes_list
 
 
@@ -152,9 +169,12 @@ def get_shape_dicts(shape_name):
             'shape_name input should be a of type {}. Given {}'.format(
                 valid_types, input_type))
     shapes_lib = get_shapes_lib()
-    if shape_name in shapes_lib:
-        shape_dicts = shapes_lib.get(shape_name)
-        return shape_dicts
+    if shape_name not in shapes_lib:
+        raise NameError(
+            "shape_name '{}' has no shape_dicts definition in shapes_lib"
+            .format(shape_name))
+    shape_dicts = shapes_lib.get(shape_name)
+    return shape_dicts
 
 
 def get_shapes_name():

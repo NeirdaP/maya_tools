@@ -1,102 +1,235 @@
 import logging
+import pprint
+import copy
 
 SPACE = ' ' * 4
 
 
+class HierarchyError(Exception):
+    def __init__(self, message):
+        super(HierarchyError, self).__init__(message)
+
+
 class ParentableObject(object):
-    def __init__(self, parent):
+    @classmethod
+    def _get_type(cls):
+        return cls.__name__
+
+    def __init__(self, parent=None):
         super(ParentableObject, self).__init__()
 
-        logger = logging.getLogger('__init__')
-        logger.debug("Initializing ParentableObject {}".format(self))
+        logging.debug("Initializing ParentableObject {}".format(self))
+        logging.debug("parent: {}".format(parent))
 
+        self._ancestors = []
         self._parent = None
+        self._root = None
         self._children = []
-        self.data = None
+        self._depth = 0
+        self._instance = self
+        self._type = self._get_type()
+        self._path = ''
+        self._config = {}
 
-        if parent:
-            self.set_parent(parent)
+        self.set_parent(parent)
+
+#  __   __   __   __   ___  __  ___    ___  __
+# |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+# |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+#
+    @property
+    def instance(self):
+        return self
+
+    @property
+    def type(self):
+        return self._type
+
+    @property
+    def root(self):
+        return self._root
+
+    # @root.setter
+    # def root(self, root):
+    #     self._root = root
+
+    @property
+    def parent(self):
+        return self._parent
+
+    @property
+    def name(self):
+        return self.type.lower()
+
+    @property
+    def path(self):
+        self._path = '{} | {}'.format(self.parent.path, self.name)
+        return self._path
+
+    @property
+    def ancestors(self):
+        return self._get_ancestors([])
+
+    def _get_ancestors(self, ancestors_list=[]):
+        if self is self.root:
+            logging.debug(
+                '{}Self {} is root: Returning ancestors_list'.format(
+                    self.d_space(1), self.name))
+            # pprint.pprint(ancestors_list)
+            return ancestors_list
+        else:
+            ancestors_list.append(self.parent)
+            logging.debug('{}Adding {} to ancestors_list'.format(
+                self.d_space(1), self.name))
+            return self.parent._get_ancestors(
+                ancestors_list=ancestors_list)
 
     def set_parent(self, parent):
-        '''
-        Method that handles parenting of this object to another similar object
-        '''
-        logger = logging.getLogger('set_parent')
-        logger.setLevel(logging.DEBUG)
-        if not parent:
-            self._parent = parent
-            return True
+        """Set object's new parent."""
 
+        # Raise an error if current_limb is an ancestor of new parent.
+        if parent:
+            if self in parent.ancestors:
+                raise HierarchyError(
+                    "Ancestors cannot be parented to their descendants."
+                    .format(self.name, parent.name))
+
+        # Raise an error if current parent is the same as new parent
+        if self.parent and parent is self.parent:
+            raise HierarchyError(
+                "{} is already {}'s parent.".format(
+                    self.parent.name, self.name))
+
+        # Then check if a previous parent existed
+        # Very important in order to notify it that it looses a child!
         if self._parent:
-            # If any parent was declared, start by removing self from the
-            # previous parent's children list
-            logger.debug(
-                "Removing child '{}' from self._parent '{}'...".format(
-                    self, self._parent))
-            self._parent.remove_child(self)
-            logger.debug(
-                'self._parent._children: {}'.format(self._parent._children))
+            self.parent.remove_child(self)
 
-            logger.debug("Setting self._parent to None")
-            self._parent = None
-            logger.debug('self._parent: {}'.format(self._parent))
+        # Update new current parent name
+        self._parent = parent
 
-        # Make sure that self.parent is now empty
-        if not self._parent:
-            self._parent = parent
-            self._parent.add_child(self)
+        if self.parent is None:
+            # If new parent is 'None', then current limb becomes a root
+            self._root = self
         else:
-            logger.error(
-                "Object: '{}' already has a parent and cannot be illegally "
-                "reparented".format(self))
+            # Otherwise:
+            # - Update current root with new parent's root
+            self._root = self.parent.root
+            # - Add current limb as a new child of new parent
+            self.parent.add_child(self)
 
+    @property
+    def children(self):
+        """Return object's direct children."""
+        return self._children
+
+    @property
+    def depth(self):
+        if self.parent:
+            return self.parent._depth + 1
+        else:
+            return 0
+
+    @property
+    def config(self):
+        """Return a config dict containing all the object's children."""
+        limb_dict = copy.deepcopy(self._config)
+        limb_dict['instance'] = self
+        children_config_list = []
+        logging.debug('{}children:'.format(self.d_space(0)))
+        for child in self.children:
+            logging.debug('{}- {}'.format(self.d_space(1), child))
+            child_instance = child.instance
+            logging.debug('{}child_instance: {}'.format(
+                self.d_space(3), child_instance))
+            children_config_list.append(child_instance.config)
+        limb_dict['children'] = children_config_list
+        limb_dict['type'] = self.type
+        return limb_dict
+
+#  __        __          __            ___ ___       __   __   __
+# |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+# |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+#
     def add_child(self, child):
-        '''
-        Method that handles adding another child object to this object
-        '''
+        """Add a new child to the object."""
         self._children.append(child)
 
-        logger = logging.getLogger('add_child')
-        logger.debug("{} children are now:")
+        logging.debug("{} children are now:")
         for child in self._children:
-            logger.debug("{}- {}".format(SPACE, child))
+            logging.debug("{}- {}".format(SPACE, child))
 
     def remove_child(self, child):
-        '''
-        Method that removes a child object from this object's children list
-        '''
-        logger = logging.getLogger('remove_child')
-        logger.setLevel(logging.DEBUG)
-
+        """Remove a child from object's children list."""
         if child not in self._children:
-            logger.error(
+            raise HierarchyError(
                 "Specified child '{}' is not a declared child of '{}' and thus"
                 " cannot be removed from it's children list".format(child))
-            return False
 
-        logger.debug(
-            "Removing child '{}' from self._children...".format(child))
+        logging.debug(
+            "Removing child '{}' from {}._children...".format(
+                child, self.name))
         self._children.remove(child)
         # child.set_parent(None)
-        return True
 
-    def get_hierarchy_dict(self):
-        '''
-        Method that returns a hierarchy_dict including all the children
-        '''
-        attributes_dict = {}
+    def delete(self):
+        logging.debug('Deleting {} ({})...'.format(self, self.name))
+        self.parent.remove_child(self)
+        del(self)
 
-        # Children
-        if self._children:
-            children_list = []
-            for child in self._children:
-                children_list.append(child.get_hierarchy_dict())
-            attributes_dict['children'] = children_list
+    def d_space(self, indent):
+        return (SPACE * self.depth) + (SPACE * indent)
 
-        # Data
-        if self.data:
-            attributes_dict['data'] = self.data
+    def set_config(self, config):
+        param_exceptions = ()
+        logging.debug('{}config: {}'.format(
+            self.d_space(2), config))
+        for param, value in config.iteritems():
+            logging.debug('{}param: {}'.format(self.d_space(3), param))
+            if param == 'children':
+                logging.debug('{}value: {}'.format(self.d_space(4), value))
+                for child_config in value:
+                    child_type = child_config.get('type')
+                    child_instance = eval(child_type + '()')
+                    logging.debug('{}child_instance: {}'.format(
+                        self.d_space(5), child_instance))
+                    logging.debug('{}self: {}'.format(
+                        self.d_space(5), self))
+                    child_instance.set_parent(self)
+                    child_instance.set_config(child_config)
+            elif param in param_exceptions or param not in self._config:
+                logging.debug("{}ignoring parameter '{}'".format(
+                    self.d_space(4), param))
+            else:
+                logging.debug("{}copying parameter '{}'".format(
+                    self.d_space(4), param))
+                self._config[param] = config[param]
 
-        hierarchy_dict = {}
-        hierarchy_dict[self] = attributes_dict
-        return hierarchy_dict
+    def print_config(self):
+        balise = '-' * 80
+        print('{}\n{}: {}\n\nConfig:\n'.format(balise, self.type, self))
+        pprint.pprint(self.config)
+        print('{}\n'.format(balise))
+
+
+#             ___    ___  ___  __  ___  __
+# |  | |\ | |  |      |  |__  /__`  |  /__`
+# \__/ | \| |  |      |  |___ .__/  |  .__/
+#
+def set_config_test():
+    # import pprint
+    import traceback
+
+    try:
+        my_obj = ParentableObject(None)
+        my_child = ParentableObject(my_obj)
+        my_gran_child = ParentableObject(my_child)
+
+        new_obj = ParentableObject(None)
+        my_dict = my_obj.config
+        new_obj.set_config(my_dict)
+
+        my_obj.print_config()
+        new_obj.print_config()
+    except Exception:
+        traceback.print_exc()

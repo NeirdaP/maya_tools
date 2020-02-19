@@ -119,3 +119,17 @@ def mult_mtx_pos(mtx, pos):
         mtx[1] * pos[0] + mtx[5] * pos[1] + mtx[9] * pos[2] + mtx[13],
         mtx[2] * pos[0] + mtx[6] * pos[1] + mtx[10] * pos[2] + mtx[14]
     ]
+
+
+def normalize(value, old_range=(0, 10), new_range=(0, 1)):
+    """
+    Return a normalized value from old_range to new_range
+    Default ranges are:
+    Old: [0-10]
+    New: [0-1]
+    """
+    old_min, old_max = old_range
+    new_min, new_max = new_range
+    old_range_width = old_max - old_min
+    new_range_width = new_max - new_min
+    return (float(value - old_min) / old_range_width) * new_range_width

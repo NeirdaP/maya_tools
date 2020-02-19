@@ -3,6 +3,7 @@ import sys
 import logging
 import pymel.core as pm
 
+print '(module) {}'.format(__name__)
 
 SPACE = ' ' * 4
 
@@ -19,7 +20,6 @@ def get_maya_main_window():
 
 
 def create_menu(folder, callbacks=[]):
-
     ui_path = os.path.join(os.path.dirname(__file__), folder)
     logging.debug('{}ui_path: {}'.format(SPACE, ui_path))
 

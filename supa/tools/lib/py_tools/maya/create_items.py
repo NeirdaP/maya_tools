@@ -72,7 +72,7 @@ def create_pattern_set(
         set_members, set_name=set_name, fill_existing=fill_existing,
         delete_old=delete_old)
     logging.info('new_set: {}'.format(new_set))
-    return
+    return new_set
 
 
 def create_type_set(

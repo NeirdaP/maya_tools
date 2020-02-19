@@ -33,18 +33,23 @@ class ImportRef(UITool):
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
 
-        try:
-            import shiboken
-        except ImportError:
-            import shiboken2 as shiboken
+        # try:
+        #     import shiboken
+        # except ImportError:
+        #     import shiboken2 as shiboken
 
         super(ImportRef, self).run(session, environment, context_oid)
 
         cmds.columnLayout(adj=True)
-        cmds.button(label='Import Sphere Test',
-                    c=lambda *args: self.load_reference('spheresTest', 'T:/TOOLZ/SCRIPT/Maya/BDD/spheres_test/spheres_test_V01.ma'), bgc=[0.45, 0.45, 0.5])
-        cmds.button(label='Import Cyclo',
-                    c=lambda *args: self.load_reference('cyclo', 'T:/TOOLZ/SCRIPT/Maya/BDD/cyclo/cyclo_V01.ma'), bgc=[0.25, 0.55, 0.55])
+        cmds.button(
+            label='Import Sphere Test', c=lambda *args: self.load_reference(
+                'spheresTest',
+                'T:/TOOLZ/SCRIPT/Maya/BDD/spheres_test/spheres_test_V01.ma'),
+            bgc=[0.45, 0.45, 0.5])
+        cmds.button(
+            label='Import Cyclo', c=lambda *args: self.load_reference(
+                'cyclo', 'T:/TOOLZ/SCRIPT/Maya/BDD/cyclo/cyclo_V01.ma'),
+            bgc=[0.25, 0.55, 0.55])
 
         # Show Windows
         cmds.showWindow(self.win)

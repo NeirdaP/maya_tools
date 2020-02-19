@@ -27,4 +27,5 @@ class FacialRigUi(AMTool):
         new_ui = facial_ui.FacialUi(MODEL)
         new_ui.show()
 
+
 FacialRigUi(get_toolbox_for(__file__))

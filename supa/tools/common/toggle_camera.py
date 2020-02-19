@@ -30,7 +30,8 @@ class ToggleCamera(Tool):
         if cmds.getPanel(wf=True) not in cmds.getPanel(type='modelPanel'):
             raise RuntimeError("Please select a viewer !")
         camera = cmds.modelPanel(model_panel, q=True, camera=True)
-        camera = (cmds.listRelatives(camera, allDescendents=True, fullPath=True) or []) + [camera]
+        camera = (cmds.listRelatives(
+            camera, allDescendents=True, fullPath=True) or []) + [camera]
         camera = [cmds.ls("%s" % c, cameras=True, long=True) for c in camera]
         camera = [c[0] for c in camera if c]
         if camera:
@@ -63,9 +64,12 @@ class ToggleCamera(Tool):
 
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
-        self.command = cmds.nameCommand('ToggleCamera', annotation="Toggle Camera",
-                                        sourceType="python",
-                                        command='python("from supa.tools.common.toggle_camera import ToggleCamera; ToggleCamera.toggle()")')
+        command = ';'.join([
+            'from supa.tools.common.toggle_camera import ToggleCamera',
+            'ToggleCamera.toggle()'])
+        self.command = cmds.nameCommand(
+            'ToggleCamera', annotation="Toggle Camera", sourceType="python",
+            command='python("{}")'.format(command))
         cmds.hotkey(k='c', alt=True, name='')
         cmds.hotkey(k='c', alt=True, name=self.command)
 

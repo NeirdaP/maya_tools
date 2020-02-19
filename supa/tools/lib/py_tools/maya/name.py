@@ -8,7 +8,10 @@ SPACE = ' ' * 4
 
 
 def get_base_name(item):
-    """Return a basename composed of item's 2 first name parts Can also be parsed and split by: print '12_'.isdigit() -> True."""
+    """
+    Return a basename composed of item's 2 first name parts Can also be parsed
+    and split by: print '12_'.isdigit() -> True.
+    """
     short_name = get_item_short_name(item)
     base_name = '_'.join(short_name.split('_')[:2])
     return base_name
@@ -73,7 +76,10 @@ def get_item_short_name(item=None):
 
 
 def get_name_parts_from_item(item=None, part=None):
-    """Return a list of name parts or the core name of the object (without namespace)."""
+    """
+    Return a list of name parts or the core name of the object
+    (without namespace).
+    """
     if not item:
         message = ('No item given to get name parts from.')
         scene.mPrint(message)

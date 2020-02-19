@@ -1,8 +1,10 @@
 """fix_skin Module."""
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool  import AMTool
+from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
-print 'ref_manager'
+print '(module) {}'.format(__name__)
+
+
 class RefManager(AMTool):
     """
     <p><h3>Ref Manager</h3></p>
@@ -33,5 +35,6 @@ class RefManager(AMTool):
         my_ui = references_ui.ReferencesUi()
         my_ui.show()
         print "Done"
+
 
 RefManager(get_toolbox_for(__file__))

@@ -1,7 +1,10 @@
 """Rigging Lib."""
 from supa.tools.lib.py_tools.maya import lib
 
-################ Rigging Conventions ###########################################
+#  __     __   __          __
+# |__) | / _` / _` | |\ | / _`
+# |  \ | \__> \__> | | \| \__>
+#
 SIDE_INDEX = 0
 
 RIG_MODES = [
@@ -16,6 +19,10 @@ RIG_MODES = [
 TYPE_SUFFIXES = {
     'locator': 'loc',
     'joint': 'skin',
+    'skin_joint': 'skin',
+    'base_joint': 'jnt',
+    'controller': 'anim',
+    'guide': 'guide',
     'transform': 'null',
     'rivet': 'rivet',
     'setRange': 'setRange',
@@ -38,32 +45,41 @@ COLOR_SPECIALS = (
 )
 
 
-#  ____  _____ _____ _   _   _ _   _____  __     ___    _    _   _ _____ ____
-# |  _ \| ____|  ___/ \ | | | | | |_   _| \ \   / / \  | |  | | | | ____/ ___|
-# | | | |  _| | |_ / _ \| | | | |   | |    \ \ / / _ \ | |  | | | |  _| \___ \
-# | |_| | |___|  _/ ___ \ |_| | |___| |     \ V / ___ \| |__| |_| | |___ ___) |
-# |____/|_____|_|/_/   \_\___/|_____|_|      \_/_/   \_\_____\___/|_____|____/
+#  __   ___  ___                ___                         ___  __
+# |  \ |__  |__   /\  |  | |     |     \  /  /\  |    |  | |__  /__`
+# |__/ |___ |    /~~\ \__/ |___  |      \/  /~~\ |___ \__/ |___ .__/
 
-################ Rigging Conventions ###########################################
 DEFAULT_RIG_MODE = str(RIG_MODES[0])
 DEFAULT_FFD_RIG_MODE = str(RIG_MODES[1])
 
-################ Orientation Conventions #######################################
+#  __   __     ___      ___      ___    __
+# /  \ |__) | |__  |\ |  |   /\   |  | /  \ |\ |
+# \__/ |  \ | |___ | \|  |  /~~\  |  | \__/ | \|
+#
 DEFAULT_DIRECTION = lib.ALL_AXES_VEC[0]
 ACTOR_DIRECTION = lib.ALL_AXES_VEC[1]
 
-################ Type Conventions ##############################################
+# ___      __   ___  __
+#  |  \ / |__) |__  /__`
+#  |   |  |    |___ .__/
+#
 DEFAULT_TRANSFORM_TYPE = lib.TRANSFORM_TYPES[0]
 NON_RESETABLE_ATTRIBUTE_TYPES = list(lib.MULTI_ATTRIBUTE_TYPES)
 NON_RESETABLE_ATTRIBUTE_TYPES.append('string')
 
-################ Display Conventions ###########################################
+#  __     __   __
+# |  \ | /__` |__) |     /\  \ /
+# |__/ | .__/ |    |___ /~~\  |
+#
 DEFAULT_CONTROLLER = 'Circle'
 DEFAULT_FFD_CONTROLLER = 'Sphere'
 DEFAULT_SIZE = 1.0
 DEFAULT_AUTO_COLOR_STATE = True
 
-################ Naming Conventions ############################################
+#                         __
+# |\ |  /\   |\/| | |\ | / _`
+# | \| /~~\  |  | | | \| \__>
+#
 RESET_ATTR_NAME = 'resetAttr'
 SKIN_ATTR_NAME = 'skin_dict'
 DEFAULT_CAM_NAME = 'supa_cam'

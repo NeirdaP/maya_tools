@@ -3,7 +3,6 @@ from supa.tools import get_toolbox_for
 from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
-
 class Actorize(AMTool):
     """
     Actorize Tool.
@@ -33,7 +32,6 @@ class Actorize(AMTool):
         """Run tool."""
         super(Actorize, self).run(session, environment, context_oid)
         from supa.tools.lib.features.actorize import actorize_ui
-        reload(actorize_ui)
         actorize_ui.run()
         print "Done"
 

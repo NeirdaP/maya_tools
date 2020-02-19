@@ -1,22 +1,28 @@
 """Shaders Module."""
 import os
 import logging
-import maya.cmds
+import maya.cmds as mc
 from supa.tools.lib.py_tools import list_tools
 
 
 SPACE = ' ' * 4
 
 
-def getSGfromShader(shader=None):
+def get_shading_group(shader=None):
     """Get the corresponding shadingGroup from a shader's name."""
-    if shader:
-        if maya.cmds.objExists(shader):
-            connected_shading_engines = maya.cmds.listConnections(
-                shader, d=True, et=True, t='shadingEngine')
-            if len(connected_shading_engines) is 1:
+    if not shader:
+        logging.warning('shader: {}'.format(shader))
+        raise RuntimeError('Please provide an existing shader name.')
+    if mc.objExists(shader):
+        connected_shading_engines = mc.listConnections(
+            shader, d=True, et=True, t='shadingEngine')
+        if connected_shading_engines:
+            if len(connected_shading_engines) == 1:
                 return connected_shading_engines[0]
-    return None
+            else:
+                raise RuntimeError(
+                    '{} connected_shading_engines has been found!'.format(
+                        len(connected_shading_engines)))
 
 
 def assignObjectListToShader(objList=None, shader=None):
@@ -28,10 +34,10 @@ def assignObjectListToShader(objList=None, shader=None):
         shader: Name of the shader to assigne on every object.
     """
     # assign selection to the shader
-    shaderSG = getSGfromShader(shader)
+    shaderSG = get_shading_group(shader)
     if objList:
         if shaderSG:
-            maya.cmds.sets(objList, e=True, forceElement=shaderSG)
+            mc.sets(objList, e=True, forceElement=shaderSG)
         else:
             logging.debug(
                 '{}The provided shader didn\'t return any shaderSG'
@@ -40,87 +46,112 @@ def assignObjectListToShader(objList=None, shader=None):
         logging.debug('{}No objects to assign shader to'.format(SPACE * 2))
 
 
-def create_new_lambert(base_name):
-    """Create a new lambert shader named: base_name + '_lambert'."""
-    # define the new shader's name
-    shader_name = base_name + "_lambert"
+def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
+    """
+    Create a new shader and return a list containing:
+        [shader's name, shading engine's name]
+    """
+    if not shader_name:
+        shader_name = str(shader_type)
+    shading_engine_name = str('{}SG'.format(shader_name))
 
-    # check if it already exists
-    if maya.cmds.objExists(shader_name):
-        logging.debug(
-            "{}An object called '{}' already exists. Aborting Shader "
-            "Creation.".format(SPACE * 2, shader_name))
-        return []
-
+    if not use_existing:
+        for item_type, name in {
+                'shader': shader_name,
+                'shading_engine': shading_engine_name}.iteritems():
+            if mc.objExists(name):
+                raise NameError(
+                    "An object nammed '{}' already exists. Aborting {} "
+                    "Creation.".format(name, item_type))
+    if mc.objExists(shader_name):
+        shading_node = shader_name
+        shading_engine = get_shading_group(shading_node)
+        logging.info("{}Using existing shading_node: '{}'.".format(
+            SPACE * 3, shading_node))
+        logging.info("{}Using existing shading_engine: '{}'.".format(
+            SPACE * 3, shading_engine))
     else:
-        shading_engine = shader_name + 'SG'
+        shader_name = (shader_name)
+        shading_engine = ('{}SG'.format(shader_name))
+        logging.debug("{}Creating shader named: '{}'...".format(
+            SPACE * 3, shader_name))
 
-        # check if it already exists
-        if maya.cmds.objExists(shader_name):
-            logging.debug(
-                "{}An object called: '{}' already exists. Aborting "
-                "Shader Creation.".format(SPACE * 3, shading_engine))
-            return []
+        shading_node = mc.shadingNode(
+            shader_type, asShader=True, name=shader_name)
 
-        else:
-            logging.debug(
-                "{}Creating shader named: '{}'..."
-                .format(SPACE * 3, shader_name))
+        shading_engine = mc.sets(
+            renderable=True, noSurfaceShader=True, empty=True,
+            name=shading_engine)
 
-            shading_node = maya.cmds.shadingNode(
-                'lambert', asShader=True, name=shader_name)
+        # Apply connections
+        mc.connectAttr(
+            '.'.join([shading_node, 'outColor']),
+            '.'.join([shading_engine, 'surfaceShader']),
+            f=True)
 
-            shading_engine = maya.cmds.sets(
-                renderable=True, noSurfaceShader=True, empty=True,
-                name=shading_engine)
-            set_name = shader_name + "SG"
-            maya.cmds.connectAttr(
-                shading_node + ".outColor",
-                set_name + ".surfaceShader", f=True)
+        logging.info("{}Created shading_node: '{}'.".format(
+            SPACE * 3, shading_node))
+        logging.info("{}Created shading_engine: '{}'.".format(
+            SPACE * 3, shading_engine))
 
-            logging.debug(
-                "{}Created shading_node: '%s'."
-                .format(SPACE * 3, shading_node))
-            logging.debug(
-                "{}Created shading_engine: '{}'."
-                .format(SPACE * 3, shading_engine))
+    logging.info('shader_name: {}'.format(shader_name))
+    logging.info('shading_engine: {}'.format(shading_engine))
 
-            return [shading_node, shading_engine]
+    return [shading_node, shading_engine]
 
 
-def assign_lambert(meshes, shader_base_name, debug=False):
+def set_color(shader, color):
+    # setAttr "guide_lambert.color" -type double3 1 1 0 ;
+    mc.setAttr('.'.join([shader, 'color']), *color)
+
+
+def set_incandescence(shader, color):
+    # setAttr "guide_lambert.color" -type double3 1 1 0 ;
+    mc.setAttr('.'.join([shader, 'incandescence']), *color)
+
+
+def create_new_lambert(base_name):
+    """Create a new lambert shader."""
+    return create_shader(shader_type='lambert', shader_name=base_name)
+
+
+def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
     """Assign a lamber shader to given meshes."""
     # creating a new lambert shader for eyes
-    shading_node, shading_engine = create_new_lambert(shader_base_name)
-
+    shading_node, shading_engine = create_shader(
+        shader_type, shader_base_name, use_existing)
     if not shading_node:
-        logging.debug("{}'{}' doesn't exist...".format(SPACE * 2, shading_node))
-        return
+        raise RuntimeError("shading_node: '{}' doesn't exist...".format(
+            shading_node))
 
     if not shading_engine:
-        logging.debug(
-            "{}'{}' doesn't exist...'".format(SPACE * 2, shader_base_name))
-        return
+        raise RuntimeError("shading_engine: '{}' doesn't exist...".format(
+            shading_engine))
 
     assignObjectListToShader(meshes, shading_node)
-    maya.cmds.sets(meshes, e=True, forceElement=shading_engine)
+    mc.sets(meshes, e=True, forceElement=shading_engine)
 
     return shading_node
+
+
+def assign_lambert(meshes, shader_base_name, use_existing=False):
+    """Assign a lamber shader to given meshes."""
+    return assign_shader(
+        meshes, 'lambert', shader_base_name, use_existing=use_existing)
 
 
 def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
     """Connect a file to a shader's color attribute."""
     if not shader:
-        return
+        raise RuntimeError('Please provide a shader.')
 
     # check if shader exists
     logging.debug(
         "{}Checking if shader '{}' exists...".format(SPACE, shader))
-    if not maya.cmds.objExists(shader):
-        logging.debug(
-            "{}Given shader '{}' doesn't exist. Aborting file "
-            "connection.".format(SPACE * 2, shader))
-        return
+    if not mc.objExists(shader):
+        raise RuntimeError(
+            "Given shader '{}' doesn't exist. Aborting file connection."
+            .format(shader))
     logging.debug("{}Given shader '{}' exists.".format(SPACE, shader))
 
     # check if texture file exists
@@ -129,17 +160,17 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
         .format(SPACE, texture_file_path))
 
     if not os.path.isfile(texture_file_path):
-        logging.debug(
+        raise RuntimeError(
             "{}Given texture_file could not be found at: '{}'. "
             "Aborting file connection.".format(SPACE * 2, texture_file_path))
-        return
+
     logging.debug("{}Given texture_file exists.".format(SPACE))
 
     file_name = asset_name + "_file"
-    file = maya.cmds.shadingNode('file', asTexture=True, name=file_name)
+    file = mc.shadingNode('file', asTexture=True, name=file_name)
 
     place2dTexture_name = asset_name + "_place2dTexture"
-    place2dTexture = maya.cmds.shadingNode(
+    place2dTexture = mc.shadingNode(
         'place2dTexture', asUtility=True, name=place2dTexture_name)
 
     attributeToConnect = [
@@ -154,24 +185,24 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
             .format(SPACE * 2, place2dTexture, attr, file))
 
         # Connect a lot of attributes between file and placed2dTexture
-        maya.cmds.connectAttr(
+        mc.connectAttr(
             '.'.join((place2dTexture, '.', attr)),
             '.'.join((file, '.', attr)), f=True)
 
     # Connect outAlpha (?!) to Diffuse
-    # maya.cmds.connectAttr(file+'.outAlpha', shader+'.diffuse', force=True)
+    # mc.connectAttr(file+'.outAlpha', shader+'.diffuse', force=True)
 
     # Connect outColor (?!) to Color
-    maya.cmds.connectAttr(file + '.outColor', shader + '.color', force=True)
+    mc.connectAttr(file + '.outColor', shader + '.color', force=True)
 
     # enter texture_file_path into fileTextureName
-    maya.cmds.setAttr(
+    mc.setAttr(
         file + '.fileTextureName', texture_file_path, type="string")
 
     logging.debug('{}maps_amount: {}'.format(SPACE, maps_amount))
     if maps_amount > 1:
         # sets the UV tiling mode to 3 UDIM (Mari)
-        maya.cmds.setAttr(file + '.uvTilingMode', 3)
+        mc.setAttr(file + '.uvTilingMode', 3)
 
 
 def remove_all_shaders():
@@ -179,12 +210,12 @@ def remove_all_shaders():
     # Remove Anim Curves
     logging.debug('{}Removing Shaders...'.format(SPACE))
 
-    maya.cmds.select(clear=True)
+    mc.select(clear=True)
     logging.debug(
         '{}Looking for every shading_item in the scene...'.format(SPACE))
 
     # list anim_curves (only time typed curves to avoid drivenKey removal)
-    shading_items = maya.cmds.ls(
+    shading_items = mc.ls(
         typ=(
             "anisotropic", "lambert", "blinn", "phong", "phongE",
             "surfaceShader", "layeredShader", "envFog", "rampShader",
@@ -203,13 +234,14 @@ def remove_all_shaders():
 
         for item in shading_clean:
             shading_item = str(item)
-            logging.debug("{}Deleting: '{}'...".format(SPACE * 3, shading_item))
+            logging.debug("{}Deleting: '{}'...".format(
+                SPACE * 3, shading_item))
 
-            if maya.cmds.objExists(shading_item):
+            if mc.objExists(shading_item):
                 try:
                     # delete curve
-                    maya.cmds.delete(shading_item)
-                    if not maya.cmds.objExists(shading_item):
+                    mc.delete(shading_item)
+                    if not mc.objExists(shading_item):
                         logging.debug('{}Done.'.format(SPACE * 6))
                     else:
                         logging.debug(
@@ -225,7 +257,7 @@ def remove_all_shaders():
 
 def get_shader_connections(shape):
     """Return given shape's shader connections."""
-    connections = maya.cmds.listConnections(
+    connections = mc.listConnections(
         shape, type='shadingEngine', p=True, c=True)
     src_attrs = []
     dest_attrs = []
@@ -270,7 +302,7 @@ def get_new_dest_attr(dest_attr, indent=0):
                 logging.info(
                     '{}digit: {}'.format(SPACE * (5 + indent), digit))
 
-                new_digit = len(maya.cmds.listAttr(
+                new_digit = len(mc.listAttr(
                     raw_dest_attr, multi=True))
                 logging.info(
                     '{}new_digit: {}'.format(SPACE * (5 + indent), new_digit))
@@ -297,8 +329,8 @@ def restore_shaders(items):
     """Re Apply shaders from intermediate shapes to non intermediate shapes."""
     for item in items:
         logging.info('{}- item: {}'.format(SPACE, item))
-        all_shapes = maya.cmds.listRelatives(item, shapes=True)
-        no_intermediate_shapes = maya.cmds.listRelatives(
+        all_shapes = mc.listRelatives(item, shapes=True)
+        no_intermediate_shapes = mc.listRelatives(
             item, shapes=True, noIntermediate=True)
 
         intermediate_shapes = []
@@ -327,7 +359,7 @@ def restore_shaders(items):
             logging.info('{}- {}'.format(SPACE * 2, shape))
 
             logging.info('{}Connecting shader...'.format(SPACE * 3))
-            lost_shading_engine = None
+            # lost_shading_engine = None
             for interm_shape, connections in connection_dict.iteritems():
                 logging.info('{}interm_shape: {}'.format(
                     SPACE * 4, interm_shape))
@@ -354,6 +386,6 @@ def restore_shaders(items):
                     logging.info('{}Connecting {} -> {}...'.format(
                         SPACE * 4, new_src_attr, new_dest_attr))
                     try:
-                        maya.cmds.connectAttr(new_src_attr, new_dest_attr)
+                        mc.connectAttr(new_src_attr, new_dest_attr)
                     except RuntimeError:
                         print 'Found a runtime Error'

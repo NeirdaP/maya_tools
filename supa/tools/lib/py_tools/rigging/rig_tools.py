@@ -1,8 +1,8 @@
 """Rig Tools Module."""
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import attributes, name, shapes, joints, axes
-from supa.tools.lib.py_tools.maya import display, create_items, lib as maya_lib
+from supa.tools.lib.py_tools.maya import attributes, axes, create_items
+from supa.tools.lib.py_tools.maya import display, joints, lib as maya_lib, name
 from . import lib, shapes_lib_manager, curve_tools, create
 
 
@@ -251,7 +251,7 @@ def rig_items(
             # Parent Controller to Last controller ----------------------------
             reparent = True
             if reparent and item_parent:
-                last_item_short = name.get_item_short_name(items[i-1])
+                last_item_short = name.get_item_short_name(items[i - 1])
                 logging.debug(
                     "{}item_parent '{}' is declared.".format(
                         SPACE * 2, item_parent))
@@ -263,17 +263,15 @@ def rig_items(
                     '{}last_item_short: {}'.format(SPACE * 2, last_item_short))
                 if controllers and item_parent == last_item_short:
                     logging.debug(
-                        "{}parenting controller '{}' to last controller '{}'..."
-                        .format(
-                            SPACE * 3, controller, controllers[-1]))
+                        "{}parenting controller '{}' to last controller '{}'"
+                        "...".format(SPACE * 3, controller, controllers[-1]))
                     controller = mc.parent(
                         controller, controllers[-1])[0]
                 else:
                     if item_parent not in items:
                         logging.debug(
-                            "{}parenting controller '{}' to item_parent '{}'..."
-                            .format(
-                                SPACE * 3, controller, item_parent))
+                            "{}parenting controller '{}' to item_parent '{}'"
+                            "...".format(SPACE * 3, controller, item_parent))
                         controller = mc.parent(
                             controller, item_parent)[0]
             # -----------------------------------------------------------------
@@ -425,13 +423,30 @@ def clean_rig():
         items_to_remove = mc.ls('?_{}_skin1'.format(part))
         try:
             logging.info(
-                '{}- ({}) {}'.format(SPACE * 2, len(items_to_remove), items_to_remove))
+                '{}- ({}) {}'.format(
+                    SPACE * 2, len(items_to_remove), items_to_remove))
             mc.delete(items_to_remove)
-        except Exceptions as e:
+        except Exception as e:
             print e
 
 
-def lock_rig(lock=True):
+def get_shapeless_transforms(types=(maya_lib.TRANSFORM_TYPES[0])):
+    transforms = mc.ls(typ=types, sn=True, long=True)
+    shapeless_transforms = []
+    for transform in transforms:
+        if all([
+                not mc.listRelatives(transform, shapes=True),
+                mc.objectType(transform) in types,
+                transform not in shapeless_transforms]):
+            logging.debug(
+                "Found shapeless transform: '{}'".format(transform))
+            shapeless_transforms.append(transform)
+    logging.info(
+        "Found {} shapeless transforms".format(len(shapeless_transforms)))
+    return shapeless_transforms
+
+
+def lock_rig(lock_by_suffix=True):
     """Lock Rig."""
     logging.info('Locking rig...')
 
@@ -443,8 +458,13 @@ def lock_rig(lock=True):
     #         mc.setAttr('{}.v'.format(item), 0, keyable=False)
 
     # Lock items
-    suffixes = ('skin', 'grp', 'null', 'ribbonJnt')
-    items_to_lock = mc.ls(['*_{}'.format(sx) for sx in suffixes], sn=True)
+    if lock_by_suffix:
+        # Lock by suffixes
+        items_to_lock = mc.ls(
+            ['*_{}'.format(sx) for sx in ('skin', 'grp', 'null', 'ribbonJnt')],
+            sn=True, long=True)
+    else:
+        items_to_lock = get_shapeless_transforms()
 
     # Hide Rotation Axes
     axes.hide_items_local_axes(items_to_lock)
@@ -462,24 +482,26 @@ def lock_rig(lock=True):
                 mc.setAttr(full_attr, lock=True)
 
     # Set Joint Draw Style to None
-    joints.set_draw_style(mc.ls(type='joint'), maya_lib.JOINT_DISPLAY_NONE)
+    try:
+        joints.set_draw_style(mc.ls(type='joint'), maya_lib.JOINT_DISPLAY_NONE)
+    except Exception as e:
+        print e
 
     # Hide Setup grp
     setup_grp = 'setup_grp'
     try:
         logging.info("Setting '{}' visibility off...".format(setup_grp))
         mc.setAttr('.'.join([setup_grp, 'v']), 0)
-    except Exceptions as e:
+    except Exception as e:
         print e
 
     # Delete items to delete
     to_delete_set = 'to_delete_set'
-    items_to_delete = maya.cmds.sets(to_delete_set, q=True)
+    items_to_delete = mc.sets(to_delete_set, q=True)
     try:
         logging.info("Deleting member items '{}'...".format(to_delete_set))
-        maya.cmds.delete(items_to_delete)
-    except Exceptions as e:
+        mc.delete(items_to_delete)
+    except Exception as e:
         print e
 
     logging.info('{}Rig has been successfully Locked!'.format(SPACE))
-

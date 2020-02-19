@@ -10,7 +10,9 @@ def register(package_name, folder):
         print "WARNING: folder %r is not valid" % folder
         return
 
-    content = [(os.path.splitext(child)[0], os.path.join(folder, child)) for child in os.listdir(folder)]
+    content = [(
+        os.path.splitext(child)[0],
+        os.path.join(folder, child)) for child in os.listdir(folder)]
     result = []
     for resource_name, path in content:
         if os.path.isfile(path):
@@ -30,5 +32,6 @@ def get_file_path(package_name, resource_name):
         raise ValueError("Package %r does not exist" % package_name)
     path = package.get(resource_name)
     if not path:
-        raise ValueError("Resource %r does not exist in %r" % (resources, package_name))
+        raise ValueError(
+            "Resource %r does not exist in %r" % (resources, package_name))
     return path

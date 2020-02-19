@@ -47,7 +47,9 @@ class VrayUserAttrManager(UITool):
     @classmethod
     def compute_export_path(cls):
         import os
-        return os.path.join(UITool.compute_export_path(), "VrayAttr", cls.compute_export_basename())
+        return os.path.join(
+            UITool.compute_export_path(), "VrayAttr",
+            cls.compute_export_basename())
 
     def open_output_folder(self, *args):
         import os
@@ -62,14 +64,19 @@ class VrayUserAttrManager(UITool):
 
         attributes = dict()
 
-        attributes['type'] = cmds.textFieldGrp(self.type_field, q=True, tx=True)
-        attributes['family'] = cmds.textFieldGrp(self.family_field, q=True, tx=True)
-        attributes['asset'] = cmds.textFieldGrp(self.asset_field, q=True, tx=True)
-        attributes['color'] = cmds.textFieldGrp(self.color_field, q=True, tx=True)
+        attributes['type'] = cmds.textFieldGrp(
+            self.type_field, q=True, tx=True)
+        attributes['family'] = cmds.textFieldGrp(
+            self.family_field, q=True, tx=True)
+        attributes['asset'] = cmds.textFieldGrp(
+            self.asset_field, q=True, tx=True)
+        attributes['color'] = cmds.textFieldGrp(
+            self.color_field, q=True, tx=True)
         custom = cmds.textFieldGrp(self.string_field, q=True, tx=True)
         if not any(attributes.values()) and not custom:
-            cmds.confirmDialog(title='No String Given', message='You have to enter a String', button=['Ok'],
-                               defaultButton='Ok', dismissString='Ok')
+            cmds.confirmDialog(
+                title='No String Given', message='You have to enter a String',
+                button=['Ok'], defaultButton='Ok', dismissString='Ok')
             return ''
         for key, value in attributes.items():
             if value:
@@ -82,8 +89,10 @@ class VrayUserAttrManager(UITool):
     def set_vray_attribute(cls, maya_id, vray_attribute):
         import maya.cmds
 
-        maya.cmds.vray('addAttributesFromGroup', maya_id, "vray_user_attributes", 1)
-        maya.cmds.setAttr(maya_id + '.vrayUserAttributes', vray_attribute, type='string')
+        maya.cmds.vray(
+            'addAttributesFromGroup', maya_id, "vray_user_attributes", 1)
+        maya.cmds.setAttr(
+            maya_id + '.vrayUserAttributes', vray_attribute, type='string')
 
     def set_vray_attr(self, *args):
         import maya.cmds as cmds
@@ -108,7 +117,7 @@ class VrayUserAttrManager(UITool):
             existing = ''
             try:
                 existing = cmds.getAttr(sel + ".vrayUserAttributes")
-            except:
+            except Exception:
                 pass
             else:
                 existing = existing + ';'
@@ -121,7 +130,7 @@ class VrayUserAttrManager(UITool):
         for sel in sels:
             try:
                 cmds.getAttr(sel + ".vrayUserAttributes")
-            except:
+            except Exception:
                 pass
             else:
                 self.set_vray_attribute(sel, '')
@@ -203,8 +212,9 @@ class VrayUserAttrManager(UITool):
                     existing = ''
                     if not replace:
                         try:
-                            existing = cmds.getAttr(match + ".vrayUserAttributes")
-                        except:
+                            existing = cmds.getAttr(
+                                match + ".vrayUserAttributes")
+                        except Exception:
                             pass
                         else:
                             existing = existing + ';'
@@ -237,10 +247,17 @@ class VrayUserAttrManager(UITool):
 
         cmds.columnLayout(adj=True)
 
-        cmds.text(label='Create a set of all objects which have VRay User Attributes')
-        cmds.rowLayout(numberOfColumns=2, columnAlign2=('center', 'center'), adj=True)
-        cmds.button(label='Create', c=self.create_vray_user_attr_set, width=w_width/3, bgc=[0.2, .6, .8])
-        cmds.button(label='Delete', c=self.delete_vray_user_attr_set, width=w_width/3, bgc=[0.8, .4, .5])
+        cmds.text(
+            label='Create a set of all objects which have VRay User Attributes'
+        )
+        cmds.rowLayout(
+            numberOfColumns=2, columnAlign2=('center', 'center'), adj=True)
+        cmds.button(
+            label='Create', c=self.create_vray_user_attr_set,
+            width=w_width / 3, bgc=[0.2, .6, .8])
+        cmds.button(
+            label='Delete', c=self.delete_vray_user_attr_set,
+            width=w_width / 3, bgc=[0.8, .4, .5])
         cmds.setParent('..')
         cmds.separator(h=50)
 
@@ -266,10 +283,18 @@ class VrayUserAttrManager(UITool):
         cmds.separator(h=50)
 
         cmds.text(label='Export / Import Vray User Attributs:')
-        cmds.button(label='Export All', c=lambda *args: self.export(False), bgc=[0.3, .8, .3])
-        cmds.button(label='Export From Selected', c=lambda *args: self.export(True), bgc=[0.2, .8, .6])
-        cmds.button(label='Import and Replace', c=lambda *args: self.import_attr(True), bgc=[0, .6, .8])
-        cmds.button(label='Import and Add', c=lambda *args: self.import_attr(False), bgc=[0, .7, 1])
+        cmds.button(
+            label='Export All',
+            c=lambda *args: self.export(False), bgc=[0.3, .8, .3])
+        cmds.button(
+            label='Export From Selected',
+            c=lambda *args: self.export(True), bgc=[0.2, .8, .6])
+        cmds.button(
+            label='Import and Replace',
+            c=lambda *args: self.import_attr(True), bgc=[0, .6, .8])
+        cmds.button(
+            label='Import and Add',
+            c=lambda *args: self.import_attr(False), bgc=[0, .7, 1])
         cmds.separator(h=20)
         cmds.button(label='Open Folder', c=self.open_output_folder)
 

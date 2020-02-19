@@ -1,5 +1,5 @@
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtGui
 
 
 class Style(object):

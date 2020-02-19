@@ -2,9 +2,12 @@ from supa.tools import get_toolbox_for
 from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
-
 class RigCam(AMTool):
-    '''<p><h3>Rig a selected camera, or create a new one<br>and rig it.</h3></p><br>'''
+    """
+    <p><h3>
+    Rig a selected camera, or create a new one<br>and rig it.
+    </h3></p><br>
+    """
     def __init__(self, toolbox):
         super(RigCam, self).__init__(toolbox)
 

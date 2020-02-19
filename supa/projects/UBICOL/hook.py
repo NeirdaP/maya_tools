@@ -40,7 +40,8 @@ try:
     MSH_GRP = str(lib.MSH_GRP)
 
     # Update Vray User Attribute ----------------------------------------------
-    tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
+    if 'prime' not in tools.get_scene_info('asset'):
+        tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
     # -------------------------------------------------------------------------
 
     anim_set = ''
@@ -70,7 +71,8 @@ try:
     # -------------------------------------------------------------------------
 
     # Animation Curves
-    animation.remove_anim_curves(anim_set_name=ALL_ANIM_SET_NAME)
+    logging.info('all_anim_set: {}'.format(all_anim_set))
+    animation.remove_anim_curves(anim_set_name=all_anim_set)
     # -------------------------------------------------------------------------
 
     # Import from Ref ---------------------------------------------------------
@@ -85,4 +87,4 @@ except Exception:
 
 finally:
     logging.info('End.\n{}'.format(BALISE))
-################################################################################
+###############################################################################

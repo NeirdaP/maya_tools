@@ -1,14 +1,9 @@
 """Display Moldule."""
 import logging
-import maya.cmds
 import maya.cmds as mc
-import collections
 import operator
 from . import lib
-from supa.tools.lib.py_tools.pipe import user_prefs
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 SPACE = ' ' * 4
 
 MAYA_COLORS = list(lib.MAYA_COLORS)
@@ -155,7 +150,7 @@ def get_viewport_visiblity(items, mode=0):
 def get_index_color(item):
     """Return item's index color."""
     if not mc.objExists(item):
-        LOGGER.warning('item does not exist')
+        logging.warning('item does not exist')
         return None
 
     color_index = None
@@ -206,7 +201,7 @@ def set_color_index(item, color_index):
                 'Setting attr {} value to {}...'.format(attr, value))
             mc.setAttr(attr, value)
     else:
-        LOGGER.warning(
+        logging.warning(
             'Given color_index is {} and override will be disabled'.format(
                 color_index))
 

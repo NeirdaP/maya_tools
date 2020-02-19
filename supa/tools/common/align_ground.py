@@ -26,13 +26,17 @@ class AlignGround(Tool):
         short_selection = cmds.ls(selection=True, type='dagNode')
         if len(short_selection) > 6:
             short_selection = short_selection[:3] + short_selection[-3:]
-        cmds.text(self.first_selection_lbl, label="Alignment with: %r" % short_selection, edit=True)
+        cmds.text(
+            self.first_selection_lbl,
+            label="Alignment with: %r" % short_selection, edit=True)
 
     def align(self, *args):
         import maya.cmds as cmds
 
         if not self.align_with:
-            cmds.text(self.first_selection_lbl, label="Please define objects to align with", edit=True)
+            cmds.text(
+                self.first_selection_lbl,
+                label="Please define objects to align with", edit=True)
             return
 
         curSel = cmds.ls(long=True, selection=True, type='dagNode')
@@ -61,13 +65,19 @@ class AlignGround(Tool):
 
         self.align_with = []
 
-        self.win = cmds.window(self.WINDOW_NAME, titleBarMenu=True, menuBar=True, title=self.WINDOW_NAME, rtf=True)
+        self.win = cmds.window(
+            self.WINDOW_NAME, titleBarMenu=True, menuBar=True,
+            title=self.WINDOW_NAME, rtf=True)
 
         cmds.rowColumnLayout(numberOfColumns=1)
 
         cmds.text("Align two set of objects:")
-        cmds.button(label='Use Selection As Objects To Align With', c=self.select_align_with)
-        self.first_selection_lbl = cmds.text("first_selection_lbl", label="Alignment with: %r" % self.align_with)
+        cmds.button(
+            label='Use Selection As Objects To Align With',
+            c=self.select_align_with)
+        self.first_selection_lbl = cmds.text(
+            "first_selection_lbl",
+            label="Alignment with: %r" % self.align_with)
         # self.morePrecision_checkBoxGrp = cmds.checkBoxGrp(label='Precisely')
 
         cmds.button(label='Align With Selection', c=self.align)
