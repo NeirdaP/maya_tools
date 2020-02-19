@@ -127,13 +127,13 @@ class RunMELTool(Tool):
             mel_file = self.get_mel_file()
             with open(mel_file) as fp:
                 self.mel_commands = fp.read()
-            print "Running %r" % mel_file
+            print("Running %r" % mel_file)
         return self.mel_commands
 
     def run(self, session, environment, context_oid):
         import maya.mel
         mel_command = self.get_mel_commands()
-        print 'Running mel_command: {}...'.format(mel_command)
+        print('Running mel_command: {}...'.format(mel_command))
         maya.mel.eval(mel_command)
 
 
@@ -157,7 +157,7 @@ class RunUserMELTool(RunMELTool):
         icon = os.path.splitext(os.path.basename(self.script))[0]
         try:
             if os.path.exists(get_file_path('icons', icon)):
-                print icon
+
                 return icon
         except ValueError:
             pass
@@ -225,7 +225,7 @@ class RunUserPythonTool(RunPythonTool):
         icon = os.path.splitext(os.path.basename(self.script))[0]
         try:
             if os.path.exists(get_file_path('icons', icon)):
-                print icon
+                print(icon)
                 return icon
         except ValueError:
             pass

@@ -4,6 +4,7 @@ import os
 import logging
 import sys
 import importlib
+import functools
 
 
 from qtpy import QtWidgets, QtCore, QtGui
@@ -189,7 +190,7 @@ class ToolItem(QtWidgets.QWidget):
         self.thumb.setAutoFillBackground(True)
         self.label.setAutoFillBackground(True)
 
-        self.thumb.clicked.connect(lambda _tool=self.tool: self.parent.run_tool(_tool))
+        self.thumb.clicked.connect(functools.partial(self.parent.run_tool, tool))
 
     @classmethod
     def get_missing_pixmap(cls):
@@ -590,7 +591,6 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         self.wait_message("Processing...")
         QtCore.QTimer.singleShot(20, lambda _tool=tool: self._run_tool(_tool))
-
 
     def show_action_dialog(self, action_oid):
         pass
