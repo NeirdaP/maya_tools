@@ -5,7 +5,7 @@ from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils
-from supa.tools.lib.py_tools.maya import selection, name, display
+from supa.tools.lib.py_tools.maya import selection, name, display, maya_qt
 from supa.tools.lib.py_tools.rigging import create_placed_item, rig_tools
 
 
@@ -15,7 +15,7 @@ LOGGER.setLevel(logging.INFO)
 SPACE = ' ' * 4
 
 
-class GenerateFromLoopsModel(object):
+class GenerateFromLoopsModel(extendable_model.ExtendableModel):
     """Attributes holder model."""
 
     def __init__(self):
@@ -185,6 +185,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self.loops_selection_line.setText(
             str(len(self.model.loops_selection_seq)))
 
+    @maya_qt.warn_symmetry
     def _add_loop_selection(self):
         """
         Add a new selection group.
@@ -227,13 +228,14 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             'self.ups_selection_line: {}'.format(self.ups_selection_line))
         self.ups_selection_line.setText(str(len(self.model.ups_selection_seq)))
 
+    @maya_qt.warn_symmetry
     def _add_up_selection(self):
         """
         Add a new selection group which center will be the up of the
         created items.
         """
         selected_items = selection.get_selected_items()
-        print selected_items
+        logging.debug(selected_items)
         self.model.ups_selection_seq.append(selected_items)
         self._update_ups()
 

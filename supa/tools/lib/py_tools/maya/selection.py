@@ -295,7 +295,7 @@ def get_selected_curves(orderedSelection=False):
 def get_selected_nonlinears(orderedSelection=False):
     """Return Selected NonLinear deformers."""
     return get_selected_items_of_shape_type(
-            typ='nonLinear', orderedSelection=orderedSelection)
+        typ='nonLinear', orderedSelection=orderedSelection)
 
 
 def get_selected_deformers():
@@ -330,6 +330,7 @@ def get_selected_joints():
         if mc.objectType(item) == 'joint':
             selected_joints.append(item)
     return selected_joints
+
 
 def get_selected_items_of_type(item_type):
     """Return a list."""
