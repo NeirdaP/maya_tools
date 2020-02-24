@@ -3,10 +3,6 @@ import logging
 from supa.tools.lib.py_tools.maya import joints, name as maya_name
 from . import create
 
-# reload(joints)
-# reload(maya_name)
-# reload(create)
-
 
 SPACE = ' ' * 4
 
@@ -38,9 +34,10 @@ def create_proxy_curve_item(item, base_shape, main_axis, name):
 
     return curve_item
 
+
 def check_curve_items(curve_items):
     if not curve_items:
-            raise RuntimeError('No curve items.')
+        raise RuntimeError('No curve items.')
     if len(curve_items) < 2:
         raise RuntimeError('No enough curve items.')
     return True

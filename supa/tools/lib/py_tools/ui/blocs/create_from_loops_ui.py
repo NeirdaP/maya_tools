@@ -9,9 +9,6 @@ from supa.tools.lib.py_tools.maya import selection, name, display, maya_qt
 from supa.tools.lib.py_tools.rigging import create_placed_item, rig_tools
 
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
-
 SPACE = ' ' * 4
 
 
@@ -155,26 +152,26 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
 
     # QCheckBoox stateChanged callbacks
     def _orient_items(self, state):
-        LOGGER.debug('State changed: {}'.format(state))
+        logging.debug('State changed: {}'.format(state))
         self.model.orient_items = state
         print 'self.model.orient_items: {}'.format(self.model.orient_items)
 
     def _parent_items(self, state):
-        LOGGER.debug('State changed: {}'.format(state))
+        logging.debug('State changed: {}'.format(state))
         self.model.parent_items = state
         print 'self.model.parent_items: {}'.format(self.model.parent_items)
 
     def _auto_mirror(self, state):
-        LOGGER.debug('State changed: {}'.format(state))
+        logging.debug('State changed: {}'.format(state))
         self.model.auto_mirror = state
-        LOGGER.debug(
+        logging.debug(
             'self.model.auto_mirror: {}'
             .format(self.model.auto_mirror))
 
     def _show_local_axis(self, state):
-        LOGGER.debug('State changed: {}'.format(state))
+        logging.debug('State changed: {}'.format(state))
         self.model.show_local_axis = state
-        LOGGER.debug(
+        logging.debug(
             'self.model.show_local_axis: {}'.format(
                 self.model.show_local_axis))
 
@@ -337,7 +334,8 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 suffix=self.model.suffix,
                 auto_mirror=self.model.auto_mirror)
 
-            logging.debug('self.model.auto_rig: {}'.format(self.model.auto_rig))
+            logging.debug(
+                'self.model.auto_rig: {}'.format(self.model.auto_rig))
             if self.model.auto_rig:
                 logging.debug(
                     "{}Auto_rigging {} placed_items...".format(

@@ -152,4 +152,5 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
 
         logging.debug(
             'creating a {} points curve'.format(len(selected_transforms)))
-        curve_tools.create_curve_from_transforms(selected_transforms)
+        curve_tools.CurveTools.create_curve_from_transforms(
+            selected_transforms)

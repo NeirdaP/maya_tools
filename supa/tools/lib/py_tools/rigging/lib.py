@@ -59,6 +59,15 @@ DEFAULT_FFD_RIG_MODE = str(RIG_MODES[1])
 DEFAULT_DIRECTION = lib.ALL_AXES_VEC[0]
 ACTOR_DIRECTION = lib.ALL_AXES_VEC[1]
 
+UP_DICT = {
+    (1, 0, 0): (0, 0, 1),
+    (0, 1, 0): (1, 0, 0),
+    (0, 0, 1): (0, 1, 0),
+    (-1, 0, 0): (0, 0, -1),
+    (0, -1, 0): (-1, 0, 0),
+    (0, 0, -1): (0, -1, 0),
+}
+
 # ___      __   ___  __
 #  |  \ / |__) |__  /__`
 #  |   |  |    |___ .__/
