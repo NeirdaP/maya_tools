@@ -2,87 +2,191 @@ import copy
 import logging
 import maya.cmds as mc
 import maya.mel as mel
-from . import exceptions, lib
+from supa.tools.lib.py_tools import exceptions
 from supa.tools.lib.py_tools.maya import xforms
+from supa.tools.lib.py_tools import supa_math
+from . import lib
 
 
 SPACE = ' ' * 4
 
 
-def create_poly_ribbon_from_items(
-        items, normal=(0, 0, 1), unite=False, base_name='new_reverse'):
-    """Create ribbon from items."""
-    sizes = []
-    planes = []
-    merge_squences = [(1, 0), (3, 2)]
-    height = 0.02
-    for i, item in enumerate(items):
-        logging.info("{}- {}: {}".format(SPACE, i, item))
-        item_short = item.split('|')[-1]
-        logging.info("{}item_short: {}".format(SPACE * 2, item_short))
-        last_index = int(i) - 1
-        next_index = int(i) + 1
-        if last_index < len(items):
-            last_index = int(i)
-        if next_index > len(items) - 1:
-            next_index = int(i)
-        logging.info('{}last_index: {}'.format(SPACE * 2, last_index))
-        logging.info('{}next_index: {}'.format(SPACE * 2, next_index))
+class ReverseRibbon(object):
+    """docstring for ClassName"""
+    @staticmethod
+    def _get_average_position(item1, item2):
+        """ Return an avergae position."""
+        return supa_math.get_coordinates_average([
+            mc.xform(item1, q=True, ws=True, t=True),
+            mc.xform(item2, q=True, ws=True, t=True)])
 
-        last_item = items[last_index]
-        next_item = items[next_index]
-        logging.info('{}last_item: {}'.format(SPACE * 2, last_item))
-        logging.info('{}next_item: {}'.format(SPACE * 2, next_item))
+    @staticmethod
+    def _get_projected_position(projected_position, projection_center):
+        projected_pos = mc.xform(projected_position, q=True, ws=True, t=True)
+        center_pos = mc.xform(projection_center, q=True, ws=True, t=True)
+        proj_offset = [a - b for a, b in zip(projected_pos, center_pos)]
+        result_pos = [a - b for a, b in zip(center_pos, proj_offset)]
+        logging.info(
+            'Returning projected position\n{0}from point: {1}\n{0}through '
+            'center {2}\n{0}{0}{3}'.format(
+                SPACE, projected_pos, center_pos, result_pos))
+        return result_pos
 
-        plane_size = xforms.get_distance_between_items(
-            items[last_index], items[next_index])
-        logging.info('{}plane_size: {}'.format(SPACE * 3, plane_size))
-        if sizes and not plane_size:
-            plane_size = sizes[-1]
+    def __init__(self, items, base_name='', normal=(0, 0, 1), *args, **kwargs):
+        super(ReverseRibbon, self).__init__(*args, **kwargs)
+        self._items = items
+        self._base_name = 'reverse_ribbon'
+        if base_name:
+            self._base_name = base_name
 
-        matrix = mc.xform(item, q=True, ws=True, matrix=True)
+        self._normal = (0, 0, 1)
+        self._up = (0, 1, 0)
+        self._width = 0.04
 
-        new_plane, plane_node = mc.polyPlane(
-            w=plane_size,
-            h=height,
-            sx=1, sy=1, ax=normal,
-            cuv=2, ch=1, n='_'.join([item_short, 'geo']))
-        mc.xform(new_plane, ws=True, matrix=matrix)
+        self._lines = []
+        self._ribbon_geo = None
 
-        if i:
-            last_plane = planes[-1]
-            for last_vi, new_vi in merge_squences:
-                last_vtx = '{}.vtx[{}]'.format(last_plane, last_vi)
-                new_vtx = '{}.vtx[{}]'.format(new_plane, new_vi)
+        self.create_nurbs_ribbon_from_items()
 
-                mc.select(last_vtx, new_vtx, r=True)
-                mel.eval('MergeToCenter')
+    @property
+    def base_name(self):
+        return self._base_name
 
-        planes.append(new_plane)
-        sizes.append(plane_size)
+    @property
+    def items(self):
+        return self._items
 
-    if unite:
-        ribbon_geo = mc.polyUnite(
-            planes, n='_'.join([base_name, 'ribbon', 'geo']), ch=False)
-        logging.info('ribbon_geo: {}'.format(ribbon_geo))
-        mc.polyMergeVertex(d=0.0001, ch=False)
+    @property
+    def items_amount(self):
+        return len(self._items)
+
+    @property
+    def width(self):
+        return self._width
+
+    @property
+    def normal(self):
+        return self._normal
+
+    @property
+    def up(self):
+        up_dict = copy.deepcopy(lib.UP_DICT)
+        if self.normal not in up_dict:
+            raise exceptions.NormalError(
+                'Given normal has no definition in up_dict.')
+        return up_dict.get(self.normal)
+
+    @property
+    def lines(self):
+        return self._lines
+
+    @property
+    def ribbon_geo(self):
+        return self._ribbon_geo
+
+    def create_poly_ribbon_from_items(self, unite=False):
+        """Create ribbon from items."""
+        sizes = []
+        planes = []
+        merge_squences = [(1, 0), (3, 2)]
+        height = 0.02
+        for i, item in enumerate(self.items):
+            logging.info("{}- {}: {}".format(SPACE, i, item))
+            item_short = item.split('|')[-1]
+            logging.info("{}item_short: {}".format(SPACE * 2, item_short))
+            last_index = int(i) - 1
+            next_index = int(i) + 1
+            if last_index < self.items_amount:
+                last_index = int(i)
+            if next_index > self.items_amount - 1:
+                next_index = int(i)
+            logging.info('{}last_index: {}'.format(SPACE * 2, last_index))
+            logging.info('{}next_index: {}'.format(SPACE * 2, next_index))
+
+            last_item = self.items[last_index]
+            next_item = self.items[next_index]
+            logging.info('{}last_item: {}'.format(SPACE * 2, last_item))
+            logging.info('{}next_item: {}'.format(SPACE * 2, next_item))
+
+            plane_size = xforms.get_distance_between_items(
+                self.items[last_index], self.items[next_index])
+            logging.info('{}plane_size: {}'.format(SPACE * 3, plane_size))
+            if sizes and not plane_size:
+                plane_size = sizes[-1]
+
+            matrix = mc.xform(item, q=True, ws=True, matrix=True)
+
+            new_plane, plane_node = mc.polyPlane(
+                w=plane_size,
+                h=height,
+                sx=1, sy=1, ax=self.normal,
+                cuv=2, ch=1, n='_'.join([item_short, 'geo']))
+            mc.xform(new_plane, ws=True, matrix=matrix)
+
+            if i:
+                last_plane = planes[-1]
+                for last_vi, new_vi in merge_squences:
+                    last_vtx = '{}.vtx[{}]'.format(last_plane, last_vi)
+                    new_vtx = '{}.vtx[{}]'.format(new_plane, new_vi)
+
+                    mc.select(last_vtx, new_vtx, r=True)
+                    mel.eval('MergeToCenter')
+
+            planes.append(new_plane)
+            sizes.append(plane_size)
+
+        if unite:
+            ribbon_geo = mc.polyUnite(
+                planes,
+                n='_'.join([self.base_name, 'ribbon', 'geo']),
+                ch=False)
+            logging.info('ribbon_geo: {}'.format(ribbon_geo))
+            mc.polyMergeVertex(d=0.0001, ch=False)
+            mc.select(clear=True)
+            return [ribbon_geo]
+        else:
+            return planes
+
+    def _loft_lines(self):
+        self._ribbon_geo = mc.loft(
+            self.lines, ch=False, rn=False, ar=True,
+            n='_'.join([self.base_name, 'loft', 'geo']))
         mc.select(clear=True)
-        return [ribbon_geo]
-    else:
-        return planes
+        mc.delete(self.lines)
+        self._lines = []
+        return self.ribbon_geo
 
-
-def create_nurbs_ribbon_from_items(
-        items, normal=(0, 0, 1), unite=False, base_name='new_reverse'):
-
-    up_dict = copy.deepcopy(lib.UP_DICT)
-    if normal not in up_dict:
-        raise exceptions.NormalError(
-            'Given normal has no definition in up_dict.')
-    lines = []
-    for i, item in enumerate(items):
-        up_dir = up_dict.get(normal)
+    def _create_line(self, center_item, relative_item, projected=False):
+        """
+        Create a new line item at projected position from relative_item's
+        position through center_item's position.
+        """
+        matrix = mc.xform(center_item, q=True, ws=True, matrix=True)
+        first_point = [_ * self.width for _ in self.up]
+        second_point = [-_ for _ in first_point]
         new_line = mc.curve(
-            d=1, p=[[_ * -1 for _ in up_dir], up_dir], k=(0, 1),
-            n='_'.join([base_name, str(i), 'crv']))
-        lines.append(new_line)
+            d=1, p=[first_point, second_point], k=(0, 1),
+            n='_'.join([self.base_name, str(len(self.lines) + 1), 'crv']))
+        mc.xform(new_line, ws=True, matrix=matrix)
+        position = self._get_average_position(center_item, relative_item)
+        if projected:
+            position = self._get_projected_position(relative_item, center_item)
+        logging.info(
+            'Setting {} position to: {}'.format(new_line, position))
+        mc.xform(new_line, ws=True, t=position)
+        self._lines.append(new_line)
+        return new_line
+
+    def create_nurbs_ribbon_from_items(self):
+        self._lines = []
+        last_index = self.items_amount - 1
+        if len(self.items) < 2:
+            raise IndexError('Need at least 2 items to build ribbon from')
+        for i, item in enumerate(self.items):
+            if i == 0:
+                self._create_line(item, self.items[i + 1], projected=True)
+            if i == last_index:
+                self._create_line(item, self.items[i - 1], projected=True)
+            if i < last_index:
+                self._create_line(item, self.items[i + 1])
+        self._loft_lines()

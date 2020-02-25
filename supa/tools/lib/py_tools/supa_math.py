@@ -84,6 +84,7 @@ def compare_float_lists(list_a, list_b, tolerance=0.0001):
 
 
 def get_coordinates_average(coordinates3d_list):
+    """Return an average 3 dimentional position from all given coordinates."""
     logger = logging.getLogger('get_coordinates_average')
     logger.setLevel(logging.INFO)
 
