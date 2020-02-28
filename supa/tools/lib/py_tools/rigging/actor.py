@@ -2,7 +2,7 @@
 import sys
 import logging
 import maya.cmds
-from ..maya import attributes, display
+from ..maya import display
 from ..pipe import tools
 from . import lib, create, rig_tools
 
@@ -19,8 +19,11 @@ def actorize(items, detect_size=True, add_username=False):
         logger.setLevel(logging.INFO)
         anims = []
 
-        vector_length = 3 # this value should be 3, for x, y, z
-        size = 1.0 # default size
+        # this value should be 3, for x, y, z
+        vector_length = 3
+
+        # default size
+        size = 1.0
         if detect_size:
             logger.debug('{}Detecting size...'.format(SPACE))
             bbox = maya.cmds.exactWorldBoundingBox(items)
@@ -28,8 +31,9 @@ def actorize(items, detect_size=True, add_username=False):
 
             sizes = [
                 extreme[1] - extreme[0]
-                for extreme in [bbox[axis_index:len(bbox):vector_length]
-                for axis_index in range(vector_length)]]
+                for extreme in [
+                    bbox[axis_index:len(bbox):vector_length]
+                    for axis_index in range(vector_length)]]
             if sys.float_info.min < size < sys.float_info.max:
                 size = max(sizes)
 
@@ -45,13 +49,10 @@ def actorize(items, detect_size=True, add_username=False):
             color = ctrl_dict.get('color', 'yellow')
             name = '_'.join(['c', part, 'anim'])
             anim = create.create_item(
-                # transform_type=DEFAULT_TRANSFORM_TYPE,
                 shape_type='nurbsCurve',
                 shape_preset=shape_preset,
                 shape_direction=tuple(lib.ACTOR_DIRECTION),
-                # ref_transform=None,
-                # matrix=list(IDENTITY),
-                scale=(size,)*3,
+                scale=(size,) * 3,
                 name=name)
 
             # Set anims color
@@ -62,7 +63,6 @@ def actorize(items, detect_size=True, add_username=False):
 
         position_null, position = rig_tools.add_null(position)
         traj = maya.cmds.parent(traj, position)
-
 
         # Create msh_grp
         msh_grp = maya.cmds.createNode('transform', name='msh_grp')
@@ -87,6 +87,7 @@ def actorize(items, detect_size=True, add_username=False):
         maya.cmds.undoInfo(closeChunk=True)
 
     return position
+
 
 def actorize_selection():
     """Create Position and traj controllers."""
