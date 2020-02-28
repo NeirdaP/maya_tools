@@ -65,7 +65,8 @@ def get_maya_constraint(constraint_type):
     return maya.cmds.__dict__.get(constraint_type, None)
 
 
-def create_constraint(leaders, follower, constraint_type, maintainOffset=False):
+def create_constraint(
+        leaders, follower, constraint_type, maintainOffset=False):
     """
     Create a constraint of the given constraint_type.
 

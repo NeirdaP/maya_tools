@@ -1,8 +1,6 @@
 """Attributes Module."""
-import traceback
 import logging
 import maya.cmds as mc
-import ast
 import random
 from . import lib
 from supa.tools.lib.py_tools import list_tools

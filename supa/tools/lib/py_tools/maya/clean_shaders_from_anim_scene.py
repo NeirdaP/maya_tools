@@ -10,7 +10,8 @@ def clean_shaders_from_anim_scene():
 
     # list every shadingGroups
     logger.debug(
-        "{}Listing every surfacing group from the currentScene...".format(SPACE))
+        "{}Listing every surfacing group from the currentScene...".format(
+            SPACE))
     shadingGroups = maya.cmds.ls(type="shadingEngine")
 
     prefix = 'anim_'
@@ -117,7 +118,7 @@ def clean_shaders_from_anim_scene():
 
                         logger.debug(
                             "{}Checking the reference's load state...".format(
-                                SPÄCE * 8))
+                                SPACE * 8))
                         load_state = maya.cmds.referenceQuery(
                             reference, isLoaded=True)
                         logger.debug(

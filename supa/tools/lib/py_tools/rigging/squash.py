@@ -1,5 +1,7 @@
 """Squash Module."""
-import logging, maya.mel, maya.cmds as mc
+import logging
+import maya.mel
+import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import attributes, display
 
 SPACE = ' ' * 4
@@ -121,12 +123,12 @@ def create_squash(item):
 
 
 def patch_squash(
-        anim_jnt_null = 'c_head_anim_jnt_null',
-        squash_null = 'c_head_squash_null',
-        squash_anim = 'c_head_squash_anim',
-        pvt_null = 'c_head_pvt_null',
-        null = 'c_head_null',
-        anim = 'c_head_anim'):
+        anim_jnt_null='c_head_anim_jnt_null',
+        squash_null='c_head_squash_null',
+        squash_anim='c_head_squash_anim',
+        pvt_null='c_head_pvt_null',
+        null='c_head_null',
+        anim='c_head_anim'):
     """Patch Squash."""
     # get children
     children = mc.listRelatives(anim, c=True)

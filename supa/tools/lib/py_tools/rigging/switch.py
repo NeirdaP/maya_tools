@@ -2,9 +2,6 @@ import maya.cmds
 from supa.tools.lib.py_tools.maya import name as maya_name
 from supa.tools.lib.py_tools.maya import attributes
 
-# reload(maya_name)
-# reload(attributes)
-
 
 def create_switchable_duplicate(
         item_a, item_b, attrs, switch_attr, name='switchable'):

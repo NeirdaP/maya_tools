@@ -22,33 +22,29 @@ def snap_item(item_to_snap, snap_target, on_translates, on_rotates, on_scales):
 
 
 def get_namespace(name):
-    logger = logging.getLogger('|')
     namespace_parts = name.split(':')[0:-1]
     short_name = name.split(':')[-1]
     namespace = ''
     if namespace_parts:
         namespace = ':'.join(namespace_parts)
         namespace += ':'
-    logger.debug('{}namespace: {}'.format(SPACE, namespace))
-    logger.debug('{}short_name: {}'.format(SPACE, short_name))
+    logging.debug('{}namespace: {}'.format(SPACE, namespace))
+    logging.debug('{}short_name: {}'.format(SPACE, short_name))
 
     return namespace, short_name
 
 
 def switch_kinematics(switch_anim):
-    logger = logging.getLogger('|')
-    logger.setLevel(logging.DEBUG)
-
-    logger.debug(
+    logging.debug(
         "{}switching kinematics on: '{}'...".format(SPACE, switch_anim))
     if maya.cmds.objExists('{}.ik'.format(switch_anim)) == 0:
-        logger.error(
+        logging.error(
             "item '{}' doesn't have any 'ik' attribute".format(switch_anim))
 
     switch_anim_namespace, switch_anim_short_name = get_namespace(switch_anim)
-    logger.debug(
+    logging.debug(
         '{}switch_anim_namespace: {}'.format(SPACE, switch_anim_namespace))
-    logger.debug(
+    logging.debug(
         '{}switch_anim_short_name: {}'.format(SPACE, switch_anim_short_name))
 
     side = switch_anim_short_name.split('_')[0]
@@ -59,18 +55,18 @@ def switch_kinematics(switch_anim):
     ik_attr = '{}.ik'.format(switch_anim)
     current_state = maya.cmds.getAttr(ik_attr)
 
-    logger.debug('side: {}'.format(SPACE, side))
-    logger.debug('limb: {}'.format(SPACE, limb))
-    logger.debug('limb_increment: {}\n'.format(SPACE, limb_increment))
+    logging.debug('side: {}'.format(SPACE, side))
+    logging.debug('limb: {}'.format(SPACE, limb))
+    logging.debug('limb_increment: {}\n'.format(SPACE, limb_increment))
 
-    logger.debug('ik_attr: {}'.format(SPACE, ik_attr))
-    logger.debug('current_state: {}'.format(SPACE, current_state))
+    logging.debug('ik_attr: {}'.format(SPACE, ik_attr))
+    logging.debug('current_state: {}'.format(SPACE, current_state))
 
     translates = 1
     rotates = 1
     scales = 0
 
-    logger.debug("{}Listing items to snap...".format(SPACE))
+    logging.debug("{}Listing items to snap...".format(SPACE))
     items_to_snap = []
     snap_targets = []
     kinematics_mode = ''
@@ -87,34 +83,34 @@ def switch_kinematics(switch_anim):
             '{0}{1}_{2}_?_*ik'.format(switch_anim_namespace, side, limb),
             sn=True)
         if 'leg' in limb:
-            logger.debug(
+            logging.debug(
                 "{}limb '{}' seems to be a leg!\n".format(SPACE * 3, limb))
 
-            logger.debug(
+            logging.debug(
                 '{}Looking for foot_items_to_snap...'.format(SPACE * 3))
 
             pattern = (
                 '{0}{1}_foot{2}*fk*anim'
                 .format(switch_anim_namespace, side, limb_increment))
-            logger.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
+            logging.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
 
             foot_items_to_snap = maya.cmds.ls(pattern, sn=True)
-            logger.debug(
+            logging.debug(
                 '{}Foot Items to snap: {}\n'
                 .format(SPACE * 3, foot_items_to_snap))
 
             items_to_snap.extend(foot_items_to_snap)
 
-            logger.debug(
+            logging.debug(
                 '{}Looking for foot_snap_targets...'.format(SPACE * 3))
 
             pattern = (
                 '{0}{1}_foot{2}*ik'
                 .format(switch_anim_namespace, side, limb_increment))
-            logger.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
+            logging.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
 
             foot_snap_targets = maya.cmds.ls(pattern, sn=True)
-            logger.debug(
+            logging.debug(
                 '{}foot_snap_targets: {}\n'.format(SPACE, foot_snap_targets))
 
             snap_targets.extend(foot_snap_targets)
@@ -132,7 +128,7 @@ def switch_kinematics(switch_anim):
             # snap_targets.extend(toes_snap_targets)
 
         elif 'arm' in limb:
-            logger.debug(
+            logging.debug(
                 "{}limb '{}' seems to be an arm!\n".format(SPACE * 3, limb))
     else:
         kinematics_mode = 'Ik'
@@ -148,47 +144,48 @@ def switch_kinematics(switch_anim):
             sn=True)
 
         if 'leg' in limb:
-            logger.debug(
+            logging.debug(
                 '{}Looking for foot_items_to_snap...'.format(SPACE * 3))
             pattern = (
                 '{0}{1}_foot{2}_ik_anim'
                 .format(switch_anim_namespace, side, limb_increment))
-            logger.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
+            logging.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
 
             foot_items_to_snap = maya.cmds.ls(pattern, sn=True)
-            logger.debug(
+            logging.debug(
                 '{}Foot Items to snap: {}\n'
                 .format(SPACE * 3, foot_items_to_snap))
 
-            logger.debug(
+            logging.debug(
                 '{}Looking for foot_snap_targets...'.format(SPACE * 3))
             pattern = (
                 '{0}{1}_foot{2}_ik_snap'
                 .format(switch_anim_namespace, side, limb_increment))
 
-            logger.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
+            logging.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
             foot_snap_targets = maya.cmds.ls(pattern, sn=True)
 
-            logger.debug(
+            logging.debug(
                 '{}Foot snap targets: {}\n'
                 .format(SPACE * 3, foot_snap_targets))
 
-            logger.debug('{}Looking for pv_items_to_snap...'.format(SPACE * 3))
+            logging.debug(
+                '{}Looking for pv_items_to_snap...'.format(SPACE * 3))
             pattern = (
                 '{0}{1}_{2}*ik_pv_anim'
                 .format(switch_anim_namespace, side, limb))
-            logger.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
+            logging.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
             pv_items_to_snap = maya.cmds.ls(pattern, sn=True)
-            logger.debug(
+            logging.debug(
                 '{}Pv Items to snap: {}\n'.format(SPACE * 3, pv_items_to_snap))
 
-            logger.debug('{}Looking for pv_snap_targets...'.format(SPACE * 3))
+            logging.debug('{}Looking for pv_snap_targets...'.format(SPACE * 3))
             pattern = (
                 '{0}{1}_{2}*fk_pv'.format(switch_anim_namespace, side, limb))
 
-            logger.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
+            logging.debug("{}pattern: '{}'".format(SPACE * 3, pattern))
             pv_snap_targets = maya.cmds.ls(pattern, sn=True)
-            logger.debug(
+            logging.debug(
                 '{}Pv snap targets: {}\n'.format(SPACE * 3, pv_snap_targets))
 
             items_to_snap.extend(foot_items_to_snap)
@@ -198,14 +195,14 @@ def switch_kinematics(switch_anim):
             snap_targets.extend(pv_snap_targets)
 
         elif 'arm' in limb:
-            logger.debug(
+            logging.debug(
                 "{}limb '{}' seems to be an arm!\n".format(SPACE * 3, limb))
 
-    logger.debug('{}Items to snap: {}\n'.format(SPACE, items_to_snap))
-    logger.debug('{}Items snap targets: {}\n'.format(SPACE, snap_targets))
+    logging.debug('{}Items to snap: {}\n'.format(SPACE, items_to_snap))
+    logging.debug('{}Items snap targets: {}\n'.format(SPACE, snap_targets))
 
     # Checking if IK Foot has custom values that could damage the snap
-    logger.debug(
+    logging.debug(
         '{}Checking if IK Foot has custom values that could damage the snap...'
         .format(SPACE))
     ik_foot_attributes = []
@@ -219,17 +216,17 @@ def switch_kinematics(switch_anim):
             '{}{}_foot{}_ik_anim'
             .format(switch_anim_namespace, side, limb_increment))
 
-        logger.debug(
+        logging.debug(
             "{}Looking for foot_ik_anim '{}' controller..."
             .format(SPACE * 2, foot_ik_anim))
         if maya.cmds.objExists(foot_ik_anim):
-            logger.debug(
+            logging.debug(
                 "{}Looking for foot custom values that could damage the snap"
                 "...".format(SPACE * 3))
             user_attributes = maya.cmds.listAttr(
                 foot_ik_anim, ud=True, k=True, u=True, s=True)
             for user_attribute in user_attributes:
-                logger.debug(
+                logging.debug(
                     "{}Getting user_attribute '{}' value..."
                     .format(SPACE * 4, user_attribute))
 
@@ -237,11 +234,11 @@ def switch_kinematics(switch_anim):
                     '{}.{}'.format(foot_ik_anim, user_attribute))
 
                 value = maya.cmds.getAttr(full_name_attribute)
-                logger.debug("{}value: '{}'".format(SPACE * 4, value))
+                logging.debug("{}value: '{}'".format(SPACE * 4, value))
 
                 tolerance = 0.0001
                 if value < tolerance and value > tolerance * -1:
-                    logger.debug(
+                    logging.debug(
                         "{}Value '{}' is considered null."
                         .format(SPACE * 5, value))
                 else:
@@ -278,7 +275,7 @@ def switch_kinematics(switch_anim):
 
     # Snapping items
     for item_to_snap, snap_target in zip(items_to_snap, snap_targets):
-        logger.debug(
+        logging.debug(
             "{}Snapping '{}' on '{}'...\n"
             .format(SPACE * 2, item_to_snap, snap_target))
 
@@ -293,7 +290,7 @@ def switch_kinematics(switch_anim):
             # Revert ik state (0 -> 1 or 1 -> 0)
             new_state = (1 - current_state)
 
-            logger.debug(
+            logging.debug(
                 "{}Setting current_state '{}' to new_state '{}'...\n"
                 .format(SPACE * 3, current_state, new_state))
             maya.cmds.setAttr(ik_attr, new_state)
@@ -304,22 +301,19 @@ def switch_kinematics(switch_anim):
         '[]{0}{1} {2} {3} mode{0}[]'
         .format(SPACE, side, limb, kinematics_mode))
     maya.cmds.headsUpMessage(message)
-    logger.debug('{}{}\n'.format(SPACE, message))
+    logging.debug('{}{}\n'.format(SPACE, message))
 
 
 def switch_kinematics_on_selected():
-    '''
+    """
     Switch Kinematics on selection
-    '''
-    logger = logging.getLogger('|')
-    logger.setLevel(logging.DEBUG)
-
+    """
     selection = maya.cmds.ls(sl=True)
 
     for item in selection:
         item_namespace, item_short_name = get_namespace(item)
-        logger.debug('{}item_namespace: {}'.format(SPACE, item_namespace))
-        logger.debug('{}item_short_name: {}'.format(SPACE, item_short_name))
+        logging.debug('{}item_namespace: {}'.format(SPACE, item_namespace))
+        logging.debug('{}item_short_name: {}'.format(SPACE, item_short_name))
 
         switch_anim = ''
         switch_anims = []
@@ -327,7 +321,7 @@ def switch_kinematics_on_selected():
         if maya.cmds.objExists('{}.ik'.format(item)):
             switch_anim = item
         else:
-            logger.debug(
+            logging.debug(
                 "{}Error: item '{}' doesn't have any 'ik' attribute. Looking "
                 "for associated switch_anim...".format(SPACE * 3, item))
 
@@ -337,9 +331,9 @@ def switch_kinematics_on_selected():
                 character for character in limb if character.isdigit())
             limb_pure = ''.join([i for i in limb if not i.isdigit()])
 
-            logger.debug('{}side: {}'.format(SPACE, side))
-            logger.debug('{}limb: {}'.format(SPACE, limb))
-            logger.debug(
+            logging.debug('{}side: {}'.format(SPACE, side))
+            logging.debug('{}limb: {}'.format(SPACE, limb))
+            logging.debug(
                 '{}limb_increment: {}\n'.format(SPACE, limb_increment))
 
             switch_anim_name_template = (
@@ -350,7 +344,7 @@ def switch_kinematics_on_selected():
             elif limb_pure == 'hand':
                 alt_limb = 'arm'
             else:
-                logger.debug(
+                logging.debug(
                     "{}Error: No alt_limb could be found...".format(SPACE * 4))
 
             alt_switch_anim_name_template = (
@@ -369,6 +363,6 @@ def switch_kinematics_on_selected():
         if maya.cmds.objExists(switch_anim):
             switch_kinematics(switch_anim)
         else:
-            logger.debug(
+            logging.debug(
                 "{}Error: No switch_anim '{}' could be found..."
                 .format(SPACE * 3, item))

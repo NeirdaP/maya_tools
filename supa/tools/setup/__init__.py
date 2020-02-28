@@ -11,3 +11,4 @@ import am_wipe_plugins
 import actorize
 import rig_cam
 import yzWeightSaveUI
+import history_tool

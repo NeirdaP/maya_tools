@@ -4,11 +4,7 @@ import maya.cmds
 from supa.tools.lib.py_tools import supa_math
 from supa.tools.lib.py_tools.maya import shapes as maya_shapes
 
-# reload(supa_math)
-
 SPACE = ' ' * 4
-LOGGER = logging.getLogger('|')
-LOGGER.setLevel(logging.INFO)
 
 
 def get_b_box(item):
@@ -40,11 +36,11 @@ def get_dimensions(items):
 
 
 def get_shape_world_bounding_box(shape, world_mtx):
-    LOGGER.setLevel(logging.INFO)
+    logging.setLevel(logging.INFO)
     box_min = maya.cmds.getAttr('{}.boundingBoxMin'.format(shape))[0]
     box_max = maya.cmds.getAttr('{}.boundingBoxMax'.format(shape))[0]
-    LOGGER.debug(box_min)
-    LOGGER.debug(box_max)
+    logging.debug(box_min)
+    logging.debug(box_max)
     corners = []
     for i in range(8):
         pos = [
@@ -53,10 +49,10 @@ def get_shape_world_bounding_box(shape, world_mtx):
             box_max[2] if ((i >> 2) & 1) else box_min[2],
         ]
         corners.append(pos)
-    LOGGER.debug('corners = \n')
+    logging.debug('corners = \n')
     for c in corners:
-        LOGGER.debug('   {}'.format(c))
-    LOGGER.debug('world mtx = {}'.format(world_mtx))
+        logging.debug('   {}'.format(c))
+    logging.debug('world mtx = {}'.format(world_mtx))
     box_min = [sys.float_info.max] * 3
     box_max = [-sys.float_info.max] * 3
     for pos in corners:

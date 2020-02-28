@@ -95,7 +95,8 @@ def remove_anim_curves(anim_set_name='anim_set', items=[]):
     """
 
     if not maya.cmds.objExists(anim_set_name):
-        raise NameError("No object matches anim_set_name: '{}'".format(anim_set_name))
+        raise NameError(
+            "No object matches anim_set_name: '{}'".format(anim_set_name))
 
     logging.debug('Querying remove_mode...')
     remove_mode = 'minuscule'
@@ -639,6 +640,7 @@ def offset_anim_curves(anim_curves, offset):
     except Exception:
         traceback.print_exc()
     maya.cmds.undoInfo(closeChunk=True)
+
 
 def get_item_anim_connections(item, attrs=[]):
     """Get Item animation connections."""

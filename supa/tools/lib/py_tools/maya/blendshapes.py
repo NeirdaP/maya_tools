@@ -160,7 +160,9 @@ def get_input_blendshapes_from_node(blendShape_node=''):
 
 def add_input_blendshape(
         items, frontOfChain=True, prefix='', topologyCheck=False):
-    """Add last selected item as blendshape target of every other selected item."""
+    """
+    Add last selected item as blendshape target of every other selected item.
+    """
 
     if not items:
         message = (

@@ -5,12 +5,6 @@ from supa.tools.lib.py_tools.maya import name, selection, xforms
 from supa.tools.lib.py_tools.maya import display, shapes as maya_shapes
 from . import lib
 
-# reload(name)
-# reload(selection)
-# reload(xforms)
-# reload(display)
-# reload(maya_shapes)
-# reload(lib)
 
 SPACE = ' ' * 4
 

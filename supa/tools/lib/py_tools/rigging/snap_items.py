@@ -5,9 +5,6 @@ import maya.cmds
 from supa.tools.lib.py_tools.maya import xforms, shapes
 from ..maya import lib
 
-# reload(shapes)
-# reload(xforms)
-# reload(lib)
 
 SPACE = ' ' * 4
 
@@ -156,7 +153,8 @@ def snap_by_name_pattern(
                         item_to_snap, target_item, delete_const=delete_const)
                 else:
                     snap_items(
-                        items_to_snap=[item_to_snap], target_items=[target_item])
+                        items_to_snap=[item_to_snap],
+                        target_items=[target_item])
                 snapped_couples.append([item_to_snap, target_item])
 
         for item_to_snap, target_item in snapped_couples:
@@ -170,8 +168,9 @@ def snap_by_name_pattern(
             for i, (a, b) in enumerate(zip(m1, m2)):
                 tolerance = 0.0001
                 if not -tolerance < a - b < tolerance:
-                    logging.info('Snap failed on couple: {1}.{0} - {2}.{0}'.format(
-                        i, item_to_snap, target_item))
+                    logging.info(
+                        'Snap failed on couple: {1}.{0} - {2}.{0}'.format(
+                            i, item_to_snap, target_item))
 
         for attr in attrs_to_relock:
             maya.cmds.setAttr(attr, lock=True)

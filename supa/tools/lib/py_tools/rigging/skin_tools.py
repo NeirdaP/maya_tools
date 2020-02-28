@@ -3,10 +3,9 @@ import os
 import pprint
 import logging
 import maya.cmds as mc
-import pprint
 import ast
 from supa.tools.lib.py_tools.maya import scene, skin, shapes, attributes
-from . import lib, create_placed_item
+from . import lib
 
 
 LOGGER = logging.getLogger('TMP')
@@ -14,7 +13,8 @@ LOGGER = logging.getLogger('TMP')
 SPACE = ' ' * 4
 
 
-def copy_skin(source_geo, destination_geo, component_selection=[], mirror=None):
+def copy_skin(
+        source_geo, destination_geo, component_selection=[], mirror=None):
     """Copy Skin form source geometry to destination geometry."""
     logging.debug('-' * 79)
     logging.debug('Copying skin...')
@@ -259,9 +259,8 @@ def copy_skin(source_geo, destination_geo, component_selection=[], mirror=None):
                     mc.select(current_selection, replace=True)
                 else:
                     logging.debug(
-                        "{}Copying skin weights from source_skinCluster ({}) to "
-                        "destination_skinCluster ({})"
-                        .format(
+                        "{}Copying skin weights from source_skinCluster ({}) "
+                        "to destination_skinCluster ({})".format(
                             SPACE * 3,
                             source_skinCluster, destination_skinCluster))
                     mc.copySkinWeights(
@@ -276,7 +275,9 @@ def copy_skin(source_geo, destination_geo, component_selection=[], mirror=None):
 
 
 def copy_skin_vertices(source_geo, destination_items):
-    """Copy Skin Influences from a source geometry, on just a few components."""
+    """
+    Copy Skin Influences from a source geometry, on just a few components.
+    """
     mc.undoInfo(openChunk=True)
     try:
         destination_components = shapes.get_atomic_components(

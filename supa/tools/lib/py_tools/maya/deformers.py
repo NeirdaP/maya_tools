@@ -105,7 +105,8 @@ def disable_deformers(item, exclude_types=[]):
     if not history_entries:
         logging.error("item '{}' has no history entries.".format(item))
         return False
-    logging.info("item '{}' has {} entries.".format(item, len(history_entries)))
+    logging.info(
+        "item '{}' has {} entries.".format(item, len(history_entries)))
     for entry in history_entries:
         envelope_attr = '{}.envelope'.format(entry)
         if mc.objExists(envelope_attr):
@@ -196,8 +197,8 @@ class MirrorFfd(object):
             mirror_digits.append(result)
         logging.info('mirror_digits: {}'.format(mirror_digits))
 
-        mirror_point = self.sep.join(
-            [self.lattice2, ''.join(['[{}]'.format(_) for _ in mirror_digits])])
+        mirror_point = self.sep.join([
+            self.lattice2, ''.join(['[{}]'.format(_) for _ in mirror_digits])])
         logging.info('mirror_point: {}'.format(mirror_point))
         return mirror_point
 
