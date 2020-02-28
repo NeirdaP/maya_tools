@@ -1,5 +1,6 @@
 """Holders Module."""
-import logging, traceback
+import logging
+import traceback
 from qtpy import QtWidgets
 from . import smart_widgets
 from supa.tools.lib.py_tools.maya import selection, animation

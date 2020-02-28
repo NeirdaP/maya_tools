@@ -5,10 +5,6 @@ from supa.tools.lib.py_tools.maya import attributes, blendshapes, deformers
 from supa.tools.lib.py_tools.maya import name as maya_name
 from supa.tools.lib.py_tools.rigging import add_grouped_blendshapes
 
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.DEBUG)
-
 SPACE = ' ' * 4
 
 
@@ -33,16 +29,14 @@ def get_input_blendshapes_from_item(item=''):
 
 def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
     """Copy Blendshape Node."""
-    if mc.objExists(source_item) == 0:
-        print(
-            "Error: Given source_item '{}' doesn't exist.".format(source_item))
-        return False
+    # if not mc.objExists(source_item):
+    #     raise RuntimeError(
+    #         "Given source_item '{}' doesn't exist.".format(source_item))
 
-    if mc.objExists(destination_item) == 0:
-        print(
-            "Error: Given destination_item '{}' doesn't exist."
-            .format(destination_item))
-        return False
+    if not mc.objExists(destination_item):
+        raise RuntimeError(
+            "Given destination_item '{}' doesn't exist.".format(
+                destination_item))
 
     # get source blendshape node (rename it if necessary)
     # blendshape_nodes = deformers.get_related_deformer(
@@ -54,21 +48,22 @@ def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
         input_blendshapes = blendshapes.get_input_blendshapes_from_node(
             blendshape_node=blendshape_node)
 
-        new_bsNode_name = '{}_bsNode' % destination_item
+        destination_item_short = destination_item.split('|')[-1]
+        new_bsNode_name = '{}_bsNode'.format(destination_item_short)
         if mc.objExists(new_bsNode_name):
             logging.debug(
                 '{}A blendshape node named "{}" already exists in the scene. '
                 'Renaming it...'.format(SPACE * 3, new_bsNode_name))
-            mc.rename(new_bsNode_name, '{}_old' % new_bsNode_name)
+            mc.rename(new_bsNode_name, '_'.join([new_bsNode_name, 'old']))
             if mc.objExists(new_bsNode_name):
-                logging.debug(
-                    '{}Error: A blendshape node named "{}" still exists in the'
-                    ' scene even after renaming it!'
-                    .format(SPACE * 4, new_bsNode_name))
-                return
+                raise RuntimeError(
+                    'A blendshape node named "{}" still exists in the scene '
+                    'even after renaming it!'.format(new_bsNode_name))
 
         # create a new blendshape node on destination_item with
         # all the source input blendshapes
+        logging.info('Creating a new blendShape node nammed: {}...'.format(
+            new_bsNode_name))
         new_blendshape_node = mc.blendShape(
             input_blendshapes, destination_item, tc=False, n=new_bsNode_name)
         new_blendshape_nodes.append(new_blendshape_node)
@@ -103,7 +98,7 @@ def remote_blendshapes(
         remote_factor=1.0):
     """Remote blendShapes."""
     if (not bs_node and not bs_grp) or (bs_node and bs_grp):
-        LOGGER.error('Please provide either a blendShape node or a bs group')
+        logging.error('Please provide either a blendShape node or a bs group')
         return False
     elif bs_grp and not bs_node:
         bs = add_grouped_blendshapes.get_shaped_children(bs_grp)
@@ -114,22 +109,22 @@ def remote_blendshapes(
         bs_node_exists = mc.objExists(bs_node)
         bs_node_type = mc.objectType(bs_node)
         if not bs_node_exists or bs_node_type != 'blendShape':
-            LOGGER.error('Please provide a blendShape node')
+            logging.error('Please provide a blendShape node')
             return False
     else:
-        LOGGER.error('Unexpected event.')
+        logging.error('Unexpected event.')
         return False
 
-    LOGGER.info('bs_node {}...'.format(bs_node))
+    logging.info('bs_node {}...'.format(bs_node))
 
     if not remote_item:
         remote_item = mc.createNode('transform', name='{}_remote_null')
 
     # Get bs_names --------------------------------------------------------
-    LOGGER.info('Getting bs_names from bs_node {}...'.format(bs_node))
+    logging.info('Getting bs_names from bs_node {}...'.format(bs_node))
     bs_names = blendshapes.get_blendshapes_name_from_node(bs_node)
     if not bs_names:
-        LOGGER.error('No blendShapes could be found from given node.')
+        logging.error('No blendShapes could be found from given node.')
         return False
 
     add_grouped_attrs(
@@ -139,7 +134,7 @@ def remote_blendshapes(
         # Add attr to remotely control the blendshape
         remote_attr = '{}.{}'.format(remote_item, bs_name)
         bs_attr = '{}.{}'.format(bs_node, bs_name)
-        LOGGER.info('bs_attr: {}'.format(bs_attr))
+        logging.info('bs_attr: {}'.format(bs_attr))
 
         if remote_factor != 1.0:
             # Create mult double linear
@@ -185,7 +180,6 @@ def add_smart_input_blendshape(item):
         logging.info('{}input_bs: {}'.format(SPACE, input_bs))
 
         blendshapes.add_input_blendshape((item, input_bs))
-
 
         for attr in envelope_attrs:
             mc.setAttr(attr, 1)

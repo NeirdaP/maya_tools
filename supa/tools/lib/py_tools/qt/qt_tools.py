@@ -2,7 +2,6 @@ import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from . import lib, utils
 from supa.tools.lib.py_tools.pipe import tools
-# from supa.tools.lib.py_tools.maya import name
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

@@ -5,18 +5,7 @@ from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.maya import blendshapes, selection, deformers
 from supa.tools.lib.py_tools.rigging import extract_blendshapes
 from supa.tools.lib.py_tools.rigging import blendshape_tools
-from supa.tools.lib.py_tools.qt import smart_widgets as sw
-
-# reload(dialogs)
-# reload(blendshapes)
-# reload(selection)
-# reload(deformers)
-# reload(extract_blendshapes)
-# reload(blendshape_tools)
-# reload(sw)
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+from supa.tools.lib.py_tools.qt import decorators, smart_widgets as sw
 
 
 class BlendShapesUiModel():
@@ -40,9 +29,6 @@ class BlendShapesUi(dockable_ui.DockableUi):
     ui_name = 'blendshapes_ui'
 
     def __init__(self, model_instance, parent=None):
-        logger = logging.getLogger('__init__')
-        logger.setLevel(logging.INFO)
-
         self.model = model_instance
 
         super(BlendShapesUi, self).__init__(parent=parent)
@@ -54,14 +40,13 @@ class BlendShapesUi(dockable_ui.DockableUi):
         # Source item Layout --------------------------------------------------
         source_item_layout = QtWidgets.QHBoxLayout()
 
-        source_item_btn = QtWidgets.QPushButton('Load Source Item')
-        source_item_btn.clicked.connect(self._source_item_btn_pushed)
-        source_item_layout.addWidget(source_item_btn)
+        source_item_btn = sw.SmartButton(self._load_source_item)
 
         self._source_item_line = QtWidgets.QLineEdit(self.model.selected_item)
         self._source_item_line.setReadOnly(True)
         self._source_item_line.textChanged.connect(
             self._source_item_line_text_changed)
+        source_item_layout.addWidget(source_item_btn)
         source_item_layout.addWidget(self._source_item_line)
         # ----------------------------------------------------------------------
 
@@ -82,9 +67,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
         # ----------------------------------------------------------------------
 
         # Select Button ------------------------------------------------------
-        select_bs_node_btn = QtWidgets.QPushButton('Select blendShape Node')
-        select_bs_node_btn.clicked.connect(
-            self._select_bs_node_btn_pushed)
+        select_bs_node_btn = sw.SmartButton(self._select_bs_node)
         # ----------------------------------------------------------------------
 
         current_weights_tooltip = ('''
@@ -131,57 +114,52 @@ class BlendShapesUi(dockable_ui.DockableUi):
         extract_settings_layout.addLayout(keep_current_weights_layout)
 
         # BsNodes Layout ------------------------------------------------------
-        extract_blendshapes_btn = QtWidgets.QPushButton(
-            'Extract blendShapes from bsNode')
-        extract_blendshapes_btn.clicked.connect(
-            self._extract_blendshapes_btn_pushed)
+        extract_blendshapes_btn = sw.SmartButton(self._extract_blendshapes)
         # ----------------------------------------------------------------------
 
         # bs group ------------------------------------------------------------
         remote_bs_layout = QtWidgets.QHBoxLayout()
 
-        bs_grp_btn = QtWidgets.QPushButton('Load Bs Grp')
-        bs_grp_btn.clicked.connect(self._bs_grp_btn_pushed)
-        remote_bs_layout.addWidget(bs_grp_btn)
+        bs_grp_btn = sw.SmartButton(self._load_bs_grp)
 
         self._remote_bs_grp_line = QtWidgets.QLineEdit()
         self._remote_bs_grp_line.setReadOnly(True)
+
+        remote_bs_layout.addWidget(bs_grp_btn)
         remote_bs_layout.addWidget(self._remote_bs_grp_line)
         # ----------------------------------------------------------------------
 
         # bs_layout -----------------------------------------------------------
         base_item_layout = QtWidgets.QHBoxLayout()
 
-        base_item_btn = QtWidgets.QPushButton('Load Base Item')
-        base_item_btn.clicked.connect(self._base_item_btn_pushed)
-        base_item_layout.addWidget(base_item_btn)
+        base_item_btn = sw.SmartButton(self._load_base_item)
 
         self._base_item_line = QtWidgets.QLineEdit()
         self._base_item_line.setReadOnly(True)
+
+        base_item_layout.addWidget(base_item_btn)
         base_item_layout.addWidget(self._base_item_line)
         # ----------------------------------------------------------------------
 
         # remote_item ---------------------------------------------------------
         remote_item_layout = QtWidgets.QHBoxLayout()
 
-        remote_item_btn = QtWidgets.QPushButton('Load Remote Item')
-        remote_item_btn.clicked.connect(self._remote_item_btn_pushed)
-        remote_item_layout.addWidget(remote_item_btn)
+        remote_item_btn = sw.SmartButton(self._load_remote_item)
 
         self._remote_item_line = QtWidgets.QLineEdit()
         self._remote_item_line.setReadOnly(True)
+
+        remote_item_layout.addWidget(remote_item_btn)
         remote_item_layout.addWidget(self._remote_item_line)
         # ----------------------------------------------------------------------
 
         # remote_btn -------------------------------------------------------
-        remote_blendshapes_btn = QtWidgets.QPushButton(
-            'Add Remote blendShapes from bs node')
-        remote_blendshapes_btn.clicked.connect(
-            self._remote_blendshapes_btn_pushed)
+        remote_blendshapes_btn = sw.SmartButton(
+            self._remote_blendshapes_from_bs_node)
         # ----------------------------------------------------------------------
 
         # copy node button
-        copy_bsnode_btn = sw.SmartButton(self.copy_blendshape_node)
+        copy_bsnode_btn = sw.SmartButton(self._copy_blendshape_node)
 
         add_input_blendshapes_btn = sw.SmartButton(self._add_input_blendshapes)
 
@@ -202,6 +180,42 @@ class BlendShapesUi(dockable_ui.DockableUi):
 
         self._initialize()
 
+    @property
+    def selected_items(self):
+        return selection.get_selected_items()
+
+    @property
+    def selected_meshes(self):
+        return selection.get_selected_meshes()
+
+    @property
+    def selected_item(self):
+        return self.selected_items[0]
+
+    @property
+    def base_item(self):
+        return self.model.base_item
+
+    @base_item.setter
+    def base_item(self, item_name):
+        self.model.base_item = item_name
+        print('self.model.base_item: {}'.format(self.model.base_item))
+        self._update_base_item_line()
+
+    @property
+    def remote_item(self):
+        return self.model.base_item
+
+    @remote_item.setter
+    def remote_item(self, item_name):
+        self.model.remote_item = item_name
+        print('self.model.remote_item: {}'.format(self.model.remote_item))
+        self._update_remote_item_line()
+
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    #
     def _initialize(self):
         self._update_source_item_line()
         self._update_bs_nodes_amount_line()
@@ -210,7 +224,6 @@ class BlendShapesUi(dockable_ui.DockableUi):
         self._update_base_item_line()
         self._update_remote_item_line()
 
-    # Private methods
     # update QLineEdit callbacks ----------------------------------------------
     def _update_source_item_line(self):
         self._source_item_line.setText(self.model.selected_item)
@@ -226,91 +239,10 @@ class BlendShapesUi(dockable_ui.DockableUi):
         self._remote_bs_grp_line.setText(self.model.remote_bs_grp)
 
     def _update_base_item_line(self):
-        self._base_item_line.setText(self.model.base_item)
+        self._base_item_line.setText(self.base_item)
 
     def _update_remote_item_line(self):
-        self._remote_item_line.setText(self.model.remote_item)
-
-    # Button Pushed callbacks -------------------------------------------------
-    def _source_item_btn_pushed(self):
-        selected_items = selection.get_selected_items()
-        if selected_items:
-            self.model.selected_items = selected_items
-            self.model.selected_item = selected_items[0]
-            print(
-                'self.model.selected_item: {}'
-                .format(self.model.selected_item))
-            print self.model.selected_item
-            self._update_source_item_line()
-
-    def _bs_grp_btn_pushed(self):
-        selected_items = selection.get_selected_items()
-        if selected_items:
-            self.model.remote_bs_grp = selected_items[0]
-            print(
-                'self.model.remote_bs_grp: {}'
-                .format(self.model.remote_bs_grp))
-            print self.model.remote_bs_grp
-            self._update_remote_bs_grp_line()
-
-    def _base_item_btn_pushed(self):
-        selected_items = selection.get_selected_items()
-        if selected_items:
-            self.model.base_item = selected_items[0]
-            print(
-                'self.model.base_item: {}'
-                .format(self.model.base_item))
-            print self.model.base_item
-            self._update_base_item_line()
-
-    def _remote_item_btn_pushed(self):
-        selected_items = selection.get_selected_items()
-        if selected_items:
-            self.model.remote_item = selected_items[0]
-            print(
-                'self.model.remote_item: {}'
-                .format(self.model.remote_item))
-            print self.model.remote_item
-            self._update_remote_item_line()
-
-    def _select_bs_node_btn_pushed(self):
-        selection.select_items(self.model.bs_nodes)
-
-    def _extract_blendshapes_btn_pushed(self):
-        if not self.model.bs_nodes:
-            LOGGER.error(
-                'Please Load an item deformed by a blendShape node first!')
-        for bs_node in self.model.bs_nodes:
-            bs_names = extract_blendshapes.extract_blendshapes_from_item(
-                self.model.selected_item,
-                values=self.model.extract_weight_values,
-                keep_current_weights=self.model.keep_current_weights)
-            LOGGER.info('Extracted {} blendshapes'.format(len(bs_names)))
-
-    def _remote_blendshapes_btn_pushed(self):
-        blendshape_tools.remote_blendshapes(
-            bs_node=self.model.remote_bs_node,
-            bs_grp=self.model.remote_bs_grp,
-            base_item=self.model.base_item,
-            remote_item=self.model.remote_item,
-            remote_factor=self.model.remote_factor)
-
-    def _update_keep_current_weights(self, state):
-        self.model.keep_current_weights = state
-
-    def _update_extract_weight_values(self, text):
-        """
-        Update Extract Weight Values.
-
-        Specify values (separated by ,) to extract the blendshape at.
-        Default is set to 1 only.
-        """
-        logger = logging.getLogger('_update_extract_weight_values')
-        logger.setLevel(logging.DEBUG)
-        self.model.extract_weight_values = [int(v) for v in text.split(',')]
-        logger.debug(
-            'self.model.extract_weight_values: {}'.format(
-                self.model.extract_weight_values))
+        self._remote_item_line.setText(self.remote_item)
 
     # QLineEdit text changed callbacks ----------------------------------------
     def _source_item_line_text_changed(self):
@@ -322,70 +254,124 @@ class BlendShapesUi(dockable_ui.DockableUi):
             self._update_bs_nodes_amount_line()
             self._update_bs_nodes_line()
 
-    @staticmethod
-    def copy_blendshape_node():
-        """Copy Blendshape Node."""
-        logger = logging.getLogger('copy_blendshape_node')
-        logger.setLevel(logging.DEBUG)
-        selected_items = selection.get_selected_meshes()
-        if not selected_items:
-            message = (
-                "Error: No meshes Selected. You must select first the "
-                "source geometry, and then the destination geometry.")
-            logger.error(message)
-            error_dialog = dialogs.ErrorDialog(message)
-            error_dialog.exec_()
-            return
+#  __       ___ ___  __           __                  __        __        __
+# |__) |  |  |   |  /  \ |\ |    /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
+# |__) \__/  |   |  \__/ | \|    \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
+#
+    @decorators.notify_user
+    def _load_source_item(self):
+        if self.selected_items:
+            logging.info('self.selected_item: {}'.format(self.selected_item))
+            self._update_source_item_line()
 
-        if len(selected_items) < 2:
-            message = (
-                "Less than 2 items selected. You must select first the "
-                "source geometry, and then the destination geometry.")
-            logger.error(message)
-            error_dialog = dialogs.ErrorDialog(message)
-            error_dialog.exec_()
-            return
+    @decorators.notify_user
+    def _load_bs_grp(self):
+        if self.selected_items:
+            self.model.remote_bs_grp = self.selected_item
+            print('self.model.remote_bs_grp: {}'.format(
+                self.model.remote_bs_grp))
+            self._update_remote_bs_grp_line()
 
-        source_item = selected_items[0]
-        logger.debug('source_item: {}'.format(source_item))
-        destination_item = selected_items[1]
-        logger.debug('destination_item: {}'.format(destination_item))
+    @decorators.notify_user
+    def _load_base_item(self):
+        self.base_item = self.selected_item
 
-        source_bsnodes = deformers.get_related_deformer(
-            item=source_item, deformer_type='blendshape')
-        if not source_bsnodes:
-            message = (
-                "No blendshape node found from source item: '{}'.".format(
-                    source_item))
-            logger.error(message)
-            error_dialog = dialogs.ErrorDialog(message)
-            error_dialog.exec_()
-            return
+    @decorators.notify_user
+    def _load_remote_item(self):
+        self.remote_item = self.selected_item
 
-        confirm_dialog = dialogs.ConfirmDialog(
-            "You are about to replicate {} blendshape nodes from item: {}"
-            "\n{}\nOnto item: {}"
-            .format(
-                len(source_bsnodes),
-                source_item,
-                source_bsnodes,
-                destination_item))
-        if not confirm_dialog.exec_():
-            logger.warning('Aborted by User')
-            return False
+    @decorators.notify_user
+    def _select_bs_node(self):
+        selection.select_items(self.model.bs_nodes)
 
-        related_blendShape_nodes = blendshape_tools.copy_blendshape_node(
-            source_bsnodes=source_bsnodes, destination_item=destination_item)
-        for related_blendShape_node in related_blendShape_nodes:
-            print related_blendShape_node
+    @decorators.notify_user
+    def _extract_blendshapes(self):
+        if not self.model.bs_nodes:
+            logging.error(
+                'Please Load an item deformed by a blendShape node first!')
+        for bs_node in self.model.bs_nodes:
+            bs_names = extract_blendshapes.extract_blendshapes_from_item(
+                self.model.selected_item,
+                values=self.model.extract_weight_values,
+                keep_current_weights=self.model.keep_current_weights)
+            logging.info('Extracted {} blendshapes'.format(len(bs_names)))
 
+    @decorators.notify_user
+    def _remote_blendshapes_from_bs_node(self):
+        blendshape_tools.remote_blendshapes(
+            bs_node=self.model.remote_bs_node,
+            bs_grp=self.model.remote_bs_grp,
+            base_item=self.model.base_item,
+            remote_item=self.model.remote_item,
+            remote_factor=self.model.remote_factor)
+
+    @decorators.notify_user
+    def _update_keep_current_weights(self, state):
+        self.model.keep_current_weights = state
+
+    @decorators.notify_user
+    def _update_extract_weight_values(self, text):
+        """
+        Update Extract Weight Values.
+
+        Specify values (separated by ,) to extract the blendshape at.
+        Default is set to 1 only.
+        """
+        self.model.extract_weight_values = [int(v) for v in text.split(',')]
+        logging.debug(
+            'self.model.extract_weight_values: {}'.format(
+                self.model.extract_weight_values))
+
+    @decorators.notify_user
     def _add_input_blendshapes(self):
         selected_deformables = []
         selected_deformables = selection.get_selected_deformables()
-        logging.info('{} deformable items are selected'.format(len(
-            selected_deformables)))
+        logging.info('{} deformable items are selected'.format(
+            len(selected_deformables)))
         if not selected_deformables:
-            logging.error('Please select at least one deformable item first.')
-            return False
+            raise RuntimeError(
+                'Please select at least one deformable item first.')
         blendshape_tools.add_smart_input_blendshapes(selected_deformables)
-        return True
+
+    @decorators.notify_user
+    def _copy_blendshape_node(self):
+        """Copy Blendshape Node."""
+        if not self.selected_meshes:
+            raise RuntimeError(
+                "No meshes Selected. You must select first the "
+                "source geometry, and then the destination geometry.")
+
+        if len(self.selected_meshes) < 2:
+            raise RuntimeError(
+                "Less than 2 items selected. You must select first the "
+                "source geometry, and then the destination geometry.")
+
+        source_item = self.selected_meshes[0]
+        logging.debug('source_item: {}'.format(source_item))
+        destination_item = self.selected_meshes[1]
+        logging.debug('destination_item: {}'.format(destination_item))
+
+        # source_bsnodes = deformers.get_related_deformer(
+        #     item=source_item, deformer_type='blendshape')
+        source_bs_nodes = blendshapes.get_blendshapes_nodes_from_item(
+            source_item)
+        if not source_bs_nodes:
+            raise RuntimeError(
+                "No blendshape node found from source item: '{}'.".format(
+                    source_item))
+
+        confirm_dialog = dialogs.ConfirmDialog(
+            "You are about to replicate {} blendshape nodes from item: {}"
+            "\n{}\nOnto item: {}".format(
+                len(source_bs_nodes),
+                source_item,
+                source_bs_nodes,
+                destination_item))
+        if not confirm_dialog.exec_():
+            raise RuntimeError('Aborted by User')
+
+        related_blendShape_nodes = blendshape_tools.copy_blendshape_node(
+            blendshape_nodes=source_bs_nodes,
+            destination_item=destination_item)
+        for related_blendShape_node in related_blendShape_nodes:
+            print related_blendShape_node

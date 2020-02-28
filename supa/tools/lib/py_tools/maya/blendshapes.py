@@ -5,6 +5,7 @@ SPACE = ' ' * 4
 
 
 def get_blendshapes_nodes_from_item(item):
+    """Return a list of blendshape nodes affecting given item."""
     logging.debug("Getting blendshape nodes from item '{}'...".format(item))
 
     # Get Shapes
@@ -44,22 +45,20 @@ def get_blendshapes_nodes_from_item(item):
             bs_nodes = maya.cmds.ls(set_connections, type='blendShape')
             bcs_nodes = maya.cmds.ls(set_connections, type='DPK_bcs')
 
-        logging.debug('Found {} bs_nodes'.format(len(bs_nodes)))
         if bs_nodes:
+            logging.debug('Found {} bs_nodes'.format(len(bs_nodes)))
             for bs_node in bs_nodes:
                 logging.debug('{}- {}'.format(SPACE, bs_node))
 
-        logging.debug('Found {} bcs_nodes'.format(len(bcs_nodes)))
         if bcs_nodes:
+            logging.debug('Found {} bcs_nodes'.format(len(bcs_nodes)))
             for bcs_node in bcs_nodes:
                 logging.debug('{}- {}'.format(SPACE, bcs_node))
         return bs_nodes + bcs_nodes
 
 
 def create_corrective_blendshape(geometry, driver_attribute):
-    '''
-    Create Corrective blendshape
-    '''
+    """Create Corrective blendshape."""
     logging.debug('geometry: {}'.format(geometry))
     logging.debug('driver_attribute: {}'.format(driver_attribute))
 
@@ -93,9 +92,7 @@ def create_corrective_blendshape(geometry, driver_attribute):
 
 
 def add_corrective_blendshape(geometry, corrective_bs_geo, driver_attribute):
-    '''
-    Add Corrective blendshape
-    '''
+    """Add Corrective blendshape."""
     logging.debug('geometry: {}'.format(geometry))
     logging.debug('driver_attribute: {}'.format(driver_attribute))
 
@@ -147,14 +144,14 @@ def add_corrective_blendshape(geometry, corrective_bs_geo, driver_attribute):
     return geometry, corrective_bs_geo
 
 
-def get_input_blendshapes_from_node(blendShape_node=''):
-    '''
-    Returns a list containing the input targets of a given blendshape node
-    '''
-    blendShape_node_inputTarget_attribute = '{}.inputTarget'.format(
-        blendShape_node)
+def get_input_blendshapes_from_node(blendshape_node=''):
+    """
+    Return a list containing the input targets of a given blendshape node.
+    """
+    blendshape_node_inputTarget_attribute = '{}.inputTarget'.format(
+        blendshape_node)
     input_targets = maya.cmds.listConnections(
-        blendShape_node_inputTarget_attribute)
+        blendshape_node_inputTarget_attribute)
     return input_targets
 
 

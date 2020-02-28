@@ -1,0 +1,23 @@
+import logging
+import traceback
+from . import dialogs
+
+
+def notify_user(func):
+    """Decorator that allows user notification for any raise exception."""
+    def inner(*args, **kwargs):
+        logging.debug(
+            "Applying 'notify_user' decorator to func: {}...".format(
+                func.__name__))
+        try:
+            func(*args, **kwargs)
+        except Exception as e:
+            logging.debug('An Exception occured!')
+            print '-' * 80
+            traceback.print_exc()
+            print '-' * 80
+            error_dialog = dialogs.ErrorDialog(e.message)
+            error_dialog.exec_()
+    inner.__name__ = func.__name__
+    inner.__doc__ = func.__doc__
+    return inner
