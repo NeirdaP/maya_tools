@@ -30,7 +30,7 @@ try:
     logging.info('Start...')
     from supa.projects.CPNEF import lib
     from supa.tools.lib.py_tools.maya import references, create_items
-    from supa.tools.lib.py_tools.maya import animation
+    from supa.tools.lib.py_tools.maya import animation, scene
     from supa.tools.lib.py_tools.pipe import tools
     from supa.tools.lib.py_tools.rigging import rig_tools
 
@@ -78,6 +78,8 @@ try:
     # Import from Ref ---------------------------------------------------------
     logging.info('Importing references...')
     references.import_references()
+
+    scene.unlock_node('cRoot')
 
     rig_tools.clean_rig()
     rig_tools.lock_rig()

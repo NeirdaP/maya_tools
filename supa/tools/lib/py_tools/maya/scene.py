@@ -185,3 +185,14 @@ def close_chunk():
     logging.debug(
         '\n{0}\nClosing rig_eye Undo Chunk\n{0}'.format('-' * 80))
     maya.cmds.undoInfo(closeChunk=True)
+
+
+def lock_node(item, state):
+    if not maya.cmds.objExists(item):
+        raise RuntimeError('item {} does not exist.'.format(item))
+    maya.cmds.lockNode(item, lock=state)
+
+
+def lock_nodes(items, state):
+    for item in items:
+        lock_node(item, state)
