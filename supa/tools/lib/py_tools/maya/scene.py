@@ -188,6 +188,7 @@ def close_chunk():
 
 
 def lock_node(item, state):
+    logging.info("setting lock state '{}' to item: {}".format(state, item))
     if not maya.cmds.objExists(item):
         raise RuntimeError('item {} does not exist.'.format(item))
     maya.cmds.lockNode(item, lock=state)
