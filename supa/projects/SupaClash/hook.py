@@ -79,7 +79,7 @@ try:
     logging.info('Importing references...')
     references.import_references()
 
-    scene.unlock_node('cRoot')
+    scene.lock_node('cRoot', False)
 
     rig_tools.clean_rig()
     rig_tools.lock_rig()
