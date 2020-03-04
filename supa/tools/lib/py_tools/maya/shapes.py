@@ -20,28 +20,30 @@ def get_ghost_shapes(item):
     shapes = mc.listRelatives(item, c=True, s=True, fullPath=True)
     if mc.objectType(item) in lib.DEFORMABLE_TYPES:
         shapes = [item]
-    logging.info('shapes: {}'.format(shapes))
+    logging.debug('shapes: {}'.format(shapes))
 
     ghost_shapes = []
     for shape in shapes:
-        logging.info(
+        logging.debug(
             '{}- {}'.format(SPACE, shape))
         connections = mc.listConnections(shape)
         if connections:
-            logging.info(
+            logging.debug(
                 '{}connections ({}): {}'
                 .format(SPACE * 2, len(connections), connections))
             real_connections = []
             for connection in connections:
                 if mc.objectType(connection) != 'hyperLayout':
                     real_connections.append(connection)
-            logging.info(
+            logging.debug(
                 '{}real_connections ({}): {}'
                 .format(SPACE * 2, len(real_connections), real_connections))
             if not real_connections:
-                ghost_shapes.append(shape)
+                if maya.cmds.getAttr('{}.intermediateObject'.format(shape)):
+                    ghost_shapes.append(shape)
         else:
-            ghost_shapes.append(shape)
+            if maya.cmds.getAttr('{}.intermediateObject'.format(shape)):
+                ghost_shapes.append(shape)
     if ghost_shapes:
         logging.info('ghost_shapes:')
         for ghost_shape in ghost_shapes:
@@ -71,20 +73,24 @@ def get_items_ghost_shapes(items=[]):
     """Get Items Ghost Shapes."""
     items_ghost_shapes = []
     if not items:
-        logging.info(
-            'No item provided, using the entire scene ({} items)...'
-            .format(items))
         items = get_deformable_items()
-    if items:
-        for item in items:
-            logging.info('item: {}'.format(item))
-            ghost_shapes = get_ghost_shapes(item)
-            if ghost_shapes:
-                items_ghost_shapes.extend(ghost_shapes)
+        logging.info(
+            'No item provided, using the entire scene ({} deformable items)...'
+            .format(len(items)))
+        if not items:
+            raise RuntimeError('No deformable item found from the scene')
+    for item in items:
+        logging.debug('item: {}'.format(item))
+        ghost_shapes = get_ghost_shapes(item)
+        if ghost_shapes:
+            items_ghost_shapes.extend(ghost_shapes)
+    logging.info(
+        'Found {} ghost shapes from {} items.'.format(
+            len(items_ghost_shapes), len(items)))
     return items_ghost_shapes
 
 
-def delete_items_ghost_shapes(items=[]):
+def delete_items_ghost_shapes(items=[], force_unlock=True):
     """Delete Item Ghost Shapes."""
     ghost_shapes = get_items_ghost_shapes(items=items)
     amount = 0
@@ -93,7 +99,10 @@ def delete_items_ghost_shapes(items=[]):
         plural = 's' * (amount > 1)
         logging.info('Deleting {} ghost shape{}...'.format(amount, plural))
         for shape in ghost_shapes:
-            logging.info('{}- {}'.format(SPACE, shape))
+            logging.debug('{}- {}'.format(SPACE, shape))
+            locked = mc.lockNode(shape, query=True)[0]
+            if locked and force_unlock:
+                mc.lockNode(shape, lock=False)
             mc.delete(shape)
         logging.info(
             'Successfully deleted {} ghost shape{}.'.format(amount, plural))
