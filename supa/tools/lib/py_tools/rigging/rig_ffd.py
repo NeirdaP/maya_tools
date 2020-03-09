@@ -1,5 +1,7 @@
 """Rig Ffd Module."""
-import logging, pprint, maya.cmds as mc
+import logging
+import pprint
+import maya.cmds as mc
 from supa.tools.lib.py_tools.maya import axes, shapes as maya_shapes
 from . import create_placed_item, display, lib, rig_tools
 
@@ -25,14 +27,13 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
                     lattice_transform))
         if len(lattice_shapes) > 1:
             raise RuntimeError(
-                "More than one shape has been found from lattice_transform '{}'"
-                .format(lattice_transform))
+                "More than one shape has been found from lattice_transform "
+                "'{}'".format(lattice_transform))
 
         logging.debug("lattice_shapes ({}):".format(len(lattice_shapes)))
         points = {}
-        points['l'] = []
-        points['r'] = []
-        points['c'] = []
+        for side in 'lrc':
+            points[side] = []
         for shape in lattice_shapes:
             logging.debug('{}- {}'.format(SPACE, shape))
             # Get lattice points
@@ -64,7 +65,8 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
             for i, ax in enumerate(axis):
                 if ax:
                     divisions_amount = divisions[i]
-                    logging.debug('divisions_amount: {}'.format(divisions_amount))
+                    logging.debug('divisions_amount: {}'.format(
+                        divisions_amount))
 
                     half = divisions_amount / 2
                     logging.debug('half: {}'.format(half))
@@ -153,12 +155,13 @@ def create_sided_joints_from_ffd(
     """Create joints with side prefixe from given lattice and axis."""
     mc.undoInfo(openChunk=True)
     try:
-        lattice_points = get_sided_points_from_ffd(lattice_transform, axis=axis)
+        lattice_points = get_sided_points_from_ffd(
+            lattice_transform, axis=axis)
 
         # Create sided joints
         sided_joints = {}
 
-        # Create Root joint -----------------------------------------------------
+        # Create Root joint ---------------------------------------------------
         center_points = lattice_points.get('c')
         logging.debug('center_points')
 
@@ -170,13 +173,11 @@ def create_sided_joints_from_ffd(
 
         orientation = mc.xform(lattice_transform, q=True, ws=True, ro=True)
         root_joint = create_placed_item.create_placed_item(
-            center_points, transform_type='joint', aim=[], up=[], local_axis=True,
-            name='c_{}_root_jnt'.format(core_name), suffix='')
+            center_points, transform_type='joint', aim=[], up=[],
+            local_axis=True, name='c_{}_root_jnt'.format(core_name), suffix='')
         mc.xform(root_joint, ws=True, ro=orientation)
         sided_joints['root'] = root_joint
-        # --------------------------------------------------------------------------
-
-
+        # ---------------------------------------------------------------------
 
         c_count = 0
         l_count = 0
@@ -199,7 +200,8 @@ def create_sided_joints_from_ffd(
                     c_count += 1
                     count = str(c_count)
 
-                logging.debug('{}side_prefix: {}'.format(SPACE * 2, side_prefix))
+                logging.debug('{}side_prefix: {}'.format(
+                    SPACE * 2, side_prefix))
                 logging.debug('{}count: {}'.format(SPACE * 2, count))
 
                 position = mc.xform(point, q=True, ws=True, t=True)
@@ -235,7 +237,7 @@ def joints_from_ffd(
     """
     mc.undoInfo(openChunk=True)
     try:
-        # Create Sided Joints -----------------------------------------------------
+        # Create Sided Joints -------------------------------------------------
         sided_joints = create_sided_joints_from_ffd(
             lattice_transform, axis=axis, base_name=base_name)
 
@@ -247,7 +249,7 @@ def joints_from_ffd(
             logging.debug('root_null: {}'.format(root_null))
         del sided_joints['root']
 
-        # Create Null and parent Groups for the Joints ----------------------------
+        # Create Null and parent Groups for the Joints ------------------------
         for side_prefix, joints in sided_joints.iteritems():
             nulls = []
             if add_nulls:
@@ -270,16 +272,17 @@ def joints_from_ffd(
             else:
                 mc.parent(joints, parent_group)
                 for joint in joints:
-                    logging.debug("{}Resetting joint '{}'...".format(SPACE, joint))
+                    logging.debug("{}Resetting joint '{}'...".format(
+                        SPACE, joint))
                     for channel in ('r', 'jo'):
                         for axis in 'xyz':
                             attr = '{}.{}{}'.format(joint, channel, axis)
                             logging.debug("{}- {}".format(SPACE * 2, attr))
                             mc.setAttr(attr, 0)
 
-        # --------------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
-        # Get joints list ---------------------------------------------------------
+        # Get joints list -----------------------------------------------------
         joints = []
         for side_joints in sided_joints.values():
             joints.extend(side_joints)
@@ -287,12 +290,12 @@ def joints_from_ffd(
         logging.debug('joints:')
         for joint in joints:
             logging.debug('{}- {}'.format(SPACE, joint))
-        # --------------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
         if auto_skin:
-            # Skin joints to the lattice ------------------------------------------
+            # Skin joints to the lattice --------------------------------------
             mc.skinCluster(joints, lattice_transform, tsb=True)
-            # ----------------------------------------------------------------------
+            # -----------------------------------------------------------------
         joints.insert(0, root_joint)
     finally:
         mc.undoInfo(closeChunk=True)
@@ -310,8 +313,7 @@ def rig_ffd(
         auto_rig=False,
         auto_color=True,
         rig_mode=lib.DEFAULT_FFD_RIG_MODE,
-        base_name='',
-    ):
+        base_name=''):
     """
     Rig Ffd.
 

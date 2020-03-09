@@ -73,7 +73,6 @@ def add_shape_to_item(
             shape_components = maya_shapes.get_shape_atomic_components(shape)
             ref_sizes.append(xforms.get_pivots_size(shape_components))
 
-
         ref_size = max(ref_sizes)
 
         if ref_size and size > ref_size:

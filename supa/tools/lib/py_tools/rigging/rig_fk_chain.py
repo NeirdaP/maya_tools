@@ -2,7 +2,7 @@
 import logging
 import maya.cmds
 from supa.tools.lib.py_tools.maya import lib as maya_lib
-from supa.tools.lib.py_tools.maya import attributes, name
+from supa.tools.lib.py_tools.maya import attributes, name as maya_name
 from . import display, lib, rig_tools, maya_abstract
 
 SPACE = ' ' * 4
@@ -90,11 +90,11 @@ class RigFkChain(maya_abstract.MayaAbstract):
             logging.error(message)
             raise RuntimeError(message)
         if not maya.cmds.objExists(self.root):
-            message = "Provided root '{}' does not exist.".format(root)
+            message = "Provided root '{}' does not exist.".format(self.root)
             logging.error(message)
             raise RuntimeError(message)
         logging.debug('self.root: {}'.format(self.root))
-        self.base_name = name.get_base_name(self.root)
+        self.base_name = maya_name.get_base_name(self.root)
         logging.debug('self.base_name: {}'.format(self.base_name))
 
     def _get_controller_from_master(self, master):
@@ -143,7 +143,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
         logging.debug('{}next_master: {}'.format(SPACE * indent, next_master))
         logging.debug('{}attr: {}'.format(SPACE * indent, attr))
 
-        curr_item_short = name.get_item_short_name(curr_item)
+        curr_item_short = maya_name.get_item_short_name(curr_item)
 
         prev_attr, next_attr = self._get_prev_next_attrs(
             prev_master, next_master, attr)
@@ -201,7 +201,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
     def _multiply_attr(self, item, attr, indent=0):
         """Create mult attrs on given item."""
         caps_axes = [a.capitalize() for a in maya_lib.AXES]
-        item_short = name.get_item_short_name(item)
+        item_short = maya_name.get_item_short_name(item)
 
         # Create Custom Attributes
         attributes.add_separator(
@@ -221,7 +221,8 @@ class RigFkChain(maya_abstract.MayaAbstract):
         logging.debug(
             '{}mult_attrs: {}'.format(SPACE * (1 + indent), mult_attrs))
         mult_attr = mult_attrs[0]
-        logging.debug('{}mult_attr: {}'.format(SPACE * (1 + indent), mult_attr))
+        logging.debug(
+            '{}mult_attr: {}'.format(SPACE * (1 + indent), mult_attr))
 
         # Create Multiply Divide
         md = maya.cmds.createNode(
@@ -255,7 +256,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
 
     def _get_items(self):
         # Get self.items from root
-        list_args = {'ad' : True, 'fullPath' : True}
+        list_args = {'ad': True, 'fullPath': True}
         if self.type:
             list_args['type'] = self.type
         items = maya.cmds.listRelatives(
@@ -303,7 +304,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
                     controller, self.attr_names)
         self._update_masters()
 
-    def _set_prev_master(item):
+    def _set_prev_master(self, item):
         self.prev_master = item
         self.prev_controller = self.controllers.index(self.items.index(item))
 
@@ -346,7 +347,8 @@ class RigFkChain(maya_abstract.MayaAbstract):
             item_long = self._get_long_name(item)
             smart_next_master = None
             if item_long in self.masters_long:
-                logging.info('{}item_long is a declared master'.format(SPACE * 2))
+                logging.info('{}item_long is a declared master'.format(
+                    SPACE * 2))
                 prev_master = item_long
                 logging.info(
                     '{}prev_master: {}'.format(SPACE * 3, prev_master))

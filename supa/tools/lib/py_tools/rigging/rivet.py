@@ -2,7 +2,7 @@
 import maya.mel
 import logging
 import traceback
-from supa.tools.lib.py_tools import supa_math
+# from supa.tools.lib.py_tools import supa_math
 from supa.tools.lib.py_tools.maya import attributes
 from supa.tools.lib.py_tools.maya import xforms, shapes as maya_shapes
 from . import create, lib
@@ -209,14 +209,14 @@ def create_rivet(
             u_value, v_value = maya_shapes.get_geometry_nearest_uv(
                 input_geometry=loft,
                 item_ref_position=item_ref_position)
-            logging.info('nearest uv position: {}, {}'.format(u_value, v_value))
+            logging.info('nearest uv position: {}, {}'.format(
+                u_value, v_value))
             settings_dict = {
                 'parameterU': u_value,
                 'parameterV': v_value,
                 'turnOnPercentage': 0,
             }
         logging.debug('{}settings_dict: {}'.format(SPACE, settings_dict))
-
 
         for key, value in settings_dict.iteritems():
             new_attr = attributes.add_attr(

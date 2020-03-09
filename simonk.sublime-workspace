@@ -355,6 +355,15 @@
 			}
 		},
 		{
+			"file": "supa/tools/lib/py_tools/maya/scene.py",
+			"settings":
+			{
+				"buffer_size": 6050,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
 			"file": "supa/tools/lib/py_tools/maya/hierarchy.py",
 			"settings":
 			{
@@ -367,7 +376,7 @@
 			"file": "supa/tools/lib/third_party/studiolibrary/src/studiolibrarymaya/baseloadwidget.py",
 			"settings":
 			{
-				"buffer_size": 6600,
+				"buffer_size": 7700,
 				"line_ending": "Windows"
 			}
 		},
@@ -460,18 +469,8 @@
 			"file": "supa/tools/lib/third_party/studiolibrary/src/studiolibrarymaya/animitem.py",
 			"settings":
 			{
-				"buffer_size": 7896,
+				"buffer_size": 8268,
 				"line_ending": "Windows"
-			}
-		},
-		{
-			"contents": "Searching 233 files for \"fromPath\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\animation.py:\n  331      for path in paths:\n  332  \n  333:         anim = mutils.Animation.fromPath(path)\n  334  \n  335          if startFrame is None and isFirstAnim:\n  ...\n  359  \n  360      @classmethod\n  361:     def fromPath(cls, path):\n  362          \"\"\"\n  363          Create and return an Anim object from the give path.\n  364  \n  365          Example:\n  366:             anim = Animation.fromPath(\"/temp/example.anim\")\n  367              print anim.endFrame()\n  368              # 14\n  ...\n  398          :rtype: None\n  399          \"\"\"\n  400:         selectionSet = mutils.SelectionSet.fromPath(self.poseJsonPath())\n  401          selectionSet.load(objects=objects, namespaces=namespaces, **kwargs)\n  402  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\mirrortable.py:\n   32  # Create a MirrorTable instance from the given JSON path\n   33  path = \"/tmp/mirrortable.json\"\n   34: mt = mutils.MirrorTable.fromPath(path)\n   35  \n   36  # Example 5:\n   ..\n  603          :rtype: None\n  604          \"\"\"\n  605:         selectionSet = mutils.SelectionSet.fromPath(self.path())\n  606          selectionSet.load(objects=objects, namespaces=namespaces, **kwargs)\n  607  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\pose.py:\n   39  # Create a pose object from disc\n   40  path = \"/tmp/pose.json\"\n   41: pose = mutils.Pose.fromPath(path)\n   42  \n   43  # Load the pose on to the objects from file\n   ..\n  116  \n  117      if not _pose_ or _pose_.path() != path or clearCache:\n  118:         _pose_ = Pose.fromPath(path)\n  119  \n  120      _pose_.load(*args, **kwargs)\n  ...\n  170          :rtype: None\n  171          \"\"\"\n  172:         selectionSet = mutils.SelectionSet.fromPath(self.path())\n  173          selectionSet.load(objects=objects, namespaces=namespaces, **kwargs)\n  174  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\tests\\test_anim.py:\n   37      #     \"\"\"\n   38      #     srcPath = self.dataPath(\"test_older_version.anim\")\n   39:     #     a = mutils.Animation.fromPath(srcPath)\n   40  \n   41      def test_load_replace_completely(self):\n   ..\n   47          self.save()\n   48  \n   49:         anim = mutils.Animation.fromPath(self.dstPath)\n   50          anim.load(self.dstObjects)\n   51  \n   ..\n   78          anim.save(dstPath, bakeConnected=True)\n   79  \n   80:         anim = mutils.Animation.fromPath(dstPath)\n   81          anim.load(dstObjects)\n   82  \n   ..\n   91          self.save()\n   92  \n   93:         anim = mutils.Animation.fromPath(self.dstPath)\n   94          anim.load(self.dstObjects, option=mutils.PasteOption.Replace, startFrame=5)\n   95  \n   ..\n  102          self.save()\n  103  \n  104:         anim = mutils.Animation.fromPath(self.dstPath)\n  105          anim.load(self.dstObjects, option=mutils.PasteOption.Insert, startFrame=5)\n  106  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\tests\\test_pose.py:\n   45          \"\"\"\n   46          self.open()\n   47:         pose = mutils.Pose.fromPath(self.dstPath)\n   48          pose.load(self.dstObjects)\n   49          self.assertEqualAttributeValues()\n   ..\n   55          srcPath = self.dataPath(\"test_older_version.dict\")\n   56  \n   57:         pose = mutils.Pose.fromPath(srcPath)\n   58          print pose.objects()\n   59  \n   ..\n   82          pose.save(dstPath)\n   83  \n   84:         pose = mutils.Pose.fromPath(dstPath)\n   85          pose.load(dstObjects)\n   86  \n   ..\n  100                      dstObjects[dstAttribute.fullname()] = values\n  101  \n  102:             pose = mutils.Pose.fromPath(self.dstPath)\n  103              pose.load(self.dstObjects, blend=blend)\n  104  \n  ...\n  121          self.open()\n  122  \n  123:         pose = mutils.Pose.fromPath(self.dstPath)\n  124          pose.select(namespaces=self.dstNamespaces)\n  125  \n  ...\n  134          \"\"\"\n  135          self.open()\n  136:         pose = mutils.Pose.fromPath(self.dstPath)\n  137          self.assertEqual(pose.objectCount(), len(self.srcObjects))\n  138  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\transferobject.py:\n   16      import mutils\n   17      \n   18:     t = mutils.TransferObject.fromPath(\"/tmp/pose.json\")\n   19      t = mutils.TransferObject.fromObjects([\"object1\", \"object2\"])\n   20      \n   ..\n   49  \n   50      @classmethod\n   51:     def fromPath(cls, path):\n   52          \"\"\"\n   53          Return a new transfer instance for the given path.\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\themesmenu.py:\n  638          options = self.options()\n  639          path = studiolibrary.resource.get(\"css\", \"default.css\")\n  640:         styleSheet = studioqt.StyleSheet.fromPath(path, options=options, dpi=self.dpi())\n  641          return styleSheet.data()\n  642  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrarymaya\\animitem.py:\n   60          schema = super(AnimItem, self).loadSchema()\n   61  \n   62:         anim = mutils.Animation.fromPath(self.path())\n   63  \n   64          startFrame = anim.startFrame() or 0\n   ..\n  114          :type kwargs: dict\n  115          \"\"\"\n  116:         anim = mutils.Animation.fromPath(self.path())\n  117          anim.load(**kwargs)\n  118  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrarymaya\\baseitem.py:\n  139          if not self._transferObject:\n  140              path = self.transferPath()\n  141:             self._transferObject = self.TransferClass.fromPath(path)\n  142          return self._transferObject\n  143  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrarymaya\\basesavewidget.py:\n  181          libraryWindow = self.libraryWindow()\n  182  \n  183:         menu = setsmenu.SetsMenu.fromPath(path, libraryWindow=libraryWindow)\n  184          menu.exec_(position)\n  185  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrarymaya\\mirroritem.py:\n   98          :type kwargs: dict\n   99          \"\"\"\n  100:         mt = mutils.MirrorTable.fromPath(self.path() + \"/mirrortable.json\")\n  101          mt.load(\n  102              objects=kwargs.get(\"objects\"),\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrarymaya\\poseitem.py:\n  183  \n  184              if path:\n  185:                 mirrorTable = mutils.MirrorTable.fromPath(path)\n  186  \n  187          return mirrorTable\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrarymaya\\setsmenu.py:\n   48      :rtype: QtWidgets.QAction\n   49      \"\"\"\n   50:     menu = SetsMenu.fromPath(path, **kwargs)\n   51      position = QtGui.QCursor().pos()\n   52      action = menu.exec_(position)\n   ..\n   57  \n   58      @classmethod\n   59:     def fromPath(cls, path, parent=None, libraryWindow=None, **kwargs):\n   60          \"\"\"\n   61          Return a new SetMenu instance from the given path.\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studioqt\\stylesheet.py:\n   20  \n   21      @classmethod\n   22:     def fromPath(cls, path, **kwargs):\n   23          \"\"\"\n   24          :type path: str\n\n32 matches across 14 files\n\n\nSearching 233 files for \"studiolibrary.utils\" (case sensitive, whole word)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\__init__.py:\n   25  from studiolibrary import config\n   26  from studiolibrary import resource\n   27: from studiolibrary.utils import *\n   28  from studiolibrary.library import Library\n   29  from studiolibrary.libraryitem import LibraryItem\n\n1 match in 1 file\n\n\nSearching 233 files for \"Reading json file\" (case sensitive, whole word)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\utils.py:\n  905      path = normPath(path)\n  906  \n  907:     logger.debug(u'Reading json file: {0}'.format(path))\n  908  \n  909      data = read(path) or \"{}\"\n\n1 match in 1 file\n\n\nSearching 233 files for \"widgets2.json\" (case sensitive, whole word)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\studiolibrary\\widgets\\settings.py:\n   22      :rtype: str\n   23      \"\"\"\n   24:     return studiolibrary.localPath(\"widgets2.json\")\n   25  \n   26  \n\n1 match in 1 file\n",
-			"settings":
-			{
-				"buffer_size": 8967,
-				"line_ending": "Windows",
-				"name": "Find Results",
-				"scratch": true
 			}
 		},
 		{
@@ -483,10 +482,19 @@
 			}
 		},
 		{
-			"file": "/E/system/profiles/simonk/AppData/Roaming/StudioLibrary/widgets2.json",
+			"file": "supa/projects/SupaClash/hook.py",
 			"settings":
 			{
-				"buffer_size": 905,
+				"buffer_size": 3603,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Barbarian/.log_files/.update_for_anim_2020_03_04_18h20_41_170064_simonk.log",
+			"settings":
+			{
+				"buffer_size": 5013,
 				"line_ending": "Unix"
 			}
 		},
@@ -494,7 +502,7 @@
 			"file": "supa/tools/lib/third_party/studiolibrary/src/studiolibrary/utils.py",
 			"settings":
 			{
-				"buffer_size": 36530,
+				"buffer_size": 37855,
 				"line_ending": "Windows"
 			}
 		},
@@ -502,7 +510,7 @@
 			"file": "supa/tools/lib/third_party/studiolibrary/src/studiolibrarymaya/baseitem.py",
 			"settings":
 			{
-				"buffer_size": 12354,
+				"buffer_size": 12323,
 				"line_ending": "Windows"
 			}
 		},
@@ -510,7 +518,7 @@
 			"file": "supa/tools/lib/third_party/studiolibrary/src/studiolibrary/widgets/formwidget.py",
 			"settings":
 			{
-				"buffer_size": 20080,
+				"buffer_size": 20145,
 				"line_ending": "Windows"
 			}
 		},
@@ -621,6 +629,8 @@
 	[
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/UBICOL",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features",
@@ -629,15 +639,21 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup"
 	],
 	"file_history":
 	[
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/.gitmodules",
 		"/E/system/profiles/simonk/AppData/Roaming/StudioLibrary/LibraryWidget.json",
+		"/E/system/profiles/simonk/AppData/Roaming/StudioLibrary/widgets2.json",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Barbarian/.log_files/.update_for_anim_2020_03_04_18h15_08_848922_simonk.log",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/__init__.py",
+		"/P/DEV/dev/maya_tools/supa/tools/setup/Pymonk.py",
+		"/P/DEV/dev/maya_tools/supa/tools/setup/__init__.py",
 		"/P/KABARET_PROJECTS/SupaClash/REFS/ACTORS/Barbarian/3D_ASSET/lib/anims/explodes/explodeBrev.anim/animation.ma",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party/studiolibrary/src/studiolibrarymaya/poseitem.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party/studiolibrary/src/studiolibrarymaya/mirroritem.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/history_tool.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/update_item_shape.py",
@@ -755,12 +771,7 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/facial/facial_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/facial/bcs_window.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/facial/bcs_mirror.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/cometRename.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/go_to_frame.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/am_wipe_plugins.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/import_ref.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/limiter.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/mFollicle.py"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/common/cometRename.py"
 	],
 	"find":
 	{
@@ -771,6 +782,7 @@
 		"height": 107.0,
 		"where_history":
 		[
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\",
 			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\pymonk",
@@ -813,6 +825,12 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"mutils",
+			"comment",
+			"comment =",
+			"comment=",
+			"Unlocking root_item",
+			"references",
 			"comment",
 			"widgets2.json",
 			"Reading json file",
@@ -934,13 +952,7 @@
 			"_nodes_position",
 			"nodes_position",
 			"get_limb_position",
-			"nodes_position",
-			"_nodes",
-			"nodes_position",
-			"pos",
-			"get_limb_position",
-			"createNode",
-			"maya.cmds."
+			"nodes_position"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -1086,7 +1098,7 @@
 	"groups":
 	[
 		{
-			"selected": 5,
+			"selected": 4,
 			"sheets":
 			[
 				{
@@ -1123,7 +1135,7 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 10,
+					"stack_index": 13,
 					"type": "text"
 				},
 				{
@@ -1163,11 +1175,48 @@
 						"translation.y": 1556.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 11,
+					"stack_index": 14,
 					"type": "text"
 				},
 				{
 					"buffer": 2,
+					"file": "supa/tools/lib/py_tools/maya/scene.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 6050,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								6050,
+								6050
+							]
+						],
+						"settings":
+						{
+							"SL.16.region_keys":
+							[
+							],
+							"SL.42.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 2035.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 3,
+					"type": "text"
+				},
+				{
+					"buffer": 3,
 					"file": "supa/tools/lib/py_tools/maya/hierarchy.py",
 					"semi_transient": false,
 					"settings":
@@ -1207,28 +1256,43 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 6,
+					"stack_index": 10,
 					"type": "text"
 				},
 				{
-					"buffer": 3,
+					"buffer": 4,
 					"file": "supa/tools/lib/third_party/studiolibrary/src/studiolibrarymaya/baseloadwidget.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 6600,
+						"buffer_size": 7700,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								2902,
-								2915
+								1572,
+								1572
 							]
 						],
 						"settings":
 						{
+							"SL.18.region_keys":
+							[
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|f230eb473fae67c6ab8222fb68db9e2ce0731be4f4bf51dd18fb2529a632791f|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|76b4ba8bb3e34c84be7189607704e367f868f197935ec6ee546a08907d2fa3a3|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|f1d325a9a538a2353ed85c3842db88d9014272f85304102509dbd276665350aa|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|f0db7980adc0a7fd362c832b35da96f5c181b5fc324985e62d7f83500ae3870d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|a702a263ac0cbbd2a3449f89e87eadb823e11091d0f7a67012364cb22504db93|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|478b65775ffc64607ea3848612f6a33a100e6dae23daa7d0715ff2174601e5f2|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|889a74261c56d197c6f9eb61eabcaf00284c29df99423af676eeef9d840e8eb5|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|e2990d10a1637959e3e645b2bf1a03e7df200a02bd7471e6626002ec1bb05e9e|region.yellowish markup.warning.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|5d0dbcff5c47c222a62cf6d294898f9055007b0be926db0395b010cda7e68fed|region.yellowish markup.warning.sublime_linter|32"
+							],
 							"SL.59.region_keys":
 							[
 								"SL.pycodestyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
@@ -1249,14 +1313,14 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 589.0,
+						"translation.y": 1414.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 15,
+					"stack_index": 2,
 					"type": "text"
 				},
 				{
-					"buffer": 4,
+					"buffer": 5,
 					"file": "supa/tools/lib/third_party/studiolibrary/src/mutils/__init__.py",
 					"semi_transient": false,
 					"settings":
@@ -1291,11 +1355,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 13,
+					"stack_index": 16,
 					"type": "text"
 				},
 				{
-					"buffer": 5,
+					"buffer": 6,
 					"file": "supa/tools/lib/third_party/studiolibrary/src/mutils/animation.py",
 					"semi_transient": false,
 					"settings":
@@ -1313,6 +1377,57 @@
 						],
 						"settings":
 						{
+							"SL.19.region_keys":
+							[
+								"SL.pycodestyle.Highlights.|f4042fd67fbf2eaad562812292a6a0feefaa70487ce443e49b5fa88b74b384a0|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|f5c0fe8c8c38c98028d17399775dc74cc2d36d73d8024615c929724da1dfb54f|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|a3eca0a04cef2ac5ab8b33f8ecce049486f239e30f6888dc612bd56ed6d5abd8|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|6bc35eefcfebc9898d3833fa2615bbbf98ebb592421f8af914f598ef8480ad6b|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8ee5a8b5784d223f3a06bd45f66decc5061cbc567cf10ff2616f9be9f6040284|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b57692ad0817ef0871a0f6a470b9a3b380272c8c8d5db7e03b68674009c039fd|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|fa9e6e606d75743ed47d7d20eaadfd5099b32eb4eb65240ac59b1c39a128c64a|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|1da58617559c354d1e034924d7ee947c68c439670daac8531c984d24e0f6d837|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|edc3932eb38fbcd208531d1b40e34204bf7c5ab06f1208bdabd633af47c8d4eb|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|5e538fd2a6dc10ad969250b013ea5fe815231aa3b048415511c6148444f7b139|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|82469805b8478cd8087e34c9206ee230c2ac12cf2d39cdee03df54edb102dd26|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|2cb69047997c27d7d9cfa1d4c8ca093544c1ea08368344b8ebec8fcbf3c52357|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|2923a86825251d2466b1e8d5d9e368a1c8b4f1b8465db35904d529449a4c3670|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|1fa38494829675dcb870519c839cf8c1770711b834e0e0426c5bf99e884187cb|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|dc646745deea3b1b5183436f75e76433423e7a14cc30dcccdd1a8174ec351ff9|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|70633b7b7aed88b8ae39c6f3c93db7cd72c3a464755e4456fa00ba450e3bbce8|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|1f8fe58e4437e67478ff462a8e5dd5205cedf7dabda362188b018a8ff6bd7d36|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8a8637b658e7f00c0814afcfdf5a0d50d2918ee808417a2fdfdb640ef1f42087|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|e46228c34ece200c5799a7e560af959bfa6044706675ba740c6a98689d0a314b|region.redish markup.error.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|ab1df72dd506b5f8a464457ae175c55736555e6cf4fa89834304e8d02865a569|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|1b47b5fb30c71df9af75915a54fb5c44c1892f84631d88c1c176644438d76445|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8088ae4c3e78fe4668ae9814a95c69249a767e3450261132076de8239fa1a44c|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|f3f465f760a786e4a1b88b1d5989497765cccfad92310d05940eb03ff8f58ace|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|e322c433130323737ab019dc531fab611900002674d21daa8ce342bf3cc38ae7|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|62e412782da296df3184f0af2d2e17f9fac3698dbc4912d63c945fdcd6e1d957|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|4aa45e99f0f049b0df27bd3983655d04f7689ae0ab2df5ae381c0c09fa15b629|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|5a98a1fed685af208ac161f5d537ee4b3addc3ce10205201849b611ac18c077a|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|2937db844023799badba5eb2d4eb2bd7b4e1412037985996e2ce5336e755b0ed|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|072e369394ac334aaa7f6b6362c2cbcbea9847436f26bdfe39a2758ca0187517|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b0257a12b85af4af911da757f87982a4e8ef4140bc580d2aabfbf5990220d3f5|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|0ca16f4120c1c6e7342411871e50be0ee8c05c24e9e2f7f116133786436d0124|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|74447163a69f07680043424f72b776932468d654bbaf760476801f17b05b33de|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|314c4d5c293da82659c2df8da78c109741870a619a289c384074bba9cf832483|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|5323113323786e84b61e63adbd9cb62b2f816d82a0ec573067e91c3c12224124|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|ffd572dc16de17f1d0062058592171594581eef8c5bb8f12e64423fdd843f24f|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|db3c628326e6105776d14f0711acaa1e396b1f1ce01bc42ab575f4921683b1c7|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|ae2e1cffbf1fcb4107a080856bf1fc3e539dffee89b117b1ed2cd2cf9bd8ef72|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|e871d0c550ddbd83dd187037ff68b6dd596e825dc4de7a3a5f70827aa0f1719c|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b1df06e4a4216802c95d8343e1f76e4ba0d7b6e2ac160ec0ac180a21c2a6f99a|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|4cad7a4cf13486433c0c10e3adc6af06a85899d590cf07d805591f6f8af7742b|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|20ca6cbc9c0243cd7468a860c3de0e9a03504928f287d55982bbcc30b8b1ee95|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|4855de589a0051853c4714f56fbc3b1efd7a09019bf38357713520456eeb3ea7|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|882206fb72789a3838284b47c827b69c6f3115249a56557d8512d71c12195ab7|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b990529e75378b2c4b8db28b4e4e9dc9ff00ff3ef297043421d2a0ccea6b5438|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|70fa23fb9da5f1e09ef45459065fcc71dd7cf6328d818143fd58dce3bcb4acd2|region.redish markup.error.sublime_linter|32"
+							],
 							"SL.57.region_keys":
 							[
 								"SL.pycodestyle.Highlights.|4855de589a0051853c4714f56fbc3b1efd7a09019bf38357713520456eeb3ea7|region.redish markup.error.sublime_linter|32",
@@ -1372,11 +1487,11 @@
 						"translation.y": 8579.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 4,
+					"stack_index": 8,
 					"type": "text"
 				},
 				{
-					"buffer": 6,
+					"buffer": 7,
 					"file": "supa/tools/lib/third_party/studiolibrary/src/mutils/pose.py",
 					"semi_transient": false,
 					"settings":
@@ -1442,11 +1557,11 @@
 						"translation.y": 1541.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 8,
+					"stack_index": 12,
 					"type": "text"
 				},
 				{
-					"buffer": 7,
+					"buffer": 8,
 					"file": "supa/tools/lib/third_party/studiolibrary/src/mutils/transferobject.py",
 					"semi_transient": false,
 					"settings":
@@ -1506,17 +1621,17 @@
 						"translation.y": 543.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 7,
+					"stack_index": 11,
 					"type": "text"
 				}
 			]
 		},
 		{
-			"selected": 9,
+			"selected": 8,
 			"sheets":
 			[
 				{
-					"buffer": 8,
+					"buffer": 9,
 					"file": "supa/tools/lib/py_tools/qt/decorators.py",
 					"semi_transient": false,
 					"settings":
@@ -1546,11 +1661,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 20,
+					"stack_index": 22,
 					"type": "text"
 				},
 				{
-					"buffer": 9,
+					"buffer": 10,
 					"file": "supa/tools/lib/py_tools/rigging/curve_tools.py",
 					"semi_transient": false,
 					"settings":
@@ -1592,11 +1707,11 @@
 						"translation.y": 429.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 25,
+					"stack_index": 27,
 					"type": "text"
 				},
 				{
-					"buffer": 10,
+					"buffer": 11,
 					"file": "supa/tools/lib/py_tools/supa_math.py",
 					"semi_transient": false,
 					"settings":
@@ -1632,11 +1747,11 @@
 						"translation.y": 858.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 24,
+					"stack_index": 26,
 					"type": "text"
 				},
 				{
-					"buffer": 11,
+					"buffer": 12,
 					"file": "supa/tools/lib/py_tools/maya/selection.py",
 					"semi_transient": false,
 					"settings":
@@ -1669,11 +1784,11 @@
 						"translation.y": 1687.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 23,
+					"stack_index": 25,
 					"type": "text"
 				},
 				{
-					"buffer": 12,
+					"buffer": 13,
 					"file": "supa/tools/lib/py_tools/rigging/blendshape_tools.py",
 					"semi_transient": false,
 					"settings":
@@ -1706,11 +1821,11 @@
 						"translation.y": 186.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 19,
+					"stack_index": 21,
 					"type": "text"
 				},
 				{
-					"buffer": 13,
+					"buffer": 14,
 					"file": "/P/KABARET_PROJECTS/SupaClash/REFS/ACTORS/Barbarian/3D_ASSET/lib/anims/Test/Lol.anim/pose.json",
 					"semi_transient": false,
 					"settings":
@@ -1736,16 +1851,16 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 5,
+					"stack_index": 9,
 					"type": "text"
 				},
 				{
-					"buffer": 14,
+					"buffer": 15,
 					"file": "supa/tools/lib/third_party/studiolibrary/src/studiolibrarymaya/animitem.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 7896,
+						"buffer_size": 8268,
 						"regions":
 						{
 						},
@@ -1758,6 +1873,20 @@
 						],
 						"settings":
 						{
+							"SL.29.region_keys":
+							[
+								"SL.pycodestyle.Highlights.|405105790601c4a8032b3588c0c49cb8f25f096d965d7e6e862b1c69ae723833|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|b2142025246c68bb522134f677e1dbea1616171942b8ab3cfc9ba2abf1718b61|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|abc757748738c33bab4c93eeaf7c5daf20d38b97729f8cf7ee5ac6113ae10862|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|62f39810e864906a31765f93213a91e0aac38c68a658ece73253f4491a581044|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|901b44bf9fb05d0741ce0c530a36d2586903620e137072e257ed02210073405a|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|16df5a42db774afe93e478972b942601d9fcec4b526fec8b44f9b980d88b07f4|region.yellowish markup.warning.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|9a3bb8a7800fb186e96d0bd88f24f7138748f74dec14af012afecaf130f1248a|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|bbbede28cbcf783f22a8067eaa286b319cc239de2984560f4a06b7283ff750db|region.redish markup.error.sublime_linter|32"
+							],
 							"SL.53.region_keys":
 							[
 								"SL.pycodestyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
@@ -1777,193 +1906,10 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 829.0,
+						"translation.y": 10.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 9,
-					"type": "text"
-				},
-				{
-					"buffer": 15,
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 8967,
-						"regions":
-						{
-							"match":
-							{
-								"flags": 112,
-								"regions":
-								[
-									[
-										252,
-										260
-									],
-									[
-										382,
-										390
-									],
-									[
-										558,
-										566
-									],
-									[
-										757,
-										765
-									],
-									[
-										1136,
-										1144
-									],
-									[
-										1282,
-										1290
-									],
-									[
-										1610,
-										1618
-									],
-									[
-										1792,
-										1800
-									],
-									[
-										1958,
-										1966
-									],
-									[
-										2327,
-										2335
-									],
-									[
-										2484,
-										2492
-									],
-									[
-										2664,
-										2672
-									],
-									[
-										2807,
-										2815
-									],
-									[
-										3009,
-										3017
-									],
-									[
-										3339,
-										3347
-									],
-									[
-										3567,
-										3575
-									],
-									[
-										3711,
-										3719
-									],
-									[
-										3898,
-										3906
-									],
-									[
-										4063,
-										4071
-									],
-									[
-										4238,
-										4246
-									],
-									[
-										4545,
-										4553
-									],
-									[
-										4710,
-										4718
-									],
-									[
-										5114,
-										5122
-									],
-									[
-										5449,
-										5457
-									],
-									[
-										5628,
-										5636
-									],
-									[
-										5977,
-										5985
-									],
-									[
-										6282,
-										6290
-									],
-									[
-										6597,
-										6605
-									],
-									[
-										6940,
-										6948
-									],
-									[
-										7209,
-										7217
-									],
-									[
-										7372,
-										7380
-									],
-									[
-										7694,
-										7702
-									],
-									[
-										8103,
-										8122
-									],
-									[
-										8525,
-										8542
-									],
-									[
-										8916,
-										8929
-									]
-								],
-								"scope": ""
-							}
-						},
-						"selection":
-						[
-							[
-								8909,
-								8909
-							]
-						],
-						"settings":
-						{
-							"detect_indentation": false,
-							"line_numbers": false,
-							"output_tag": 4,
-							"result_base_dir": "",
-							"result_file_regex": "^([^ \t].*):$",
-							"result_line_regex": "^ +([0-9]+):",
-							"scroll_past_end": true,
-							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
-							"translate_tabs_to_spaces": false
-						},
-						"translation.x": 0.0,
-						"translation.y": 3237.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 2,
+					"stack_index": 1,
 					"type": "text"
 				},
 				{
@@ -1996,34 +1942,58 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 1,
+					"stack_index": 6,
 					"type": "text"
 				},
 				{
 					"buffer": 17,
-					"file": "/E/system/profiles/simonk/AppData/Roaming/StudioLibrary/widgets2.json",
+					"file": "supa/projects/SupaClash/hook.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 905,
+						"buffer_size": 3603,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								549,
-								549
+								3180,
+								3197
 							]
 						],
 						"settings":
 						{
-							"syntax": "Packages/JavaScript/JSON.sublime-syntax",
+							"SL.31.region_keys":
+							[
+								"SL.pycodestyle.Highlights.|31c6e5a85fe5d61102f2665de71f34799aeb816d255151e60987e779e4195252|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8edc825dd5dd3630468a551a4c974850b2cc8912d20adbe5912e91a103452a84|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|7f2077aa82a6db1e4646dc02c6e47d7a31a0491e4f2a58ccb1a24178e4b62172|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8d0f6854d539538f3737b775173229d4fd739150ce6696816fcca2d25624334a|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|fc43c36e3ca89244a7ed5c2ad4a8b2166053850c67b33fbc0e788a55234634cd|region.redish markup.error.sublime_linter|32",
+								"sublime_linter.protected_regions"
+							],
+							"SL.33.region_keys":
+							[
+								"SL.pycodestyle.Highlights.|7f2077aa82a6db1e4646dc02c6e47d7a31a0491e4f2a58ccb1a24178e4b62172|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8edc825dd5dd3630468a551a4c974850b2cc8912d20adbe5912e91a103452a84|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8d0f6854d539538f3737b775173229d4fd739150ce6696816fcca2d25624334a|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|31c6e5a85fe5d61102f2665de71f34799aeb816d255151e60987e779e4195252|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|fc43c36e3ca89244a7ed5c2ad4a8b2166053850c67b33fbc0e788a55234634cd|region.redish markup.error.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot"
+							],
+							"SL.41.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 0.0,
+						"translation.y": 351.0,
 						"zoom_level": 1.0
 					},
 					"stack_index": 0,
@@ -2031,11 +2001,82 @@
 				},
 				{
 					"buffer": 18,
+					"file": "/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Barbarian/.log_files/.update_for_anim_2020_03_04_18h20_41_170064_simonk.log",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 5013,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								3670,
+								3670
+							]
+						],
+						"settings":
+						{
+							"syntax": "Packages/Text/Plain text.tmLanguage"
+						},
+						"translation.x": 0.0,
+						"translation.y": 624.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 4,
+					"type": "text"
+				},
+				{
+					"buffer": 2,
+					"file": "supa/tools/lib/py_tools/maya/scene.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 6050,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								6050,
+								6050
+							]
+						],
+						"settings":
+						{
+							"SL.16.region_keys":
+							[
+							],
+							"SL.35.region_keys":
+							[
+							],
+							"SL.42.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"SL.44.region_keys":
+							[
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 1993.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 5,
+					"type": "text"
+				},
+				{
+					"buffer": 19,
 					"file": "supa/tools/lib/third_party/studiolibrary/src/studiolibrary/utils.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 36530,
+						"buffer_size": 37855,
 						"regions":
 						{
 						},
@@ -2048,6 +2089,97 @@
 						],
 						"settings":
 						{
+							"SL.36.region_keys":
+							[
+								"SL.pycodestyle.Highlights.|95b3061b78fafd9394d864ae8bbccb0bcf2e76c5ac72f142ed9377f657a59a3d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|6df2537dd3c86005508f87990f01310895216d25c4ec0b7763f214bf4d2352b9|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|056ccc5b1ebbb2622a9edcfc7912524fd3c70e3adee04c5be518080d06c141af|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|cf95bf9a363f5df4cd770ffeb912b3a136dea4775133cd0c3a8f0ae652de81d9|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|52e61fd908ae63c177011d60bf7e8e01e17cb9a0aedabc1ec100642379406403|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|51d32cc17a7267ba76ba7f97117eed0d58448a2b5befd6f7b8acb885911f36c5|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8741dc798aa0be416dc4f6face8f636e5f215fd122eced6a21546214d988fd03|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|002eb8641c83171b14786c1acf7812eb535f0fdb9a138167eedca6c556975ee3|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|de37fb003c34ce9e00039cb2b67e9baca838bd8f8ac29caaab162685b9c1cde2|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8d5dfac5c5b60d2cda3c4983d68047dff0479cafebe8a98eac8ac5707a5030f3|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|cff8db300b9153436f1916edf2d55523348e11cd858dfab821c6b25681776ca4|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|51f82d318d7a0a16fa9600bc64980869117ca5126b6b89c7b3f7be1060efe98d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|e648e8b47833bb6dc4cac93541b7ab47e0a8ebcb9bc743d3a27d06b84e8c9234|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|5e4f6aba53cd942a075b004022a6627783a618881484427f9a0eb407d81d078d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|9170d62a5f9fca613836441c5ad1a405e7a9d84a3696bf8b17070cf7ec3ed48f|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|e93f45b60ab5a8a2fb1a8f1cb0b6f94660bda60cd65f296180883bd6aa677120|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|4b57db157e4d566c2efbf400372d6deeebf64c5e35ed55cd38ce4f908de4b58b|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|d18150ddf654fd87490041038f8158a1f382e9a2382419fca76f42422f0a2c01|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|133468b4810d8a277d3bb29d8618122f33e3e2ad3aa17edd5a253b3ad8d74054|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|3badcad0b91bf5a3e7f929fba616c01e02bc2e76b99d31c194bea21f544454b2|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|c6b22c393601aceb3cce815dff9f7aa419cef64a6e937332478f8c7eb1efa0a0|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|263ace6259b19fc0de8640bb0f045598be3bdc9c9ff046e0aa1da113cd4acf4e|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|14a7ec42767ae75d0e1d19596787b4f78e961036fab2eac73698808ad57656e7|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|a45fd59d0cbdd8c9fff1370204558f582adc0b434131ba1c7b9db97f1de5eaf7|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|f08e486032f95c25c9c889020f0428eaa2646b502e8670b2640eb56a9bfa6e52|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|745862f64c1a017ab6602b54eab2243ec5e55ede319afa53aea2fba7076f295f|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|fbbd7b6bc8421d4e0c97e95d26d23f1b6c6788dc0c73b8fb841d6dde6c0c28ab|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|2763dc3bb9a26c34c0a0a59b5c4f0deffbe2fc3f4105b70d0e3afd3f89ff0d37|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|0c0e3dc3377014b90ada472a991df3d9819060ebf56650e21c7cb719bb65596c|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|5a5065e6b11b4b484baabb20dcbb473bccf01771235b4704a31e1225b76cf283|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|2293193f10e3a6b1cda50bd44a7c73ea44719ce80036fb2273cec57fbceb6d8b|region.redish markup.error.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|7379b1be5c8b7b0d9ffc762fb0fedc1fe531cffa86769441f8eb19b9668b7a52|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b3be57fca5677a27b45f8d9f81b68c61daeeec3e826d431e5085275737b99f36|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|29a850b58833e2692890c0ab09dae5358ce677a2c608b3452ce9b75800d47c83|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|82f3afbe591ef8be25a63c9c1bc383188130dec1bd54c84138e481b232cf281d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b60e72fa08965a4a202aef42ce3308c96c0d9d2aee683467020b663646cb0f40|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|a50aeb8b9aee8918e1408a3c6be3e2a5a19d2d39508919e74fa20a144d39628b|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|cfea78b31d79322c9159c5dc75519de009dd0480cfac24fe37e3c104678a2c05|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|be984cc3940422b6c3c0b39fa24e683b3022341e607ab4e07ee6627e621d9c79|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|290ccd0815706c82bbd78b2b41a738215f073439cf8be4e17b0a8785bf395ffa|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|e2439828a827bf5bb487fc400f7b551d7f8374296878d5bc61906a30c8acc138|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|faa8f084bc15980721d1d5754c3e04819cdf6ca57f08caa4cd2ee19efad65f09|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|dd4fa4820dda95fddff3488ff75bbfcfd08957d86a5e3dc911629e399d374ded|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|7aa76049578e19c766c52f9d67670d3a27c82b43a306d1e54148804b2ab70161|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|6c701a8821ba79309b8fc691ee71dd211a826f71180b65b8631849a14a8886c2|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b4bbe7305dd5ab478a10db61a5700cfea9e771b97f145450f76adcdf367b1929|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|d90bce5ba40bec188324d8324dbe5e913b751559a8199e47133deda6073b6f2a|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|d19d46c20cfca781f34cb63952cb693f121109ab6a01094d7947d2dd71c518d5|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|4947e53cb5cd5e00fc61a2e123318304326d3eb7e4295ce02cc0727432f5febf|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|e597ad2556cadb752ac4c929ca3d44de83d78aa85cf8a7dfb327cccdc188f355|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|ccfc8a8a8278300995358b428cf64845383ade5a8b3aa973a32a86aea7d79724|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|911338fbbd3836c28e6ae12177fec9178a1f13c1772a56cc160188b8b79c9eee|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|da90a47cc84ae34868a72b1bf4624f2b4cf429c9366d181564f3d7d2146f084c|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|aa497962aeaac56ddc5bb01d696653f65f96930eca5ed720f2160b8ba2e799b8|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|44924d05658e5a924b5da0c0c34325bc5e8ba013dd1314bf26efd89074cc361d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|a21fde3b715ab3b460cf97f803f1851e76b486b06a5ee72c62692fa9bd1d2a26|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|62edcb8f5d7b388d73e6e5ba0f535f40bf34d5cdf6066529168ef7ab26668d6e|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|c7f3849eef38db79154ca7bdda7167fe103ade0ed89c07311d6d6b1233e5791d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|aac658f2da4fe292b5938f5425b0c47551bb161d5101ff84165d716f273a345d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|73ece4dc488a50b87ee25fdb95ef681e05aaa87a39550790715ca57c531f333a|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|6a8e830534db864d9233b7ca89e927bb198a5a27b8a2a0f7c224fd533da3a079|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|6369066df88b0d3132d007729e56bccea79bf8cdde3b546b7e1c5ee8394dd96f|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|1fb69ec6a9622200f897bb2ac1629d03da629dc770d64dbe1218ad5995c91ecf|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|e782ef64fbb1415e1a27821b1bbd9a5d5999a77e4433fb24608c84dfc30b2a8a|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|49fcbaabf7daaa69f81dd83c817ac54ef17fa8a517f87dcbbe89416587d8e77e|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|1e00306dba1483e01f337cab501bf5924a1df0ddd68c8dc4ab0b62373f46f9b7|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|2263be067e37afeddcff6c585a8d4ec4f067c5579861db41ad36d09ca56231c1|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|9996420818486424cca048ced322ae8e1ed1c301e90936eb81baa28b0895e852|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|e5d88ede6ddd55a569994e2d111640dc12db3981634297f743efcdf7b6e7f3d0|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|eef8e71f5ad471c3fcfdd5ad9e30d4e8c4b2df1adbebff0712552214ded1372f|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|5f4e698e596dbb297355ccdecf27fdd3119ea118c78c39783aaafb4cefc28d2c|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|0a3ac7abf932934df2d7f40f91d8e87d2acd3a502484e5ba742bb0f5fd220c62|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|f47b857ae4585621fc697ad22653273cc7b5cc3b1864fefaba9a372940ee8a6b|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|eae60452b9719f3bf7a64d86b0fc90f0908bc56c0ae928c85117332cd0ebb4dd|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|679db54760dbe50360346885947c3a4b40ea4e47f781464113463f01e262de17|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|fcd50950281c6b62b12c5700132629a9b78205215a7a4f8428be83b6dfcecb3f|region.redish markup.error.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|09d02e5a452b38c9129d1348fa8afa8b07fa8c1bce8fe9dabffffbd75fa319ba|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|7b4cb3ff31c0765c2158452a8227134905a5fdc208e77651e0f94302f4c8097d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|c7821e0baa747f3940d585263721a0e25acc3360f679eb07953bab9b133f9465|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|c83cf5c1a1ea4f32028e20db4bfa4761f458bee79e3d47dee352da7a25325d1a|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|e3c5db8f56c18921124aeb00014d8b4c669bd198c76d2746282e89eba92570c8|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|16bb0ebeff501fa84c973dd57a8091c4f393a9ef592a6eb309e2ffffec5b985e|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|d04fe70b098ff8f9f7ed2220654930ec56b28d3b317f2d2dcc7fe6f5894b2520|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b1d42bda7a9a81340549fbe35f92c1c77d0cc9b6c7f3825ba5bbbb3985b22a79|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|39c9f33733102e1cf3f9ca1ff65702f54e8379a2d2ed61bd3dc24566a614649c|region.yellowish markup.warning.sublime_linter|32"
+							],
 							"SL.72.region_keys":
 							[
 								"SL.pycodestyle.Highlights.|002eb8641c83171b14786c1acf7812eb535f0fdb9a138167eedca6c556975ee3|region.yellowish markup.warning.sublime_linter|32",
@@ -2147,16 +2279,16 @@
 						"translation.y": 11314.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 3,
+					"stack_index": 7,
 					"type": "text"
 				},
 				{
-					"buffer": 19,
+					"buffer": 20,
 					"file": "supa/tools/lib/third_party/studiolibrary/src/studiolibrarymaya/baseitem.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 12354,
+						"buffer_size": 12323,
 						"regions":
 						{
 						},
@@ -2169,6 +2301,19 @@
 						],
 						"settings":
 						{
+							"SL.37.region_keys":
+							[
+								"SL.pycodestyle.Highlights.|cba1dc198bec5ca9c74581f496c48eb2fa13fd72714822a8e16a3dc3b7541344|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|8ca0ad31c7a521aec56607ad1424dc320802e1964e9762250ec54e169526e96f|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|d77ce9ad179f3527a4831e1d12ec83da05d7d903ba585bdc491f474042bf7a17|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b803183ac88fbd93c6e13ba6a3eccf2fcba8f556971941df0fbd637ebb25b8a3|region.redish markup.error.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|65124205797ee5d131571fbbef51d83912ee3392b804a57dbf4d610b24c6ac3f|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8e55e2b01e20e5749ddaa3138e8a6e719ea410ae77f55f0362c78bda7761a108|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|8381e8231ff4ae5e95ef9f5e6c6f5a04a84e38a88f37b3bc9ea86d5a02d14a70|region.yellowish markup.warning.sublime_linter|32"
+							],
 							"SL.54.region_keys":
 							[
 								"SL.pycodestyle.Highlights.|8e55e2b01e20e5749ddaa3138e8a6e719ea410ae77f55f0362c78bda7761a108|region.yellowish markup.warning.sublime_linter|32",
@@ -2190,16 +2335,16 @@
 						"translation.y": 3130.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 12,
+					"stack_index": 15,
 					"type": "text"
 				},
 				{
-					"buffer": 20,
+					"buffer": 21,
 					"file": "supa/tools/lib/third_party/studiolibrary/src/studiolibrary/widgets/formwidget.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 20080,
+						"buffer_size": 20145,
 						"regions":
 						{
 						},
@@ -2212,6 +2357,41 @@
 						],
 						"settings":
 						{
+							"SL.38.region_keys":
+							[
+								"SL.pycodestyle.Highlights.|ee6ad675f4094fc40fb31b062af6f7bbd569cede2b3e4632ca41b281ec411dab|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|06d7d5b61d6061bba79ed50d93071102da8b60e3b6fb8ee31edc2b0b2f2b6437|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|84dddaef386262f6cd2189b80619422890ffc52f5253bb026e1c4fcdd1b4c0d0|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|738e247fdbc80957364934e5c20fee9362d886c258520a2749e5b334b56eb93c|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|33fc9f3e734417bdbc6d65d41eaa1c3e5b681ae0ee91b381720df073f391e9ab|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b620495f971fe4c0ffcbe48902e15ec27f3d7fcc86077faf05940534bf3bbf9c|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|8df7735379923ebaca1d9f28af7bd4c2b43e739831984f839c4e16bbb50a65c7|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|08a02980a0b284ccc47e91af206ba8f6164592cab7b4b33da566d62dfdc6c12c|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|6933550838dc6b4a3c07ea0cfd35bda437984f266b82336ef11a57d6417cf130|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|dc5c89a79c7223d616a782a7dfa3399e4000d10935220e32567c393a416a5f05|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|5d94f67940c903866321c6c18848652b8dca12d857ffb6e35a1e099dd1b17006|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|08c4818a3d220c4e958ac4b16ffc6fb76d00d44851f80ae8f5be3705d9ae04b0|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|1f51d01f7abd21b1f3be5769c90139a7125b3bb51c8ec400f3dcaa32dbde0e2a|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|ee2cace91755d9e359c7802a115b33049ccdb46503a2f3f846346495077ddbf1|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|07bed926c009904a9d8391a11b60924315209d9ed0b81afe64159ea5786f28f2|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|a3c17a53bfa00128d97d498b437f837f99ba3841d10c2047796c9ee074d88f4d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|4a68a647128d5ca3d5513e69fc4033695cc5c21434327c4c41f45134df63c921|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|a3799905fd7821aef2ee25d4aabb17da9254609ceeda33e49ed78cc3001fffdf|region.redish markup.error.sublime_linter|32",
+								"sublime_linter.protected_regions",
+								"SL.pycodestyle.Highlights.|446207c42cd5fa8a9dac8a615d13ae42ffdcff586aa1924a463c16894d64e268|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|b03bcced5a1109c5990b5767406baf82b02608146f6ae0947d13df467f94abbe|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|190b25a4e5a975ab58631bd615250b88ccc2d21887261b08890561fea6d0d120|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|0e6d20deae747e2bb5860975664c06d36f54086fc1a5a0625c773787b161c61a|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|037fa57a4a6465aa5e74a6e090a2eaec128e20592dd89c58ca97d03e38d8ef1d|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|abe8c08c41c6d993fc06ad6a05cdb6290643e48e6034280e8fa7bef933d90fbc|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|94247684e63e03d9e0fe377dd079c43652f1dacd4882f7e1ca729d0b030c189a|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|a1ebb26d7bf2deddd9ed83876216fecedb4f76b6eb4821d8a313b59a547bc369|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|06dc37985c17713b9289de4f7902f0b41d3aab54616f6e98fb2e4b46f85e9c73|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Gutter.|region.yellowish markup.warning.sublime_linter|dot",
+								"SL.pycodestyle.Highlights.|f588dac1e228908d8a0e41d46a96b78ae1db371b77e2adbcfd1bad65caffcb52|region.yellowish markup.warning.sublime_linter|32",
+								"SL.pycodestyle.Highlights.|6a0dc90d22fe01f57eecd63d72786577e98f5352415f817273b1eaa54400dc23|region.yellowish markup.warning.sublime_linter|32"
+							],
 							"SL.63.region_keys":
 							[
 								"SL.pycodestyle.Highlights.|b620495f971fe4c0ffcbe48902e15ec27f3d7fcc86077faf05940534bf3bbf9c|region.yellowish markup.warning.sublime_linter|32",
@@ -2256,11 +2436,11 @@
 						"translation.y": 9078.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 14,
+					"stack_index": 17,
 					"type": "text"
 				},
 				{
-					"buffer": 21,
+					"buffer": 22,
 					"file": "supa/tools/lib/py_tools/maya/shapes.py",
 					"semi_transient": false,
 					"settings":
@@ -2293,11 +2473,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 18,
+					"stack_index": 20,
 					"type": "text"
 				},
 				{
-					"buffer": 22,
+					"buffer": 23,
 					"file": "/P/KABARET_PROJECTS/SupaClash/REFS/ACTORS/Barbarian/3D_ASSET/lib/anims/explodes/explodeBrev.anim/pose.json",
 					"semi_transient": false,
 					"settings":
@@ -2323,11 +2503,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 17,
+					"stack_index": 19,
 					"type": "text"
 				},
 				{
-					"buffer": 23,
+					"buffer": 24,
 					"file": "supa/tools/lib/py_tools/maya/blendshapes.py",
 					"semi_transient": false,
 					"settings":
@@ -2364,11 +2544,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 16,
+					"stack_index": 18,
 					"type": "text"
 				},
 				{
-					"buffer": 24,
+					"buffer": 25,
 					"file": "supa/tools/lib/py_tools/qt/holders.py",
 					"semi_transient": false,
 					"settings":
@@ -2400,11 +2580,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 22,
+					"stack_index": 24,
 					"type": "text"
 				},
 				{
-					"buffer": 25,
+					"buffer": 26,
 					"file": "supa/tools/lib/py_tools/qt/lib.py",
 					"semi_transient": false,
 					"settings":
@@ -2432,7 +2612,7 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 21,
+					"stack_index": 23,
 					"type": "text"
 				}
 			]
@@ -2466,7 +2646,7 @@
 		"cols":
 		[
 			0.0,
-			0.5,
+			0.5055588956,
 			1.0
 		],
 		"rows":
@@ -2530,7 +2710,7 @@
 	"show_open_files": false,
 	"show_tabs": true,
 	"side_bar_visible": true,
-	"side_bar_width": 358.0,
+	"side_bar_width": 329.0,
 	"status_bar_visible": true,
 	"template_settings":
 	{
