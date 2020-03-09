@@ -28,21 +28,21 @@ for path in sys.path:
 try:
     # START ###################################################################
     logging.info('Start...')
-    from supa.projects.CPNEF import lib
-    from supa.tools.lib.py_tools.maya import references, create_items
-    from supa.tools.lib.py_tools.maya import animation, scene
-    from supa.tools.lib.py_tools.pipe import tools
-    from supa.tools.lib.py_tools.rigging import rig_tools
+    # from supa.projects.CPNEF import lib
+    from supa.tools.lib.py_tools.maya import references, scene
+    # from supa.tools.lib.py_tools.maya import animation, create_items
+    # from supa.tools.lib.py_tools.pipe import tools
+    # from supa.tools.lib.py_tools.rigging import rig_tools
 
-    # # Set Env Variables from Project.Lib --------------------------------------
+    # # Set Env Variables from Project.Lib ------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
     # ALL_ANIM_SET_NAME = str(lib.ALL_ANIM_SET_NAME)
     # MSH_GRP = str(lib.MSH_GRP)
 
-    # # Update Vray User Attribute ----------------------------------------------
+    # # Update Vray User Attribute --------------------------------------------
     # if 'prime' not in tools.get_scene_info('asset'):
     #     tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
-    # # -------------------------------------------------------------------------
+    # # -----------------------------------------------------------------------
 
     # anim_set = ''
     # if not maya.cmds.objExists(ANIM_SET_NAME):
@@ -68,12 +68,12 @@ try:
     #         maya.cmds.sets(facial_anim_set, addElement=all_anim_set)
     #     except Exception as e:
     #         print e
-    # # -------------------------------------------------------------------------
+    # # -----------------------------------------------------------------------
 
     # # Animation Curves
     # logging.info('all_anim_set: {}'.format(all_anim_set))
     # animation.remove_anim_curves(anim_set_name=all_anim_set)
-    # # -------------------------------------------------------------------------
+    # # -----------------------------------------------------------------------
 
     # Import from Ref ---------------------------------------------------------
     logging.info('Importing references...')
