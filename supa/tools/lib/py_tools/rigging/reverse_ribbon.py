@@ -205,13 +205,36 @@ class ReverseRibbon(object):
         self._loft_lines()
 
     def create_follicles_from_items(self):
-        self._follicle_shapes = []
+        # self._follicle_shapes = []
         for item in self.items:
+            follicle_name = '.'.join([item, 'follicle'])
             follicle_shape = mc.createNode(
-                'follicle', n='.'.join([item, 'follicle']))
+                'follicle', n='%sShape' % (follicle_name))
+            follicle_transform = mc.listRelatives(
+                follicle_shape, p=True, typ='transform')[0]
+            follicle_transform = mc.rename(follicle_transform, follicle_name)
             mc.connectAttr(
                 '.'.join([self.ribbon_shape, 'worldMatrix[0]']),
                 '.'.join([follicle_shape, 'inputWorldMatrix']), f=True)
-            ribbon_tools.get_uv_coordinates(
+            uv_values = ribbon_tools.get_uv_coordinates(
                 self.ribbon_shape, mc.xform(item, q=True, ws=True, t=True))
-            self._follicle_shapes.append(follicle_shape)
+            for param, val in zip('UV', uv_values):
+                min_val = mc.getAttr('{}.minValue{}'.format(
+                    self.ribbon_shape, param))
+                max_val = mc.getAttr('{}.maxValue{}'.format(
+                    self.ribbon_shape, param))
+                val_range = max_val - min_val
+                mc.setAttr(
+                    '{}.parameter{}'.format(follicle_shape, param),
+                    float(val) / val_range)
+
+            for channel in ('transl', 'rot'):
+                mc.connectAttr(
+                    '{}.out{}ate'.format(follicle_shape, channel.capitalize()),
+                    '{}.{}ate'.format(follicle_transform, channel), f=True)
+            mc.connectAttr(
+                '.'.join([self.ribbon_shape, 'local']),
+                '.'.join([follicle_shape, 'inputSurface']), force=True)
+            mc.parent(item, follicle_transform)
+            # self._follicle_shapes.append(follicle_shape)
+        # create_lattice_from_items(self.items[0], self.items[-1])
