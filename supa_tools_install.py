@@ -346,13 +346,20 @@ class ToolsTab(QtWidgets.QTabWidget):
         super(ToolsTab, self).__init__(parent)
         self.view = view
 
+    def index_of_toolbox(self, toolbox_name):
+        try:
+            return existing_tools.index(toolbox_name.lower())
+        except ValueError:
+            return len(existing_tools)
+
     def rebuild(self):
         from supa import tools
 
         while self.count():
             self.removeTab(0)
 
-        for toolbox_name, toolbox in tools.get_tools():
+        for toolbox_name, toolbox in sorted(tools.get_tools(), key=lambda x: self.index_of_toolbox(x[0])):
+            print('toolbox_name ', toolbox_name, 'index: ', str(self.index_of_toolbox(toolbox_name)))
             self.addTab(ToolsList(self, toolbox_name, toolbox), toolbox_name)
 
     def resizeEvent(self, event):

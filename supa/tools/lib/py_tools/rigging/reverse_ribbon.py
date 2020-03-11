@@ -238,3 +238,7 @@ class ReverseRibbon(object):
             mc.parent(item, follicle_transform)
             # self._follicle_shapes.append(follicle_shape)
         # create_lattice_from_items(self.items[0], self.items[-1])
+
+    def create_average_locator(self):
+        for item in self.items:
+            matrix = mc.xform(ws=True, q=True, matrix=True)
