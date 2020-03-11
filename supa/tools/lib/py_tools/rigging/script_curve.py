@@ -109,7 +109,8 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted'):
     """
     # Check if given curve_item exists
     if not maya.cmds.objExists(curve_item):
-        logging.error("Given curve_item '{}' does not exist".format(curve_item))
+        logging.error("Given curve_item '{}' does not exist".format(
+            curve_item))
         return None
     # --------------------------------------------------------------------------
 

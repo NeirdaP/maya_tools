@@ -34,8 +34,8 @@ def _rig_wheel(
 
     if not maya.cmds.objExists(blend_attr):
         blend_attr = attributes.add_attr(
-            blend_controller, 'double', blend_attr_name, min_value=0, max_value=1,
-            dv=1)
+            blend_controller, 'double', blend_attr_name, min_value=0,
+            max_value=1, dv=1)
     else:
         raise RuntimeError('blend_attr {} already exists.'.format(blend_attr))
     logging.info('blend_attr: {}'.format(blend_attr))

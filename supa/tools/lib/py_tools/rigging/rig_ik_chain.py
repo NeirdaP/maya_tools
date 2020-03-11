@@ -66,7 +66,8 @@ def create_smart_ik_system(
         smart_ik_joints = []
         if not joints and not pattern:
             raise RuntimeError(
-                'Unable to run this script without any joints list or pattern.')
+                'Unable to run this script without any joints list or '
+                'pattern.')
         elif pattern and not joints:
             joints = maya.cmds.ls(pattern, sn=True)
 
@@ -111,11 +112,13 @@ def create_smart_ik_system(
             if straight_jnt_grp:
                 # Straight jnt
                 straight_duplicate = maya.cmds.duplicate(
-                    jnt, po=True, n='{}_{}_straight_jnt'.format(base_name, n))[0]
+                    jnt, po=True, n='{}_{}_straight_jnt'.format(
+                        base_name, n))[0]
                 if i < 1:
                     maya.cmds.parent(straight_duplicate, straight_jnt_grp)
                 else:
-                    maya.cmds.parent(straight_duplicate, straight_duplicates[-1])
+                    maya.cmds.parent(
+                        straight_duplicate, straight_duplicates[-1])
 
                 logging.debug(
                     '{}straight_duplicate: {}'
@@ -174,7 +177,8 @@ def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
     """
     Create an n joints Ik Chain from given curve.
 
-    Optionnal up_object can be specified as well as smart mode and joint radius.
+    Optionnal up_object can be specified as well as smart mode and joint
+    radius.
     """
     maya.cmds.undoInfo(openChunk=True)
     logging.info('radius: {}'.format(radius))
@@ -220,8 +224,9 @@ def create_ik_chain_from_curve(n, curve, up_object='', smart=True, radius=1.0):
         logging.debug('ik_jnts: {}'.format(ik_jnts))
 
         ik_handle = maya.cmds.ikHandle(
-            sj=ik_jnts[0], ee=ik_jnts[-1], sol='ikSplineSolver', createCurve=False,
-            curve=curve, name='{}_ikHandle'.format(base_name))[0]
+            sj=ik_jnts[0], ee=ik_jnts[-1], sol='ikSplineSolver',
+            createCurve=False, curve=curve, name='{}_ikHandle'.format(
+                base_name))[0]
         logging.info(
             "Parenting ik_handle '{}' to ik_system_grp '{}'...".format(
                 ik_handle, ik_system_grp))

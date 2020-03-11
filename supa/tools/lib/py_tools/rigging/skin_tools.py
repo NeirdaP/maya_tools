@@ -369,7 +369,8 @@ def import_skin(item, stored_skin_file_path):
 
     namespace_transforms = mc.ls(namespace_content, et='transform')
     if not namespace_transforms:
-        logging.error('No transform found from namespace {}.'.format(namespace))
+        logging.error('No transform found from namespace {}.'.format(
+            namespace))
         return False
 
     if len(namespace_transforms) > 1:

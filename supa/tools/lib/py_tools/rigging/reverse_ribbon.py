@@ -5,7 +5,7 @@ import maya.mel as mel
 from supa.tools.lib.py_tools import exceptions
 from supa.tools.lib.py_tools.maya import xforms
 from supa.tools.lib.py_tools import supa_math
-from . import lib
+from . import lib, ribbon_tools
 
 
 SPACE = ' ' * 4
@@ -47,6 +47,7 @@ class ReverseRibbon(object):
         self._ribbon_geo = None
 
         self.create_nurbs_ribbon_from_items()
+        self.create_follicles_from_items()
 
     @property
     def base_name(self):
@@ -83,6 +84,18 @@ class ReverseRibbon(object):
     @property
     def ribbon_geo(self):
         return self._ribbon_geo
+
+    @property
+    def ribbon_shape(self):
+        shapes = mc.listRelatives(self.ribbon_geo, shapes=True)
+        if not shapes:
+            raise RuntimeError('No shape found from self.ribbon_geo {}'.format(
+                self.ribbon_geo))
+        if len(shapes) > 1:
+            raise RuntimeError(
+                'More than one shape found from self.ribbon_geo {}'.format(
+                    self.ribbon_geo))
+        return shapes[0]
 
     def create_poly_ribbon_from_items(self, unite=False):
         """Create ribbon from items."""
@@ -190,3 +203,38 @@ class ReverseRibbon(object):
             if i < last_index:
                 self._create_line(item, self.items[i + 1])
         self._loft_lines()
+
+    def create_follicles_from_items(self):
+        # self._follicle_shapes = []
+        for item in self.items:
+            follicle_name = '.'.join([item, 'follicle'])
+            follicle_shape = mc.createNode(
+                'follicle', n='%sShape' % (follicle_name))
+            follicle_transform = mc.listRelatives(
+                follicle_shape, p=True, typ='transform')[0]
+            follicle_transform = mc.rename(follicle_transform, follicle_name)
+            mc.connectAttr(
+                '.'.join([self.ribbon_shape, 'worldMatrix[0]']),
+                '.'.join([follicle_shape, 'inputWorldMatrix']), f=True)
+            uv_values = ribbon_tools.get_uv_coordinates(
+                self.ribbon_shape, mc.xform(item, q=True, ws=True, t=True))
+            for param, val in zip('UV', uv_values):
+                min_val = mc.getAttr('{}.minValue{}'.format(
+                    self.ribbon_shape, param))
+                max_val = mc.getAttr('{}.maxValue{}'.format(
+                    self.ribbon_shape, param))
+                val_range = max_val - min_val
+                mc.setAttr(
+                    '{}.parameter{}'.format(follicle_shape, param),
+                    float(val) / val_range)
+
+            for channel in ('transl', 'rot'):
+                mc.connectAttr(
+                    '{}.out{}ate'.format(follicle_shape, channel.capitalize()),
+                    '{}.{}ate'.format(follicle_transform, channel), f=True)
+            mc.connectAttr(
+                '.'.join([self.ribbon_shape, 'local']),
+                '.'.join([follicle_shape, 'inputSurface']), force=True)
+            mc.parent(item, follicle_transform)
+            # self._follicle_shapes.append(follicle_shape)
+        # create_lattice_from_items(self.items[0], self.items[-1])

@@ -1,12 +1,7 @@
 import logging
 import maya.cmds
-from . import lib, create, rig_tools, rivet, script_curve
+from . import lib, create, rig_tools, rivet
 
-# reload(lib)
-# reload(create)
-# reload(rig_tools)
-# reload(rivet)
-# reload(script_curve)
 
 SPACE = ' ' * 4
 
@@ -20,12 +15,11 @@ def create_riveted_controllers(
         item_ref_position='',
         name='new_rivet#',
         # shapes_dicts=self.model.shapes_dicts,
-        cancel_null=False,
-    ):
+        cancel_null=False):
 
-    check_twist=True
-    delete_tmp_curves=True
-    rivet_suffix='rivet'
+    check_twist = True
+    delete_tmp_curves = True
+    rivet_suffix = 'rivet'
 
     maya.cmds.undoInfo(openChunk=True)
     try:
@@ -60,7 +54,8 @@ def create_riveted_controllers(
             name=rivet_anim_name,
         )
         # rivet_anim = curve_tools.build_curve(
-        #     {'{}_anim'.format(name): shapes_dicts}, suffix='', direction=direction)
+        #     {'{}_anim'.format(name): shapes_dicts},
+        #     suffix='', direction=direction)
         logger.debug('Created rivet_anim: {}'.format(rivet_anim))
 
         if cancel_null:

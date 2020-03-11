@@ -1,15 +1,11 @@
-import pprint
 import logging
 import maya.cmds
 from ..maya import lib as maya_lib, xforms
 from . import lib as rig_lib, create
-# reload(maya_lib)
-# reload(xforms)
-# reload(create)
-# reload(rig_lib)
+
 
 IDENTITY = list(maya_lib.IDENTITY)
-DEFAULT_MATRICES = [list(IDENTITY),]
+DEFAULT_MATRICES = [list(IDENTITY), ]
 DEFAULT_TRANSFORM_TYPE = str(rig_lib.DEFAULT_TRANSFORM_TYPE)
 
 DEFAULT_CREATION_MODE = 1
@@ -24,16 +20,19 @@ def get_matrix_from_position(position):
             raise RuntimeError('matrix had invalid size {}'.format(length))
         return matrix
 
+
 def get_ignore_selection_matrices(selected_items):
     '''
         Return single matrix at the world's identity
     '''
     return list(DEFAULT_MATRICES)
 
+
 def get_create_at_center_matrices(selected_items):
     matrix = get_matrix_from_position(
         xforms.get_pivots_center(selected_items))
     return [matrix, ]
+
 
 def get_create_for_each_matrices(selected_items):
     flatten_selected_items = maya.cmds.ls(selected_items, flatten=True)
@@ -46,17 +45,18 @@ def get_create_for_each_matrices(selected_items):
         matrices.append(matrix)
     return matrices
 
+
 def get_matrices_and_ref_transforms(
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type=rig_lib.DEFAULT_CONTROLLER,
         selected_items=[],
         ref_transforms=[],
         mode=DEFAULT_CREATION_MODE):
-    '''
-        mode 1 = ignore_selection_matrices
-        mode 2 = create_at_center_matrices
-        mode 3 = create_for_each_matrices
-    '''
+    """
+    mode 1 = ignore_selection_matrices
+    mode 2 = create_at_center_matrices
+    mode 3 = create_for_each_matrices
+    """
 
     callbacks = (
         get_ignore_selection_matrices,
@@ -97,6 +97,7 @@ def get_matrices_and_ref_transforms(
     logging.debug('ref_transforms: {}'.format(ref_transforms))
     return {'matrices': matrices, 'ref_transforms': ref_transforms}
 
+
 def smart_create_items(
         transform_type=DEFAULT_TRANSFORM_TYPE,
         shape_type=rig_lib.DEFAULT_CONTROLLER,
@@ -129,7 +130,7 @@ def smart_create_items(
 
     logging.info('matrices:')
     for matrix in matrices:
-        logging.info('{}- {}'.format(SPACE , matrix))
+        logging.info('{}- {}'.format(SPACE, matrix))
     create.create_items(
         transform_type=transform_type,
         shape_type=shape_type,
