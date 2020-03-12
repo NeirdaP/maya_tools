@@ -359,7 +359,6 @@ class ToolsTab(QtWidgets.QTabWidget):
             self.removeTab(0)
 
         for toolbox_name, toolbox in sorted(tools.get_tools(), key=lambda x: self.index_of_toolbox(x[0])):
-            print('toolbox_name ', toolbox_name, 'index: ', str(self.index_of_toolbox(toolbox_name)))
             self.addTab(ToolsList(self, toolbox_name, toolbox), toolbox_name)
 
     def resizeEvent(self, event):
@@ -449,7 +448,6 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         settings = QtCore.QSettings()
         settings.setValue("supa_tools/showRepr", self.showRepr())
-        print("supa_tools/showRepr", settings.value("supa_tools/showRepr"))
 
     def floatingChanged(self, isFloating):
         self.save_ui()
