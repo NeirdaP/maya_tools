@@ -284,7 +284,7 @@ def get_tools():
     toolbox_dict = {}
     for toolbox in _tools.values():
         toolbox_dict[toolbox.name] = toolbox.tools.values()
-    return [(key, value) for key, value in sorted(toolbox_dict.iteritems())]
+    return [(key, value) for key, value in toolbox_dict.iteritems()]
 
 
 def clear_tools():
