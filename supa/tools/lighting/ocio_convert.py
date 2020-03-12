@@ -65,7 +65,7 @@ class OCIOConvert(Tool):
         for texture in _textures:
             try:
                 cmds.getAttr(texture + ".fileTextureName")
-            except Exception as e:
+            except Exception:
                 pass
             else:
                 textures.append(texture)

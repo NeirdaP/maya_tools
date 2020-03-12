@@ -73,9 +73,17 @@ class OCIOConvertUi(dockable_ui.DockableUi):
 
         form_layout.addRow("Output", self.output_field)
 
+        self.buttons = QtWidgets.QDialogButtonBox()
+        self.buttons.addButton("Cancel", QtWidgets.QDialogButtonBox.RejectRole)
+        self.buttons.addButton("Submit", QtWidgets.QDialogButtonBox.AcceptRole)
+        self.buttons.accepted.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
+
+        form_layout.addRow(self.buttons)
+
     def get_input_space(self, texture):
-        return self.input_fields[texture].currentText()
+        return self.input_spaces[self.input_fields[texture].currentText()]
 
     def get_output_space(self):
-        return self.output_field.currentText()
+        return self.output_spaces[self.output_field.currentText()]
 
