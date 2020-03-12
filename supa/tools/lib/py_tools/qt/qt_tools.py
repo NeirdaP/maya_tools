@@ -166,3 +166,10 @@ class FilePath(QtWidgets.QWidget):
             return self.override_file_path_line.text()
         else:
             return self.default_file_path_line.text()
+
+
+def create_separator(shape=QtWidgets.QFrame.HLine, shadow=QtWidgets.QFrame.Sunken):
+    sep = QtWidgets.QFrame()
+    sep.setFrameShape(shape)
+    sep.setFrameShadow(shadow)
+    return sep
