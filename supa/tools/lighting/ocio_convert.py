@@ -10,7 +10,7 @@ class OCIOConvert(Tool):
         super(OCIOConvert, self).__init__(toolbox)
 
     def title(self):
-        return "colorspace"
+        return "OCIO Conversion"
 
     def icon(self):
         return "colorspace"
@@ -36,8 +36,11 @@ class OCIOConvert(Tool):
                 attribute, destination = connexions[i:i + 2]
                 print(attribute, destination)
 
-                cmds.disconnectAttr(attribute, destination)
-                cmds.connectAttr(ocio_convert + "." + attribute.rsplit('.', 1)[-1], destination)
+                try:
+                    cmds.disconnectAttr(attribute, destination)
+                    cmds.connectAttr(ocio_convert + "." + attribute.rsplit('.', 1)[-1], destination)
+                except Exception as e:
+                    print(e)
 
             cmds.connectAttr(texture + ".outColor", ocio_convert + ".baseTexture")
 
@@ -47,8 +50,11 @@ class OCIOConvert(Tool):
         config_file = cmds.colorManagementPrefs(q=True, configFilePath=True)
         render_color_space = cmds.colorManagementPrefs(q=True, renderingSpaceName=True)
         textures = cmds.ls(selection=True, textures=True)
-        if config_file and textures:
-            self.make_ocio_converter(textures, config_file, render_color_space)
+        if not config_file:
+            raise RuntimeError("Please set OCIO color space")
+        if not textures:
+            raise RuntimeError("Please select a texture")
+        self.make_ocio_converter(textures, config_file, render_color_space)
 
 
 OCIOConvert(get_toolbox_for(__file__))
