@@ -30,7 +30,7 @@ class DockableUi(QtWidgets.QDialog):
         self._maya_window = None
         self.delete_instances()
 
-        super(DockableUi, self).__init__(parent=self.maya_window)
+        super(DockableUi, self).__init__(parent=parent or self.maya_window)
 
         # Setup window's properties
         self.setObjectName(self.__class__.ui_name)
