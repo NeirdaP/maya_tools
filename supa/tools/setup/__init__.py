@@ -12,3 +12,5 @@ import actorize
 import rig_cam
 import yzWeightSaveUI
 import history_tool
+import lock_nodes
+import unlock_nodes
