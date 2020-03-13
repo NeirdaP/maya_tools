@@ -7,6 +7,7 @@ import open_vrak
 import smooth_display_manager
 import vray_tools
 import ocio_convert
+import ocio_settings
 
 from ...tools import get_toolbox
 from ..common.import_ref import ImportRef

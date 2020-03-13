@@ -26,10 +26,20 @@ class VFBPanel(RunMELTool):
         return 214, 200, 158
 
     def get_mel_commands(self):
-        return "vray showVFB;" \
-               "vray vfbControl -historytemppath \"%s\";" \
-               "vray vfbControl -history 1;" \
-               % self.compute_export_path().replace("\\", '/')
+        import maya.cmds as cmds
+        import os
+
+        ocio_config = ""
+        color_config = cmds.colorManagementPrefs(q=True, configFilePath=True)
+        if color_config and os.path.exists(color_config):
+            ocio_config = "vray vfbControl -ocio 1;" \
+                          "vray vfbControl -loadocio \"%s\";" \
+                          "vray vfbControl -ocioinputcolorspace \"%s\";" \
+                          "vray vfbControl -ocioviewtransform \"Rec.709\";" % \
+                          (color_config, cmds.colorManagementPrefs(q=True, renderingSpaceName=True))
+        return ("vray showVFB;"
+                "vray vfbControl -historytemppath \"%s\";"
+                "vray vfbControl -history 1;" % self.compute_export_path().replace("\\", '/')) + ocio_config
 
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
