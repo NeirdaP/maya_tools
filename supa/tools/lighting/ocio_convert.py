@@ -1,5 +1,6 @@
 from supa.tools import Tool, get_toolbox_for
 
+
 class OCIOConvert(Tool):
     """
     <h3>OCIO Converter</h3>
@@ -13,7 +14,7 @@ class OCIOConvert(Tool):
         return "OCIO Conversion"
 
     def icon(self):
-        return "colorspace"
+        return "colorspace_convert"
 
     def color(self):
         return 200, 200, 200
