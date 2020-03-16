@@ -191,7 +191,14 @@ def lock_node(item, state):
     logging.info("setting lock state '{}' to item: {}".format(state, item))
     if not mc.objExists(item):
         raise RuntimeError('item {} does not exist.'.format(item))
-    mc.lockNode(item, lock=state)
+    action = '{}lock'.format((1 - state) * 'un')
+    logging.info('action: {}'.format(action))
+    if mc.lockNode(item, q=True)[0] is state:
+        logging.info('item {} was already {}ed'.format(
+            item, action))
+    else:
+        logging.info('{}ing item {}...'.format(action, item))
+        mc.lockNode(item, lock=state)
 
 
 def lock_nodes(items, state):

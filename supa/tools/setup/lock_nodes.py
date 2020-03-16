@@ -5,7 +5,7 @@ from supa.tools.lib.mel_tools.am.am_tool import AMTool
 class LockNodes(AMTool):
     """
     <p><h3>
-    Reveal interesting history for the entire scene.
+    Lock selected nodes.
     </h3></p><br>
     """
     def __init__(self, toolbox):
@@ -18,13 +18,13 @@ class LockNodes(AMTool):
         return "lock"
 
     def color(self):
-        return 220, 220, 0
+        return 220, 110, 110
 
     def run(self, session, environment, context_oid):
         super(LockNodes, self).run(session, environment, context_oid)
 
         from supa.tools.lib.py_tools.maya import scene, selection
-        scene.lock_nodes(selection.get_selected_items())
+        scene.lock_nodes(selection.get_selected_items(), True)
 
 
 LockNodes(get_toolbox_for(__file__))
