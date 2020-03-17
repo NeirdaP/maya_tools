@@ -23,15 +23,15 @@ def get_shapes(item, shape_type='all'):
 
 
 def set_intermediate(shapes, state=True):
-    changed_attrs = []
+    changed_shapes = []
     for shape in shapes:
         intermediate_attr = '{}.intermediateObject'.format(shape)
         if mc.getAttr(intermediate_attr) != state:
             logging.info('Setting {} to state {}'.format(
                 intermediate_attr, state))
             mc.setAttr(intermediate_attr, state)
-            changed_attrs.append(intermediate_attr)
-    return changed_attrs
+            changed_shapes.append(shape)
+    return changed_shapes
 
 
 def transfertUV(
@@ -45,8 +45,8 @@ def transfertUV(
                 sampleUVSpace))
 
     locked_nodes = []
-    true_changed_attrs = []
-    false_changed_attrs = []
+    true_changed_shapes = []
+    false_changed_shapes = []
     source_shapes = get_shapes(source_msh, shape_type='deformed')
     logging.info('source_shapes: {}'.format(source_shapes))
     for dest_mesh in dest_meshes:
@@ -67,15 +67,19 @@ def transfertUV(
                 '{}using dest_orig_shapes as destination_shapes...'.format(
                     SPACE * 3))
             dest_shapes = dest_orig_shapes
-            true_changed_attrs += set_intermediate(dest_deformed_shapes, True)
+            true_changed_shapes += set_intermediate(dest_deformed_shapes, True)
         else:
             logging.info(
                 '{}using dest_deformed_shapes as destination_shapes...'.format(
                     SPACE * 3))
             dest_shapes = dest_deformed_shapes
             if dest_orig_shapes:
-                true_changed_attrs += set_intermediate(dest_orig_shapes, True)
-        false_changed_attrs += set_intermediate(dest_shapes, False)
+                true_changed_shapes += set_intermediate(dest_orig_shapes, True)
+        false_changed_shapes += set_intermediate(dest_shapes, False)
+        logging.info('{}true_changed_shapes: {}'.format(
+            SPACE * 4, true_changed_shapes))
+        logging.info('{}false_changed_shapes: {}'.format(
+            SPACE * 4, false_changed_shapes))
         logging.info('{}- {} destination shape{}'.format(
             SPACE * 4, len(dest_shapes), 's' * (len(dest_shapes) > 1)))
 
@@ -88,6 +92,13 @@ def transfertUV(
             raise RuntimeError(
                 'More than one destination shape found for {}'.format(
                     dest_mesh))
+    if false_changed_shapes:
+        for attr in false_changed_shapes:
+            set_intermediate(false_changed_shapes, False)
+
+    if true_changed_shapes:
+        for attr in true_changed_shapes:
+            set_intermediate(true_changed_shapes, True)
 
     #     # detect if mesh has shapes_orig
     #     shapes = mc.listRelatives(dest_mesh, shapes=True)
@@ -155,11 +166,3 @@ def transfertUV(
     #     for node in locked_nodes:
     #         logging.info('{}- {}'.format(SPACE, node))
     #         mc.lockNode(node, lock=True)
-
-    if false_changed_attrs:
-        for attr in false_changed_attrs:
-            set_intermediate(false_changed_attrs, False)
-
-    if true_changed_attrs:
-        for attr in true_changed_attrs:
-            set_intermediate(true_changed_attrs, True)
