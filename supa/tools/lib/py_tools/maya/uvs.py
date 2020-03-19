@@ -12,9 +12,10 @@ def get_shapes(item, shape_type='all'):
         raise RuntimeError(
             "shape_type must be one the following valid_types: {}".format(
                 valid_shape_types))
-    shapes = mc.listRelatives(item, shapes=True, noIntermediate=False)
+    shapes = mc.listRelatives(
+        item, shapes=True, noIntermediate=False, fullPath=True)
     deformed_shapes = mc.listRelatives(
-        item, shapes=True, noIntermediate=True)
+        item, shapes=True, noIntermediate=True, fullPath=True)
     logging.debug('shapes: {}'.format(shapes))
     logging.debug('deformed_shapes: {}'.format(deformed_shapes))
     returned_shapes = []

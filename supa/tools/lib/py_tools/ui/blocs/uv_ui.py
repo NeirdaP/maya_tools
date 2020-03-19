@@ -2,7 +2,8 @@
 import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.maya import selection, uvs
-from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import decorators, dockable_ui
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 
 class UvUiModel(object):
@@ -10,6 +11,12 @@ class UvUiModel(object):
         self.sample_spaces = (
             'World', 'Local', 'UV', 'Component', 'Topology')
         self.uv_transfert_modes = ('None', 'Single', 'All')
+        self.sample_space_code = {
+            'World': 0,
+            'Local': 1,
+            'Component': 4,
+            'Topology': 5,
+        }
 
         self._default_sample_space = 0
         self._default_uv_transfert_mode = 1
@@ -106,10 +113,13 @@ class UvUi(dockable_ui.DockableUi):
             self.model.uv_transfert_mode)
         self.del_history_check_box.setChecked(self.model.delete_history)
         self.re_lock_check_box.setChecked(self.model.re_lock)
+        selection.track_select_order()
 
     @property
     def sample_space(self):
-        return self.sample_space_combo_box.currentIndex()
+        # return self.sample_space_combo_box.currentIndex()
+        return self.model.sample_space_code.get(
+            self.sample_space_combo_box.currentText())
 
     @property
     def transfer_uvs(self):
@@ -120,17 +130,34 @@ class UvUi(dockable_ui.DockableUi):
         return self.del_history_check_box.isChecked()
 
     @property
+    def selected_items(self):
+        return selection.get_selected_deformables(orderedSelection=True)
+
+    @property
     def source_geometry(self):
-        return selection.get_selected_items()[0]
+        if not self.selected_items:
+            raise RuntimeError(
+                'Unable to get source geometry from selection.'
+                '\nPlease select at least 2 mappable items.')
+        return self.selected_items[0]
 
     @property
     def destination_geometries(self):
-        return selection.get_selected_items()[1:]
+        if not self.selected_items:
+            raise RuntimeError(
+                'Unable to get destination geometry from selection.'
+                '\nPlease select at least 2 mappable items.')
+        if len(self.selected_items) < 2:
+            raise RuntimeError(
+                'Unable to get destination geometry from selection.'
+                '\nPlease select at least 2 mappable items.')
+        return self.selected_items[1:]
 
     @property
     def re_lock(self):
         return self.re_lock_check_box.isChecked()
 
+    @decorators.notify_user
     def _transfer_uvs(self):
         """
         Transfer UVs from first selected item to evey other selected item.
