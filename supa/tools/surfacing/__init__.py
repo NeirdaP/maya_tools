@@ -8,3 +8,4 @@ import old_shader_import_export
 import gamma_attr
 import texture_shading
 import file_texture_manager
+import uv_ui

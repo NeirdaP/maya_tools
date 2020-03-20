@@ -66,6 +66,9 @@ def actorize(items, detect_size=True, add_username=False):
 
         # Create msh_grp
         msh_grp = maya.cmds.createNode('transform', name='msh_grp')
+        for item in items:
+            if maya.cmds.lockNode(item, query=True)[0]:
+                maya.cmds.lockNode(item, lock=False)
         maya.cmds.parent(items, msh_grp)
 
         # Create anim_grp

@@ -8,9 +8,6 @@ SPACE = ' ' * 4
 
 
 def create_proxy_curve_item(item, base_shape, main_axis, name):
-    logger = logging.getLogger('create_proxy_curve_item')
-    logger.setLevel(logging.INFO)
-
     matrix = maya.cmds.xform(item, q=True, ws=True, matrix=True)
     radius = maya.cmds.getAttr('{}.radius'.format(item))
     curve_item = create.create_preset_curve(
@@ -19,7 +16,7 @@ def create_proxy_curve_item(item, base_shape, main_axis, name):
         scale=[radius * .5] * 3,
         name=name,
     )
-    logger.info('curve_item: {}'.format(curve_item))
+    logging.info('curve_item: {}'.format(curve_item))
     maya.cmds.xform(curve_item, ws=True, matrix=matrix)
 
     # check shapes
@@ -49,25 +46,22 @@ def create_skin_proxy(
 
     maya.cmds.undoInfo(openChunk=True)
     try:
-        logger = logging.getLogger('create_skin_proxy')
-        logger.setLevel(logging.INFO)
-
         skin_proxy = ''
         parents = []
         reparented_items = list(items)
 
         if not main_axis:
             # Get main item/chain's axis
-            logger.info(
+            logging.info(
                 "Getting smart_main_axis from '{}' to '{}'..."
                 .format(reparented_items[1], reparented_items[0]))
             main_axis = joints.get_smart_main_axis(
                 reparented_items[0], reparented_items[1])
-            logger.info('main_axis: {}'.format(main_axis))
+            logging.info('main_axis: {}'.format(main_axis))
 
         # Check if queried base_shape is valid
         if base_shape not in ('Circle', 'Square'):
-            logger.error('base_shape "{}" is not valid.'.format(base_shape))
+            logging.error('base_shape "{}" is not valid.'.format(base_shape))
             return skin_proxy
 
         # Get base_name
@@ -94,7 +88,7 @@ def create_skin_proxy(
                 pre_name = '_'.join((proxy_build_name, 'crv'))
                 curve_item = create_proxy_curve_item(
                     item, base_shape, main_axis, pre_name)
-                logger.debug(
+                logging.debug(
                     '{}Pre inter curve_item: {}'.format(SPACE * 3, curve_item))
                 curve_items.append(curve_item)
                 maya.cmds.move(
@@ -107,7 +101,7 @@ def create_skin_proxy(
             # Main Crv --------------------------------------------------------
             curve_item = create_proxy_curve_item(
                 item, base_shape, main_axis, name)
-            logger.debug(
+            logging.debug(
                 '{}Main Crv curve_item: {}'.format(SPACE * 3, curve_item))
             curve_items.append(curve_item)
 
@@ -117,7 +111,7 @@ def create_skin_proxy(
                 post_name = '{}_crv'.format(proxy_build_name)
                 curve_item = create_proxy_curve_item(
                     item, base_shape, main_axis, post_name)
-                logger.debug(
+                logging.debug(
                     '{}Post inter curve_item: {}'.format(
                         SPACE * 3, curve_item))
                 curve_items.append(curve_item)
@@ -128,7 +122,7 @@ def create_skin_proxy(
                     curve_item, objectSpace=True,
                     relative=True)
 
-        logger.debug('curve_items: {}'.format(curve_items))
+        logging.debug('curve_items: {}'.format(curve_items))
         if not check_curve_items(curve_items):
             raise RuntimeError(
                 'Something went wrong during curve_items creation.')
@@ -146,7 +140,7 @@ def create_skin_proxy(
             reverseSurfaceNormals=False,
             n=proxy_base_name)
         skin_proxy = nodes[0]
-        logger.debug('{}nodes: {}'.format(SPACE * 2, nodes))
+        logging.debug('{}nodes: {}'.format(SPACE * 2, nodes))
         nurbsTessellate = ''
         for node in nodes:
             if maya.cmds.objectType(node) == 'loft':
@@ -158,16 +152,15 @@ def create_skin_proxy(
                         maya.cmds.setAttr(
                             '.'.join([nurbsTessellate, 'format']), 3)
 
-        logger.debug(' ')
+        logging.debug(' ')
         for item, parent in zip(reparented_items, parents):
-            logger.debug(
+            logging.debug(
                 "{}Parenting '{}' to '{}'...".format(SPACE * 2, item, parent))
             try:
                 maya.cmds.parent(item, parent)
             except Exception:
                 print Exception
 
-        maya.cmds.undoInfo(closeChunk=True)
         maya.cmds.select(cl=True)
         maya.cmds.skinCluster(items, skin_proxy, tsb=True, maximumInfluences=1)
     finally:
