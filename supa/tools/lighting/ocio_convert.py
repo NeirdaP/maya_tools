@@ -30,6 +30,8 @@ class OCIOConvert(Tool):
         if not result or result == dialog.Rejected:
             return
 
+        cmds.setAttr("vraySettings.rgbColorSpace", 2)
+
         render_color_space = dialog.get_output_space()
         for texture in textures:
             input_color_space = dialog.get_input_space(texture)
@@ -42,7 +44,8 @@ class OCIOConvert(Tool):
             connexions = cmds.listConnections(texture, d=True, s=False, connections=True, plugs=True)
             for i in range(0, len(connexions), 2):
                 attribute, destination = connexions[i:i + 2]
-                print(attribute, destination)
+                if 'color' not in attribute.lower() and 'texture' not in attribute.lower():
+                    continue
 
                 try:
                     cmds.disconnectAttr(attribute, destination)

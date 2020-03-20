@@ -11,7 +11,7 @@ class OCIOSettings(Tool):
         super(OCIOSettings, self).__init__(toolbox)
 
     def title(self):
-        return "OCIO Conversion"
+        return "OCIO Settings"
 
     def icon(self):
         return "colorspace_settings"
