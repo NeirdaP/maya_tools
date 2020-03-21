@@ -28,8 +28,8 @@ def report_deformer_attributes(deformer, dest_item, explicit_long_name=True):
         deformer_attributes = mc.listAttr(deformer, k=True, v=True)
         if not deformer_attributes:
             logging.error(
-                'Unable to find any deformer attribute from deformer {}.'.format(
-                    deformer))
+                'Unable to find any deformer attribute from deformer {}.'
+                .format(deformer))
             return False
 
         new_leader_attr = attributes.add_attr(
@@ -114,7 +114,11 @@ def add_nonLinear(
         #     % (deformer, controller, remove_cmd))
         # print mel_command
         # maya.mel.eval(mel_command)
-        report_attributes(
-            deformer=deformer,
-            dest_item=controller)
+
+        report_deformer_attributes(
+            deformer, dest_item=controller, explicit_long_name=True)
+        # attributes.report_attributes(
+        #     src_item=deformer,
+        #     attrs=,
+        #     dest_item=controller)
     return handle
