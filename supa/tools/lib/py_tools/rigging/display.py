@@ -7,6 +7,7 @@ from . import lib, name as rigging_name
 
 SPACE = ' ' * 4
 
+
 def set_auto_color(items):
     """Set auto color."""
     if not items:

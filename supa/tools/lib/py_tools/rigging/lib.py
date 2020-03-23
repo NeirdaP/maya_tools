@@ -37,6 +37,8 @@ COLORS = {
     'l': 'blue',
     'r': 'red',
     'c': DEFAULT_COLOR,
+    'f': DEFAULT_COLOR,
+    'b': DEFAULT_COLOR,
     'special': 'green'
 }
 COLOR_SPECIALS = (

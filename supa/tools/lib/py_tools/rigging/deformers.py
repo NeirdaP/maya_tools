@@ -7,7 +7,8 @@ from supa.tools.lib.py_tools.maya import attributes
 SPACE = ' ' * 4
 
 
-def report_deformer_attributes(deformer, dest_item, explicit_long_name=True):
+def report_deformer_attributes(
+        deformer, dest_item, custom_name='', explicit_long_name=True):
     """Report Deformer Attributes onto dest item."""
     if not mc.objExists(deformer):
         logging.error('Given deformer {} does not exist.'.format(deformer))
@@ -41,6 +42,7 @@ def report_deformer_attributes(deformer, dest_item, explicit_long_name=True):
             deformer,
             deformer_attributes,
             dest_item,
+            custom_name=custom_name,
             explicit_long_name=explicit_long_name)
         # for deformer_attribute in deformer_attributes:
         #     logging.info('{}- {}'.format(SPACE, deformer_attribute))
@@ -69,7 +71,8 @@ def report_deformer_attributes(deformer, dest_item, explicit_long_name=True):
 
 
 def add_nonLinear(
-        geometries, deformer_type, name=None, controller=None, remove_list=[]):
+        geometries, deformer_type, name=None, controller=None,
+        custom_name='', remove_list=[]):
     """Add Non Linear."""
     if deformer_type not in ('wave', 'bend', 'squash'):
         raise TypeError(
@@ -90,7 +93,7 @@ def add_nonLinear(
         handle = mc.rename(handle, '{}_handle'.format(name))
         deformer_set = mc.rename(deformer_set, '{}_set'.format(name))
 
-    print(
+    logging.info(
         'Created deformer {} and handle {} and deformer {}'
         .format(deformer, handle, deformer_set))
 
@@ -108,7 +111,7 @@ def add_nonLinear(
                 print 'remove_cmd: {}'.format(remove_cmd)
 
         remove_cmd += '}'
-        print 'remove_cmd: {}'.format(remove_cmd)
+        logging.info('remove_cmd: {}'.format(remove_cmd))
         # mel_command = (
         #     'amReportDeformerAttrs("%s", "%s", %s);'
         #     % (deformer, controller, remove_cmd))
@@ -116,9 +119,17 @@ def add_nonLinear(
         # maya.mel.eval(mel_command)
 
         report_deformer_attributes(
-            deformer, dest_item=controller, explicit_long_name=True)
+            deformer, dest_item=controller, custom_name=custom_name,
+            explicit_long_name=True)
         # attributes.report_attributes(
         #     src_item=deformer,
         #     attrs=,
         #     dest_item=controller)
     return handle
+
+
+def add_wave_deformer(geometries, name=None, controller=None, remove_list=[]):
+    """Add Wave Deformer."""
+    return add_nonLinear(
+        geometries, deformer_type='wave', name=name, controller=controller,
+        remove_list=remove_list)

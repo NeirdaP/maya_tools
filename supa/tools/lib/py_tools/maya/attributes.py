@@ -532,7 +532,8 @@ def update_attributes(source_attrs, dest_attrs):
     treat_attributes(source_attrs, dest_attrs, 'update')
 
 
-def report_attributes(src_item, attrs, dest_item, explicit_long_name=True):
+def report_attributes(
+        src_item, attrs, dest_item, custom_name='', explicit_long_name=True):
     """
     Report Attribute.
 
@@ -559,6 +560,8 @@ def report_attributes(src_item, attrs, dest_item, explicit_long_name=True):
                 logging.debug(
                     '{}src_item_short: {}'.format(SPACE * 3, src_item_short))
                 attr_long_name = '_'.join([src_item_short, source_attr])
+                if custom_name:
+                    attr_long_name = '_'.join([custom_name, source_attr])
             new_leader_attr = add_attr(
                 dest_item,
                 'double',
