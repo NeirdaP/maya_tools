@@ -32,7 +32,7 @@ try:
     from supa.tools.lib.py_tools.maya import references, scene
     # from supa.tools.lib.py_tools.maya import animation, create_items
     # from supa.tools.lib.py_tools.pipe import tools
-    # from supa.tools.lib.py_tools.rigging import rig_tools
+    from supa.tools.lib.py_tools.rigging import rig_tools
 
     # # Set Env Variables from Project.Lib ------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -85,7 +85,8 @@ try:
         scene.lock_node(root_item, False)
 
     # rig_tools.clean_rig()
-    # rig_tools.lock_rig()
+    maya.cmds.lockNode('*', lock=False)
+    rig_tools.lock_rig()
 
 except Exception:
     traceback.print_exc()

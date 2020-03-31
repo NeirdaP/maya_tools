@@ -476,10 +476,13 @@ def lock_rig(lock_by_suffix=True):
             attr = '.'.join((item, channel))
             for axis in ('x', 'y', 'z'):
                 full_attr = str(attr + axis)
-                logging.debug(
-                    "{}Locking full_attr: '{}'...".format(
-                        SPACE * 3, full_attr))
-                mc.setAttr(full_attr, lock=True)
+                logging.debug("{}Locking full_attr: '{}'...".format(
+                    SPACE * 3, full_attr))
+                if mc.lockNode(full_attr, q=True):
+                    logging.debug("{}Is already locked.".format(
+                        SPACE * 4, full_attr))
+                else:
+                    mc.setAttr(full_attr, lock=True)
 
     # Set Joint Draw Style to None
     try:

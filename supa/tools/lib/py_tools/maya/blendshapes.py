@@ -19,7 +19,8 @@ def get_blendshapes_nodes_from_item(item):
     connections = []
     for shape in shapes:
         shape_connections = maya.cmds.listConnections(shape)
-        connections.extend(shape_connections)
+        if shape_connections:
+            connections.extend(shape_connections)
 
     if not connections:
         logging.error("Given item has no connections")
@@ -43,7 +44,10 @@ def get_blendshapes_nodes_from_item(item):
         bcs_nodes = []
         if set_connections:
             bs_nodes = maya.cmds.ls(set_connections, type='blendShape')
-            bcs_nodes = maya.cmds.ls(set_connections, type='DPK_bcs')
+            try:
+                bcs_nodes = maya.cmds.ls(set_connections, type='DPK_bcs')
+            except Exception as e:
+                print e
 
         if bs_nodes:
             logging.debug('Found {} bs_nodes'.format(len(bs_nodes)))
@@ -206,3 +210,11 @@ def get_blendshapes_name_from_node(bs_node):
             .format(maya.cmds.objectType(bs_node)))
         return []
     return maya.cmds.listAttr("{}.weight".format(bs_node), m=True)
+
+
+def get_item_blendshapes(item):
+    bs_nodes = get_blendshapes_nodes_from_item(item)
+    blendshapes = []
+    for bs_node in bs_nodes:
+        blendshapes += get_blendshapes_name_from_node(bs_node)
+    return blendshapes
