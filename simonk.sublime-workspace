@@ -4,6 +4,14 @@
 		"selected_items":
 		[
 			[
+				"top",
+				"top_ref_nodes"
+			],
+			[
+				"shape",
+				"shape_connections\tstatement"
+			],
+			[
 				"selec",
 				"selected_items"
 			],
@@ -320,10 +328,6 @@
 				"from_components"
 			],
 			[
-				"shape",
-				"shapes_lib_manager"
-			],
-			[
 				"feature",
 				"features_combo_box"
 			],
@@ -360,20 +364,19 @@
 	"buffers":
 	[
 		{
-			"contents": "Searching 1966 files for \"RigFkChain\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\features\\rigging_panel\\rp_view.py:\n   55              rig_wheel_ui.RigWheelModel,\n   56              constraint_switch_ui.ConstraintSwitchModel,\n   57:             rig_fk_ui.RigFkChainModel,\n   58              skin_tools.SkinToolsModel,\n   59              update_shape_ui.UpdateShapeUiModel,\n   ..\n  163              (rig_eye_ui.RigEyeUi, 'eye'),\n  164              (rig_wheel_ui.RigWheelUi, 'wheel'),\n  165:             (rig_fk_ui.RigFkChainUi, 'fk_chain'),\n  166              (constraint_switch_ui.ConstraintSwitchUi, 'constraint_switch'),\n  167              (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\rig_fk_chain.py:\n    9  \n   10  \n   11: class RigFkChain(maya_abstract.MayaAbstract):\n   12:     \"\"\"RigFkChain Class.\"\"\"\n   13  \n   14      DEFAULT_TYPE = 'joint'\n   ..\n   60      def __init__(self, *args, **kwargs):\n   61          \"\"\"Constructor.\"\"\"\n   62:         super(RigFkChain, self).__init__()\n   63  \n   64          self.type = kwargs.get('type', self.DEFAULT_TYPE)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\blocs\\rig_fk_ui.py:\n   13  \n   14  \n   15: class RigFkChainModel(object):\n   16      \"\"\"Rig Fk Chain Model.\"\"\"\n   17  \n   18      def __init__(self):\n   19          \"\"\"Constructor.\"\"\"\n   20:         super(RigFkChainModel, self).__init__()\n   21          self.root_item = ''\n   22          self.leader_objects = []\n   ..\n   24  \n   25  \n   26: class RigFkChainUi(QtWidgets.QWidget):\n   27      \"\"\"Rig Fk Chain.\"\"\"\n   28  \n   29      def __init__(self, model, parent=None):\n   30          \"\"\"Constructor.\"\"\"\n   31:         super(RigFkChainUi, self).__init__(parent=parent)\n   32  \n   33          self.model = model\n   ..\n   94  \n   95      def _rig_fk_chain(self):\n   96:         builder = rig_fk_chain.RigFkChain(\n   97              masters=self.model.leader_objects,\n   98              root_override=self.model.root_item,\n\n10 matches across 3 files\n\n\nSearching 1967 files for \"add_nonLinear\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\deformers.py:\n   10  def add_wave_deformer(geometries, name=None, controller=None, remove_list=[]):\n   11      \"\"\"Add Wave Deformer.\"\"\"\n   12:     return add_nonLinear(\n   13          geometries, deformer_type='wave', name=name, controller=controller,\n   14          remove_list=remove_list)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\deformers.py:\n   69  \n   70  \n   71: def add_nonLinear(\n   72          geometries, deformer_type, name=None, controller=None, remove_list=[]):\n   73      \"\"\"Add Non Linear.\"\"\"\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\rig_teeth.py:\n   73  \n   74          bend_name = '_'.join([base_name, position, direction])\n   75:         bend = deformers.add_nonLinear(\n   76              meshes,\n   77              deformer_type='bend',\n\n3 matches across 3 files\n\n\nSearching 1967 files for \"report_attributes\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\attributes.py:\n  533  \n  534  \n  535: def report_attributes(src_item, attrs, dest_item, explicit_long_name=True):\n  536      \"\"\"\n  537      Report Attribute.\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\deformers.py:\n   38              deformer.upper())\n   39          logging.info('deformer_attributes:')\n   40:         attributes.report_attributes(\n   41              deformer,\n   42              deformer_attributes,\n   ..\n  115          # print mel_command\n  116          # maya.mel.eval(mel_command)\n  117:         report_attributes(\n  118              deformer=deformer,\n  119              dest_item=controller)\n\n3 matches across 2 files\n\n\nSearching 1967 files for \"report_attributes\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\attributes.py:\n  533  \n  534  \n  535: def report_attributes(src_item, attrs, dest_item, explicit_long_name=True):\n  536      \"\"\"\n  537      Report Attribute.\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\deformers.py:\n   38              deformer.upper())\n   39          logging.info('deformer_attributes:')\n   40:         attributes.report_attributes(\n   41              deformer,\n   42              deformer_attributes,\n   ..\n  115          # print mel_command\n  116          # maya.mel.eval(mel_command)\n  117:         attributes.report_attributes(\n  118              src_item=deformer,\n  119              dest_item=controller)\n\n3 matches across 2 files\n\n\nSearching 1967 files for \"report_attributes\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\attributes.py:\n  533  \n  534  \n  535: def report_attributes(src_item, attrs, dest_item, explicit_long_name=True):\n  536      \"\"\"\n  537      Report Attribute.\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\deformers.py:\n   38              deformer.upper())\n   39          logging.info('deformer_attributes:')\n   40:         attributes.report_attributes(\n   41              deformer,\n   42              deformer_attributes,\n   ..\n  115          # print mel_command\n  116          # maya.mel.eval(mel_command)\n  117:         attributes.report_attributes(\n  118              src_item=deformer,\n  119              dest_item=controller)\n\n3 matches across 2 files\n\n\nSearching 1967 files for \"listAttr\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\projects\\EMIRATES\\matchIkfk.py:\n  988      :rtype: dict or OrderedDict\n  989      \"\"\"\n  990:     attrlist = mc.listAttr(obj, ct=ct)\n  991  \n  992      rv = (dict(), OrderedDict())[ordered]\n  ...\n 1044      \"\"\"\n 1045  \n 1046:     attrlist = mc.listAttr(obj, ct=ct)\n 1047  \n 1048      build_dict = (dict(), build_dict)[bool(build_dict)]\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\projects\\EMIRATES\\resetAttr.py:\n   46              attrlist = ['.'.join(split[1:])]\n   47          else:\n   48:             attrlist = mc.listAttr(obj, u=1, k=1) or []\n   49  \n   50          if force_ud:\n   51:             user_attrlist = mc.listAttr(obj, ud=1, s=1) or []\n   52              user_attrlist = [a for a in user_attrlist if a not in attrlist]\n   53              attrlist.extend(user_attrlist)\n   ..\n  133  \n  134      for obj in objs:\n  135:         attrlist = mc.listAttr(obj, k=1, u=1, sn=1) or []\n  136          for attr in attrlist:\n  137              if '.' in attr or mc.getAttr('{0}.{1}'.format(obj, attr), type=True) not in attr_valid_types:\n  ...\n  168      if sn:\n  169          sn = sn[0].split('.')[-1]\n  170:         check = mc.listAttr(attr, ud=1)\n  171          if check:\n  172              value = mc.addAttr(attr, q=1, dv=1)\n  ...\n  213      :rtype: list\n  214      \"\"\"\n  215:     user_attrlist = [a for a in attrlist if mc.listAttr(a, ud=1)]\n  216      other_attrlist = [a for a in attrlist if a not in user_attrlist]\n  217      return user_attrlist + other_attrlist\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\animUI\\animUI_shapes\\animUI_select_TFOU.ma:\n   12  createNode transform -n \"Generic_animUI_offset_grp\";\n   13  \taddAttr -ci true -sn \"nts\" -ln \"notes\" -dt \"string\";\n   14: \tsetAttr \".nts\" -type \"string\" \"##   PYTHON  ##\\n## Entrer le nom du perso\\n## ----------------------\\nnewCharName = 'toto'\\n## ----------------------\\ndef clean_animUI(charName):\\n    genericGrp = cmds.ls('Generic_animUI*')\\n    animUI = charName + '_animUI_grp'\\n    \\n    for groupe in genericGrp:\\n        newName = groupe.replace('Generic', charName)\\n        cmds.rename(groupe, newName)\\n    \\n    allSelect = cmds.listRelatives(animUI, ad=True, type='transform')\\n    \\n    for obj in allSelect:\\n        anim = obj.replace('_select', '')\\n        listAt = cmds.listAttr(obj, k=True, u=True, se=True)\\n        \\n        if not cmds.objExists(anim) and obj.endswith('_select'):\\n            cmds.setAttr((obj + '.v'), 0)\\n        else:\\n            cmds.setAttr((obj + '.v'), 1)\\n        \\n        for attr in listAt:\\n            cmds.setAttr((obj + '.' + attr), l=True)\\n    \\n    cmds.setAttr((animUI + '.s'), 0.01,0.01,0.01)\\n\\nclean_animUI(newCharName)\";\n   15  createNode transform -n \"Generic_animUI_grp\" -p \"Generic_animUI_offset_grp\";\n   16  createNode transform -n \"animSet_select_grp\" -p \"Generic_animUI_grp\";\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\animUI\\animUI_window\\projectScripts_lib\\BDS\\BDS_scripts.mel:\n  197      //get current pose\n  198      int $nKey = 0;\n  199:     string $atList[] = `listAttr -k -u $current`;\n  200      string $atRevList[] = {\"translateZ\",\"rotateX\",\"rotateY\"};\n  201      for($atR in $atRevList){\n  ...\n  220      print (\"\\nreversePose(\"+$current+\",\"+$opposite+\")\");\n  221      //get current pose\n  222:     string $atList[] = `listAttr -k -u $current`;\n  223      for($at in $atList){\n  224          //store current pose\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\facial_tools\\facialUI_setup.py:\n   39              cmds.xform(name, t=position[i])\n   40  \n   41:             attrs = cmds.listAttr(name, k=True, u=True)\n   42              for at in [at for at in attrs if at != unlock[i]]:\n   43                  cmds.setAttr(name + '.' + at, k=False, l=True, cb=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\animUI\\animUI_window\\animUI_utilities_lib\\animUI_shapes_lib\\animUI_shapes_controls.py:\n   71  #     def create_rightClick_menu(self):\n   72  #         ctrl = self.get_ns() + self._control_id\n   73: #         attr = maya.cmds.listAttr(ctrl, k=True, u=True)\n   74  #\n   75  #         # Menu Selection\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\anim_importExport\\anim_export.py:\n   77  \n   78      def get_animData(self, anim, timeline, cached=False, static=False, layer=None):\n   79:         all_attrs = cmds.listAttr(anim, k=True)\n   80          attrs     = []\n   81          for at in all_attrs:\n   ..\n  398          for node in sel:\n  399              name = ie_ut.get_nameAnim(node, hierarchie=hierarchie)\n  400:             all_attrs = cmds.listAttr(name, k=True, u=True)\n  401              attrs = all_attrs\n  402              if attrs:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\anim_importExport\\anim_stocking.py:\n  123  \n  124      def get_animData(self, anim, timeline, cached=False, static=False, layer=None):\n  125:         attrs = cmds.listAttr(anim, k=True)\n  126          chanKeys, channels, atSaveTyp = {}, {}, {}  # dico\n  127          data_constraint, data_anim = {}, {}\n  ...\n  442              toCopy = list_attr\n  443          else:\n  444:             toCopy = cmds.listAttr(node, k=True, l=False)\n  445  \n  446          for attr in toCopy:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\minus_commands\\minus_bindPose_preroll.py:\n   85  \n   86      def find_attributes(self, ctrl):\n   87:         all_attr = maya.cmds.listAttr(ctrl, k=True, u=True, se=True)\n   88          valid_attrs = []\n   89  \n   ..\n  113              if controls:\n  114                  for ctrl in controls:\n  115:                     all_attr = maya.cmds.listAttr(ctrl, k=True, u=True)\n  116                      for at in all_attr:\n  117                          try:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\minus_commands\\minus_proxyGeo.py:\n    3  class minus_proxyGeo:\n    4      def lock_transform(self, obj):\n    5:         all_attr = maya.cmds.listAttr(obj, k=True)\n    6          for at in all_attr:\n    7              maya.cmds.setAttr('%s.%s' % (obj, at), e=True, l=True)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\minus_commands\\minus_setupEyeShader.py:\n   63  \n   64      def copy_attributes(self, source, target, shader):\n   65:         all_attr = cmds.listAttr(source, ud=True)\n   66          for attr in all_attr:\n   67              type = cmds.addAttr(source + '.' + attr, q=True, at=True)\n   ..\n  108          cmds.connectAttr('%s.t' % locator, '%s.%s' % (self.geo_eye, attr_target), f=True)\n  109      def lockHide_attributes(self, obj, list_ud=None):\n  110:         keybl = cmds.listAttr(obj, k=True)\n  111:         userd = cmds.listAttr(obj, ud=True)\n  112          default = keybl\n  113          highlight = []\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\minus_commands\\minus_wingsOpenAttribute.py:\n  145      def patch_1(self, name):\n  146          self.set_asset(name)\n  147:         all_ud_attr = cmds.listAttr(self.pos_loc, k=True, ud=True)\n  148          for attr in all_ud_attr:\n  149              self.add_attribute(self.c_loc, attr)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\mirrorReverse\\mirrorReverse_pose.py:\n   81      def get_attribute_values(self, obj):\n   82          data_attr    = {}\n   83:         all_attr = maya.cmds.listAttr(obj, k=True, u=True, v=True)\n   84  \n   85          for attr in all_attr:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\remove_animCurves.py:\n   17  \n   18          for ctrl in all_ctrl:\n   19:             all_attr = cmds.listAttr(ctrl, k=True, u=True, cb=False)\n   20              for at in all_attr:\n   21                  curAttr = ctrl + '.' + at\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\reset_attribut.py:\n   22                          cmds.setAttr(ctrl_attr, value)\n   23          else:\n   24:             attrs = cmds.listAttr(anim , u=True, k=True)\n   25              for at in attrs:\n   26                  if not 'jointOrient' in at and not 'rotateOrder' in at :\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\reset_attribut_addApply.py:\n   13          for obj in listObj:\n   14              # List all keyable attributs\n   15:             all_attr = cmds.listAttr(obj, k=True, u=True, se=True)\n   16  \n   17              # Remove attribut in use and vector attributs\n   ..\n   78  \n   79              else:\n   80:                 attrs = cmds.listAttr(anim, u=True, k=True)\n   81                  for at in attrs:\n   82                      if not 'jointOrient' in at and not 'rotateOrder' in at:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\commands_utilities\\snap_to.py:\n    7          return transT + transR\n    8      def get_custom_values(self, obj):\n    9:         attrs = cmds.listAttr(obj, u=True, k=True, ud=True)\n   10          data_attrs = {}\n   11          for at in attrs:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\anim\\spl\\utilities_lib\\maya_utilities\\maya_utilities.py:\n   58              toCopy = list_attr\n   59          else:\n   60:             toCopy = cmds.listAttr(node, k=True, l=False)\n   61  \n   62          wrong_attr = []\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amBsObject.mel:\n   42          string $bsNode              = $newBsNode[0];\n   43  \n   44:         string $bsAttrList[]        = `listAttr -k -m $bsNode`;                                 // List BlendShapes in bsNode\n   45  \n   46          for($attr in $bsAttrList)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amRibbon.mel:\n  652  \t\t\t\t\t\t\tpointConstraint $midMasterAnim $lastAvgNulls[$segment-1];\n  653  \t\t\t\t\t\t\t\n  654: \t\t\t\t\t\t\tstring $userAttrs[] = `listAttr -ud $avgMasterNull`;\n  655  \t\t\t\t\t\t\t$firstConstraintHolder = $firstAvgNull;\n  656  \n  ...\n  704  \t\t\t\t\tscaleConstraint     $lastConstraintHolder $lastMasterAnimNull;                                             // scaleConstraining bot controller\n  705  \t\t\t\t\t\n  706: \t\t\t\t\tstring $userAttrs[] = `listAttr -ud $lastConstraintHolder`;\n  707  \t\t\t\t\tif(`size $userAttrs`) amTransfertAttrs($lastMasterAnimNull, $lastConstraintHolder, $userAttrs);                             // Transfert Average Attribute\n  708  \t\t\t\t}\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amRigFk.mel:\n  130  \n  131  \t\t\t// check incoming connections\n  132: \t\t\tstring $jntAttrs[] = `listAttr -k -u $jnt`;\t\t\t\t\t\t\t\t\t\t\t// get all joint's visible attributes\n  133  \t\t\tint $connected;\n  134  \t\t\tfor($attr in $jntAttrs)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\anim\\amReversePose.mel:\n    5  \t\tprint (\"\\nreversePose(\"+$current+\",\"+$opposite+\")\");\n    6  \t    //get current pose\n    7: \t    string $atList[] = `listAttr -k -u $current`;           // get all keyable attributes list\n    8  \t    for($at in $atList){                                    // for each attribute\n    9  \t        //store current pose\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\librairies\\amAttr_lib.mel:\n  147  //-------------------------------------------------------\n  148  global proc string[] readUnlockedAttrs(string $object){\n  149: \tstring $attrs[] = `listAttr -k -u $object`;          // list all (and only) keyable userDefined and unlocked attributes\n  150  \t//print (\"\\n\\n\\nReading Keyable, Uder Defined, unlocked Attributes: \\n\\n\");\n  151  \treturn $attrs;\n  ...\n  156  //-------------------------------------------------------\n  157  global proc string[] readAllUserAttrs(string $object){\n  158: \tstring $attrs[] = `listAttr -ud $object`;          // list all (and only) keyable userDefined and unlocked attributes\n  159  \t//print (\"\\n\\n\\nReading Keyable, Uder Defined, unlocked Attributes: \\n\\n\");\n  160  \treturn $attrs;\n  ...\n  166  //-------------------------------------------------------\n  167  global proc string[] readUserAttrs(string $object){\n  168: \tstring $attrs[] = `listAttr -k -ud -u $object`;          // list all (and only) keyable userDefined and unlocked attributes\n  169  \t//print (\"\\n\\n\\nReading Keyable, Uder Defined, unlocked Attributes: \\n\\n\");\n  170  \treturn $attrs;\n  ...\n  186  \tfor($bsNode in $bsNodes){\n  187  \t\tprint (\"\\nfound bsNode: \"+$bsNode+\"\\n\");\n  188: \t\t$attrs = stringArrayCatenate($attrs, `listAttr -k -u -m $bsNode`);          // list all (and only) keyable multiple and unlocked attributes\n  189  \t}\n  190  \tstring $pureBlendShapes[] = stringArrayRemove({\"envelope\"}, $attrs);\n  ...\n  223  //-------------------------------------------------------\n  224  global proc string[] readDeformerAttrs(string $deformer){\n  225: \tstring $attrs[] = `listAttr -k -m $deformer`;\n  226  \treturn $attrs;\n  227  }\n  ...\n  245  global proc int amGetBsIndex(string $bsName, string $bsNode)\n  246  {\n  247: \tstring $bsList[] = `listAttr -sn ($bsNode+\".weight[*]\")`;\n  248  \tint $index;\n  249  \t$i = 0;\n  ...\n  533  \tif($debug) print(amIndent(1)+\"Found $slaveObject (\"+$slaveObject+\")\\n\\n\");\n  534  \n  535: \tstring $masterAttrElements[]    = `listAttr -m -sn $masterAttr`;    // get multi-attribute elements\n  536: \tstring $slaveAttrElements[]     = `listAttr -m -sn $slaveAttr`;    // get multi-attribute elements\n  537  \n  538  \tint $masterElementsAmount   = `size $masterAttrElements`;\n  ...\n 1519  \t}\n 1520  \tstring $attrList[] = readDeformerAttrs($deformer);\n 1521: \t//string $attrList[] = `listAttr  -k -m  $deformer`;\n 1522  \tstring $parts[] = stringToStringArray($deformer, \"_\");\n 1523  \t//string $removeList[] = {\"l\",\"r\", \"upTeeth\", \"lowTeeth\"};\n ....\n 1942  \n 1943  \t\t// Get blendShapes list (in correct order?)\n 1944: \t\tstring $bsList[] = `listAttr -m -st \"weight\"  $masterBsNode`;\n 1945  \t\tif($debug) amPrint(3,\"$bsList\", $bsList);\n 1946  \n ....\n 2100  {\n 2101  \tfor($object in $objects){\n 2102: \t\tstring $attrs[] = `listAttr -k $object`;\n 2103  \t\tamResetAttrs($object, $attrs);\n 2104  \t}\n ....\n 2302  global proc string[] amGetConnectedAttrsOnObject(string $object){\n 2303  \tint $debug = 0;\n 2304: \tstring $attrs[] = `listAttr -se  -k -u $object`;\n 2305  \n 2306  \tif($debug) amPrint(1, \"$attrs\", $attrs);\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\ui\\Animation\\Anim_UI.mel:\n   26      //get current pose\n   27      int $nKey = 0;\n   28:     string $atList[] = `listAttr -k -u $current`;\n   29      string $atRevList[] = {\"translateZ\",\"rotateX\",\"rotateY\"};\n   30      \n   ..\n   59  \n   60      //get current pose\n   61:     string $atList[] = `listAttr -k -u $current`;           // get all keyable attributes list\n   62      for($at in $atList)\n   63      {                                    // for each attribute\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\cgirard_utilities\\maya_utilities.py:\n   58              toCopy = list_attr\n   59          else:\n   60:             toCopy = cmds.listAttr(node, k=True, l=False)\n   61  \n   62          wrong_attr = []\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\cgirard_utilities\\mirrorReverse_pose.py:\n   81      def get_attribute_values(self, obj):\n   82          data_attr = {}\n   83:         all_attr = maya.cmds.listAttr(obj, k=True, u=True, v=True)\n   84  \n   85          for attr in all_attr:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\lock_connected_anim_attr.py:\n   25          print '%s Searching for connected attributes...' % (balise,)\n   26          for anim in all_anim:\n   27:             all_attributes = maya.cmds.listAttr(anim, k=True, u=True)\n   28              for attr in all_attributes:\n   29                  connections = maya.cmds.listConnections(\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\_archive\\spl\\anim_export.py:\n  118  \n  119          all_attrs = []\n  120:         all_attrs = cmds.listAttr(anim_controller, k=True, locked=False)\n  121          dg.dPrint(2, debug, \"all_attrs: '{}'\".format(all_attrs))\n  122  \n  123          if not all_attrs:\n  124              print(\n  125:                 \"listAttr on object '{}' returns: '{}'.\"\n  126                  .format(anim_controller, all_attrs))\n  127              return data_anim\n  ...\n  138  \n  139          if not valid_attrs:\n  140:             print(\"listAttr on object '{}' returns: '{}'.\".format(all_attrs))\n  141              return data_anim\n  142  \n  ...\n  493          for node in sel:\n  494              name = ie_ut.get_nameAnim(node, hierarchie=hierarchie)\n  495:             all_attrs = cmds.listAttr(name, k=True, u=True)\n  496              attrs = all_attrs\n  497              if attrs:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\animation.py:\n   12      for item in items:\n   13          logging.debug('{}Found item: {}'.format(SPACE * 4, item))\n   14:         keyable_attributes = maya.cmds.listAttr(\n   15              item, k=True, c=True, u=True)\n   16          if keyable_attributes:\n   ..\n  203  \n  204      logging.debug('Listing item attrs...')\n  205:     item_attrs = maya.cmds.listAttr(item, keyable=True)\n  206      logging.debug('item_attrs'.format(item_attrs))\n  207  \n  ...\n  647      specified_amount = len(attrs)\n  648      if not attrs:\n  649:         attrs = maya.cmds.listAttr(item, keyable=True)\n  650      animated_attributes = []\n  651      for attr in attrs:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\attributes.py:\n  222      if mc.objExists(item) == 0:\n  223          raise NameError(\"given item '{}' doesn't exist\".format(item))\n  224:     # raw_item_attrs = mc.listAttr(item, ud=True, m=False, v=True)\n  225:     raw_item_attrs = mc.listAttr(item, m=False, v=True, k=True)\n  226      if not raw_item_attrs:\n  227          return []\n  ...\n  262          )\n  263  \n  264:     # source_attrs = mc.listAttr(source_item, ud=True, m=False)\n  265      source_attrs = get_item_attrs(source_item)\n  266      if not source_attrs:\n  ...\n  316                          \" Querying children...\".format(source_attr_full)\n  317                      )\n  318:                     source_sub_attrs = mc.listAttr(\n  319                          source_attr_full,\n  320                          m=True\n  ...\n  394      attr_type = mc.getAttr(attr, type=True)\n  395      if attr_type in lib.MULTI_ATTRIBUTE_TYPES:\n  396:         children_attrs = mc.listAttr(attr, c=True)[1:]\n  397          # logging.debug('children_attrs:')\n  398          for c_attr in children_attrs:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\blendshapes.py:\n  206              .format(maya.cmds.objectType(bs_node)))\n  207          return []\n  208:     return maya.cmds.listAttr(\"{}.weight\".format(bs_node), m=True)\n  209  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\maya\\shaders.py:\n  303                      '{}digit: {}'.format(SPACE * (5 + indent), digit))\n  304  \n  305:                 new_digit = len(mc.listAttr(\n  306                      raw_dest_attr, multi=True))\n  307                  logging.info(\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\projects\\krema\\auto_stretch_shader_connect.py:\n    9      logger.setLevel(logging.DEBUG)\n   10  \n   11:     attrs = maya.cmds.listAttr(cgfx_shader, ud=True, m=True)\n   12      if not attrs:\n   13          logger.info('No attr found')\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\projects\\krema\\vray_tools.py:\n  116  \n  117  def connect_shd_attrs(cgfx_shd, vray_plug, transfer_ctrl_name, prefix=False):\n  118:     cgfx_attrs = maya.cmds.listAttr(cgfx_shd)\n  119      vray_attrs = None\n  120      if vray_plug:\n  121:         vray_attrs = maya.cmds.listAttr(vray_plug)\n  122  \n  123      # print '\\n\\ncgfx_attrs = \\n%s' % '\\n'.join(cgfx_attrs)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\projects\\minuscule2\\eye_shader.py:\n  159  \n  160  def connect_locator_position(locator, shader, attr_target):\n  161:     locator_translate_attrs = maya.cmds.listAttr('{}.t'.format(locator))\n  162      locator_translates = [\n  163          locator + '.' + attr for attr in locator_translate_attrs\n  ...\n  165      logger.debug('{}locator_translates: {}'.format(SPACE, locator_translates))\n  166  \n  167:     shader_specific_attrs = maya.cmds.listAttr(\n  168          '{}.{}'.format(shader, attr_target))\n  169      shader_attributes = [shader + '.' + attr for attr in shader_specific_attrs]\n  ...\n  266      debug = 1\n  267      for attr in ('Center', 'Front', 'Up'):\n  268:         attributes = maya.cmds.listAttr('{}.{}'.format(shader_anim, attr))\n  269          for attr in attributes:\n  270              full_name_attr = '{}.{}'.format(shader_anim, attr)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\projects\\veggi\\patch_veggi.py:\n  344  \n  345              # Get weights list from bs_node\n  346:             weights = maya.cmds.listAttr(bs_node, m=True, st='weight')\n  347  \n  348              for weight in weights:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\create_connected_clone.py:\n   88                  attributes = transform_attributes\n   89  \n   90:                 custom_attributes = mc.listAttr(\n   91                      original_object,\n   92                      serDefined=True,\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\deformers.py:\n   26  \n   27          # get attr list\n   28:         deformer_attributes = mc.listAttr(deformer, k=True, v=True)\n   29          if not deformer_attributes:\n   30              logging.error(\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\reset_attributes.py:\n   21          # List all keyable attributs\n   22          logging.debug('{}List all keyable attributes...'.format(SPACE * 3))\n   23:         all_attr = mc.listAttr(obj, k=True, u=True, se=True)\n   24          if all_attr:\n   25              for attr in all_attr:\n   ..\n  249                              )\n  250          else:\n  251:             attrs = mc.listAttr(anim, u=True, k=True)\n  252              for at in attrs:\n  253                  if 'jointOrient' not in at and 'rotateOrder' not in at:\n  ...\n  333      try:\n  334          logging.debug(\"item: '{}'\".format(item))\n  335:         keyable_attrs = mc.listAttr(item, k=True)\n  336          amount = len(keyable_attrs)\n  337          logging.debug(\"{}Found {} keyable unlocked attrs\".format(SPACE, amount))\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\switch_kinematics.py:\n  224                  \"{}Looking for foot custom values that could damage the snap\"\n  225                  \"...\".format(SPACE * 3))\n  226:             user_attributes = maya.cmds.listAttr(\n  227                  foot_ik_anim, ud=True, k=True, u=True, s=True)\n  228              for user_attribute in user_attributes:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\cometScripts\\cometAttrEditor.mel:\n  108  global proc cAE_moveAttr(string $obj, string $attr, int $dir)\n  109  {\n  110:     string $udAttrs[] = `listAttr -ud $obj` ;\t// Get just user defined ones.\n  111      int $i ;\n  112      \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\js_animPolish\\js_animPolish\\js_copyPasteAttrs.py:\n   45  \t\t\tf.write (\"    for i in sel:\\n\\n\")\n   46  \t\t\tif k == 1:\n   47: \t\t\t\tattrs = cmds.listAttr (i, k = 1)\n   48  \t\t\telif k == 0:\n   49: \t\t\t\tattrs = cmds.listAttr (i)\n   50  \t\t\tfor a in attrs:\n   51  \t\t\t\ttry:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\js_animPolish\\js_animPolish\\js_growShrink.py:\n   85  \n   86  \t# Check for existing\n   87: \tattrs1 = cmds.listAttr (geo, k = 1)\n   88  \tattrs = []\n   89  \tfor a in attrs1:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\js_animPolish\\js_animPolish\\js_iron.py:\n   85  \n   86  \t# Check for existing\n   87: \tattrs1 = cmds.listAttr (geo, k = 1)\n   88  \tattrs = []\n   89  \tfor a in attrs1:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\js_animPolish\\js_animPolish\\js_sculptPose.py:\n   47  \t# Get frame and name\n   48  \tfr = int(cmds.currentTime (q = 1))\n   49: \tattrs = cmds.listAttr (geo, k = 1)\n   50  \tnums_s = []\n   51  \tnums_p = []\n   ..\n  255  \n  256  \t# Remove sculpt attrs on sculpt\n  257: \tattrs = cmds.listAttr (scu, k = 1)\n  258  \tfor a in attrs:\n  259  \t\tif a.endswith ('_p2p') or a.endswith ('_scu') or (a.startswith ('p2pLv') and a.endswith ('Envelope')):\n  ...\n  548  \t# Get frame and name\n  549  \tfr = int(cmds.currentTime (q = 1))\n  550: \tattrs = cmds.listAttr (geo, k = 1)\n  551  \tnums_s = []\n  552  \tnums_p = []\n  ...\n  706  \t# Get frame and name\n  707  \tfr = cf\n  708: \tattrs = cmds.listAttr (geo, k = 1)\n  709  \tcnt = 1\n  710  \tfor a in attrs:\n  ...\n  762  def getAttrs(geo):\n  763  \n  764: \tattrs1 = cmds.listAttr (geo, k = 1)\n  765  \tattrs = []\n  766  \tfor a in attrs1:\n  ...\n  778  \tsel = cmds.ls (sl = 1)\n  779  \tfor geo in sel:\n  780: \t\tattrs1 = cmds.listAttr (geo, k = 1)\n  781  \t\tp2ps1 = []\n  782  \t\tp2ps = []\n  ...\n  856  \t\t\t\tattrs = cmds.channelBox ('mainChannelBox', q = 1, sma = 1)\n  857  \t\t\telif allP2P == 1:\n  858: \t\t\t\tattrs1 = cmds.listAttr (geo, k = 1)\n  859  \t\t\t\tattrs = []\n  860  \t\t\t\tfor a in attrs1:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\js_animPolish\\js_animPolish\\js_wrap.py:\n   74  \t# Add keyable attribute\n   75  \tcf = int(cmds.currentTime (q = 1))\n   76: \tattrs = cmds.listAttr (drvn, k = 1)\n   77  \tcnt = 1\n   78  \tfor a in attrs:\n   ..\n  142  \t# Add keyable attribute\n  143  \tcf = int(cmds.currentTime (q = 1))\n  144: \tattrs = cmds.listAttr (drvn, k = 1)\n  145  \tcnt = 1\n  146  \tfor a in attrs:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\stickerface\\maya\\stickerface\\m_callbacks.py:\n  305              if typ in Callbacks.ATTR_FILTERS \\\n  306              else []\n  307:         attrs = mc.listAttr(obj) if self.exists(obj=obj) else []\n  308          if filters:\n  309              attrs = [\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\animation.py:\n  628                      maya.cmds.pasteKey(transform)\n  629  \n  630:                     attrs = maya.cmds.listAttr(transform, unlocked=True, keyable=True) or []\n  631                      attrs = list(set(attrs) - set(['translate', 'rotate', 'scale']))\n  632  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\attribute.py:\n   69  \n   70      @classmethod\n   71:     def listAttr(cls, name, **kwargs):\n   72          \"\"\"\n   73          Return a list of Attribute from the given name and matching criteria.\n   ..\n   77          :rtype: list[Attribute]\n   78          \"\"\"\n   79:         attrs = maya.cmds.listAttr(name, **kwargs) or []\n   80          return [cls(name, attr) for attr in attrs]\n   81  \n   ..\n  523              return False\n  524  \n  525:         if not maya.cmds.listAttr(self.fullname(), unlocked=True, keyable=True, multi=True, scalar=True):\n  526              return False\n  527  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\cmds.py:\n  137  \n  138  \n  139: def listAttr(name, **kwargs):\n  140      \"\"\"\n  141      List all the attributes for the given object name.\n  ...\n  145      :rtype: list[mutils.Attribute]\n  146      \"\"\"\n  147:     attrs = maya.cmds.listAttr(name, **kwargs) or []\n  148      attrs = list(set(attrs))\n  149      return [mutils.Attribute(name, attr) for attr in attrs]\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\mirrortable.py:\n  796  \n  797          if attrs is None:\n  798:             attrs = maya.cmds.listAttr(srcObj, keyable=True) or []\n  799  \n  800          for attr in attrs:\n  ...\n  868  \n  869          if attrs is None:\n  870:             attrs = maya.cmds.listAttr(srcObj, keyable=True) or []\n  871  \n  872          for attr in attrs:\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\pose.py:\n  143          :rtype: dict\n  144          \"\"\"\n  145:         attrs = maya.cmds.listAttr(name, unlocked=True, keyable=True) or []\n  146          attrs = list(set(attrs))\n  147          attrs = [mutils.Attribute(name, attr) for attr in attrs]\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\tests\\test_base.py:\n   81          )\n   82  \n   83:     def listAttr(self, srcObjects=None, dstObjects=None):\n   84          \"\"\"\n   85          Return the source & destination attributes for the given objects.\n   ..\n   95              dstObj = dstObjects[i]\n   96  \n   97:             srcAttrs = maya.cmds.listAttr(srcObj, keyable=True, unlocked=True, scalar=True) or []\n   98  \n   99              for srcAttr in srcAttrs:\n  ...\n  134          :type dstObjects: list[str] | None\n  135          \"\"\"\n  136:         for srcAttribute, dstAttribute in self.listAttr(srcObjects, dstObjects):\n  137  \n  138              if not dstAttribute.exists():\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\studiolibrary\\src\\mutils\\tests\\test_pose.py:\n   95          for blend in [10, 30, 70, 90]:\n   96              dstObjects = {}\n   97:             for srcAttribute, dstAttribute in self.listAttr():\n   98                  if srcAttribute.type == \"float\":\n   99                      values = (srcAttribute.value(), dstAttribute.value())\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\third_party\\tweenMachine\\mel\\xml_lib.mel:\n   33  global proc string[] getAtts(string $node)\n   34  {\n   35: \tstring $atts[] = `listAttr -ud $node`;\n   36  \t\n   37  \tstring $list[];\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\surfacing\\gammaAttribute_V03.py:\n  122              #   nodeType = 'Lila__ramp4'\n  123              inputType = 'colorEntryList'\n  124:             listInputs = cmds.listAttr( shadingNode+\".\"+inputType , multi=True) \n  125              \n  126              # detect if Entry list is connected to something , if not, create a gamma\n  ...\n  149              #   nodeType = 'layeredTexture'\n  150              inputType = 'inputs'\n  151:             listInputs = cmds.listAttr( shadingNode+\".\"+inputType , multi=True) \n  152              \n  153              # detect if Entry list is connected to something , if not, create a gamma\n\n110 matches across 56 files\n\n\nSearching 1967 files for \"report_deformer\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\deformers.py:\n    8  \n    9  \n   10: def report_deformer_attributes(deformer, dest_item, explicit_long_name=True):\n   11      \"\"\"Report Deformer Attributes onto dest item.\"\"\"\n   12      if not mc.objExists(deformer):\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\ui\\blocs\\attribute_tools_ui.py:\n   73  \n   74          callbacks = (\n   75:             (self._report_deformer_attributes, 'deformer'),\n   76              (self._report_blendshape_attributes, 'blendshape'),\n   77          )\n   ..\n  134              self.model.dest_item)\n  135  \n  136:     def _report_deformer_attributes(self):\n  137          \"\"\"Report Deformer Attributes.\"\"\"\n  138:         deformers.report_deformer_attributes(\n  139              deformer=self.model.deformer,\n  140              dest_item=self.model.dest_item,\n\n4 matches across 2 files\n\n\nSearching 1967 files for \"Unrecognized side\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\display.py:\n   23              side = rigging_name.get_item_side(item)\n   24              if side not in lib.SIDES:\n   25:                 logging.error('{}Unrecognized side {}'.format(SPACE * 3, side))\n   26                  continue\n   27              for part in lib.COLOR_SPECIALS:\n\n1 match in 1 file\n",
-			"settings":
-			{
-				"buffer_size": 38717,
-				"line_ending": "Windows",
-				"name": "Find Results",
-				"scratch": true
-			}
-		},
-		{
 			"file": "supa/tools/lib/py_tools/rigging/display.py",
 			"settings":
 			{
 				"buffer_size": 1359,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/maya/references.py",
+			"settings":
+			{
+				"buffer_size": 14216,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -388,24 +391,6 @@
 			}
 		},
 		{
-			"file": "supa/tools/lib/py_tools/maya/attributes.py",
-			"settings":
-			{
-				"buffer_size": 31272,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/rigging/deformers.py",
-			"settings":
-			{
-				"buffer_size": 4928,
-				"encoding": "UTF-8",
-				"line_ending": "Windows"
-			}
-		},
-		{
 			"file": "supa/tools/lib/py_tools/ui/blocs/rig_fk_ui.py",
 			"settings":
 			{
@@ -414,37 +399,20 @@
 			}
 		},
 		{
-			"file": "supa/tools/lib/py_tools/rigging/smart_bend.py",
+			"file": "supa/projects/SupaClash/hook.py",
 			"settings":
 			{
-				"buffer_size": 6722,
-				"encoding": "UTF-8",
-				"line_ending": "Windows",
-				"name": "import maya.cmds as mc"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/maya/deformers.py",
-			"settings":
-			{
-				"buffer_size": 8322,
+				"buffer_size": 4622,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
 		{
-			"file": "supa/tools/lib/py_tools/rigging/rig_teeth.py",
+			"file": "supa/tools/lib/py_tools/rigging/rig_tools.py",
 			"settings":
 			{
-				"buffer_size": 578,
-				"line_ending": "Windows"
-			}
-		},
-		{
-			"file": "supa/tools/lib/py_tools/maya/bounding_boxes.py",
-			"settings":
-			{
-				"buffer_size": 2452,
+				"buffer_size": 19697,
+				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		}
@@ -510,12 +478,15 @@
 	[
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/SupaClash",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/resources",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/facial",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/pipe",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs",
@@ -524,7 +495,30 @@
 	],
 	"file_history":
 	[
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Barbarian/.log_files/.update_for_anim_2020_04_02_19h34_28_076884_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/PROPS/Tree/.log_files/.update_for_anim_2020_04_02_20h05_13_060995_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Barbarian/.log_files/.update_for_anim_2020_04_02_19h31_03_953945_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Barbarian/.log_files/.update_for_anim_2020_04_02_19h27_18_690261_simonk.log",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/deformers.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/attributes.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blendshapes_ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/blendshapes.py",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/PROPS/KingTower/.log_files/.update_for_anim_2020_04_02_19h15_47_550606_simonk.log",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/bounding_boxes.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/rig_teeth.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/smart_bend.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/deformers.py",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Barbarian/.log_files/.update_for_anim_2020_04_02_17h20_17_494000_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Barbarian/.log_files/.update_for_anim_2020_04_02_17h32_20_122702_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/PROPS/KingTower/.log_files/.update_for_anim_2020_04_02_17h38_43_880159_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Barbarian/.log_files/.update_for_anim_2020_03_31_14h48_41_864000_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Goblin/.log_files/.update_for_anim_2020_03_30_18h01_57_132483_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Goblin/.log_files/.update_for_anim_2020_03_30_18h55_53_148000_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Goblin/.log_files/.update_for_anim_2020_03_30_18h08_21_182316_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Goblin/.log_files/.update_for_anim_2020_03_30_17h29_32_408727_simonk.log",
+		"/P/KABARET_PROJECTS/SupaClash/WORK/banks/Bank/CHARS/Goblin/.log_files/.update_for_anim_2020_03_30_17h15_40_338000_simonk.log",
+		"/C/software/Autodesk/Maya2018/modules/mtorba.mod",
+		"/C/Program Files/Rumba/mtorba/README.md",
 		"/P/KABARET_PROJECTS/TFOU/WORK/banks/Hoofs/CHARS/ZoofDroners/setup/ZoofDroners_setup.ma",
 		"/P/KABARET_PROJECTS/TFOU/WORK/banks/Hoofs/CHARS/MaxoofSplat/setup/MaxoofSplat_setup.ma",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa_tools_install.py",
@@ -574,7 +568,6 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party/studiolibrary/src/studiolibrarymaya/baseitem.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party/studiolibrary/src/studiolibrary/widgets/formwidget.py",
 		"/P/KABARET_PROJECTS/SupaClash/REFS/ACTORS/Barbarian/3D_ASSET/lib/anims/explodes/explodeBrev.anim/pose.json",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/blendshapes.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/holders.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/lib.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/history.py",
@@ -603,18 +596,14 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/switch_kinematics.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/switch.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/squash.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blendshapes_ui.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/qt_tools.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/controller.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/substitute_geometry.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/shapes_lib_manager.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/snap_items.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/animation.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/attributes.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/bounding_boxes.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/clean_shaders_from_anim_scene.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/constraint.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya/deformers.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party/studiolibrary/src/mutils/decorators.py",
 		"/P/KABARET_PROJECTS/SupaClash/REFS/ACTORS/Barbarian/3D_ASSET/lib/anims/explodes/explodeBrev.anim/.studioLibrary/record.dict",
 		"/P/KABARET_PROJECTS/SupaClash/WORK/films/Lineup/S001/P001/.log_files/.update_scene_2020_02_27_18h15_21_323000_simonk.log",
@@ -633,25 +622,7 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/extendable_model.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/rig_eye/builder.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/model.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/model_bank/exceptions.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/view.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/view_bank/char_editor.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/view_bank/limb_editor.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/create.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/model_bank/parentable_limb.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/model_bank/limbs.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/view_bank/graph.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/model_bank/lib.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/model_bank/dev_panel.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/model_bank/builder.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/add_bend_and_stretch.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup/Pymonk.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/parentable_object.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/smart_widgets.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/builder.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limb_builder.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/char.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/automonk/model_bank/limb.py"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/model_bank/exceptions.py"
 	],
 	"find":
 	{
@@ -705,6 +676,10 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"Moving reference_namespace",
+			"get_ref_nodes",
+			"History",
+			"deleteHistory",
 			"Unrecognized side",
 			"report_attributes",
 			"_create_teeth_controller",
@@ -828,11 +803,7 @@
 			"remote_blendshapes_btn",
 			"_remote_blendshapes_btn_pushed",
 			"_remote_item_btn_pushed",
-			"_load_bs_grp",
-			"_bs_grp_btn_pushed",
-			"_extract_blendshapes_btn_pushed",
-			"copy_blendshape_node",
-			"LOGGER."
+			"_load_bs_grp"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -978,602 +949,11 @@
 	"groups":
 	[
 		{
-			"selected": 2,
+			"selected": 1,
 			"sheets":
 			[
 				{
 					"buffer": 0,
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 38717,
-						"regions":
-						{
-							"match":
-							{
-								"flags": 112,
-								"regions":
-								[
-									[
-										301,
-										311
-									],
-									[
-										559,
-										569
-									],
-									[
-										887,
-										897
-									],
-									[
-										941,
-										951
-									],
-									[
-										1113,
-										1123
-									],
-									[
-										1348,
-										1358
-									],
-									[
-										1504,
-										1514
-									],
-									[
-										1648,
-										1658
-									],
-									[
-										1826,
-										1836
-									],
-									[
-										2000,
-										2010
-									],
-									[
-										2448,
-										2461
-									],
-									[
-										2716,
-										2729
-									],
-									[
-										3064,
-										3077
-									],
-									[
-										3365,
-										3382
-									],
-									[
-										3699,
-										3716
-									],
-									[
-										3887,
-										3904
-									],
-									[
-										4203,
-										4220
-									],
-									[
-										4537,
-										4554
-									],
-									[
-										4736,
-										4753
-									],
-									[
-										5052,
-										5069
-									],
-									[
-										5386,
-										5403
-									],
-									[
-										5585,
-										5602
-									],
-									[
-										5937,
-										5945
-									],
-									[
-										6069,
-										6077
-									],
-									[
-										6361,
-										6369
-									],
-									[
-										6465,
-										6473
-									],
-									[
-										6700,
-										6708
-									],
-									[
-										6977,
-										6985
-									],
-									[
-										7177,
-										7185
-									],
-									[
-										8136,
-										8144
-									],
-									[
-										8915,
-										8923
-									],
-									[
-										9177,
-										9185
-									],
-									[
-										9467,
-										9475
-									],
-									[
-										9950,
-										9958
-									],
-									[
-										10299,
-										10307
-									],
-									[
-										10536,
-										10544
-									],
-									[
-										10906,
-										10914
-									],
-									[
-										11144,
-										11152
-									],
-									[
-										11459,
-										11467
-									],
-									[
-										11670,
-										11678
-									],
-									[
-										12035,
-										12043
-									],
-									[
-										12417,
-										12425
-									],
-									[
-										12749,
-										12757
-									],
-									[
-										12799,
-										12807
-									],
-									[
-										13143,
-										13151
-									],
-									[
-										13543,
-										13551
-									],
-									[
-										13838,
-										13846
-									],
-									[
-										14211,
-										14219
-									],
-									[
-										14615,
-										14623
-									],
-									[
-										14802,
-										14810
-									],
-									[
-										15189,
-										15197
-									],
-									[
-										15508,
-										15516
-									],
-									[
-										15794,
-										15802
-									],
-									[
-										16153,
-										16161
-									],
-									[
-										16454,
-										16462
-									],
-									[
-										16849,
-										16857
-									],
-									[
-										17213,
-										17221
-									],
-									[
-										17678,
-										17686
-									],
-									[
-										18046,
-										18054
-									],
-									[
-										18409,
-										18417
-									],
-									[
-										18758,
-										18766
-									],
-									[
-										19110,
-										19118
-									],
-									[
-										19280,
-										19288
-									],
-									[
-										19494,
-										19502
-									],
-									[
-										19602,
-										19610
-									],
-									[
-										19847,
-										19855
-									],
-									[
-										20102,
-										20110
-									],
-									[
-										20280,
-										20288
-									],
-									[
-										20482,
-										20490
-									],
-									[
-										20767,
-										20775
-									],
-									[
-										20949,
-										20957
-									],
-									[
-										21340,
-										21348
-									],
-									[
-										21656,
-										21664
-									],
-									[
-										22017,
-										22025
-									],
-									[
-										22339,
-										22347
-									],
-									[
-										22550,
-										22558
-									],
-									[
-										22761,
-										22769
-									],
-									[
-										23012,
-										23020
-									],
-									[
-										23358,
-										23366
-									],
-									[
-										23553,
-										23561
-									],
-									[
-										23753,
-										23761
-									],
-									[
-										24098,
-										24106
-									],
-									[
-										24170,
-										24178
-									],
-									[
-										24331,
-										24339
-									],
-									[
-										24621,
-										24629
-									],
-									[
-										24864,
-										24872
-									],
-									[
-										25200,
-										25208
-									],
-									[
-										25480,
-										25488
-									],
-									[
-										25789,
-										25797
-									],
-									[
-										26135,
-										26143
-									],
-									[
-										26246,
-										26254
-									],
-									[
-										26579,
-										26587
-									],
-									[
-										26863,
-										26871
-									],
-									[
-										27127,
-										27135
-									],
-									[
-										27490,
-										27498
-									],
-									[
-										27806,
-										27814
-									],
-									[
-										28086,
-										28094
-									],
-									[
-										28464,
-										28472
-									],
-									[
-										28666,
-										28674
-									],
-									[
-										28924,
-										28932
-									],
-									[
-										29369,
-										29377
-									],
-									[
-										29735,
-										29743
-									],
-									[
-										30042,
-										30050
-									],
-									[
-										30109,
-										30117
-									],
-									[
-										30353,
-										30361
-									],
-									[
-										30602,
-										30610
-									],
-									[
-										30891,
-										30899
-									],
-									[
-										31028,
-										31036
-									],
-									[
-										31285,
-										31293
-									],
-									[
-										31419,
-										31427
-									],
-									[
-										31543,
-										31551
-									],
-									[
-										31693,
-										31701
-									],
-									[
-										31883,
-										31891
-									],
-									[
-										32175,
-										32183
-									],
-									[
-										32340,
-										32348
-									],
-									[
-										32639,
-										32647
-									],
-									[
-										32974,
-										32982
-									],
-									[
-										33299,
-										33307
-									],
-									[
-										33531,
-										33539
-									],
-									[
-										33706,
-										33714
-									],
-									[
-										33972,
-										33980
-									],
-									[
-										34167,
-										34175
-									],
-									[
-										34504,
-										34512
-									],
-									[
-										34667,
-										34675
-									],
-									[
-										34944,
-										34952
-									],
-									[
-										35275,
-										35283
-									],
-									[
-										35521,
-										35529
-									],
-									[
-										35767,
-										35775
-									],
-									[
-										36126,
-										36134
-									],
-									[
-										36474,
-										36482
-									],
-									[
-										36762,
-										36770
-									],
-									[
-										37060,
-										37068
-									],
-									[
-										37445,
-										37460
-									],
-									[
-										37797,
-										37812
-									],
-									[
-										37997,
-										38012
-									],
-									[
-										38105,
-										38120
-									],
-									[
-										38568,
-										38585
-									]
-								],
-								"scope": ""
-							}
-						},
-						"selection":
-						[
-							[
-								38582,
-								38582
-							]
-						],
-						"settings":
-						{
-							"detect_indentation": false,
-							"line_numbers": false,
-							"output_tag": 8,
-							"result_base_dir": "",
-							"result_file_regex": "^([^ \t].*):$",
-							"result_line_regex": "^ +([0-9]+):",
-							"scroll_past_end": true,
-							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
-							"translate_tabs_to_spaces": false
-						},
-						"translation.x": 0.0,
-						"translation.y": 12736.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 3,
-					"type": "text"
-				},
-				{
-					"buffer": 1,
 					"file": "supa/tools/lib/py_tools/rigging/display.py",
 					"semi_transient": false,
 					"settings":
@@ -1585,12 +965,18 @@
 						"selection":
 						[
 							[
-								169,
-								169
+								223,
+								223
 							]
 						],
 						"settings":
 						{
+							"SL.14.region_keys":
+							[
+							],
+							"SL.15.region_keys":
+							[
+							],
 							"SL.25.region_keys":
 							[
 								"sublime_linter.protected_regions"
@@ -1603,7 +989,40 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 2,
+					"stack_index": 3,
+					"type": "text"
+				},
+				{
+					"buffer": 1,
+					"file": "supa/tools/lib/py_tools/maya/references.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 14216,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								8114,
+								8114
+							]
+						],
+						"settings":
+						{
+							"SL.42.region_keys":
+							[
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 2124.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
 					"type": "text"
 				},
 				{
@@ -1625,6 +1044,9 @@
 						],
 						"settings":
 						{
+							"SL.16.region_keys":
+							[
+							],
 							"SL.26.region_keys":
 							[
 								"sublime_linter.protected_regions"
@@ -1637,90 +1059,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 1,
+					"stack_index": 4,
 					"type": "text"
 				},
 				{
 					"buffer": 3,
-					"file": "supa/tools/lib/py_tools/maya/attributes.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 31272,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								6647,
-								6647
-							]
-						],
-						"settings":
-						{
-							"SL.15.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.26.region_keys":
-							[
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 2285.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 10,
-					"type": "text"
-				},
-				{
-					"buffer": 4,
-					"file": "supa/tools/lib/py_tools/rigging/deformers.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 4928,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								4606,
-								4606
-							]
-						],
-						"settings":
-						{
-							"SL.16.region_keys":
-							[
-								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
-								"SL.pycodestyle.Highlights.|42af31e084c51dedce0e8cf692e96e604d9673af0a38a5e00760899aef0d6d68|region.redish markup.error.sublime_linter|32",
-								"sublime_linter.protected_regions"
-							],
-							"SL.25.region_keys":
-							[
-								"SL.pycodestyle.Highlights.|e3c24a0f510725aa5bd0e37cdad884ccd26abf3bcd571aaabe3f2dd1767a0ff1|region.redish markup.error.sublime_linter|32",
-								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 149.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 9,
-					"type": "text"
-				},
-				{
-					"buffer": 5,
 					"file": "supa/tools/lib/py_tools/ui/blocs/rig_fk_ui.py",
 					"semi_transient": false,
 					"settings":
@@ -1753,7 +1096,7 @@
 						"translation.y": 273.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 7,
+					"stack_index": 5,
 					"type": "text"
 				}
 			]
@@ -1763,208 +1106,28 @@
 			"sheets":
 			[
 				{
-					"buffer": 6,
-					"file": "supa/tools/lib/py_tools/rigging/smart_bend.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 6722,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								6152,
-								6066
-							]
-						],
-						"settings":
-						{
-							"SL.18.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.22.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"auto_name": "import maya.cmds as mc",
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 1404.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 0,
-					"type": "text"
-				},
-				{
 					"buffer": 4,
-					"file": "supa/tools/lib/py_tools/rigging/deformers.py",
+					"file": "supa/projects/SupaClash/hook.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 4928,
+						"buffer_size": 4622,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								2608,
-								2608
-							]
-						],
-						"settings":
-						{
-							"SL.22.region_keys":
-							[
-								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
-								"SL.pycodestyle.Highlights.|42af31e084c51dedce0e8cf692e96e604d9673af0a38a5e00760899aef0d6d68|region.redish markup.error.sublime_linter|32",
-								"sublime_linter.protected_regions"
-							],
-							"SL.25.region_keys":
-							[
-								"SL.pycodestyle.Highlights.|e3c24a0f510725aa5bd0e37cdad884ccd26abf3bcd571aaabe3f2dd1767a0ff1|region.redish markup.error.sublime_linter|32",
-								"SL.pycodestyle.Gutter.|region.redish markup.error.sublime_linter|dot",
-								"sublime_linter.protected_regions"
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 238.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 4,
-					"type": "text"
-				},
-				{
-					"buffer": 3,
-					"file": "supa/tools/lib/py_tools/maya/attributes.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 31272,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								18733,
-								18750
-							]
-						],
-						"settings":
-						{
-							"SL.24.region_keys":
-							[
-								"sublime_linter.protected_regions"
-							],
-							"SL.26.region_keys":
-							[
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 6634.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 5,
-					"type": "text"
-				},
-				{
-					"buffer": 7,
-					"file": "supa/tools/lib/py_tools/maya/deformers.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 8322,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								1649,
-								1649
+								4368,
+								4368
 							]
 						],
 						"settings":
 						{
 							"SL.23.region_keys":
 							[
-								"sublime_linter.protected_regions"
 							],
-							"syntax": "Packages/Python/Python.sublime-syntax",
-							"tab_size": 4,
-							"translate_tabs_to_spaces": true
-						},
-						"translation.x": 0.0,
-						"translation.y": 1248.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 6,
-					"type": "text"
-				},
-				{
-					"buffer": 8,
-					"file": "supa/tools/lib/py_tools/rigging/rig_teeth.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 578,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								101,
-								578
-							]
-						],
-						"settings":
-						{
-							"SL.28.region_keys":
-							[
-							],
-							"syntax": "Packages/Python/Python.sublime-syntax"
-						},
-						"translation.x": 0.0,
-						"translation.y": 0.0,
-						"zoom_level": 1.0
-					},
-					"stack_index": 8,
-					"type": "text"
-				},
-				{
-					"buffer": 9,
-					"file": "supa/tools/lib/py_tools/maya/bounding_boxes.py",
-					"semi_transient": false,
-					"settings":
-					{
-						"buffer_size": 2452,
-						"regions":
-						{
-						},
-						"selection":
-						[
-							[
-								2372,
-								2372
-							]
-						],
-						"settings":
-						{
-							"SL.24.region_keys":
+							"SL.32.region_keys":
 							[
 							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
@@ -1972,10 +1135,46 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 273.0,
+						"translation.y": 936.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 11,
+					"stack_index": 1,
+					"type": "text"
+				},
+				{
+					"buffer": 5,
+					"file": "supa/tools/lib/py_tools/rigging/rig_tools.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 19697,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								19405,
+								19405
+							]
+						],
+						"settings":
+						{
+							"SL.15.region_keys":
+							[
+							],
+							"SL.31.region_keys":
+							[
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 5914.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 2,
 					"type": "text"
 				}
 			]
@@ -2009,7 +1208,7 @@
 		"cols":
 		[
 			0.0,
-			0.453286482017,
+			0.506512729426,
 			1.0
 		],
 		"rows":
@@ -2065,7 +1264,7 @@
 		],
 		"width": 0.0
 	},
-	"selected_group": 1,
+	"selected_group": 0,
 	"settings":
 	{
 	},
@@ -2073,7 +1272,7 @@
 	"show_open_files": false,
 	"show_tabs": true,
 	"side_bar_visible": true,
-	"side_bar_width": 347.0,
+	"side_bar_width": 231.0,
 	"status_bar_visible": true,
 	"template_settings":
 	{

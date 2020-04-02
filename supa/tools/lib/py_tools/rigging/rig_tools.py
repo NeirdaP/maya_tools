@@ -500,8 +500,8 @@ def lock_rig(lock_by_suffix=True):
 
     # Delete items to delete
     to_delete_set = 'to_delete_set'
-    items_to_delete = mc.sets(to_delete_set, q=True)
     try:
+        items_to_delete = mc.sets(to_delete_set, q=True)
         logging.info("Deleting member items '{}'...".format(to_delete_set))
         mc.delete(items_to_delete)
     except Exception as e:

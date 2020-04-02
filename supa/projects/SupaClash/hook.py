@@ -21,17 +21,17 @@ logger.addHandler(handler)
 logger.setLevel(logging.INFO)
 
 # LOG SYS.PATH ################################################################
-logging.debug('sys.path:')
+logger.debug('sys.path:')
 for path in sys.path:
     logger.debug('{}- {}'.format(SPACE, path))
 
 try:
     # START ###################################################################
-    logging.info('Start...')
+    logger.info('Start...')
     # from supa.projects.CPNEF import lib
     from supa.tools.lib.py_tools.maya import references, scene
     # from supa.tools.lib.py_tools.maya import animation, create_items
-    # from supa.tools.lib.py_tools.pipe import tools
+    from supa.tools.lib.py_tools.pipe import tools
     from supa.tools.lib.py_tools.rigging import rig_tools
 
     # # Set Env Variables from Project.Lib ------------------------------------
@@ -76,21 +76,51 @@ try:
     # # -----------------------------------------------------------------------
 
     # Import from Ref ---------------------------------------------------------
-    logging.info('Importing references...')
+    logger.info('Importing references...')
     references.import_references()
 
-    root_item = 'cRoot'
-    logging.info('Unlocking root_item: {}'.format(root_item))
-    if maya.cmds.objExists(root_item):
-        scene.lock_node(root_item, False)
+    SCALE_TABLE = {
+        'Barbarian': 10.0,
+        'King': 10.0,
+        'Goblin': 7.0,
+        'KingTower': 10.0,
+        'PrincessTower': 10.0,
+        'Barrier': 5.0,
+        'Cannon': 1.0,
+        'Spear': 10.0,
+        'Target': 1.0,
+        'Tree': 10.0,
+        'Camp': 10.0,
+    }
+    asset = tools.get_scene_info('asset')
+    logger.info('asset: {}'.format(asset))
 
-    # rig_tools.clean_rig()
+    asset_type = tools.get_scene_info('asset_type')
+    logger.info('asset_type: {}'.format(asset_type))
+
+    logger.info('Getting scale_value from SCALE_TABLE...')
+    scale_value = SCALE_TABLE.get(asset, 1.0)
+    logger.info('scale_value: {}'.format(scale_value))
+
     maya.cmds.lockNode('*', lock=False)
+    if asset_type == 'CHARS':
+        maya.cmds.setAttr('placer_Ctrl.Character_Scale', scale_value)
+        # root_item = 'cRoot'
+        # logger.info('Unlocking root_item: {}'.format(root_item))
+        # if maya.cmds.objExists(root_item):
+        #     scene.lock_node(root_item, False)
+        # rig_tools.clean_rig()
+    elif asset_type == 'PROPS':
+        maya.cmds.setAttr(
+            'c_position_anim.scale', scale_value, scale_value, scale_value)
+    else:
+        logging.warning('Unrecognized asset_type {}'.format(asset_type))
+
     rig_tools.lock_rig()
 
 except Exception:
     traceback.print_exc()
 
 finally:
-    logging.info('End.\n{}'.format(BALISE))
+    logger.info('End.\n{}'.format(BALISE))
 ###############################################################################
