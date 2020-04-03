@@ -193,6 +193,7 @@ def import_reference(ref_node, indent=0):
     # maya.cmds.namespace(
     #     deleteNamespaceContent=True, removeNamespace=reference_namespace)
 
+
 def import_references(delete_namespace=True, max_imbrication_degree=8):
     """Import every file from reference in the scene."""
     # List all references
