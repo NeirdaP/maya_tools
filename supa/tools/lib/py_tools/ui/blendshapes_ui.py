@@ -197,6 +197,10 @@ class BlendShapesUi(dockable_ui.DockableUi):
         self._update_base_item_line()
 
     @property
+    def create_set(self):
+        return True
+
+    @property
     def remote_item(self):
         return self.model.base_item
 
@@ -371,9 +375,10 @@ class BlendShapesUi(dockable_ui.DockableUi):
             print related_blendShape_node
 
     @decorators.notify_user
-    def _select_item_blendshapes(self):
-        from supa.tools.lib.py_tools.maya import blendshapes
-        reload(blendshapes)
+    def _get_all_static_blendshapes(self):
+        blendshapes.get_all_static_blendshapes(create_set=self.create_set)
 
+    @decorators.notify_user
+    def _select_item_blendshapes(self):
         item_blendshapes = blendshapes.get_item_blendshapes(self.selected_item)
         selection.select_items(item_blendshapes)

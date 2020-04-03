@@ -1,6 +1,6 @@
 """Scene Ui Module."""
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, dockable_ui
 from supa.tools.lib.py_tools.maya import name, references
@@ -61,7 +61,7 @@ class SceneUi(dockable_ui.DockableUi):
         self.setMinimumHeight(200)
 
         self.setLayout(layout)
-        ########################################################################
+        #######################################################################
 
     # Private methods #########################################################
     @staticmethod

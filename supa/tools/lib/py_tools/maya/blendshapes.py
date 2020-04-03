@@ -245,7 +245,8 @@ def get_history(item, indent=0):
     history_nodes = mc.listHistory(item, levels=0, allConnections=True)
     input_connections = mc.listConnections(
         item, source=True, destination=False)
-    type_exceptions = ('displayLayer', )
+    input_type_exceptions = ('displayLayer', )
+    output_type_exceptions = ('transferAttributes', )
     shapes = mc.listRelatives(item, shapes=True)
     logging.info('{}shapes: {}'.format(SPACE * (indent), shapes))
     real_history_nodes = []
@@ -255,8 +256,37 @@ def get_history(item, indent=0):
             if node in input_connections:
                 if shapes:
                     if node not in shapes:
-                        if mc.objectType(node) not in type_exceptions:
+                        if mc.objectType(node) not in input_type_exceptions:
                             real_history_nodes.append(node)
+    logging.info("{}item '{}' has {} real_history_nodes".format(
+        SPACE * (indent), item, len(real_history_nodes)))
+    for node in real_history_nodes:
+        logging.info("{}- {}".format(SPACE * (indent + 1), node))
+    return real_history_nodes
+
+
+def get_deform_history(item, indent=0):
+    history_nodes = mc.listHistory(item, levels=0, allConnections=True)
+    future_history_nodes = mc.listHistory(
+        item, levels=0, future=True, allConnections=True)
+    # input_connections = mc.listConnections(
+    #     item, source=True, destination=False)
+    # input_type_exceptions = ('displayLayer', )
+    # output_type_exceptions = ('transferAttributes', )
+    # shapes = mc.listRelatives(item, shapes=True)
+    # logging.info('{}shapes: {}'.format(SPACE * (indent), shapes))
+    real_history_nodes = []
+    for node in history_nodes:
+        # logging.debug("{}- {}".format(SPACE * (indent + 1), node))
+        # if input_connections:
+        #     if node in input_connections:
+        #         if shapes:
+        #             if node not in shapes:
+        #                 if mc.objectType(node) not in input_type_exceptions:
+        #                     real_history_nodes.append(node)
+        real_history_nodes.append(node)
+    for node in future_history_nodes:
+        real_history_nodes.append(node)
     logging.info("{}item '{}' has {} real_history_nodes".format(
         SPACE * (indent), item, len(real_history_nodes)))
     for node in real_history_nodes:
@@ -298,7 +328,20 @@ def get_static_blendshapes(bs_node, indent=0):
     return static_blendshapes
 
 
-def delete_static_blendshape(bs_node, indent=0):
+def get_all_static_blendshapes(create_set=True, indent=0):
+    bs_nodes = get_scene_bs_nodes(indent=indent)
+    static_blendshapes = []
+    for bs_node in bs_nodes:
+        static_blendshapes += get_static_blendshapes(
+            bs_node, indent=(indent + 1))
+    for bs in static_blendshapes:
+        logging.info('{}- {}'.format(SPACE * (indent + 1), bs))
+    if create_set:
+        mc.sets(static_blendshapes, n='static_blendshapes_set')
+    return static_blendshapes
+
+
+def delete_static_blendshapes(bs_node, indent=0):
     is_valid_bs_node(bs_node)
     mc.delete(get_static_blendshapes(bs_node))
 
@@ -306,4 +349,4 @@ def delete_static_blendshape(bs_node, indent=0):
 def delete_all_static_blendshapes(indent=0):
     bs_nodes = get_scene_bs_nodes(indent=indent)
     for bs_node in bs_nodes:
-        delete_static_blendshape(bs_node, indent=(indent + 1))
+        delete_static_blendshapes(bs_node, indent=(indent + 1))
