@@ -28,11 +28,13 @@ for path in sys.path:
 try:
     # START ###################################################################
     logger.info('Start...')
-    # from supa.projects.CPNEF import lib
-    from supa.tools.lib.py_tools.maya import references, scene
-    # from supa.tools.lib.py_tools.maya import animation, create_items
+    # from . import lib
+    # from supa.tools.lib.py_tools.maya import scene
+    from supa.tools.lib.py_tools.maya import references
+    from supa.tools.lib.py_tools.maya import animation
+    # from supa.tools.lib.py_tools.maya import create_items
     from supa.tools.lib.py_tools.pipe import tools
-    from supa.tools.lib.py_tools.rigging import rig_tools
+    from supa.tools.lib.py_tools.rigging import rig_tools, selection_sets
 
     # # Set Env Variables from Project.Lib ------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -45,35 +47,40 @@ try:
     # # -----------------------------------------------------------------------
 
     # anim_set = ''
+    # ctrl_set = 'ctrl_set'
+    # anim_set = 'anim_set'
+    # all_anim_set = 'all_anil_set'
     # if not maya.cmds.objExists(ANIM_SET_NAME):
     #     # Update anim_set with facial controllers
-    #     anim_set = create_items.create_pattern_set(
-    #         '*_anim', set_name=ANIM_SET_NAME,
+    #     anim_set = selection_sets.create_pattern_set(
+    #         '*_Ctrl', set_name=ANIM_SET_NAME,
     #         remove_name_pattern=None, fill_existing=True, delete_old=False)
     # else:
     #     anim_set = str(ANIM_SET_NAME)
     # logging.info('Created anim_set: {}'.format(anim_set))
 
-    # all_anim_set = create_items.create_pattern_set(
+    # all_anim_set = selection_sets.create_pattern_set(
     #     anim_set, set_name=ALL_ANIM_SET_NAME,
     #     remove_name_pattern=None, fill_existing=True, delete_old=False)
     # logging.info('Created all_anim_set: {}'.format(all_anim_set))
 
     # if maya.cmds.objExists("facial:*"):
     #     # Update anim_set with facial controllers
-    #     facial_anim_set = create_items.create_pattern_set(
+    #     facial_anim_set = selection_sets.create_pattern_set(
     #         'facial:*_anim', set_name='facial:anim_set',
     #         remove_name_pattern=None, fill_existing=True, delete_old=False)
     #     try:
     #         maya.cmds.sets(facial_anim_set, addElement=all_anim_set)
     #     except Exception as e:
     #         print e
-    # # -----------------------------------------------------------------------
+    # -----------------------------------------------------------------------
+    all_anim_set = selection_sets.create_suffix_sets(
+        ('Ctrl', 'anim'), global_set=True, indent=1)[0]
 
-    # # Animation Curves
-    # logging.info('all_anim_set: {}'.format(all_anim_set))
-    # animation.remove_anim_curves(anim_set_name=all_anim_set)
-    # # -----------------------------------------------------------------------
+    # Animation Curves
+    logging.info('all_anim_set: {}'.format(all_anim_set))
+    animation.remove_anim_curves(anim_set_name=all_anim_set)
+    # -----------------------------------------------------------------------
 
     # Import from Ref ---------------------------------------------------------
     logger.info('Importing references...')

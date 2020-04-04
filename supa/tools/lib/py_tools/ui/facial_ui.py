@@ -1,15 +1,12 @@
 import logging
-from qtpy import QtGui, QtWidgets
-from supa.tools.lib.ressources import ressources_manager
+from qtpy import QtWidgets
+# from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
-from supa.tools.lib.py_tools.ui.blocs import facial_create_ui
-from supa.tools.lib.py_tools.maya import create_items, selection
-from supa.tools.lib.py_tools.rigging import facial_tools
-from supa.tools.lib.py_tools.pipe import lib
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.DEBUG)
+from supa.tools.lib.py_tools.ui.blocs import facial_create_ui
+from supa.tools.lib.py_tools.maya import selection
+from supa.tools.lib.py_tools.rigging import facial_tools, selection_sets
+from supa.tools.lib.py_tools.pipe import lib
 
 
 class FacialUiModel():
@@ -17,7 +14,7 @@ class FacialUiModel():
 
     def __init__(self):
         """Constructor."""
-        LOGGER.debug('FacialUiModel')
+        logging.debug('FacialUiModel')
         self.replace_result_set = False
         self.replace_head_children_set = False
         self.replace_hide_set = False
@@ -117,10 +114,10 @@ class FacialUi(dockable_ui.DockableUi):
     @staticmethod
     def _check_scene():
         result = facial_tools.check_facial_scene()
-        LOGGER.debug('result: {}'.format(result))
+        logging.debug('result: {}'.format(result))
         success, message = result
-        LOGGER.debug('success: {}'.format(success))
-        LOGGER.debug('message: {}'.format(message))
+        logging.debug('success: {}'.format(success))
+        logging.debug('message: {}'.format(message))
         new_message = ['- ' + m for m in message]
         message_str = '\n'.join(new_message)
         dialog = None
@@ -149,11 +146,11 @@ class FacialUi(dockable_ui.DockableUi):
         - lidHigh_result_bs -> lidHigh_msh
         """
         set_members = selection.get_selected_items()
-        result_set = create_items.create_set(
+        result_set = selection_sets.create_set(
             set_members, set_name=lib.RESULTS_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_result_set)
-        LOGGER.info('Updated result_set: {}'.format(result_set))
+        logging.info('Updated result_set: {}'.format(result_set))
 
     def _add_to_head_children_set(self):
         """
@@ -163,11 +160,11 @@ class FacialUi(dockable_ui.DockableUi):
         head controller.
         """
         set_members = selection.get_selected_items()
-        head_children_set = create_items.create_set(
+        head_children_set = selection_sets.create_set(
             set_members, set_name=lib.HEAD_CHILDREN_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
-        LOGGER.info('Updated head_children_set: {}'.format(head_children_set))
+        logging.info('Updated head_children_set: {}'.format(head_children_set))
 
     def _add_to_hide_set(self):
         """
@@ -177,24 +174,25 @@ class FacialUi(dockable_ui.DockableUi):
         be hidden during animation process.
         """
         set_members = selection.get_selected_items()
-        head_children_set = create_items.create_set(
+        head_children_set = selection_sets.create_set(
             set_members, set_name=lib.HIDE_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
-        LOGGER.info('Updated head_children_set: {}'.format(head_children_set))
+        logging.info('Updated head_children_set: {}'.format(head_children_set))
 
     # tab_changed callbacks
     def current_tab_changed(self, info):
-        LOGGER.debug('current_tab_changed to {}'.format(info))
+        logging.debug('current_tab_changed to {}'.format(info))
         self.current_tab = info
-        LOGGER.debug('self.current_tab is now: {}...'.format(self.current_tab))
+        logging.debug('self.current_tab is now: {}...'.format(
+            self.current_tab))
 
     def _add_to_results_set_check_box_changed(self, state):
         if state > 0:
             self.model.replace_result_set = True
         else:
             self.model.replace_result_set = False
-        LOGGER.info(
+        logging.info(
             'self.model.replace_result_set: {}'
             .format(self.model.replace_result_set))
 
@@ -203,7 +201,7 @@ class FacialUi(dockable_ui.DockableUi):
             self.model.replace_head_children_set = True
         else:
             self.model.replace_head_children_set = False
-        LOGGER.info(
+        logging.info(
             'self.model.replace_head_children_set: {}'
             .format(self.model.replace_head_children_set))
 
@@ -212,7 +210,5 @@ class FacialUi(dockable_ui.DockableUi):
             self.model.replace_hide_set = True
         else:
             self.model.replace_hide_set = False
-        LOGGER.info(
-            'self.model.replace_hide_set: {}'
-            .format(self.model.replace_hide_set))
-
+        logging.info('self.model.replace_hide_set: {}'.format(
+            self.model.replace_hide_set))

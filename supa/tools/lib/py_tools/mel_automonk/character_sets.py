@@ -1,10 +1,8 @@
 import pprint
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import create_items, name
-
-# reload(name)
-# reload(create_items)
+from supa.tools.lib.py_tools.maya import name
+from supa.tools.lib.py_tools.rigging import selection_sets
 
 
 def create_character_sets(type_suffix):
@@ -71,19 +69,19 @@ def create_character_sets(type_suffix):
                 items = name.get_items_from_name_pattern(name_pattern)
                 if items:
                     every_part.append(sided_sub_part)
-                    sub_set = create_items.create_set(
+                    sub_set = selection_sets.create_set(
                         name_pattern, set_name, remove_name_pattern)
                     sub_sets.append(sub_set)
                     registered_items.extend(maya.cmds.sets(set_name, q=True))
             if sub_sets:
                 body_set_name = '{}_{}_set'.format(
                     sided_body_part, type_suffix)
-                body_set = create_items.create_set(sub_sets, body_set_name)
+                body_set = selection_sets.create_set(sub_sets, body_set_name)
                 body_sets.append(body_set)
 
     if body_sets:
         # Create full body set
-        full_body_set = create_items.create_set(
+        full_body_set = selection_sets.create_set(
             body_sets, 'all_{}_set'.format(type_suffix))
 
         # Add every missing items to the all_anim_set

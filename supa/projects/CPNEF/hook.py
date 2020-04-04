@@ -58,21 +58,21 @@ try:
     anim_set = ''
     if not maya.cmds.objExists(ANIM_SET_NAME):
         # Update anim_set with facial controllers
-        anim_set = create_items.create_pattern_set(
+        anim_set = selection_sets.create_pattern_set(
             '*_anim', set_name=ANIM_SET_NAME,
             remove_name_pattern=None, fill_existing=True, delete_old=False)
     else:
         anim_set = str(ANIM_SET_NAME)
     logging.info('Created anim_set: {}'.format(anim_set))
 
-    all_anim_set = create_items.create_pattern_set(
+    all_anim_set = selection_sets.create_pattern_set(
         anim_set, set_name=ALL_ANIM_SET_NAME,
         remove_name_pattern=None, fill_existing=True, delete_old=False)
     logging.info('Created all_anim_set: {}'.format(all_anim_set))
 
     if maya.cmds.objExists("facial:*"):
         # Update anim_set with facial controllers
-        facial_anim_set = create_items.create_pattern_set(
+        facial_anim_set = selection_sets.create_pattern_set(
             'facial:*_anim', set_name='facial:anim_set',
             remove_name_pattern=None, fill_existing=True, delete_old=False)
         maya.cmds.sets(facial_anim_set, addElement=all_anim_set)

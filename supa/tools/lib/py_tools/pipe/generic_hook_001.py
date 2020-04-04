@@ -15,11 +15,8 @@ for path in sys.path:
 
 try:
     from supa.tools.lib.py_tools.maya import animation
-    from supa.tools.lib.py_tools.maya import create_items
+    from supa.tools.lib.py_tools.rigging import selection_sets
     from supa.tools.lib.py_tools.pipe import tools
-    reload(animation)
-    reload(create_items)
-    reload(tools)
 
     logger = logging.getLogger('HOOK')
     logger.info("VERSION: generic_hook_001.py")
@@ -43,7 +40,7 @@ try:
 
     # update_anim_set
     asset_name = tools.get_scene_info('asset')
-    create_items.create_pattern_set(
+    selection_sets.create_pattern_set(
         '*_anim', set_name='control_set'.format(asset_name),
         remove_name_pattern=None, fill_existing=True, delete_old=False)
 

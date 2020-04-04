@@ -1,104 +1,17 @@
 import maya.cmds
 import logging
-from supa.tools.lib.py_tools.maya import display, name, get_type_objects
+from supa.tools.lib.py_tools.maya import display
 
 SPACE = ' ' * 4
 
 
 def create_transform():
-    '''
+    """
     Create a maya transform node at given coordinates or snap it on given
     reference item
-    '''
+    """
     transform = maya.cmds.createNode()
     return transform
-
-
-def create_set(
-        set_members, set_name='new_auto_set#', fill_existing=False,
-        delete_old=False):
-    logging.info("Creating set named '{}'...".format(set_name))
-    if maya.cmds.objExists(set_name):
-        if delete_old:
-            maya.cmds.delete(set_name)
-        else:
-            if fill_existing:
-                maya.cmds.sets(set_members, addElement=set_name)
-                return set_name
-
-    new_set = maya.cmds.sets(set_members, name=set_name)
-    if new_set:
-        if new_set != set_name:
-            logging.warning(
-                "A set named '{}' already exists. New created set is named "
-                "'{}' instead.".format(set_name, new_set))
-        logging.info(
-            "Successfully created set  '{}'  with  {}  members."
-            .format(new_set, len(set_members)))
-    return new_set
-
-
-def create_pattern_set(
-        name_pattern, set_name='new_auto_set#', remove_name_pattern=None,
-        fill_existing=False, delete_old=False):
-    logging.info("Creating pattern set with set_name '{}'".format(set_name))
-    logging.info("    name_pattern '{}'".format(name_pattern))
-    logging.info("    remove_name_pattern '{}'".format(remove_name_pattern))
-
-    items_from_pattern = name.get_items_from_name_pattern(name_pattern)
-
-    logging.info(
-        '{} members found from name_pattern'.format(len(items_from_pattern)))
-    set_members = list(items_from_pattern)
-    if remove_name_pattern:
-        unwanted_items = name.get_items_from_name_pattern(remove_name_pattern)
-        if unwanted_items:
-            logging.info(
-                '{} unwanted_items found from remove_name_pattern.'
-                .format(len(unwanted_items)))
-            for unwanted_item in unwanted_items:
-                logging.info('    -{}'.format(unwanted_item))
-
-            set_members = [
-                item for item in items_from_pattern
-                if item not in unwanted_items
-            ]
-
-    logging.debug('set_members ({}): '.format(len(set_members)))
-    for member in set_members:
-        logging.debug('    {}'.format(member))
-
-    new_set = create_set(
-        set_members, set_name=set_name, fill_existing=fill_existing,
-        delete_old=delete_old)
-    logging.info('new_set: {}'.format(new_set))
-    return new_set
-
-
-def create_type_set(
-        item_type, set_name='new_auto_set#', remove_name_pattern=None,
-        fill_existing=False, delete_old=False):
-    logging.info("Creating type set with set_name '{}'".format(set_name))
-    logging.info("{}item_type: '{}'".format(SPACE, item_type))
-    logging.info("{}remove_name_pattern '{}'".format(
-        SPACE, remove_name_pattern))
-
-    items_from_pattern = get_type_objects.get_items_of_type(
-        object_type=item_type)
-
-    logging.info(
-        '{} members found from item_type'.format(len(items_from_pattern)))
-    set_members = list(items_from_pattern)
-    logging.debug('set_members ({}): '.format(len(set_members)))
-
-    for member in set_members:
-        logging.debug('    {}'.format(member))
-
-    new_set = create_set(
-        set_members, set_name=set_name, fill_existing=fill_existing,
-        delete_old=delete_old)
-    logging.info('new_set: {}'.format(new_set))
-    return new_set
 
 
 def snap_item(item, reference_item=None, item_coordinates=None):

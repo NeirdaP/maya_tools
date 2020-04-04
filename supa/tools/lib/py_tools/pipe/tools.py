@@ -4,7 +4,8 @@ import os
 import logging
 # import maya.utils
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import attributes, create_items, scene, name
+from supa.tools.lib.py_tools.maya import attributes, scene, name
+from supa.tools.lib.py_tools.rigging import selection_sets
 from . import lib
 
 
@@ -332,7 +333,7 @@ def add_to_BKSN(name_pattern='msh_grp'):
     Note: This function creates the BKSN set first if it does not
     already exist.
     """
-    bksn = create_items.create_pattern_set(
+    bksn = selection_sets.create_pattern_set(
         name_pattern=name_pattern,
         set_name=get_bksn_name(), fill_existing=True)
     logging.info('bksn: {}'.format(bksn))
@@ -346,14 +347,14 @@ def add_type_to_BKSN(item_type='mesh'):
     Note: This function creates the BKSN set first if it does not
     already exist.
     """
-    bksn = create_items.create_type_set(
+    bksn = selection_sets.create_type_set(
         item_type=item_type, set_name=get_bksn_name(), fill_existing=True)
     logging.info('bksn: {}'.format(bksn))
     return bksn
 
 
 def add_type_to_static_bksn(item_type='mesh'):
-    bksn = create_items.create_type_set(
+    bksn = selection_sets.create_type_set(
         item_type=item_type,
         set_name=get_static_bksn_name(), fill_existing=True)
     logging.info('bksn: {}'.format(bksn))
