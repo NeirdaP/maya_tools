@@ -389,7 +389,17 @@
 			"file": "supa/tools/lib/py_tools/rigging/selection_sets.py",
 			"settings":
 			{
-				"buffer_size": 4776,
+				"buffer_size": 7668,
+				"encoding": "UTF-8",
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/projects/SupaClash/anim_sets.py",
+			"settings":
+			{
+				"buffer_size": 887,
+				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
 		},
@@ -581,6 +591,7 @@
 	],
 	"file_history":
 	[
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/SupaClash/__init__.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/UBICOL/hook.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/pipe/generic_hook_001.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/bk/hook.py",
@@ -707,8 +718,7 @@
 		"/P/KABARET_PROJECTS/SupaClash/REFS/ACTORS/Barbarian/3D_ASSET/lib/anims/explodes/explodeBrev.anim/.studioLibrary/record.dict",
 		"/P/KABARET_PROJECTS/SupaClash/WORK/films/Lineup/S001/P001/.log_files/.update_scene_2020_02_27_18h15_21_323000_simonk.log",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/create_from_loops_ui.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/rig_surface.py",
-		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/third_party/muream_scripts/bake_transf_to_parObjMtx.py"
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging/rig_surface.py"
 	],
 	"find":
 	{
@@ -762,6 +772,7 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"member",
 			"logging.",
 			"create_items",
 			"teeth_visibility_patch",
@@ -888,8 +899,7 @@
 			"Animation",
 			"_currentLoadValues",
 			"comment",
-			"'shapes:",
-			"maya.cmds."
+			"'shapes:"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -897,6 +907,7 @@
 		"regex": false,
 		"replace_history":
 		[
+			"limb",
 			"logger.",
 			"selection_sets.create_pattern_set(",
 			"logging.",
@@ -1023,8 +1034,7 @@
 			"logging.",
 			"reset_attributes",
 			"reset_attributes.",
-			"_reset_attr",
-			"_get_reset_attr_data"
+			"_reset_attr"
 		],
 		"reverse": false,
 		"show_context": true,
@@ -1035,7 +1045,7 @@
 	"groups":
 	[
 		{
-			"selected": 2,
+			"selected": 3,
 			"sheets":
 			[
 				{
@@ -1072,7 +1082,7 @@
 						"translation.y": 2470.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 13,
+					"stack_index": 15,
 					"type": "text"
 				},
 				{
@@ -1104,7 +1114,7 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 12,
+					"stack_index": 14,
 					"type": "text"
 				},
 				{
@@ -1113,19 +1123,23 @@
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 4776,
+						"buffer_size": 7668,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								3559,
-								3559
+								2570,
+								2570
 							]
 						],
 						"settings":
 						{
+							"SL.16.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
 							"SL.22.region_keys":
 							[
 								"sublime_linter.protected_regions"
@@ -1138,11 +1152,45 @@
 						"translation.y": 741.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 0,
+					"stack_index": 3,
 					"type": "text"
 				},
 				{
 					"buffer": 3,
+					"file": "supa/projects/SupaClash/anim_sets.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 887,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								420,
+								420
+							]
+						],
+						"settings":
+						{
+							"SL.31.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 195.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				},
+				{
+					"buffer": 4,
 					"file": "supa/tools/lib/py_tools/rigging/lib.py",
 					"semi_transient": false,
 					"settings":
@@ -1172,17 +1220,17 @@
 						"translation.y": 546.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 11,
+					"stack_index": 13,
 					"type": "text"
 				}
 			]
 		},
 		{
-			"selected": 0,
+			"selected": 2,
 			"sheets":
 			[
 				{
-					"buffer": 4,
+					"buffer": 5,
 					"file": "supa/tools/lib/py_tools/maya/blendshapes.py",
 					"semi_transient": false,
 					"settings":
@@ -1203,6 +1251,9 @@
 							"SL.15.region_keys":
 							[
 							],
+							"SL.18.region_keys":
+							[
+							],
 							"SL.19.region_keys":
 							[
 								"sublime_linter.protected_regions"
@@ -1219,11 +1270,11 @@
 						"translation.y": 3780.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 1,
+					"stack_index": 4,
 					"type": "text"
 				},
 				{
-					"buffer": 5,
+					"buffer": 6,
 					"file": "supa/projects/SupaClash/hook.py",
 					"semi_transient": false,
 					"settings":
@@ -1235,8 +1286,8 @@
 						"selection":
 						[
 							[
-								3546,
-								3546
+								2991,
+								3096
 							]
 						],
 						"settings":
@@ -1257,7 +1308,45 @@
 					"type": "text"
 				},
 				{
-					"buffer": 6,
+					"buffer": 2,
+					"file": "supa/tools/lib/py_tools/rigging/selection_sets.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 7668,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								6527,
+								6527
+							]
+						],
+						"settings":
+						{
+							"SL.22.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"SL.30.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 2127.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				},
+				{
+					"buffer": 7,
 					"file": "supa/tools/lib/py_tools/maya/create_items.py",
 					"semi_transient": false,
 					"settings":
@@ -1287,11 +1376,11 @@
 						"translation.y": 39.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 7,
+					"stack_index": 9,
 					"type": "text"
 				},
 				{
-					"buffer": 7,
+					"buffer": 8,
 					"semi_transient": false,
 					"settings":
 					{
@@ -1438,11 +1527,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 6,
+					"stack_index": 8,
 					"type": "text"
 				},
 				{
-					"buffer": 8,
+					"buffer": 9,
 					"file": "supa/projects/BK/hook.py",
 					"semi_transient": false,
 					"settings":
@@ -1474,11 +1563,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 5,
+					"stack_index": 7,
 					"type": "text"
 				},
 				{
-					"buffer": 9,
+					"buffer": 10,
 					"file": "supa/projects/CPNEF/hook.py",
 					"semi_transient": false,
 					"settings":
@@ -1522,11 +1611,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 4,
+					"stack_index": 6,
 					"type": "text"
 				},
 				{
-					"buffer": 10,
+					"buffer": 11,
 					"file": "supa/projects/DISNEYBOUNCE/hook.py",
 					"semi_transient": false,
 					"settings":
@@ -1563,11 +1652,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 3,
+					"stack_index": 5,
 					"type": "text"
 				},
 				{
-					"buffer": 11,
+					"buffer": 12,
 					"file": "supa/tools/lib/py_tools/mel_automonk/character_sets.py",
 					"semi_transient": false,
 					"settings":
@@ -1597,11 +1686,11 @@
 						"translation.y": 669.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 8,
+					"stack_index": 10,
 					"type": "text"
 				},
 				{
-					"buffer": 12,
+					"buffer": 13,
 					"file": "supa/tools/lib/py_tools/ui/facial_ui.py",
 					"semi_transient": false,
 					"settings":
@@ -1631,11 +1720,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 9,
+					"stack_index": 11,
 					"type": "text"
 				},
 				{
-					"buffer": 13,
+					"buffer": 14,
 					"file": "supa/tools/lib/py_tools/pipe/tools.py",
 					"semi_transient": false,
 					"settings":
@@ -1667,11 +1756,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 10,
+					"stack_index": 12,
 					"type": "text"
 				},
 				{
-					"buffer": 14,
+					"buffer": 15,
 					"file": "supa/tools/lib/py_tools/maya/shapes.py",
 					"semi_transient": false,
 					"settings":
@@ -1701,7 +1790,7 @@
 						"translation.y": 936.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 14,
+					"stack_index": 16,
 					"type": "text"
 				}
 			]
@@ -1791,7 +1880,7 @@
 		],
 		"width": 0.0
 	},
-	"selected_group": 0,
+	"selected_group": 1,
 	"settings":
 	{
 	},
