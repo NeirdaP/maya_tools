@@ -138,7 +138,6 @@ def create_type_set(
 class SelectionSets(object):
     def __init__(self, *args, **kwargs):
         super(SelectionSets, self).__init__(*args, **kwargs)
-        self._sided = ('arm', 'leg', 'spine', 'head')
         self._sides = ('clr')
         self._suffixes = ('anim', )
         self._patterns_dict = {
@@ -152,6 +151,7 @@ class SelectionSets(object):
             'spine': ('lowerBody', 'midBody', 'upperBody'),
             'head': ('lowerNeck', 'midNeck', 'upperNeck', 'head')
         }
+        self._set_name_suffix = 'anim_set'
 
     @property
     def suffixes(self):
@@ -162,12 +162,12 @@ class SelectionSets(object):
         return self._sides
 
     @property
-    def sided(self):
-        return self._sided
+    def sub_sides(self):
+        return self._sub_sides
 
     @property
-    def patterns(self):
-        return self._patterns_dict
+    def sub_limbs(self):
+        return self._sub_limbs
 
     @property
     def created_sets(self):
@@ -175,6 +175,10 @@ class SelectionSets(object):
         created_sets += self.suffix_sets.values()
         created_sets += self.limb_sets
         return created_sets
+
+    @property
+    def set_name_suffix(self):
+        return self._set_name_suffix
 
     @staticmethod
     def get_members_from_pattern(limb_pattern_parts, indent=0):
@@ -195,30 +199,26 @@ class SelectionSets(object):
     def create_suffix_sets(self):
         self.suffix_sets = create_suffix_sets(self.suffixes)
 
-    def create_limb_set(
-            self, set_name_parts, limb_pattern_parts, sub_limbs, suffix,
-            side=None, indent=0):
-        new_set = None
-        if side:
-            set_name_parts.insert(0, side)
-            limb_pattern_parts = [side, ]
-        set_name = '_'.join(set_name_parts)
-        for sub_limb in sub_limbs:
-            logging.info('{}sub_limb: {}'.format(
-                SPACE * (indent + 1), sub_limb))
-            limb_pattern_parts.append('{}*'.format(sub_limb))
-            limb_pattern_parts.append(suffix)
-            set_members = self.get_members_from_pattern(
-                limb_pattern_parts, indent=indent + 2)
-            if set_members:
-                logging.info('{}{}set_members found'.format(
-                    SPACE * (indent + 2), len(set_members)))
-                new_set = mc.sets(set_members, name=set_name)
-                mc.sets(set_members, remove=self.suffix_sets.get(suffix))
-            else:
-                logging.info('{}No set_members found'.format(
-                    SPACE * (indent + 2), len(set_members)))
-        return new_set
+    def get_limb_patterns(self, side, limb, indent=0):
+        limb_patterns = []
+        for sub_limb in self.sub_limbs.get(limb):
+            logging.debug('{}- {}'.format(SPACE * (indent + 2), sub_limb))
+            for suffix in self.suffixes:
+                sub_pattern_parts = ['{}*'.format(sub_limb), suffix]
+                if side:
+                    sub_pattern_parts.insert(0, side)
+                sub_sides = self.sub_sides.get(limb, [])
+                if sub_sides:
+                    for sub_side in sub_sides:
+                        side_pattern_parts = list(sub_pattern_parts)
+                        if sub_side is not None:
+                            side_pattern_parts.insert(0, sub_side)
+                        side_pattern = '_'.join(side_pattern_parts)
+                        limb_patterns.append(side_pattern)
+                else:
+                    sub_pattern = '_'.join(sub_pattern_parts)
+                    limb_patterns.append(sub_pattern)
+        return limb_patterns
 
     def create_character_sets(self, indent=0):
         logging.info('{}Creating character sets...'.format(SPACE * indent))
@@ -226,35 +226,26 @@ class SelectionSets(object):
         self.create_suffix_sets()
 
         self.limb_sets = []
-        for suffix in self.suffixes:
-            logging.info('{}suffix: {}'.format(SPACE * (indent + 1), suffix))
-            for limb, sub_limbs in self.patterns.iteritems():
-                logging.info('{}limb: {}'.format(SPACE * (indent + 2), limb))
-                logging.info('{}sub_limbs: {}'.format(
-                    SPACE * (indent + 2), sub_limbs))
-                mc.select(clear=True)
-                set_name_parts = [limb, 'set']
-                limb_pattern_parts = []
-                if limb in self.sided:
-                    logging.info('{}Is sided'.format(SPACE * (indent + 3)))
-                    for side in self.sides:
-                        logging.info('{}side: {}'.format(
-                            SPACE * (indent + 4), side))
-                        new_set = self.create_limb_set(
-                            set_name_parts, limb_pattern_parts, sub_limbs,
-                            suffix, side=side, indent=5)
-                        if new_set:
-                            self.limb_sets.append(new_set)
-                else:
-                    logging.info('{}Not sided'.format(
-                        SPACE * (indent + 3)))
-                    new_set = self.create_limb_set(
-                        set_name_parts,
-                        limb_pattern_parts, sub_limbs, suffix, indent=4)
-                    if new_set:
-                        self.limb_sets.append(new_set)
+        for limb in self.sub_limbs.keys():
+            logging.info('{}- limb: {}'.format(SPACE * (indent + 1), limb))
+            for side in self.sides.get(limb, ['', ]):
+                logging.info('{}- side: {}'.format(SPACE * (indent + 2), side))
+                limb_patterns = self.get_limb_patterns(side, limb)
+                logging.info('{}limb_patterns: {}'.format(
+                    SPACE * (indent + 3), limb_patterns))
+                set_members = mc.ls(limb_patterns)
+                logging.info('{}set_members: {}'.format(
+                    SPACE * (indent + 4), set_members))
+                if set_members:
+                    set_name_parts = [limb, self.set_name_suffix]
+                    if side:
+                        set_name_parts.insert(0, side)
+                    new_set = mc.sets(set_members, n='_'.join(set_name_parts))
+                    for suffix_set in self.suffix_sets.values():
+                        mc.sets(set_members, remove=suffix_set)
+                    self.limb_sets.append(new_set)
 
-        self.all_anim_set = self.create_all_anim_set()
+        self.create_all_anim_set()
         logging.info('{}self.all_anim_set: {}'.format(
             SPACE * indent, self.all_anim_set))
         return self.all_anim_set

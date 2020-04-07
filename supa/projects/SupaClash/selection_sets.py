@@ -8,10 +8,33 @@ class SelectionSets(selection_sets.SelectionSets):
 
     def __init__(self, *args, **kwargs):
         super(SelectionSets, self).__init__(*args, **kwargs)
-        self._sided = ('arm', 'leg', 'head', 'facial')
-        self._sides = ('Md', 'Lf', 'Rt')
+
+        self._sides = {
+            'arm': ('Lf', 'Rt'),
+            'leg': ('Lf', 'Rt'),
+        }
+
+        self._sub_sides = {
+            'spine': (None, 'Md'),
+            'facial': (None, 'Md', 'Lf', 'Rt'),
+            'head': (None, 'Md', 'Mid', 'Lf', 'Rt'),
+            'cloth': (
+                None,
+                'Lf',
+                'Rt',
+                'Lf_B',
+                'Rt_B',
+                'Bk',
+                'Fw',
+                'Lf_Bk',
+                'Lf_Fw',
+                'Rt_Fw',
+                'Rt_Bk',
+            ),
+        }
         self._suffixes = ('Ctrl', 'anim')
-        self._patterns_dict = {
+
+        self._sub_limbs = {
             'arm': (
                 'clavicle',
                 'arm',
@@ -22,14 +45,74 @@ class SelectionSets(selection_sets.SelectionSets):
                 'middle',
                 'ring',
                 'pinky',
+                'cuff',
             ),
-            'leg': ('leg', 'ankle'),
-            'spine': ('lowerBody', 'midBody', 'upperBody'),
-            'head': ('lowerNeck', 'midNeck', 'upperNeck', 'head', 'ear'),
-            'cloth': ('Belt', 'Cape', 'loin'),
+            'leg': ('leg', 'ankle', 'toe', 'heelFlap', 'shoeCurl'),
+            'spine': (
+                'lowerBody',
+                'midBody',
+                'upperBody',
+                'fk',
+                'hip',
+            ),
+            'head': (
+                'lowerNeck',
+                'midNeck',
+                'upperNeck',
+                'head',
+                'ear',
+                'hair',
+                'mulet',
+                'mullet',
+            ),
+            'cloth': (
+                'Belt',
+                'belt',
+                'buckle',
+                'Cape',
+                'loin',
+                'crown',
+                'skirt',
+                'sandal',
+                'connectorBuckle',
+                'suspender',
+
+            ),
             'facial': (
-                'cheek', 'eye', 'lid', 'mouth', 'mustache', 'nostril', 'tear',
-                'lowerLid', 'upperLid',
-                'lowerLip', 'upperLip',
-                'beard', 'brow'),
+                'cheek',
+                'eye',
+                'lid',
+                'mouth',
+                'stache',
+                'mustache',
+                'nostril',
+                'tear',
+                'lowerLid',
+                'upperLid',
+                'upper_TWK',
+                'lowerLip',
+                'upperLip',
+                'beard',
+                'midBrow',
+                'brow',
+                'Brow',
+                'aim_eye',
+                'cornerLip',
+                'chin',
+                'faceMaster',
+                'jawMain',
+                'jaw',
+                'nose',
+                'tongue',
+                'upperTeeth',
+                'lowerTeeth',
+                'teethBottom',
+                'teethTop',
+                'inner',
+                'outer',
+                'lower_TWK',
+            ),
+            'sword': (
+                'sword'
+            )
         }

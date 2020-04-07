@@ -34,7 +34,9 @@ try:
     from supa.tools.lib.py_tools.maya import animation
     # from supa.tools.lib.py_tools.maya import create_items
     from supa.tools.lib.py_tools.pipe import tools
-    from supa.tools.lib.py_tools.rigging import rig_tools, selection_sets
+    # from supa.tools.lib.py_tools.rigging import selection_sets
+    from supa.tools.lib.py_tools.rigging import rig_tools
+    from supa.projects.SupaClash import selection_sets
 
     # # Set Env Variables from Project.Lib ------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -74,8 +76,11 @@ try:
     #     except Exception as e:
     #         print e
     # -----------------------------------------------------------------------
-    all_anim_set = selection_sets.create_suffix_sets(
-        ('Ctrl', 'anim'), global_set=True, indent=1)[0]
+    # all_anim_set = selection_sets.create_suffix_sets(
+    #     ('Ctrl', 'anim'), global_set=True, indent=1)[0]
+
+    my_inst = selection_sets.SelectionSets()
+    all_anim_set = my_inst.create_character_sets()
 
     # Animation Curves
     logging.info('all_anim_set: {}'.format(all_anim_set))
