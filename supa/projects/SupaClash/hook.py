@@ -95,13 +95,13 @@ try:
         'Barbarian': 10.0,
         'King': 10.0,
         'Goblin': 7.0,
-        'KingTower': 10.0,
-        'PrincessTower': 10.0,
+        # 'KingTower': 10.0,
+        # 'PrincessTower': 10.0,
         'Barrier': 5.0,
         'Cannon': 1.0,
         'Spear': 10.0,
         'Target': 1.0,
-        'Tree': 10.0,
+        # 'Tree': 10.0,
         'Camp': 10.0,
     }
     asset = tools.get_scene_info('asset')
@@ -127,6 +127,20 @@ try:
             'c_position_anim.scale', scale_value, scale_value, scale_value)
     else:
         logging.warning('Unrecognized asset_type {}'.format(asset_type))
+
+    sides = ('Lf', 'Rt')
+    items = (
+        'armFk',
+        'legFk',
+    )
+    for side in sides:
+        for item in items:
+            for increment in (1, 2):
+                item_name = '{}_{}_{}_Ctrl'.format(side, item, increment)
+                for channel in ('scale', 'sx', 'sy', 'sz'):
+                    maya.cmds.setAttr(
+                        '{}.{}'.format(item_name, channel),
+                        keyable=True, lock=False)
 
     rig_tools.lock_rig()
 
