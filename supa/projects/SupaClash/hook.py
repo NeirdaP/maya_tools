@@ -95,6 +95,7 @@ try:
         'Barbarian': 10.0,
         'King': 10.0,
         'Goblin': 7.0,
+        'SpearGoblin': 7.0,
         # 'KingTower': 10.0,
         # 'PrincessTower': 10.0,
         'Barrier': 5.0,
