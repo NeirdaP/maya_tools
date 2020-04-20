@@ -5,6 +5,8 @@ TRANSFORM_TYPES = ('transform', 'joint')
 
 DEFORMABLE_TYPES = ('nurbsCurve', 'nurbsSurface', 'mesh', 'lattice')
 
+BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')
+
 SHAPE_TYPES = list(DEFORMABLE_TYPES)
 SHAPE_TYPES.extend(['locator', 'camera'])
 

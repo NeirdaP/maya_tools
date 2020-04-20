@@ -7,11 +7,24 @@ from supa.tools.lib.py_tools import list_tools
 SPACE = ' ' * 4
 
 
-def add_wave_deformer(geometries, name=None, controller=None, remove_list=[]):
-    """Add Wave Deformer."""
-    return add_nonLinear(
-        geometries, deformer_type='wave', name=name, controller=controller,
-        remove_list=remove_list)
+def get_deformer_from_handle(handle):
+    """Return nonLinear deformer node connected to given handle."""
+    connections = mc.listConnections(handle)
+    deformers = []
+    logging.info('{} connections:'.format(handle))
+    for connection in connections:
+        object_type = mc.objectType(connection)
+        logging.info('{}- {} ({})'.format(SPACE, connection, object_type))
+        if object_type == 'nonLinear' and connection not in deformers:
+            deformers.append(connection)
+    if not deformers:
+        raise RuntimeError(
+            'Unable to find a deformer from given handle {}.'.format(handle))
+    if len(deformers) > 1:
+        raise RuntimeError(
+            'More than one deformer has been found from handle {}.'.format(
+                handle))
+    return deformers[0]
 
 
 def get_related_deformer(item='', deformer_type=''):

@@ -2,7 +2,7 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.qt import dockable_ui
-from supa.tools.lib.py_tools.maya import blendshapes, selection, deformers
+from supa.tools.lib.py_tools.maya import blendshapes, selection
 from supa.tools.lib.py_tools.rigging import extract_blendshapes
 from supa.tools.lib.py_tools.rigging import blendshape_tools
 from supa.tools.lib.py_tools.qt import decorators, smart_widgets as sw
@@ -153,16 +153,6 @@ class BlendShapesUi(dockable_ui.DockableUi):
         remote_item_layout.addWidget(self._remote_item_line)
         # ----------------------------------------------------------------------
 
-        # remote_btn -------------------------------------------------------
-        remote_blendshapes_btn = sw.SmartButton(
-            self._remote_blendshapes_from_bs_node)
-        # ----------------------------------------------------------------------
-
-        # copy node button
-        copy_bsnode_btn = sw.SmartButton(self._copy_blendshape_node)
-
-        add_input_blendshapes_btn = sw.SmartButton(self._add_input_blendshapes)
-
         layout.addLayout(source_item_layout)
         layout.addLayout(bs_nodes_layout)
         layout.addWidget(select_bs_node_btn)
@@ -171,9 +161,13 @@ class BlendShapesUi(dockable_ui.DockableUi):
         layout.addLayout(remote_bs_layout)
         layout.addLayout(base_item_layout)
         layout.addLayout(remote_item_layout)
-        layout.addWidget(remote_blendshapes_btn)
-        layout.addWidget(copy_bsnode_btn)
-        layout.addWidget(add_input_blendshapes_btn)
+
+        for callback in (
+                self._remote_blendshapes_from_bs_node,
+                self._copy_blendshape_node,
+                self._add_input_blendshapes,
+                self._select_item_blendshapes):
+            layout.addWidget(sw.SmartButton(callback))
         layout.addStretch()
 
         self.setLayout(layout)
@@ -201,6 +195,10 @@ class BlendShapesUi(dockable_ui.DockableUi):
         self.model.base_item = item_name
         print('self.model.base_item: {}'.format(self.model.base_item))
         self._update_base_item_line()
+
+    @property
+    def create_set(self):
+        return True
 
     @property
     def remote_item(self):
@@ -375,3 +373,12 @@ class BlendShapesUi(dockable_ui.DockableUi):
             destination_item=destination_item)
         for related_blendShape_node in related_blendShape_nodes:
             print related_blendShape_node
+
+    @decorators.notify_user
+    def _get_all_static_blendshapes(self):
+        blendshapes.get_all_static_blendshapes(create_set=self.create_set)
+
+    @decorators.notify_user
+    def _select_item_blendshapes(self):
+        item_blendshapes = blendshapes.get_item_blendshapes(self.selected_item)
+        selection.select_items(item_blendshapes)

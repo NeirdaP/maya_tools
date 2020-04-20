@@ -81,7 +81,6 @@ class RigFkChainUi(QtWidgets.QWidget):
         self._update_root_item_line()
         self._update_leader_objects_line()
 
-
     def _update_root_item(self):
         self.model.root_item = self.root_item_line.get()
 

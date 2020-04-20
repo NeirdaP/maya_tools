@@ -21,18 +21,17 @@ logger.addHandler(handler)
 logger.setLevel(logging.INFO)
 
 # LOG SYS.PATH ################################################################
-logging.debug('sys.path:')
+logger.debug('sys.path:')
 for path in sys.path:
     logger.debug('{}- {}'.format(SPACE, path))
 
 try:
     # START ###################################################################
-    logging.info('Start...')
+    logger.info('Start...')
     from supa.projects.CPNEF import lib
-    from supa.tools.lib.py_tools.maya import references, create_items
-    from supa.tools.lib.py_tools.maya import animation
+    from supa.tools.lib.py_tools.maya import animation, references
     from supa.tools.lib.py_tools.pipe import tools
-    from supa.tools.lib.py_tools.rigging import rig_tools
+    from supa.tools.lib.py_tools.rigging import rig_tools, selection_sets
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -47,21 +46,21 @@ try:
     anim_set = ''
     if not maya.cmds.objExists(ANIM_SET_NAME):
         # Update anim_set with facial controllers
-        anim_set = create_items.create_pattern_set(
+        anim_set = selection_sets.create_pattern_set(
             '*_anim', set_name=ANIM_SET_NAME,
             remove_name_pattern=None, fill_existing=True, delete_old=False)
     else:
         anim_set = str(ANIM_SET_NAME)
-    logging.info('Created anim_set: {}'.format(anim_set))
+    logger.info('Created anim_set: {}'.format(anim_set))
 
-    all_anim_set = create_items.create_pattern_set(
+    all_anim_set = selection_sets.create_pattern_set(
         anim_set, set_name=ALL_ANIM_SET_NAME,
         remove_name_pattern=None, fill_existing=True, delete_old=False)
-    logging.info('Created all_anim_set: {}'.format(all_anim_set))
+    logger.info('Created all_anim_set: {}'.format(all_anim_set))
 
     if maya.cmds.objExists("facial:*"):
         # Update anim_set with facial controllers
-        facial_anim_set = create_items.create_pattern_set(
+        facial_anim_set = selection_sets.create_pattern_set(
             'facial:*_anim', set_name='facial:anim_set',
             remove_name_pattern=None, fill_existing=True, delete_old=False)
         try:
@@ -71,12 +70,12 @@ try:
     # -------------------------------------------------------------------------
 
     # Animation Curves
-    logging.info('all_anim_set: {}'.format(all_anim_set))
+    logger.info('all_anim_set: {}'.format(all_anim_set))
     animation.remove_anim_curves(anim_set_name=all_anim_set)
     # -------------------------------------------------------------------------
 
     # Import from Ref ---------------------------------------------------------
-    logging.info('Importing references...')
+    logger.info('Importing references...')
     references.import_references()
 
     rig_tools.clean_rig()
@@ -86,5 +85,5 @@ except Exception:
     traceback.print_exc()
 
 finally:
-    logging.info('End.\n{}'.format(BALISE))
+    logger.info('End.\n{}'.format(BALISE))
 ###############################################################################

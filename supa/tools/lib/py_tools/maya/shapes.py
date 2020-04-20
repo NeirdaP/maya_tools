@@ -15,6 +15,25 @@ def get_shapes(item):
     return shapes
 
 
+def get_deformable_items(indent=0):
+    """Get Deformable Items."""
+    logging.info('{}Getting deformable_items...'.format(SPACE * indent))
+    deformable_items = []
+    items = mc.ls(type=lib.DEFORMABLE_TYPES, long=True)
+    for item in items:
+        logging.info('{}- {}'.format(SPACE * (indent + 1), item))
+        transforms = mc.listRelatives(item, parent=True, fullPath=True)
+        if len(transforms) != 1:
+            raise IndexError('Unexpected amount of transforms')
+        transform = transforms[0]
+        if transform not in deformable_items:
+            deformable_items.append(transform)
+    if not deformable_items:
+        logging.info('{}No deformable item in the scene.'.format(
+            SPACE * indent))
+    return deformable_items
+
+
 def get_ghost_shapes(item):
     """Get Ghost Shapes."""
     shapes = mc.listRelatives(item, c=True, s=True, fullPath=True)
@@ -53,46 +72,32 @@ def get_ghost_shapes(item):
     return ghost_shapes
 
 
-def get_deformable_items():
-    """Get Deformable Items."""
-    deformable_items = []
-    items = mc.ls(type=lib.DEFORMABLE_TYPES)
-    for item in items:
-        transforms = mc.listRelatives(item, parent=True)
-        if len(transforms) != 1:
-            raise IndexError('Unexpected amount of transforms')
-        transform = transforms[0]
-        if transform not in deformable_items:
-            deformable_items.append(transform)
-    if not deformable_items:
-        logging.info('No deformable item in the scene.')
-    return deformable_items
-
-
-def get_items_ghost_shapes(items=[]):
+def get_items_ghost_shapes(items=[], indent=0):
     """Get Items Ghost Shapes."""
+    logging.info('{}Getting {} items ghost shapes...'.format(
+        SPACE * indent, len(items)))
     items_ghost_shapes = []
     if not items:
-        items = get_deformable_items()
+        items = get_deformable_items(indent=indent + 1)
         logging.info(
             'No item provided, using the entire scene ({} deformable items)...'
             .format(len(items)))
         if not items:
             raise RuntimeError('No deformable item found from the scene')
     for item in items:
-        logging.debug('item: {}'.format(item))
+        logging.info('{}- {}'.format(SPACE * (indent + 1), item))
         ghost_shapes = get_ghost_shapes(item)
         if ghost_shapes:
             items_ghost_shapes.extend(ghost_shapes)
     logging.info(
-        'Found {} ghost shapes from {} items.'.format(
-            len(items_ghost_shapes), len(items)))
+        '{}Found {} ghost shapes from {} items.'.format(
+            SPACE * indent, len(items_ghost_shapes), len(items)))
     return items_ghost_shapes
 
 
-def delete_items_ghost_shapes(items=[], force_unlock=True):
+def delete_items_ghost_shapes(items=[], force_unlock=True, indent=0):
     """Delete Item Ghost Shapes."""
-    ghost_shapes = get_items_ghost_shapes(items=items)
+    ghost_shapes = get_items_ghost_shapes(items=items, indent=indent + 1)
     amount = 0
     if ghost_shapes:
         amount = len(ghost_shapes)

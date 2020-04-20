@@ -37,6 +37,8 @@ COLORS = {
     'l': 'blue',
     'r': 'red',
     'c': DEFAULT_COLOR,
+    'f': DEFAULT_COLOR,
+    'b': DEFAULT_COLOR,
     'special': 'green'
 }
 COLOR_SPECIALS = (
@@ -94,3 +96,4 @@ SKIN_ATTR_NAME = 'skin_dict'
 DEFAULT_CAM_NAME = 'supa_cam'
 MULT_ATTR = 'mult'
 DEFAULT_BLEND_ATTR = 'auto_roll'
+GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'

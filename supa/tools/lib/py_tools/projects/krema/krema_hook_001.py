@@ -18,15 +18,9 @@ try:
     logger = logging.getLogger('HOOK')
 
     from supa.tools.lib.py_tools.pipe import tools
-    from supa.tools.lib.py_tools.maya import animation, create_items, references
-    from supa.tools.lib.py_tools.rigging import clean
+    from supa.tools.lib.py_tools.maya import animation, references
+    from supa.tools.lib.py_tools.rigging import clean, selection_sets
     from supa.tools.lib.py_tools.projects.krema import maps, vray_tools
-
-    reload(tools)
-    reload(animation)
-    reload(create_items)
-    reload(references)
-    reload(maps)
 
     logger.info('file: {}'.format(__file__))
 
@@ -34,7 +28,7 @@ try:
     tools.update_vray_attr_from_asset()
 
     anim_set_name = 'all_anim_set'
-    anim_set = create_items.create_pattern_set(
+    anim_set = selection_sets.create_pattern_set(
         '*_anim', set_name=anim_set_name,
         remove_name_pattern=None, fill_existing=True, delete_old=False)
 

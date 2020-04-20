@@ -36,7 +36,6 @@ def get_dimensions(items):
 
 
 def get_shape_world_bounding_box(shape, world_mtx):
-    logging.setLevel(logging.INFO)
     box_min = maya.cmds.getAttr('{}.boundingBoxMin'.format(shape))[0]
     box_max = maya.cmds.getAttr('{}.boundingBoxMax'.format(shape))[0]
     logging.debug(box_min)
