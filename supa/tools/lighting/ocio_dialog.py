@@ -1,7 +1,7 @@
 """OCIO Convert Podule."""
 import os
 from collections import OrderedDict
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtCore
 from supa.tools.lib.py_tools.qt import dockable_ui, qt_tools as qtl
 
 
@@ -16,7 +16,8 @@ class OCIOConvertUi(dockable_ui.DockableUi):
         ("Substance", "Utility - sRGB - Texture"),
         ("ACEScg", "ACES - ACEScg"),
         ("ACES 2", "ACES - ACES2065-1"),
-        ("Rec.709", "Utility - Linear - Rec.709")
+        ("Rec.709", "Utility - Linear - Rec.709"),
+        ("SKIP", '')
     ])
     
     output_spaces = OrderedDict([
@@ -33,11 +34,23 @@ class OCIOConvertUi(dockable_ui.DockableUi):
 
         super(OCIOConvertUi, self).__init__(parent=parent)
 
-        # Qt Layout Content
+        self.scroll_area = QtWidgets.QScrollArea()
+        main_layout = QtWidgets.QVBoxLayout()
+        main_layout.addWidget(self.scroll_area)
+        self.setLayout(main_layout)
+
+        self.main_widget = QtWidgets.QWidget()
+        self.scroll_area.setWidget(self.main_widget)
+
         form_layout = QtWidgets.QFormLayout()
-        self.setLayout(form_layout)
+        form_layout.setRowWrapPolicy(QtWidgets.QFormLayout.DontWrapRows)
+        form_layout.setFieldGrowthPolicy(QtWidgets.QFormLayout.FieldsStayAtSizeHint)
+        form_layout.setFormAlignment(QtCore.Qt.AlignRight)
+        form_layout.setLabelAlignment(QtCore.Qt.AlignLeft)
+        self.main_widget.setLayout(form_layout)
 
         self.input_fields = dict()
+        fields = []
         for texture in textures_to_convert:
             combo_box = QtWidgets.QComboBox()
 
@@ -46,23 +59,42 @@ class OCIOConvertUi(dockable_ui.DockableUi):
 
             texture_name = ""
             try:
-                cmds.getAttr(texture + ".fileTextureName")
+                texture_name = cmds.getAttr(texture + ".fileTextureName")
             except Exception:
                 pass
 
-            combo_box.setCurrentIndex(0)
-            if any((texture_type in texture_name for texture_type in ["_Glossiness", "_Height", "_ior"])):
-                combo_box.setCurrentIndex(1)
-            if any((texture_type in texture_name for texture_type in ["_Normal"])):
-                combo_box.setCurrentIndex(2)
+            is_converted = False
+            for attribute in cmds.listAttr(texture, read=True, connectable=True, output=True):
+                if 'color' in attribute.lower() or 'texture' in attribute.lower():
+                    destination = cmds.listConnections(texture + '.' + attribute, d=True, s=False, plugs=True)
+                    if destination:
+                        destination, destination_attr = destination[0].split('.', 1)
+                        if 'OCIO' in cmds.nodeType(destination):
+                            is_converted = True
+                            combo_box.addItem(cmds.getAttr(destination+'.inColorSpace'))
+                            combo_box.setCurrentIndex(combo_box.count()-1)
+                            break
 
-            form_layout.addRow(texture, combo_box)
+            if not is_converted:
+                combo_box.setCurrentIndex(0)
+                if any((texture_type in texture_name for texture_type in ["_Glossiness", "_Height", "_ior"])):
+                    combo_box.setCurrentIndex(1)
+                elif any((texture_type in texture_name for texture_type in ["_Normal"])):
+                    combo_box.setCurrentIndex(2)
+                # elif any((texture_type in texture_name for texture_type in [".hdr"])):
+                #     combo_box.setCurrentIndex(len(self.input_spaces)-1)
+
+            if texture_name:
+                texture_name = "(%s)" % os.path.basename(texture_name)
+            label = "%s: %s %s" % (texture, cmds.nodeType(texture).title(), texture_name)
+            label = "<font color='%s'>%s</font>" % ('#05dab0' if is_converted else '#ff5a40', label)
             self.input_fields[texture] = combo_box
+            fields.append((label, combo_box))
 
-        form_layout.addRow(qtl.create_separator())
+        for label, combo_box in reversed(sorted(fields, key=lambda x: x[0])):
+            form_layout.addRow(label, combo_box)
 
         self.output_field = QtWidgets.QComboBox()
-
         for input in self.output_spaces.keys():
             self.output_field.addItem(input)
         render_color_space = cmds.colorManagementPrefs(q=True, renderingSpaceName=True)
@@ -71,21 +103,41 @@ class OCIOConvertUi(dockable_ui.DockableUi):
                 self.output_field.setCurrentIndex(i)
                 break
 
-        form_layout.addRow("Output", self.output_field)
-
         self.buttons = QtWidgets.QDialogButtonBox()
         self.buttons.addButton("Cancel", QtWidgets.QDialogButtonBox.RejectRole)
         self.buttons.addButton("Apply", QtWidgets.QDialogButtonBox.AcceptRole)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
 
-        form_layout.addRow(self.buttons)
+        main_layout.addWidget(qtl.create_separator())
+        output_form_layout = QtWidgets.QFormLayout()
+        output_form_layout.setFormAlignment(QtCore.Qt.AlignRight)
+        output_form_layout.setLabelAlignment(QtCore.Qt.AlignCenter)
+        output_form_layout.setContentsMargins(2,2,10,2)
+        output_form_layout.addRow("Output", self.output_field)
+        main_layout.addLayout(output_form_layout)
+        main_layout.addWidget(self.buttons)
+
+    def get_textures(self):
+        return self.input_fields.keys()
 
     def get_input_space(self, texture):
-        return self.input_spaces[self.input_fields[texture].currentText()]
+        value = self.input_fields[texture].currentText()
+        if value not in self.input_spaces:
+            return value
+        return self.input_spaces[value]
 
     def get_output_space(self):
         return self.output_spaces[self.output_field.currentText()]
+
+    def showEvent(self, event):
+        super(OCIOConvertUi, self).showEvent(event)
+        screen_geometry = QtWidgets.QApplication.instance().desktop().screen().geometry()
+        self.main_widget.adjustSize()
+        self.scroll_area.setMinimumWidth(self.main_widget.sizeHint().width()*1.05)
+        self.scroll_area.setMinimumHeight(min(self.main_widget.sizeHint().height()*1.05, screen_geometry.height()*0.6))
+        self.adjustSize()
+        self.move(screen_geometry.width()*0.5-self.width()*0.5, screen_geometry.height()*0.5-self.height()*0.5)
 
 
 class OCIOConfigPicker(dockable_ui.DockableUi):

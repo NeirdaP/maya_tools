@@ -1,3 +1,5 @@
+import functools
+
 from supa.tools import Tool, get_toolbox_for
 
 
@@ -20,64 +22,74 @@ class OCIOConvert(Tool):
         return 200, 200, 200
 
     @classmethod
-    def make_ocio_converter(cls, textures, config_file):
+    def handle_dialog_result(cls, dialog, config_file):
         import maya.cmds as cmds
-        from . import ocio_dialog
-
-        dialog = ocio_dialog.OCIOConvertUi(textures)
-        result = dialog.exec_()
-
-        if not result or result == dialog.Rejected:
-            return
 
         cmds.setAttr("vraySettings.rgbColorSpace", 2)
 
         render_color_space = dialog.get_output_space()
-        for texture in textures:
+        for texture in dialog.get_textures():
             input_color_space = dialog.get_input_space(texture)
+            if not input_color_space:
+                continue
 
-            ocio_convert = cmds.shadingNode("VRayTexOCIO", name=texture+"ColorConverted", asTexture=True)
+            destinations = cmds.listConnections(texture + ".outColor", d=True, s=False)
+
+            if destinations and 'OCIO' in cmds.nodeType(destinations[0]):
+                ocio_convert = destinations[0]
+            else:
+                ocio_convert = cmds.shadingNode("VRayTexOCIO", name=texture+"ColorConverted", asTexture=True)
+                cmds.connectAttr(texture + ".outColor", ocio_convert + ".baseTexture")
+                cmds.setAttr(texture + ".colorSpace", "Utility - Raw", type="string")
+
+            for attribute in cmds.listAttr(texture, read=True, connectable=True, output=True):
+                if 'color' in attribute.lower() or 'texture' in attribute.lower():
+                    destination = cmds.listConnections(texture + '.' + attribute, d=True, s=False, plugs=True)
+                    if destination:
+                        for destination in destination:
+                            if destination.split('.', 1)[0] == ocio_convert:
+                                continue
+                            try:
+                                cmds.disconnectAttr(texture + '.' + attribute, destination)
+                                cmds.connectAttr(ocio_convert + "." + attribute, destination)
+                            except Exception as e:
+                                print(e)
+
+            print(ocio_convert, input_color_space)
             cmds.setAttr(ocio_convert + ".ocioConfigFile", config_file, type="string")
             cmds.setAttr(ocio_convert + ".inColorSpace", input_color_space, type="string")
             cmds.setAttr(ocio_convert + ".outColorSpace", render_color_space, type="string")
 
-            connexions = cmds.listConnections(texture, d=True, s=False, connections=True, plugs=True)
-            for i in range(0, len(connexions), 2):
-                attribute, destination = connexions[i:i + 2]
-                if 'color' not in attribute.lower() and 'texture' not in attribute.lower():
-                    continue
-
-                try:
-                    cmds.disconnectAttr(attribute, destination)
-                    cmds.connectAttr(ocio_convert + "." + attribute.rsplit('.', 1)[-1], destination)
-                except Exception as e:
-                    print(e)
-
-            cmds.connectAttr(texture + ".outColor", ocio_convert + ".baseTexture")
-            cmds.setAttr(texture + ".colorSpace", "Utility - Raw", type="string")
             try:
                 cmds.setAttr(texture + ".vrayFileGammaEnable", 0)
             except:
                 pass
 
+    @classmethod
+    def make_ocio_converter(cls, textures, config_file):
+        from . import ocio_dialog
+
+        dialog = ocio_dialog.OCIOConvertUi(textures)
+        dialog.accepted.connect(functools.partial(cls.handle_dialog_result, dialog, config_file))
+        dialog.show()
+
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
 
         config_file = cmds.colorManagementPrefs(q=True, configFilePath=True)
-        _textures = cmds.ls(selection=True)
         textures = []
-        for texture in _textures:
-            try:
-                cmds.getAttr(texture + ".fileTextureName")
-            except Exception:
-                pass
-            else:
-                textures.append(texture)
+        for fileNode in cmds.ls(type='file'):
+            if 'OCIO' in cmds.nodeType(fileNode):
+                continue
+            for attribute in cmds.listAttr(fileNode, read=True, connectable=True, output=True):
+                if 'color' in attribute.lower() or 'texture' in attribute.lower():
+                    textures.append(fileNode)
+                    break
 
         if not config_file:
             raise RuntimeError("Please set OCIO color space")
         if not textures:
-            raise RuntimeError("Please select a texture")
+            raise RuntimeError("There is no textures which need conversion")
         self.make_ocio_converter(textures, config_file)
 
 
