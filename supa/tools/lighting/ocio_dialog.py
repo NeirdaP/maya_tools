@@ -51,6 +51,12 @@ class OCIOConvertUi(dockable_ui.DockableUi):
 
         self.input_fields = dict()
         fields = []
+
+        selected = cmds.ls(sl=True)
+        selected += (cmds.listRelatives(selected, allDescendents=True) or []) +\
+                     (cmds.listConnections(selected, d=True, s=True) or [])
+        selected = cmds.ls(selected, type='file')
+
         for texture in textures_to_convert:
             combo_box = QtWidgets.QComboBox()
 
@@ -77,7 +83,9 @@ class OCIOConvertUi(dockable_ui.DockableUi):
 
             if not is_converted:
                 combo_box.setCurrentIndex(0)
-                if any((texture_type in texture_name for texture_type in ["_Glossiness", "_Height", "_ior"])):
+                if selected and cmds.ls(texture)[0] not in selected:
+                    combo_box.setCurrentIndex(combo_box.count()-1)
+                elif any((texture_type in texture_name for texture_type in ["_Glossiness", "_Height", "_ior"])):
                     combo_box.setCurrentIndex(1)
                 elif any((texture_type in texture_name for texture_type in ["_Normal"])):
                     combo_box.setCurrentIndex(2)
