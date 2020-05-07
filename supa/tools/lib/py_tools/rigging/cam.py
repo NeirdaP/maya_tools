@@ -1,200 +1,243 @@
 import logging
-import maya.cmds
-from ..maya import lib as maya_lib, name, display, attributes, animation
+import maya.cmds as mc
+from ..maya import attributes, display, lib as maya_lib
 from . import lib, create, rig_tools, constraint_switch
-# reload(maya_lib)
-# reload(name)
-# reload(display)
-# reload(attributes)
-# reload(animation)
-# reload(lib)
-# reload(create)
-# reload(rig_tools)
-# reload(constraint_switch)
 
 SPACE = ' ' * 4
 
 
-def clear_inputs(cam):
-    for attr in ['.'.join([cam, at]) for at in maya_lib.XFORM_ATTRIBUTES]:
-        attributes.break_connections(attr)
+class CamRigger(object):
+    """
+    Rig a given camera (or create a new one) with controlers and optionnal
+    aim function
+    """
 
+    @staticmethod
+    def check_cam(cam):
+        """Check if given cam exists and is valid."""
 
-def check_cam(cam):
-    '''
-        Check if given cam exists and is valid
-    '''
-
-    # Check cam input
-    cam_shapes = []
-    if cam:
-        # Check if cam exists
-        logging.debug("Checking given cam: '{}'...".format(cam))
-        if not maya.cmds.objExists(cam):
-            raise RuntimeError('Given cam does not exist!')
-        else:
-            cam_type = maya.cmds.objectType(cam)
-            logging.debug('cam_type: {}'.format(cam_type))
-            if cam_type in maya_lib.TRANSFORM_TYPES:
-                logging.debug(
-                    '{}cam_type is one of the TRANSFORM_TYPES'.format(SPACE))
-                cam_shapes = maya.cmds.listRelatives(cam, shapes=True)
-                if not cam_shapes:
-                    raise RuntimeError('Given cam have no shape!')
-
-            elif cam_type == 'camera':
-                logging.warning(
-                    "{}Given cam happens to be a 'cameraShape'.".format(SPACE))
-                cam_shapes.append(str(cam))
-                cam = maya.cmds.listRelatives(cam, parent=True)[0]
-                logging.warning(
-                    "{}Using it's transform '{}' instead.".format(
-                        SPACE * 2, cam))
+        # Check cam input
+        cam_shapes = []
+        if cam:
+            # Check if cam exists
+            logging.debug("Checking given cam: '{}'...".format(cam))
+            if not mc.objExists(cam):
+                raise RuntimeError('Given cam does not exist!')
             else:
-                raise RuntimeError(
-                    'Unsupported camera type: {}'.format(cam_type))
+                cam_type = mc.objectType(cam)
+                logging.debug('cam_type: {}'.format(cam_type))
+                if cam_type in maya_lib.TRANSFORM_TYPES:
+                    logging.debug(
+                        '{}cam_type is one of the TRANSFORM_TYPES'.format(
+                            SPACE))
+                    cam_shapes = mc.listRelatives(cam, shapes=True)
+                    if not cam_shapes:
+                        raise RuntimeError('Given cam have no shape!')
 
-    logging.info("{}Given cam '{}' is valid.".format(SPACE, cam))
-    return cam
+                elif cam_type == 'camera':
+                    logging.warning(
+                        "{}Given cam happens to be a 'cameraShape'.".format(
+                            SPACE))
+                    cam_shapes.append(str(cam))
+                    cam = mc.listRelatives(cam, parent=True)[0]
+                    logging.warning(
+                        "{}Using it's transform '{}' instead.".format(
+                            SPACE * 2, cam))
+                else:
+                    raise RuntimeError(
+                        'Unsupported camera type: {}'.format(cam_type))
+
+        logging.info("{}Given cam '{}' is valid.".format(SPACE, cam))
+        return cam
+
+    def __init__(self, cam=None, *args, **kwargs):
+        super(CamRigger, self).__init__(*args, **kwargs)
+
+        self.transform_type = lib.DEFAULT_TRANSFORM_TYPE
+        self.default_cam_name = lib.DEFAULT_CAM_NAME
+        self.scale = (1,) * 3
+
+        self.aim_mode = False
+
+        self.cam = self.check_cam(cam)
+
+        if not self.cam:
+            self.cam = self.create_cam()
+        logging.debug('self.cam: {}'.format(self.cam))
+
+        self.rig_cam()
+
+    def clear_cam_inputs(self):
+        for attr in [
+                '.'.join([self.cam, at]) for at in maya_lib.XFORM_ATTRIBUTES]:
+            attributes.break_connections(attr)
+
+    def create_cam(self):
+        logging.debug('{}Creating new cam...'.format(SPACE))
+        return create.create_item(
+            transform_type=self.transform_type,
+            shape_type='camera',
+            name=self.default_cam_name)
+
+    def add_aim(self):
+        self.orientation_anim = None
+        logging.debug('orientation_anim: {}'.format(self.orientation_anim))
+        # Aim Null
+        logging.debug('Adding null to aim_anim...')
+        self.aim_null, self.aim_anim = rig_tools.add_null(self.aim_anim)
+        logging.debug('Parenting aim_null to orientation_anim...')
+        self.aim_null = mc.parent(
+            self.aim_null, self.orientation_anim)[0]
+        mc.setAttr('.'.join([self.aim_null, 'tz']), -5)
+
+        # Up Null
+        logging.debug('Adding null to up_anim...')
+        self.up_null, self.up_anim = rig_tools.add_null(self.up_anim)
+        logging.debug('Parenting up_null to orientation_anim...')
+        self.up_null = mc.parent(self.up_null, self.orientation_anim)[0]
+        mc.setAttr('.'.join([self.up_null, 'ty']), 5)
+
+        self.aim_display_null, aim_null = rig_tools.add_null(
+            self.aim_null, suffix='display_null')
+        self.up_null = mc.parent(self.up_null, self.aim_display_null)[0]
+
+        # Display
+        logging.debug('Adding a constraint_null to cam...')
+
+        attributes.add_attr(
+            self.orientation_anim, attr_type='separator', ln='aim_feature')
+        aim_display_attr = attributes.add_attr(
+            self.orientation_anim, 'bool', 'display_aim_controls', dv=0)
+        mc.connectAttr(
+            aim_display_attr, '.'.join([self.aim_display_null, 'v']))
+
+        logging.debug('Parenting constraint_null to orientation_anim...')
+        self.cam = mc.parent(
+            self.constraint_null, self.orientation_anim)[0]
+        logging.debug('{}self.cam: {}'.format(SPACE, self.cam))
+
+        aim_constraints = mc.aimConstraint(
+            self.aim_anim,
+            self.constraint_null,
+            aimVector=(0, 0, -1),
+            upVector=(0, 1, 0),
+            worldUpType='object',
+            worldUpObject=self.up_anim,
+            mo=False)
+
+        logging.info('aim_constraints: {}'.format(aim_constraints))
+        aim_constraint = aim_constraints[0]
+        logging.info('aim_constraint: {}'.format(aim_constraint))
+
+        for anim, null in (
+                (self.aim_anim, self.aim_null), (self.up_anim, self.up_null)):
+            constraint_switch.constraint_switch(
+                constraint_types=['parent'],
+                leader_items=[
+                    'World', self.position_anim, self.orientation_anim],
+                constrained_items=[null],
+                control_object=anim,
+                default_leader_index=2,
+                maintain_offset=True)
+
+    def rig_cam(self):
+        if not self.cam:
+            raise RuntimeError('No Camera given.')
+        if not mc.objExists(self.cam):
+            raise RuntimeError('Given cam does not exist.')
+
+        # Create Controller
+        logging.debug('{}Creating new controller...'.format(SPACE))
+        anims = []
+        settings = (
+            ('position', 'Square', 'green', 1),
+            ('orientation', 'Circle', 'yellow', 1),
+            ('pan', 'Pan', 'blue', 1),
+            ('tilt', 'Tilt', 'red', 1),
+            # ('aim', 'Sphere', 'yellow', .3),
+            # ('up', 'Sphere', 'red', .3)
+        )
+        for name, preset, color, scale_factor in settings:
+            anim_scale = [_ * scale_factor for _ in self.scale]
+            anim = create.create_preset_curve(
+                shape_preset=preset,
+                transform_type=self.transform_type,
+                shape_direction=(0, 0, 1),
+                scale=anim_scale,
+                name='_'.join([self.cam, name, 'anim']))
+            display.set_color(anim, color)
+            anims.append(anim)
+        self.position_anim = anims[0]
+        self.orientation_anim = anims[1]
+        self.pan_anim = anims[2]
+        self.tilt_anim = anims[3]
+        # self.aim_anim = anims[4]
+        # self.up_anim = anims[5]
+        logging.debug('self.position_anim: {}'.format(self.position_anim))
+        logging.debug(
+            'self.orientation_anim: {}'.format(self.orientation_anim))
+        logging.debug('self.pan_anim: {}'.format(self.pan_anim))
+        logging.debug('self.tilt_anim: {}'.format(self.tilt_anim))
+        # logging.debug('self.aim_anim: {}'.format(self.aim_anim))
+        # logging.debug('self.up_anim: {}'.format(self.up_anim))
+
+        # Hierarchy
+        logging.debug('Adding null to position_anim...')
+        self.position_null, self.position_anim = rig_tools.add_null(
+            self.position_anim)
+
+        logging.debug('Parenting orientation_anim to position_anim...')
+        self.orientation_anim = mc.parent(
+            self.orientation_anim, self.position_anim)[0]
+        logging.debug('{}self.orientation_anim: {}'.format(
+            SPACE, self.orientation_anim))
+
+        logging.debug('Parenting pan_anim to orientation_anim...')
+        self.pan_anim = mc.parent(self.pan_anim, self.orientation_anim)[0]
+        logging.debug('{}self.pan_anim: {}'.format(SPACE, self.pan_anim))
+
+        logging.debug('Parenting tilt_anim to pan_anim...')
+        self.tilt_anim = mc.parent(self.tilt_anim, self.pan_anim)[0]
+        logging.debug('{}self.tilt_anim: {}'.format(SPACE, self.tilt_anim))
+
+        # Applying cam matrix to position_null
+        matrix = mc.xform(self.cam, q=True, ws=True, matrix=True)
+        mc.xform(self.position_null, ws=True, matrix=matrix)
+
+        # Remove anim
+        self.clear_cam_inputs()
+
+        logging.debug('Adding a constraint_null to cam...')
+        self.constraint_null, self.cam = rig_tools.add_null(
+            self.cam, suffix='constraint_null')
+        mc.parentConstraint(self.tilt_anim, self.cam)
+
+        lock_attrs = ('tx', 'ty', 'tz', 'rz', 'sx', 'sy', 'sz')
+        for anim, attr in ((self.pan_anim, 'rx'), (self.tilt_anim, 'ry')):
+            item_lock_attrs = lock_attrs + (attr, )
+            attributes.lock_attributes(
+                ['{}.{}'.format(anim, a) for a in item_lock_attrs])
+
+        if self.aim_mode:
+            self.add_aim()
+        return self.position_anim
 
 
-def create_cam(transform_type=lib.DEFAULT_TRANSFORM_TYPE):
-    logging.debug('{}Creating new cam...'.format(SPACE))
-    return create.create_item(
-        transform_type=transform_type,
-        shape_type='camera',
-        name=lib.DEFAULT_CAM_NAME)
-
-
-def rig_existing_cam(
-        cam,
-        transform_type=lib.DEFAULT_TRANSFORM_TYPE,
-        scale=(1,)*3):
-    if not maya.cmds.objExists(cam):
-        raise RuntimeError('Given cam does not exist.')
-
-    # Create Controller
-    logging.debug('{}Creating new controller...'.format(SPACE))
-    anims = []
-    settings = (
-        ('position', 'Square', 'green', 1),
-        ('orientation', 'Circle', 'yellow', 1),
-        ('aim', 'Sphere', 'yellow', .3),
-        ('up', 'Sphere', 'red', .3))
-    for name, preset, color, scale_factor in settings:
-        anim_scale = [_ * scale_factor for _ in scale]
-        anim = create.create_preset_curve(
-            shape_preset=preset,
-            transform_type=transform_type,
-            shape_direction=(0, 0, 1),
-            scale=anim_scale,
-            name='_'.join([cam, name, 'anim']))
-        display.set_color(anim, color)
-        anims.append(anim)
-    position_anim, orientation_anim, aim_anim, up_anim = anims
-    logging.debug('position_anim: {}'.format(position_anim))
-    logging.debug('orientation_anim: {}'.format(orientation_anim))
-    logging.debug('aim_anim: {}'.format(aim_anim))
-    logging.debug('up_anim: {}'.format(up_anim))
-
-    # Hierarchy
-    logging.debug('Adding null to position_anim...')
-    position_null, position_anim = rig_tools.add_null(position_anim)
-
-    # Aim Null
-    logging.debug('Adding null to aim_anim...')
-    aim_null, aim_anim = rig_tools.add_null(aim_anim)
-    logging.debug('Parenting aim_null to orientation_anim...')
-    aim_null = maya.cmds.parent(aim_null, orientation_anim)[0]
-    maya.cmds.setAttr('.'.join([aim_null, 'tz']), -5)
-
-    # Up Null
-    logging.debug('Adding null to up_anim...')
-    up_null, up_anim = rig_tools.add_null(up_anim)
-    logging.debug('Parenting up_null to orientation_anim...')
-    up_null = maya.cmds.parent(up_null, orientation_anim)[0]
-    maya.cmds.setAttr('.'.join([up_null, 'ty']), 5)
-
-    # Display
-    logging.debug('Adding a constraint_null to cam...')
-    aim_display_null, aim_null = rig_tools.add_null(
-        aim_null, suffix='display_null')
-    up_null = maya.cmds.parent(up_null, aim_display_null)[0]
-
-    attributes.add_attr(
-        orientation_anim, attr_type='separator', ln='aim_feature')
-    aim_display_attr = attributes.add_attr(
-        orientation_anim, 'bool', 'display_aim_controls', dv=0)
-    maya.cmds.connectAttr(
-        aim_display_attr, '.'.join([aim_display_null, 'v']))
-
-    logging.debug('Parenting orientation_anim to position_anim...')
-    orientation_anim = maya.cmds.parent(orientation_anim, position_anim)[0]
-    logging.debug('{}orientation_anim: {}'.format(SPACE, orientation_anim))
-
-    # Applying cam matrix to position_null
-    matrix = maya.cmds.xform(cam, q=True, ws=True, matrix=True)
-    maya.cmds.xform(position_null, ws=True, matrix=matrix)
-
-    logging.debug('Adding a constraint_null to cam...')
-    constraint_null, cam = rig_tools.add_null(
-        cam, suffix='constraint_null')
-
-    # Remove anim
-    clear_inputs(cam)
-
-    logging.debug('Parenting constraint_null to orientation_anim...')
-    cam = maya.cmds.parent(constraint_null, orientation_anim)[0]
-    logging.debug('{}cam: {}'.format(SPACE, cam))
-
-    aim_constraints = maya.cmds.aimConstraint(
-        aim_anim,
-        constraint_null,
-        aimVector=(0,0,-1),
-        upVector=(0,1,0),
-        worldUpType='object',
-        worldUpObject=up_anim,
-        mo=False)
-
-    logging.info('aim_constraints: {}'.format(aim_constraints))
-    aim_constraint = aim_constraints[0]
-    logging.info('aim_constraint: {}'.format(aim_constraint))
-
-    for anim, null in ((aim_anim, aim_null), (up_anim, up_null)):
-        constraint_switch.constraint_switch(
-            constraint_types=['parent'],
-            leader_items=['World', position_anim, orientation_anim],
-            constrained_items=[null],
-            control_object=anim,
-            default_leader_index=2,
-            maintain_offset=True)
-    return position_anim
-
-def rig_cam(
-        cam=None,
-        transform_type=lib.DEFAULT_TRANSFORM_TYPE,
-        scale=(1,)*3):
-    '''
-        Rig a given camera (or create a new one) with controlers and optionnal
-        aim function
-    '''
-
-    cam = check_cam(cam)
-
-    if not cam:
-        cam = create_cam(transform_type=transform_type)
-    logging.debug('cam: {}'.format(cam))
-
-    return rig_existing_cam(cam, transform_type=transform_type)
+def rig_cam(cam=None):
+    """
+    Rig a given camera (or create a new one) with controlers and optionnal
+    aim function
+    """
+    CamRigger(cam=cam)
 
 
 def rig_cams(cams=None):
-    maya.cmds.undoInfo(openChunk=True)
+    mc.undoInfo(openChunk=True)
     try:
         if cams:
             for cam in cams:
-                rig_cam(cam=cam)
+                rig_cam(cam)
         else:
             rig_cam()
     finally:
-        maya.cmds.undoInfo(closeChunk=True)
+        mc.undoInfo(closeChunk=True)

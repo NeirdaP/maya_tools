@@ -112,8 +112,8 @@ def write_file(data_dict, json_file_path, progress_callback=None):
         separators=(',', ': '))
 
     logging.debug('json_content:')
-    if logging.getEffectiveLevel() == logging.DEBUG:
-        pprint.pprint(json_content)
+    # if logging.getEffectiveLevel() == logging.DEBUG:
+    #     pprint.pprint(json_content)
 
     if progress_callback:
         progress += progress_step

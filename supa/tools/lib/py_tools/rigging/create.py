@@ -1,7 +1,7 @@
 """Create Module."""
 import logging
 import maya.cmds as mc
-from ..maya import shapes as maya_shapes, lib as maya_lib
+from ..maya import display, shapes as maya_shapes, lib as maya_lib
 from . import shapes_lib_manager, curve_tools, lib as rig_lib
 
 
@@ -82,10 +82,9 @@ def create_curve_shape(
 
     transform_name = '{}_tmp'.format(name)
     shape_name = '{}Shape'.format(name)
-    # override_color = shape_dict.pop('overrideColor', None)
+    override_color = shape_dict.pop('overrideColor', None)
 
-    tmp_transform = mc.curve(
-        name=transform_name, **shape_dict)
+    tmp_transform = mc.curve(name=transform_name, **shape_dict)
     crv_tools_instance = curve_tools.CurveTools()
     logging.info('crv_tools_instance: {}'.format(crv_tools_instance))
     crv_tools_instance.set_lib_curve_direction(tmp_transform, shape_direction)
@@ -100,9 +99,13 @@ def create_curve_shape(
     logging.debug('{}transform: {}'.format(SPACE * 4, transform))
     shapes = mc.parent(shapes, transform, relative=True, s=True)
     for s, shape in enumerate(shapes):
+        if override_color:
+            display.set_color(shape, override_color)
+
         shapes[s] = mc.rename(shape, shape_name)
     mc.select(clear=True)
     mc.delete(tmp_transform)
+
     return shapes
 
 
@@ -139,7 +142,7 @@ def create_shape(
                 transform=transform,
                 shape_direction=shape_direction,
                 scale=scale,
-                name='{}_{}Shape'.format(name, i + 1))
+                name='{}_{}'.format(name, i + 1))
             new_shapes.extend(shapes)
     else:
         logging.debug(
