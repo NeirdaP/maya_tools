@@ -54,6 +54,7 @@ def create_locator(name='', transform_reference=None, parent=None):
         name=name,
         transform_reference=transform_reference,
         parent=parent)
+    logging.info('locator: {}'.format(locator))
     return locator
 
 

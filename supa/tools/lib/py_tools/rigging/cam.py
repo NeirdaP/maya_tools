@@ -1,6 +1,6 @@
 import logging
 import maya.cmds as mc
-from ..maya import attributes, display, lib as maya_lib
+from ..maya import attributes, create_items, display, lib as maya_lib
 from . import lib, create, rig_tools, constraint_switch
 
 SPACE = ' ' * 4
@@ -50,6 +50,17 @@ class CamRigger(object):
         logging.info("{}Given cam '{}' is valid.".format(SPACE, cam))
         return cam
 
+    @staticmethod
+    def get_item_shape(item):
+        shapes = mc.listRelatives(item, shapes=True)
+        if not shapes:
+            raise RuntimeError('item {} has no shape.'.format(item))
+        if not len(shapes) == 1:
+            raise RuntimeError(
+                'item {} has more than one shape ({}).'.format(
+                    item, len(shapes)))
+        return shapes[0]
+
     def __init__(self, cam=None, *args, **kwargs):
         super(CamRigger, self).__init__(*args, **kwargs)
 
@@ -66,6 +77,14 @@ class CamRigger(object):
         logging.debug('self.cam: {}'.format(self.cam))
 
         self.rig_cam()
+
+    @property
+    def cam_shape(self):
+        return self.get_item_shape(self.cam)
+
+    @property
+    def distance_tool_shape(self):
+        return self.get_item_shape(self.distance_tool)
 
     def clear_cam_inputs(self):
         for attr in [
@@ -112,7 +131,7 @@ class CamRigger(object):
             aim_display_attr, '.'.join([self.aim_display_null, 'v']))
 
         logging.debug('Parenting constraint_null to orientation_anim...')
-        self.cam = mc.parent(
+        self.constraint_null = mc.parent(
             self.constraint_null, self.orientation_anim)[0]
         logging.debug('{}self.cam: {}'.format(SPACE, self.cam))
 
@@ -139,6 +158,55 @@ class CamRigger(object):
                 control_object=anim,
                 default_leader_index=2,
                 maintain_offset=True)
+
+    def add_focus(self):
+        locators = []
+        focus_point = (0, 0, -4)
+        for point in ('center', 'focus'):
+            locator = create_items.create_locator(name='{}_loc'.format(point))
+            locator = mc.parent(locator, self.cam)[0]
+            locators.append(locator)
+        self.center_loc, self.focus_loc = locators
+        mc.xform(self.focus_loc, ws=True, t=focus_point)
+
+        self.distance_tool_shape = mc.distanceDimension(
+            sp=(0, 0, 0), ep=focus_point)
+        self.distance_tool = mc.listRelatives(
+            self.distance_tool_shape, p=True)[0]
+        logging.info('distance_tool: {}'.format(self.distance_tool))
+        logging.info(
+            'distance_tool_shape: {}'.format(self.distance_tool_shape))
+
+        mc.connectAttr(
+            '{}.distance'.format(self.distance_tool_shape),
+            '{}.focusDistance'.format(self.cam_shape), f=True)
+
+        self.distance_tool = mc.parent(self.distance_tool, self.cam)
+
+    def lock_attrs(self):
+        """
+        Lock every transform attr of the specified items, except for specified
+        exception attr.
+        """
+        logging.info('self.pan_anim: {}'.format(self.pan_anim))
+        logging.info('self.tilt_anim: {}'.format(self.tilt_anim))
+        logging.info('self.cam: {}'.format(self.cam))
+        logging.info('self.center_loc: {}'.format(self.center_loc))
+        logging.info('self.focus_loc: {}'.format(self.focus_loc))
+        exceptions = {
+            self.pan_anim: 'ry',
+            self.tilt_anim: 'rx',
+            self.cam: '',
+            self.center_loc: '',
+            self.focus_loc: 'tz',
+        }
+
+        for item, exception_attr in exceptions.iteritems():
+            xform_attrs = list(maya_lib.XFORM_ATTRIBUTES)
+            if exception_attr:
+                xform_attrs.remove(exception_attr)
+            attributes.lock_attributes(
+                ['{}.{}'.format(item, a) for a in xform_attrs])
 
     def rig_cam(self):
         if not self.cam:
@@ -212,14 +280,13 @@ class CamRigger(object):
             self.cam, suffix='constraint_null')
         mc.parentConstraint(self.tilt_anim, self.cam)
 
-        lock_attrs = ('tx', 'ty', 'tz', 'rz', 'sx', 'sy', 'sz')
-        for anim, attr in ((self.pan_anim, 'rx'), (self.tilt_anim, 'ry')):
-            item_lock_attrs = lock_attrs + (attr, )
-            attributes.lock_attributes(
-                ['{}.{}'.format(anim, a) for a in item_lock_attrs])
-
         if self.aim_mode:
             self.add_aim()
+
+        self.add_focus()
+
+        self.lock_attrs()
+
         return self.position_anim
 
 

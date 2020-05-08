@@ -4,6 +4,10 @@
 		"selected_items":
 		[
 			[
+				"tilt",
+				"tilt_anim\tstatement"
+			],
+			[
 				"except",
 				"Exception\tclass"
 			],
@@ -389,7 +393,33 @@
 			"file": "supa/tools/lib/py_tools/supa_json.py",
 			"settings":
 			{
-				"buffer_size": 4203,
+				"buffer_size": 4207,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/rigging/create.py",
+			"settings":
+			{
+				"buffer_size": 12742,
+				"line_ending": "Windows"
+			}
+		},
+		{
+			"contents": "Searching 1971 files for \"lockAttr\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amBsObject.mel:\n   61              string $frameName       = ($object+\"_input\");\n   62              string $inputBsFrame    = createFrameOnObject( $frameName, $bs, 1);\n   63:             unlockAttr($bs, defaultAttrs());\n   64              parentConstraint -mo $inputBsFrame $bs;\n   65  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amCleanDisplay.mel:\n   27  \t}\n   28  \t\n   29: \tlockAttrs( $skins,  jointAttrs() );\n   30  \thideAxes( stringArrayCatenate($anims, $skins) );\n   31  }\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amCleanObject.mel:\n   14  \tif($debug) print(amIndent(1)+\"$object: (\"+$object+\")\\n\");\n   15  \n   16: \tunlockAttr( $object, defaultAttrs() );\n   17  \tmakeIdentity -apply true -t 1 -r 1 -s 1 -n 0 -pn 1 $object;\t\t// freeze object's transforms\n   18  \tdelete -ch $object;\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amCreatePosition.mel:\n   87  \t\tconnectAttr $scaleMasterAttr ($scaleReceiver+\".\"+$scale);\n   88  \t}\n   89: \tlockAttr( $trajAnim, $scales );\n   90  \n   91  \tamAddLimbAttrsFromName( $positionAnim );\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amIkSwitch.mel:\n  318  \tparent $ikPvAnimNull $ikDisplayGrp;\n  319  \t// lock useless pv attributes\n  320: \tlockAttr($ikPvAnim, {\"rx\",\"ry\",\"rz\",\"sx\",\"sy\",\"sz\"});\n  321  \n  322  \tif($debug) print(amIndent(1)+\"Created $ikPvAnimNull: \"+$ikPvAnimNull+\"\\n\\n\");\n  ...\n  390  \t\tparent $ikFixHandle $ikOffset;                                                          // Parenting fixIkHandle to ikOffset controller\n  391  \t\tsetAttr ($ikFixHandle+\".v\") 0;                                                          // turn $ikFixHandle's visibility off\n  392: \t\tlockAttr($ikFixHandle, {\"tx\",\"ty\",\"tz\",\"rx\",\"ry\",\"rz\",\"sx\",\"sy\",\"sz\"});                 // LockAttrs\n  393  \t}\n  394  \n  ...\n  423  \n  424  \tsetAttr ($fkPv+\".v\") 0;\n  425: \tlockAttr($fkPv, {\"tx\",\"ty\",\"tz\",\"rx\",\"ry\",\"rz\",\"sx\",\"sy\",\"sz\",\"v\"});\n  426: \tlockAttr($fkPvLocs[1], {\"tx\",\"ty\",\"tz\",\"rx\",\"ry\",\"rz\",\"sx\",\"sy\",\"sz\",\"v\"});\n  427  \n  428  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amLimbGuide.mel:\n  330  \t\t\t\n  331  \t\t\t// lock Attrs\n  332: \t\t\tlockAttr( $guides[$i],  {\"tx\",\"ty\",\"tz\",\"rx\",\"ry\",\"rz\", \"sx\", \"sy\", \"sz\"}); \n  333  \t\t}\n  334  \t}\n  ...\n  379  \t\n  380  \t////////////// NULLS LOCK ATTRIBUTES ///////////////////////////////////////////////////////////////////////////////\n  381: \tlockAttrs( $nulls,  {\"tx\",\"ty\",\"tz\",\"rx\",\"ry\",\"rz\"});\n  382  \tif(`objExists ($guides[0]+\".guideType\")` == 0) \taddAtString($guides[0], \"guideType\", $type);\n  383  \tif(`objExists ($guides[0]+\".segments\")` == 0) \taddAtInt($guides[0], \"segments\", \"\", $segments);\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amLockGuide.mel:\n   64  \t\t\t\tsetColor($guide, $guideLockedColor);\n   65  \n   66: \t\t\t\tlockAttrs( {$guide},  {\"tx\",\"ty\",\"tz\",\"rx\",\"ry\",\"rz\",\"sx\",\"sy\",\"sz\"});\n   67  \t\t\t}\n   68  \t\t\telse \twarning(\"Guide: \"+$guide+\" can't be locked\");\n   ..\n  131  \t\t\t\t\t\t\tsetColor($guide, $guideDefaultColor);\n  132  \n  133: \t\t\t\t\t\t\tunlockAttrs( {$guide},  {\"tx\",\"ty\",\"tz\",\"rx\",\"ry\",\"rz\",\"sx\",\"sy\",\"sz\"});\n  134  \t\t\t\t\t\t}\n  135  \t\t\t\t\t}\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amReverseFoot.mel:\n  612  \t\t// lock Attrs\n  613  \t\tstring $atList[] = {\"rfOutPos\",\"rfInPos\",\"rfTipPosZ\",\"autoRfTipPosX\"};\n  614: \t\tlockAttr($rfNull, $atList); \n  615  \t}\n  616  \t/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////\n  ...\n  658  \t\t\n  659  \t\tsetAttr ($ikFootAnim+\".defaultOrient\") ($defaultOrient.x) ($defaultOrient.y) ($defaultOrient.z);\n  660: \t\tlockAttr($ikFootAnim, {\"defaultOrientX\",\"defaultOrientY\",\"defaultOrientZ\"});\n  661  \t}\n  662  \t\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\amRibbon.mel:\n  758  \t\t\t\t\t{\n  759  \t\t\t\t\t\tsetAttr ($ctrl+\".visibility\") 0;\n  760: \t\t\t\t\t\tlockAttr($ctrl, {\"tx\",\"ty\",\"tz\",\"rx\",\"ry\",\"rz\",\"sx\",\"sy\",\"sz\"});\n  761  \t\t\t\t\t\tstring $newName = amNameReplace($ctrl, {\"anim\"}, {\"ctrl\"});\n  762  \t\t\t\t\t\trename $ctrl $newName;\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\eye_aim_system.mel:\n  204  \t\tstring $lookLineDisplayAttr = addAtBool($eye_aim_anim, \"lookLineDisplay\", \"\", 1 );\n  205  \t\tconnectAttr $lookLineDisplayAttr ($line+\".v\");\n  206: \t\tlockAttr($line, {\"v\"});\n  207  \t\tparent $line (animGrp());\n  208  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\mel_tools\\am\\librairies\\amAttr_lib.mel:\n   50  \n   51  \n   52: global proc lockAttr(string $object, string $lockList[]){\n   53  \thandleAttr($object, $lockList, 0);\n   54  }\n   ..\n   62  // lock a list of attributes on given objects\n   63  //-------------------------------------------------------\n   64: global proc lockAttrs(string $objects[], string $lockList[]){\n   65  \tfor($object in $objects){\n   66: \t\tlockAttr($object, $lockList);\n   67  \t}\n   68  }\n   ..\n   76  // unlock a list of attributes on given object\n   77  //-------------------------------------------------------\n   78: global proc unlockAttr(string $object, string $atList[]){\n   79  \tfor($at in $atList){\n   80  \t\tsetAttr -k on -lock false ($object+\".\"+$at);\n   ..\n   85  // unlock a list of attributes on given objects\n   86  //-------------------------------------------------------\n   87: global proc unlockAttrs(string $objects[], string $atList[]){\n   88  \tfor($object in $objects){\n   89: \t\tunlockAttr($object, $atList);\n   90  \t}\n   91  }\n   ..\n  123  \tstring $skins[] = `ls -sn \"*_skin\"` ;\n  124  \tif($lockState){\n  125: \t\tlockAttrs($lockObjects, $lockList);\n  126  \t\tnonKeyableAttrs($lockObjects, {\"visibility\"});              // set visibility attribute to \"non keyable\"\n  127  \t\tnonKeyableAttrs($anims, {\"visibility\"});                    // set visibility attribute to \"non keyable\"\n  ...\n  134  \t}\n  135  \telse{\n  136: \t\tunlockAttrs($lockObjects, $lockList);\n  137  \n  138  \t\t// un-hiding skin joints\n\n24 matches across 11 files\n",
+			"settings":
+			{
+				"buffer_size": 6369,
+				"line_ending": "Windows",
+				"name": "Find Results",
+				"scratch": true
+			}
+		},
+		{
+			"file": "supa/tools/lib/py_tools/maya/attributes.py",
+			"settings":
+			{
+				"buffer_size": 31272,
 				"line_ending": "Windows"
 			}
 		},
@@ -448,20 +478,18 @@
 			}
 		},
 		{
-			"contents": "Searching 1969 files for \"create_items.create_pattern_set(\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\projects\\BK\\hook.py:\n   53      if not maya.cmds.objExists(ANIM_SET_NAME):\n   54          # Update anim_set with facial controllers\n   55:         anim_set = create_items.create_pattern_set(\n   56              '*_anim', set_name=ANIM_SET_NAME,\n   57              remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   60      logging.info('Created anim_set: {}'.format(anim_set))\n   61  \n   62:     all_anim_set = create_items.create_pattern_set(\n   63          anim_set, set_name=ALL_ANIM_SET_NAME,\n   64          remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   67      if maya.cmds.objExists(\"facial:*\"):\n   68          # Update anim_set with facial controllers\n   69:         facial_anim_set = create_items.create_pattern_set(\n   70              'facial:*_anim', set_name='facial:anim_set',\n   71              remove_name_pattern=None, fill_existing=True, delete_old=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\projects\\CPNEF\\hook.py:\n   59      if not maya.cmds.objExists(ANIM_SET_NAME):\n   60          # Update anim_set with facial controllers\n   61:         anim_set = create_items.create_pattern_set(\n   62              '*_anim', set_name=ANIM_SET_NAME,\n   63              remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   66      logging.info('Created anim_set: {}'.format(anim_set))\n   67  \n   68:     all_anim_set = create_items.create_pattern_set(\n   69          anim_set, set_name=ALL_ANIM_SET_NAME,\n   70          remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   73      if maya.cmds.objExists(\"facial:*\"):\n   74          # Update anim_set with facial controllers\n   75:         facial_anim_set = create_items.create_pattern_set(\n   76              'facial:*_anim', set_name='facial:anim_set',\n   77              remove_name_pattern=None, fill_existing=True, delete_old=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\projects\\DISNEYBOUNCE\\hook.py:\n   54      # if not maya.cmds.objExists(ANIM_SET_NAME):\n   55      #     # Update anim_set with facial controllers\n   56:     #     anim_set = create_items.create_pattern_set(\n   57      #         '*_anim', set_name=ANIM_SET_NAME,\n   58      #         remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   61      # logging.info('Created anim_set: {}'.format(anim_set))\n   62  \n   63:     # all_anim_set = create_items.create_pattern_set(\n   64      #     anim_set, set_name=ALL_ANIM_SET_NAME,\n   65      #     remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   68      # if maya.cmds.objExists(\"facial:*\"):\n   69      #     # Update anim_set with facial controllers\n   70:     #     facial_anim_set = create_items.create_pattern_set(\n   71      #         'facial:*_anim', set_name='facial:anim_set',\n   72      #         remove_name_pattern=None, fill_existing=True, delete_old=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\projects\\SupaClash\\hook.py:\n   53      # if not maya.cmds.objExists(ANIM_SET_NAME):\n   54      #     # Update anim_set with facial controllers\n   55:     #     anim_set = create_items.create_pattern_set(\n   56      #         '*_Ctrl', set_name=ANIM_SET_NAME,\n   57      #         remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   60      # logging.info('Created anim_set: {}'.format(anim_set))\n   61  \n   62:     # all_anim_set = create_items.create_pattern_set(\n   63      #     anim_set, set_name=ALL_ANIM_SET_NAME,\n   64      #     remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   67      # if maya.cmds.objExists(\"facial:*\"):\n   68      #     # Update anim_set with facial controllers\n   69:     #     facial_anim_set = create_items.create_pattern_set(\n   70      #         'facial:*_anim', set_name='facial:anim_set',\n   71      #         remove_name_pattern=None, fill_existing=True, delete_old=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\projects\\UBICOL\\hook.py:\n   48      if not maya.cmds.objExists(ANIM_SET_NAME):\n   49          # Update anim_set with facial controllers\n   50:         anim_set = create_items.create_pattern_set(\n   51              '*_anim', set_name=ANIM_SET_NAME,\n   52              remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   55      logging.info('Created anim_set: {}'.format(anim_set))\n   56  \n   57:     all_anim_set = create_items.create_pattern_set(\n   58          anim_set, set_name=ALL_ANIM_SET_NAME,\n   59          remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   62      if maya.cmds.objExists(\"facial:*\"):\n   63          # Update anim_set with facial controllers\n   64:         facial_anim_set = create_items.create_pattern_set(\n   65              'facial:*_anim', set_name='facial:anim_set',\n   66              remove_name_pattern=None, fill_existing=True, delete_old=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\pipe\\generic_hook_001.py:\n   44      # update_anim_set\n   45      asset_name = tools.get_scene_info('asset')\n   46:     create_items.create_pattern_set(\n   47          '*_anim', set_name='control_set'.format(asset_name),\n   48          remove_name_pattern=None, fill_existing=True, delete_old=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\projects\\bk\\hook.py:\n   74      if not maya.cmds.objExists(anim_set_name):\n   75          # Update anim_set with facial controllers\n   76:         anim_set = create_items.create_pattern_set(\n   77              '*_anim', set_name=anim_set_name,\n   78              remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   81      logger.info('Created anim_set: {}'.format(anim_set))\n   82  \n   83:     all_anim_set = create_items.create_pattern_set(\n   84          anim_set, set_name=all_anim_set_name,\n   85          remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   87      if maya.cmds.objExists(\"facial:*\"):\n   88          # Update anim_set with facial controllers\n   89:         facial_anim_set = create_items.create_pattern_set(\n   90              'facial:*_anim', set_name='facial:anim_set',\n   91              remove_name_pattern=None, fill_existing=True, delete_old=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\projects\\krema\\krema_hook_001.py:\n   35  \n   36      anim_set_name = 'all_anim_set'\n   37:     anim_set = create_items.create_pattern_set(\n   38          '*_anim', set_name=anim_set_name,\n   39          remove_name_pattern=None, fill_existing=True, delete_old=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\projects\\oasis\\oasis_hook_001.py:\n   65      if not maya.cmds.objExists(anim_set_name):\n   66          # Update anim_set with facial controllers\n   67:         anim_set = create_items.create_pattern_set(\n   68              '*_anim', set_name=anim_set_name,\n   69              remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   72      logger.info('Created anim_set: {}'.format(anim_set))\n   73  \n   74:     all_anim_set = create_items.create_pattern_set(\n   75          anim_set, set_name=all_anim_set_name,\n   76          remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   78      if maya.cmds.objExists(\"facial:*\"):\n   79          # Update anim_set with facial controllers\n   80:         facial_anim_set = create_items.create_pattern_set(\n   81              'facial:*_anim', set_name='facial:anim_set',\n   82              remove_name_pattern=None, fill_existing=True, delete_old=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\projects\\veggi\\hook.py:\n   67      if not maya.cmds.objExists(anim_set_name):\n   68          # Update anim_set with facial controllers\n   69:         anim_set = create_items.create_pattern_set(\n   70              '*_anim', set_name=anim_set_name,\n   71              remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   74      logger.info('Created anim_set: {}'.format(anim_set))\n   75  \n   76:     all_anim_set = create_items.create_pattern_set(\n   77          anim_set, set_name=all_anim_set_name,\n   78          remove_name_pattern=None, fill_existing=True, delete_old=False)\n   ..\n   80      if maya.cmds.objExists(\"facial:*\"):\n   81          # Update anim_set with facial controllers\n   82:         facial_anim_set = create_items.create_pattern_set(\n   83              'facial:*_anim', set_name='facial:anim_set',\n   84              remove_name_pattern=None, fill_existing=True, delete_old=False)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\selection_sets.py:\n   48              'delete_old': False\n   49          }\n   50:         new_set = create_items.create_pattern_set(\n   51              '*_{}'.format(suffix), set_name=set_name, **kwargs)\n   52          new_sets.append(new_set)\n\n27 matches across 11 files\n\n\nSearching 1971 files for \"create_suffix_sets\" (case sensitive)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\projects\\SupaClash\\hook.py:\n   75      #         print e\n   76      # -----------------------------------------------------------------------\n   77:     all_anim_set = selection_sets.create_suffix_sets(\n   78          ('Ctrl', 'anim'), global_set=True, indent=1)[0]\n   79  \n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\selection_sets.py:\n   77  \n   78  \n   79: def create_suffix_sets(suffixes=[], global_set=False, indent=0):\n   80      \"\"\"\n   81      for each given input suffix in suffixes list, creates a selection set based\n   ..\n  186  \n  187      def create_all_anim_set(self):\n  188:         self.all_anim_set = create_suffix_sets(\n  189              self.suffixes, global_set=True, indent=1)[0]\n  190          return self.all_anim_set\n\n3 matches across 2 files\n\n\nSearching 1971 files for \"rig_cam\" (case sensitive, whole word)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\resources\\icons\\rig_cam.svg:\n   16     id=\"svg8\"\n   17     inkscape:version=\"0.92.4 (5da689c313, 2019-01-14)\"\n   18:    sodipodi:docname=\"rig_cam.svg\"\n   19     inkscape:export-filename=\"E:\\system\\profiles\\simonk\\Documents\\_icons\\_png\\actor.png\"\n   20     inkscape:export-xdpi=\"96\"\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\py_tools\\rigging\\cam.py:\n  171      return position_anim\n  172  \n  173: def rig_cam(\n  174          cam=None,\n  175          transform_type=lib.DEFAULT_TRANSFORM_TYPE,\n  ...\n  194          if cams:\n  195              for cam in cams:\n  196:                 rig_cam(cam=cam)\n  197          else:\n  198:             rig_cam()\n  199      finally:\n  200          maya.cmds.undoInfo(closeChunk=True)\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\lib\\ressources\\icons\\generic\\rig_cam.svg:\n   16     id=\"svg8\"\n   17     inkscape:version=\"0.92.4 (5da689c313, 2019-01-14)\"\n   18:    sodipodi:docname=\"rig_cam.svg\"\n   19     inkscape:export-filename=\"E:\\system\\profiles\\simonk\\Documents\\_icons\\_png\\actor.png\"\n   20     inkscape:export-xdpi=\"96\"\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\setup\\__init__.py:\n   10  import am_wipe_plugins\n   11  import actorize\n   12: import rig_cam\n   13  import yzWeightSaveUI\n   14  import history_tool\n\nE:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools\\supa\\tools\\setup\\rig_cam.py:\n   16  \n   17      def icon(self):\n   18:         return \"rig_cam\"\n   19  \n   20      def color(self):\n   ..\n   23      def run(self, session, environment, context_oid):\n   24          super(RigCam, self).run(session, environment, context_oid)\n   25:         from supa.tools.lib.features.rig_cam import rig_cam_ui\n   26          reload(rig_cam_ui)\n   27:         print 'launching rig_cam...'\n   28          rig_cam_ui.run()\n   29          # print \"Done\"\n\n9 matches across 5 files\n",
+			"file": "supa/tools/lib/py_tools/maya/display.py",
 			"settings":
 			{
-				"buffer_size": 12137,
-				"line_ending": "Windows",
-				"name": "Find Results",
-				"scratch": true
+				"buffer_size": 7805,
+				"line_ending": "Windows"
 			}
 		},
 		{
 			"file": "supa/tools/lib/py_tools/rigging/cam.py",
 			"settings":
 			{
-				"buffer_size": 8429,
+				"buffer_size": 9139,
 				"encoding": "UTF-8",
 				"line_ending": "Windows"
 			}
@@ -598,6 +626,8 @@
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/facial",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/maya",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/rigging",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/setup",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/surfacing"
 	],
@@ -784,6 +814,14 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"lock",
+			"lockAttr",
+			"maya.cmds",
+			"set_color",
+			"enable",
+			"Override",
+			"enableOverride",
+			"override_color",
 			"orientation_anim",
 			"clear_inputs",
 			"animation",
@@ -903,15 +941,7 @@
 			"rot_eye_L_grp",
 			"fromPath",
 			"comment",
-			"namesp",
-			"mirrorTable",
-			"'mirrorTable'",
-			"\"mirrorTable\"",
-			"mirrorTable",
-			"\"comment\"",
-			"'comment'",
-			"comment",
-			"_currentLoadValues"
+			"namesp"
 		],
 		"highlight": true,
 		"in_selection": false,
@@ -919,6 +949,7 @@
 		"regex": false,
 		"replace_history":
 		[
+			"mc",
 			"1000",
 			"1",
 			"0",
@@ -1045,19 +1076,18 @@
 			"logging.",
 			"module, loaded",
 			"logging.",
-			"logging.debug",
-			"logging."
+			"logging.debug"
 		],
 		"reverse": false,
 		"show_context": true,
 		"use_buffer2": true,
-		"whole_word": true,
+		"whole_word": false,
 		"wrap": true
 	},
 	"groups":
 	[
 		{
-			"selected": 2,
+			"selected": 5,
 			"sheets":
 			[
 				{
@@ -1094,7 +1124,7 @@
 						"translation.y": 2470.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 16,
+					"stack_index": 19,
 					"type": "text"
 				},
 				{
@@ -1129,24 +1159,24 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 4,
+					"stack_index": 8,
 					"type": "text"
 				},
 				{
 					"buffer": 2,
 					"file": "supa/tools/lib/py_tools/supa_json.py",
-					"semi_transient": true,
+					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 4203,
+						"buffer_size": 4207,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								0,
-								0
+								3442,
+								3442
 							]
 						],
 						"settings":
@@ -1162,14 +1192,220 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 0.0,
+						"translation.y": 1297.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 0,
+					"stack_index": 6,
 					"type": "text"
 				},
 				{
 					"buffer": 3,
+					"file": "supa/tools/lib/py_tools/rigging/create.py",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 12742,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								4027,
+								4027
+							]
+						],
+						"settings":
+						{
+							"SL.34.region_keys":
+							[
+								"sublime_linter.protected_regions"
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 915.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 3,
+					"type": "text"
+				},
+				{
+					"buffer": 4,
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 6369,
+						"regions":
+						{
+							"match":
+							{
+								"flags": 112,
+								"regions":
+								[
+									[
+										327,
+										335
+									],
+									[
+										557,
+										565
+									],
+									[
+										847,
+										855
+									],
+									[
+										1203,
+										1211
+									],
+									[
+										1483,
+										1491
+									],
+									[
+										1926,
+										1934
+									],
+									[
+										2099,
+										2107
+									],
+									[
+										2176,
+										2184
+									],
+									[
+										2415,
+										2423
+									],
+									[
+										2661,
+										2669
+									],
+									[
+										3089,
+										3097
+									],
+									[
+										3316,
+										3324
+									],
+									[
+										3632,
+										3640
+									],
+									[
+										4012,
+										4020
+									],
+									[
+										4280,
+										4288
+									],
+									[
+										4716,
+										4724
+									],
+									[
+										4930,
+										4938
+									],
+									[
+										5171,
+										5179
+									],
+									[
+										5264,
+										5272
+									],
+									[
+										5459,
+										5467
+									],
+									[
+										5733,
+										5741
+									],
+									[
+										5826,
+										5834
+									],
+									[
+										5958,
+										5966
+									],
+									[
+										6263,
+										6271
+									]
+								],
+								"scope": ""
+							}
+						},
+						"selection":
+						[
+							[
+								3959,
+								3959
+							]
+						],
+						"settings":
+						{
+							"detect_indentation": false,
+							"line_numbers": false,
+							"output_tag": 1,
+							"result_base_dir": "",
+							"result_file_regex": "^([^ \t].*):$",
+							"result_line_regex": "^ +([0-9]+):",
+							"scroll_past_end": true,
+							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 1035.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 2,
+					"type": "text"
+				},
+				{
+					"buffer": 5,
+					"file": "supa/tools/lib/py_tools/maya/attributes.py",
+					"semi_transient": true,
+					"settings":
+					{
+						"buffer_size": 31272,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								24539,
+								24548
+							]
+						],
+						"settings":
+						{
+							"SL.37.region_keys":
+							[
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 9869.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				},
+				{
+					"buffer": 6,
 					"file": "supa/projects/SupaClash/selection_sets.py",
 					"semi_transient": false,
 					"settings":
@@ -1207,11 +1443,11 @@
 						"translation.y": 540.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 5,
+					"stack_index": 9,
 					"type": "text"
 				},
 				{
-					"buffer": 4,
+					"buffer": 7,
 					"file": "supa/tools/lib/py_tools/rigging/lib.py",
 					"semi_transient": false,
 					"settings":
@@ -1241,7 +1477,7 @@
 						"translation.y": 546.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 15,
+					"stack_index": 18,
 					"type": "text"
 				}
 			]
@@ -1251,7 +1487,7 @@
 			"sheets":
 			[
 				{
-					"buffer": 5,
+					"buffer": 8,
 					"file": "supa/tools/lib/py_tools/maya/blendshapes.py",
 					"semi_transient": false,
 					"settings":
@@ -1291,11 +1527,11 @@
 						"translation.y": 3780.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 8,
+					"stack_index": 12,
 					"type": "text"
 				},
 				{
-					"buffer": 6,
+					"buffer": 9,
 					"file": "supa/projects/SupaClash/hook.py",
 					"semi_transient": false,
 					"settings":
@@ -1325,11 +1561,11 @@
 						"translation.y": 1770.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 3,
+					"stack_index": 7,
 					"type": "text"
 				},
 				{
-					"buffer": 7,
+					"buffer": 10,
 					"file": "supa/tools/lib/py_tools/rigging/selection_sets.py",
 					"semi_transient": false,
 					"settings":
@@ -1371,11 +1607,11 @@
 						"translation.y": 2957.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 6,
+					"stack_index": 10,
 					"type": "text"
 				},
 				{
-					"buffer": 8,
+					"buffer": 11,
 					"file": "supa/tools/lib/py_tools/maya/create_items.py",
 					"semi_transient": false,
 					"settings":
@@ -1397,6 +1633,9 @@
 							[
 								"sublime_linter.protected_regions"
 							],
+							"SL.22.region_keys":
+							[
+							],
 							"syntax": "Packages/Python/Python.sublime-syntax",
 							"tab_size": 4,
 							"translate_tabs_to_spaces": true
@@ -1405,229 +1644,64 @@
 						"translation.y": 39.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 12,
+					"stack_index": 5,
 					"type": "text"
 				},
 				{
-					"buffer": 9,
+					"buffer": 12,
+					"file": "supa/tools/lib/py_tools/maya/display.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 12137,
+						"buffer_size": 7805,
 						"regions":
 						{
-							"match":
-							{
-								"flags": 112,
-								"regions":
-								[
-									[
-										297,
-										329
-									],
-									[
-										571,
-										603
-									],
-									[
-										879,
-										911
-									],
-									[
-										1282,
-										1314
-									],
-									[
-										1556,
-										1588
-									],
-									[
-										1864,
-										1896
-									],
-									[
-										2280,
-										2312
-									],
-									[
-										2562,
-										2594
-									],
-									[
-										2880,
-										2912
-									],
-									[
-										3297,
-										3329
-									],
-									[
-										3579,
-										3611
-									],
-									[
-										3897,
-										3929
-									],
-									[
-										4305,
-										4337
-									],
-									[
-										4579,
-										4611
-									],
-									[
-										4887,
-										4919
-									],
-									[
-										5268,
-										5300
-									],
-									[
-										5687,
-										5719
-									],
-									[
-										5960,
-										5992
-									],
-									[
-										6268,
-										6300
-									],
-									[
-										6635,
-										6667
-									],
-									[
-										7048,
-										7080
-									],
-									[
-										7321,
-										7353
-									],
-									[
-										7629,
-										7661
-									],
-									[
-										8051,
-										8083
-									],
-									[
-										8324,
-										8356
-									],
-									[
-										8632,
-										8664
-									],
-									[
-										9001,
-										9033
-									],
-									[
-										9483,
-										9501
-									],
-									[
-										9709,
-										9727
-									],
-									[
-										9963,
-										9981
-									],
-									[
-										10379,
-										10386
-									],
-									[
-										10671,
-										10678
-									],
-									[
-										10852,
-										10859
-									],
-									[
-										10909,
-										10916
-									],
-									[
-										11209,
-										11216
-									],
-									[
-										11507,
-										11514
-									],
-									[
-										11715,
-										11722
-									],
-									[
-										11945,
-										11952
-									],
-									[
-										12037,
-										12044
-									]
-								],
-								"scope": ""
-							}
 						},
 						"selection":
 						[
 							[
-								10674,
-								10674
+								6801,
+								6801
 							]
 						],
 						"settings":
 						{
-							"detect_indentation": false,
-							"line_numbers": false,
-							"output_tag": 3,
-							"result_base_dir": "",
-							"result_file_regex": "^([^ \t].*):$",
-							"result_line_regex": "^ +([0-9]+):",
-							"scroll_past_end": true,
-							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
-							"translate_tabs_to_spaces": false
+							"SL.35.region_keys":
+							[
+							],
+							"syntax": "Packages/Python/Python.sublime-syntax",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 2990.0,
+						"translation.y": 2676.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 2,
+					"stack_index": 4,
 					"type": "text"
 				},
 				{
-					"buffer": 10,
+					"buffer": 13,
 					"file": "supa/tools/lib/py_tools/rigging/cam.py",
 					"semi_transient": false,
 					"settings":
 					{
-						"buffer_size": 8429,
+						"buffer_size": 9139,
 						"regions":
 						{
 						},
 						"selection":
 						[
 							[
-								4282,
-								4298
+								6496,
+								6496
 							]
 						],
 						"settings":
 						{
 							"SL.24.region_keys":
 							[
+								"sublime_linter.protected_regions"
 							],
 							"SL.36.region_keys":
 							[
@@ -1638,14 +1712,14 @@
 							"translate_tabs_to_spaces": true
 						},
 						"translation.x": 0.0,
-						"translation.y": 1429.0,
+						"translation.y": 2132.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 1,
+					"stack_index": 0,
 					"type": "text"
 				},
 				{
-					"buffer": 11,
+					"buffer": 14,
 					"file": "supa/projects/BK/hook.py",
 					"semi_transient": false,
 					"settings":
@@ -1677,11 +1751,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 11,
+					"stack_index": 15,
 					"type": "text"
 				},
 				{
-					"buffer": 12,
+					"buffer": 15,
 					"file": "supa/projects/CPNEF/hook.py",
 					"semi_transient": false,
 					"settings":
@@ -1725,11 +1799,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 10,
+					"stack_index": 14,
 					"type": "text"
 				},
 				{
-					"buffer": 13,
+					"buffer": 16,
 					"file": "supa/projects/DISNEYBOUNCE/hook.py",
 					"semi_transient": false,
 					"settings":
@@ -1766,11 +1840,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 9,
+					"stack_index": 13,
 					"type": "text"
 				},
 				{
-					"buffer": 14,
+					"buffer": 17,
 					"file": "supa/tools/lib/py_tools/mel_automonk/character_sets.py",
 					"semi_transient": false,
 					"settings":
@@ -1800,11 +1874,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 7,
+					"stack_index": 11,
 					"type": "text"
 				},
 				{
-					"buffer": 15,
+					"buffer": 18,
 					"file": "supa/tools/lib/py_tools/ui/facial_ui.py",
 					"semi_transient": false,
 					"settings":
@@ -1834,11 +1908,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 13,
+					"stack_index": 16,
 					"type": "text"
 				},
 				{
-					"buffer": 16,
+					"buffer": 19,
 					"file": "supa/tools/lib/py_tools/pipe/tools.py",
 					"semi_transient": false,
 					"settings":
@@ -1870,11 +1944,11 @@
 						"translation.y": 0.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 14,
+					"stack_index": 17,
 					"type": "text"
 				},
 				{
-					"buffer": 17,
+					"buffer": 20,
 					"file": "supa/tools/lib/py_tools/maya/shapes.py",
 					"semi_transient": false,
 					"settings":
@@ -1904,7 +1978,7 @@
 						"translation.y": 936.0,
 						"zoom_level": 1.0
 					},
-					"stack_index": 17,
+					"stack_index": 20,
 					"type": "text"
 				}
 			]
@@ -1994,7 +2068,7 @@
 		],
 		"width": 0.0
 	},
-	"selected_group": 0,
+	"selected_group": 1,
 	"settings":
 	{
 	},
