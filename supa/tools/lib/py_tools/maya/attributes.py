@@ -89,6 +89,13 @@ def add_attr(
             smart_dvs.append(0.0)
     # elif attr_type in ('separator'):
     #     print dv
+    elif attr_type == 'bool':
+        if dv is not None:
+            logging.debug('smart_dvs: {}'.format(smart_dvs))
+            logging.debug('bool(dv): {}'.format(bool(dv)))
+            smart_dvs.append(bool(dv))
+        else:
+            smart_dvs.append(False)
     else:
         smart_dvs.append(0.0)
         # raise RuntimeError('Unrecognized attr_type: {}'.format(attr_type))
@@ -135,7 +142,8 @@ def add_attr(
         elif smart_type == 'separator':
             args['at'] = 'enum'
             args['en'] = ' '
-            args['nn'] = '[{}]{}'.format(ln, ' ' * 10)
+            args['nn'] = '[{}]{}'.format(
+                ' '.join([_.capitalize() for _ in ln.split('_')]), ' ' * 10)
             lock = True
         else:
             logging.error("Unrecognized smart_type '{}'.".format(smart_type))

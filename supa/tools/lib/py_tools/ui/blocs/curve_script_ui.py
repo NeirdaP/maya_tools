@@ -1,17 +1,12 @@
 """Curve Script Ui Module."""
-import os
 import pprint
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import extendable_model
-from supa.tools.lib.py_tools.maya import shapes, selection
+from supa.tools.lib.py_tools.maya import selection
 from supa.tools.lib.py_tools.rigging import script_curve, shapes_lib_manager
 from supa.tools.lib.py_tools.rigging import curve_tools
-
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
 
 class CurveScriptModel(extendable_model.ExtendableModel):
@@ -104,7 +99,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         if selected_items:
             item = selected_items[-1]
             self.model.curve_scripts = script_curve.get_curve_script(item)
-            LOGGER.debug(
+            logging.debug(
                 'self.model.curve_scripts: {} (type: {})'
                 .format(
                     self.model.curve_scripts, type(self.model.curve_scripts)))
@@ -114,16 +109,10 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         self._update_curve_scripts_line()
 
     def _curve_script_line_text_changed(self, text):
-        # self.model.curve_scripts = text
-        logger = logging.getLogger('_curve_script_line_text_changed')
-        logger.setLevel(logging.INFO)
-        if logger.getEffectiveLevel() == logging.DEBUG:
-            pprint.pprint(text)
+        logging.info('text: {}'.format(text))
         return
 
     def _store_curve_script_button_clicked(self):
-        logger = logging.getLogger('_store_curve_script_button_clicked')
-        logger.setLevel(logging.INFO)
         name_dialog = dialogs.NameInputDialog(parent=self)
         if name_dialog.exec_():
             shape_name = name_dialog.textValue()
@@ -145,16 +134,14 @@ class CurveScriptUi(QtWidgets.QGroupBox):
                     ' has been added'.format(shape_name))
 
     def _create_curve_from_script_button_clicked(self):
-        curve_tools.build_curve(self.model.curve_scripts)
+        crv_tools_instance = curve_tools.CurveTools()
+        crv_tools_instance.build_curve(self.model.curve_scripts)
 
     def get_subscribers(self, event):
         return self.events[event]
 
     def register(self, event, who, callback=None):
-        logger = logging.getLogger('register')
-        logger.setLevel(logging.INFO)
-
-        logger.debug(
+        logging.debug(
             'registering object {} as a subscriber for event {} with callback'
             ' {}'.format(who, event, callback))
         if callback is None:
@@ -165,11 +152,8 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         del self.get_subscribers(event)[who]
 
     def dispatch(self, event, message):
-        logger = logging.getLogger('dispatch')
-        logger.setLevel(logging.INFO)
-
         for subscriber, callback in self.get_subscribers(event).items():
-            logger.debug('event: {}'.format(event))
-            logger.debug('subscriber: {}'.format(subscriber))
-            logger.debug('callback: {}'.format(callback))
+            logging.debug('event: {}'.format(event))
+            logging.debug('subscriber: {}'.format(subscriber))
+            logging.debug('callback: {}'.format(callback))
             callback()

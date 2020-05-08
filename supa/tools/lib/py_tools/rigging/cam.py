@@ -83,8 +83,8 @@ class CamRigger(object):
         return self.get_item_shape(self.cam)
 
     @property
-    def distance_tool_shape(self):
-        return self.get_item_shape(self.distance_tool)
+    def focus_loc_shape(self):
+        return self.get_item_shape(self.focus_loc)
 
     def clear_cam_inputs(self):
         for attr in [
@@ -121,8 +121,6 @@ class CamRigger(object):
         self.up_null = mc.parent(self.up_null, self.aim_display_null)[0]
 
         # Display
-        logging.debug('Adding a constraint_null to cam...')
-
         attributes.add_attr(
             self.orientation_anim, attr_type='separator', ln='aim_feature')
         aim_display_attr = attributes.add_attr(
@@ -130,9 +128,6 @@ class CamRigger(object):
         mc.connectAttr(
             aim_display_attr, '.'.join([self.aim_display_null, 'v']))
 
-        logging.debug('Parenting constraint_null to orientation_anim...')
-        self.constraint_null = mc.parent(
-            self.constraint_null, self.orientation_anim)[0]
         logging.debug('{}self.cam: {}'.format(SPACE, self.cam))
 
         aim_constraints = mc.aimConstraint(
@@ -159,15 +154,24 @@ class CamRigger(object):
                 default_leader_index=2,
                 maintain_offset=True)
 
-    def add_focus(self):
+    def add_focus(self, focus_point=(0, 0, -4)):
+        mc.xform(self.focus_anim, ws=True, t=focus_point)
+
+        focus_system_grp = mc.createNode(
+            'transform', name='focus_distance_system_grp')
+        focus_system_grp = mc.parent(focus_system_grp, self.cam)[0]
+        mc.setAttr('{}.v'.format(focus_system_grp), False)
+
         locators = []
-        focus_point = (0, 0, -4)
         for point in ('center', 'focus'):
             locator = create_items.create_locator(name='{}_loc'.format(point))
             locator = mc.parent(locator, self.cam)[0]
             locators.append(locator)
         self.center_loc, self.focus_loc = locators
-        mc.xform(self.focus_loc, ws=True, t=focus_point)
+        mc.setAttr('{}.visibility'.format(self.focus_loc), False)
+        mc.parent(self.focus_loc, self.focus_anim, r=True)
+
+        mc.setAttr('{}.localScaleZ'.format(self.focus_loc_shape), 0)
 
         self.distance_tool_shape = mc.distanceDimension(
             sp=(0, 0, 0), ep=focus_point)
@@ -181,7 +185,12 @@ class CamRigger(object):
             '{}.distance'.format(self.distance_tool_shape),
             '{}.focusDistance'.format(self.cam_shape), f=True)
 
-        self.distance_tool = mc.parent(self.distance_tool, self.cam)
+        self.center_loc, self.distance_tool = mc.parent(
+            self.center_loc, self.distance_tool, focus_system_grp)
+        attributes.add_attr(self.position_anim, 'separator', 'display_ctrls')
+        for n, target in (('camera', self.cam), ('focus', self.focus_anim)):
+            new_attr = attributes.add_attr(self.position_anim, 'bool', n, dv=1)
+            mc.connectAttr(new_attr, '{}.v'.format(target))
 
     def lock_attrs(self):
         """
@@ -196,56 +205,70 @@ class CamRigger(object):
         exceptions = {
             self.pan_anim: 'ry',
             self.tilt_anim: 'rx',
+            self.swing_anim: 'rz',
+            self.focus_anim: 'tz',
             self.cam: '',
             self.center_loc: '',
-            self.focus_loc: 'tz',
+            self.focus_loc: '',
         }
 
         for item, exception_attr in exceptions.iteritems():
             xform_attrs = list(maya_lib.XFORM_ATTRIBUTES)
+            xform_attrs.append('v')
             if exception_attr:
                 xform_attrs.remove(exception_attr)
             attributes.lock_attributes(
                 ['{}.{}'.format(item, a) for a in xform_attrs])
 
-    def rig_cam(self):
+    def rig_cam(self, cam_constraint=False):
         if not self.cam:
             raise RuntimeError('No Camera given.')
         if not mc.objExists(self.cam):
             raise RuntimeError('Given cam does not exist.')
 
         # Create Controller
-        logging.debug('{}Creating new controller...'.format(SPACE))
+        logging.debug('{}Creating new controllers...'.format(SPACE))
         anims = []
         settings = (
             ('position', 'Square', 'green', 1),
             ('orientation', 'Circle', 'yellow', 1),
             ('pan', 'Pan', 'blue', 1),
             ('tilt', 'Tilt', 'red', 1),
+            ('swing', 'Circle', 'yellow', .4),
+            ('focus', 'Focus', 'yellow', 1),
             # ('aim', 'Sphere', 'yellow', .3),
             # ('up', 'Sphere', 'red', .3)
         )
         for name, preset, color, scale_factor in settings:
+            logging.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
             anim = create.create_preset_curve(
                 shape_preset=preset,
                 transform_type=self.transform_type,
                 shape_direction=(0, 0, 1),
                 scale=anim_scale,
-                name='_'.join([self.cam, name, 'anim']))
+                name='_'.join([name, 'anim']))
             display.set_color(anim, color)
+            if anims:
+                logging.debug('{}Parenting {} to {}...'.format(
+                    SPACE * 2, anim, anims[-1]))
+                anim = mc.parent(anim, anims[-1])[0]
             anims.append(anim)
         self.position_anim = anims[0]
         self.orientation_anim = anims[1]
         self.pan_anim = anims[2]
         self.tilt_anim = anims[3]
-        # self.aim_anim = anims[4]
-        # self.up_anim = anims[5]
+        self.swing_anim = anims[4]
+        self.focus_anim = anims[5]
+        # self.aim_anim = anims[6]
+        # self.up_anim = anims[7]
         logging.debug('self.position_anim: {}'.format(self.position_anim))
         logging.debug(
             'self.orientation_anim: {}'.format(self.orientation_anim))
         logging.debug('self.pan_anim: {}'.format(self.pan_anim))
         logging.debug('self.tilt_anim: {}'.format(self.tilt_anim))
+        logging.debug('self.swing_anim: {}'.format(self.swing_anim))
+        logging.debug('self.focus_anim: {}'.format(self.focus_anim))
         # logging.debug('self.aim_anim: {}'.format(self.aim_anim))
         # logging.debug('self.up_anim: {}'.format(self.up_anim))
 
@@ -254,20 +277,6 @@ class CamRigger(object):
         self.position_null, self.position_anim = rig_tools.add_null(
             self.position_anim)
 
-        logging.debug('Parenting orientation_anim to position_anim...')
-        self.orientation_anim = mc.parent(
-            self.orientation_anim, self.position_anim)[0]
-        logging.debug('{}self.orientation_anim: {}'.format(
-            SPACE, self.orientation_anim))
-
-        logging.debug('Parenting pan_anim to orientation_anim...')
-        self.pan_anim = mc.parent(self.pan_anim, self.orientation_anim)[0]
-        logging.debug('{}self.pan_anim: {}'.format(SPACE, self.pan_anim))
-
-        logging.debug('Parenting tilt_anim to pan_anim...')
-        self.tilt_anim = mc.parent(self.tilt_anim, self.pan_anim)[0]
-        logging.debug('{}self.tilt_anim: {}'.format(SPACE, self.tilt_anim))
-
         # Applying cam matrix to position_null
         matrix = mc.xform(self.cam, q=True, ws=True, matrix=True)
         mc.xform(self.position_null, ws=True, matrix=matrix)
@@ -275,10 +284,10 @@ class CamRigger(object):
         # Remove anim
         self.clear_cam_inputs()
 
-        logging.debug('Adding a constraint_null to cam...')
-        self.constraint_null, self.cam = rig_tools.add_null(
-            self.cam, suffix='constraint_null')
-        mc.parentConstraint(self.tilt_anim, self.cam)
+        if cam_constraint:
+            mc.parentConstraint(self.swing_anim, self.cam)
+        else:
+            self.cam = mc.parent(self.cam, self.swing_anim)[0]
 
         if self.aim_mode:
             self.add_aim()
