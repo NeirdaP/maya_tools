@@ -272,6 +272,9 @@ class CamRigger(object):
         # logging.debug('self.aim_anim: {}'.format(self.aim_anim))
         # logging.debug('self.up_anim: {}'.format(self.up_anim))
 
+        for anim in (self.position_anim, self.orientation_anim):
+            mc.setAttr('{}.rotateOrder'.format(anim), 2)
+
         # Hierarchy
         logging.debug('Adding null to position_anim...')
         self.position_null, self.position_anim = rig_tools.add_null(
