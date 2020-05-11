@@ -2,7 +2,7 @@ import maya.cmds
 import maya.mel
 import traceback
 import re
-from supa.tools.lib.py_tools.pipe import tools
+from smks_core.utils.pipe import tools
 # reload(tools)
 
 

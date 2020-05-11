@@ -31,7 +31,7 @@ try:
     from smks_core.utils.maya import references
     from smks_core.utils.maya import animation
     from smks_core.utils.rigging import rig_tools
-    # from supa.tools.lib.py_tools.pipe import tools
+    # from smks_core.utils.pipe import tools
     # from smks_core.utils.maya import create_items
     # from smks_core.utils.rigging import squash
     # from supa.projects.DISNEYBOUNCE import sticker_switch

@@ -2,7 +2,7 @@ import os
 import logging
 import maya.cmds
 import maya.mel
-from supa.tools.lib.py_tools.pipe import tools
+from smks_core.utils.pipe import tools
 from smks_core.utils.rigging import squash
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import deformers

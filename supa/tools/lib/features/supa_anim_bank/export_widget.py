@@ -1,7 +1,7 @@
 import os
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.pipe import tools as pipe_tools
+from smks_core.utils.pipe import tools as pipe_tools
 from smks_core.utils.maya import scene
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import animation

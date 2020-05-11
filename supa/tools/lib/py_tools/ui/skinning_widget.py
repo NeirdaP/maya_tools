@@ -1,26 +1,12 @@
 import logging
-import threading
 import maya.cmds
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from .blocs import skin_proxy_ui
-from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl, holders
-from supa.tools.lib.py_tools.pipe import tools
-from smks_core.utils.maya import skin, selection, name
+from smks_core.utils.pipe import tools
+from smks_core.utils.maya import selection
 from smks_core.utils.rigging import skin_tools
-
-# reload(skin_proxy_ui)
-# reload(ressources_manager)
-# reload(sw)
-# reload(dockable_ui)
-# reload(qtl)
-# reload(dialogs)
-# reload(tools)
-# reload(skin_tools)
-# reload(skin)
-# reload(selection)
-# reload(name)
 
 
 class CopySkinModel():
@@ -59,7 +45,6 @@ class CopySkin(QtWidgets.QWidget):
 
         tools_layout = QtWidgets.QGridLayout()
 
-
         copy_skin_layout = QtWidgets.QGridLayout()
         copy_skin_layout.setColumnStretch(0, 20)
         copy_skin_layout.setColumnStretch(1, 80)
@@ -69,15 +54,15 @@ class CopySkin(QtWidgets.QWidget):
 
         # Buttons ----------------------------------------------------
         copy_skin_btn = sw.ExpandingButton(
-            self._copy_skin,  sw.SmartIcon('copy'), label=False)
+            self._copy_skin, sw.SmartIcon('copy'), label=False)
         copy_skin_btn.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         source_item_btn = sw.SmartButton(
-            self._source_item,  sw.SmartIcon('source_item'))
+            self._source_item, sw.SmartIcon('source_item'))
         dest_item_btn = sw.SmartButton(
-            self._dest_item,  sw.SmartIcon('dest_item'))
+            self._dest_item, sw.SmartIcon('dest_item'))
         copy_skin_vertices_btn = sw.SmartButton(
-            self._copy_skin_vertices,  sw.SmartIcon('copy_vertices'))
+            self._copy_skin_vertices, sw.SmartIcon('copy_vertices'))
 
         # Source Item layout --------------------------------------------------
         load_source_item_layout = QtWidgets.QHBoxLayout()
@@ -139,10 +124,10 @@ class CopySkin(QtWidgets.QWidget):
         import_skin_btn = sw.SmartButton(
             self._import_skin, sw.SmartIcon('import'))
         export_skin_btn = sw.SmartButton(
-            self._run_export_skin,  sw.SmartIcon('export'))
+            self._run_export_skin, sw.SmartIcon('export'))
 
         restore_skin_btn = sw.SmartButton(
-            self._restore_skin,  sw.SmartIcon('Restore'))
+            self._restore_skin, sw.SmartIcon('Restore'))
 
         ie_btns_layout.addWidget(import_skin_btn)
         ie_btns_layout.addWidget(export_skin_btn)
@@ -263,7 +248,6 @@ class CopySkin(QtWidgets.QWidget):
         # self.progress_dialog.show()
         maya.cmds.evalDeferred(self._export_skin)
 
-
     def _import_skin(self):
         """Import Skin Weights."""
         file_path = self.model.default_file_path
@@ -275,12 +259,11 @@ class CopySkin(QtWidgets.QWidget):
         """Apply skin data from selected skin backup null item."""
 
         selected_transforms = selection.get_selected_transforms()
-        skin_dict = skin_tools.get_skin_dict()
+        # skin_dict = skin_tools.get_skin_dict()
         missing_influences = skin_tools.check_skin_dict_missing_influences()
         if missing_influences:
             for influence in missing_influences:
                 dialogs.InputDialog(name=influence)
-
 
         skin_tools.restore_skin(
             geometry=self.model.deformable_item,

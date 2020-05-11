@@ -2,7 +2,7 @@
 import maya.cmds
 import logging
 from smks_core.utils.maya import references, selection, name
-from supa.tools.lib.py_tools.pipe import tools
+from smks_core.utils.pipe import tools
 from smks_core.utils.rigging import actor, clean
 
 # Logger ----------------------------------------------------------------------

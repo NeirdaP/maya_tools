@@ -1,7 +1,7 @@
 import os
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.pipe import tools
+from smks_core.utils.pipe import tools
 
 # reload(tools)
 

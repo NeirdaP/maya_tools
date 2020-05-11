@@ -2,7 +2,7 @@ import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import style
 from supa.tools.lib.py_tools.qt import dockable_ui
-from supa.tools.lib.py_tools.pipe import tools as pipe_tools
+from smks_core.utils.pipe import tools as pipe_tools
 from smks_core.utils.maya import scene
 from supa.tools.lib.py_tools.supa_anim_bank import controller
 from supa.tools.lib.py_tools.supa_anim_bank import path

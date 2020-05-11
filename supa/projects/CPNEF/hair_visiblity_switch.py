@@ -3,7 +3,7 @@ import logging
 try:
 
     from smks_core.utils.rigging import attribute_switches
-    from supa.tools.lib.py_tools.pipe import tools
+    from smks_core.utils.pipe import tools
     # reload(attribute_switches)
     inputs = []
     prefix = 'mod:Hair'

@@ -17,7 +17,7 @@ for path in sys.path:
 try:
     logger = logging.getLogger('HOOK')
 
-    from supa.tools.lib.py_tools.pipe import tools
+    from smks_core.utils.pipe import tools
     from smks_core.utils.maya import animation, references
     from smks_core.utils.rigging import rig_tools, selection_sets
     from supa.tools.lib.py_tools.projects.veggi import teeth_visibility_patch
