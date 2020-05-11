@@ -1,16 +1,8 @@
 import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils
-from supa.tools.lib.py_tools.maya import selection, constraint
-
-# reload(sw)
-# reload(ressources_manager)
-# reload(utils)
-# reload(selection)
-# reload(constraint)
-
+from smks_core.utils.maya import constraint
 
 SPACE = ' ' * 4
 
@@ -122,7 +114,7 @@ class MassConstrainUi(QtWidgets.QWidget):
         callback = self._mass_constrain_items
         add_constraint_switch_button = sw.ExpandingButton(
             callback, sw.SmartIcon('constraint'))
-        nice_name = ' '.join(self._get_nice_name_parts(callback.__name__))
+        # nice_name = ' '.join(self._get_nice_name_parts(callback.__name__))
 
         layout.addLayout(maintain_offset_layout)
         layout.addWidget(add_constraint_switch_button)

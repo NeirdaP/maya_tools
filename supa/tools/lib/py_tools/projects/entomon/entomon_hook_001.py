@@ -17,9 +17,9 @@ try:
     logger = logging.getLogger('HOOK')
 
     from supa.tools.lib.py_tools.pipe import tools
-    from supa.tools.lib.py_tools.maya import cameras
-    from supa.tools.lib.py_tools.maya import animation
-    from supa.tools.lib.py_tools.maya import scene
+    from smks_core.utils.maya import cameras
+    from smks_core.utils.maya import animation
+    from smks_core.utils.maya import scene
     from supa.tools.lib.py_tools.projects.entomon import restore_sprite_atlas_path
     from supa.tools.lib.py_tools.projects.entomon import disable_dynamics
 
@@ -77,7 +77,7 @@ try:
     # -------------------------------------------------------------------------
 
     # Lock Joints -------------------------------------------------------------
-    from supa.tools.lib.py_tools.maya import attributes
+    from smks_core.utils.maya import attributes
     reload(attributes)
 
     joints = maya.cmds.ls('FK*_?', type='joint', sn=True)

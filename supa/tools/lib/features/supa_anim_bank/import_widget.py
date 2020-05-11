@@ -1,7 +1,7 @@
 import os
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.maya import scene
+from smks_core.utils.maya import scene
 from supa.tools.lib.py_tools.supa_anim_bank import data_manager
 from supa.tools.lib.py_tools.supa_anim_bank import path
 from supa.tools.lib.py_tools.supa_anim_bank import dialog
@@ -12,7 +12,7 @@ from supa.tools.lib.py_tools.supa_anim_bank import saved_data_filter_widget
 # from supa.tools.lib.py_tools.supa_anim_bank import saved_data_properties_widget
 from supa.tools.lib.py_tools.supa_anim_bank import saved_data_table_widget
 from supa.tools.lib.py_tools.supa_anim_bank import import_option_group_box
-from supa.tools.lib.py_tools.maya import animation as maya_anim
+from smks_core.utils.maya import animation as maya_anim
 
 # reload(scene)
 # reload(model)

@@ -5,8 +5,8 @@ from supa.tools.lib.py_tools.qt import extendable_model, dockable_ui
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.ui.blocs import tangent_ui, time_offset_ui
 from supa.tools.lib.py_tools.ui.blocs import mass_constrain_ui
-from supa.tools.lib.py_tools.maya import animation, create_items, selection
-from supa.tools.lib.py_tools.rigging import rig_tools
+from smks_core.utils.maya import animation, create_items, selection
+from smks_core.utils.rigging import rig_tools
 
 
 class AnimationUiModel(extendable_model.ExtendableModel):

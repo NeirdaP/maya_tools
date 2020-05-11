@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.tools.lib.py_tools.maya import scene
+from smks_core.utils.maya import scene
 from supa.tools.lib.py_tools.supa_anim_bank import dialog
 from supa.tools.lib.py_tools.supa_anim_bank import path
 from supa.tools.lib.py_tools.supa_anim_bank import data_manager

@@ -2,6 +2,7 @@ import logging
 
 SPACE = ' ' * 4
 
+
 def rename_destination_items(items, source_asset, destination_asset):
     items_amount = len(items)
     if items_amount:

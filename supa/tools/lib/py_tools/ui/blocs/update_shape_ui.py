@@ -1,9 +1,9 @@
 import traceback
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.maya import selection, shapes
-from supa.tools.lib.py_tools.rigging import lib, update_item_shape
-from supa.tools.lib.py_tools.rigging import curve_tools, create
+from smks_core.utils.maya import selection, shapes
+from smks_core.utils.rigging import lib, update_item_shape
+from smks_core.utils.rigging import curve_tools, create
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders

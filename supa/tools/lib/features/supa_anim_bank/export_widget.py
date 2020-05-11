@@ -2,9 +2,9 @@ import os
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.pipe import tools as pipe_tools
-from supa.tools.lib.py_tools.maya import scene
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.maya import animation
+from smks_core.utils.maya import scene
+from smks_core.utils.maya import selection
+from smks_core.utils.maya import animation
 from supa.tools.lib.py_tools.supa_anim_bank import model
 from supa.tools.lib.py_tools.supa_anim_bank import data_manager
 from supa.tools.lib.py_tools.supa_anim_bank import path

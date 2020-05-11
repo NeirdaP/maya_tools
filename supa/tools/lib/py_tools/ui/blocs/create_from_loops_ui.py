@@ -5,8 +5,8 @@ from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils
-from supa.tools.lib.py_tools.maya import selection, name, display, maya_qt
-from supa.tools.lib.py_tools.rigging import create_placed_item, rig_tools
+from smks_core.utils.maya import selection, name, display, maya_qt
+from smks_core.utils.rigging import create_placed_item, rig_tools
 
 
 SPACE = ' ' * 4

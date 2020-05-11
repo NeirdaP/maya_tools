@@ -1,19 +1,9 @@
 import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import constraint_switch
-
-# reload(sw)
-# reload(ressources_manager)
-# reload(utils)
-# reload(selection)
-# reload(constraint_switch)
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import constraint_switch
 
 SPACE = ' ' * 4
 
@@ -237,7 +227,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         control_objects = selection.get_selected_transforms()
         if control_objects:
             if len(control_objects) > 1:
-                LOGGER.warning(
+                logging.warning(
                     'More than one objects are selected, but only one control '
                     'object at a time can be provided. Only the first selected'
                     ' object will be used.')
@@ -254,11 +244,11 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
     def _update_leader_objects(self):
         leader_objects = selection.get_selected_transforms()
         if not leader_objects:
-            LOGGER.error('Please select some leader objects first.')
+            logging.error('Please select some leader objects first.')
             return False
         for constrained_object in self.model.constrained_objects:
             if constrained_object in leader_objects:
-                LOGGER.warning(
+                logging.warning(
                     "constrained_object '{}' can not be its own leader."
                     .format(self.model.constrained_object))
                 leader_objects.remove(constrained_object)
@@ -285,7 +275,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
 
     def _update_default_leader(self, index):
         self.model.default_leader = index
-        LOGGER.debug('self.model.default_leader is now: {}'.format(index))
+        logging.debug('self.model.default_leader is now: {}'.format(index))
 
     def _update_maintain_offset(self, state):
         self.model.maintain_offset = state

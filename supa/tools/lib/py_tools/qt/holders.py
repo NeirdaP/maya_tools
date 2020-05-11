@@ -3,7 +3,7 @@ import logging
 import traceback
 from qtpy import QtWidgets
 from . import smart_widgets
-from supa.tools.lib.py_tools.maya import selection, animation
+from smks_core.utils.maya import selection, animation
 
 
 SPACE = ' ' * 4

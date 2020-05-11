@@ -1,5 +1,5 @@
-from supa.tools.lib.py_tools.maya import deformers
-from supa.tools.lib.py_tools.maya import skin
+from smks_core.utils.maya import deformers
+from smks_core.utils.maya import skin
 import logging
 import maya.cmds
 

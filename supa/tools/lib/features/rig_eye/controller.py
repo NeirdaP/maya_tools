@@ -4,8 +4,8 @@ import logging
 import pprint
 from . import builder, model as eye_model
 from supa.tools.lib.py_tools import supa_math
-from supa.tools.lib.py_tools.maya import scene, hierarchy, name, xforms, joints
-from supa.tools.lib.py_tools.maya import constraint
+from smks_core.utils.maya import scene, hierarchy, name, xforms, joints
+from smks_core.utils.maya import constraint
 from supa.tools.lib.py_tools.qt import dialogs
 
 SPACE = ' ' * 4

@@ -1,4 +1,4 @@
-from supa.tools.lib.py_tools.rigging import selection_sets
+from smks_core.utils.rigging import selection_sets
 
 
 class SelectionSets(selection_sets.SelectionSets):

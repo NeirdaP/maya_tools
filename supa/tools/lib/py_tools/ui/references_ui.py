@@ -1,7 +1,7 @@
 """References Ui Module."""
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.tools.lib.py_tools.maya import references, selection, name
+from smks_core.utils.maya import references, selection, name
 from supa.tools.lib.py_tools.pipe import tools, lib as pipe_lib
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import style, dockable_ui

@@ -18,8 +18,8 @@ try:
     logger = logging.getLogger('HOOK')
 
     from supa.tools.lib.py_tools.pipe import tools
-    from supa.tools.lib.py_tools.maya import animation, references
-    from supa.tools.lib.py_tools.rigging import rig_tools, selection_sets
+    from smks_core.utils.maya import animation, references
+    from smks_core.utils.rigging import rig_tools, selection_sets
 
     logger.info('file: {}'.format(__file__))
 

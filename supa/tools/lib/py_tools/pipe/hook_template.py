@@ -2,7 +2,7 @@ import os
 import sys
 import getpass
 import maya.cmds
-from supa.tools.lib.py_tools.maya import shapes as supa_shapes
+from smks_core.utils.maya import shapes as supa_shapes
 from supa.tools.lib.py_tools import lock_object_from_pattern
 from supa.tools.lib.py_tools.minuscule2 import connect_mod_vis
 from supa.tools.lib.py_tools.minuscule2 import update_anim_set
@@ -14,7 +14,7 @@ from supa.tools.lib.py_tools import attributes_lib
 from supa.tools.lib.py_tools import test_module
 from supa.tools.lib.py_tools import delete_object_from_pattern
 from supa.tools.lib.py_tools import lock_connected_anim_attr
-from supa.tools.lib.py_tools.maya import animation
+from smks_core.utils.maya import animation
 from supa.tools.lib.py_tools.pipe import tools
 
 # reload(animation)

@@ -1,13 +1,13 @@
 """Skin Tools Module."""
 import logging
 import maya.cmds
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from . import skin_proxy_ui
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import skin_tools
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import skin_tools
 
 
 class SkinToolsModel():
@@ -55,21 +55,21 @@ class SkinTools(QtWidgets.QWidget):
 
         # Buttons ----------------------------------------------------
         copy_skin_btn = sw.ExpandingButton(
-            self._copy_skin,  sw.SmartIcon('copy'), label=False)
+            self._copy_skin, sw.SmartIcon('copy'), label=False)
         copy_skin_btn.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
         mirror_skin_btn = sw.ExpandingButton(
-            self._mirror_skin,  sw.SmartIcon('mirror'), label=False)
+            self._mirror_skin, sw.SmartIcon('mirror'), label=False)
         mirror_skin_btn.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
         source_item_btn = sw.SmartButton(
-            self._source_item,  sw.SmartIcon('source_item'))
+            self._source_item, sw.SmartIcon('source_item'))
         dest_item_btn = sw.SmartButton(
-            self._dest_item,  sw.SmartIcon('dest_item'))
+            self._dest_item, sw.SmartIcon('dest_item'))
         copy_skin_vertices_btn = sw.SmartButton(
-            self._copy_skin_vertices,  sw.SmartIcon('copy_vertices'))
+            self._copy_skin_vertices, sw.SmartIcon('copy_vertices'))
 
         # Source Item layout --------------------------------------------------
         load_source_item_layout = QtWidgets.QHBoxLayout()
@@ -228,7 +228,6 @@ class SkinTools(QtWidgets.QWidget):
         # self.progress_dialog.setLabelText('Extracting skin data...')
         # self.progress_dialog.show()
         maya.cmds.evalDeferred(self._export_skin)
-
 
     def _import_skin(self):
         """Import Skin Weights."""

@@ -3,15 +3,8 @@ from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import combo_boxes
-from supa.tools.lib.py_tools.rigging import skin_proxy
-from supa.tools.lib.py_tools.maya import selection, name as maya_name
-
-# reload(utils)
-# reload(sw)
-# reload(combo_boxes)
-# reload(skin_proxy)
-# reload(selection)
-# reload(maya_name)
+from smks_core.utils.rigging import skin_proxy
+from smks_core.utils.maya import selection, name as maya_name
 
 
 class SkinProxyNameInputDialog(QtWidgets.QInputDialog):
@@ -69,7 +62,7 @@ class SkinProxyUi(QtWidgets.QWidget):
         # Create Skin Proxy Button --------------------------------------------
         #
         create_skin_proxy_button = sw.ExpandingButton(
-            self._create_skin_proxy,  sw.SmartIcon('skin_proxy'))
+            self._create_skin_proxy, sw.SmartIcon('skin_proxy'))
         # ----------------------------------------------------------------------
 
         layout.addLayout(options_layout)

@@ -1,7 +1,7 @@
 """Smart Arcs."""
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import display, attributes
+from smks_core.utils.maya import display, attributes
 # from . import sa_system
 # reload(display)
 # reload(attributes)

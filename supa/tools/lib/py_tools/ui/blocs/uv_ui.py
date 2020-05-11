@@ -1,7 +1,7 @@
 """UVs UI module."""
 import logging
 from qtpy import QtWidgets
-from supa.tools.lib.py_tools.maya import selection, uvs
+from smks_core.utils.maya import selection, uvs
 from supa.tools.lib.py_tools.qt import decorators, dockable_ui
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 

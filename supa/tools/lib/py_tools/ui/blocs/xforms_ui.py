@@ -1,23 +1,10 @@
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
-from supa.tools.lib.py_tools.maya import xforms, selection
-from supa.tools.lib.py_tools.rigging import create_placed_item, snap_items
-from supa.tools.lib.py_tools.rigging import scale_tools
-
-# reload(extendable_model)
-# reload(sw)
-# reload(holders)
-# reload(xforms)
-# reload(selection)
-# reload(create_placed_item)
-# reload(snap_items)
-# reload(scale_tools)
-
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.DEBUG)
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import create_placed_item, snap_items
+from smks_core.utils.rigging import scale_tools
 
 
 class XformsUiModel(extendable_model.ExtendableModel):
@@ -111,7 +98,6 @@ class XformsUi(QtWidgets.QWidget):
             self.model.scaled_frame,
             self.model.center_item)
 
-
     def _create_replace_locators(self):
         selected_transforms = selection.get_selected_transforms()
         create_placed_item.create_replace_locators(selected_transforms)
@@ -119,7 +105,7 @@ class XformsUi(QtWidgets.QWidget):
     def _constrain_matching_items(self):
         selected_transforms = selection.get_selected_transforms()
         if not selected_transforms:
-            LOGGER.error('Nothing selected.')
+            logging.error('Nothing selected.')
             return False
 
         snap_items.snap_by_name_pattern(

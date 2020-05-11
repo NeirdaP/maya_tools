@@ -1,8 +1,7 @@
 """Facial Create Ui Module."""
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from . import create_nulls_ui
-from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.third_party.max_scripts import rivet_tool, modrig_duplicate
 
@@ -45,5 +44,5 @@ class FacialCreateUi(QtWidgets.QWidget):
 
     @staticmethod
     def _rivet_tool():
-        facial_t=rivet_tool.Facial_Tool()
+        facial_t = rivet_tool.Facial_Tool()
         facial_t.Facial_tool_w()

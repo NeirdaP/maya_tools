@@ -29,13 +29,13 @@ try:
     # START ###################################################################
     logger.info('Start...')
     # from . import lib
-    # from supa.tools.lib.py_tools.maya import scene
-    from supa.tools.lib.py_tools.maya import references
-    from supa.tools.lib.py_tools.maya import animation
-    # from supa.tools.lib.py_tools.maya import create_items
+    # from smks_core.utils.maya import scene
+    from smks_core.utils.maya import references
+    from smks_core.utils.maya import animation
+    # from smks_core.utils.maya import create_items
     from supa.tools.lib.py_tools.pipe import tools
-    # from supa.tools.lib.py_tools.rigging import selection_sets
-    from supa.tools.lib.py_tools.rigging import rig_tools
+    # from smks_core.utils.rigging import selection_sets
+    from smks_core.utils.rigging import rig_tools
     from supa.projects.SupaClash import selection_sets
 
     # # Set Env Variables from Project.Lib ------------------------------------

@@ -7,8 +7,8 @@ from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl, holders
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.maya import skin, selection, name
-from supa.tools.lib.py_tools.rigging import skin_tools
+from smks_core.utils.maya import skin, selection, name
+from smks_core.utils.rigging import skin_tools
 
 # reload(skin_proxy_ui)
 # reload(ressources_manager)

@@ -3,8 +3,8 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, dockable_ui
-from supa.tools.lib.py_tools.maya import name, references
-from supa.tools.lib.py_tools.maya import shapes, scene, display
+from smks_core.utils.maya import name, references
+from smks_core.utils.maya import shapes, scene, display
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

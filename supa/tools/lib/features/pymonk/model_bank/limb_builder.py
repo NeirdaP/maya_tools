@@ -1,7 +1,7 @@
 import logging
 import maya.cmds as mc
 from . import lib as pymonk_lib
-from supa.tools.lib.py_tools.rigging import create, lib as rigging_lib
+from smks_core.utils.rigging import create, lib as rigging_lib
 from . import shaders
 
 SPACE = ' ' * 4

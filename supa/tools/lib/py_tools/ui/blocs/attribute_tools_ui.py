@@ -1,10 +1,10 @@
 """Attribute Tools Ui Module."""
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.qt import extendable_model
-from supa.tools.lib.py_tools.maya import attributes, selection
-from supa.tools.lib.py_tools.rigging import deformers, attribute_tools
+from smks_core.utils.maya import attributes, selection
+from smks_core.utils.rigging import deformers, attribute_tools
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.ui import reset_attributes_ui
 
@@ -43,10 +43,10 @@ class AttributeToolsUi(QtWidgets.QWidget):
             item_type='Destination item', callback=self.update_dest_item)
 
         self.source_attr_holder = holders.SmartHolder(
-            icon='export', item_type = 'attribute',
+            icon='export', item_type='attribute',
             callback=self.update_source_attr)
         self.dest_attr_holder = holders.SmartHolder(
-            label=' -> ', icon='import', item_type = 'attribute',
+            label=' -> ', icon='import', item_type='attribute',
             callback=self.update_dest_attr)
 
         # Layout ##############################################################
@@ -59,10 +59,8 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         h_layout1 = QtWidgets.QHBoxLayout()
 
-
         h_layout1.addWidget(self.deformer_holder)
         h_layout1.addWidget(self.dest_item_holder)
-
 
         v_layout1.addLayout(h_layout1)
 
@@ -101,7 +99,6 @@ class AttributeToolsUi(QtWidgets.QWidget):
             'blend_attributes'))
         v_layout2.addWidget(button)
 
-
         grid_layout.addLayout(v_layout1, 0, 0)
         grid_layout.addLayout(v_layout2, 0, 1)
 
@@ -109,7 +106,8 @@ class AttributeToolsUi(QtWidgets.QWidget):
 
         layout.addLayout(grid_layout)
         layout.addWidget(separator_button)
-        layout.addWidget(reset_attributes_ui.ResetAttributesUi(model=self.model))
+        layout.addWidget(reset_attributes_ui.ResetAttributesUi(
+            model=self.model))
         layout.addStretch()
 
         self.setLayout(layout)

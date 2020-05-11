@@ -1,16 +1,8 @@
 """Visibility Switch."""
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
-from supa.tools.lib.py_tools.rigging import attribute_switches
-
-# reload(holders)
-# reload(sw)
-# reload(attribute_switches)
-
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+from smks_core.utils.rigging import attribute_switches
 
 
 class VisibilitySwitchModel(object):
@@ -36,16 +28,14 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
 
         layout = QtWidgets.QVBoxLayout()
 
-
         self.input_items_holder = holders.SmartHolder(
             label='input_items',
             item_type='transform',
             multi=True,
             callback=self._update_input_items)
 
-
         self.switch_holder_holder = holders.SmartHolder(
-            label= 'switch_holder',
+            label='switch_holder',
             item_type='transform',
             callback=self._update_switch_holder)
 
@@ -97,7 +87,6 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         logging.info(
             'self.model.switch_name: {}'.format(self.model.switch_name))
 
-
     def _update_switch_labels(self, text):
         """Enter as many labels as input items selected. Separate with ':' ."""
         self.model.switch_labels = text
@@ -132,7 +121,7 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         labels = self.model.switch_labels.split(',')
 
         attribute_switches.create_switch_attribute(
-        master_item=self.model.switch_holder,
-        attr_name=self.model.switch_name,
-        inputs=inputs,
-        labels=labels)
+            master_item=self.model.switch_holder,
+            attr_name=self.model.switch_name,
+            inputs=inputs,
+            labels=labels)

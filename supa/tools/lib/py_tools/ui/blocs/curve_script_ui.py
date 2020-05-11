@@ -4,9 +4,9 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import extendable_model
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import script_curve, shapes_lib_manager
-from supa.tools.lib.py_tools.rigging import curve_tools
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import script_curve, shapes_lib_manager
+from smks_core.utils.rigging import curve_tools
 
 
 class CurveScriptModel(extendable_model.ExtendableModel):
@@ -38,13 +38,6 @@ class CurveScriptUi(QtWidgets.QGroupBox):
 
         curve_script_layout = QtWidgets.QVBoxLayout()
         self.visibility_widget.setLayout(curve_script_layout)
-        # script_selected_curve_button = QtWidgets.QPushButton(
-        #     'Script Selected Curve')
-        # script_pixmap = QtGui.QPixmap(script_icon_path)
-        # script_icon = QtGui.QIcon(script_pixmap)
-        # script_selected_curve_button.setIcon(script_icon)
-        # script_selected_curve_button.clicked.connect(
-        #     self._script_selected_curve)
 
         script_selected_curve_btn = sw.SmartButton(
             callback=self._script_selected_curve, icon=sw.SmartIcon('list'))

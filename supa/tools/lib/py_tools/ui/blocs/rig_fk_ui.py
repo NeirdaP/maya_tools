@@ -2,12 +2,7 @@
 import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
-from supa.tools.lib.py_tools.qt import utils
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import rig_fk_chain
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+from smks_core.utils.rigging import rig_fk_chain
 
 SPACE = ' ' * 4
 
@@ -41,7 +36,7 @@ class RigFkChainUi(QtWidgets.QWidget):
             (self._update_leader_objects, 'fk_chain', True),
             (self._update_root_item, 'root', False),
         )
-        row = 0
+        # row = 0
         holder_widgets = []
         for callback, icon, multi in callbacks:
             holder = holders.SmartHolder(

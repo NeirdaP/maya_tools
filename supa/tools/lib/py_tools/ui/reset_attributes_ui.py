@@ -3,8 +3,8 @@ import os
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import reset_attributes
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import reset_attributes
 
 SPACE = ' ' * 4
 

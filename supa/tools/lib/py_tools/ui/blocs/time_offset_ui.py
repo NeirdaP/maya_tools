@@ -1,11 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.maya import animation, scene
-
-# reload(animation)
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+from smks_core.utils.maya import animation, scene
 
 
 class TimeOffsetUiModel(object):
@@ -120,7 +115,7 @@ class TimeOffsetUi(QtWidgets.QWidget):
         plural = False
         if offset_value > 1:
             plural = True
-        LOGGER.info(
+        logging.info(
             'Time Offset is now of {} frame{}..'.format(
                 offset_value, 's' * plural))
         self.offset_line.setText(str(offset_value))
@@ -149,7 +144,7 @@ class TimeOffsetUi(QtWidgets.QWidget):
             curves_plural = False
             if len(animation_curves) > 1:
                 curves_plural = True
-            LOGGER.info(
+            logging.info(
                 'Applying a {} frame{} offset on {} animation curve{}..'
                 .format(
                     offset_value,
@@ -160,5 +155,5 @@ class TimeOffsetUi(QtWidgets.QWidget):
             if self.model.offset_time_range:
                 scene.offset_time_range(offset_value)
         else:
-            LOGGER.warning(
+            logging.warning(
                 'No animation curve could be found in the current scene.')

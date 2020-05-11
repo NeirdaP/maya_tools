@@ -1,9 +1,11 @@
 """Generate From Ffd Ui."""
-import logging, traceback
+import logging
+import traceback
 from qtpy import QtWidgets
-from supa.tools.lib.py_tools.maya import display, deformers, selection
-from supa.tools.lib.py_tools.rigging import rig_ffd, lib
-from supa.tools.lib.py_tools.qt import combo_boxes, dialogs, smart_widgets as sw
+from smks_core.utils.maya import display, deformers, selection
+from smks_core.utils.rigging import rig_ffd, lib
+from supa.tools.lib.py_tools.qt import combo_boxes, dialogs,
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 SPACE = ' ' * 4
 

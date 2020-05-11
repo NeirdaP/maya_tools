@@ -6,12 +6,8 @@ from supa.tools.lib.py_tools.qt import dockable_ui, qt_tools as qtl
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.qt import lib
 from supa.tools.lib.py_tools.pipe import tools, lib as pipe_lib
-from supa.tools.lib.py_tools.maya import files, scene
-from supa.tools.lib.py_tools.rigging import facial_tools
-
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+from smks_core.utils.maya import files, scene
+from smks_core.utils.rigging import facial_tools
 
 
 class FileUiModel():
@@ -33,9 +29,6 @@ class FileUi(dockable_ui.DockableUi):
     ui_name = 'file_ui'
 
     def __init__(self, model_instance, parent=None):
-        logger = logging.getLogger('__init__')
-        logger.setLevel(logging.DEBUG)
-
         self.model = model_instance
 
         # Delete any previous instances that is detected.
@@ -109,7 +102,7 @@ class FileUi(dockable_ui.DockableUi):
             "want to continue?".format(namespace))
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
-            LOGGER.warning('Import cancelled.')
+            logging.warning('Import cancelled.')
             return False
         return True
 
@@ -117,23 +110,23 @@ class FileUi(dockable_ui.DockableUi):
     # QComboBox.activated callbacks -------------------------------------------
     def _scene_type_combo_box_activated(self, scene_type):
         self.model.scene_type = scene_type
-        LOGGER.info('scene_type: {}'.format(self.model.scene_type))
+        logging.info('scene_type: {}'.format(self.model.scene_type))
         self.file_path_module.update_default_file_path_line()
 
     def _version_combo_box_activated(self, version):
         self.model.version = version
-        LOGGER.info('version: {}'.format(self.model.version))
+        logging.info('version: {}'.format(self.model.version))
         self.file_path_module.update_default_file_path_line()
 
     def _import_mode_combo_box_activated(self, import_mode):
         self.model.import_mode = import_mode
-        LOGGER.info('import_mode: {}'.format(self.model.import_mode))
+        logging.info('import_mode: {}'.format(self.model.import_mode))
 
     # QPushButton.clicked callbacks -------------------------------------------
     def _import_file_button_clicked(self):
-        LOGGER.info('scene_type: {}'.format(self.model.scene_type))
-        LOGGER.info('import_mode: {}'.format(self.model.import_mode))
-        LOGGER.info('version: {}'.format(self.model.version))
+        logging.info('scene_type: {}'.format(self.model.scene_type))
+        logging.info('import_mode: {}'.format(self.model.import_mode))
+        logging.info('version: {}'.format(self.model.version))
 
         import_file_path = self.file_path_module.get()
 
@@ -163,7 +156,7 @@ class FileUi(dockable_ui.DockableUi):
                         traceback.print_exc()
                         message = (
                             'Import File was not complete:\n\n{}'.format(e))
-                        LOGGER.debug('message: {}'.format(message))
+                        logging.debug('message: {}'.format(message))
                         error_dialog = dialogs.ErrorDialog(message)
                         error_dialog.exec_()
 
@@ -173,8 +166,8 @@ class FileUi(dockable_ui.DockableUi):
                     namespace=namespace)
         else:
             logging.info('import_file_path: {}'.format(import_file_path))
-            LOGGER.error('Given file path does not exist')
+            logging.error('Given file path does not exist')
 
     def _remove_file_button_clicked(self):
-        LOGGER.info('Removing File...')
+        logging.info('Removing File...')
         scene.delete_namespace(self.model.scene_type)

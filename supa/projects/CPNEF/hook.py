@@ -28,11 +28,11 @@ try:
     # START ###################################################################
     logging.info('Start...')
     from supa.projects.CPNEF import lib
-    from supa.tools.lib.py_tools.maya import references, create_items
-    from supa.tools.lib.py_tools.maya import animation
+    from smks_core.utils.maya import references, create_items
+    from smks_core.utils.maya import animation
     from supa.tools.lib.py_tools.pipe import tools
-    from supa.tools.lib.py_tools.rigging import rig_tools
-    from supa.tools.lib.py_tools.maya import scene
+    from smks_core.utils.rigging import rig_tools
+    from smks_core.utils.maya import scene
 
     # reload(lib)
     # reload(references)

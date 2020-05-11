@@ -1,7 +1,7 @@
 try:
     print 'Set Logging'
     import logging
-    from supa.tools.lib.py_tools.maya import maya_logging
+    from smks_core.utils.maya import maya_logging
     def reset():
         logging.getLogger('').handlers = []
         logging.getLogger(maya_logging.NAME).handlers = []

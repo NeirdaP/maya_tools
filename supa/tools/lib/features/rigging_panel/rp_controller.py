@@ -1,7 +1,7 @@
 import logging
 import pprint
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import smart_create
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import smart_create
 
 from . import rp_view as view
 from . import rp_dialogs as dialogs

@@ -1,7 +1,7 @@
 """Color Picker Module."""
 import logging
 from qtpy import QtWidgets, QtCore, QtGui
-from supa.tools.lib.py_tools.maya import display, lib, selection
+from smks_core.utils.maya import display, lib, selection
 
 
 class ColorPicker(QtWidgets.QTableWidget):

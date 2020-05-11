@@ -1,7 +1,7 @@
 """Smart Arcs Controllers."""
 import logging
 import pprint
-from supa.tools.lib.py_tools.maya import selection
+from smks_core.utils.maya import selection
 from supa.tools.lib.py_tools.qt import dialogs
 from . import sa_builder, sa_view, sa_dialogs
 # reload(selection)

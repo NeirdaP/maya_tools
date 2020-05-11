@@ -4,7 +4,7 @@ import logging
 import maya
 from qtpy import QtGui, QtWidgets, QtCore
 from shiboken import wrapInstance
-from supa.tools.lib.py_tools.maya import hierarchy
+from smks_core.utils.maya import hierarchy
 from supa.tools.lib.py_tools.projects.entomon import tests
 from supa.tools.lib.py_tools.qt import supa_dialog
 from supa.tools.lib.py_tools.qt import dockable_ui

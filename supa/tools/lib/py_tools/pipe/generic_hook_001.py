@@ -14,8 +14,8 @@ for path in sys.path:
     print path
 
 try:
-    from supa.tools.lib.py_tools.maya import animation
-    from supa.tools.lib.py_tools.rigging import selection_sets
+    from smks_core.utils.maya import animation
+    from smks_core.utils.rigging import selection_sets
     from supa.tools.lib.py_tools.pipe import tools
 
     logger = logging.getLogger('HOOK')

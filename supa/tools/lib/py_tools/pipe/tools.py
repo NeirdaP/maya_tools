@@ -4,8 +4,8 @@ import os
 import logging
 # import maya.utils
 import maya.cmds as mc
-from supa.tools.lib.py_tools.maya import attributes, scene, name
-from supa.tools.lib.py_tools.rigging import selection_sets
+from smks_core.utils.maya import attributes, scene, name
+from smks_core.utils.rigging import selection_sets
 from . import lib
 
 

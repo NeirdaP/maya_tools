@@ -1,10 +1,9 @@
 """Create Nulls Ui Module."""
 import logging
-from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import rig_tools
+from qtpy import QtWidgets
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import rig_tools
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from supa.tools.lib.ressources import ressources_manager
 
 
 SPACE = ' ' * 4
@@ -60,7 +59,10 @@ class CreateNullsUi(QtWidgets.QWidget):
 
     @staticmethod
     def create_cancel_nulls():
-        """Create cancel nulls, that nullifies the item's transformation above selected transforms."""
+        """
+        Create cancel nulls, that nullifies the item's transformation above
+        selected transforms.
+        """
         logger = logging.getLogger('create_cancel_nulls')
         logger.setLevel(logging.DEBUG)
 

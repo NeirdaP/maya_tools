@@ -35,7 +35,7 @@ class RestoreShaders(AMTool):
         import maya.cmds
         maya.cmds.undoInfo(openChunk=True)
         try:
-            from supa.tools.lib.py_tools.maya import shaders
+            from smks_core.utils.maya import shaders
             selected_transforms = maya.cmds.ls(
                 sl=True, type='transform', long=True)
             shaders.restore_shaders(selected_transforms)

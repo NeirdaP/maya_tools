@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import curve_tools, rig_ik_chain
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import curve_tools, rig_ik_chain
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
 
 
@@ -76,7 +76,6 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
 
         grid_layout.addWidget(joints_radius_label, 0, 1)
         grid_layout.addWidget(joints_radius_line, 1, 1)
-
 
         layout.addLayout(grid_layout)
         layout.addWidget(self.up_object_holder)

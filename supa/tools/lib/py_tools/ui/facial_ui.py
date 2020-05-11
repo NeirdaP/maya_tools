@@ -1,11 +1,10 @@
 import logging
 from qtpy import QtWidgets
-# from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import facial_create_ui
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import facial_tools, selection_sets
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import facial_tools, selection_sets
 from supa.tools.lib.py_tools.pipe import lib
 
 

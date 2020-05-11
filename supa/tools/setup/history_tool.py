@@ -23,7 +23,7 @@ class HistoryTool(AMTool):
     def run(self, session, environment, context_oid):
         super(HistoryTool, self).run(session, environment, context_oid)
 
-        from supa.tools.lib.py_tools.maya import history
+        from smks_core.utils.maya import history
         reload(history)
         history.make_interesting()
 

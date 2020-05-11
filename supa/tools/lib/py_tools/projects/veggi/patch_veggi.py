@@ -3,12 +3,12 @@ import logging
 import maya.cmds
 import maya.mel
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.rigging import squash
-from supa.tools.lib.py_tools.maya import attributes
-from supa.tools.lib.py_tools.maya import deformers
-from supa.tools.lib.py_tools.maya import skin
+from smks_core.utils.rigging import squash
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import deformers
+from smks_core.utils.maya import skin
 from supa.tools.lib.py_tools.projects.veggi import veggiHairControl
-from supa.tools.lib.py_tools.rigging import rivet
+from smks_core.utils.rigging import rivet
 
 # reload(tools)
 # reload(squash)

@@ -3,7 +3,7 @@ import maya.cmds
 import maya.mel
 import logging
 from supa.tools.lib.py_tools import supa_json
-from supa.tools.lib.py_tools.maya import animation, name, scene
+from smks_core.utils.maya import animation, name, scene
 from supa.tools.lib.py_tools.pipe import get_item_candidate
 
 # reload(scene)

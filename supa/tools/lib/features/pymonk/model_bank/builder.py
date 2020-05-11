@@ -4,7 +4,7 @@ import json
 import logging
 import maya.cmds as mc
 from . import lib
-from supa.tools.lib.py_tools.maya import attributes
+from smks_core.utils.maya import attributes
 
 
 def undoable(func):

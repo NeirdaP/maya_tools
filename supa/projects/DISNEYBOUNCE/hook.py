@@ -28,11 +28,11 @@ try:
     # START ###################################################################
     logging.info('Start...')
     from supa.projects.DISNEYBOUNCE import lib
-    from supa.tools.lib.py_tools.maya import references, create_items
-    from supa.tools.lib.py_tools.maya import animation
+    from smks_core.utils.maya import references, create_items
+    from smks_core.utils.maya import animation
     from supa.tools.lib.py_tools.pipe import tools
-    from supa.tools.lib.py_tools.rigging import rig_tools
-    from supa.tools.lib.py_tools.rigging import squash
+    from smks_core.utils.rigging import rig_tools
+    from smks_core.utils.rigging import squash
     from supa.projects.DISNEYBOUNCE import sticker_switch
     from supa.tools.lib.py_tools.pipe import tools
 

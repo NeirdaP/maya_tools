@@ -1,8 +1,8 @@
 """Display Ui Module."""
 import logging
-from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.maya import attributes, axes, display, joints
-from supa.tools.lib.py_tools.maya import selection
+from qtpy import QtWidgets
+from smks_core.utils.maya import attributes, axes, display, joints
+from smks_core.utils.maya import selection
 from supa.tools.lib.py_tools.qt import utils, smart_widgets as sw
 
 

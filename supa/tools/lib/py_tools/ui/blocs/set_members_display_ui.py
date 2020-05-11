@@ -1,12 +1,6 @@
 import logging
 from qtpy import QtWidgets
-from supa.tools.lib.py_tools.maya import shapes_visibility_from_sets
-
-# reload(shapes_visibility_from_sets)
-
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.DEBUG)
+from smks_core.utils.maya import shapes_visibility_from_sets
 
 
 class SetMembersDisplayUi(QtWidgets.QGroupBox):

@@ -4,8 +4,8 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils, holders
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import rivet, riveted_controllers
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import rivet, riveted_controllers
 
 
 LOGGER = logging.getLogger(':')
@@ -50,7 +50,7 @@ class RivetsUi(QtWidgets.QWidget):
         check_box_layout = QtWidgets.QHBoxLayout()
 
         callback = self._add_ref_pos_item
-        tooltip = utils.get_tool_tip(callback)
+        # tooltip = utils.get_tool_tip(callback)
 
         self.ref_item_holder = holders.SmartHolder(
             label=False,
@@ -67,7 +67,6 @@ class RivetsUi(QtWidgets.QWidget):
         buttons_layout = QtWidgets.QGridLayout()
 
         # Add Cancel Null
-        cancel_null_layout = QtWidgets.QHBoxLayout()
         callback = self._add_cancel_null
         name = utils.get_nice_name(callback)
         self.cancel_null_check_box = QtWidgets.QCheckBox(name)

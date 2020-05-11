@@ -1,8 +1,6 @@
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui
-from supa.tools.lib.py_tools.maya import get_closest_edges, selection
-
-# reload(get_closest_edges)
+from smks_core.utils.maya import get_closest_edges, selection
 
 
 class Data(object):

@@ -18,8 +18,8 @@ class CopySkin(AMTool):
 
     def run(self, session, environment, context_oid):
         super(CopySkin, self).run(session, environment, context_oid)
-        from supa.tools.lib.py_tools.maya import selection
-        from supa.tools.lib.py_tools.rigging import skin_tools
+        from smks_core.utils.maya import selection
+        from smks_core.utils.rigging import skin_tools
         reload(selection)
         reload(skin_tools)
         print 'Copying skin...'

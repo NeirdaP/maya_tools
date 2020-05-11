@@ -2,8 +2,8 @@ import logging
 # import math
 # import numpy
 # from scipy.spatial.distance import cdist
-from supa.tools.lib.py_tools.maya import bounding_boxes, display, name
-from supa.tools.lib.py_tools.maya import selection, shapes
+from smks_core.utils.maya import bounding_boxes, display, name
+from smks_core.utils.maya import selection, shapes
 
 SPACE = ' ' * 4
 

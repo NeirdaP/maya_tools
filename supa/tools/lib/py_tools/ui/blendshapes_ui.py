@@ -2,9 +2,9 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.qt import dockable_ui
-from supa.tools.lib.py_tools.maya import blendshapes, selection
-from supa.tools.lib.py_tools.rigging import extract_blendshapes
-from supa.tools.lib.py_tools.rigging import blendshape_tools
+from smks_core.utils.maya import blendshapes, selection
+from smks_core.utils.rigging import extract_blendshapes
+from smks_core.utils.rigging import blendshape_tools
 from supa.tools.lib.py_tools.qt import decorators, smart_widgets as sw
 
 

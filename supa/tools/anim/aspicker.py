@@ -1,6 +1,6 @@
 from supa.tools import Tool, get_toolbox_for
 import os
-from supa.tools.lib.py_tools.maya import scene
+from smks_core.utils.maya import scene
 
 
 class AnimSchoolPicker(Tool):

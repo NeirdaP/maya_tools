@@ -1,5 +1,4 @@
-import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui
 from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
@@ -14,6 +13,7 @@ class AutomonkMelUiModel(extendable_model.ExtendableModel):
 class AutomonkMelUi(dockable_ui.DockableUi):
     '''Automonk Mel'''
     ui_name = 'Automonk_Mel'
+
     def __init__(self, model, parent=None):
         super(AutomonkMelUi, self).__init__(parent)
 

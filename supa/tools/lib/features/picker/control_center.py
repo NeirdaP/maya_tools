@@ -2,7 +2,7 @@ import sys
 import math
 import logging
 from . import model, view, grid_tools, ctrl_tools as ctrl_t
-from supa.tools.lib.py_tools.maya import references
+from smks_core.utils.maya import references
 from supa.tools.lib.py_tools.qt import dialogs
 
 LOGGER = logging.getLogger(':')

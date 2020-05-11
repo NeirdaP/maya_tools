@@ -1,22 +1,15 @@
 """Skin Export."""
 import logging
 import maya.cmds
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl, holders
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.maya import name, selection
-from supa.tools.lib.py_tools.rigging import skin_tools
-
-# reload(sw)
-# reload(qtl)
-# reload(dialogs)
-# reload(tools)
-# reload(name)
-# reload(selection)
-# reload(skin_tools)
+from smks_core.utils.maya import name, selection
+from smks_core.utils.rigging import skin_tools
 
 SPACE = ' ' * 4
+
 
 class SkinExportModel():
     """Copy Skin Model."""
@@ -67,13 +60,12 @@ class SkinExport(QtWidgets.QWidget):
         # Add buttons
         ie_btns_layout = QtWidgets.QHBoxLayout()
 
-        import_skin_btn = sw.SmartButton(
-            self._import_skin, sw.SmartIcon('import'))
-        export_skin_btn = sw.SmartButton(
-            self._run_export_skin,  sw.SmartIcon('export'))
-
-        restore_skin_btn = sw.SmartButton(
-            self._restore_skin,  sw.SmartIcon('Restore'))
+        import_skin_btn = sw.SmartButton(self._import_skin, sw.SmartIcon(
+            'import'))
+        export_skin_btn = sw.SmartButton(self._run_export_skin, sw.SmartIcon(
+            'export'))
+        restore_skin_btn = sw.SmartButton(self._restore_skin, sw.SmartIcon(
+            'Restore'))
 
         ie_btns_layout.addWidget(import_skin_btn)
         ie_btns_layout.addWidget(export_skin_btn)
@@ -182,7 +174,6 @@ class SkinExport(QtWidgets.QWidget):
         # self.progress_dialog.setLabelText('Extracting skin data...')
         # self.progress_dialog.show()
         maya.cmds.evalDeferred(self._export_skin)
-
 
     def _import_skin(self):
         """Import Skin Weights."""

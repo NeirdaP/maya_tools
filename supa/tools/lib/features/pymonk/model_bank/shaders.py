@@ -1,4 +1,4 @@
-from supa.tools.lib.py_tools.maya import display, shaders
+from smks_core.utils.maya import display, shaders
 
 COLOR_DICT = {
     'yellow': (1, 1, 0),

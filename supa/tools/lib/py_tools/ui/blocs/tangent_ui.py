@@ -1,11 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.maya import lib, animation
+from smks_core.utils.maya import lib, animation
 from supa.tools.lib.ressources import ressources_manager
-
-# reload(lib)
-# reload(animation)
-# reload(ressources_manager)
 
 
 class TangentUi(QtWidgets.QGroupBox):
@@ -33,7 +29,8 @@ class TangentUi(QtWidgets.QGroupBox):
             q_label.setAlignment(QtCore.Qt.AlignCenter)
             combo_box = QtWidgets.QComboBox()
             for mode in modes:
-                icon_path = ressources_manager.get_icon_path('{}Tangent'.format(mode))
+                icon_path = ressources_manager.get_icon_path(
+                    '{}Tangent'.format(mode))
                 pixmap = QtGui.QPixmap(icon_path)
                 icon = QtGui.QIcon(pixmap)
                 combo_box.addItem(icon, mode.capitalize())

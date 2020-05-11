@@ -2,17 +2,11 @@
 """Shapes Export."""
 import logging
 import os
-import maya.cmds
-from qtpy import QtGui, QtWidgets
-from supa.tools.lib.py_tools.maya import selection
+from qtpy import QtWidgets
+from smks_core.utils.maya import selection
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.pipe import tools
-from supa.tools.lib.py_tools.rigging import curve_tools
-# reload(selection)
-# reload(dialogs)
-# reload(sw)
-# reload(tools)
-# reload(curve_tools)
+from smks_core.utils.rigging import curve_tools
 
 
 class ShapesExport(QtWidgets.QWidget):
@@ -82,7 +76,7 @@ class ShapesExport(QtWidgets.QWidget):
                 override = self.confirm_dialog.exec_()
                 if not override:
                     save = 0
-                    scene.mPrint("Export cancelled by User.")
+                    logging.info('Export cancelled by User.')
 
             if save:
                 progress_dialog = dialogs.ProgressDialog(

@@ -5,6 +5,7 @@ import logging
 
 SPACE = ' ' * 4
 
+
 def get_prefs_dir_path(user=None):
     logger = logging.getLogger('get_prefs_path')
     logger.setLevel(logging.DEBUG)
@@ -38,13 +39,14 @@ def get_prefs_dir_path(user=None):
             SPACE * 3, prefs_dir_path))
     return prefs_dir_path
 
+
 def get_user_prefs(user=None):
     logger = logging.getLogger('get_user_prefs')
     logger.setLevel(logging.DEBUG)
     if not user:
         user = getpass.getuser()
     logger.debug('Getting prefs for user: {}...'.format(user))
-    prefs_dir_path =  get_prefs_dir_path()
+    prefs_dir_path = get_prefs_dir_path()
     prefs_file_path = os.path.join(prefs_dir_path, 'prefs.json')
 
     logger.debug(
@@ -58,4 +60,4 @@ def get_user_prefs(user=None):
 
     if not os.path.isdir(prefs_file_path):
         raise RuntimeError('prefs file does not exist.'.format(
-                prefs_dir_path))
+            prefs_dir_path))

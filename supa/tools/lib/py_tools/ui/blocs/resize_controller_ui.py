@@ -1,32 +1,6 @@
-import os
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.qt import dialogs
-from supa.tools.lib.py_tools.maya import selection, shapes
-from supa.tools.lib.py_tools.rigging import script_curve, shapes_lib_manager
-
-# reload(dialogs)
-# reload(selection)
-# reload(shapes)
-# reload(script_curve)
-# reload(shapes_lib_manager)
-
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
-
-current_file_path = os.path.abspath(__file__)
-LOGGER.debug('current_file_path: {}'.format(current_file_path))
-
-current_file_path_parts = current_file_path.split(os.path.sep)
-LOGGER.debug('current_file_path_parts: {}'.format(current_file_path_parts))
-
-current_file_dir = os.path.sep.join(current_file_path_parts[:-1])
-LOGGER.debug('current_file_dir: {}'.format(current_file_dir))
-
-script_icon_path = os.path.join(
-    current_file_dir, '_icons', 'generic',
-    'script_icon.png')
+from smks_core.utils.maya import selection, shapes
 
 
 class ResizeControllerUi(QtWidgets.QWidget):
@@ -160,12 +134,13 @@ class ResizeControllerUi(QtWidgets.QWidget):
         self.scale_selected_items(1.01)
 
     def x_pressed(self, checked):
-        LOGGER.debug('checked: {}'.format(checked))
+        logging.debug('checked: {}'.format(checked))
         self._update_button_style(self.x_button, checked, 'red')
+
     def y_pressed(self, checked):
-        LOGGER.debug('checked: {}'.format(checked))
+        logging.debug('checked: {}'.format(checked))
         self._update_button_style(self.y_button, checked, 'lime')
 
     def z_pressed(self, checked):
-        LOGGER.debug('checked: {}'.format(checked))
+        logging.debug('checked: {}'.format(checked))
         self._update_button_style(self.z_button, checked, 'blue')

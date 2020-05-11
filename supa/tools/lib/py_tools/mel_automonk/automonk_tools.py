@@ -1,6 +1,6 @@
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import scene
+from smks_core.utils.maya import scene
 
 
 def reorient_template_joints(template_joints):

@@ -1,8 +1,8 @@
 import pprint
 import logging
 import maya.cmds
-from supa.tools.lib.py_tools.maya import name
-from supa.tools.lib.py_tools.rigging import selection_sets
+from smks_core.utils.maya import name
+from smks_core.utils.rigging import selection_sets
 
 
 def create_character_sets(type_suffix):

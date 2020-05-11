@@ -1,9 +1,7 @@
 import logging
 import maya.cmds
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.tools.lib.py_tools.maya import name
-
-# reload(name)
+from smks_core.utils.maya import name
 
 SPACE = ' ' * 4
 

@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtCore, QtWidgets
-from supa.tools.lib.py_tools.maya import selection
-from supa.tools.lib.py_tools.rigging import cam
+from smks_core.utils.maya import selection
+from smks_core.utils.rigging import cam
 
 
 class RigCamUi(QtWidgets.QDialog):
