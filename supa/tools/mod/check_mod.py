@@ -1,5 +1,4 @@
 from supa.tools import get_toolbox_for
-import logging
 from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
@@ -23,19 +22,30 @@ class CheckMod(AMTool):
 
     def run(self, session, environment, context_oid):
         super(CheckMod, self).run(session, environment, context_oid)
-        from smks_core.utils.pipe import sanity_check, tools
-        # reload(rig_cam_ui)
-        checker_instance = sanity_check.CheckMod(
-            bksn_name=tools.get_bksn_name())
-        state = checker_instance.state
-        results = checker_instance.results
-        BALISE = '-' * 80
-        for info in (BALISE, 'CheckMod', BALISE, 'state: {}'.format(state)):
-            logging.info(info)
-        logging.info('results:')
-        for result in results:
-            logging.info('{}- {}'.format(' ' * 4, result))
-        logging.info('{}'.format(BALISE))
+        from smks_core import sanity_check
+        from smks_core.utils.pipe import tools
+        bksn_name = tools.get_bksn_name()
+
+        errors = []
+        try:
+            sanity_check.check_bksn(bksn_name=bksn_name)
+        except Exception as e:
+            errors.append(e)
+
+        try:
+            sanity_check.check_msh_grp()
+        except Exception as e:
+            errors.append(e)
+
+        try:
+            sanity_check.check_vray_user_attr()
+        except Exception as e:
+            errors.append(e)
+
+        if errors:
+            raise RuntimeError(
+                "Sanity check failed !\n\n- %s" % '\n- '.join(
+                    [str(error) for error in errors]))
 
 
 CheckMod(get_toolbox_for(__file__))
