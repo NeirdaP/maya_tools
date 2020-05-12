@@ -51,8 +51,44 @@
 		"side_bar_visible": false,
 		"status_bar_visible": false
 	},
+	"expanded_folders":
+	[
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa"
+	],
 	"file_history":
 	[
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/krema/krema_hook_001.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/krema/maps.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/krema/vray_tools.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/oasis/oasis_hook_001.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/veggi/hook.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/veggi/patch_veggi.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/qt/qt_tools.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/shapes_export.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/skin_export.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/blocs/skin_tools.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/facial_ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/file_ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/references_ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/ui/skinning_widget.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/BK/hook.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/CPNEF/hair_visiblity_switch.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/CPNEF/hook.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/DISNEYBOUNCE/hook.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/EMIRATES/hook.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/LEELL/hook.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/Poopy/hook.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/SupaClash/hook.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/projects/UBICOL/hook.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/pymonk/controller.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/supa_anim_bank/animation.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/supa_anim_bank/controller.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/supa_anim_bank/export_widget.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/features/supa_anim_bank/ui.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/bk/hook.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/entomon/entomon_hook_001.py",
+		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/py_tools/projects/entomon/tests.py",
 		"/E/system/profiles/simonk/Documents/_scripts/maya_tools/supa/tools/lib/menus/anim/Tools/Picker.py",
 		"/E/[Work]/Script/maya_tools/supa/tools/lib/picker/dev/grid_tools_unit_tests.py",
 		"/E/[Work]/Script/maya_tools/supa/tools/lib/picker/view.py",
@@ -98,13 +134,14 @@
 	],
 	"find":
 	{
-		"height": 24.0
+		"height": 39.0
 	},
 	"find_in_files":
 	{
 		"height": 101.0,
 		"where_history":
 		[
+			"E:\\system\\profiles\\simonk\\Documents\\_scripts\\maya_tools",
 			"E:\\[Work]\\Script\\maya_tools\\supa\\tools\\lib",
 			"E:\\[Work]\\Script\\maya_tools\\lib",
 			"E:\\[Work]\\Script\\maya_tools"
@@ -112,9 +149,20 @@
 	},
 	"find_state":
 	{
-		"case_sensitive": false,
+		"case_sensitive": true,
 		"find_history":
 		[
+			"dockable_ui",
+			"skin.",
+			"selection.",
+			"selection",
+			"name.",
+			"name",
+			"from supa.tools.lib.py_tools.pipe",
+			"clean_scene",
+			"plugin",
+			"delete_unused_plugins",
+			"bksn",
 			"ctrl_tools",
 			"view",
 			"model",
@@ -156,6 +204,7 @@
 		"regex": false,
 		"replace_history":
 		[
+			"from smks_core.utils.pipe",
 			"ctrl_t",
 			"supa.tools.lib.picker",
 			"logging.getLogger",
@@ -170,7 +219,7 @@
 		"reverse": false,
 		"show_context": true,
 		"use_buffer2": true,
-		"whole_word": true,
+		"whole_word": false,
 		"wrap": true
 	},
 	"groups":
@@ -236,7 +285,7 @@
 	"project": "maya_tools.sublime-project",
 	"replace":
 	{
-		"height": 44.0
+		"height": 70.0
 	},
 	"save_all_on_build": true,
 	"select_file":
