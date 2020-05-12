@@ -30,40 +30,49 @@ class OCIOConvert(Tool):
         render_color_space = dialog.get_output_space()
         for texture in dialog.get_textures():
             input_color_space = dialog.get_input_space(texture)
-            if not input_color_space:
-                continue
-
             destinations = cmds.listConnections(texture + ".outColor", d=True, s=False)
 
             if destinations and 'OCIO' in cmds.nodeType(destinations[0]):
                 ocio_convert = destinations[0]
+                if not render_color_space:
+                    for attribute in cmds.listAttr(ocio_convert, read=True, connectable=True, output=True):
+                        if 'color' in attribute.lower() or 'texture' in attribute.lower():
+                            destination = cmds.listConnections(ocio_convert + '.' + attribute, d=True, s=False, plugs=True)
+                            if destination:
+                                for destination in destination:
+                                    try:
+                                        cmds.disconnectAttr(ocio_convert + '.' + attribute, destination)
+                                        cmds.connectAttr(texture + "." + attribute, destination)
+                                    except Exception as e:
+                                        print(e)
+                    continue
             else:
                 ocio_convert = cmds.shadingNode("VRayTexOCIO", name=texture+"ColorConverted", asTexture=True)
                 cmds.connectAttr(texture + ".outColor", ocio_convert + ".baseTexture")
                 cmds.setAttr(texture + ".colorSpace", "Utility - Raw", type="string")
 
-            for attribute in cmds.listAttr(texture, read=True, connectable=True, output=True):
-                if 'color' in attribute.lower() or 'texture' in attribute.lower():
-                    destination = cmds.listConnections(texture + '.' + attribute, d=True, s=False, plugs=True)
-                    if destination:
-                        for destination in destination:
-                            if destination.split('.', 1)[0] == ocio_convert:
-                                continue
-                            try:
-                                cmds.disconnectAttr(texture + '.' + attribute, destination)
-                                cmds.connectAttr(ocio_convert + "." + attribute, destination)
-                            except Exception as e:
-                                print(e)
+            if render_color_space and input_color_space:
+                for attribute in cmds.listAttr(texture, read=True, connectable=True, output=True):
+                    if 'color' in attribute.lower() or 'texture' in attribute.lower():
+                        destination = cmds.listConnections(texture + '.' + attribute, d=True, s=False, plugs=True)
+                        if destination:
+                            for destination in destination:
+                                if destination.split('.', 1)[0] == ocio_convert:
+                                    continue
+                                try:
+                                    cmds.disconnectAttr(texture + '.' + attribute, destination)
+                                    cmds.connectAttr(ocio_convert + "." + attribute, destination)
+                                except Exception as e:
+                                    print(e)
 
-            print(ocio_convert, input_color_space)
-            cmds.setAttr(ocio_convert + ".ocioConfigFile", config_file, type="string")
-            cmds.setAttr(ocio_convert + ".inColorSpace", input_color_space, type="string")
-            cmds.setAttr(ocio_convert + ".outColorSpace", render_color_space, type="string")
+                cmds.setAttr(ocio_convert + ".ocioConfigFile", config_file, type="string")
+                cmds.setAttr(ocio_convert + ".inColorSpace", input_color_space, type="string")
+                cmds.setAttr(ocio_convert + ".outColorSpace", render_color_space, type="string")
 
-            try:
-                cmds.setAttr(texture + ".vrayFileGammaEnable", 0)
-            except:
-                pass
+                try:
+                    cmds.setAttr(texture + ".vrayFileGammaEnable", 0)
+                except:
+                    pass
 
     @classmethod
     def make_ocio_converter(cls, textures, config_file):

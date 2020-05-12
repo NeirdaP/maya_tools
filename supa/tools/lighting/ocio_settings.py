@@ -24,7 +24,7 @@ class OCIOSettings(Tool):
         import maya.cmds as cmds
         from . import ocio_dialog
 
-        dialog = ocio_dialog.OCIOConfigPicker()
+        dialog = ocio_dialog.OCIOConfigUI()
         result = dialog.exec_()
 
         if not result or result == dialog.Rejected:

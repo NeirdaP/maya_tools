@@ -1,4 +1,4 @@
-"""OCIO Convert Podule."""
+"""OCIO Convert Module."""
 import os
 from collections import OrderedDict
 from qtpy import QtWidgets, QtCore
@@ -26,7 +26,8 @@ class OCIOConvertUi(dockable_ui.DockableUi):
         ("sRGB Gamma2.2", "Utility - sRGB - Texture"),
         ("sRGB Linear", "Utility - Linear - sRGB"),
         ("Raw", "Utility - Raw"),
-        ("Rec.709", "Output - Rec.709")
+        ("Rec.709", "Output - Rec.709"),
+        ("REMOVE", '')
     ])
 
     def __init__(self, textures_to_convert, parent=None):
@@ -148,9 +149,9 @@ class OCIOConvertUi(dockable_ui.DockableUi):
         self.move(screen_geometry.width()*0.5-self.width()*0.5, screen_geometry.height()*0.5-self.height()*0.5)
 
 
-class OCIOConfigPicker(dockable_ui.DockableUi):
+class OCIOConfigUI(dockable_ui.DockableUi):
     # Make this unique enough if using it to clear previous instance!
-    ui_name = 'OCIOConvertUi'
+    ui_name = 'OCIOConfigUI'
 
     rendering_spaces = OrderedDict([
         ("ACEScg", "ACES - ACEScg"),
@@ -178,7 +179,7 @@ class OCIOConfigPicker(dockable_ui.DockableUi):
     def __init__(self, parent=None):
         import maya.cmds as cmds
 
-        super(OCIOConfigPicker, self).__init__(parent=parent)
+        super(OCIOConfigUI, self).__init__(parent=parent)
         self.setWindowTitle("Set OCIO Color Space Configuration")
 
         # Qt Layout Content
