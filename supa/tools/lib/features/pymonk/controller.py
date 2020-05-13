@@ -2,7 +2,7 @@ import logging
 import pprint
 import traceback
 import copy
-from smks_core.utils.pipe import tools
+from smks_core.pipe import tools
 from .view_bank import dialogs
 from .model_bank import exceptions, presets as model_presets
 from . import view

@@ -1,7 +1,7 @@
 """Squash Ui Module."""
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection
-from smks_core.utils.rigging import squash
+from smks_core.rigging import squash
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 SPACE = ' ' * 4

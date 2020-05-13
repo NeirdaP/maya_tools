@@ -5,8 +5,8 @@ import os
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
-from smks_core.utils.pipe import tools
-from smks_core.utils.rigging import curve_tools
+from smks_core.pipe import tools
+from smks_core.rigging import curve_tools
 
 
 class ShapesExport(QtWidgets.QWidget):

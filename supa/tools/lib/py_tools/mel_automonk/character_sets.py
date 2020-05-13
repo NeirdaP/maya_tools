@@ -2,7 +2,7 @@ import pprint
 import logging
 import maya.cmds
 from smks_core.utils.maya import name
-from smks_core.utils.rigging import selection_sets
+from smks_core.rigging import selection_sets
 
 
 def create_character_sets(type_suffix):

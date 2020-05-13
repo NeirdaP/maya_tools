@@ -4,7 +4,7 @@ import logging
 import maya.cmds as mc
 
 from smks_core.utils.maya import attributes
-from smks_core.utils.rigging import lib, rig_tools
+from smks_core.rigging import lib, rig_tools
 
 SPACE = ' ' * 4
 

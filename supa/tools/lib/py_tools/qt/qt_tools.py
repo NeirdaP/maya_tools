@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from . import lib, utils
-from smks_core.utils.pipe import tools
+from smks_core.pipe import tools
 
 LOGGER = logging.getLogger(':')
 LOGGER.setLevel(logging.INFO)

@@ -22,8 +22,7 @@ class CheckMod(AMTool):
 
     def run(self, session, environment, context_oid):
         super(CheckMod, self).run(session, environment, context_oid)
-        from smks_core import sanity_check
-        from smks_core.utils.pipe import tools
+        from smks_core.pipe import sanity_check, tools
         bksn_name = tools.get_bksn_name()
 
         errors = []

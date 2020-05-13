@@ -30,11 +30,11 @@ try:
     from supa.projects.DISNEYBOUNCE import lib
     from smks_core.utils.maya import references, create_items
     from smks_core.utils.maya import animation
-    from smks_core.utils.pipe import tools
-    from smks_core.utils.rigging import rig_tools
-    from smks_core.utils.rigging import squash
+    from smks_core.pipe import tools
+    from smks_core.rigging import rig_tools
+    from smks_core.rigging import squash
     from supa.projects.DISNEYBOUNCE import sticker_switch
-    from smks_core.utils.pipe import tools
+    from smks_core.pipe import tools
 
     # Set Env Variables from Project.Lib --------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)

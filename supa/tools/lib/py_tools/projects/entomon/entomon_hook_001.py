@@ -16,7 +16,7 @@ for path in sys.path:
 try:
     logger = logging.getLogger('HOOK')
 
-    from smks_core.utils.pipe import tools
+    from smks_core.pipe import tools
     from smks_core.utils.maya import cameras
     from smks_core.utils.maya import animation
     from smks_core.utils.maya import scene

@@ -3,8 +3,8 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.qt import dockable_ui
 from smks_core.utils.maya import blendshapes, selection
-from smks_core.utils.rigging import extract_blendshapes
-from smks_core.utils.rigging import blendshape_tools
+from smks_core.rigging import extract_blendshapes
+from smks_core.rigging import blendshape_tools
 from supa.tools.lib.py_tools.qt import decorators, smart_widgets as sw
 
 

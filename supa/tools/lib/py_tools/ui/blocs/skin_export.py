@@ -4,9 +4,9 @@ import maya.cmds
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl, holders
-from smks_core.utils.pipe import tools
+from smks_core.pipe import tools
 from smks_core.utils.maya import name, selection
-from smks_core.utils.rigging import skin_tools
+from smks_core.rigging import skin_tools
 
 SPACE = ' ' * 4
 

@@ -22,7 +22,7 @@ class CopyCvPosition(AMTool):
     def run(self, session, environment, context_oid):
         super(CopyCvPosition, self).run(session, environment, context_oid)
         import logging
-        from smks_core.utils.rigging import curve_tools
+        from smks_core.rigging import curve_tools
         from smks_core.utils.maya import selection
         reload(curve_tools)
         reload(selection)

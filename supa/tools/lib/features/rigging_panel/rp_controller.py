@@ -1,7 +1,7 @@
 import logging
 import pprint
 from smks_core.utils.maya import selection
-from smks_core.utils.rigging import smart_create
+from smks_core.rigging import smart_create
 
 from . import rp_view as view
 from . import rp_dialogs as dialogs

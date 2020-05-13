@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib
-from smks_core.utils.rigging import shapes_lib_manager, lib as rig_lib
+from smks_core.rigging import shapes_lib_manager, lib as rig_lib
 from supa.tools.lib.ressources import ressources_manager
 
 # reload(lib)

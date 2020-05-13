@@ -2,7 +2,7 @@
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from smks_core.utils.maya import shapes, selection
-from smks_core.utils.rigging import rig_tools
+from smks_core.rigging import rig_tools
 from supa.tools.lib.py_tools.ui.blocs import generate_from_curve_ui as g_crv_ui
 
 

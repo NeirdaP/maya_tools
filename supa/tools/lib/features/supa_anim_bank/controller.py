@@ -1,5 +1,5 @@
 import logging
-from smks_core.utils.pipe import tools as pipe_tools
+from smks_core.pipe import tools as pipe_tools
 from supa.tools.lib.py_tools.supa_anim_bank import path
 from supa.tools.lib.py_tools.supa_anim_bank import model
 from supa.tools.lib.py_tools.supa_anim_bank import data_manager

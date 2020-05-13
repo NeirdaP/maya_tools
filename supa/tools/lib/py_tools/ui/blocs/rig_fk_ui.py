@@ -2,7 +2,7 @@
 import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
-from smks_core.utils.rigging import rig_fk_chain
+from smks_core.rigging import rig_fk_chain
 
 SPACE = ' ' * 4
 

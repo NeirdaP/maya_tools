@@ -3,7 +3,7 @@ from qtpy import QtCore, QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import combo_boxes
-from smks_core.utils.rigging import skin_proxy
+from smks_core.rigging import skin_proxy
 from smks_core.utils.maya import selection, name as maya_name
 
 

@@ -30,8 +30,8 @@ try:
     logger.info('Start...')
     from supa.projects.CPNEF import lib
     from smks_core.utils.maya import animation, references
-    from smks_core.utils.pipe import tools
-    from smks_core.utils.rigging import rig_tools, selection_sets
+    from smks_core.pipe import tools
+    from smks_core.rigging import rig_tools, selection_sets
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)

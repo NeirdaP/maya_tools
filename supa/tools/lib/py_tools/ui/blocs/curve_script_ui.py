@@ -5,8 +5,8 @@ from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import extendable_model
 from smks_core.utils.maya import selection
-from smks_core.utils.rigging import script_curve, shapes_lib_manager
-from smks_core.utils.rigging import curve_tools
+from smks_core.rigging import script_curve, shapes_lib_manager
+from smks_core.rigging import curve_tools
 
 
 class CurveScriptModel(extendable_model.ExtendableModel):
