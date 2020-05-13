@@ -4,7 +4,7 @@ import traceback
 from qtpy import QtWidgets
 from smks_core.utils.maya import display, deformers, selection
 from smks_core.rigging import rig_ffd, lib
-from supa.tools.lib.py_tools.qt import combo_boxes, dialogs,
+from supa.tools.lib.py_tools.qt import combo_boxes, dialogs
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 SPACE = ' ' * 4
