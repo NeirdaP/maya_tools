@@ -1,3 +1,4 @@
+import traceback
 from supa.tools import get_toolbox_for
 from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
@@ -42,6 +43,7 @@ class CheckMod(AMTool):
             errors.append(e)
 
         if errors:
+            traceback.print_exc()
             raise RuntimeError(
                 "Sanity check failed !\n\n- %s" % '\n- '.join(
                     [str(error) for error in errors]))
