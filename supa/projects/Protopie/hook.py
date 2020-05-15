@@ -4,8 +4,7 @@ import maya.cmds as mc
 
 SPACE = ' ' * 4
 
-
-def rename_rig():
+try:
     """Rename existing rig controllers to match wanted naming convention."""
     logging.info('renamming rig...')
     rename_dict = {
@@ -17,9 +16,5 @@ def rename_rig():
             renamed = mc.rename(old, new)
             logging.info("{} - renamed '{}' into '{}'".format(
                 SPACE, old, renamed))
-
-
-try:
-    rename_rig()
 except Exception:
     traceback.print_exc()
