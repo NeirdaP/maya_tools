@@ -17,9 +17,9 @@ for path in sys.path:
 try:
     logger = logging.getLogger('HOOK')
 
-    from smks_core.utils.pipe import tools
+    from smks_core.pipe import tools
     from smks_core.utils.maya import animation, references
-    from smks_core.utils.rigging import rig_tools, selection_sets
+    from smks_core.rigging import rig_tools, selection_sets
 
     logger.info('file: {}'.format(__file__))
 

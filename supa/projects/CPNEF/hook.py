@@ -30,8 +30,8 @@ try:
     from supa.projects.CPNEF import lib
     from smks_core.utils.maya import references, create_items
     from smks_core.utils.maya import animation
-    from smks_core.utils.pipe import tools
-    from smks_core.utils.rigging import rig_tools
+    from smks_core.pipe import tools
+    from smks_core.rigging import rig_tools
     from smks_core.utils.maya import scene
 
     # reload(lib)

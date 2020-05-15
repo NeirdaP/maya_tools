@@ -5,9 +5,9 @@ from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui, qt_tools as qtl
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.qt import lib
-from smks_core.utils.pipe import tools, lib as pipe_lib
+from smks_core.pipe import tools, lib as pipe_lib
 from smks_core.utils.maya import files, scene
-from smks_core.utils.rigging import facial_tools
+from smks_core.rigging import facial_tools
 
 
 class FileUiModel():

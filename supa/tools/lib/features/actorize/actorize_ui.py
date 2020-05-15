@@ -2,7 +2,7 @@
 import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
-from smks_core.utils.rigging import actor
+from smks_core.rigging import actor
 
 
 class SelectionError(Exception):

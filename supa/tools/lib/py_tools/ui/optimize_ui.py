@@ -3,7 +3,7 @@ from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui, qt_tools as qtl
 from supa.tools.lib.py_tools.qt import lib
 from smks_core.utils.maya import selection
-from smks_core.utils.rigging import optimize
+from smks_core.rigging import optimize
 
 # reload(dockable_ui)
 # reload(qtl)

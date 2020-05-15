@@ -3,8 +3,8 @@ import logging
 import traceback
 from qtpy import QtWidgets
 from smks_core.utils.maya import display, joints, selection
-from smks_core.utils.rigging import lib, rig_tools
-from smks_core.utils.rigging import display as rig_display
+from smks_core.rigging import lib, rig_tools
+from smks_core.rigging import display as rig_display
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui.blocs import rivets_ui, display_ui, squash_ui

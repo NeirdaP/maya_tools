@@ -5,7 +5,7 @@ from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils, holders
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from smks_core.utils.maya import selection
-from smks_core.utils.rigging import rivet, riveted_controllers
+from smks_core.rigging import rivet, riveted_controllers
 
 
 LOGGER = logging.getLogger(':')

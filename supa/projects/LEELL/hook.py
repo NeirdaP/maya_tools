@@ -2,8 +2,8 @@
 import maya.cmds
 import logging
 from smks_core.utils.maya import references, selection, name, animation
-from smks_core.utils.pipe import tools
-from smks_core.utils.rigging import actor, clean, rig_tools
+from smks_core.pipe import tools
+from smks_core.rigging import actor, clean, rig_tools
 
 # Logger ----------------------------------------------------------------------
 logger = logging.getLogger('hook')

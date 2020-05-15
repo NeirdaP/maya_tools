@@ -3,8 +3,8 @@ from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.utils.maya import selection
-from smks_core.utils.rigging import create_placed_item, snap_items
-from smks_core.utils.rigging import scale_tools
+from smks_core.rigging import create_placed_item, snap_items
+from smks_core.rigging import scale_tools
 
 
 class XformsUiModel(extendable_model.ExtendableModel):

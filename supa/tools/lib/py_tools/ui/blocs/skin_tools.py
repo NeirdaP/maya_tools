@@ -5,9 +5,9 @@ from qtpy import QtWidgets
 from . import skin_proxy_ui
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs
-from smks_core.utils.pipe import tools
+from smks_core.pipe import tools
 from smks_core.utils.maya import selection
-from smks_core.utils.rigging import skin_tools
+from smks_core.rigging import skin_tools
 
 
 class SkinToolsModel():

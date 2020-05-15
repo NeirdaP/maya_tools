@@ -3,7 +3,7 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from smks_core.utils.maya import selection
-from smks_core.utils.rigging import snap_items
+from smks_core.rigging import snap_items
 
 SPACE = ' ' * 4
 

@@ -4,8 +4,8 @@ from supa.tools.lib.py_tools.qt import dockable_ui, dialogs
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import facial_create_ui
 from smks_core.utils.maya import selection
-from smks_core.utils.rigging import facial_tools, selection_sets
-from smks_core.utils.pipe import lib
+from smks_core.rigging import facial_tools, selection_sets
+from smks_core.pipe import lib
 
 
 class FacialUiModel():

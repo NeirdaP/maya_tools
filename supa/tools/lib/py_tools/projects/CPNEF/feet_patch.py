@@ -1,7 +1,7 @@
 import logging
 import maya.cmds
-from smks_core.utils.rigging import snap_items
-from smks_core.utils.rigging import create_placed_item
+from smks_core.rigging import snap_items
+from smks_core.rigging import create_placed_item
 # reload(snap_items)
 # reload(create_placed_item)
 

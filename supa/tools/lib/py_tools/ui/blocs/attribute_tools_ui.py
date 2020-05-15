@@ -4,7 +4,7 @@ from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from supa.tools.lib.py_tools.qt import extendable_model
 from smks_core.utils.maya import attributes, selection
-from smks_core.utils.rigging import deformers, attribute_tools
+from smks_core.rigging import deformers, attribute_tools
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.ui import reset_attributes_ui
 

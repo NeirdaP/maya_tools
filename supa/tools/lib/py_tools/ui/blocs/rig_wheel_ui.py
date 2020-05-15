@@ -3,7 +3,7 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import holders as smart_holders
-from smks_core.utils.rigging import rig_wheel, lib
+from smks_core.rigging import rig_wheel, lib
 
 
 class RigWheelModel(object):

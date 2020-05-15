@@ -1,6 +1,6 @@
 """Rigging Panel Model."""
 from supa.tools.lib.py_tools.qt import extendable_model
-from smks_core.utils.rigging import lib
+from smks_core.rigging import lib
 # reload(extendable_model)
 # reload(lib)
 

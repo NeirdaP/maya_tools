@@ -2,7 +2,7 @@ import os
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui
-from smks_core.utils.rigging import rig_ik_chain
+from smks_core.rigging import rig_ik_chain
 from smks_core.utils.maya import selection, get_type_objects
 
 
