@@ -32,11 +32,13 @@ class VFBPanel(RunMELTool):
         ocio_config = ""
         color_config = cmds.colorManagementPrefs(q=True, configFilePath=True)
         if color_config and os.path.exists(color_config):
-            ocio_config = "vray vfbControl -ocio 1;" \
+            ocio_config = "vray vfbControl -srgb 0; vray vfbControl -ocio 1;" \
                           "vray vfbControl -loadocio \"%s\";" \
                           "vray vfbControl -ocioinputcolorspace \"%s\";" \
                           "vray vfbControl -ocioviewtransform \"Rec.709\";" % \
                           (color_config, cmds.colorManagementPrefs(q=True, renderingSpaceName=True))
+        else:
+            ocio_config = "vray vfbControl -srgb 1; vray vfbControl -ocio 0;"
         return ("vray showVFB;"
                 "vray vfbControl -historytemppath \"%s\";"
                 "vray vfbControl -history 1;" % self.compute_export_path().replace("\\", '/')) + ocio_config
