@@ -2,10 +2,12 @@ import logging
 import traceback
 import maya.cmds as mc
 from smks_core.utils.maya import lib
+from smks_core.pipe import tools
 
 SPACE = ' ' * 4
 
 try:
+    asset = tools.get_scene_info('asset')
     # Rename existing rig controllers to match wanted naming convention.
     logging.info('renamming rig...')
     rename_dict = {
@@ -13,7 +15,7 @@ try:
         'c_traj_anim': 'walk_ctrl',
     }
     for old, new in rename_dict.iteritems():
-        if mc.objExists(old):
+        if mc.objExists(old) and asset != 'Cloud':
             renamed = mc.rename(old, new)
             logging.info("{} - renamed '{}' into '{}'".format(
                 SPACE, old, renamed))
@@ -73,29 +75,30 @@ try:
             'RollToesEnd': 'xzy',
         },
     }
-    for side, side_items_dict in ro_dict.iteritems():
-        for item_base_name, ro in side_items_dict.iteritems():
-            items = []
-            if side is None:
-                items.append(item_base_name)
-            elif side == 'sided':
-                for sub_side in 'LR':
-                    items.append('_'.join([item_base_name, sub_side]))
-            else:
-                items.append('_'.join([item_base_name, side]))
-            missing_items = []
-            for item in items:
+    print '{0}TEST HOOK{0}'.format('*' * 80)
+    # for side, side_items_dict in ro_dict.iteritems():
+    #     for item_base_name, ro in side_items_dict.iteritems():
+    #         items = []
+    #         if side is None:
+    #             items.append(item_base_name)
+    #         elif side == 'sided':
+    #             for sub_side in 'LR':
+    #                 items.append('_'.join([item_base_name, sub_side]))
+    #         else:
+    #             items.append('_'.join([item_base_name, side]))
+    #         missing_items = []
+    #         for item in items:
 
-                attr = '{}.rotateOrder'.format(item)
-                if mc.objExists(attr):
-                    new_rotate_order = lib.ROTATE_ORDERS.index(ro)
-                    logging.info(
-                        "{}changing {}'s rotate order to {} ({})...".format(
-                            SPACE, item, ro, new_rotate_order))
-                    mc.setAttr(attr, new_rotate_order)
-                else:
-                    logging.error('Unable to find item {}'.format(item))
-                    missing_items.append(item)
+    #             attr = '{}.rotateOrder'.format(item)
+    #             if mc.objExists(attr):
+    #                 new_rotate_order = lib.ROTATE_ORDERS.index(ro)
+    #                 logging.info(
+    #                     "{}changing {}'s rotate order to {} ({})...".format(
+    #                         SPACE, item, ro, new_rotate_order))
+    #                 mc.setAttr(attr, new_rotate_order)
+    #             else:
+    #                 logging.error('Unable to find item {}'.format(item))
+    #                 missing_items.append(item)
 
 
 except Exception:
