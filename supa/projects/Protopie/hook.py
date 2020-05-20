@@ -22,49 +22,80 @@ try:
     items = ('FKShoulder_L', 'FKShoulder_R')
     for item in items:
         if mc.objExists(item):
-            mc.setAttr('.'.join([item, 'r']), 0, 45, 0)
+            attr = '.'.join([item, 'r'])
+            value = (0, 45, 0)
+            logging.info('Setting {} to {}'.format(attr, value))
+            mc.setAttr(attr, *value)
 
     # Set Rotate Orders
     ro_dict = {
-        'FKHead': 'zyx',
-        'FKNeck': 'yzx',
-        'FKChest_offset': 'yzx',
-        'FKChest': 'yzx',
-        'FKSpine1': 'yzx',
-        'FKRoot': 'yzx',
-        'Root': 'zxy',
-        'HipSwinger': 'zyx',
-        'IKSpine3': 'zxy',
-        'IKhybridSpine3': 'zxy',
-        'IKSpine2': 'zxy',
-        'IKhybridSpine23': 'zxy',
-        'IKSpine1': 'zxy',
-        'IKhybridSpine1': 'zxy',
-        'IKSingerSpine': 'xzy',
-        'FKScapula': 'xzy',
-        'FKShoulder': 'xzy',
-        'FKElbow': 'xyz',
-        'FKWrist': 'zyx',
-        'fingers': 'zxy',
-        'IKArm': 'xyz',
-        'FKHipBend': 'xzy',
-        'FKHip': 'xzy',
-        'FKKnee': 'xyz',
-        'FKAnkle': 'yzx',
-        'FKToes': 'xyz',
-        'IKLeg': 'zxy',
-        'RollHeel': 'xzy',
-        'RollToes': 'xzy',
-        'IKtoes': 'xzy',
-        'RollToesEnd': 'xzy',
-        'Main': 'zxy',
-        'Walk': 'zxy',
-        'Main_ctrl': 'zxy',
+        None: {
+            'Main': 'zxy',
+        },
+        'ctrl': {
+            'walk': 'zxy',
+            'main': 'zxy',
+        },
+        'M': {
+            'FKHead': 'zyx',
+            'FKNeck': 'yzx',
+            'FKChest_offset': 'yzx',
+            'FKChest': 'yzx',
+            'FKSpine1': 'yzx',
+            'FKRoot': 'yzx',
+            'Root': 'zxy',
+            'HipSwinger': 'zyx',
+            'IKSpine3': 'zxy',
+            'IKhybridSpine3': 'zxy',
+            'IKSpine2': 'zxy',
+            'IKSpine1': 'zxy',
+            'IKhybridSpine1': 'zxy',
+            'IKhybridSpine2': 'zxy',
+            'IKhybridSpine3': 'zxy',
+            'IKSingerSpine': 'xzy',
+        },
+        'sided': {
+            'FKScapula': 'xzy',
+            'FKShoulder': 'xzy',
+            'FKElbow': 'xyz',
+            'FKWrist': 'zyx',
+            'Fingers': 'zxy',
+            'IKArm': 'xyz',
+            'FKHip': 'xzy',
+            'FKHipBend': 'xzy',
+            'FKKnee': 'xyz',
+            'FKAnkle': 'yzx',
+            'FKToes': 'xyz',
+            'IKLeg': 'zxy',
+            'RollHeel': 'xzy',
+            'RollToes': 'xzy',
+            'IKToes': 'xzy',
+            'RollToesEnd': 'xzy',
+        },
     }
-    for item, ro in ro_dict.iteritems():
-        attr = '{}.rotateOrder'.format(item)
-        if mc.objExists(attr):
-            mc.setAttr(attr, lib.ROTATE_ORDERS.index(ro))
+    for side, side_items_dict in ro_dict.iteritems():
+        for item_base_name, ro in side_items_dict.iteritems():
+            items = []
+            if side is None:
+                items.append(item_base_name)
+            elif side == 'sided':
+                for sub_side in 'LR':
+                    items.append('_'.join([item_base_name, sub_side]))
+            else:
+                items.append('_'.join([item_base_name, side]))
+            missing_items = []
+            for item in items:
+
+                attr = '{}.rotateOrder'.format(item)
+                if mc.objExists(attr):
+                    new_rotate_order = lib.ROTATE_ORDERS.index(ro)
+                    logging.info(
+                        "{}changing {}'s rotate order to {} ({})...".format(
+                            SPACE, item, ro, new_rotate_order))
+                    mc.setAttr(attr, new_rotate_order)
+                else:
+                    logging.error('Unable to find item {}'.format(item))
+                    missing_items.append(item)
 
 
 except Exception:
