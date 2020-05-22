@@ -54,7 +54,7 @@ try:
             'IKhybridSpine1': 'zxy',
             'IKhybridSpine2': 'zxy',
             'IKhybridSpine3': 'zxy',
-            'IKSingerSpine': 'xzy',
+            'IKSwingSpine1': 'xzy',
         },
         'sided': {
             'FKScapula': 'xzy',
@@ -76,29 +76,29 @@ try:
         },
     }
     print '{0}TEST HOOK{0}'.format('*' * 80)
-    # for side, side_items_dict in ro_dict.iteritems():
-    #     for item_base_name, ro in side_items_dict.iteritems():
-    #         items = []
-    #         if side is None:
-    #             items.append(item_base_name)
-    #         elif side == 'sided':
-    #             for sub_side in 'LR':
-    #                 items.append('_'.join([item_base_name, sub_side]))
-    #         else:
-    #             items.append('_'.join([item_base_name, side]))
-    #         missing_items = []
-    #         for item in items:
+    for side, side_items_dict in ro_dict.iteritems():
+        for item_base_name, ro in side_items_dict.iteritems():
+            items = []
+            if side is None:
+                items.append(item_base_name)
+            elif side == 'sided':
+                for sub_side in 'LR':
+                    items.append('_'.join([item_base_name, sub_side]))
+            else:
+                items.append('_'.join([item_base_name, side]))
+            missing_items = []
+            for item in items:
 
-    #             attr = '{}.rotateOrder'.format(item)
-    #             if mc.objExists(attr):
-    #                 new_rotate_order = lib.ROTATE_ORDERS.index(ro)
-    #                 logging.info(
-    #                     "{}changing {}'s rotate order to {} ({})...".format(
-    #                         SPACE, item, ro, new_rotate_order))
-    #                 mc.setAttr(attr, new_rotate_order)
-    #             else:
-    #                 logging.error('Unable to find item {}'.format(item))
-    #                 missing_items.append(item)
+                attr = '{}.rotateOrder'.format(item)
+                if mc.objExists(attr):
+                    new_rotate_order = lib.ROTATE_ORDERS.index(ro)
+                    logging.info(
+                        "{}changing {}'s rotate order to {} ({})...".format(
+                            SPACE, item, ro, new_rotate_order))
+                    mc.setAttr(attr, new_rotate_order)
+                else:
+                    logging.error('Unable to find item {}'.format(item))
+                    missing_items.append(item)
 
 
 except Exception:
