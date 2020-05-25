@@ -1,5 +1,7 @@
 import logging
 import maya.cmds as mc
+from smks_core.utils.maya import bounding_boxes
+from smks_core.rigging import create, rig_tools
 
 SPACE = ' ' * 4
 
@@ -49,3 +51,51 @@ def add_cores(items):
                         if i:
                             value = .5
                     mc.setAttr('{}.{}{}'.format(obj, channel, axis), value)
+
+
+def add_emitters(vertices, base_name='blob'):
+    if not vertices:
+        raise RuntimeError('Please provide vertices')
+
+    for i, vertex in enumerate(vertices):
+        mc.select(vertex, r=True)
+        mc.emitter(vertex, type='surface', name='_'.join(
+            [base_name, str(i), 'emitter']))
+
+
+def rig_blobs(items):
+    transform_type = 'transform'
+    anims = []
+    for item in items:
+        mc.select(cl=True)
+
+        position = mc.xform(item, q=True, ws=True, t=True)
+        matrix = mc.xform(item, q=True, ws=True, matrix=True)
+        dimensions = bounding_boxes.get_dimensions([item, ])
+        logging.info('dimensions: {}'.format(dimensions))
+        scale = [_ * .5 for _ in dimensions]
+
+        anim = create.create_preset_curve(
+            shape_preset='Sphere',
+            transform_type=transform_type,
+            scale=scale,
+            name='_'.join([item, 'anim']))
+        anim_null, anim = rig_tools.add_null(anim)
+        mc.xform(anim_null, ws=True, t=position)
+
+        sub_anim = create.create_preset_curve(
+            shape_preset='Sphere',
+            transform_type=transform_type,
+            name='_'.join([item, 'sub', 'anim']))
+        mc.xform(sub_anim, ws=True, matrix=matrix)
+
+        mc.parent(sub_anim, anim)
+
+        mc.parentConstraint(sub_anim, item)
+        mc.scaleConstraint(sub_anim, item)
+
+        for ctrl, attr in ((anim, 'controls'), (sub_anim, 'subControls')):
+            mc.connectAttr(
+                '.'.join(['c_center_anim', attr]), '.'.join([ctrl, 'v']))
+
+        anims.append(anim)
