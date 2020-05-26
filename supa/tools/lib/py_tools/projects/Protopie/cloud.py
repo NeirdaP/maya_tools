@@ -99,3 +99,56 @@ def rig_blobs(items):
                 '.'.join(['c_center_anim', attr]), '.'.join([ctrl, 'v']))
 
         anims.append(anim)
+
+
+def unaprent_and_constraint():
+    """unparent and constraintParent instead."""
+    anim_nulls = mc.ls('blob*_loc_anim_null')
+    for anim_null in anim_nulls:
+        parent = mc.listRelatives(anim_null, parent=True)[0]
+        mc.parent(anim_null, world=True)
+        mc.parentConstraint(parent, anim_null)
+
+
+def connect_sub_anim_scales():
+    sub_anims = mc.ls('blob*_loc_sub_anim')
+    locs = mc.ls('mod:blob*_loc')
+    for sub_anim, loc in zip(sub_anims, locs):
+        for axis in 'xyz':
+            attr = 's{}'.format(axis)
+            mc.connectAttr('.'.join([sub_anim, attr]), '.'.join([loc, attr]))
+
+
+def connect_loc_anim_scales():
+    anim_nulls = mc.ls('blob*_loc_anim_null')
+    for anim_null in anim_nulls:
+        for axis in 'xyz':
+            attr = 's{}'.format(axis)
+            mc.connectAttr(
+                '.'.join(['global_scale_null', attr]),
+                '.'.join([anim_null, attr]))
+
+
+def add_grp_on_locs():
+    """Add world oriented groups as parent and at locators' position."""
+    locators = mc.ls('blob*_loc')
+    for locator in locators:
+        position = mc.xform(locator, q=True, ws=True, t=True)
+        grp = mc.createNode('transform', n='{}_grp'.format(locator))
+        mc.xform(grp, ws=True, t=position)
+        mc.parent(grp, 'blob_msh_grp')
+        mc.parent(locator, grp)
+
+
+def rig_loc_grps():
+    """
+    Rig loc_grps from mod, by constraining them and connecting their scale
+    from anim controllers.
+    """
+    loc_grps = mc.ls('mod:blob*_loc_grp')
+    anims = mc.ls('blob*_loc_anim')
+    for loc_grp, anim in zip(loc_grps, anims):
+        mc.parentConstraint(anim, loc_grp)
+        for axis in 'xyz':
+            attr = 's{}'.format(axis)
+            mc.connectAttr('.'.join([anim, attr]), '.'.join([loc_grp, attr]))
