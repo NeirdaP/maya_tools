@@ -105,6 +105,10 @@ class View(dockable_ui.DockableUi):
                 combo_boxes.RigModeComboBox,
                 self.rig_mode_activated
             ),
+            (
+                combo_boxes.NamingConventionComboBox,
+                self.naming_convention_activated
+            ),
         )
         combo_box_widgets = []
         for combo_box_class, callback in settings:
@@ -133,11 +137,12 @@ class View(dockable_ui.DockableUi):
         self.shape_preset_combo_box = combo_box_widgets[2]
         self.shape_direction_combo_box = combo_box_widgets[3]
         self.rig_mode_combo_box = combo_box_widgets[4]
+        self.naming_convention_combo_box = combo_box_widgets[5]
 
         combo_boxes_layout.addStretch()
         # ----------------------------------------------------------------------
 
-        # Buttons --------------------------------------------------------------
+        # Buttons -------------------------------------------------------------
         buttons_layout = QtWidgets.QGridLayout()
         settings = (
             (self.create, 10, True),
@@ -185,10 +190,10 @@ class View(dockable_ui.DockableUi):
             if type(widget) is sa_view.SmartArcsView:
                 smart_arc_view_widget = widget
 
-        smart_arcs_ctrl = sa_controller.SmartArcsController(
-            model=self.model, view=smart_arc_view_widget)
+        # smart_arcs_ctrl = sa_controller.SmartArcsController(
+        #     model=self.model, view=smart_arc_view_widget)
 
-            # create_tab.addTab(widget, label)
+        # create_tab.addTab(widget, label)
         # ----------------------------------------------------------------------
 
         create_layout.addLayout(combo_boxes_layout)
@@ -199,17 +204,17 @@ class View(dockable_ui.DockableUi):
         # create_widget.setLayout(create_layout)
 
         # tab.addTab(create_widget, 'Create')
-        ########################################################################
+        #######################################################################
 
-        # Skin Tab #############################################################
-        skin_widget = skin_tools.SkinTools(model=self.model)
-        ########################################################################
+        # Skin Tab ############################################################
+        # skin_widget = skin_tools.SkinTools(model=self.model)
+        #######################################################################
 
         layout.addLayout(create_layout)
         layout.addStretch(100)
 
         self.setLayout(layout)
-        ########################################################################
+        #######################################################################
 
         self._initialize()
         logging.info('Rigging Panel Succesfully Loaded.')
@@ -274,6 +279,11 @@ class View(dockable_ui.DockableUi):
     def rig_mode_activated(self, index):
         self.model.rig_mode_index = index
         self.model.rig_mode = self.rig_mode_combo_box.get()
+        print(self.model.__dict__)
+
+    def naming_convention_activated(self, index):
+        self.model.naming_convention_index = index
+        self.model.naming_convention = self.naming_convention_combo_box.get()
         print(self.model.__dict__)
 
     def create(self):

@@ -4,11 +4,6 @@ from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib_manager, lib as rig_lib
 from supa.tools.lib.ressources import ressources_manager
 
-# reload(lib)
-# reload(shapes_lib_manager)
-# reload(ressources_manager)
-# reload(rig_lib)
-
 SPACE = ' ' * 4
 
 COLORS = (
@@ -126,9 +121,7 @@ class OptionnalAxisComboBox(AbstractAxisComboBox):
 
 
 class ShapeDirectionComboBox(AxisComboBox):
-    '''
-        Direction
-    '''
+    """Direction."""
     def __init__(self, parent=None):
         super(ShapeDirectionComboBox, self).__init__(parent=parent)
 
@@ -163,9 +156,7 @@ class TypeComboBox(AbstractComboBox):
 
 
 class TransformTypeComboBox(TypeComboBox):
-    '''
-        Transform Type
-    '''
+    """Transform Type"""
     def __init__(self, parent=None):
         super(TransformTypeComboBox, self).__init__(parent=parent)
         self.types = list(lib.TRANSFORM_TYPES)
@@ -174,9 +165,7 @@ class TransformTypeComboBox(TypeComboBox):
 
 
 class ShapeTypeComboBox(TypeComboBox):
-    '''
-        Shape Type
-    '''
+    """Shape Type"""
     def __init__(self, parent=None):
         super(ShapeTypeComboBox, self).__init__(parent=parent)
         self.types = list(lib.SHAPE_TYPES)
@@ -185,9 +174,7 @@ class ShapeTypeComboBox(TypeComboBox):
 
 
 class ShapePresetComboBox(TypeComboBox):
-    '''
-        Shape Preset
-    '''
+    """Shape Preset"""
     @staticmethod
     def get_icon(_type):
         icon_path = ressources_manager.get_shape_icon(_type)
@@ -210,11 +197,19 @@ class ShapePresetComboBox(TypeComboBox):
 
 
 class RigModeComboBox(TypeComboBox):
-    '''
-        Rig Mode
-    '''
+    """Rig Mode"""
     def __init__(self, parent=None):
         super(RigModeComboBox, self).__init__(parent=parent)
         self.types = list(rig_lib.RIG_MODES)
         self.types.insert(0, 'none')
         self.fill()
+
+
+class NamingConventionComboBox(TypeComboBox):
+    """Naming Convention"""
+    def __init__(self, *args, **kwargs):
+        super(NamingConventionComboBox, self).__init__(*args, **kwargs)
+        naming_conventions = rig_lib.get_naming_conventions()
+        self.types = naming_conventions
+        self.fill()
+        self.setCurrentIndex(naming_conventions.index('Automonk'))

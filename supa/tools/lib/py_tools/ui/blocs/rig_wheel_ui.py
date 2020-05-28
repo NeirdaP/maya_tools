@@ -3,7 +3,7 @@ import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import holders as smart_holders
-from smks_core.rigging import rig_wheel, lib
+from smks_core.rigging import rig_wheel
 
 
 class RigWheelModel(object):
@@ -17,7 +17,7 @@ class RigWheelModel(object):
         self.wheel_rot_attr = ''
         self.wheel_blend_ctrl = ''
         self.wheel_rot_sign = 1
-        self.blend_attr_name = lib.DEFAULT_BLEND_ATTR
+        self.blend_attr_name = rig_wheel.DEFAULT_BLEND_ATTR
 
 
 class RigWheelUi(QtWidgets.QWidget):

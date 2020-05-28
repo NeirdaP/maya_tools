@@ -63,15 +63,48 @@ def add_emitters(vertices, base_name='blob'):
             [base_name, str(i), 'emitter']))
 
 
-def rig_blobs(items):
+def set_loc_scale(loc, value=1):
+    for axis in 'xyz':
+        mc.setAttr('{}.ls{}'.format(loc, axis), value)
+
+
+def connect_global_scale(anim_null, global_scale_null='global_scale_null'):
+    for axis in 'xyz':
+        attr = 's{}'.format(axis)
+        mc.connectAttr(
+            '.'.join([global_scale_null, attr]), '.'.join([anim_null, attr]))
+
+
+def connect_sub_anim_scales(sub_anim, loc):
+    for axis in 'xyz':
+        attr = 's{}'.format(axis)
+        mc.connectAttr('.'.join([sub_anim, attr]), '.'.join([loc, attr]))
+
+
+def remove_name_part(item, part='loc'):
+    name_parts = item.split('_')
+    name_parts.remove(part)
+    return '_'.join(name_parts)
+
+
+def rig_blobs(loc_grps, anim_suffix='ctrl'):
     transform_type = 'transform'
+    global_scale_null = 'global_scale_null'
     anims = []
-    for item in items:
+    for loc_grp in loc_grps:
+
+        loc = mc.listRelatives(loc_grp, c=True, type='transform')[0]
+        base_name = remove_name_part(loc)
+
         mc.select(cl=True)
 
-        position = mc.xform(item, q=True, ws=True, t=True)
-        matrix = mc.xform(item, q=True, ws=True, matrix=True)
-        dimensions = bounding_boxes.get_dimensions([item, ])
+        position = mc.xform(loc, q=True, ws=True, t=True)
+        matrix = mc.xform(loc, q=True, ws=True, matrix=True)
+
+        set_loc_scale(loc, 1)
+        dimensions = bounding_boxes.get_dimensions([loc, ])
+        set_loc_scale(loc, 0)
+
         logging.info('dimensions: {}'.format(dimensions))
         scale = [_ * .5 for _ in dimensions]
 
@@ -79,24 +112,26 @@ def rig_blobs(items):
             shape_preset='Sphere',
             transform_type=transform_type,
             scale=scale,
-            name='_'.join([item, 'anim']))
+            name='_'.join([base_name, anim_suffix]))
         anim_null, anim = rig_tools.add_null(anim)
         mc.xform(anim_null, ws=True, t=position)
 
         sub_anim = create.create_preset_curve(
             shape_preset='Sphere',
             transform_type=transform_type,
-            name='_'.join([item, 'sub', 'anim']))
+            name='_'.join([base_name, 'sub', anim_suffix]))
         mc.xform(sub_anim, ws=True, matrix=matrix)
 
         mc.parent(sub_anim, anim)
 
-        mc.parentConstraint(sub_anim, item)
-        mc.scaleConstraint(sub_anim, item)
+        mc.parentConstraint(sub_anim, loc)
+        # mc.scaleConstraint(sub_anim, loc)
+        # connect_global_scale(anim_null, global_scale_null=global_scale_null)
+        connect_sub_anim_scales(sub_anim, loc)
 
         for ctrl, attr in ((anim, 'controls'), (sub_anim, 'subControls')):
             mc.connectAttr(
-                '.'.join(['c_center_anim', attr]), '.'.join([ctrl, 'v']))
+                '.'.join(['center_ctrl', attr]), '.'.join([ctrl, 'v']))
 
         anims.append(anim)
 
@@ -108,25 +143,6 @@ def unaprent_and_constraint():
         parent = mc.listRelatives(anim_null, parent=True)[0]
         mc.parent(anim_null, world=True)
         mc.parentConstraint(parent, anim_null)
-
-
-def connect_sub_anim_scales():
-    sub_anims = mc.ls('blob*_loc_sub_anim')
-    locs = mc.ls('mod:blob*_loc')
-    for sub_anim, loc in zip(sub_anims, locs):
-        for axis in 'xyz':
-            attr = 's{}'.format(axis)
-            mc.connectAttr('.'.join([sub_anim, attr]), '.'.join([loc, attr]))
-
-
-def connect_loc_anim_scales():
-    anim_nulls = mc.ls('blob*_loc_anim_null')
-    for anim_null in anim_nulls:
-        for axis in 'xyz':
-            attr = 's{}'.format(axis)
-            mc.connectAttr(
-                '.'.join(['global_scale_null', attr]),
-                '.'.join([anim_null, attr]))
 
 
 def add_grp_on_locs():

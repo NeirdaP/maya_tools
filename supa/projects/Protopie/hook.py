@@ -15,7 +15,7 @@ try:
         'c_traj_anim': 'walk_ctrl',
     }
     for old, new in rename_dict.iteritems():
-        if mc.objExists(old) and asset != 'Cloud':
+        if mc.objExists(old):
             renamed = mc.rename(old, new)
             logging.info("{} - renamed '{}' into '{}'".format(
                 SPACE, old, renamed))
