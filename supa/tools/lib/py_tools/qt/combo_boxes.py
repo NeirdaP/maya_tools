@@ -18,12 +18,14 @@ RGB_COLORS = (
 )
 SPACE = ' ' * 4
 ALL_AXES = tuple(lib.ALL_AXES)
+AXES_VEC = tuple(lib.AXES_VEC)
 ALL_AXES_VEC = tuple(lib.ALL_AXES_VEC)
+MIRROR_PLANES = tuple(lib.MIRROR_PLANES)
 
 
 class AbstractComboBox(QtWidgets.QComboBox):
-    def __init__(self, parent=None):
-        super(AbstractComboBox, self).__init__(parent=parent)
+    def __init__(self, *args, **kwargs):
+        super(AbstractComboBox, self).__init__(*args, **kwargs)
         self.items = []
 
     def get(self):
@@ -54,9 +56,9 @@ class AbstractComboBox(QtWidgets.QComboBox):
 # /_/   \_\/_/\_\___||___/
 
 class AbstractAxisComboBox(AbstractComboBox):
-    def __init__(self, parent=None):
+    def __init__(self, *args, **kwargs):
 
-        super(AbstractAxisComboBox, self).__init__(parent=parent)
+        super(AbstractAxisComboBox, self).__init__(*args, **kwargs)
         self.axes = []
         self.axes_vec = []
         self.colors = []
@@ -66,9 +68,9 @@ class AbstractAxisComboBox(AbstractComboBox):
             '{} -> {}'.format(self.get_axis_str(), self.get_axis_vec()))
 
     def fill(self):
-        logging.debug('self.axes: {}'.format(self.axes))
-        logging.debug('self.axes_vec: {}'.format(self.axes_vec))
-        logging.debug('self.colors: {}'.format(self.colors))
+        logging.info('self.axes: {}'.format(self.axes))
+        logging.info('self.axes_vec: {}'.format(self.axes_vec))
+        logging.info('self.colors: {}'.format(self.colors))
 
         self.items = list(self.axes)
 
@@ -98,8 +100,8 @@ class AbstractAxisComboBox(AbstractComboBox):
 
 
 class AxisComboBox(AbstractAxisComboBox):
-    def __init__(self, parent=None):
-        super(AxisComboBox, self).__init__(parent=parent)
+    def __init__(self, *args, **kwargs):
+        super(AxisComboBox, self).__init__(*args, **kwargs)
         self.axes = ALL_AXES
         self.axes_vec = ALL_AXES_VEC
         self.colors = list(RGB_COLORS + RGB_COLORS)
@@ -107,8 +109,8 @@ class AxisComboBox(AbstractAxisComboBox):
 
 
 class OptionnalAxisComboBox(AbstractAxisComboBox):
-    def __init__(self, parent=None):
-        super(OptionnalAxisComboBox, self).__init__(parent=parent)
+    def __init__(self, *args, **kwargs):
+        super(OptionnalAxisComboBox, self).__init__(*args, **kwargs)
         self.axes = ['none'] + list(ALL_AXES)
         self.axes_vec = [()] + list(ALL_AXES_VEC)
         self.colors = list(((0, 0, 0),) + RGB_COLORS + RGB_COLORS)
@@ -120,10 +122,28 @@ class OptionnalAxisComboBox(AbstractAxisComboBox):
         self.fill()
 
 
+class MirrorPlaneComboBox(AbstractAxisComboBox):
+    def __init__(self, *args, **kwargs):
+        super(MirrorPlaneComboBox, self).__init__(*args, **kwargs)
+        self.axes = ['none'] + list(MIRROR_PLANES)
+        self.axes_vec = [None] + list(AXES_VEC)
+        self.colors = list(((0, 0, 0),) + RGB_COLORS)
+
+        logging.info('#' * 80)
+        logging.info('self.axes: {}'.format(self.axes))
+        logging.info('self.axes_vec: {}'.format(self.axes_vec))
+        logging.info('self.colors: {}'.format(self.colors))
+        logging.info('#' * 80)
+        self.fill()
+
+    def get(self):
+        return self.get_axis_vec()
+
+
 class ShapeDirectionComboBox(AxisComboBox):
     """Direction."""
-    def __init__(self, parent=None):
-        super(ShapeDirectionComboBox, self).__init__(parent=parent)
+    def __init__(self, *args, **kwargs):
+        super(ShapeDirectionComboBox, self).__init__(*args, **kwargs)
 
     def get(self):
         return self.get_axis_vec()

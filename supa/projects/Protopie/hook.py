@@ -20,14 +20,14 @@ try:
             logging.info("{} - renamed '{}' into '{}'".format(
                 SPACE, old, renamed))
 
-    # Offset arms controllers.
-    items = ('FKShoulder_L', 'FKShoulder_R')
-    for item in items:
-        if mc.objExists(item):
-            attr = '.'.join([item, 'r'])
-            value = (0, 45, 0)
-            logging.info('Setting {} to {}'.format(attr, value))
-            mc.setAttr(attr, *value)
+    # # Offset arms controllers.
+    # items = ('FKShoulder_L', 'FKShoulder_R')
+    # for item in items:
+    #     if mc.objExists(item):
+    #         attr = '.'.join([item, 'r'])
+    #         value = (0, 45, 0)
+    #         logging.info('Setting {} to {}'.format(attr, value))
+    #         mc.setAttr(attr, *value)
 
     # Set Rotate Orders
     ro_dict = {

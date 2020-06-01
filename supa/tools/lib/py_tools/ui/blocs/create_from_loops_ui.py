@@ -4,7 +4,7 @@ from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt import utils
+from supa.tools.lib.py_tools.qt import utils, combo_boxes
 from smks_core.utils.maya import selection, name, display, maya_qt
 from smks_core.rigging import create_placed_item, rig_tools
 
@@ -30,7 +30,7 @@ class GenerateFromLoopsModel(extendable_model.ExtendableModel):
         self.base_name = ''
         self.orient = 2
         self.suffix = ''
-        self.auto_mirror = False
+        self.mirror_plane_index = 0
 
 
 class CreateFromLoopsUi(QtWidgets.QWidget):
@@ -113,7 +113,6 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             (self._parent_items, self.model.parent_items),
             (self._orient_items, self.model.orient_items),
             (self._show_local_axis, self.model.show_local_axis),
-            (self._auto_mirror, self.model.auto_mirror),
         )
         for callback, model_var in settings:
             sub_layout = QtWidgets.QHBoxLayout()
@@ -125,6 +124,14 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             sub_layout.addWidget(label)
             sub_layout.addStretch()
             options_layout.addLayout(sub_layout)
+
+        label = QtWidgets.QLabel('Mirror Plane')
+        self.mirror_plane_combo_box = combo_boxes.MirrorPlaneComboBox()
+        self.mirror_plane_combo_box.currentIndexChanged.connect(
+            self._set_mirror_plane)
+        self.mirror_plane_combo_box.setCurrentIndex(
+            self.model.mirror_plane_index)
+        options_layout.addWidget(self.mirror_plane_combo_box)
 
         # Create Placed Items button ------------------------------------------
         callback = self._create_from_loops
@@ -140,6 +147,16 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self.setLayout(layout)
 
         self._initialize()
+
+    @property
+    def mirror_plane(self):
+        return self.mirror_plane_combo_box.get()
+
+    def _set_mirror_plane(self, index):
+        self.model.mirror_plane_index = index
+        logging.info('self.model.mirror_plane_index: {}'.format(
+            self.model.mirror_plane_index))
+        logging.info('self.mirror_plane: {}'.format(self.mirror_plane))
 
     def _initialize(self):
         self.model.reselect_loop_idx = 0
@@ -161,13 +178,6 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         logging.debug('State changed: {}'.format(state))
         self.model.parent_items = state
         print 'self.model.parent_items: {}'.format(self.model.parent_items)
-
-    def _auto_mirror(self, state):
-        logging.debug('State changed: {}'.format(state))
-        self.model.auto_mirror = state
-        logging.debug(
-            'self.model.auto_mirror: {}'
-            .format(self.model.auto_mirror))
 
     def _show_local_axis(self, state):
         logging.debug('State changed: {}'.format(state))
@@ -333,7 +343,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 local_axis=self.model.show_local_axis,
                 name=base_name,
                 suffix=self.model.suffix,
-                auto_mirror=self.model.auto_mirror)
+                mirror_plane=self.mirror_plane)
 
             logging.debug(
                 'self.model.auto_rig: {}'.format(self.model.auto_rig))
