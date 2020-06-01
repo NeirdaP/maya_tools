@@ -7,35 +7,21 @@ from smks_core.utils.maya import selection, hierarchy, skin, files
 from . import mixamo_tools
 
 
-# reload(dockable_ui)
-# reload(mixamo_tools)
-# reload(dialogs)
-# reload(selection)
-# reload(hierarchy)
-# reload(skin)
-# reload(ressources_manager)
-# reload(files)
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
-
-
 class MixamoToolsUiModel():
     def __init__(self):
-        logger = logging.getLogger('MixamoToolsUiModel')
-        logger.debug('__init__')
+        logging.debug('__init__')
         self.mesh = ''
         self.root_joint = 'mixamorig:Hips'
         self.rest_frame = 0
         self.bind_pose_frame = -5
         self.connect_mode = 0
         self.start_dir = ''
-        logger.debug('self: {}'.format(self))
-        logger.debug('self.mesh: {}'.format(self.mesh))
-        logger.debug('self.root_joint: {}'.format(self.root_joint))
-        logger.debug('self.rest_frame: {}'.format(self.rest_frame))
-        logger.debug('self.bind_pose_frame: {}'.format(self.bind_pose_frame))
-        logger.debug('self.connect_mode: {}'.format(self.connect_mode))
+        logging.debug('self: {}'.format(self))
+        logging.debug('self.mesh: {}'.format(self.mesh))
+        logging.debug('self.root_joint: {}'.format(self.root_joint))
+        logging.debug('self.rest_frame: {}'.format(self.rest_frame))
+        logging.debug('self.bind_pose_frame: {}'.format(self.bind_pose_frame))
+        logging.debug('self.connect_mode: {}'.format(self.connect_mode))
 
 
 class MixamoToolsUi(dockable_ui.DockableUi):
@@ -43,9 +29,6 @@ class MixamoToolsUi(dockable_ui.DockableUi):
     ui_name = 'mixamo_tools_ui'
 
     def __init__(self, model, parent=None):
-        logger = logging.getLogger('__init__')
-        logger.setLevel(logging.INFO)
-
         self.model = model
 
         super(MixamoToolsUi, self).__init__(parent=parent)
@@ -57,7 +40,7 @@ class MixamoToolsUi(dockable_ui.DockableUi):
 
         self.setWindowIcon(mixamo_icon)
 
-        logger.debug(
+        logging.debug(
             'self.model.connect_mode: {}'.format(self.model.connect_mode))
 
         main_layout = QtWidgets.QVBoxLayout()
@@ -161,7 +144,8 @@ class MixamoToolsUi(dockable_ui.DockableUi):
         automonk_layout = QtWidgets.QVBoxLayout()
 
         # Import Automonk Button ----------------------------------------------
-        automonk_icon_path = ressources_manager.get_icon_path('supa_green_icon')
+        automonk_icon_path = ressources_manager.get_icon_path(
+            'supa_green_icon')
         automonk_pixmap = QtGui.QPixmap(automonk_icon_path)
         automonk_icon = QtGui.QIcon(automonk_pixmap)
         import_automonk_scene_button = QtWidgets.QPushButton(
@@ -235,16 +219,16 @@ class MixamoToolsUi(dockable_ui.DockableUi):
             self._connect_mode_changed)
 
     def _initialize(self):
-        logger = logging.getLogger('_initialize')
-        logger.setLevel(logging.INFO)
-        logger.debug('self.model {}'.format(self.model))
-        logger.debug('self.model.mesh: {}'.format(self.model.mesh))
-        logger.debug('self.model.root_joint: {}'.format(self.model.root_joint))
-        logger.debug('self.model.rest_frame: {}'.format(self.model.rest_frame))
-        logger.debug(
+        logging.debug('self.model {}'.format(self.model))
+        logging.debug('self.model.mesh: {}'.format(self.model.mesh))
+        logging.debug('self.model.root_joint: {}'.format(
+            self.model.root_joint))
+        logging.debug('self.model.rest_frame: {}'.format(
+            self.model.rest_frame))
+        logging.debug(
             'self.model.bind_pose_frame: {}'.format(
                 self.model.bind_pose_frame))
-        logger.debug(
+        logging.debug(
             'self.model.connect_mode: {}'.format(self.model.connect_mode))
 
         self.mesh_line.setText(self.model.mesh)
@@ -256,10 +240,8 @@ class MixamoToolsUi(dockable_ui.DockableUi):
     def _load_mesh(self):
         selected_meshes = selection.get_selected_meshes()
         if selected_meshes:
-            logger = logging.getLogger('set_bind_pose')
-            logger.setLevel(logging.INFO)
             amount = len(selected_meshes)
-            logger.debug('amount: {}'.format(amount))
+            logging.debug('amount: {}'.format(amount))
             if amount > 1:
                 warning_dialog = dialogs.ErrorDialog(
                     'Only one single mesh can be provided at a time.\nLast '
@@ -268,23 +250,21 @@ class MixamoToolsUi(dockable_ui.DockableUi):
             self.model.mesh = selected_meshes[-1]
             for mesh in selected_meshes:
                 if not skin.get_relatedSkinClusters(mesh):
-                    LOGGER.warning(
+                    logging.warning(
                         "mesh '{}' is not deformed by a skinCluster".format(
                             mesh))
                 self.model.mesh = mesh
         else:
-            LOGGER.error('Please select a skinned mesh first.')
+            logging.error('Please select a skinned mesh first.')
             self.model.mesh = ''
         self.mesh_line.setText(self.model.mesh)
 
     def _load_root_joint(self):
-        logger = logging.getLogger('_load_root_joint')
-        logger.setLevel(logging.INFO)
         selected_joints = selection.get_selected_joints()
         if selected_joints:
-            logger.debug('{} joints selected'.format(len(selected_joints)))
+            logging.debug('{} joints selected'.format(len(selected_joints)))
             amount = len(selected_joints)
-            logger.debug('amount: {}'.format(amount))
+            logging.debug('amount: {}'.format(amount))
             if amount > 1:
                 warning_dialog = dialogs.WarningDialog(
                     'Only one single root_joint can be provided at a time.\n'
@@ -299,62 +279,51 @@ class MixamoToolsUi(dockable_ui.DockableUi):
                     self.model.root_joint = joint
                     message = None
             if message:
-                logger.error(message)
+                logging.error(message)
                 error_dialog = dialogs.ErrorDialog(message)
                 error_dialog.exec_()
         else:
-            LOGGER.error('Please select root_joint first.')
+            logging.error('Please select root_joint first.')
             self.model.root_joint = ''
         self.root_joint_line.setText(self.model.root_joint)
 
     def _bind_pose_changed(self, text):
-        logger = logging.getLogger('_bind_pose_changed')
-        logger.setLevel(logging.INFO)
-        logger.debug('text: {}'.format(text))
+        logging.debug('text: {}'.format(text))
         self.model.bind_pose_frame = int(text)
-        LOGGER.debug(
+        logging.debug(
             'self.model.bind_pose_frame: {}'.format(
                 self.model.bind_pose_frame))
 
     def _rest_frame_changed(self, text):
-        logger = logging.getLogger('_rest_frame_changed')
-        logger.setLevel(logging.INFO)
-        logger.debug('text: {}'.format(text))
+        logging.debug('text: {}'.format(text))
         self.model.rest_frame = int(text)
-        LOGGER.debug('self.model.rest_frame: {}'.format(self.model.rest_frame))
+        logging.debug('self.model.rest_frame: {}'.format(
+            self.model.rest_frame))
 
     def _connect_mode_changed(self, mode_index):
-        logger = logging.getLogger('_connect_mode_changed')
-        logger.setLevel(logging.INFO)
-        logger.debug('mode_index: {}'.format(mode_index))
+        logging.debug('mode_index: {}'.format(mode_index))
         self.model.connect_mode = mode_index
-        LOGGER.debug(
+        logging.debug(
             'self.model.connect_mode: {}'.format(self.model.connect_mode))
 
     def import_mixamo_scene(self):
         scene_path = files.get_scene_path(self.model.start_dir)
-        logger = logging.getLogger('import_mixamo_scene')
-        logger.setLevel(logging.DEBUG)
-        logger.debug('scene_path: {}'.format(scene_path))
+        logging.debug('scene_path: {}'.format(scene_path))
         if not scene_path:
-            LOGGER.error('Wrong scene_path: {}'.format(scene_path))
+            logging.error('Wrong scene_path: {}'.format(scene_path))
             return False
         files.import_mixamo_file(scene_path)
 
     def import_automonk_scene(self):
         scene_path = files.get_scene_path(self.model.start_dir)
-        logger = logging.getLogger('import_automonk_scene')
-        logger.setLevel(logging.DEBUG)
-        logger.debug('scene_path: {}'.format(scene_path))
+        logging.debug('scene_path: {}'.format(scene_path))
         if not scene_path:
-            LOGGER.error('Wrong scene_path: {}'.format(scene_path))
+            logging.error('Wrong scene_path: {}'.format(scene_path))
             return False
         files.import_automonk_file(scene_path)
 
     def set_bind_pose(self):
-        logger = logging.getLogger('set_bind_pose')
-        logger.setLevel(logging.INFO)
-        logger.debug('self.model.mesh: {}'.format(self.model.mesh))
+        logging.debug('self.model.mesh: {}'.format(self.model.mesh))
         if not self.model.mesh:
             error_dialog = dialogs.ErrorDialog(
                 'Please Provide a Mesh which is bound to a mixamo skeleton '
@@ -377,18 +346,15 @@ class MixamoToolsUi(dockable_ui.DockableUi):
         return True
 
     def connect(self):
-        logger = logging.getLogger('connect')
-        logger.setLevel(logging.INFO)
-        logger.info(
-            'self.model.connect_mode: {}'.format(self.model.connect_mode))
+        logging.info('self.model.connect_mode: {}'.format(
+            self.model.connect_mode))
         message = mixamo_tools.connect_mixamo(mode=self.model.connect_mode)
         if message:
-            logger.error(message)
+            logging.error(message)
             error_dialog = dialogs.ErrorDialog(message)
             error_dialog.exec_()
 
     def convert(self):
-        logger = logging.getLogger('convert')
-        logger.setLevel(logging.INFO)
-        logger.debug('self.model.root_joint: {}'.format(self.model.root_joint))
+        logging.debug('self.model.root_joint: {}'.format(
+            self.model.root_joint))
         mixamo_tools.convert_skeleton(root_joint=self.model.root_joint)

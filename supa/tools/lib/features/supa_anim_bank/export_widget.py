@@ -11,16 +11,6 @@ from supa.tools.lib.py_tools.supa_anim_bank import path
 from supa.tools.lib.py_tools.supa_anim_bank import dialog
 from supa.tools.lib.py_tools.supa_anim_bank import animation as sab_animation
 
-# reload(model)
-# reload(pipe_tools)
-# reload(scene)
-# reload(selection)
-# reload(animation)
-# reload(data_manager)
-# reload(path)
-# reload(dialog)
-# reload(sab_animation)
-
 
 class ExportWidget(QtWidgets.QWidget):
     def __init__(self, parent, model_instance):
@@ -37,9 +27,8 @@ class ExportWidget(QtWidgets.QWidget):
         # Maya scene attributes
         self.playback_slider = None
 
-        logger = self._init_logger('__init__')
-        logger.debug(
-            'default_icon_path: {}'.format(self.model.default_icon_path))
+        logging.debug('default_icon_path: {}'.format(
+            self.model.default_icon_path))
         default_icon_path = path.get_default_icon_path()
         default_pixmap = QtGui.QPixmap(default_icon_path)
         default_icon = QtGui.QIcon(default_pixmap)
@@ -50,8 +39,7 @@ class ExportWidget(QtWidgets.QWidget):
         export_layout = QtWidgets.QVBoxLayout()
 
         export_settings_widget = QtWidgets.QWidget()
-        export_settings_widget.setLayout(
-            self.create_export_settings_layout())
+        export_settings_widget.setLayout(self.create_export_settings_layout())
 
         self.export_button = QtWidgets.QPushButton('Export')
         self.export_button.setStyleSheet(
@@ -63,15 +51,8 @@ class ExportWidget(QtWidgets.QWidget):
 
         self.setLayout(export_layout)
 
-    def _init_logger(self, function_name):
-        logger = logging.getLogger(
-            '{}.{}'.format(self.__class__, function_name))
-        logger.setLevel(logging.INFO)
-        return logger
-
     def set_main_widget(self, main_widget):
-        logger = self._init_logger('set_main_widget')
-        logger.debug("SET MAIN WIDGET TO: {}".format(main_widget))
+        logging.debug("SET MAIN WIDGET TO: {}".format(main_widget))
         self._main_widget = main_widget
 
     def get_main_widget(self):
@@ -135,7 +116,8 @@ class ExportWidget(QtWidgets.QWidget):
         export_name_layout.addWidget(self.user_input_line)
         export_name_group_box.setLayout(export_name_layout)
 
-        thumbnail_group_box = QtWidgets.QGroupBox('Thumbnail (click to change)')
+        thumbnail_group_box = QtWidgets.QGroupBox(
+            'Thumbnail (click to change)')
         thumbnail_group_box.setContentsMargins(0, 0, 0, 0)
         thumbnail_layout = QtWidgets.QVBoxLayout()
         thumbnail_layout.setContentsMargins(0, 0, 0, 0)
@@ -250,11 +232,9 @@ class ExportWidget(QtWidgets.QWidget):
         Get the selected asset name or id info (if only one is selected)
         or raises and error
         '''
-        logger = self._init_logger('get_selected_asset_info')
-
         selected_assets_info = pipe_tools.get_selected_assets(get_ids=get_ids)
         if selected_assets_info:
-            logger.debug(
+            logging.debug(
                 "selected_assets_info: '{}'".format(selected_assets_info))
 
             if len(selected_assets_info) < 1:
@@ -286,8 +266,7 @@ class ExportWidget(QtWidgets.QWidget):
     # Update callbacks
     def update_time_range(
             self, min_value=0.0, max_value=0.0, min_state=0, max_state=0):
-        logger = self._init_logger('update_time_range')
-        logger.debug(
+        logging.debug(
             'update_time_range(min_value={}, max_value={}, min_state={}, '
             'max_state={})...'.format(
                 min_value, max_value, min_state, max_state))
@@ -303,9 +282,8 @@ class ExportWidget(QtWidgets.QWidget):
 
     # QComboBox.activated signal
     def time_mode_combo_box_activated(self, text):
-        logger = self._init_logger('time_mode_combo_box_activated')
         time_mode = text
-        logger.debug('time_mode_combo_box_activated({})...'.format(
+        logging.debug('time_mode_combo_box_activated({})...'.format(
             time_mode))
 
         current_frame = animation.get_current_frame()
@@ -316,7 +294,7 @@ class ExportWidget(QtWidgets.QWidget):
         global_time_range_max = animation.get_global_time_range_max()
 
         if time_mode == 'Current Frame':
-            logger.debug('current_frame: {}'.format(current_frame))
+            logging.debug('current_frame: {}'.format(current_frame))
             self.update_time_range(
                 min_value=current_frame, max_value=current_frame)
 
@@ -331,29 +309,29 @@ class ExportWidget(QtWidgets.QWidget):
                 sab_animation.get_selected_time_range_max(
                     playback_slider=self.playback_slider)
 
-            logger.debug('selected_time_range: {} : {}'.format(
+            logging.debug('selected_time_range: {} : {}'.format(
                 selected_range_time_min, selected_range_time_max))
             self.update_time_range(
                 min_value=selected_range_time_min,
                 max_value=selected_range_time_max)
 
         elif time_mode == 'Scene Range':
-            logger.debug('current_time_range: {} : {}'.format(
+            logging.debug('current_time_range: {} : {}'.format(
                 current_time_min, current_time_max))
             self.update_time_range(
                 min_value=current_time_min,
                 max_value=current_time_max)
 
         elif time_mode == 'Global Scene Range':
-            logger.debug('global_time_range: {} : {}'.format(
+            logging.debug('global_time_range: {} : {}'.format(
                 global_time_range_min, global_time_range_max))
             self.update_time_range(
                 min_value=global_time_range_min,
                 max_value=global_time_range_max)
 
         elif time_mode == 'Custom Range':
-            logger.debug('Custom time range')
-            logger.debug('current_time_range: {} : {}'.format(
+            logging.debug('Custom time range')
+            logging.debug('current_time_range: {} : {}'.format(
                 current_time_min, current_time_max))
             self.update_time_range(
                 min_value=current_time_min,
@@ -362,15 +340,14 @@ class ExportWidget(QtWidgets.QWidget):
                 max_state=True)
 
         else:
-            logger.warning(
+            logging.warning(
                 "Unrecognized time_mode: '{}'".format(time_mode))
 
     # QLineEdit.text_changed signal
     def min_time_changed(self, text):
-        logger = self._init_logger('min_time_changed')
-        logger.debug('text: {}'.format(text))
+        logging.debug('text: {}'.format(text))
         if not text:
-            logger.warning('min_time_changed() text is empty.')
+            logging.warning('min_time_changed() text is empty.')
             return False
 
         self.model.min_time = float(text)
@@ -383,8 +360,7 @@ class ExportWidget(QtWidgets.QWidget):
         return True
 
     def max_time_changed(self, text):
-        logger = self._init_logger('max_time_changed')
-        logger.debug('text: {}'.format(text))
+        logging.debug('text: {}'.format(text))
         self.model.max_time = float(text)
         self.model.duration_time = self.model.max_time - \
             self.model.min_time + 1
@@ -395,45 +371,36 @@ class ExportWidget(QtWidgets.QWidget):
 
     # QPushButtons.clicked
     def select_all_controllers_button_clicked(self):
-        logger = logging.getLogger('SAB')
-        logger.setLevel(logging.INFO)
-        logger.info('Selecting All Controllers...')
+        logging.info('Selecting All Controllers...')
         selection.select_controllers('all')
 
     def select_facial_controllers_button_clicked(self):
-        logger = logging.getLogger('SAB')
-        logger.setLevel(logging.INFO)
-        logger.info('Selecting Facial Controllers...')
+        logging.info('Selecting Facial Controllers...')
         selection.select_controllers('facial')
 
     def select_body_controllers_button_clicked(self):
-        logger = logging.getLogger('SAB')
-        logger.setLevel(logging.INFO)
-        logger.info('Selecting Body Controllers...')
+        logging.info('Selecting Body Controllers...')
         selection.select_controllers('body')
 
     def get_selected_asset_button_clicked(self):
-        logger = logging.getLogger('Selected Asset')
-        logger.info(self.get_selected_asset_name())
+        logging.info(self.get_selected_asset_name())
 
     def create_generic_bank_items_button_clicked(self):
-        logger = logging.getLogger('Message')
-        logger.info('Generating Generic Bank Items...')
+        logging.info('Generating Generic Bank Items...')
         sab_animation.create_generic_bank_items()
 
     def select_animated_controllers_button_clicked(self):
         selection.select_animated_controllers()
 
     def thumbnail_button_clicked(self):
-        logger = self._init_logger('thumbnail_button_clicked')
-        logger.debug('thumbnail_button_clicked...')
+        logging.debug('thumbnail_button_clicked...')
         self.thumbnail_dialog = dialog.ThumbnailDialog(self)
         result = self.thumbnail_dialog.exec_()
         if result == self.thumbnail_dialog.Accepted:
             thumbnail_pixmap = self.thumbnail_dialog.get_thumbnail()
             self._main_widget.thumbnail_icon = QtGui.QIcon(
                 thumbnail_pixmap)
-            logger.debug(
+            logging.debug(
                 'self.model.thumbnail_icon: {}'
                 .format(self._main_widget.thumbnail_icon))
             self._main_widget.thumbnail_button.setIcon(
@@ -496,9 +463,6 @@ class ExportWidget(QtWidgets.QWidget):
         return 1
 
     def export_button_clicked(self):
-        logger = self._init_logger('thumbnail_button_clicked')
-        message_logger = logging.getLogger('Message')
-        message_logger.setLevel(logging.INFO)
         project = self.model.selected_project
 
         asset_name = self.get_selected_asset_name()
@@ -507,12 +471,12 @@ class ExportWidget(QtWidgets.QWidget):
         user = self.model.current_user
         user_input = self.user_input_line.text()
 
-        logger.debug('project: {}'.format(project))
-        logger.debug('asset_name: {}'.format(asset_name))
-        logger.debug('asset_id: {}'.format(asset_id))
-        logger.debug('user: {}'.format(user))
-        logger.debug('user_input: {}'.format(user_input))
-        logger.debug(
+        logging.debug('project: {}'.format(project))
+        logging.debug('asset_name: {}'.format(asset_name))
+        logging.debug('asset_id: {}'.format(asset_id))
+        logging.debug('user: {}'.format(user))
+        logging.debug('user_input: {}'.format(user_input))
+        logging.debug(
             'self._main_widget.thumbnail_icon: {}'
             .format(self._main_widget.thumbnail_icon))
 
@@ -535,7 +499,7 @@ class ExportWidget(QtWidgets.QWidget):
         )
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
-            message_logger.info('Export cancelled.')
+            logging.info('Export cancelled.')
             return False
 
         if self.check_export_items(
@@ -582,7 +546,7 @@ class ExportWidget(QtWidgets.QWidget):
                         query=None):
 
                     if query:
-                        logger.debug("querying '{}'...".format(query))
+                        logging.debug("querying '{}'...".format(query))
                         if query == 'progress':
                             queried_value = progress_dialog.value()
                         elif query == 'maximum':
@@ -591,20 +555,20 @@ class ExportWidget(QtWidgets.QWidget):
                             raise RuntimeError(
                                 'Non-valid query {}.'.format(query))
 
-                        logger.debug(
+                        logging.debug(
                             "Found: '{}'...".format(queried_value))
 
                         return queried_value
                     else:
                         if maximum:
-                            logger.debug('setting maximum...')
+                            logging.debug('setting maximum...')
                             progress_dialog.setMaximum(maximum)
                         if progress:
-                            logger.debug(
+                            logging.debug(
                                 'setting progress value...{}'.format(progress))
                             progress_dialog.setValue(progress)
                         if label_text:
-                            logger.debug(
+                            logging.debug(
                                 'setting label_text value...{}'
                                 .format(label_text))
                             progress_dialog.setLabelText(label_text)
@@ -620,21 +584,21 @@ class ExportWidget(QtWidgets.QWidget):
                     max_time=self.model.max_time,
                     progress_callback=progress_callback
                 ):
-                    logger.debug(
+                    logging.debug(
                         'Successfully written animation file: \n{}...'
                         .format(anim_destination_file_path))
                     # Setting back update_saved_data_required state to 'True'
                     self.model.update_saved_data_required = True
 
-                    logger.debug(
+                    logging.debug(
                         'self.model.update_saved_data_required set to: {}...'
                         .format(self.model.update_saved_data_required))
 
                 # Save thumbnail_icon as a jpg file
                 # if a thumbnail has been captured
                 native_parent = self._main_widget
-                logger.debug('native_parent: {}'.format(native_parent))
-                logger.debug(
+                logging.debug('native_parent: {}'.format(native_parent))
+                logging.debug(
                     'self.model.thumbnail_icon: {}'
                     .format(native_parent.thumbnail_icon))
                 if native_parent.thumbnail_icon:
@@ -646,10 +610,10 @@ class ExportWidget(QtWidgets.QWidget):
                     thumbnail_pixmap = native_parent.thumbnail_icon.pixmap(
                         thumbnail_width,
                         thumbnail_height)
-                    logger.debug(
+                    logging.debug(
                         "Saving thumbnail_pixmap '{}' to location '{}'..."
                         .format(thumbnail_pixmap, icon_destination_file_path))
                     if thumbnail_pixmap.save(icon_destination_file_path):
-                        logger.debug(
+                        logging.debug(
                             'Successfully written thumbnail file: \n{}...'
                             .format(icon_destination_file_path))

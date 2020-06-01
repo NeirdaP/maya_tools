@@ -1,9 +1,6 @@
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
-
 
 class ControllerLabel(QtWidgets.QGraphicsTextItem):
     def __init__(self, text, parent=None):
@@ -44,16 +41,13 @@ class ControllerNode(QtWidgets.QGraphicsRectItem):
                 grid_step),
             parent=parent)
 
-        logger = logging.getLogger('ControllerNode')
-        logger.setLevel(logging.INFO)
-
-        logger.debug('self.rect().x(): {}'.format(self.rect().x()))
-        logger.debug('self.rect().y(): {}'.format(self.rect().y()))
-        logger.debug('self.rect().width(): {}'.format(self.rect().width()))
-        logger.debug('self.rect().height(): {}'.format(self.rect().height()))
+        logging.debug('self.rect().x(): {}'.format(self.rect().x()))
+        logging.debug('self.rect().y(): {}'.format(self.rect().y()))
+        logging.debug('self.rect().width(): {}'.format(self.rect().width()))
+        logging.debug('self.rect().height(): {}'.format(self.rect().height()))
 
         self.label = label
-        logger.debug('label: {}'.format(label))
+        logging.debug('label: {}'.format(label))
         self.color = color
 
         self.setFlags(
@@ -80,9 +74,7 @@ class ControllerNode(QtWidgets.QGraphicsRectItem):
     #     return label_item
 
     def paint(self, painter, option, widget):
-        logger = logging.getLogger('paint')
-        logger.setLevel(logging.INFO)
-        logger.debug('painting...')
+        logging.debug('painting...')
 
         # Draw Node Rect ######################################################
         # Node Shape ----------------------------------------------------------
@@ -91,7 +83,7 @@ class ControllerNode(QtWidgets.QGraphicsRectItem):
 
         # Node Color ----------------------------------------------------------
         color = QtGui.QColor(self.color)
-        logger.debug('using color: {}'.format(self.color))
+        logging.debug('using color: {}'.format(self.color))
         if option.state & QtWidgets.QStyle.State_Selected:
             color = QtGui.QColor(self.color).lighter(180)
         else:
@@ -123,11 +115,11 @@ class ControllerNode(QtWidgets.QGraphicsRectItem):
             change_font = True
             if change_font:
                 font = painter.font()
-                logger.debug('current pointSize: {}'.format(font.pointSize()))
+                logging.debug('current pointSize: {}'.format(font.pointSize()))
                 pixel_size = font.pixelSize()
-                logger.debug('current pixel_size: {}'.format(pixel_size))
+                logging.debug('current pixel_size: {}'.format(pixel_size))
                 # font.setPixelSize(pixel_size * 2)
-                # logger.debug('new pixel_size: {}'.format(font.pixelSize()))
+                # logging.debug('new pixel_size: {}'.format(font.pixelSize()))
                 font.setBold(True)
                 painter.setFont(font)
 

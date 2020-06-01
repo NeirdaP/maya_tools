@@ -5,8 +5,6 @@ from . import model, view, grid_tools, ctrl_tools as ctrl_t
 from smks_core.utils.maya import references
 from supa.tools.lib.py_tools.qt import dialogs
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 SPACE = ' ' * 4
 
 
@@ -70,7 +68,7 @@ class ControlCenter(object):
         height = max((bbox[4] - bbox[1]) + 1, min_length)
         for dimension, label in ((width, 'width'), (height, 'height')):
             if not sys.float_info.min < width < sys.float_info.max:
-                LOGGER.error(
+                logging.error(
                     '{} ({}) is too important! '.format(label, dimension))
                 return False
         return (width, height)
@@ -159,7 +157,7 @@ class ControlCenter(object):
         self.view.assets_combo_box.clear()
         self.model.assets = self._get_assets()
         if not self.model.assets:
-            LOGGER.warning(
+            logging.warning(
                 'No referenced asset could be found in current scene.')
             self.view.assets_combo_box.addItem('None')
             self.view.assets_combo_box.setDisabled(True)
@@ -243,7 +241,7 @@ class ControlCenter(object):
             logging.debug('grid_instance.controllers:')
             for i, controller in enumerate(grid_instance.controllers):
                 logging.debug('{}- [{}] {}'.format(SPACE, i, controller))
-            LOGGER.info(
+            logging.info(
                 'Placed {} controllers from pattern {}*{}'.format(
                     len(grid_instance.controllers), prefix, self.model.suffix))
             placed_controllers.extend(grid_instance.controllers)
@@ -254,7 +252,7 @@ class ControlCenter(object):
                 grid_instance.offset = (1, 0)
             grid_instances.append(grid_instance)
 
-        LOGGER.info(
+        logging.info(
             'Placed a total of {} controllers'.format(len(placed_controllers)))
 
         # Draw Controllers in the graph
@@ -287,7 +285,7 @@ class ControlCenter(object):
         plural = False
         if len(selected_items) > 1:
             plural = True
-        LOGGER.info(
+        logging.info(
             "{} controller{} selected".format(
                 len(selected_items), 's' * plural))
 

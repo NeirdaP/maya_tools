@@ -43,10 +43,8 @@ class Edge(QtWidgets.QGraphicsItem):
     def adjust(self):
         if not self.source() or not self.dest():
             return
-        logger = logging.getLogger('adjust')
-        logger.setLevel(logging.INFO)
-        logger.debug('self.source(): {}'.format(self.source()))
-        logger.debug('self.dest(): {}'.format(self.dest()))
+        logging.debug('self.source(): {}'.format(self.source()))
+        logging.debug('self.dest(): {}'.format(self.dest()))
 
         line = QtCore.QLineF(
             self.mapFromItem(self.source(), 0, 0),
@@ -65,25 +63,22 @@ class Edge(QtWidgets.QGraphicsItem):
         self.destPoint = line.p2() - edgeOffset
 
     def boundingRect(self):
-        logger = logging.getLogger('boundingRect')
-        logger.setLevel(logging.INFO)
-
         if not self.source() or not self.dest():
             return QtCore.QRectF()
 
-        logger.debug('self.sourcePoint: {}'.format(self.sourcePoint))
-        logger.debug('self.destPoint: {}'.format(self.destPoint))
+        logging.debug('self.sourcePoint: {}'.format(self.sourcePoint))
+        logging.debug('self.destPoint: {}'.format(self.destPoint))
 
         size = QtCore.QSizeF(
             self.destPoint.x() - self.sourcePoint.x(),
             self.destPoint.y() - self.sourcePoint.y())
-        logger.debug('size: {}'.format(size))
+        logging.debug('size: {}'.format(size))
 
         rect = QtCore.QRectF(self.sourcePoint, size)
 
         output_rect = rect.normalized().adjusted(
             -self.arrowSize, -self.arrowSize, self.arrowSize, self.arrowSize)
-        logger.debug('output_rect: {}'.format(output_rect))
+        logging.debug('output_rect: {}'.format(output_rect))
 
         return output_rect
 

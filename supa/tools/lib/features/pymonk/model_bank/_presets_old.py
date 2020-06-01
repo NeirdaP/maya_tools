@@ -3,24 +3,14 @@ import logging
 from . import limbs
 
 
-def _init_logger(function_name):
-        # Logger setup
-        logger = logging.getLogger('{}.{}'.format(__name__, function_name))
-        logger.setLevel(logging.INFO)
-        logger.debug(
-            'logger level set to: {}'.format(logger.level))
-
-        return logger
-
-
 def set_limbs_structure(character_instance, structure_type):
-    logger = _init_logger('set_limbs_structure')
-    logger.debug(
+    logging.debug(
         "Applying limb structure '{}' to current_character '{}'"
         .format(structure_type, character_instance)
     )
     if not character_instance:
-        logger.error('Cannot apply biped structure without character_instance')
+        logging.error(
+            'Cannot apply biped structure without character_instance')
 
     if structure_type == "biped":
         apply_biped_structure(character_instance)
@@ -38,9 +28,9 @@ def set_limbs_structure(character_instance, structure_type):
 
 
 def apply_biped_structure(character_instance):
-    logger = _init_logger('apply_biped_structure')
     if not character_instance:
-        logger.error('Cannot apply biped structure without character_instance')
+        logging.error(
+            'Cannot apply biped structure without character_instance')
     spine = limbs.Spine(character_instance.root)
     shoulders = limbs.Shoulders(spine)
     clavicle = limbs.Clavicle(shoulders)

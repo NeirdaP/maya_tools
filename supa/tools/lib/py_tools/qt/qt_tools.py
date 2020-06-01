@@ -3,9 +3,6 @@ from qtpy import QtGui, QtWidgets, QtCore
 from . import lib, utils
 from smks_core.pipe import tools
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
-
 SPACE = ' ' * 4
 
 
@@ -122,7 +119,7 @@ class FilePath(QtWidgets.QWidget):
     def _override_file_path(self, text):
         """Override default file path with any valid path of your choice."""
         self.model.overriding_file_path = text
-        LOGGER.info(
+        logging.info(
             'self.model.overriding_file_path: {}'
             .format(self.model.overriding_file_path))
 
@@ -137,7 +134,7 @@ class FilePath(QtWidgets.QWidget):
         # item_short_name = name.get_item_short_name(item)
         self.model.default_file_path = tools.get_default_file_path(
             self.model.scene_type, version=self.model.version, item=item)
-        LOGGER.debug(
+        logging.debug(
             'self.model.default_file_path: {}'
             .format(self.model.default_file_path))
         self.default_file_path_line.setText(self.model.default_file_path)
@@ -168,7 +165,8 @@ class FilePath(QtWidgets.QWidget):
             return self.default_file_path_line.text()
 
 
-def create_separator(shape=QtWidgets.QFrame.HLine, shadow=QtWidgets.QFrame.Sunken):
+def create_separator(
+        shape=QtWidgets.QFrame.HLine, shadow=QtWidgets.QFrame.Sunken):
     sep = QtWidgets.QFrame()
     sep.setFrameShape(shape)
     sep.setFrameShadow(shadow)

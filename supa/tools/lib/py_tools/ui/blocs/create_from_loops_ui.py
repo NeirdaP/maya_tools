@@ -50,9 +50,9 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                     'buttons':
                     (
                         self._add_loop_selection,
-                        self._reselect_loop_selection,
                         self._remove_last_loop_selection,
-                        self._reset_loop_selection
+                        self._reset_loop_selection,
+                        self._reselect_loop_selection,
                     ),
                     'lines':
                     (
@@ -67,9 +67,9 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                     'buttons':
                     (
                         self._add_up_selection,
-                        self._reselect_up_selection,
                         self._remove_last_up_selection,
-                        self._reset_up_selection
+                        self._reset_up_selection,
+                        self._reselect_up_selection,
                     ),
                     'lines':
                     (
@@ -83,14 +83,15 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         for row, (label_str, settings) in enumerate(layout_settings):
             label = QtWidgets.QLabel(label_str)
 
-            columns = (0, 2, 4, 5)
-            for callback, column in zip(settings.get('buttons'), columns):
+            # columns = (0, 1, 2, 4)
+
+            for callback, column in zip(settings.get('buttons'), (0, 1, 2, 4)):
                 key = callback.__name__.split('_')[1]
                 icon = sw.SmartIcon(key)
                 button = sw.SmartButton(callback, icon, label=False)
                 grid_layout.addWidget(button, row, column)
 
-            for variable, column in zip(settings.get('lines'), (1, 3)):
+            for variable, column in zip(settings.get('lines'), (3, 5)):
                 line_edit = QtWidgets.QLineEdit()
                 line_edit.setEnabled(False)
                 grid_layout.addWidget(line_edit, row, column)
@@ -101,8 +102,8 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 ['{}- {}'.format(SPACE, _) for _ in line_edits]))
 
         self.loops_selection_line = line_edits[0]
-        self.reselect_loop_line = line_edits[1]
         self.ups_selection_line = line_edits[2]
+        self.reselect_loop_line = line_edits[1]
         self.reselect_up_line = line_edits[3]
 
         # Option check boxes
@@ -252,7 +253,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
     def _remove_last_up_selection(self):
         """Remove last selection group from the stored selections."""
         selected_items = selection.get_selected_items()
-        print selected_items
+        logging.info('selected_items: {}'.format(selected_items))
         del self.model.ups_selection_seq[-1]
         self._update_ups()
 

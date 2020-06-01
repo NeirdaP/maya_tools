@@ -1,12 +1,9 @@
 """Rig Eye View."""
 import logging
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
 from . import controller
 
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
 SPACE = ' ' * 4
 
@@ -103,9 +100,11 @@ class RigEyeUi(QtWidgets.QWidget):
                     'unexpected holder index (i: {}, offset + i: {})'.format(
                         i, offset + 1))
             if not col:
-                patch_grid_layout.addWidget(smart_holders[offset + i], row, col)
+                patch_grid_layout.addWidget(
+                    smart_holders[offset + i], row, col)
                 col += 1
-                patch_grid_layout.addWidget(smart_holders[offset + i + 1], row, col)
+                patch_grid_layout.addWidget(
+                    smart_holders[offset + i + 1], row, col)
                 row += 1
             elif col:
                 col = 0
@@ -160,10 +159,10 @@ class RigEyeUi(QtWidgets.QWidget):
         from a center and a tip item (defining the eye's default radius
         and aiming orientation).
         """
-        logging.info(
-            'self.model.eye_center_item: {}'.format(self.model.eye_center_item))
-        logging.info(
-            'self.model.eye_tip_item: {}'.format(self.model.eye_tip_item))
+        logging.info('self.model.eye_center_item: {}'.format(
+            self.model.eye_center_item))
+        logging.info('self.model.eye_tip_item: {}'.format(
+            self.model.eye_tip_item))
 
         eye_controller = controller.EyeController(
             center_item=self.model.eye_center_item,

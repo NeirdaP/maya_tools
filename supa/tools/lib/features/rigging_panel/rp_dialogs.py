@@ -1,14 +1,8 @@
 import logging
 from qtpy import QtWidgets, QtCore
-from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import color_picker
 from supa.tools.lib.py_tools.qt import utils
 from supa.tools.lib.py_tools.ui.blocs import resize_controller_ui
-
-# reload(ressources_manager)
-# reload(color_picker)
-# reload(utils)
-# reload(resize_controller_ui)
 
 
 class SelectionDialog(QtWidgets.QDialog):
@@ -74,7 +68,9 @@ class SelectionDialog(QtWidgets.QDialog):
         self.done(2)
 
     def create_for_each(self):
-        """Create and place one new item for each of the currently selected items."""
+        """
+        Create and place one new item for each of the currently selected items.
+        """
         self.done(3)
 
     def cancel(self):
@@ -137,9 +133,6 @@ class MessageDialog(QtWidgets.QDialog):
 
         label = QtWidgets.QLabel(message)
 
-        self.logger = logging.getLogger(':')
-        self.logger.setLevel(logging.INFO)
-
         button = QtWidgets.QPushButton('Ok')
         button.clicked.connect(self.accept)
 
@@ -160,7 +153,7 @@ class WarningDialog(MessageDialog):
             "QLabel {color: black; font: bold}"
             "QPushButton "
             "{background-color: springGreen; color: black; font: bold}")
-        self.logger.warning(message)
+        logging.warning(message)
 
 
 class ErrorDialog(MessageDialog):
@@ -175,4 +168,4 @@ class ErrorDialog(MessageDialog):
             "QLabel {color: black; font: bold}"
             "QPushButton "
             "{background-color: springGreen; color: black; font: bold}")
-        self.logger.error(message)
+        logging.error(message)

@@ -1,4 +1,4 @@
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 import sys
 import logging
 
@@ -8,9 +8,6 @@ SPACE = ' ' * 4
 class SysPathManagerUi(QtWidgets.QWidget):
     def __init__(self):
         super(SysPathManagerUi, self).__init__()
-
-        # Logger
-        self.logger = logging.getLogger(__name__)
 
         # Layout
         layout = QtWidgets.QVBoxLayout()
@@ -68,11 +65,11 @@ class SysPathManagerUi(QtWidgets.QWidget):
             if path in sys.path:
                 removed_paths.append(path)
                 sys.path.remove(path)
-                self.logger.debug('removed path: {}'.format(path))
+                logging.debug('removed path: {}'.format(path))
             else:
-                self.logger.warning('This path is not in sys.path.')
+                logging.warning('This path is not in sys.path.')
 
-        self.logger.info(
+        logging.info(
             'Removed successfully {}/{} path from sys.path.'.format(
                 len(removed_paths), len(selected_items)))
 

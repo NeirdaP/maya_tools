@@ -1,14 +1,9 @@
 import logging
-import pprint
 from smks_core.utils.maya import selection
 from smks_core.rigging import smart_create
 
 from . import rp_view as view
 from . import rp_dialogs as dialogs
-
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.DEBUG)
 
 
 class Controller(object):
@@ -18,7 +13,7 @@ class Controller(object):
         print new_dialog
         user_choice = new_dialog.exec_()
         if not user_choice:
-            LOGGER.warning('Aborted by user')
+            logging.warning('Aborted by user')
             return False
         else:
             return user_choice
@@ -28,7 +23,6 @@ class Controller(object):
         self.model = model
         self.view = view.View(self, self.model)
         self.resize_dialog = None
-
 
     def create_items(
             self, transform_type, shape_type, shape_preset, shape_direction):

@@ -1,4 +1,3 @@
-import logging
 from qtpy import QtGui, QtWidgets
 
 
@@ -48,16 +47,19 @@ class ImportOptionGroupBox(QtWidgets.QGroupBox):
         id_replace_group_box.setLayout(id_replace_layout)
 
         # Ignore Namespace ----------------------------------------------------
-        self.ignore_namespace_checkBox = QtWidgets.QCheckBox('Ignore Namespace')
+        self.ignore_namespace_checkBox = QtWidgets.QCheckBox(
+            'Ignore Namespace')
         self.ignore_namespace_checkBox.stateChanged.connect(
             self.ignore_namespace_state_changed)
 
-        self.on_selection_only_checkBox = QtWidgets.QCheckBox('On Selection Only')
+        self.on_selection_only_checkBox = QtWidgets.QCheckBox(
+            'On Selection Only')
         self.on_selection_only_checkBox.stateChanged.connect(
             self.on_selection_only_state_changed)
 
         # At Current Frame ----------------------------------------------------
-        self.at_current_frame_checkBox = QtWidgets.QCheckBox('At Current frame')
+        self.at_current_frame_checkBox = QtWidgets.QCheckBox(
+            'At Current frame')
         self.at_current_frame_checkBox.stateChanged.connect(
             self.at_current_frame_state_changed)
 
@@ -75,12 +77,6 @@ class ImportOptionGroupBox(QtWidgets.QGroupBox):
 
         self.setLayout(import_options_main_layout)
         self.toggled.connect(self.import_options_box_toggled)
-
-    def _init_logger(self, function_name):
-        logger = logging.getLogger(
-            '{}.{}'.format(self.__class__, function_name))
-        logger.setLevel(logging.INFO)
-        return logger
 
     # QLineEdit.text.changed signal
     def replace_id_changed(self, text):

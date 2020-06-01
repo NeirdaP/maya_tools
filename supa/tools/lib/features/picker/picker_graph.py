@@ -8,8 +8,6 @@ reload(graph_items)
 
 SETTINGS = model.Model.SETTINGS
 SPACE = ' ' * 4
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
 
 class PickerGraph(QtWidgets.QGraphicsView):
@@ -97,7 +95,7 @@ class PickerGraph(QtWidgets.QGraphicsView):
 
     def _scene_selection_changed(self):
         selected_items = self.scene().selectedItems()
-        LOGGER.debug('selected_items: {}'.format(selected_items))
+        logging.debug('selected_items: {}'.format(selected_items))
         controllers_to_select = []
         for item in selected_items:
             controllers_to_select.append(self.rect_items.get(item))
@@ -111,14 +109,14 @@ class PickerGraph(QtWidgets.QGraphicsView):
             grid_step=self.grid_step,
             label=controller,
             color=q_color)
-        LOGGER.debug('Created new_node {}'.format(new_node))
+        logging.debug('Created new_node {}'.format(new_node))
         self.scene().addItem(new_node)
 
         if False:
             new_label = graph_items.ControllerLabel(controller)
             self.scene().addItem(new_label)
 
-        LOGGER.debug('Added new_node and new_label to the scene.')
+        logging.debug('Added new_node and new_label to the scene.')
         return new_node
 
     def draw_landmarks(self):
