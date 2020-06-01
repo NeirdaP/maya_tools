@@ -204,6 +204,7 @@ class RunPythonTool(Tool):
         for attribute in dir(module):
             if attribute == 'run':
                 module.run(session, environment, context_oid)
+                return module
         return module
 
 

@@ -478,6 +478,8 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         if os.path.isdir(project_path):
             for root, dirs, files in os.walk(project_path):
                 for element in files:
+                    if element.startswith('.') or element.startswith('_'):
+                        continue
                     if element.endswith('.mel'):
                         tools.RunUserMELTool(toolbox, os.path.join(root, element))
                     elif element.endswith('.py'):
