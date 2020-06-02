@@ -1,0 +1,52 @@
+// TO DO...
+//
+// prendre le default UVset plutot que celui nomme "map1"
+// y copier les infos d'uvs necessaires
+// supprimer tous les autres
+// renommer le default UVset en "map1"
+
+// Deletes the "map1" uvset
+// polyUVSet -delete -uvSet "map1";
+//
+// Renames current uvset to "map1"
+// polyUVSet -rename -newUVSet "map1";
+
+
+global proc dlc_ARTsetUniqUVSet ()
+{
+	string $sel[];
+	string $curSel;
+	string $uvSetList[];
+	int $uvNum;
+
+	$sel = `ls -type mesh`;
+	
+	if (!`size($sel)`)
+		error "No polygon objects were found in the scene...";
+
+	for ($curSel in $sel) {
+
+		$uvSetList = `polyUVSet -q -allUVSets $curSel`;
+		$uvNum = 0;
+		$uvNum = `size($uvSetList)`;
+
+		if ($uvNum > 1) {
+			warning ("Object : " + $curSel + " contains multiple UVSets !");
+		}
+		else if ($uvNum == 0) {
+			warning ("Object : " + $curSel + " contains no UVSet !");
+			continue;
+		}
+		else {
+			continue;
+		}
+
+		for ($i=0; $i<$uvNum; $i++) {
+			
+			polyUVSet -currentUVSet -uvSet $uvSetList[$i];
+			if ($uvSetList[$i] == "map1")
+				continue;
+			polyUVSet -delete;
+		}
+	}
+}

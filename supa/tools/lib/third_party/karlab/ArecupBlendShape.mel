@@ -1,0 +1,835 @@
+//=========================================================================
+// Script permettant de recuperer les blendshapes d'un mesh sur un autre
+//
+//	-> lancer la commande ArecupBlendShape pour lancer l'interface
+//		- le mesh de Destination est celui qui recoit le blendshape
+//		- le mesh Source est celui qui possede le blendshape
+//
+//=========================================================================
+
+// Ali 03/2004 -- (merci Olivier G. et Quentin)
+
+
+
+
+//-------------------------------------------------------------------------
+// Proc qui renvoie le nom des Blendshape du mesh
+//-------------------------------------------------------------------------
+
+global proc string[] rcpBS_getBS(string $bsMesh)
+{
+	string $hist[];
+	string $nodeType;
+	string $bs[];
+	
+	// Recupere l'historique du mesh contenant le BlendShape
+	$hist = `listHistory -lf true $bsMesh`;
+	
+	for($i = 0; $i <size($hist); $i++)
+	{
+		// Recupere les nodes de BS dans l'historique
+		$nodetype = `nodeType $hist[$i]`;
+		if($nodetype == "blendShape")
+		{
+			$bs[size($bs)] = $hist[$i];
+		}
+	}
+	return $bs;
+}
+
+
+
+
+//-------------------------------------------------------------------------
+// Proc qui active les attribut (target) du BS et duplique le mesh de Destination
+//
+// 		>> retourne le nom du mesh duplique
+//
+//-------------------------------------------------------------------------
+
+global proc string[] rcpBS_dupliShape(string $destMesh, string $nomBS[])
+{
+	string $dupShape[];
+	string $nomShape[];
+	string $tempArray[];
+	
+	for ($i = 0; $i < size($nomBS); $i++)
+	{
+		// On active le blendshape courant et desactive les autres
+	
+		setAttr ($nomBS[$i] + ".envelope") 1;
+		for ($j = $i+1;  $j < size($nomBS); $j++)
+		{
+			setAttr ($nomBS[$j] + ".envelope") 0;
+		}
+			
+		// On recupere le nom des shapes se trouvant dans le blendshape
+		$nomShape = `listAttr -m ($nomBS[$i] + ".w")`;
+		
+		// Si elle n'est pas lockee on active la shape courante et on desactive les autres, 
+		// puis on duplique le mesh avec la shape activee
+		for ($k = 0; $k < size($nomShape); $k++)
+		{
+			if (`getAttr -l ($nomBS[$i] + "." + $nomShape[$k])` == 0)
+			{
+				setAttr ($nomBS[$i] + "." + $nomShape[$k]) 1;
+				for ($l = $k+1;  $l < size($nomShape); $l++)
+				{
+					if (`getAttr -l ($nomBS[$i] + "." + $nomShape[$l])` == 0)
+						setAttr ($nomBS[$i] + "." + $nomShape[$l]) 0;
+				}
+		
+				$tempArray = `duplicate -rr -n $nomShape[$k] $destMesh`;
+				setAttr ($nomBS[$i] + "." + $nomShape[$k]) 0;
+				
+				$dupShape = stringArrayCatenate($dupShape, $tempArray);
+				clear $tempArray;
+			} // end if
+			else 
+				print ("La shape "+($nomBS[$i] + "." + $nomShape[$k])+" est lockee ! Elle n'est pas dupliquee.\n") ;
+		}
+	}
+	
+	return $dupShape;
+}
+
+
+
+
+//=========================================================================
+// Proc Manual Mode = simple duplication
+//
+//		>> active les shapes sur $sourceMesh et duplique $destMesh
+//
+//=========================================================================
+
+global proc string[] rcpBS_recupBSSimple(string $destMesh, string $sourceMesh)
+{
+	string $nodeBS[];
+	string $blendShapeTargets[];
+	
+	
+	// Recupere les noms des blendshapes du mesh
+	$nodeBS = `rcpBS_getBS $sourceMesh`;
+	if (size($nodeBS) > 1) warning "Le Mesh Source a plusieurs nodes de BlendShape, ils seront tous extraits !";
+	else if (size($nodeBS) == 0) error "Le Mesh Source ne possède pas de BlendShape !";
+	
+	
+	// Duplique les shapes appliquees au mesh de Dest duplique
+	$blendShapeTargets = `rcpBS_dupliShape $destMesh $nodeBS`;
+	
+	// On cree un group que l'on cache pour y ranger les shapes
+	group -w -n ($destMesh + "_shapesGrp") $blendShapeTargets;
+	hide;
+	
+	return $blendShapeTargets;
+}
+
+
+
+
+
+//=========================================================================
+// Proc Automatic Mode = advanced duplication
+//
+//		>> connecte le BS du Mesh Source dans la shapeOrig du Mesh de Dest avant de dupliquer les shapes
+//
+//=========================================================================
+
+global proc string[] rcpBS_recupBSAdv(string $destMesh, string $sourceMesh, string $shapeOrig)
+{
+	string $nodeBS[];
+	string $blendShapeTargets[];
+	string $destShpOrigDuplicate[];
+	int    $numBS;
+	string $tempBlend[];
+	string $shapeOrigPath[];
+	
+	
+	string $window 		= "win_ArecupBlendShape";
+	string $b_topo 		= ($window+"_topo");
+	int	   $testTopo 	= 1;
+	
+	
+	if (`window -ex $window`) 
+	{
+		$testTopo = `checkBox -q -v $b_topo`;
+	}
+	
+	
+	// Recupere les noms des blendshapes du meshSource
+	//
+	$nodeBS = `rcpBS_getBS $sourceMesh`;
+	
+	if (size($nodeBS) > 1)
+	{
+		warning "Le Mesh Source a plusieurs nodes de BlendShape, ils seront tous extraits !";
+	}
+	else if (size($nodeBS) == 0)
+	{
+		error "Le Mesh Source ne possède pas de BlendShape !";
+	}
+	
+	
+	// Si le mesh a une shapeOrig...
+	//
+	if ($shapeOrig != "")
+	{
+		// On duplique la ShapeOrig de l'objet de Destination (obj final)
+//		$shapeOrigPath = `listRelatives -p -f $shapeOrig`;
+//		$shapeOrig = ($shapeOrigPath[0] + "|" + $shapeOrig);
+		$destShpOrigDuplicate = `polyDuplicateAndConnect $shapeOrig`;
+		getAttr -silent ($destShpOrigDuplicate[0] + ".outMesh"); // force la propagation 
+		disconnectAttr ($shapeOrig + ".outMesh") ($destShpOrigDuplicate[0] + ".inMesh");
+		
+		// On recupere le nombre de shapes qui se trouvent dans le noeud de BS puis...
+		// On applique un blendshape de la ShapeOrig dupliquee vers l'objet source (qui contient les BS)
+		// pour que ce dernier adopte la forme de notre obj final...
+		//
+		$numBS = `getAttr -size ($nodeBS[0] + ".weight")`;
+		blendShape -e -tc $testTopo -o local -t $sourceMesh $numBS $destShpOrigDuplicate 1 $nodeBS[0];
+		setAttr ($nodeBS[0] + "." + $destShpOrigDuplicate[0]) 1;
+		setAttr -lock true ($nodeBS[0] + "." + $destShpOrigDuplicate[0]);
+		
+		// Puis on applique un blendshape de l'obj source vers l'obj final pour qu'il puisse recevoir les shapes
+		//
+		setAttr ($shapeOrig + ".io") 0;
+		$tempBlend = `blendShape -n "blendSource2Dest"  -tc $testTopo -o local -foc $sourceMesh $shapeOrig`;
+		setAttr ($tempBlend[0] + "." + $sourceMesh) 1;
+		setAttr ($shapeOrig + ".io") 1;
+		
+		
+		// Duplique les targets de BS adaptees au mesh de Dest, retourne le nom des targets dupliquees
+		//
+		$blendShapeTargets = `rcpBS_dupliShape $destMesh $nodeBS`;
+		
+		// On cree un group que l'on cache pour y ranger les shapes
+		//
+		group -w -n ($destMesh + "_shapesGrp") $blendShapeTargets;
+		hide;
+		
+		// On supprime les elements inutiles
+		//
+		setAttr -lock off ($nodeBS[0] + "." + $destShpOrigDuplicate[0]);
+		blendShape -e -tc $testTopo -o local -rm -t $sourceMesh ($numBS + 1) $destShpOrigDuplicate 1 -t $sourceMesh ($numBS + 1) $sourceMesh 1 $nodeBS[0];
+		delete $destShpOrigDuplicate;
+		delete $tempBlend;
+	}
+	
+	// S'il n'en a pas...
+	//
+	else
+	{
+		// on applique un blendshape de l'obj source vers l'obj final pour qu'il puisse recevoir les shapes
+		//
+		$tempBlend = `blendShape -n "blendSource2Dest"  -tc $testTopo -o local -foc $sourceMesh $destMesh`;
+		setAttr ($tempBlend[0] + "." + $sourceMesh) 1;
+		
+		// Duplique les targets de BS adaptees au mesh de Dest, retourne le nom des targets dupliquees
+		//
+		$blendShapeTargets = `rcpBS_dupliShape $destMesh $nodeBS`;
+		
+		// On cree un group que l'on cache pour y ranger les shapes
+		//
+		group -w -n ($destMesh + "_shapesGrp") $blendShapeTargets;
+		hide;
+		
+		// On supprime les elements inutiles
+		//
+		delete $tempBlend;
+	}	
+	
+		
+	return $blendShapeTargets;
+}
+
+
+
+
+//=========================================================================
+// Proc Symetrical Mode = symetrical duplication
+//
+//		>>  connecte le BS du Mesh Source > duplicatatSource que l'on scale en -1 (symetrie),
+//			puis on duplique et connecte par BS duplicatatSource > duplicatatSource2
+//			auquel on ajoute la shapeOrig du Mesh de Dest
+//			puis on connecte par BS duplicatatSource2 > destMesh et on genere les shapes
+//
+//=========================================================================
+
+global proc string[] rcpBS_recupBSSym(string $destMesh, string $sourceMesh, string $shapeOrig)
+{
+	string $nodeBS[];
+	string $sourceDuplicate[];
+	string $blendShapeTargets[];
+	string $destShpOrigDuplicate[];
+	int    $numBS;
+	string $tempBlendSource2Dupli[];
+	string $tempBlendDupli2Dest[];
+	
+	string $sourceDuplicateBis[];
+	string $tempBlendDupli2DupliBis[];
+	string $tempBlendDupliBis2Dest[];
+	
+	
+	string $window 		= "win_ArecupBlendShape";
+	string $b_topo 		= ($window+"_topo");
+	int	   $testTopo 	= 1;
+	string $b_sclX 		= ($window+"_sclX");
+	string $b_sclY 		= ($window+"_sclY");
+	string $b_sclZ 		= ($window+"_sclZ");
+	string $scaleChoose;
+	
+	
+	// Recupere les options selectionnees
+	//
+	if (`window -ex $window`) 
+	{
+		$testTopo = `checkBox -q -v $b_topo`;
+		
+		if (`radioButton -q -sl $b_sclX`) $scaleChoose = "scaleX";
+		if (`radioButton -q -sl $b_sclY`) $scaleChoose = "scaleY";
+		if (`radioButton -q -sl $b_sclZ`) $scaleChoose = "scaleZ";
+	}
+	
+	
+	// Recupere les noms des blendshapes du meshSource
+	//
+	$nodeBS = `rcpBS_getBS $sourceMesh`;
+	
+	if (size($nodeBS) > 1)
+	{
+		warning "Le Mesh Source a plusieurs nodes de BlendShape, ils seront tous extraits !";
+	}
+	else if (size($nodeBS) == 0)
+	{
+		error "Le Mesh Source ne possède pas de BlendShape !";
+	}
+	
+	
+	// Si le mesh a une shapeOrig...
+	//
+	if ($shapeOrig != "")
+	{
+		// duplique le mesh source
+		//
+		$sourceDuplicate = `duplicate -rr $sourceMesh`;
+		
+		// on applique un blendshape de l'obj source vers l'obj duplique pour qu'il puisse recevoir les shapes
+		//
+		$tempBlendSource2Dupli = `blendShape -n "blendSource2Dupli"  -tc $testTopo -o local -foc $sourceMesh $sourceDuplicate`;
+		setAttr ($tempBlendSource2Dupli[0] + "." + $sourceMesh) 1;
+		
+		// unlock les channels transform du mesh duplique et le freeze,
+		// le duplicatat est alors symetrise et recois en entree les shapes
+		//
+		setAttr -lock false ($sourceDuplicate[0] + ".scaleX");
+		setAttr -lock false ($sourceDuplicate[0] + ".scaleY");
+		setAttr -lock false ($sourceDuplicate[0] + ".scaleZ");
+		
+		setAttr ($sourceDuplicate[0] + "." + $scaleChoose) -1;
+		
+		catchQuiet (`makeIdentity -apply true -t false -r false -s true $sourceDuplicate[0]`);
+		
+		
+		
+		// On duplique la ShapeOrig de l'objet de Destination (obj final)
+		//
+		$destShpOrigDuplicate = `polyDuplicateAndConnect $shapeOrig`;
+		getAttr -silent ($destShpOrigDuplicate[0] + ".outMesh"); // force la propagation 
+		disconnectAttr ($shapeOrig + ".outMesh") ($destShpOrigDuplicate[0] + ".inMesh");
+		
+		// On duplique le duplicatat du mesh source (le sourceDuplicate) pour qu'il n'ait plus d'historique
+		//
+		$sourceDuplicateBis = `duplicate -rr $sourceDuplicate`;
+		
+		// On connecte par un BS le sourceDuplicate au sourceDuplicateBis
+		//
+		$tempBlendDupli2DupliBis = `blendShape -n "blendDupli2DupliBis" -tc $testTopo -o local -foc $sourceDuplicate $sourceDuplicateBis`;
+		setAttr ($tempBlendDupli2DupliBis[0] + "." + $sourceDuplicate[0]) 1;
+		
+		// On ajoute la ShapeOrig dupliquee au blendshape du dupliSourceBis
+		// pour que ce dernier adopte la forme de notre obj final...
+		//
+		$numBS = 1;
+		blendShape -e -tc $testTopo -o local -t $sourceDuplicateBis $numBS $destShpOrigDuplicate 1 $tempBlendDupli2DupliBis[0];
+		setAttr ($tempBlendDupli2DupliBis[0] + "." + $destShpOrigDuplicate[0]) 1;
+		setAttr -lock true ($tempBlendDupli2DupliBis[0] + "." + $destShpOrigDuplicate[0]);
+		
+		
+		
+		// -- Le 2eme duplicatat (sourceDuplicateBis) recoit alors les shapes et a la forme de l'objet final
+		//
+		// on applique un blendshape de sourceDuplicateBis vers la shapeOrig du mesh de destination
+		//
+		setAttr ($shapeOrig + ".io") 0;
+		$tempBlendDupliBis2Dest = `blendShape -n "blendDupliBis2Dest"  -tc $testTopo -o local -foc $sourceDuplicateBis $shapeOrig`;
+		setAttr ($tempBlendDupliBis2Dest[0] + "." + $sourceDuplicateBis[0]) 1;
+		setAttr ($shapeOrig + ".io") 1;
+		
+		// Duplique les targets de BS adaptees au mesh de Dest, retourne le nom des targets dupliquees
+		//
+		$blendShapeTargets = `rcpBS_dupliShape $destMesh $nodeBS`;
+		
+		// On cree un group que l'on cache pour y ranger les shapes
+		//
+		group -w -n ($destMesh + "_shapesGrp") $blendShapeTargets;
+		hide;
+		
+		
+		
+		// On supprime les elements inutiles
+		//
+		delete $tempBlendSource2Dupli;
+		delete $tempBlendDupli2DupliBis;
+		delete $tempBlendDupliBis2Dest;
+		delete -ch $sourceDuplicate;
+		delete $sourceDuplicate;
+		delete $sourceDuplicateBis;
+		delete $destShpOrigDuplicate;
+	}
+	
+	// S'il n'en a pas...
+	//
+	else
+	{
+		// duplique le mesh source
+		//
+		$sourceDuplicate = `duplicate -rr $sourceMesh`;
+		
+		// on applique un blendshape de l'obj source vers l'obj duplique pour qu'il puisse recevoir les shapes
+		//
+		$tempBlendSource2Dupli = `blendShape -n "blendSource2Dupli"  -tc $testTopo -o local -foc $sourceMesh $sourceDuplicate`;
+		setAttr ($tempBlendSource2Dupli[0] + "." + $sourceMesh) 1;
+		
+		// unlock les channels transform du mesh duplique et le freeze
+		//
+		setAttr -lock false ($sourceDuplicate[0] + ".scaleX");
+		setAttr -lock false ($sourceDuplicate[0] + ".scaleY");
+		setAttr -lock false ($sourceDuplicate[0] + ".scaleZ");
+		
+		setAttr ($sourceDuplicate[0] + "." + $scaleChoose) -1;
+		
+		catchQuiet (`makeIdentity -apply true -t false -r false -s true $sourceDuplicate[0]`);
+		
+		
+		// on applique un blendshape de l'obj duplique vers l'obj de destination
+		//
+		$tempBlendDupli2Dest = `blendShape -n "blendDupli2Dest"  -tc $testTopo -o local -foc $sourceDuplicate $destMesh`;
+		setAttr ($tempBlendDupli2Dest[0] + "." + $sourceDuplicate[0]) 1;
+
+		// Duplique les targets de BS adaptees au mesh de Dest, retourne le nom des targets dupliquees
+		//
+		$blendShapeTargets = `rcpBS_dupliShape $destMesh $nodeBS`;
+		
+		// On cree un group que l'on cache pour y ranger les shapes
+		//
+		group -w -n ($destMesh + "_shapesGrp") $blendShapeTargets;
+		hide;
+		
+		
+		// On supprime les elements inutiles
+		//
+		delete $tempBlendSource2Dupli;
+		delete $tempBlendDupli2Dest;
+		delete -ch $sourceDuplicate;
+		delete $sourceDuplicate;
+	}	
+	
+		
+	return $blendShapeTargets;
+}
+
+
+
+
+
+//=========================================================================
+// Procedures pour l'UI
+//=========================================================================
+
+// procedure qui stocke la selection de l'objet de Dest
+//
+global proc rcpBS_chooseDestMesh()
+{
+	string $window 			= "win_ArecupBlendShape";
+	string $b_chooseDest 	= ($window+"_chooseDest");
+	string $sel[] 			= `ls -sl`;
+	
+	textFieldButtonGrp -e -tx $sel[0] $b_chooseDest;
+}
+
+
+// procedure qui stocke la selection de l'objet Source
+//
+global proc rcpBS_chooseSourceMesh()
+{
+	string $window 			= "win_ArecupBlendShape";
+	string $b_chooseSource 	= ($window+"_chooseSource");
+	string $sel[] 			= `ls -sl`;
+	
+	textFieldButtonGrp -e -tx $sel[0] $b_chooseSource;
+}
+
+
+// procedure qui stocke la selection de la shapeOrig du mesh de Dest
+//
+global proc rcpBS_chooseShapeOrig()
+{
+	
+	string $window 			= "win_ArecupBlendShape";
+	string $b_chooseOrig 	= ($window+"_chooseOrig");
+	
+	int $editable =  `radioButton -q -sl ($window+"_manu")`;
+	
+	if (!$editable)
+	{
+		string $sel[] 			= `ls -sl -l`;
+		textFieldButtonGrp -e -ed 1 -tx $sel[0] $b_chooseOrig;
+	}
+}
+
+
+
+// procedure qui cache le textField "Dest shapeOrig" en mode manuel
+//
+global proc rcpBS_visibleTxtFldDestOrig()
+{
+	string $window 			= "win_ArecupBlendShape";
+	string $b_chooseOrig 	= ($window+"_chooseOrig");
+	string $b_manu 			= ($window+"_manu");
+	
+
+	if (`radioButton -q -sl $b_manu`)
+	{
+		textFieldButtonGrp -e -vis 0 $b_chooseOrig;
+	}
+	else
+	{
+		textFieldButtonGrp -e -vis 1 $b_chooseOrig;
+	}
+}
+
+
+
+// procedure qui affiche les checkBox "Symetrical Axe" en mode Symetric
+//
+global proc rcpBS_visibleScaleGridLayout()
+{
+	string $window 			= "win_ArecupBlendShape";
+	string $b_sym 			= ($window+"_sym");
+	string $lay_scale		= ($window+"_scaleGridLay");
+	
+
+	if (`radioButton -q -sl $b_sym`)
+	{
+		gridLayout -e -vis 1 $lay_scale;
+	}
+	else
+	{
+		gridLayout -e -vis 0 $lay_scale;
+	}
+}
+
+
+
+// procedure qui lance le script en appuyant sur "apply"
+//
+global proc rcpBS_callProc()
+{
+	string $window 			= "win_ArecupBlendShape";
+	string $b_chooseDest 	= ($window+"_chooseDest");
+	string $b_chooseSource 	= ($window+"_chooseSource");
+	string $b_chooseOrig 	= ($window+"_chooseOrig");
+	
+	string $b_auto 			= ($window+"_auto");
+	string $b_manu 			= ($window+"_manu");
+	string $b_sym 			= ($window+"_sym");
+	
+
+	//recupere les noms des mesh Source, Dest et shapeOrig
+	//
+	string $sourceM 		= `textFieldButtonGrp -q -tx $b_chooseSource`;
+	string $destM 			= `textFieldButtonGrp -q -tx $b_chooseDest`;
+	string $shapeO 			= `textFieldButtonGrp -q -tx $b_chooseOrig`;
+	
+	//recupere le mode selectionne
+	//
+	if (`radioButton -q -sl $b_auto`)
+	{
+		rcpBS_recupBSAdv $destM $sourceM $shapeO;
+	}
+	else if (`radioButton -q -sl $b_manu`)
+	{
+		rcpBS_recupBSSimple $destM $sourceM;
+	}
+	else if (`radioButton -q -sl $b_sym`)
+	{
+		rcpBS_recupBSSym $destM $sourceM $shapeO;
+	}
+	
+	print "Shapes transfered successfully";
+}
+
+
+
+
+
+
+//===================================================================================
+//-----------------------------------------------------------------------------------
+//-----------------------			UserInterface			-------------------------
+//-----------------------------------------------------------------------------------
+//===================================================================================
+//
+//
+global proc ArecupBlendShape()
+{
+	string $window = "win_ArecupBlendShape";
+	
+	if (`window -ex $window`)
+	{
+		deleteUI -window $window;
+	}
+	
+	// Uses windowPref command to keep Window's position and to reset it's size (like -rtf flag)
+	//
+	if (`windowPref -exists $window`)
+	{
+		int $winTopEdge  = `windowPref -q -topEdge $window`;
+		int $winLeftEdge = `windowPref -q -leftEdge $window`;
+		windowPref -remove $window;
+
+		$window = `window 	-title 		"BlendShape Transfert"
+							-topEdge 	$winTopEdge -leftEdge $winLeftEdge
+							-iconName 	"ArecupBlendShape"
+							-width 		410
+							-height 	400
+							$window`;
+	}
+	else
+	{
+		$window = `window 	-title 		"BlendShape Transfert"
+							-iconName 	"ArecupBlendShape"
+							-width 		410
+							-height 	400
+							$window`;
+	}
+	
+	
+
+	// Create a Form Layout to contain window's body
+	//
+	string $parentFrmLyt = `formLayout -numberOfDivisions 100 myFrmLyt`;
+	
+		// Create a Column Layout to contain the menu
+		//
+		string $parentCoLyt = `columnLayout -adjustableColumn true myCoLyt`;
+
+			// Create a menu for the window
+			//
+			string $menuBarLayout = `menuBarLayout`;
+			setParent ..;
+
+			separator -height 10 -style "none";
+		
+		setParent ..;
+		
+		
+		// 1st frame layout
+		//
+		string $mainFrameLyt01	= `frameLayout  -label 		 "Blend Mode"
+												-labelAlign	 "top"
+    											-borderStyle "etchedOut"
+    											mainFrmLyt01`;
+    											
+    		gridLayout -numberOfColumns 4 -cellWidth 80 myGridLyt01;
+    			
+    			text -label "";
+    			
+    			radioCollection ($window+"_radioCollecMode");
+    			
+    			string $b_auto 	= `radioButton
+    							-l 		"Automatic"
+								-align  "left"
+								-sl
+								-ann 	"Injects destination Mesh in source Mesh before copying the BS"
+								($window+"_auto")`;
+    			
+    			string $b_manu	= `radioButton
+    							-l 		"Manual"
+								-align  "left"
+								-ann 	"Activates the sourceMesh's shapes and duplicates the destMesh's"
+								-cc "rcpBS_visibleTxtFldDestOrig"
+								($window+"_manu")`;
+    		
+    			string $b_sym	= `radioButton
+    							-l 		"Symetrical"
+								-align  "left"
+								-ann 	"Transfers the shapes from sourceMesh to a symetrical destMesh"
+								-cc "rcpBS_visibleScaleGridLayout"
+								($window+"_sym")`;
+				
+    		setParent ..;
+    	setParent ..;
+		
+		
+		// 2cd frame layout
+		//
+		string $mainFrameLyt02	= `frameLayout  -label 		 "Selection"
+												-labelAlign	 "center"
+		    									-borderStyle "etchedOut"
+		    									mainFrmLyt02`;
+    		
+    		columnLayout -adjustableColumn true myCoLyt01;		    
+			
+				text -label "";
+				
+				string $b_chooseSource = `textFieldButtonGrp
+									-l "Source Mesh :"
+									-ed 1
+									-bl "Pick"
+									-cw 1 100
+									-adj 2
+									-cw 3 55
+									-cat 3 "left" 5
+									-bc "rcpBS_chooseSourceMesh"
+									($window+"_chooseSource")`;
+
+				string $b_chooseDest = `textFieldButtonGrp
+									-l "Destination Mesh :"
+									-ed 1
+									-bl "Pick"
+									-cw 1 100
+									-adj 2
+									-cw 3 55
+									-cat 3 "left" 5
+									-bc "rcpBS_chooseDestMesh"
+									($window+"_chooseDest")`;
+
+				string $b_chooseOrig = `textFieldButtonGrp
+									-l "Dest. shapeOrig :"
+									-ed 1
+									-bl "Pick"
+									-cw 1 100
+									-adj 2
+									-cw 3 55
+									-cat 3 "left" 5
+									-bc "rcpBS_chooseShapeOrig"
+									-ann "Select the destMesh's shapeOrig if destMesh and sourceMesh are different"
+									($window+"_chooseOrig")`;
+				
+				text -label "";
+				
+			setParent ..;
+    	setParent ..;
+    	
+    	
+    	
+		// 3rd frame layout
+		//
+		string $mainFrameLyt03	= `frameLayout  -label 		 "Options"
+												-labelAlign	 "center"
+		    									-borderStyle "etchedOut"
+		    									mainFrmLyt03`;
+    		
+    		columnLayout -adjustableColumn true myCoLyt02;		    
+			
+				gridLayout -numberOfColumns 2 -cellWidth 100 myGridLyt02;
+				
+					text -label "    Check Topology";
+					
+					string $b_topo 	= `checkBox -l "" -v 1 ($window+"_topo")`;
+					
+				setParent ..;
+				
+				string $lay_scale	= `gridLayout 	-numberOfColumns 4
+													-cellWidth 100
+													-vis 0
+													($window+"_scaleGridLay")`;
+				
+					text -label "    Symetrical Axe  : ";
+					
+					radioCollection ($window+"_radioCollecScale");
+
+					string $b_sclX 	= `radioButton
+									-l 		"Scale X"
+									-align  "left"
+									-sl
+									($window+"_sclX")`;
+
+					string $b_sclY	= `radioButton
+									-l 		"Scale Y"
+									-align  "left"
+									($window+"_sclY")`;
+
+					string $b_sclZ	= `radioButton
+									-l 		"Scale Z"
+									-align  "left"
+									($window+"_sclZ")`;
+				
+				setParent ..;
+			setParent ..;
+			
+    	setParent ..;
+    	
+    	
+    	
+		// The bottom buttons
+		//
+		string $b_apply 	= `button 	-h 25
+										-l "Apply"
+										-c ("rcpBS_callProc")
+										($window+"_apply")`;
+
+		string $b_close 	= `button 	-h 25
+										-l "Close"
+										-c ("deleteUI -window " + $window)
+										($window+"_close")`;
+		
+		
+		// Edits the form layout (main layout)
+		//
+		formLayout -edit
+			-attachForm     $parentCoLyt	   "top"     0
+			-attachForm     $parentCoLyt   	   "left"    0
+			-attachForm     $parentCoLyt	   "right"   0
+
+			-attachForm     $mainFrameLyt01	   "left"    5
+			-attachForm     $mainFrameLyt01	   "right"   5
+			-attachControl  $mainFrameLyt01    "top" 	 0 $parentCoLyt
+			-attachNone		$mainFrameLyt01    "bottom"
+			
+			-attachForm     $mainFrameLyt02	   "left"    5
+			-attachForm     $mainFrameLyt02	   "right"   5
+			-attachControl  $mainFrameLyt02    "top" 	 5 $mainFrameLyt01
+			-attachNone		$mainFrameLyt02    "bottom"
+			
+			-attachForm     $mainFrameLyt03	   "left"    5
+			-attachForm     $mainFrameLyt03	   "right"   5
+			-attachControl  $mainFrameLyt03    "top" 	 5 $mainFrameLyt02
+			-attachNone		$mainFrameLyt03    "bottom"
+			
+			-attachNone     $b_apply		   "top"
+			-attachForm     $b_apply		   "left"    5
+			-attachPosition $b_apply		   "right"	 0 50
+			-attachForm     $b_apply		   "bottom"  5
+			
+			-attachNone     $b_close		   "top"
+			-attachControl  $b_close		   "left"	 5 $b_apply
+			-attachForm     $b_close		   "right"   5
+			-attachForm     $b_close		   "bottom"  5
+
+		$parentFrmLyt;
+		
+		
+	// Edits the window's menu
+	//
+	setParent $menuBarLayout;
+		menu -label "Help" -helpMenu true;
+			menuItem -label "About..." helpMit;
+
+	
+	// Launch the window
+	//
+	showWindow $window;
+}
