@@ -3,7 +3,7 @@
 import logging
 import pprint
 from . import builder, model as eye_model
-from supa.tools.lib.py_tools import supa_math
+from smks_core.utils.python import math_tools
 from smks_core.utils.maya import scene, hierarchy, name, xforms, joints
 from smks_core.utils.maya import constraint
 from supa.tools.lib.py_tools.qt import dialogs
@@ -58,7 +58,7 @@ class EyeController(object):
 
         # Sign
         logging.info("Getting sign from self.axis...")
-        self.model.sign = supa_math.get_sign(self.model.axis)
+        self.model.sign = math_tools.get_sign(self.model.axis)
         logging.info('{}self.model.sign: {}'.format(SPACE, self.model.sign))
 
         logging.info("Getting center_item_parent...")

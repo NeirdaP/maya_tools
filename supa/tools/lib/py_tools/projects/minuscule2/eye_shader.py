@@ -3,11 +3,11 @@ import maya.cmds
 import maya.mel
 import supa.tools.lib.py_tools.maya.attributes as maya_attr
 from smks_core.utils.maya import bounding_boxes
-from supa.tools.lib.py_tools import supa_math
+from smks_core.utils.python import math_tools
 
 # reload(maya_attr)
 # reload(bounding_boxes)
-# reload(supa_math)
+# reload(math_tools)
 
 
 def create_locators_from_attributes(source_item):
@@ -192,7 +192,7 @@ def create_shader_anim(eye_anim):
     print "shader_anim_name: '{}'".format(shader_anim_name)
 
     dimensions = bounding_boxes.get_dimensions(eye_anim)
-    radius = supa_math.get_higher_val(dimensions) * 0.5
+    radius = math_tools.get_higher_val(dimensions) * 0.5
 
     shader_anim = maya.cmds.circle(
         radius=radius,

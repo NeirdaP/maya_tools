@@ -1,8 +1,8 @@
 import os
-from supa.tools.lib.py_tools import supa_json
+from smks_core.utils.python import json_tools
 import logging
 
-# reload(supa_json)
+# reload(json_tools)
 
 
 def _init_logger(function_name):
@@ -272,7 +272,7 @@ def create_registered_assets_file(project):
         get_registered_assets_file_path(project)
 
     if not os.path.isfile(registered_assets_file_path):
-        supa_json.write_file({}, registered_assets_file_path)
+        json_tools.write_file({}, registered_assets_file_path)
         return True
     else:
         return False
@@ -283,7 +283,7 @@ def create_registered_admins_file():
         get_registered_admins_file_path()
 
     if not os.path.isfile(registered_admins_file_path):
-        supa_json.write_file({}, registered_admins_file_path)
+        json_tools.write_file({}, registered_admins_file_path)
         return True
     else:
         return False
@@ -294,7 +294,7 @@ def create_registered_users_file():
         get_registered_users_file_path()
 
     if not os.path.isfile(registered_users_file_path):
-        supa_json.write_file({}, registered_users_file_path)
+        json_tools.write_file({}, registered_users_file_path)
         return True
     else:
         return False
@@ -305,7 +305,7 @@ def create_locked_data_file(project):
         get_locked_data_file_path(project)
 
     if not os.path.isfile(locked_data_file_path):
-        supa_json.write_file({}, locked_data_file_path)
+        json_tools.write_file({}, locked_data_file_path)
         return True
     else:
         return False
@@ -316,7 +316,7 @@ def create_public_data_file(project):
         get_public_data_file_path(project)
 
     if not os.path.isfile(public_data_file_path):
-        supa_json.write_file({}, public_data_file_path)
+        json_tools.write_file({}, public_data_file_path)
         return True
     else:
         return False

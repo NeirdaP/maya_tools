@@ -1,7 +1,7 @@
 import copy
 import pprint
 import logging
-from supa.tools.lib.py_tools import supa_math
+from smks_core.utils.python import math_tools
 from . import exceptions, limb_builder, parentable_limb
 
 print '(module) {}'.format(__name__)
@@ -98,7 +98,7 @@ class Limb(parentable_limb.ParentableLimb):
             new_values = []
             for value in values:
                 new_values.append(
-                    supa_math.normalize(
+                    math_tools.normalize(
                         value,
                         old_range=(0, abs(min_val)),
                         new_range=(0, 100)))
