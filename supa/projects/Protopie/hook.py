@@ -29,6 +29,30 @@ try:
     #         logging.info('Setting {} to {}'.format(attr, value))
     #         mc.setAttr(attr, *value)
 
+    # Update BKSN
+    logging.info('Looking for BKSN...')
+    bksn = mc.ls('*_BKSN')
+    if not bksn:
+        raise RuntimeError('No BKSN ({}) could be found in the scene')
+    elif len(bksn) > 1:
+        raise RuntimeError(
+            'More than one BKSN ({}) were found in the scene'.format(bksn))
+    else:
+        logging.info('{}Updating _BKSN name...'.format(SPACE))
+        new_bksn = mc.rename(bksn[0], '{}_BKSN'.format(asset))
+        logging.info('{}Successfully renamed {} into {}'.format(
+            SPACE * 2, bksn[0], new_bksn))
+
+    # Update VrayUserAttr
+    logging.info('Looking for VrayUserAttr...')
+    vray_attr = mc.ls('*.vrayUserAttribute')
+    if not vray_attr:
+        raise RuntimeError('No VrayUserAttr ({}) could be found in the scene')
+    elif len(vray_attr) > 1:
+        raise RuntimeError(
+            'More than one VrayUserAttr ({}) were found in the scene'.format(
+                vray_attr))
+
     # Set Rotate Orders
     ro_dict = {
         None: {

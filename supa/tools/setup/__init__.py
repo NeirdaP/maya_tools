@@ -14,3 +14,4 @@ import yzWeightSaveUI
 import history_tool
 import lock_nodes
 import unlock_nodes
+import rigging_panel

@@ -1,27 +1,26 @@
 """Rigging Panel View."""
 import logging
-import maya.utils
 from qtpy import QtWidgets, QtGui, QtCore
-from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt import utils
-from supa.tools.lib.py_tools.qt import combo_boxes
+from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import combo_boxes as cb, decorators, utils
 from supa.tools.lib.py_tools.ui import shape_tools_widget
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rig_fk_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
-from supa.tools.lib.py_tools.ui.blocs import display_ui, xforms_ui
+from supa.tools.lib.py_tools.ui.blocs import xforms_ui
 from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
 from supa.tools.lib.py_tools.ui.blocs import skin_tools, skin_export
-from supa.tools.lib.py_tools.ui.blocs import shapes_export, curve_script_ui
+from supa.tools.lib.py_tools.ui.blocs import curve_script_ui
 from supa.tools.lib.features.rig_eye import view as rig_eye_ui
-from supa.tools.lib.features.smart_arcs import sa_model, sa_view, sa_controller
+from supa.tools.lib.features.smart_arcs import sa_model, sa_view
 
 SPACE = ' ' * 4
 
 print 'rp_view module loaded.'
+
 
 class View(dockable_ui.DockableUi):
     """Build Rigging Panel."""
@@ -81,34 +80,14 @@ class View(dockable_ui.DockableUi):
         # Combo Boxes ---------------------------------------------------------
         combo_boxes_layout = QtWidgets.QHBoxLayout()
         self.hideable_widgets = []
-        hideable_class = (
-            combo_boxes.ShapePresetComboBox,
-            combo_boxes.ShapeDirectionComboBox,)
+        hideable_class = (cb.ShapePresetComboBox, cb.ShapeDirectionComboBox)
         settings = (
-            (
-                combo_boxes.TransformTypeComboBox,
-                self.transform_type_activated
-            ),
-            (
-                combo_boxes.ShapeTypeComboBox,
-                self.shape_type_activated
-            ),
-            (
-                combo_boxes.ShapePresetComboBox,
-                self.shape_preset_activated
-            ),
-            (
-                combo_boxes.ShapeDirectionComboBox,
-                self.shape_direction_activated
-            ),
-            (
-                combo_boxes.RigModeComboBox,
-                self.rig_mode_activated
-            ),
-            (
-                combo_boxes.NamingConventionComboBox,
-                self.naming_convention_activated
-            ),
+            (cb.TransformTypeComboBox, self._transform_type_activated),
+            (cb.ShapeTypeComboBox, self.shape_type_activated),
+            (cb.ShapePresetComboBox, self._shape_preset_activated),
+            (cb.ShapeDirectionComboBox, self._shape_direction_activated),
+            (cb.RigModeComboBox, self._rig_mode_activated),
+            (cb.NamingConventionComboBox, self._naming_convention_activated),
         )
         combo_box_widgets = []
         for combo_box_class, callback in settings:
@@ -145,7 +124,7 @@ class View(dockable_ui.DockableUi):
         # Buttons -------------------------------------------------------------
         buttons_layout = QtWidgets.QGridLayout()
         settings = (
-            (self.create, 10, True),
+            (self._create, 10, True),
             (self.controller.set_color, 0, False),
             (self.controller.resize, 0, False),
         )
@@ -173,11 +152,14 @@ class View(dockable_ui.DockableUi):
             (skin_tools.SkinTools, 'copy'),
             (skin_export.SkinExport, 'export'),
             (sa_view.SmartArcsView, 'smart_arc'),
-            (shapes_export.ShapesExport, 'shape_export'),
             (shape_tools_widget.ShapeToolsWidget, 'shape_tools'),
         )
         smart_arc_view_widget = None
         for i, (feature, icon_name) in enumerate(feature_settings):
+            container = QtWidgets.QWidget()
+            container_layout = QtWidgets.QHBoxLayout()
+            container.setLayout(container_layout)
+
             widget = feature(model=self.model)
             label = utils.get_tool_tip(feature)
             logging.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
@@ -185,7 +167,9 @@ class View(dockable_ui.DockableUi):
             logging.debug('{}widget: {}'.format(SPACE * 3, widget))
             logging.debug('{}icon: {}'.format(SPACE * 3, icon))
             logging.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
-            create_tab.addTab(widget, icon, '')
+            container_layout.addWidget(widget)
+            container_layout.addStretch()
+            create_tab.addTab(container, icon, '')
             create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
             if type(widget) is sa_view.SmartArcsView:
                 smart_arc_view_widget = widget
@@ -220,73 +204,71 @@ class View(dockable_ui.DockableUi):
         logging.info('Rigging Panel Succesfully Loaded.')
 
     def _initialize(self):
-        logging.debug('model stored combo_box indexes:')
-        logging.debug('{}self.model.transform_type_index: {}'.format(
-            SPACE, self.model.transform_type_index))
-        logging.debug('{}self.model.shape_type_index: {}'.format(
-            SPACE, self.model.shape_type_index))
-        logging.debug('{}self.model.shape_preset_index: {}'.format(
-            SPACE, self.model.shape_preset_index))
-        logging.debug('{}self.model.shape_direction_index: {}'.format(
-            SPACE, self.model.shape_direction_index))
-
-        self.model.transform_type = self.transform_type_combo_box.initialize(
-            self.model.transform_type_index)
-        self.model.shape_type = self.shape_type_combo_box.initialize(
-            self.model.shape_type_index)
-        self.model.shape_preset = self.shape_preset_combo_box.initialize(
-            self.model.shape_preset_index)
-        self.model.shape_direction = self.shape_direction_combo_box.initialize(
-            self.model.shape_direction_index)
+        settings = (
+            (self.transform_type_combo_box, self.model.transform_type_index),
+            (self.shape_type_combo_box, self.model.shape_type_index),
+            (self.shape_preset_combo_box, self.model.shape_preset_index),
+            (self.shape_direction_combo_box, self.model.shape_direction_index),
+        )
+        for combo_box, index in settings:
+            combo_box.initialize(index)
         self._update_hideable_widgets()
 
-        logging.debug('Current config:')
-        logging.debug('{}self.model.transform_type: {}'.format(
-            SPACE, self.model.transform_type))
-        logging.debug('{}self.model.shape_type: {}'.format(
-            SPACE, self.model.shape_type))
-        logging.debug('{}self.model.shape_preset: {}'.format(
-            SPACE, self.model.shape_preset))
-        logging.debug('{}self.model.shape_direction: {}'.format(
-            SPACE, self.model.shape_direction))
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    @property
+    def transform_type(self):
+        return self.transform_type_combo_box.get()
 
+    @property
+    def shape_type(self):
+        return self.shape_type_combo_box.get()
+
+    @property
+    def shape_preset(self):
+        return self.shape_preset_combo_box.get()
+
+    @property
+    def shape_direction(self):
+        return self.shape_direction_combo_box.get()
+
+    @property
+    def naming_convention(self):
+        return self.naming_convention_combo_box.get()
+
+    @property
+    def rig_mode(self):
+        return self.rig_mode_combo_box.get()
+
+    #  __                  __        __        __
+    # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
+    # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
     def _update_hideable_widgets(self):
         for widget in self.hideable_widgets:
             widget.setEnabled(self.shape_type_combo_box.get() == 'nurbsCurve')
 
-    def transform_type_activated(self, index):
+    def _transform_type_activated(self, index):
         self.model.transform_type_index = index
-        logging.debug(
-            'self.model.transform_type_index: {}'.format(
-                self.model.transform_type_index))
-        self.model.transform_type = self.transform_type_combo_box.get()
 
     def shape_type_activated(self, index):
         self.model.shape_type_index = index
-        self.model.shape_type = self.shape_type_combo_box.get()
         self._update_hideable_widgets()
 
-    def shape_preset_activated(self, index):
+    def _shape_preset_activated(self, index):
         self.model.shape_preset_index = index
-        self.model.shape_preset = self.shape_preset_combo_box.get()
-        print(self.model.__dict__)
 
-    def shape_direction_activated(self, index):
+    def _shape_direction_activated(self, index):
         self.model.shape_direction_index = index
-        self.model.shape_direction = self.shape_direction_combo_box.get()
-        print(self.model.__dict__)
 
-    def rig_mode_activated(self, index):
+    def _rig_mode_activated(self, index):
         self.model.rig_mode_index = index
-        self.model.rig_mode = self.rig_mode_combo_box.get()
-        print(self.model.__dict__)
 
-    def naming_convention_activated(self, index):
+    def _naming_convention_activated(self, index):
         self.model.naming_convention_index = index
-        self.model.naming_convention = self.naming_convention_combo_box.get()
-        print(self.model.__dict__)
 
-    def create(self):
+    @decorators.notify_user
+    def _create(self):
         """Create items."""
         transform_type = self.transform_type_combo_box.get()
         shape_type = self.shape_type_combo_box.get()
