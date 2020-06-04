@@ -4,7 +4,20 @@ import maya.cmds as mc
 from smks_core.utils.maya import lib
 from smks_core.pipe import tools
 
+# GLOBAL VARIABLES ############################################################
+#   PRINT VARIABLES
+BALISE = '{0} HOOK {0}'.format('#' * 35)
 SPACE = ' ' * 4
+
+print BALISE
+
+# LOGGER SETTING ##############################################################
+logger = logging.getLogger()
+handler = logging.StreamHandler(sys.stdout)
+formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
 
 try:
     asset = tools.get_scene_info('asset')
