@@ -44,14 +44,16 @@ try:
             SPACE * 2, bksn[0], new_bksn))
 
     # Update VrayUserAttr
-    logging.info('Looking for VrayUserAttr...')
-    vray_attr = mc.ls('*.vrayUserAttribute')
-    if not vray_attr:
-        raise RuntimeError('No VrayUserAttr ({}) could be found in the scene')
-    elif len(vray_attr) > 1:
-        raise RuntimeError(
-            'More than one VrayUserAttr ({}) were found in the scene'.format(
-                vray_attr))
+    tools.update_vray_attr_from_asset()
+    # attr_name = str(pipe_lib.VRAY_ATTR)
+    # logging.info('Looking for VrayUserAttr...')
+    # vray_attr = mc.ls('*.vrayUserAttribute')
+    # if not vray_attr:
+    #     raise RuntimeError('No VrayUserAttr ({}) could be found in the scene')
+    # elif len(vray_attr) > 1:
+    #     raise RuntimeError(
+    #         'More than one VrayUserAttr ({}) were found in the scene'.format(
+    #             vray_attr))
 
     # Set Rotate Orders
     ro_dict = {
