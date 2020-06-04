@@ -2,7 +2,7 @@
 import logging
 import traceback
 from qtpy import QtWidgets
-from . import smart_widgets
+from . import smart_widgets, decorators
 from smks_core.utils.maya import selection, animation
 
 
@@ -117,6 +117,8 @@ class SmartHolder(QtWidgets.QWidget):
             self.item_type, selection.get_selected_items)
         items = callback()
         logging.info('{}items: {}'.format(SPACE, items))
+        for item in items:
+            logging.info('{}- {}'.format(SPACE, item, ))
         return items
 
     def _set_default_tool_tip(self, tooltip):
@@ -141,10 +143,12 @@ class SmartHolder(QtWidgets.QWidget):
         self._long_name = _list
         self._update_short_name_multi()
 
+    @decorators.notify_user
     def _clicked(self):
         """Load selected item."""
         logging.info('_clicked')
         try:
+            logging.info('Getting items of type: {}'.format(self.item_type))
             items_of_type = self._get_items_of_type()
             logging.info('items_of_type: {}'.format(items_of_type))
             # selected_items = selection.get_selected_items()
@@ -167,7 +171,7 @@ class SmartHolder(QtWidgets.QWidget):
             n = ''
             if self.item_type[0] in ('aeiouy'):
                 n = 'n'
-            logging.error(
+            raise TypeError(
                 "Please select a{} '{}' first.".format(n, self.item_type))
 
     # ______         _      _  _
@@ -186,7 +190,9 @@ class SmartHolder(QtWidgets.QWidget):
         self._run_callback()
 
     def set_multi(self, _list):
-        """Set multiple long_name data items and then run optionnal callback."""
+        """
+        Set multiple long_name data items and then run optionnal callback.
+        """
         logging.info('Setting long_name_multi to: {}...'.format(_list))
         self._set_long_name_multi(_list)
         self.line.setToolTip(str('\n'.join(self._long_name)))

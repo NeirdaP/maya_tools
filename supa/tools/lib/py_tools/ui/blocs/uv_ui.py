@@ -1,8 +1,8 @@
 """UVs UI module."""
 import logging
 from qtpy import QtWidgets
-from smks_core.utils.maya import selection, uvs
-from supa.tools.lib.py_tools.qt import decorators, dockable_ui
+from smks_core.utils.maya import selection, uvs, shapes
+from supa.tools.lib.py_tools.qt import decorators, dockable_ui, holders
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -57,6 +57,41 @@ class UvUiModel(object):
             return self._re_lock
 
 
+class ShapeSelector(QtWidgets.QWidget):
+    def __init__(self, item_type, *args, **kwargs):
+        super(ShapeSelector, self).__init__(*args, **kwargs)
+        layout = QtWidgets.QVBoxLayout()
+
+        self.transform_holder = holders.SmartHolder(
+            label='{} item'.format(item_type),
+            # icon=None,
+            item_type='transform',
+            callback=self._update_shapes,
+        )
+        self.shapes_combo_box = QtWidgets.QComboBox()
+
+        layout.addWidget(self.transform_holder)
+        layout.addWidget(self.shapes_combo_box)
+
+        self.setLayout(layout)
+
+    @property
+    def transform(self):
+        return self.transform_holder.get()
+
+    @property
+    def shapes(self):
+        return shapes.get_shapes(self.transform)
+
+    @property
+    def selected_shape(self):
+        return self.shapes_combo_box.currentText()
+
+    def _update_shapes(self):
+        self.shapes_combo_box.clear()
+        self.shapes_combo_box.addItems(self.shapes)
+
+
 class UvUi(dockable_ui.DockableUi):
 
     ui_name = 'UVs Ui'
@@ -97,10 +132,20 @@ class UvUi(dockable_ui.DockableUi):
 
         check_boxes_layout.addWidget(self.del_history_check_box)
         check_boxes_layout.addWidget(self.re_lock_check_box)
+
+        holders_layout = QtWidgets.QHBoxLayout()
+
+        self.source_item_holder = ShapeSelector('source')
+        self.dest_item_holder = ShapeSelector('destination')
+
+        holders_layout.addWidget(self.source_item_holder)
+        holders_layout.addWidget(self.dest_item_holder)
+
         button = sw.SmartButton(callback=self._transfer_uvs)
 
         layout.addLayout(combo_boxes_layout)
         layout.addLayout(check_boxes_layout)
+        layout.addLayout(holders_layout)
         layout.addWidget(button)
 
         self.setLayout(layout)
@@ -156,6 +201,14 @@ class UvUi(dockable_ui.DockableUi):
     @property
     def re_lock(self):
         return self.re_lock_check_box.isChecked()
+
+    def load_source_item(self):
+        """Load Source Item."""
+        pass
+
+    def load_dest_item(self):
+        """Load Dest Item."""
+        pass
 
     @decorators.notify_user
     def _transfer_uvs(self):
