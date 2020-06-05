@@ -167,11 +167,14 @@ class UvUi(dockable_ui.DockableUi):
 
         options_group_box.setLayout(options_layout)
 
-        button = sw.SmartButton(callback=self._transfer_uvs)
+        buttons_layout = QtWidgets.QHBoxLayout()
+        for callback in (self._get_ghost_shapes, self._transfer_uvs):
+            button = sw.SmartButton(callback=callback)
+            buttons_layout.addWidget(button)
 
         layout.addLayout(holders_layout)
         layout.addWidget(options_group_box)
-        layout.addWidget(button)
+        layout.addLayout(buttons_layout)
 
         self.setLayout(layout)
 
@@ -234,6 +237,11 @@ class UvUi(dockable_ui.DockableUi):
     def load_dest_item(self):
         """Load Dest Item."""
         pass
+
+    def _get_ghost_shapes(self):
+        ghost_shapes = shapes.get_ghost_shapes(
+            selection.get_selected_deformables())
+        selection.select_items(ghost_shapes)
 
     @decorators.notify_user
     def _transfer_uvs(self):
