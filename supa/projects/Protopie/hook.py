@@ -45,17 +45,21 @@ try:
 
     # Update BKSN
     logging.info('Looking for BKSN...')
-    bksn = mc.ls('*_BKSN')
-    if not bksn:
-        raise RuntimeError('No BKSN ({}) could be found in the scene')
-    elif len(bksn) > 1:
+    bksns = mc.ls('*_BKSN')
+    if not bksns:
+        logging.info('No BKSN ({}) could be found in the scene. Creating one')
+        bksns.append(tools.add_to_BKSN('msh_grp'))
+    elif len(bksns) > 1:
         raise RuntimeError(
-            'More than one BKSN ({}) were found in the scene'.format(bksn))
+            'More than one BKSN ({}) were found in the scene'.format(bksns))
     else:
         logging.info('{}Updating _BKSN name...'.format(SPACE))
-        new_bksn = mc.rename(bksn[0], '{}_BKSN'.format(asset))
+        new_bksn = mc.rename(bksns[0], '{}_BKSN'.format(asset))
         logging.info('{}Successfully renamed {} into {}'.format(
             SPACE * 2, bksn[0], new_bksn))
+
+    # Create BKSN if missing
+
 
     # Update VrayUserAttr
     from smks_core.pipe import tools
