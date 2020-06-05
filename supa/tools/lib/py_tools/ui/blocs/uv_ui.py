@@ -1,6 +1,6 @@
 """UVs UI module."""
 import logging
-from qtpy import QtWidgets
+from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection, uvs, shapes
 from supa.tools.lib.py_tools.qt import decorators, dockable_ui, holders
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
@@ -57,21 +57,24 @@ class UvUiModel(object):
             return self._re_lock
 
 
-class ShapeSelector(QtWidgets.QWidget):
+class ShapeSelector(QtWidgets.QGroupBox):
     def __init__(self, item_type, *args, **kwargs):
-        super(ShapeSelector, self).__init__(*args, **kwargs)
+        super(ShapeSelector, self).__init__(
+            '{} Item'.format(item_type.capitalize()), *args, **kwargs)
         layout = QtWidgets.QVBoxLayout()
+        layout.setContentsMargins(2, 2, 2, 2)
 
         self.transform_holder = holders.SmartHolder(
-            label='{} item'.format(item_type),
+            # label='{} item'.format(item_type),
             # icon=None,
             item_type='transform',
             callback=self._update_shapes,
         )
         self.shapes_combo_box = QtWidgets.QComboBox()
+        self.shapes_combo_box.currentIndexChanged.connect(self._select_shape)
 
-        layout.addWidget(self.transform_holder)
-        layout.addWidget(self.shapes_combo_box)
+        for widget in (self.transform_holder, self.shapes_combo_box):
+            layout.addWidget(widget)
 
         self.setLayout(layout)
 
@@ -84,12 +87,21 @@ class ShapeSelector(QtWidgets.QWidget):
         return shapes.get_shapes(self.transform)
 
     @property
+    def shapes_short(self):
+        return [_.split('|')[-1] for _ in self.shapes]
+
+    @property
     def selected_shape(self):
-        return self.shapes_combo_box.currentText()
+        selected_shape = self.shapes[self.shapes_combo_box.currentIndex()]
+        logging.info('selected_shape: {}'.format(selected_shape))
+        return selected_shape
 
     def _update_shapes(self):
         self.shapes_combo_box.clear()
-        self.shapes_combo_box.addItems(self.shapes)
+        self.shapes_combo_box.addItems(self.shapes_short)
+
+    def _select_shape(self):
+        selection.select_items([self.selected_shape, ])
 
 
 class UvUi(dockable_ui.DockableUi):
@@ -102,50 +114,63 @@ class UvUi(dockable_ui.DockableUi):
         self.model = model
 
         layout = QtWidgets.QVBoxLayout()
+        layout.setContentsMargins(4, 4, 4, 4)
+        layout.setSpacing(5)
+
+        # Source Dest Holders
+        holders_layout = QtWidgets.QHBoxLayout()
+        self.source_item_holder = ShapeSelector('source')
+        self.dest_item_holder = ShapeSelector('destination')
+        holders_layout.addWidget(self.source_item_holder)
+        holders_layout.addWidget(self.dest_item_holder)
+
+        # Options
+        options_group_box = QtWidgets.QGroupBox('Options')
+        options_layout = QtWidgets.QVBoxLayout()
+        options_layout.setContentsMargins(0, 0, 0, 0)
 
         combo_boxes_layout = QtWidgets.QGridLayout()
-        sample_space_label = QtWidgets.QLabel('Sample Space')
+        combo_boxes = []
+        for col, label_name in enumerate(['Sample Space', 'Transfer UVs']):
+            sub_layout = QtWidgets.QHBoxLayout()
+            label = QtWidgets.QLabel(label_name)
+            combo_box = QtWidgets.QComboBox()
+            sub_layout.addStretch()
+            sub_layout.addWidget(label)
+            sub_layout.addWidget(combo_box)
+            sub_layout.addStretch()
+            combo_boxes_layout.addLayout(sub_layout, 0, col)
+            combo_boxes.append(combo_box)
 
-        self.sample_space_combo_box = QtWidgets.QComboBox()
+        self.sample_space_combo_box, self.transfer_uvs_combo_box = combo_boxes
+
         self.sample_space_combo_box.addItems(self.model.sample_spaces)
-
-        transfert_uvs_label = QtWidgets.QLabel('Transfer UVs')
-        self.transfer_uvs_combo_box = QtWidgets.QComboBox()
         self.transfer_uvs_combo_box.addItems(self.model.uv_transfert_modes)
-
-        combo_boxes_layout.addWidget(sample_space_label, 0, 0)
-        combo_boxes_layout.addWidget(self.sample_space_combo_box, 0, 1)
-        combo_boxes_layout.addWidget(transfert_uvs_label, 1, 0)
-        combo_boxes_layout.addWidget(self.transfer_uvs_combo_box, 1, 1)
 
         check_boxes_layout = QtWidgets.QHBoxLayout()
         self.del_history_check_box = QtWidgets.QCheckBox('delete_history')
         self.del_history_check_box.setToolTip(
             'Check this box to automatically delete the tranferAttribute node '
             'and allow to delete the source mesh and optimize performances.')
-
         self.re_lock_check_box = QtWidgets.QCheckBox('Re-Lock')
         self.re_lock_check_box.setToolTip(
             'Locked nodes will be automatically unlocked when necessary. Check'
             ' this box if you want them to get automatically re-locked '
             'afterwards.')
-
+        check_boxes_layout.addStretch()
         check_boxes_layout.addWidget(self.del_history_check_box)
         check_boxes_layout.addWidget(self.re_lock_check_box)
+        check_boxes_layout.addStretch()
 
-        holders_layout = QtWidgets.QHBoxLayout()
+        options_layout.addLayout(combo_boxes_layout)
+        options_layout.addLayout(check_boxes_layout)
 
-        self.source_item_holder = ShapeSelector('source')
-        self.dest_item_holder = ShapeSelector('destination')
-
-        holders_layout.addWidget(self.source_item_holder)
-        holders_layout.addWidget(self.dest_item_holder)
+        options_group_box.setLayout(options_layout)
 
         button = sw.SmartButton(callback=self._transfer_uvs)
 
-        layout.addLayout(combo_boxes_layout)
-        layout.addLayout(check_boxes_layout)
         layout.addLayout(holders_layout)
+        layout.addWidget(options_group_box)
         layout.addWidget(button)
 
         self.setLayout(layout)
