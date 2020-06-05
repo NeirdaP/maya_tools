@@ -1,6 +1,6 @@
 """UVs UI module."""
 import logging
-from qtpy import QtCore, QtWidgets
+from qtpy import QtWidgets
 from smks_core.utils.maya import selection, uvs, shapes
 from supa.tools.lib.py_tools.qt import decorators, dockable_ui, holders
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
@@ -66,7 +66,7 @@ class ShapeSelector(QtWidgets.QGroupBox):
 
         self.transform_holder = holders.SmartHolder(
             # label='{} item'.format(item_type),
-            # icon=None,
+            icon='select',
             item_type='transform',
             callback=self._update_shapes,
         )
@@ -110,7 +110,7 @@ class UvUi(dockable_ui.DockableUi):
 
     def __init__(self, model):
         super(UvUi, self).__init__()
-
+        self.setWindowIcon(sw.SmartIcon('uv'))
         self.model = model
 
         layout = QtWidgets.QVBoxLayout()
@@ -238,6 +238,7 @@ class UvUi(dockable_ui.DockableUi):
         """Load Dest Item."""
         pass
 
+    @decorators.notify_user
     def _get_ghost_shapes(self):
         ghost_shapes = shapes.get_ghost_shapes(
             selection.get_selected_deformables())
@@ -256,6 +257,15 @@ class UvUi(dockable_ui.DockableUi):
         logging.info('transfer_uvs: {}'.format(self.transfer_uvs))
         logging.info('delete_history: {}'.format(self.delete_history))
         logging.info('re-lock: {}'.format(self.re_lock))
+
+        uvs.check_for_transfert(
+            source_msh=self.source_geometry,
+            dest_meshes=self.destination_geometries,
+            transferUVs=self.transfer_uvs,
+            sample_space=self.sample_space,
+            delete_history=self.delete_history,
+            relock=self.re_lock)
+
         uvs.transferUV(
             source_msh=self.source_geometry,
             dest_meshes=self.destination_geometries,

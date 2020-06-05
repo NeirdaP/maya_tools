@@ -42,15 +42,12 @@ class SmartButton(QtWidgets.QPushButton):
             icon=None,
             label=True,
             smart_icon=False,
-            parent=None):
+            *args, **kwargs):
         """Constructor."""
-        logging.debug('icon: {}'.format(icon))
         nice_name = utils.get_nice_name(callback)
         logging.debug('nice_name: {}'.format(nice_name))
 
-        tool_tip = utils.get_tool_tip(callback)
-        logging.debug('tool_tip: {}'.format(tool_tip))
-
+        logging.debug('icon: {}'.format(icon))
         if smart_icon:
             icon = SmartIcon(callback.__name__)
             logging.debug('icon: {}'.format(icon))
@@ -58,15 +55,21 @@ class SmartButton(QtWidgets.QPushButton):
         if isinstance(icon, QtGui.QIcon):
             if label:
                 super(SmartButton, self).__init__(
-                    text=nice_name, icon=icon, parent=parent)
+                    text=nice_name, icon=icon, *args, **kwargs)
             else:
-                super(SmartButton, self).__init__(icon=icon, parent=parent)
+                super(SmartButton, self).__init__(icon=icon, *args, **kwargs)
         else:
-            super(SmartButton, self).__init__(text=nice_name, parent=parent)
+            super(SmartButton, self).__init__(text=nice_name, *args, **kwargs)
         logging.debug('self: {}'.format(self))
 
-        self.clicked.connect(callback)
+        tool_tip = utils.get_tool_tip(callback)
+        logging.info(
+            'tool_tip: {} (type: {})'.format(tool_tip, type(tool_tip)))
+        logging.info('self.parent: {}'.format(self.parent()))
+        logging.info('setting tooltip on : {} ...'.format(self))
         self.setToolTip(tool_tip)
+        logging.info('toolTip is now: {} ...'.format(self.toolTip()))
+        self.clicked.connect(callback)
 
 
 class ExpandingButton(SmartButton):

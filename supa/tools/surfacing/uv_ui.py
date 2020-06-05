@@ -22,7 +22,7 @@ class Pymonk(AMTool):
 
     def icon(self):
         """Tool Icon."""
-        return "transfer_uv"
+        return "uv"
 
     def color(self):
         """Label Color."""

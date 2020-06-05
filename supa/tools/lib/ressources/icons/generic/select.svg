@@ -25,18 +25,18 @@
      borderopacity="1.0"
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
-     inkscape:zoom="1.979899"
-     inkscape:cx="39.134883"
-     inkscape:cy="139.79079"
+     inkscape:zoom="3.959798"
+     inkscape:cx="146.80836"
+     inkscape:cy="84.725356"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      showgrid="false"
      units="px"
      inkscape:pagecheckerboard="true"
-     inkscape:window-width="1680"
-     inkscape:window-height="987"
-     inkscape:window-x="1912"
-     inkscape:window-y="12"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
      inkscape:window-maximized="1" />
   <metadata
      id="metadata5">
@@ -46,7 +46,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -56,8 +56,8 @@
      id="layer1"
      transform="translate(0,-263.13332)">
     <path
-       style="fill:#ffff00;fill-opacity:1;stroke:none;stroke-width:0.99999994;stroke-opacity:1"
-       d="m 13.225556,296.81533 c -0.211786,-0.10255 -0.483675,-0.40129 -0.604198,-0.66385 -0.661221,-1.44055 -12.62196841398,-31.63199 -12.62196841398,-31.86052 0,-0.35741 0.80656050398,-1.15764 1.16680501398,-1.15764 0.2285205,0 26.3761434,10.34709 31.0308494,12.27947 1.387122,0.57586 1.822043,1.0723 1.625491,1.85543 -0.06368,0.25373 -0.337704,0.57348 -0.608944,0.71058 -0.271239,0.1371 -3.170337,1.03619 -6.442442,1.99798 -8.26944,2.43068 -7.609538,2.18922 -7.825197,2.86331 -0.101152,0.31617 -0.958898,3.21147 -1.9061,6.434 -0.947205,3.22253 -1.849677,6.20485 -2.005491,6.62739 -0.386316,1.0476 -0.947274,1.33101 -1.808805,0.91385 z"
+       style="fill:#ffff00;fill-opacity:1;stroke:none;stroke-width:0.93148166;stroke-opacity:1"
+       d="m 7.2723793,296.63912 c -0.1658294,-0.14333 -0.3384376,-0.47766 -0.383578,-0.74296 -0.2476333,-1.45553 -3.6540171,-31.49743 -3.6754181,-31.70923 -0.1060981,-1.04996 0.2952379,-1.33849 1.3289137,-0.76028 0.1857602,0.10391 21.2372001,15.66862 24.9593671,18.52944 1.109221,0.85254 1.380854,1.40407 1.015206,2.06128 -0.118466,0.21295 -0.442105,0.43458 -0.719202,0.49254 -0.277099,0.0579 -3.102297,0.16798 -6.278221,0.2445 -8.026367,0.19333 -7.374412,0.13518 -7.730963,0.68969 -0.167235,0.26009 -1.636999,2.65832 -3.26614,5.3294 -1.629145,2.6711 -3.1601303,5.13685 -3.4021906,5.47946 -0.6001453,0.84943 -1.1731893,0.96919 -1.8477741,0.38616 z"
        id="path3142"
        inkscape:connector-curvature="0"
        sodipodi:nodetypes="ccsscccscscc" />
