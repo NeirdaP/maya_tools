@@ -134,6 +134,14 @@ try:
                     logging.error('Unable to find item {}'.format(item))
                     missing_items.append(item)
 
+    # # Patch Eyes
+    # for obj in ['LocalEyelidRig_Eye', 'Eye']:
+    #     for side in ['_L', '_R']:
+    #         item = (obj + side)
+    #         if mc.objExists(item):
+    #             mc.setAttr(item + '.jo', 0, 0, 0, type='float3')
+    #             mc.setAttr(obj + side + '.rotateOrder', 0)
+
 
 except Exception:
     traceback.print_exc()

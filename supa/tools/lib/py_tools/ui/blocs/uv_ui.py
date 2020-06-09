@@ -258,13 +258,10 @@ class UvUi(dockable_ui.DockableUi):
         logging.info('delete_history: {}'.format(self.delete_history))
         logging.info('re-lock: {}'.format(self.re_lock))
 
-        uvs.check_for_transfert(
-            source_msh=self.source_geometry,
-            dest_meshes=self.destination_geometries,
-            transferUVs=self.transfer_uvs,
-            sample_space=self.sample_space,
-            delete_history=self.delete_history,
-            relock=self.re_lock)
+        uvs.check_source_shapes(self.source_geometry)
+
+        for dest_msh in self.destination_geometries:
+            uvs.check_destination_shapes(dest_msh)
 
         uvs.transferUV(
             source_msh=self.source_geometry,
@@ -273,3 +270,11 @@ class UvUi(dockable_ui.DockableUi):
             sample_space=self.sample_space,
             delete_history=self.delete_history,
             relock=self.re_lock)
+
+    @decorators.notify_user
+    def _import_uvs(self):
+        pass
+
+    @decorators.notify_user
+    def _export_uvs(self):
+        pass
