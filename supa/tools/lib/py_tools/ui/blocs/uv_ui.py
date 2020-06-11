@@ -117,12 +117,12 @@ class UvUi(dockable_ui.DockableUi):
         layout.setContentsMargins(4, 4, 4, 4)
         layout.setSpacing(5)
 
-        # Source Dest Holders
-        holders_layout = QtWidgets.QHBoxLayout()
-        self.source_item_holder = ShapeSelector('source')
-        self.dest_item_holder = ShapeSelector('destination')
-        holders_layout.addWidget(self.source_item_holder)
-        holders_layout.addWidget(self.dest_item_holder)
+        # # Source Dest Holders
+        # holders_layout = QtWidgets.QHBoxLayout()
+        # self.source_item_holder = ShapeSelector('source')
+        # self.dest_item_holder = ShapeSelector('destination')
+        # holders_layout.addWidget(self.source_item_holder)
+        # holders_layout.addWidget(self.dest_item_holder)
 
         # Options
         options_group_box = QtWidgets.QGroupBox('Options')
@@ -172,7 +172,7 @@ class UvUi(dockable_ui.DockableUi):
             button = sw.SmartButton(callback=callback)
             buttons_layout.addWidget(button)
 
-        layout.addLayout(holders_layout)
+        # layout.addLayout(holders_layout)
         layout.addWidget(options_group_box)
         layout.addLayout(buttons_layout)
 

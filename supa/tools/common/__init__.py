@@ -12,3 +12,4 @@ import vray_attr_manager
 import import_ref
 import ref_manager
 import restore_shaders
+import reset_display_type
