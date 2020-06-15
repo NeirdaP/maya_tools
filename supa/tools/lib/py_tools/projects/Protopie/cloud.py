@@ -168,3 +168,31 @@ def rig_loc_grps():
         for axis in 'xyz':
             attr = 's{}'.format(axis)
             mc.connectAttr('.'.join([anim, attr]), '.'.join([loc_grp, attr]))
+
+
+def get_volume_lights(raise_error=False):
+    volume_light_shapes = mc.ls(type='volumeLight')
+    if raise_error and volume_light_shapes:
+        raise RuntimeError('This scene already contains volumeLights')
+    volume_lights = [
+        mc.listRelatives(_, p=True, type='transform')[0]
+        for _ in volume_light_shapes]
+    return volume_lights
+
+
+def add_lights():
+    import maya.cmds as mc
+    ns = 'AnimBake'
+    loc_name = 'blob*_loc'
+    locators = mc.ls('{}:{}'.format(ns, loc_name))
+    lights = []
+    for i, loc in enumerate(locators):
+        logging.info('{}- {}'.format(SPACE, loc))
+        light_type = 'VRayLightSphereShape'
+        logging.info('{}Creating {}...'.format(SPACE * 2, light_type))
+        light = mc.shadingNode(light_type, asLight=True)
+        light = mc.rename(light, 'blob{}_light'.format(i))
+        logging.info('{}- {}'.format(SPACE * 3, light))
+        light = mc.parent(light, loc, relative=True)[0]
+        lights.append(light)
+    logging.info('Created {} {}s.'.format(len(lights), light_type))
