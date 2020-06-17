@@ -180,7 +180,7 @@ def get_volume_lights(raise_error=False):
     return volume_lights
 
 
-def add_lights():
+def add_lights(val=.55):
     import maya.cmds as mc
     ns = 'AnimBake'
     loc_name = 'blob*_loc'
@@ -194,5 +194,6 @@ def add_lights():
         light = mc.rename(light, 'blob{}_light'.format(i))
         logging.info('{}- {}'.format(SPACE * 3, light))
         light = mc.parent(light, loc, relative=True)[0]
+        mc.xform(light, ws=True, s=(val, ) * 3)
         lights.append(light)
     logging.info('Created {} {}s.'.format(len(lights), light_type))

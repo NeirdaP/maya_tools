@@ -1,8 +1,9 @@
 """EMIRATES HOOK SCRIPT Module."""
-import maya.cmds
+import sys
 import logging
+import maya.cmds
 from smks_core.utils.maya import references, selection, name
-from smks_core.pipe import tools
+from smks_core.pipe import tools, path_tools
 from smks_core.rigging import actor, clean
 
 # Logger ----------------------------------------------------------------------
@@ -26,7 +27,7 @@ model_grp = 'MODEL__grp'
 # Remove hidden meshes
 if maya.cmds.objExists(model_grp):
     clean.delete_hidden_items(
-        [model_grp,], children=True, object_type='mesh')
+        [model_grp, ], children=True, object_type='mesh')
 
 items = (
     'hatAcademia',
@@ -43,10 +44,10 @@ for item in items:
             maya.cmds.scaleConstraint('skull_up_02', item, mo=1)
 
 # Actorize when necessary -----------------------------------------------------
-asset = tools.get_scene_info('asset')
+asset = path_tools.get_scene_info('asset')
 logger.info("Asset: '{}'".format(asset))
 
-asset_type = tools.get_scene_info('asset_type')
+asset_type = path_tools.get_scene_info('asset_type')
 logger.info("{}type: '{}'".format(SPACE, asset_type))
 
 if asset_type in ('PROPS',):

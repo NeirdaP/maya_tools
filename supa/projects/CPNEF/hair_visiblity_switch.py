@@ -3,13 +3,14 @@ import logging
 try:
 
     from smks_core.rigging import attribute_switches
-    from smks_core.pipe import tools
+    from smks_core.pipe import path_tools
+    import maya.cmds
     # reload(attribute_switches)
     inputs = []
     prefix = 'mod:Hair'
     suffixes = ('msh', 'geo')
     attribute_name = 'visibility'
-    asset = tools.get_scene_info('asset')
+    asset = path_tools.get_scene_info('asset')
     logging.info('asset: {}'.format(asset))
 
     for suffix in suffixes:

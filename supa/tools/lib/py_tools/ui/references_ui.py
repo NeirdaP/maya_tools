@@ -2,7 +2,7 @@
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from smks_core.utils.maya import references, selection, name
-from smks_core.pipe import tools, lib as pipe_lib
+from smks_core.pipe import tools, path_tools, lib as pipe_lib
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from supa.tools.lib.py_tools.qt import style, dockable_ui
 from supa.tools.lib.ressources import ressources_manager
@@ -391,7 +391,8 @@ class ReferencesUi(dockable_ui.DockableUi):
         asset = self.asset_line.text()
         # curr_file_path = self.file_path_lbl.text()
         asset_type = self.type_combo_box.currentText()
-        new_file_path = tools.get_asset_file_path(asset, asset_type=asset_type)
+        new_file_path = path_tools.get_asset_file_path(
+            asset, asset_type=asset_type)
         logging.info('new_file_path:{}'.format(new_file_path))
         return new_file_path
 

@@ -7,8 +7,8 @@ from smks_core.rigging import lib, update_item_shape
 from smks_core.rigging import curve_tools, create
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import extendable_model
-from smks_core.pipe import tools
 from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw, holders
+from smks_core.pipe import path_tools
 
 
 class UpdateShapeUiModel(extendable_model.ExtendableModel):
@@ -303,7 +303,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             return False
 
         if self.check_export_items():
-            destination_file_path = tools.get_default_file_path(
+            destination_file_path = path_tools.get_default_file_path(
                 scene_type='shapes')
             logging.info(
                 'destination_file_path: {}'.format(destination_file_path))
@@ -402,7 +402,8 @@ class UpdateShapeUi(QtWidgets.QWidget):
             'Importing shape data on {} item{}...'.format(
                 items_amount, 's' * plural))
 
-        source_file_path = tools.get_default_file_path(scene_type='shapes')
+        source_file_path = path_tools.get_default_file_path(
+            scene_type='shapes')
         logging.info('source_file_path: {}'.format(source_file_path))
 
         progress_dialog = dialogs.ProgressDialog(

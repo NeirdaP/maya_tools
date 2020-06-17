@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from . import lib, utils
-from smks_core.pipe import tools
+from smks_core.pipe import path_tools
 
 SPACE = ' ' * 4
 
@@ -56,7 +56,7 @@ class CustomLineEdit(QtWidgets.QLineEdit):
             logging.info('Checking if self.text() exists...')
             logging.info('{}self.text(): {}'.format(SPACE, self.text()))
 
-            exists = tools.check_file_exists(self.text())
+            exists = path_tools.check_file_exists(self.text())
             logging.info('{}exists: {}'.format(SPACE, exists))
             if exists:
                 logging.info('Returning Green Palette')
@@ -132,7 +132,7 @@ class FilePath(QtWidgets.QWidget):
     def update_default_file_path_line(self, item=None):
         """Update Default File Path Line."""
         # item_short_name = name.get_item_short_name(item)
-        self.model.default_file_path = tools.get_default_file_path(
+        self.model.default_file_path = path_tools.get_default_file_path(
             self.model.scene_type, version=self.model.version, item=item)
         logging.debug(
             'self.model.default_file_path: {}'

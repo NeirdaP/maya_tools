@@ -28,19 +28,11 @@ try:
     # START ###################################################################
     logging.info('Start...')
     from supa.projects.CPNEF import lib
-    from smks_core.utils.maya import references, create_items
+    from smks_core.utils.maya import references
     from smks_core.utils.maya import animation
-    from smks_core.pipe import tools
+    from smks_core.pipe import tools, path_tools
     from smks_core.rigging import rig_tools
     from smks_core.utils.maya import scene
-
-    # reload(lib)
-    # reload(references)
-    # reload(create_items)
-    # reload(animation)
-    # reload(tools)
-    # reload(rig_tools)
-    # reload(scene)
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -95,7 +87,7 @@ try:
             maya.cmds.parent(member, msh_grp)
 
     if maya.cmds.objExists(base_bksn):
-        asset = tools.get_scene_info('asset')
+        asset = path_tools.get_scene_info('asset')
         logging.info('Current asset: {}'.format(asset))
         asset_bksn = '{}_BKSN'.format(asset)
         logging.info('A base_bksn has been found.')
@@ -115,7 +107,7 @@ except Exception:
 
 finally:
     logging.info('End.\n{}'.format(BALISE))
-################################################################################
+###############################################################################
 
 
 '''

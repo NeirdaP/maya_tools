@@ -1,7 +1,7 @@
 import sys
 import logging
 import traceback
-import maya.cmds
+# import maya.cmds
 
 
 # GLOBAL VARIABLES ############################################################
@@ -28,13 +28,12 @@ try:
     # START ###################################################################
     logging.info('Start...')
     from supa.projects.DISNEYBOUNCE import lib
-    from smks_core.utils.maya import references, create_items
+    from smks_core.utils.maya import references
     from smks_core.utils.maya import animation
-    from smks_core.pipe import tools
+    from smks_core.pipe import path_tools
     from smks_core.rigging import rig_tools
     from smks_core.rigging import squash
     from supa.projects.DISNEYBOUNCE import sticker_switch
-    from smks_core.pipe import tools
 
     # Set Env Variables from Project.Lib --------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -71,24 +70,21 @@ try:
     #         'facial:*_anim', set_name='facial:anim_set',
     #         remove_name_pattern=None, fill_existing=True, delete_old=False)
     #     maya.cmds.sets(facial_anim_set, addElement=all_anim_set)
-    # # -------------------------------------------------------------------------
-
+    # # -----------------------------------------------------------------------
 
     # Animation Curves --------------------------------------------------------
     animation.remove_anim_curves()
     # -------------------------------------------------------------------------
 
-
     # Patch Squash ------------------------------------------------------------
     squash.patch_squash()
     # -------------------------------------------------------------------------
 
-    if tools.get_scene_info('asset_type') == 'CHARS':
+    if path_tools.get_scene_info('asset_type') == 'CHARS':
         print "Asset is a 'CHAR': Patching Twist..."
         sticker_switch.patch_twist()
 
-
-    # Lock Rig -----------------------------------------------------------------
+    # Lock Rig ----------------------------------------------------------------
     rig_tools.lock_rig()
     # -------------------------------------------------------------------------
 
@@ -106,4 +102,4 @@ except Exception:
 
 finally:
     logging.info('End.\n{}'.format(BALISE))
-################################################################################
+###############################################################################

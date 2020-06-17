@@ -5,7 +5,7 @@ from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import dockable_ui, qt_tools as qtl
 from supa.tools.lib.py_tools.qt import dialogs
 from supa.tools.lib.py_tools.qt import lib
-from smks_core.pipe import tools, lib as pipe_lib
+from smks_core.pipe import path_tools, lib as pipe_lib
 from smks_core.utils.maya import files, scene
 from smks_core.rigging import facial_tools
 
@@ -131,7 +131,7 @@ class FileUi(dockable_ui.DockableUi):
         import_file_path = self.file_path_module.get()
 
         namespace = self.model.scene_type
-        if tools.check_file(import_file_path):
+        if path_tools.check_file(import_file_path):
             if scene.check_namespace(namespace):
                 if not self._confirm_namespace_removal(namespace):
                     return False

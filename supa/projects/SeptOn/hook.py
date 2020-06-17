@@ -1,0 +1,58 @@
+import logging
+import traceback
+import maya.cmds as mc
+import sys
+
+# GLOBAL VARIABLES ############################################################
+#   PRINT VARIABLES
+BALISE = '{0} HOOK {0}'.format('#' * 35)
+SPACE = ' ' * 4
+
+print BALISE
+
+# LOGGER SETTING ##############################################################
+logger = logging.getLogger()
+handler = logging.StreamHandler(sys.stdout)
+formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
+
+try:
+    from smks_core.pipe import tools
+    from smks_core.utils.maya import animation
+
+    # Animation Curves --------------------------------------------------------
+    animation.remove_items_anim_curves(mc.ls('*_anim', 'facial:*_anim'))
+    # -------------------------------------------------------------------------
+
+    # Update BKSN
+    asset = tools.get_scene_info('asset')
+    logging.info('Looking for BKSN...')
+    bksns = mc.ls('*_BKSN')
+    if not bksns:
+        msh_grp = 'msh_grp'
+        logging.info(
+            'No BKSN could be found in the scene. Creating one from {}'
+            .format(msh_grp))
+        if not mc.objExists(msh_grp):
+            raise RuntimeError("No object nammed '{}' in the scene.".format(
+                msh_grp))
+        # Create BKSN if missing
+        bksns.append(tools.add_to_BKSN(msh_grp))
+    elif len(bksns) > 1:
+        raise RuntimeError(
+            'More than one BKSN ({}) were found in the scene'.format(bksns))
+    else:
+        logging.info('{}Updating _BKSN name...'.format(SPACE))
+        new_bksn = mc.rename(bksns[0], '{}_BKSN'.format(asset))
+        logging.info('{}Successfully renamed {} into {}'.format(
+            SPACE * 2, bksns[0], new_bksn))
+
+    # Update VrayUserAttr
+    from smks_core.pipe import tools
+    tools.update_vray_attr_from_asset()
+
+
+except Exception:
+    traceback.print_exc()

@@ -2,7 +2,7 @@
 import logging
 import maya.cmds
 from qtpy import QtWidgets
-from supa.tools.lib.py_tools.qt import smart_widgets as sw
+from supa.tools.lib.py_tools.qt import decorators, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl, holders
 from smks_core.pipe import tools
 from smks_core.utils.maya import name, selection
@@ -88,14 +88,36 @@ class SkinExport(QtWidgets.QWidget):
 
         self._initialize()
 
+    @property
+    def override_file_path(self):
+        return self.model.override_file_path
+
+    @property
+    def default_file_path(self):
+        return self.model.default_file_path
+
+    @property
+    def overriding_file_path(self):
+        return self.model.overriding_file_path
+
+    @property
+    def file_path(self):
+        if self.override_file_path:
+            return self.overriding_file_path
+        return self.default_file_path
+
+    @property
+    def deformable_item(self):
+        return self.model.deformable_item
+
     def _initialize(self):
-        self.deformable_item_holder.set(self.model.deformable_item)
+        self.deformable_item_holder.set(self.deformable_item)
 
     # Private methods #########################################################
     def _get_file_path(self):
-        file_path = self.model.default_file_path
-        if self.model.override_file_path:
-            file_path = self.model.overriding_file_path
+        file_path = self.default_file_path
+        if self.override_file_path:
+            file_path = self.overriding_file_path
         logging.info(file_path)
         return file_path
 
@@ -141,8 +163,9 @@ class SkinExport(QtWidgets.QWidget):
         self.file_path_module.update_default_file_path_line(
             item=clean_item_name)
 
+    @decorators.notify_user
     def _export_skin(self):
-        logging.info('_export_skin...')
+        logging.info('Exporting Skin to file_path: {}'.format(self.file_path))
 
         skin_backup = skin_tools.export_skin(
             self.model.deformable_item,
@@ -155,11 +178,12 @@ class SkinExport(QtWidgets.QWidget):
         logging.info('Export Done.')
         return True
 
+    @decorators.notify_user
     def _run_export_skin(self):
         """Export skin weights."""
+        logging.info('Getting file_path...')
         file_path = self._get_file_path()
-        logging.info(
-            'Exporting Skin to file_path: {}'.format(file_path))
+        logging.info('{}file_path: {}'.format(SPACE, file_path))
 
         if tools.check_file_exists(file_path):
             message = "File Already Exists.\nDo you want to override it?"
@@ -167,14 +191,15 @@ class SkinExport(QtWidgets.QWidget):
             self.confirm_dialog = dialogs.ConfirmDialog(message)
             confirm_export = self.confirm_dialog.exec_()
             if not confirm_export:
-                logging.warning('Export cancelled.')
-                return False
+                raise RuntimeError('Export cancelled.')
 
         # self.progress_dialog = QtWidgets.QProgressDialog(parent=self)
         # self.progress_dialog.setLabelText('Extracting skin data...')
         # self.progress_dialog.show()
-        maya.cmds.evalDeferred(self._export_skin)
+        # maya.cmds.evalDeferred(self._export_skin)
+        self._export_skin()
 
+    @decorators.notify_user
     def _import_skin(self):
         """Import Skin Weights."""
         file_path = self.model.default_file_path
@@ -182,6 +207,7 @@ class SkinExport(QtWidgets.QWidget):
             file_path = self.model.overriding_file_path
         skin_tools.import_skin(self.model.deformable_item, file_path)
 
+    @decorators.notify_user
     def _restore_skin(self):
         """Apply skin data from selected skin backup null item."""
         selected_transforms = selection.get_selected_transforms()

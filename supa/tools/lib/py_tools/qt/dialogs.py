@@ -19,16 +19,13 @@ class ProgressDialog(QtWidgets.QProgressDialog):
 
 
 class Dialog(QtWidgets.QDialog):
-    def __init__(self, message=None, parent=None):
-        logging.info('Dialog: {}'.format(Dialog))
-        logging.info('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
-        # logging.info('super(Dialog, self): {}'.format(super(Dialog, self)))
+    def __init__(self, message=None, *args, **kwargs):
+        logging.debug('Dialog: {}'.format(Dialog))
+        logging.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
         logging.info('message: {}'.format(message))
-        # logging.info('args: {}'.format(args))
-        # logging.info('kwargs: {}'.format(kwargs))
-        logging.info('self: {}'.format(self))
-        logging.info('type(self): {}'.format(type(self)))
-        super(Dialog, self).__init__(parent=parent)
+        logging.debug('self: {}'.format(self))
+        logging.debug('type(self): {}'.format(type(self)))
+        super(Dialog, self).__init__(*args, **kwargs)
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setModal(True)
 
