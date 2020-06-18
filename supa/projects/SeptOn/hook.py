@@ -19,7 +19,7 @@ logger.addHandler(handler)
 logger.setLevel(logging.INFO)
 
 try:
-    from smks_core.pipe import tools
+    from smks_core.pipe import path_tools, tools
     from smks_core.utils.maya import animation
 
     # Animation Curves --------------------------------------------------------
@@ -27,7 +27,7 @@ try:
     # -------------------------------------------------------------------------
 
     # Update BKSN
-    asset = tools.get_scene_info('asset')
+    asset = path_tools.get_scene_info('asset')
     logging.info('Looking for BKSN...')
     bksns = mc.ls('*_BKSN')
     if not bksns:
@@ -50,7 +50,6 @@ try:
             SPACE * 2, bksns[0], new_bksn))
 
     # Update VrayUserAttr
-    from smks_core.pipe import tools
     tools.update_vray_attr_from_asset()
 
 

@@ -1,10 +1,9 @@
 """Skin Export."""
 import logging
-import maya.cmds
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import decorators, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl, holders
-from smks_core.pipe import tools
+from smks_core.pipe import path_tools
 from smks_core.utils.maya import name, selection
 from smks_core.rigging import skin_tools
 
@@ -185,7 +184,7 @@ class SkinExport(QtWidgets.QWidget):
         file_path = self._get_file_path()
         logging.info('{}file_path: {}'.format(SPACE, file_path))
 
-        if tools.check_file_exists(file_path):
+        if path_tools.check_file_exists(file_path):
             message = "File Already Exists.\nDo you want to override it?"
             logging.warning(message)
             self.confirm_dialog = dialogs.ConfirmDialog(message)
