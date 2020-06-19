@@ -11,7 +11,7 @@ class CopySkin(AMTool):
         return self.__class__.__name__
 
     def icon(self):
-        return "copy_skin"
+        return "copy"
 
     def color(self):
         return 0, 220, 240

@@ -21,7 +21,7 @@ class Pymonk(AMTool):
 
     def icon(self):
         """Tool Icon."""
-        return "pymonk"
+        return "pymonk_yellow"
 
     def color(self):
         """Label Color."""
