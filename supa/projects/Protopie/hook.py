@@ -3,7 +3,7 @@ import traceback
 import maya.cmds as mc
 import sys
 from smks_core.utils.maya import lib
-from smks_core.pipe import tools
+from smks_core.pipe import path_tools, tools
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -21,7 +21,9 @@ logger.addHandler(handler)
 logger.setLevel(logging.INFO)
 
 try:
-    asset = tools.get_scene_info('asset')
+    asset = path_tools.get_scene_info('asset')
+    asset_type = path_tools.get_scene_info('asset_type')
+    logging.info('asset_type: {}'.format(asset_type))
     # Rename existing rig controllers to match wanted naming convention.
     logging.info('renamming rig...')
     rename_dict = {
@@ -44,20 +46,23 @@ try:
     #         mc.setAttr(attr, *value)
 
     # Update BKSN
-    logging.info('Looking for BKSN...')
-    bksns = mc.ls('*_BKSN')
-    if not bksns:
-        # Create BKSN if missing
-        logging.info('No BKSN ({}) could be found in the scene. Creating one')
-        bksns.append(tools.add_to_BKSN('msh_grp'))
-    elif len(bksns) > 1:
-        raise RuntimeError(
-            'More than one BKSN ({}) were found in the scene'.format(bksns))
-    else:
-        logging.info('{}Updating _BKSN name...'.format(SPACE))
-        new_bksn = mc.rename(bksns[0], '{}_BKSN'.format(asset))
-        logging.info('{}Successfully renamed {} into {}'.format(
-            SPACE * 2, bksns[0], new_bksn))
+    if asset_type != 'SETS':
+        logging.info('Looking for BKSN...')
+        bksns = mc.ls('*_BKSN')
+        if not bksns:
+            # Create BKSN if missing
+            logging.info(
+                'No BKSN ({}) could be found in the scene. Creating one')
+            bksns.append(tools.add_to_BKSN('msh_grp'))
+        elif len(bksns) > 1:
+            raise RuntimeError(
+                'More than one BKSN ({}) were found in the scene'.format(
+                    bksns))
+        else:
+            logging.info('{}Updating _BKSN name...'.format(SPACE))
+            new_bksn = mc.rename(bksns[0], '{}_BKSN'.format(asset))
+            logging.info('{}Successfully renamed {} into {}'.format(
+                SPACE * 2, bksns[0], new_bksn))
 
     # Update VrayUserAttr
     from smks_core.pipe import tools
@@ -131,7 +136,7 @@ try:
                             SPACE, item, ro, new_rotate_order))
                     mc.setAttr(attr, new_rotate_order)
                 else:
-                    logging.error('Unable to find item {}'.format(item))
+                    logging.warning('Unable to find item {}'.format(item))
                     missing_items.append(item)
 
     # # Patch Eyes
