@@ -180,15 +180,17 @@ def get_volume_lights(raise_error=False):
     return volume_lights
 
 
-def add_lights(val=.55):
+def add_lights(ns='AnimBake', val=.55):
     import maya.cmds as mc
-    ns = 'AnimBake'
+    light_type = 'VRayLightSphereShape'
     loc_name = 'blob*_loc'
-    locators = mc.ls('{}:{}'.format(ns, loc_name))
+    cloudlets_name = 'cloudlet*_loc'
+    locators = mc.ls(
+        '{}:{}'.format(ns, loc_name), '{}:{}'.format(ns, cloudlets_name))
     lights = []
     for i, loc in enumerate(locators):
         logging.info('{}- {}'.format(SPACE, loc))
-        light_type = 'VRayLightSphereShape'
+
         logging.info('{}Creating {}...'.format(SPACE * 2, light_type))
         light = mc.shadingNode(light_type, asLight=True)
         light = mc.rename(light, 'blob{}_light'.format(i))
