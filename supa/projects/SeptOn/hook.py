@@ -21,6 +21,7 @@ logger.setLevel(logging.INFO)
 try:
     from smks_core.pipe import path_tools, tools
     from smks_core.utils.maya import animation
+    from smks_core.rigging import rig_tools
 
     # Animation Curves --------------------------------------------------------
     animation.remove_items_anim_curves(mc.ls('*_anim', 'facial:*_anim'))
@@ -51,6 +52,8 @@ try:
 
     # Update VrayUserAttr
     tools.update_vray_attr_from_asset()
+
+    rig_tools.lock_rig()
 
 
 except Exception:
