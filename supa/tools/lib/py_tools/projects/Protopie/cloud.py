@@ -191,9 +191,13 @@ def add_lights(ns='AnimBake', val=.55):
     for i, loc in enumerate(locators):
         logging.info('{}- {}'.format(SPACE, loc))
 
+        # loc_ns = loc.split(':')[-2]
+        asset_attr = '.'.join([loc, 'smks_asset_namespace'])
+        asset_id = mc.getAttr(asset_attr)
+
         logging.info('{}Creating {}...'.format(SPACE * 2, light_type))
         light = mc.shadingNode(light_type, asLight=True)
-        light = mc.rename(light, 'blob{}_light'.format(i))
+        light = mc.rename(light, '{}_blob{}_light'.format(asset_id, i))
         logging.info('{}- {}'.format(SPACE * 3, light))
         light = mc.parent(light, loc, relative=True)[0]
         mc.xform(light, ws=True, s=(val, ) * 3)

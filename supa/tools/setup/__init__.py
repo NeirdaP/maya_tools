@@ -1,4 +1,5 @@
 import comet_menu
+import colors_ui
 import am_menu
 import rig_menu
 import pymonk
