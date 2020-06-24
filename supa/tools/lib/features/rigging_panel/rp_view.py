@@ -246,13 +246,15 @@ class View(dockable_ui.DockableUi):
     # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
     def _update_hideable_widgets(self):
         for widget in self.hideable_widgets:
-            widget.setEnabled(self.shape_type_combo_box.get() == 'nurbsCurve')
+            widget.setEnabled(self.shape_type == 'nurbsCurve')
 
     def _transform_type_activated(self, index):
         self.model.transform_type_index = index
+        self.model.transform_type = self.transform_type
 
     def shape_type_activated(self, index):
         self.model.shape_type_index = index
+        self.model.shape_type = self.shape_type
         self._update_hideable_widgets()
 
     def _shape_preset_activated(self, index):
@@ -263,6 +265,7 @@ class View(dockable_ui.DockableUi):
 
     def _shape_direction_activated(self, index):
         self.model.shape_direction_index = index
+        self.model.shape_direction = self.shape_direction
 
     def _rig_mode_activated(self, index):
         self.model.rig_mode_index = index
@@ -277,10 +280,10 @@ class View(dockable_ui.DockableUi):
     @decorators.notify_user
     def _create(self):
         """Create items."""
-        transform_type = self.transform_type_combo_box.get()
-        shape_type = self.shape_type_combo_box.get()
-        shape_preset = self.shape_preset_combo_box.get()
-        shape_direction = self.shape_direction_combo_box.get()
+        transform_type = self.transform_type
+        shape_type = self.shape_type
+        shape_preset = self.shape_preset
+        shape_direction = self.shape_direction
 
         logging.debug('-' * 80)
         logging.debug('transform_type: {}'.format(transform_type))
