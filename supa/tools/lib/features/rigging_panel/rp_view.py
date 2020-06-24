@@ -125,7 +125,7 @@ class View(dockable_ui.DockableUi):
         buttons_layout = QtWidgets.QGridLayout()
         settings = (
             (self._create, 10, True),
-            (self.controller.set_color, 0, False),
+            (self._set_color, 0, False),
             (self.controller.resize, 0, False),
         )
         for column, (callback, stretch_value, label) in enumerate(settings):
@@ -257,6 +257,9 @@ class View(dockable_ui.DockableUi):
 
     def _shape_preset_activated(self, index):
         self.model.shape_preset_index = index
+        self.model.shape_preset = self.shape_preset
+        logging.debug('self.model.shape_preset_index: {}'.format(
+            self.model.shape_preset_index))
 
     def _shape_direction_activated(self, index):
         self.model.shape_direction_index = index
@@ -266,6 +269,10 @@ class View(dockable_ui.DockableUi):
 
     def _naming_convention_activated(self, index):
         self.model.naming_convention_index = index
+
+    @decorators.notify_user
+    def _set_color(self):
+        self.controller.set_color()
 
     @decorators.notify_user
     def _create(self):

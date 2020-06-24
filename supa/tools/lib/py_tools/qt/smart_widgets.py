@@ -63,12 +63,12 @@ class SmartButton(QtWidgets.QPushButton):
         logging.debug('self: {}'.format(self))
 
         tool_tip = utils.get_tool_tip(callback)
-        logging.info(
+        logging.debug(
             'tool_tip: {} (type: {})'.format(tool_tip, type(tool_tip)))
-        logging.info('self.parent: {}'.format(self.parent()))
-        logging.info('setting tooltip on : {} ...'.format(self))
+        logging.debug('self.parent: {}'.format(self.parent()))
+        logging.debug('setting tooltip on : {} ...'.format(self))
         self.setToolTip(tool_tip)
-        logging.info('toolTip is now: {} ...'.format(self.toolTip()))
+        logging.debug('toolTip is now: {} ...'.format(self.toolTip()))
         self.clicked.connect(callback)
 
 
