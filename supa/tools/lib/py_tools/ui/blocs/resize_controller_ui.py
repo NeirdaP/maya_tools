@@ -84,8 +84,7 @@ class ResizeControllerUi(QtWidgets.QWidget):
         self.setLayout(layout)
 
     def scale_selected_items(self, scale_value):
-        logger = logging.getLogger('scale_selected_items')
-        logger.setLevel(logging.DEBUG)
+        logger = logging.getLogger('maya_tools.py_tools')
         selected_items = selection.get_selected_items()
         buttons = (self.x_button, self.y_button, self.z_button)
 

@@ -38,8 +38,7 @@ class CreateNullsUi(QtWidgets.QWidget):
     @staticmethod
     def create_nulls():
         """Create nulls above selected transforms."""
-        logger = logging.getLogger('create_nulls')
-        logger.setLevel(logging.DEBUG)
+        logger = logging.getLogger('maya_tools.py_tools')
 
         selected_items = selection.get_selected_transforms()
         logger.debug('selected_items:')
@@ -63,8 +62,7 @@ class CreateNullsUi(QtWidgets.QWidget):
         Create cancel nulls, that nullifies the item's transformation above
         selected transforms.
         """
-        logger = logging.getLogger('create_cancel_nulls')
-        logger.setLevel(logging.DEBUG)
+        logger = logging.getLogger('maya_tools.py_tools')
 
         selected_items = selection.get_selected_transforms()
         root_nulls, selected_items = rig_tools.add_cancel_nulls(selected_items)

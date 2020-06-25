@@ -26,7 +26,6 @@ class Ui(dockable_ui.DockableUi):
 
     def _init_logger(self, function_name):
         logger = logging.getLogger(''.join([__name__, function_name]))
-        logger.setLevel(logging.DEBUG)
         return logger
 
     def _display_message(self, message):

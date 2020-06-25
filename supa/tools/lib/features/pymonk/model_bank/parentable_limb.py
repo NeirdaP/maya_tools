@@ -2,8 +2,6 @@ import logging
 from supa.tools.lib.py_tools import parentable_object
 from . import lib
 
-print '(module) {}'.format(__name__)
-
 
 def create_limb(limb_type, parent):
     LimbType = lib.get_limb_type(limb_type)

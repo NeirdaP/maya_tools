@@ -25,7 +25,6 @@ class AnimSchoolPicker(Tool):
         import supa.tools.lib.third_party as lib
         self.path = os.path.join(
             os.path.dirname(lib.__file__), "AnimSchoolPickerPC")
-        print 'AnimSchoolPicker'
 
     def title(self):
         return "A S Picker"

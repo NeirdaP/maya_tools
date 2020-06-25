@@ -119,8 +119,8 @@ class AnimationUi(dockable_ui.DockableUi):
             self.select_modes[self.model.used_selected_mode])
 
     def _update_select_mode(self, index):
-        logger = logging.getLogger('_update_select_mode')
-        logger.setLevel(logging.DEBUG)
+        logger = logging.getLogger('maya_tools.py_tools')
+
         self.model.used_selected_mode = index
         logger.debug('self.model.used_selected_mode: {}'.format(
             self.model.used_selected_mode))

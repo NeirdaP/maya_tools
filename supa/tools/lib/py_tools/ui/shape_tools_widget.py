@@ -49,8 +49,7 @@ class ShapeToolsWidget(QtWidgets.QWidget):
         self.setLayout(layout)
 
     def _select_ghost_shapes_button_clicked(self):
-        logger = logging.getLogger('_select_ghost_shapes_button_clicked')
-        logger.setLevel(logging.DEBUG)
+        logger = logging.getLogger('maya_tools.py_tools')
 
         selected_items = selection.get_selected_items()
         ghost_shapes = shapes.get_items_ghost_shapes(selected_items)
