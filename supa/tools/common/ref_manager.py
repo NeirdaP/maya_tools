@@ -2,8 +2,6 @@
 from supa.tools import get_toolbox_for
 from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
-print '(module) {}'.format(__name__)
-
 
 class RefManager(AMTool):
     """

@@ -5,8 +5,6 @@ from supa.tools.lib.py_tools.qt import smart_widgets as sw
 from .view_bank import buttons, char_editor, graph as graph_module
 from .view_bank import limb_editor as lb_ed, presets, selected_limbs_label
 
-print '(module) {}'.format(__name__)
-
 
 class View(dockable_ui.DockableUi):
     # Make this unique enough if using it to clear previous instance!

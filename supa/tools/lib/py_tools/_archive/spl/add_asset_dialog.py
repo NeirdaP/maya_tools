@@ -159,7 +159,7 @@ class addAssetDialog(QtWidgets.QDialog):
         assets_to_add = []
         for c in added:
             if c in existing_assets:
-                print 'Char "%s" already exists' % (c,)
+                print('Char "%s" already exists' % c)
             else:
                 assets_to_add.append(c)
 
@@ -167,13 +167,6 @@ class addAssetDialog(QtWidgets.QDialog):
         data = {self.parameter_assets: updated_assets}
 
         self.gut.write_JSONfile(data, project_data_file_path)
-
-        print "{} Added assets: '{}'".format(
-            self.var.balise_spl(), assets_to_add)
-
-        print (
-            "{} File: '{}'"
-            .format(self.var.balise_spl(), project_data_file_path))
 
         spl_commands.SplCommands().fill_assets_menu(
             self.parent.assets_menu, self.parent.parent)

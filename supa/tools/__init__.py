@@ -1,4 +1,5 @@
 import os
+import logging
 
 from collections import OrderedDict
 
@@ -131,13 +132,13 @@ class RunMELTool(Tool):
             mel_file = self.get_mel_file()
             with open(mel_file) as fp:
                 self.mel_commands = fp.read()
-            print("Running %r" % mel_file)
+            logging.getLogger('maya_tools').debug("Running %r" % mel_file)
         return self.mel_commands
 
     def run(self, session, environment, context_oid):
         import maya.mel
         mel_command = self.get_mel_commands()
-        print('Running mel_command: {}...'.format(mel_command))
+        logging.getLogger('maya_tools').debug('Running mel_command: {}...'.format(mel_command))
         maya.mel.eval(mel_command)
 
 

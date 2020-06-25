@@ -1,13 +1,12 @@
 import traceback
-print '(module) {}'.format(__name__)
+
 
 try:
-    from supa.tools.lib.features.pymonk import model, controller
-    initialize_model = True
-    if initialize_model or 'MODEL' not in locals():
-        MODEL = model.Model()
-    new_controller = controller.Controller(MODEL)
-    new_controller.fire_view()
+    from supa.tools.lib.features.pymonk.controller import Controller
+    from supa.tools.lib.features.pymonk.model import Model
 
+    model = Model()
+    new_controller = Controller(model)
+    new_controller.fire_view()
 except Exception:
     traceback.print_exc()

@@ -12,16 +12,13 @@ g_logger = None
 
 def wipe_previous_log_file(log_file_path):
     try:
-        print "Trying to delete file: {}".format(log_file_path)
         os.remove(log_file_path)
     except Exception:
-        print "Unable to delete file: {}".format(log_file_path)
         traceback.print_exc()
         pass
 
 
 def __create_logger():
-    print 'Creating logger...\n'
     # création de l'objet logger qui va nous servir à écrire dans les logs
     logger = logging.getLogger()
     # on met le niveau du logger à DEBUG, comme ça il écrit tout

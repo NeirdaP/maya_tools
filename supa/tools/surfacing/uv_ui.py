@@ -4,9 +4,6 @@ from supa.tools import get_toolbox_for
 from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
-print 'uv_ui'
-
-
 class Pymonk(AMTool):
     """<p><h3>Automonk Python</h3></p>"""
 
