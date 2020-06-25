@@ -92,9 +92,9 @@ class SmartArcsView(QtWidgets.QWidget):
     @staticmethod
     def _get_style(text):
         style = 'QLabel {font: bold}'
-        logging.info("Checking text '{}'...".format(text))
+        logging.debug("Checking text '{}'...".format(text))
         if text is None:
-            logging.info('Returning Red Palette')
+            logging.debug('Returning Red Palette')
             style = 'QLabel {color: orange; font: bold}'
         return style
 
@@ -120,7 +120,7 @@ class SmartArcsView(QtWidgets.QWidget):
         if self.controller:
             config = self.controller.get_config()
             for key, value in config.iteritems():
-                logging.info('key: {}'.format(key))
+                logging.debug('key: {}'.format(key))
                 label_instance = self.labels.get(key)
-                logging.info('label_instance: {}'.format(label_instance))
+                logging.debug('label_instance: {}'.format(label_instance))
                 label_instance.setText(str(value))

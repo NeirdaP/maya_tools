@@ -41,7 +41,7 @@ def patch_ours():
         mid_joint_name = mid_anim.replace('anim', 'skin')
         mc.select(clear=True)
         mid_joint = mc.joint(n=mid_joint_name)
-        logging.info('mid_joint: {}'.format(mid_joint))
+        logging.debug('mid_joint: {}'.format(mid_joint))
         mc.parent(mid_joint, mid_anim, r=True)
 
     set_ribbon_values()

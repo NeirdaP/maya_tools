@@ -102,17 +102,17 @@ class LimbBuilder(object):
 
     def _get_item_position(self, iteration, item_type):
         item = self._get_item(iteration, item_type)
-        logging.info('item: {}'.format(item))
+        logging.debug('item: {}'.format(item))
         return self.limb.get_matrix()
 
     def _create_type_items(self, item_type):
         """Build Limb joints and return a list of joints."""
-        logging.info('self.limb: {}'.format(self.limb))
+        logging.debug('self.limb: {}'.format(self.limb))
         items = []
 
         for i in range(self.limb.segments):
             item_dict = pymonk_lib.get_item_dict(item_type)
-            logging.info('item_dict: {}'.format(item_dict))
+            logging.debug('item_dict: {}'.format(item_dict))
             item = create.create_item(
                 transform_type=item_dict.get('transform', 'transform'),
                 shape_type=item_dict.get('shape', None),
@@ -129,22 +129,22 @@ class LimbBuilder(object):
 
         # parent first limb item to parent_limb item
         if self.limb.parent:
-            logging.info('self.limb.parent.name: {}'.format(
+            logging.debug('self.limb.parent.name: {}'.format(
                 self.limb.parent.name))
             parent_items = self.limb.parent.builder._get_type_items(item_type)
-            logging.info("{}parent_items of type '{}': {}".format(
+            logging.debug("{}parent_items of type '{}': {}".format(
                 SPACE, item_type, parent_items))
             if parent_items:
                 mc.parent(items[0], parent_items[-1])
         else:
-            logging.info(
+            logging.debug(
                 '{}No parent found for {}.{}s'.format(
                     SPACE, self.limb.name, item_type))
 
         if item_type == 'guide':
             shaders.set_guide_display(items, self.limb.color)
 
-        logging.info('{}items: {}'.format(SPACE * 2, items))
+        logging.debug('{}items: {}'.format(SPACE * 2, items))
         return items
 
     #  __        __          __            ___ ___       __   __   __
@@ -153,9 +153,9 @@ class LimbBuilder(object):
     #
     @undoable
     def build(self):
-        logging.info('Building self.char_instance: {}'.format(
+        logging.debug('Building self.char_instance: {}'.format(
             self.char_instance))
-        logging.info('{}self.char_instance.name: {}'.format(
+        logging.debug('{}self.char_instance.name: {}'.format(
             SPACE, self.char_instance.name))
 
         self.build_skeleton()

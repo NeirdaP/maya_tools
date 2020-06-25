@@ -259,7 +259,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
     @decorators.notify_user
     def _load_source_item(self):
         if self.selected_items:
-            logging.info('self.selected_item: {}'.format(self.selected_item))
+            logging.debug('self.selected_item: {}'.format(self.selected_item))
             self._update_source_item_line()
 
     @decorators.notify_user
@@ -292,7 +292,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
                 self.model.selected_item,
                 values=self.model.extract_weight_values,
                 keep_current_weights=self.model.keep_current_weights)
-            logging.info('Extracted {} blendshapes'.format(len(bs_names)))
+            logging.debug('Extracted {} blendshapes'.format(len(bs_names)))
 
     @decorators.notify_user
     def _remote_blendshapes_from_bs_node(self):
@@ -324,7 +324,7 @@ class BlendShapesUi(dockable_ui.DockableUi):
     def _add_input_blendshapes(self):
         selected_deformables = []
         selected_deformables = selection.get_selected_deformables()
-        logging.info('{} deformable items are selected'.format(
+        logging.debug('{} deformable items are selected'.format(
             len(selected_deformables)))
         if not selected_deformables:
             raise RuntimeError(

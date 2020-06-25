@@ -47,14 +47,14 @@ class SmartArcsBuilder(object):
     def _create_center_loc(self):
         self.center_loc = mc.spaceLocator(
             n='.'.join([self.base_name, 'center', 'loc']))[0]
-        logging.info(
+        logging.debug(
             'self.center_loc: {}'.format(self.center_loc))
 
     def _create_joints_from_arc(self, arc):
         mc.undoInfo(chunkName='create_joints_from_arc', openChunk=True)
         try:
             cvs = mc.ls('.'.join([arc, 'cv[*]']), flatten=True)
-            logging.info(
+            logging.debug(
                 'self.center_loc: {}'.format(
                     self.center_loc))
             max_value = len(cvs)
@@ -89,7 +89,7 @@ class SmartArcsBuilder(object):
             raise RuntimeError(
                 "Unexpected Sides: '{}'".format(self.sides))
         self.sides = list(self.sides)
-        logging.info('sides: {}'.format(self.sides))
+        logging.debug('sides: {}'.format(self.sides))
         self.sides.sort()
         self.sides.insert(0, 'back')
         self.sides.insert(2, 'front')
@@ -98,7 +98,7 @@ class SmartArcsBuilder(object):
 
         z = -1.5
         for i, side in enumerate(self.sides):
-            logging.info('{}side: {}'.format(SPACE, side))
+            logging.debug('{}side: {}'.format(SPACE, side))
             color = color_dict.get(side)
             base_offset = 90 * i
             ctrl_line = mc.curve(
@@ -119,7 +119,7 @@ class SmartArcsBuilder(object):
             rotate_offset_attr = self._add_rotate_offset_attr(
                 ctrl_line, base_offset)
             for direction in ('positive', 'negative'):
-                logging.info('{}direction: {}'.format(SPACE * 2, direction))
+                logging.debug('{}direction: {}'.format(SPACE * 2, direction))
                 attr = attributes.add_attr(
                     ctrl_line, 'double', '_'.join([direction, 'sweep']))
 
@@ -136,7 +136,7 @@ class SmartArcsBuilder(object):
                     attr_to_connect = '.'.join([mult, 'output'])
                     if side in 'lr':
                         node_seep_attr = '.'.join([node, 'sweep'])
-                        logging.info(
+                        logging.debug(
                             "{}Connecting attr '{}' to node_seep_attr '{}'..."
                             .format(SPACE * 3, attr, node_seep_attr))
                         mc.connectAttr(attr, node_seep_attr)
@@ -144,7 +144,7 @@ class SmartArcsBuilder(object):
                     if self.arc_nodes and side in 'lr':
                         previous_node_seep_attr = '.'.join(
                             [self.arc_nodes[-1], 'sweep'])
-                        logging.info(
+                        logging.debug(
                             "{}Connecting attr '{}' to previous_node_seep_attr"
                             " '{}'...".format(
                                 SPACE * 3, attr, previous_node_seep_attr))
@@ -166,7 +166,7 @@ class SmartArcsBuilder(object):
 
     def create(self):
         """Create a new Smart Arcs System locator."""
-        logging.info('Creating new Smart Arcs System...')
+        logging.debug('Creating new Smart Arcs System...')
 
         mc.undoInfo(chunkName='create', openChunk=True)
         try:
@@ -176,32 +176,32 @@ class SmartArcsBuilder(object):
 
     def load(self, locator):
         """Load an already existing Smart Arcs System from its locator."""
-        logging.info(
+        logging.debug(
             "Loading existing Smart Arcs System from '{}'...".format(locator))
 
     def update(self):
         """Update system components based on system attributes."""
-        logging.info(
+        logging.debug(
             "Updating existing Smart Arcs System from '{}'...".format(locator))
 
     def delete(self, locator):
         """Delete an already existing Smart Arcs System from its locator."""
-        logging.info("Deleting Smart Arcs System from '{}'...".format(locator))
+        logging.debug("Deleting Smart Arcs System from '{}'...".format(locator))
 
-        logging.info('Deleting nodes...')
+        logging.debug('Deleting nodes...')
         mc.select(clear=True)
         if type(nodes) in (str, unicode):
-            logging.info('{}{}'.format(SPACE, nodes))
+            logging.debug('{}{}'.format(SPACE, nodes))
             try:
                 mc.delete(nodes)
             except Exception as e:
-                logging.info('exception: {}'.format(e))
+                logging.debug('exception: {}'.format(e))
 
         else:
             for node in nodes:
-                logging.info('{}- {}'.format(SPACE, node))
+                logging.debug('{}- {}'.format(SPACE, node))
                 try:
                     mc.delete(node)
-                    logging.info('{}Done.'.format(SPACE * 2))
+                    logging.debug('{}Done.'.format(SPACE * 2))
                 except Exception as e:
-                    logging.info('exception: {}'.format(e))
+                    logging.debug('exception: {}'.format(e))

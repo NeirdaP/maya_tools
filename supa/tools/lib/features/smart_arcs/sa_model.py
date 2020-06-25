@@ -12,5 +12,5 @@ class SmartArcsModel(object):
 
     def print_model(self):
         """Print Model."""
-        logging.info('SmartArcsModel: {}'.format(self))
+        logging.debug('SmartArcsModel: {}'.format(self))
         pprint.pprint(self.__dict__)

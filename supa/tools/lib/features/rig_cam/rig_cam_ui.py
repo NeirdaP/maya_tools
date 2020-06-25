@@ -78,4 +78,4 @@ def run():
     if cam_dialog.exec_():
         print 'rigging cams...'
         cam.rig_cams(cams=selected_cameras)
-        logging.info('Succesfully created Cam Rig.')
+        logging.debug('Succesfully created Cam Rig.')

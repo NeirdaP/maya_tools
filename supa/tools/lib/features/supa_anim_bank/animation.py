@@ -157,7 +157,7 @@ def apply_anim_data(
                             # emit progress signal...
                             progress_callback(progress=read_items)
 
-    logging.info('Total items read from file: {}'.format(read_items))
+    logging.debug('Total items read from file: {}'.format(read_items))
 
     # Close maya undo chunk
     maya.cmds.undoInfo(closeChunk=True)
@@ -183,9 +183,9 @@ def apply_anim_data(
                     '\nSuccesfully imported some of the saved animation data '
                     '({}/{}).'.format(found_items, saved_items_amount))
             # Print missing items list
-            logging.info('missing_items:')
+            logging.debug('missing_items:')
             for item in missing_items:
-                logging.info('    {}'.format(item))
+                logging.debug('    {}'.format(item))
 
         # Clashing Items
         if name_clashing_items:
@@ -193,9 +193,9 @@ def apply_anim_data(
                 '\nSome item have ambiguous name. Please select the items '
                 'you want to import Animation Data onto to avoid clashes.')
             # Print clashing_items list
-            logging.info('name_clashing_items:')
+            logging.debug('name_clashing_items:')
             for item in name_clashing_items:
-                logging.info('    {}'.format(item))
+                logging.debug('    {}'.format(item))
         # Not Animated Items
         if not_animated_items:
             # Calculate found items from missing items amount
@@ -207,9 +207,9 @@ def apply_anim_data(
                 '\n({}/{} saved items had no animation data)'
                 .format(not_animated_amount, saved_items_amount))
             # Print not animated items list
-            logging.info('not_animated_items:')
+            logging.debug('not_animated_items:')
             for item in not_animated_items:
-                logging.info('    {}'.format(item))
+                logging.debug('    {}'.format(item))
     else:
         result = (
             '\nSuccesfully imported all the saved animation data ({}/{}).'
@@ -228,7 +228,7 @@ def import_from_file(
         on_selection_only=[],
         progress_callback=None):
 
-    logging.info('Importing Animation Data...')
+    logging.debug('Importing Animation Data...')
     logging.debug("source_file_path: '{}'".format(source_file_path))
     logging.debug('replace_id: {}'.format(replace_id))
     logging.debug('ignore_namespace: {}'.format(ignore_namespace))
@@ -279,7 +279,7 @@ def export_items(
         max_time=None,
         progress_callback=None):
 
-    logging.info('Exporting Animation Data...')
+    logging.debug('Exporting Animation Data...')
     logging.debug('export_animation()...')
     logging.debug(
         'destination_file_path:'.format(destination_file_path))
@@ -356,6 +356,6 @@ def export_items(
 
 
 def create_generic_bank_items():
-    logging.info('Creating Generic Bank Items...')
+    logging.debug('Creating Generic Bank Items...')
 
     logging.warning('Function Not Implemented Yet.')

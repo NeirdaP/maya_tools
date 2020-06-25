@@ -84,19 +84,19 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
 
     def _update_switch_name(self, text):
         self.model.switch_name = text
-        logging.info(
+        logging.debug(
             'self.model.switch_name: {}'.format(self.model.switch_name))
 
     def _update_switch_labels(self, text):
         """Enter as many labels as input items selected. Separate with ':' ."""
         self.model.switch_labels = text
 
-        logging.info(
+        logging.debug(
             'self.model.switch_labels: {}'.format(self.model.switch_labels))
 
     def _update_input_items(self):
         self.model.input_items = self.input_items_holder.get()
-        logging.info(self.model.input_items)
+        logging.debug(self.model.input_items)
 
     def _update_switch_holder(self):
         self.model.switch_holder = self.switch_holder_holder.get()
@@ -108,13 +108,13 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         Create a new custom attribute to control every given input's
         vibility.
         """
-        logging.info(
+        logging.debug(
             'self.model.input_items: {}'.format(self.model.input_items))
-        logging.info(
+        logging.debug(
             'self.model.switch_holder: {}'.format(self.model.switch_holder))
-        logging.info(
+        logging.debug(
             'self.model.switch_name: {}'.format(self.model.switch_name))
-        logging.info(
+        logging.debug(
             'self.model.switch_labels: {}'.format(self.model.switch_labels))
 
         inputs = ['{}.v'.format(_) for _ in self.model.input_items]

@@ -16,7 +16,7 @@ def get_registered_admins():
 
     for super_admin in ['simonreynaud', 'lan12']:
         if super_admin not in registered_admins:
-            logging.info(
+            logging.debug(
                 "super_admin '{}' is not yet declared among the "
                 "registered_admins. Adding it...".format(super_admin))
             registered_admins.append(super_admin)
@@ -290,7 +290,7 @@ def get_saved_data(
     if filtered_saved_data_files:
         filtered_data_amount = len(filtered_saved_data_files)
 
-    logging.info(
+    logging.debug(
         'Data filtered: Showing {}/{} saved data.'
         .format(filtered_data_amount, saved_data_amount))
 
@@ -383,17 +383,17 @@ def filter_saved_data(
         progress_callback=None):
 
     if not current_user:
-        logging.info(
+        logging.debug(
             "No current_user provided.")
         return {}
 
     if not project:
-        logging.info(
+        logging.debug(
             "No project provided.")
         return {}
 
     if not anim_data:
-        logging.info(
+        logging.debug(
             "No anim_data to filter.")
         return {}
 
@@ -533,7 +533,7 @@ def publish_data(data_file=None, project=None):
     public_data_files = get_public_data(project)
     if public_data_files:
         if data_file in public_data_files:
-            logging.info("data_file '{}' is already public.".format(data_file))
+            logging.debug("data_file '{}' is already public.".format(data_file))
             return False
     else:
         public_data_files = []
@@ -557,11 +557,11 @@ def unpublish_data(data_file=None, project=None):
     public_data_file_path = path.get_public_data_file_path(project)
     public_data_files = get_public_data(project)
     if not public_data_files:
-        logging.info("data_file '{}' is already private.".format(data_file))
+        logging.debug("data_file '{}' is already private.".format(data_file))
         return False
 
     if data_file not in public_data_files:
-        logging.info("data_file '{}' is already private.".format(data_file))
+        logging.debug("data_file '{}' is already private.".format(data_file))
         return False
 
     public_data_files.remove(data_file)
@@ -599,10 +599,10 @@ def compute_destination_file_path(
             "project '{}' is not registered.".format(project))
 
     if asset not in get_registered_assets(project):
-        logging.info("asset '{}' is not registered yet.".format(asset))
+        logging.debug("asset '{}' is not registered yet.".format(asset))
 
     if user not in get_registered_users(project):
-        logging.info("user '{}' is not yet registered.".format(user))
+        logging.debug("user '{}' is not yet registered.".format(user))
 
     if extention not in ('.json', '.jpg'):
         raise RuntimeError(

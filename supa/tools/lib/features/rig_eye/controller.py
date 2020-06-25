@@ -38,32 +38,32 @@ class EyeController(object):
             return
 
         # Base Name
-        logging.info("Getting base_name from center_item...")
+        logging.debug("Getting base_name from center_item...")
         self.model.base_name = name.get_base_name(center_item)
-        logging.info(
+        logging.debug(
             '{}self.model.base_name: {}'.format(SPACE, self.model.base_name))
 
         # Radius
-        logging.info("Getting radius and axis from center and tip items...")
+        logging.debug("Getting radius and axis from center and tip items...")
         self.model.radius = xforms.get_distance_between_items(
             center_item, tip_item)
-        logging.info(
+        logging.debug(
             '{}self.model.radius: {}'.format(SPACE, self.model.radius))
 
         # Axis
-        logging.info("Getting axis from center and tip items...")
+        logging.debug("Getting axis from center and tip items...")
         self.model.axis = joints.get_smart_main_axis(center_item, tip_item)
-        logging.info(
+        logging.debug(
             '{}self.model.axis: {}'.format(SPACE, self.model.axis))
 
         # Sign
-        logging.info("Getting sign from self.axis...")
+        logging.debug("Getting sign from self.axis...")
         self.model.sign = math_tools.get_sign(self.model.axis)
-        logging.info('{}self.model.sign: {}'.format(SPACE, self.model.sign))
+        logging.debug('{}self.model.sign: {}'.format(SPACE, self.model.sign))
 
-        logging.info("Getting center_item_parent...")
+        logging.debug("Getting center_item_parent...")
         self.model.center_item_parent = hierarchy.get_parent(center_item)
-        logging.info(
+        logging.debug(
             '{}self.model.center_item_parent: {}'.format(
                 SPACE, self.model.center_item_parent))
 
@@ -124,7 +124,7 @@ class EyeController(object):
             self.model.update_node_settings()
             self.builder.set_nodes()
             self.builder.connect()
-            logging.info('{} Rigged Successfully'.format(self.model.base_name))
+            logging.debug('{} Rigged Successfully'.format(self.model.base_name))
         finally:
             scene.close_chunk()
         return True

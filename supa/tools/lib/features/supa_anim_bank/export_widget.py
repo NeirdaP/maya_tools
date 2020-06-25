@@ -371,22 +371,22 @@ class ExportWidget(QtWidgets.QWidget):
 
     # QPushButtons.clicked
     def select_all_controllers_button_clicked(self):
-        logging.info('Selecting All Controllers...')
+        logging.debug('Selecting All Controllers...')
         selection.select_controllers('all')
 
     def select_facial_controllers_button_clicked(self):
-        logging.info('Selecting Facial Controllers...')
+        logging.debug('Selecting Facial Controllers...')
         selection.select_controllers('facial')
 
     def select_body_controllers_button_clicked(self):
-        logging.info('Selecting Body Controllers...')
+        logging.debug('Selecting Body Controllers...')
         selection.select_controllers('body')
 
     def get_selected_asset_button_clicked(self):
-        logging.info(self.get_selected_asset_name())
+        logging.debug(self.get_selected_asset_name())
 
     def create_generic_bank_items_button_clicked(self):
-        logging.info('Generating Generic Bank Items...')
+        logging.debug('Generating Generic Bank Items...')
         sab_animation.create_generic_bank_items()
 
     def select_animated_controllers_button_clicked(self):
@@ -499,7 +499,7 @@ class ExportWidget(QtWidgets.QWidget):
         )
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
-            logging.info('Export cancelled.')
+            logging.debug('Export cancelled.')
             return False
 
         if self.check_export_items(

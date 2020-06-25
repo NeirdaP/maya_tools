@@ -66,9 +66,9 @@ class RigEyeUi(QtWidgets.QWidget):
                 item_type=item_type,
                 callback=callback,
                 icon=icon)
-            logging.info('holder: {}'.format(holder))
+            logging.debug('holder: {}'.format(holder))
             smart_holders.append(holder)
-        logging.info('smart_holders: {}'.format(smart_holders))
+        logging.debug('smart_holders: {}'.format(smart_holders))
         self.eye_center_item_holder = smart_holders[0]
         self.eye_tip_item_holder = smart_holders[1]
         self.offset_anim_holder = smart_holders[2]
@@ -81,10 +81,10 @@ class RigEyeUi(QtWidgets.QWidget):
         patch_eye_btn = sw.SmartButton(
             self._patch_eye, icon=sw.SmartIcon('patch'))
 
-        logging.info('{0}\nAdding first holders...'.format('-' * 80))
+        logging.debug('{0}\nAdding first holders...'.format('-' * 80))
         h_layout = QtWidgets.QHBoxLayout()
         for holder in smart_holders[:2]:
-            logging.info('{}- {}'.format(SPACE, holder))
+            logging.debug('{}- {}'.format(SPACE, holder))
             h_layout.addWidget(holder)
         rig_layout.addLayout(h_layout)
         rig_layout.addWidget(rig_eye_btn)
@@ -122,6 +122,7 @@ class RigEyeUi(QtWidgets.QWidget):
         self.setLayout(layout)
 
         self._initialize()
+        print('-' * 10 + " Yolo frere EYE " + '-' * 10)
 
     def _initialize(self):
         self.eye_center_item_holder.set(self.model.eye_center_item)
@@ -132,7 +133,7 @@ class RigEyeUi(QtWidgets.QWidget):
         self.anim_grp_holder.set(self.model.anim_grp)
 
     def _update_eye_center_item(self):
-        logging.info(
+        logging.debug(
             'self.eye_center_item_holder: {}'.format(
                 self.eye_center_item_holder))
         self.model.eye_center_item = self.eye_center_item_holder.get()
@@ -159,9 +160,9 @@ class RigEyeUi(QtWidgets.QWidget):
         from a center and a tip item (defining the eye's default radius
         and aiming orientation).
         """
-        logging.info('self.model.eye_center_item: {}'.format(
+        logging.debug('self.model.eye_center_item: {}'.format(
             self.model.eye_center_item))
-        logging.info('self.model.eye_tip_item: {}'.format(
+        logging.debug('self.model.eye_tip_item: {}'.format(
             self.model.eye_tip_item))
 
         eye_controller = controller.EyeController(
@@ -171,15 +172,14 @@ class RigEyeUi(QtWidgets.QWidget):
 
     def _patch_eye(self):
         """Patch eye rig by adding a master null to place and scale it."""
-        print self.model.__dict__
-        logging.info(
+        logging.debug(
             'self.model.offset_anim: {}'.format(self.model.offset_anim))
-        logging.info(
+        logging.debug(
             'self.model.lattice: {}'.format(self.model.lattice))
-        logging.info(
+        logging.debug(
             'self.model.aim_pos_off_nulll: {}'.format(
                 self.model.aim_pos_off_nulll))
-        logging.info(
+        logging.debug(
             'self.model.anim_grp: {}'.format(self.model.anim_grp))
 
         self.controller.patch_eye(

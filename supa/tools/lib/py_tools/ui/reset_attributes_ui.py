@@ -122,10 +122,10 @@ class ResetAttributesUi(dockable_ui.DockableUi):
             reset_attrs_data = self._get_reset_attr_data(item)
             if reset_attrs_data:
                 for key, value in reset_attrs_data.iteritems():
-                    logging.info('{}{}: {}'.format(SPACE, key, value))
+                    logging.debug('{}{}: {}'.format(SPACE, key, value))
 
     # QCheckBox stateChanged callbacks
     def _get_reset_attr_data(self, item):
         reset_attr_data = reset_attributes.get_stored_reset_attr_data(item)
-        logging.info('{}: {}'.format(item, reset_attr_data))
+        logging.debug('{}: {}'.format(item, reset_attr_data))
         return reset_attr_data

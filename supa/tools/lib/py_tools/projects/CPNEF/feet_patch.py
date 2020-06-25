@@ -19,21 +19,21 @@ def patch_foot(unparent_items=[], const_relatives=[], norm_relatives=[]):
     stored_parents = []
     if unparent_items:
         for item in unparent_items:
-            logging.info('getting item {} relatives...'.format(item))
+            logging.debug('getting item {} relatives...'.format(item))
             stored_parent = maya.cmds.listRelatives(item, p=True)[0]
             maya.cmds.parent(item, world=True)
             stored_parents.append(stored_parent)
     maya.cmds.select(const_relatives, replace=True)
     snap_items.snap_by_name_pattern(constraint=True, force_unlock=True)
 
-    logging.info('norm_relatives: {}'.format(norm_relatives))
+    logging.debug('norm_relatives: {}'.format(norm_relatives))
     maya.cmds.select(norm_relatives, replace=True)
     snap_items.snap_by_name_pattern(constraint=False, force_unlock=True)
 
     if stored_parents:
         for unparented, stored_parent in zip(
                 unparent_items, stored_parents):
-            logging.info(
+            logging.debug(
                 'Reparenting {} to {}...'.format(unparented, stored_parent))
             maya.cmds.parent(unparented, stored_parent)
 
@@ -71,7 +71,7 @@ def run(side='L', patch=False):
     for item_list in [unparent_items, norm_relatives, const_relatives]:
         for item in item_list:
             if not maya.cmds.objExists(item):
-                logging.info('item {} does not exist'.format(item))
+                logging.debug('item {} does not exist'.format(item))
                 for step in ['new', 'old']:
                     matching_item = snap_items.get_matching_item_to_snap(item)
                     maya.cmds.select(matching_item, replace=True)

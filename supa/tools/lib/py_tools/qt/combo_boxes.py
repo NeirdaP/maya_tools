@@ -68,9 +68,9 @@ class AbstractAxisComboBox(AbstractComboBox):
             '{} -> {}'.format(self.get_axis_str(), self.get_axis_vec()))
 
     def fill(self):
-        logging.info('self.axes: {}'.format(self.axes))
-        logging.info('self.axes_vec: {}'.format(self.axes_vec))
-        logging.info('self.colors: {}'.format(self.colors))
+        logging.debug('self.axes: {}'.format(self.axes))
+        logging.debug('self.axes_vec: {}'.format(self.axes_vec))
+        logging.debug('self.colors: {}'.format(self.colors))
 
         self.items = list(self.axes)
 
@@ -129,11 +129,11 @@ class MirrorPlaneComboBox(AbstractAxisComboBox):
         self.axes_vec = [None] + list(AXES_VEC)
         self.colors = list(((0, 0, 0),) + RGB_COLORS)
 
-        logging.info('#' * 80)
-        logging.info('self.axes: {}'.format(self.axes))
-        logging.info('self.axes_vec: {}'.format(self.axes_vec))
-        logging.info('self.colors: {}'.format(self.colors))
-        logging.info('#' * 80)
+        logging.debug('#' * 80)
+        logging.debug('self.axes: {}'.format(self.axes))
+        logging.debug('self.axes_vec: {}'.format(self.axes_vec))
+        logging.debug('self.colors: {}'.format(self.colors))
+        logging.debug('#' * 80)
         self.fill()
 
     def get(self):

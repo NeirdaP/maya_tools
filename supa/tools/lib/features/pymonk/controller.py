@@ -7,7 +7,6 @@ from .view_bank import dialogs
 from .model_bank import exceptions, presets as model_presets
 from . import view
 
-print '(module) {}'.format(__name__)
 
 SPACE = ' ' * 4
 
@@ -52,10 +51,9 @@ class Controller(object):
                 func(*args, **kwargs)
             except Exception as e:
                 logging.debug('An Exception occured!')
-                print '-' * 80
-                traceback.print_exc()
-                print '-' * 80
-                error_dialog = dialogs.ErrorDialog(e.message)
+                logging.error(traceback.format_exc())
+
+                error_dialog = dialogs.ErrorDialog(str(e))
                 error_dialog.exec_()
         inner.__name__ = func.__name__
         inner.__doc__ = func.__doc__
@@ -148,7 +146,7 @@ class Controller(object):
 
             logging.debug("{}Applying Graph Config...".format(SPACE))
             preset_graph_config = self.view.get_preset_config(preset)
-            logging.info('{}preset_graph_config: {}'.format(
+            logging.debug('{}preset_graph_config: {}'.format(
                 SPACE * 2, preset_graph_config))
             if not preset_graph_config:
                 raise exceptions.ConfigError(
@@ -159,7 +157,7 @@ class Controller(object):
     @notify_user
     def apply_default_hierarchy_config(self):
         default_config = copy.deepcopy(model_presets.DEFAULT_HIERARCHY_CONFIG)
-        logging.info('default_config: {}'.format(default_config))
+        logging.debug('default_config: {}'.format(default_config))
         self._apply_hierarchy_config(default_config)
 
     #       __   __   ___                ___ ___       __   __   __
@@ -356,9 +354,9 @@ class Controller(object):
 
     def print_nodes(self):
         nodes = self.view.get_nodes()
-        logging.info('nodes:')
+        logging.debug('nodes:')
         for node in nodes:
-            logging.info('{}- {}'.format(SPACE, node))
+            logging.debug('{}- {}'.format(SPACE, node))
 
     def print_ancestors(self):
         """Print selected limb's ancestors."""
@@ -371,7 +369,7 @@ class Controller(object):
                 "\n\nDo you still want to continue?".format(
                     self.model.get_limb_name(limb_instance)))
             if warning_dialog.exec_():
-                logging.info('Deleting limb {}...'.format(limb_instance))
+                logging.debug('Deleting limb {}...'.format(limb_instance))
                 self.model.delete_limb(limb_instance)
             self.draw_char()
 

@@ -277,7 +277,7 @@ class ReferencesUi(dockable_ui.DockableUi):
 
     def _check_file_path(self):
         new_file_path = self._get_new_file_path()
-        logging.info('new_file_path: {}'.format(new_file_path))
+        logging.debug('new_file_path: {}'.format(new_file_path))
         self.new_file_path_lbl.setText(new_file_path)
         state = tools.check_file(new_file_path)
         message = 'File {}exist{}.'.format(
@@ -285,12 +285,12 @@ class ReferencesUi(dockable_ui.DockableUi):
         color = '{}'.format(self.green * state + self.red * (1 - state))
         self.new_file_path_lbl.setStyleSheet("QLabel{color: %s}" % (color))
         self.new_file_path_lbl.setToolTip(message)
-        logging.info(message)
+        logging.debug(message)
         return state
 
     def _check_namespace(self):
         new_namespace = self._get_new_namespace()
-        logging.info('new_namespace: {}'.format(new_namespace))
+        logging.debug('new_namespace: {}'.format(new_namespace))
         self.new_ns_lbl.setText(new_namespace)
         state = 1 - name.check_namespace(new_namespace)
         message = 'Namespace {} exist{}.'.format(
@@ -298,7 +298,7 @@ class ReferencesUi(dockable_ui.DockableUi):
         color = '{}'.format(self.green * state + self.red * (1 - state))
         self.new_ns_lbl.setStyleSheet("QLabel{color: %s}" % (color))
         self.new_ns_lbl.setToolTip(message)
-        logging.info(message)
+        logging.debug(message)
         return state
 
     def _update_button_state(self):
@@ -315,19 +315,19 @@ class ReferencesUi(dockable_ui.DockableUi):
             self.edit_ref_button.setEnabled(False)
             return
         else:
-            logging.info('Both file path and namespace are valid.')
+            logging.debug('Both file path and namespace are valid.')
             self.edit_ref_button.setEnabled(True)
 
     def _update_asset_name(self, asset_name):
-        logging.info('asset_name is now: {}'.format(asset_name))
+        logging.debug('asset_name is now: {}'.format(asset_name))
         self._update_button_state()
 
     def _update_asset_type(self, asset_type):
-        logging.info('asset_type is now: {}'.format(asset_type))
+        logging.debug('asset_type is now: {}'.format(asset_type))
         self._update_button_state()
 
     def _update_id(self, value):
-        logging.info('asset_id is now: {}'.format(value))
+        logging.debug('asset_id is now: {}'.format(value))
         self._update_button_state()
 
     def _refresh_ref_nodes(self):
@@ -348,11 +348,11 @@ class ReferencesUi(dockable_ui.DockableUi):
         if root_nodes:
             if len(root_nodes):
                 plural = True
-        logging.info(
+        logging.debug(
             "Reference '{}' has {} root node{}:".format(
                 ref_node, len(root_nodes), plural * 's'))
         for root_node in root_nodes:
-            logging.info('{}- {}'.format(root_node))
+            logging.debug('{}- {}'.format(root_node))
 
     def _get_asset_from_ref(self):
         ref_node = self.ref_combo_box.currentText()
@@ -364,11 +364,11 @@ class ReferencesUi(dockable_ui.DockableUi):
         # self.ref_node_lbl.setText(ref_node)
 
         namespace = references.get_ref_namespace(ref_node)
-        logging.info('namespace: {}'.format(namespace))
+        logging.debug('namespace: {}'.format(namespace))
         self.current_ns_lbl.setText(namespace)
 
         file_path = references.get_ref_file_path(ref_node)
-        logging.info('file_path: {}'.format(file_path))
+        logging.debug('file_path: {}'.format(file_path))
         self.file_path_lbl.setText(file_path)
 
         asset_type = tools.get_scene_info('asset_type', path=file_path)
@@ -393,20 +393,20 @@ class ReferencesUi(dockable_ui.DockableUi):
         asset_type = self.type_combo_box.currentText()
         new_file_path = path_tools.get_asset_file_path(
             asset, asset_type=asset_type)
-        logging.info('new_file_path:{}'.format(new_file_path))
+        logging.debug('new_file_path:{}'.format(new_file_path))
         return new_file_path
 
     def _edit_reference(self):
         """Replace selected reference with given Asset and Id."""
         curr_node_name = self.ref_combo_box.currentText()
         new_node_name = self._get_new_node_name()
-        logging.info('curr_node_name: {}'.format(curr_node_name))
-        logging.info('new_node_name: {}'.format(new_node_name))
+        logging.debug('curr_node_name: {}'.format(curr_node_name))
+        logging.debug('new_node_name: {}'.format(new_node_name))
 
         curr_file_path = self.file_path_lbl.text()
         new_file_path = self._get_new_file_path()
-        logging.info('curr_file_path: {}'.format(curr_file_path))
-        logging.info('new_file_path: {}'.format(new_file_path))
+        logging.debug('curr_file_path: {}'.format(curr_file_path))
+        logging.debug('new_file_path: {}'.format(new_file_path))
 
         # curr_asset_type = tools.get_scene_info(
         #     'asset_type', path=curr_file_path)
@@ -415,8 +415,8 @@ class ReferencesUi(dockable_ui.DockableUi):
 
         current_namespace = self.current_ns_lbl.text()
         new_namespace = self._get_new_namespace()
-        logging.info('current_namespace: {}'.format(current_namespace))
-        logging.info('new_namespace: {}'.format(new_namespace))
+        logging.debug('current_namespace: {}'.format(current_namespace))
+        logging.debug('new_namespace: {}'.format(new_namespace))
 
         # message = (
         #     "You are about to replace reference node '{}' with:"

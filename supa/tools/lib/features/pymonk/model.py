@@ -1,7 +1,6 @@
 import logging
 from .model_bank import builder, char, lib, limb, limbs, presets
 
-print '(module) {}'.format(__name__)
 
 SPACE = ' ' * 4
 
@@ -226,7 +225,7 @@ class Model(object):
     def build_rig(self, char_instance):
         """Build Rig."""
         char_instance.build_rig()
-        # logging.info("Building character '{}'...".format(char_instance.name))
+        # logging.debug("Building character '{}'...".format(char_instance.name))
         # logging.debug('{}char_instance: {}'.format(SPACE, char_instance))
         # l_builder = limb_builder.LimbBuilder(char_instance)
         # l_builder.build()
