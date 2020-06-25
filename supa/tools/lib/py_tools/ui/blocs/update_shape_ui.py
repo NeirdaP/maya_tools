@@ -6,9 +6,12 @@ from smks_core.utils.maya import selection, shapes
 from smks_core.rigging import lib, update_item_shape
 from smks_core.rigging import curve_tools, create
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt import extendable_model
-from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw, holders
+from supa.tools.lib.py_tools.qt import decorators, dialogs, extendable_model
+from supa.tools.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.pipe import path_tools
+
+
+SPACE = ' ' * 4
 
 
 class UpdateShapeUiModel(extendable_model.ExtendableModel):
@@ -133,37 +136,80 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
         self._initialize()
 
+    @property
+    def transform_type(self):
+        return self.model.transform_type
+
+    @property
+    def shape_preset(self):
+        return self.model.shape_preset
+
+    @property
+    def shape_direction(self):
+        return self.model.shape_direction
+
+    @property
+    def replace_shape(self):
+        return self.model.replace_shape
+
+    @property
+    def selected_items(self):
+        return selection.get_selected_items()
+
+    @property
+    def selected_curves(self):
+        return selection.get_selected_curves()
+
+    @property
+    def selected_shape(self):
+        logging.debug('self.model.selected_shape: {}'.format(
+            self.model.selected_shape))
+        return self.model.selected_shape
+
+    @property
+    def shape_scale(self):
+        logging.debug('self.model.shape_scale: {}'.format(
+            self.model.shape_scale))
+        return self.model.shape_scale
+
     # Private methods #########################################################
     def _initialize(self):
         self._update_replace_shape_check_box()
         selection.track_select_order()
 
     def _update_replace_shape_check_box(self):
-        logging.debug(
-            "setting self.model.replace_shape to {}"
-            .format(self.model.replace_shape))
-        self.replace_shape_check_box.setChecked(
-            self.model.replace_shape)
+        logging.debug("setting self.replace_shape to {}".format(
+            self.replace_shape))
+        self.replace_shape_check_box.setChecked(self.replace_shape)
 
     def _replace_shape_check_box_state_changed(self, state):
         self.model.replace_shape = state
-        logging.debug(
-            "self.model.replace_shape: {}".format(self.model.replace_shape))
+        logging.debug("self.replace_shape: {}".format(self.replace_shape))
 
+    @decorators.notify_user
     def _from_shape_preset(self):
         """Use selected shape preset to update selected transforms' shape."""
-        selected_items = selection.get_selected_items()
+        selected_items = self.selected_items
 
+        logging.debug('Creating ref shape item...')
+        logging.debug('{}self.shape_preset: {}'.format(
+            SPACE, self.shape_preset))
         ref_shape_item = create.create_preset_curve(
-            shape_preset=self.model.shape_preset,
-            transform_type=self.model.transform_type,
-            shape_direction=self.model.shape_direction,
+            shape_preset=self.shape_preset,
+            transform_type=self.transform_type,
+            shape_direction=self.shape_direction,
             scale=(1,) * 3,
             name='new_preset_curve#')
+        logging.debug('{}- ref_shape_item: {}'.format(SPACE, ref_shape_item))
         try:
+            logging.debug('Updating selected_items with ref shape item...')
+            logging.debug('{}- selected_items: {}'.format(
+                SPACE, selected_items))
+            logging.debug('{}- ref_shape_item: {}'.format(
+                SPACE, ref_shape_item))
             update_item_shape.add_shape_to_items(
                 selected_items, ref_shape_item,
-                replace_shape=self.model.replace_shape)
+                replace_shape=self.replace_shape)
             selection.select_items(selected_items, replace=True)
         except Exception as e:
             traceback.print_exc()
@@ -178,8 +224,6 @@ class UpdateShapeUi(QtWidgets.QWidget):
             self.model.shape_scale = (1, 1, -1)
         else:
             self.model.shape_scale = (1, 1, 1)
-        logging.debug(
-            'self.model.shape_scale: {}'.format(self.model.shape_scale))
 
     def _from_last_selected_item(self):
         """Update Selected items' shapes from the last item's shape."""
@@ -196,7 +240,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         logging.debug('items: {}'.format(items))
         logging.debug('shape_ref_item: {}'.format(shape_ref_item))
         update_item_shape.update_items_shape(
-            items, shape_ref_item, replace_shape=self.model.replace_shape,
+            items, shape_ref_item, replace_shape=self.replace_shape,
             scale=self.model.shape_scale)
 
     def _from_selected_vertices(self):
@@ -210,7 +254,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
     def _update_update_shape_from_lib_button_label(self, message=None):
         if message:
             logging.debug(message)
-        icon_path = ressources_manager.get_icon_path(self.model.selected_shape)
+        icon_path = ressources_manager.get_icon_path(self.selected_shape)
 
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
@@ -219,7 +263,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         for button, plural in buttons:
             button.setText(
                 "Update Controllers with '{}' shape".format(
-                    self.model.selected_shape, plural))
+                    self.selected_shape, plural))
             button.setIcon(icon)
 
     # def _with_locator_shape(self):
@@ -248,7 +292,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         )
         logging.debug('Created item: {}'.format(ref_shape_item))
         # ref_shape_item = create.create_preset_curve(
-        #     shape_preset=self.model.shape_preset,
+        #     shape_preset=self.shape_preset,
         #     transform_type=self.model.transform_type,
         #     shape_direction=self.model.shape_direction,
         #     scale=(1,)*3,
@@ -289,18 +333,17 @@ class UpdateShapeUi(QtWidgets.QWidget):
         """Check Export Items."""
         return True
 
+    @decorators.notify_user
     def export_shape_data(self):
         """Export Shape data from selected items."""
-        selected_curves = selection.get_selected_curves()
-        items_amount = len(selected_curves)
+        items_amount = len(self.selected_curves)
 
         self.confirm_dialog = dialogs.ConfirmDialog(
             "{} items selected.\n\nDo you want to export these shapes data?"
             .format(items_amount))
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
-            logging.debug('Export cancelled.')
-            return False
+            raise RuntimeError('Export cancelled.')
 
         if self.check_export_items():
             destination_file_path = path_tools.get_default_file_path(
@@ -368,24 +411,23 @@ class UpdateShapeUi(QtWidgets.QWidget):
                             progress_dialog.setLabelText(label_text)
 
                 if curve_tools.export_curve_scripts(
-                    items=selected_curves,
-                    destination_file_path=destination_file_path,
-                    progress_callback=progress_callback
-                ):
+                        items=self.selected_curves,
+                        destination_file_path=destination_file_path,
+                        progress_callback=progress_callback):
                     logging.debug(
                         'Successfully written animation file: \n{}...'
                         .format(destination_file_path))
 
+    @decorators.notify_user
     def import_shape_data(self):
         """Import shape Data."""
         # Get Selected Curves
-        selected_curves = selection.get_selected_curves()
-        if not selected_curves:
+        if not self.selected_curves:
             logging.error('Please select at least one nurbs item first')
             return False
 
         # Ask User for Action Confirmation
-        items_amount = len(selected_curves)
+        items_amount = len(self.selected_curves)
         plural = False
         if items_amount > 1:
             plural = True
@@ -444,6 +486,6 @@ class UpdateShapeUi(QtWidgets.QWidget):
                     progress_dialog.setLabelText(label_text)
 
         curve_tools.import_curve_scripts(
-            items=selected_curves,
+            items=self.selected_curves,
             source_file_path=source_file_path,
             progress_callback=progress_callback)

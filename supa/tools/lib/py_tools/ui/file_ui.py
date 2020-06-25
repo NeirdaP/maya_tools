@@ -73,6 +73,10 @@ class FileUi(dockable_ui.DockableUi):
         self.file_path_module = qtl.FilePath(self.model)
         layout.addWidget(self.file_path_module)
 
+        self.result_part_line = QtWidgets.QLineEdit('Result name particle')
+        self.result_part_line.setText(self.model.result_part)
+        layout.addWidget(self.result_part_line)
+
         buttons_layout = QtWidgets.QHBoxLayout()
 
         # Import Button -------------------------------------------------------
@@ -94,6 +98,13 @@ class FileUi(dockable_ui.DockableUi):
         layout.addLayout(buttons_layout)
         layout.addStretch()
         # self.file_path_module.initialize()
+
+    @property
+    def result_part(self):
+        return self.result_part_line.text()
+
+    def _update_result_part(self, text):
+        self.model.result_part = text
 
     # Private methods #########################################################
     def _confirm_namespace_removal(self, namespace):
@@ -146,9 +157,7 @@ class FileUi(dockable_ui.DockableUi):
                             'self.model.result_part: {}'.format(
                                 self.model.result_part))
                         facial_tools.connect_facial(
-                            # result_part=self.model.result_part,
-                            result_part='result',
-                        )
+                            result_part=self.result_part)
                         facial_tools.parent_set_members(
                             parent_item=self.model.head_controller)
                         facial_tools.hide_items()

@@ -3,15 +3,21 @@ from supa.tools.lib.mel_tools.am.am_tool import AMMELTool
 
 
 class AutomonkRig(AMMELTool):
+    """
+    <p><h3>Automonk(MEL)</p></h3>
+    """
 
     def __init__(self, toolbox):
         super(AutomonkRig, self).__init__(toolbox)
 
     def title(self):
-        return "AM Rig"
+        return "AutoMonk"
 
     def icon(self):
-        return "am_rig"
+        return "automonk_mel"
+
+    def color(self):
+        return 0, 220, 255
 
     def get_mel_file(self):
         return "am/ui/Rigging/AutoMonk.mel"

@@ -23,19 +23,25 @@ class Controller(object):
         self.view = view.View(self, self.model)
         self.resize_dialog = None
 
+    @property
+    def selected_items(self):
+        return selection.get_selected_items()
+
+    @property
+    def selected_transforms(self):
+        return selection.get_selected_transforms()
+
     def create_items(
             self, transform_type, shape_type, shape_preset, shape_direction):
         '''
             Triggers a smart items creation depending on selected paramaters
             and current selection
         '''
-        selected_items = selection.get_selected_items()
+        selected_items = self.selected_items
         mode = 0
         if selected_items:
             mode = self._get_creation_mode(selected_items)
-
-        # from_components=False -> get_selected_transforms does not take arguments
-        ref_transforms = selection.get_selected_transforms()
+        ref_transforms = self.selected_transforms
         smart_create.smart_create_items(
             transform_type=transform_type,
             shape_type=shape_type,
@@ -47,11 +53,21 @@ class Controller(object):
         )
 
     def insert_parent(self, transform_type, shape_type, shape_preset, shape_direction):
-        '''
+        """
             Insert a new parent item of type 'transform_type', as new parent
             of each selected item, and reparent it to the item's previous
-            parent
-        '''
+            parent.
+        """
+
+        logging.debug('-' * 80)
+        logging.debug('transform_type: {}'.format(transform_type))
+        logging.debug('shape_type: {}'.format(shape_type))
+        logging.debug('shape_preset: {}'.format(shape_preset))
+        logging.debug('shape_direction: {}'.format(shape_direction))
+        logging.debug('-' * 80)
+
+        # matrices, ref_transforms = self.get_matrices_and_ref_transforms()
+
         logging.warning('Not Implemented yet')
 
     def ignore_selection(self):
@@ -66,21 +82,15 @@ class Controller(object):
         return smart_create.get_create_for_each_matrices([])
 
     def set_color(self):
-        '''
-            Set selected items' color
-        '''
-        if not selection.get_selected_items():
-            warning_dialog = dialogs.WarningDialog('Please select items first')
-            warning_dialog.exec_()
-            return False
+        """Set selected items' color."""
+        if not self.selected_items:
+            raise RuntimeError('Please select items first')
 
         color_dialog = dialogs.ColorDialog()
         color_dialog.exec_()
 
     def resize(self):
-        '''
-            Resize selected items' shape size
-        '''
+        """Resize selected items' shape size."""
         self.resize_dialog = dialogs.ResizeDialog(self.view)
         self.resize_dialog.show()
 
