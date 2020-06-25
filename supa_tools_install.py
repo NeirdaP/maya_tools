@@ -6,9 +6,11 @@ import sys
 import importlib
 import functools
 
+from six.moves import reload_module
+from six import exec_
+
 
 from qtpy import QtWidgets, QtCore, QtGui
-from maya import OpenMayaUI as omui
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
 try:
@@ -40,6 +42,8 @@ def rreload(module, loaded=None):
     from importlib import import_module
     from types import ModuleType
 
+    logger = logging.getLogger('maya_tools')
+
     if loaded is None:
         loaded = set()
 
@@ -67,8 +71,8 @@ def rreload(module, loaded=None):
     for sub_module, attributes in to_reload.items():
         if sub_module not in sys.modules.keys():
             module = import_module(sub_module)
-            reload(module)
-
+            logger.debug("Reload %r" % module)
+            reload_module(module)
 
 
 def get_html_from_value(value):
@@ -524,11 +528,8 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
             return
         self._block_refresh = False
 
-        loaded = set()
         for module in supa_tools_module_names:
-            module = importlib.import_module("supa.tools" + "." + module)
-
-        # print(loaded)
+            importlib.import_module("supa.tools" + "." + module)
 
         self.project_toolbox()
 
@@ -630,7 +631,8 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
                     shelf = cmds.shelfLayout("SupaToolsShelf", parent=tab)
         cmds.shelfButton(label="OpenSupaTools", annotation='Open Supa Tools',
                          image1='commandButton.png',
-                         command='from supa_tools_install import tool_view; tool_view.show();',
+                         command='from supa_tools_install import tool_view; reload(tool_view); '
+                                 'tool_view.show();',
                          sourceType="python", parent=shelf)
         if not shelfs:
             cmds.ToggleShelf()
@@ -658,7 +660,7 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
             cmds.workspaceControl(workspace_control, e=True,
                                   dockToPanel=[sibling_workspace, 'left', True])
     if showRepr and 'left' not in showRepr:
-        exec 'tool_view.' + showRepr in globals(), locals()
+        exec_('tool_view.' + showRepr, globals(), locals())
 
     return tool_view
 
