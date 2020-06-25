@@ -154,9 +154,9 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
 
     def _set_mirror_plane(self, index):
         self.model.mirror_plane_index = index
-        logging.info('self.model.mirror_plane_index: {}'.format(
+        logging.debug('self.model.mirror_plane_index: {}'.format(
             self.model.mirror_plane_index))
-        logging.info('self.mirror_plane: {}'.format(self.mirror_plane))
+        logging.debug('self.mirror_plane: {}'.format(self.mirror_plane))
 
     def _initialize(self):
         self.model.reselect_loop_idx = 0
@@ -263,7 +263,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
     def _remove_last_up_selection(self):
         """Remove last selection group from the stored selections."""
         selected_items = selection.get_selected_items()
-        logging.info('selected_items: {}'.format(selected_items))
+        logging.debug('selected_items: {}'.format(selected_items))
         del self.model.ups_selection_seq[-1]
         self._update_ups()
 

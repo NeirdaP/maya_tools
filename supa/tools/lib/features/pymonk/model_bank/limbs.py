@@ -80,8 +80,6 @@ class Root(limb.Limb):
 
         logging.debug('')
         logging.debug('limbs_by_type:')
-        if logging.level == logging.DEBUG:
-            pprint.pprint(limbs_by_type)        # print limbs_by_type
 
         # Update nice_names
         for typ, limbs in limbs_by_type.iteritems():

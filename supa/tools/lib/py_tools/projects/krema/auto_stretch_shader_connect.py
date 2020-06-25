@@ -5,8 +5,7 @@ SPACE = ' ' * 4
 
 
 def auto_stretch_connect(cgfx_shader):
-    logger = logging.getLogger('auto_stretch_connect')
-    logger.setLevel(logging.DEBUG)
+    logger = logging.getLogger('maya_tools.krema')
 
     attrs = maya.cmds.listAttr(cgfx_shader, ud=True, m=True)
     if not attrs:

@@ -46,8 +46,7 @@ class TangentUi(QtWidgets.QGroupBox):
         self.setLayout(layout)
 
     def tangent_combo_box_activated(self, index):
-        logger = logging.getLogger(':')
-        logger.setLevel(logging.DEBUG)
+        logger = logging.getLogger('maya_tools.py_tools')
 
         logger.debug('index: {}'.format(index))
 

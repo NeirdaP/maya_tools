@@ -71,22 +71,18 @@ class SkinProxyUi(QtWidgets.QWidget):
         self.setLayout(layout)
 
     def _pre_inter(self, text):
-        logger = logging.getLogger('_pre_inter')
-        logger.setLevel(logging.DEBUG)
+        logger = logging.getLogger('maya_tools.py_tools')
         self.model.pre_inter = float(text)
         logger.debug('self.model.pre_inter: {}'.format(self.model.pre_inter))
 
     def _post_inter(self, text):
-        logger = logging.getLogger('_post_inter')
-        logger.setLevel(logging.DEBUG)
+        logger = logging.getLogger('maya_tools.py_tools')
         self.model.post_inter = float(text)
         logger.debug('self.model.post_inter: {}'.format(self.model.post_inter))
 
     def _create_skin_proxy(self):
         """Create a skin proxy from the selected joints."""
-        logger = logging.getLogger('create_skin_proxy')
-        logger.setLevel(logging.DEBUG)
-
+        logger = logging.getLogger('maya_tools.py_tools')
         selected_items = selection.get_selected_items()
         logger.debug(
             '{} item(s) selected: {}'.format(

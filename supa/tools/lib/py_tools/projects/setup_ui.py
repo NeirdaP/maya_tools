@@ -39,8 +39,7 @@ class SetupUi(MayaQWidgetDockableMixin, QtWidgets.QDialog):
     ui_name = 'Entomon_Setup_Ui'
 
     def __init__(self, parent=None):
-        self.logger = logging.getLogger('|')
-        self.logger.setLevel(logging.DEBUG)
+        logger = logging.getLogger('maya_tools')
 
         # Delete any previous instances that is detected.
         # (Do this before parenting self to main window!)

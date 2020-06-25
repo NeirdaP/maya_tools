@@ -10,8 +10,7 @@ def smart_rig():
         maya.cmds.select(cl=True)
         antenna_name = '{}_antenna'.format(side)
 
-        logger = logging.getLogger('|')
-        logger.setLevel(logging.DEBUG)
+        logger = logging.getLogger('maya_tools')
 
         # Get Antenna controllers
         antenna_controllers = maya.cmds.ls(

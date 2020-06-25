@@ -9,8 +9,7 @@ SPACE = ' ' * 4
 
 
 def assign_proper_map():
-    logger = logging.getLogger('assign_proper_map')
-    logger.setLevel(logging.DEBUG)
+    logger = logging.getLogger('maya_tools.maps')
 
     # Get current asset
     current_asset = tools.get_scene_info('asset')

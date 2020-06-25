@@ -5,8 +5,7 @@ SPACE = ' ' * 4
 
 
 def create_smart_slaves():
-    logger = logging.getLogger()
-    logger.setLevel(logging.DEBUG)
+    logger = logging.getLogger('maya_tools')
 
     selected_joints = maya.cmds.ls(sl=True)
 

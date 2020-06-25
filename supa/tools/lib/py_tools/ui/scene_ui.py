@@ -77,10 +77,10 @@ class SceneUi(dockable_ui.DockableUi):
             '\n\nDo you want to continue?'
             .format(message))
         if not confirm_dialog.exec_():
-            logging.info('cleaning cancelled.')
+            logging.debug('cleaning cancelled.')
             return False
         for callback in callbacks:
-            logging.info('{}- callback: {}'.format(SPACE, callback))
+            logging.debug('{}- callback: {}'.format(SPACE, callback))
             amount = callback()
             if amount is not None:
                 display.message('{}d {} {}{}'.format(

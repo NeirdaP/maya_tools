@@ -346,7 +346,7 @@ class MixamoToolsUi(dockable_ui.DockableUi):
         return True
 
     def connect(self):
-        logging.info('self.model.connect_mode: {}'.format(
+        logging.debug('self.model.connect_mode: {}'.format(
             self.model.connect_mode))
         message = mixamo_tools.connect_mixamo(mode=self.model.connect_mode)
         if message:

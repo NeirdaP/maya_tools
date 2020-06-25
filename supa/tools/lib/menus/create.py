@@ -3,7 +3,6 @@ import sys
 import logging
 import pymel.core as pm
 
-print '(module) {}'.format(__name__)
 
 SPACE = ' ' * 4
 
@@ -40,12 +39,12 @@ def create_menu(folder, callbacks=[]):
         'L', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', '_sab_data',
         '_config', 'anim_datum_default.png', )
     if pm.menu(menu_name, q=True, exists=True):
-        logging.info(
+        logging.debug(
             "{}A menu nammed '{}' already exists. Deleting it...".format(
                 SPACE * 2, menu_name))
         pm.menu(menu_name, e=True, dai=True)
         pm.deleteUI(menu_name, menu=True)
-        logging.info(
+        logging.debug(
             "{}Previous menu '{}' deleted.".format(SPACE * 3, menu_name))
 
     logging.debug("{}Creating new menu '{}'...".format(SPACE, menu_name))

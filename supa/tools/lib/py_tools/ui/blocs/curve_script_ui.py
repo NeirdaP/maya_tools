@@ -102,7 +102,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         self._update_curve_scripts_line()
 
     def _curve_script_line_text_changed(self, text):
-        logging.info('text: {}'.format(text))
+        logging.debug('text: {}'.format(text))
         return
 
     def _store_curve_script_button_clicked(self):

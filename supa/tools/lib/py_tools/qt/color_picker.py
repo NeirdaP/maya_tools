@@ -68,17 +68,17 @@ class ColorPicker(QtWidgets.QTableWidget):
 
     def _set_item_color(self, item):
         """Set Item Color."""
-        logging.info('item: {}'.format(item))
+        logging.debug('item: {}'.format(item))
         selected_items = selection.get_selected_items()
         for color_name, table_item in self.item_dict.iteritems():
             if item is table_item:
                 self.color = color_name
         logging.debug('self.color: {}'.format(self.color))
-        logging.info(self.color)
+        logging.debug(self.color)
 
         if selected_items:
             for item in selected_items:
                 display.set_color(item, self.color)
-            logging.info(
+            logging.debug(
                 "Succesfully set '{}' color on {} selected items.".format(
                     self.color, len(selected_items)))
