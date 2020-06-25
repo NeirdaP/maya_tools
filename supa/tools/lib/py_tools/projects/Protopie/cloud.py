@@ -23,23 +23,23 @@ def add_cores(items):
         locators.append(locator)
         matrix = mc.xform(item, q=True, ws=True, matrix=True)
 
-        logging.info('Applying {} matrix to {}...'.format(item, locator))
+        logging.debug('Applying {} matrix to {}...'.format(item, locator))
         mc.select(cl=True)
         mc.xform(locator, ws=True, matrix=matrix)
         duplicate_item = mc.duplicate(item, rr=True, name='_'.join(
             core_name_parts))[0]
-        logging.info('{}- {}'.format(SPACE, duplicate_item))
+        logging.debug('{}- {}'.format(SPACE, duplicate_item))
         duplicate_items.append(duplicate_item)
-    logging.info('items ({})'.format(len(items)))
-    logging.info('duplicate_item ({})'.format(len(duplicate_item)))
-    logging.info('locators ({})'.format(len(locators)))
+    logging.debug('items ({})'.format(len(items)))
+    logging.debug('duplicate_item ({})'.format(len(duplicate_item)))
+    logging.debug('locators ({})'.format(len(locators)))
 
-    logging.info('Parenting items...')
+    logging.debug('Parenting items...')
     for item, duplicate_item, locator in zip(items, duplicate_items, locators):
-        logging.info('{}- item: {}'.format(SPACE, item))
-        logging.info('{}- duplicate_item: {}'.format(SPACE, duplicate_item))
-        logging.info('{}- locator: {}'.format(SPACE, locator))
-        logging.info('')
+        logging.debug('{}- item: {}'.format(SPACE, item))
+        logging.debug('{}- duplicate_item: {}'.format(SPACE, duplicate_item))
+        logging.debug('{}- locator: {}'.format(SPACE, locator))
+        logging.debug('')
 
         for i, obj in enumerate([item, duplicate_item]):
             mc.parent(obj, locator, a=True)
@@ -105,7 +105,7 @@ def rig_blobs(loc_grps, anim_suffix='ctrl'):
         dimensions = bounding_boxes.get_dimensions([loc, ])
         set_loc_scale(loc, 0)
 
-        logging.info('dimensions: {}'.format(dimensions))
+        logging.debug('dimensions: {}'.format(dimensions))
         scale = [_ * .5 for _ in dimensions]
 
         anim = create.create_preset_curve(
@@ -187,13 +187,13 @@ def add_lights(val=.55):
     locators = mc.ls('{}:{}'.format(ns, loc_name))
     lights = []
     for i, loc in enumerate(locators):
-        logging.info('{}- {}'.format(SPACE, loc))
+        logging.debug('{}- {}'.format(SPACE, loc))
         light_type = 'VRayLightSphereShape'
-        logging.info('{}Creating {}...'.format(SPACE * 2, light_type))
+        logging.debug('{}Creating {}...'.format(SPACE * 2, light_type))
         light = mc.shadingNode(light_type, asLight=True)
         light = mc.rename(light, 'blob{}_light'.format(i))
-        logging.info('{}- {}'.format(SPACE * 3, light))
+        logging.debug('{}- {}'.format(SPACE * 3, light))
         light = mc.parent(light, loc, relative=True)[0]
         mc.xform(light, ws=True, s=(val, ) * 3)
         lights.append(light)
-    logging.info('Created {} {}s.'.format(len(lights), light_type))
+    logging.debug('Created {} {}s.'.format(len(lights), light_type))

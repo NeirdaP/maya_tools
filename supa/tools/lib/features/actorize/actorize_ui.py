@@ -99,25 +99,25 @@ class ActorizeUi(QtWidgets.QDialog):
     def update_hair(self, state):
         """Update hair attribute."""
         self.hair = int(state * .5)
-        logging.info('result: {}'.format(self.get_result()))
+        logging.debug('result: {}'.format(self.get_result()))
 
     def update_clothes(self, state):
         """Update clothes attribute."""
         self.clothes = int(state * .5)
-        logging.info('result: {}'.format(self.get_result()))
+        logging.debug('result: {}'.format(self.get_result()))
 
     def get_result(self):
         """Compute final result."""
-        logging.info('self.hair: {}'.format(self.hair))
-        logging.info('self.clothes: {}'.format(self.clothes))
+        logging.debug('self.hair: {}'.format(self.hair))
+        logging.debug('self.clothes: {}'.format(self.clothes))
         tmp_string = ''.join((str(self.hair), str(self.clothes)))
-        logging.info('tmp_string: {}'.format(tmp_string))
+        logging.debug('tmp_string: {}'.format(tmp_string))
         return int(tmp_string, 2)
 
     def ok(self):
         """Return result."""
         result = self.get_result()
-        logging.info('result: {}'.format(result))
+        logging.debug('result: {}'.format(result))
         self.done(result + 1)
         self.accept
 
@@ -132,6 +132,6 @@ def run():
     cam_dialog = ActorizeUi(items=selected_transforms)
     user_choice = cam_dialog.exec_()
     if user_choice:
-        logging.info('user_choice: {}'.format(user_choice))
+        logging.debug('user_choice: {}'.format(user_choice))
         actor.actorize(items=selected_transforms)
-        logging.info('Succesfully actorized selection.')
+        logging.debug('Succesfully actorized selection.')

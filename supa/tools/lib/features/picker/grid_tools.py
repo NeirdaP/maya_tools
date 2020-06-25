@@ -531,7 +531,7 @@ class Grid(object):
     def simplify_grid(self):
         empty_rows = self.get_empty_rows()
         if not empty_rows:
-            logging.info('No empty row to remove.')
+            logging.debug('No empty row to remove.')
             return False
 
         logging.debug('Removing {} empty rows:'.format(len(empty_rows)))
@@ -541,12 +541,12 @@ class Grid(object):
 
         empty_rows_left = self.get_empty_rows()
         delta = len(empty_rows) - len(empty_rows_left)
-        logging.info(
+        logging.debug(
             'Successfully removed {}/{} empty row!'.format(
                 delta, len(empty_rows)))
 
     def print_grid(self):
-        logging.info('self.cells: {}'.format(self.cells))
+        logging.debug('self.cells: {}'.format(self.cells))
 
         # Print the grid
         string_grid = '|'
@@ -564,4 +564,4 @@ class Grid(object):
                         str_cell))
             string_grid += ('{}|'.format(cell_print))
 
-        logging.info('string_grid:\n{}'.format(string_grid))
+        logging.debug('string_grid:\n{}'.format(string_grid))

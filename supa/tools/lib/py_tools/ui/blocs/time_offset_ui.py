@@ -115,15 +115,13 @@ class TimeOffsetUi(QtWidgets.QWidget):
         plural = False
         if offset_value > 1:
             plural = True
-        logging.info(
+        logging.debug(
             'Time Offset is now of {} frame{}..'.format(
                 offset_value, 's' * plural))
         self.offset_line.setText(str(offset_value))
 
     def offset_time_range(self, state):
-        logger = logging.getLogger('offset_time_range')
-        logger.setLevel(logging.DEBUG)
-
+        logger = logging.getLogger('maya_tools.py_tools')
         self.model.offset_time_range = state
         logger.debug(
             'self.model.offset_time_range: {}'.format(
@@ -144,7 +142,7 @@ class TimeOffsetUi(QtWidgets.QWidget):
             curves_plural = False
             if len(animation_curves) > 1:
                 curves_plural = True
-            logging.info(
+            logging.debug(
                 'Applying a {} frame{} offset on {} animation curve{}..'
                 .format(
                     offset_value,

@@ -538,10 +538,10 @@ class ImportWidget(QtWidgets.QWidget):
             # start_frame = self.model.min_time_property
             data = self.model.filtered_anim_data[self.model.selected_data_file]
             start_frame = data.get('min_time')
-            logging.info('start_frame: {}'.format(start_frame))
+            logging.debug('start_frame: {}'.format(start_frame))
             if self.model.at_current_frame:
                 time_offset = maya_anim.get_current_frame() - start_frame
-                logging.info(
+                logging.debug(
                     'Importing animation data with a {} frames time offset...'
                     .format(time_offset))
 

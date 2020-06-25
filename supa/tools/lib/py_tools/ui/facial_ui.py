@@ -27,9 +27,6 @@ class FacialUi(dockable_ui.DockableUi):
 
     def __init__(self, model_instance, parent=None):
         """Constructor."""
-        logger = logging.getLogger('__init__')
-        logger.setLevel(logging.DEBUG)
-
         self.model = model_instance
         self.current_tab = None
 
@@ -149,7 +146,7 @@ class FacialUi(dockable_ui.DockableUi):
             set_members, set_name=lib.RESULTS_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_result_set)
-        logging.info('Updated result_set: {}'.format(result_set))
+        logging.debug('Updated result_set: {}'.format(result_set))
 
     def _add_to_head_children_set(self):
         """
@@ -163,7 +160,7 @@ class FacialUi(dockable_ui.DockableUi):
             set_members, set_name=lib.HEAD_CHILDREN_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
-        logging.info('Updated head_children_set: {}'.format(head_children_set))
+        logging.debug('Updated head_children_set: {}'.format(head_children_set))
 
     def _add_to_hide_set(self):
         """
@@ -177,7 +174,7 @@ class FacialUi(dockable_ui.DockableUi):
             set_members, set_name=lib.HIDE_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
-        logging.info('Updated head_children_set: {}'.format(head_children_set))
+        logging.debug('Updated head_children_set: {}'.format(head_children_set))
 
     # tab_changed callbacks
     def current_tab_changed(self, info):
@@ -191,7 +188,7 @@ class FacialUi(dockable_ui.DockableUi):
             self.model.replace_result_set = True
         else:
             self.model.replace_result_set = False
-        logging.info(
+        logging.debug(
             'self.model.replace_result_set: {}'
             .format(self.model.replace_result_set))
 
@@ -200,7 +197,7 @@ class FacialUi(dockable_ui.DockableUi):
             self.model.replace_head_children_set = True
         else:
             self.model.replace_head_children_set = False
-        logging.info(
+        logging.debug(
             'self.model.replace_head_children_set: {}'
             .format(self.model.replace_head_children_set))
 
@@ -209,5 +206,5 @@ class FacialUi(dockable_ui.DockableUi):
             self.model.replace_hide_set = True
         else:
             self.model.replace_hide_set = False
-        logging.info('self.model.replace_hide_set: {}'.format(
+        logging.debug('self.model.replace_hide_set: {}'.format(
             self.model.replace_hide_set))

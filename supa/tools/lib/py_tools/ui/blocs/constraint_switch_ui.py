@@ -333,4 +333,4 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         logging.debug(
             'self.model.leader_objects (after):')
         for leader_object in self.model.leader_objects:
-            logging.info('{}- {}'.format(SPACE, leader_object))
+            logging.debug('{}- {}'.format(SPACE, leader_object))

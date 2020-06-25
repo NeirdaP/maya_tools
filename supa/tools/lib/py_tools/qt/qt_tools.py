@@ -49,29 +49,29 @@ class CustomLineEdit(QtWidgets.QLineEdit):
                 # self.setEnabled(True)
                 self.setReadOnly(True)
         else:
-            logging.info('event type: {}'.format(event.type()))
+            logging.debug('event type: {}'.format(event.type()))
 
     def _get_palette(self):
         if self.isEnabled():
-            logging.info('Checking if self.text() exists...')
-            logging.info('{}self.text(): {}'.format(SPACE, self.text()))
+            logging.debug('Checking if self.text() exists...')
+            logging.debug('{}self.text(): {}'.format(SPACE, self.text()))
 
             exists = path_tools.check_file_exists(self.text())
-            logging.info('{}exists: {}'.format(SPACE, exists))
+            logging.debug('{}exists: {}'.format(SPACE, exists))
             if exists:
-                logging.info('Returning Green Palette')
+                logging.debug('Returning Green Palette')
                 return CustomPalette(lib.GREEN).get()
             else:
-                logging.info('Returning Red Palette')
+                logging.debug('Returning Red Palette')
                 return CustomPalette(lib.RED).get()
         else:
-            logging.info('Returning Grey Palette')
+            logging.debug('Returning Grey Palette')
             return CustomPalette(lib.GREY).get()
 
     def _update_text(self, text):
-        # logging.info('text: {}'.format(text))
+        # logging.debug('text: {}'.format(text))
         # self.setText(text.encode('unicode_escape'))
-        # logging.info('self.text(): {}'.format(self.text()))
+        # logging.debug('self.text(): {}'.format(self.text()))
         self._update_palette()
 
     def _update_palette(self):
@@ -119,13 +119,13 @@ class FilePath(QtWidgets.QWidget):
     def _override_file_path(self, text):
         """Override default file path with any valid path of your choice."""
         self.model.overriding_file_path = text
-        logging.info(
+        logging.debug(
             'self.model.overriding_file_path: {}'
             .format(self.model.overriding_file_path))
 
     # QCheckBox.stateChanged callbacks ----------------------------------------
     def _set_override_status(self, state):
-        logging.info('state: {}'.format(state))
+        logging.debug('state: {}'.format(state))
         self.default_file_path_line.setDisabled(state)
         self.override_file_path_line.setEnabled(state)
 

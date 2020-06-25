@@ -102,7 +102,7 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
     def joints_radius_changed(self, text):
         """Update joints radius."""
         self.model.joints_radius = text
-        logging.info(
+        logging.debug(
             'self.model.joints_radius: {}'.format(self.model.joints_radius))
         logging.debug(
             'model.joints_radius is now {}.'
@@ -112,7 +112,7 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
     def update_up_object(self):
         """Update up object."""
         self.model.up_object = self.up_object_holder.get_short_name()
-        logging.info('self.model.up_object: {}'.format(self.model.up_object))
+        logging.debug('self.model.up_object: {}'.format(self.model.up_object))
         logging.debug('Using first selected item ({}) as up'.format(
             self.model.up_object))
 

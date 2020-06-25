@@ -93,7 +93,7 @@ class ShapeSelector(QtWidgets.QGroupBox):
     @property
     def selected_shape(self):
         selected_shape = self.shapes[self.shapes_combo_box.currentIndex()]
-        logging.info('selected_shape: {}'.format(selected_shape))
+        logging.debug('selected_shape: {}'.format(selected_shape))
         return selected_shape
 
     def _update_shapes(self):
@@ -249,14 +249,14 @@ class UvUi(dockable_ui.DockableUi):
         """
         Transfer UVs from first selected item to evey other selected item.
         """
-        logging.info('transferring uvs...')
-        logging.info('source_geometry: {}'.format(self.source_geometry))
-        logging.info('destination_geometries: {}'.format(
+        logging.debug('transferring uvs...')
+        logging.debug('source_geometry: {}'.format(self.source_geometry))
+        logging.debug('destination_geometries: {}'.format(
             self.destination_geometries))
-        logging.info('sample_space: {}'.format(self.sample_space))
-        logging.info('transfer_uvs: {}'.format(self.transfer_uvs))
-        logging.info('delete_history: {}'.format(self.delete_history))
-        logging.info('re-lock: {}'.format(self.re_lock))
+        logging.debug('sample_space: {}'.format(self.sample_space))
+        logging.debug('transfer_uvs: {}'.format(self.transfer_uvs))
+        logging.debug('delete_history: {}'.format(self.delete_history))
+        logging.debug('re-lock: {}'.format(self.re_lock))
 
         uvs.check_source_shapes(self.source_geometry)
 

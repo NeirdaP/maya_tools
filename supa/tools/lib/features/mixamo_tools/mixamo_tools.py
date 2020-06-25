@@ -313,7 +313,7 @@ def connect_mixamo(
     automonk rig
     '''
 
-    logging.info('mode: {}'.format(mode))
+    logging.debug('mode: {}'.format(mode))
 
     # Get automonk items
     automonk_items = maya.cmds.ls(anim_pattern)
@@ -352,7 +352,7 @@ def connect_mixamo(
                         maya.cmds.orientConstraint(
                             mixamo_item, target, mo=True)
                     except Exception:
-                        logging.info('orientConstraint Failed')
+                        logging.debug('orientConstraint Failed')
 
                     logging.debug(
                         '{}Applying pointConstraint {} {}'.format(
@@ -360,14 +360,14 @@ def connect_mixamo(
                     try:
                         maya.cmds.pointConstraint(mixamo_item, target, mo=True)
                     except Exception:
-                        logging.info('pointConstraint Failed')
+                        logging.debug('pointConstraint Failed')
                 elif mode > 0:
                     logging.debug('{}Using Connections mode'.format(SPACE * 3))
                     logging.debug(
                         '{}looking for leg_3_fk {}'.format(
                             SPACE * 3, item))
                     if 'leg_3_fk' in item:
-                        logging.info('Ignoring {}'.format(mixamo_item))
+                        logging.debug('Ignoring {}'.format(mixamo_item))
                         continue
                     for channel in ('r', 's'):
                         logging.debug('default_axes: {}'.format(default_axes))

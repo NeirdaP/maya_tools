@@ -84,7 +84,7 @@ class RigFkChainUi(QtWidgets.QWidget):
 
     def _update_add_mult(self, state):
         self.model.add_mult = state
-        logging.info('self.model.add_mult: {}'.format(self.model.add_mult))
+        logging.debug('self.model.add_mult: {}'.format(self.model.add_mult))
 
     def _rig_fk_chain(self):
         builder = rig_fk_chain.RigFkChain(

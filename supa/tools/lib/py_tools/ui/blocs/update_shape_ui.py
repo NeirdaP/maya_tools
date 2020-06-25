@@ -209,7 +209,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
     def _update_update_shape_from_lib_button_label(self, message=None):
         if message:
-            logging.info(message)
+            logging.debug(message)
         icon_path = ressources_manager.get_icon_path(self.model.selected_shape)
 
         pixmap = QtGui.QPixmap(icon_path)
@@ -246,7 +246,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             # scale=(1,)*3,
             # name='new_item#',
         )
-        logging.info('Created item: {}'.format(ref_shape_item))
+        logging.debug('Created item: {}'.format(ref_shape_item))
         # ref_shape_item = create.create_preset_curve(
         #     shape_preset=self.model.shape_preset,
         #     transform_type=self.model.transform_type,
@@ -299,18 +299,18 @@ class UpdateShapeUi(QtWidgets.QWidget):
             .format(items_amount))
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
-            logging.info('Export cancelled.')
+            logging.debug('Export cancelled.')
             return False
 
         if self.check_export_items():
             destination_file_path = path_tools.get_default_file_path(
                 scene_type='shapes')
-            logging.info(
+            logging.debug(
                 'destination_file_path: {}'.format(destination_file_path))
 
             # check if directory exists
             dir_name = os.path.dirname(destination_file_path)
-            logging.info('dir_name: {}'.format(dir_name))
+            logging.debug('dir_name: {}'.format(dir_name))
             if not os.path.isdir(dir_name):
                 logging.warning('Directory does not exist! Creating it...')
                 os.mkdir(dir_name)
@@ -327,7 +327,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
                 override = self.confirm_dialog.exec_()
                 if not override:
                     save = 0
-                    logging.info('Export cancelled by User.')
+                    logging.debug('Export cancelled by User.')
 
             if save:
                 progress_dialog = dialogs.ProgressDialog(
@@ -395,16 +395,16 @@ class UpdateShapeUi(QtWidgets.QWidget):
             .format(items_amount, 's' * plural))
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
-            logging.info('Export cancelled.')
+            logging.debug('Export cancelled.')
             return False
 
-        logging.info(
+        logging.debug(
             'Importing shape data on {} item{}...'.format(
                 items_amount, 's' * plural))
 
         source_file_path = path_tools.get_default_file_path(
             scene_type='shapes')
-        logging.info('source_file_path: {}'.format(source_file_path))
+        logging.debug('source_file_path: {}'.format(source_file_path))
 
         progress_dialog = dialogs.ProgressDialog(
             'Saving animation data...')

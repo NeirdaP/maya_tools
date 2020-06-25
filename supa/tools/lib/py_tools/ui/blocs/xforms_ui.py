@@ -74,13 +74,13 @@ class XformsUi(QtWidgets.QWidget):
 
     def update_center_item(self):
         self.model.center_item = self.center_item_holder.get()
-        logging.info(
+        logging.debug(
             'self.model.center_item: {}'.format(self.model.center_item))
 
     def _initialize(self):
         self.ref_frame_holder.set(self.model.ref_frame)
         self.scaled_frame_holder.set(self.model.scaled_frame)
-        logging.info(
+        logging.debug(
             'self.model.center_item: {}'.format(self.model.center_item))
         self.center_item_holder.set(self.model.center_item)
 

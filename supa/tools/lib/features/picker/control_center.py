@@ -109,7 +109,7 @@ class ControlCenter(object):
             "{}Create a grid at bounding box dimensions...".format(
                 SPACE * 2))
         grid_instance = grid_tools.Grid(width, height)
-        logging.info('grid_instance: {}'.format(grid_instance))
+        logging.debug('grid_instance: {}'.format(grid_instance))
         grid_instance.controllers = controllers
         grid_instance.color_dict = color_dict
         grid_instance.coordinates_dict = coordinates_dict
@@ -125,7 +125,7 @@ class ControlCenter(object):
         plural = False
         if len(controllers_to_select) > 1:
             plural = True
-        logging.info(
+        logging.debug(
             "Selected {} controller{}".format(
                 len(controllers_to_select), 's' * plural))
 
@@ -188,7 +188,7 @@ class ControlCenter(object):
                 self.model.selected_asset,
                 prefix,
                 self.model.suffix)
-            logging.info(
+            logging.debug(
                 '{}grid_instance: {}'.format(SPACE * 3, grid_instance))
 
             # Fill some of the empty grid cells with controllers
@@ -241,7 +241,7 @@ class ControlCenter(object):
             logging.debug('grid_instance.controllers:')
             for i, controller in enumerate(grid_instance.controllers):
                 logging.debug('{}- [{}] {}'.format(SPACE, i, controller))
-            logging.info(
+            logging.debug(
                 'Placed {} controllers from pattern {}*{}'.format(
                     len(grid_instance.controllers), prefix, self.model.suffix))
             placed_controllers.extend(grid_instance.controllers)
@@ -252,7 +252,7 @@ class ControlCenter(object):
                 grid_instance.offset = (1, 0)
             grid_instances.append(grid_instance)
 
-        logging.info(
+        logging.debug(
             'Placed a total of {} controllers'.format(len(placed_controllers)))
 
         # Draw Controllers in the graph
@@ -285,7 +285,7 @@ class ControlCenter(object):
         plural = False
         if len(selected_items) > 1:
             plural = True
-        logging.info(
+        logging.debug(
             "{} controller{} selected".format(
                 len(selected_items), 's' * plural))
 
@@ -353,7 +353,7 @@ class ControlCenter(object):
 
     def empty_selected_cells(self):
         selected_items = self.view.graph.scene().selectedItems()
-        logging.info(
+        logging.debug(
             'selected_items ({}): {}'.format(
                 len(selected_items), selected_items))
 
@@ -373,7 +373,7 @@ class ControlCenter(object):
                 'Setting grid_instance.cells[{}] value to -1'.format(index))
             grid_instance.cells[index] = -1
 
-        logging.info(
+        logging.debug(
             'identified {} grid_instances from selected_items: {}'.format(
                 len(grid_instances), grid_instances))
         self.view.graph.draw_controllers(

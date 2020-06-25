@@ -123,7 +123,7 @@ class SkinTools(QtWidgets.QWidget):
         file_path = self.model.default_file_path
         if self.model.override_file_path:
             file_path = self.model.overriding_file_path
-        logging.info(file_path)
+        logging.debug(file_path)
         return file_path
 
     # Update methods
@@ -141,12 +141,12 @@ class SkinTools(QtWidgets.QWidget):
         selected_items = selection.get_selected_items()
         destination_geometries = selected_items[:-1]
         source_geo = selected_items[-1]
-        logging.info('destination_geometries ({}): {}'.format(
+        logging.debug('destination_geometries ({}): {}'.format(
             len(destination_geometries), destination_geometries))
-        logging.info('source_geo: {}'.format(source_geo))
+        logging.debug('source_geo: {}'.format(source_geo))
 
         for destination_geo in destination_geometries:
-            logging.info('destination_geo: {}'.format(destination_geo))
+            logging.debug('destination_geo: {}'.format(destination_geo))
             skin_tools.copy_skin(
                 source_geo=source_geo,
                 destination_geo=destination_geo,
@@ -189,14 +189,14 @@ class SkinTools(QtWidgets.QWidget):
         """Get skin file path for export."""
         self.model.deformable_item = self.deformable_item_holder.get()
         short_name = self.deformable_item_holder.get_short_name()
-        logging.info('short_name: {}'.format(short_name))
+        logging.debug('short_name: {}'.format(short_name))
         item_name_parts = short_name.split(':')
         clean_item_name = item_name_parts[-1]
         self.file_path_module.update_default_file_path_line(
             item=clean_item_name)
 
     def _export_skin(self):
-        logging.info('_export_skin...')
+        logging.debug('_export_skin...')
 
         skin_backup = skin_tools.export_skin(
             self.model.deformable_item,
@@ -204,15 +204,15 @@ class SkinTools(QtWidgets.QWidget):
             # progress_callback=self.progress_dialog
         )
         if not skin_backup:
-            logging.info('Export Failed.')
+            logging.debug('Export Failed.')
             return False
-        logging.info('Export Done.')
+        logging.debug('Export Done.')
         return True
 
     def _run_export_skin(self):
         """Export skin weights."""
         file_path = self._get_file_path()
-        logging.info(
+        logging.debug(
             'Exporting Skin to file_path: {}'.format(file_path))
 
         if tools.check_file_exists(file_path):

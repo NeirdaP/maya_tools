@@ -19,8 +19,6 @@ from supa.tools.lib.features.smart_arcs import sa_model, sa_view
 
 SPACE = ' ' * 4
 
-print 'rp_view module loaded.'
-
 
 class View(dockable_ui.DockableUi):
     """Build Rigging Panel."""
@@ -201,7 +199,7 @@ class View(dockable_ui.DockableUi):
         #######################################################################
 
         self._initialize()
-        logging.info('Rigging Panel Succesfully Loaded.')
+        logging.debug('Rigging Panel Succesfully Loaded.')
 
     def _initialize(self):
         settings = (
@@ -274,13 +272,6 @@ class View(dockable_ui.DockableUi):
         shape_type = self.shape_type_combo_box.get()
         shape_preset = self.shape_preset_combo_box.get()
         shape_direction = self.shape_direction_combo_box.get()
-
-        logging.debug('-' * 80)
-        logging.debug('transform_type: {}'.format(transform_type))
-        logging.debug('shape_type: {}'.format(shape_type))
-        logging.debug('shape_preset: {}'.format(shape_preset))
-        logging.debug('shape_direction: {}'.format(shape_direction))
-        logging.debug('-' * 80)
 
         self.controller.create_items(
             transform_type=transform_type,

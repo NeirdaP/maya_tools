@@ -39,7 +39,7 @@ class SmartHolder(QtWidgets.QWidget):
         # Button
         button_label = True
         if icon:
-            logging.info('Adding icon {}'.format(icon))
+            logging.debug('Adding icon {}'.format(icon))
             self._icon = smart_widgets.SmartIcon(icon)
             button_label = False
         self.button = smart_widgets.SmartButton(
@@ -79,7 +79,7 @@ class SmartHolder(QtWidgets.QWidget):
             self._set_default_tool_tip(tooltip)
         logging.debug('self.item_type: {}'.format(self.item_type))
 
-        logging.info("Declaring self._callback: '{}'...".format(callback))
+        logging.debug("Declaring self._callback: '{}'...".format(callback))
         if callback:
             self._callback = callback
 
@@ -90,9 +90,9 @@ class SmartHolder(QtWidgets.QWidget):
     # | |    | |   | | \ V / | (_| || |_ |  __/
     # \_|    |_|   |_|  \_/   \__,_| \__| \___|
     def _update_short_name(self):
-        logging.info('updating short_name...')
+        logging.debug('updating short_name...')
         self._short_name = self._long_name.split('|')[-1]
-        logging.info('self._short_name: {}'.format(self._short_name))
+        logging.debug('self._short_name: {}'.format(self._short_name))
 
     def _update_short_name_multi(self):
         plural = False
@@ -112,13 +112,13 @@ class SmartHolder(QtWidgets.QWidget):
             'attribute': selection.get_selected_attributes,
             'frame': animation.get_selected_time_range,
         }
-        logging.info('item_type: {}'.format(self.item_type))
+        logging.debug('item_type: {}'.format(self.item_type))
         callback = callback_dict.get(
             self.item_type, selection.get_selected_items)
         items = callback()
-        logging.info('{}items: {}'.format(SPACE, items))
+        logging.debug('{}items: {}'.format(SPACE, items))
         for item in items:
-            logging.info('{}- {}'.format(SPACE, item, ))
+            logging.debug('{}- {}'.format(SPACE, item, ))
         return items
 
     def _set_default_tool_tip(self, tooltip):
@@ -129,7 +129,7 @@ class SmartHolder(QtWidgets.QWidget):
 
     def _run_callback(self):
         if self._callback:
-            logging.info(
+            logging.debug(
                 "Running self._callback '{}'...".format(self._callback))
             self._callback()
 
@@ -146,11 +146,11 @@ class SmartHolder(QtWidgets.QWidget):
     @decorators.notify_user
     def _clicked(self):
         """Load selected item."""
-        logging.info('_clicked')
+        logging.debug('_clicked')
         try:
-            logging.info('Getting items of type: {}'.format(self.item_type))
+            logging.debug('Getting items of type: {}'.format(self.item_type))
             items_of_type = self._get_items_of_type()
-            logging.info('items_of_type: {}'.format(items_of_type))
+            logging.debug('items_of_type: {}'.format(items_of_type))
             # selected_items = selection.get_selected_items()
             if not items_of_type:
                 raise TypeError(
@@ -182,7 +182,7 @@ class SmartHolder(QtWidgets.QWidget):
     # \_|     \__,_||_.__/ |_||_| \___|
     def set(self, text):
         """Set single long_name data item and then run optionnal callback."""
-        logging.info('Setting text to: {}...'.format(text))
+        logging.debug('Setting text to: {}...'.format(text))
         self._set_long_name(str(text))
 
         self.line.setToolTip(self._long_name)
@@ -193,7 +193,7 @@ class SmartHolder(QtWidgets.QWidget):
         """
         Set multiple long_name data items and then run optionnal callback.
         """
-        logging.info('Setting long_name_multi to: {}...'.format(_list))
+        logging.debug('Setting long_name_multi to: {}...'.format(_list))
         self._set_long_name_multi(_list)
         self.line.setToolTip(str('\n'.join(self._long_name)))
         self.line.setText(self._short_name)
@@ -204,7 +204,7 @@ class SmartHolder(QtWidgets.QWidget):
         if self.item_type in ('frame'):
             return float(self._long_name)
         else:
-            logging.info(
+            logging.debug(
                 'Returning self._long_name {}...'.format(self._long_name))
             return self._long_name
 

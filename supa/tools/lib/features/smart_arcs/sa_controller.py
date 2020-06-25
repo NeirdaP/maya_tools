@@ -66,9 +66,9 @@ class SmartArcsController(object):
         builder.set_sides(self.query_sides())
         builder.create()
 
-        logging.info(
+        logging.debug(
             'Succesfully created new smart arcs system: {}'.format())
-        logging.info('with config:')
+        logging.debug('with config:')
 
     def load_smart_arc_system(self):
         """Load an already existing Smart Arc system."""
@@ -87,7 +87,7 @@ class SmartArcsController(object):
 
     def delete_selected_smart_arcs_system(self):
         """."""
-        logging.info('Deleting self.system...')
+        logging.debug('Deleting self.system...')
         if self.system:
             config = self.get_config()
             pprint.pprint(config)
@@ -110,7 +110,7 @@ class SmartArcsController(object):
     def get_joints(self):
         """Get Joints."""
         for joint in self.joints:
-            logging.info(joint)
+            logging.debug(joint)
         return self.joints
 
     def get_config(self):
@@ -120,7 +120,7 @@ class SmartArcsController(object):
     def set_config(self, config):
         """Set Configuration dict."""
         for key, value in config.iteritems():
-            logging.info(
+            logging.debug(
                 'setting self.config[{}] to value {}...'.format(
                     key, value))
             self.config[key] = value

@@ -63,13 +63,13 @@ class EyeBuilder(object):
         """."""
         groups = list(group_list)
         for i, group_name in enumerate(group_list):
-            logging.info(
+            logging.debug(
                 "{}Checking if '{}' exists...".format(SPACE, group_name))
             if not mc.objExists(group_name):
-                logging.info("{}Creating {}...".format(SPACE * 2, group_name))
+                logging.debug("{}Creating {}...".format(SPACE * 2, group_name))
                 new_group = self._new_global_grp(group_name)
 
-                logging.info(
+                logging.debug(
                     "{}{} has been succesfully created.".format(
                         SPACE * 3, new_group))
                 groups[i] = new_group
@@ -93,7 +93,7 @@ class EyeBuilder(object):
 
     def create_items(self):
         """Create as many items as necessary for the eye rig."""
-        logging.info("{}Creating items...".format(SPACE))
+        logging.debug("{}Creating items...".format(SPACE))
 
         # Base grps
         self.model.system_grp = self._new_grp('system', 'grp')
@@ -159,19 +159,19 @@ class EyeBuilder(object):
 
     def apply_setting(self, a, b, connect):
         """."""
-        logging.info('a: {}'.format(a))
-        logging.info('b: {}'.format(b))
-        logging.info('connect: {}'.format(connect))
+        logging.debug('a: {}'.format(a))
+        logging.debug('b: {}'.format(b))
+        logging.debug('connect: {}'.format(connect))
         if connect:
-            logging.info('Connecting {} to {}...'.format(a, b))
+            logging.debug('Connecting {} to {}...'.format(a, b))
             mc.connectAttr(a, b)
         else:
-            logging.info('Setting value {} to attribute {}...'.format(b, a))
+            logging.debug('Setting value {} to attribute {}...'.format(b, a))
             mc.setAttr(a, b)
 
     def create_nodes(self):
         """."""
-        logging.info("Creating nodes...")
+        logging.debug("Creating nodes...")
         creation_order = self.model.get_node_creation_order()
         # pprint.pprint(creation_order)
         self.model.nodes = {}
@@ -180,67 +180,67 @@ class EyeBuilder(object):
             node_dict = {}
             self.model.nodes[node_type] = node_dict
 
-            logging.info('{}node_type: {}'.format(SPACE, node_type))
+            logging.debug('{}node_type: {}'.format(SPACE, node_type))
             logging.debug('{}node_names: {}'.format(SPACE, node_names))
 
             for node_name in node_names:
                 logging.debug('{}node_name: {}'.format(SPACE * 2, node_name))
                 node = mc.createNode(
                     node_type, name=self._set_node_name(node_type, node_name))
-                logging.info(
+                logging.debug(
                     '{}Succesfully created node: {}'.format(SPACE * 3, node))
                 node_dict[node_name] = node
                 node_count += 1
-        logging.info(
+        logging.debug(
             'All {} nodes have succesfully been created.'.format(node_count))
 
     def set_nodes(self):
         """."""
-        logging.info("Setting nodes...")
+        logging.debug("Setting nodes...")
         node_settings = self.model.node_settings
         nodes = self.model.nodes
 
-        logging.info('node_settings:')
+        logging.debug('node_settings:')
         pprint.pprint(node_settings)
 
-        logging.info('nodes:')
+        logging.debug('nodes:')
         pprint.pprint(nodes)
 
         node_count = 0
         for node_type, node_data in node_settings.iteritems():
-            logging.info('{}node_type: {}'.format(SPACE, node_type))
-            logging.info('{}node_data: {}'.format(SPACE, node_data))
+            logging.debug('{}node_type: {}'.format(SPACE, node_type))
+            logging.debug('{}node_data: {}'.format(SPACE, node_data))
             for node_name, attribute_settings in node_data.iteritems():
                 attribute_settings = self.model.node_settings[node_type][node_name]
-                logging.info('{}node_name: {}'.format(SPACE * 2, node_name))
+                logging.debug('{}node_name: {}'.format(SPACE * 2, node_name))
 
-                logging.info('{}attribute_settings:'.format(SPACE * 2))
+                logging.debug('{}attribute_settings:'.format(SPACE * 2))
                 pprint.pprint(attribute_settings)
 
-                logging.info(
+                logging.debug(
                     '{}nodes[node_type]: {}'.format(
                         SPACE * 2, nodes[node_type]))
                 node = nodes[node_type][node_name]
-                logging.info('{}node: {}'.format(SPACE * 3, node))
+                logging.debug('{}node: {}'.format(SPACE * 3, node))
                 node_count += 1
                 for _a, _b in attribute_settings:
-                    logging.info('_a: {}'.format(_a))
-                    logging.info('_b: {}'.format(_b))
+                    logging.debug('_a: {}'.format(_a))
+                    logging.debug('_b: {}'.format(_b))
                     a = None
                     b = None
-                    logging.info('{}Defining a...'.format(SPACE * 3))
-                    logging.info('{}type: {}'.format(SPACE * 4, type(_a)))
+                    logging.debug('{}Defining a...'.format(SPACE * 3))
+                    logging.debug('{}type: {}'.format(SPACE * 4, type(_a)))
                     connect_both = False
                     if type(_a) in (unicode, str):
-                        logging.info('{}_a[0]: {}'.format(SPACE * 5, _a[0]))
+                        logging.debug('{}_a[0]: {}'.format(SPACE * 5, _a[0]))
                         len_split = len(_a.split('.'))
-                        logging.info(
+                        logging.debug(
                             '{}len_split: {}'.format(SPACE * 5, len_split))
                         if _a[0] == '.':
-                            logging.info(
+                            logging.debug(
                                 '{}using self for source'.format(SPACE * 5))
                             a = '{}{}'.format(node, _a)
-                            logging.info('{}a: {}'.format(SPACE * 4, a))
+                            logging.debug('{}a: {}'.format(SPACE * 4, a))
                             connect_both = True
                         elif len_split > 1:
                             a = _a
@@ -250,13 +250,13 @@ class EyeBuilder(object):
                                 .format(_a))
                     else:
                         a = _a
-                    logging.info('{}a: {}'.format(SPACE * 4, a))
+                    logging.debug('{}a: {}'.format(SPACE * 4, a))
 
-                    logging.info('{}Defining b...'.format(SPACE * 3))
-                    logging.info('{}type: {}'.format(SPACE * 4, type(_b)))
+                    logging.debug('{}Defining b...'.format(SPACE * 3))
+                    logging.debug('{}type: {}'.format(SPACE * 4, type(_b)))
                     if type(_b) in (unicode, str):
                         if _b[0] == '.':
-                            logging.info('using self for dest')
+                            logging.debug('using self for dest')
                             b = '{}{}'.format(node, _b)
                             connect_both = True
                         elif len(_b.split('.')) > 1:
@@ -265,14 +265,14 @@ class EyeBuilder(object):
                     else:
                         b = _b
                         connect_both = False
-                    logging.info('{}b: {}'.format(SPACE * 4, b))
+                    logging.debug('{}b: {}'.format(SPACE * 4, b))
 
                     logging.debug('a: {}'.format(a))
                     logging.debug('b: {}'.format(b))
                     logging.debug('connect_both: {}'.format(connect_both))
                     self.apply_setting(a, b, connect_both)
 
-        logging.info(
+        logging.debug(
             'All {} nodes have succesfully been set.'.format(node_count))
 
     def add_attrs(self):
@@ -314,7 +314,7 @@ class EyeBuilder(object):
 
         logging.debug(
             'self.model.attrs: {}'.format(self.model.attrs['eye']['radius']))
-        logging.info('Attributes have been sucessfully added.')
+        logging.debug('Attributes have been sucessfully added.')
 
     def connect(self):
         """Connect."""

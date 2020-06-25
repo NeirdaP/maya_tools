@@ -110,23 +110,23 @@ class FileUi(dockable_ui.DockableUi):
     # QComboBox.activated callbacks -------------------------------------------
     def _scene_type_combo_box_activated(self, scene_type):
         self.model.scene_type = scene_type
-        logging.info('scene_type: {}'.format(self.model.scene_type))
+        logging.debug('scene_type: {}'.format(self.model.scene_type))
         self.file_path_module.update_default_file_path_line()
 
     def _version_combo_box_activated(self, version):
         self.model.version = version
-        logging.info('version: {}'.format(self.model.version))
+        logging.debug('version: {}'.format(self.model.version))
         self.file_path_module.update_default_file_path_line()
 
     def _import_mode_combo_box_activated(self, import_mode):
         self.model.import_mode = import_mode
-        logging.info('import_mode: {}'.format(self.model.import_mode))
+        logging.debug('import_mode: {}'.format(self.model.import_mode))
 
     # QPushButton.clicked callbacks -------------------------------------------
     def _import_file_button_clicked(self):
-        logging.info('scene_type: {}'.format(self.model.scene_type))
-        logging.info('import_mode: {}'.format(self.model.import_mode))
-        logging.info('version: {}'.format(self.model.version))
+        logging.debug('scene_type: {}'.format(self.model.scene_type))
+        logging.debug('import_mode: {}'.format(self.model.import_mode))
+        logging.debug('version: {}'.format(self.model.version))
 
         import_file_path = self.file_path_module.get()
 
@@ -142,7 +142,7 @@ class FileUi(dockable_ui.DockableUi):
                     namespace=namespace)
                 if namespace == 'facial' and self.model.auto_connect_facial:
                     try:
-                        logging.info(
+                        logging.debug(
                             'self.model.result_part: {}'.format(
                                 self.model.result_part))
                         facial_tools.connect_facial(
@@ -165,9 +165,9 @@ class FileUi(dockable_ui.DockableUi):
                     file_path=self.file_path_module.get(),
                     namespace=namespace)
         else:
-            logging.info('import_file_path: {}'.format(import_file_path))
+            logging.debug('import_file_path: {}'.format(import_file_path))
             logging.error('Given file path does not exist')
 
     def _remove_file_button_clicked(self):
-        logging.info('Removing File...')
+        logging.debug('Removing File...')
         scene.delete_namespace(self.model.scene_type)

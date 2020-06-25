@@ -80,7 +80,7 @@ class Char(object):
 
     def build_skeleton(self):
         """Build basic sekeleton."""
-        logging.info('self.root: {}'.format(self.root))
+        logging.debug('self.root: {}'.format(self.root))
         self.create_base_joints()
         self.create_controllers()
 

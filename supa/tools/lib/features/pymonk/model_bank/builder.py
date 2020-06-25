@@ -35,12 +35,12 @@ class Builder(object):
     #
     @staticmethod
     def get_dict_from_str(config_str):
-        logging.info('config_str ({}): {}'.format(
+        logging.debug('config_str ({}): {}'.format(
             type(config_str), config_str))
         print 'ast.literal_eval(json.loads({}))'.format(config_str)
         safe_config_str = re.sub(r"<[^>]*>", r'None', config_str)
         config_dict = ast.literal_eval(json.loads(safe_config_str))
-        logging.info('config_dict ({}): {}'.format(
+        logging.debug('config_dict ({}): {}'.format(
             type(config_dict), config_dict))
         print('{}'.format('-' * 80))
         return config_dict
@@ -65,11 +65,11 @@ class Builder(object):
         """return buffer_item name after creating it if necessary."""
         self._buffer_item = lib.BUFFER_ITEM
         if not mc.objExists(self._buffer_item):
-            logging.info('Buffer item does not exist yet. Creating it...')
+            logging.debug('Buffer item does not exist yet. Creating it...')
             self._buffer_item = mc.createNode(
                 'transform', name=lib.BUFFER_ITEM)
-            logging.info('Created buffer_item: {}'.format(self._buffer_item))
-        logging.info('self._buffer_item: {}'.format(self._buffer_item))
+            logging.debug('Created buffer_item: {}'.format(self._buffer_item))
+        logging.debug('self._buffer_item: {}'.format(self._buffer_item))
         return self._buffer_item
 
     @property
@@ -78,13 +78,13 @@ class Builder(object):
         self._graph_config_attr = '.'.join(
             [self.buffer_item, lib.GRAPH_CONFIG_ATTR])
         if not mc.objExists(self._graph_config_attr):
-            logging.info(
+            logging.debug(
                 'Graph Config Attribute does not exist yet. Creating it...')
             self._graph_config_attr = attributes.add_attr(
                 self.buffer_item, 'string', lib.GRAPH_CONFIG_ATTR)
-            logging.info('Added self._graph_config_attr: {}'.format(
+            logging.debug('Added self._graph_config_attr: {}'.format(
                 self._graph_config_attr))
-        logging.info('self._graph_config_attr: {}'.format(
+        logging.debug('self._graph_config_attr: {}'.format(
             self._graph_config_attr))
         return self._graph_config_attr
 
@@ -94,14 +94,14 @@ class Builder(object):
         self._hierarchy_config_attr = '.'.join(
             [self.buffer_item, lib.HIERARCHY_CONFIG_ATTR])
         if not mc.objExists(self._hierarchy_config_attr):
-            logging.info(
+            logging.debug(
                 'Hierarchy Config Attribute does not exist yet. Creating it...'
             )
             self._hierarchy_config_attr = attributes.add_attr(
                 self.buffer_item, 'string', lib.HIERARCHY_CONFIG_ATTR)
-            logging.info('Added self._hierarchy_config_attr: {}'.format(
+            logging.debug('Added self._hierarchy_config_attr: {}'.format(
                 self._hierarchy_config_attr))
-        logging.info('self._hierarchy_config_attr: {}'.format(
+        logging.debug('self._hierarchy_config_attr: {}'.format(
             self._hierarchy_config_attr))
         return self._hierarchy_config_attr
 
@@ -113,7 +113,7 @@ class Builder(object):
     def graph_config(self, position_dict):
         # convert to string
         position_str = json.dumps(str(position_dict))
-        logging.info('position_str: {}'.format(position_str))
+        logging.debug('position_str: {}'.format(position_str))
         attributes.update_attr(
             self.graph_config_attr, position_str, replace=True)
 
@@ -123,9 +123,9 @@ class Builder(object):
 
     @hierarchy_config.setter
     def hierarchy_config(self, hierarchy_config):
-        logging.info('hierarchy_config: {}'.format(hierarchy_config))
+        logging.debug('hierarchy_config: {}'.format(hierarchy_config))
         hierarchy_config_str = json.dumps(str(hierarchy_config))
-        logging.info('hierarchy_config_str: {}'.format(hierarchy_config_str))
+        logging.debug('hierarchy_config_str: {}'.format(hierarchy_config_str))
         attributes.update_attr(
             self.hierarchy_config_attr, hierarchy_config_str, replace=True)
 

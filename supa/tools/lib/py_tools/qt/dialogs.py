@@ -22,7 +22,7 @@ class Dialog(QtWidgets.QDialog):
     def __init__(self, message=None, *args, **kwargs):
         logging.debug('Dialog: {}'.format(Dialog))
         logging.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
-        logging.info('message: {}'.format(message))
+        logging.debug('message: {}'.format(message))
         logging.debug('self: {}'.format(self))
         logging.debug('type(self): {}'.format(type(self)))
         super(Dialog, self).__init__(*args, **kwargs)

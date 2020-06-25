@@ -163,24 +163,24 @@ class RigWheelUi(QtWidgets.QWidget):
             self.model.wheel_rot_sign = -1
         else:
             self.model.wheel_rot_sign = 1
-        logging.info(
+        logging.debug(
             'self.model.wheel_rot_sign: {}'.format(self.model.wheel_rot_sign))
 
     # Launch Procedure
     def _rig_wheel(self):
         """Rig wheel to add Auto Roll feature to given wheel rig items."""
-        logging.info('Executing _rig_wheel...')
-        logging.info('self.model.wheel_radius: {}'.format(
+        logging.debug('Executing _rig_wheel...')
+        logging.debug('self.model.wheel_radius: {}'.format(
             self.model.wheel_radius))
-        logging.info('self.model.wheel_translate_attr: {}'.format(
+        logging.debug('self.model.wheel_translate_attr: {}'.format(
             self.model.wheel_translate_attr))
-        logging.info('self.model.wheel_rot_attr: {}'.format(
+        logging.debug('self.model.wheel_rot_attr: {}'.format(
             self.model.wheel_rot_attr))
-        logging.info('self.model.wheel_blend_ctrl: {}'.format(
+        logging.debug('self.model.wheel_blend_ctrl: {}'.format(
             self.model.wheel_blend_ctrl))
-        logging.info('self.model.wheel_rot_sign: {}'.format(
+        logging.debug('self.model.wheel_rot_sign: {}'.format(
             self.model.wheel_rot_sign))
-        logging.info('self.model.blend_attr_name: {}'.format(
+        logging.debug('self.model.blend_attr_name: {}'.format(
             self.model.blend_attr_name))
 
         if self.model.wheel_radius <= 0:

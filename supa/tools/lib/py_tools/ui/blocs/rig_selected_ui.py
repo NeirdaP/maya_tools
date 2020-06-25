@@ -57,7 +57,7 @@ class RigSelectedUi(QtWidgets.QWidget):
         )
         grid_layout = QtWidgets.QGridLayout()
         for i, (group_name, widget) in enumerate(settings):
-            logging.info('group_name: {}'.format(group_name))
+            logging.debug('group_name: {}'.format(group_name))
             label = QtWidgets.QGroupBox(group_name)
             grid_layout.addWidget(label, i, 0)
             grid_layout.addWidget(widget, i, 1)
