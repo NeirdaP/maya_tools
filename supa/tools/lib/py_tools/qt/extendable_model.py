@@ -1,7 +1,4 @@
 """Extendable Model."""
-print 'extendable_model module loaded.'
-
-SPACE = ' ' * 4
 
 
 class ExtendableModel(object):

@@ -24,10 +24,10 @@ class SelectionDialog(QtWidgets.QDialog):
         plural = ' is'
         if amount > 1:
             plural = 's are'
-        label = QtWidgets.QLabel(
-            ' item{} currently selected.'.format(plural))
+        label = QtWidgets.QLabel('item{} currently selected.'.format(plural))
         question_label = QtWidgets.QLabel(
-            'What do you want to do about the selection?')
+            'What do you want to do about the selection?'
+        )
 
         label_layout.addStretch()
         label_layout.addWidget(amount_label)
@@ -47,8 +47,7 @@ class SelectionDialog(QtWidgets.QDialog):
         )
         h_layout = QtWidgets.QHBoxLayout()
         for callback, color in callbacks:
-            button = QtWidgets.QPushButton(
-                utils.get_nice_name(callback))
+            button = QtWidgets.QPushButton(utils.get_nice_name(callback))
             button.clicked.connect(callback)
             button.setToolTip(utils.get_tool_tip(callback))
             button.setStyleSheet('QPushButton {color: %s}' % (color))

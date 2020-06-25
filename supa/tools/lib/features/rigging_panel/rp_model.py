@@ -1,12 +1,12 @@
 """Rigging Panel Model."""
 from supa.tools.lib.py_tools.qt import extendable_model
 from smks_core.rigging import lib
-# reload(extendable_model)
-# reload(lib)
 
 
 class Model(extendable_model.ExtendableModel):
+
     def __init__(self):
+        super(Model, self).__init__()
         self.transform_type_index = 0
         self.shape_type_index = 0
         self.shape_preset_index = 0
