@@ -1,0 +1,31 @@
+from supa.tools import get_toolbox_for
+from supa.tools.lib.mel_tools.am.am_tool import AMTool
+
+
+class SelectConstraintLeaders(AMTool):
+    """
+    <p><h3>
+    Select leaders front currently selected constraint nodes.
+    </h3></p><br>
+    """
+    def __init__(self, toolbox):
+        super(SelectConstraintLeaders, self).__init__(toolbox)
+
+    def title(self):
+        return 'ConstLead'
+
+    def icon(self):
+        return "leader"
+
+    def color(self):
+        return 255, 255, 0
+
+    def run(self, session, environment, context_oid):
+        super(SelectConstraintLeaders, self).run(
+            session, environment, context_oid)
+
+        from smks_core.utils.maya import constraint
+        constraint.select_constraint_leaders()
+
+
+SelectConstraintLeaders(get_toolbox_for(__file__))
