@@ -38,7 +38,6 @@ class ToggleCamera(Tool):
             camera = camera[0]
         else:
             camera = cmds.ls("*", cameras=True, long=True)[0]
-        print camera
         return camera
 
     @classmethod
