@@ -18,7 +18,7 @@ class RigCam(AMTool):
         return "rig_cam"
 
     def color(self):
-        return 0, 220, 240
+        return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         super(RigCam, self).run(session, environment, context_oid)

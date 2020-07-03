@@ -18,7 +18,7 @@ class HistoryTool(AMTool):
         return "tool"
 
     def color(self):
-        return 220, 220, 0
+        return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         super(HistoryTool, self).run(session, environment, context_oid)

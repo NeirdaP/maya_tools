@@ -62,17 +62,22 @@ def rreload(module, loaded=None):
     import_module(module_name)
 
     for k, sub_module in sys.modules.items():
-        if sub_module and sub_module.__name__ not in loaded and k.startswith(parent_module):
+        if sub_module and sub_module.__name__ not in loaded and k.startswith(
+                parent_module):
             to_reload[sub_module.__name__] = dir(sub_module)
             loaded.add(sub_module.__name__)
 
     for sub_module in to_reload:
         del sys.modules[sub_module]
+
+    count = 0
     for sub_module, attributes in to_reload.items():
         if sub_module not in sys.modules.keys():
             module = import_module(sub_module)
             logger.debug("Reload %r" % module)
             reload_module(module)
+            count += 1
+    print('Reloaded {} modules from {}.'.format(count, module.__name__))
 
 
 def get_html_from_value(value):

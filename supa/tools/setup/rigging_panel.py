@@ -27,7 +27,7 @@ class RiggingPanel(AMTool):
 
     def color(self):
         """Define color."""
-        return 150, 150, 0
+        return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         """Run tool."""

@@ -7,7 +7,7 @@ from qtpy import QtWidgets
 from maya.OpenMayaUI import MQtUtil
 # from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
-print 'module imported: {}'.format(__name__)
+# print 'module imported: {}'.format(__name__)
 
 
 SPACE = ' ' * 4

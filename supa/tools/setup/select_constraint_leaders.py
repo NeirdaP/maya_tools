@@ -18,7 +18,7 @@ class SelectConstraintLeaders(AMTool):
         return "leader"
 
     def color(self):
-        return 255, 255, 0
+        return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         super(SelectConstraintLeaders, self).run(

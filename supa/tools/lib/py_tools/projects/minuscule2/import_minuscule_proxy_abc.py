@@ -2,7 +2,6 @@ import get_asset_name
 import toolPrint
 import get_scene_full_path
 import os
-import pprint
 
 
 def get_proxy_files():
@@ -91,7 +90,7 @@ def import_minuscule_proxy_abc():
 
         for proxy_file in proxy_files:
             print '%s Importing alembic proxy file...' %  (balise)
-            AbcImport_command = 'AbcImport -mode import "%s";' % (proxy_file) 
+            AbcImport_command = 'AbcImport -mode import "%s";' % (proxy_file)
             print '%s AbcImport_command: %s' % (balise, AbcImport_command)
             path = mel.eval(AbcImport_command)
             print '%s Imported: %s' %  (balise, path)

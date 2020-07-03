@@ -122,7 +122,6 @@ class RigEyeUi(QtWidgets.QWidget):
         self.setLayout(layout)
 
         self._initialize()
-        print('-' * 10 + " Yolo frere EYE " + '-' * 10)
 
     def _initialize(self):
         self.eye_center_item_holder.set(self.model.eye_center_item)

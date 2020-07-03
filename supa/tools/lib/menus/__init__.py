@@ -2,7 +2,7 @@
 # import logging
 # import traceback
 """model_bank package."""
-print '[package] {}'.format(__name__)
+# print '[package] {}'.format(__name__)
 
 # logging.debug('Importing menu modules...')
 # try:

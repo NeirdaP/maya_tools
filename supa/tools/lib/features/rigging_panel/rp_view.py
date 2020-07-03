@@ -9,7 +9,7 @@ from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rig_fk_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
 from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
-from supa.tools.lib.py_tools.ui.blocs import xforms_ui
+from supa.tools.lib.py_tools.ui.blocs import bend_tools, xforms_ui
 from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
 from supa.tools.lib.py_tools.ui.blocs import skin_tools, skin_export
@@ -55,6 +55,7 @@ class View(dockable_ui.DockableUi):
             skin_tools.SkinToolsModel,
             update_shape_ui.UpdateShapeUiModel,
             rig_selected_ui.RigSelectedUiModel,
+            bend_tools.BendToolsModel,
             attribute_tools_ui.AttributeToolsUiModel,
             xforms_ui.XformsUiModel,
             visibility_switch_ui.VisibilitySwitchModel,
@@ -145,6 +146,7 @@ class View(dockable_ui.DockableUi):
             (rig_eye_ui.RigEyeUi, 'eye'),
             (rig_wheel_ui.RigWheelUi, 'wheel'),
             (rig_fk_ui.RigFkChainUi, 'fk_chain'),
+            (bend_tools.BendTools, 'bend'),
             (constraint_switch_ui.ConstraintSwitchUi, 'constraint_switch'),
             (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),
             (skin_tools.SkinTools, 'copy'),
