@@ -54,6 +54,7 @@ try:
     tools.update_vray_attr_from_asset()
 
     rig_tools.lock_rig()
+    rig_tools.set_rotate_orders()
 
 
 except Exception:
