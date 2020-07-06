@@ -269,9 +269,11 @@ class View(dockable_ui.DockableUi):
 
     def _rig_mode_activated(self, index):
         self.model.rig_mode_index = index
+        self.model.rig_mode = self.rig_mode
 
     def _naming_convention_activated(self, index):
         self.model.naming_convention_index = index
+        self.model.naming_convention = self.naming_convention
 
     @decorators.notify_user
     def _set_color(self):
