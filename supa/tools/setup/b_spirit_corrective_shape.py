@@ -1,0 +1,54 @@
+from supa.tools import RunMELTool, get_toolbox_for
+
+
+class BSpiritCorrectiveShape(RunMELTool):
+    """
+    <h3>BSpiritCorrectiveShape</h3><br>
+    <b>Create a corrective blend shape for your binded mesh..<br>
+    """
+
+    def get_mel_file(self):
+        import os
+        path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            'lib',
+            'third_party',
+            'christian_breitling_scripts',
+            'BSpiritCorrectiveShape.mel')
+        print 'path: {}'.format(path)
+        return path
+        # return "third_party/cometScripts/cometMenu.mel;"
+
+    def title(self):
+        return "BSpirit"
+
+    def color(self):
+        return 148, 66, 191
+
+    def icon(self):
+        return "BSpiritCorrectiveShape"
+
+    def run(self, session, environment, context_oid):
+        import supa.tools.lib.third_party as lib
+        import os
+        import maya.mel
+
+        third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
+        # if third_party_root_path not in sys.path:
+        #     sys.path.append(third_party_root_path)
+
+        bspirit_root_path = os.path.join(
+            third_party_root_path, "christian_breitling_scripts")
+        MAYA_SCRIPT_PATH = os.environ.get("MAYA_SCRIPT_PATH", "")
+        MAYA_SCRIPT_PATH = MAYA_SCRIPT_PATH.split(';')
+
+        if bspirit_root_path not in MAYA_SCRIPT_PATH:
+            MAYA_SCRIPT_PATH.append(bspirit_root_path)
+            os.environ["MAYA_SCRIPT_PATH"] = ';'.join(MAYA_SCRIPT_PATH)
+
+        super(BSpiritCorrectiveShape, self).run(
+            session, environment, context_oid)
+        maya.mel.eval("BSpiritCorrectiveShape;")
+
+
+BSpiritCorrectiveShape(get_toolbox_for(__file__))
