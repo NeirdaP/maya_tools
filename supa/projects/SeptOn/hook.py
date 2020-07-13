@@ -8,10 +8,10 @@ import sys
 BALISE = '{0} HOOK {0}'.format('#' * 35)
 SPACE = ' ' * 4
 
-print BALISE
+print(BALISE)
 
 # LOGGER SETTING ##############################################################
-logger = logging.getLogger()
+logger = logging.getLogger('smks.sept_on')
 handler = logging.StreamHandler(sys.stdout)
 formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
@@ -51,7 +51,7 @@ try:
             SPACE * 2, bksns[0], new_bksn))
 
     # Update VrayUserAttr
-    tools.update_vray_attr_from_asset()
+    # tools.update_vray_attr_from_asset()  # Done when baking Anim
 
     rig_tools.lock_rig()
     rig_tools.set_rotate_orders()
