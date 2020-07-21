@@ -10,7 +10,7 @@ import maya.cmds
 BALISE = '{0} HOOK {0}'.format('#' * 35)
 SPACE = ' ' * 4
 
-print BALISE
+print(BALISE)
 
 # LOGGER SETTING ##############################################################
 logger = logging.getLogger()
@@ -32,6 +32,7 @@ try:
     from smks_core.utils.maya import animation, references
     from smks_core.pipe import tools
     from smks_core.rigging import rig_tools, selection_sets
+    from pipe import path_tools
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)
@@ -39,8 +40,8 @@ try:
     MSH_GRP = str(lib.MSH_GRP)
 
     # Update Vray User Attribute ----------------------------------------------
-    if 'prime' not in tools.get_scene_info('asset'):
-        tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
+    # if 'prime' not in path_tools.get_scene_info('asset'):  # Done by Organ
+    #     tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
     # -------------------------------------------------------------------------
 
     anim_set = ''
@@ -66,7 +67,7 @@ try:
         try:
             maya.cmds.sets(facial_anim_set, addElement=all_anim_set)
         except Exception as e:
-            print e
+            print(e)
     # -------------------------------------------------------------------------
 
     # Animation Curves
