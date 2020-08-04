@@ -58,3 +58,17 @@ def neck():
                 mc.setAttr(
                     '{}.{}{}'.format(item, channel, axis), lock=True)
         mc.setAttr('{}.v'.format(item), 0, lock=True)
+
+
+def eyes():
+    """
+    Disconnect head_anim.scale from eye_aim_jnt.inverscale to avoid
+    eye scale bug when scaling the head controller.
+    """
+    aim_jnts = mc.ls('?_eye_aim_jnt', type='transform')
+
+    for jnt in aim_jnts:
+        src = 'c_head_anim.scale'
+        dest = '{}.inverseScale'.format(jnt)
+        print('Diconnecting {} from {}...'.format(src, dest))
+        mc.disconnectAttr(src, dest)
