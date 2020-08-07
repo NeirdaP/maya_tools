@@ -1,5 +1,7 @@
 """Skin Export."""
 import logging
+# import maya.cmds
+# import threading
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import decorators, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl, holders
@@ -8,6 +10,8 @@ from smks_core.utils.maya import name, selection
 from smks_core.rigging import skin_tools
 
 SPACE = ' ' * 4
+
+print __file__
 
 
 class SkinExportModel():
@@ -38,6 +42,8 @@ class SkinExport(QtWidgets.QWidget):
         super(SkinExport, self).__init__(parent=parent)
         self.model = model
 
+        self._progress_dialog = None
+
         layout = QtWidgets.QVBoxLayout()
 
         # Import / Export #####################################################
@@ -59,7 +65,7 @@ class SkinExport(QtWidgets.QWidget):
         # Add buttons
         ie_btns_layout = QtWidgets.QHBoxLayout()
 
-        import_skin_btn = sw.SmartButton(self._import_skin, sw.SmartIcon(
+        import_skin_btn = sw.SmartButton(self._run_import_skin, sw.SmartIcon(
             'import'))
         export_skin_btn = sw.SmartButton(self._run_export_skin, sw.SmartIcon(
             'export'))
@@ -109,6 +115,17 @@ class SkinExport(QtWidgets.QWidget):
     def deformable_item(self):
         return self.model.deformable_item
 
+    @deformable_item.setter
+    def deformable_item(self, item_name):
+        self.model.deformable_item = item_name
+
+    @property
+    def progress_dialog(self):
+        if not self._progress_dialog:
+            self._progress_dialog = QtWidgets.QProgressDialog(parent=self)
+            # self._progress_dialog.setModal(True)
+        return self._progress_dialog
+
     def _initialize(self):
         self.deformable_item_holder.set(self.deformable_item)
 
@@ -154,7 +171,7 @@ class SkinExport(QtWidgets.QWidget):
 
     def update_deformable_item(self):
         """Get skin file path for export."""
-        self.model.deformable_item = self.deformable_item_holder.get()
+        self.deformable_item = self.deformable_item_holder.get()
         short_name = self.deformable_item_holder.get_short_name()
         logging.debug('short_name: {}'.format(short_name))
         item_name_parts = short_name.split(':')
@@ -167,8 +184,9 @@ class SkinExport(QtWidgets.QWidget):
         logging.debug('Exporting Skin to file_path: {}'.format(self.file_path))
 
         skin_backup = skin_tools.export_skin(
-            self.model.deformable_item,
-            self._get_file_path()
+            self.deformable_item,
+            self.file_path,
+            # self._get_file_path()
             # progress_callback=self.progress_dialog
         )
         if not skin_backup:
@@ -181,10 +199,11 @@ class SkinExport(QtWidgets.QWidget):
     def _run_export_skin(self):
         """Export skin weights."""
         logging.debug('Getting file_path...')
-        file_path = self._get_file_path()
-        logging.debug('{}file_path: {}'.format(SPACE, file_path))
+        # file_path = self._get_file_path()
+        # self.file_path
+        logging.debug('{}file_path: {}'.format(SPACE, self.file_path))
 
-        if path_tools.check_file_exists(file_path):
+        if path_tools.check_file_exists(self.file_path):
             message = "File Already Exists.\nDo you want to override it?"
             logging.warning(message)
             self.confirm_dialog = dialogs.ConfirmDialog(message)
@@ -201,10 +220,22 @@ class SkinExport(QtWidgets.QWidget):
     @decorators.notify_user
     def _import_skin(self):
         """Import Skin Weights."""
-        file_path = self.model.default_file_path
-        if self.model.override_file_path:
-            file_path = self.model.overriding_file_path
-        skin_tools.import_skin(self.model.deformable_item, file_path)
+        skin_tools.import_skin(self.deformable_item, self.file_path)
+
+    @decorators.notify_user
+    def _run_import_skin(self):
+        # self.progress_dialog.setLabelText('Importing Skin Data...')
+        # self.progress_dialog.show()
+        # progress_thread = threading.Thread(self.progress_dialog.show)
+        # progress_thread.start()
+        # progress_thread.join()
+
+        # thread = threading.Thread(target=self._import_skin)
+        # thread.start()
+        # thread.join()
+        # maya.cmds.evalDeferred(thread.start)
+        # maya.cmds.evalDeferred(self._import_skin)
+        self._import_skin()
 
     @decorators.notify_user
     def _restore_skin(self):
@@ -242,6 +273,6 @@ class SkinExport(QtWidgets.QWidget):
             logging.debug('{}- {}: {}'.format(SPACE, key, value))
 
         skin_tools.restore_skin(
-            geometry=self.model.deformable_item,
+            geometry=self.deformable_item,
             skin_backup=skin_backup_transform,
             new_influences=new_influences)

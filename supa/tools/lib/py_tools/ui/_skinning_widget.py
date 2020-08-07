@@ -1,9 +1,8 @@
 import logging
-import maya.cmds
 from qtpy import QtWidgets
 from .blocs import skin_proxy_ui
-from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl, holders
+from supa.tools.lib.py_tools.qt import decorators, dialogs, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import qt_tools as qtl, holders
 from smks_core.pipe import tools
 from smks_core.utils.maya import selection
 from smks_core.rigging import skin_tools
@@ -124,7 +123,7 @@ class CopySkin(QtWidgets.QWidget):
         import_skin_btn = sw.SmartButton(
             self._import_skin, sw.SmartIcon('import'))
         export_skin_btn = sw.SmartButton(
-            self._run_export_skin, sw.SmartIcon('export'))
+            self._export_skin, sw.SmartIcon('export'))
 
         restore_skin_btn = sw.SmartButton(
             self._restore_skin, sw.SmartIcon('Restore'))
@@ -214,21 +213,8 @@ class CopySkin(QtWidgets.QWidget):
         self.file_path_module.update_default_file_path_line(
             item=clean_item_name)
 
+    @decorators.notify_user
     def _export_skin(self):
-        logging.debug('_export_skin...')
-
-        skin_backup = skin_tools.export_skin(
-            self.model.deformable_item,
-            self._get_file_path()
-            # progress_callback=self.progress_dialog
-        )
-        if not skin_backup:
-            logging.debug('Export Failed.')
-            return False
-        logging.debug('Export Done.')
-        return True
-
-    def _run_export_skin(self):
         """Export skin weights."""
         file_path = self._get_file_path()
         logging.debug(
@@ -246,8 +232,13 @@ class CopySkin(QtWidgets.QWidget):
         # self.progress_dialog = QtWidgets.QProgressDialog(parent=self)
         # self.progress_dialog.setLabelText('Extracting skin data...')
         # self.progress_dialog.show()
-        maya.cmds.evalDeferred(self._export_skin)
+        # maya.cmds.evalDeferred(self._export_skin)
+        skin_tools.export_skin(
+            self.model.deformable_item,
+            self._get_file_path(),
+            progress_callback=self.progress_dialog)
 
+    @decorators.notify_user
     def _import_skin(self):
         """Import Skin Weights."""
         file_path = self.model.default_file_path
@@ -255,6 +246,7 @@ class CopySkin(QtWidgets.QWidget):
             file_path = self.model.overriding_file_path
         skin_tools.import_skin(self.model.deformable_item, file_path)
 
+    @decorators.notify_user
     def _restore_skin(self):
         """Apply skin data from selected skin backup null item."""
 
@@ -267,4 +259,5 @@ class CopySkin(QtWidgets.QWidget):
 
         skin_tools.restore_skin(
             geometry=self.model.deformable_item,
-            skin_backup=selected_transforms[0])
+            skin_backup=selected_transforms[0],
+            progress_dialog=self.progress_dialog)

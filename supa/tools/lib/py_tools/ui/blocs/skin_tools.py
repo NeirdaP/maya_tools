@@ -113,6 +113,13 @@ class SkinTools(QtWidgets.QWidget):
         #######################################################################
 
         self._initialize()
+        self._progress_dialog = None
+
+    @property
+    def progress_dialog(self):
+        if not self._progress_dialog:
+            self._progress_dialog = QtWidgets.QProgressDialog(parent=self)
+        return self._progress_dialog
 
     def _initialize(self):
         self._update_source_item_line()
@@ -198,14 +205,9 @@ class SkinTools(QtWidgets.QWidget):
     def _export_skin(self):
         logging.debug('_export_skin...')
 
-        skin_backup = skin_tools.export_skin(
+        skin_tools.export_skin(
             self.model.deformable_item,
-            self._get_file_path()
-            # progress_callback=self.progress_dialog
-        )
-        if not skin_backup:
-            logging.debug('Export Failed.')
-            return False
+            self._get_file_path(), progress_dialog=self.progress_dialog)
         logging.debug('Export Done.')
         return True
 
