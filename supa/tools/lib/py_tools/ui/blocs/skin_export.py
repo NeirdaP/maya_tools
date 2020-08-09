@@ -42,8 +42,6 @@ class SkinExport(QtWidgets.QWidget):
         super(SkinExport, self).__init__(parent=parent)
         self.model = model
 
-        self._progress_dialog = None
-
         layout = QtWidgets.QVBoxLayout()
 
         # Import / Export #####################################################
@@ -51,8 +49,7 @@ class SkinExport(QtWidgets.QWidget):
 
         self.deformable_item_holder = holders.SmartHolder(
             label=False,
-            item_type='deformable',
-            callback=self.update_deformable_item)
+            item_type='deformable', callback=self.update_deformable_item)
 
         # File path module
         logging.debug('self.model: {}'.format(self.model))
@@ -62,24 +59,22 @@ class SkinExport(QtWidgets.QWidget):
             'self.model.scene_type: {}'.format(self.model.scene_type))
         self.file_path_module = qtl.FilePath(self.model)
 
-        # Add buttons
-        ie_btns_layout = QtWidgets.QHBoxLayout()
-
-        import_skin_btn = sw.SmartButton(self._run_import_skin, sw.SmartIcon(
-            'import'))
-        export_skin_btn = sw.SmartButton(self._run_export_skin, sw.SmartIcon(
-            'export'))
-        restore_skin_btn = sw.SmartButton(self._restore_skin, sw.SmartIcon(
-            'Restore'))
-
-        ie_btns_layout.addWidget(import_skin_btn)
-        ie_btns_layout.addWidget(export_skin_btn)
-
-        # import_export_layout.addLayout(selected_item_layout)
         import_export_layout.addWidget(self.deformable_item_holder)
         import_export_layout.addWidget(self.file_path_module)
+
+        # Add buttons
+        ie_btns_layout = QtWidgets.QHBoxLayout()
         import_export_layout.addLayout(ie_btns_layout)
-        import_export_layout.addWidget(restore_skin_btn)
+
+        settings = (
+            (self._import_skin, 'import', ie_btns_layout),
+            (self._export_skin, 'export', ie_btns_layout),
+            (self._restore_skin, 'Restore', import_export_layout)
+        )
+        for callback, icon, sub_layout in settings:
+            button = sw.SmartButton(callback, sw.SmartIcon(icon))
+            sub_layout.addWidget(button)
+
         import_export_layout.addStretch()
         # ---------------------------------------------------------------------
 
@@ -118,13 +113,6 @@ class SkinExport(QtWidgets.QWidget):
     @deformable_item.setter
     def deformable_item(self, item_name):
         self.model.deformable_item = item_name
-
-    @property
-    def progress_dialog(self):
-        if not self._progress_dialog:
-            self._progress_dialog = QtWidgets.QProgressDialog(parent=self)
-            # self._progress_dialog.setModal(True)
-        return self._progress_dialog
 
     def _initialize(self):
         self.deformable_item_holder.set(self.deformable_item)
@@ -181,61 +169,28 @@ class SkinExport(QtWidgets.QWidget):
 
     @decorators.notify_user
     def _export_skin(self):
-        logging.debug('Exporting Skin to file_path: {}'.format(self.file_path))
-
-        skin_backup = skin_tools.export_skin(
-            self.deformable_item,
-            self.file_path,
-            # self._get_file_path()
-            # progress_callback=self.progress_dialog
-        )
-        if not skin_backup:
-            logging.debug('Export Failed.')
-            return False
-        logging.debug('Export Done.')
-        return True
-
-    @decorators.notify_user
-    def _run_export_skin(self):
-        """Export skin weights."""
-        logging.debug('Getting file_path...')
-        # file_path = self._get_file_path()
-        # self.file_path
-        logging.debug('{}file_path: {}'.format(SPACE, self.file_path))
-
+        logging.debug('Checking if file already exists at path: {}'.format(
+            self.file_path))
         if path_tools.check_file_exists(self.file_path):
             message = "File Already Exists.\nDo you want to override it?"
             logging.warning(message)
             self.confirm_dialog = dialogs.ConfirmDialog(message)
             confirm_export = self.confirm_dialog.exec_()
             if not confirm_export:
-                raise RuntimeError('Export cancelled.')
+                raise RuntimeError('Export aborted by user.')
 
-        # self.progress_dialog = QtWidgets.QProgressDialog(parent=self)
-        # self.progress_dialog.setLabelText('Extracting skin data...')
-        # self.progress_dialog.show()
-        # maya.cmds.evalDeferred(self._export_skin)
-        self._export_skin()
+        logging.debug('Exporting Skin to file_path: {}'.format(self.file_path))
+
+        skin_backup = skin_tools.export_skin(
+            self.deformable_item, self.file_path)
+        if not skin_backup:
+            raise RuntimeError('Export Failed: No Skin Backup created.')
+        logging.info('Successfully exported skin.')
 
     @decorators.notify_user
     def _import_skin(self):
         """Import Skin Weights."""
         skin_tools.import_skin(self.deformable_item, self.file_path)
-
-    @decorators.notify_user
-    def _run_import_skin(self):
-        # self.progress_dialog.setLabelText('Importing Skin Data...')
-        # self.progress_dialog.show()
-        # progress_thread = threading.Thread(self.progress_dialog.show)
-        # progress_thread.start()
-        # progress_thread.join()
-
-        # thread = threading.Thread(target=self._import_skin)
-        # thread.start()
-        # thread.join()
-        # maya.cmds.evalDeferred(thread.start)
-        # maya.cmds.evalDeferred(self._import_skin)
-        self._import_skin()
 
     @decorators.notify_user
     def _restore_skin(self):
