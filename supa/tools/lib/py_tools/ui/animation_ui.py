@@ -1,5 +1,4 @@
 """Animation Ui Module."""
-import logging
 from qtpy import QtGui, QtWidgets
 from supa.tools.lib.py_tools.qt import extendable_model, dockable_ui
 from supa.tools.lib.ressources import ressources_manager
@@ -16,7 +15,7 @@ class AnimationUiModel(extendable_model.ExtendableModel):
         """Constructor."""
         super(AnimationUiModel, self).__init__()
 
-        self.used_selected_mode = 0
+        self.select_mode = 0
         self.allow_inter_frames = False
         self.old_frame = 1
         self.new_frame = 1
@@ -30,9 +29,6 @@ class AnimationUi(dockable_ui.DockableUi):
 
     def __init__(self, model, parent=None):
         """Constructor."""
-        logger = logging.getLogger('__init__')
-        logger.setLevel(logging.INFO)
-
         self.model = model
 
         super(AnimationUi, self).__init__(parent=parent)
@@ -81,6 +77,8 @@ class AnimationUi(dockable_ui.DockableUi):
 
         select_layout, create_layout = group_layouts
 
+        select_controllers_layout = QtWidgets.QHBoxLayout()
+
         select_controllers_combo_box = QtWidgets.QComboBox()
         self.select_modes = ['all', 'body', 'facial']
         select_controllers_combo_box.addItems(self.select_modes)
@@ -88,12 +86,11 @@ class AnimationUi(dockable_ui.DockableUi):
         select_controllers_combo_box.activated.connect(
             self._update_select_mode)
 
-        select_controllers_layout = QtWidgets.QHBoxLayout()
-        select_controllers_button = QtWidgets.QPushButton('Select controllers')
-        select_controllers_button.clicked.connect(self._select_controllers)
+        select_controllers_btn = QtWidgets.QPushButton('Select controllers')
+        select_controllers_btn.clicked.connect(self._select_controllers)
 
-        select_controllers_layout.addWidget(select_controllers_combo_box)
-        select_controllers_layout.addWidget(select_controllers_button)
+        for widget in (select_controllers_combo_box, select_controllers_btn):
+            select_controllers_layout.addWidget(widget)
 
         select_layout.addLayout(select_controllers_layout)
 
@@ -113,14 +110,17 @@ class AnimationUi(dockable_ui.DockableUi):
 
         self.setLayout(main_layout)
 
-    # Private methods #########################################################
-    def _select_controllers(self):
-        selection.select_controllers(
-            self.select_modes[self.model.used_selected_mode])
+    @property
+    def select_mode(self):
+        return self.model.select_mode
+
+    @select_mode.setter
+    def select_mode(self, index):
+        self.model.select_mode = index
 
     def _update_select_mode(self, index):
-        logger = logging.getLogger('maya_tools.py_tools')
+        self.select_mode = index
 
-        self.model.used_selected_mode = index
-        logger.debug('self.model.used_selected_mode: {}'.format(
-            self.model.used_selected_mode))
+    # Private methods #########################################################
+    def _select_controllers(self):
+        selection.select_controllers(self.select_modes[self.select_mode])
