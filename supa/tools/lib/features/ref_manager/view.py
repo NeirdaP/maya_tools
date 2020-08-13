@@ -27,6 +27,7 @@ class View(dockable_ui.DockableUi):
     def __init__(self, controller, model, parent=None):
         """Constructor."""
         super(View, self).__init__(parent=parent)
+        self.setWindowIcon(sw.SmartIcon('reference'))
 
         self.controller = controller
 
@@ -49,6 +50,7 @@ class View(dockable_ui.DockableUi):
         self.namespace_display = QtWidgets.QLabel('')
         self.namespace_display.setStyleSheet(
             'QLabel {color: lime; font: bold}')
+        self.namespace_display.setAlignment(QtCore.Qt.AlignCenter)
 
         namespace_group = QtWidgets.QGroupBox('Namespace')
         namespace_group.setLayout(QtWidgets.QVBoxLayout())
@@ -71,8 +73,10 @@ class View(dockable_ui.DockableUi):
             rename_group.layout().addLayout(sr_grid_layout)
         self.search_line, self.replace_line = line_edits
 
-        refresh_btn = sw.SmartButton(self._refresh)
-        rename_btn = sw.SmartButton(self._rename_ref)
+        refresh_btn = sw.SmartButton(
+            self._refresh, icon=sw.SmartIcon('refresh'))
+        rename_btn = sw.SmartButton(
+            self._rename_ref, icon=sw.SmartIcon('rename'))
 
         rename_group.layout().addWidget(rename_btn)
 
