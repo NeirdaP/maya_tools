@@ -480,7 +480,10 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         project_path = cmds.workspace(q=True, rd=True)
 
-        toolbox = tools.get_toolbox(os.path.basename(os.path.realpath(os.path.join(project_path, '..', '..'))))
+        name = os.path.basename(os.path.realpath(os.path.join(project_path, '..', '..')))
+        if not name.strip():
+            name = "Project"
+        toolbox = tools.get_toolbox(name)
         toolbox.clear()
 
         project_path = os.path.realpath(os.path.join(project_path, '..', '_SCRIPT', '_MAYA'))
