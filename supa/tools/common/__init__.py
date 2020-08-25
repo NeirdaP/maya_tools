@@ -11,6 +11,7 @@ import toggle_camera
 import toggle_verbose
 import vray_attr_manager
 import import_ref
+import kabaref_manager
 import ref_manager
 import restore_shaders
 import reset_display_type

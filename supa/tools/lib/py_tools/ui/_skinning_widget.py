@@ -1,12 +1,11 @@
 import logging
-import maya.cmds
 from qtpy import QtWidgets
 from .blocs import skin_proxy_ui
-from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from supa.tools.lib.py_tools.qt import dialogs, qt_tools as qtl, holders
+from supa.tools.lib.py_tools.qt import decorators, dialogs, smart_widgets as sw
+from supa.tools.lib.py_tools.qt import qt_tools as qtl, holders
 from smks_core.pipe import tools
 from smks_core.utils.maya import selection
-from smks_core.rigging import skin_tools
+from smks_core.rigging import skin
 
 
 class CopySkinModel():
@@ -124,7 +123,7 @@ class CopySkin(QtWidgets.QWidget):
         import_skin_btn = sw.SmartButton(
             self._import_skin, sw.SmartIcon('import'))
         export_skin_btn = sw.SmartButton(
-            self._run_export_skin, sw.SmartIcon('export'))
+            self._export_skin, sw.SmartIcon('export'))
 
         restore_skin_btn = sw.SmartButton(
             self._restore_skin, sw.SmartIcon('Restore'))
@@ -152,61 +151,113 @@ class CopySkin(QtWidgets.QWidget):
 
         self._initialize()
 
+    # properties ##############################################################
+    @property
+    def default_file_path(self):
+        return self.model.default_file_path
+
+    @property
+    def override_file_path(self):
+        return self.model.override_file_path
+
+    @property
+    def overriding_file_path(self):
+        return self.model.overriding_file_path
+
+    @property
+    def file_path(self):
+        if self.override_file_path:
+            return self.overriding_file_path
+        return self.default_file_path
+
+    @property
+    def source_item(self):
+        return self.model.source_item
+
+    @source_item.setter
+    def source_item(self, name):
+        self.model.source_item = name
+
+    @property
+    def dest_items(self):
+        return self.model.dest_items
+
+    @dest_items.setter
+    def dest_items(self, names):
+        self.model.dest_items = names
+
+    @property
+    def selected_items(self):
+        return selection.get_selected_items()
+
+    @property
+    def selected_transforms(self):
+        return selection.get_selected_transforms()
+
+    @property
+    def dest_geos(self):
+        return self.selected_items[:-1]
+
+    @property
+    def source_geo(self):
+        return self.selected_items[-1]
+
+    @property
+    def deformable_item(self):
+        return self.model.deformable_item
+
+    # Private methods #########################################################
     def _initialize(self):
         self._update_source_item_line()
         self._update_dest_item_line()
-        self.deformable_item_holder.set(self.model.deformable_item)
-
-    # Private methods #########################################################
-    def _get_file_path(self):
-        file_path = self.model.default_file_path
-        if self.model.override_file_path:
-            file_path = self.model.overriding_file_path
-        logging.debug(file_path)
-        return file_path
+        self.deformable_item_holder.set(self.deformable_item)
 
     # Update methods
+    @decorators.notify_user
     def _update_source_item_line(self):
-        self.source_item_line.setText(self.model.source_item)
+        self.source_item_line.setText(self.source_item)
 
+    @decorators.notify_user
     def _update_dest_item_line(self):
-        self.dest_item_line.setText(str(self.model.dest_items))
+        self.dest_item_line.setText(str(self.dest_items))
 
     # QPushButton pushed callbacks ############################################
+    @decorators.notify_user
     def _copy_skin(self):
         """Select destination items and a source item last."""
-        selected_items = selection.get_selected_items()
-        destination_geometries = selected_items[:-1]
-        source_geo = selected_items[-1]
-        logging.debug('destination_geometries ({}): {}'.format(
-            len(destination_geometries), destination_geometries))
-        logging.debug('source_geo: {}'.format(source_geo))
+        logging.debug(
+            'dest_geos ({}): {}'.format(len(self.dest_geos), self.dest_geos))
+        logging.debug('source_geo: {}'.format(self.source_geo))
 
-        for destination_geo in destination_geometries:
-            logging.debug('destination_geo: {}'.format(destination_geo))
-            skin_tools.copy_skin(
-                source_geo=source_geo, destination_geo=destination_geo)
+        for dest_geo in self.dest_geos:
+            logging.debug('destination_geo: {}'.format(dest_geo))
+            skin.copy_skin(self.source_geo, dest_geo)
 
+    @decorators.notify_user
     def _source_item(self):
         """Load skin source objects or components."""
-        selected_items = selection.get_selected_items()
-        self.model.source_item = selected_items[0]
+        if len(self.selected_items) > 1:
+            raise RuntimeError(
+                'Please select only one skinned deformable item transform as'
+                'skin source.')
+        self.source_item = self.selected_items[0]
         self._update_source_item_line()
 
+    @decorators.notify_user
     def _dest_item(self):
         """Load skin destination objects or components."""
-        selected_items = selection.get_selected_items()
-        self.model.dest_items = selected_items
+        self.dest_items = self.selected_items
         self._update_dest_item_line()
 
+    @decorators.notify_user
     def _copy_skin_vertices(self):
         """Load source items and destination items to copy skin."""
-        skin_tools.copy_skin_vertices(
-            self.model.source_item, self.model.dest_items)
+        skin.copy_skin_vertices(self.source_item, self.dest_items)
 
+    @decorators.notify_user
     def update_deformable_item(self):
         """Get skin file path for export."""
-        self.model.deformable_item = self.deformable_item_holder.get()
+        self.deformable_item = self.deformable_item_holder.get()
         short_name = self.deformable_item_holder.get_short_name()
         logging.debug('short_name: {}'.format(short_name))
         item_name_parts = short_name.split(':')
@@ -214,57 +265,41 @@ class CopySkin(QtWidgets.QWidget):
         self.file_path_module.update_default_file_path_line(
             item=clean_item_name)
 
+    @decorators.notify_user
     def _export_skin(self):
-        logging.debug('_export_skin...')
-
-        skin_backup = skin_tools.export_skin(
-            self.model.deformable_item,
-            self._get_file_path()
-            # progress_callback=self.progress_dialog
-        )
-        if not skin_backup:
-            logging.debug('Export Failed.')
-            return False
-        logging.debug('Export Done.')
-        return True
-
-    def _run_export_skin(self):
         """Export skin weights."""
-        file_path = self._get_file_path()
         logging.debug(
-            'Exporting Skin to file_path: {}'.format(file_path))
+            'Exporting Skin to file_path: {}'.format(self.file_path))
 
-        if tools.check_file_exists(file_path):
+        if tools.check_file_exists(self.file_path):
             message = "File Already Exists.\nDo you want to override it?"
             logging.warning(message)
             self.confirm_dialog = dialogs.ConfirmDialog(message)
-            confirm_export = self.confirm_dialog.exec_()
-            if not confirm_export:
-                logging.warning('Export cancelled.')
-                return False
+            if not self.confirm_dialog.exec_():
+                raise RuntimeError('Export cancelled bu user.')
 
-        # self.progress_dialog = QtWidgets.QProgressDialog(parent=self)
-        # self.progress_dialog.setLabelText('Extracting skin data...')
-        # self.progress_dialog.show()
-        maya.cmds.evalDeferred(self._export_skin)
+        skin.export_skin(
+            self.deformable_item,
+            self._get_file_path(),
+            progress_callback=self.progress_dialog)
 
+    @decorators.notify_user
     def _import_skin(self):
         """Import Skin Weights."""
-        file_path = self.model.default_file_path
-        if self.model.override_file_path:
-            file_path = self.model.overriding_file_path
-        skin_tools.import_skin(self.model.deformable_item, file_path)
+        skin.import_skin(self.deformable_item, self.file_path)
 
+    @decorators.notify_user
     def _restore_skin(self):
         """Apply skin data from selected skin backup null item."""
 
-        selected_transforms = selection.get_selected_transforms()
-        # skin_dict = skin_tools.get_skin_dict()
-        missing_influences = skin_tools.check_skin_dict_missing_influences()
+        missing_influences = skin.check_skin_dict_missing_influences()
         if missing_influences:
             for influence in missing_influences:
                 dialogs.InputDialog(name=influence)
 
-        skin_tools.restore_skin(
-            geometry=self.model.deformable_item,
-            skin_backup=selected_transforms[0])
+        if len(self.selected_transforms) > 1:
+            raise RuntimeError('Please select only 1 skin_data transform.')
+        skin.restore_skin(
+            geometry=self.deformable_item,
+            skin_backup=self.selected_transforms[0],
+            progress_dialog=self.progress_dialog)

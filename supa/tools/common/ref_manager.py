@@ -29,9 +29,10 @@ class RefManager(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         super(RefManager, self).run(session, environment, context_oid)
-        from supa.tools.lib.py_tools.ui import references_ui
-        my_ui = references_ui.ReferencesUi()
-        my_ui.show()
+        from supa.tools.lib.features.ref_manager import model, controller
+        tmp_model = model.Model()
+        tmp_controller = controller.Controller(tmp_model)
+        tmp_controller.show()
         print "Done"
 
 

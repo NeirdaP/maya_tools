@@ -119,10 +119,10 @@ class EditDialog(QtWidgets.QDialog):
         self.setLayout(layout)
 
 
-class ReferencesUi(dockable_ui.DockableUi):
+class KabarefUi(dockable_ui.DockableUi):
     """References Ui Class."""
 
-    ui_name = 'reference_ui'
+    ui_name = 'Kabaref Manager'
 
     @staticmethod
     def _tidy_root_nodes():
@@ -147,9 +147,9 @@ class ReferencesUi(dockable_ui.DockableUi):
 
     def __init__(self, parent=None):
         """Constructor."""
-        super(ReferencesUi, self).__init__(parent=parent)
+        super(KabarefUi, self).__init__(parent=parent)
 
-        self.setWindowIcon(sw.SmartIcon('reference'))
+        self.setWindowIcon(sw.SmartIcon('kabaref'))
 
         self.auto_tidy_asset = True
         self.red = 'coral'
@@ -279,7 +279,7 @@ class ReferencesUi(dockable_ui.DockableUi):
         new_file_path = self._get_new_file_path()
         logging.debug('new_file_path: {}'.format(new_file_path))
         self.new_file_path_lbl.setText(new_file_path)
-        state = tools.check_file(new_file_path)
+        state = path_tools.check_file(new_file_path)
         message = 'File {}exist{}.'.format(
             'does not ' * (1 - state), 's' * state)
         color = '{}'.format(self.green * state + self.red * (1 - state))
@@ -357,7 +357,7 @@ class ReferencesUi(dockable_ui.DockableUi):
     def _get_asset_from_ref(self):
         ref_node = self.ref_combo_box.currentText()
         file_path = references.get_ref_file_path(ref_node)
-        asset = tools.get_scene_info('asset', path=file_path)
+        asset = path_tools.get_scene_info('asset', path=file_path)
         return asset
 
     def _update_properties(self, ref_node):
@@ -371,7 +371,7 @@ class ReferencesUi(dockable_ui.DockableUi):
         logging.debug('file_path: {}'.format(file_path))
         self.file_path_lbl.setText(file_path)
 
-        asset_type = tools.get_scene_info('asset_type', path=file_path)
+        asset_type = path_tools.get_scene_info('asset_type', path=file_path)
         self.type_combo_box.setCurrentIndex(
             pipe_lib.ASSET_TYPES.index(asset_type))
 
@@ -408,9 +408,9 @@ class ReferencesUi(dockable_ui.DockableUi):
         logging.debug('curr_file_path: {}'.format(curr_file_path))
         logging.debug('new_file_path: {}'.format(new_file_path))
 
-        # curr_asset_type = tools.get_scene_info(
+        # curr_asset_type = path_tools.get_scene_info(
         #     'asset_type', path=curr_file_path)
-        # new_asset_type = tools.get_scene_info(
+        # new_asset_type = path_tools.get_scene_info(
         #     'asset_type', path=new_file_path)
 
         current_namespace = self.current_ns_lbl.text()

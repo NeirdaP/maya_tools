@@ -23,7 +23,7 @@ class RiggingPanel(AMTool):
 
     def icon(self):
         """Define icon."""
-        return "rig"
+        return "rigging_panel"
 
     def color(self):
         """Define color."""
