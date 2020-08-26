@@ -104,7 +104,11 @@ class SkinExport(QtWidgets.QWidget):
     @property
     def file_path(self):
         if self.override_file_path:
+            logging.info('Returning overriding_file_path: {}'.format(
+                self.overriding_file_path))
             return self.overriding_file_path
+        logging.info('Returning default_file_path: {}'.format(
+            self.default_file_path))
         return self.default_file_path
 
     @property

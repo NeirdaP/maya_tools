@@ -41,7 +41,7 @@ class DisplayUi(QtWidgets.QWidget):
         # ---------------------------------------------------------------------
 
         # Dispaly Functions ---------------------------------------------------
-        labels = ('Joint Orient', 'Local Rotation Axes')
+        # labels = ('Joint Orient', 'Local Rotation Axes')
         settings = (
             (self.show_jo, 'joint_orient_on'),
             (self.hide_jo, 'joint_orient_off'),
