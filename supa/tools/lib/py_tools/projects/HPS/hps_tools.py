@@ -1,8 +1,8 @@
 import logging
 import maya.cmds as mc
-from smks_core.utils.maya import attributes, decorators
+from smks_core.utils.maya import attributes, decorators, display
 from smks_core.utils.maya import lib as maya_lib, references
-from smks_core.rigging import display, lib, rig_tools
+from smks_core.rigging import lib, rig_tools
 
 SPACE = ' ' * 4
 
@@ -72,12 +72,13 @@ def set_auto_color(items):
     if not items:
         raise RuntimeError('Please provied items to set color of.')
 
-    logging.debug('Setting au color on {} items:'.format(len(items)))
+    logging.info('Setting auto color on {} items:'.format(len(items)))
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        logging.info('{}- {}'.format(SPACE, item))
 
-        logging.debug("{}Getting item's side...".format(SPACE * 2))
+        logging.info("{}Getting item's side...".format(SPACE * 2))
         side = get_item_side(item)
+        logging.info("{}side: '{}'".format(SPACE * 3, side))
 
         logging.debug("{}Getting corresponding color...".format(SPACE * 2))
         color = lib.COLORS.get(side, lib.DEFAULT_COLOR)
@@ -190,7 +191,10 @@ class AutoRig(object):
         self._root = root
         self.rig_hierarchy = True
         # self.print_children(self.children)
-        self.rig(self.children)
+        self.break_connections(self.children)
+        self.rig_roll()
+        self.rig_ik()
+        # self.rig_fk(self.children)
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -203,14 +207,74 @@ class AutoRig(object):
     def children(self):
         return {self.root: self.get_children_dict(self.root)}
 
+    @classmethod
+    def break_connections(cls, jnt_dict):
+        logging.info('Breaking connections...')
+        for jnt, children_dict in jnt_dict.iteritems():
+            break_input_connections(jnt)
+            if children_dict:
+                cls.break_connections(children_dict)
+
+    def rig_roll(self):
+        exceptions = ('Kneepad', )
+        logging.info('Rigging Rolls...')
+        roll_jnts = mc.ls('*Leaf*', type='joint')
+        logging.info('roll_jnts:')
+        for roll_jnt in roll_jnts:
+            logging.info('{}- {}'.format(SPACE, roll_jnt))
+            roll_parent = mc.listRelatives(roll_jnt, p=True)
+            logging.info('{}roll_parent: {}'.format(SPACE * 2, roll_parent))
+
+            roll_drivers = mc.listRelatives(roll_parent, c=True)
+            for exception in exceptions:
+                if exception in roll_drivers:
+                    roll_drivers.remove(exception)
+
+            roll_drivers.remove(roll_jnt)
+            if len(roll_drivers) > 1:
+                raise RuntimeError(
+                    "Too much roll_driver candidates for {}".format(roll_jnt))
+
+            roll_driver = roll_drivers[0]
+            logging.info('{}roll_driver: {}'.format(SPACE * 2, roll_driver))
+
+            driver_attr = '{}.rx'.format(roll_driver)
+            if 'Foot' in roll_driver:
+                pma = mc.createNode(
+                    'plusMinusAverage', n='{}_pma'.format(roll_jnt))
+                mc.setAttr("{}.operation".format(pma), 3)
+                for i, axis in enumerate('xy'):
+                    mc.connectAttr(
+                        '{}.r{}'.format(roll_driver, axis),
+                        '{}.input1D[{}]'.format(pma, (i + 1)))
+                    driver_attr = '{}.output1D'.format(pma)
+
+            mult = mc.createNode(
+                'multDoubleLinear', n='{}_roll_mult'.format(roll_jnt))
+            mc.connectAttr(driver_attr, '{}.input1'.format(mult))
+            mc.setAttr('{}.input2'.format(mult), 0.5)
+            mc.connectAttr('{}.output'.format(mult), '{}.rx'.format(
+                roll_jnt))
+
+    def rig_ik(self):
+        logging.info('Rigging IK...')
+        for side in ('Left', 'Right'):
+            logging.info('{}- {}'.format(SPACE, side))
+            base_jnts = [
+                '{}{}'.format(side, _) for _ in ('Arm', 'ForeArm', 'Hand')]
+            mc.ls(base_jnts, type='joint')
+
+            logging.info('{}ik base_jnts: {}'.format(SPACE * 2, base_jnts))
+
     @decorators.undoable
-    def rig(self, jnt_dict, offset=0):
+    def rig_fk(self, jnt_dict, offset=0):
+        logging.info('Rigging FK...')
         anims = []
         inputs = []
         for jnt, children_dict in jnt_dict.iteritems():
             logging.info('{}Rigging {}...'.format(SPACE * offset, jnt))
 
-            break_input_connections(jnt)
+            # break_input_connections(jnt)
             scale_factor = get_scale_factor(jnt)
 
             # Create new input_jnt for each joint in the hierarchy
@@ -249,6 +313,6 @@ class AutoRig(object):
             mc.setAttr('{}.v'.format(self.root))
             anims.append(anim)
             inputs.append(input_jnt)
-        display.set_auto_color(anims)
-        add_to_display_layer(anims, 'RIG', 17)
-        add_to_display_layer(inputs, 'INPUT', 13)
+        set_auto_color(anims)
+        # add_to_display_layer(anims, 'RIG', 17)
+        add_to_display_layer(inputs, 'MOCAP', 13)
