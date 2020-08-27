@@ -2,7 +2,8 @@ import logging
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, decorators, display
 from smks_core.utils.maya import lib as maya_lib, references
-from smks_core.rigging import lib, rig_tools
+from smks_core.rigging import lib
+from smks_core.rigging import rig_tools
 
 SPACE = ' ' * 4
 
@@ -66,7 +67,6 @@ def get_item_side(item):
         return 'c'
 
 
-@decorators.undoable
 def set_auto_color(items):
     """Set auto color."""
     if not items:
@@ -125,12 +125,6 @@ def add_to_display_layer(items, layer_name, color_index):
         layer = layer_name
 
     mc.editDisplayLayerMembers(layer, items)
-    # settings = {
-    #     'displayType': 0,
-    #     'color': color_index,
-    #     'overrideColorRGB': (0, 0, 0),
-    #     'overrideRGBColors': 0
-    # }
     mc.setAttr('{}.color'.format(layer), color_index)
 
 
@@ -153,166 +147,49 @@ def save_declination(declination_name, base_name='ace'):
             references.remove_reference(ref_node)
 
 
-class AutoRig(object):
-    #  __             __   __            ___ ___       __   __   __
-    # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
-    # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
-    @classmethod
-    def get_children_dict(cls, item):
-        # item_dict = {}
-        children_dict = {}
-        # item_dict[item] = children_dict
+def rig_ik_chain(root_jnt, middle_jnt, end_jnt):
+    logging.info('root_jnt: {}'.format(root_jnt))
+    logging.info('middle_jnt: {}'.format(middle_jnt))
+    logging.info('end_jnt: {}'.format(end_jnt))
 
-        children = cls.get_children(item)
-        if children:
-            for child in children:
-                children_dict[child] = cls.get_children_dict(child)
-                logging.debug('children_dict[child]: {}'.format(
-                    children_dict[child]))
-        return children_dict
+    ik_handle_name = '{}_ik_handle'.format(end_jnt)
+    ik_handle, effector = mc.ikHandle(
+        solver='ikRPsolver', sj=root_jnt, ee=end_jnt, n=ik_handle_name)
+    logging.info('{}ik_handle: {}'.format(SPACE, ik_handle))
 
-    @classmethod
-    def get_children(cls, item):
-        return mc.listRelatives(item, c=True, type='transform')
+    scale_factor = get_scale_factor(end_jnt)
 
-    @classmethod
-    def print_children(cls, children_dict, offset=0):
-        for item, children_data in children_dict.iteritems():
-            print '{}{}'.format('  ' * offset, item)
-            if children_data:
-                cls.print_children(children_data, offset + 1)
+    anim = rig_tools.create_controller(
+        'Cube',
+        name='{}_ik'.format(end_jnt),
+        suffix='anim',
+        direction=(1, 0, 0),
+        scale=(scale_factor,) * 3)
 
-    #          ___
-    # | |\ | |  |
-    # | | \| |  |
-    def __init__(self, root):
-        super(AutoRig, self).__init__()
+    null = mc.createNode('transform', n='{}_null'.format(anim))
+    anim = mc.parent(anim, null)[0]
 
-        self._root = root
-        self.rig_hierarchy = True
-        # self.print_children(self.children)
-        self.break_connections(self.children)
-        self.rig_roll()
-        self.rig_ik()
-        # self.rig_fk(self.children)
+    position = mc.xform(end_jnt, q=True, ws=True, t=True)
+    mc.xform(null, ws=True, t=position)
 
-    #  __   __   __   __   ___  __  ___    ___  __
-    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    @property
-    def root(self):
-        return self._root
+    matrix_source = end_jnt
+    if 'Foot' in anim:
+        matrix_source = null
+    matrix = mc.xform(matrix_source, q=True, ws=True, matrix=True)
+    mc.xform(anim, ws=True, matrix=matrix)
 
-    @property
-    def children(self):
-        return {self.root: self.get_children_dict(self.root)}
+    logging.info('ik_handle: {}'.format(ik_handle))
+    if ik_handle is None:
+        raise RuntimeError('No ikHandle')
+    logging.info('anim: {}'.format(anim))
+    mc.parent(ik_handle, anim, absolute=True)
+    return ik_handle, anim
 
-    @classmethod
-    def break_connections(cls, jnt_dict):
-        logging.info('Breaking connections...')
-        for jnt, children_dict in jnt_dict.iteritems():
-            break_input_connections(jnt)
-            if children_dict:
-                cls.break_connections(children_dict)
 
-    def rig_roll(self):
-        exceptions = ('Kneepad', )
-        logging.info('Rigging Rolls...')
-        roll_jnts = mc.ls('*Leaf*', type='joint')
-        logging.info('roll_jnts:')
-        for roll_jnt in roll_jnts:
-            logging.info('{}- {}'.format(SPACE, roll_jnt))
-            roll_parent = mc.listRelatives(roll_jnt, p=True)
-            logging.info('{}roll_parent: {}'.format(SPACE * 2, roll_parent))
+def rig_ik_foot(foot_jnt):
+    mc.listRelatives(foot_jnt, c=True, type='joint')
+    pass
 
-            roll_drivers = mc.listRelatives(roll_parent, c=True)
-            for exception in exceptions:
-                if exception in roll_drivers:
-                    roll_drivers.remove(exception)
 
-            roll_drivers.remove(roll_jnt)
-            if len(roll_drivers) > 1:
-                raise RuntimeError(
-                    "Too much roll_driver candidates for {}".format(roll_jnt))
-
-            roll_driver = roll_drivers[0]
-            logging.info('{}roll_driver: {}'.format(SPACE * 2, roll_driver))
-
-            driver_attr = '{}.rx'.format(roll_driver)
-            if 'Foot' in roll_driver:
-                pma = mc.createNode(
-                    'plusMinusAverage', n='{}_pma'.format(roll_jnt))
-                mc.setAttr("{}.operation".format(pma), 3)
-                for i, axis in enumerate('xy'):
-                    mc.connectAttr(
-                        '{}.r{}'.format(roll_driver, axis),
-                        '{}.input1D[{}]'.format(pma, (i + 1)))
-                    driver_attr = '{}.output1D'.format(pma)
-
-            mult = mc.createNode(
-                'multDoubleLinear', n='{}_roll_mult'.format(roll_jnt))
-            mc.connectAttr(driver_attr, '{}.input1'.format(mult))
-            mc.setAttr('{}.input2'.format(mult), 0.5)
-            mc.connectAttr('{}.output'.format(mult), '{}.rx'.format(
-                roll_jnt))
-
-    def rig_ik(self):
-        logging.info('Rigging IK...')
-        for side in ('Left', 'Right'):
-            logging.info('{}- {}'.format(SPACE, side))
-            base_jnts = [
-                '{}{}'.format(side, _) for _ in ('Arm', 'ForeArm', 'Hand')]
-            mc.ls(base_jnts, type='joint')
-
-            logging.info('{}ik base_jnts: {}'.format(SPACE * 2, base_jnts))
-
-    @decorators.undoable
-    def rig_fk(self, jnt_dict, offset=0):
-        logging.info('Rigging FK...')
-        anims = []
-        inputs = []
-        for jnt, children_dict in jnt_dict.iteritems():
-            logging.info('{}Rigging {}...'.format(SPACE * offset, jnt))
-
-            # break_input_connections(jnt)
-            scale_factor = get_scale_factor(jnt)
-
-            # Create new input_jnt for each joint in the hierarchy
-            input_jnt = create_joint(get_input_name(jnt))
-            anim_null = create_joint(get_anim_null_name(jnt))
-
-            anim = rig_tools.create_controller(
-                'Circle',
-                name=jnt,
-                suffix='anim',
-                direction=(1, 0, 0),
-                scale=(scale_factor,) * 3)
-
-            anim = mc.parent(anim, anim_null)[0]
-            # attributes.show_item_joint_orient(input_jnt, True)
-            logging.info('{}input_jnt: {}'.format(
-                SPACE * (offset + 1), input_jnt))
-            logging.info('{}anim_null: {}'.format(
-                SPACE * (offset + 1), anim_null))
-            logging.info('{}anim: {}'.format(SPACE * (offset + 1), anim))
-
-            # parent input_jnt like jnt
-            parent_like_jnt(input_jnt, jnt, get_input_name)
-            parent_like_jnt(anim_null, jnt, get_anim_name)
-
-            # place input_jnt like jnt
-            place_like_jnt(input_jnt, jnt)
-            place_like_jnt(anim_null, jnt)
-
-            # connect attributes
-            connect_items(input_jnt, anim, anim_null, jnt)
-
-            if children_dict:
-                self.rig(children_dict, offset + 1)
-
-            mc.setAttr('{}.v'.format(self.root))
-            anims.append(anim)
-            inputs.append(input_jnt)
-        set_auto_color(anims)
-        # add_to_display_layer(anims, 'RIG', 17)
-        add_to_display_layer(inputs, 'MOCAP', 13)
+def rig_ik_hand(hand_jnt):
+    pass
