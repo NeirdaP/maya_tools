@@ -31,6 +31,10 @@ def get_anim_output_name(jnt):
     return '{}_anim_output_jnt'.format(jnt)
 
 
+def get_ik_name(jnt):
+    return '{}_ik_jnt'.format(jnt)
+
+
 def create_joint(name):
     mc.select(clear=True)
     return mc.joint(n=name)
@@ -78,7 +82,7 @@ def get_children(item):
 def set_auto_color(items):
     """Set auto color."""
     if not items:
-        raise RuntimeError('Please provied items to set color of.')
+        raise RuntimeError('Please provide items to set color of.')
 
     logging.info('Setting auto color on {} items:'.format(len(items)))
     for item in items:
@@ -94,54 +98,14 @@ def set_auto_color(items):
         display.set_color(item, color)
 
 
-def connect_items(input_jnt, anim, anim_null, anim_output, jnt):
+def connect_items(input_jnt, anim_null, anim_output, jnt):
     for attr in ('t', 'r', 's'):
         input_attr = '{}.{}'.format(input_jnt, attr)
-        # anim_attr = '{}.{}'.format(anim, attr)
-        dest_attr = '{}.{}'.format(jnt, attr)
         null_attr = '{}.{}'.format(anim_null, attr)
         anim_output_attr = '{}.{}'.format(anim_output, attr)
+        dest_attr = '{}.{}'.format(jnt, attr)
         mc.connectAttr(input_attr, null_attr)
-
-        # Use a plusMinusAverage node to add joints and anim
-        # transforms
-        # if attr == 's':
-        #     operator = mc.createNode(
-        #         'multiplyDivide', n='{}_{}_md'.format(jnt, attr))
-        #     mc.connectAttr(input_attr, '{}.input1'.format(operator))
-        #     mc.connectAttr(anim_output_attr, '{}.input2'.format(operator))
-        #     mc.connectAttr('{}.output'.format(operator), dest_attr)
-        # else:
-        #     reset_pma = mc.createNode(
-        #         'plusMinusAverage', n='{}_{}_reset_pma'.format(
-        #             anim_output, attr))
-        #     mc.setAttr('{}.operation'.format(reset_pma), 2)
-        #     mc.connectAttr(anim_output_attr, '{}.input3D[0]'.format(reset_pma))
-        #     base_value = mc.getAttr('{}.{}'.format(anim_output, attr))[0]
-        #     logging.info(
-        #         '{}Setting reset value: {}...'.format(SPACE, base_value))
-        #     mc.setAttr('{}.input3D[1]'.format(reset_pma), *base_value)
-        #     # anim_output_attr = '{}.output3D'.format(reset_pma)
-
-        #     operator = mc.createNode(
-        #         'plusMinusAverage', n='{}_{}_pma'.format(jnt, attr))
-        #     mc.connectAttr(input_attr, '{}.input3D[0]'.format(operator))
-        #     # if attr == 't':
-        #     #     for a1, a2 in zip('xyz', 'yzx'):
-        #     #         mc.connectAttr(
-        #     #             '{}{}'.format(anim_output_attr, a1),
-        #     #             '{}.input3D[1].input3D{}'.format(operator, a2))
-        #     # else:
-        #     #     mc.connectAttr(
-        #     #         anim_output_attr, '{}.input3D[1]'.format(operator))
-
-        #     # mc.connectAttr(
-        #     #     anim_output_attr, '{}.input3D[1]'.format(operator))
-        #     mc.connectAttr('{}.output3D'.format(operator), dest_attr)
-
         mc.connectAttr(anim_output_attr, dest_attr)
-        # Set to Sum or Multiply
-        # mc.setAttr('{}.operation'.format(operator), 1)
 
 
 def add_to_display_layer(items, layer_name, color_index):
