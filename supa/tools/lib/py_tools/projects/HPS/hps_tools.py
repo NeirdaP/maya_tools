@@ -40,12 +40,21 @@ def create_joint(name):
     return mc.joint(n=name)
 
 
-def parent_like_jnt(item, jnt, callback):
+def parent_like_jnt(item, jnt, callback, alt_callback=None):
     jnt_parent = mc.listRelatives(jnt, p=True, type='transform')[0]
     item_parent = callback(jnt_parent)
     if mc.objExists(item_parent):
         logging.info("Parenting '{}' to '{}'".format(item, item_parent))
         item = mc.parent(item, item_parent)[0]
+    else:
+        if not alt_callback:
+            raise RuntimeError(
+                'Unable to find proper parent for {}'.format(item))
+        alt_parent = alt_callback(jnt_parent)
+        logging.info("Parenting '{}' to '{}' (alt parent)".format(
+            item, alt_parent))
+        item = mc.parent(item, alt_parent)[0]
+    return item
 
 
 def place_like_jnt(item, jnt):
@@ -54,6 +63,11 @@ def place_like_jnt(item, jnt):
         if mc.objExists(src_attr):
             value = mc.getAttr(src_attr)[0]
             mc.setAttr('{}.{}'.format(item, attr), *value)
+
+
+def mimic_radius(item, jnt, attr='radius'):
+    return mc.setAttr(
+        '{}.{}'.format(item, attr), mc.getAttr('{}.{}'.format(jnt, attr)))
 
 
 def break_input_connections(item):

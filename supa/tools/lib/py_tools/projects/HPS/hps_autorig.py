@@ -47,12 +47,15 @@ class AutoRig(object):
         self.sides = ('Left', 'Right')
         self.arm_limbs = ('Arm', 'ForeArm', 'Hand')
         self.leg_limbs = ('UpLeg', 'Leg', 'Foot')
-        self.ik_joints = self._get_ik_joints()
+        self.base_jnts_with_ik = self._get_base_jnts_with_ik()
 
         self.inputs = {}
         self.anims = {}
         self.anim_outputs = {}
+        self.anim_nulls = {}
+        self.ik_jnts = {}
         self.jnts = []
+        self.ik_anims = []
 
         self.run()
 
@@ -107,8 +110,8 @@ class AutoRig(object):
             mc.connectAttr('{}.output'.format(mult), '{}.rx'.format(
                 roll_jnt))
 
-    def _get_ik_joints(self):
-        ik_joints = []
+    def _get_base_jnts_with_ik(self):
+        base_jnts_with_ik = []
         for side in self.sides:
             logging.debug('{}- {}'.format(SPACE, side))
             for limbs in (self.arm_limbs, self.leg_limbs):
@@ -116,13 +119,11 @@ class AutoRig(object):
                 sided_limbs = ['{}{}'.format(side, _) for _ in limbs]
 
                 base_jnts = mc.ls(sided_limbs, type='joint')
-                logging.debug('{}ik_jnts: {}'.format(SPACE * 3, base_jnts))
-                ik_joints += base_jnts
-        return ik_joints
+                logging.debug('{}base_jnts: {}'.format(SPACE * 3, base_jnts))
+                base_jnts_with_ik += base_jnts
+        return base_jnts_with_ik
 
     def _rig_ik(self):
-        logging.info('Rigging IK...')
-        ik_anims = []
         for side in self.sides:
             logging.info('{}- {}'.format(SPACE, side))
             for limbs in (self.arm_limbs, self.leg_limbs):
@@ -130,12 +131,18 @@ class AutoRig(object):
                 sided_limbs = ['{}{}'.format(side, _) for _ in limbs]
 
                 base_jnts = mc.ls(sided_limbs, type='joint')
-                logging.info('{}ik base_jnts: {}'.format(SPACE * 3, base_jnts))
-                ik_handle, anim = tools.rig_ik_chain(*base_jnts)
+                ik_jnts = [self.ik_jnts.get(_) for _ in base_jnts]
+                logging.info('{}ik_jnts:'.format(SPACE * 3))
+                for base_jnt, ik_jnt in zip(base_jnts, ik_jnts):
+                    logging.info(
+                        '{}- base_jnt: {}'.format(SPACE * 3, base_jnt))
+                    logging.info(
+                        '{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
+
+                ik_handle, anim = tools.rig_ik_chain(*ik_jnts)
                 logging.info('{}ik_handle: {}'.format(SPACE * 4, ik_handle))
                 logging.info('{}anim: {}'.format(SPACE * 4, anim))
-                ik_anims.append(anim)
-        tools.set_auto_color(ik_anims)
+                self.ik_anims.append(anim)
 
     def _rig_fk(self, jnt_dict):
         for jnt, children_dict in jnt_dict.iteritems():
@@ -152,9 +159,9 @@ class AutoRig(object):
             anim_output = tools.create_joint(tools.get_anim_output_name(jnt))
 
             ik_jnt = None
-            if jnt in self.ik_joints:
+            if jnt in self.base_jnts_with_ik:
                 logging.info(
-                    '{}{} is one of the ik_joints. Creating ik_jnt...'.format(
+                    '{}{} is one of the ik_jnts. Creating ik_jnt...'.format(
                         SPACE * 3, jnt))
                 ik_jnt = tools.create_joint(tools.get_ik_name(jnt))
                 logging.info('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
@@ -174,15 +181,26 @@ class AutoRig(object):
             logging.info('{}anim_output: {}'.format(SPACE * 2, anim_null))
             logging.info('{}ik_jnt: {}'.format(SPACE * 2, ik_jnt))
 
-            # parent input_jnt like jnt
-            tools.parent_like_jnt(input_jnt, jnt, tools.get_input_name)
-            tools.parent_like_jnt(anim_null, jnt, tools.get_anim_name)
-            tools.parent_like_jnt(anim_output, jnt, tools.get_anim_output_name)
+            if jnt != self.root:
+                # parent input_jnt like jnt
+                input_jnt = tools.parent_like_jnt(
+                    input_jnt, jnt, tools.get_input_name)
+                anim_null = tools.parent_like_jnt(
+                    anim_null, jnt, tools.get_anim_name)
+                anim_output = tools.parent_like_jnt(
+                    anim_output, jnt, tools.get_anim_output_name)
+                if ik_jnt:
+                    ik_jnt = tools.parent_like_jnt(
+                        ik_jnt, jnt, tools.get_ik_name,
+                        alt_callback=tools.get_anim_output_name)
 
             # place input_jnt like jnt
             tools.place_like_jnt(input_jnt, jnt)
             tools.place_like_jnt(anim_null, jnt)
             tools.place_like_jnt(anim_output, jnt)
+            if ik_jnt:
+                tools.place_like_jnt(ik_jnt, jnt)
+                tools.mimic_radius(ik_jnt, jnt)
 
             # connect attributes
             mc.parentConstraint(anim, anim_output)
@@ -190,8 +208,11 @@ class AutoRig(object):
             tools.connect_items(input_jnt, anim_null, anim_output, jnt)
 
             self.inputs[jnt] = input_jnt
+            self.anim_nulls[jnt] = anim_null
             self.anims[jnt] = anim
             self.anim_outputs[jnt] = anim_output
+            if ik_jnt:
+                self.ik_jnts[jnt] = ik_jnt
 
             if children_dict:
                 self._rig_fk(children_dict)
@@ -201,24 +222,31 @@ class AutoRig(object):
         logging.info('{}self.anims.values(): {}'.format(
             SPACE, self.anims.values()))
         tools.set_auto_color(self.anims.values())
+        tools.set_auto_color(self.ik_anims)
         tools.add_to_display_layer(self.anim_outputs.values(), 'RIG', 17)
         tools.add_to_display_layer(self.inputs.values(), 'MOCAP', 13)
 
     @decorators.undoable
     def run(self):
+        # Previous Connections
         logging.info('Breaking Connections')
         self._break_connections(self.children)
 
+        # Roll Bones
         logging.info('Rigging Rolls...')
         self._rig_roll()
 
-        # self._rig_ik()
-        logging.info('{}ik_joints'.format(SPACE * 2))
-        for ik_jnt in self.ik_joints:
-            logging.info('{}- {}'.format(SPACE * 3, ik_jnt))
-
+        # FK
         logging.info('Rigging FK...')
         self._rig_fk(self.children)
 
+        # IK
+        logging.info('{}ik_jnts'.format(SPACE * 2))
+        for ik_jnt in self.base_jnts_with_ik:
+            logging.info('{}- {}'.format(SPACE * 3, ik_jnt))
+        logging.info('Rigging IK...')
+        self._rig_ik()
+
+        # Display Settings
         logging.info('Applying display settings...')
         self.apply_display_settings()
