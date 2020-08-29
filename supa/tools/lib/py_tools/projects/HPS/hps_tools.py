@@ -2,8 +2,7 @@ import logging
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, decorators, display
 from smks_core.utils.maya import lib as maya_lib, references
-from smks_core.rigging import lib
-from smks_core.rigging import rig_tools
+from smks_core.rigging import lib, create, rig_tools
 
 SPACE = ' ' * 4
 
@@ -196,19 +195,67 @@ def rig_ik_chain(root_jnt, middle_jnt, end_jnt):
     return ik_handle, anim
 
 
+def create_fk_pv(jnts):
+    if len(jnts) != 3:
+        raise RuntimeError('Please provide 3 joints.')
+    middle_loc = create.create_item(
+        shape_type='locator',
+        scale=(1,) * 3,
+        name='{}_fk_middle_loc'.format(jnts[0]))
+    fk_pv = create.create_item(
+        shape_type='locator',
+        scale=(1,) * 3,
+        name='{}_fk_pv'.format(jnts[0]))
+    fk_pv = mc.parent(fk_pv, middle_loc)[0]
+    place_like_jnt(middle_loc, jnts[0])
+    mc.pointConstraint(jnts[0], jnts[2], middle_loc)
+    mc.aimConstraint(
+        jnts[1], middle_loc, w=1, aimVector=(1, 0, 0), upVector=(0, 1, 0),
+        worldUpType='object', worldUpObject=jnts[0], mo=False)
+
+    offset = mc.getAttr(
+        '{}.tx'.format(jnts[1])) + mc.getAttr('{}.tx'.format(jnts[2]))
+    mc.setAttr('{}.tx'.format(fk_pv), offset)
+
+    return fk_pv
+
+
+def create_ik_switch(side, parent_anim, jnt_switches):
+    attr_name = 'fk_ik_{}'.format(side)
+    switch_attr = attributes.add_attr(
+        parent_anim,
+        attr_type='double',
+        ln=attr_name,
+        min_value=0,
+        max_value=10)
+    mult = mc.createNode(
+        'multDoubleLinear', n='{}_{}_ik_fk_mult'.format(side, parent_anim))
+    mc.connectAttr(switch_attr, '{}.input1'.format(mult))
+    mc.setAttr('{}.input2'.format(mult), 0.1)
+    mult_attr = '{}.output'.format(mult)
+
+    for triple_switches in jnt_switches:
+        for jnt_switch in triple_switches:
+            mc.connectAttr(mult_attr, jnt_switch)
+    return switch_attr
+
+
 def ik_fk_blend(ik_jnt, anim_output, jnt):
+    ik_switch_attrs = []
     for attr in 'trs':
-        blend = mc.createNode('blendColors', n='{}_blend'.format(jnt))
+        blend = mc.createNode('blendColors', n='{}_{}_blend'.format(jnt, attr))
         mc.connectAttr('{}.{}'.format(ik_jnt, attr), '{}.color1'.format(blend))
         mc.connectAttr(
             '{}.{}'.format(anim_output, attr), '{}.color2'.format(blend))
         mc.connectAttr(
             '{}.output'.format(blend), '{}.{}'.format(jnt, attr), force=True)
+        ik_switch_attrs.append('{}.blender'.format(blend))
+    return ik_switch_attrs
 
 
 def rig_ik_foot(foot_jnt, anim):
     toe_jnts = mc.listRelatives(foot_jnt, c=True, type='joint')
-    logging.info('{}toe_jnts: {}'.format(toe_jnts))
+    logging.info('{}toe_jnts: {}'.format(SPACE, toe_jnts))
     pass
 
 
