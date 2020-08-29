@@ -1,7 +1,7 @@
 import logging
 import maya.cmds as mc
 from . import hps_tools as tools
-from smks_core.utils.maya import decorators, joints
+from smks_core.utils.maya import decorators
 from smks_core.rigging import rig_tools
 
 SPACE = ' ' * 4
@@ -59,6 +59,8 @@ class AutoRig(object):
         self.jnts = []
         self.ik_anims = []
         self.ik_switch_attrs = {}
+        self.fk_pvs = {}
+        self.ik_pvs = {}
 
         self.run()
 
@@ -221,6 +223,14 @@ class AutoRig(object):
 
                 base_jnts = mc.ls(sided_limbs, type='joint')
                 ik_jnts = [self.ik_jnts.get(_) for _ in base_jnts]
+                anim_outputs = [self.anim_outputs.get(_) for _ in base_jnts]
+                for limb in limbs:
+                    if limb in ('Arm', 'Leg'):
+                        sided_limb = '{}{}'.format(side, limb)
+                        fk_pv = tools.create_fk_pv(anim_outputs, sided_limb)
+                        self.fk_pvs[sided_limb] = fk_pv
+                        ik_pv = tools.create_ik_pv(fk_pv)
+                        self.ik_pvs[sided_limb] = ik_pv
 
                 parent_jnt = mc.listRelatives(base_jnts[0], p=True)[0]
                 parent_anim = self.anims.get(parent_jnt)
@@ -237,7 +247,7 @@ class AutoRig(object):
                     logging.info(
                         '{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
 
-                ik_handle, anim = tools.rig_ik_chain(*ik_jnts)
+                ik_handle, anim = tools.rig_ik_chain(ik_jnts, ik_pv)
                 logging.info('{}ik_handle: {}'.format(SPACE * 4, ik_handle))
                 logging.info('{}anim: {}'.format(SPACE * 4, anim))
                 self.ik_anims.append(anim)
@@ -265,6 +275,7 @@ class AutoRig(object):
             SPACE, self.anims.values()))
         tools.set_auto_color(self.anims.values())
         tools.set_auto_color(self.ik_anims)
+        tools.set_auto_color(self.ik_pvs.values())
         tools.add_to_display_layer(self.anim_outputs.values(), 'RIG', 17)
         tools.add_to_display_layer(self.inputs.values(), 'MOCAP', 13)
 
