@@ -85,6 +85,11 @@ def place_like_jnt(item, jnt):
                 mc.setAttr(dest_attr, *value)
 
 
+def mimic_matrix(matrix_source, matrix_destination):
+    matrix = mc.xform(matrix_source, q=True, ws=True, matrix=True)
+    mc.xform(matrix_destination, ws=True, matrix=matrix)
+
+
 def mimic_radius(item, jnt, attr='radius'):
     return mc.setAttr(
         '{}.{}'.format(item, attr), mc.getAttr('{}.{}'.format(jnt, attr)))
@@ -239,8 +244,9 @@ def rig_ik_chain(ik_jnts, ik_pv):
     matrix_source = end_jnt
     if 'Foot' in anim:
         matrix_source = null
-    matrix = mc.xform(matrix_source, q=True, ws=True, matrix=True)
-    mc.xform(anim, ws=True, matrix=matrix)
+    # matrix = mc.xform(matrix_source, q=True, ws=True, matrix=True)
+    # mc.xform(anim, ws=True, matrix=matrix)
+    mimic_matrix(matrix_source, anim)
 
     logging.info('ik_handle: {}'.format(ik_handle))
     if ik_handle is None:
@@ -268,9 +274,37 @@ def rig_ik_hand(hand_jnt, anim):
     ik_handle = mc.parent(ik_handle, anim, absolute=True)[0]
 
 
-def rig_ik_foot(foot_jnt, anim):
-    toe_jnts = mc.listRelatives(foot_jnt, c=True, type='joint')
-    logging.info('{}toe_jnts: {}'.format(SPACE, toe_jnts))
+def rig_ik_foot(foot_ik_jnts, anim):
+    logging.info('foot_ik_jnts: {}'.format(SPACE, foot_ik_jnts))
+    foot_jnt, toes_jnt, end_jnt = foot_ik_jnts
+    logging.info('{}foot_jnt: {}'.format(SPACE, foot_jnt))
+    logging.info('{}toes_jnt: {}'.format(SPACE, toes_jnt))
+    logging.info('{}end_jnt: {}'.format(SPACE, end_jnt))
+
+    toes_ik_handle, toes_effector = mc.ikHandle(
+        solver='ikSCsolver', sj=foot_jnt, ee=toes_jnt, n='{}_ik_handle'.format(
+            toes_jnt))
+    end_ik_handle, end_effector = mc.ikHandle(
+        solver='ikSCsolver', sj=toes_jnt, ee=end_jnt, n='{}_ik_handle'.format(
+            end_jnt))
+    logging.info('{}toes_ik_handle: {}'.format(SPACE, toes_ik_handle))
+    logging.info('{}toes_effector: {}'.format(SPACE, toes_effector))
+    logging.info('{}end_ik_handle: {}'.format(SPACE, end_ik_handle))
+    logging.info('{}end_effector: {}'.format(SPACE, end_effector))
+
+    foot_rf = create_joint('{}_rf'.format(foot_jnt))
+    toes_rf = create_joint('{}_rf'.format(toes_jnt))
+    end_rf = create_joint('{}_rf'.format(end_jnt))
+
+    mimic_matrix(foot_rf, foot_jnt)
+    mimic_matrix(toes_rf, toes_jnt)
+    mimic_matrix(end_rf, end_jnt)
+
+    toes_rf = mc.parent(toes_rf, end_rf, absolute=True)[0]
+    foot_rf = mc.parent(foot_rf, toes_rf, absolute=True)[0]
+    # toes_ik_handle = mc.parent(toes_ik_handle, toes_rf, absolute=True)[0]
+    # end_ik_handle = mc.parent(end_ik_handle, end_rf, absolute=True)[0]
+
     raise RuntimeError('Not Yet Implemented')
 
 

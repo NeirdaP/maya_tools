@@ -37,6 +37,7 @@ class AutoRig(object):
         self.sides = ('Left', 'Right')
         self.arm_limbs = ('Arm', 'ForeArm', 'Hand')
         self.leg_limbs = ('UpLeg', 'Leg', 'Foot')
+        self.foot_limbs = ('Foot', 'ToeBase', 'Toe_End')
         self.roll_jnts = mc.ls('*Leaf*', type='joint')
         self.roll_exceptions = ('Kneepad', )
         self.base_jnts_with_ik = self._get_base_jnts_with_ik()
@@ -83,7 +84,7 @@ class AutoRig(object):
         base_jnts_with_ik = []
         for side in self.sides:
             logging.debug('{}- {}'.format(SPACE, side))
-            for limbs in (self.arm_limbs, self.leg_limbs):
+            for limbs in (self.arm_limbs, self.leg_limbs, self.foot_limbs):
                 logging.debug('{}limbs: {}'.format(SPACE * 2, limbs))
                 sided_limbs = ['{}{}'.format(side, _) for _ in limbs]
 
@@ -273,12 +274,17 @@ class AutoRig(object):
                         tools.rig_ik_hand(hand_ik_jnt, anim)
 
                     if 'Foot' in limb:
-                        foot_ik_jnt = self._get_limb_ik_jnt(limb)
-                        logging.info('{}foot_ik_jnt: {}'.format(
-                            SPACE * 2, foot_ik_jnt))
+                        foot_ik_jnts = [
+                            self.ik_jnts.get('{}{}'.format(side, limb))
+                            for limb in self.foot_limbs]
+                        # foot_ik_jnt = self._get_limb_ik_jnt(limb)
+                        # logging.info('{}foot_ik_jnt: {}'.format(
+                        #     SPACE * 2, foot_ik_jnt))
+                        logging.info('{}foot_ik_jnts: {}'.format(
+                            SPACE * 2, foot_ik_jnts))
 
                         logging.info('Rigging Foot...')
-                        tools.rig_ik_foot(foot_ik_jnt, anim)
+                        tools.rig_ik_foot(foot_ik_jnts, anim)
 
     def apply_display_settings(self):
         mc.setAttr('{}.v'.format(self.root))
@@ -312,9 +318,9 @@ class AutoRig(object):
         mc.progressWindow(endProgress=1)
 
         # IK
-        logging.info('{}ik_jnts'.format(SPACE * 2))
-        for ik_jnt in self.base_jnts_with_ik:
-            logging.info('{}- {}'.format(SPACE * 3, ik_jnt))
+        # logging.info('{}ik_jnts'.format(SPACE * 2))
+        # for ik_jnt in self.base_jnts_with_ik:
+        #     logging.info('{}- {}'.format(SPACE * 3, ik_jnt))
         logging.info('Rigging IK...')
         self._rig_ik()
 
