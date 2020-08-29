@@ -13,17 +13,6 @@ class AutoRig(object):
     # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
     # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
     @classmethod
-    def _get_children_dict(cls, item):
-        children_dict = {}
-        children = tools.get_children(item)
-        if children:
-            for child in children:
-                children_dict[child] = cls._get_children_dict(child)
-                logging.debug('children_dict[child]: {}'.format(
-                    children_dict[child]))
-        return children_dict
-
-    @classmethod
     def _print_children(cls, children_dict, offset=0):
         for item, children_data in children_dict.iteritems():
             print '{}{}'.format('  ' * offset, item)
@@ -44,6 +33,7 @@ class AutoRig(object):
     def __init__(self, root):
         super(AutoRig, self).__init__()
         self._root = root
+        self.items = []
         self.sides = ('Left', 'Right')
         self.arm_limbs = ('Arm', 'ForeArm', 'Hand')
         self.leg_limbs = ('UpLeg', 'Leg', 'Foot')
@@ -62,6 +52,8 @@ class AutoRig(object):
         self.fk_pvs = {}
         self.ik_pvs = {}
 
+        self.progress = 0
+
         self.run()
 
     #  __   __   __   __   ___  __  ___    ___  __
@@ -74,6 +66,18 @@ class AutoRig(object):
     @property
     def children(self):
         return {self.root: self._get_children_dict(self.root)}
+
+    def _get_children_dict(self, item):
+        if item not in self.items:
+            self.items.append(item)
+        children_dict = {}
+        children = tools.get_children(item)
+        if children:
+            for child in children:
+                children_dict[child] = self._get_children_dict(child)
+                logging.debug('children_dict[child]: {}'.format(
+                    children_dict[child]))
+        return children_dict
 
     def _get_base_jnts_with_ik(self):
         base_jnts_with_ik = []
@@ -138,8 +142,15 @@ class AutoRig(object):
 
     def _rig_fk(self, jnt_dict):
         for jnt, children_dict in jnt_dict.iteritems():
-            logging.info('{}{}'.format(SPACE, LINE))
-            logging.info('{}Rigging {}'.format(SPACE, jnt))
+            logging.debug('{}{}'.format(SPACE, LINE))
+            logging.debug('{}Rigging {}'.format(SPACE, jnt))
+
+            self.progress += 1
+            mc.progressWindow(
+                edit=True,
+                progress=self.progress,
+                status='Rigging item {}/{}... ({})'.format(
+                    self.progress, len(self.items), jnt))
             self.jnts.append(jnt)
 
             # break_input_connections(jnt)
@@ -152,11 +163,11 @@ class AutoRig(object):
 
             ik_jnt = None
             if jnt in self.base_jnts_with_ik:
-                logging.info(
+                logging.debug(
                     '{}{} is one of the ik_jnts. Creating ik_jnt...'.format(
                         SPACE * 3, jnt))
                 ik_jnt = tools.create_joint(tools.get_ik_name(jnt))
-                logging.info('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
+                logging.debug('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
 
             anim = rig_tools.create_controller(
                 'Circle',
@@ -167,11 +178,11 @@ class AutoRig(object):
 
             anim = mc.parent(anim, anim_null)[0]
             # attributes.show_item_joint_orient(input_jnt, True)
-            logging.info('{}input_jnt: {}'.format(SPACE * 2, input_jnt))
-            logging.info('{}anim_null: {}'.format(SPACE * 2, anim_null))
-            logging.info('{}anim: {}'.format(SPACE * 2, anim))
-            logging.info('{}anim_output: {}'.format(SPACE * 2, anim_null))
-            logging.info('{}ik_jnt: {}'.format(SPACE * 2, ik_jnt))
+            logging.debug('{}input_jnt: {}'.format(SPACE * 2, input_jnt))
+            logging.debug('{}anim_null: {}'.format(SPACE * 2, anim_null))
+            logging.debug('{}anim: {}'.format(SPACE * 2, anim))
+            logging.debug('{}anim_output: {}'.format(SPACE * 2, anim_null))
+            logging.debug('{}ik_jnt: {}'.format(SPACE * 2, ik_jnt))
 
             if jnt != self.root:
                 # parent input_jnt like jnt
@@ -199,7 +210,7 @@ class AutoRig(object):
             mc.scaleConstraint(anim, anim_output)
             tools.connect_items(input_jnt, anim_null, anim_output, jnt)
             if ik_jnt:
-                logging.info('{}Rigging ik_fk_blend...'.format(SPACE * 2))
+                logging.debug('{}Rigging ik_fk_blend...'.format(SPACE * 2))
                 self.ik_switch_attrs[jnt] = tools.ik_fk_blend(
                     ik_jnt, anim_output, jnt)
 
@@ -291,7 +302,14 @@ class AutoRig(object):
 
         # FK
         logging.info('Rigging FK...')
+        mc.progressWindow(
+            title='Rig Fk',
+            progress=0,
+            status='Rigging...',
+            isInterruptable=True,
+            maxValue=len(self.items))
         self._rig_fk(self.children)
+        mc.progressWindow(endProgress=1)
 
         # IK
         logging.info('{}ik_jnts'.format(SPACE * 2))

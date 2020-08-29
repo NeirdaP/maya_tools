@@ -7,6 +7,25 @@ from smks_core.rigging import lib, create, rig_tools
 SPACE = ' ' * 4
 
 
+@decorators.undoable
+def save_declination(declination_name, base_name='ace'):
+
+    # name.rename_hik(base_name, declination_name)
+
+    ref_nodes = references.get_references(2)
+    logging.info('ref_nodes: {}'.format(ref_nodes))
+    for ref_node in ref_nodes:
+        logging.info("{}- {}".format(SPACE, ref_node))
+        logging.info("{}Looking for '{}' in ref node's name...".format(
+            SPACE * 2, base_name))
+        if declination_name in ref_node:
+            # references.rename_reference(
+            #     ref_node, search='{}_'.format(declination_name), replace='')
+            references.import_reference(ref_node)
+        else:
+            references.remove_reference(ref_node)
+
+
 def get_scale_factor(jnt, scale_factor=1):
     radius_attr = '{}.radius'.format(jnt)
     if mc.objExists(radius_attr):
@@ -94,25 +113,6 @@ def get_children(item):
     return mc.listRelatives(item, c=True, type='transform')
 
 
-def set_auto_color(items):
-    """Set auto color."""
-    if not items:
-        raise RuntimeError('Please provide items to set color of.')
-
-    logging.info('Setting auto color on {} items:'.format(len(items)))
-    for item in items:
-        logging.info('{}- {}'.format(SPACE, item))
-
-        logging.info("{}Getting item's side...".format(SPACE * 2))
-        side = get_item_side(item)
-        logging.info("{}side: '{}'".format(SPACE * 3, side))
-
-        logging.debug("{}Getting corresponding color...".format(SPACE * 2))
-        color = lib.COLORS.get(side, lib.DEFAULT_COLOR)
-        logging.debug("{}Setting color: '{}'".format(SPACE * 3, color))
-        display.set_color(item, color)
-
-
 def connect_items(input_jnt, anim_null, anim_output, jnt):
     for attr in ('t', 'r', 's'):
         input_attr = '{}.{}'.format(input_jnt, attr)
@@ -123,39 +123,17 @@ def connect_items(input_jnt, anim_null, anim_output, jnt):
         mc.connectAttr(anim_output_attr, dest_attr)
 
 
-def add_to_display_layer(items, layer_name, color_index):
-    if not mc.objExists(layer_name):
-        layer = mc.createDisplayLayer(
-            items, name=layer_name, number=1, empty=True)
-        logging.info('Created new display layer {}'.format(layer))
-    layer_type = mc.objectType(layer_name)
-    if layer_type != 'displayLayer':
-        logging.warning('layer_name is of type: {}'.format(layer_type))
-        raise RuntimeError('Given layer name is not a displayLayer')
-    else:
-        layer = layer_name
-
-    mc.editDisplayLayerMembers(layer, items)
-    mc.setAttr('{}.color'.format(layer), color_index)
-
-
-@decorators.undoable
-def save_declination(declination_name, base_name='ace'):
-
-    # name.rename_hik(base_name, declination_name)
-
-    ref_nodes = references.get_references(2)
-    logging.info('ref_nodes: {}'.format(ref_nodes))
-    for ref_node in ref_nodes:
-        logging.info("{}- {}".format(SPACE, ref_node))
-        logging.info("{}Looking for '{}' in ref node's name...".format(
-            SPACE * 2, base_name))
-        if declination_name in ref_node:
-            # references.rename_reference(
-            #     ref_node, search='{}_'.format(declination_name), replace='')
-            references.import_reference(ref_node)
-        else:
-            references.remove_reference(ref_node)
+def ik_fk_blend(ik_jnt, anim_output, jnt):
+    ik_switch_attrs = []
+    for attr in 'trs':
+        blend = mc.createNode('blendColors', n='{}_{}_blend'.format(jnt, attr))
+        mc.connectAttr('{}.{}'.format(ik_jnt, attr), '{}.color1'.format(blend))
+        mc.connectAttr(
+            '{}.{}'.format(anim_output, attr), '{}.color2'.format(blend))
+        mc.connectAttr(
+            '{}.output'.format(blend), '{}.{}'.format(jnt, attr), force=True)
+        ik_switch_attrs.append('{}.blender'.format(blend))
+    return ik_switch_attrs
 
 
 def create_fk_pv(jnts, base_name):
@@ -232,19 +210,6 @@ def create_ik_switch(side, parent_anim, jnt_switches):
     return switch_attr
 
 
-def ik_fk_blend(ik_jnt, anim_output, jnt):
-    ik_switch_attrs = []
-    for attr in 'trs':
-        blend = mc.createNode('blendColors', n='{}_{}_blend'.format(jnt, attr))
-        mc.connectAttr('{}.{}'.format(ik_jnt, attr), '{}.color1'.format(blend))
-        mc.connectAttr(
-            '{}.{}'.format(anim_output, attr), '{}.color2'.format(blend))
-        mc.connectAttr(
-            '{}.output'.format(blend), '{}.{}'.format(jnt, attr), force=True)
-        ik_switch_attrs.append('{}.blender'.format(blend))
-    return ik_switch_attrs
-
-
 def rig_ik_chain(ik_jnts, ik_pv):
     root_jnt, middle_jnt, end_jnt = ik_jnts
     logging.info('root_jnt: {}'.format(root_jnt))
@@ -286,12 +251,6 @@ def rig_ik_chain(ik_jnts, ik_pv):
     return ik_handle, anim
 
 
-def rig_ik_foot(foot_jnt, anim):
-    toe_jnts = mc.listRelatives(foot_jnt, c=True, type='joint')
-    logging.info('{}toe_jnts: {}'.format(SPACE, toe_jnts))
-    pass
-
-
 def rig_ik_hand(hand_jnt, anim):
     hand_offset = mc.getAttr('{}.t'.format(hand_jnt))[0]
     # offset = [a * b for a, b in zip(main_axis, hand_offset)]
@@ -307,3 +266,44 @@ def rig_ik_hand(hand_jnt, anim):
     logging.info('{}ik_handle: {}'.format(SPACE, ik_handle))
     logging.info('{}effector: {}'.format(SPACE, effector))
     ik_handle = mc.parent(ik_handle, anim, absolute=True)[0]
+
+
+def rig_ik_foot(foot_jnt, anim):
+    toe_jnts = mc.listRelatives(foot_jnt, c=True, type='joint')
+    logging.info('{}toe_jnts: {}'.format(SPACE, toe_jnts))
+    raise RuntimeError('Not Yet Implemented')
+
+
+def set_auto_color(items):
+    """Set auto color."""
+    if not items:
+        raise RuntimeError('Please provide items to set color of.')
+
+    logging.info('Setting auto color on {} items:'.format(len(items)))
+    for item in items:
+        logging.info('{}- {}'.format(SPACE, item))
+
+        logging.info("{}Getting item's side...".format(SPACE * 2))
+        side = get_item_side(item)
+        logging.info("{}side: '{}'".format(SPACE * 3, side))
+
+        logging.debug("{}Getting corresponding color...".format(SPACE * 2))
+        color = lib.COLORS.get(side, lib.DEFAULT_COLOR)
+        logging.debug("{}Setting color: '{}'".format(SPACE * 3, color))
+        display.set_color(item, color)
+
+
+def add_to_display_layer(items, layer_name, color_index):
+    if not mc.objExists(layer_name):
+        layer = mc.createDisplayLayer(
+            items, name=layer_name, number=1, empty=True)
+        logging.info('Created new display layer {}'.format(layer))
+    layer_type = mc.objectType(layer_name)
+    if layer_type != 'displayLayer':
+        logging.warning('layer_name is of type: {}'.format(layer_type))
+        raise RuntimeError('Given layer name is not a displayLayer')
+    else:
+        layer = layer_name
+
+    mc.editDisplayLayerMembers(layer, items)
+    mc.setAttr('{}.color'.format(layer), color_index)
