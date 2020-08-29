@@ -1,7 +1,7 @@
 import logging
 import maya.cmds as mc
 from . import hps_tools as tools
-from smks_core.utils.maya import decorators
+from smks_core.utils.maya import decorators, joints
 from smks_core.rigging import rig_tools
 
 SPACE = ' ' * 4
@@ -144,6 +144,21 @@ class AutoRig(object):
                 logging.info('{}anim: {}'.format(SPACE * 4, anim))
                 self.ik_anims.append(anim)
 
+                for limb in sided_limbs:
+                    if 'Hand' in limb:
+                        hand_jnts = mc.ls(limb, type='joint')
+                        if len(hand_jnts) == 1:
+                            hand_jnt = hand_jnts[0]
+                            hand_ik_jnt = self.ik_jnts.get(hand_jnt)
+                        else:
+                            raise RuntimeError(
+                                'More than one item matches limb name {}'
+                                .format(limb))
+                        logging.info(
+                            '{}hand_ik_jnt: {}'.format(SPACE * 2, hand_ik_jnt))
+                        logging.info('Rigging Hand...')
+                        tools.rig_ik_hand(hand_ik_jnt, anim)
+
     def _rig_fk(self, jnt_dict):
         for jnt, children_dict in jnt_dict.iteritems():
             logging.info('{}{}'.format(SPACE, LINE))
@@ -206,6 +221,8 @@ class AutoRig(object):
             mc.parentConstraint(anim, anim_output)
             mc.scaleConstraint(anim, anim_output)
             tools.connect_items(input_jnt, anim_null, anim_output, jnt)
+            if ik_jnt:
+                tools.ik_fk_blend(ik_jnt, anim_output, jnt)
 
             self.inputs[jnt] = input_jnt
             self.anim_nulls[jnt] = anim_null

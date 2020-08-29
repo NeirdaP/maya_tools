@@ -192,14 +192,38 @@ def rig_ik_chain(root_jnt, middle_jnt, end_jnt):
     if ik_handle is None:
         raise RuntimeError('No ikHandle')
     logging.info('anim: {}'.format(anim))
-    mc.parent(ik_handle, anim, absolute=True)
+    ik_handle = mc.parent(ik_handle, anim, absolute=True)[0]
     return ik_handle, anim
 
 
-def rig_ik_foot(foot_jnt):
-    mc.listRelatives(foot_jnt, c=True, type='joint')
+def ik_fk_blend(ik_jnt, anim_output, jnt):
+    for attr in 'trs':
+        blend = mc.createNode('blendColors', n='{}_blend'.format(jnt))
+        mc.connectAttr('{}.{}'.format(ik_jnt, attr), '{}.color1'.format(blend))
+        mc.connectAttr(
+            '{}.{}'.format(anim_output, attr), '{}.color2'.format(blend))
+        mc.connectAttr(
+            '{}.output'.format(blend), '{}.{}'.format(jnt, attr), force=True)
+
+
+def rig_ik_foot(foot_jnt, anim):
+    toe_jnts = mc.listRelatives(foot_jnt, c=True, type='joint')
+    logging.info('{}toe_jnts: {}'.format(toe_jnts))
     pass
 
 
-def rig_ik_hand(hand_jnt):
-    pass
+def rig_ik_hand(hand_jnt, anim):
+    hand_offset = mc.getAttr('{}.t'.format(hand_jnt))[0]
+    # offset = [a * b for a, b in zip(main_axis, hand_offset)]
+    # logging.info('{}offset: {}'.format(SPACE, offset))
+
+    end_jnt = create_joint('{}_end'.format(hand_jnt))
+    place_like_jnt(end_jnt, hand_jnt)
+    end_jnt = mc.parent(end_jnt, hand_jnt)[0]
+    mc.setAttr('{}.t'.format(end_jnt), *hand_offset)
+    ik_handle, effector = mc.ikHandle(
+        solver='ikSCsolver', sj=hand_jnt, ee=end_jnt, n='{}_ik_handle'.format(
+            end_jnt))
+    logging.info('{}ik_handle: {}'.format(SPACE, ik_handle))
+    logging.info('{}effector: {}'.format(SPACE, effector))
+    ik_handle = mc.parent(ik_handle, anim, absolute=True)[0]
