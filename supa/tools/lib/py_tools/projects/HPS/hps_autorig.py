@@ -4,6 +4,8 @@ from . import hps_tools as tools
 from smks_core.utils.maya import decorators
 from smks_core.rigging import rig_tools
 
+print 'Reloaded HPS AUTORIG'
+
 SPACE = ' ' * 4
 LINE = '-' * 80
 
@@ -199,9 +201,8 @@ class AutoRig(object):
                         alt_callback=tools.get_anim_output_name)
 
             # place input_jnt like jnt
-            tools.place_like_jnt(input_jnt, jnt)
-            tools.place_like_jnt(anim_null, jnt)
-            tools.place_like_jnt(anim_output, jnt)
+            for item in (input_jnt, anim_null, anim_output):
+                tools.place_like_jnt(item, jnt)
             if ik_jnt:
                 tools.place_like_jnt(ik_jnt, jnt)
                 tools.mimic_radius(ik_jnt, jnt)
@@ -248,6 +249,13 @@ class AutoRig(object):
                 parent_anim = self.anims.get(parent_jnt)
                 logging.info('{}parent_anim: {}'.format(
                     SPACE * 3, parent_anim))
+                if 'Foot' in limbs:
+                    foot_sided_limbs = [
+                        '{}{}'.format(side, _) for _ in self.foot_limbs]
+                    foot_base_jnts = mc.ls(foot_sided_limbs, type='joint')
+                    for foot_base_jnt in foot_base_jnts:
+                        if foot_base_jnt not in base_jnts:
+                            base_jnts.append(foot_base_jnt)
                 tools.create_ik_switch(
                     side, parent_anim,
                     [self.ik_switch_attrs[_] for _ in base_jnts])
@@ -284,7 +292,7 @@ class AutoRig(object):
                             SPACE * 2, foot_ik_jnts))
 
                         logging.info('Rigging Foot...')
-                        tools.rig_ik_foot(foot_ik_jnts, anim)
+                        tools.rig_ik_foot(foot_ik_jnts, ik_handle, anim)
 
     def apply_display_settings(self):
         mc.setAttr('{}.v'.format(self.root))

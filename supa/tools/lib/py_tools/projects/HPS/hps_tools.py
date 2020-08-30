@@ -62,14 +62,14 @@ def parent_like_jnt(item, jnt, callback, alt_callback=None):
     jnt_parent = mc.listRelatives(jnt, p=True, type='transform')[0]
     item_parent = callback(jnt_parent)
     if mc.objExists(item_parent):
-        logging.info("Parenting '{}' to '{}'".format(item, item_parent))
+        logging.debug("Parenting '{}' to '{}'".format(item, item_parent))
         item = mc.parent(item, item_parent)[0]
     else:
         if not alt_callback:
             raise RuntimeError(
                 'Unable to find proper parent for {}'.format(item))
         alt_parent = alt_callback(jnt_parent)
-        logging.info("Parenting '{}' to '{}' (alt parent)".format(
+        logging.debug("Parenting '{}' to '{}' (alt parent)".format(
             item, alt_parent))
         item = mc.parent(item, alt_parent)[0]
     return item
@@ -85,9 +85,11 @@ def place_like_jnt(item, jnt):
                 mc.setAttr(dest_attr, *value)
 
 
-def mimic_matrix(matrix_source, matrix_destination):
-    matrix = mc.xform(matrix_source, q=True, ws=True, matrix=True)
-    mc.xform(matrix_destination, ws=True, matrix=matrix)
+def mimic_matrix(src_item, dest_itemn):
+    matrix = mc.xform(src_item, q=True, ws=True, matrix=True)
+    logging.info('Applying matrix {} from {} on dest_itemn {}...'.format(
+        matrix, src_item, dest_itemn))
+    mc.xform(dest_itemn, ws=True, matrix=matrix)
 
 
 def mimic_radius(item, jnt, attr='radius'):
@@ -210,7 +212,11 @@ def create_ik_switch(side, parent_anim, jnt_switches):
     mult_attr = '{}.output'.format(mult)
 
     for triple_switches in jnt_switches:
+        logging.info('{}triple_switches: {}'.format(SPACE, triple_switches))
         for jnt_switch in triple_switches:
+            logging.info('{}jnt_switch: {}'.format(SPACE * 2, jnt_switch))
+            logging.info('{}Connecting: {} -> {}'.format(
+                SPACE * 3, mult_attr, jnt_switch))
             mc.connectAttr(mult_attr, jnt_switch)
     return switch_attr
 
@@ -274,7 +280,7 @@ def rig_ik_hand(hand_jnt, anim):
     ik_handle = mc.parent(ik_handle, anim, absolute=True)[0]
 
 
-def rig_ik_foot(foot_ik_jnts, anim):
+def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
     logging.info('foot_ik_jnts: {}'.format(SPACE, foot_ik_jnts))
     foot_jnt, toes_jnt, end_jnt = foot_ik_jnts
     logging.info('{}foot_jnt: {}'.format(SPACE, foot_jnt))
@@ -292,20 +298,20 @@ def rig_ik_foot(foot_ik_jnts, anim):
     logging.info('{}end_ik_handle: {}'.format(SPACE, end_ik_handle))
     logging.info('{}end_effector: {}'.format(SPACE, end_effector))
 
-    foot_rf = create_joint('{}_rf'.format(foot_jnt))
-    toes_rf = create_joint('{}_rf'.format(toes_jnt))
-    end_rf = create_joint('{}_rf'.format(end_jnt))
-
-    mimic_matrix(foot_rf, foot_jnt)
-    mimic_matrix(toes_rf, toes_jnt)
-    mimic_matrix(end_rf, end_jnt)
+    rf_jnts = []
+    for jnt in (foot_jnt, toes_jnt, end_jnt):
+        rf_jnt = create_joint('{}_rf'.format(jnt))
+        mimic_matrix(jnt, rf_jnt)
+        mc.makeIdentity(rf_jnt, apply=True)
+        rf_jnts.append(rf_jnt)
+    foot_rf, toes_rf, end_rf = rf_jnts
 
     toes_rf = mc.parent(toes_rf, end_rf, absolute=True)[0]
     foot_rf = mc.parent(foot_rf, toes_rf, absolute=True)[0]
-    # toes_ik_handle = mc.parent(toes_ik_handle, toes_rf, absolute=True)[0]
-    # end_ik_handle = mc.parent(end_ik_handle, end_rf, absolute=True)[0]
 
-    raise RuntimeError('Not Yet Implemented')
+    ik_handle = mc.parent(ik_handle, foot_rf, absolute=True)[0]
+    toes_ik_handle = mc.parent(toes_ik_handle, toes_rf, absolute=True)[0]
+    end_ik_handle = mc.parent(end_ik_handle, end_rf, absolute=True)[0]
 
 
 def set_auto_color(items):
