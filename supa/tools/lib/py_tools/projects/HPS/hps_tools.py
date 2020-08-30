@@ -5,6 +5,7 @@ from smks_core.utils.maya import lib as maya_lib, references
 from smks_core.rigging import lib, create, rig_tools
 
 SPACE = ' ' * 4
+LINE = '-' * 80
 
 
 @decorators.undoable
@@ -35,6 +36,10 @@ def get_scale_factor(jnt, scale_factor=1):
 
 def get_input_name(jnt):
     return '{}_input_jnt'.format(jnt)
+
+
+def get_anim_input_null_name(jnt):
+    return '{}_anim_input_null'.format(jnt)
 
 
 def get_anim_null_name(jnt):
@@ -118,6 +123,26 @@ def get_item_side(item):
 
 def get_children(item):
     return mc.listRelatives(item, c=True, type='transform')
+
+
+def get_all_ancestors(item):
+    """Return a list of all ancestors of given item."""
+    ancestors = []
+    if item:
+        ancestors = mc.listRelatives(item, p=True)
+        if ancestors is not None:
+            ancestor = ancestors[0]
+            logging.debug('{} ancestor is: {}'.format(item, ancestor))
+            grand_ancestors = get_all_ancestors(ancestor)
+            if grand_ancestors is not None:
+                ancestors += grand_ancestors
+    if ancestors:
+        logging.debug(LINE)
+        logging.debug('{} ancestors:'.format(item))
+        for ancestor in ancestors:
+            logging.debug('{}- {}'.format(SPACE, ancestor))
+
+        return ancestors
 
 
 def connect_items(input_jnt, anim_null, anim_output, jnt):
@@ -212,10 +237,10 @@ def create_ik_switch(side, parent_anim, jnt_switches):
     mult_attr = '{}.output'.format(mult)
 
     for triple_switches in jnt_switches:
-        logging.info('{}triple_switches: {}'.format(SPACE, triple_switches))
+        logging.debug('{}triple_switches: {}'.format(SPACE, triple_switches))
         for jnt_switch in triple_switches:
-            logging.info('{}jnt_switch: {}'.format(SPACE * 2, jnt_switch))
-            logging.info('{}Connecting: {} -> {}'.format(
+            logging.debug('{}jnt_switch: {}'.format(SPACE * 2, jnt_switch))
+            logging.debug('{}Connecting: {} -> {}'.format(
                 SPACE * 3, mult_attr, jnt_switch))
             mc.connectAttr(mult_attr, jnt_switch)
     return switch_attr
@@ -223,14 +248,14 @@ def create_ik_switch(side, parent_anim, jnt_switches):
 
 def rig_ik_chain(ik_jnts, ik_pv):
     root_jnt, middle_jnt, end_jnt = ik_jnts
-    logging.info('root_jnt: {}'.format(root_jnt))
-    logging.info('middle_jnt: {}'.format(middle_jnt))
-    logging.info('end_jnt: {}'.format(end_jnt))
+    logging.debug('root_jnt: {}'.format(root_jnt))
+    logging.debug('middle_jnt: {}'.format(middle_jnt))
+    logging.debug('end_jnt: {}'.format(end_jnt))
 
     ik_handle_name = '{}_ik_handle'.format(end_jnt)
     ik_handle, effector = mc.ikHandle(
         solver='ikRPsolver', sj=root_jnt, ee=end_jnt, n=ik_handle_name)
-    logging.info('{}ik_handle: {}'.format(SPACE, ik_handle))
+    logging.debug('{}ik_handle: {}'.format(SPACE, ik_handle))
 
     scale_factor = get_scale_factor(end_jnt)
 
@@ -254,10 +279,10 @@ def rig_ik_chain(ik_jnts, ik_pv):
     # mc.xform(anim, ws=True, matrix=matrix)
     mimic_matrix(matrix_source, anim)
 
-    logging.info('ik_handle: {}'.format(ik_handle))
+    logging.debug('ik_handle: {}'.format(ik_handle))
     if ik_handle is None:
         raise RuntimeError('No ikHandle')
-    logging.info('anim: {}'.format(anim))
+    logging.debug('anim: {}'.format(anim))
     ik_handle = mc.parent(ik_handle, anim, absolute=True)[0]
     mc.poleVectorConstraint(ik_pv, ik_handle)
     return ik_handle, anim
@@ -275,17 +300,17 @@ def rig_ik_hand(hand_jnt, anim):
     ik_handle, effector = mc.ikHandle(
         solver='ikSCsolver', sj=hand_jnt, ee=end_jnt, n='{}_ik_handle'.format(
             end_jnt))
-    logging.info('{}ik_handle: {}'.format(SPACE, ik_handle))
-    logging.info('{}effector: {}'.format(SPACE, effector))
+    logging.debug('{}ik_handle: {}'.format(SPACE, ik_handle))
+    logging.debug('{}effector: {}'.format(SPACE, effector))
     ik_handle = mc.parent(ik_handle, anim, absolute=True)[0]
 
 
 def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
-    logging.info('foot_ik_jnts: {}'.format(SPACE, foot_ik_jnts))
+    logging.debug('foot_ik_jnts: {}'.format(SPACE, foot_ik_jnts))
     foot_jnt, toes_jnt, end_jnt = foot_ik_jnts
-    logging.info('{}foot_jnt: {}'.format(SPACE, foot_jnt))
-    logging.info('{}toes_jnt: {}'.format(SPACE, toes_jnt))
-    logging.info('{}end_jnt: {}'.format(SPACE, end_jnt))
+    logging.debug('{}foot_jnt: {}'.format(SPACE, foot_jnt))
+    logging.debug('{}toes_jnt: {}'.format(SPACE, toes_jnt))
+    logging.debug('{}end_jnt: {}'.format(SPACE, end_jnt))
 
     toes_ik_handle, toes_effector = mc.ikHandle(
         solver='ikSCsolver', sj=foot_jnt, ee=toes_jnt, n='{}_ik_handle'.format(
@@ -293,10 +318,10 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
     end_ik_handle, end_effector = mc.ikHandle(
         solver='ikSCsolver', sj=toes_jnt, ee=end_jnt, n='{}_ik_handle'.format(
             end_jnt))
-    logging.info('{}toes_ik_handle: {}'.format(SPACE, toes_ik_handle))
-    logging.info('{}toes_effector: {}'.format(SPACE, toes_effector))
-    logging.info('{}end_ik_handle: {}'.format(SPACE, end_ik_handle))
-    logging.info('{}end_effector: {}'.format(SPACE, end_effector))
+    logging.debug('{}toes_ik_handle: {}'.format(SPACE, toes_ik_handle))
+    logging.debug('{}toes_effector: {}'.format(SPACE, toes_effector))
+    logging.debug('{}end_ik_handle: {}'.format(SPACE, end_ik_handle))
+    logging.debug('{}end_effector: {}'.format(SPACE, end_effector))
 
     rf_jnts = []
     for jnt in (foot_jnt, toes_jnt, end_jnt):
@@ -312,6 +337,7 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
     ik_handle = mc.parent(ik_handle, foot_rf, absolute=True)[0]
     toes_ik_handle = mc.parent(toes_ik_handle, toes_rf, absolute=True)[0]
     end_ik_handle = mc.parent(end_ik_handle, end_rf, absolute=True)[0]
+    end_rf = mc.parent(end_rf, anim, absolute=True)[0]
 
 
 def set_auto_color(items):
@@ -319,13 +345,13 @@ def set_auto_color(items):
     if not items:
         raise RuntimeError('Please provide items to set color of.')
 
-    logging.info('Setting auto color on {} items:'.format(len(items)))
+    logging.debug('Setting auto color on {} items:'.format(len(items)))
     for item in items:
-        logging.info('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
 
-        logging.info("{}Getting item's side...".format(SPACE * 2))
+        logging.debug("{}Getting item's side...".format(SPACE * 2))
         side = get_item_side(item)
-        logging.info("{}side: '{}'".format(SPACE * 3, side))
+        logging.debug("{}side: '{}'".format(SPACE * 3, side))
 
         logging.debug("{}Getting corresponding color...".format(SPACE * 2))
         color = lib.COLORS.get(side, lib.DEFAULT_COLOR)
@@ -333,7 +359,7 @@ def set_auto_color(items):
         display.set_color(item, color)
 
 
-def add_to_display_layer(items, layer_name, color_index):
+def add_to_display_layer(items, layer_name, color_index=None):
     if not mc.objExists(layer_name):
         layer = mc.createDisplayLayer(
             items, name=layer_name, number=1, empty=True)
@@ -346,4 +372,5 @@ def add_to_display_layer(items, layer_name, color_index):
         layer = layer_name
 
     mc.editDisplayLayerMembers(layer, items)
-    mc.setAttr('{}.color'.format(layer), color_index)
+    if color_index:
+        mc.setAttr('{}.color'.format(layer), color_index)

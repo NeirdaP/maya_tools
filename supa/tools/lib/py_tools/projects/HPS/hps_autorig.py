@@ -2,7 +2,7 @@ import logging
 import maya.cmds as mc
 from . import hps_tools as tools
 from smks_core.utils.maya import decorators
-from smks_core.rigging import rig_tools
+from smks_core.rigging import constraint_switch, rig_tools
 
 print 'Reloaded HPS AUTORIG'
 
@@ -40,13 +40,19 @@ class AutoRig(object):
         self.arm_limbs = ('Arm', 'ForeArm', 'Hand')
         self.leg_limbs = ('UpLeg', 'Leg', 'Foot')
         self.foot_limbs = ('Foot', 'ToeBase', 'Toe_End')
+        self.orient_limbs = ('Arm', 'UpLeg', 'Head')
+        # self.orient_switch_leaders = {
+        #     'Arm': ('Shoulder', 'Spine2', 'Hips', 'Reference', 'World'),
+        # }
+        self.parent_switch_items = ('Hand', 'ArmPv', 'Foot', 'LegPv')
         self.roll_jnts = mc.ls('*Leaf*', type='joint')
         self.roll_exceptions = ('Kneepad', )
         self.base_jnts_with_ik = self._get_base_jnts_with_ik()
-
+        self.orient_switch_items = self._get_orient_switch_items()
         self.inputs = {}
         self.anims = {}
         self.anim_outputs = {}
+        self.anim_input_nulls = {}
         self.anim_nulls = {}
         self.ik_jnts = {}
         self.jnts = []
@@ -94,6 +100,24 @@ class AutoRig(object):
                 logging.debug('{}base_jnts: {}'.format(SPACE * 3, base_jnts))
                 base_jnts_with_ik += base_jnts
         return base_jnts_with_ik
+
+    def _get_orient_switch_items(self):
+        orient_switch_items = []
+        logging.debug('orient_limbs:')
+        for limb in self.orient_limbs:
+            logging.debug('{}limb: {}'.format(SPACE, limb))
+            if mc.ls(limb, type='joint'):
+                orient_switch_items.append(limb)
+            else:
+                for side in self.sides:
+                    sided_limb = '{}{}'.format(side, limb)
+                    if mc.ls(sided_limb, type='joint'):
+                        orient_switch_items.append(sided_limb)
+
+        logging.info('orient_switch_items:')
+        for item in orient_switch_items:
+            logging.info('{}- {}'.format(SPACE, item))
+        return orient_switch_items
 
     def _rig_roll(self):
         logging.info('roll_jnts:')
@@ -161,6 +185,8 @@ class AutoRig(object):
 
             # Create new items for each joint in the hierarchy
             input_jnt = tools.create_joint(tools.get_input_name(jnt))
+            anim_input_null = tools.create_joint(
+                tools.get_anim_input_null_name(jnt))
             anim_null = tools.create_joint(tools.get_anim_null_name(jnt))
             anim_output = tools.create_joint(tools.get_anim_output_name(jnt))
 
@@ -179,20 +205,24 @@ class AutoRig(object):
                 direction=(1, 0, 0),
                 scale=(scale_factor,) * 3)
 
+            # anim = mc.parent(anim, anim_input_null)[0]
             anim = mc.parent(anim, anim_null)[0]
+            anim_null = mc.parent(anim_null, anim_input_null)[0]
             # attributes.show_item_joint_orient(input_jnt, True)
             logging.debug('{}input_jnt: {}'.format(SPACE * 2, input_jnt))
+            logging.debug('{}anim_input_null: {}'.format(
+                SPACE * 2, anim_input_null))
             logging.debug('{}anim_null: {}'.format(SPACE * 2, anim_null))
             logging.debug('{}anim: {}'.format(SPACE * 2, anim))
-            logging.debug('{}anim_output: {}'.format(SPACE * 2, anim_null))
+            logging.debug('{}anim_output: {}'.format(SPACE * 2, anim_output))
             logging.debug('{}ik_jnt: {}'.format(SPACE * 2, ik_jnt))
 
             if jnt != self.root:
                 # parent input_jnt like jnt
                 input_jnt = tools.parent_like_jnt(
                     input_jnt, jnt, tools.get_input_name)
-                anim_null = tools.parent_like_jnt(
-                    anim_null, jnt, tools.get_anim_name)
+                anim_input_null = tools.parent_like_jnt(
+                    anim_input_null, jnt, tools.get_anim_name)
                 anim_output = tools.parent_like_jnt(
                     anim_output, jnt, tools.get_anim_output_name)
                 if ik_jnt:
@@ -201,7 +231,7 @@ class AutoRig(object):
                         alt_callback=tools.get_anim_output_name)
 
             # place input_jnt like jnt
-            for item in (input_jnt, anim_null, anim_output):
+            for item in (input_jnt, anim_input_null, anim_output):
                 tools.place_like_jnt(item, jnt)
             if ik_jnt:
                 tools.place_like_jnt(ik_jnt, jnt)
@@ -210,13 +240,31 @@ class AutoRig(object):
             # connect attributes
             mc.parentConstraint(anim, anim_output)
             mc.scaleConstraint(anim, anim_output)
-            tools.connect_items(input_jnt, anim_null, anim_output, jnt)
+            tools.connect_items(input_jnt, anim_input_null, anim_output, jnt)
             if ik_jnt:
                 logging.debug('{}Rigging ik_fk_blend...'.format(SPACE * 2))
                 self.ik_switch_attrs[jnt] = tools.ik_fk_blend(
                     ik_jnt, anim_output, jnt)
 
+            # Add orient and scale Constraint Switch for FK Controllers
+            if jnt in self.orient_switch_items:
+                logging.info('{}Adding orient switch...'.format(SPACE * 2))
+                base_ancestors = tools.get_all_ancestors(jnt)
+                leader_items = [
+                    self.anims.get(_, 'World') for _ in base_ancestors]
+                logging.info('{}leader_items:'.format(SPACE * 2))
+                for item in leader_items:
+                    logging.info('{}- {}'.format(SPACE * 3, item))
+                constraint_switch.constraint_switch(
+                    constraint_types=['orient', 'scale'],
+                    leader_items=leader_items,
+                    constrained_items=[anim_null, ],
+                    control_object=anim,
+                    default_leader_index=0,
+                    maintain_offset=True)
+
             self.inputs[jnt] = input_jnt
+            self.anim_input_nulls[jnt] = anim_input_null
             self.anim_nulls[jnt] = anim_null
             self.anims[jnt] = anim
             self.anim_outputs[jnt] = anim_output
@@ -335,3 +383,18 @@ class AutoRig(object):
         # Display Settings
         logging.info('Applying display settings...')
         self.apply_display_settings()
+
+    def add_constraint_switches(self):
+        for constrained_objects, constraint_types in [
+                (self.parent_switch_items, ['parent', 'scale']),
+                (self.orient_switch_items, ['orient', 'scale'])]:
+            leader_objects = []
+            control_object = []
+            default_leader_index = 0
+            constraint_switch.constraint_switch(
+                constraint_types=constraint_types,
+                leader_items=leader_objects,
+                constrained_items=constrained_objects,
+                control_object=control_object,
+                default_leader_index=default_leader_index,
+                maintain_offset=False)
