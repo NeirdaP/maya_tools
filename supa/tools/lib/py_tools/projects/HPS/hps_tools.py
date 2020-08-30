@@ -58,6 +58,22 @@ def get_ik_name(jnt):
     return '{}_ik_jnt'.format(jnt)
 
 
+def get_system_grp(grp_name):
+    if not mc.objExists(grp_name):
+        grp = mc.createNode('transform', n=grp_name)
+        if grp in ('setup_grp', 'anim_grp'):
+            grp = mc.parent(grp, 'root')
+        else:
+            if 'system_grp' in grp_name:
+                setup_grp = get_system_grp('setup_grp')
+                mc.parent(grp, setup_grp)
+            elif 'anim_grp' in grp_name:
+                anim_grp = get_system_grp('anim_grp')
+                mc.parent(grp, anim_grp)
+        return grp
+    return grp_name
+
+
 def create_joint(name):
     mc.select(clear=True)
     return mc.joint(n=name)
@@ -92,7 +108,7 @@ def place_like_jnt(item, jnt):
 
 def mimic_matrix(src_item, dest_itemn):
     matrix = mc.xform(src_item, q=True, ws=True, matrix=True)
-    logging.info('Applying matrix {} from {} on dest_itemn {}...'.format(
+    logging.debug('Applying matrix {} from {} on dest_itemn {}...'.format(
         matrix, src_item, dest_itemn))
     mc.xform(dest_itemn, ws=True, matrix=matrix)
 
@@ -176,6 +192,7 @@ def create_fk_pv(jnts, base_name):
     length2 = mc.getAttr('{}.tx'.format(jnts[2]))
     scale_factor = mc.getAttr('{}.radius'.format(jnts[1]))
 
+    system_grp = get_system_grp('{}_system_grp'.format(base_name))
     middle_loc = create.create_item(
         shape_type='locator',
         scale=(1,) * 3,
@@ -188,14 +205,15 @@ def create_fk_pv(jnts, base_name):
     place_like_jnt(middle_loc, jnts[0])
     pt_const = mc.pointConstraint(jnts[0], jnts[2], middle_loc)[0]
     weight_aliases = mc.pointConstraint(pt_const, q=True, wal=True)
-    logging.info('{}weight_aliases:'.format(SPACE * 2))
+    logging.debug('{}weight_aliases:'.format(SPACE * 2))
     for alias, weight in zip(weight_aliases, [abs(length2), abs(length1)]):
-        logging.info('{}- {}: {}'.format(SPACE * 2, alias, weight))
+        logging.debug('{}- {}: {}'.format(SPACE * 2, alias, weight))
         mc.setAttr('{}.{}'.format(pt_const, alias), weight)
 
     mc.aimConstraint(
         jnts[1], middle_loc, w=1, aimVector=(1, 0, 0), upVector=(0, 1, 0),
         worldUpType='object', worldUpObject=jnts[0], mo=False)
+    middle_loc = mc.parent(middle_loc, system_grp)[0]
 
     offset = length1 + length2
     mc.setAttr('{}.tx'.format(fk_pv), abs(offset))
@@ -205,7 +223,7 @@ def create_fk_pv(jnts, base_name):
     return fk_pv
 
 
-def create_ik_pv(fk_pv):
+def create_ik_pv(fk_pv, base_name):
     matrix = mc.xform(fk_pv, q=True, ws=True, matrix=True)
     ik_pv_name = fk_pv.replace('fk_', 'ik_')
     fk_pv_shape = mc.listRelatives(fk_pv, s=True)[0]
@@ -217,6 +235,8 @@ def create_ik_pv(fk_pv):
         direction=(1, 0, 0),
         scale=(scale_factor,) * 3)
     null = mc.createNode('transform', n='{}_null'.format(ik_pv))
+    anim_grp = get_system_grp('{}_anim_grp'.format(base_name))
+    null = mc.parent(null, anim_grp)[0]
     ik_pv = mc.parent(ik_pv, null)[0]
     mc.xform(null, ws=True, matrix=matrix)
     return ik_pv
@@ -246,7 +266,7 @@ def create_ik_switch(side, parent_anim, jnt_switches):
     return switch_attr
 
 
-def rig_ik_chain(ik_jnts, ik_pv):
+def rig_ik_chain(ik_jnts, ik_pv, base_name):
     root_jnt, middle_jnt, end_jnt = ik_jnts
     logging.debug('root_jnt: {}'.format(root_jnt))
     logging.debug('middle_jnt: {}'.format(middle_jnt))
@@ -266,7 +286,10 @@ def rig_ik_chain(ik_jnts, ik_pv):
         direction=(1, 0, 0),
         scale=(scale_factor,) * 3)
 
+    anim_grp = get_system_grp('{}_anim_grp'.format(base_name))
+
     null = mc.createNode('transform', n='{}_null'.format(anim))
+    null = mc.parent(null, anim_grp)[0]
     anim = mc.parent(anim, null)[0]
 
     position = mc.xform(end_jnt, q=True, ws=True, t=True)
@@ -363,7 +386,7 @@ def add_to_display_layer(items, layer_name, color_index=None):
     if not mc.objExists(layer_name):
         layer = mc.createDisplayLayer(
             items, name=layer_name, number=1, empty=True)
-        logging.info('Created new display layer {}'.format(layer))
+        logging.debug('Created new display layer {}'.format(layer))
     layer_type = mc.objectType(layer_name)
     if layer_type != 'displayLayer':
         logging.warning('layer_name is of type: {}'.format(layer_type))
@@ -371,6 +394,6 @@ def add_to_display_layer(items, layer_name, color_index=None):
     else:
         layer = layer_name
 
-    mc.editDisplayLayerMembers(layer, items)
+    mc.editDisplayLayerMembers(layer, items, noRecurse=True)
     if color_index:
         mc.setAttr('{}.color'.format(layer), color_index)
