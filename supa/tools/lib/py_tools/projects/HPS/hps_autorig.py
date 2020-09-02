@@ -64,6 +64,7 @@ class AutoRig(object):
         self.ik_switch_attrs = {}
         self.fk_pvs = {}
         self.ik_pvs = {}
+        self.finger_nulls = {}
 
         self.progress = 0
 
@@ -171,8 +172,7 @@ class AutoRig(object):
 
             self.progress += 1
             mc.progressWindow(
-                edit=True,
-                progress=self.progress,
+                edit=True, progress=self.progress,
                 status='Rigging item {}/{}... ({})'.format(
                     self.progress, len(self.items), jnt))
             self.jnts.append(jnt)
@@ -195,12 +195,14 @@ class AutoRig(object):
                 ik_jnt = tools.create_joint(tools.get_ik_name(jnt))
                 logging.debug('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
 
+            shape_type = 'Circle'
+            if jnt in self.roll_jnts:
+                shape_type = 'Square'
             anim = rig_tools.create_controller(
-                'Circle',
-                name=jnt,
-                suffix='anim',
-                direction=(1, 0, 0),
+                shape_type, name=jnt, suffix='anim', direction=(1, 0, 0),
                 scale=(scale_factor,) * 3)
+            if jnt.endswith('Hand'):
+                self.finger_nulls[jnt] = None
 
             # anim = mc.parent(anim, anim_input_null)[0]
             anim = mc.parent(anim, anim_null)[0]
@@ -329,7 +331,7 @@ class AutoRig(object):
                 hand_ik_jnt = None
                 foot_ik_jnts = None
                 for limb in sided_limbs:
-                    if 'Hand' in limb:
+                    if limb.endswith('Hand'):
                         hand_ik_jnt = self._get_limb_ik_jnt(limb)
                         logging.debug('{}hand_ik_jnt: {}'.format(
                             SPACE * 2, hand_ik_jnt))
@@ -337,7 +339,7 @@ class AutoRig(object):
                         logging.debug('{}Rigging Hand...'.format(SPACE * 2))
                         tools.rig_ik_hand(hand_ik_jnt, anim)
 
-                    if 'Foot' in limb:
+                    if limb.endswith('Foot'):
                         foot_ik_jnts = [
                             self.ik_jnts.get('{}{}'.format(side, limb))
                             for limb in self.foot_limbs]
@@ -424,6 +426,32 @@ class AutoRig(object):
                 replace_shape=False, scale=(1, ) * 3, smart_resize=False)
             mc.select(clear=True)
             mc.delete(ref_shape_item)
+
+    def _patch_fingers(self):
+        for jnt in self.finger_nulls.keys():
+            logging.info('{}jnt: {}'.format(SPACE, jnt))
+
+            anim = self.anims.get(jnt)
+            logging.info('{}anim: {}'.format(SPACE * 2, anim))
+
+            anim_output = self.anim_outputs.get(jnt)
+            logging.info('{}anim_output: {}'.format(SPACE * 2, anim_output))
+
+            side = tools.get_item_side(jnt)
+            logging.info('{}side: {}'.format(SPACE * 2, side))
+
+            fingers_null = mc.createNode(
+                'transform', n='{}_fingers_null'.format(side))
+            fingers_null = mc.parent(fingers_null, anim, r=True)[0]
+            fingers_null = mc.parent(fingers_null, anim_output)[0]
+            logging.info('{}fingers_null: {}'.format(SPACE, fingers_null))
+            self.finger_nulls[jnt] = fingers_null
+
+            logging.info('{}Listing anim {} children...'.format(SPACE, anim))
+            anim_children = mc.listRelatives(anim, c=True, type='transform')
+            logging.info(
+                '{}anim_children: {}'.format(SPACE * 2, anim_children))
+            mc.parent(anim_children, fingers_null)
 
     def _set_display(self):
         # mc.setAttr('{}.v'.format(self.root), False)
@@ -573,6 +601,10 @@ class AutoRig(object):
             # Patch Pelvis
             self._start_step(self._patch_pelvis, 2)
             self._patch_pelvis()
+
+            # Patch Fingers
+            self._start_step(self._patch_fingers, 2)
+            self._patch_fingers()
 
             # Display Settings
             self._start_step(self._set_display, len(self.sides) * 2)
