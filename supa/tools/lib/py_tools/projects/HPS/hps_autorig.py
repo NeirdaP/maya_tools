@@ -1,8 +1,9 @@
 import logging
 import maya.cmds as mc
 from . import hps_tools as tools
-from smks_core.utils.maya import decorators
-from smks_core.rigging import constraint_switch, rig_tools
+from smks_core.utils.maya import axes, decorators, joints, lib
+from smks_core.rigging import constraint_switch, create, rig_tools
+from smks_core.rigging import update_item_shape
 
 print 'Reloaded HPS AUTORIG'
 
@@ -40,7 +41,7 @@ class AutoRig(object):
     def __init__(self, root):
         super(AutoRig, self).__init__()
         self._root = root
-        self.items = [self.root, ]
+        self._items = []
         self.sides = ('Left', 'Right')
         self.arm_limbs = ('Arm', 'ForeArm', 'Hand')
         self.leg_limbs = ('UpLeg', 'Leg', 'Foot')
@@ -52,8 +53,6 @@ class AutoRig(object):
         self.parent_switch_items = ('Hand', 'ArmPv', 'Foot', 'LegPv')
         self.roll_jnts = mc.ls('*Leaf*', type='joint')
         self.roll_exceptions = ('Kneepad', )
-        self.base_jnts_with_ik = self._get_base_jnts_with_ik()
-        self.orient_switch_items = self._get_orient_switch_items()
         self.inputs = {}
         self.anims = {}
         self.anim_outputs = {}
@@ -70,24 +69,11 @@ class AutoRig(object):
 
         self.run()
 
-    #  __   __   __   __   ___  __  ___    ___  __
-    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    @property
-    def root(self):
-        return self._root
-
-    @property
-    def children(self):
-        return {self.root: self._get_children_dict(self.root)}
-
-    @property
-    def anim_grp(self):
-        return tools.get_system_grp('anim_grp')
-
-    # Get methods
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _get_children_dict(self, item):
-        if item not in self.items:
+        if item not in self._items:
             self.items.append(item)
         children_dict = {}
         children = tools.get_children(item)
@@ -98,36 +84,31 @@ class AutoRig(object):
                     children_dict[child]))
         return children_dict
 
-    def _get_base_jnts_with_ik(self):
-        base_jnts_with_ik = []
-        for side in self.sides:
-            logging.debug('{}- {}'.format(SPACE, side))
-            for limbs in (self.arm_limbs, self.leg_limbs, self.foot_limbs):
-                logging.debug('{}limbs: {}'.format(SPACE * 2, limbs))
-                sided_limbs = ['{}{}'.format(side, _) for _ in limbs]
+    def _init_progress(self):
+        self.progress = 0
+        mc.progressWindow(
+            title=__name__.capitalize(),
+            progress=self.progress, isInterruptable=True, maxValue=100)
 
-                base_jnts = mc.ls(sided_limbs, type='joint')
-                logging.debug('{}base_jnts: {}'.format(SPACE * 3, base_jnts))
-                base_jnts_with_ik += base_jnts
-        return base_jnts_with_ik
+    def _reset_progress(self, status, max_value):
+        logging.info(status)
+        self.progress = 0
+        mc.progressWindow(
+            edit=True, progress=self.progress, status=status,
+            maxValue=max_value)
 
-    def _get_orient_switch_items(self):
-        orient_switch_items = []
-        logging.debug('orient_limbs:')
-        for limb in self.orient_limbs:
-            logging.debug('{}limb: {}'.format(SPACE, limb))
-            if mc.ls(limb, type='joint'):
-                orient_switch_items.append(limb)
-            else:
-                for side in self.sides:
-                    sided_limb = '{}{}'.format(side, limb)
-                    if mc.ls(sided_limb, type='joint'):
-                        orient_switch_items.append(sided_limb)
+    def _end_progress(self):
+        mc.progressWindow(endProgress=1)
 
-        logging.debug('orient_switch_items:')
-        for item in orient_switch_items:
-            logging.debug('{}- {}'.format(SPACE, item))
-        return orient_switch_items
+    def _start_step(self, func, max_progress):
+        name_parts = func.__name__.split('_')
+        if not name_parts[0]:
+            del name_parts[0]
+        name_parts[0] = '{}ing'.format(name_parts[0])
+        nice_name_parts = [_.capitalize() for _ in name_parts]
+        nice_name_parts.append('...')
+        status = ' '.join(nice_name_parts)
+        self._reset_progress(status, max_progress)
 
     def _get_limb_ik_jnt(self, limb):
         hand_jnts = mc.ls(limb, type='joint')
@@ -138,21 +119,6 @@ class AutoRig(object):
             raise RuntimeError(
                 'More than one item matches limb name {}'.format(limb))
         return limb_ik_jnt
-
-    def _get_items_to_clean(self):
-        items_to_clean = {
-            'setup_grp': (
-                self.anim_outputs.get(self.root),
-                'world_parent_grp',
-            ),
-            self.anim_grp: (
-                self.anim_input_nulls.get(self.root),
-            ),
-            'root': (
-                self.inputs.get(self.root),
-            ),
-        }
-        return items_to_clean
 
     def _rig_roll(self):
         logging.debug('roll_jnts:')
@@ -360,6 +326,8 @@ class AutoRig(object):
                 logging.debug('{}ik_handle: {}'.format(SPACE * 4, ik_handle))
                 logging.debug('{}anim: {}'.format(SPACE * 4, anim))
 
+                hand_ik_jnt = None
+                foot_ik_jnts = None
                 for limb in sided_limbs:
                     if 'Hand' in limb:
                         hand_ik_jnt = self._get_limb_ik_jnt(limb)
@@ -382,38 +350,99 @@ class AutoRig(object):
                         logging.debug('{}Rigging Foot...'.format(SPACE * 2))
                         tools.rig_ik_foot(foot_ik_jnts, ik_handle, anim)
 
-                        logging.debug('{}Adding orient switch...'.format(
-                            SPACE * 2))
-                        base_ancestors = tools.get_all_ancestors(base_jnts[0])
-                        leader_items = [
-                            self.anims.get(_, 'World') for _ in base_ancestors]
-                        logging.debug('{}leader_items:'.format(SPACE * 2))
-                        for item in leader_items:
-                            logging.debug('{}- {}'.format(SPACE * 3, item))
-                        anim_null = mc.listRelatives(anim, p=True)[0]
-                        constraint_switch.constraint_switch(
-                            constraint_types=['parent', 'scale'],
-                            leader_items=leader_items,
-                            constrained_items=[anim_null, ],
-                            control_object=anim,
-                            default_leader_index=0,
-                            maintain_offset=True)
+                if hand_ik_jnt or foot_ik_jnts:
+                    logging.debug('{}Adding orient switch...'.format(
+                        SPACE * 2))
+                    base_ancestors = tools.get_all_ancestors(base_jnts[0])
+
+                    leader_items = [
+                        self.anims.get(_, 'World') for _ in base_ancestors]
+                    logging.debug('{}leader_items:'.format(SPACE * 2))
+
+                    for item in leader_items:
+                        logging.debug('{}- {}'.format(SPACE * 3, item))
+                    anim_null = mc.listRelatives(anim, p=True)[0]
+                    constraint_switch.constraint_switch(
+                        constraint_types=['parent', 'scale'],
+                        leader_items=leader_items,
+                        constrained_items=[anim_null, ],
+                        control_object=anim,
+                        default_leader_index=len(leader_items) - 2,
+                        maintain_offset=True)
+
+                    # Constrain Ik
+                    ik_pv_null = mc.listRelatives(ik_pv, p=True)[0]
+                    leader_items.append(anim)
+                    constraint_switch.constraint_switch(
+                        constraint_types=['parent', 'scale'],
+                        leader_items=leader_items,
+                        constrained_items=[ik_pv_null, ],
+                        control_object=ik_pv,
+                        default_leader_index=len(leader_items) - 1,
+                        maintain_offset=True)
 
                 self.ik_anims.append(anim)
 
-    def _apply_display_settings(self):
+    def _patch_pelvis(self):
+        hips_anim = self.anims.get('Hips')
+        logging.info('{}hips_anim: {}'.format(SPACE, hips_anim))
+
+        pelvis_anim = mc.rename(hips_anim, 'Pelvis_anim')
+        self.anims['Pelvis'] = pelvis_anim
+
+        hips_anim = mc.duplicate(pelvis_anim, po=True, n=hips_anim)[0]
+        self.anims['Hips'] = hips_anim
+
+        for limb in ('Hips', 'Pelvis'):
+            logging.info(
+                "{}self.anims['{}']: {}".format(
+                    SPACE * 2, limb, self.anims[limb]))
+
+        pelvis_anim = mc.parent(pelvis_anim, hips_anim)[0]
+
+        hips_radius = mc.getAttr('Hips.radius')
+
+        for item, direction in (
+                [hips_anim, (1, 0, 0)], ['Reference_anim', (0, 1, 0)]):
+            logging.debug('{}Creating ref shape item...'.format(SPACE))
+            ref_shape_item = create.create_preset_curve(
+                shape_preset='Square',
+                # transform_type=self.transform_type,
+                shape_direction=direction,
+                scale=[hips_radius, ] * 3,
+                name='new_preset_curve#')
+            logging.info('{}- ref_shape_item: {}'.format(
+                SPACE * 2, ref_shape_item))
+
+            logging.info('{}Updating items with ref shape item...'.format(
+                SPACE))
+            logging.info('{}- ref_shape_item: {}'.format(
+                SPACE * 2, ref_shape_item))
+
+            update_item_shape.add_shape_to_item(
+                item, ref_shape_item,
+                replace_shape=False, scale=(1, ) * 3, smart_resize=False)
+            mc.select(clear=True)
+            mc.delete(ref_shape_item)
+
+    def _set_display(self):
         # mc.setAttr('{}.v'.format(self.root), False)
-        mc.setAttr('{}.v'.format('SKIN'), False)
         logging.debug('{}self.anims.values(): {}'.format(
             SPACE, self.anims.values()))
         tools.set_auto_color(self.anims.values())
         tools.set_auto_color(self.ik_anims)
         tools.set_auto_color(self.ik_pvs.values())
-        tools.add_to_display_layer([self.anim_grp], 'RIG', 17)
-        tools.add_to_display_layer(self.inputs.values(), 'MOCAP', 13)
+        rig_layer = tools.add_to_display_layer(
+            [self.anim_grp], 'Rig', 17)
+        mocap_layer = tools.add_to_display_layer(
+            self.inputs.values(), 'Mocap', 13)
 
-    def _clean_outliner(self, items_dict):
-        for grp, items in items_dict.iteritems():
+        mc.setAttr('{}.displayType'.format('Geo'), 2)
+        mc.setAttr('{}.v'.format('Skin'), False)
+        mc.setAttr('{}.visibility'.format(mocap_layer), False)
+
+    def _clean_outliner(self):
+        for grp, items in self.items_to_clean.iteritems():
             self.progress += 1
             mc.progressWindow(
                 edit=True,
@@ -423,68 +452,139 @@ class AutoRig(object):
 
             mc.parent(items, tools.get_system_grp(grp))
 
-    @decorators.undoable
+        # Lock items
+        items_to_lock = rig_tools.get_suffix_items(
+            ['skin', 'grp', 'null', 'ik_handle'])
+        axes.hide_items_local_axes(items_to_lock)
+        rig_tools.lock_items(items_to_lock)
+
+        # Set Joint Draw Style to None
+        joints.set_draw_style(
+            self.anim_input_nulls.values() + self.anim_nulls.values(),
+            lib.JOINT_DISPLAY_NONE)
+
+        # Hide Setup grp
+        # setup_grp = 'setup_grp'
+        # try:
+        #     logging.debug("Setting '{}' visibility off...".format(setup_grp))
+        #     mc.setAttr('.'.join([setup_grp, 'v']), 0)
+        # except Exception as e:
+        #     print(e)
+        mc.select(clear=True)
+
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    @property
+    def root(self):
+        return self._root
+
+    @property
+    def children(self):
+        return {self.root: self._get_children_dict(self.root)}
+
+    @property
+    def anim_grp(self):
+        return tools.get_system_grp('anim_grp')
+
+    @property
+    def setup_grp(self):
+        return tools.get_system_grp('setup_grp')
+
+    @property
+    def root_transform(self):
+        return 'root'
+
+    @property
+    def items(self):
+        if not self._items:
+            self._items = [self.root, ]
+            self._get_children_dict(self.root)
+        return self._items
+
+    @property
+    def base_jnts_with_ik(self):
+        base_jnts_with_ik = []
+        for side in self.sides:
+            logging.debug('{}- {}'.format(SPACE, side))
+            for limbs in (self.arm_limbs, self.leg_limbs, self.foot_limbs):
+                logging.debug('{}limbs: {}'.format(SPACE * 2, limbs))
+                sided_limbs = ['{}{}'.format(side, _) for _ in limbs]
+
+                base_jnts = mc.ls(sided_limbs, type='joint')
+                logging.debug('{}base_jnts: {}'.format(SPACE * 3, base_jnts))
+                base_jnts_with_ik += base_jnts
+        return base_jnts_with_ik
+
+    @property
+    def orient_switch_items(self):
+        orient_switch_items = []
+        logging.debug('orient_limbs:')
+        for limb in self.orient_limbs:
+            logging.debug('{}limb: {}'.format(SPACE, limb))
+            if mc.ls(limb, type='joint'):
+                orient_switch_items.append(limb)
+            else:
+                for side in self.sides:
+                    sided_limb = '{}{}'.format(side, limb)
+                    if mc.ls(sided_limb, type='joint'):
+                        orient_switch_items.append(sided_limb)
+
+        logging.debug('orient_switch_items:')
+        for item in orient_switch_items:
+            logging.debug('{}- {}'.format(SPACE, item))
+        return orient_switch_items
+
+    @property
+    def items_to_clean(self):
+        return {
+            self.setup_grp: (
+                self.anim_outputs.get(self.root),
+                'world_parent_grp'
+            ),
+            self.anim_grp: (self.anim_input_nulls.get(self.root)),
+            self.root_transform: (self.inputs.get(self.root)),
+        }
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    @decorators.undoable_break
     def run(self):
-        # Previous Connections
-        message = 'Breaking Connections...'
-        logging.info(message)
-        self.progress = 0
-        self._get_children_dict(self.root)
-        logging.debug('len(self.items): {}'.format(len(self.items)))
-        mc.progressWindow(
-            title='HPS AutoRig',
-            progress=self.progress,
-            status=message,
-            isInterruptable=True,
-            maxValue=len(self.items))
-        self._break_connections(self.children)
+        self._init_progress()
+        try:
 
-        # Roll Bones
-        message = 'Rigging Rolls Bones...'
-        logging.info(message)
-        self.progress = 0
-        mc.progressWindow(
-            edit=True, progress=self.progress, status=message,
-            maxValue=len(self.roll_jnts))
-        self._rig_roll()
+            # Break Previous Connections
+            self._start_step(self._break_connections, len(self.items))
+            self._break_connections(self.children)
 
-        # FK
-        message = 'Rigging FK...'
-        logging.info(message)
-        self.progress = 0
-        mc.progressWindow(
-            edit=True, progress=self.progress, status=message,
-            maxValue=len(self.items))
-        self.progress = 0
-        self._rig_fk(self.children)
+            # Rig Roll Bones
+            self._start_step(self._rig_roll, len(self.roll_jnts))
+            self._rig_roll()
 
-        # IK
-        message = 'Rigging IK...'
-        logging.info(message)
-        self.progress = 0
-        mc.progressWindow(
-            edit=True, progress=self.progress, status=message,
-            maxValue=len(self.sides) * 2)
-        self._rig_ik()
+            # FK
+            self._start_step(self._rig_fk, len(self.items))
+            self._rig_fk(self.children)
 
-        # Display Settings
-        message = 'Applying display settings...'
-        logging.info(message)
-        self.progress = 0
-        mc.progressWindow(
-            edit=True, progress=self.progress, status=message,
-            maxValue=len(self.sides) * 2)
-        self._apply_display_settings()
+            # IK
+            self._start_step(self._rig_ik, len(self.sides) * 2)
+            self._rig_ik()
 
-        # Clean Outliner
-        self.items_to_clean = self._get_items_to_clean()
-        message = 'Cleaning Outliner...'
-        logging.info(message)
-        self.progress = 0
-        mc.progressWindow(
-            edit=True, progress=self.progress, status=message,
-            maxValue=len(self.items_to_clean) * 2)
-        self._clean_outliner(self.items_to_clean)
-        mc.progressWindow(endProgress=1)
+            # Patch Pelvis
+            self._start_step(self._patch_pelvis, 2)
+            self._patch_pelvis()
 
-        logging.info('AutoRig performed successfully.')
+            # Display Settings
+            self._start_step(self._set_display, len(self.sides) * 2)
+            self._set_display()
+
+            # Clean Outliner
+            self._start_step(
+                self._clean_outliner, len(self.items_to_clean) * 2)
+            self._clean_outliner()
+
+            logging.info('AutoRig performed successfully.')
+        except Exception:
+            self._end_progress()
+            raise
+        self._end_progress()

@@ -201,19 +201,13 @@ class UpdateShapeUi(QtWidgets.QWidget):
             scale=(1,) * 3,
             name='new_preset_curve#')
         logging.debug('{}- ref_shape_item: {}'.format(SPACE, ref_shape_item))
-        try:
-            logging.debug('Updating selected_items with ref shape item...')
-            logging.debug('{}- selected_items: {}'.format(
-                SPACE, selected_items))
-            logging.debug('{}- ref_shape_item: {}'.format(
-                SPACE, ref_shape_item))
-            update_item_shape.add_shape_to_items(
-                selected_items, ref_shape_item,
-                replace_shape=self.replace_shape)
-            selection.select_items(selected_items, replace=True)
-        except Exception as e:
-            traceback.print_exc()
-            logging.error(e)
+
+        logging.debug('Updating selected_items with ref shape item...')
+        logging.debug('{}- selected_items: {}'.format(SPACE, selected_items))
+        logging.debug('{}- ref_shape_item: {}'.format(SPACE, ref_shape_item))
+        update_item_shape.add_shape_to_items(
+            selected_items, ref_shape_item, replace_shape=self.replace_shape)
+        selection.select_items(selected_items, replace=True)
 
     def _reverse_axis_combo_box_current_index_changed(self, axis):
         if axis == 'X':

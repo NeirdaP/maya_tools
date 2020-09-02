@@ -8,6 +8,10 @@ SPACE = ' ' * 4
 LINE = '-' * 80
 
 
+def delete_alembic_nodes():
+    mc.delete(mc.ls(type='AlembicNode'))
+
+
 @decorators.undoable
 def save_declination(declination_name, base_name='ace'):
 
@@ -131,7 +135,7 @@ def get_item_side(item):
         return 'r'
     elif 'Left' in item:
         return 'l'
-    elif 'Hips' in item:
+    elif 'Reference' in item or 'Hips' in item or 'Head' in item:
         return 'special'
     else:
         return 'c'
@@ -244,6 +248,8 @@ def create_ik_pv(fk_pv, base_name):
 
 def create_ik_switch(side, parent_anim, jnt_switches):
     attr_name = 'fk_ik_{}'.format(side)
+    if side in parent_anim:
+        attr_name = 'fk_ik'
     switch_attr = attributes.add_attr(
         parent_anim,
         attr_type='double',
@@ -308,6 +314,9 @@ def rig_ik_chain(ik_jnts, ik_pv, base_name):
     logging.debug('anim: {}'.format(anim))
     ik_handle = mc.parent(ik_handle, anim, absolute=True)[0]
     mc.poleVectorConstraint(ik_pv, ik_handle)
+
+    mc.setAttr('{}.v'.format(ik_handle), False)
+
     return ik_handle, anim
 
 
@@ -326,6 +335,42 @@ def rig_ik_hand(hand_jnt, anim):
     logging.debug('{}ik_handle: {}'.format(SPACE, ik_handle))
     logging.debug('{}effector: {}'.format(SPACE, effector))
     ik_handle = mc.parent(ik_handle, anim, absolute=True)[0]
+    mc.setAttr('{}.v'.format(ik_handle), False)
+
+
+def connect_foot_roll_bank(
+        foot_roll, foot_bank, heel_rf, ball_rf, in_rf, out_rf, base_name):
+    settings = {
+        foot_roll: (
+            ('colorIfTrue', heel_rf, 'x'), ('colorIfFalse', ball_rf, 'z')
+        ),
+        foot_bank: (
+            ('colorIfTrue', out_rf, 'z'), ('colorIfFalse', in_rf, 'z')
+        ),
+    }
+    for attr, attr_settings in settings.iteritems():
+        attr_name = attr.split('.')[-1]
+        for src, rf, dest in attr_settings:
+            if 'True' in src:
+                dest_name = 'pos'
+            elif 'False' in src:
+                dest_name = 'neg'
+            core_name = '_'.join([base_name, dest_name, attr_name])
+            cnd = mc.createNode('condition', n='{}_cnd'.format(core_name))
+            mc.setAttr('{}.operation'.format(cnd), 2)
+            mc.setAttr('{}.colorIfFalse'.format(cnd), 0, 0, 0)
+            mult = mc.createNode(
+                'multDoubleLinear', n='{}_cnd'.format(core_name))
+            mc.connectAttr(attr, '{}.firstTerm'.format(cnd))
+            mc.connectAttr(attr, '{}.{}R'.format(cnd, src))
+            mc.connectAttr(
+                '{}.outColorR'.format(cnd), '{}.input1'.format(mult))
+
+            if attr == foot_bank and 'Right' in base_name:
+                mc.setAttr('{}.input2'.format(mult), 1)
+            else:
+                mc.setAttr('{}.input2'.format(mult), -1)
+            mc.connectAttr('{}.output'.format(mult), '{}.r{}'.format(rf, dest))
 
 
 def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
@@ -335,6 +380,9 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
     logging.debug('{}toes_jnt: {}'.format(SPACE, toes_jnt))
     logging.debug('{}end_jnt: {}'.format(SPACE, end_jnt))
 
+    base_name = foot_jnt.replace('_ik_jnt', '')
+
+    # Create Ik Handles
     toes_ik_handle, toes_effector = mc.ikHandle(
         solver='ikSCsolver', sj=foot_jnt, ee=toes_jnt, n='{}_ik_handle'.format(
             toes_jnt))
@@ -346,6 +394,11 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
     logging.debug('{}end_ik_handle: {}'.format(SPACE, end_ik_handle))
     logging.debug('{}end_effector: {}'.format(SPACE, end_effector))
 
+    # Set Handles Visibility
+    for handle in (ik_handle, toes_ik_handle, end_ik_handle):
+        mc.setAttr('{}.v'.format(handle), False)
+
+    # Create Reverse Foot Joints
     rf_jnts = []
     for jnt in (foot_jnt, toes_jnt, end_jnt):
         rf_jnt = create_joint('{}_rf'.format(jnt))
@@ -354,13 +407,103 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
         rf_jnts.append(rf_jnt)
     foot_rf, toes_rf, end_rf = rf_jnts
 
+    ball_rf = mc.duplicate(
+        toes_rf, n=toes_rf.replace('ToeBase', 'FootBall'), po=True)[0]
+
+    # Create ground joints
+    rf_jnts = []
+    rf_inv_jnts = []
+    for name in ('Swing', 'Heel', 'In', 'Out'):
+        rf_jnt = create_joint('{}{}_rf'.format(foot_jnt, name))
+        rf_inv_jnt = create_joint('{}{}_inv_rf'.format(foot_jnt, name))
+        rf_inv_jnt = mc.parent(rf_inv_jnt, rf_jnt, r=True)[0]
+        # mc.setAttr('{}.jox'.format(rf_jnt), 180)
+        rf_inv_jnts.append(rf_inv_jnt)
+        rf_jnts.append(rf_jnt)
+    swing_rf, heel_rf, in_rf, out_rf = rf_jnts
+    swing_inv_rf, heel_inv_rf, in_inv_rf, out_inv_rf = rf_inv_jnts
+    # Place Heel
+    position = mc.xform(foot_jnt, q=True, ws=True, t=True)
+    mc.xform(heel_rf, ws=True, t=(position[0], 0, position[2]))
+    heel_rf = mc.parent(heel_rf, anim)[0]
+
+    # Place Swing
+    position = mc.xform(toes_jnt, q=True, ws=True, t=True)
+    mc.xform(swing_rf, ws=True, t=(position[0], 0, position[2]))
+
+    swing_rf = mc.parent(swing_rf, heel_inv_rf)[0]
+
+    # Place In
+    in_rf = mc.parent(in_rf, swing_inv_rf, r=True)[0]
+
+    # Place Out
+    out_rf = mc.parent(out_rf, swing_inv_rf, r=True)[0]
+    out_rf = mc.parent(out_rf, in_inv_rf)[0]
+
+    end_rf = mc.parent(end_rf, out_inv_rf)[0]
+
     toes_rf = mc.parent(toes_rf, end_rf, absolute=True)[0]
-    foot_rf = mc.parent(foot_rf, toes_rf, absolute=True)[0]
+    ball_rf = mc.parent(ball_rf, end_rf, absolute=True)[0]
+    foot_rf = mc.parent(foot_rf, ball_rf, absolute=True)[0]
 
     ik_handle = mc.parent(ik_handle, foot_rf, absolute=True)[0]
-    toes_ik_handle = mc.parent(toes_ik_handle, toes_rf, absolute=True)[0]
-    end_ik_handle = mc.parent(end_ik_handle, end_rf, absolute=True)[0]
-    end_rf = mc.parent(end_rf, anim, absolute=True)[0]
+    toes_ik_handle = mc.parent(toes_ik_handle, ball_rf, absolute=True)[0]
+    end_ik_handle = mc.parent(end_ik_handle, toes_rf, absolute=True)[0]
+    # end_rf = mc.parent(end_rf, anim, absolute=True)[0]
+
+    # Create Reverse Foot Attributes
+    attributes.add_separator(anim, 'foot_ctrls')
+    attrs = []
+    connections = (
+        ('foot_roll', None, 'rz'),
+        ('foot_swing', None, 'ry'),
+        ('foot_bank', None, ''),
+        ('toe_tip', end_rf, 'rz'),
+        ('toe_flex', toes_rf, 'rz'),
+        ('toe_bend', toes_rf, 'ry'),
+        ('toe_twist', toes_rf, 'rx'),
+
+    )
+    for attr_name, rf, dest_attr in connections:
+        attr = attributes.add_attr(
+            anim,
+            attr_type='double',
+            ln=attr_name,
+            min_value=-180,
+            max_value=180)
+        attrs.append(attr)
+        if rf:
+            mc.connectAttr(attr, '{}.{}'.format(rf, dest_attr))
+    foot_roll, foot_swing, foot_bank = attrs[:3]
+    toe_tip, toe_flex, toe_bend, toe_swing = attrs[3:]
+
+    if 'Left' in base_name:
+        mc.connectAttr(foot_swing, '{}.ry'.format(swing_rf))
+    else:
+        mult = mc.createNode(
+            'multDoubleLinear',
+            n='{}_swing_inv_mult'.format(base_name))
+        mc.connectAttr(foot_swing, '{}.input1'.format(mult))
+        mc.setAttr('{}.input2'.format(mult), -1)
+        mc.connectAttr('{}.output'.format(mult), '{}.ry'.format(swing_rf))
+
+    connect_foot_roll_bank(
+        foot_roll, foot_bank, heel_rf, ball_rf, in_rf, out_rf, base_name)
+
+    settings = (
+        ['heel_offset', heel_rf, heel_inv_rf, 'z'],
+        ['in_offset', in_rf, in_inv_rf, 'x'],
+        ['out_offset', out_rf, out_inv_rf, 'x'])
+    anim_null = mc.listRelatives(anim, p=True)[0]
+    attributes.add_separator(anim_null, 'reverse_foot_settings')
+    for attr_name, rf, inv_rf, axis in settings:
+        attr = attributes.add_attr(anim_null, attr_type='double', ln=attr_name)
+        mc.connectAttr(attr, '{}.t{}'.format(rf, axis))
+        mult = mc.createNode('multDoubleLinear', n='{}_mult'.format(inv_rf))
+        mc.connectAttr(attr, '{}.input1'.format(mult))
+        mc.setAttr('{}.input2'.format(mult), -1)
+        mc.connectAttr('{}.output'.format(mult), '{}.t{}'.format(inv_rf, axis))
+        attrs.append(attr)
 
 
 def set_auto_color(items):
@@ -397,3 +540,4 @@ def add_to_display_layer(items, layer_name, color_index=None):
     mc.editDisplayLayerMembers(layer, items, noRecurse=True)
     if color_index:
         mc.setAttr('{}.color'.format(layer), color_index)
+    return layer

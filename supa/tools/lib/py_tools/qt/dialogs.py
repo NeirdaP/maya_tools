@@ -103,6 +103,21 @@ class ErrorDialog(Dialog):
             bg_color='red', text_color='dark grey', font='bold'))
 
 
+class InfoDialog(Dialog):
+    """Error Dialog."""
+
+    def __init__(self, message):
+        """Constructor."""
+        super(InfoDialog, self).__init__(message)
+        self.setStyleSheet(Style.get_style(
+            # bg_color='green',
+            text_color='green', font='bold'))
+        self.accept_button.setStyleSheet(
+            Style.get_style(
+                bg_color='green',
+                text_color='dark grey', font='bold'))
+
+
 class ThumbnailDialog(QtWidgets.QDialog):
     """Thumbnail Dialog."""
 
