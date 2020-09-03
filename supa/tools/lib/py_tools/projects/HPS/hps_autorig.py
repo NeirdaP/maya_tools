@@ -64,7 +64,8 @@ class AutoRig(object):
         self.ik_switch_attrs = {}
         self.fk_pvs = {}
         self.ik_pvs = {}
-        self.finger_nulls = {}
+        # self.finger_nulls = {}
+        self.ik_fingers_jnts = {}
 
         self.progress = 0
 
@@ -167,6 +168,9 @@ class AutoRig(object):
 
     def _rig_fk(self, jnt_dict):
         for jnt, children_dict in jnt_dict.iteritems():
+            if jnt in self.roll_jnts:
+                logging.debug('{}Skipping roll_jnt {}'.format(SPACE, jnt))
+                continue
             logging.debug('{}{}'.format(SPACE, LINE))
             logging.debug('{}Rigging {}'.format(SPACE, jnt))
 
@@ -188,11 +192,18 @@ class AutoRig(object):
             anim_output = tools.create_joint(tools.get_anim_output_name(jnt))
 
             ik_jnt = None
+            ik_fingers_jnt = None
             if jnt in self.base_jnts_with_ik:
                 logging.debug(
                     '{}{} is one of the ik_jnts. Creating ik_jnt...'.format(
                         SPACE * 3, jnt))
                 ik_jnt = tools.create_joint(tools.get_ik_name(jnt))
+                if jnt.endswith('Hand'):
+                    ik_fingers_jnt = tools.create_joint(
+                        tools.get_ik_name(jnt.replace('Hand', 'Fingers')))
+                    logging.debug(
+                        '{}ik_fingers_jnt: {}'.format(
+                            SPACE * 4, ik_fingers_jnt))
                 logging.debug('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
 
             shape_type = 'Circle'
@@ -201,8 +212,8 @@ class AutoRig(object):
             anim = rig_tools.create_controller(
                 shape_type, name=jnt, suffix='anim', direction=(1, 0, 0),
                 scale=(scale_factor,) * 3)
-            if jnt.endswith('Hand'):
-                self.finger_nulls[jnt] = None
+            # if jnt.endswith('Hand'):
+            #     self.finger_nulls[jnt] = None
 
             # anim = mc.parent(anim, anim_input_null)[0]
             anim = mc.parent(anim, anim_null)[0]
@@ -228,6 +239,9 @@ class AutoRig(object):
                     ik_jnt = tools.parent_like_jnt(
                         ik_jnt, jnt, tools.get_ik_name,
                         alt_callback=tools.get_anim_output_name)
+                    if ik_fingers_jnt:
+                        ik_fingers_jnt = tools.parent_like_jnt(
+                            ik_fingers_jnt, jnt, None)
 
             # place input_jnt like jnt
             for item in (input_jnt, anim_input_null, anim_output):
@@ -235,6 +249,8 @@ class AutoRig(object):
             if ik_jnt:
                 tools.place_like_jnt(ik_jnt, jnt)
                 tools.mimic_radius(ik_jnt, jnt)
+                if ik_fingers_jnt:
+                    tools.place_like_jnt(ik_fingers_jnt, jnt)
 
             # connect attributes
             mc.parentConstraint(anim, anim_output)
@@ -244,6 +260,10 @@ class AutoRig(object):
                 logging.debug('{}Rigging ik_fk_blend...'.format(SPACE * 2))
                 self.ik_switch_attrs[jnt] = tools.ik_fk_blend(
                     ik_jnt, anim_output, jnt)
+                if ik_fingers_jnt:
+                    finger = jnt.replace('Hand', 'Fingers')
+                    self.ik_switch_attrs[finger] = tools.ik_fk_blend(
+                        ik_jnt, anim_output, ik_fingers_jnt)
 
             # Add orient and scale Constraint Switch for FK Controllers
             if jnt in self.orient_switch_items:
@@ -269,6 +289,8 @@ class AutoRig(object):
             self.anim_outputs[jnt] = anim_output
             if ik_jnt:
                 self.ik_jnts[jnt] = ik_jnt
+                if ik_fingers_jnt:
+                    self.ik_fingers_jnts[jnt] = ik_fingers_jnt
 
             if children_dict:
                 self._rig_fk(children_dict)
@@ -309,9 +331,26 @@ class AutoRig(object):
                     for foot_base_jnt in foot_base_jnts:
                         if foot_base_jnt not in base_jnts:
                             base_jnts.append(foot_base_jnt)
+                switch_dest_attrs = [
+                    self.ik_switch_attrs[_] for _ in base_jnts]
+
+                ik_fingers_jnt = None
+                for jnt in base_jnts:
+                    if jnt.endswith('Hand'):
+                        finger = jnt.replace('Hand', 'Fingers')
+                        ik_fingers_jnt = self.ik_fingers_jnts.get(jnt)
+                        logging.info('{}ik_fingers_jnt: {}'.format(
+                            SPACE * 4, ik_fingers_jnt))
+                        switch_dest_attrs.append(
+                            self.ik_switch_attrs.get(finger))
+
+                logging.info('{}switch_dest_attrs:'.format(SPACE * 3))
+                for attr in switch_dest_attrs:
+                    logging.info('{}- {}'.format(SPACE * 4, attr))
+
                 switch_attr = tools.create_ik_switch(
-                    side, parent_anim,
-                    [self.ik_switch_attrs[_] for _ in base_jnts])
+                    side, parent_anim, switch_dest_attrs)
+
                 if 'Foot' in limbs:
                     mc.setAttr(switch_attr, 10)
 
@@ -439,30 +478,33 @@ class AutoRig(object):
         mc.delete(ref_shape_item)
 
     def _patch_fingers(self):
-        for jnt in self.finger_nulls.keys():
+        for jnt, ik_fingers_jnt in self.ik_fingers_jnts.iteritems():
             logging.info('{}jnt: {}'.format(SPACE, jnt))
+
+            logging.info('{}ik_fingers_jnt: {}'.format(SPACE, ik_fingers_jnt))
 
             anim = self.anims.get(jnt)
             logging.info('{}anim: {}'.format(SPACE * 2, anim))
 
-            anim_output = self.anim_outputs.get(jnt)
-            logging.info('{}anim_output: {}'.format(SPACE * 2, anim_output))
-
-            side = tools.get_item_side(jnt)
-            logging.info('{}side: {}'.format(SPACE * 2, side))
-
-            fingers_null = mc.createNode(
-                'transform', n='{}_fingers_null'.format(side))
-            fingers_null = mc.parent(fingers_null, anim, r=True)[0]
-            fingers_null = mc.parent(fingers_null, anim_output)[0]
-            logging.info('{}fingers_null: {}'.format(SPACE, fingers_null))
-            self.finger_nulls[jnt] = fingers_null
+            jnt_children = mc.listRelatives(jnt, ad=True, type='joint')
+            logging.info('{}jnt_children: {}'.format(SPACE * 2, jnt_children))
 
             logging.info('{}Listing anim {} children...'.format(SPACE, anim))
             anim_children = mc.listRelatives(anim, c=True, type='transform')
             logging.info(
                 '{}anim_children: {}'.format(SPACE * 2, anim_children))
-            mc.parent(anim_children, fingers_null)
+            anim_children = mc.parent(anim_children, ik_fingers_jnt)
+            for child in jnt_children:
+                logging.info('{}Breaking {} input connections...'.format(
+                    SPACE * 3, child))
+                tools.break_input_connections(child)
+
+                child_anim = self.anims.get(child)
+                logging.info('{}Parenting child {} to anim {}...'.format(
+                    SPACE * 3, child, child_anim))
+                child = mc.parent(child, child_anim)[0]
+                logging.info('{}Succesfully parented {} to {}'.format(
+                    SPACE * 3, child, child_anim))
 
     def _set_display(self):
         # mc.setAttr('{}.v'.format(self.root), False)
@@ -477,7 +519,7 @@ class AutoRig(object):
             self.inputs.values(), 'Mocap', 13)
 
         mc.setAttr('{}.displayType'.format('Geo'), 2)
-        mc.setAttr('{}.v'.format('Skin'), False)
+        # mc.setAttr('{}.v'.format('Skin'), False)
         mc.setAttr('{}.visibility'.format(mocap_layer), False)
 
     def _clean_outliner(self):

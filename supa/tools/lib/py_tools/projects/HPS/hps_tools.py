@@ -83,20 +83,26 @@ def create_joint(name):
     return mc.joint(n=name)
 
 
-def parent_like_jnt(item, jnt, callback, alt_callback=None):
+def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
+    """
+    Parent item like jnt, or any alternative parent baced on callback's output
+    """
     jnt_parent = mc.listRelatives(jnt, p=True, type='transform')[0]
-    item_parent = callback(jnt_parent)
-    if mc.objExists(item_parent):
-        logging.debug("Parenting '{}' to '{}'".format(item, item_parent))
-        item = mc.parent(item, item_parent)[0]
+    if callback or alt_callback:
+        item_parent = callback(jnt_parent)
+        if mc.objExists(item_parent):
+            logging.debug("Parenting '{}' to '{}'".format(item, item_parent))
+            item = mc.parent(item, item_parent)[0]
+        else:
+            if not alt_callback:
+                raise RuntimeError(
+                    'Unable to find proper parent for {}'.format(item))
+            alt_parent = alt_callback(jnt_parent)
+            logging.debug("Parenting '{}' to '{}' (alt parent)".format(
+                item, alt_parent))
+            item = mc.parent(item, alt_parent)[0]
     else:
-        if not alt_callback:
-            raise RuntimeError(
-                'Unable to find proper parent for {}'.format(item))
-        alt_parent = alt_callback(jnt_parent)
-        logging.debug("Parenting '{}' to '{}' (alt parent)".format(
-            item, alt_parent))
-        item = mc.parent(item, alt_parent)[0]
+        item = mc.parent(item, jnt_parent)[0]
     return item
 
 
@@ -125,6 +131,9 @@ def mimic_radius(item, jnt, attr='radius'):
 def break_input_connections(item):
     for attr in [
             '.'.join([item, at]) for at in maya_lib.XFORM_ATTRIBUTES]:
+        attributes.break_connections(attr)
+    for attr in [
+            '.'.join([item, at]) for at in 'trs']:
         attributes.break_connections(attr)
 
 
