@@ -389,43 +389,54 @@ class AutoRig(object):
         hips_anim = self.anims.get('Hips')
         logging.info('{}hips_anim: {}'.format(SPACE, hips_anim))
 
+        # Get Hips informations
+        hips_anim_parent = mc.listRelatives(hips_anim, p=True)[0]
+        hips_radius = mc.getAttr('Hips.radius')
+
+        # Rename Hips_anim in Pelvis_anim
         pelvis_anim = mc.rename(hips_anim, 'Pelvis_anim')
         self.anims['Pelvis'] = pelvis_anim
 
-        hips_anim = mc.duplicate(pelvis_anim, po=True, n=hips_anim)[0]
+        # Create new Hips_anim
+        hips_anim = create.create_preset_curve(
+            shape_preset='Square',
+            shape_direction=(1, 0, 0),
+            scale=[hips_radius, ] * 3,
+            name=hips_anim)
         self.anims['Hips'] = hips_anim
+        hips_anim = mc.parent(hips_anim, pelvis_anim, r=True)[0]
+        hips_anim = mc.parent(hips_anim, hips_anim_parent)[0]
 
+        # Parent Pelvis_anim to Hips_anim
+        pelvis_anim = mc.parent(pelvis_anim, hips_anim)[0]
+
+        # Re Assign Hips children
+        pelvis_children = mc.listRelatives(pelvis_anim, type='transform')
+        legs_jnt_nulls = [
+            _ for _ in pelvis_children
+            if 'Leg' in _ and _ in self.anim_input_nulls.values()]
+        hips_children = [_ for _ in pelvis_children if _ not in legs_jnt_nulls]
+        logging.info('self.anim_input_nulls:')
+        for item in self.anim_input_nulls.values():
+            logging.info('{}{}'.format(SPACE, item))
         for limb in ('Hips', 'Pelvis'):
             logging.info(
                 "{}self.anims['{}']: {}".format(
                     SPACE * 2, limb, self.anims[limb]))
+        mc.parent(hips_children, hips_anim)
 
-        pelvis_anim = mc.parent(pelvis_anim, hips_anim)[0]
-
-        hips_radius = mc.getAttr('Hips.radius')
-
-        for item, direction in (
-                [hips_anim, (1, 0, 0)], ['Reference_anim', (0, 1, 0)]):
-            logging.debug('{}Creating ref shape item...'.format(SPACE))
-            ref_shape_item = create.create_preset_curve(
-                shape_preset='Square',
-                # transform_type=self.transform_type,
-                shape_direction=direction,
-                scale=[hips_radius, ] * 3,
-                name='new_preset_curve#')
-            logging.info('{}- ref_shape_item: {}'.format(
-                SPACE * 2, ref_shape_item))
-
-            logging.info('{}Updating items with ref shape item...'.format(
-                SPACE))
-            logging.info('{}- ref_shape_item: {}'.format(
-                SPACE * 2, ref_shape_item))
-
-            update_item_shape.add_shape_to_item(
-                item, ref_shape_item,
-                replace_shape=False, scale=(1, ) * 3, smart_resize=False)
-            mc.select(clear=True)
-            mc.delete(ref_shape_item)
+        # Add Square shape to Reference_anim
+        reference_anim = self.anims.get('Reference')
+        ref_shape_item = create.create_preset_curve(
+            shape_preset='Square',
+            shape_direction=(0, 1, 0),
+            scale=[hips_radius, ] * 3,
+            name='new_preset_curve#')
+        update_item_shape.add_shape_to_item(
+            reference_anim, ref_shape_item,
+            replace_shape=True, scale=(1, ) * 3, smart_resize=False)
+        mc.select(clear=True)
+        mc.delete(ref_shape_item)
 
     def _patch_fingers(self):
         for jnt in self.finger_nulls.keys():
