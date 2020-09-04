@@ -2,10 +2,10 @@ from supa.tools import get_toolbox_for
 from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
-class GuideItem(AMTool):
+class Guides(AMTool):
     """<p><h3>Select destination items and a source item last.</h3></p><br>"""
     def __init__(self, toolbox):
-        super(GuideItem, self).__init__(toolbox)
+        super(Guides, self).__init__(toolbox)
 
     def title(self):
         return self.__class__.__name__
@@ -17,12 +17,10 @@ class GuideItem(AMTool):
         return 100, 240, 100
 
     def run(self, session, environment, context_oid):
-        super(GuideItem, self).run(session, environment, context_oid)
-        from smks_core.utils.maya import selection
-        from smks_core.rigging import guides
-        print 'Guiding item...'
-
-        guides.guide_item(*selection.get_selected_transforms())
+        super(Guides, self).run(session, environment, context_oid)
+        from supa.tools.lib.py_tools.ui.blocs import guides_ui
+        ui = guides_ui.GuidesUi()
+        ui.show()
 
 
-GuideItem(get_toolbox_for(__file__))
+Guides(get_toolbox_for(__file__))

@@ -24,6 +24,4 @@ import hide_joints
 import show_local_axes
 import hide_local_axes
 import b_spirit_corrective_shape
-import guide_item
-import guide_items
-import unguide_items
+import guides
