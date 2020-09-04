@@ -1,11 +1,9 @@
 import logging
 import maya.cmds as mc
-from . import hps_tools as tools
+from . import hps_tools as display, tools
 from smks_core.utils.maya import axes, decorators, joints, lib
 from smks_core.rigging import constraint_switch, create, rig_tools
 from smks_core.rigging import update_item_shape
-
-print 'Reloaded HPS AUTORIG'
 
 SPACE = ' ' * 4
 LINE = '-' * 80
@@ -510,17 +508,17 @@ class AutoRig(object):
         # mc.setAttr('{}.v'.format(self.root), False)
         logging.debug('{}self.anims.values(): {}'.format(
             SPACE, self.anims.values()))
-        tools.set_auto_color(self.anims.values())
-        tools.set_auto_color(self.ik_anims)
-        tools.set_auto_color(self.ik_pvs.values())
-        rig_layer = tools.add_to_display_layer(
-            [self.anim_grp], 'Rig', 17)
+        for _ in (self.anims.values(), self.ik_anims, self.ik_pvs.values()):
+            display.set_auto_color(_)
+        rig_layer = display.add_to_display_layer([self.anim_grp], 'Rig', 17)
         mocap_layer = tools.add_to_display_layer(
             self.inputs.values(), 'Mocap', 13)
 
         mc.setAttr('{}.displayType'.format('Geo'), 2)
-        # mc.setAttr('{}.v'.format('Skin'), False)
-        mc.setAttr('{}.visibility'.format(mocap_layer), False)
+
+        for layer, v in (
+                [rig_layer, True], ['Skin', True], [mocap_layer, False]):
+            mc.setAttr('{}.v'.format(layer), v)
 
     def _clean_outliner(self):
         for grp, items in self.items_to_clean.iteritems():

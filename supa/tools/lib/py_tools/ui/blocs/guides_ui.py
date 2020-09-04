@@ -3,7 +3,7 @@ from qtpy import QtWidgets, QtCore
 from smks_core.utils.maya import selection
 from supa.tools.lib.py_tools.qt import combo_boxes, decorators, dockable_ui
 from supa.tools.lib.py_tools.qt import extendable_model, smart_widgets as sw
-from smks_core.rigging import guides
+from smks_core.rigging import guides, orient
 
 
 SPACE = ' ' * 4
@@ -53,15 +53,17 @@ class GuidesUi(dockable_ui.DockableUi):
 
         # Button
         btns = []
-        for callback in (
-                self._guide_item, self._guide_items, self._unguide_items):
+        btn_callbacks = (
+            self._guide_item, self._guide_items, self._unguide_items,
+            self._orient_item)
+        for callback in btn_callbacks:
             icon_name_parts = callback.__name__.split('_')
             icon_name = '_'.join(icon_name_parts[1:])
             logging.info("icon_name = '{}'".format(icon_name))
             btn = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
             btns.append(btn)
 
-        guide_item_btn, guide_items_btn, unguide_items_btn = btns
+        guide_item_btn, guide_items_btn, unguide_items_btn, orient_btn = btns
 
         guide_layout = QtWidgets.QHBoxLayout()
         guide_layout.addWidget(guide_item_btn)
@@ -70,6 +72,7 @@ class GuidesUi(dockable_ui.DockableUi):
         layout.addWidget(option_group)
         layout.addLayout(guide_layout)
         layout.addWidget(unguide_items_btn)
+        layout.addWidget(orient_btn)
         self.setLayout(layout)
 
     @property
@@ -108,3 +111,13 @@ class GuidesUi(dockable_ui.DockableUi):
     def _unguide_items(self):
         """Unguide selected items"""
         guides.unguide_items(self.selected_transforms)
+
+    @decorators.notify_user
+    def _orient_item(self):
+        """
+        Orient first selected item to aim toward second selected item along his
+        aim_axis and point toward third selected item along his up axis.
+        """
+        orient.reorient_items(
+            *self.selected_transforms,
+            aim_axis=self.aim_axis_vec, up_axis=self.up_axis_vec)
