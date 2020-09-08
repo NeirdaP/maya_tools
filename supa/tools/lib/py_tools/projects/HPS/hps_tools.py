@@ -87,7 +87,7 @@ def get_system_grp(grp_name):
     if not mc.objExists(grp_name):
         grp = mc.createNode('transform', n=grp_name)
         if grp in ('setup_grp', 'anim_grp'):
-            grp = mc.parent(grp, 'root')
+            grp = mc.parent(grp, 'root')[0]
         else:
             if 'system_grp' in grp_name:
                 setup_grp = get_system_grp('setup_grp')
@@ -199,3 +199,7 @@ def connect_items(input_jnt, anim_null, anim_output, jnt):
 def create_joint(name):
     mc.select(clear=True)
     return mc.joint(n=name)
+
+
+def select_head_faces():
+    mc.select('body_sym_skin.f[0:4681]')

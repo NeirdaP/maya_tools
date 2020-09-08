@@ -311,6 +311,8 @@ class AutoRig(object):
                 sided_limbs = ['{}{}'.format(side, _) for _ in limbs]
 
                 base_jnts = mc.ls(sided_limbs, type='joint')
+                if not base_jnts:
+                    continue
                 ik_jnts = [self.ik_jnts.get(_) for _ in base_jnts]
                 anim_outputs = [self.anim_outputs.get(_) for _ in base_jnts]
                 for limb in limbs:
@@ -429,6 +431,8 @@ class AutoRig(object):
     def _patch_pelvis(self):
         hips_anim = self.anims.get('Hips')
         logging.info('{}hips_anim: {}'.format(SPACE, hips_anim))
+        if not hips_anim:
+            return
 
         # Get Hips informations
         hips_anim_parent = mc.listRelatives(hips_anim, p=True)[0]
@@ -510,15 +514,19 @@ class AutoRig(object):
 
     def _set_display(self):
         # mc.setAttr('{}.v'.format(self.root), False)
-        logging.debug('{}self.anims.values(): {}'.format(
-            SPACE, self.anims.values()))
-        for _ in (self.anims.values(), self.ik_anims, self.ik_pvs.values()):
-            hps_display.set_auto_color(_)
+        for anims in (
+                self.anims.values(), self.ik_anims, self.ik_pvs.values()):
+            logging.info('{}anims: {}'.format(SPACE, anims))
+            if not anims:
+                continue
+            for _ in anims:
+                logging.info('{}_: {}'.format(SPACE * 2, _))
+                hps_display.set_auto_color([_])
+
         rig_layer = hps_display.add_to_display_layer(
             [self.anim_grp], 'Rig', 17)
         mocap_layer = hps_display.add_to_display_layer(
             self.inputs.values(), 'Mocap', 13)
-
         mc.setAttr('{}.displayType'.format('Geo'), 2)
 
         for layer, v in (
@@ -569,11 +577,15 @@ class AutoRig(object):
 
     @property
     def anim_grp(self):
-        return hps_tools.get_system_grp('anim_grp')
+        anim_grp = hps_tools.get_system_grp('anim_grp')
+        logging.info('anim_grp: {}'.format(anim_grp))
+        return anim_grp
 
     @property
     def setup_grp(self):
-        return hps_tools.get_system_grp('setup_grp')
+        setup_grp = hps_tools.get_system_grp('setup_grp')
+        logging.info('setup_grp: {}'.format(setup_grp))
+        return setup_grp
 
     @property
     def root_transform(self):
@@ -643,8 +655,9 @@ class AutoRig(object):
             self._break_connections(self.children)
 
             # Rig Roll Bones
-            self._start_step(self._rig_roll, len(self.roll_jnts))
-            self._rig_roll()
+            if self.roll_jnts:
+                self._start_step(self._rig_roll, len(self.roll_jnts))
+                self._rig_roll()
 
             # FK
             self._start_step(self._rig_fk, len(self.items))
