@@ -40,6 +40,7 @@ class AutoRig(object):
         super(AutoRig, self).__init__()
         self._root = root
         self._items = []
+        self.hips = ''
         self.sides = ('Left', 'Right')
         self.arm_limbs = ('Arm', 'ForeArm', 'Hand')
         self.leg_limbs = ('UpLeg', 'Leg', 'Foot')
@@ -166,6 +167,7 @@ class AutoRig(object):
 
     def _rig_fk(self, jnt_dict):
         for jnt, children_dict in jnt_dict.iteritems():
+            # jnt_short = jnt.split(':')[-1]
             if jnt in self.roll_jnts:
                 logging.debug('{}Skipping roll_jnt {}'.format(SPACE, jnt))
                 continue
@@ -178,6 +180,9 @@ class AutoRig(object):
                 status='Rigging item {}/{}... ({})'.format(
                     self.progress, len(self.items), jnt))
             self.jnts.append(jnt)
+
+            if jnt.endswith('Hips'):
+                self.hips = jnt
 
             # break_input_connections(jnt)
             scale_factor = hps_tools.get_scale_factor(jnt)
@@ -193,8 +198,10 @@ class AutoRig(object):
 
             ik_jnt = None
             ik_fingers_jnt = None
+            logging.info('{}Looking if {} is one of the ik_jnts...'.format(
+                SPACE * 2, jnt))
             if jnt in self.base_jnts_with_ik:
-                logging.debug(
+                logging.info(
                     '{}{} is one of the ik_jnts. Creating ik_jnt...'.format(
                         SPACE * 3, jnt))
                 ik_jnt = hps_tools.create_joint(hps_tools.get_ik_name(jnt))
@@ -204,7 +211,7 @@ class AutoRig(object):
                     logging.debug(
                         '{}ik_fingers_jnt: {}'.format(
                             SPACE * 4, ik_fingers_jnt))
-                logging.debug('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
+                logging.info('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
 
             shape_type = 'Circle'
             if jnt in self.roll_jnts:
@@ -225,7 +232,7 @@ class AutoRig(object):
             logging.debug('{}anim_null: {}'.format(SPACE * 2, anim_null))
             logging.debug('{}anim: {}'.format(SPACE * 2, anim))
             logging.debug('{}anim_output: {}'.format(SPACE * 2, anim_output))
-            logging.debug('{}ik_jnt: {}'.format(SPACE * 2, ik_jnt))
+            logging.info('{}ik_jnt: {}'.format(SPACE * 2, ik_jnt))
 
             if jnt != self.root:
                 # parent input_jnt like jnt
@@ -429,17 +436,21 @@ class AutoRig(object):
                 self.ik_anims.append(anim)
 
     def _patch_pelvis(self):
-        hips_anim = self.anims.get('Hips')
+        hips_anim = self.anims.get(self.hips)
         logging.info('{}hips_anim: {}'.format(SPACE, hips_anim))
         if not hips_anim:
+            logging.info(
+                'No hips_anim nammed {} could be found. Skipping '
+                '_patch_pelvis().'.format(hips_anim))
             return
 
         # Get Hips informations
         hips_anim_parent = mc.listRelatives(hips_anim, p=True)[0]
-        hips_radius = mc.getAttr('Hips.radius')
+        hips_radius = mc.getAttr('{}.radius'.format(self.hips))
 
         # Rename Hips_anim in Pelvis_anim
-        pelvis_anim = mc.rename(hips_anim, 'Pelvis_anim')
+        pelvis_anim = mc.rename(hips_anim, '{}Pelvis_anim'.format(
+            self.namespace))
         self.anims['Pelvis'] = pelvis_anim
 
         # Create new Hips_anim
@@ -471,7 +482,7 @@ class AutoRig(object):
         mc.parent(hips_children, hips_anim)
 
         # Add Square shape to Reference_anim
-        reference_anim = self.anims.get('Reference')
+        reference_anim = self.anims.get(self.root)
         ref_shape_item = create.create_preset_curve(
             shape_preset='Square',
             shape_direction=(0, 1, 0),
@@ -569,7 +580,22 @@ class AutoRig(object):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     @property
     def root(self):
-        return self._root
+        root_short = self._root.split('|')[-1]
+        if len(mc.ls(root_short)) > 1:
+            raise RuntimeError(
+                'More than one item matches root short name: {}'.format(
+                    root_short))
+        return root_short
+
+    @property
+    def namespace(self):
+        namespace_parts = self.root.split(':')
+        namespace = ''
+        if namespace_parts > 1:
+            namespace = ':'.join(namespace_parts[:-1])
+        namespace = '{}:'.format(namespace)
+        # logging.info('namespace: {}'.format(namespace))
+        return namespace
 
     @property
     def children(self):
@@ -605,7 +631,8 @@ class AutoRig(object):
             logging.debug('{}- {}'.format(SPACE, side))
             for limbs in (self.arm_limbs, self.leg_limbs, self.foot_limbs):
                 logging.debug('{}limbs: {}'.format(SPACE * 2, limbs))
-                sided_limbs = ['{}{}'.format(side, _) for _ in limbs]
+                sided_limbs = [
+                    '{}{}{}'.format(self.namespace, side, _) for _ in limbs]
 
                 base_jnts = mc.ls(sided_limbs, type='joint')
                 logging.debug('{}base_jnts: {}'.format(SPACE * 3, base_jnts))
@@ -615,9 +642,10 @@ class AutoRig(object):
     @property
     def orient_switch_items(self):
         orient_switch_items = []
-        logging.debug('orient_limbs:')
-        for limb in self.orient_limbs:
-            logging.debug('{}limb: {}'.format(SPACE, limb))
+        logging.info('orient_limbs:')
+        for orient_limb in self.orient_limbs:
+            limb = '{}{}'.format(self.namespace, orient_limb)
+            logging.info('{}limb: {}'.format(SPACE, limb))
             if mc.ls(limb, type='joint'):
                 orient_switch_items.append(limb)
             else:
@@ -626,9 +654,9 @@ class AutoRig(object):
                     if mc.ls(sided_limb, type='joint'):
                         orient_switch_items.append(sided_limb)
 
-        logging.debug('orient_switch_items:')
+        logging.info('orient_switch_items:')
         for item in orient_switch_items:
-            logging.debug('{}- {}'.format(SPACE, item))
+            logging.info('{}- {}'.format(SPACE, item))
         return orient_switch_items
 
     @property

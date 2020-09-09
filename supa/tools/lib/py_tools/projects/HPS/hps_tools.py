@@ -1,7 +1,8 @@
 import logging
 import maya.cmds as mc
 from smks_core.utils.maya import attributes, decorators
-from smks_core.utils.maya import lib as maya_lib, references
+from smks_core.utils.maya import lib as maya_lib, references, scene
+from smks_core.pipe import path_tools
 
 SPACE = ' ' * 4
 LINE = '-' * 80
@@ -83,11 +84,22 @@ def get_item_side(item):
         return 'c'
 
 
+def get_asset_name():
+    scene_path = scene.get_scene_full_path()
+    logging.info('scene_path: {}'.format(scene_path))
+    scene_path_parts = path_tools.split_path(scene_path)
+    logging.info('scene_path_parts: {}'.format(scene_path_parts))
+    file_name = scene_path_parts[-1]
+    file_name_parts = file_name.split('_')
+    project, asset_name, scene_type, increment = file_name_parts
+    return asset_name
+
+
 def get_system_grp(grp_name):
     if not mc.objExists(grp_name):
         grp = mc.createNode('transform', n=grp_name)
         if grp in ('setup_grp', 'anim_grp'):
-            grp = mc.parent(grp, 'root')[0]
+            grp = mc.parent(grp, get_asset_name())[0]
         else:
             if 'system_grp' in grp_name:
                 setup_grp = get_system_grp('setup_grp')
@@ -108,6 +120,8 @@ def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
     """
     jnt_parent = mc.listRelatives(jnt, p=True, type='transform')[0]
     if callback or alt_callback:
+        logging.info('Looking for item_parent from jnt_parent {}...'.format(
+            jnt_parent))
         item_parent = callback(jnt_parent)
         if mc.objExists(item_parent):
             logging.debug("Parenting '{}' to '{}'".format(item, item_parent))
@@ -197,8 +211,11 @@ def connect_items(input_jnt, anim_null, anim_output, jnt):
 # /  ` |__) |__   /\   |  | /  \ |\ |
 # \__, |  \ |___ /~~\  |  | \__/ | \|
 def create_joint(name):
+    logging.info('creating joint: {}'.format(name))
     mc.select(clear=True)
-    return mc.joint(n=name)
+    joint = mc.joint(n=name)
+    logging.info('{}joint: {}'.format(SPACE, joint))
+    return joint
 
 
 def select_head_faces():
