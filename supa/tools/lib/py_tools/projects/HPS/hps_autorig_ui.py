@@ -2,7 +2,7 @@ import logging
 from qtpy import QtWidgets, QtCore
 from supa.tools.lib.py_tools.qt import decorators, dialogs, dockable_ui
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
-from supa.tools.lib.py_tools.projects.HPS import hps_autorig
+from supa.tools.lib.py_tools.projects.HPS import hps_tools, hps_autorig
 
 
 class AutorigUi(dockable_ui.DockableUi):
@@ -16,6 +16,8 @@ class AutorigUi(dockable_ui.DockableUi):
 
         layout = QtWidgets.QVBoxLayout()
 
+        self.setWindowIcon(sw.SmartIcon('automonk', color='yellow'))
+
         # Update Model --------------------------------------------------------
         # self.model = model
         label = QtWidgets.QLabel('Reference locator')
@@ -26,16 +28,31 @@ class AutorigUi(dockable_ui.DockableUi):
             # callback=callback,
             icon='locator')
 
-        button = sw.SmartButton(self._run_autorig, icon=sw.SmartIcon(
-            'automonk'))
+        mirror_radius_btn = sw.SmartButton(
+            self._mirror_radius, icon=sw.SmartIcon('mirror'))
+        set_roll_bones_btn = sw.SmartButton(
+            self._set_roll_bones, icon=sw.SmartIcon('joint'))
 
-        for _ in (label, self.root_holder, button):
+        autorig_btn = sw.SmartButton(self._run_autorig, icon=sw.SmartIcon(
+            'automonk', color='yellow'))
+
+        for _ in (
+                mirror_radius_btn, set_roll_bones_btn, label,
+                self.root_holder, autorig_btn):
             layout.addWidget(_)
         self.setLayout(layout)
 
     @property
     def root(self):
         return self.root_holder.get()
+
+    @decorators.notify_user
+    def _mirror_radius(self):
+        hps_tools.mirror_radius('Right', 'Left', ns='sk:')
+
+    @decorators.notify_user
+    def _set_roll_bones(self):
+        hps_tools.set_roll_bones(self.root)
 
     @decorators.notify_user
     def _run_autorig(self):

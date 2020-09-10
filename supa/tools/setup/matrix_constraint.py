@@ -11,7 +11,7 @@ class MatrixConstraint(AMTool):
         return self.__class__.__name__
 
     def icon(self):
-        return "guide"
+        return 'constraint'
 
     def color(self):
         return 100, 240, 100

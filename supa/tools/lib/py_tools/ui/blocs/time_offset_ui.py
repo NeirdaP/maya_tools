@@ -1,6 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import animation, scene
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
 
 class TimeOffsetUiModel(object):
@@ -67,9 +68,12 @@ class TimeOffsetUi(QtWidgets.QWidget):
         update_scene_range_layout.addWidget(update_scene_range_label)
         update_scene_range_layout.addStretch()
 
-        button = QtWidgets.QPushButton('Apply Time Offset')
-        button.clicked.connect(self.apply_time_offset_button_clicked)
-        button.setToolTip(self.apply_time_offset_button_clicked.__doc__)
+        # button = QtWidgets.QPushButton('Apply Time Offset')
+        # button.clicked.connect(self._apply_time_offset)
+        # button.setToolTip(self._apply_time_offset.__doc__)
+
+        button = sw.SmartButton(
+            self._apply_time_offset, icon=sw.SmartIcon('time', color='yellow'))
 
         self.offset_line = QtWidgets.QLineEdit()
         self.offset_line.setToolTip(offset_tooltip)
@@ -127,10 +131,8 @@ class TimeOffsetUi(QtWidgets.QWidget):
             'self.model.offset_time_range: {}'.format(
                 self.model.offset_time_range))
 
-    def apply_time_offset_button_clicked(self):
-        '''
-        Applies a time offset to every animation curve in the scene
-        '''
+    def _apply_time_offset(self):
+        """Apply a time offset to every animation curve in the scene."""
         offset_value = float(self.offset_line.text())
         plural = False
         if offset_value > 1:
@@ -138,20 +140,19 @@ class TimeOffsetUi(QtWidgets.QWidget):
 
         # Get animation curves
         animation_curves = animation.get_anim_curves()
-        if animation_curves:
-            curves_plural = False
-            if len(animation_curves) > 1:
-                curves_plural = True
-            logging.debug(
-                'Applying a {} frame{} offset on {} animation curve{}..'
-                .format(
-                    offset_value,
-                    's' * plural,
-                    len(animation_curves),
-                    's' * curves_plural))
-            animation.offset_anim_curves(animation_curves, offset_value)
-            if self.model.offset_time_range:
-                scene.offset_time_range(offset_value)
-        else:
-            logging.warning(
+        if not animation_curves:
+            raise RuntimeError(
                 'No animation curve could be found in the current scene.')
+        curves_plural = False
+        if len(animation_curves) > 1:
+            curves_plural = True
+        logging.debug(
+            'Applying a {} frame{} offset on {} animation curve{}..'
+            .format(
+                offset_value,
+                's' * plural,
+                len(animation_curves),
+                's' * curves_plural))
+        animation.offset_anim_curves(animation_curves, offset_value)
+        if self.model.offset_time_range:
+            scene.offset_time_range(offset_value)

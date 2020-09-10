@@ -3,8 +3,7 @@ from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import decorators, dockable_ui
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
 
-from smks_core.utils.maya import selection
-from supa.tools.lib.third_party.edgard_cross_scripts import matrixCons
+from smks_core.utils.maya import selection, xforms
 
 
 class MatrixConstraintUi(dockable_ui.DockableUi):
@@ -20,7 +19,7 @@ class MatrixConstraintUi(dockable_ui.DockableUi):
 
         self.mo_check_box = QtWidgets.QCheckBox('Maintain offset')
         button = sw.SmartButton(self._matrix_constraint, icon=sw.SmartIcon(
-            'tool'))
+            'constraint', color='yellow'))
 
         for _ in (self.mo_check_box, button):
             layout.addWidget(_)
@@ -32,11 +31,17 @@ class MatrixConstraintUi(dockable_ui.DockableUi):
 
     @property
     def leader(self):
-        return self.root_holder.get()
+        if not self.selected_transforms:
+            raise RuntimeError('Please select at least 2 transforms')
+        return self.selected_transforms[0]
 
     @property
     def followers(self):
-        return self.root_holder.get()
+        if not self.selected_transforms:
+            raise RuntimeError('Please select at least 2 transforms')
+        if len(self.selected_transforms) < 2:
+            raise RuntimeError('Please select at least 2 transforms')
+        return self.selected_transforms[1:]
 
     @property
     def maintain_offset(self):
@@ -44,4 +49,4 @@ class MatrixConstraintUi(dockable_ui.DockableUi):
 
     @decorators.notify_user
     def _matrix_constraint(self):
-        matrixCons.matrix_constraint(self.leader, self.followers)
+        xforms.matrix_constraint(self.leader, self.followers)

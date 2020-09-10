@@ -176,6 +176,16 @@ def place_like_jnt(item, jnt):
 #      ___ ___  __     __       ___  ___  __
 #  /\   |   |  |__) | |__) |  |  |  |__  /__`
 # /~~\  |   |  |  \ | |__) \__/  |  |___ .__/
+def mirror_radius(src, dest, ns=''):
+    src_jnts = mc.ls('{}{}*'.format(ns, src))
+    # dest_jnts = mc.ls('{}{}*'.format(ns, dest))
+
+    for src_jnt in src_jnts:
+        dest_jnt = src_jnt.replace(src, dest)
+        mc.setAttr('{}.radius'.format(src_jnt), mc.getAttr(
+            '{}.radius'.format(dest_jnt)))
+
+
 def mimic_matrix(src_item, dest_itemn):
     matrix = mc.xform(src_item, q=True, ws=True, matrix=True)
     logging.debug('Applying matrix {} from {} on dest_itemn {}...'.format(
@@ -186,6 +196,56 @@ def mimic_matrix(src_item, dest_itemn):
 def mimic_radius(item, jnt, attr='radius'):
     return mc.setAttr(
         '{}.{}'.format(item, attr), mc.getAttr('{}.{}'.format(jnt, attr)))
+
+
+def set_roll_bones(root):
+    """
+    ref_LeafLeftForeArmRoll1
+    ref_LeftForeArm
+    ref_LeftHand
+    """
+    roll_joints = mc.ls(mc.listConnections(root, p=False), type='joint')
+    if not roll_joints:
+        roll_joints = mc.listRelatives(root, ad=True, type='joint')
+    if not roll_joints:
+        raise RuntimeError('No roll joints could be found from {}'.format(
+            roll_joints))
+    for roll_jnt in roll_joints:
+        if 'Roll' not in roll_jnt:
+            logging.debug('ignoring item {}'.format(roll_jnt))
+            continue
+        logging.info('{}- {}'.format(SPACE, roll_jnt))
+        parent_name = roll_jnt.replace('Leaf', '')
+        parent_name = parent_name.replace('Roll1', '')
+        logging.info('{}parent_name: {}'.format(SPACE * 2, parent_name))
+        relative_parent = mc.listRelatives(roll_jnt, p=True)[0]
+        logging.info('{}relative_parent: {}'.format(
+            SPACE * 2, relative_parent))
+
+        if parent_name != relative_parent:
+            raise RuntimeError(
+                'parent_name {} is different from relative_parent {}'.format(
+                    parent_name, relative_parent))
+        parent_jnt = parent_name
+        logging.info('{}parent_jnt: {}'.format(SPACE * 2, parent_jnt))
+
+        children = mc.listRelatives(parent_jnt, c=True)
+        real_children = []
+        for child in children:
+            if child != roll_jnt:
+                real_children.append(child)
+
+        logging.info('{}real_children:'.format(SPACE * 2))
+        for child in real_children:
+            logging.info('{}- {}'.format(SPACE * 3, real_children))
+        if len(real_children) > 1:
+            raise RuntimeError('More than on real child has been found.')
+        real_child = real_children[0]
+        translate = mc.getAttr('{}.{}'.format(real_child, 't'))[0]
+        logging.info('{}translate: {}'.format(SPACE * 2, translate))
+        roll_translate = [float(_) * .5 for _ in translate]
+        mc.setAttr('{}.{}'.format(roll_jnt, 't'), *roll_translate)
+        mc.setAttr('{}.{}'.format(roll_jnt, 'jo'), *(0, 0, 0))
 
 
 def break_input_connections(item):
