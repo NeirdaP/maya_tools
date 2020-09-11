@@ -60,7 +60,7 @@ def create_fk_pv(jnts, base_name):
     return fk_pv
 
 
-def create_ik_pv(fk_pv, base_name):
+def create_ik_pv(fk_pv, anim_grp):
     matrix = mc.xform(fk_pv, q=True, ws=True, matrix=True)
     ik_pv_name = fk_pv.replace('fk_', 'ik_')
     fk_pv_shape = mc.listRelatives(fk_pv, s=True)[0]
@@ -72,7 +72,6 @@ def create_ik_pv(fk_pv, base_name):
         direction=(1, 0, 0),
         scale=(scale_factor,) * 3)
     null = mc.createNode('transform', n='{}_null'.format(ik_pv))
-    anim_grp = hps_tools.get_system_grp('{}_anim_grp'.format(base_name))
     null = mc.parent(null, anim_grp)[0]
     ik_pv = mc.parent(ik_pv, null)[0]
     mc.xform(null, ws=True, matrix=matrix)
