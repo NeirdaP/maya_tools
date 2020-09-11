@@ -27,11 +27,12 @@ class AutorigUi(dockable_ui.DockableUi):
             item_type='locator',
             # callback=callback,
             icon='locator')
+        self.root_holder.set('Reference')
 
         mirror_radius_btn = sw.SmartButton(
             self._mirror_radius, icon=sw.SmartIcon('mirror'))
         set_roll_bones_btn = sw.SmartButton(
-            self._set_roll_bones, icon=sw.SmartIcon('joint'))
+            self._place_roll_bones, icon=sw.SmartIcon('joint'))
 
         autorig_btn = sw.SmartButton(self._run_autorig, icon=sw.SmartIcon(
             'automonk', color='yellow'))
@@ -51,8 +52,8 @@ class AutorigUi(dockable_ui.DockableUi):
         hps_tools.mirror_radius('Right', 'Left', ns='sk:')
 
     @decorators.notify_user
-    def _set_roll_bones(self):
-        hps_tools.set_roll_bones(self.root)
+    def _place_roll_bones(self):
+        hps_tools.place_roll_bones(self.root)
 
     @decorators.notify_user
     def _run_autorig(self):

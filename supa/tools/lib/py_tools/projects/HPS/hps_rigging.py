@@ -1,6 +1,6 @@
 import logging
 import maya.cmds as mc
-from smks_core.utils.maya import attributes
+from smks_core.utils.maya import attributes, xforms
 from smks_core.rigging import create, rig_tools
 from . import hps_tools
 
@@ -9,6 +9,10 @@ SPACE = ' ' * 4
 
 
 def ik_fk_blend(ik_jnt, anim_output, jnt):
+    """
+    Create a blendColor node to help switch between two source transforms to
+    drive a third item's transforms.
+    """
     ik_switch_attrs = []
     for attr in 'trs':
         blend = mc.createNode('blendColors', n='{}_{}_blend'.format(jnt, attr))
@@ -22,6 +26,7 @@ def ik_fk_blend(ik_jnt, anim_output, jnt):
 
 
 def create_fk_pv(jnts, base_name):
+    """Create a fake pole vector bound to an fk chain."""
     if len(jnts) != 3:
         raise RuntimeError('Please provide 3 joints.')
 
@@ -31,13 +36,9 @@ def create_fk_pv(jnts, base_name):
 
     system_grp = hps_tools.get_system_grp('{}_system_grp'.format(base_name))
     middle_loc = create.create_item(
-        shape_type='locator',
-        scale=(1,) * 3,
-        name='{}_fk_middle_loc'.format(base_name))
+        shape_type='locator', name='{}_fk_middle_loc'.format(base_name))
     fk_pv = create.create_item(
-        shape_type='locator',
-        scale=(1,) * 3,
-        name='{}_fk_pv'.format(base_name))
+        shape_type='locator', name='{}_fk_pv'.format(base_name))
     fk_pv = mc.parent(fk_pv, middle_loc)[0]
     hps_tools.place_like_jnt(middle_loc, jnts[0])
     pt_const = mc.pointConstraint(jnts[0], jnts[2], middle_loc)[0]
@@ -56,7 +57,6 @@ def create_fk_pv(jnts, base_name):
     mc.setAttr('{}.tx'.format(fk_pv), abs(offset))
     fk_pv_shape = mc.listRelatives(fk_pv, s=True)[0]
     mc.setAttr('{}.localScale'.format(fk_pv_shape), *(scale_factor, ) * 3)
-
     return fk_pv
 
 
@@ -103,6 +103,39 @@ def create_ik_switch(side, parent_anim, jnt_switches):
                 SPACE * 3, mult_attr, jnt_switch))
             mc.connectAttr(mult_attr, jnt_switch)
     return switch_attr
+
+
+def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):
+    """
+    return the axis that is the more aligned with given world_up_axis, that is
+     not ignore_axis.
+    """
+
+    facing_ratios = xforms.get_facing_ratios(item, target_world_axis)
+    logging.info('facing_ratios: {}'.format(facing_ratios))
+
+    up_axis_ratios = []
+    for axis, ratio in zip(ignore_axis, facing_ratios):
+        if axis:
+            up_axis_ratios.append(0)
+        else:
+            up_axis_ratios.append(ratio)
+    logging.info('up_axis_ratios: {}'.format(up_axis_ratios))
+
+    abs_ratios = [abs(_) for _ in up_axis_ratios]
+    logging.info('abs_ratios: {}'.format(abs_ratios))
+
+    most_facing_value = max(abs_ratios)
+    logging.info('most_facing_value: {}'.format(most_facing_value))
+
+    up_axis = []
+    for ratio in up_axis_ratios:
+        if abs(ratio) == most_facing_value:
+            up_axis.append(ratio / abs(ratio))
+        else:
+            up_axis.append(0)
+    logging.info('up_axis: {}'.format(up_axis))
+    return up_axis
 
 
 def rig_ik_chain(ik_jnts, ik_pv, base_name):

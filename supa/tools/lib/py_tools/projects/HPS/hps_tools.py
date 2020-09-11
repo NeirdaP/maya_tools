@@ -20,9 +20,6 @@ def delete_alembic_nodes():
 # |    | |    |___     |  \__/ \__/ |___ .__/
 @decorators.undoable
 def save_declination(declination_name, base_name='ace'):
-
-    # name.rename_hik(base_name, declination_name)
-
     ref_nodes = references.get_references(2)
     logging.info('ref_nodes: {}'.format(ref_nodes))
     for ref_node in ref_nodes:
@@ -30,8 +27,6 @@ def save_declination(declination_name, base_name='ace'):
         logging.info("{}Looking for '{}' in ref node's name...".format(
             SPACE * 2, base_name))
         if declination_name in ref_node:
-            # references.rename_reference(
-            #     ref_node, search='{}_'.format(declination_name), replace='')
             references.import_reference(ref_node)
         else:
             references.remove_reference(ref_node)
@@ -40,7 +35,7 @@ def save_declination(declination_name, base_name='ace'):
 def get_scale_factor(jnt, scale_factor=1):
     radius_attr = '{}.radius'.format(jnt)
     if mc.objExists(radius_attr):
-        scale_factor = mc.getAttr(radius_attr)
+        scale_factor = mc.getAttr(radius_attr) * .6
     return scale_factor
 
 
@@ -139,10 +134,6 @@ def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
     return item
 
 
-def get_children(item):
-    return mc.listRelatives(item, c=True, type='transform')
-
-
 def get_all_ancestors(item):
     """Return a list of all ancestors of given item."""
     ancestors = []
@@ -198,11 +189,9 @@ def mimic_radius(item, jnt, attr='radius'):
         '{}.{}'.format(item, attr), mc.getAttr('{}.{}'.format(jnt, attr)))
 
 
-def set_roll_bones(root):
+def place_roll_bones(root):
     """
-    ref_LeafLeftForeArmRoll1
-    ref_LeftForeArm
-    ref_LeftHand
+    place roll_bones half way between parent and other sibling
     """
     roll_joints = mc.ls(mc.listConnections(root, p=False), type='joint')
     if not roll_joints:
@@ -251,10 +240,7 @@ def set_roll_bones(root):
 def break_input_connections(item):
     for attr in [
             '.'.join([item, at]) for at in maya_lib.XFORM_ATTS_EXTENDED]:
-        attributes.break_connections(attr)
-    # for attr in [
-    #         '.'.join([item, at]) for at in 'trs']:
-    #     attributes.break_connections(attr)
+        attributes.break_connections(attr, silent=True)
 
 
 def connect_items(input_jnt, anim_null, anim_output, jnt):
