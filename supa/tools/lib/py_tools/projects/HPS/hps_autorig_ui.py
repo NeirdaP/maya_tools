@@ -1,4 +1,3 @@
-import logging
 from qtpy import QtWidgets, QtCore
 from supa.tools.lib.py_tools.qt import decorators, dialogs, dockable_ui
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
@@ -57,6 +56,7 @@ class AutorigUi(dockable_ui.DockableUi):
 
     @decorators.notify_user
     def _run_autorig(self):
-        hps_autorig.AutoRig(self.root)
+        autorig = hps_autorig.HpsAutoRig(self.root)
+        autorig.run()
         info_dialog = dialogs.InfoDialog('AutoRig performed successfully.')
         info_dialog.exec_()

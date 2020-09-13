@@ -106,6 +106,28 @@ def get_system_grp(grp_name):
     return grp_name
 
 
+def get_short_name(item):
+    item_short = item.split('|')[-1]
+    if len(mc.ls(item_short)) > 1:
+        raise RuntimeError(
+            'More than one item matches item short name: {}'.format(
+                item_short))
+    return item_short
+
+
+def get_namespace(item):
+    namespace_parts = item.split(':')
+    logging.info('namespace_parts: {}'.format(namespace_parts))
+    namespace = ''
+    if len(namespace_parts) > 1:
+        namespace = ':'.join(namespace_parts[:-1])
+        logging.info('{}tmp_namespace: {}'.format(SPACE, namespace))
+        namespace = '{}:'.format(namespace)
+        logging.info('{}tmp_namespace: {}'.format(SPACE, namespace))
+    logging.info('namespace: {}'.format(namespace))
+    return namespace
+
+
 #         ___  __        __   __
 # |__| | |__  |__)  /\  |__) /  ` |__| \ /
 # |  | | |___ |  \ /~~\ |  \ \__, |  |  |
@@ -251,6 +273,10 @@ def connect_items(input_jnt, anim_null, anim_output, jnt):
         dest_attr = '{}.{}'.format(jnt, attr)
         mc.connectAttr(input_attr, null_attr)
         mc.connectAttr(anim_output_attr, dest_attr)
+
+
+def store_text_data(item, data_name, text):
+    attributes.add_attr(item, 'string', data_name, nn=None, dv=text)
 
 
 #  __   __   ___      ___    __
