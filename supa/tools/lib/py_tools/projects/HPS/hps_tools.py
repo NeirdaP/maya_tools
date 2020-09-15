@@ -90,11 +90,15 @@ def get_asset_name():
     return asset_name
 
 
+def get_asset_root():
+    return 'root'
+
+
 def get_system_grp(grp_name):
     if not mc.objExists(grp_name):
         grp = mc.createNode('transform', n=grp_name)
         if grp in ('setup_grp', 'anim_grp'):
-            grp = mc.parent(grp, get_asset_name())[0]
+            grp = mc.parent(grp, get_asset_root())[0]
         else:
             if 'system_grp' in grp_name:
                 setup_grp = get_system_grp('setup_grp')

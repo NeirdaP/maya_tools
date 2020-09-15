@@ -1,5 +1,4 @@
 import logging
-import datetime
 import maya.cmds as mc
 from . import hps_tools, hps_rigging, hps_display, hps_lib
 from smks_core.utils.maya import axes, decorators, joints, lib, xforms
@@ -31,7 +30,7 @@ class HpsAutoRig(autorig.AutoRig):
         super(HpsAutoRig, self).__init__(root)
         self.roll_jnts = self._get_roll_jnts(self.root)
 
-        self.asset_root = self.asset_name
+        # self.asset_root = self.asset_name
 
         self.version = self._get_version()
         logging.info('self.version: {}'.format(self.version))
