@@ -28,12 +28,11 @@ class HpsAutoRig(autorig.AutoRig):
     # | | \| |  |
     def __init__(self, root):
         super(HpsAutoRig, self).__init__(root)
-        self.roll_jnts = self._get_roll_jnts(self.root)
+        self.version = self._get_version()
+        logging.info('{} version: {}'.format(self.file_name, self.version))
 
         # self.asset_root = self.asset_name
-
-        self.version = self._get_version()
-        logging.info('self.version: {}'.format(self.version))
+        self.roll_jnts = self._get_roll_jnts(self.root)
 
         self.arm = self.arm_limbs[0]
         self.hand = self.arm_limbs[2]

@@ -1,0 +1,41 @@
+from qtpy import QtWidgets
+from supa.tools.lib.py_tools.qt import decorators, dialogs, dockable_ui
+from supa.tools.lib.py_tools.qt import smart_widgets as sw
+from supa.tools.lib.py_tools.projects.HPS import hps_facial_autorig
+
+
+class FacialAutorigUi(dockable_ui.DockableUi):
+    """Build Rigging Panel."""
+
+    ui_name = 'Hps Facial Autorig'
+
+    def __init__(self, parent=None):
+        """Constructor."""
+        super(FacialAutorigUi, self).__init__(parent=parent)
+
+        self.autorig = hps_facial_autorig.HpsFacialAutoRig()
+
+        # Qt
+        self.setWindowIcon(sw.SmartIcon('automonk', color='light green'))
+        layout = QtWidgets.QVBoxLayout()
+        for callback in (self._init_facial_autorig, self._run_facial_autorig):
+            btn = sw.SmartButton(
+                callback, icon=sw.SmartIcon('automonk', color='light green'))
+            layout.addWidget(btn)
+        self.setLayout(layout)
+
+    @decorators.notify_user
+    def _init_facial_autorig(self):
+        """Initialize by creating guided eye joints."""
+        self.autorig.initialize()
+        info_dialog = dialogs.InfoDialog(
+            'Facial AutoRig performed successfully.')
+        info_dialog.exec_()
+
+    @decorators.notify_user
+    def _run_facial_autorig(self):
+        """Run autorig on initialized eye joints."""
+        self.autorig.autorig()
+        info_dialog = dialogs.InfoDialog(
+            'Facial AutoRig performed successfully.')
+        info_dialog.exec_()
