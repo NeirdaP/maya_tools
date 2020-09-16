@@ -1,9 +1,8 @@
 import logging
 import maya.cmds as mc
-from supa.tools.lib.py_tools.qt import decorators
-from smks_core.rigging import autorig, guides
-from smks_core.utils.maya import decorators as maya_decorators
-from . import hps_tools, hps_rigging, hps_display, hps_lib
+from smks_core.rigging import autorig, guides, rig_tools
+from smks_core.utils.maya import decorators
+from . import hps_tools, hps_lib
 
 
 SPACE = ' ' * 4
@@ -47,6 +46,8 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
         # Empty attributes
         self.eye_jnts = {}
         self.end_jnts = {}
+        self.guides = {}
+        self.guide_ups = {}
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -83,15 +84,16 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
             up_axis = self._get_side_axis(side, self.secondary_axis)
             logging.info('up_axis: {}'.format(up_axis))
 
-            result = guides.guide_items(
+            side_guides, side_guide_ups = guides.guide_items(
                 [eye_jnt, end_jnt], aim_axis=aim_axis, up_axis=up_axis)
-            logging.info('result: {}'.format(result))
-            new_guides, new_up_guides = result
-            # eye_guide = new_guides.get(eye_jnt)
-            end_guide = new_guides.get(end_jnt)
-            up_guide = new_up_guides.get(eye_jnt)
-            mc.setAttr('{}.t'.format(up_guide), *self.world_up)
+
+            end_guide = side_guides.get(end_jnt)
+            guide_up = side_guide_ups.get(eye_jnt)
             mc.setAttr('{}.t'.format(end_guide), *self.secondary_axis)
+            mc.setAttr('{}.t'.format(guide_up), *self.world_up)
+
+            self.guides[side] = side_guides
+            self.guide_ups[side] = side_guide_ups
 
     def _rig_eyes(self):
         for side in self.sides:
@@ -107,14 +109,33 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
             if not mc.objExists(end_jnt):
                 raise RuntimeError(
                     'Registered end_jnt {} does not exist'.format(end_jnt))
+            # Remove guides constraint
             guides.unguide_items(
                 [eye_jnt, end_jnt],
                 aim_axis=self.primary_axis, up_axis=self.secondary_axis)
 
+            # Create controller
+            aim_axis = self._get_side_axis(side, self.primary_axis)
+            scale_factor = hps_tools.get_scale_factor(eye_jnt)
+            aim_anim = rig_tools.create_controller(
+                'Circle', name=eye_jnt, suffix='anim',
+                direction=aim_axis,
+                scale=(scale_factor,) * 3)
+            up_null = mc.createNode('transform', name='{}_up'.format(eye_jnt))
+            position = mc.xform(eye_jnt, q=True, ws=True, t=True)
+            position = [
+                position[0], position[1] + scale_factor * 4, position[2]]
+            mc.xform(up_null, ws=True, t=position)
+
+            mc.aimConstraint(
+                aim_anim, eye_jnt, o=(0, 0, 0), w=1,
+                aimVector=(0, 0, -1), upVector=(0, 1, 0),
+                worldUpType='object', worldUpObject=up_null)
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    @maya_decorators.undoable
+    @decorators.undoable
     def initialize(self):
         self.progress = self._init_progress()
         try:
@@ -132,7 +153,39 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
             raise
         self._end_progress()
 
-    @maya_decorators.undoable
+    @decorators.undoable
+    def match_side(self, src, dest):
+        logging.info('src: {}'.format(src))
+        logging.info('dest: {}'.format(dest))
+
+        src_eye_jnt = self.eye_jnts.get(src)
+        logging.info('src_eye_jnt: {}'.format(src_eye_jnt))
+
+        dest_eye_jnt = self.eye_jnts.get(dest)
+        logging.info('dest_eye_jnt: {}'.format(dest_eye_jnt))
+
+        src_end_jnt = self.eye_jnts.get(src)
+        logging.info('src_end_jnt: {}'.format(src_end_jnt))
+
+        dest_end_jnt = self.eye_jnts.get(dest)
+        logging.info('dest_end_jnt: {}'.format(dest_end_jnt))
+
+        src_guides = self.guides.get(src)
+        dest_guides = self.guides.get(dest)
+
+        for src_jnt, dest_jnt in zip(src_guides.keys(), dest_guides.keys()):
+            src_guide = src_guides.get(src_jnt)
+            logging.info('src_guide: {}'.format(src_guide))
+
+            dest_guide = dest_guides.get(dest_jnt)
+            logging.info('dest_guide: {}'.format(dest_guide))
+
+            src_position = mc.xform(src_guide, q=True, ws=True, t=True)
+            dest_position = (
+                -1 * src_position[0], src_position[1], src_position[2])
+            mc.xform(dest_guide, ws=True, t=dest_position)
+
+    @decorators.undoable
     def autorig(self):
         self.progress = self._init_progress()
         try:

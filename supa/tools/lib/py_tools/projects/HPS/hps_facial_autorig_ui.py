@@ -18,7 +18,11 @@ class FacialAutorigUi(dockable_ui.DockableUi):
         # Qt
         self.setWindowIcon(sw.SmartIcon('automonk', color='light green'))
         layout = QtWidgets.QVBoxLayout()
-        for callback in (self._init_facial_autorig, self._run_facial_autorig):
+        for callback in (
+                self._init_facial_autorig,
+                self._match_left_to_right,
+                self._match_right_to_left,
+                self._run_facial_autorig):
             btn = sw.SmartButton(
                 callback, icon=sw.SmartIcon('automonk', color='light green'))
             layout.addWidget(btn)
@@ -31,6 +35,16 @@ class FacialAutorigUi(dockable_ui.DockableUi):
         info_dialog = dialogs.InfoDialog(
             'Facial AutoRig performed successfully.')
         info_dialog.exec_()
+
+    @decorators.notify_user
+    def _match_left_to_right(self):
+        """Initialize by creating guided eye joints."""
+        self.autorig.match_side('Left', 'Right')
+
+    @decorators.notify_user
+    def _match_right_to_left(self):
+        """Initialize by creating guided eye joints."""
+        self.autorig.match_side('Right', 'Left')
 
     @decorators.notify_user
     def _run_facial_autorig(self):
