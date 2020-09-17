@@ -27,3 +27,5 @@ import colors_ui
 import lock_monk
 import am_reset_attrs
 import matrix_constraint
+import  shape_aspect_widget
+import master_key

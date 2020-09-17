@@ -18,14 +18,25 @@ class FacialAutorigUi(dockable_ui.DockableUi):
         # Qt
         self.setWindowIcon(sw.SmartIcon('automonk', color='light green'))
         layout = QtWidgets.QVBoxLayout()
+
+        match_layout = QtWidgets.QHBoxLayout()
         for callback in (
-                self._init_facial_autorig,
-                self._match_left_to_right,
-                self._match_right_to_left,
-                self._run_facial_autorig):
+                [self._match_left_to_right, 'left_to_right'],
+                [self._match_right_to_left, 'right_to_left']):
             btn = sw.SmartButton(
                 callback, icon=sw.SmartIcon('automonk', color='light green'))
-            layout.addWidget(btn)
+            match_layout.addWidget(btn)
+
+        init_btn = sw.SmartButton(
+            self._init_facial_autorig,
+            icon=sw.SmartIcon('automonk', color='light green'))
+        run_btn = sw.SmartButton(
+            self._run_facial_autorig,
+            icon=sw.SmartIcon('automonk', color='light green'))
+
+        layout.addWidget(init_btn)
+        layout.addLayout(match_layout)
+        layout.addWidget(run_btn)
         self.setLayout(layout)
 
     @decorators.notify_user

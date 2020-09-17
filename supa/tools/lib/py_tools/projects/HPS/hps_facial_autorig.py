@@ -153,37 +153,41 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
             raise
         self._end_progress()
 
+    @staticmethod
+    def match_guides(src_guide, dest_guide):
+        logging.info('Matching guides: {} -> {}'.format(src_guide, dest_guide))
+        src_position = mc.xform(src_guide, q=True, ws=True, t=True)
+        dest_position = (
+            -1 * src_position[0], src_position[1], src_position[2])
+        mc.xform(dest_guide, ws=True, t=dest_position)
+
     @decorators.undoable
     def match_side(self, src, dest):
+
         logging.info('src: {}'.format(src))
         logging.info('dest: {}'.format(dest))
 
-        src_eye_jnt = self.eye_jnts.get(src)
-        logging.info('src_eye_jnt: {}'.format(src_eye_jnt))
+        for guide_type in (self.guides, self.guide_ups):
+            src_guides = guide_type.get(src)
+            logging.info('{}src_guides: {}'.format(SPACE, src_guides))
 
-        dest_eye_jnt = self.eye_jnts.get(dest)
-        logging.info('dest_eye_jnt: {}'.format(dest_eye_jnt))
+            dest_guides = guide_type.get(dest)
+            logging.info('{}dest_guides: {}'.format(SPACE, dest_guides))
 
-        src_end_jnt = self.eye_jnts.get(src)
-        logging.info('src_end_jnt: {}'.format(src_end_jnt))
+            for jnt_type in (self.eye_jnts, self.end_jnts):
+                src_jnt = jnt_type.get(src)
+                logging.info('{}src_jnt: {}'.format(SPACE * 2, src_jnt))
 
-        dest_end_jnt = self.eye_jnts.get(dest)
-        logging.info('dest_end_jnt: {}'.format(dest_end_jnt))
+                src_guide = src_guides.get(src_jnt)
+                logging.info('{}src_guide: {}'.format(SPACE * 3, src_guide))
 
-        src_guides = self.guides.get(src)
-        dest_guides = self.guides.get(dest)
+                dest_jnt = jnt_type.get(dest)
+                logging.info('{}dest_jnt: {}'.format(SPACE * 2, dest_jnt))
 
-        for src_jnt, dest_jnt in zip(src_guides.keys(), dest_guides.keys()):
-            src_guide = src_guides.get(src_jnt)
-            logging.info('src_guide: {}'.format(src_guide))
+                dest_guide = dest_guides.get(dest_jnt)
+                logging.info('{}dest_guide: {}'.format(SPACE * 3, dest_guide))
 
-            dest_guide = dest_guides.get(dest_jnt)
-            logging.info('dest_guide: {}'.format(dest_guide))
-
-            src_position = mc.xform(src_guide, q=True, ws=True, t=True)
-            dest_position = (
-                -1 * src_position[0], src_position[1], src_position[2])
-            mc.xform(dest_guide, ws=True, t=dest_position)
+                self.match_guides(src_guide, dest_guide)
 
     @decorators.undoable
     def autorig(self):
