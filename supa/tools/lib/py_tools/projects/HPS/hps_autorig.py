@@ -127,8 +127,7 @@ class HpsAutoRig(autorig.AutoRig):
                 'multDoubleLinear', n='{}_roll_mult'.format(roll_jnt))
             mc.connectAttr(driver_attr, '{}.input1'.format(mult))
             mc.setAttr('{}.input2'.format(mult), 0.5)
-            mc.connectAttr('{}.output'.format(mult), '{}.rx'.format(
-                roll_jnt))
+            mc.connectAttr('{}.output'.format(mult), '{}.rx'.format(roll_jnt))
 
     def _rig_fk(self, jnt_dict):
         for jnt, children_dict in jnt_dict.iteritems():

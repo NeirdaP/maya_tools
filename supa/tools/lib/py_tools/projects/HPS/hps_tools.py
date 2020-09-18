@@ -264,9 +264,10 @@ def place_roll_bones(root):
 
 
 def break_input_connections(item):
-    for attr in [
-            '.'.join([item, at]) for at in maya_lib.XFORM_ATTS_EXTENDED]:
-        attributes.break_connections(attr, silent=True)
+    for at in maya_lib.JOINTS_XFORM_ATTS_EXTENDED:
+        attr = '.'.join([item, at])
+        if mc.objExists(attr):
+            attributes.break_connections(attr, silent=True)
 
 
 def connect_items(input_jnt, anim_null, anim_output, jnt):
