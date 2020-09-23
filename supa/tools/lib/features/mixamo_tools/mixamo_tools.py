@@ -2,10 +2,6 @@ import logging
 import maya.cmds
 from smks_core.utils.maya import skin, hierarchy, attributes
 
-# reload(skin)
-# reload(hierarchy)
-# reload(attributes)
-
 
 CONNECT_MAPPING = {
     'c_root_anim': {
@@ -270,7 +266,7 @@ def set_bind_pose(
     root_src_pos = maya.cmds.xform(root_joint, query=True, ws=True, t=True)
 
     # Disable skinCluster
-    skin_clusters = skin.get_relatedSkinClusters(mesh)
+    skin_clusters = skin.get_skin_cluster(mesh)
     if not skin_clusters:
         raise RuntimeError('Given mesh has no skin_cluster'.format())
 

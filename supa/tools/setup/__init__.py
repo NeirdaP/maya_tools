@@ -2,9 +2,7 @@ import comet_menu
 import am_menu
 import rig_menu
 import automonk_rig
-import pymonk
 import rigging_panel
-import stickerface_autorig
 import guides
 import copy_skin
 import reset_skin
@@ -14,19 +12,21 @@ import am_colors
 import actorize
 import rig_cam
 import select_constraint_leaders
-import ribbon
 import show_joints
 import hide_joints
 import show_local_axes
 import hide_local_axes
-import lock_nodes
-import unlock_nodes
+# import lock_nodes
+# import unlock_nodes
 import history_tool
 import b_spirit_corrective_shape
 import colors_ui
 import lock_monk
-import am_reset_attrs
 import matrix_constraint
 import shape_aspect_widget
 import master_key
 import profile_frame
+import create_puppet
+import am_reset_attrs
+import ribbon
+import pymonk

@@ -249,7 +249,7 @@ class MixamoToolsUi(dockable_ui.DockableUi):
                 warning_dialog.exec_()
             self.model.mesh = selected_meshes[-1]
             for mesh in selected_meshes:
-                if not skin.get_relatedSkinClusters(mesh):
+                if not skin.get_skin_cluster(mesh):
                     logging.warning(
                         "mesh '{}' is not deformed by a skinCluster".format(
                             mesh))

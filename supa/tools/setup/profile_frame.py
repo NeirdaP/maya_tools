@@ -18,7 +18,7 @@ class ProfileFrame(AMTool):
 
     def icon(self):
         """Tool Icon."""
-        return 'profiler'
+        return 'profile'
 
     def color(self):
         """Label Color."""

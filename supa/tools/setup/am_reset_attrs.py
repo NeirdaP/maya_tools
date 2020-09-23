@@ -13,6 +13,10 @@ class AMResetAttrs(AMMELTool):
     def icon(self):
         return "am_reset"
 
+    def color(self):
+        # return 0, 220, 240
+        return 128, 128, 128
+
     def get_mel_file(self):
         return "am/libraries/amAttr_lib.mel"
 

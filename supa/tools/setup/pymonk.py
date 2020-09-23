@@ -22,7 +22,8 @@ class Pymonk(AMTool):
 
     def color(self):
         """Label Color."""
-        return 240, 220, 0
+        # return 240, 220, 0
+        return 128, 128, 128
 
     def run(self, session, environment, context_oid):
         """Run Tool."""

@@ -15,10 +15,11 @@ class Ribbon(AMTool):
         return self.__class__.__name__
 
     def icon(self):
-        return "Ribbon"
+        return "ribbon"
 
     def color(self):
-        return 0, 220, 240
+        # return 0, 220, 240
+        return 128, 128, 128
 
     def run(self, session, environment, context_oid):
         super(Ribbon, self).run(session, environment, context_oid)
