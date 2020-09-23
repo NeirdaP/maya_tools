@@ -99,14 +99,17 @@ class DisplayUi(QtWidgets.QWidget):
     def _set_normal_display(self):
         """Set normal display."""
         display.set_items_display_type(
-            selection.get_selected_transforms(), new_value=0)
+            selection.get_selected_transforms(),
+            force=True, ignore_disabled=False, value=0)
 
     def _set_template_display(self):
         """Set template display."""
         display.set_items_display_type(
-            selection.get_selected_transforms(), new_value=1)
+            selection.get_selected_transforms(),
+            force=True, ignore_disabled=False, value=1)
 
     def _set_reference_display(self):
         """Set reference display."""
         display.set_items_display_type(
-            selection.get_selected_transforms(), new_value=2)
+            selection.get_selected_transforms(),
+            force=True, ignore_disabled=False, value=2)

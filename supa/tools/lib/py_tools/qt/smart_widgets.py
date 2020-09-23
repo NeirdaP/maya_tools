@@ -53,13 +53,13 @@ class SmartButton(QtWidgets.QPushButton):
             logging.debug('icon: {}'.format(icon))
 
         if isinstance(icon, QtGui.QIcon):
+            kwargs['icon'] = icon
             if label:
-                super(SmartButton, self).__init__(
-                    text=nice_name, icon=icon, *args, **kwargs)
-            else:
-                super(SmartButton, self).__init__(icon=icon, *args, **kwargs)
+                kwargs['text'] = nice_name
         else:
-            super(SmartButton, self).__init__(text=nice_name, *args, **kwargs)
+            kwargs['text'] = nice_name
+
+        super(SmartButton, self).__init__(*args, **kwargs)
         logging.debug('self: {}'.format(self))
 
         tool_tip = utils.get_tool_tip(callback)

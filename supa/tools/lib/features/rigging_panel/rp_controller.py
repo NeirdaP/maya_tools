@@ -33,14 +33,13 @@ class Controller(object):
 
     def create_items(
             self, transform_type, shape_type, shape_preset, shape_direction):
-        '''
-            Triggers a smart items creation depending on selected paramaters
-            and current selection
-        '''
-        selected_items = self.selected_items
+        """
+        Triggers a smart items creation depending on selected paramaters
+        and current selection
+        """
         mode = 0
-        if selected_items:
-            mode = self._get_creation_mode(selected_items)
+        if self.selected_items:
+            mode = self._get_creation_mode(self.selected_items)
         ref_transforms = self.selected_transforms
         smart_create.smart_create_items(
             transform_type=transform_type,
@@ -48,15 +47,38 @@ class Controller(object):
             shape_preset=shape_preset,
             shape_direction=shape_direction,
             ref_transforms=ref_transforms,
-            selected_items=selected_items,
+            selected_items=self.selected_items,
             mode=mode,
         )
 
-    def insert_parent(self, transform_type, shape_type, shape_preset, shape_direction):
+    def create_multiple_items(
+            self, transform_type, shape_type, shape_preset, shape_direction):
         """
-            Insert a new parent item of type 'transform_type', as new parent
-            of each selected item, and reparent it to the item's previous
-            parent.
+        Triggers a smart items creation depending on selected paramaters
+        and current selection
+        """
+        mode = 0
+        if self.selected_items:
+            mode = self._get_creation_mode(self.selected_items)
+
+        for item in self.selected_items:
+            ref_transforms = self.selected_transforms
+            smart_create.smart_create_items(
+                transform_type=transform_type,
+                shape_type=shape_type,
+                shape_preset=shape_preset,
+                shape_direction=shape_direction,
+                ref_transforms=ref_transforms,
+                selected_items=[item],
+                mode=mode,
+            )
+
+    def insert_parent(
+            self, transform_type, shape_type, shape_preset, shape_direction):
+        """
+        Insert a new parent item of type 'transform_type', as new parent
+        of each selected item, and reparent it to the item's previous
+        parent.
         """
 
         logging.debug('-' * 80)

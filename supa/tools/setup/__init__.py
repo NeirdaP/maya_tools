@@ -3,6 +3,7 @@ import am_menu
 import rig_menu
 import automonk_rig
 import rigging_panel
+import skinning_panel
 import guides
 import copy_skin
 import reset_skin

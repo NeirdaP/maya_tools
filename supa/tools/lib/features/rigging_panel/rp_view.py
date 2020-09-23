@@ -12,7 +12,7 @@ from supa.tools.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
 from supa.tools.lib.py_tools.ui.blocs import bend_tools, xforms_ui
 from supa.tools.lib.py_tools.ui.blocs import visibility_switch_ui
 from supa.tools.lib.py_tools.ui.blocs import generate_from_ffd_ui
-from supa.tools.lib.py_tools.ui.blocs import skin_tools, skin_export
+# from supa.tools.lib.py_tools.ui.blocs import skin_tools, skin_export
 from supa.tools.lib.py_tools.ui.blocs import curve_script_ui
 from supa.tools.lib.features.rig_eye import view as rig_eye_ui
 from supa.tools.lib.features.smart_arcs import sa_model, sa_view
@@ -52,7 +52,7 @@ class View(dockable_ui.DockableUi):
             rig_wheel_ui.RigWheelModel,
             constraint_switch_ui.ConstraintSwitchModel,
             rig_fk_ui.RigFkChainModel,
-            skin_tools.SkinToolsModel,
+            # skin_tools.SkinToolsModel,
             update_shape_ui.UpdateShapeUiModel,
             rig_selected_ui.RigSelectedUiModel,
             bend_tools.BendToolsModel,
@@ -124,6 +124,7 @@ class View(dockable_ui.DockableUi):
         buttons_layout = QtWidgets.QGridLayout()
         settings = (
             (self._create, 10, True),
+            (self._create_multiple, 10, True),
             (self._set_color, 0, False),
             (self.controller.resize, 0, False),
         )
@@ -149,8 +150,8 @@ class View(dockable_ui.DockableUi):
             (bend_tools.BendTools, 'bend'),
             (constraint_switch_ui.ConstraintSwitchUi, 'constraint_switch'),
             (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),
-            (skin_tools.SkinTools, 'copy'),
-            (skin_export.SkinExport, 'export'),
+            # (skin_tools.SkinTools, 'copy'),
+            # (skin_export.SkinExport, 'export'),
             (sa_view.SmartArcsView, 'smart_arc'),
             (shape_tools_widget.ShapeToolsWidget, 'shape_tools'),
         )
@@ -282,13 +283,17 @@ class View(dockable_ui.DockableUi):
     @decorators.notify_user
     def _create(self):
         """Create items."""
-        transform_type = self.transform_type
-        shape_type = self.shape_type
-        shape_preset = self.shape_preset
-        shape_direction = self.shape_direction
-
         self.controller.create_items(
-            transform_type=transform_type,
-            shape_type=shape_type,
-            shape_preset=shape_preset,
-            shape_direction=shape_direction)
+            transform_type=self.transform_type,
+            shape_type=self.shape_type,
+            shape_preset=self.shape_preset,
+            shape_direction=self.shape_direction)
+
+    @decorators.notify_user
+    def _create_multiple(self):
+        """Create items."""
+        self.controller.create_multiple_items(
+            transform_type=self.transform_type,
+            shape_type=self.shape_type,
+            shape_preset=self.shape_preset,
+            shape_direction=self.shape_direction)
