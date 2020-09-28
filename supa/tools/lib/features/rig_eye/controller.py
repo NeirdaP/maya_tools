@@ -1,11 +1,10 @@
 """Eye building module."""
 
 import logging
-import pprint
 from . import builder, model as eye_model
 from smks_core.utils.python import math_tools
-from smks_core.utils.maya import scene, hierarchy, name, xforms, joints
-from smks_core.utils.maya import constraint
+from smks_core.utils.maya import constraint, decorators, hierarchy, joints
+from smks_core.utils.maya import name, xforms
 from supa.tools.lib.py_tools.qt import dialogs
 
 SPACE = ' ' * 4
@@ -92,40 +91,33 @@ class EyeController(object):
         mc.xform(super_master, ws=True, matrix=matrix)
         return super_master
 
+    @decorators.undoable
     def patch_eye(
             offset_anim='joint1__offset_anim',
             lattice='joint1__ffdLattice',
             aim_pos_off_nulll='joint1__aim_position_offset_null',
             anim_grp='joint1__anim_grp'):
         """Patch an eye gneerated with amNurbsEye (MEL)."""
-        mc.undoInfo(openChunk=True)
-        try:
-            super_master = create_super_master_from_offset_anim(offset_anim)
-            for follower in (lattice, aim_pos_off_nulll, anim_grp):
-                for constraint_type in ('parent', 'scale'):
-                    constraint.create_constraint(
-                        [super_master],
-                        follower,
-                        constraint_type,
-                        maintainOffset=True)
-        finally:
-            mc.undoInfo(closeChunk=True)
+        super_master = create_super_master_from_offset_anim(offset_anim)
+        for follower in (lattice, aim_pos_off_nulll, anim_grp):
+            for constraint_type in ('parent', 'scale'):
+                constraint.create_constraint(
+                    [super_master],
+                    follower,
+                    constraint_type,
+                    maintainOffset=True)
         return True
 
-
+    @decorators.undoable
     def rig_eye(self):
         """Rig Eye."""
-        scene.open_chunk()
-        try:
-            self._check_global_groups()
-            self.builder.create_items()
-            self.builder.add_attrs()
-            self.builder.create_nodes()
-            self.model.update_node_settings()
-            self.builder.set_nodes()
-            self.builder.connect()
-            logging.debug('{} Rigged Successfully'.format(self.model.base_name))
-        finally:
-            scene.close_chunk()
-        return True
 
+        self._check_global_groups()
+        self.builder.create_items()
+        self.builder.add_attrs()
+        self.builder.create_nodes()
+        self.model.update_node_settings()
+        self.builder.set_nodes()
+        self.builder.connect()
+        logging.debug('{} Rigged Successfully'.format(self.model.base_name))
+        return True

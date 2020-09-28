@@ -1,13 +1,14 @@
 """Model."""
 import logging
 
+
 class EyeModel(object):
     """Store Eye Rigging data elements."""
 
     def __init__(self):
         """Constructor."""
         super(EyeModel, self).__init__()
-         # Default values
+        # Default values
         radius = 1.0
         eyeball_ratio = 0.97
         iris_out_depth = 1.3
@@ -68,7 +69,6 @@ class EyeModel(object):
         # | . ` | / _ \  / _` | / _ \/ __|
         # | |\  || (_) || (_| ||  __/\__ \
         # \_| \_/ \___/  \__,_| \___||___/
-
 
         self.global_groups = ['setup_grp', 'anim_grp']
 

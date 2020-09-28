@@ -28,4 +28,5 @@ class CleanObjects(AMMELTool):
         super(CleanObjects, self).run(session, environment, context_oid)
         mel.eval("amCleanObjectsUser(`ls -sl`);")
 
+
 CleanObjects(get_toolbox_for(__file__))
