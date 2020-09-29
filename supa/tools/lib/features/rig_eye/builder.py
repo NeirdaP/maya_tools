@@ -3,8 +3,8 @@ import pprint
 import logging
 import maya.cmds as mc
 
-from smks_core.utils.maya import attributes
-from smks_core.rigging import lib, rig_tools
+from smks_core.utils.maya import attributes, convert_geometries
+from smks_core.rigging import rig_tools, naming_conventions
 
 SPACE = ' ' * 4
 
@@ -18,10 +18,15 @@ class EyeBuilder(object):
     # |  __/ | '__|| |\ \ / / / _` || __| / _ \
     # | |    | |   | | \ V / | (_| || |_ |  __/
     # \_|    |_|   |_|  \_/   \__,_| \__| \___|
-    def __init__(self, model):
+    def __init__(self, model, naming_convention=None):
         """Constructor."""
         super(EyeBuilder, self).__init__()
         self.model = model
+        if naming_convention:
+            self.naming_convention = naming_convention
+        else:
+            self.naming_convention = naming_conventions.NamingConvention()
+        self.side = 'left'
 
     @staticmethod
     def _check_input_items(center_item, tip_item):
@@ -39,12 +44,15 @@ class EyeBuilder(object):
         name_parts.insert(0, self.model.base_name)
         return '_'.join(name_parts)
 
-    def _set_node_name(self, node_type, *name_parts):
-        name_parts = list(name_parts)
-        name_parts.insert(0, self.model.base_name)
-        type_suffix = lib.TYPE_SUFFIXES.get(node_type)
-        name_parts.append(type_suffix)
-        return '_'.join(name_parts)
+    def _set_node_name(self, node_type, core_name):
+        # name_parts = list(name_parts)
+        # name_parts.insert(0, self.model.base_name)
+        # type_suffix = lib.TYPE_SUFFIXES.get(node_type)
+
+        # name_parts.append(type_suffix)
+        # return '_'.join(name_parts)
+        self.naming_convention.get_name(
+            core_name=core_name, side=self.side, item_type=node_type)
 
     def _new_grp(self, *name_parts):
         group_name = self._set_name(*name_parts)
@@ -81,9 +89,8 @@ class EyeBuilder(object):
         """ Create every geometry used to build the final eye model."""
         # Cornea
         self.model.cornea_nurbs, self.model.cornea_node = mc.sphere(
-            name=self._set_node_name(
-                'nurbs', ['cornea', ]))
-        self.model.cornea_skin_geo = convert_nurb_to_poly(
+            name=self._set_node_name('nurbsSurface', 'cornea'))
+        self.model.cornea_skin_geo = convert_geometries.convert_nurbs_to_poly(
             self.model.cornea_nurbs)
         mc.polyNormalizeUV(self.model.cornea_skin_geo, pa=False)
 
