@@ -27,6 +27,9 @@ class EyeBuilder(object):
         else:
             self.naming_convention = naming_conventions.NamingConvention()
         self.side = 'left'
+        self.radius = 1.0
+        self.up_axis = (0, 1, 0)
+        self.definition = 32
 
     @staticmethod
     def _check_input_items(center_item, tip_item):
@@ -51,7 +54,7 @@ class EyeBuilder(object):
 
         # name_parts.append(type_suffix)
         # return '_'.join(name_parts)
-        self.naming_convention.get_name(
+        return self.naming_convention.get_name(
             core_name=core_name, side=self.side, item_type=node_type)
 
     def _new_grp(self, *name_parts):
@@ -89,6 +92,8 @@ class EyeBuilder(object):
         """ Create every geometry used to build the final eye model."""
         # Cornea
         self.model.cornea_nurbs, self.model.cornea_node = mc.sphere(
+            ax=self.up_axis, r=self.radius,
+            s=self.definition, nsp=self.definition, ch=True,
             name=self._set_node_name('nurbsSurface', 'cornea'))
         self.model.cornea_skin_geo = convert_geometries.convert_nurbs_to_poly(
             self.model.cornea_nurbs)
@@ -191,7 +196,7 @@ class EyeBuilder(object):
             logging.debug('{}node_names: {}'.format(SPACE, node_names))
 
             for node_name in node_names:
-                logging.debug('{}node_name: {}'.format(SPACE * 2, node_name))
+                logging.info('{}node_name: {}'.format(SPACE * 2, node_name))
                 node = mc.createNode(
                     node_type, name=self._set_node_name(node_type, node_name))
                 logging.debug(

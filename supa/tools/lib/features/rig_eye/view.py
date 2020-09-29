@@ -2,6 +2,7 @@
 import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
+from supa.tools.lib.py_tools.mel_automonk import patch
 from . import controller
 
 
@@ -36,34 +37,19 @@ class RigEyeUi(QtWidgets.QWidget):
 
         rig_layout = QtWidgets.QVBoxLayout()
         settings = (
-            (
-                'eye_center_item', self.model.eye_center_item,
-                self._update_eye_center_item, 'eye_center'),
-            (
-                'eye_tip_item', self.model.eye_tip_item,
-                self._update_eye_tip_item, 'eye_tip'),
-            (
-                'offset_anim', self.model.offset_anim,
-                self._update_offset_anim, None),
-            (
-                'lattice', self.model.lattice,
-                self._update_lattice, None),
-            (
-                'aim_pos_off_null', self.model.aim_pos_off_null,
-                self._update_aim_pos_off_null, None),
-            (
-                'anim_grp', self.model.anim_grp,
-                self._update_anim_grp, None))
+            ('eye_center_item', self._update_eye_center_item, 'eye_center'),
+            ('eye_tip_item', self._update_eye_tip_item, 'eye_tip'),
+            ('offset_anim', self._update_offset_anim, None),
+            ('lattice', self._update_lattice, None),
+            ('aim_pos_off_null', self._update_aim_pos_off_null, None),
+            ('anim_grp', self._update_anim_grp, None),
+        )
 
         smart_holders = []
-        for label, model_var, callback, icon in settings:
-            item_type = 'transform'
-            if icon:
-                label = None
-                item_type = icon
+        for label, callback, icon in settings:
             holder = holders.SmartHolder(
-                label=label,
-                item_type=item_type,
+                label=None if icon else label,
+                item_type=icon if icon else 'transform',
                 callback=callback,
                 icon=icon)
             logging.debug('holder: {}'.format(holder))
@@ -76,10 +62,9 @@ class RigEyeUi(QtWidgets.QWidget):
         self.aim_pos_off_null_holder = smart_holders[4]
         self.anim_grp_holder = smart_holders[5]
 
-        rig_eye_btn = sw.SmartButton(
-            self._rig_eye, icon=sw.SmartIcon('eye'))
-        patch_eye_btn = sw.SmartButton(
-            self._patch_eye, icon=sw.SmartIcon('patch'))
+        rig_eye_btn = sw.SmartButton(self._rig_eye, icon=sw.SmartIcon('eye'))
+        patch_eye_btn = sw.SmartButton(self._patch_eye, icon=sw.SmartIcon(
+            'patch'))
 
         logging.debug('{0}\nAdding first holders...'.format('-' * 80))
         h_layout = QtWidgets.QHBoxLayout()
@@ -123,8 +108,65 @@ class RigEyeUi(QtWidgets.QWidget):
 
         self._initialize()
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #
+    @property
+    def eye_center_item(self):
+        return self.eye_center_item_holder.get()
+        # return self.model.eye_center_item
+
+    @eye_center_item.setter
+    def eye_center_item(self, value):
+        self.model.eye_center_item = value
+
+    @property
+    def eye_tip_item(self):
+        return self.eye_tip_item_holder.get()
+
+    @eye_tip_item.setter
+    def eye_tip_item(self, value):
+        self.model.eye_tip_item = value
+
+    @property
+    def offset_anim(self):
+        return self.offset_anim_holder.get()
+
+    @offset_anim.setter
+    def offset_anim(self, value):
+        self.model.offset_anim = value
+
+    @property
+    def lattice(self):
+        return self.lattice_holder.get()
+
+    @lattice.setter
+    def lattice(self, value):
+        self.model.lattice = value
+
+    @property
+    def aim_pos_off_null(self):
+        return self.aim_pos_off_null_holder.get()
+
+    @aim_pos_off_null.setter
+    def aim_pos_off_null(self, value):
+        self.model.aim_pos_off_null = value
+
+    @property
+    def anim_grp(self):
+        return self.anim_grp_holder.get()
+
+    @anim_grp.setter
+    def anim_grp(self, value):
+        self.model.anim_grp = value
+
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    #
     def _initialize(self):
-        self.eye_center_item_holder.set(self.model.eye_center_item)
+        self.eye_center_item_holder.set(self.eye_center_item)
         self.eye_tip_item_holder.set(self.model.eye_tip_item)
         self.offset_anim_holder.set(self.model.offset_anim)
         self.lattice_holder.set(self.model.lattice)
@@ -132,25 +174,24 @@ class RigEyeUi(QtWidgets.QWidget):
         self.anim_grp_holder.set(self.model.anim_grp)
 
     def _update_eye_center_item(self):
-        logging.debug(
-            'self.eye_center_item_holder: {}'.format(
-                self.eye_center_item_holder))
-        self.model.eye_center_item = self.eye_center_item_holder.get()
+        logging.debug('self.eye_center_item_holder: {}'.format(
+            self.eye_center_item_holder))
+        self.eye_center_item = self.eye_center_item_holder.get()
 
     def _update_eye_tip_item(self):
-        self.model.eye_tip_item = self.eye_tip_item_holder.get()
+        self.eye_tip_item = self.eye_tip_item_holder.get()
 
     def _update_offset_anim(self):
-        self.model.offset_anim = self.offset_anim_holder.get()
+        self.offset_anim = self.offset_anim_holder.get()
 
     def _update_lattice(self):
-        self.model.lattice = self.lattice_holder.get()
+        self.lattice = self.lattice_holder.get()
 
     def _update_aim_pos_off_null(self):
-        self.model.aim_pos_off_null = self.aim_pos_off_null_holder.get()
+        self.aim_pos_off_null = self.aim_pos_off_null_holder.get()
 
     def _update_anim_grp(self):
-        self.model.anim_grp = self.anim_grp_holder.get()
+        self.anim_grp = self.anim_grp_holder.get()
 
     def _rig_eye(self):
         """
@@ -159,30 +200,24 @@ class RigEyeUi(QtWidgets.QWidget):
         from a center and a tip item (defining the eye's default radius
         and aiming orientation).
         """
-        logging.debug('self.model.eye_center_item: {}'.format(
-            self.model.eye_center_item))
-        logging.debug('self.model.eye_tip_item: {}'.format(
-            self.model.eye_tip_item))
+        logging.debug('self.eye_center_item: {}'.format(self.eye_center_item))
+        logging.debug('self.eye_tip_item: {}'.format(self.eye_tip_item))
 
         eye_controller = controller.EyeController(
-            center_item=self.model.eye_center_item,
-            tip_item=self.model.eye_tip_item)
+            center_item=self.eye_center_item,
+            tip_item=self.eye_tip_item)
         eye_controller.rig_eye()
 
     def _patch_eye(self):
         """Patch eye rig by adding a master null to place and scale it."""
-        logging.debug(
-            'self.model.offset_anim: {}'.format(self.model.offset_anim))
-        logging.debug(
-            'self.model.lattice: {}'.format(self.model.lattice))
-        logging.debug(
-            'self.model.aim_pos_off_nulll: {}'.format(
-                self.model.aim_pos_off_nulll))
-        logging.debug(
-            'self.model.anim_grp: {}'.format(self.model.anim_grp))
+        logging.debug('self.offset_anim: {}'.format(self.offset_anim))
+        logging.debug('self.lattice: {}'.format(self.lattice))
+        logging.debug('self.aim_pos_off_nulll: {}'.format(
+            self.aim_pos_off_nulll))
+        logging.debug('self.anim_grp: {}'.format(self.anim_grp))
 
-        self.controller.patch_eye(
-            offset_anim=self.model.offset_anim,
-            lattice=self.model.lattice,
-            aim_pos_off_nulll=self.model.aim_pos_off_nulll,
-            anim_grp=self.model.anim_grp)
+        patch.patch_eye(
+            offset_anim=self.offset_anim,
+            lattice=self.lattice,
+            aim_pos_off_nulll=self.aim_pos_off_nulll,
+            anim_grp=self.anim_grp)

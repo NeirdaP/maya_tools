@@ -3,10 +3,9 @@
 import logging
 from . import builder, model as eye_model
 from smks_core.utils.python import math_tools
-from smks_core.utils.maya import constraint, decorators, hierarchy, joints
+from smks_core.utils.maya import decorators, hierarchy, joints
 from smks_core.utils.maya import name, xforms
 from supa.tools.lib.py_tools.qt import dialogs
-import maya.cmds as mc
 
 SPACE = ' ' * 4
 
@@ -83,32 +82,6 @@ class EyeController(object):
     # |  __/ | | | || '_ \ | || | / __|
     # | |    | |_| || |_) || || || (__
     # \_|     \__,_||_.__/ |_||_| \___|
-    def create_super_master_from_offset_anim(offset_anim):
-        """."""
-        short_name = offset_anim.split('|')[-1]
-        super_master = mc.spaceLocator(
-            p=[0, 0, 0], name='{}_super_master'.format(short_name))[0]
-        matrix = mc.xform(offset_anim, q=True, ws=True, matrix=True)
-        mc.xform(super_master, ws=True, matrix=matrix)
-        return super_master
-
-    @decorators.undoable
-    def patch_eye(
-            self, offset_anim='joint1__offset_anim',
-            lattice='joint1__ffdLattice',
-            aim_pos_off_nulll='joint1__aim_position_offset_null',
-            anim_grp='joint1__anim_grp'):
-        """Patch an eye gneerated with amNurbsEye (MEL)."""
-        super_master = self.create_super_master_from_offset_anim(offset_anim)
-        for follower in (lattice, aim_pos_off_nulll, anim_grp):
-            for constraint_type in ('parent', 'scale'):
-                constraint.create_constraint(
-                    [super_master],
-                    follower,
-                    constraint_type,
-                    maintainOffset=True)
-        return True
-
     @decorators.undoable
     def rig_eye(self):
         """Rig Eye."""
