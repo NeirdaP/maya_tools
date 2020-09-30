@@ -90,9 +90,29 @@ class EyeBuilder(object):
         logging.debug('{}eye_parent: {}'.format(SPACE, eye_parent))
         return eye_parent
 
-    def _create_system_grp(self):
+    def _create_system_grps(self):
+        self.global_setup_grp = mc.createNode('transform', n=self._get_name(
+            core_name='setup', item_type='group', side=None))
+
+        self.global_anim_grp = mc.createNode('transform', n=self._get_name(
+            core_name='anim', item_type='group', side=None))
+
         self.system_grp = mc.createNode('transform', n=self._get_name(
             core_name='eye_system', item_type='group', side=self.side))
+
+        self.anim_grp = mc.createNode('transform', n=self._get_name(
+            core_name='eye_anim', item_type='group', side=self.side))
+
+        self.build_grp = mc.createNode('transform', n=self._get_name(
+            core_name='eye_build', item_type='group', side=self.side))
+
+        self.build_crv_grp = mc.createNode('transform', n=self._get_name(
+            core_name='eye_build_crv', item_type='group', side=self.side))
+
+        self.system_grp = mc.parent(self.system_grp, self.global_setup_grp)[0]
+        self.anim_grp = mc.parent(self.anim_grp, self.global_anim_grp)[0]
+        self.build_grp = mc.parent(self.build_grp, self.system_grp)[0]
+        self.build_crv_grp = mc.parent(self.build_crv_grp, self.build_grp)[0]
 
     def _create_aim_anim(self):
         self.aim_anim, self.aim_anim_node = mc.circle(
@@ -135,6 +155,7 @@ class EyeBuilder(object):
             sw=180, normal=self.secondary_axis,
             n=self._get_name(
                 core_name='eyeball', item_type='nurbsCurve', side=self.side))
+        self.eyeball_crv = mc.parent(self.eyeball_crv, self.build_crv_grp)[0]
         mc.setAttr('{}.r'.format(self.eyeball_crv), *(0, 90, 0))
 
         # create control attribute
@@ -168,6 +189,7 @@ class EyeBuilder(object):
                     core_name='eyeball_loft{}'.format(u + 1),
                     item_type='nurbsCurve',
                     side=self.side))
+            crv = mc.parent(crv, self.build_crv_grp)[0]
             mc.setAttr('{}.relativeValue'.format(node), True)
             # mc.setAttr('{}.isoparmValue'.format(node), u * (1 / 21))
             self.eyeball_crvs.append(crv)
@@ -234,7 +256,7 @@ class EyeBuilder(object):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def run(self):
-        self._create_system_grp()
+        self._create_system_grps()
         self._create_aim_anim()
         # self._create_cornea()
         self._create_eyeball()
