@@ -5,7 +5,7 @@ from . import builder, model as eye_model
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import decorators, hierarchy, joints
 from smks_core.utils.maya import name, xforms
-from supa.tools.lib.py_tools.qt import dialogs
+# from supa.tools.lib.py_tools.qt import dialogs
 
 SPACE = ' ' * 4
 
@@ -30,11 +30,7 @@ class EyeController(object):
     def _set_inputs(self, center_item, tip_item):
         self.model.center_item = center_item
         self.model.tip_item = tip_item
-        try:
-            self.builder._check_input_items(center_item, tip_item)
-        except Exception:
-            dialogs.WarningDialog()
-            return
+        self.builder._check_input_items(center_item, tip_item)
 
         # Base Name
         logging.debug("Getting base_name from center_item...")
@@ -70,11 +66,22 @@ class EyeController(object):
     def _set_global_name(*name_parts):
         return '_'.join(name_parts)
 
-    def _check_global_groups(self):
-        """Create non-existing groups."""
-        grps = self.builder.create_non_existing_groups(
-            self.model.global_groups)
-        self.model.global_setup_grp, self.model.global_anim_grp = grps
+    # def _check_global_groups(self):
+    #     """Create non-existing groups."""
+    #     grps = self.builder.create_non_existing_groups(self.global_groups)
+    #     self.global_setup_grp, self.model.global_anim_grp = grps
+
+    # @property
+    # def global_groups(self):
+    #     return self.model.global_groups
+
+    # @property
+    # def global_setup_grp(self):
+    #     return self.model.global_setup_grp
+
+    # @property
+    # def global_anim_grp(self):
+    #     return self.model.global_anim_grp
 
     # ______         _      _  _
     # | ___ \       | |    | |(_)
@@ -86,7 +93,7 @@ class EyeController(object):
     def rig_eye(self):
         """Rig Eye."""
 
-        self._check_global_groups()
+        # self._check_global_groups()
         self.builder.create_items()
         self.builder.add_attrs()
         self.builder.create_nodes()

@@ -1,5 +1,4 @@
 """Model."""
-import logging
 
 
 class EyeModel(object):
@@ -9,9 +8,12 @@ class EyeModel(object):
         """Constructor."""
         super(EyeModel, self).__init__()
         # Default values
-        radius = 1.0
-        eyeball_ratio = 0.97
-        iris_out_depth = 1.3
+        self.radius = 1.0
+        self.side = 'left'
+        self.eyeball_ratio = 0.97
+        self.iris_out_depth = 1.3
+        self.up_axis = (0, 1, 0)
+        self.definition = 32
 
         #   ___   _    _
         #  / _ \ | |  | |
@@ -24,21 +26,21 @@ class EyeModel(object):
             (
                 'eye',
                 (
-                    ('radius', ([0.01, None], radius)),
+                    ('radius', ([0.01, None], self.radius)),
                 ),
             ),
             (
                 'eyeball', (
-                    ('ratio', ([0.01, 1.0], eyeball_ratio)),
-                    ('radius', ([0.01, None], radius)))
+                    ('ratio', ([0.01, 1.0], self.eyeball_ratio)),
+                    ('radius', ([0.01, None], self.radius)))
             ),
             (
                 'iris', (
-                    ('radius_dyn', ([None, None], radius)),
+                    ('radius_dyn', ([None, None], self.radius)),
                     ('radius', ([0, 10], 3.3)),
                     ('in_depth', ([-5, 5], -.25)),
                     ('fade_length', ([0, 10], 3.3)),
-                    ('out_depth_offset', ([0, 10], iris_out_depth)),
+                    ('out_depth_offset', ([0, 10], self.iris_out_depth)),
                     ('out_size_offset', ([0, 10], 0)),
                     ('h_scale', ([-10, 0], 0)),
                     ('v_scale', ([-10, 0], 0)))
@@ -52,7 +54,7 @@ class EyeModel(object):
             ),
             (
                 'specular', (
-                    ('sphere_radius', ([0.01, None], radius)),
+                    ('sphere_radius', ([0.01, None], self.radius)),
                     ('radius', ([0, 10], 1)),
                     ('h_offset', ([-10, 10], 1)),
                     ('v_offset', ([-10, 10], 1)))
@@ -150,9 +152,10 @@ class EyeModel(object):
                 'iris_depth':
                 (
                     ('.input1', 10),
-                    ('.'.join([
-                        self.nodes['multDoubleLinear']['iris_out_depth_offset'],
-                        'output']),
+                    (
+                        '.'.join([
+                            self.nodes['multDoubleLinear']['iris_out_depth_offset'],
+                            'output']),
                     '.input2'
                     )
                 )
