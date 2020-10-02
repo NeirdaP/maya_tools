@@ -59,10 +59,10 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         if tool_tip:
             q_line_edit.setToolTip(tool_tip)
 
-    def __init__(self, model, title='Constraint Switch', parent=None):
-        super(ConstraintSwitchUi, self).__init__(title, parent)
-
-        self.model = model
+    def __init__(self, controller, title='Constraint Switch', *args, **kwargs):
+        super(ConstraintSwitchUi, self).__init__(title, *args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         # Qt ##################################################################
         layout = QtWidgets.QVBoxLayout()

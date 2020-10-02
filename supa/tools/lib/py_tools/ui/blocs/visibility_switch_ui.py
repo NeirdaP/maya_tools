@@ -20,11 +20,11 @@ class VisibilitySwitchModel(object):
 class VisibilitySwitchUi(QtWidgets.QWidget):
     """Add Visibility Switch."""
 
-    def __init__(self, model, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(VisibilitySwitchUi, self).__init__(parent)
-
-        self.model = model
+        super(VisibilitySwitchUi, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         layout = QtWidgets.QVBoxLayout()
 

@@ -2,8 +2,9 @@
 import logging
 from qtpy import QtWidgets, QtGui, QtCore
 from supa.tools.lib.ressources import ressources_manager
-from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw
-from supa.tools.lib.py_tools.qt import combo_boxes as cb, decorators, utils
+from smks_core.utils.maya import selection
+from supa.tools.lib.py_tools.qt import combo_boxes as cb, decorators, dialogs
+from supa.tools.lib.py_tools.qt import dockable_ui, smart_widgets as sw, utils
 from supa.tools.lib.py_tools.ui import shape_tools_widget
 from supa.tools.lib.py_tools.ui.blocs import create_from_loops_ui, rig_fk_ui
 from supa.tools.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
@@ -144,7 +145,7 @@ class View(dockable_ui.DockableUi):
             (attribute_tools_ui.AttributeToolsUi, 'attributes'),
             (xforms_ui.XformsUi, 'local_axes_on'),
             (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'ffd'),
-            (rig_eye_ui.RigEyeUi, 'eye'),
+            # (rig_eye_ui.RigEyeUi, 'eye'),
             (rig_wheel_ui.RigWheelUi, 'wheel'),
             (rig_fk_ui.RigFkChainUi, 'fk_chain'),
             (bend_tools.BendTools, 'bend'),
@@ -160,8 +161,8 @@ class View(dockable_ui.DockableUi):
             container = QtWidgets.QWidget()
             container_layout = QtWidgets.QHBoxLayout()
             container.setLayout(container_layout)
-
-            widget = feature(model=self.model)
+            # logging.info('feature: {}'.format(feature.__name__))
+            widget = feature(self.controller)
             label = utils.get_tool_tip(feature)
             logging.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
             icon = sw.SmartIcon(icon_name)
@@ -241,6 +242,22 @@ class View(dockable_ui.DockableUi):
     @property
     def rig_mode(self):
         return self.rig_mode_combo_box.get()
+
+    @property
+    def auto_color(self):
+        return True
+
+    @property
+    def base_name(self):
+        name_dialog = dialogs.NameInputDialog(
+            self.get_pre_filled_base_name(), parent=self)
+        if name_dialog.exec_():
+            return name_dialog.textValue()
+        raise RuntimeError('Aborted by user.')
+
+    @property
+    def selected_transforms(self):
+        return selection.get_selected_transforms()
 
     #  __                  __        __        __
     # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`

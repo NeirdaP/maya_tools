@@ -26,10 +26,11 @@ class GenerateItemsFromFfdUiModel(object):
 class GenerateItemsFromFfdUi(QtWidgets.QWidget):
     """Rig Ffd."""
 
-    def __init__(self, model=None, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Generate From Ffd Main Class."""
-        super(GenerateItemsFromFfdUi, self).__init__(parent=parent)
-        self.model = model
+        super(GenerateItemsFromFfdUi, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         axis_tooltip = (
             'Local Axis of the Lattice transform that points from the wanted '

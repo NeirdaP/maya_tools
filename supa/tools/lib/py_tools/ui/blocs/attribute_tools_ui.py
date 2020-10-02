@@ -27,11 +27,12 @@ class AttributeToolsUiModel(extendable_model.ExtendableModel):
 class AttributeToolsUi(QtWidgets.QWidget):
     """Attribute Tools Ui."""
 
-    def __init__(self, model=None, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(AttributeToolsUi, self).__init__(parent=parent)
+        super(AttributeToolsUi, self).__init__(*args, **kwargs)
 
-        self.model = model
+        self.controller = controller
+        self.model = self.controller.model
         self.model.extend_model(reset_attributes_ui.ResetAttributesModel())
 
         # Widget creation

@@ -17,11 +17,11 @@ from supa.tools.lib.py_tools.ui.blocs import generate_from_curve_ui as g_crv_ui
 class CurveToolsUi(QtWidgets.QWidget):
     """Curve Tools Ui."""
 
-    def __init__(self, model=None, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(CurveToolsUi, self).__init__(parent=parent)
-
-        self.model = model
+        super(CurveToolsUi, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         # Extend Model
         self.model.extend_model(g_crv_ui.RigIkChainUiModel())

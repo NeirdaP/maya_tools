@@ -3,7 +3,7 @@ import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import holders, smart_widgets as sw
 from supa.tools.lib.py_tools.mel_automonk import patch
-from . import controller
+from . import eye_controller as e_ctrl
 
 
 SPACE = ' ' * 4
@@ -26,11 +26,11 @@ class RigEyeUiModel(object):
 class RigEyeUi(QtWidgets.QWidget):
     """Rig Eye."""
 
-    def __init__(self, model, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(RigEyeUi, self).__init__(parent)
-
-        self.model = model
+        super(RigEyeUi, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         layout = QtWidgets.QVBoxLayout()
         grid_layout = QtWidgets.QGridLayout()
@@ -203,7 +203,7 @@ class RigEyeUi(QtWidgets.QWidget):
         logging.debug('self.eye_center_item: {}'.format(self.eye_center_item))
         logging.debug('self.eye_tip_item: {}'.format(self.eye_tip_item))
 
-        eye_controller = controller.EyeController(
+        eye_controller = e_ctrl.EyeController(
             center_item=self.eye_center_item,
             tip_item=self.eye_tip_item)
         eye_controller.rig_eye()

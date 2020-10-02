@@ -21,11 +21,11 @@ class RigFkChainModel(object):
 class RigFkChainUi(QtWidgets.QWidget):
     """Rig Fk Chain."""
 
-    def __init__(self, model, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(RigFkChainUi, self).__init__(parent=parent)
-
-        self.model = model
+        super(RigFkChainUi, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         # Qt ##################################################################
         layout = QtWidgets.QVBoxLayout()

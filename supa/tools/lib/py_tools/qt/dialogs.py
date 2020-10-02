@@ -235,9 +235,13 @@ class ThumbnailDialog(QtWidgets.QDialog):
 class InputDialog(QtWidgets.QInputDialog):
     """Input Dialog."""
 
-    def __init__(self, option_label='', *args, **kwargs):
+    def __init__(self, option_label='', parent=None):
         """Constructor."""
-        super(InputDialog, self).__init__(*args, **kwargs)
+        logging.debug('option_label: {}'.format(option_label))
+        logging.debug('parent: {}'.format(parent))
+        logging.debug('parent type: {}'.format(type(parent)))
+
+        super(InputDialog, self).__init__(parent=parent)
         self.setLabelText('\n'.join([option_label, 'Please enter a name']))
         self.setTextValue('pre filled text')
 
@@ -245,10 +249,13 @@ class InputDialog(QtWidgets.QInputDialog):
 class NameInputDialog(InputDialog):
     """Name Input Dialog."""
 
-    def __init__(self, name='', option_label='', *args, **kwargs):
+    def __init__(self, name, option_label='', parent=None):
         """Constructor."""
+        logging.debug('name: {}'.format(name))
+        logging.debug('option_label: {}'.format(option_label))
+        logging.debug('parent: {}'.format(parent))
         super(NameInputDialog, self).__init__(
-            option_label=option_label, *args, **kwargs)
+            option_label=option_label, parent=parent)
         self.setLabelText('Please enter a base name')
         if name:
             self.setTextValue(name)

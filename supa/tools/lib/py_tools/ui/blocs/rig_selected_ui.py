@@ -1,16 +1,12 @@
 """Rig Selected Ui Module."""
 import logging
-import traceback
 from qtpy import QtWidgets
-from smks_core.utils.maya import display, joints, selection
+from smks_core.utils.maya import joints
 from smks_core.rigging import lib, rig_tools
 from smks_core.rigging import display as rig_display
-from supa.tools.lib.py_tools.qt import smart_widgets as sw
+from supa.tools.lib.py_tools.qt import decorators, smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui.blocs import rivets_ui, display_ui, squash_ui
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
 
 
 class RigSelectedUiModel(object):
@@ -31,14 +27,14 @@ class RigSelectedUi(QtWidgets.QWidget):
     """Rig Selected Items."""
 
     def __init__(
-            self, model=None, controller=None, parent=None):
+            self, controller, *args, **kwargs):
         """Constructor."""
-        super(RigSelectedUi, self).__init__(parent=parent)
-        self.model = model
+        super(RigSelectedUi, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         self.model.extend_model(snap_items_ui.SnapItemsUiModel())
         self.model.extend_model(rivets_ui.RivetsUiModel())
-        self.controller = controller
 
         layout = QtWidgets.QVBoxLayout()
 
@@ -67,41 +63,68 @@ class RigSelectedUi(QtWidgets.QWidget):
 
         self.setLayout(layout)
 
+    @property
+    def base_name(self):
+        return self.controller.base_name
+
+    @property
+    def shape_preset(self):
+        return self.controller.shape_preset
+
+    @property
+    def shape_direction(self):
+        return self.controller.shape_direction
+
+    @property
+    def rig_mode(self):
+        rig_mode = self.controller.rig_mode
+        logging.debug('rig_mode: {}'.format(rig_mode))
+        return rig_mode
+
+    @property
+    def auto_color(self):
+        return self.controller.auto_color
+
+    @property
+    def selected_transforms(self):
+        return self.controller.selected_transforms
+
+    # @decorators.notify_user
     def _rig_selected_transforms(self):
         """Rig Select transforms."""
-        try:
-            selected_transforms = selection.get_selected_transforms()
-            if not selected_transforms:
-                raise RuntimeError('Please select transforms first.')
+        if not self.selected_transforms:
+            raise RuntimeError('Please select transforms first.')
 
-            logging.debug(
-                'Rigging {} Selected transforms...'.format(
-                    len(selected_transforms)))
+        logging.debug('Rigging {} Selected transforms...'.format(
+            len(self.selected_transforms)))
 
-            controllers, followers_dict = rig_tools.rig_items(
-                selected_transforms,
-                shape_preset=self.model.shape_preset,
-                add_nulls=True,
-                base_name=self.model.base_name,
-                direction=self.model.shape_direction,
-                scale=(1, 1, 1),
-                rig_mode=self.model.rig_mode)
-            if controllers:
-                if self.model.auto_color:
-                    LOGGER.info('Applying auto_color ...')
-                    rig_display.set_auto_color(controllers)
-        except Exception as e:
-            traceback.print_exc()
-            for action in (display.message, logging.error):
-                action(str(e))
+        logging.debug('self.selected_transforms: {}'.format(
+            self.selected_transforms))
+        base_name = self.base_name
+        logging.debug('base_name: {}'.format(base_name))
+        logging.debug('self.shape_preset: {}'.format(self.shape_preset))
+        logging.debug('self.shape_direction: {}'.format(self.shape_direction))
+        logging.debug('self.rig_mode: {}'.format(self.rig_mode))
+        logging.debug('self: {}'.format(self))
 
+        controllers, followers_dict = rig_tools.rig_items(
+            self.selected_transforms,
+            shape_preset=self.shape_preset,
+            add_nulls=True,
+            base_name=base_name,
+            direction=self.shape_direction,
+            scale=None,
+            rig_mode=self.rig_mode)
+        logging.info('controllers: {}'.format(controllers))
+        logging.info('followers_dict: {}'.format(followers_dict))
+        if controllers:
+            logging.info('self.auto_color: {}'.format(self.auto_color))
+            if self.auto_color:
+                logging.info('Applying auto_color ...')
+                rig_display.set_auto_color(controllers)
+
+    @decorators.notify_user
     def _orient_selected_items(self):
-        try:
-            selected_transforms = selection.get_selected_transforms()
-            if not selected_transforms:
-                raise RuntimeError('Please select transforms first.')
-            joints.orient_joint(selected_transforms)
-        except Exception as e:
-            traceback.print_exc()
-            for action in (display.message, logging.error):
-                action(str(e))
+        if not self.selected_transforms:
+            raise RuntimeError('Please select transforms first.')
+        joints.orient_joint(self.selected_transforms)

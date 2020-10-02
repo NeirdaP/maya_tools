@@ -5,7 +5,7 @@ from supa.tools.lib.py_tools.qt import dialogs, smart_widgets as sw
 from supa.tools.lib.py_tools.qt import extendable_model
 from supa.tools.lib.ressources import ressources_manager
 from supa.tools.lib.py_tools.qt import utils, combo_boxes
-from smks_core.utils.maya import selection, name, display, maya_qt
+from smks_core.utils.maya import selection, display, maya_qt
 from smks_core.rigging import create_placed_item, rig_tools
 
 
@@ -36,10 +36,11 @@ class GenerateFromLoopsModel(extendable_model.ExtendableModel):
 class CreateFromLoopsUi(QtWidgets.QWidget):
     """Create From Loops."""
 
-    def __init__(self, model, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Initialize Constructor."""
-        super(CreateFromLoopsUi, self).__init__(parent=parent)
-        self.model = model
+        super(CreateFromLoopsUi, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         layout = QtWidgets.QVBoxLayout()
         grid_layout = QtWidgets.QGridLayout()
@@ -82,9 +83,6 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         line_edits = []
         for row, (label_str, settings) in enumerate(layout_settings):
             label = QtWidgets.QLabel(label_str)
-
-            # columns = (0, 1, 2, 4)
-
             for callback, column in zip(settings.get('buttons'), (0, 1, 2, 4)):
                 key = callback.__name__.split('_')[1]
                 icon = sw.SmartIcon(key)
@@ -151,6 +149,10 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
     @property
     def mirror_plane(self):
         return self.mirror_plane_combo_box.get()
+
+    @property
+    def base_name(self):
+        return self.parent.base_name
 
     def _set_mirror_plane(self, index):
         self.model.mirror_plane_index = index
@@ -272,25 +274,6 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self.model.ups_selection_seq = []
         self._update_ups()
 
-    def get_pre_filled_base_name(self):
-        """Get pre filled base name."""
-        base_name = ''
-        if self.model.base_name:
-            # Get Input base_name by default
-            base_name = self.model.base_name
-        else:
-            # Get base_name from first selected item
-            search_replace = {'_msh': '', '_geo': ''}
-            base_names = selection.get_selected_transforms()
-            base_name = 'placed_{}'.format(self.model.transform_type)
-            if base_names:
-                base_name = base_names[0]
-            base_name = name.filter_name(
-                base_name,
-                show_namespace=False,
-                search_replace=search_replace)
-        return base_name
-
     def _check_inputs(self):
         logging.debug(
             'self.model.transform_type: {}'.format(self.model.transform_type))
@@ -301,20 +284,13 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             return False
         return True
 
-    def _query_base_name(self):
-        my_instance = dialogs.NameInputDialog(
-            self.get_pre_filled_base_name(), parent=self)
-        if my_instance.exec_():
-            return my_instance.textValue()
-
     def _create_from_loops(self):
         """Create multiple items at the loop of each provided selection."""
         if not self._check_inputs():
             return False
-        base_name = self._query_base_name()
-        logging.debug('base_name: {}'.format(base_name))
+        logging.debug('self.base_name: {}'.format(self.base_name))
 
-        if base_name:
+        if self.base_name:
             loops = self.model.loops_selection_seq
             ups = self.model.ups_selection_seq
             if len(loops) != len(ups):
@@ -341,7 +317,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 orient=self.model.orient,
                 auto_parent=self.model.parent_items,
                 local_axis=self.model.show_local_axis,
-                name=base_name,
+                name=self.base_name,
                 suffix=self.model.suffix,
                 mirror_plane=self.mirror_plane)
 
@@ -355,7 +331,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                     placed_items,
                     shape_preset=self.model.selected_shape,
                     add_nulls=self.model.add_nulls,
-                    base_name=self.model.base_name,
+                    base_name=self.base_name,
                     direction=self.model.shape_direction,
                     scale=(1, 1, 1),
                     rig_mode=self.model.rig_mode)

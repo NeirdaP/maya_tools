@@ -23,11 +23,11 @@ class RigWheelModel(object):
 class RigWheelUi(QtWidgets.QWidget):
     """Rig Wheel."""
 
-    def __init__(self, model, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(RigWheelUi, self).__init__(parent)
-
-        self.model = model
+        super(RigWheelUi, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         layout = QtWidgets.QVBoxLayout()
 

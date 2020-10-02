@@ -17,11 +17,11 @@ class XformsUiModel(extendable_model.ExtendableModel):
 
 class XformsUi(QtWidgets.QWidget):
     '''Xforms Tools'''
-    def __init__(self, model=None, parent=None):
+    def __init__(self, controller, *args, **kwargs):
 
-        super(XformsUi, self).__init__(parent=parent)
-
-        self.model = model
+        super(XformsUi, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         layout = QtWidgets.QVBoxLayout()
 
@@ -62,18 +62,38 @@ class XformsUi(QtWidgets.QWidget):
 
         self._initialize()
 
+    @property
+    def ref_frame(self):
+        return self.ref_frame_holder.get()
+
+    @property
+    def scaled_frame(self):
+        return self.scaled_frame_holder.get()
+
+    @property
+    def center_item(self):
+        return self.center_item_holder.get()
+
+    @property
+    def selected_transforms(self):
+        return selection.get_selected_transforms()
+
+    @property
+    def selected_vertices(self):
+        return selection.get_selected_vertices()
+
     def update_ref_frame(self):
-        self.model.ref_frame = self.ref_frame_holder.get()
+        self.model.ref_frame = self.ref_frame
         logging.debug(
             'self.model.ref_frame: {}'.format(self.model.ref_frame))
 
     def update_scaled_frame(self):
-        self.model.scaled_frame = self.scaled_frame_holder.get()
+        self.model.scaled_frame = self.scaled_frame
         logging.debug(
             'self.model.scaled_frame: {}'.format(self.model.scaled_frame))
 
     def update_center_item(self):
-        self.model.center_item = self.center_item_holder.get()
+        self.model.center_item = self.center_item
         logging.debug(
             'self.model.center_item: {}'.format(self.model.center_item))
 
@@ -85,12 +105,11 @@ class XformsUi(QtWidgets.QWidget):
         self.center_item_holder.set(self.model.center_item)
 
     def _get_scale_from_frames(self):
-        '''Get scale ratio from a vertex position at two different frames'''
-        selected_vertices = selection.get_selected_vertices()
-        if not selected_vertices:
+        """Get scale ratio from a vertex position at two different frames."""
+        if not self.selected_vertices:
             logging.error('Select vertices first.')
             return False
-        vertex = selected_vertices[0]
+        vertex = self.selected_vertices[0]
         logging.debug('vertex: {}'.format(vertex))
         scale_tools.get_scale_from_frames(
             vertex,
@@ -99,14 +118,10 @@ class XformsUi(QtWidgets.QWidget):
             self.model.center_item)
 
     def _create_replace_locators(self):
-        selected_transforms = selection.get_selected_transforms()
-        create_placed_item.create_replace_locators(selected_transforms)
+        create_placed_item.create_replace_locators(self.selected_transforms)
 
     def _constrain_matching_items(self):
-        selected_transforms = selection.get_selected_transforms()
-        if not selected_transforms:
-            logging.error('Nothing selected.')
-            return False
-
+        if not self.selected_transforms:
+            raise RuntimeError('Nothing selected.')
         snap_items.snap_by_name_pattern(
             constraint=True, force_unlock=True, delete_const=False)

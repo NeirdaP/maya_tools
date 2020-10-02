@@ -30,11 +30,11 @@ class UpdateShapeUi(QtWidgets.QWidget):
     Update (add/replace) selected item's shape.
     """
 
-    def __init__(self, model=None, controller=None, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(UpdateShapeUi, self).__init__(parent=parent)
-        self.model = model
+        super(UpdateShapeUi, self).__init__(*args, **kwargs)
         self.controller = controller
+        self.model = self.controller.model
 
         layout = QtWidgets.QVBoxLayout()
 

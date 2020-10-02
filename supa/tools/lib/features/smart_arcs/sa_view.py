@@ -1,15 +1,7 @@
 """Smart Arcs Ui Module."""
 import logging
-import pprint
 from qtpy import QtWidgets, QtCore
 from supa.tools.lib.py_tools.qt import smart_widgets as sw, qt_tools, lib
-from . import sa_builder
-# from . import sa_system
-# reload(sw)
-# reload(sa_builder)
-# # reload(sa_system)
-# reload(lib)
-# reload(qt_tools)
 
 
 class SmartArcsView(QtWidgets.QWidget):
@@ -28,13 +20,13 @@ class SmartArcsView(QtWidgets.QWidget):
         ('joints', True, 2),
     )
 
-    def __init__(self, model, *args, **kwargs):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
         super(SmartArcsView, self).__init__(*args, **kwargs)
 
         # Attributes ----------------------------------------------------------
-        self.model = model
-        self.controller = None
+        self.controller = controller
+        self.model = self.controller.model
 
         # Qt ------------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
@@ -87,7 +79,7 @@ class SmartArcsView(QtWidgets.QWidget):
         self.setLayout(layout)
         # ---------------------------------------------------------------------
 
-        self.update()
+        # self.update()
 
     @staticmethod
     def _get_style(text):
@@ -110,17 +102,17 @@ class SmartArcsView(QtWidgets.QWidget):
         """Delete an already existing Smart Arc system."""
         self.controller.delete_selected_smart_arcs_system()
 
-    def set_controller(self, controller):
-        """Set a new controller instance."""
-        self.controller = controller
-        self.update()
+    # def set_controller(self, controller):
+    #     """Set a new controller instance."""
+    #     self.controller = controller
+    #     self.update()
 
-    def update(self):
-        """Update attributes display from center_loc."""
-        if self.controller:
-            config = self.controller.get_config()
-            for key, value in config.iteritems():
-                logging.debug('key: {}'.format(key))
-                label_instance = self.labels.get(key)
-                logging.debug('label_instance: {}'.format(label_instance))
-                label_instance.setText(str(value))
+    # def update(self):
+    #     """Update attributes display from center_loc."""
+    #     if self.controller:
+    #         config = self.controller.get_config()
+    #         for key, value in config.iteritems():
+    #             logging.debug('key: {}'.format(key))
+    #             label_instance = self.labels.get(key)
+    #             logging.debug('label_instance: {}'.format(label_instance))
+    #             label_instance.setText(str(value))

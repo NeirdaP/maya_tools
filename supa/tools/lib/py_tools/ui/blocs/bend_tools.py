@@ -20,10 +20,11 @@ class BendTools(QtWidgets.QWidget):
 
     ui_name = 'BendTools'
 
-    def __init__(self, model, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(BendTools, self).__init__(parent=parent)
-        self.model = model
+        super(BendTools, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
 
         layout = QtWidgets.QVBoxLayout()
 
