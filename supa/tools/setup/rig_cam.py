@@ -10,6 +10,7 @@ class RigCam(AMTool):
     """
     def __init__(self, toolbox):
         super(RigCam, self).__init__(toolbox)
+        self.ui = None
 
     def title(self):
         return self.__class__.__name__
@@ -25,7 +26,8 @@ class RigCam(AMTool):
         from supa.tools.lib.features.rig_cam import rig_cam_ui
         reload(rig_cam_ui)
         print 'launching rig_cam...'
-        rig_cam_ui.run()
+        self.ui = rig_cam_ui.RigCamUi()
+        self.ui.show()
         # print "Done"
 
 

@@ -2,11 +2,13 @@ import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from smks_core.rigging import cam
+from supa.tools.lib.py_tools.qt import dockable_ui
+from supa.tools.lib.py_tools.qt import decorators, smart_widgets as sw
 
 
-class RigCamUi(QtWidgets.QDialog):
+class RigCamDialog(QtWidgets.QDialog):
     def __init__(self, cams=None, parent=None):
-        super(RigCamUi, self).__init__(parent=parent)
+        super(RigCamDialog, self).__init__(parent=parent)
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 
         layout = QtWidgets.QVBoxLayout()
@@ -37,7 +39,7 @@ class RigCamUi(QtWidgets.QDialog):
         warning_label = QtWidgets.QLabel(
             '\nAll animation on the following channels will be lost:\n- '
             'Translate\n- Rotate\n- Scale')
-        warning_label.setStyleSheet('QLabel {color: red; font: bold}')
+        warning_label.setStyleSheet('QLabel {color: orange; font: bold}')
         # ----------------------------------------------------------------------
 
         # Continue Label ------------------------------------------------------
@@ -56,7 +58,7 @@ class RigCamUi(QtWidgets.QDialog):
 
         cancel_button = QtWidgets.QPushButton('Cancel')
         cancel_button.setStyleSheet(
-            'QPushButton {background-color: red; font: bold}')
+            'QPushButton {background-color: orange; font: bold}')
         cancel_button.clicked.connect(self.reject)
 
         buttons_layout.addWidget(ok_button)
@@ -70,12 +72,46 @@ class RigCamUi(QtWidgets.QDialog):
 
         self.setLayout(layout)
 
+    @property
+    def add_aim(self):
+        return self.add_aim_check_box.isChecked()
 
-def run():
-    selected_cameras = selection.get_selected_items_of_type('camera')
 
-    cam_dialog = RigCamUi(selected_cameras)
-    if cam_dialog.exec_():
-        print 'rigging cams...'
-        cam.rig_cams(cams=selected_cameras)
-        logging.debug('Succesfully created Cam Rig.')
+class RigCamUi(dockable_ui.DockableUi):
+    ui_name = 'Rig Cam'
+
+    def __init__(self, cams=None, parent=None):
+        super(RigCamUi, self).__init__(parent=parent)
+        # self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+
+        self.icon = sw.SmartIcon('rig_cam')
+        self.setWindowIcon(self.icon)
+
+        layout = QtWidgets.QVBoxLayout()
+
+        # Add Aim Check Box ---------------------------------------------------
+        self.add_aim_check_box = QtWidgets.QCheckBox('Add Aim')
+        # ----------------------------------------------------------------------
+
+        btn = sw.SmartButton(callback=self._rig_cams, icon=self.icon)
+
+        layout.addWidget(self.add_aim_check_box)
+        layout.addWidget(btn)
+
+        self.setLayout(layout)
+
+    @property
+    def add_aim(self):
+        return self.add_aim_check_box.isChecked()
+
+    @property
+    def selected_cameras(self):
+        return selection.get_selected_items_of_type('camera')
+
+    @decorators.notify_user
+    def _rig_cams(self):
+        cam_dialog = RigCamDialog(self.selected_cameras)
+        if cam_dialog.exec_():
+            print 'rigging cams...'
+            cam.rig_cams(cams=self.selected_cameras, aim_system=self.add_aim)
+            logging.debug('Succesfully created Cam Rig.')
