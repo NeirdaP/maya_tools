@@ -3,7 +3,6 @@ import logging
 from qtpy import QtWidgets
 from smks_core.utils.maya import joints
 from smks_core.rigging import lib, rig_tools
-from smks_core.rigging import display as rig_display
 from supa.tools.lib.py_tools.qt import decorators, smart_widgets as sw
 from supa.tools.lib.py_tools.ui.blocs import snap_items_ui, create_nulls_ui
 from supa.tools.lib.py_tools.ui.blocs import rivets_ui, display_ui, squash_ui
@@ -89,7 +88,7 @@ class RigSelectedUi(QtWidgets.QWidget):
     def selected_transforms(self):
         return self.controller.selected_transforms
 
-    # @decorators.notify_user
+    @decorators.notify_user
     def _rig_selected_transforms(self):
         """Rig Select transforms."""
         if not self.selected_transforms:
@@ -114,14 +113,10 @@ class RigSelectedUi(QtWidgets.QWidget):
             base_name=base_name,
             direction=self.shape_direction,
             scale=None,
-            rig_mode=self.rig_mode)
+            rig_mode=self.rig_mode,
+            auto_color=self.auto_color)
         logging.info('controllers: {}'.format(controllers))
         logging.info('followers_dict: {}'.format(followers_dict))
-        if controllers:
-            logging.info('self.auto_color: {}'.format(self.auto_color))
-            if self.auto_color:
-                logging.info('Applying auto_color ...')
-                rig_display.set_auto_color(controllers)
 
     @decorators.notify_user
     def _orient_selected_items(self):

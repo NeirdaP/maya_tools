@@ -77,6 +77,24 @@ class View(dockable_ui.DockableUi):
 
         create_layout = QtWidgets.QVBoxLayout()
 
+        # Menu bar
+
+        menus_layout = QtWidgets.QGridLayout()
+        for column, menu_name in enumerate([
+            'Transform Type',
+            'Shape Type',
+            'Shape Preset',
+            'Shape Direction',
+            'Rig Mode',
+            'Naming Convention'
+        ]):
+            sub_layout = QtWidgets.QVBoxLayout()
+            menu_bar = QtWidgets.QMenuBar()
+            menu_bar.addMenu(menu_name)
+            sub_layout.addWidget(menu_bar)
+            menus_layout.addLayout(sub_layout, 0, column)
+        layout.addLayout(menus_layout)
+
         # Combo Boxes ---------------------------------------------------------
         combo_boxes_layout = QtWidgets.QHBoxLayout()
         self.hideable_widgets = []

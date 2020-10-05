@@ -13,7 +13,7 @@ def set_auto_color(items):
     if not items:
         raise RuntimeError('Please provide items to set color of.')
 
-    logging.debug('Setting auto color on {} items:'.format(len(items)))
+    logging.info('Setting auto color on {} items:'.format(len(items)))
     for item in items:
         logging.debug('{}- {}'.format(SPACE, item))
 
