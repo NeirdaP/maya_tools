@@ -1,4 +1,3 @@
-import logging
 from qtpy import QtWidgets
 from supa.tools.lib.py_tools.qt import decorators, dockable_ui
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
@@ -7,7 +6,10 @@ from smks_core.utils.maya import selection, xforms
 
 
 class MatrixConstraintUi(dockable_ui.DockableUi):
-    """Build Rigging Panel."""
+    """
+    Perfrom a MatrixConstraint between selected items. Select leader item
+    first and follower items last.
+    """
 
     ui_name = 'Matrix Constraint'
 

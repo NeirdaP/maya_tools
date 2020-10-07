@@ -3,12 +3,15 @@ from supa.tools.lib.mel_tools.am.am_tool import AMTool
 
 
 class MatrixConstraint(AMTool):
-    """<p><h3>Select destination items and a source item last.</h3></p><br>"""
+    """
+    <p><h3>Perfrom a MatrixConstraint between selected items.
+    Select leader item first and follower items last.</h3></p><br>
+    """
     def __init__(self, toolbox):
         super(MatrixConstraint, self).__init__(toolbox)
 
     def title(self):
-        return self.__class__.__name__
+        return 'MX_Constr'
 
     def icon(self):
         return 'constraint'

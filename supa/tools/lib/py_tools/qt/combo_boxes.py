@@ -3,6 +3,7 @@ from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib_manager, lib as rig_lib
 from supa.tools.lib.ressources import ressources_manager
+from . import smart_widgets as sw
 
 SPACE = ' ' * 4
 
@@ -159,11 +160,12 @@ class ShapeDirectionComboBox(AxisComboBox):
 class TypeComboBox(AbstractComboBox):
     @staticmethod
     def get_icon(_type):
-        logging.debug('_type: {}'.format(_type))
-        icon_path = ressources_manager.get_icon_path(_type)
-        logging.debug('{}icon_path: {}'.format(SPACE, icon_path))
-        pixmap = QtGui.QPixmap(icon_path)
-        return QtGui.QIcon(pixmap)
+        return sw.SmartIcon(_type)
+        # logging.debug('_type: {}'.format(_type))
+        # icon_path = ressources_manager.get_icon_path(_type)
+        # logging.debug('{}icon_path: {}'.format(SPACE, icon_path))
+        # pixmap = QtGui.QPixmap(icon_path)
+        # return QtGui.QIcon(pixmap)
 
     def __init__(self, parent=None):
         super(TypeComboBox, self).__init__(parent=parent)
@@ -197,10 +199,11 @@ class ShapePresetComboBox(TypeComboBox):
     """Shape Preset"""
     @staticmethod
     def get_icon(_type):
-        icon_path = ressources_manager.get_shape_icon(_type)
-        logging.debug('{0}\nicon_path: {1}\n{0}'.format('-' * 80, icon_path))
-        pixmap = QtGui.QPixmap(icon_path)
-        return QtGui.QIcon(pixmap)
+        return sw.SmartIcon(_type)
+        # icon_path = ressources_manager.get_shape_icon(_type)
+        # logging.debug('{0}\nicon_path: {1}\n{0}'.format('-' * 80, icon_path))
+        # pixmap = QtGui.QPixmap(icon_path)
+        # return QtGui.QIcon(pixmap)
 
     def __init__(self, parent=None):
         super(ShapePresetComboBox, self).__init__(parent=parent)
@@ -233,3 +236,23 @@ class NamingConventionComboBox(TypeComboBox):
         self.types = naming_conventions
         self.fill()
         self.setCurrentIndex(naming_conventions.index('Automonk'))
+
+
+class DisplayTypeComboBox(TypeComboBox):
+    """Rig Mode"""
+    @staticmethod
+    def get_icon(_type):
+        return sw.SmartIcon('{}_display'.format(_type.lower()))
+
+    def __init__(self, parent=None):
+        super(DisplayTypeComboBox, self).__init__(parent=parent)
+        self.types = list(lib.DISPLAY_TYPES)
+        self.fill()
+
+    def get(self):
+        logging.debug(self.types)
+        # return self.types.get(self.currentText())
+        # value = self.currentText()
+        value = self.currentIndex()
+        logging.debug(value)
+        return value

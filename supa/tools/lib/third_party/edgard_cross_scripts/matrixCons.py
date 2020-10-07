@@ -23,6 +23,7 @@ def load_plugin(plugin_list):
 
 def matrix_constraint(
         master, slave, chn=(1, 1, 1, 1), mo=True, mxc_infix='MXC'):
+    """Perfrom a MatrixConstraint between selected items.."""
     load_plugin('matrixNodes')
 
     master_wim = mc.getAttr(master + '.wim')

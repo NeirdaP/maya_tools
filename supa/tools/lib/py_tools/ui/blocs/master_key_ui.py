@@ -1,27 +1,18 @@
 import logging
 from qtpy import QtWidgets
-from supa.tools.lib.py_tools.qt import decorators, dockable_ui
+from supa.tools.lib.py_tools.qt import decorators, dockable_ui, combo_boxes
 from supa.tools.lib.py_tools.qt import smart_widgets as sw
-from smks_core.utils.maya import display, scene, selection
+from smks_core.utils.maya import display, history, scene, selection
 
 
-class MaterKeyUi(dockable_ui.DockableUi):
-    """Create MAster Key tool box."""
-
-    ui_name = 'Hps Facial Autorig'
-
-    def __init__(self, parent=None):
+class DisplayTypeUi(QtWidgets.QGroupBox):
+    def __init__(self, title='Display Type', *args, **kwargs):
         """Constructor."""
-        super(MaterKeyUi, self).__init__(parent=parent)
+        super(DisplayTypeUi, self).__init__(title, *args, **kwargs)
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
 
-        self.display_type = 0
-
-        # Qt
-        self.setWindowIcon(sw.SmartIcon('key', color='yellow'))
-        layout = QtWidgets.QVBoxLayout()
-
-        # lock_nodes_btn = sw.SmartButton(
-        #     self.lock_nodes, icon=sw.SmartIcon('lock', color='light green'))
+        self.display_type_combo_box = combo_boxes.DisplayTypeComboBox()
 
         options_layout = QtWidgets.QHBoxLayout()
         self.ignore_disabled_check_box = QtWidgets.QCheckBox('Ignore Disabled')
@@ -34,30 +25,20 @@ class MaterKeyUi(dockable_ui.DockableUi):
         options_layout.addWidget(self.force_locked_check_box)
 
         set_display_type_btn = sw.SmartButton(
-            self.set_display_type,
-            icon=sw.SmartIcon('display', color='yellow'))
+            self._set_display_type, icon=sw.SmartIcon(
+                'display', color='yellow'))
 
-        lock_nodes_btn = sw.SmartButton(
-            self.lock_nodes, icon=sw.SmartIcon('lock', color='red'))
-
-        unlock_nodes_btn = sw.SmartButton(
-            self.unlock_nodes,
-            icon=sw.SmartIcon('unlock', color='light green'))
-
-        layout.addLayout(options_layout)
-        layout.addWidget(set_display_type_btn)
-        layout.addWidget(lock_nodes_btn)
-        layout.addWidget(unlock_nodes_btn)
-
-        self.setLayout(layout)
+        self.layout().addWidget(self.display_type_combo_box)
+        self.layout().addLayout(options_layout)
+        self.layout().addWidget(set_display_type_btn)
 
     @property
     def selected_transforms(self):
         return selection.get_selected_transforms()
 
     @property
-    def all_transforms(self):
-        return scene.get_all_transforms()
+    def display_type(self):
+        return self.display_type_combo_box.get()
 
     @property
     def ignore_disabled(self):
@@ -71,18 +52,12 @@ class MaterKeyUi(dockable_ui.DockableUi):
     def force_locked(self):
         return self.force_locked_check_box.isChecked()
 
-    @decorators.notify_user
-    def lock_nodes(self):
-        from smks_core.utils.maya import scene, selection
-        scene.lock_nodes(selection.get_selected_items(), True)
+    @property
+    def all_transforms(self):
+        return scene.get_all_transforms()
 
     @decorators.notify_user
-    def unlock_nodes(self):
-        from smks_core.utils.maya import scene, selection
-        scene.lock_nodes(selection.get_selected_items(), False)
-
-    @decorators.notify_user
-    def set_display_type(self):
+    def _set_display_type(self):
         if self.selected_transforms:
             items = self.selected_transforms
         else:
@@ -96,3 +71,57 @@ class MaterKeyUi(dockable_ui.DockableUi):
             ignore_disabled=self.ignore_disabled,
             force=self.force_locked,
             ignore_connected=self.ignore_connected)
+
+
+class LockNodeUi(QtWidgets.QWidget):
+    def __init__(self, *args, **kwargs):
+        """Constructor."""
+        super(LockNodeUi, self).__init__(*args, **kwargs)
+        self.setLayout(QtWidgets.QHBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
+
+        for callback, icon_name, icon_color in (
+                [self._lock_nodes, 'lock', 'red'],
+                [self._unlock_nodes, 'unlock', 'light green']):
+            self.layout().addWidget(sw.SmartButton(
+                callback, icon=sw.SmartIcon(icon_name, color=icon_color)))
+
+    @decorators.notify_user
+    def _lock_nodes(self):
+        from smks_core.utils.maya import scene, selection
+        scene.lock_nodes(selection.get_selected_items(), True)
+
+    @decorators.notify_user
+    def _unlock_nodes(self):
+        from smks_core.utils.maya import scene, selection
+        scene.lock_nodes(selection.get_selected_items(), False)
+
+
+class HistoryUi(QtWidgets.QWidget):
+    def __init__(self, *args, **kwargs):
+        """Constructor."""
+        super(HistoryUi, self).__init__(*args, **kwargs)
+        self.setLayout(QtWidgets.QHBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
+        self.layout().addWidget(sw.SmartButton(
+            self._reveal_history, icon=sw.SmartIcon('reveal_history')))
+
+    @decorators.notify_user
+    def _reveal_history(self):
+        history.make_interesting()
+
+
+class MaterKeyUi(dockable_ui.DockableUi):
+    """Create MAster Key tool box."""
+
+    ui_name = 'Master Key'
+
+    def __init__(self, parent=None):
+        """Constructor."""
+        super(MaterKeyUi, self).__init__(parent=parent)
+
+        # Qt
+        self.setWindowIcon(sw.SmartIcon('key', color='yellow'))
+        self.setLayout(QtWidgets.QVBoxLayout())
+        for widget in (DisplayTypeUi, LockNodeUi, HistoryUi):
+            self.layout().addWidget(widget())
