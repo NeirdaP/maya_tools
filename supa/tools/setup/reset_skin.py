@@ -1,5 +1,5 @@
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool import AMTool
+from supa.lib.mel_tools.am.am_tool import AMTool
 
 
 class ResetSkin(AMTool):
@@ -18,7 +18,7 @@ class ResetSkin(AMTool):
 
     def run(self, session, environment, context_oid):
         super(ResetSkin, self).run(session, environment, context_oid)
-        from supa.tools.lib.third_party.edgard_cross_scripts import reset_skin
+        from supa.lib.third_party.edgard_cross_scripts import reset_skin
         reset_skin.reset_skin()
 
 

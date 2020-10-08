@@ -1,5 +1,5 @@
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool import AMTool
+from supa.lib.mel_tools.am.am_tool import AMTool
 
 
 class MasterKey(AMTool):
@@ -18,7 +18,7 @@ class MasterKey(AMTool):
 
     def run(self, session, environment, context_oid):
         super(MasterKey, self).run(session, environment, context_oid)
-        from supa.tools.lib.py_tools.ui.blocs import master_key_ui
+        from supa.lib.py_tools.ui.blocs import master_key_ui
         ui = master_key_ui.MaterKeyUi()
         ui.show()
 

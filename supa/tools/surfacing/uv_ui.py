@@ -1,7 +1,7 @@
 """uv_ui."""
 
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool import AMTool
+from supa.lib.mel_tools.am.am_tool import AMTool
 
 
 class Pymonk(AMTool):
@@ -27,14 +27,14 @@ class Pymonk(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
-        # from supa.tools.lib.features.pymonk import model, controller
+        # from supa.lib.py_tools.features.pymonk import model, controller
         # initialize_model = True
         # if not self.model or initialize_model:
         #     self.model = model.Model()
         # new_controller = controller.Controller(self.model)
         # new_controller.fire_view()
 
-        from supa.tools.lib.py_tools.ui.blocs import uv_ui
+        from supa.lib.py_tools.ui.blocs import uv_ui
         initialize_model = True
         if not self.model or initialize_model:
             self.model = uv_ui.UvUiModel()

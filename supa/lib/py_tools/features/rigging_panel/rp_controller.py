@@ -1,0 +1,175 @@
+import logging
+from smks_core.utils.maya import selection
+from smks_core.rigging import smart_create
+
+from smks_core.utils.maya import name
+from supa.lib.py_tools.qt import dialogs
+from . import rp_dialogs, rp_view as view
+
+
+class Controller(object):
+    @staticmethod
+    def _get_creation_mode(selected_items):
+        new_dialog = rp_dialogs.SelectionDialog(len(selected_items))
+        user_choice = new_dialog.exec_()
+        if not user_choice:
+            logging.warning('Aborted by user')
+            return False
+        else:
+            return user_choice
+
+    def __init__(self, model):
+        super(Controller, self).__init__()
+        self.model = model
+        self.view = view.View(self, self.model)
+        self.resize_dialog = None
+
+    @property
+    def selected_items(self):
+        return selection.get_selected_items()
+
+    @property
+    def selected_transforms(self):
+        return selection.get_selected_transforms()
+
+    @property
+    def transform_type(self):
+        return self.view.transform_type
+
+    @property
+    def shape_type(self):
+        return self.view.shape_type
+
+    @property
+    def shape_preset(self):
+        return self.view.shape_preset
+
+    @property
+    def shape_direction(self):
+        return self.view.shape_direction
+
+    @property
+    def naming_convention(self):
+        return self.view.naming_convention
+
+    @property
+    def rig_mode(self):
+        return self.view.rig_mode
+
+    @property
+    def auto_color(self):
+        return self.view.auto_color
+
+    @property
+    def base_name(self):
+        name_dialog = dialogs.NameInputDialog(
+            name=self.get_pre_filled_base_name(), parent=self.view)
+        if name_dialog.exec_():
+            return name_dialog.textValue()
+        raise RuntimeError('Aborted by user.')
+
+    def get_pre_filled_base_name(self):
+        """Get pre filled base name."""
+        base_name = ''
+        if self.model.base_name:
+            # Get Input base_name by default
+            base_name = self.model.base_name
+        else:
+            # Get base_name from first selected item
+            search_replace = {'_msh': '', '_geo': ''}
+            base_name = 'new_{}'.format(self.transform_type)
+            if self.selected_transforms:
+                base_name = self.selected_transforms[0]
+            base_name = name.filter_name(
+                base_name,
+                show_namespace=False,
+                search_replace=search_replace)
+        return base_name
+
+    def create_items(
+            self, transform_type, shape_type, shape_preset, shape_direction):
+        """
+        Triggers a smart items creation depending on selected paramaters
+        and current selection
+        """
+        mode = 0
+        if self.selected_items:
+            mode = self._get_creation_mode(self.selected_items)
+        ref_transforms = self.selected_transforms
+        smart_create.smart_create_items(
+            transform_type=transform_type,
+            shape_type=shape_type,
+            shape_preset=shape_preset,
+            shape_direction=shape_direction,
+            ref_transforms=ref_transforms,
+            selected_items=self.selected_items,
+            mode=mode,
+        )
+
+    def create_multiple_items(
+            self, transform_type, shape_type, shape_preset, shape_direction):
+        """
+        Triggers a smart items creation depending on selected paramaters
+        and current selection
+        """
+        mode = 0
+        if self.selected_items:
+            mode = self._get_creation_mode(self.selected_items)
+
+        for item in self.selected_items:
+            ref_transforms = self.selected_transforms
+            smart_create.smart_create_items(
+                transform_type=transform_type,
+                shape_type=shape_type,
+                shape_preset=shape_preset,
+                shape_direction=shape_direction,
+                ref_transforms=ref_transforms,
+                selected_items=[item],
+                mode=mode,
+            )
+
+    def insert_parent(
+            self, transform_type, shape_type, shape_preset, shape_direction):
+        """
+        Insert a new parent item of type 'transform_type', as new parent
+        of each selected item, and reparent it to the item's previous
+        parent.
+        """
+
+        logging.debug('-' * 80)
+        logging.debug('transform_type: {}'.format(transform_type))
+        logging.debug('shape_type: {}'.format(shape_type))
+        logging.debug('shape_preset: {}'.format(shape_preset))
+        logging.debug('shape_direction: {}'.format(shape_direction))
+        logging.debug('-' * 80)
+
+        # matrices, ref_transforms = self.get_matrices_and_ref_transforms()
+
+        logging.warning('Not Implemented yet')
+
+    def ignore_selection(self):
+        # get_ignore_selection_matrices take an argument, let's set an empty
+        # list since it's not used
+        return smart_create.get_ignore_selection_matrices([])
+
+    def create_at_center(self):
+        return smart_create.get_create_at_center_matrices([])
+
+    def create_for_each(self):
+        return smart_create.get_create_for_each_matrices([])
+
+    def set_color(self):
+        """Set selected items' color."""
+        if not self.selected_items:
+            raise RuntimeError('Please select items first')
+
+        color_dialog = rp_dialogs.ColorDialog()
+        color_dialog.exec_()
+
+    def resize(self):
+        """Resize selected items' shape size."""
+        self.resize_dialog = rp_dialogs.ResizeDialog(self.view)
+        self.resize_dialog.show()
+
+    def show(self):
+        self.view.show()

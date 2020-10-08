@@ -1,0 +1,14 @@
+import traceback
+
+try:
+    print 'Optimize'
+    from supa.lib.py_tools.ui import optimize_ui
+    # reload(optimize_ui)
+
+    print 'Creating SceneUi() instance...'
+    # model = optimize_ui.OptimizeUiModel()
+    new_ui = optimize_ui.OptimizeUi()
+    new_ui.show()
+
+except Exception:
+    traceback.print_exc()

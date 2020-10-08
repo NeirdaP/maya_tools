@@ -2,7 +2,7 @@
 import os
 from collections import OrderedDict
 from qtpy import QtWidgets, QtCore
-from supa.tools.lib.py_tools.qt import dockable_ui, qt_tools as qtl
+from supa.lib.py_tools.qt import dockable_ui, qt_tools as qtl
 
 
 class OCIOConvertUi(dockable_ui.DockableUi):
@@ -19,7 +19,7 @@ class OCIOConvertUi(dockable_ui.DockableUi):
         ("Rec.709", "Utility - Linear - Rec.709"),
         ("SKIP", '')
     ])
-    
+
     output_spaces = OrderedDict([
         ("ACEScg", "ACES - ACEScg"),
         ("ACES 2", "ACES - ACES2065-1"),

@@ -4,6 +4,7 @@ import logging
 from collections import OrderedDict
 
 _tools = OrderedDict()
+SPACE = ' ' * 4
 
 
 class Tool(object):
@@ -138,7 +139,7 @@ class RunMELTool(Tool):
     def run(self, session, environment, context_oid):
         import maya.mel
         mel_command = self.get_mel_commands()
-        logging.getLogger('maya_tools').debug('Running mel_command: {}...'.format(mel_command))
+        logging.getLogger('maya_tools').info('Running mel_command: {}...'.format(mel_command))
         maya.mel.eval(mel_command)
 
 
@@ -276,9 +277,14 @@ def get_toolbox(name):
 
 def get_toolbox_for(file_path):
     import os
+    logging.info('Getting toolbox for file_path: {}'.format(file_path))
     if os.path.isdir(file_path):
-        return get_toolbox(os.path.basename(file_path).title())
-    return get_toolbox(os.path.basename(os.path.dirname(file_path)).title())
+        title = os.path.basename(file_path).title()
+        logging.info('{}Returning title: {}'.format(SPACE, title))
+        return get_toolbox(title)
+    title = os.path.basename(os.path.dirname(file_path)).title()
+    logging.info('{}Returning title: {}'.format(SPACE, title))
+    return get_toolbox(title)
 
 
 def get_tools():

@@ -29,7 +29,7 @@ class BSpiritCorrectiveShape(RunMELTool):
         return "BSpiritCorrectiveShape"
 
     def run(self, session, environment, context_oid):
-        import supa.tools.lib.third_party as lib
+        import supa.lib.third_party as lib
         import os
         import maya.mel
 

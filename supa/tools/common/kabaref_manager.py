@@ -1,6 +1,6 @@
 """fix_skin Module."""
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool import AMTool
+from supa.lib.mel_tools.am.am_tool import AMTool
 
 
 class KabarefManager(AMTool):
@@ -29,7 +29,7 @@ class KabarefManager(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         super(KabarefManager, self).run(session, environment, context_oid)
-        from supa.tools.lib.py_tools.ui import kabaref_ui
+        from supa.lib.py_tools.ui import kabaref_ui
         my_ui = kabaref_ui.KabarefUi()
         my_ui.show()
         print "Done"

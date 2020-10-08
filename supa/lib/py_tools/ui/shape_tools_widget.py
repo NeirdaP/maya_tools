@@ -1,0 +1,44 @@
+import logging
+from qtpy import QtWidgets
+from smks_core.utils.maya import selection, shapes
+from supa.lib.py_tools.ui.blocs import curve_script_ui
+from supa.lib.py_tools.qt import smart_widgets as sw
+
+
+class ShapeToolsWidget(QtWidgets.QWidget):
+    def __init__(self, controller, *args, **kwargs):
+        super(ShapeToolsWidget, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
+
+        layout = QtWidgets.QVBoxLayout()
+
+        # Curve Script --------------------------------------------------------
+        self.model.curve_script_ui = curve_script_ui.CurveScriptUi(
+            model=self.model)
+        # ---------------------------------------------------------------------
+
+        # Select Ghost Shapes Button ------------------------------------------
+        select_ghost_shapes_button = sw.SmartButton(
+            callback=self._select_ghost_shapes, icon=sw.SmartIcon('ghost'))
+        # ----------------------------------------------------------------------
+        layout.addWidget(self.model.curve_script_ui)
+        layout.addWidget(select_ghost_shapes_button)
+        layout.addStretch(1)
+
+        self.setLayout(layout)
+
+    @property
+    def selected_items(self):
+        return self.controller.selected_items
+
+    def _select_ghost_shapes(self):
+        if not self.selected_items:
+            raise RuntimeError('Please select items')
+        ghost_shapes = shapes.get_items_ghost_shapes(self.selected_items)
+        logging.info('Found {} ghost shapes.'.format(len(ghost_shapes)))
+        if ghost_shapes:
+            logging.info(
+                'Selecting the {} found ghost shapes.'
+                .format(len(ghost_shapes)))
+            selection.select_items(ghost_shapes)

@@ -1,6 +1,6 @@
 """Actorize Tool."""
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool import AMTool
+from supa.lib.mel_tools.am.am_tool import AMTool
 
 
 class RiggingPanel(AMTool):
@@ -32,8 +32,8 @@ class RiggingPanel(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super(RiggingPanel, self).run(session, environment, context_oid)
-        from supa.tools.lib.features.rigging_panel import rp_model as model
-        from supa.tools.lib.features.rigging_panel import rp_controller as ctrl
+        from supa.lib.py_tools.features.rigging_panel import rp_model as model
+        from supa.lib.py_tools.features.rigging_panel import rp_controller as ctrl
 
         if not self.model:
             self.model = model.Model()

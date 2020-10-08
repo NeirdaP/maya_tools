@@ -1,6 +1,6 @@
 """Actorize Tool."""
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool import AMTool
+from supa.lib.mel_tools.am.am_tool import AMTool
 
 
 class ShapeAspectWidget(AMTool):
@@ -32,7 +32,7 @@ class ShapeAspectWidget(AMTool):
     def run(self, session, environment, context_oid):
         """Run tool."""
         super(ShapeAspectWidget, self).run(session, environment, context_oid)
-        from supa.tools.lib.py_tools.ui import shape_aspect_widget
+        from supa.lib.py_tools.ui import shape_aspect_widget
 
         if not self.model:
             self.model = shape_aspect_widget.ShapeAspectModel()
