@@ -119,6 +119,7 @@ class MessageTool(Tool):
 class RunMELTool(Tool):
 
     def __init__(self, toolbox):
+        print('toolbox: {}'.format(toolbox))
         super(RunMELTool, self).__init__(toolbox)
         self.mel_commands = ''
 
@@ -139,7 +140,7 @@ class RunMELTool(Tool):
     def run(self, session, environment, context_oid):
         import maya.mel
         mel_command = self.get_mel_commands()
-        logging.getLogger('maya_tools').info('Running mel_command: {}...'.format(mel_command))
+        print('Running mel_command: {}...'.format(mel_command))
         maya.mel.eval(mel_command)
 
 
@@ -277,13 +278,13 @@ def get_toolbox(name):
 
 def get_toolbox_for(file_path):
     import os
-    logging.info('Getting toolbox for file_path: {}'.format(file_path))
+    print('Getting toolbox for file_path: {}'.format(file_path))
     if os.path.isdir(file_path):
         title = os.path.basename(file_path).title()
-        logging.info('{}Returning title: {}'.format(SPACE, title))
+        print('{}Returning title: {}'.format(SPACE, title))
         return get_toolbox(title)
     title = os.path.basename(os.path.dirname(file_path)).title()
-    logging.info('{}Returning title: {}'.format(SPACE, title))
+    print('{}Returning title: {}'.format(SPACE, title))
     return get_toolbox(title)
 
 
