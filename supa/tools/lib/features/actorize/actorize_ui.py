@@ -119,7 +119,7 @@ class ActorizeUi(QtWidgets.QDialog):
         result = self.get_result()
         logging.debug('result: {}'.format(result))
         self.done(result + 1)
-        self.accept
+        self.accept()
 
 
 def run():
