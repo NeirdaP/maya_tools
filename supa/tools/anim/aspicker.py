@@ -22,7 +22,7 @@ class AnimSchoolPicker(Tool):
 
     def __init__(self, toolbox):
         super(AnimSchoolPicker, self).__init__(toolbox)
-        import supa.tools.lib.third_party as lib
+        import supa.lib.third_party as lib
         self.path = os.path.join(
             os.path.dirname(lib.__file__), "AnimSchoolPickerPC")
 

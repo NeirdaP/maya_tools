@@ -1,5 +1,5 @@
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool import AMMELTool
+from supa.lib.mel_tools.am.am_tool import AMMELTool
 
 
 class CleanObjects(AMMELTool):

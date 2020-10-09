@@ -9,7 +9,6 @@ import copy_skin
 import reset_skin
 import yzWeightSaveUI
 import am_wipe_plugins
-import am_colors
 import actorize
 import rig_cam
 import select_constraint_leaders
@@ -17,9 +16,6 @@ import show_joints
 import hide_joints
 import show_local_axes
 import hide_local_axes
-# import lock_nodes
-# import unlock_nodes
-import history_tool
 import b_spirit_corrective_shape
 import colors_ui
 import lock_monk
@@ -28,6 +24,7 @@ import shape_aspect_widget
 import master_key
 import profile_frame
 import create_puppet
-import am_reset_attrs
 import ribbon
 import pymonk
+# import am_colors
+# import am_reset_attrs

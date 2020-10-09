@@ -74,7 +74,7 @@ def rreload(module, loaded=None):
     for sub_module, attributes in to_reload.items():
         if sub_module not in sys.modules.keys():
             module = import_module(sub_module)
-            logger.debug("Reload %r" % module)
+            logger.info("Reload %r" % module)
             reload_module(module)
             count += 1
     print('Reloaded {} modules from {}.'.format(count, module.__name__))

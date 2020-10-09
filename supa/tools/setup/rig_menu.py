@@ -1,5 +1,5 @@
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool import AMTool
+from supa.lib.mel_tools.am.am_tool import AMTool
 
 
 class RigMenu(AMTool):
@@ -18,7 +18,7 @@ class RigMenu(AMTool):
 
     def run(self, session, environment, context_oid):
         super(RigMenu, self).run(session, environment, context_oid)
-        from supa.tools.lib.menus import rig
+        from supa.lib.menus import rig
         reload(rig)
         print "Done"
 

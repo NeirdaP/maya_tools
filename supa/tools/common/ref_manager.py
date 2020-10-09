@@ -1,6 +1,6 @@
 """fix_skin Module."""
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool import AMTool
+from supa.lib.mel_tools.am.am_tool import AMTool
 
 
 class RefManager(AMTool):
@@ -29,7 +29,7 @@ class RefManager(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         super(RefManager, self).run(session, environment, context_oid)
-        from supa.tools.lib.features.ref_manager import model, controller
+        from supa.lib.py_tools.features.ref_manager import model, controller
         tmp_model = model.Model()
         tmp_controller = controller.Controller(tmp_model)
         tmp_controller.show()

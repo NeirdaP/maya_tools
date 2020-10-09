@@ -22,7 +22,7 @@ class XYWeightSave(RunMELTool):
         return 189, 78, 99
 
     def icon(self):
-        return "save_weights"
+        return "yz_weight_save"
 
     def run(self, session, environment, context_oid):
         import maya.mel

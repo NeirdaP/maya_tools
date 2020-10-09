@@ -16,7 +16,7 @@ class StickerFaceSetup(Tool):
         return "stickerface_s"
 
     def run(self, session, environment, context_oid):
-        import supa.tools.lib.third_party as lib
+        import supa.lib.third_party as lib
         import sys
         import os
 

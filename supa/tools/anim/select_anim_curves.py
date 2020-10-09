@@ -1,6 +1,6 @@
 """fix_skin Module."""
 from supa.tools import get_toolbox_for
-from supa.tools.lib.mel_tools.am.am_tool  import AMTool
+from supa.lib.mel_tools.am.am_tool  import AMTool
 
 
 class SelectAnimCurves(AMTool):

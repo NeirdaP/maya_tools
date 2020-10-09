@@ -1,0 +1,199 @@
+from qtpy import QtCore, QtGui, QtWidgets
+from supa.lib.py_tools.qt import style
+
+# reload(style)
+
+Style = style.Style
+
+
+class ProgressDialog(QtWidgets.QProgressDialog):
+    def __init__(self, label_text):
+        super(ProgressDialog, self).__init__()
+        self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+        self.setLabelText(label_text)
+        self.setCancelButton(None)
+
+        self.setWindowFlags(
+            self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint
+        )
+
+        self.show()
+
+class Dialog(QtWidgets.QDialog):
+    def __init__(self, message):
+        super(Dialog, self).__init__()
+        self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+        self.setModal(True)
+
+        self.setStyleSheet(Style.get_style(font='bold'))
+
+        self.layout = QtWidgets.QVBoxLayout()
+
+        # Label
+        label = QtWidgets.QLabel(message)
+        self.layout.addWidget(label)
+
+        # Buttons
+        self.buttons_widget = QtWidgets.QWidget()
+        self.layout.addWidget(self.buttons_widget)
+
+        self.buttons_layout = QtWidgets.QHBoxLayout()
+        self.buttons_widget.setLayout(self.buttons_layout)
+
+        self.accept_button = QtWidgets.QPushButton('Ok')
+        self.accept_button.clicked.connect(self.accept)
+        self.accept_button.setStyleSheet(
+            Style.get_style(
+                bg_color='green', text_color='dark grey', font='bold'))
+
+        self.reject_button = QtWidgets.QPushButton('Cancel')
+        self.reject_button.clicked.connect(self.reject)
+        self.reject_button.setStyleSheet(
+            Style.get_style(
+                bg_color='red', text_color='dark grey', font='bold'))
+
+        self.buttons_layout.addWidget(self.accept_button)
+
+        self.setLayout(self.layout)
+
+        self.setWindowFlags(
+            self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint
+        )
+
+    def ok_button_clicked(self):
+        self.close()
+
+    def cancel_button_clicked(self):
+        self.close()
+
+
+class ConfirmDialog(Dialog):
+    def __init__(self, message):
+        super(ConfirmDialog, self).__init__(message)
+        self.buttons_layout.addWidget(self.reject_button)
+
+        self.setStyleSheet(Style.get_style(
+            bg_color='light yellow', text_color='dark grey', font='bold'))
+
+
+class WarningDialog(Dialog):
+    def __init__(self, message):
+        super(WarningDialog, self).__init__(message)
+        self.setStyleSheet(Style.get_style(
+            bg_color='yellow', text_color='dark grey', font='bold'))
+
+
+class ErrorDialog(Dialog):
+    def __init__(self, message):
+        super(ErrorDialog, self).__init__(message)
+        self.setStyleSheet(Style.get_style(
+            bg_color='red', text_color='dark grey', font='bold'))
+
+
+class ThumbnailDialog(QtWidgets.QDialog):
+    def __init__(self, parent):
+        super(ThumbnailDialog, self).__init__()
+        self.parent = parent
+        offsetSize = self.parent.size()
+
+        self._decoration_height = None
+        self.winframe_w = 4
+        self.winframe_h = 8
+
+        self.setWindowTitle('Get Thumbnail')
+        self.setWindowFlags(QtCore.Qt.CustomizeWindowHint)
+        self.setWindowFlags(QtCore.Qt.WindowCloseButtonHint)
+        self.setWindowFlags(
+            self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint
+        )
+        default_size = QtCore.QSize(100, 100)
+        self.resize(default_size)
+        self.setModal(True)
+
+        self.move(
+            self.parent.pos().x() + offsetSize.width() + 20,
+            self.parent.pos().y() / 1.5)
+
+        self.thumbnail_layout = QtWidgets.QVBoxLayout()
+        self.thumbnail_layout.setContentsMargins(0, 0, 0, 0)
+        self.thumbnail_layout.setSpacing(0)
+        self.setLayout(self.thumbnail_layout)
+
+        self.thumbnail_layout.addWidget(self.create_graphics_view())
+        self.thumbnail_layout.addWidget(self.create_save_button())
+
+    def create_graphics_view(self):
+        self.graphics_view = QtWidgets.QGraphicsView(self)
+        self.graphics_view.setHorizontalScrollBarPolicy(
+            QtCore.Qt.ScrollBarAlwaysOff)
+        self.graphics_view.setVerticalScrollBarPolicy(
+            QtCore.Qt.ScrollBarAlwaysOff)
+        self.graphics_view.setResizeAnchor(self.graphics_view.NoAnchor)
+        self.graphics_view.setTransformationAnchor(self.graphics_view.NoAnchor)
+        self.graphics_view.setAlignment(
+            QtCore.Qt.AlignTop | QtCore.Qt.AlignLeft)
+        self.graphics_view.setCursor(QtCore.Qt.SizeAllCursor)
+
+        self.caputred_desktop = self.capture_desktop()
+        self.graphics_scene = QtWidgets.QGraphicsScene()
+        self.pixmap = self.graphics_scene.addPixmap(self.caputred_desktop)
+        self.graphics_view.setScene(self.graphics_scene)
+
+        return self.graphics_view
+
+    def create_save_button(self):
+        debug = 0
+        self.save_button = QtWidgets.QPushButton('Save')
+        self.save_button.setStyleSheet(
+            Style.get_style(
+                bg_color='green', text_color='dark grey', font='bold'))
+
+        if debug:
+            self.save_button.clicked.connect(self.save_button_clicked)
+        else:
+            self.save_button.clicked.connect(self.accept)
+        return self.save_button
+
+    def capture_desktop(self):
+        desktop = QtWidgets.QApplication.desktop()
+        self.desktop_pixmap = QtGui.QPixmap.grabWindow(
+            desktop.winId(), 0, 0, desktop.width(), desktop.height())
+        return self.desktop_pixmap
+
+    def resizeEvent(self, QResizeEvent):
+        current_width = self.width()
+        current_height = self.height()
+
+        ideal_width = current_width
+        ideal_height = current_height
+
+        if current_width > current_height:
+            ideal_width = current_height
+        elif current_height > current_width:
+            ideal_height = current_width
+
+        self.graphics_view.resize(ideal_width, ideal_height)
+
+    def save_button_clicked(self):
+        print "save_button_clicked..."
+        print "Graphics Size: {}".format(self.graphics_view.frameSize())
+
+    def get_thumbnail(self):
+        thumbnail_pixmap = QtGui.QPixmap.grabWidget(self.graphics_view)
+        return thumbnail_pixmap
+
+    def moveEvent(self, event):
+        '''
+        Redefined QWidget.moveEven()
+        '''
+        pos = event.pos()
+        x = pos.x()
+        y = pos.y()
+        if self._decoration_height is None:
+            style = self.style()
+            self._decoration_height = style.pixelMetric(
+                style.PM_TitleBarHeight)
+            self.winframe_w = 3
+        self.pixmap.setPos(
+            -x - self.winframe_w,
+            -y - self._decoration_height - self.winframe_h)
