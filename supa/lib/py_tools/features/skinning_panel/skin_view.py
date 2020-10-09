@@ -33,8 +33,7 @@ class View(dockable_ui.DockableUi):
         # Qt ##################################################################
 
         self.setWindowIcon(sw.SmartIcon('skin'))
-
-        layout = QtWidgets.QVBoxLayout()
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         create_layout = QtWidgets.QVBoxLayout()
 
@@ -66,10 +65,9 @@ class View(dockable_ui.DockableUi):
         create_layout.addStretch(100)
         #######################################################################
 
-        layout.addLayout(create_layout)
-        layout.addStretch(100)
+        self.layout().addLayout(create_layout)
+        self.layout().addStretch(100)
 
-        self.setLayout(layout)
         #######################################################################
 
         # self._initialize()
