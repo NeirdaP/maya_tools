@@ -33,7 +33,7 @@ class Actorize(AMTool):
         super(Actorize, self).run(session, environment, context_oid)
         from supa.tools.lib.features.actorize import actorize_ui
         actorize_ui.run()
-        print "Done"
+        print("Done")
 
 
 Actorize(get_toolbox_for(__file__))

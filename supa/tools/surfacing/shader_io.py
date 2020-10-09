@@ -1,3 +1,5 @@
+import logging
+
 from supa.tools import UITool, get_toolbox_for
 import os
 
@@ -21,7 +23,7 @@ def get_shading_groups(objects):
                 raise RuntimeError()
             shading_groups = shading_groups.union(shading_group)
         except Exception as e:
-            print "%s is not linked to a surfacing engine (%r)" % (obj, e)
+            logging.getLogger("maya_tools.surfacing").warning("%s is not linked to a surfacing engine (%r)" % (obj, e))
     return shading_groups
 
 
@@ -34,10 +36,8 @@ def find_scene_object(node):
         related = cmds.ls("*:%s*" % node)  # for object faces
         if not related:
             return []
-        print related
         return get_shapes(related)
     else:  # found
-        print related
         return get_shapes(related)
 
 
@@ -73,7 +73,6 @@ def export_shader(shading_groups, export_file):
     meta_filename = get_meta_file(export_file)
     with open(meta_filename, 'w') as meta_file:
         json.dump(shaders, meta_file)
-    print "meta data file created at %s" % meta_filename
 
 
 def execute_export(*args):
@@ -112,7 +111,6 @@ def execute_export(*args):
         cmds.confirmDialog(title='Error', message="No surfacing groups found for %r :/ !" % to_export,
                            button=['OK'])
         return
-    print "SELECTED SHADING ENGINES  : ", shading_groups
 
     export_file = cmds.fileDialog2(
         fileFilter="*.ma",
@@ -147,7 +145,7 @@ def import_shaders(files):
                 shapes = find_scene_object(node)
 
                 if not shapes:
-                    print "%s not found in the scene !!" % node
+                    logging.getLogger("maya_tools.surfacing").warning("%s not found in the scene !!" % node)
                     continue
 
                 for shape in shapes:
