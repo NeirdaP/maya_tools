@@ -16,10 +16,10 @@ class Spell(Tool):
         return 120, 200, 255
 
     def run(self, session, environment, context_oid):
-        import imp
+        # import imp
         import spl.spl_window.supaPoseLib_call as spl_call
 
-        imp.reload(spl_call)
+        # imp.reload(spl_call)
         spl_call.spl_run()
 
 

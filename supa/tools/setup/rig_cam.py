@@ -1,5 +1,5 @@
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class RigCam(AMTool):
@@ -24,7 +24,7 @@ class RigCam(AMTool):
     def run(self, session, environment, context_oid):
         super(RigCam, self).run(session, environment, context_oid)
         from supa.lib.py_tools.features.rig_cam import rig_cam_ui
-        reload(rig_cam_ui)
+        # reload(rig_cam_ui)
         print 'launching rig_cam...'
         self.ui = rig_cam_ui.RigCamUi()
         self.ui.show()

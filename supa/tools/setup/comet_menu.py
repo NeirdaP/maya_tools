@@ -53,11 +53,10 @@ class CometMenu(RunMELTool):
         return "comet_menu"
 
     def run(self, session, environment, context_oid):
-        import maya.mel
-
-        import supa.third_party as lib
-        import sys
+        # import sys
+        # import maya.mel
         import os
+        import supa.third_party as lib
 
         third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
         # if third_party_root_path not in sys.path:
@@ -76,4 +75,3 @@ class CometMenu(RunMELTool):
 
 
 CometMenu(get_toolbox_for(__file__))
-

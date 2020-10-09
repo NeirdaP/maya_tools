@@ -19,6 +19,9 @@ from supa.lib.py_tools.features.smart_arcs import sa_model, sa_view
 SPACE = ' ' * 4
 
 
+print('rp_view')
+
+
 class ComboMenu(QtWidgets.QVBoxLayout):
     def __init__(self, menu_name, *args, **kwargs):
         super(ComboMenu, self).__init__(*args, **kwargs)
@@ -261,6 +264,7 @@ class View(dockable_ui.DockableUi):
 
         self.setWindowIcon(sw.SmartIcon('gears'))
         self.setLayout(QtWidgets.QVBoxLayout())
+        # self.layout().addWidget(QtWidgets.QLabel('LOLILOL'))
         self._fill_layout()
 
         logging.debug('Rigging Panel Succesfully Loaded.')

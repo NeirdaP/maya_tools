@@ -61,7 +61,7 @@ class StickerFaceVray(Tool):
 
         from stickerface import main_vray
 
-        reload(main_vray)
+        # reload(main_vray)
         main_vray.main()
 
 

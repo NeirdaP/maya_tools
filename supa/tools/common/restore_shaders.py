@@ -1,6 +1,6 @@
 """restore_shaders module."""
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 from smks_core.utils.maya import decorators
 
 

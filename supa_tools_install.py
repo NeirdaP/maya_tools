@@ -36,6 +36,8 @@ existing_tools = [
 ]
 supa_tools_module_names = existing_tools
 
+SPACE = ' ' * 4
+
 
 def rreload(module, loaded=None):
     import sys
@@ -55,10 +57,13 @@ def rreload(module, loaded=None):
 
     to_reload = dict()
     """Recursively reload modules."""
-    parent_module = module.__name__ + '.'
+    parent_module = module.__name__ + '..'
 
     module_name = module.__name__
+    logging.info('module_name: {}'.format(module_name))
+    logging.info('{}deleting module_name from sys.modules...'.format(SPACE))
     del sys.modules[module_name]
+    logging.info('{}importing module_name...'.format(SPACE))
     import_module(module_name)
 
     for k, sub_module in sys.modules.items():
@@ -67,17 +72,35 @@ def rreload(module, loaded=None):
             to_reload[sub_module.__name__] = dir(sub_module)
             loaded.add(sub_module.__name__)
 
+    logging.info("Deleting sub_modules from sys.modules...")
     for sub_module in to_reload:
+        logging.info("{}- {}".format(SPACE, sub_module))
         del sys.modules[sub_module]
 
+    logging.info("Reloading sub_modules...")
     count = 0
     for sub_module, attributes in to_reload.items():
+        logging.info("{}- sub_module: {}".format(SPACE, sub_module))
+        logging.info("{}- attributes: {}".format(SPACE * 2, attributes))
         if sub_module not in sys.modules.keys():
-            module = import_module(sub_module)
-            logger.info("Reload %r" % module)
-            reload_module(module)
+            logging.info(
+                "{}- sub_module: {} not yet in sys.modules.keys()".format(
+                    SPACE * 3, sub_module))
+            logging.info("{}importing sub_module: {} ...".format(
+                SPACE * 4, sub_module))
+            tmp_module = import_module(sub_module)
+            logging.info("{}tmp_module: {} ...".format(SPACE * 5, tmp_module))
+            # logging.info("Reload %r" % tmp_module)
+            logging.info("{}Reloading tmp_module: {} ...".format(
+                SPACE * 5, tmp_module))
+            reload_module(tmp_module)
             count += 1
-    print('Reloaded {} modules from {}.'.format(count, module.__name__))
+        else:
+            logging.info(
+                "{}- sub_module: {} already in sys.modules.keys()".format(
+                    SPACE * 3, sub_module))
+    logging.info('Reloaded {}/{} modules from {}.'.format(
+        count, len(to_reload), module.__name__))
 
 
 def get_html_from_value(value):

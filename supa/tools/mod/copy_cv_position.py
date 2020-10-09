@@ -1,6 +1,6 @@
 """Copy Cv Position Module."""
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class CopyCvPosition(AMTool):
@@ -21,18 +21,18 @@ class CopyCvPosition(AMTool):
 
     def run(self, session, environment, context_oid):
         super(CopyCvPosition, self).run(session, environment, context_oid)
-        import logging
+        # import logging
         from smks_core.rigging import curve_tools
         from smks_core.utils.maya import selection
-        reload(curve_tools)
-        reload(selection)
+        # reload(curve_tools)
+        # reload(selection)
 
         # selection.track_select_order()
-        selected_curves = selection.get_selected_items_of_type(
-            'nurbsCurve', orderedSelection=True)
-        logger.info('selected_curves: {}'.format(selected_curves))
+        # logger.info('selected_curves: {}'.format(selected_curves))
 
-        curve_tools.copy_cv_position(selected_curves)
+        curve_tools.copy_cv_position(
+            selection.get_selected_items_of_type(
+                'nurbsCurve', orderedSelection=True))
 
         print "Done"
 

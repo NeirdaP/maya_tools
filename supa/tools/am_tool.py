@@ -15,10 +15,13 @@ class PrintHandler(logging.StreamHandler):
 def setup():
     import os
     import sys
-    import maya.mel as mel
     import logging
+    import maya.mel as mel
+    from supa.lib.mel_tools import am as am_module
 
-    am_root = os.path.join(os.path.dirname(os.path.dirname(__file__)))
+    # maya_tools/supa/lib/mel_tools
+    # am_root = os.path.join(os.path.dirname(os.path.dirname(__file__)))
+    am_root = os.path.dirname(os.path.dirname(am_module.__file__))
 
     MAYA_SCRIPT_PATH = os.environ.get("MAYA_SCRIPT_PATH", "")
     MAYA_SCRIPT_PATH = MAYA_SCRIPT_PATH.split(';')

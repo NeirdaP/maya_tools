@@ -1,5 +1,5 @@
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class CopySkin(AMTool):
@@ -20,8 +20,8 @@ class CopySkin(AMTool):
         super(CopySkin, self).run(session, environment, context_oid)
         from smks_core.utils.maya import selection
         from smks_core.rigging import skin_tools
-        reload(selection)
-        reload(skin_tools)
+        # reload(selection)
+        # reload(skin_tools)
         print 'Copying skin...'
 
         selected_items = selection.get_selected_items()
