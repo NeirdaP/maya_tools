@@ -569,7 +569,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._block_refresh = False
 
     def refresh(self):
-        from supa import tools
+        from supa import tools, lib, resources, third_party
         import smks_core
         import importlib
         import fnmatch
@@ -580,8 +580,11 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._block_refresh = False
 
         loaded = set()
-        rreload(tools, loaded)
-        rreload(smks_core, loaded)
+        for _ in (tools, lib, third_party, smks_core):
+            rreload(_, loaded)
+        # rreload(tools, loaded)
+        # rreload(smks_core, loaded)
+
         # for module in supa_tools_module_names:
         #     module = importlib.import_module("supa.tools" + "." + module)
         #     rreload(module, loaded)
