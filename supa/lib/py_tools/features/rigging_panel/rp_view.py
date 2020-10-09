@@ -264,7 +264,7 @@ class View(dockable_ui.DockableUi):
 
         self.setWindowIcon(sw.SmartIcon('gears'))
         self.setLayout(QtWidgets.QVBoxLayout())
-        self.layout().addWidget(QtWidgets.QLabel('LOLILOL'))
+        # self.layout().addWidget(QtWidgets.QLabel('LOLILOL'))
         self._fill_layout()
 
         logging.debug('Rigging Panel Succesfully Loaded.')

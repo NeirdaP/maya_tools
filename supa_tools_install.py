@@ -57,50 +57,55 @@ def rreload(module, loaded=None):
 
     to_reload = dict()
     """Recursively reload modules."""
-    parent_module = module.__name__ + '..'
+    parent_module = module.__name__ + '.'
 
     module_name = module.__name__
-    logging.info('module_name: {}'.format(module_name))
-    logging.info('{}deleting module_name from sys.modules...'.format(SPACE))
+    logging.debug('module_name: {}'.format(module_name))
+    logging.debug('{}deleting module_name from sys.modules...'.format(SPACE))
     del sys.modules[module_name]
-    logging.info('{}importing module_name...'.format(SPACE))
+    logging.debug('{}importing module_name...'.format(SPACE))
     import_module(module_name)
+    logging.debug('')
 
     for k, sub_module in sys.modules.items():
         if sub_module and sub_module.__name__ not in loaded and k.startswith(
                 parent_module):
             to_reload[sub_module.__name__] = dir(sub_module)
             loaded.add(sub_module.__name__)
+    logging.debug('')
 
-    logging.info("Deleting sub_modules from sys.modules...")
+    logging.debug("{}deleting sub_modules from sys.modules...".format(SPACE))
     for sub_module in to_reload:
-        logging.info("{}- {}".format(SPACE, sub_module))
+        logging.debug("{}- {}".format(SPACE * 2, sub_module))
         del sys.modules[sub_module]
+    logging.debug('')
 
-    logging.info("Reloading sub_modules...")
+    logging.debug("{}reloading sub_modules...".format(SPACE))
     count = 0
     for sub_module, attributes in to_reload.items():
-        logging.info("{}- sub_module: {}".format(SPACE, sub_module))
-        logging.info("{}- attributes: {}".format(SPACE * 2, attributes))
+        logging.debug("{}- sub_module: {}".format(SPACE * 2, sub_module))
+        logging.debug("{}- attributes: {}".format(SPACE * 3, attributes))
         if sub_module not in sys.modules.keys():
-            logging.info(
+            logging.debug(
                 "{}- sub_module: {} not yet in sys.modules.keys()".format(
-                    SPACE * 3, sub_module))
-            logging.info("{}importing sub_module: {} ...".format(
-                SPACE * 4, sub_module))
+                    SPACE * 4, sub_module))
+            logging.debug("{}importing sub_module: {} ...".format(
+                SPACE * 5, sub_module))
             tmp_module = import_module(sub_module)
-            logging.info("{}tmp_module: {} ...".format(SPACE * 5, tmp_module))
-            # logging.info("Reload %r" % tmp_module)
-            logging.info("{}Reloading tmp_module: {} ...".format(
-                SPACE * 5, tmp_module))
+            logging.debug("{}tmp_module: {} ...".format(SPACE * 6, tmp_module))
+            # logging.debug("Reload %r" % tmp_module)
+            logging.debug("{}Reloading tmp_module: {} ...".format(
+                SPACE * 7, tmp_module))
             reload_module(tmp_module)
             count += 1
         else:
-            logging.info(
+            logging.debug(
                 "{}- sub_module: {} already in sys.modules.keys()".format(
-                    SPACE * 3, sub_module))
-    logging.info('Reloaded {}/{} modules from {}.'.format(
+                    SPACE * 4, sub_module))
+    logging.debug('')
+    logging.debug('Reloaded {}/{} sub_modules from {}.'.format(
         count, len(to_reload), module.__name__))
+    logging.debug('')
 
 
 def get_html_from_value(value):
@@ -580,7 +585,12 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._block_refresh = False
 
         loaded = set()
-        for _ in (tools, lib, third_party, smks_core):
+        for _ in (
+            tools,
+            lib,
+            # third_party,
+            # smks_core
+        ):
             rreload(_, loaded)
         # rreload(tools, loaded)
         # rreload(smks_core, loaded)
