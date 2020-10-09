@@ -3,7 +3,7 @@ import logging
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import dockable_ui, smart_widgets as sw
 from supa.lib.py_tools.qt import decorators, utils
-from supa.lib.third_party.edgard_cross_scripts import reset_skin
+from supa.third_party.edgard_cross_scripts import reset_skin
 from supa.lib.py_tools.ui.blocs import skin_tools, skin_export
 
 SPACE = ' ' * 4

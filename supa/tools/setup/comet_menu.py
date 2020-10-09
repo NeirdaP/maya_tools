@@ -55,7 +55,7 @@ class CometMenu(RunMELTool):
     def run(self, session, environment, context_oid):
         import maya.mel
 
-        import supa.lib.third_party as lib
+        import supa.third_party as lib
         import sys
         import os
 

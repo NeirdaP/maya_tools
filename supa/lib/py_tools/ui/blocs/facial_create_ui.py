@@ -3,7 +3,7 @@ import logging
 from qtpy import QtWidgets
 from . import create_nulls_ui
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.third_party.max_scripts import rivet_tool, modrig_duplicate
+from supa.third_party.max_scripts import rivet_tool, modrig_duplicate
 
 
 class FacialCreateUi(QtWidgets.QWidget):

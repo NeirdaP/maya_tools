@@ -4,7 +4,7 @@ from supa.tools import Tool, get_toolbox_for
 class StickerFaceVray(Tool):
 
     def __init__(self, toolbox):
-        import supa.lib.third_party as lib
+        import supa.third_party as lib
         import maya.cmds as cmds
         import os
 
@@ -31,7 +31,7 @@ class StickerFaceVray(Tool):
         return "stickerface_v"
 
     def run(self, session, environment, context_oid):
-        import supa.lib.third_party as lib
+        import supa.third_party as lib
         import sys
         import os
 

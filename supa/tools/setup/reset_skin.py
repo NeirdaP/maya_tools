@@ -18,7 +18,7 @@ class ResetSkin(AMTool):
 
     def run(self, session, environment, context_oid):
         super(ResetSkin, self).run(session, environment, context_oid)
-        from supa.lib.third_party.edgard_cross_scripts import reset_skin
+        from supa.third_party.edgard_cross_scripts import reset_skin
         reset_skin.reset_skin()
 
 

@@ -1,0 +1,9 @@
+[submodule "supa/third_party/tweenMachine"]
+	path = supa/third_party/tweenMachine
+	url = https://github.com/boredstiff/tweenMachine
+[submodule "supa/third_party/studiolibrary"]
+	path = supa/third_party/studiolibrary
+	url = https://github.com/krathjen/studiolibrary.git
+[submodule "supa/third_party/stickerface"]
+	path = supa/third_party/stickerface
+	url = https://gitlab.com/smks/stickerface.git

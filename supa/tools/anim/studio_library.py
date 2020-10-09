@@ -16,7 +16,7 @@ class StudioLibrary(Tool):
         return "studio_library"
 
     def run(self, session, environment, context_oid):
-        import supa.lib.third_party as lib
+        import supa.third_party as lib
         import sys
         import os
 
