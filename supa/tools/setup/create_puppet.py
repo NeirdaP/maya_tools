@@ -20,17 +20,20 @@ class CreatePuppet(AMTool):
     def color(self):
         return 240, 220, 0
 
-    def run(self, session, environment, context_oid):
-        super(CreatePuppet, self).run(session, environment, context_oid)
-        from smks_core.rigging import puppet_geo
+    @property
+    def selected_deformables(self):
         from smks_core.utils.maya import selection
         selected_deformables = selection.get_selected_deformables()
         if not selected_deformables:
             raise RuntimeError(
-                'Please select at least one deformatble item that is bound by '
+                'Please select at least one deformable item that is bound by '
                 'a skinCluster.')
+        return selected_deformables
 
-        puppet_geo.create_puppet_from_skin(selected_deformables[0])
+    def run(self, session, environment, context_oid):
+        super(CreatePuppet, self).run(session, environment, context_oid)
+        from smks_core.rigging import puppet_geo
+        puppet_geo.create_puppets_from_skins(self.selected_deformables)
 
 
 CreatePuppet(get_toolbox_for(__file__))

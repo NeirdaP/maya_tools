@@ -18,7 +18,7 @@ class AnimMenu(AMTool):
 
     def run(self, session, environment, context_oid):
         super(AnimMenu, self).run(session, environment, context_oid)
-        from supa.lib.menus import anim
+        from supa.lib.py_tools.menus import anim
         print "Done"
 
 

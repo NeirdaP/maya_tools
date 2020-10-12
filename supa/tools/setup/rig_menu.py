@@ -18,7 +18,7 @@ class RigMenu(AMTool):
 
     def run(self, session, environment, context_oid):
         super(RigMenu, self).run(session, environment, context_oid)
-        from supa.lib.menus import rig
+        from supa.lib.py_tools.menus import rig
         # reload(rig)
         print "Done"
 

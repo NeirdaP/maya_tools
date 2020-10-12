@@ -589,7 +589,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
             tools,
             lib,
             # third_party,
-            # smks_core
+            smks_core
         ):
             rreload(_, loaded)
         # rreload(tools, loaded)
