@@ -294,7 +294,7 @@ class View(dockable_ui.DockableUi):
 
     @property
     def rig_mode(self):
-        return self.rig_mode_combo_box.get()
+        return self.combo_boxes_layout.rig_mode
 
     @property
     def auto_color(self):

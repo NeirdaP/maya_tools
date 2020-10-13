@@ -1,7 +1,7 @@
 """Create From Loops Ui Module."""
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.qt import dialogs, smart_widgets as sw
+from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import extendable_model
 from supa.lib.ressources import ressources_manager
 from supa.lib.py_tools.qt import utils, combo_boxes
@@ -42,7 +42,8 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self.controller = controller
         self.model = self.controller.model
 
-        layout = QtWidgets.QVBoxLayout()
+        self.setLayout(QtWidgets.QVBoxLayout())
+
         grid_layout = QtWidgets.QGridLayout()
         layout_settings = (
             (
@@ -137,14 +138,16 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
             callback, icon=sw.SmartIcon('loops'))
         # ---------------------------------------------------------------------
 
-        layout.addLayout(grid_layout)
-        layout.addLayout(options_layout)
-        layout.addWidget(self.generate_items_from_loops_button)
-        layout.addStretch()
-
-        self.setLayout(layout)
+        self.layout().addLayout(grid_layout)
+        self.layout().addLayout(options_layout)
+        self.layout().addWidget(self.generate_items_from_loops_button)
+        self.layout().addStretch()
 
         self._initialize()
+
+    @property
+    def selected_items(self):
+        return selection.get_selected_items()
 
     @property
     def mirror_plane(self):
@@ -152,7 +155,47 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
 
     @property
     def base_name(self):
-        return self.parent.base_name
+        return self.controller.base_name
+
+    @property
+    def transform_type(self):
+        return self.controller.transform_type
+
+    @property
+    def shape_type(self):
+        return self.controller.shape_type
+
+    @property
+    def shape_preset(self):
+        return self.controller.shape_preset
+
+    @property
+    def auto_rig(self):
+        return self.controller.auto_rig
+
+    @property
+    def orient(self):
+        return self.model.orient
+
+    @property
+    def loops_selection_seq(self):
+        return self.model.loops_selection_seq
+
+    @property
+    def ups_selection_seq(self):
+        return self.model.ups_selection_seq
+
+    @property
+    def parent_items(self):
+        return self.model.parent_items
+
+    @property
+    def show_local_axis(self):
+        return self.model.show_local_axis
+
+    @property
+    def suffix(self):
+        return self.model.suffix
 
     def _set_mirror_plane(self, index):
         self.model.mirror_plane_index = index
@@ -202,8 +245,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
 
         Which center will be the center of the created items.
         """
-        selected_items = selection.get_selected_items()
-        self.model.loops_selection_seq.append(selected_items)
+        self.model.loops_selection_seq.append(self.selected_items)
         self._update_loops()
 
     def _update_reselect_loop_line(self):
@@ -222,8 +264,6 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
 
     def _remove_last_loop_selection(self):
         """Remove last selection group from the stored selections."""
-        selected_items = selection.get_selected_items()
-        print selected_items
         del self.model.loops_selection_seq[-1]
         self._update_loops()
 
@@ -275,24 +315,18 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self._update_ups()
 
     def _check_inputs(self):
-        logging.debug(
-            'self.model.transform_type: {}'.format(self.model.transform_type))
-        if not self.model.transform_type:
-            warning_dialog = dialogs.WarningDialog(
-                "Please specify a transform_type first")
-            warning_dialog.exec_()
-            return False
-        return True
+        logging.debug('self.transform_type: {}'.format(self.transform_type))
+        if not self.transform_type:
+            raise RuntimeError("Please specify a transform_type first")
 
     def _create_from_loops(self):
         """Create multiple items at the loop of each provided selection."""
-        if not self._check_inputs():
-            return False
-        logging.debug('self.base_name: {}'.format(self.base_name))
-
-        if self.base_name:
-            loops = self.model.loops_selection_seq
-            ups = self.model.ups_selection_seq
+        self._check_inputs()
+        base_name = self.base_name
+        logging.debug('base_name: {}'.format(base_name))
+        if base_name:
+            loops = self.loops_selection_seq
+            ups = self.ups_selection_seq
             if len(loops) != len(ups):
                 logging.warning('More Centers than Ups provided.')
             max_amount = len(loops)
@@ -309,37 +343,36 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
                 logging.debug('Center: {} || Up: {}'.format(loop, up))
 
             placed_items = create_placed_item.create_placed_items(
-                items=self.model.loops_selection_seq,
-                transform_type=self.model.transform_type,
-                shape_type=self.model.shape_type,
-                shape_preset=self.model.shape_preset,
-                ups=self.model.ups_selection_seq,
-                orient=self.model.orient,
-                auto_parent=self.model.parent_items,
-                local_axis=self.model.show_local_axis,
-                name=self.base_name,
-                suffix=self.model.suffix,
+                items=self.loops_selection_seq,
+                transform_type=self.transform_type,
+                shape_type=self.shape_type,
+                shape_preset=self.shape_preset,
+                ups=self.ups_selection_seq,
+                orient=self.orient,
+                auto_parent=self.parent_items,
+                local_axis=self.show_local_axis,
+                name=base_name,
+                suffix=self.suffix,
                 mirror_plane=self.mirror_plane)
 
-            logging.debug(
-                'self.model.auto_rig: {}'.format(self.model.auto_rig))
-            if self.model.auto_rig:
+            logging.debug('self.model.auto_rig: {}'.format(self.auto_rig))
+            if self.auto_rig:
                 logging.debug(
                     "{}Auto_rigging {} placed_items...".format(
                         SPACE, len(placed_items)))
                 controllers, followers_dict = rig_tools.rig_items(
                     placed_items,
-                    shape_preset=self.model.selected_shape,
-                    add_nulls=self.model.add_nulls,
-                    base_name=self.base_name,
-                    direction=self.model.shape_direction,
+                    shape_preset=self.selected_shape,
+                    add_nulls=self.add_nulls,
+                    base_name=base_name,
+                    direction=self.shape_direction,
                     scale=(1, 1, 1),
-                    rig_mode=self.model.rig_mode)
+                    rig_mode=self.rig_mode)
                 logging.debug('controllers:')
                 for controller in controllers:
                     logging.debug('{}- {}'.format(SPACE, controller))
                 if controllers:
-                    if self.model.auto_color:
+                    if self.auto_color:
                         logging.debug('Applying auto_color ...')
                         display.set_auto_color(controllers)
                     return True

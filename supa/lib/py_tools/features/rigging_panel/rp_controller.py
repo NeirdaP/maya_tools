@@ -61,6 +61,10 @@ class Controller(object):
         return self.view.auto_color
 
     @property
+    def auto_rig(self):
+        return False
+
+    @property
     def base_name(self):
         name_dialog = dialogs.NameInputDialog(
             name=self.get_pre_filled_base_name(), parent=self.view)
