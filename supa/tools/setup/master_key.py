@@ -3,7 +3,16 @@ from supa.tools.am_tool import AMTool
 
 
 class MasterKey(AMTool):
-    """<p><h3>Select destination items and a source item last.</h3></p><br>"""
+    """
+    <p>
+    <h3>Master Key</h3>
+    <br>
+    <b><i>
+    Interface with tools to help reveal locked rigs, references geometries,
+    shape histories, etc...
+    </i></b>
+    </p>
+    """
     def __init__(self, toolbox):
         super(MasterKey, self).__init__(toolbox)
 

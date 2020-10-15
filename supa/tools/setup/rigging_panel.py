@@ -5,11 +5,8 @@ from supa.tools.am_tool import AMTool
 
 class RiggingPanel(AMTool):
     """
-    Actorize Tool.
-
-    <p><h3>Actorize Selected items by grouping them under a common group
-    nammed "msh_grp" which will be parented to a set of 2 controllers.</h3>
-    </p><br>.
+    <p><h3>Rigging Panel</h3>
+    <b><i>Show a rigging tools interface</i></b></p>
     """
 
     def __init__(self, toolbox):

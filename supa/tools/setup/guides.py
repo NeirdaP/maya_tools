@@ -3,7 +3,10 @@ from supa.tools.am_tool import AMTool
 
 
 class Guides(AMTool):
-    """<p><h3>Select destination items and a source item last.</h3></p><br>"""
+    """
+    <p><h3>Guides<br></h3>
+    <b><i>Select destination items and a source item last.</i></h3></p>
+    """
     def __init__(self, toolbox):
         super(Guides, self).__init__(toolbox)
 

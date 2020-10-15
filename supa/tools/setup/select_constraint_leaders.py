@@ -4,9 +4,13 @@ from supa.tools.am_tool import AMTool
 
 class SelectConstraintLeaders(AMTool):
     """
-    <p><h3>
-    Select leaders front currently selected constraint nodes.
-    </h3></p><br>
+    <p>
+    <h3>Select Constraint Leaders</h3>
+    <br>
+    <b><i>
+    Select leaders front currently selected constraint nodes
+    </i></b>
+    </p>
     """
     def __init__(self, toolbox):
         super(SelectConstraintLeaders, self).__init__(toolbox)

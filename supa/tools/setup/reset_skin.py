@@ -3,7 +3,16 @@ from supa.tools.am_tool import AMTool
 
 
 class ResetSkin(AMTool):
-    """<p><h3>Select destination items and a source item last.</h3></p><br>"""
+    """
+    <p>
+    <h3>Reset Skin</h3>
+    <br>
+    <b><i>
+    Reset Selected item's skinCluster bind preMatrix if joints have been
+    replaced after binding.
+    </b></i>
+    </p>
+    """
     def __init__(self, toolbox):
         super(ResetSkin, self).__init__(toolbox)
 

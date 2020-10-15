@@ -5,7 +5,15 @@ from supa.tools.am_tool import AMTool
 
 
 class ProfileFrame(AMTool):
-    """<p><h3>Automonk Python</h3></p>"""
+    """
+    <p>
+    <h3>Profile Frame</h3>
+    <br>
+    <b><i>
+    Profile current frame to perform an examination of scene rigs evaluation
+    </i></b>
+    </p>
+    """
 
     def __init__(self, toolbox):
         """Constructor."""

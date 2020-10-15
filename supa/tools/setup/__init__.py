@@ -2,6 +2,7 @@ import comet_menu
 import am_menu
 import rig_menu
 import automonk_rig
+import safe_duplicate
 import rigging_panel
 import skinning_panel
 import guides

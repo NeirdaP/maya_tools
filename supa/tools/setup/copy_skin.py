@@ -3,7 +3,15 @@ from supa.tools.am_tool import AMTool
 
 
 class CopySkin(AMTool):
-    """<p><h3>Select destination items and a source item last.</h3></p><br>"""
+    """
+    <p>
+    <h3>Copy Skin</h3>
+    <br>
+    <b><i>
+    Select destination items and a source item last.
+    </b></i>
+    </p>
+    """
     def __init__(self, toolbox):
         super(CopySkin, self).__init__(toolbox)
 
@@ -11,7 +19,7 @@ class CopySkin(AMTool):
         return self.__class__.__name__
 
     def icon(self):
-        return "copy"
+        return "copy_skin"
 
     def color(self):
         return 0, 220, 240

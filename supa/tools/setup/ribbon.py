@@ -4,9 +4,13 @@ from supa.tools.am_tool import AMTool
 
 class Ribbon(AMTool):
     """
-    <p><h3>
-    Create a Ribbon.
-    </h3></p><br>
+    <p>
+    <h3>Ribbon</h3>
+    <br>
+    <b><i>
+    Create a ribbon using python script (Not fully implemented yet)
+    </i></b>
+    </p>
     """
     def __init__(self, toolbox):
         super(Ribbon, self).__init__(toolbox)

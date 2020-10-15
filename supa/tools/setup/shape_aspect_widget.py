@@ -5,10 +5,13 @@ from supa.tools.am_tool import AMTool
 
 class ShapeAspectWidget(AMTool):
     """
-    Shape Aspect Widget.
-
-    <p><h3>Resize selected item's shape and adjust its Display Settings.</h3>
-    </p><br>.
+    <p>
+    <h3>Shape Aspect Widget</h3>
+    <br>
+    <b><i>
+    Resize selected item's shape and adjust its Display Settings.
+    </b></i>
+    </p>
     """
 
     def __init__(self, toolbox):

@@ -4,9 +4,14 @@ from supa.tools.am_tool import AMTool
 
 class LockMonk(AMTool):
     """
-    <p><h3>
-    Rig a selected camera, or create a new one<br>and rig it.
-    </h3></p><br>
+    <p>
+    <h3>Lock Automonk.</h3>
+    <br>
+    <b><i>
+    Lock nulls, grps, and offsets to protect the rig from being altered during
+    animation.
+    </b></i>
+    </p>
     """
     def __init__(self, toolbox):
         super(LockMonk, self).__init__(toolbox)

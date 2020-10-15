@@ -3,8 +3,13 @@ from supa.tools import RunMELTool, get_toolbox_for
 
 class BSpiritCorrectiveShape(RunMELTool):
     """
-    <h3>BSpiritCorrectiveShape</h3><br>
-    <b>Create a corrective blend shape for your binded mesh..<br>
+    <p>
+    <h3>BSpiritCorrectiveShape</h3>
+    <br>
+    <b><i>
+    Create a corrective blendShape for your binded mesh
+    </i></b>
+    </P>
     """
 
     def get_mel_file(self):

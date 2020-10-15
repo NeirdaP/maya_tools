@@ -3,7 +3,15 @@ from supa.tools.am_tool import AMTool
 
 
 class HideLocalAxes(AMTool):
-    """<p><h3>Set All Scene Joints's draw Style to 'Bone'.</h3></p><br>"""
+    """
+    <p>
+    <h3>Hide Local Axes</h3>
+    <br>
+    <b><i>
+    Set All Scene DisplayLocalRotation Axes 'Off'
+    </i></b>
+    </p>
+    """
     def __init__(self, toolbox):
         super(HideLocalAxes, self).__init__(toolbox)
 

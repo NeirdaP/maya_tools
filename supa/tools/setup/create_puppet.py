@@ -4,9 +4,14 @@ from supa.tools.am_tool import AMTool
 
 class CreatePuppet(AMTool):
     """
-    <p><h3>
-    Create puppet geometries based on stronger influence from a skinned item.
-    </h3></p><br>
+    <p>
+    <h3>Create Puppet</h3>
+    <br>
+    <b><i>
+    Create puppet geometries from a skinned item, made of mesh fragments
+    defined by strongest skinning influences from each face
+    </i></b>
+    </p>
     """
     def __init__(self, toolbox):
         super(CreatePuppet, self).__init__(toolbox)

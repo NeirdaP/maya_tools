@@ -5,7 +5,15 @@ from supa.tools.am_tool import AMTool
 
 
 class Pymonk(AMTool):
-    """<p><h3>Automonk Python</h3></p>"""
+    """
+    <p>
+    <h3>Pymonk</h3>
+    <br>
+    <b><i>
+    Supamonks Python Autorig (Not fully implemented yet)
+    </i></b>
+    </p>
+    """
 
     def __init__(self, toolbox):
         """Constructor."""

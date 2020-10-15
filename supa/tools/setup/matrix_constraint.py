@@ -4,8 +4,15 @@ from supa.tools.am_tool import AMTool
 
 class MatrixConstraint(AMTool):
     """
-    <p><h3>Perfrom a MatrixConstraint between selected items.
-    Select leader item first and follower items last.</h3></p><br>
+    <p>
+    <h3>Matrix Constraint</h3>
+    <br>
+    <b><i>
+    Perfrom a MatrixConstraint between selected items.
+    Select leader item first and follower items last.
+    </i></b>
+    </p>
+    <br>
     """
     def __init__(self, toolbox):
         super(MatrixConstraint, self).__init__(toolbox)

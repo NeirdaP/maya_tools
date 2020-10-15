@@ -4,9 +4,13 @@ from supa.tools.am_tool import AMTool
 
 class RigCam(AMTool):
     """
-    <p><h3>
-    Rig a selected camera, or create a new one<br>and rig it.
-    </h3></p><br>
+    <p>
+    <h3>Rig Cam</h3>
+    <br>
+    <b><i>
+    Rig either selected camera or a new one.
+    </i></b>
+    </p>
     """
     def __init__(self, toolbox):
         super(RigCam, self).__init__(toolbox)
