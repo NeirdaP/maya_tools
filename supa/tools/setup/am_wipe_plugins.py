@@ -13,6 +13,9 @@ class AMWipePlugins(AMTool):
     def icon(self):
         return "am_wipe"
 
+    def color(self):
+        return self.get_color('red')
+
     def run(self, session, environment, context_oid):
         super(AMWipePlugins, self).run(session, environment, context_oid)
         from am.maya import scene

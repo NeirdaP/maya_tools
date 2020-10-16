@@ -2,7 +2,7 @@ import traceback
 import maya.OpenMayaUI
 import shiboken
 from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.ui import name_ui
+from supa.lib.py_tools.qt.dialogs import name_ui
 
 # reload(name_ui)
 
@@ -13,7 +13,7 @@ try:
         return main_window
 
     def show():
-        my_instance = name_ui.NameUi(parent=get_main_window())
+        my_instance = name_ui.NameDialog(parent=get_main_window())
         my_instance.show()
         my_instance.raise_()
         return my_instance

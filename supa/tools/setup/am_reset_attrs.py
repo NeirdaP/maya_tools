@@ -15,7 +15,8 @@ class AMResetAttrs(AMMELTool):
 
     def color(self):
         # return 0, 220, 240
-        return 128, 128, 128
+        return self.get_color('gray')
+        # return 128, 128, 128
 
     def get_mel_file(self):
         return "am/libraries/amAttr_lib.mel"

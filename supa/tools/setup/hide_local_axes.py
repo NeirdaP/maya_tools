@@ -22,7 +22,8 @@ class HideLocalAxes(AMTool):
         return "local_axes_off"
 
     def color(self):
-        return 220, 110, 110
+        return self.get_color('red')
+        # return 220, 110, 110
 
     def run(self, session, environment, context_oid):
         super(HideLocalAxes, self).run(session, environment, context_oid)

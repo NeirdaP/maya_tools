@@ -23,7 +23,8 @@ class LockMonk(AMTool):
         return "lock"
 
     def color(self):
-        return 220, 50, 0
+        return self.get_color('red')
+        # return 220, 50, 0
 
     def run(self, session, environment, context_oid):
         super(LockMonk, self).run(session, environment, context_oid)

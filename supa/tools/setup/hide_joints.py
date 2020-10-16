@@ -22,7 +22,8 @@ class HideJoints(AMTool):
         return "template_display"
 
     def color(self):
-        return 180, 110, 110
+        return self.get_color('gray')
+        # return 180, 110, 110
 
     def run(self, session, environment, context_oid):
         super(HideJoints, self).run(session, environment, context_oid)

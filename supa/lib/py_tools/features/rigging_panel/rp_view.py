@@ -2,17 +2,17 @@
 import logging
 from qtpy import QtWidgets, QtCore
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt import combo_boxes as cb, decorators, dialogs
-from supa.lib.py_tools.qt import dockable_ui, smart_widgets as sw, utils
-from supa.lib.py_tools.ui import shape_tools_widget
-from supa.lib.py_tools.ui.blocs import create_from_loops_ui, rig_fk_ui
-from supa.lib.py_tools.ui.blocs import rig_wheel_ui, constraint_switch_ui
-from supa.lib.py_tools.ui.blocs import update_shape_ui, rig_selected_ui
-from supa.lib.py_tools.ui.blocs import curve_tools_ui, attribute_tools_ui
-from supa.lib.py_tools.ui.blocs import bend_tools, xforms_ui
-from supa.lib.py_tools.ui.blocs import visibility_switch_ui
-from supa.lib.py_tools.ui.blocs import generate_from_ffd_ui
-from supa.lib.py_tools.ui.blocs import curve_script_ui
+from supa.lib.py_tools.qt import combo_boxes as cb, decorators
+from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw, utils
+from supa.lib.py_tools.qt.dialogs import shape_tools_dialog
+from supa.lib.py_tools.qt.widgets import create_from_loops_ui, rig_fk_ui
+from supa.lib.py_tools.qt.widgets import rig_wheel_ui, constraint_switch_ui
+from supa.lib.py_tools.qt.widgets import update_shape_ui, rig_selected_ui
+from supa.lib.py_tools.qt.widgets import curve_tools_ui, attribute_tools_ui
+from supa.lib.py_tools.qt.widgets import bend_tools, xforms_ui
+from supa.lib.py_tools.qt.widgets import visibility_switch_ui
+from supa.lib.py_tools.qt.widgets import generate_from_ffd_ui
+from supa.lib.py_tools.qt.widgets import curve_script_ui
 from supa.lib.py_tools.features.rig_eye import eye_view
 from supa.lib.py_tools.features.smart_arcs import sa_model, sa_view
 
@@ -225,7 +225,7 @@ class TabsWidget(QtWidgets.QTabWidget):
             (constraint_switch_ui.ConstraintSwitchUi, 'constraint_switch'),
             (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),
             (sa_view.SmartArcsView, 'smart_arc'),
-            (shape_tools_widget.ShapeToolsWidget, 'shape_tools'),
+            (shape_tools_dialog.ShapeToolsDialog, 'shape_tools'),
         )
         smart_arc_view_widget = None
         for i, (feature, icon_name) in enumerate(feature_settings):
@@ -248,7 +248,7 @@ class TabsWidget(QtWidgets.QTabWidget):
                 smart_arc_view_widget = widget
 
 
-class View(dockable_ui.DockableUi):
+class View(smart_dialogs.DockableDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Rigging_Panel'
@@ -302,7 +302,7 @@ class View(dockable_ui.DockableUi):
 
     @property
     def base_name(self):
-        name_dialog = dialogs.NameInputDialog(
+        name_dialog = smart_dialogs.NameInputDialog(
             self.get_pre_filled_base_name(), parent=self)
         if name_dialog.exec_():
             return name_dialog.textValue()

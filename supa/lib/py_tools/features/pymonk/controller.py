@@ -2,7 +2,7 @@ import logging
 import pprint
 import traceback
 import copy
-from smks_core.pipe import tools
+from smks_core.pipe import path_tools
 from .view_bank import dialogs
 from .model_bank import exceptions, presets as model_presets
 from . import view
@@ -26,7 +26,7 @@ class Controller(object):
     #
     @staticmethod
     def get_asset():
-        return tools.get_scene_info('asset')
+        return path_tools.get_scene_info('asset')
 
     def __init__(self, model):
         """Create a new Automonk Controller instance."""

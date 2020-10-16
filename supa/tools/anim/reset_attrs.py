@@ -27,14 +27,14 @@ class ResetAttrs(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         print 'Attributes'
-        from supa.lib.py_tools.ui import reset_attributes_ui
+        from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
 
         force_init_model = False
 
         if not self.model or force_init_model:
             print 'creating new model'
-            self.model = reset_attributes_ui.ResetAttributesModel()
-        my_ui = reset_attributes_ui.ResetAttributesUi(self.model)
+            self.model = reset_attributes_dialog.ResetAttributesModel()
+        my_ui = reset_attributes_dialog.ResetAttributesDialog(self.model)
         my_ui.show()
         # maya.cmds.headsUpMessage(
         #     'Selected {} animation curves.'.format(amount))

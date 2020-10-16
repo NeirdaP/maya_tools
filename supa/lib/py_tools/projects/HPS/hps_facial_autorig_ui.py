@@ -1,10 +1,10 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import decorators, dialogs, dockable_ui
+from supa.lib.py_tools.qt import decorators, smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.projects.HPS import hps_facial_autorig
 
 
-class FacialAutorigUi(dockable_ui.DockableUi):
+class FacialAutorigUi(smart_dialogs.DockableDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Hps Facial Autorig'
@@ -43,7 +43,7 @@ class FacialAutorigUi(dockable_ui.DockableUi):
     def _init_facial_autorig(self):
         """Initialize by creating guided eye joints."""
         self.autorig.initialize()
-        info_dialog = dialogs.InfoDialog(
+        info_dialog = smart_dialogs.InfoDialog(
             'Facial AutoRig performed successfully.')
         info_dialog.exec_()
 
@@ -61,6 +61,6 @@ class FacialAutorigUi(dockable_ui.DockableUi):
     def _run_facial_autorig(self):
         """Run autorig on initialized eye joints."""
         self.autorig.autorig()
-        info_dialog = dialogs.InfoDialog(
+        info_dialog = smart_dialogs.InfoDialog(
             'Facial AutoRig performed successfully.')
         info_dialog.exec_()

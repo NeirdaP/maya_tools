@@ -29,7 +29,7 @@ class facialUI_setupWin(QtWidgets.QDialog):
             QtWidgets.QLineEdit(), QtWidgets.QLineEdit(), QtWidgets.QLineEdit(), QtWidgets.QLineEdit()
 
         self.createSetup = QtWidgets.QPushButton('Create Setup')
-        self.tempLayout = self.formSetup([self.head, self.centerHead], ['head_facial_ui', 'Selection Head Center'], self.createSetup)
+        self.tempLayout = self.formSetup([self.head, self.centerHead], ['head_facial_dialog', 'Selection Head Center'], self.createSetup)
 
         self.confirmSetup = QtWidgets.QPushButton('CONFIRM Setup')
         self.setupLayout = self.formSetup([self.parent1, self.parent2], ['c_neck_1_anim', 'c_head_anim'], self.confirmSetup)

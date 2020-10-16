@@ -1,0 +1,46 @@
+"""fix_skin Module."""
+
+from supa.tools import get_toolbox_for
+from supa.tools.am_tool import AMTool
+
+
+class PymonkPanel(AMTool):
+    """
+    <p>
+    <h3>Pymonk Panel</h3>
+    <br>
+    <b><i>
+    Supamonks Python Autorig (Not fully implemented yet)
+    </i></b>
+    </p>
+    """
+
+    def __init__(self, toolbox):
+        """Constructor."""
+        super(PymonkPanel, self).__init__(toolbox)
+        self.model = None
+
+    def title(self):
+        """Tool Title."""
+        return 'Pymonk Pl'
+
+    def icon(self):
+        """Tool Icon."""
+        return "pymonk_yellow"
+
+    def color(self):
+        """Label Color."""
+        return self.get_color('gray')
+        # return 240, 220, 0
+
+    def run(self, session, environment, context_oid):
+        """Run Tool."""
+        from supa.lib.py_tools.features.pymonk import model, controller
+        initialize_model = True
+        if not self.model or initialize_model:
+            self.model = model.Model()
+        new_controller = controller.Controller(self.model)
+        new_controller.fire_view()
+
+
+PymonkPanel(get_toolbox_for(__file__))

@@ -22,7 +22,8 @@ class ShowJoints(AMTool):
         return "normal_display"
 
     def color(self):
-        return 110, 220, 110
+        return self.get_color('yellow')
+        # return 110, 220, 110
 
     def run(self, session, environment, context_oid):
         super(ShowJoints, self).run(session, environment, context_oid)

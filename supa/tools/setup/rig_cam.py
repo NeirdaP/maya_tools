@@ -23,14 +23,15 @@ class RigCam(AMTool):
         return "rig_cam"
 
     def color(self):
-        return 240, 220, 0
+        return self.get_color('yellow')
+        # return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         super(RigCam, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.features.rig_cam import rig_cam_ui
-        # reload(rig_cam_ui)
+        from supa.lib.py_tools.features.rig_cam import rig_cam_dialog
+        # reload(rig_cam_dialog)
         print 'launching rig_cam...'
-        self.ui = rig_cam_ui.RigCamUi()
+        self.ui = rig_cam_dialog.RigCamDialog()
         self.ui.show()
         # print "Done"
 

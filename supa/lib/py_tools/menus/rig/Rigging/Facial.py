@@ -2,11 +2,11 @@ import traceback
 
 try:
     print 'Facial'
-    from supa.lib.py_tools.ui import facial_ui
+    from supa.lib.py_tools.qt.dialogs import facial_dialog
 
-    print 'Creating FacialUi() instance...'
-    model = facial_ui.FacialUiModel()
-    new_ui = facial_ui.FacialUi(model)
+    print 'Creating FacialDialog() instance...'
+    model = facial_dialog.FacialDialogModel()
+    new_ui = facial_dialog.FacialDialog(model)
     new_ui.show()
 
 except Exception:

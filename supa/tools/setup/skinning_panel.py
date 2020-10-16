@@ -16,7 +16,7 @@ class SkinningPanel(AMTool):
 
     def title(self):
         """Define title."""
-        return self.__class__.__name__
+        return 'Skinning Pl'
 
     def icon(self):
         """Define icon."""
@@ -24,7 +24,8 @@ class SkinningPanel(AMTool):
 
     def color(self):
         """Define color."""
-        return 240, 220, 0
+        return self.get_color('yellow')
+        # return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         """Run tool."""

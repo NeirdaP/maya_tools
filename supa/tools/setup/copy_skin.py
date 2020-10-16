@@ -22,7 +22,8 @@ class CopySkin(AMTool):
         return "copy_skin"
 
     def color(self):
-        return 0, 220, 240
+        return self.get_color('yellow')
+        # return 0, 220, 240
 
     def run(self, session, environment, context_oid):
         super(CopySkin, self).run(session, environment, context_oid)

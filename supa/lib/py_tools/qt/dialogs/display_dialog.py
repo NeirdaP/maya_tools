@@ -1,0 +1,32 @@
+from qtpy import QtWidgets
+from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.widgets import display_ui
+from supa.lib.py_tools.qt.widgets import resize_controller_ui as resize_ui
+from supa.lib.py_tools.qt.widgets import set_members_display_ui
+
+
+class DisplayDialogModel(object):
+    def __init__(self):
+        super(DisplayDialogModel, self).__init__()
+
+
+class DisplayDialog(smart_dialogs.DockableDialog):
+    ui_name = 'Display_Dialog'
+
+    def __init__(self, model, parent=None):
+        self.model = model
+        super(DisplayDialog, self).__init__(parent=parent)
+
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        # Resize Controller ---------------------------------------------------
+        self.layout().addWidget(resize_ui.ResizeControllerUi())
+
+        # Shape Color Display -------------------------------------------------
+        # layout.addWidget(shape_color_display_ui.ShapeColorDisplayUi())
+
+        # Set Members Display -------------------------------------------------
+        self.layout().addWidget(
+            set_members_display_ui.SetMembersDisplayUi(model=self.model))
+        self.layout().addWidget(display_ui.DisplayUi())
+        self.layout().addStretch(1)

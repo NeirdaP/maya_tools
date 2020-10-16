@@ -22,7 +22,8 @@ class SelectConstraintLeaders(AMTool):
         return "leader"
 
     def color(self):
-        return 240, 220, 0
+        return self.get_color('yellow')
+        # return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         super(SelectConstraintLeaders, self).run(

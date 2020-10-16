@@ -29,8 +29,8 @@ class KabarefManager(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         super(KabarefManager, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.ui import kabaref_ui
-        my_ui = kabaref_ui.KabarefUi()
+        from supa.lib.py_tools.qt.dialogs import kabaref_dialog
+        my_ui = kabaref_dialog.KabarefDialog()
         my_ui.show()
         print "Done"
 

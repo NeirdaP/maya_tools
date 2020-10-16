@@ -13,6 +13,9 @@ class AMColors(AMMELTool):
     def icon(self):
         return "am_color"
 
+    def color(self):
+        return self.get_color('green')
+
     def get_mel_file(self):
         return "am/libraries/amDisplay_lib.mel"
 

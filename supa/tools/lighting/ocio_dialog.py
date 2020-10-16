@@ -2,10 +2,10 @@
 import os
 from collections import OrderedDict
 from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt import dockable_ui, qt_tools as qtl
+from supa.lib.py_tools.qt import smart_dialogs, qt_tools as qtl
 
 
-class OCIOConvertUi(dockable_ui.DockableUi):
+class OCIOConvertUi(smart_dialogs.DockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'OCIOConvertUi'
 
@@ -149,7 +149,7 @@ class OCIOConvertUi(dockable_ui.DockableUi):
         self.move(screen_geometry.width()*0.5-self.width()*0.5, screen_geometry.height()*0.5-self.height()*0.5)
 
 
-class OCIOConfigUI(dockable_ui.DockableUi):
+class OCIOConfigUI(smart_dialogs.DockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'OCIOConfigUI'
 

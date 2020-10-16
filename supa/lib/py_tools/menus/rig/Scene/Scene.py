@@ -2,12 +2,12 @@ import traceback
 
 try:
     print 'Scene'
-    from supa.lib.py_tools.ui import scene_ui
-    # reload(scene_ui)
+    from supa.lib.py_tools.qt.dialogs import scene_dialog
+    # reload(scene_dialog)
 
-    print 'Creating SceneUi() instance...'
-    # model = scene_ui.SceneUiModel()
-    new_ui = scene_ui.SceneUi()
+    print 'Creating SceneDialog() instance...'
+    # model = scene_dialog.SceneDialogModel()
+    new_ui = scene_dialog.SceneDialog()
     new_ui.show()
 
 except Exception:

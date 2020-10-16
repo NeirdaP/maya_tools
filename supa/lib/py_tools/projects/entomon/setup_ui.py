@@ -1,17 +1,12 @@
 import os
-import maya.OpenMayaUI as omui
 import logging
+import maya.OpenMayaUI as omui
 import maya
-from qtpy import QtGui, QtWidgets, QtCore
 from shiboken import wrapInstance
+from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import hierarchy
+from supa.lib.py_tools.qt import smart_dialogs, supa_dialog
 from supa.lib.py_tools.projects.entomon import tests
-from supa.lib.py_tools.qt import supa_dialog
-from supa.lib.py_tools.qt import dockable_ui
-
-# reload(hierarchy)
-# reload(supa_dialog)
-
 
 ICON_PATH = os.path.join(
     'L:',
@@ -34,14 +29,11 @@ TEST_ICON_PATH = os.path.join(
     'query_icon.png')
 
 
-class SetupUi(dockable_ui.DockableUi):
+class SetupUi(smart_dialogs.DockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Entomon_Setup_Ui'
 
     def __init__(self, parent=None):
-        self.logger = logging.getLogger('|')
-        self.logger.setLevel(logging.INFO)
-
         # Delete any previous instances that is detected.
         # (Do this before parenting self to main window!)
         self.delete_instances()
@@ -49,7 +41,7 @@ class SetupUi(dockable_ui.DockableUi):
         super(SetupUi, self).__init__(parent=parent)
 
         # Setup window's properties
-        self.logger.debug('Setting Window Flags...')
+        logging.debug('Setting Window Flags...')
         self.setWindowFlags(QtCore.Qt.Window)
         self.setWindowFlags(
             self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint
@@ -121,12 +113,10 @@ class SetupUi(dockable_ui.DockableUi):
 
     # QPushButton clicked callbacks
     def character_tests_button_pushed(self):
-        self.logger.debug('character_tests_button_pushed')
         reload(tests)
         tests.run_tests()
 
     def export_face_config_button_pushed(self):
-        self.logger.debug('export_face_config_button_pushed')
         root_instance = hierarchy.MayaItem('face_anim_root')
 
         # Save config as a json file
@@ -142,18 +132,16 @@ class SetupUi(dockable_ui.DockableUi):
             override = self.confirm_dialog.exec_()
             if not override:
                 save = 0
-                self.logger.warning("Export cancelled by User.")
+                logging.warning("Export cancelled by User.")
 
         if save:
             root_instance.export_xform()
 
     def import_face_config_button_pushed(self):
-        self.logger.debug('import_face_config_button_pushed')
         root_instance = hierarchy.MayaItem('face_anim_root')
         root_instance.import_xform()
         root_instance.apply_xform()
 
     # Show window with docking ability
     def run(self, dockable=True):
-        self.logger.debug('run')
         self.show(dockable=dockable)

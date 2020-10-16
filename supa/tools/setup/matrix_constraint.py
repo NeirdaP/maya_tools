@@ -24,11 +24,12 @@ class MatrixConstraint(AMTool):
         return 'constraint'
 
     def color(self):
-        return 100, 240, 100
+        return self.get_color('yellow')
+        # return 100, 240, 100
 
     def run(self, session, environment, context_oid):
         super(MatrixConstraint, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.ui.blocs import matrix_constraint_ui
+        from supa.lib.py_tools.qt.widgets import matrix_constraint_ui
         ui = matrix_constraint_ui.MatrixConstraintUi()
         ui.show()
 

@@ -22,7 +22,8 @@ class ColorsUi(AMTool):
         return "colors"
 
     def color(self):
-        return 0, 255, 0
+        return self.get_color('green')
+        # return 0, 255, 0
 
     def run(self, session, environment, context_oid):
         super(ColorsUi, self).run(session, environment, context_oid)

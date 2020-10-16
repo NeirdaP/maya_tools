@@ -23,11 +23,12 @@ class MasterKey(AMTool):
         return 'key'
 
     def color(self):
-        return 255, 255, 0
+        return self.get_color('yellow')
+        # return 255, 255, 0
 
     def run(self, session, environment, context_oid):
         super(MasterKey, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.ui.blocs import master_key_ui
+        from supa.lib.py_tools.qt.widgets import master_key_ui
         ui = master_key_ui.MaterKeyUi()
         ui.show()
 

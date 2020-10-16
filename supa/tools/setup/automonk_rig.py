@@ -17,7 +17,8 @@ class AutomonkRig(AMMELTool):
         return "automonk_mel"
 
     def color(self):
-        return 0, 220, 255
+        return self.get_color('blue')
+        # return 0, 220, 255
 
     def get_mel_file(self):
         return "am/ui/Rigging/AutoMonk.mel"

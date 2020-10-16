@@ -23,7 +23,8 @@ class Ribbon(AMTool):
 
     def color(self):
         # return 0, 220, 240
-        return 128, 128, 128
+        return self.get_color('gray')
+        # return 128, 128, 128
 
     def run(self, session, environment, context_oid):
         super(Ribbon, self).run(session, environment, context_oid)

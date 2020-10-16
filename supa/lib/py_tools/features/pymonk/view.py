@@ -1,14 +1,13 @@
 """Automonk View."""
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import dockable_ui
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
 from .view_bank import buttons, char_editor, graph as graph_module
 from .view_bank import limb_editor as lb_ed, presets, selected_limbs_label
 
 
-class View(dockable_ui.DockableUi):
+class View(smart_dialogs.DockableDialog):
     # Make this unique enough if using it to clear previous instance!
-    ui_name = 'PyMonk - Python Autorig - by Simon Reynaud @ SupamonkS'
+    ui_name = 'PyMonk - Python Supamonks Autorig - by Simon Reynaud'
 
     def __init__(self, controller, *args, **kwargs):
         """Create and Automonk View instance."""
@@ -31,8 +30,7 @@ class View(dockable_ui.DockableUi):
         self.chars_combo_box = QtWidgets.QComboBox()
         self.chars_combo_box.activated[unicode].connect(self._draw_char)
 
-        create_char_btn = buttons.GreenButton(
-            self._create_char, icon='plus')
+        create_char_btn = buttons.GreenButton(self._create_char, icon='plus')
 
         # select_layout.addWidget(selected_char_label, 0, 0)
         select_layout.addWidget(self.chars_combo_box, 0, 1)

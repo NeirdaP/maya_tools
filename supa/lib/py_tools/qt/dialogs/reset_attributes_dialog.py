@@ -1,0 +1,140 @@
+"""Reset Attributes Ui."""
+import logging
+from qtpy import QtWidgets
+from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
+from smks_core.utils.maya import selection
+from smks_core.rigging import reset_attributes
+
+SPACE = ' ' * 4
+
+BASE_XFORMS = 'trs'
+XFORMS_DICT = {'t': 'translate', 'r': 'rotate', 's': 'scale'}
+
+
+class ResetAttributesModel(object):
+    """Reset Attributes UI."""
+
+    def __init__(self):
+        """Constructor."""
+        super(ResetAttributesModel, self).__init__()
+        self.ignored_xforms = str(BASE_XFORMS)
+        self.exceptions = []
+
+
+class ResetAttributesDialog(smart_dialogs.DockableDialog):
+    """Reset Attributes UI."""
+
+    # Make this unique enough if using it to clear previous instance!
+    ui_name = 'Reset_Attributes_Dialog'
+
+    def __init__(self, model, parent=None):
+        """Constructor."""
+        super(ResetAttributesDialog, self).__init__(parent=parent)
+
+        self.model = model
+
+        self.setLayout(QtWidgets.QGridLayout())
+        self.layout().setContentsMargins(10, 10, 10, 10)
+
+        self.check_boxes = []
+        check_boxes_layout = QtWidgets.QHBoxLayout()
+        # check_boxes_layout.addStretch(10)
+        for xform_short in BASE_XFORMS:
+            check_box = QtWidgets.QCheckBox(
+                XFORMS_DICT.get(xform_short).capitalize())
+            check_boxes_layout.addWidget(check_box)
+            self.check_boxes.append(check_box)
+        self.t_checkbox, self.r_check_box, self.s_checkbox = self.check_boxes
+        # check_boxes_layout.addStretch(10)
+
+        self.layout().addLayout(check_boxes_layout, 0, 0)
+
+        settings = (
+            (self._reset_attributes, 'reset_attributes'),
+            (self._query_reset_data, 'query'),
+            (self._store_reset_data, 'store'))
+
+        buttons = []
+        for i, (callback, icon) in enumerate(settings):
+            label = True
+            if i:
+                label = False
+            buttons.append(
+                sw.SmartButton(
+                    callback=callback, icon=sw.SmartIcon(icon), label=label))
+        reset_btn, query_btn, store_btn = buttons
+        self.layout().addWidget(reset_btn, 1, 0)
+        self.layout().addWidget(query_btn, 0, 1)
+        self.layout().addWidget(store_btn, 1, 1)
+
+        self._init_ui()
+
+    @property
+    def selected_transforms(self):
+        return selection.get_selected_transforms()
+
+    def _init_ui(self):
+        logging.debug(
+            'self.model.ignored_xforms: {}'.format(self.model.ignored_xforms))
+        for check_box, xform_short in zip(self.check_boxes, BASE_XFORMS):
+            state = (1 - int(xform_short in self.model.ignored_xforms))
+            logging.debug('setting check_box {} at state {}'.format(
+                check_box.text(), state))
+            check_box.setChecked(state)
+
+        logging.debug(
+            'self._get_ignored_xforms(): {}'.format(
+                self._get_ignored_xforms()))
+        for check_box in self.check_boxes:
+            check_box.stateChanged.connect(self._update_ignored_xforms)
+        logging.debug(
+            'self._get_ignored_xforms(): {}'.format(
+                self._get_ignored_xforms()))
+
+    # QPushButton clicked callbacks
+    def _store_reset_data(self):
+        """Store reset data values."""
+        for item in self.selected_transforms:
+            logging.debug('item: {}'.format(item))
+            reset_attributes.store_reset_attr_data(item)
+
+    def _update_ignored_xforms(self):
+        self.model.ignored_xforms = ''
+        for xform_short, check_box in zip(BASE_XFORMS, self.check_boxes):
+            self.model.ignored_xforms += (
+                xform_short * (1 - int(check_box.isChecked()))
+            )
+        logging.debug('self.model.ignored_xforms are now: {}'.format(
+            self.model.ignored_xforms))
+
+    def _get_ignored_xforms(self):
+        xforms = self.model.ignored_xforms
+        axes = 'xyz'
+
+        xforms_short = [xform + axis for axis in axes for xform in xforms]
+        xforms_long = [
+            XFORMS_DICT.get(xform) + axis.capitalize()
+            for axis in axes for xform in xforms]
+        return xforms_short + xforms_long
+
+    def _get_exceptions(self):
+        return self.model.exceptions + self._get_ignored_xforms()
+
+    def _reset_attributes(self):
+        reset_attributes.reset_items_attrs(
+            self.selected_transforms, self._get_exceptions())
+
+    def _query_reset_data(self):
+        """Query reset data stored on selected items."""
+        for item in self.selected_transforms:
+            logging.debug('item: {}'.format(item))
+            reset_attrs_data = self._get_reset_attr_data(item)
+            if reset_attrs_data:
+                for key, value in reset_attrs_data.iteritems():
+                    logging.debug('{}{}: {}'.format(SPACE, key, value))
+
+    # QCheckBox stateChanged callbacks
+    def _get_reset_attr_data(self, item):
+        reset_attr_data = reset_attributes.get_stored_reset_attr_data(item)
+        logging.debug('{}: {}'.format(item, reset_attr_data))
+        return reset_attr_data

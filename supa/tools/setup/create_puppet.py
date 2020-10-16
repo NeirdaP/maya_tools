@@ -23,7 +23,8 @@ class CreatePuppet(AMTool):
         return 'puppet'
 
     def color(self):
-        return 240, 220, 0
+        return self.get_color('yellow')
+        # return 240, 220, 0
 
     @property
     def selected_deformables(self):

@@ -30,7 +30,8 @@ class ProfileFrame(AMTool):
 
     def color(self):
         """Label Color."""
-        return 240, 220, 0
+        return self.get_color('yellow')
+        # return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         """Run Tool."""

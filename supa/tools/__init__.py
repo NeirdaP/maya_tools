@@ -54,6 +54,17 @@ class Tool(object):
     def color(self):
         return None
 
+    def get_color(self, color_name):
+        color_dict = {
+            'yellow': (240, 220, 0),
+            'green': (100, 240, 100),
+            'red': (240, 100, 100),
+            'blue': (0, 220, 255),
+            'orange': (255, 150, 0),
+            'violet': (148, 66, 191),
+        }
+        return color_dict.get(color_name, (128, 128, 128))
+
     def run(self, session, environment, context_oid):
         raise NotImplementedError()
 

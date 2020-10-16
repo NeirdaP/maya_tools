@@ -23,7 +23,8 @@ class ResetSkin(AMTool):
         return "reset"
 
     def color(self):
-        return 100, 240, 100
+        return self.get_color('green')
+        # return 100, 240, 100
 
     def run(self, session, environment, context_oid):
         super(ResetSkin, self).run(session, environment, context_oid)

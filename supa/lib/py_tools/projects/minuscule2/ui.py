@@ -1,15 +1,15 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.lib.py_tools.qt import dockable_ui
+from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.projects.minuscule2 import eye_shader
 from smks_core.utils.maya import attributes as maya_attr
 
-# reload(dockable_ui)
+# reload(dialogs)
 # reload(eye_shader)
 # reload(maya_attr)
 
 
-class Ui(dockable_ui.DockableUi):
+class Ui(smart_dialogs.DockableDialog):
     def __init__(self, parent=None):
         super(Ui, self).__init__(parent)
 

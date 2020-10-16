@@ -1,8 +1,6 @@
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.lib.py_tools.qt import style
-from supa.lib.py_tools.qt import dockable_ui
-from smks_core.pipe import tools as pipe_tools
+from supa.lib.py_tools.qt import smart_dialogs, style
 from smks_core.utils.maya import scene
 from supa.lib.py_tools.supa_anim_bank import controller
 from supa.lib.py_tools.supa_anim_bank import path
@@ -12,23 +10,11 @@ from supa.lib.py_tools.supa_anim_bank import model
 from supa.lib.py_tools.supa_anim_bank import import_widget
 from supa.lib.py_tools.supa_anim_bank import export_widget
 
-# reload(controller)
-# reload(pipe_tools)
-# reload(scene)
-# reload(path)
-# reload(dialog)
-# reload(data_manager)
-# reload(style)
-# reload(model)
-# reload(import_widget)
-# reload(export_widget)
-# reload(dockable_ui)
-
 # Import satics methods
 Style = style.Style
 
 
-class Ui(dockable_ui.DockableUi):
+class Ui(smart_dialogs.DockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Supa_Anim_Bank'
 
