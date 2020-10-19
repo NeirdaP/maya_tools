@@ -74,7 +74,7 @@ class EyeBuilder(object):
 
     def _get_name(self, core_name, item_type, side=None):
         return self.naming_convention.get_name(
-            core_name=core_name, item_type=item_type, side=self.side)
+            core_name=core_name, item_type=item_type, side=side)
 
     def _get_sign(self):
         """Return sign based on primary_axis' values."""
@@ -89,6 +89,10 @@ class EyeBuilder(object):
         eye_parent = hierarchy.get_parent(self.center_item)
         logging.debug('{}eye_parent: {}'.format(SPACE, eye_parent))
         return eye_parent
+
+    def _create_node(self, node_type, name, side):
+        return mc.createNode(node_type, n=self._get_name(
+            core_name=name, item_type=node_type, side=side))
 
     def _create_system_grps(self):
         self.global_setup_grp = mc.createNode('transform', n=self._get_name(
@@ -210,6 +214,31 @@ class EyeBuilder(object):
         mc.connectAttr(self.eyeball_radius_attr, '{}.radius'.format(
             self.eyeball_crv_node))
 
+    def _create_pupil(self):
+        # create curve
+        self.pupil_crv = mc.circle(
+            sw=180, normal=self.secondary_axis, n=self._get_name(
+                core_name='pupil', item_type='nurbsCurve', side=self.side))
+
+        self.iris_depth_node = mc.createNode(
+            'pointOnCurveInfo', n=self._get_name(
+                'iris_depth', item_type='pointOnCurveInfo', side=self.side))
+
+        # create control attribute
+        attributes.add_attr(self.aim_anim, 'separator', 'pupil_controls')
+        self.iris_radius_attr = attributes.add_attr(
+            self.aim_anim, 'double', 'iris_radius',
+            min_value=0.0, max_value=10.0, dv=self.default_iris_radius)
+
+        self.iris_radius_set_range = mc.createNode('setRange', n=self._get_name(item_type='setRange'))
+
+        # connect attributes
+        mc.connectAttr(self.iris_radius_attr, self.iris_radius_set_range)
+
+        # generate nurbs geometry
+
+        # generate poly geometry
+
     def _create_iris(self):
         # create curve
         self.iris_crv = mc.circle(n=self._get_name(
@@ -239,19 +268,6 @@ class EyeBuilder(object):
         mc.connectAttr('{}.outValueX'.format(set_range), '{}.sweep'.format(
             self.eyeball_crv_node))
 
-    def _create_pupil(self):
-        # create curve
-        self.pupil_crv = mc.circle(n=self._get_name(
-            core_name='pupil', item_type='nurbsCurve', side=self.side))
-
-        # create control attribute
-
-        # connect attributes
-
-        # generate nurbs geometry
-
-        # generate poly geometry
-
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -260,5 +276,5 @@ class EyeBuilder(object):
         self._create_aim_anim()
         # self._create_cornea()
         self._create_eyeball()
-        self._create_iris()
         self._create_pupil()
+        self._create_iris()

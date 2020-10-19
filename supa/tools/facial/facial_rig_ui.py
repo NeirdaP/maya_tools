@@ -22,10 +22,11 @@ class FacialRigUi(AMTool):
         return self.__class__.__name__
 
     def icon(self):
-        return "facial"
+        return "facial_dialog"
 
     def color(self):
-        return 255, 255, 0
+        return self.get_color('yellow')
+        # return 255, 255, 0
 
     def run(self, session, environment, context_oid):
         super(FacialRigUi, self).run(session, environment, context_oid)

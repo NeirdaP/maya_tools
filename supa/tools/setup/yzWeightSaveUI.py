@@ -25,7 +25,7 @@ class YZWeightSave(RunMELTool):
         # return 189, 78, 99
 
     def icon(self):
-        return "yz_weight_save"
+        return "yz_weight_save_dialog"
 
     def run(self, session, environment, context_oid):
         import maya.mel

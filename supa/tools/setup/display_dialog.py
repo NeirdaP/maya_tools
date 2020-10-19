@@ -1,32 +1,40 @@
-"""Actorize Tool."""
+"""Display Dialog tool module."""
 from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class DisplayPanel(AMTool):
+class DisplayDialog(AMTool):
     """
     <p>
-    <h3>Shape Aspect Widget</h3>
+    <h3>Display Dialog</h3>
     <br>
     <b><i>
-    Resize selected item's shape and adjust its Display Settings.
+    Open a toolbox to help with item's shape display managment such as:
+    <br>
+    - Scale adjustment
+    <br>
+    - Color adjustment
+    <br>
+    - Disply overrride mode
+    <br>
+    -joint orient axes display
     </b></i>
     </p>
     """
 
     def __init__(self, toolbox):
         """Initialize constructor."""
-        super(DisplayPanel, self).__init__(toolbox)
+        super(DisplayDialog, self).__init__(toolbox)
         self._model = None
         self.ui = None
 
     def title(self):
         """Define title."""
-        return 'Display Pl'
+        return 'Display'
 
     def icon(self):
         """Define icon."""
-        return "display_panel"
+        return "display_dialog"
 
     def color(self):
         """Define color."""
@@ -42,10 +50,10 @@ class DisplayPanel(AMTool):
 
     def run(self, session, environment, context_oid):
         """Run tool."""
-        super(DisplayPanel, self).run(session, environment, context_oid)
+        super(DisplayDialog, self).run(session, environment, context_oid)
         from supa.lib.py_tools.qt.dialogs import display_dialog
         self.ui = display_dialog.DisplayDialog(self.model)
         self.ui.show()
 
 
-DisplayPanel(get_toolbox_for(__file__))
+DisplayDialog(get_toolbox_for(__file__))
