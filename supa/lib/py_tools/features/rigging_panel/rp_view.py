@@ -13,161 +13,180 @@ from supa.lib.py_tools.qt.widgets import bend_tools, xforms_ui
 from supa.lib.py_tools.qt.widgets import visibility_switch_ui
 from supa.lib.py_tools.qt.widgets import generate_from_ffd_ui
 from supa.lib.py_tools.qt.widgets import curve_script_ui
+from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
 from supa.lib.py_tools.features.rig_eye import eye_view
 from supa.lib.py_tools.features.smart_arcs import sa_model, sa_view
 
 SPACE = ' ' * 4
 
 
-print('rp_view')
-
-
-class ComboMenu(QtWidgets.QVBoxLayout):
-    def __init__(self, menu_name, *args, **kwargs):
-        super(ComboMenu, self).__init__(*args, **kwargs)
-        self.menu_bar = QtWidgets.QMenuBar()
-        self.menu_bar.addMenu(menu_name)
-        self.label = QtWidgets.QLabel()
-        self.addWidget(self.menu_bar)
-        self.addWidget(self.label)
-
-    def _update(self):
-        self.label.setText()
-
-
-class MenusLayout(QtWidgets.QGridLayout):
+class MenusLayout(QtWidgets.QHBoxLayout):
     def __init__(self, *args, **kwargs):
         super(MenusLayout, self).__init__(*args, **kwargs)
-        for column, menu_name in enumerate([
-                'Transform Type',
-                'Shape Type',
-                'Shape Preset',
-                'Shape Direction',
-                'Rig Mode',
-                'Naming Convention']):
-            # layout = QtWidgets.QVBoxLayout()
-            menu_bar = QtWidgets.QMenuBar()
-            menu_bar.addMenu(menu_name)
-            label = QtWidgets.QLabel()
-            self.addWidget(menu_bar, 0, column)
-            self.addWidget(label, 1, column)
-        self.addWidget(menu_bar)
-        # self.addLayout(labels)
+        self.setContentsMargins(0, 0, 0, 0)
+        self.transform_type_layout = cml.TransformTypeComboMenuLayout()
+        self.shape_type_layout = cml.ShapeTypeComboMenuLayout()
+        self.shape_preset_layout = cml.ShapePresetComboMenuLayout()
+        self.shape_direction_layout = cml.ShapeDirectionComboMenuLayout()
+        self.naming_convention_layout = cml.RigModeComboMenuLayout()
+        self.rig_mode_layout = cml.NamingConventionComboMenuLayout()
 
-
-class ComboBoxesLayout(QtWidgets.QHBoxLayout):
-    def __init__(self, model, *args, **kwargs):
-        super(ComboBoxesLayout, self).__init__(*args, **kwargs)
-        self.model = model
-
-        self.hideable_widgets = []
-        hideable_class = (cb.ShapePresetComboBox, cb.ShapeDirectionComboBox)
-        settings = (
-            (cb.TransformTypeComboBox, self._transform_type_activated),
-            (cb.ShapeTypeComboBox, self.shape_type_activated),
-            (cb.ShapePresetComboBox, self._shape_preset_activated),
-            (cb.ShapeDirectionComboBox, self._shape_direction_activated),
-            (cb.RigModeComboBox, self._rig_mode_activated),
-            (cb.NamingConventionComboBox, self._naming_convention_activated),
-        )
-        combo_box_widgets = []
-        for combo_box_class, callback in settings:
-            v_layout = QtWidgets.QVBoxLayout()
-
-            label = QtWidgets.QLabel(combo_box_class.__doc__.strip())
-            label.setAlignment(QtCore.Qt.AlignCenter)
-
-            combo_box = combo_box_class()
-            combo_box.activated.connect(callback)
-            combo_box.setToolTip(utils.get_tool_tip(callback))
-
-            if combo_box_class in hideable_class:
-                self.hideable_widgets.append(label)
-                self.hideable_widgets.append(combo_box)
-
-            v_layout.addWidget(label)
-            v_layout.addWidget(combo_box)
-            v_layout.addStretch()
-
-            self.addLayout(v_layout)
-
-            combo_box_widgets.append(combo_box)
-        self.transform_type_combo_box = combo_box_widgets[0]
-        self.shape_type_combo_box = combo_box_widgets[1]
-        self.shape_preset_combo_box = combo_box_widgets[2]
-        self.shape_direction_combo_box = combo_box_widgets[3]
-        self.rig_mode_combo_box = combo_box_widgets[4]
-        self.naming_convention_combo_box = combo_box_widgets[5]
-
+        self.addLayout(self.transform_type_layout)
+        self.addLayout(self.shape_type_layout)
+        self.addLayout(self.shape_preset_layout)
+        self.addLayout(self.shape_direction_layout)
+        self.addLayout(self.naming_convention_layout)
+        self.addLayout(self.rig_mode_layout)
         self.addStretch()
-
-        self._initialize()
 
     @property
     def transform_type(self):
-        return self.transform_type_combo_box.get()
+        logging.info('transform_type: {}'.format(
+            self.transform_type_layout.get()))
+        return self.transform_type_layout.get()
 
     @property
     def shape_type(self):
-        return self.shape_type_combo_box.get()
+        logging.info('shape_type: {}'.format(self.shape_type_layout.get()))
+        return self.shape_type_layout.get()
 
     @property
     def shape_preset(self):
-        return self.shape_preset_combo_box.get()
+        logging.info('shape_preset: {}'.format(
+            self.shape_preset_layout.get()))
+        return self.shape_preset_layout.get()
 
     @property
     def shape_direction(self):
-        return self.shape_direction_combo_box.get()
+        logging.info('shape_direction: {}'.format(
+            self.shape_direction_layout.get()))
+        return self.shape_direction_layout.get()
 
     @property
     def naming_convention(self):
-        return self.naming_convention_combo_box.get()
+        logging.info('naming_convention: {}'.format(
+            self.naming_convention_layout.get()))
+        return self.naming_convention_layout.get()
 
     @property
     def rig_mode(self):
-        return self.rig_mode_combo_box.get()
+        logging.info('rig_mode: {}'.format(self.rig_mode_layout.get()))
+        return self.rig_mode_layout.get()
 
-    def _initialize(self):
-        settings = (
-            (self.transform_type_combo_box, self.model.transform_type_index),
-            (self.shape_type_combo_box, self.model.shape_type_index),
-            (self.shape_preset_combo_box, self.model.shape_preset_index),
-            (self.shape_direction_combo_box, self.model.shape_direction_index),
-        )
-        for combo_box, index in settings:
-            combo_box.initialize(index)
-        self._update_hideable_widgets()
 
-    def _transform_type_activated(self, index):
-        self.model.transform_type_index = index
-        self.model.transform_type = self.transform_type
+# class ComboBoxesLayout(QtWidgets.QHBoxLayout):
+#     def __init__(self, model, *args, **kwargs):
+#         super(ComboBoxesLayout, self).__init__(*args, **kwargs)
+#         self.model = model
 
-    def shape_type_activated(self, index):
-        self.model.shape_type_index = index
-        self.model.shape_type = self.shape_type
-        self._update_hideable_widgets()
+#         self.hideable_widgets = []
+#         hideable_class = (cb.ShapePresetComboBox, cb.ShapeDirectionComboBox)
+#         settings = (
+#             (cb.TransformTypeComboBox, self._transform_type_activated),
+#             (cb.ShapeTypeComboBox, self.shape_type_activated),
+#             (cb.ShapePresetComboBox, self._shape_preset_activated),
+#             (cb.ShapeDirectionComboBox, self._shape_direction_activated),
+#             (cb.RigModeComboBox, self._rig_mode_activated),
+#             (cb.NamingConventionComboBox, self._naming_convention_activated),
+#         )
+#         combo_box_widgets = []
+#         for combo_box_class, callback in settings:
+#             v_layout = QtWidgets.QVBoxLayout()
 
-    def _shape_preset_activated(self, index):
-        self.model.shape_preset_index = index
-        self.model.shape_preset = self.shape_preset
-        logging.debug('self.model.shape_preset_index: {}'.format(
-            self.model.shape_preset_index))
+#             label = QtWidgets.QLabel(combo_box_class.__doc__.strip())
+#             label.setAlignment(QtCore.Qt.AlignCenter)
 
-    def _shape_direction_activated(self, index):
-        self.model.shape_direction_index = index
-        self.model.shape_direction = self.shape_direction
+#             combo_box = combo_box_class()
+#             combo_box.activated.connect(callback)
+#             combo_box.setToolTip(utils.get_tool_tip(callback))
 
-    def _rig_mode_activated(self, index):
-        self.model.rig_mode_index = index
-        self.model.rig_mode = self.rig_mode
+#             if combo_box_class in hideable_class:
+#                 self.hideable_widgets.append(label)
+#                 self.hideable_widgets.append(combo_box)
 
-    def _naming_convention_activated(self, index):
-        self.model.naming_convention_index = index
-        self.model.naming_convention = self.naming_convention
+#             v_layout.addWidget(label)
+#             v_layout.addWidget(combo_box)
+#             v_layout.addStretch()
 
-    def _update_hideable_widgets(self):
-        for widget in self.hideable_widgets:
-            widget.setEnabled(self.shape_type == 'nurbsCurve')
+#             self.addLayout(v_layout)
+
+#             combo_box_widgets.append(combo_box)
+#         self.transform_type_combo_box = combo_box_widgets[0]
+#         self.shape_type_combo_box = combo_box_widgets[1]
+#         self.shape_preset_combo_box = combo_box_widgets[2]
+#         self.shape_direction_combo_box = combo_box_widgets[3]
+#         self.rig_mode_combo_box = combo_box_widgets[4]
+#         self.naming_convention_combo_box = combo_box_widgets[5]
+
+#         self.addStretch()
+
+#         self._initialize()
+
+#     @property
+#     def transform_type(self):
+#         return self.transform_type_combo_box.get()
+
+#     @property
+#     def shape_type(self):
+#         return self.shape_type_combo_box.get()
+
+#     @property
+#     def shape_preset(self):
+#         return self.shape_preset_combo_box.get()
+
+#     @property
+#     def shape_direction(self):
+#         return self.shape_direction_combo_box.get()
+
+#     @property
+#     def naming_convention(self):
+#         return self.naming_convention_combo_box.get()
+
+#     @property
+#     def rig_mode(self):
+#         return self.rig_mode_combo_box.get()
+
+#     def _initialize(self):
+#         settings = (
+#             (self.transform_type_combo_box, self.model.transform_type_index),
+#             (self.shape_type_combo_box, self.model.shape_type_index),
+#             (self.shape_preset_combo_box, self.model.shape_preset_index),
+#             (self.shape_direction_combo_box, self.model.shape_direction_index),
+#         )
+#         for combo_box, index in settings:
+#             combo_box.initialize(index)
+#         self._update_hideable_widgets()
+
+#     def _transform_type_activated(self, index):
+#         self.model.transform_type_index = index
+#         self.model.transform_type = self.transform_type
+
+#     def shape_type_activated(self, index):
+#         self.model.shape_type_index = index
+#         self.model.shape_type = self.shape_type
+#         self._update_hideable_widgets()
+
+#     def _shape_preset_activated(self, index):
+#         self.model.shape_preset_index = index
+#         self.model.shape_preset = self.shape_preset
+#         logging.debug('self.model.shape_preset_index: {}'.format(
+#             self.model.shape_preset_index))
+
+#     def _shape_direction_activated(self, index):
+#         self.model.shape_direction_index = index
+#         self.model.shape_direction = self.shape_direction
+
+#     def _rig_mode_activated(self, index):
+#         self.model.rig_mode_index = index
+#         self.model.rig_mode = self.rig_mode
+
+#     def _naming_convention_activated(self, index):
+#         self.model.naming_convention_index = index
+#         self.model.naming_convention = self.naming_convention
+
+#     def _update_hideable_widgets(self):
+#         for widget in self.hideable_widgets:
+#             widget.setEnabled(self.shape_type == 'nurbsCurve')
 
 
 class ButtonsLayout(QtWidgets.QGridLayout):
@@ -175,8 +194,8 @@ class ButtonsLayout(QtWidgets.QGridLayout):
         super(ButtonsLayout, self).__init__(*args, **kwargs)
         self.controller = controller
         settings = (
-            (self._create, 10, True),
-            (self._create_multiple, 10, True),
+            (self._create, 5, True),
+            (self._create_multiple, 5, True),
             (self._set_color, 0, False),
             (self.controller.resize, 0, False),
         )
@@ -274,27 +293,33 @@ class View(smart_dialogs.DockableDialog):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     @property
     def transform_type(self):
-        return self.combo_boxes_layout.transform_type
+        return self.combo_menu_layout.transform_type
+        # return self.combo_boxes_layout.transform_type
 
     @property
     def shape_type(self):
-        return self.combo_boxes_layout.shape_type
+        return self.combo_menu_layout.shape_type
+        # return self.combo_boxes_layout.shape_type
 
     @property
     def shape_preset(self):
-        return self.combo_boxes_layout.shape_preset
+        return self.combo_menu_layout.shape_preset
+        # return self.combo_boxes_layout.shape_preset
 
     @property
     def shape_direction(self):
-        return self.combo_boxes_layout.shape_direction
+        return self.combo_menu_layout.shape_direction
+        # return self.combo_boxes_layout.shape_direction
 
     @property
     def naming_convention(self):
-        return self.combo_boxes_layout.naming_convention
+        return self.combo_menu_layout.naming_convention
+        # return self.combo_boxes_layout.naming_convention
 
     @property
     def rig_mode(self):
-        return self.combo_boxes_layout.rig_mode
+        return self.combo_menu_layout.rig_mode
+        # return self.combo_boxes_layout.rig_mode
 
     @property
     def auto_color(self):
@@ -336,13 +361,14 @@ class View(smart_dialogs.DockableDialog):
             self.model.extend_model(extra_model())
 
     def _fill_layout(self):
+        self.combo_menu_layout = MenusLayout()
         create_layout = QtWidgets.QVBoxLayout()
-        create_layout.addLayout(MenusLayout())
-        self.combo_boxes_layout = ComboBoxesLayout(self.model)
-        create_layout.addLayout(self.combo_boxes_layout)
+        # self.combo_boxes_layout = ComboBoxesLayout(self.model)
+        # create_layout.addLayout(self.combo_boxes_layout)
         create_layout.addLayout(ButtonsLayout(self.controller))
         create_layout.addWidget(TabsWidget(self.controller))
         create_layout.addStretch(100)
 
+        self.layout().addLayout(self.combo_menu_layout)
         self.layout().addLayout(create_layout)
-        self.layout().addStretch(100)
+        # self.layout().addStretch(100)

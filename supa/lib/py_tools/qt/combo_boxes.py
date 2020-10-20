@@ -160,11 +160,6 @@ class TypeComboBox(AbstractComboBox):
     @staticmethod
     def get_icon(_type):
         return sw.SmartIcon(_type)
-        # logging.debug('_type: {}'.format(_type))
-        # icon_path = ressources_manager.get_icon_path(_type)
-        # logging.debug('{}icon_path: {}'.format(SPACE, icon_path))
-        # pixmap = QtGui.QPixmap(icon_path)
-        # return QtGui.QIcon(pixmap)
 
     def __init__(self, parent=None):
         super(TypeComboBox, self).__init__(parent=parent)
