@@ -1,12 +1,16 @@
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class Ribbon(AMTool):
     """
-    <p><h3>
-    Create a Ribbon.
-    </h3></p><br>
+    <p>
+    <h3>Ribbon</h3>
+    <br>
+    <b><i>
+    Create a ribbon using python script (Not fully implemented yet)
+    </i></b>
+    </p>
     """
     def __init__(self, toolbox):
         super(Ribbon, self).__init__(toolbox)
@@ -19,7 +23,8 @@ class Ribbon(AMTool):
 
     def color(self):
         # return 0, 220, 240
-        return 128, 128, 128
+        return self.get_color('gray')
+        # return 128, 128, 128
 
     def run(self, session, environment, context_oid):
         super(Ribbon, self).run(session, environment, context_oid)

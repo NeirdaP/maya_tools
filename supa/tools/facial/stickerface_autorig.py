@@ -36,7 +36,7 @@ class StickerFaceSetup(Tool):
 
         from stickerface import main_autorig
 
-        reload(main_autorig)
+        # reload(main_autorig)
         main_autorig.main()
 
 

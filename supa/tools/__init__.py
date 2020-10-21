@@ -54,6 +54,17 @@ class Tool(object):
     def color(self):
         return None
 
+    def get_color(self, color_name):
+        color_dict = {
+            'yellow': (240, 220, 0),
+            'green': (100, 240, 100),
+            'red': (240, 100, 100),
+            'blue': (0, 220, 255),
+            'orange': (255, 150, 0),
+            'violet': (148, 66, 191),
+        }
+        return color_dict.get(color_name, (128, 128, 128))
+
     def run(self, session, environment, context_oid):
         raise NotImplementedError()
 
@@ -119,7 +130,9 @@ class MessageTool(Tool):
 class RunMELTool(Tool):
 
     def __init__(self, toolbox):
-        print('toolbox: {}'.format(toolbox))
+        logger = logging.getLogger('maya_tools')
+        logger.debug('Initialisating RunMELTool self: {} ...'.format(self))
+        logger.debug('    toolbox: {}'.format(toolbox))
         super(RunMELTool, self).__init__(toolbox)
         self.mel_commands = ''
 
@@ -140,7 +153,8 @@ class RunMELTool(Tool):
     def run(self, session, environment, context_oid):
         import maya.mel
         mel_command = self.get_mel_commands()
-        print('Running mel_command: {}...'.format(mel_command))
+        logging.getLogger('maya_tools').debug(
+            'Running mel_command: {}...'.format(mel_command))
         maya.mel.eval(mel_command)
 
 
@@ -233,7 +247,7 @@ class RunUserPythonTool(RunPythonTool):
         icon = os.path.splitext(os.path.basename(self.script))[0]
         try:
             if os.path.exists(get_file_path('icons', icon)):
-                print(icon)
+                logging.getLogger('maya_tools').info('icon: {}'.format(icon))
                 return icon
         except ValueError:
             pass
@@ -278,13 +292,14 @@ def get_toolbox(name):
 
 def get_toolbox_for(file_path):
     import os
-    print('Getting toolbox for file_path: {}'.format(file_path))
+    logger = logging.getLogger('maya_tools')
+    logger.debug('Getting toolbox for file_path: {}'.format(file_path))
     if os.path.isdir(file_path):
         title = os.path.basename(file_path).title()
-        print('{}Returning title: {}'.format(SPACE, title))
+        logger.debug('{}Returning title: {}'.format(SPACE, title))
         return get_toolbox(title)
     title = os.path.basename(os.path.dirname(file_path)).title()
-    print('{}Returning title: {}'.format(SPACE, title))
+    logger.debug('{}Returning title: {}'.format(SPACE, title))
     return get_toolbox(title)
 
 

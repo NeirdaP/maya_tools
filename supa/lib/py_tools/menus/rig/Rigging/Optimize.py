@@ -2,12 +2,12 @@ import traceback
 
 try:
     print 'Optimize'
-    from supa.lib.py_tools.ui import optimize_ui
+    from supa.lib.py_tools.qt.dialogs import optimize_ui
     # reload(optimize_ui)
 
-    print 'Creating SceneUi() instance...'
-    # model = optimize_ui.OptimizeUiModel()
-    new_ui = optimize_ui.OptimizeUi()
+    print 'Creating SceneDialog() instance...'
+    # model = optimize_ui.OptimizeDialogModel()
+    new_ui = optimize_ui.OptimizeDialog()
     new_ui.show()
 
 except Exception:

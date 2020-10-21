@@ -1,9 +1,17 @@
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class HideLocalAxes(AMTool):
-    """<p><h3>Set All Scene Joints's draw Style to 'Bone'.</h3></p><br>"""
+    """
+    <p>
+    <h3>Hide Local Axes</h3>
+    <br>
+    <b><i>
+    Set All Scene DisplayLocalRotation Axes 'Off'
+    </i></b>
+    </p>
+    """
     def __init__(self, toolbox):
         super(HideLocalAxes, self).__init__(toolbox)
 
@@ -14,7 +22,8 @@ class HideLocalAxes(AMTool):
         return "local_axes_off"
 
     def color(self):
-        return 220, 110, 110
+        return self.get_color('red')
+        # return 220, 110, 110
 
     def run(self, session, environment, context_oid):
         super(HideLocalAxes, self).run(session, environment, context_oid)

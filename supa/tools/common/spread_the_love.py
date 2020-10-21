@@ -19,10 +19,10 @@ class SpreadTheLove(Tool):
         return 255, 90, 220
 
     def run(self, session, environment, context_oid):
-        import imp
+        # import imp
         from supa.tools.common.stl import stl_mainDialog_call
 
-        imp.reload(stl_mainDialog_call)
+        # imp.reload(stl_mainDialog_call)
         stl_mainDialog_call.run()
 
 

@@ -1,0 +1,208 @@
+"""Rivets Ui."""
+import logging
+from qtpy import QtGui, QtWidgets
+from supa.lib.ressources import ressources_manager
+from supa.lib.py_tools.qt import utils, holders
+from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
+from smks_core.utils.maya import selection
+from smks_core.rigging import rivet, riveted_controllers
+
+
+LOGGER = logging.getLogger(':')
+LOGGER.setLevel(logging.INFO)
+
+SPACE = ' ' * 4
+
+
+class RivetsUiModel(object):
+    """Rivets Ui Model."""
+
+    def __init__(self):
+        """Constructor."""
+        super(RivetsUiModel, self).__init__()
+        self.edges = []
+        self.item_ref_position = ''
+        self.cancel_null = 0
+
+
+class RivetsUi(QtWidgets.QWidget):
+    """Rivets Ui."""
+
+    @staticmethod
+    def _get_icon(icon_name):
+        icon_path = ressources_manager.get_icon_path(icon_name)
+        pixmap = QtGui.QPixmap(icon_path)
+        return QtGui.QIcon(pixmap)
+
+    def __init__(self, model=None, controller=None, parent=None):
+        """Constructor."""
+        super(RivetsUi, self).__init__(parent=parent)
+
+        self.model = model
+        self.controller = controller
+
+        # Qt ------------------------------------------------------------------
+        layout = QtWidgets.QVBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
+
+        h_layout = QtWidgets.QHBoxLayout()
+
+        check_box_layout = QtWidgets.QHBoxLayout()
+
+        callback = self._add_ref_pos_item
+        # tooltip = utils.get_tool_tip(callback)
+
+        self.ref_item_holder = holders.SmartHolder(
+            label=False,
+            icon='ref_position',
+            item_type='Ref Position Item',
+            callback=self._update_ref_item_position)
+
+        load_ref_item_button = sw.SmartButton(callback, sw.SmartIcon(
+            'ref_position'), label=False)
+
+        check_box_layout.addWidget(load_ref_item_button)
+        # check_box_layout.addWidget(self.ref_item_position_line)
+
+        buttons_layout = QtWidgets.QGridLayout()
+
+        # Add Cancel Null
+        callback = self._add_cancel_null
+        name = utils.get_nice_name(callback)
+        self.cancel_null_check_box = QtWidgets.QCheckBox(name)
+        self.cancel_null_check_box.setChecked(self.model.cancel_null)
+        self.cancel_null_check_box.setToolTip(utils.get_tool_tip(callback))
+        self.cancel_null_check_box.stateChanged.connect(callback)
+
+        h_layout.addWidget(self.ref_item_holder)
+        h_layout.addWidget(self.cancel_null_check_box)
+        # ----------------------------------------------------------------------
+
+        # Buttons
+        settings = (
+            (self._create_rivet, 'rivet'),
+            (self._create_riveted_controller, 'riveted_controller'),
+        )
+        buttons = []
+        for column, (callback, icon_name) in enumerate(settings):
+            button = sw.SmartButton(callback, sw.SmartIcon(icon_name))
+            buttons_layout.addWidget(button, 1, column)
+            buttons.append(button)
+        # ----------------------------------------------------------------------
+        create_rivets_button, self.create_riveted_controller_button = buttons
+
+        layout.addLayout(h_layout)
+        layout.addLayout(buttons_layout)
+        layout.addStretch()
+        self.setLayout(layout)
+        # ----------------------------------------------------------------------
+
+        self._initialize()
+
+    def _initialize(self):
+        self.ref_item_holder.set(self.model.item_ref_position)
+
+    def _update_ref_item_position(self):
+        self.model.item_ref_position = self.ref_item_holder.get()
+
+    def _add_ref_pos_item(self):
+        """
+        Ref Position Item.
+
+        Load a 'reference position item' if you want to make the rivet find
+        the closest possible position from it during creation.
+        """
+        selected_items = selection.get_selected_items()
+        if selected_items:
+            self.model.item_ref_position = selected_items[0]
+        else:
+            self.model.item_ref_position = ''
+        self._update_ref_item_position_line()
+
+    def _check_input_edges(self):
+        self.model.edges = selection.get_selected_edges()
+        message = 'Please Select 2 edges.'
+        if self.model.edges:
+            if len(self.model.edges) == 2:
+                return True
+
+        LOGGER.error(message)
+        smart_dialogs.ErrorDialog(message).exec_()
+        return False
+
+    def _create_rivet(self):
+        """Create an item that will stick between two given edges."""
+        if self._check_input_edges():
+            logging.debug(
+                '{}self.model.edges: {}'.format(SPACE, self.model.edges))
+            logging.debug(
+                '{}self.model.item_ref_position: {}'
+                .format(SPACE, self.model.item_ref_position))
+
+            my_instance = smart_dialogs.NameInputDialog(parent=self)
+            if my_instance.exec_():
+                name = my_instance.textValue()
+                check_twist = True
+                delete_tmp_curves = True
+                rivet_suffix = 'rivet'
+
+                logging.debug('Creating rivet...')
+                rivet.create_rivet(
+                    edges=self.model.edges,
+                    transform_type=self.model.transform_type,
+                    shape_type=self.model.shape_type,
+                    shape_preset=self.model.shape_preset,
+                    shape_direction=self.model.shape_direction,
+                    item_ref_position=self.model.item_ref_position,
+                    check_twist=check_twist,
+                    name=name,
+                    delete_tmp_curves=delete_tmp_curves,
+                    rivet_suffix=rivet_suffix,
+                )
+
+    def _create_riveted_controller(self):
+        """
+        Riveted Controller.
+
+        Create a simple hierarchy (with an optionnal cancel null) that will
+        stick between two given edges.
+        """
+        if self._check_input_edges():
+            logging.debug('Creating riveted controller...')
+            my_instance = smart_dialogs.NameInputDialog(parent=self)
+            if my_instance.exec_():
+                name = my_instance.textValue()
+                riveted_controllers.create_riveted_controllers(
+                    edges=self.model.edges,
+                    transform_type=self.model.transform_type,
+                    shape_type=self.model.shape_type,
+                    shape_preset=self.model.shape_preset,
+                    shape_direction=self.model.shape_direction,
+                    item_ref_position=self.ref_item_holder.get(),
+                    name=name,
+                    cancel_null=self.model.cancel_null,
+                )
+
+    def _add_cancel_null(self, state):
+        """
+        Cancel  Null.
+
+        Check if you want a null with negated translations to be added
+        during the riveted controller's creation
+        """
+        self.model.cancel_null = state
+        logging.debug(
+            'self.model.cancel_null: {}'.format(self.model.cancel_null))
+
+    def _update_create_riveted_controller_button_label(self):
+        new_label = ("Create Riveted '{}' shaped Controller".format(
+            self.model.selected_shape))
+        logging.debug('new_label: {}'.format(new_label))
+
+        icon_path = ressources_manager.get_icon_path('riveted_controller_icon')
+        logging.debug('icon_path: {}'.format(icon_path))
+        pixmap = QtGui.QPixmap(icon_path)
+        icon = QtGui.QIcon(pixmap)
+
+        self.create_riveted_controller_button.setText(new_label)
+        self.create_riveted_controller_button.setIcon(icon)

@@ -1,10 +1,10 @@
 from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt import decorators, dialogs, dockable_ui
+from supa.lib.py_tools.qt import decorators, smart_dialogs
 from supa.lib.py_tools.qt import holders, smart_widgets as sw
 from supa.lib.py_tools.projects.HPS import hps_tools, hps_autorig
 
 
-class AutorigUi(dockable_ui.DockableUi):
+class AutorigUi(smart_dialogs.DockableDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Hps Autorig'

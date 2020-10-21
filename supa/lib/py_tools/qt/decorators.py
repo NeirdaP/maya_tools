@@ -1,6 +1,6 @@
 import logging
 import traceback
-from . import dialogs
+from . import smart_dialogs
 
 
 def notify_user(func):
@@ -17,7 +17,7 @@ def notify_user(func):
             print '-' * 80
             traceback.print_exc()
             print '-' * 80
-            error_dialog = dialogs.ErrorDialog(e.message)
+            error_dialog = smart_dialogs.ErrorDialog(e.message)
             error_dialog.exec_()
 
     inner.__name__ = func.__name__

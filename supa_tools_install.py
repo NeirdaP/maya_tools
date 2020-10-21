@@ -36,6 +36,8 @@ existing_tools = [
 ]
 supa_tools_module_names = existing_tools
 
+SPACE = ' ' * 4
+
 
 def rreload(module, loaded=None):
     import sys
@@ -58,26 +60,52 @@ def rreload(module, loaded=None):
     parent_module = module.__name__ + '.'
 
     module_name = module.__name__
+    logging.debug('module_name: {}'.format(module_name))
+    logging.debug('{}deleting module_name from sys.modules...'.format(SPACE))
     del sys.modules[module_name]
+    logging.debug('{}importing module_name...'.format(SPACE))
     import_module(module_name)
+    logging.debug('')
 
     for k, sub_module in sys.modules.items():
         if sub_module and sub_module.__name__ not in loaded and k.startswith(
                 parent_module):
             to_reload[sub_module.__name__] = dir(sub_module)
             loaded.add(sub_module.__name__)
+    logging.debug('')
 
+    logging.debug("{}deleting sub_modules from sys.modules...".format(SPACE))
     for sub_module in to_reload:
+        logging.debug("{}- {}".format(SPACE * 2, sub_module))
         del sys.modules[sub_module]
+    logging.debug('')
 
+    logging.debug("{}reloading sub_modules...".format(SPACE))
     count = 0
     for sub_module, attributes in to_reload.items():
+        logging.debug("{}- sub_module: {}".format(SPACE * 2, sub_module))
+        logging.debug("{}- attributes: {}".format(SPACE * 3, attributes))
         if sub_module not in sys.modules.keys():
-            module = import_module(sub_module)
-            logger.info("Reload %r" % module)
-            reload_module(module)
+            logging.debug(
+                "{}- sub_module: {} not yet in sys.modules.keys()".format(
+                    SPACE * 4, sub_module))
+            logging.debug("{}importing sub_module: {} ...".format(
+                SPACE * 5, sub_module))
+            tmp_module = import_module(sub_module)
+            logging.debug("{}tmp_module: {} ...".format(SPACE * 6, tmp_module))
+            # logging.debug("Reload %r" % tmp_module)
+            logging.debug("{}Reloading tmp_module: {} ...".format(
+                SPACE * 7, tmp_module))
+            reload_module(tmp_module)
             count += 1
-    print('Reloaded {} modules from {}.'.format(count, module.__name__))
+        else:
+            logging.debug(
+                "{}- sub_module: {} already in sys.modules.keys()".format(
+                    SPACE * 4, sub_module))
+    logging.debug('')
+    logging.debug('Reloaded {}/{} sub_modules from {}.'.format(
+        count, len(to_reload), module.__name__))
+    logging.debug('')
 
 
 def get_html_from_value(value):
@@ -546,7 +574,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._block_refresh = False
 
     def refresh(self):
-        from supa import tools
+        from supa import tools, lib, resources, third_party
         import smks_core
         import importlib
         import fnmatch
@@ -557,8 +585,16 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._block_refresh = False
 
         loaded = set()
-        rreload(tools, loaded)
-        rreload(smks_core, loaded)
+        for _ in (
+            tools,
+            lib,
+            # third_party,
+            smks_core
+        ):
+            rreload(_, loaded)
+        # rreload(tools, loaded)
+        # rreload(smks_core, loaded)
+
         # for module in supa_tools_module_names:
         #     module = importlib.import_module("supa.tools" + "." + module)
         #     rreload(module, loaded)

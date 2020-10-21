@@ -1,5 +1,5 @@
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMMELTool
+from supa.tools.am_tool import AMMELTool
 
 
 class AMColors(AMMELTool):
@@ -12,6 +12,9 @@ class AMColors(AMMELTool):
 
     def icon(self):
         return "am_color"
+
+    def color(self):
+        return self.get_color('green')
 
     def get_mel_file(self):
         return "am/libraries/amDisplay_lib.mel"

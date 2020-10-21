@@ -6,6 +6,6 @@
 
 # logging.debug('Importing menu modules...')
 # try:
-#     from supa.lib.menus import create
+#     from supa.lib.py_tools.menus import create
 # except Exception:
 #     traceback.print_exc()

@@ -1,12 +1,16 @@
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class ColorsUi(AMTool):
     """
-    <p><h3>
-    Rig a selected camera, or create a new one<br>and rig it.
-    </h3></p><br>
+    <p>
+    <h3>Colors Ui</h3>
+    <br>
+    <b><i>
+    Set auto displayOverrideColor index on selected items' shapes
+    </i></b>
+    </p>
     """
     def __init__(self, toolbox):
         super(ColorsUi, self).__init__(toolbox)
@@ -18,7 +22,8 @@ class ColorsUi(AMTool):
         return "colors"
 
     def color(self):
-        return 0, 255, 0
+        return self.get_color('green')
+        # return 0, 255, 0
 
     def run(self, session, environment, context_oid):
         super(ColorsUi, self).run(session, environment, context_oid)

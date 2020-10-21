@@ -1,11 +1,19 @@
 """fix_skin Module."""
 
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class ProfileFrame(AMTool):
-    """<p><h3>Automonk Python</h3></p>"""
+    """
+    <p>
+    <h3>Profile Frame</h3>
+    <br>
+    <b><i>
+    Profile current frame to perform an examination of scene rigs evaluation
+    </i></b>
+    </p>
+    """
 
     def __init__(self, toolbox):
         """Constructor."""
@@ -22,7 +30,8 @@ class ProfileFrame(AMTool):
 
     def color(self):
         """Label Color."""
-        return 240, 220, 0
+        return self.get_color('yellow')
+        # return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         """Run Tool."""

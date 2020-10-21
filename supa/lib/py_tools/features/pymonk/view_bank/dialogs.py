@@ -1,4 +1,4 @@
-from supa.lib.py_tools.qt import dialogs
+from supa.lib.py_tools.qt import smart_dialogs
 
 
 # class Dialog(dialogs.Dialog):
@@ -6,7 +6,7 @@ from supa.lib.py_tools.qt import dialogs
 #         super(Dialog, self).__init__(*args, **kwargs)
 
 
-class ConfirmDialog(dialogs.ConfirmDialog):
+class ConfirmDialog(smart_dialogs.ConfirmDialog):
     """Confirm Dialog."""
 
     def __init__(self, *args, **kwargs):
@@ -22,7 +22,7 @@ class ConfirmDialog(dialogs.ConfirmDialog):
 #         super(WarningDialog, self).__init__(*args, **kwargs)
 
 
-class ErrorDialog(dialogs.ErrorDialog):
+class ErrorDialog(smart_dialogs.ErrorDialog):
     """Error Dialog."""
 
     def __init__(self, *args, **kwargs):
@@ -46,7 +46,7 @@ class ErrorDialog(dialogs.ErrorDialog):
 #         super(InputDialog, self).__init__(*args, **kwargs)
 
 
-class NameInputDialog(dialogs.InputDialog):
+class NameInputDialog(smart_dialogs.InputDialog):
     """Name Input Dialog."""
 
     def __init__(self, name=None, *args, **kwargs):

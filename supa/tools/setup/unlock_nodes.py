@@ -1,5 +1,5 @@
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class UnlockNodes(AMTool):
@@ -18,7 +18,8 @@ class UnlockNodes(AMTool):
         return "unlock"
 
     def color(self):
-        return 110, 220, 110
+        return self.get_color('green')
+        # return 110, 220, 110
 
     def run(self, session, environment, context_oid):
         super(UnlockNodes, self).run(session, environment, context_oid)

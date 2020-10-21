@@ -2,12 +2,12 @@ import traceback
 
 try:
     print 'Selection'
-    from supa.lib.py_tools.ui import selection_ui
-    # reload(selection_ui)
+    from supa.lib.py_tools.qt.dialogs import selection_dialog
+    # reload(selection_dialog)
 
-    print 'Creating SelectionUi() instance...'
-    model = selection_ui.SelectionUiModel()
-    new_ui = selection_ui.SelectionUi(model)
+    print 'Creating SelectionDialog() instance...'
+    model = selection_dialog.SelectionDialogModel()
+    new_ui = selection_dialog.SelectionDialog(model)
     new_ui.show()
 
 except Exception:

@@ -1,5 +1,5 @@
 from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt import dockable_ui, smart_widgets as sw
+from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
 from smks_core.utils.maya import references
 
@@ -19,7 +19,7 @@ class CustomList(QtWidgets.QListWidget):
         return size
 
 
-class View(dockable_ui.DockableUi):
+class View(smart_dialogs.DockableDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Ref_Manager'

@@ -1,6 +1,6 @@
 """Clean Scene Module."""
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class CleanScene(AMTool):
@@ -25,9 +25,9 @@ class CleanScene(AMTool):
     def run(self, session, environment, context_oid):
         """Run."""
         super(CleanScene, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.ui import scene_ui
-        reload(scene_ui)
-        new_ui = scene_ui.SceneUi()
+        from supa.lib.py_tools.qt.dialogs import scene_dialog
+        # reload(scene_dialog)
+        new_ui = scene_dialog.SceneDialog()
         new_ui.show()
         print "Done"
 

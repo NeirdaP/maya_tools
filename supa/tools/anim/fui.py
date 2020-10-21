@@ -13,13 +13,14 @@ class FacialUI(Tool):
         return "facial"
 
     def color(self):
-        return 255, 90, 220
+        return self.get_color('yellow')
+        # return 255, 90, 220
 
     def run(self, session, environment, context_oid):
-        import imp
+        # import imp
         from supa.tools.anim.facial_tools import facialUI_win
 
-        imp.reload(facialUI_win)
+        # imp.reload(facialUI_win)
         facialUI_win.run()
 
 

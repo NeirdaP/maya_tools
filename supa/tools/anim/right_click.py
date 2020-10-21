@@ -16,10 +16,10 @@ class RightClick(Tool):
         return 255, 90, 220
 
     def run(self, session, environment, context_oid):
-        import imp
+        # import imp
         from supa.tools.anim.utils import RC_menu
 
-        imp.reload(RC_menu)
+        # imp.reload(RC_menu)
         RC_menu.run()
 
 

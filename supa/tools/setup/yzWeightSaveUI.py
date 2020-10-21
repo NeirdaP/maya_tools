@@ -1,12 +1,14 @@
 from supa.tools import RunMELTool, get_toolbox_for
 
 
-class XYWeightSave(RunMELTool):
+class YZWeightSave(RunMELTool):
     """
-    <h3>yzWeightSave2</h3>
-    <h5>DESCRIPTION</h5>
     <p>
-    manage your skinClusters with black magic, now works with clusters!
+    <h3>yzWeightSave2</h3>
+    <br>
+    <b><i>
+    Manage your skinClusters with black magic, now works with clusters!
+    </i></b>
     </p>
     """
 
@@ -19,16 +21,17 @@ class XYWeightSave(RunMELTool):
         return "Save Weights"
 
     def color(self):
-        return 189, 78, 99
+        return self.get_color('orange')
+        # return 189, 78, 99
 
     def icon(self):
-        return "yz_weight_save"
+        return "yz_weight_save_dialog"
 
     def run(self, session, environment, context_oid):
         import maya.mel
 
-        super(XYWeightSave, self).run(session, environment, context_oid)
+        super(YZWeightSave, self).run(session, environment, context_oid)
         maya.mel.eval("yzWeightSaveUI();")
 
 
-XYWeightSave(get_toolbox_for(__file__))
+YZWeightSave(get_toolbox_for(__file__))

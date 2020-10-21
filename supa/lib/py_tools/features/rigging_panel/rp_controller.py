@@ -3,7 +3,7 @@ from smks_core.utils.maya import selection
 from smks_core.rigging import smart_create
 
 from smks_core.utils.maya import name
-from supa.lib.py_tools.qt import dialogs
+from supa.lib.py_tools.qt import smart_dialogs
 from . import rp_dialogs, rp_view as view
 
 
@@ -61,8 +61,12 @@ class Controller(object):
         return self.view.auto_color
 
     @property
+    def auto_rig(self):
+        return False
+
+    @property
     def base_name(self):
-        name_dialog = dialogs.NameInputDialog(
+        name_dialog = smart_dialogs.NameInputDialog(
             name=self.get_pre_filled_base_name(), parent=self.view)
         if name_dialog.exec_():
             return name_dialog.textValue()

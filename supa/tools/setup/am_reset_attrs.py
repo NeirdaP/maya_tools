@@ -1,5 +1,5 @@
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMMELTool
+from supa.tools.am_tool import AMMELTool
 
 
 class AMResetAttrs(AMMELTool):
@@ -15,7 +15,8 @@ class AMResetAttrs(AMMELTool):
 
     def color(self):
         # return 0, 220, 240
-        return 128, 128, 128
+        return self.get_color('gray')
+        # return 128, 128, 128
 
     def get_mel_file(self):
         return "am/libraries/amAttr_lib.mel"

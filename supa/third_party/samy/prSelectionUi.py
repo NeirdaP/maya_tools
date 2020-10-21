@@ -1,6 +1,6 @@
 '''
 ########################################################################
-#             prSelectionUi.py                                         #
+#             prSelectionDialog.py                                         #
 #             Copyright (C) 2012  Parzival Roethlein                   #
 #             Email: pa.roethlein@gmail.com                            #
 #                                                                      #
@@ -42,15 +42,15 @@ F E A T U R E S:
 ---- MMC on Selection/Pose for extra commands (keyframe, reset, ..)
 
 U S A G E:
-Put the file prSelectionUi.py in your Maya scripts folder and execute:
+Put the file prSelectionDialog.py in your Maya scripts folder and execute:
 - Python:
-import prSelectionUi
-reload(prSelectionUi)
-prSelectionUi.UI()
+import prSelectionDialog
+reload(prSelectionDialog)
+prSelectionDialog.UI()
 - MEL (for marking menu, ...):
-python("import prSelectionUi");
-python("reload(prSelectionUi)");
-python("prSelectionUi.UI()");
+python("import prSelectionDialog");
+python("reload(prSelectionDialog)");
+python("prSelectionDialog.UI()");
 
 V E R S I O N S:
 2012-12-25 / 0.9.8: Pose % items added to Pose middle mouse click menu
@@ -90,9 +90,9 @@ import sys
 sys.path.append(r'E:\eclipseworkspace\prScripts\animation')
 #sys.path.append(
     r'C:\Users\prothlein\Documents\eclipseworkspace\svn\prRS\animation')
-import prSelectionUi
-reload(prSelectionUi)
-prSelectionUi.UI()
+import prSelectionDialog
+reload(prSelectionDialog)
+prSelectionDialog.UI()
 # #########################
 '''
 
@@ -102,7 +102,7 @@ import maya.mel as mm
 
 class UI(pm.uitypes.Window):
     '''
-    window of prSelectionUi.
+    window of prSelectionDialog.
     Maya-UI-Hierarchy:
     (UI:)      window > formLayout > horizontalLayout > optionMenu, tabLayout
     (Set:)     verticalLayout >
@@ -110,10 +110,10 @@ class UI(pm.uitypes.Window):
     '''
     # constants
     # dots or space will break pm.window(cls._TITLE)
-    _TITLE = 'prSelectionUi_098'
+    _TITLE = 'prSelectionDialog_098'
     _FORMLAYOUT = 'prSelForm'
     _TABLAYOUT = 'prSelTab'
-    _DOCKCONTROL = 'prSelectionUiDoc'
+    _DOCKCONTROL = 'prSelectionDialogDoc'
     # variables
     sets = None
     setsOptionMenu = None
@@ -231,7 +231,7 @@ class UI(pm.uitypes.Window):
             # The next line makes little sense, but is required for shortcuts
             # to work in the panel below
             pm.setFocus(self)
-            # set focus on panel under prSelectionUi
+            # set focus on panel under prSelectionDialog
             pm.setFocus(pm.getPanel(up=1))
 
     def ui_toggleTitleBar(self):
@@ -1554,7 +1554,7 @@ class Selection(SetElement):
 class MemberWindow(pm.uitypes.Window):
     ''' window to edit active members '''
     # constants
-    _windowName = 'members_prSelectionUi'
+    _windowName = 'members_prSelectionDialog'
     _BACKGROUND_UNSAVED = [0.5, 0, 0]
     _BACKGROUND_DEFAULT = [0.3, 0.3, 0.3]
     # variables

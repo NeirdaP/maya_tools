@@ -1,15 +1,15 @@
 """Rigging Panel View."""
 import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import dockable_ui, smart_widgets as sw
+from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
 from supa.lib.py_tools.qt import decorators, utils
 from supa.third_party.edgard_cross_scripts import reset_skin
-from supa.lib.py_tools.ui.blocs import skin_tools, skin_export
+from supa.lib.py_tools.qt.widgets import skin_tools, skin_export
 
 SPACE = ' ' * 4
 
 
-class View(dockable_ui.DockableUi):
+class View(smart_dialogs.DockableDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Skinning_Panel'
@@ -33,8 +33,7 @@ class View(dockable_ui.DockableUi):
         # Qt ##################################################################
 
         self.setWindowIcon(sw.SmartIcon('skin'))
-
-        layout = QtWidgets.QVBoxLayout()
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         create_layout = QtWidgets.QVBoxLayout()
 
@@ -66,10 +65,9 @@ class View(dockable_ui.DockableUi):
         create_layout.addStretch(100)
         #######################################################################
 
-        layout.addLayout(create_layout)
-        layout.addStretch(100)
+        self.layout().addLayout(create_layout)
+        self.layout().addStretch(100)
 
-        self.setLayout(layout)
         #######################################################################
 
         # self._initialize()

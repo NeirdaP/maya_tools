@@ -1,12 +1,16 @@
 from supa.tools import get_toolbox_for
-from supa.lib.mel_tools.am.am_tool import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class SelectConstraintLeaders(AMTool):
     """
-    <p><h3>
-    Select leaders front currently selected constraint nodes.
-    </h3></p><br>
+    <p>
+    <h3>Select Constraint Leaders</h3>
+    <br>
+    <b><i>
+    Select leaders front currently selected constraint nodes
+    </i></b>
+    </p>
     """
     def __init__(self, toolbox):
         super(SelectConstraintLeaders, self).__init__(toolbox)
@@ -18,7 +22,8 @@ class SelectConstraintLeaders(AMTool):
         return "leader"
 
     def color(self):
-        return 240, 220, 0
+        return self.get_color('yellow')
+        # return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         super(SelectConstraintLeaders, self).run(

@@ -16,10 +16,10 @@ class AnimUI(Tool):
         return 255, 200, 255
 
     def run(self, session, environment, context_oid):
-        import imp
+        # import imp
         from animUI.animUI_window import animUI_call
 
-        imp.reload(animUI_call)
+        # imp.reload(animUI_call)
         animUI_call.run()
 
 

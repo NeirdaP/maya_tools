@@ -2,7 +2,7 @@ import logging
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import color_picker
 from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.ui.blocs import resize_controller_ui
+from supa.lib.py_tools.qt.widgets import resize_controller_ui
 
 
 class SelectionDialog(QtWidgets.QDialog):
