@@ -1,0 +1,194 @@
+global proc shelf_LLC_Rigging () {
+    global string $gBuffStr;
+    global string $gBuffStr0;
+    global string $gBuffStr1;
+
+
+    shelfButton
+        -enableCommandRepeat 1
+        -enable 1
+        -width 35
+        -height 35
+        -manage 1
+        -visible 1
+        -preventOverride 0
+        -annotation "Ubisoft facial tool box" 
+        -enableBackground 0
+        -align "center" 
+        -label "Ubisoft facial tool box" 
+        -labelOffset 0
+        -font "plainLabelFont" 
+        -overlayLabelColor 0.8 0.8 0.8 
+        -overlayLabelBackColor 0 0 0 0.2 
+        -image "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/facialToolBox.png" 
+        -image1 "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/facialToolBox.png" 
+        -style "iconOnly" 
+        -marginWidth 1
+        -marginHeight 1
+        -command "from series.llc.maya.setup.rig_S3.rigFacial import facialToolBoxUI\nfrom series.llc.maya.setup.rig_S3.rigFacial.foundations import guiLib\nreload(facialToolBoxUI)\nreload(guiLib)\ntry:\n    exists = locals().get(\"facialUI\")\n    if exists:\n        facialUI.hide()\n        del facialUI\n\n    exists = locals().get(\"dockFacialUI\")\n    floating = True\n    if exists:\n        floating = dockFacialUI.isWindow()\n        dockFacialUI.hide()\n        del dockFacialUI\n\n    facialUI = facialToolBoxUI.FacialToolBoxUI()\n    #facialUI.show()\n    dockFacialUI = guiLib.DockWidget(floating=floating)\n    dockFacialUI.addWidget(facialUI)\n\nexcept:\n    raise\n\n\n"
+        -sourceType "python" 
+        -commandRepeatable 1
+        -flat 1
+    ;
+    shelfButton
+        -enableCommandRepeat 1
+        -enable 1
+        -width 35
+        -height 35
+        -manage 1
+        -visible 1
+        -preventOverride 0
+        -annotation "Cluster tool Box" 
+        -enableBackground 0
+        -align "center" 
+        -label "Cluster tool Box" 
+        -labelOffset 0
+        -font "plainLabelFont" 
+        -overlayLabelColor 0.8 0.8 0.8 
+        -overlayLabelBackColor 0 0 0 0.2 
+        -image "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/clusterize.png" 
+        -image1 "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/clusterize.png" 
+        -style "iconOnly" 
+        -marginWidth 1
+        -marginHeight 1
+        -command "from series.llc.maya.setup.rig_S3.rigFacial import clusterToolBoxUI\nreload(clusterToolBoxUI)\nclusterUI = clusterToolBoxUI.ClusterToolBoxUI()\nclusterUI.show()"
+        -sourceType "python" 
+        -commandRepeatable 1
+        -flat 1
+    ;
+    shelfButton
+        -enableCommandRepeat 1
+        -enable 1
+        -width 35
+        -height 35
+        -manage 1
+        -visible 1
+        -preventOverride 0
+        -annotation "Dynamic control" 
+        -enableBackground 0
+        -align "center" 
+        -label "Dynamic control" 
+        -labelOffset 0
+        -font "plainLabelFont" 
+        -overlayLabelColor 0.8 0.8 0.8 
+        -overlayLabelBackColor 0 0 0 0.2 
+        -image "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/dynJoint.png" 
+        -image1 "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/dynJoint.png" 
+        -style "iconOnly" 
+        -marginWidth 1
+        -marginHeight 1
+        -command "from series.llc.maya.setup.rig_S3.rigFacial import dynamicToolBoxUI\nreload(dynamicToolBoxUI)\ndynToolBoxUI = dynamicToolBoxUI.DynamicToolBoxUI()\ndynToolBoxUI.show()"
+        -sourceType "python" 
+        -commandRepeatable 1
+        -flat 1
+    ;
+    shelfButton
+        -enableCommandRepeat 1
+        -enable 1
+        -width 35
+        -height 35
+        -manage 1
+        -visible 1
+        -preventOverride 0
+        -annotation "Weight curve Cvs" 
+        -enableBackground 0
+        -align "center" 
+        -label "Weight curve Cvs UI" 
+        -labelOffset 0
+        -font "plainLabelFont" 
+        -overlayLabelColor 0.8 0.8 0.8 
+        -overlayLabelBackColor 0 0 0 0.2 
+        -image "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/weightCurveCvs.png" 
+        -image1 "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/weightCurveCvs.png" 
+        -style "iconOnly" 
+        -marginWidth 1
+        -marginHeight 1
+        -command "from series.llc.maya.setup.rig_S3.rigFacial import weightCurveCvsUI\nreload(weightCurveCvsUI)\nfrom series.llc.maya.setup.rig_S3.rigFacial.core import dynChain\nreload(dynChain)\nweightCurveUI = weightCurveCvsUI.WeightCurveCvsUI()\nweightCurveUI.show()"
+        -sourceType "python" 
+        -commandRepeatable 1
+        -flat 1
+    ;
+    shelfButton
+        -enableCommandRepeat 1
+        -enable 1
+        -width 35
+        -height 35
+        -manage 1
+        -visible 1
+        -preventOverride 0
+        -annotation "Tool to handle deformer's weights" 
+        -enableBackground 0
+        -align "center" 
+        -label "Weights tools UI" 
+        -labelOffset 0
+        -font "plainLabelFont" 
+        -overlayLabelColor 0.8 0.8 0.8 
+        -overlayLabelBackColor 0 0 0 0.2 
+        -image "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/exportImportWeights.png" 
+        -image1 "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/exportImportWeights.png" 
+        -style "iconOnly" 
+        -marginWidth 1
+        -marginHeight 1
+        -command "from series.llc.maya.setup.rig_S3.rigFacial.foundations import weightedDeformersLib, blendShapeLib, skinClusterLib \nreload(weightedDeformersLib) \nreload(blendShapeLib)\nreload(skinClusterLib)\n \nfrom series.llc.maya.setup.rig_S3.rigFacial import weightsTools, weightsToolsUI\nreload(weightsTools)\nreload(weightsToolsUI)\nweightsUI = weightsToolsUI.WeightsToolsUI()\nweightsUI.show()"
+        -sourceType "python" 
+        -commandRepeatable 1
+        -flat 1
+    ;
+    shelfButton
+        -enableCommandRepeat 1
+        -enable 1
+        -width 35
+        -height 35
+        -manage 1
+        -visible 1
+        -preventOverride 0
+        -annotation "Tool to create curve inside a tube" 
+        -enableBackground 0
+        -align "center" 
+        -label "Curve in tube UI" 
+        -labelOffset 0
+        -font "plainLabelFont" 
+        -overlayLabelColor 0.8 0.8 0.8 
+        -overlayLabelBackColor 0 0 0 0.2 
+        -image "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/curveInTube.png" 
+        -image1 "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/curveInTube.png" 
+        -style "iconOnly" 
+        -marginWidth 1
+        -marginHeight 1
+        -command "from series.llc.maya.setup.rig_S3.rigFacial import curveInTube, curveInTubeUI\nreload(curveInTube)\nreload(curveInTubeUI)\ncrvInTube = curveInTubeUI.CurveInTubeUI()\ncrvInTube.show()"
+        -sourceType "python" 
+        -commandRepeatable 1
+        -flat 1
+    ;
+    shelfButton
+        -enableCommandRepeat 1
+        -enable 1
+        -width 35
+        -height 35
+        -manage 1
+        -visible 1
+        -preventOverride 0
+        -annotation "Tool to create sections of a skinned Character" 
+        -enableBackground 0
+        -align "center" 
+        -label "Proxies tool box" 
+        -labelOffset 0
+        -font "plainLabelFont" 
+        -overlayLabelColor 0.8 0.8 0.8 
+        -overlayLabelBackColor 0 0 0 0.2 
+        -image "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/proxiesToggleCut.png" 
+        -image1 "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/rigFacial/icons/proxiesToggleCut.png" 
+        -style "iconOnly" 
+        -marginWidth 1
+        -marginHeight 1
+        -command "from series.llc.maya.setup.rig_S3.rigFacial.tools import proxyTool\nfrom series.llc.maya.setup.rig_S3.rigFacial import proxiesToolBox\nfrom series.llc.maya.setup.rig_S3.rigFacial import proxiesToolBoxUI\nreload(proxyTool)\nreload(proxiesToolBox)\nreload(proxiesToolBoxUI)\n\ntry:\n\texists = locals().get(\"prxToolUI\")\n\tif exists:\n\t\tprxToolUI.hide()\n\t\tdel prxToolUI\n\n\tprxToolUI = proxiesToolBoxUI.ProxiesToolBoxUI()\n\tprxToolUI.show()    \nexcept:\n\traise"
+        -sourceType "python" 
+        -commandRepeatable 1
+        -flat 1
+        -mi "Proxy toolbox Window" ( "from series.llc.maya.setup.rig_S3.rigFacial.tools import proxyTool\nfrom series.llc.maya.setup.rig_S3.rigFacial import proxiesToolBox\nfrom series.llc.maya.setup.rig_S3.rigFacial import proxiesToolBoxUI\nreload(proxyTool)\nreload(proxiesToolBox)\nreload(proxiesToolBoxUI)\n\ntry:\n\texists = locals().get(\"prxToolUI\")\n\tif exists:\n\t\tprxToolUI.hide()\n\t\tdel prxToolUI\n\n\tprxToolUI = proxiesToolBoxUI.ProxiesToolBoxUI()\n\tprxToolUI.show()    \nexcept:\n\traise\n\n" )
+        -mip 0
+        -mi "Proxy toolbox Dockable" ( "from series.llc.maya.setup.rig_S3.rigFacial.foundations import guiLib\nfrom series.llc.maya.setup.rig_S3.rigFacial.tools import proxyTool\nfrom series.llc.maya.setup.rig_S3.rigFacial import proxiesToolBox\nfrom series.llc.maya.setup.rig_S3.rigFacial import proxiesToolBoxUI\nreload(guiLib)\nreload(proxyTool)\nreload(proxiesToolBox)\nreload(proxiesToolBoxUI)\n\ntry:\n    exists = locals().get(\"prxToolUI\")\n    if exists:\n        prxToolUI.hide()\n        del prxToolUI\n\n    exists = locals().get(\"dockPrxToolUI\")\n    floating = True\n    if exists:\n        floating = dockPrxToolUI.isWindow()\n        dockPrxToolUI.hide()\n        del dockPrxToolUI\n\n    prxToolUI = proxiesToolBoxUI.ProxiesToolBoxUI()\n    dockPrxToolUI = guiLib.DockWidget(floating=floating)\n    dockPrxToolUI.addWidget(prxToolUI)\n\nexcept:\n    raise" )
+        -mip 1
+    ;
+
+} 

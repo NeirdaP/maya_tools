@@ -26,6 +26,7 @@ import master_key
 import profile_frame
 import create_puppet
 import ribbon
+import rabbids_panel
 import pymonk_panel
 # import am_colors
 # import am_reset_attrs

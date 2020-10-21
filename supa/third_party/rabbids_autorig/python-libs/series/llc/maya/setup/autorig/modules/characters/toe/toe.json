@@ -1,0 +1,25 @@
+{
+    "name": "Toe",
+    "icon": "toe.png",
+    "options": [
+        {
+            "name": "sidePart",
+            "label": "Side",
+            "type": "enum",
+            "values": ["Right", "Left", "None"],
+            "default_value": "Left"
+        },
+        {
+            "name": "numbToe",
+            "label": "Number",
+            "type": "int",
+            "default_value": 5
+        },
+        {
+            "name": "numbToesSubDiv",
+            "label": "Subdivisions",
+            "type": "int",
+            "default_value": 1
+        }
+    ]
+}

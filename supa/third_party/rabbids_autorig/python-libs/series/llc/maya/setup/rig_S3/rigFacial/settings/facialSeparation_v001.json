@@ -1,0 +1,272 @@
+{
+       "__class__": "ShapeDescription",
+       "__production__": "LLC2",
+       "__version__": 1.0,
+       "shapes": [  {
+                            "shape": "mOpen",
+                            "placement": [0, -1],
+                            "value": 1.0,
+                            "zones": [""],
+                            "separation": "head",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mWide",
+                            "placement": [-1, -1],
+                            "value": 1.0,
+                            "zones": ["_Up_R", "_Up_L", "_Dn_R", "_Dn_L"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mNarrow",
+                            "placement": [-2, -1],
+                            "value": 1.0,
+                            "zones": ["_Up_R", "_Up_L", "_Dn_R", "_Dn_L"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mSmile",
+                            "placement": [1, -1],
+                            "value": 1.0,
+                            "zones": ["_Up_R", "_Up_L", "_Dn_R", "_Dn_L"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mFrown",
+                            "placement": [2, -1],
+                            "value": 1.0,
+                            "zones": ["_Up_R", "_Up_L", "_Dn_R", "_Dn_L"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mLipRaiser",
+                            "placement": [1, -2],
+                            "value": 1.0,
+                            "zones": ["_Mid_Up", "_Ext_Up_R", "_Ext_Up_L", "_Mid_Dn", "_Ext_Dn_R", "_Ext_Dn_L"],
+                            "separation": "lips",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mLipLower",
+                            "placement": [2, -2],
+                            "value": 1.0,
+                            "zones": ["_Mid_Up", "_Ext_Up_R", "_Ext_Up_L", "_Mid_Dn", "_Ext_Dn_R", "_Ext_Dn_L"],
+                            "separation": "lips",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mLipRollIn",
+                            "placement": [-1, -2],
+                            "value": 1.0,
+                            "zones": ["_Up_R", "_Up_L", "_Dn_R", "_Dn_L"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mLipRollOut",
+                            "placement": [-2, -2],
+                            "value": 1.0,
+                            "zones": ["_Up_R", "_Up_L", "_Dn_R", "_Dn_L"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mLipRollOut_ibw50",
+                            "placement": [-3, -2],
+                            "value": 1.0,
+                            "zones": ["_Up_R", "_Up_L", "_Dn_R", "_Dn_L"],
+                            "separation": "mouth",
+                            "isSeparated": false
+                     },
+                     {
+                            "shape": "mCornerPinch",
+                            "placement": [1, -3],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mLipPinch",
+                            "placement": [2, -3],
+                            "value": 1.0,
+                            "zones": ["_Up_R", "_Up_L", "_Dn_R", "_Dn_L"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mPuff",
+                            "placement": [-1, -3],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mLipPush",
+                            "placement": [-2, -3],
+                            "value": 1.0,
+                            "zones": ["_Up", "_Dn"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mSlide_R",
+                            "placement": [-1, -4],
+                            "value": 1.0,
+                            "zones": ["_Up", "_Dn"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "mSlide_L",
+                            "placement": [1, -4],
+                            "value": 1.0,
+                            "zones": ["_Up", "_Dn"],
+                            "separation": "mouth",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "nSnear",
+                            "placement": [0, -2],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "nNostrilOut",
+                            "placement": [-1, -5],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "nNostrilIn",
+                            "placement": [1, -5],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "ebUp",
+                            "placement": [-1, 1],
+                            "value": 1.0,
+                            "zones": ["_Int_R", "_Mid_R", "_Ext_R", "_Int_L", "_Mid_L", "_Ext_L"],
+                            "separation": "eyebrow",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "ebDn",
+                            "placement": [1, 1],
+                            "value": 1.0,
+                            "zones": ["_Int_R", "_Mid_R", "_Ext_R", "_Int_L", "_Mid_L", "_Ext_L"],
+                            "separation": "eyebrow",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "ebSqueeze",
+                            "placement": [0, 1],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "ebWrinkle",
+                            "placement": [0, 2],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "elBlinkUp",
+                            "placement": [-1, 0],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "elBlinkUp_ibw50",
+                            "placement": [-2, 0],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": false
+                     },
+                     {
+                            "shape": "elBlinkDn",
+                            "placement": [1, 0],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "elBlinkDn_ibw50",
+                            "placement": [1, 0],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": false
+                     },
+                     {
+                            "shape": "elWide",
+                            "placement": [0, -3],
+                            "value": 1.0,
+                            "zones": ["_R", "_L"],
+                            "separation": "head",
+                            "isSeparated": false
+                     },
+                     {
+                            "shape": "asymetry",
+                            "placement": [0, -5],
+                            "value": 1.0,
+                            "zones": [""],
+                            "separation": "head",
+                            "isSeparated": true
+                     },
+                     {
+                            "shape": "corrective",
+                            "placement": [0, -6],
+                            "value": 1.0,
+                            "zones": [""],
+                            "separation": "head",
+                            "isSeparated": true
+                     }
+                 ],
+       "separations": [
+                            {
+                                   "separation": "head",
+                                   "zones": [            "",    "_R",   "_L",  "_Up",   "_Dn", "_Up_R", "_Up_L",  "_Dn_R", "_Dn_L"],
+                                   "placement": [    [0, 0], [-1, 0], [1, 0], [0, 1], [0, -1], [-1, 1],  [1, 1], [-1, -1], [1, -1]],
+                                   "sources": ["", "", "", "", "", "head_R", "head_L", "head_R", "head_L"]
+                            },
+                            {
+                                   "separation": "mouth",
+                                   "zones": [        "_R",    "_L",   "_Up",   "_Dn",   "_Up_R",   "_Up_L",   "_Dn_R", "_Dn_L"],
+                                   "placement": [ [-3, 0],  [3, 0],  [0, 3], [0, -3],   [-3, 1],    [3, 1],  [-3, -1], [3, -1]],
+                                   "sources": [    "head",  "head",  "head",  "head", "mouth_R", "mouth_L", "mouth_R", "mouth_L"]
+                            },
+                            {
+                                   "separation": "lips",
+                                   "zones": [        "_R",    "_L",   "_Up",   "_Dn",  "_Up_R",  "_Up_L",  "_Dn_R",  "_Dn_L", "_Ext_Up_R",  "_Mid_Up", "_Ext_Up_L", "_Ext_Dn_R",  "_Mid_Dn", "_Ext_Dn_L"],
+                                   "placement": [ [-2, 0],  [2, 0],  [0, 2], [0, -2],  [-2, 1],   [2, 1], [-2, -1],  [2, -1],     [-1, 4],    [0, 4],     [1, 4],    [-1, -4],    [0, -4],     [1, -4]],
+                                   "sources": [    "head",  "head",  "head",  "head", "lips_R", "lips_L", "lips_R", "lips_L",  "mouth_Up", "mouth_Up",  "mouth_Up",  "mouth_Dn", "mouth_Dn",  "mouth_Dn"]
+                            },
+                            {
+                                   "separation": "eyebrow",
+                                   "zones": ["_Int_R", "_Mid_R", "_Ext_R", "_Int_L", "_Mid_L", "_Ext_L"],
+                                   "placement": [[-1, 5], [-2, 5], [-3, 5], [1, 5], [2, 5], [3, 5]],
+                                   "sources": ["head", "head", "head", "head", "head", "head"]
+                            }
+                     ]
+}

@@ -2,6 +2,15 @@ from supa.tools import Tool, get_toolbox_for
 
 
 class AlignGround(Tool):
+    """
+    <p>
+    <h3>Align Ground</h3>
+    <br>
+    <b><i>
+
+    </i></b>
+    </p>
+    """
 
     WINDOW_NAME = "Align Ground Tool"
 
@@ -17,7 +26,8 @@ class AlignGround(Tool):
         return "Align"
 
     def color(self):
-        return 88, 150, 220
+        return self.get_color('blue')
+        # return 88, 150, 220
 
     def select_align_with(self, *args):
         import maya.cmds as cmds

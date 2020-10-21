@@ -1,0 +1,4 @@
+for x in xrange(1, 5):
+    for y in xrange(1, 5):
+        print '%d' % x
+    print('hello')

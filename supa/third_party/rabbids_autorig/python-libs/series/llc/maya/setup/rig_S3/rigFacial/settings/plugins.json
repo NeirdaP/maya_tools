@@ -1,0 +1,98 @@
+{
+    "__class__": "Plugins", 
+    "__production__": "LLC3", 
+    "__version__": "0.1a", 
+    "plugins": [{
+                    "name": "Cluster Tool Box",
+                    "path": "", 
+                    "moduleName": "clusterToolBoxUI",
+                    "extension": "py",
+                    "className": "ClusterToolBoxUI",
+                    "iconPath": "",
+                    "iconName": "clusterize", 
+                    "loaded": true,
+                    "description": "Collection of Tools to facilitate the creation and manipultions of cluster.",
+                    "vendor": "Olivier Georges",
+                    "version": "0.5b"
+
+                },
+                {
+                    "name": "Dynamic Tool Box",
+                    "path": "", 
+                    "moduleName": "dynamicToolBoxUI",
+                    "extension": "py",
+                    "className": "DynamicToolBoxUI",
+                    "iconPath": "",
+                    "iconName": "dynJoint", 
+                    "loaded": true,
+                    "description": "Tools to transform controls or hierarchy of controls into a dynamic control/chain.",
+                    "vendor": "Olivier Georges",
+                    "version": "0.2b"
+                },
+                {
+                    "name": "Weight Curve Cvs",
+                    "path": "", 
+                    "moduleName": "weightCurveCvsUI",
+                    "extension": "py",
+                    "className": "WeightCurveCvsUI",
+                    "iconPath": "",
+                    "iconName": "weightCurveCvs", 
+                    "loaded": false,
+                    "description": "Tool to set optimum weights on a smooth binded nurbsCurve.",
+                    "vendor": "Olivier Georges",
+                    "version": "0.1a"
+                },
+                {
+                    "name": "Weights Tools",
+                    "path": "", 
+                    "moduleName": "weightsToolsUI",
+                    "extension": "py",
+                    "className": "WeightsToolsUI",
+                    "iconPath": "",
+                    "iconName": "exportImportWeights", 
+                    "loaded": true,
+                    "description": "Tool to save the weights of all the supported Maya deformer.",
+                    "vendor": "Olivier Georges",
+                    "version": "0.1a"
+                },
+                {
+                    "name": "Curve in tube",
+                    "path": "", 
+                    "moduleName": "curveInTubeUI",
+                    "extension": "py",
+                    "className": "CurveInTubeUI",
+                    "iconPath": "",
+                    "iconName": "curveInTube", 
+                    "loaded": true,
+                    "description": "Tool to create a curve inside a tube.",
+                    "vendor": "Olivier Georges",
+                    "version": "1.0"
+                },
+                {
+                    "name": "ReM_liTools",
+                    "path": "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/ReM_tools/", 
+                    "moduleName": "toolBox",
+                    "extension": "py",
+                    "className": "ToolBox",
+                    "iconPath": "//ubisoft.org/mtrstudio/World/LLC_Production_Data002/LLC_PRODUCTION_BASE/LLCProductionScriptsS2/MayaScripts2014/common/ReM_tools/icons/",
+                    "iconName": "ReM", 
+                    "loaded": true,
+                    "description": "ReM_liTools rigging helpers tools.",
+                    "vendor": "Remy Dereux",
+                    "version": "0.1a"
+                },
+                {
+                    "name": "Proxies Tool Box",
+                    "path": "", 
+                    "moduleName": "proxiesToolBoxUI",
+                    "extension": "py",
+                    "className": "ProxiesToolBoxUI",
+                    "iconPath": "",
+                    "iconName": "proxiesToggleCut", 
+                    "loaded": true,
+                    "description": "Tool to create sliced version of a skinned object.",
+                    "vendor": "Olivier Georges",
+                    "version": "0.1a"
+                }
+                ]
+}                   

@@ -24,7 +24,8 @@ class KabarefManager(AMTool):
 
     def color(self):
         """Label Color."""
-        return 200, 50, 50
+        return self.get_color('red')
+        # return 200, 50, 50
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
