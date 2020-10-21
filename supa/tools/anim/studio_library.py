@@ -20,16 +20,20 @@ class StudioLibrary(Tool):
         import sys
         import os
 
-        sticker_face_path = os.path.join(os.path.dirname(lib.__file__), "studiolibrary")
-        sticker_python_path = os.path.join(sticker_face_path, "src")
-        if sticker_python_path not in sys.path:
-            sys.path.append(sticker_python_path)
+        studiolib_face_path = os.path.join(os.path.dirname(lib.__file__), "studiolibrary")
+        studiolib_python_path = os.path.join(studiolib_face_path, "src")
+        if studiolib_python_path not in sys.path:
+            sys.path.append(studiolib_python_path)
 
         import studiolibrary
         studiolibrary.reload()
 
         import studiolibrary
-        studiolibrary.main()
+        workspace = os.environ.get("STUDIO_LIBRARY_WORKSPACE")
+        if workspace and os.path.isdir(workspace):
+            studiolibrary.main(name=context_oid.split('/', 1)[0], path=workspace)
+        else:
+            studiolibrary.main()
 
 
 StudioLibrary(get_toolbox_for(__file__))
