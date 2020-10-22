@@ -1,0 +1,32 @@
+{
+    "name": "Leg",
+    "icon": "leg.png",
+    "options": [
+        {
+            "name": "pVector",
+            "label": "pole vector",
+            "type": "enum",
+            "values": ["Simple", "Multiple"],
+            "default_value": "Simple"
+        },
+        {
+            "name": "sidePart",
+            "label": "Side",
+            "type": "enum",
+            "values": ["Right", "Left", "None"],
+            "default_value": "Left"
+        },
+        {
+            "name": "numbLeg",
+            "label": "Subdivisions",
+            "type": "int",
+            "default_value": 1
+        },
+        {
+            "name": "numbSk",
+            "label": "sk per section",
+            "type": "int",
+            "default_value": 2
+        }
+    ]
+}

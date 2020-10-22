@@ -1,0 +1,20 @@
+{
+    "name": "Clavicle",
+    "icon": "clavicle.png",
+    "options": [
+        {
+            "name": "type",
+            "label": "Type",
+            "type": "enum",
+            "values": ["Biped", "Quadruped"],
+            "default_value": "Biped"
+        },
+        {
+            "name": "sidePart",
+            "label": "Side",
+            "type": "enum",
+            "values": ["Right", "Left", "None"],
+            "default_value": "Left"
+        }
+    ]
+}

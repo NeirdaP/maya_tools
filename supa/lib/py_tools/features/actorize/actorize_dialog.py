@@ -3,6 +3,7 @@ import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from smks_core.rigging import actor
+from supa.lib.py_tools.qt import smart_dialogs
 
 
 class SelectionError(Exception):
@@ -13,12 +14,12 @@ class SelectionError(Exception):
         super(SelectionError, self).__init__(message)
 
 
-class ActorizeUi(QtWidgets.QDialog):
+class ActorizeDialog(QtWidgets.QDialog):
     """Actorize Interface class."""
 
     def __init__(self, items=[], parent=None):
         """Constructor."""
-        super(ActorizeUi, self).__init__(parent=parent)
+        super(ActorizeDialog, self).__init__(parent=parent)
 
         self.hair = 0
         self.clothes = 0
@@ -129,7 +130,7 @@ def run():
         raise SelectionError(
             'Please select at least one transform with a child geometry first.')
 
-    cam_dialog = ActorizeUi(items=selected_transforms)
+    cam_dialog = ActorizeDialog(items=selected_transforms)
     user_choice = cam_dialog.exec_()
     if user_choice:
         logging.debug('user_choice: {}'.format(user_choice))

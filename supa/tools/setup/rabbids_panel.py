@@ -56,7 +56,7 @@ class RabbidsPanel(AMTool):
 
         from uas import autorig
         from uas.maya.common import get_maya_main_window
-        reload(autorig)
+        # reload(autorig)
         w = autorig.USMAB_UI(
             project='llc', app='maya', parent=get_maya_main_window())
         w.show()

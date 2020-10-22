@@ -1,0 +1,19 @@
+{
+    "name": "Head",
+    "icon": "head.png",
+    "options": [
+        {
+            "name": "sidePart",
+            "label": "Side",
+            "type": "enum",
+            "values": ["Left", "Right", "None"],
+            "default_value": "None"
+        },
+        {
+            "name": "numbHead",
+            "label": "Subdivisions",
+            "type": "int",
+            "default_value": 0
+        }
+    ]
+}

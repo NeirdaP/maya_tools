@@ -1,0 +1,19 @@
+{
+    "name": "Hand",
+    "icon": "hand.png",
+    "options": [
+        {
+            "name": "sidePart",
+            "label": "Side",
+            "type": "enum",
+            "values": ["Right", "Left", "None"],
+            "default_value": "Left"
+        },
+        {
+            "name": "numbHandSubDiv",
+            "label": "Subdivisions",
+            "type": "int",
+            "default_value": 1
+        }
+    ]
+}

@@ -1,8 +1,8 @@
 """Rigging Panel View."""
 import logging
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt import combo_boxes as cb, decorators
+from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw, utils
 from supa.lib.py_tools.qt.dialogs import shape_tools_dialog
 from supa.lib.py_tools.qt.widgets import create_from_loops_ui, rig_fk_ui

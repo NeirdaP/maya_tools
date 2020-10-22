@@ -1,0 +1,25 @@
+{
+    "name": "Finger",
+    "icon": "finger.png",
+    "options": [
+        {
+            "name": "sidePart",
+            "label": "Side",
+            "type": "enum",
+            "values": ["Right", "Left", "None"],
+            "default_value": "Left"
+        },
+        {
+            "name": "numbFinger",
+            "label": "Number",
+            "type": "int",
+            "default_value": 4
+        },
+        {
+            "name": "numbFingerSubDiv",
+            "label": "Subdivisions",
+            "type": "int",
+            "default_value": 2
+        }
+    ]
+}
