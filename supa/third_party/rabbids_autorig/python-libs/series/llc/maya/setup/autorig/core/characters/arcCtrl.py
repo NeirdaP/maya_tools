@@ -6,7 +6,7 @@ __refactor_author__ = "Juline"
 import maya.cmds as mc
 from maya import OpenMaya
 import maya.api.OpenMaya as OpenMayaP
-from uas.maya.common import utils as maya_utils
+# from uas.maya.common import utils as maya_utils
 from series.llc.maya.setup.autorig.core import naming, namespace, custom_shape_joint
 from series.llc.maya.setup.autorig.library import mathLib, nurbsLib
 #from series.llc.maya.setup.autorig.library.mathLib import averageVectors, getNormal, getVectorInObjSpace, getNearestTrans, setRange, compareFloats

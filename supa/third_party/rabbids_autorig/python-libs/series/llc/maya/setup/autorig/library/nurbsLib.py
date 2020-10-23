@@ -6,7 +6,7 @@ __refactor_author__ = "Juline"
 import maya.cmds as mc
 
 from maya import OpenMaya
-from uas.maya.common import utils as maya_utils
+# from uas.maya.common import utils as maya_utils
 import maya.api.OpenMaya as OpenMayaP
 from series.llc.maya.setup.autorig.library import functionsLib
 
@@ -79,7 +79,8 @@ def getLength(crvShp, cvEnd, nPOC):
         nPOC = mc.createNode('nearsetPointOnCurve')
     mc.setAttr(nPOC + '.inPosition', *cvEnd)
     paramU = mc.getAttr(nPOC + '.parameter')
-    curve_obj = maya_utils.name_to_node(crvShp)
+    # curve_obj = maya_utils.name_to_node(crvShp)
+    curve_obj = mc.listRelatives(crvShp, p=True)[0]
     curve = OpenMaya.MFnNurbsCurve(curve_obj)
     lengthToU = curve.findLengthFromParam(paramU)
     return lengthToU

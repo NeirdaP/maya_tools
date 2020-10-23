@@ -4,7 +4,7 @@ import maya.cmds as mc
 from uas.common import exception_utils
 from maya import OpenMaya
 import maya.api.OpenMaya as OpenMayaP
-from uas.maya.common import utils as maya_utils
+# from uas.maya.common import utils as maya_utils
 from uas.common import exception_utils
 
 
