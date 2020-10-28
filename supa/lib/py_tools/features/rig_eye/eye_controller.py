@@ -1,10 +1,11 @@
 """Eye building module."""
 
 import logging
-from . import eye_builder, eye_model
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import decorators, hierarchy, joints
 from smks_core.utils.maya import name, xforms
+from smks_core.rigging.eye import eye_builder
+from . import eye_model
 # from supa.lib.py_tools.qt import dialogs
 
 SPACE = ' ' * 4
