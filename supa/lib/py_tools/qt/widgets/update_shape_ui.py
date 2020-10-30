@@ -138,19 +138,19 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
     @property
     def transform_type(self):
-        return self.model.transform_type
+        return self.controller.transform_type
 
     @property
     def shape_preset(self):
-        return self.model.shape_preset
+        return self.controller.shape_preset
 
     @property
     def shape_direction(self):
-        return self.model.shape_direction
+        return self.controller.shape_direction
 
     @property
     def replace_shape(self):
-        return self.model.replace_shape
+        return self.replace_shape_check_box.isChecked()
 
     @property
     def selected_items(self):
@@ -192,7 +192,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         selected_items = self.selected_items
 
         logging.debug('Creating ref shape item...')
-        logging.debug('{}self.shape_preset: {}'.format(
+        logging.info('{}self.shape_preset: {}'.format(
             SPACE, self.shape_preset))
         ref_shape_item = create.create_preset_curve(
             shape_preset=self.shape_preset,
@@ -243,7 +243,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         curve_tools.CurveTools.curve_from_vertices(
             transform_ref=self.controller_holder.get(),
             components_selection=vtx,
-            delete_original_shapes=self.model.replace_shape)
+            delete_original_shapes=self.replace_shape)
 
     def _update_update_shape_from_lib_button_label(self, message=None):
         if message:
@@ -295,7 +295,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         try:
             update_item_shape.add_shape_to_items(
                 selected_items, ref_shape_item,
-                replace_shape=self.model.replace_shape)
+                replace_shape=self.replace_shape)
             selection.select_items(selected_items, replace=True)
         except Exception as e:
             traceback.print_exc()
