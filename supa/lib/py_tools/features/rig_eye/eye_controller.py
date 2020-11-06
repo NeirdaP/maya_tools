@@ -6,7 +6,7 @@ from smks_core.utils.maya import decorators, hierarchy, joints
 from smks_core.utils.maya import name, xforms
 from smks_core.rigging.eye import eye_builder
 from . import eye_model
-# from supa.lib.py_tools.qt import dialogs
+# from supa.lib.py_tools.qt import smart_dialogs
 
 SPACE = ' ' * 4
 

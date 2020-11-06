@@ -4,7 +4,15 @@ from supa.tools.am_tool import AMTool
 
 
 class CopyCvPosition(AMTool):
-    """Copy Cv Position."""
+    """
+    <p>
+    <h3>Copy Cv Position</h3>
+    <br>
+    <b><i>
+    Copy Local CVs positions from one curve to another
+    </b></i>
+    </p>
+    """
 
     def __init__(self, toolbox):
         """Constructor."""
@@ -17,15 +25,12 @@ class CopyCvPosition(AMTool):
         return "copy_cv_position"
 
     def color(self):
-        return 240, 220, 0
+        return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
         super(CopyCvPosition, self).run(session, environment, context_oid)
-        # import logging
         from smks_core.rigging import curve_tools
         from smks_core.utils.maya import selection
-        # reload(curve_tools)
-        # reload(selection)
 
         # selection.track_select_order()
         # logger.info('selected_curves: {}'.format(selected_curves))

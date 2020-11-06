@@ -4,36 +4,39 @@ from supa.tools.am_tool import AMTool
 
 class GetHomonyms(AMTool):
     """
-    <p><h3>
-    Clean selected items by exporting them into an .OBJ file and re-importing
-    them one-by-one.
-    </h3></p><br>
+    <p>
+    <h3>Get Homonyms</h3>
+    <br>
+    <b><i>
+    Query a list of items with the same short name in the scene.
+    </b></i>
+    </p>
     """
     def __init__(self, toolbox):
         super(GetHomonyms, self).__init__(toolbox)
 
     def title(self):
-        return self.__class__.__name__
+        return 'Homonyms'
 
     def icon(self):
         return "homonyms"
 
     def color(self):
-        return 0, 220, 240
+        return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
         super(GetHomonyms, self).run(session, environment, context_oid)
         # from smks_core.utils.maya import clean, selection
-        # from supa.lib.py_tools.qt import dialogs
+        # from supa.lib.py_tools.qt import smart_dialogs
 
         # message = clean.clean_items(selection.get_selected_transforms())
         # info_dialog = dialogs.InfoDialog(message)
         # info_dialog.exec_()
 
         from smks_core.pipe import tools
-        from supa.lib.py_tools.qt import dialogs
+        from supa.lib.py_tools.qt import smart_dialogs
         message = tools.sort_homonyms()
-        info_dialog = dialogs.InfoDialog(message)
+        info_dialog = smart_dialogs.InfoDialog(message)
         info_dialog.exec_()
 
 

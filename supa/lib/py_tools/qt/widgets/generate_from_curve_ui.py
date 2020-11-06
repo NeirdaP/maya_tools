@@ -5,10 +5,6 @@ from smks_core.rigging import curve_tools, rig_ik_chain
 from supa.lib.py_tools.qt import holders, smart_widgets as sw
 
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
-
-
 class RigIkChainUiModel():
     """Rig Ik Chain Ui Model."""
 
@@ -124,14 +120,12 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
         using any given amount of joints.
         """
         if self.model.joints_amount < 1:
-            LOGGER.error("Please provide a positive amount.")
-            return False
+            raise RuntimeError("Please provide a positive amount.")
 
         curves = selection.get_selected_curves()
         logging.debug('curves: {}'.format(curves))
         if not curves:
-            LOGGER.error("Please selected a Nurbs curve.")
-            return False
+            raise RuntimeError("Please selected a Nurbs curve.")
 
         logging.debug(
             'creating a {} joints chain'.format(self.model.joints_amount))
@@ -146,10 +140,9 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
         selected_transforms = selection.get_selected_transforms()
         logging.debug('selected_transforms: {}'.format(selected_transforms))
         if not selected_transforms:
-            LOGGER.error("Please selected a Nurbs curve.")
-            return False
+            raise RuntimeError("Please selected a Nurbs curve.")
 
         logging.debug(
             'creating a {} points curve'.format(len(selected_transforms)))
-        curve_tools.CurveTools.create_curve_from_transforms(
+        curve_tools.curve_tools.create_curve_from_transforms(
             selected_transforms)
