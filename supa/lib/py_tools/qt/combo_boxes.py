@@ -2,6 +2,7 @@ import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib_manager, lib as rig_lib
+from smks_core.rigging import naming_conventions
 from . import smart_widgets as sw
 
 SPACE = ' ' * 4
@@ -168,7 +169,7 @@ class TypeComboBox(AbstractComboBox):
     def fill(self):
         self.items = list(self.types)
         for item in self.items:
-            self.addItem(self.get_icon(item), item)
+            self.addItem(self.get_icon(item), item.capitalize())
 
 
 class TransformTypeComboBox(TypeComboBox):
@@ -226,10 +227,20 @@ class NamingConventionComboBox(TypeComboBox):
     """Naming Convention"""
     def __init__(self, *args, **kwargs):
         super(NamingConventionComboBox, self).__init__(*args, **kwargs)
-        naming_conventions = rig_lib.get_naming_conventions()
-        self.types = naming_conventions
+        self.types = naming_conventions.get_convention_names()
+        self.conventions = naming_conventions.get_conventions()
         self.fill()
-        self.setCurrentIndex(naming_conventions.index('Automonk'))
+        self.setCurrentIndex(0)
+
+    @staticmethod
+    def get_icon(_type):
+        kwargs = {'color': 'yellow'} if _type == 'supamonks' else {}
+        return sw.SmartIcon(_type, **kwargs)
+
+    def get(self):
+        index = self.currentIndex()
+        # logging.info('index: {}'.format(index))
+        return self.conventions[index]
 
 
 class DisplayTypeComboBox(TypeComboBox):

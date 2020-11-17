@@ -1,8 +1,10 @@
 """Animation Ui Module."""
+import logging
 from qtpy import QtWidgets
 from smks_core.rigging.eye import controller as eye_ctrl
 from smks_core.rigging.eye import model
 from supa.lib.py_tools.qt import holders, smart_dialogs, smart_widgets as sw
+from supa.lib.py_tools.qt import combo_boxes
 
 
 class EyeDialog(smart_dialogs.DockableDialog):
@@ -24,22 +26,35 @@ class EyeDialog(smart_dialogs.DockableDialog):
         self.setLayout(QtWidgets.QVBoxLayout())
         self.icon = sw.SmartIcon('eye')
         self.setWindowIcon(self.icon)
+
+        self._create_options_content()
+
+        create_eye_button = sw.SmartButton(
+            self._create_eye_meshes, icon=self.icon)
+
+        self.layout().addWidget(create_eye_button)
+
+    def _create_options_content(self):
         option_group = QtWidgets.QGroupBox(
             'Specify Eye center and tip (optionnal)')
         option_group.setCheckable(True)
         option_group.setChecked(False)
-        option_group.setLayout(QtWidgets.QHBoxLayout())
+        option_group.setLayout(QtWidgets.QVBoxLayout())
+
+        self.naming_cb = combo_boxes.NamingConventionComboBox()
+        option_group.layout().addWidget(self.naming_cb)
+
+        h_layout = QtWidgets.QHBoxLayout()
         self.center_field = holders.SmartHolder(
             icon='eye_center', label=None,
             item_type='Eye Center transform')
         self.tip_field = holders.SmartHolder(
             icon='eye_tip', label=None, item_type='Eye Tip transform')
-        option_group.layout().addWidget(self.center_field)
-        option_group.layout().addWidget(self.tip_field)
-        create_eye_button = sw.SmartButton(
-            self._create_eye_meshes, icon=self.icon)
+        h_layout.addWidget(self.center_field)
+        h_layout.addWidget(self.tip_field)
+        option_group.layout().addLayout(h_layout)
+
         self.layout().addWidget(option_group)
-        self.layout().addWidget(create_eye_button)
 
     @property
     def center(self):
@@ -49,9 +64,15 @@ class EyeDialog(smart_dialogs.DockableDialog):
     def tip(self):
         return self.tip_field.get()
 
+    @property
+    def naming_convention(self):
+        return self.naming_cb.get()
+
     def _create_eye_meshes(self):
         """
         Create an eye msh system grp driven by a placement/scale locator.
         """
-        self.controller.__init__(self.model, self.center, self.tip)
+        self.controller.__init__(
+            self.model, self.center, self.tip,
+            naming_convention=self.naming_convention)
         self.controller.create_msh()
