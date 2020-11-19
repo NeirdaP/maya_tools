@@ -1,10 +1,10 @@
 """Animation Ui Module."""
-import logging
+# import logging
 from qtpy import QtWidgets
 from smks_core.rigging.eye import controller as eye_ctrl
 from smks_core.rigging.eye import model
-from supa.lib.py_tools.qt import holders, smart_dialogs, smart_widgets as sw
-from supa.lib.py_tools.qt import combo_boxes
+from supa.lib.py_tools.qt import combo_boxes, decorators, holders
+from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
 
 
 class EyeDialog(smart_dialogs.DockableDialog):
@@ -68,6 +68,7 @@ class EyeDialog(smart_dialogs.DockableDialog):
     def naming_convention(self):
         return self.naming_cb.get()
 
+    @decorators.notify_user
     def _create_eye_meshes(self):
         """
         Create an eye msh system grp driven by a placement/scale locator.
