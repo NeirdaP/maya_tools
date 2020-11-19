@@ -156,7 +156,6 @@ class ShapeDirectionComboBox(AxisComboBox):
 #   | || |_| | |_) |  __/\__ \
 #   |_| \__, | .__/ \___||___/
 #       |___/|_|
-
 class TypeComboBox(AbstractComboBox):
     @staticmethod
     def get_icon(_type):
@@ -241,6 +240,26 @@ class NamingConventionComboBox(TypeComboBox):
         index = self.currentIndex()
         # logging.info('index: {}'.format(index))
         return self.conventions[index]
+
+
+class SidesComboBox(AbstractComboBox):
+    def __init__(self, *args, **kwargs):
+        super(SidesComboBox, self).__init__(*args, **kwargs)
+        sides = naming_conventions.NamingConvention().sides
+        self.types = sides.keys()
+        logging.info('self.types: {}'.format(self.types))
+        self.fill()
+
+    def fill(self):
+        sides = filter(None, self.types)
+        sides.insert(0, 'None')
+        logging.info('sides: {}'.format(sides))
+        for side in sides:
+            logging.info('Adding item: {}'.format(side.capitalize()))
+            self.addItem(side, side.capitalize())
+
+    def get(self):
+        return self.types.get(self.currentText())
 
 
 class DisplayTypeComboBox(TypeComboBox):
