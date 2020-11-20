@@ -194,10 +194,6 @@ class ShapePresetComboBox(TypeComboBox):
     @staticmethod
     def get_icon(_type):
         return sw.SmartIcon(_type)
-        # icon_path = ressources_manager.get_shape_icon(_type)
-        # logging.debug('{0}\nicon_path: {1}\n{0}'.format('-' * 80, icon_path))
-        # pixmap = QtGui.QPixmap(icon_path)
-        # return QtGui.QIcon(pixmap)
 
     def __init__(self, parent=None):
         super(ShapePresetComboBox, self).__init__(parent=parent)
@@ -207,7 +203,6 @@ class ShapePresetComboBox(TypeComboBox):
 
     def get(self):
         logging.debug(self.types)
-        # return self.types.get(self.currentText())
         value = self.currentText()
         logging.debug(value)
         return value
@@ -238,28 +233,34 @@ class NamingConventionComboBox(TypeComboBox):
 
     def get(self):
         index = self.currentIndex()
-        # logging.info('index: {}'.format(index))
         return self.conventions[index]
 
 
 class SidesComboBox(AbstractComboBox):
+    @staticmethod
+    def get_icon(side):
+        return sw.SmartIcon(side)
+
     def __init__(self, *args, **kwargs):
         super(SidesComboBox, self).__init__(*args, **kwargs)
-        sides = naming_conventions.NamingConvention().sides
-        self.types = sides.keys()
-        logging.info('self.types: {}'.format(self.types))
+        # self.sides = naming_conventions.NamingConvention().sides
+        self.sides = naming_conventions.get_sides()
+        logging.info('self.sides: {}'.format(self.sides))
         self.fill()
 
     def fill(self):
-        sides = filter(None, self.types)
-        sides.insert(0, 'None')
-        logging.info('sides: {}'.format(sides))
-        for side in sides:
-            logging.info('Adding item: {}'.format(side.capitalize()))
-            self.addItem(side, side.capitalize())
+        # sides = filter(None, self.sides.keys())
+        # sides.insert(0, 'None')
+        # logging.info('sides: {}'.format(sides))
+        for side in self.sides:
+            logging.info('Adding item: {}'.format(side))
+            if side is None:
+                self.addItem(self.get_icon('None'), 'None')
+            else:
+                self.addItem(self.get_icon(side), side.capitalize())
 
     def get(self):
-        return self.types.get(self.currentText())
+        return self.currentText().lower()
 
 
 class DisplayTypeComboBox(TypeComboBox):
