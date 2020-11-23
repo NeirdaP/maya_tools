@@ -28,5 +28,6 @@ import create_puppet
 import ribbon
 import rabbids_panel
 import pymonk_panel
+import  create_eye
 # import am_colors
 # import am_reset_attrs

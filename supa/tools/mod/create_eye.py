@@ -27,8 +27,8 @@ class CreateEye(AMTool):
     def run(self, session, environment, context_oid):
         super(CreateEye, self).run(session, environment, context_oid)
 
-        from supa.lib.py_tools.qt.dialogs.eye_dialog import EyeDialog
-        self.dialog = EyeDialog()
+        from supa.lib.py_tools.qt.dialogs.eye_mod_dialog import EyeModDialog
+        self.dialog = EyeModDialog()
         self.dialog.show()
 
 
