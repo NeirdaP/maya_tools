@@ -1,5 +1,6 @@
 """Animation Ui Module."""
 import logging
+import pprint
 # from qtpy import QtWidgets
 # from smks_core.rigging.eye import controller as eye_ctrl
 from smks_core.rigging.eye import exceptions, tools
@@ -8,6 +9,9 @@ from supa.lib.py_tools.qt import decorators, holders
 from smks_core.utils.maya import pymel_tools
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import eye_mod_dialog
+
+
+SPACE = ' ' * 4
 
 
 class EyeRigDialog(eye_mod_dialog.EyeModDialog):
@@ -53,6 +57,9 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
         if not self.eye_locs:
             raise exceptions.EyeLocSelectionError(
                 'Please select at least one eye locator')
+        for eye_loc in self.eye_locs:
+            logging.info('{}- {}'.format(SPACE, eye_loc))
+            pprint.pprint(tools.get_stored_model(eye_loc))
         # self.controller.__init__(
         #     self.model, self.center, self.tip,
         #     naming_convention=self.naming_convention)

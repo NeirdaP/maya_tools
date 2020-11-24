@@ -260,7 +260,10 @@ class SidesComboBox(AbstractComboBox):
                 self.addItem(self.get_icon(side), side.capitalize())
 
     def get(self):
-        return self.currentText().lower()
+        if self.currentText() == 'None':
+            return None
+        else:
+            return self.currentText().lower()
 
 
 class DisplayTypeComboBox(TypeComboBox):

@@ -1,7 +1,8 @@
 import logging
 import pprint
-import traceback
+# import traceback
 import copy
+from supa.tools.lib.py_tools.qt import decorators
 from smks_core.pipe import path_tools
 from .view_bank import dialogs
 from .model_bank import exceptions, presets as model_presets
@@ -41,23 +42,23 @@ class Controller(object):
     # |  \ |__  /  ` /  \ |__)  /\   |  /  \ |__) /__`
     # |__/ |___ \__, \__/ |  \ /~~\  |  \__/ |  \ .__/
     #
-    def notify_user(func):
-        """Decorator that allows user notification for any raise exception."""
-        def inner(*args, **kwargs):
-            logging.debug(
-                "Applying 'notify_user' decorator to func: {}...".format(
-                    func.__name__))
-            try:
-                func(*args, **kwargs)
-            except Exception as e:
-                logging.debug('An Exception occured!')
-                logging.error(traceback.format_exc())
+    # def notify_user(func):
+    #     """Decorator that allows user notification for any raise exception."""
+    #     def inner(*args, **kwargs):
+    #         logging.debug(
+    #             "Applying 'notify_user' decorator to func: {}...".format(
+    #                 func.__name__))
+    #         try:
+    #             func(*args, **kwargs)
+    #         except Exception as e:
+    #             logging.debug('An Exception occured!')
+    #             logging.error(traceback.format_exc())
 
-                error_dialog = dialogs.ErrorDialog(str(e))
-                error_dialog.exec_()
-        inner.__name__ = func.__name__
-        inner.__doc__ = func.__doc__
-        return inner
+    #             error_dialog = dialogs.ErrorDialog(str(e))
+    #             error_dialog.exec_()
+    #     inner.__name__ = func.__name__
+    #     inner.__doc__ = func.__doc__
+    #     return inner
 
     def smart_print(func):
         """Decorator that prints given informations in a nice way."""
@@ -120,12 +121,12 @@ class Controller(object):
         #  __        __          __
         # |__) |  | |__) |    | /  `
         # |    \__/ |__) |___ | \__,
-    @notify_user
+    @decorators.notify_user
     def fire_view(self):
         self.view.show()
         self._init_view()
 
-    @notify_user
+    @decorators.notify_user
     def apply_preset(self, preset):
         warning_dialog = dialogs.ConfirmDialog(
             "You are about to apply the '{}' preset.\nEvery modification you "
@@ -154,7 +155,7 @@ class Controller(object):
                     .format(preset))
             self._apply_graph_config(preset_graph_config)
 
-    @notify_user
+    @decorators.notify_user
     def apply_default_hierarchy_config(self):
         default_config = copy.deepcopy(model_presets.DEFAULT_HIERARCHY_CONFIG)
         logging.debug('default_config: {}'.format(default_config))
@@ -194,15 +195,15 @@ class Controller(object):
     def get_limb_children(self, limb_instance):
         return self.model.get_limb_children(limb_instance)
 
-    # # @notify_user
+    # # @decorators.notify_user
     # def update_chars(self):
     #     self.view.update_new_limb_type_combo_box()
 
-    # # @notify_user
+    # # @decorators.notify_user
     # def get_char_instance(self, char_name):
     #     return self.model.chars_instances.get(char_name)
 
-    @notify_user
+    @decorators.notify_user
     def set_current_limbs(self, selected_limbs):
         limbs_dict = {}
         for selected_limb in selected_limbs:
@@ -216,17 +217,17 @@ class Controller(object):
             limbs_dict[selected_limb] = limb_dict
         self.view.set_current_limbs(selected_limbs, limbs_dict)
 
-    @notify_user
+    @decorators.notify_user
     def set_limb_type(self, _type):
         """Set Limb segments Value."""
         self.model.set_limb_type()
 
-    # @notify_user
+    # @decorators.notify_user
     # def check_limb_type(self, limb_type):
     #     """Ask model is provided limb_type is valid."""
     #     self.model.check_limb_type(limb_type)
 
-    @notify_user
+    @decorators.notify_user
     def parent_limbs(self):
         """Parent every selected limb as children of the last selected limb."""
         if len(self.selected_limb_instances) < 2:
@@ -238,12 +239,12 @@ class Controller(object):
         self.draw_char()
 
     # View callbacks ----------------------------------------------------------
-    @notify_user
+    @decorators.notify_user
     def update_chars_combo_box(self):
         logging.debug('self.model.chars: {}'.format(self.model.chars))
         self.view.update_chars_combo_box(self.model.chars)
 
-    @notify_user
+    @decorators.notify_user
     def create_char(self):
         """
         Ask user to input a new original character name and order model to
@@ -259,7 +260,7 @@ class Controller(object):
             self.update_chars_combo_box()
             self.draw_char()
 
-    @notify_user
+    @decorators.notify_user
     def draw_char(self):
         """Order the view to draw the current character limb structure."""
         logging.debug('self.selected_char_instance: {}'.format(
@@ -267,7 +268,7 @@ class Controller(object):
         hierarchy_dict = self.model.config(self.selected_char_instance)
         self.view.draw_char(hierarchy_dict)
 
-    @notify_user
+    @decorators.notify_user
     def add_limb(self):
         """
         Add a new limb child, of selected type, to the last selected limb
@@ -291,7 +292,7 @@ class Controller(object):
         """Print selected limb instances."""
         return self.selected_limb_instances
 
-    @notify_user
+    @decorators.notify_user
     def update_char_edit_widget_display(self):
         self.view.update_char_edit_widget_display(self.model.chars)
 
@@ -335,7 +336,7 @@ class Controller(object):
         print('-' * 80)
         return position_dict
 
-    @notify_user
+    @decorators.notify_user
     def save_graph_config(self):
         self.model.buffered_graph_config = self.get_position_dict()
 
@@ -373,31 +374,31 @@ class Controller(object):
                 self.model.delete_limb(limb_instance)
             self.draw_char()
 
-    @notify_user
+    @decorators.notify_user
     def create_guides(self):
         self.model.create_guides(
             self.selected_char_instance, self.get_position_dict(),
             self.get_size_dict())
 
-    @notify_user
+    @decorators.notify_user
     def create_base_joints(self):
         self.model.create_base_joints(
             self.selected_char_instance, self.get_position_dict(),
             self.get_size_dict())
 
-    @notify_user
+    @decorators.notify_user
     def create_skin_joints(self):
         self.model.create_skin_joints(
             self.selected_char_instance, self.get_position_dict(),
             self.get_size_dict())
 
-    @notify_user
+    @decorators.notify_user
     def create_controllers(self):
         self.model.create_controllers(
             self.selected_char_instance, self.get_position_dict(),
             self.get_size_dict())
 
-    @notify_user
+    @decorators.notify_user
     def build_rig(self):
         """Build Rig."""
         self.model.build_rig(self.selected_char_instance)
