@@ -1,8 +1,8 @@
 """Animation Ui Module."""
 import logging
-from qtpy import QtCore, QtWidgets
+# from qtpy import QtWidgets
 # from smks_core.rigging.eye import controller as eye_ctrl
-# from smks_core.rigging.eye import model
+from smks_core.rigging.eye import exceptions, tools
 # from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators, holders
 from smks_core.utils.maya import pymel_tools
@@ -22,6 +22,10 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
     @property
     def eye_loc(self):
         return pymel_tools.cast_node(self.eye_loc_holder.get())
+
+    @property
+    def eye_locs(self):
+        return tools.get_selected_eye_locs()
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -45,8 +49,10 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
         """
         Rig en existing eye msh system grp driven by a placement/scale locator.
         """
-        logging.info(self.eye_loc)
-        raise RuntimeError('Not implemented yet.')
+        logging.info('self.eye_locs: {}'.format(self.eye_locs))
+        if not self.eye_locs:
+            raise exceptions.EyeLocSelectionError(
+                'Please select at least one eye locator')
         # self.controller.__init__(
         #     self.model, self.center, self.tip,
         #     naming_convention=self.naming_convention)
