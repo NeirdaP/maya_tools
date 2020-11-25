@@ -19,7 +19,7 @@ class CreateEye(AMTool):
         return 'Create Eye'
 
     def icon(self):
-        return "eye"
+        return "eye_dialog"
 
     def color(self):
         return self.get_color('yellow')
