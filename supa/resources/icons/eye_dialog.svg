@@ -25,9 +25,9 @@
      borderopacity="1.0"
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
-     inkscape:zoom="2.8"
-     inkscape:cx="-69.672791"
-     inkscape:cy="20.606932"
+     inkscape:zoom="1.4"
+     inkscape:cx="69.730614"
+     inkscape:cy="48.440828"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      showgrid="false"
@@ -77,34 +77,6 @@
        inkscape:connector-curvature="0"
        transform="matrix(0.26458333,0,0,0.26458333,0,263.13332)"
        inkscape:label="title_bar" />
-    <circle
-       style="opacity:1;fill:none;fill-opacity:1;stroke:#969696;stroke-width:5.02737904;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
-       id="path1390"
-       cx="16.933332"
-       cy="282.21173"
-       r="10.3564"
-       inkscape:label="eyeball" />
-    <circle
-       r="6.4891558"
-       cy="282.21173"
-       cx="16.933332"
-       id="circle1392"
-       style="opacity:1;fill:none;fill-opacity:1;stroke:#ffff00;stroke-width:3.15007567;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
-       inkscape:label="iris" />
-    <circle
-       style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.46628058;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
-       id="circle1394"
-       cx="22.455002"
-       cy="278.12161"
-       r="3.0205379"
-       inkscape:label="specular_large" />
-    <circle
-       r="0.97547549"
-       cy="280.98471"
-       cx="19.285152"
-       id="circle1396"
-       style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.47353181;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
-       inkscape:label="specular_small" />
     <path
        inkscape:connector-curvature="0"
        id="path1398"
@@ -117,5 +89,33 @@
        id="path1396"
        inkscape:connector-curvature="0"
        inkscape:label="close_cross 2" />
+    <circle
+       style="opacity:1;fill:none;fill-opacity:1;stroke:#969696;stroke-width:4.84282064;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       id="path1390-6"
+       cx="16.933332"
+       cy="282.21173"
+       r="9.9762087"
+       inkscape:label="eyeball" />
+    <circle
+       r="6.2509346"
+       cy="282.21173"
+       cx="16.933332"
+       id="circle1392-7"
+       style="opacity:1;fill:#4b4b4b;fill-opacity:1;stroke:#ffff00;stroke-width:3.03443432;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       inkscape:label="iris" />
+    <circle
+       style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.76594794;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       id="circle1394-2"
+       cx="21.986694"
+       cy="277.8927"
+       r="3.6378527"
+       inkscape:label="specular_large" />
+    <circle
+       r="1.1217153"
+       cy="281.62076"
+       cx="17.819828"
+       id="circle1396-9"
+       style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.54452205;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       inkscape:label="specular_small" />
   </g>
 </svg>

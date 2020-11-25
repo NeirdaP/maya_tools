@@ -6,6 +6,7 @@ import rigging_dialog
 import skinning_dialog
 import display_dialog
 import guides_dialog
+import eye_rig_dialog
 import yzWeightSaveUI
 import safe_duplicate
 import copy_skin
@@ -28,6 +29,5 @@ import create_puppet
 import ribbon
 import rabbids_panel
 import pymonk_panel
-import  create_eye
 # import am_colors
 # import am_reset_attrs

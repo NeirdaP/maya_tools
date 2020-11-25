@@ -37,8 +37,8 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
     def __init__(self, *args, **kwargs):
         super(EyeRigDialog, self).__init__(*args, **kwargs)
 
-        self.eye_loc_holder = holders.SmartHolder()
-        self.layout().addWidget(self.eye_loc_holder)
+        # self.eye_loc_holder = holders.SmartHolder()
+        # self.layout().addWidget(self.eye_loc_holder)
 
         rig_eye_button = sw.SmartButton(
             self._rig_eye_meshes, icon=sw.SmartIcon('rig'))

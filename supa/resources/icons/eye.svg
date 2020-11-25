@@ -67,8 +67,8 @@
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
      inkscape:zoom="1.9666407"
-     inkscape:cx="-86.320112"
-     inkscape:cy="59.248604"
+     inkscape:cx="-63.184213"
+     inkscape:cy="86.198112"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      showgrid="false"
@@ -125,27 +125,31 @@
        y="253.14136" />
     <circle
        style="opacity:1;fill:none;fill-opacity:1;stroke:#969696;stroke-width:6.61458397;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
-       id="path1390"
+       id="path1390-6"
        cx="16.933332"
        cy="280.06665"
-       r="13.626042" />
+       r="13.626041"
+       inkscape:label="eyeball" />
     <circle
-       r="8.5378609"
+       r="8.5378618"
        cy="280.06665"
        cx="16.933332"
-       id="circle1392"
-       style="opacity:1;fill:none;fill-opacity:1;stroke:#ffff00;stroke-width:4.14459276;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke" />
+       id="circle1392-7"
+       style="opacity:1;fill:#4b4b4b;fill-opacity:1;stroke:#ffff00;stroke-width:4.14459324;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       inkscape:label="iris" />
     <circle
-       style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.92920315;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
-       id="circle1394"
-       cx="24.198257"
-       cy="274.68524"
-       r="3.9741585" />
+       style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:2.41202641;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       id="circle1394-2"
+       cx="23.835485"
+       cy="274.16748"
+       r="4.9687743"
+       inkscape:label="specular_large" />
     <circle
-       r="1.283445"
-       cy="278.45224"
-       cx="20.027651"
-       id="circle1396"
-       style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.62303156;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke" />
+       r="1.532099"
+       cy="279.25946"
+       cx="18.144154"
+       id="circle1396-9"
+       style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.74373746;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:3.79999995;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:fill markers stroke"
+       inkscape:label="specular_small" />
   </g>
 </svg>

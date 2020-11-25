@@ -2,10 +2,10 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class CreateEye(AMTool):
+class EyeRigToolDialog(AMTool):
     """
     <p>
-    <h3>Create Eye</h3>
+    <h3>Eye Rig Dialog</h3>
     <br>
     <b><i>
     Create a rigged Eye system.
@@ -13,10 +13,10 @@ class CreateEye(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(CreateEye, self).__init__(toolbox)
+        super(EyeRigToolDialog, self).__init__(toolbox)
 
     def title(self):
-        return 'Create Eye'
+        return 'Eye Rig'
 
     def icon(self):
         return "eye_dialog"
@@ -25,11 +25,11 @@ class CreateEye(AMTool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(CreateEye, self).run(session, environment, context_oid)
+        super(EyeRigToolDialog, self).run(session, environment, context_oid)
 
         from supa.lib.py_tools.qt.dialogs.eye_rig_dialog import EyeRigDialog
         self.dialog = EyeRigDialog()
         self.dialog.show()
 
 
-CreateEye(get_toolbox_for(__file__))
+EyeRigToolDialog(get_toolbox_for(__file__))
