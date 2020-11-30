@@ -60,6 +60,7 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
         for eye_loc in self.eye_locs:
             logging.info('{}- {}'.format(SPACE, eye_loc))
             pprint.pprint(tools.get_stored_model(eye_loc))
+            self.controller.create_rig()
         # self.controller.__init__(
         #     self.model, self.center, self.tip,
         #     naming_convention=self.naming_convention)
