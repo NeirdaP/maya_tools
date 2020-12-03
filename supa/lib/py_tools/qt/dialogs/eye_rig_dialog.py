@@ -29,6 +29,9 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
 
     @property
     def eye_locs(self):
+        if not tools.get_selected_eye_locs():
+            raise exceptions.EyeLocSelectionError(
+                'Please select at least one eye locator')
         return tools.get_selected_eye_locs()
 
     #  __   __        __  ___  __        __  ___  __   __
@@ -54,9 +57,7 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
         Rig en existing eye msh system grp driven by a placement/scale locator.
         """
         logging.info('self.eye_locs: {}'.format(self.eye_locs))
-        if not self.eye_locs:
-            raise exceptions.EyeLocSelectionError(
-                'Please select at least one eye locator')
+
         for eye_loc in self.eye_locs:
             logging.info('{}- {}'.format(SPACE, eye_loc))
             pprint.pprint(tools.get_stored_model(eye_loc))
