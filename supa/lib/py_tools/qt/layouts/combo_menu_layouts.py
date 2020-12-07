@@ -4,6 +4,7 @@ from qtpy import QtWidgets
 from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib_manager, lib as rig_lib
 from supa.lib.py_tools.qt import smart_widgets as sw
+from smks_core.rigging import naming_conventions as nc
 
 SPACE = ' ' * 4
 
@@ -147,7 +148,6 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
     def __init__(self, *args, **kwargs):
         super(NamingConventionComboMenuLayout, self).__init__(
             menu_name='Naming Convention', *args, **kwargs)
-        self.items = rig_lib.get_naming_conventions()
-        # self.items.insert(0, 'none')
+        self.items = nc.get_convention_names()
         self.fill()
         self.initialize(1)
