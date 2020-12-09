@@ -171,24 +171,33 @@ def get_all_ancestors(item):
     """Return a list of all ancestors of given item."""
     logging.info('getting item {} ancestors...'.format(item))
     ancestors = []
-    if item:
-        logging.info('{}item {}'.format(SPACE, item))
-        item = pm.PyNode(item)
-        # ancestors = mc.listRelatives(item, p=True)
-        ancestor = item.getParent()
-        if ancestor is not None:
-            # ancestor = ancestors[0]
-            logging.info('{}{} ancestor is: {}'.format(SPACE, item, ancestor))
+    if not item:
+        raise RuntimeError(
+            'Expected Maya item, got {} ({})'.format(item, type(item)))
+
+    logging.info('{}item {}'.format(SPACE, item))
+
+    item = pm.PyNode(item)
+    logging.info('{}item {}'.format(SPACE, item))
+
+    # ancestors = mc.listRelatives(item, p=True)
+    ancestors = pm.listRelatives(item, p=True)
+    if ancestors is not None:
+        if ancestors:
+            ancestor = ancestors[0]
+            logging.info('{}{} ancestor is: {}'.format(
+                SPACE * 2, item, ancestor))
             grand_ancestors = get_all_ancestors(ancestor)
             if grand_ancestors is not None:
                 ancestors += grand_ancestors
+
     if ancestors:
         logging.info(LINE)
         logging.info('{}{} ancestors:'.format(SPACE, item))
         for ancestor in ancestors:
             logging.info('{}- {}'.format(SPACE * 2, ancestor))
 
-    return ancestors
+        return ancestors
 
 
 def place_like_jnt(item, jnt):

@@ -249,8 +249,11 @@ class HpsAutoRig(autorig.AutoRig):
                         SPACE * 3, ancestor.name()))
                     pprint.pprint(self.anims)
                     leader_item = self.anims.get(ancestor.name(), 'World')
-                    logging.info('{}leader_item {}'.format(
+                    logging.info('{}leader_item: {}'.format(
                         SPACE * 3, leader_item))
+                    if leader_item is not 'World':
+                        leader_item = pm.PyNode(leader_item)
+                    leader_items.append(leader_item)
                 if base_ancestors:
                     # leader_items = [
                     #     pm.PyNode(self.anims.get(_.name(), 'World'))
@@ -269,15 +272,15 @@ class HpsAutoRig(autorig.AutoRig):
                     if not pm.objExists('world_parent_grp'):
                         raise RuntimeError('world_parent_grp does not exist.')
 
-            self.inputs[jnt.name()] = input_jnt.name()
-            self.anim_input_nulls[jnt.name()] = anim_input_null.name()
-            self.anim_nulls[jnt.name()] = anim_null.name()
-            self.anims[jnt.name()] = anim.name()
-            self.anim_outputs[jnt.name()] = anim_output.name()
+            self.inputs[str(jnt)] = str(input_jnt)
+            self.anim_input_nulls[str(jnt)] = str(anim_input_null)
+            self.anim_nulls[str(jnt)] = str(anim_null)
+            self.anims[str(jnt)] = str(anim)
+            self.anim_outputs[str(jnt)] = str(anim_output)
             if ik_jnt:
-                self.ik_jnts[jnt.name()] = ik_jnt.name()
+                self.ik_jnts[str(jnt)] = str(ik_jnt)
                 if ik_fingers_jnt:
-                    self.ik_fingers_jnts[jnt.name()] = ik_fingers_jnt.name()
+                    self.ik_fingers_jnts[str(jnt)] = str(ik_fingers_jnt)
 
             if children_dict:
                 self._rig_fk(children_dict)
@@ -377,7 +380,8 @@ class HpsAutoRig(autorig.AutoRig):
             logging.info('grp: {}'.format(grp))
             logging.info('items: {}'.format(items))
             grp = pm.PyNode(grp)
-            items = [pm.PyNode(item) for item in items]
+            if type(items) in (tuple, list):
+                items = [pm.PyNode(item) for item in items]
             self.progress += 1
             pm.progressWindow(
                 edit=True,
@@ -403,7 +407,7 @@ class HpsAutoRig(autorig.AutoRig):
         for side in self.sides:
             sided_limb = '{}{}'.format(side, self.arm)
 
-            anim_null = self.anim_nulls.get(sided_limb)
+            anim_null = pm.PyNode(self.anim_nulls.get(str(sided_limb)))
             logging.info('{}anim_null: {}'.format(SPACE, anim_null))
 
             anim = self.anims.get(sided_limb)
