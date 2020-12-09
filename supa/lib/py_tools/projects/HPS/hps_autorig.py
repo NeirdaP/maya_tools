@@ -405,12 +405,12 @@ class HpsAutoRig(autorig.AutoRig):
 
     def _override_arms_axes(self):
         for side in self.sides:
-            sided_limb = '{}{}'.format(side, self.arm)
+            sided_limb = pm.PyNode('{}{}'.format(side, self.arm))
 
             anim_null = pm.PyNode(self.anim_nulls.get(str(sided_limb)))
             logging.info('{}anim_null: {}'.format(SPACE, anim_null))
 
-            anim = self.anims.get(sided_limb)
+            anim = pm.PyNode(self.anims.get(str(sided_limb)))
             logging.info('{}anim: {}'.format(SPACE, anim))
 
             # item_children = mc.listRelatives(sided_limb, c=True)
