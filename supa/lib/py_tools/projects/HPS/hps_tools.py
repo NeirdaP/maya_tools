@@ -1,5 +1,4 @@
 import logging
-import maya.cmds as mc
 import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators
 from smks_core.utils.maya import lib as maya_lib, references, scene
@@ -22,10 +21,10 @@ def delete_alembic_nodes():
 @decorators.undoable
 def save_declination(declination_name, base_name='ace'):
     ref_nodes = references.get_references(2)
-    logging.info('ref_nodes: {}'.format(ref_nodes))
+    logging.debug('ref_nodes: {}'.format(ref_nodes))
     for ref_node in ref_nodes:
-        logging.info("{}- {}".format(SPACE, ref_node))
-        logging.info("{}Looking for '{}' in ref node's name...".format(
+        logging.debug("{}- {}".format(SPACE, ref_node))
+        logging.debug("{}Looking for '{}' in ref node's name...".format(
             SPACE * 2, base_name))
         if declination_name in ref_node:
             references.import_reference(ref_node)
@@ -82,9 +81,9 @@ def get_item_side(item):
 
 def get_asset_name():
     scene_path = scene.get_scene_full_path()
-    logging.info('scene_path: {}'.format(scene_path))
+    logging.debug('scene_path: {}'.format(scene_path))
     scene_path_parts = path_tools.split_path(scene_path)
-    logging.info('scene_path_parts: {}'.format(scene_path_parts))
+    logging.debug('scene_path_parts: {}'.format(scene_path_parts))
     file_name = scene_path_parts[-1]
     file_name_parts = file_name.split('_')
     project, asset_name, scene_type, increment = file_name_parts
@@ -123,14 +122,14 @@ def get_short_name(item):
 
 def get_namespace(item):
     namespace_parts = item.split(':')
-    logging.info('namespace_parts: {}'.format(namespace_parts))
+    logging.debug('namespace_parts: {}'.format(namespace_parts))
     namespace = ''
     if len(namespace_parts) > 1:
         namespace = ':'.join(namespace_parts[:-1])
-        logging.info('{}tmp_namespace: {}'.format(SPACE, namespace))
+        logging.debug('{}tmp_namespace: {}'.format(SPACE, namespace))
         namespace = '{}:'.format(namespace)
-        logging.info('{}tmp_namespace: {}'.format(SPACE, namespace))
-    logging.info('namespace: {}'.format(namespace))
+        logging.debug('{}tmp_namespace: {}'.format(SPACE, namespace))
+    logging.debug('namespace: {}'.format(namespace))
     return namespace
 
 
@@ -145,7 +144,7 @@ def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
     jnt_parent = pm.listRelatives(jnt, p=True, type='transform')[0]
     # jnt_parent = jnt.getParent(type='transform')
     if callback or alt_callback:
-        logging.info('Looking for item_parent from jnt_parent {}...'.format(
+        logging.debug('Looking for item_parent from jnt_parent {}...'.format(
             jnt_parent))
         item_parent = callback(jnt_parent)
         if pm.objExists(item_parent):
@@ -169,33 +168,33 @@ def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
 
 def get_all_ancestors(item):
     """Return a list of all ancestors of given item."""
-    logging.info('getting item {} ancestors...'.format(item))
+    logging.debug('getting item {} ancestors...'.format(item))
     ancestors = []
     if not item:
         raise RuntimeError(
             'Expected Maya item, got {} ({})'.format(item, type(item)))
 
-    logging.info('{}item {}'.format(SPACE, item))
+    logging.debug('{}item {}'.format(SPACE, item))
 
     item = pm.PyNode(item)
-    logging.info('{}item {}'.format(SPACE, item))
+    logging.debug('{}item {}'.format(SPACE, item))
 
     # ancestors = mc.listRelatives(item, p=True)
     ancestors = pm.listRelatives(item, p=True)
     if ancestors is not None:
         if ancestors:
             ancestor = ancestors[0]
-            logging.info('{}{} ancestor is: {}'.format(
+            logging.debug('{}{} ancestor is: {}'.format(
                 SPACE * 2, item, ancestor))
             grand_ancestors = get_all_ancestors(ancestor)
             if grand_ancestors is not None:
                 ancestors += grand_ancestors
 
     if ancestors:
-        logging.info(LINE)
-        logging.info('{}{} ancestors:'.format(SPACE, item))
+        logging.debug(LINE)
+        logging.debug('{}{} ancestors:'.format(SPACE, item))
         for ancestor in ancestors:
-            logging.info('{}- {}'.format(SPACE * 2, ancestor))
+            logging.debug('{}- {}'.format(SPACE * 2, ancestor))
 
         return ancestors
 
@@ -256,13 +255,13 @@ def place_roll_bones(root):
         if 'Roll' not in roll_jnt:
             logging.debug('ignoring item {}'.format(roll_jnt))
             continue
-        logging.info('{}- {}'.format(SPACE, roll_jnt))
+        logging.debug('{}- {}'.format(SPACE, roll_jnt))
         parent_name = roll_jnt.replace('Leaf', '')
         parent_name = parent_name.replace('Roll1', '')
-        logging.info('{}parent_name: {}'.format(SPACE * 2, parent_name))
+        logging.debug('{}parent_name: {}'.format(SPACE * 2, parent_name))
         # relative_parent = pm.listRelatives(roll_jnt, p=True)[0]
         relative_parent = roll_jnt.getParent()
-        logging.info('{}relative_parent: {}'.format(
+        logging.debug('{}relative_parent: {}'.format(
             SPACE * 2, relative_parent))
 
         if parent_name != relative_parent:
@@ -270,7 +269,7 @@ def place_roll_bones(root):
                 'parent_name {} is different from relative_parent {}'.format(
                     parent_name, relative_parent))
         parent_jnt = parent_name
-        logging.info('{}parent_jnt: {}'.format(SPACE * 2, parent_jnt))
+        logging.debug('{}parent_jnt: {}'.format(SPACE * 2, parent_jnt))
 
         # children = mc.listRelatives(parent_jnt, c=True)
         children = parent_jnt.getChildren()
@@ -279,15 +278,15 @@ def place_roll_bones(root):
             if child != roll_jnt:
                 real_children.append(child)
 
-        logging.info('{}real_children:'.format(SPACE * 2))
+        logging.debug('{}real_children:'.format(SPACE * 2))
         for child in real_children:
-            logging.info('{}- {}'.format(SPACE * 3, real_children))
+            logging.debug('{}- {}'.format(SPACE * 3, real_children))
         if len(real_children) > 1:
             raise RuntimeError('More than on real child has been found.')
         real_child = real_children[0]
         # translate = mc.getAttr('{}.{}'.format(real_child, 't'))[0]
         translate = real_child.t.get()
-        logging.info('{}translate: {}'.format(SPACE * 2, translate))
+        logging.debug('{}translate: {}'.format(SPACE * 2, translate))
         roll_translate = [float(_) * .5 for _ in translate]
         # mc.setAttr('{}.{}'.format(roll_jnt, 't'), *roll_translate)
         roll_jnt.t.set(roll_translate)
@@ -320,10 +319,10 @@ def store_text_data(item, data_name, text):
 # /  ` |__) |__   /\   |  | /  \ |\ |
 # \__, |  \ |___ /~~\  |  | \__/ | \|
 def create_joint(name):
-    logging.info('creating joint: {}'.format(name))
+    logging.debug('creating joint: {}'.format(name))
     pm.select(clear=True)
     joint = pm.joint(n=name)
-    logging.info('{}joint: {}'.format(SPACE, joint))
+    logging.debug('{}joint: {}'.format(SPACE, joint))
     return joint
 
 

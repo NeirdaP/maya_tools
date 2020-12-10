@@ -1,7 +1,6 @@
 import logging
-import maya.cmds as mc
 import pymel.core as pm
-from smks_core.utils.maya import attributes, xforms
+from smks_core.utils.maya import attributes
 from smks_core.rigging import create, rig_tools
 from . import hps_tools
 
@@ -112,37 +111,37 @@ def create_ik_switch(side, parent_anim, jnt_switches):
     return switch_attr
 
 
-def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):
-    """
-    return the axis that is the more aligned with given world_up_axis, that is
-     not ignore_axis.
-    """
+# def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):
+#     """
+#     return the axis that is the more aligned with given world_up_axis, that is
+#      not ignore_axis.
+#     """
 
-    facing_ratios = xforms.get_facing_ratios(item, target_world_axis)
-    logging.info('facing_ratios: {}'.format(facing_ratios))
+#     facing_ratios = xforms.get_facing_ratios(item, target_world_axis)
+#     logging.debug('facing_ratios: {}'.format(facing_ratios))
 
-    up_axis_ratios = []
-    for axis, ratio in zip(ignore_axis, facing_ratios):
-        if axis:
-            up_axis_ratios.append(0)
-        else:
-            up_axis_ratios.append(ratio)
-    logging.info('up_axis_ratios: {}'.format(up_axis_ratios))
+#     up_axis_ratios = []
+#     for axis, ratio in zip(ignore_axis, facing_ratios):
+#         if axis:
+#             up_axis_ratios.append(0)
+#         else:
+#             up_axis_ratios.append(ratio)
+#     logging.debug('up_axis_ratios: {}'.format(up_axis_ratios))
 
-    abs_ratios = [abs(_) for _ in up_axis_ratios]
-    logging.info('abs_ratios: {}'.format(abs_ratios))
+#     abs_ratios = [abs(_) for _ in up_axis_ratios]
+#     logging.debug('abs_ratios: {}'.format(abs_ratios))
 
-    most_facing_value = max(abs_ratios)
-    logging.info('most_facing_value: {}'.format(most_facing_value))
+#     most_facing_value = max(abs_ratios)
+#     logging.debug('most_facing_value: {}'.format(most_facing_value))
 
-    up_axis = []
-    for ratio in up_axis_ratios:
-        if abs(ratio) == most_facing_value:
-            up_axis.append(ratio / abs(ratio))
-        else:
-            up_axis.append(0)
-    logging.info('up_axis: {}'.format(up_axis))
-    return up_axis
+#     up_axis = []
+#     for ratio in up_axis_ratios:
+#         if abs(ratio) == most_facing_value:
+#             up_axis.append(ratio / abs(ratio))
+#         else:
+#             up_axis.append(0)
+#     logging.debug('up_axis: {}'.format(up_axis))
+#     return up_axis
 
 
 def rig_ik_chain(ik_jnts, ik_pv, base_name):
@@ -198,7 +197,7 @@ def rig_ik_hand(hand_jnt, anim):
     # hand_offset = mc.getAttr('{}.t'.format(hand_jnt))[0]
     hand_offset = hand_jnt.t.get()
     # offset = [a * b for a, b in zip(main_axis, hand_offset)]
-    # logging.info('{}offset: {}'.format(SPACE, offset))
+    # logging.debug('{}offset: {}'.format(SPACE, offset))
 
     end_jnt = hps_tools.create_joint('{}_end'.format(hand_jnt))
     hps_tools.place_like_jnt(end_jnt, hand_jnt)
@@ -258,11 +257,11 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
             raise RuntimeError("foot_ik_jnt '{}' is empty.".format(jnt))
         if not pm.objExists(jnt):
             raise RuntimeError("foot_ik_jnt '{}' does not exist.".format(jnt))
-    logging.info('foot_ik_jnts: {}'.format(SPACE, foot_ik_jnts))
+    logging.debug('foot_ik_jnts: {}'.format(SPACE, foot_ik_jnts))
     foot_jnt, toes_jnt, end_jnt = foot_ik_jnts
-    logging.info('{}foot_jnt: {}'.format(SPACE, foot_jnt))
-    logging.info('{}toes_jnt: {}'.format(SPACE, toes_jnt))
-    logging.info('{}end_jnt: {}'.format(SPACE, end_jnt))
+    logging.debug('{}foot_jnt: {}'.format(SPACE, foot_jnt))
+    logging.debug('{}toes_jnt: {}'.format(SPACE, toes_jnt))
+    logging.debug('{}end_jnt: {}'.format(SPACE, end_jnt))
 
     base_name = foot_jnt.shortName().replace('_ik_jnt', '')
 
