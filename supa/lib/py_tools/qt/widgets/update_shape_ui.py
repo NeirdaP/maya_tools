@@ -1,11 +1,10 @@
 import traceback
 import logging
 import os
-from qtpy import QtGui, QtWidgets
+from qtpy import QtWidgets
 from smks_core.utils.maya import selection, shapes
 from smks_core.rigging import lib, update_item_shape
 from smks_core.rigging import curve_tools, create
-from supa.lib.ressources import ressources_manager
 from supa.lib.py_tools.qt import decorators, smart_dialogs, extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.pipe import path_tools
@@ -41,7 +40,6 @@ class UpdateShapeUi(QtWidgets.QWidget):
         update_shape_group_box = QtWidgets.QGroupBox('Update Shape')
 
         update_shape_layout = QtWidgets.QVBoxLayout()
-        # update_shape_layout.setContentsMargins(0, 0, 0, 0)
 
         # Replace check Box ---------------------------------------------------
         replace_shape_layout = QtWidgets.QHBoxLayout()
@@ -112,7 +110,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
         layout.addWidget(update_shape_group_box)
 
-        select_cvs_button = sw.SmartButton(self.select_cvs)
+        select_cvs_button = sw.SmartButton(self._select_cvs)
         layout.addWidget(select_cvs_button)
 
         h_layout = QtWidgets.QHBoxLayout()
@@ -219,6 +217,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         else:
             self.model.shape_scale = (1, 1, 1)
 
+    @decorators.notify_user
     def _from_last_selected_item(self):
         """Update Selected items' shapes from the last item's shape."""
         logging.debug('Updating shapes...')
@@ -237,6 +236,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             items, shape_ref_item, replace_shape=self.replace_shape,
             scale=self.model.shape_scale)
 
+    @decorators.notify_user
     def _from_selected_vertices(self):
         """Update shape from selected vertices (Selection Order Sensitive)."""
         raise RuntimeError('Temporarily disabled for stability issue.')
@@ -246,32 +246,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             components_selection=vtx,
             delete_original_shapes=self.replace_shape)
 
-    def _update_update_shape_from_lib_button_label(self, message=None):
-        if message:
-            logging.debug(message)
-        icon_path = ressources_manager.get_icon_path(self.selected_shape)
-
-        pixmap = QtGui.QPixmap(icon_path)
-        icon = QtGui.QIcon(pixmap)
-        buttons = (
-            (self.update_shape_from_lib_button, 's'),)
-        for button, plural in buttons:
-            button.setText(
-                "Update Controllers with '{}' shape".format(
-                    self.selected_shape, plural))
-            button.setIcon(icon)
-
-    # def _with_locator_shape(self):
-    #     logger = logging.getLogger(
-    #         '_add_locator_shape_to_selection_button_clicked')
-    #     logging.debug('start...')
-    #     selected_transforms = selection.get_selected_transforms()
-    #     if not selected_transforms:
-    #         logging.error('Please select transforms first.')
-    #         return False
-    #     shapes.add_locator_shape_to_items(selected_transforms)
-    #     return True
-
+    @decorators.notify_user
     def _with_locator_shape(self):
         selected_items = selection.get_selected_items()
 
@@ -280,18 +255,8 @@ class UpdateShapeUi(QtWidgets.QWidget):
             shape_type='locator',
             shape_preset=None,
             shape_direction=None,
-            # ref_transforms=selected_items,
-            # matrix=list(IDENTITY),
-            # scale=(1,)*3,
-            # name='new_item#',
         )
         logging.debug('Created item: {}'.format(ref_shape_item))
-        # ref_shape_item = create.create_preset_curve(
-        #     shape_preset=self.shape_preset,
-        #     transform_type=self.model.transform_type,
-        #     shape_direction=self.model.shape_direction,
-        #     scale=(1,)*3,
-        #     name='new_preset_curve#')
 
         try:
             update_item_shape.add_shape_to_items(
@@ -302,28 +267,14 @@ class UpdateShapeUi(QtWidgets.QWidget):
             traceback.print_exc()
             logging.error(e)
 
-    def select_cvs(self):
+    @decorators.notify_user
+    def _select_cvs(self):
         """Select CVs."""
         selected_items = selection.get_selected_items()
         atomic_components = shapes.get_atomic_components(selected_items)
         selection.select_items(atomic_components)
 
     # Public methods ##########################################################
-    def set_a_shape_manager_ui(self):
-        """."""
-        if self.model.item_type_ui:
-            logging.debug(
-                'self.model.item_type_ui: {}'.format(self.model.item_type_ui))
-            logging.debug(
-                'Asking controller {} to register'.format(self.controller))
-
-            self.controller.register(
-                publisher=self.model.shape_manager_ui,
-                subscriber=self,
-                event='Shape Type Changed',
-                callback=self._update_update_shape_from_lib_button_label)
-            self.model.shape_manager_ui.initialize()
-
     def check_export_items(self):
         """Check Export Items."""
         return True
