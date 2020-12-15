@@ -172,6 +172,9 @@ class FileDialog(smart_dialogs.DockableDialog):
                 files.reference_file(
                     file_path=self.file_path_module.get(),
                     namespace=namespace)
+            else:
+                raise RuntimeError('Unrecognized import mode: {}'.format(
+                    self.model.import_mode))
         else:
             logging.debug('import_file_path: {}'.format(import_file_path))
             logging.error('Given file path does not exist')
