@@ -514,9 +514,14 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         toolbox = tools.get_toolbox(name)
         toolbox.clear()
 
-        project_path = os.path.realpath(os.path.join(project_path, '..', '_SCRIPT', '_MAYA'))
+        project_path = os.getenv("SMKS_PROJECT_TOOLS_PATH")
+        if not project_path:
+            project_path = os.path.realpath(os.path.join(project_path, '..', '_SCRIPT', '_MAYA'))
         if os.path.isdir(project_path):
             for root, dirs, files in os.walk(project_path):
+                root_base = root[len(project_path)+1:]
+                if root_base.startswith('_') and root_base.startswith('.'):
+                    continue
                 for element in files:
                     if element.startswith('.') or element.startswith('_'):
                         continue
