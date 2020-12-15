@@ -38,22 +38,21 @@ class CreateNullsUi(QtWidgets.QWidget):
     @staticmethod
     def create_nulls():
         """Create nulls above selected transforms."""
-        logger = logging.getLogger('maya_tools.py_tools')
 
         selected_items = selection.get_selected_transforms()
-        logger.debug('selected_items:')
+        logging.debug('selected_items:')
         for item in selected_items:
-            logger.debug('{}- {}'.format(SPACE, item))
+            logging.debug('{}- {}'.format(SPACE, item))
 
-        nulls, selected_items = rig_tools.add_nulls(selected_items)
-        logger.debug('selected_items (after rename):')
+        nulls = rig_tools.add_nulls(selected_items)
+        logging.debug('selected_items (after rename):')
         for item in selected_items:
-            logger.debug('{}- {}'.format(SPACE, item))
+            logging.debug('{}- {}'.format(SPACE, item))
         amount = len(nulls)
         plural = ''
         if amount > 1:
             plural = 's'
-        logger.info("Created '{}' null{}".format(amount, plural))
+        logging.info("Created '{}' null{}".format(amount, plural))
         selection.select_items(selected_items)
 
     @staticmethod
@@ -62,13 +61,11 @@ class CreateNullsUi(QtWidgets.QWidget):
         Create cancel nulls, that nullifies the item's transformation above
         selected transforms.
         """
-        logger = logging.getLogger('maya_tools.py_tools')
-
         selected_items = selection.get_selected_transforms()
         root_nulls, selected_items = rig_tools.add_cancel_nulls(selected_items)
         amount = len(root_nulls)
         plural = ''
         if amount > 1:
             plural = 's'
-        logger.info("Created '{}' cancel_null{}".format(amount, plural))
+        logging.info("Created '{}' cancel_null{}".format(amount, plural))
         selection.select_items(selected_items)

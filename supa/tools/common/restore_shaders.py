@@ -6,9 +6,14 @@ from smks_core.utils.maya import decorators
 
 class RestoreShaders(AMTool):
     """
-    <p><h3>Restore Shaders</h3></p>
-
-    restore shaders from reference file for deformed selected items.
+    <p>
+    <h3>Restore Shaders</h3>
+    <br>
+    <b><i>
+    Restore shader assignations from an external reference file, on selected
+    deformed items.
+    </i></b>
+    </p>
     """
 
     def __init__(self, toolbox):
@@ -29,11 +34,8 @@ class RestoreShaders(AMTool):
 
     @decorators.undoable
     def restore_shaders(self):
-        import maya.cmds
-        from smks_core.utils.maya import shaders
-        selected_transforms = maya.cmds.ls(
-            sl=True, type='transform', long=True)
-        shaders.restore_shaders(selected_transforms)
+        from smks_core.utils.maya import selection, shaders
+        shaders.restore_shaders(selection.get_selected_transforms())
         print "Done"
 
     def run(self, session, environment, context_oid):

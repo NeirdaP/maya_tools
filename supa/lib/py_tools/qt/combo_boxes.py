@@ -2,6 +2,7 @@ import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib_manager, lib as rig_lib
+from smks_core.rigging import name, naming_conventions
 from . import smart_widgets as sw
 
 SPACE = ' ' * 4
@@ -155,7 +156,6 @@ class ShapeDirectionComboBox(AxisComboBox):
 #   | || |_| | |_) |  __/\__ \
 #   |_| \__, | .__/ \___||___/
 #       |___/|_|
-
 class TypeComboBox(AbstractComboBox):
     @staticmethod
     def get_icon(_type):
@@ -168,7 +168,7 @@ class TypeComboBox(AbstractComboBox):
     def fill(self):
         self.items = list(self.types)
         for item in self.items:
-            self.addItem(self.get_icon(item), item)
+            self.addItem(self.get_icon(item), item.capitalize())
 
 
 class TransformTypeComboBox(TypeComboBox):
@@ -194,10 +194,6 @@ class ShapePresetComboBox(TypeComboBox):
     @staticmethod
     def get_icon(_type):
         return sw.SmartIcon(_type)
-        # icon_path = ressources_manager.get_shape_icon(_type)
-        # logging.debug('{0}\nicon_path: {1}\n{0}'.format('-' * 80, icon_path))
-        # pixmap = QtGui.QPixmap(icon_path)
-        # return QtGui.QIcon(pixmap)
 
     def __init__(self, parent=None):
         super(ShapePresetComboBox, self).__init__(parent=parent)
@@ -207,7 +203,6 @@ class ShapePresetComboBox(TypeComboBox):
 
     def get(self):
         logging.debug(self.types)
-        # return self.types.get(self.currentText())
         value = self.currentText()
         logging.debug(value)
         return value
@@ -226,10 +221,51 @@ class NamingConventionComboBox(TypeComboBox):
     """Naming Convention"""
     def __init__(self, *args, **kwargs):
         super(NamingConventionComboBox, self).__init__(*args, **kwargs)
-        naming_conventions = rig_lib.get_naming_conventions()
-        self.types = naming_conventions
+        # self.types = naming_conventions.get_convention_names()
+        self.types = name.get_convention_names()
+        self.conventions = name.get_conventions()
         self.fill()
-        self.setCurrentIndex(naming_conventions.index('Automonk'))
+        self.setCurrentIndex(0)
+
+    @staticmethod
+    def get_icon(_type):
+        kwargs = {'color': 'yellow'} if _type == 'supamonks' else {}
+        return sw.SmartIcon(_type, **kwargs)
+
+    def get(self):
+        index = self.currentIndex()
+        return self.conventions[index]
+
+
+class SidesComboBox(AbstractComboBox):
+    @staticmethod
+    def get_icon(side):
+        return sw.SmartIcon(side)
+
+    def __init__(self, *args, **kwargs):
+        super(SidesComboBox, self).__init__(*args, **kwargs)
+        # self.sides = naming_conventions.NamingConvention().sides
+        # self.sides = naming_conventions.get_sides()
+        self.sides = name.get_sides()
+        logging.info('self.sides: {}'.format(self.sides))
+        self.fill()
+
+    def fill(self):
+        # sides = filter(None, self.sides.keys())
+        # sides.insert(0, 'None')
+        # logging.info('sides: {}'.format(sides))
+        for side in self.sides:
+            logging.info('Adding item: {}'.format(side))
+            if side is None:
+                self.addItem(self.get_icon('None'), 'None')
+            else:
+                self.addItem(self.get_icon(side), side.capitalize())
+
+    def get(self):
+        if self.currentText() == 'None':
+            return None
+        else:
+            return self.currentText().lower()
 
 
 class DisplayTypeComboBox(TypeComboBox):

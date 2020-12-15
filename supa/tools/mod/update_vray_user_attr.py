@@ -4,9 +4,16 @@ from supa.tools.am_tool import AMTool
 
 class UpdateVRayUserAttr(AMTool):
     """
-    <p><h3>
-    Rig a selected camera, or create a new one<br>and rig it.
-    </h3></p><br>
+    <p>
+    <h3>Update VRay User Attribute</h3>
+    <br>
+    <b><i>
+    Update or Add VrayUserAttr string attribute on every member of the
+    {scene based asset_name}_BKSN with value:
+    <br>
+    'ASSETNAME={asset_name}'; 'TYPENAME={asset_type}'; '{asset_name}=sel;'
+    </b></i>
+    </p>
     """
     def __init__(self, toolbox):
         super(UpdateVRayUserAttr, self).__init__(toolbox)
@@ -18,7 +25,7 @@ class UpdateVRayUserAttr(AMTool):
         return "update"
 
     def color(self):
-        return 220, 220, 0
+        return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
         super(UpdateVRayUserAttr, self).run(session, environment, context_oid)

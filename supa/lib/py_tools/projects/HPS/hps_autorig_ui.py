@@ -58,5 +58,6 @@ class AutorigUi(smart_dialogs.DockableDialog):
     def _run_autorig(self):
         autorig = hps_autorig.HpsAutoRig(self.root)
         autorig.run()
-        info_dialog = dialogs.InfoDialog('AutoRig performed successfully.')
+        info_dialog = smart_dialogs.InfoDialog(
+            'AutoRig performed successfully.')
         info_dialog.exec_()

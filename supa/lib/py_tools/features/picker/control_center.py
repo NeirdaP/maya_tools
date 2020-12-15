@@ -3,7 +3,7 @@ import math
 import logging
 from . import model, view, grid_tools, ctrl_tools as ctrl_t
 from smks_core.utils.maya import references
-from supa.lib.py_tools.qt import dialogs
+from supa.lib.py_tools.qt import smart_dialogs
 
 SPACE = ' ' * 4
 
@@ -200,7 +200,7 @@ class ControlCenter(object):
             if grid_instance.controllers:
                 if len(grid_instance.controllers) > 1:
                     plural = True
-            progress_dialog = dialogs.ProgressDialog(
+            progress_dialog = smart_dialogs.ProgressDialog(
                 'Placing {} Controller{}...'.format(
                     len(grid_instance.controllers), 's' * plural))
 

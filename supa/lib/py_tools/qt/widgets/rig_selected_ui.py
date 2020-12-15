@@ -86,13 +86,13 @@ class RigSelectedUi(QtWidgets.QWidget):
 
     @property
     def selected_transforms(self):
+        if not self.controller.selected_transforms:
+            raise RuntimeError('Please select transforms first.')
         return self.controller.selected_transforms
 
     @decorators.notify_user
     def _rig_selected_transforms(self):
         """Rig Select transforms."""
-        if not self.selected_transforms:
-            raise RuntimeError('Please select transforms first.')
 
         logging.debug('Rigging {} Selected transforms...'.format(
             len(self.selected_transforms)))

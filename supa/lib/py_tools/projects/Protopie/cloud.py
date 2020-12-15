@@ -113,7 +113,7 @@ def rig_blobs(loc_grps, anim_suffix='ctrl'):
             transform_type=transform_type,
             scale=scale,
             name='_'.join([base_name, anim_suffix]))
-        anim_null, anim = rig_tools.add_null(anim)
+        anim_null = rig_tools.add_null(anim)
         mc.xform(anim_null, ws=True, t=position)
 
         sub_anim = create.create_preset_curve(

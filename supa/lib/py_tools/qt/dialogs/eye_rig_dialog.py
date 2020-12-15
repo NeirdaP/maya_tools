@@ -1,0 +1,68 @@
+"""Animation Ui Module."""
+import logging
+import pprint
+# from qtpy import QtWidgets
+# from smks_core.rigging.eye import controller as eye_ctrl
+from smks_core.rigging.eye import exceptions, tools
+# from supa.lib.py_tools.qt import combo_boxes
+from supa.lib.py_tools.qt import decorators, holders
+from smks_core.utils.maya import pymel_tools
+from supa.lib.py_tools.qt import smart_widgets as sw
+from . import eye_mod_dialog
+
+
+SPACE = ' ' * 4
+
+
+class EyeRigDialog(eye_mod_dialog.EyeModDialog):
+    """Animation UI."""
+
+    # Make this unique enough if using it to clear previous instance!
+    ui_name = 'Eye Rig Dialog'
+
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    @property
+    def eye_loc(self):
+        return pymel_tools.cast_node(self.eye_loc_holder.get())
+
+    @property
+    def eye_locs(self):
+        if not tools.get_selected_eye_locs():
+            raise exceptions.EyeLocSelectionError(
+                'Please select at least one eye locator')
+        return tools.get_selected_eye_locs()
+
+    #  __   __        __  ___  __        __  ___  __   __
+    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
+    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
+    def __init__(self, *args, **kwargs):
+        super(EyeRigDialog, self).__init__(*args, **kwargs)
+
+        # self.eye_loc_holder = holders.SmartHolder()
+        # self.layout().addWidget(self.eye_loc_holder)
+
+        rig_eye_button = sw.SmartButton(
+            self._rig_eye_meshes, icon=sw.SmartIcon('rig'))
+
+        self.layout().addWidget(rig_eye_button)
+
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    @decorators.notify_user
+    def _rig_eye_meshes(self):
+        """
+        Rig en existing eye msh system grp driven by a placement/scale locator.
+        """
+        logging.info('self.eye_locs: {}'.format(self.eye_locs))
+
+        for eye_loc in self.eye_locs:
+            logging.info('{}- {}'.format(SPACE, eye_loc))
+            pprint.pprint(tools.get_stored_model(eye_loc))
+            self.controller.create_rig()
+        # self.controller.__init__(
+        #     self.model, self.center, self.tip,
+        #     naming_convention=self.naming_convention)
+        # self.controller.create_msh()

@@ -6,6 +6,7 @@ import rigging_dialog
 import skinning_dialog
 import display_dialog
 import guides_dialog
+import eye_rig_dialog
 import yzWeightSaveUI
 import safe_duplicate
 import copy_skin

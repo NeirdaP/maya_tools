@@ -1,9 +1,11 @@
 import logging
-import maya.cmds as mc
+# import pprint
+# import maya.cmds as mc
+import pymel.core as pm
 from . import hps_tools, hps_rigging, hps_display, hps_lib
 from smks_core.utils.maya import axes, decorators, joints, lib, xforms
-from smks_core.rigging import autorig, create, constraint_switch, rig_tools
-from smks_core.rigging import update_item_shape
+from smks_core.rigging import autorig, axes as rig_axes, create
+from smks_core.rigging import constraint_switch, rig_tools, update_item_shape
 
 SPACE = ' ' * 4
 LINE = '-' * 80
@@ -16,9 +18,9 @@ class HpsAutoRig(autorig.AutoRig):
     # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
     @staticmethod
     def _get_roll_jnts(root):
-        all_jnts = mc.listRelatives(root, ad=True, type='joint')
+        all_jnts = pm.listRelatives(root, ad=True, type='joint')
         roll_pattern = hps_lib.get('roll_pattern')
-        all_rolls = mc.ls(roll_pattern)
+        all_rolls = pm.ls(roll_pattern)
         roll_jnts = [_ for _ in all_rolls if _ in all_jnts]
         logging.info('roll_jnts: {}'.format(roll_jnts))
         return roll_jnts
@@ -75,12 +77,10 @@ class HpsAutoRig(autorig.AutoRig):
     @property
     def items_to_clean(self):
         return {
-            self.setup_grp: (
-                self.anim_outputs.get(self.root),
-                'world_parent_grp'
-            ),
-            self.anim_grp: (self.anim_input_nulls.get(self.root)),
-            self.asset_root: (self.inputs.get(self.root)),
+            str(self.setup_grp): (
+                self.anim_outputs.get(str(self.root)), 'world_parent_grp'),
+            str(self.anim_grp): (self.anim_input_nulls.get(str(self.root))),
+            str(self.asset_root): (self.inputs.get(str(self.root))),
         }
 
     #  __   __              ___  ___           ___ ___       __   __   __
@@ -90,16 +90,18 @@ class HpsAutoRig(autorig.AutoRig):
         logging.debug('roll_jnts:')
         for i, roll_jnt in enumerate(self.roll_jnts):
             self.progress = i
-            mc.progressWindow(
+            pm.progressWindow(
                 edit=True,
                 progress=self.progress,
                 status='Rigging Roll Bone {}/{}... ({})'.format(
                     self.progress, len(self.roll_jnts), roll_jnt))
             logging.debug('{}- {}'.format(SPACE, roll_jnt))
-            roll_parent = mc.listRelatives(roll_jnt, p=True)[0]
+            # roll_parent = mc.listRelatives(roll_jnt, p=True)[0]
+            roll_parent = roll_jnt.getParent()
             logging.debug('{}roll_parent: {}'.format(SPACE * 2, roll_parent))
 
-            roll_drivers = mc.listRelatives(roll_parent, c=True)
+            # roll_drivers = mc.listRelatives(roll_parent, c=True)
+            roll_drivers = roll_parent.getChildren()
             for exception in self.roll_exceptions:
                 if exception in roll_drivers:
                     roll_drivers.remove(exception)
@@ -114,23 +116,25 @@ class HpsAutoRig(autorig.AutoRig):
 
             driver_attr = '{}.rx'.format(roll_driver)
             if self.foot in roll_driver:
-                pma = mc.createNode(
+                pma = pm.createNode(
                     'plusMinusAverage', n='{}_pma'.format(roll_jnt))
-                mc.setAttr("{}.operation".format(pma), 3)
+                # mc.setAttr("{}.operation".format(pma), 3)
+                pma.operation.set(3)
                 for i, axis in enumerate('xy'):
-                    mc.connectAttr(
-                        '{}.r{}'.format(roll_driver, axis),
-                        '{}.input1D[{}]'.format(pma, (i + 1)))
+                    pm.connectAttr(
+                        '{}.r{}'.format(roll_driver.name(), axis),
+                        '{}.input1D[{}]'.format(pma.name(), (i + 1)))
                     driver_attr = '{}.output1D'.format(pma)
 
-            mult = mc.createNode(
+            mult = pm.createNode(
                 'multDoubleLinear', n='{}_roll_mult'.format(roll_jnt))
-            mc.connectAttr(driver_attr, '{}.input1'.format(mult))
-            mc.setAttr('{}.input2'.format(mult), 0.5)
-            mc.connectAttr('{}.output'.format(mult), '{}.rx'.format(roll_jnt))
+            pm.connectAttr(driver_attr, mult.input1)
+            mult.input2.set(0.5)
+            pm.connectAttr(mult.output, roll_jnt.rx)
 
     def _rig_fk(self, jnt_dict):
         for jnt, children_dict in jnt_dict.iteritems():
+            jnt = pm.PyNode(jnt)
             if jnt in self.roll_jnts:
                 logging.debug('{}Skipping roll_jnt {}'.format(SPACE, jnt))
                 continue
@@ -138,7 +142,7 @@ class HpsAutoRig(autorig.AutoRig):
             logging.debug('{}Rigging {}'.format(SPACE, jnt))
 
             self.progress += 1
-            mc.progressWindow(
+            pm.progressWindow(
                 edit=True, progress=self.progress,
                 status='Rigging item {}/{}... ({})'.format(
                     self.progress, len(self.items), jnt))
@@ -178,8 +182,10 @@ class HpsAutoRig(autorig.AutoRig):
                 'Circle', name=jnt, suffix='anim', direction=self.primary_axis,
                 scale=(scale_factor,) * 3)
 
-            anim = mc.parent(anim, anim_null)[0]
-            anim_null = mc.parent(anim_null, anim_input_null)[0]
+            # anim = mc.parent(anim, anim_null)[0]
+            pm.parent(anim, anim_null)
+            # anim_null = mc.parent(anim_null, anim_input_null)[0]
+            pm.parent(anim_null, anim_input_null)
             logging.debug('{}input_jnt: {}'.format(SPACE * 2, input_jnt))
             logging.debug('{}anim_input_null: {}'.format(
                 SPACE * 2, anim_input_null))
@@ -212,16 +218,17 @@ class HpsAutoRig(autorig.AutoRig):
                     anim_grp = hps_tools.get_system_grp(
                         '{}_anim_grp'.format(jnt))
                     self.anim_grps[jnt] = anim_grp
-                    ik_fingers_jnt = mc.parent(ik_fingers_jnt, anim_grp)[0]
+                    # ik_fingers_jnt = mc.parent(ik_fingers_jnt, anim_grp)[0]
+                    pm.parent(ik_fingers_jnt, anim_grp)
 
             # connect attributes
-            mc.parentConstraint(anim, anim_output)
-            mc.scaleConstraint(anim, anim_output)
+            pm.parentConstraint(anim, anim_output)
+            pm.scaleConstraint(anim, anim_output)
             hps_tools.connect_items(
                 input_jnt, anim_input_null, anim_output, jnt)
             if ik_jnt:
                 logging.debug('{}Rigging ik_fk_blend...'.format(SPACE * 2))
-                self.ik_switch_attrs[jnt] = hps_rigging.ik_fk_blend(
+                self.ik_switch_attrs[jnt.name()] = hps_rigging.ik_fk_blend(
                     ik_jnt, anim_output, jnt)
 
             # Add orient and scale Constraint Switch for FK Controllers
@@ -231,47 +238,70 @@ class HpsAutoRig(autorig.AutoRig):
             if jnt in self.orient_switch_items:
                 logging.debug('{}Adding orient switch...'.format(SPACE * 2))
                 base_ancestors = hps_tools.get_all_ancestors(jnt)
-                leader_items = [
-                    self.anims.get(_, 'World') for _ in base_ancestors]
-                logging.debug('{}leader_items:'.format(SPACE * 2))
-                for item in leader_items:
-                    logging.debug('{}- {}'.format(SPACE * 3, item))
-                constraint_switch.constraint_switch(
-                    constraint_types=['orient', 'scale'],
-                    leader_items=leader_items,
-                    constrained_items=[anim_null, ],
-                    control_object=anim,
-                    default_leader_index=0,
-                    maintain_offset=True)
+                logging.debug('base_ancestors: {}'.format(base_ancestors))
+                leader_items = []
+                logging.debug('Looking for leader_items...')
+                logging.debug('{}base_ancestors:'.format(SPACE))
+                for ancestor in base_ancestors:
+                    logging.debug('{}- {}'.format(SPACE * 2, ancestor))
 
-            self.inputs[jnt] = input_jnt
-            self.anim_input_nulls[jnt] = anim_input_null
-            self.anim_nulls[jnt] = anim_null
-            self.anims[jnt] = anim
-            self.anim_outputs[jnt] = anim_output
+                    logging.debug('{}ancestor.name() {}'.format(
+                        SPACE * 3, ancestor.name()))
+                    # pprint.pprint(self.anims)
+                    leader_item = self.anims.get(ancestor.name(), 'World')
+                    logging.debug('{}leader_item: {}'.format(
+                        SPACE * 3, leader_item))
+                    if leader_item is not 'World':
+                        leader_item = pm.PyNode(leader_item)
+                    leader_items.append(leader_item)
+                if base_ancestors:
+                    # leader_items = [
+                    #     pm.PyNode(self.anims.get(_.name(), 'World'))
+                    #     for _ in base_ancestors]
+                    logging.debug('{}leader_items:'.format(SPACE * 2))
+                    for item in leader_items:
+                        logging.debug('{}- {} ({})'.format(
+                            SPACE * 3, item, type(item)))
+                    constraint_switch.constraint_switch(
+                        constraint_types=['orient', 'scale'],
+                        leader_items=leader_items,
+                        constrained_items=[anim_null, ],
+                        control_object=anim,
+                        default_leader_index=0,
+                        maintain_offset=True)
+                    if not pm.objExists('world_parent_grp'):
+                        raise RuntimeError('world_parent_grp does not exist.')
+
+            self.inputs[str(jnt)] = str(input_jnt)
+            self.anim_input_nulls[str(jnt)] = str(anim_input_null)
+            self.anim_nulls[str(jnt)] = str(anim_null)
+            self.anims[str(jnt)] = str(anim)
+            self.anim_outputs[str(jnt)] = str(anim_output)
             if ik_jnt:
-                self.ik_jnts[jnt] = ik_jnt
+                self.ik_jnts[str(jnt)] = str(ik_jnt)
                 if ik_fingers_jnt:
-                    self.ik_fingers_jnts[jnt] = ik_fingers_jnt
+                    self.ik_fingers_jnts[str(jnt)] = str(ik_fingers_jnt)
 
             if children_dict:
                 self._rig_fk(children_dict)
 
     def _patch_pelvis(self):
         hips_anim = self.anims.get(self.hips)
-        logging.info('{}hips_anim: {}'.format(SPACE, hips_anim))
+        logging.debug('{}hips_anim: {}'.format(SPACE, hips_anim))
         if not hips_anim:
-            logging.info(
+            logging.debug(
                 'No hips_anim nammed {} could be found. Skipping '
                 '_patch_pelvis().'.format(hips_anim))
             return
 
         # Get Hips informations
-        hips_anim_parent = mc.listRelatives(hips_anim, p=True)[0]
-        hips_radius = mc.getAttr('{}.radius'.format(self.hips))
+        # hips_anim_parent = mc.listRelatives(hips_anim, p=True)[0]
+        hips_anim_parent = hips_anim.getParent()
+        # hips_radius = mc.getAttr('{}.radius'.format(self.hips))
+        hips_radius = self.hips.radius.get()
 
         # Rename Hips_anim in Pelvis_anim
-        pelvis_anim = mc.rename(hips_anim, '{}Pelvis_anim'.format(
+        pelvis_anim = pm.rename(hips_anim, '{}Pelvis_anim'.format(
             self.namespace))
         self.anims['Pelvis'] = pelvis_anim
 
@@ -282,26 +312,30 @@ class HpsAutoRig(autorig.AutoRig):
             scale=[hips_radius, ] * 3,
             name=hips_anim)
         self.anims['Hips'] = hips_anim
-        hips_anim = mc.parent(hips_anim, pelvis_anim, r=True)[0]
-        hips_anim = mc.parent(hips_anim, hips_anim_parent)[0]
+        # hips_anim = mc.parent(hips_anim, pelvis_anim, r=True)[0]
+        pm.parent(hips_anim, pelvis_anim, r=True)
+        # hips_anim = mc.parent(hips_anim, hips_anim_parent)[0]
+        pm.parent(hips_anim, hips_anim_parent)
 
         # Parent Pelvis_anim to Hips_anim
-        pelvis_anim = mc.parent(pelvis_anim, hips_anim)[0]
+        # pelvis_anim = mc.parent(pelvis_anim, hips_anim)[0]
+        pm.parent(pelvis_anim, hips_anim)
 
         # Re Assign Hips children
-        pelvis_children = mc.listRelatives(pelvis_anim, type='transform')
+        # pelvis_children = mc.listRelatives(pelvis_anim, type='transform')
+        pelvis_children = pelvis_anim.getChildren(type='transform')
         legs_jnt_nulls = [
             _ for _ in pelvis_children
             if self.leg in _ and _ in self.anim_input_nulls.values()]
         hips_children = [_ for _ in pelvis_children if _ not in legs_jnt_nulls]
-        logging.info('self.anim_input_nulls:')
+        logging.debug('self.anim_input_nulls:')
         for item in self.anim_input_nulls.values():
-            logging.info('{}{}'.format(SPACE, item))
+            logging.debug('{}{}'.format(SPACE, item))
         for limb in ('Hips', 'Pelvis'):
-            logging.info(
+            logging.debug(
                 "{}self.anims['{}']: {}".format(
                     SPACE * 2, limb, self.anims[limb]))
-        mc.parent(hips_children, hips_anim)
+        pm.parent(hips_children, hips_anim)
 
         # Add Square shape to Reference_anim
         reference_anim = self.anims.get(self.root)
@@ -313,39 +347,49 @@ class HpsAutoRig(autorig.AutoRig):
         update_item_shape.add_shape_to_item(
             reference_anim, ref_shape_item,
             replace_shape=True, scale=(1, ) * 3, smart_resize=False)
-        mc.select(clear=True)
-        mc.delete(ref_shape_item)
+        pm.select(clear=True)
+        pm.delete(ref_shape_item)
 
     def _set_display(self):
         for anims in (
                 self.anims.values(), self.ik_anims, self.ik_pvs.values()):
-            logging.info('{}anims: {}'.format(SPACE, anims))
+            logging.debug('{}anims: {}'.format(SPACE, anims))
             if not anims:
                 continue
-            for _ in anims:
-                logging.info('{}_: {}'.format(SPACE * 2, _))
-                hps_display.set_auto_color([_])
+            for anim in anims:
+                anim = pm.PyNode(anim)
+                logging.debug('{}anim: {}'.format(SPACE * 2, anim))
+                hps_display.set_auto_color([anim])
 
         rig_layer = hps_display.add_to_display_layer(
             [self.anim_grp], 'Rig', 17)
         mocap_layer = hps_display.add_to_display_layer(
             self.inputs.values(), 'Mocap', 13)
-        mc.setAttr('{}.displayType'.format('Geo'), 2)
+        # mc.setAttr('{}.displayType'.format('Geo'), 2)
+        geo_layer = pm.PyNode('Geo')
+        geo_layer.displayType.set(2)
 
         for layer, v in (
                 [rig_layer, True], ['Skin', False], [mocap_layer, False]):
-            mc.setAttr('{}.v'.format(layer), v)
+            # mc.setAttr('{}.v'.format(layer), v)
+            layer = pm.PyNode(layer)
+            layer.v.set(v)
 
     def _clean_outliner(self):
         for grp, items in self.items_to_clean.iteritems():
+            logging.debug('grp: {}'.format(grp))
+            logging.debug('items: {}'.format(items))
+            grp = pm.PyNode(grp)
+            if type(items) in (tuple, list):
+                items = [pm.PyNode(item) for item in items]
             self.progress += 1
-            mc.progressWindow(
+            pm.progressWindow(
                 edit=True,
                 progress=self.progress,
                 status='Parenting item {}/{}'.format(
                     self.progress, len(self.items_to_clean)))
 
-            mc.parent(items, hps_tools.get_system_grp(grp))
+            pm.parent(items, hps_tools.get_system_grp(grp))
 
         # Lock items
         items_to_lock = rig_tools.get_suffix_items(
@@ -357,19 +401,20 @@ class HpsAutoRig(autorig.AutoRig):
         joints.set_draw_style(
             self.anim_input_nulls.values() + self.anim_nulls.values(),
             lib.JOINT_DISPLAY_NONE)
-        mc.select(clear=True)
+        pm.select(clear=True)
 
     def _override_arms_axes(self):
         for side in self.sides:
-            sided_limb = '{}{}'.format(side, self.arm)
+            sided_limb = pm.PyNode('{}{}'.format(side, self.arm))
 
-            anim_null = self.anim_nulls.get(sided_limb)
-            logging.info('{}anim_null: {}'.format(SPACE, anim_null))
+            anim_null = pm.PyNode(self.anim_nulls.get(str(sided_limb)))
+            logging.debug('{}anim_null: {}'.format(SPACE, anim_null))
 
-            anim = self.anims.get(sided_limb)
-            logging.info('{}anim: {}'.format(SPACE, anim))
+            anim = pm.PyNode(self.anims.get(str(sided_limb)))
+            logging.debug('{}anim: {}'.format(SPACE, anim))
 
-            item_children = mc.listRelatives(sided_limb, c=True)
+            # item_children = mc.listRelatives(sided_limb, c=True)
+            item_children = sided_limb.getChildren()
             item_child = item_children[0]
 
             distance = xforms.get_distance_between_items(
@@ -378,52 +423,55 @@ class HpsAutoRig(autorig.AutoRig):
             world_up_axis = self.secondary_axis
 
             # get primary axis
-            aim_axis_vec = hps_rigging.get_closest_axis(
+            aim_axis_vec = rig_axes.get_closest_axis(
                 sided_limb, ignore_axis=(0, 0, 0),
                 target_world_axis=world_aim_axis)
-            logging.info('aim_axis_vec: {}'.format(aim_axis_vec))
+            logging.debug('aim_axis_vec: {}'.format(aim_axis_vec))
 
             # get secondary axis
-            up_axis_vec = hps_rigging.get_closest_axis(
+            up_axis_vec = rig_axes.get_closest_axis(
                 sided_limb, ignore_axis=aim_axis_vec,
                 target_world_axis=world_up_axis)
-            logging.info('up_axis_vec: {}'.format(up_axis_vec))
+            logging.debug('up_axis_vec: {}'.format(up_axis_vec))
 
-            item_pos = mc.xform(sided_limb, q=True, ws=True, t=True)
+            item_pos = pm.xform(sided_limb, q=True, ws=True, t=True)
             targets = []
             for name, axis in (['aim', world_aim_axis], ['up', world_up_axis]):
-                logging.info('{}- {}'.format(SPACE, name))
+                logging.debug('{}- {}'.format(SPACE, name))
 
                 target = hps_tools.create_joint('tmp_{}'.format(name))
-                logging.info('{}target: {}'.format(SPACE * 2, target))
-                logging.info('{}target: {}, axis: {}'.format(
+                logging.debug('{}target: {}'.format(SPACE * 2, target))
+                logging.debug('{}target: {}, axis: {}'.format(
                     SPACE * 2, target, axis))
                 pos = [p + (a * distance) for a, p in zip(axis, item_pos)]
-                logging.info('{}pos: {}'.format(SPACE * 2, pos))
-                mc.xform(target, ws=True, t=pos)
+                logging.debug('{}pos: {}'.format(SPACE * 2, pos))
+                pm.xform(target, ws=True, t=pos)
                 targets.append(target)
             aim, up = targets
 
             # Apply aim constraint
-            anim_null_children = mc.listRelatives(anim_null, c=True)
-            anim_null_children = mc.parent(anim_null_children, w=True)
-            logging.info('{}anim_null_children: {}'.format(
+            # anim_null_children = mc.listRelatives(anim_null, c=True)
+            anim_null_children = anim_null.getChildren()
+            # anim_null_children = mc.parent(anim_null_children, w=True)
+            pm.parent(anim_null_children, w=True)
+            logging.debug('{}anim_null_children: {}'.format(
                 SPACE, anim_null_children))
 
-            orient_null = mc.createNode(
+            orient_null = pm.createNode(
                 'transform', n='{}_orient_null'.format(anim))
-            orient_null = mc.parent(orient_null, anim_null, r=True)[0]
-            aim_constraint = mc.aimConstraint(
+            # orient_null = mc.parent(orient_null, anim_null, r=True)[0]
+            pm.parent(orient_null, anim_null, r=True)
+            aim_constraint = pm.aimConstraint(
                 aim, orient_null,
                 o=(0, 0, 0), w=1,
                 aimVector=aim_axis_vec,
                 upVector=up_axis_vec,
                 worldUpType='object',
                 worldUpObject=up)
-            mc.select(clear=True)
-            mc.delete(aim_constraint)
-            mc.delete(targets)
-            mc.parent(anim_null_children, orient_null)
+            pm.select(clear=True)
+            pm.delete(aim_constraint)
+            pm.delete(targets)
+            pm.parent(anim_null_children, orient_null)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

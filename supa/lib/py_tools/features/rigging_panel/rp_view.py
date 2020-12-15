@@ -28,15 +28,15 @@ class MenusLayout(QtWidgets.QHBoxLayout):
         self.shape_type_layout = cml.ShapeTypeComboMenuLayout()
         self.shape_preset_layout = cml.ShapePresetComboMenuLayout()
         self.shape_direction_layout = cml.ShapeDirectionComboMenuLayout()
-        self.naming_convention_layout = cml.RigModeComboMenuLayout()
-        self.rig_mode_layout = cml.NamingConventionComboMenuLayout()
+        self.rig_mode_layout = cml.RigModeComboMenuLayout()
+        self.naming_convention_layout = cml.NamingConventionComboMenuLayout()
 
         self.addLayout(self.transform_type_layout)
         self.addLayout(self.shape_type_layout)
         self.addLayout(self.shape_preset_layout)
         self.addLayout(self.shape_direction_layout)
-        self.addLayout(self.naming_convention_layout)
         self.addLayout(self.rig_mode_layout)
+        self.addLayout(self.naming_convention_layout)
         self.addStretch()
 
     @property
@@ -52,8 +52,7 @@ class MenusLayout(QtWidgets.QHBoxLayout):
 
     @property
     def shape_preset(self):
-        logging.info('shape_preset: {}'.format(
-            self.shape_preset_layout.get()))
+        logging.info('shape_preset: {}'.format(self.shape_preset_layout.get()))
         return self.shape_preset_layout.get()
 
     @property

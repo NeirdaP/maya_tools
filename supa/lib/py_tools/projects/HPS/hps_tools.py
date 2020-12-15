@@ -1,5 +1,5 @@
 import logging
-import maya.cmds as mc
+import pymel.core as pm
 from smks_core.utils.maya import attributes, decorators
 from smks_core.utils.maya import lib as maya_lib, references, scene
 from smks_core.pipe import path_tools
@@ -12,7 +12,7 @@ LINE = '-' * 80
 # /  ` |    |__   /\  |\ | | |\ | / _`     |  /  \ /  \ |    /__`
 # \__, |___ |___ /~~\ | \| | | \| \__>     |  \__/ \__/ |___ .__/
 def delete_alembic_nodes():
-    mc.delete(mc.ls(type='AlembicNode'))
+    pm.delete(pm.ls(type='AlembicNode'))
 
 
 #  __     __   ___    ___  __   __        __
@@ -21,10 +21,10 @@ def delete_alembic_nodes():
 @decorators.undoable
 def save_declination(declination_name, base_name='ace'):
     ref_nodes = references.get_references(2)
-    logging.info('ref_nodes: {}'.format(ref_nodes))
+    logging.debug('ref_nodes: {}'.format(ref_nodes))
     for ref_node in ref_nodes:
-        logging.info("{}- {}".format(SPACE, ref_node))
-        logging.info("{}Looking for '{}' in ref node's name...".format(
+        logging.debug("{}- {}".format(SPACE, ref_node))
+        logging.debug("{}Looking for '{}' in ref node's name...".format(
             SPACE * 2, base_name))
         if declination_name in ref_node:
             references.import_reference(ref_node)
@@ -34,8 +34,8 @@ def save_declination(declination_name, base_name='ace'):
 
 def get_scale_factor(jnt, scale_factor=1):
     radius_attr = '{}.radius'.format(jnt)
-    if mc.objExists(radius_attr):
-        scale_factor = mc.getAttr(radius_attr) * .6
+    if pm.objExists(radius_attr):
+        scale_factor = pm.getAttr(radius_attr) * .6
     return scale_factor
 
 
@@ -81,9 +81,9 @@ def get_item_side(item):
 
 def get_asset_name():
     scene_path = scene.get_scene_full_path()
-    logging.info('scene_path: {}'.format(scene_path))
+    logging.debug('scene_path: {}'.format(scene_path))
     scene_path_parts = path_tools.split_path(scene_path)
-    logging.info('scene_path_parts: {}'.format(scene_path_parts))
+    logging.debug('scene_path_parts: {}'.format(scene_path_parts))
     file_name = scene_path_parts[-1]
     file_name_parts = file_name.split('_')
     project, asset_name, scene_type, increment = file_name_parts
@@ -95,24 +95,25 @@ def get_asset_root():
 
 
 def get_system_grp(grp_name):
-    if not mc.objExists(grp_name):
-        grp = mc.createNode('transform', n=grp_name)
+    if not pm.objExists(grp_name):
+        grp = pm.createNode('transform', n=grp_name)
         if grp in ('setup_grp', 'anim_grp'):
-            grp = mc.parent(grp, get_asset_root())[0]
+            # grp = mc.parent(grp, get_asset_root())[0]
+            pm.parent(grp, get_asset_root())
         else:
             if 'system_grp' in grp_name:
                 setup_grp = get_system_grp('setup_grp')
-                mc.parent(grp, setup_grp)
+                pm.parent(grp, setup_grp)
             elif 'anim_grp' in grp_name:
                 anim_grp = get_system_grp('anim_grp')
-                mc.parent(grp, anim_grp)
+                pm.parent(grp, anim_grp)
         return grp
     return grp_name
 
 
 def get_short_name(item):
     item_short = item.split('|')[-1]
-    if len(mc.ls(item_short)) > 1:
+    if len(pm.ls(item_short)) > 1:
         raise RuntimeError(
             'More than one item matches item short name: {}'.format(
                 item_short))
@@ -121,14 +122,14 @@ def get_short_name(item):
 
 def get_namespace(item):
     namespace_parts = item.split(':')
-    logging.info('namespace_parts: {}'.format(namespace_parts))
+    logging.debug('namespace_parts: {}'.format(namespace_parts))
     namespace = ''
     if len(namespace_parts) > 1:
         namespace = ':'.join(namespace_parts[:-1])
-        logging.info('{}tmp_namespace: {}'.format(SPACE, namespace))
+        logging.debug('{}tmp_namespace: {}'.format(SPACE, namespace))
         namespace = '{}:'.format(namespace)
-        logging.info('{}tmp_namespace: {}'.format(SPACE, namespace))
-    logging.info('namespace: {}'.format(namespace))
+        logging.debug('{}tmp_namespace: {}'.format(SPACE, namespace))
+    logging.debug('namespace: {}'.format(namespace))
     return namespace
 
 
@@ -139,14 +140,17 @@ def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
     """
     Parent item like jnt, or any alternative parent baced on callback's output
     """
-    jnt_parent = mc.listRelatives(jnt, p=True, type='transform')[0]
+    # jnt_parent = mc.listRelatives(jnt, p=True, type='transform')[0]
+    jnt_parent = pm.listRelatives(jnt, p=True, type='transform')[0]
+    # jnt_parent = jnt.getParent(type='transform')
     if callback or alt_callback:
-        logging.info('Looking for item_parent from jnt_parent {}...'.format(
+        logging.debug('Looking for item_parent from jnt_parent {}...'.format(
             jnt_parent))
         item_parent = callback(jnt_parent)
-        if mc.objExists(item_parent):
+        if pm.objExists(item_parent):
             logging.debug("Parenting '{}' to '{}'".format(item, item_parent))
-            item = mc.parent(item, item_parent)[0]
+            # item = mc.parent(item, item_parent)[0]
+            pm.parent(item, item_parent)
         else:
             if not alt_callback:
                 raise RuntimeError(
@@ -154,28 +158,43 @@ def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
             alt_parent = alt_callback(jnt_parent)
             logging.debug("Parenting '{}' to '{}' (alt parent)".format(
                 item, alt_parent))
-            item = mc.parent(item, alt_parent)[0]
+            # item = mc.parent(item, alt_parent)[0]
+            pm.parent(item, alt_parent)
     else:
-        item = mc.parent(item, jnt_parent)[0]
+        # item = mc.parent(item, jnt_parent)[0]
+        pm.parent(item, jnt_parent)
     return item
 
 
 def get_all_ancestors(item):
     """Return a list of all ancestors of given item."""
+    logging.debug('getting item {} ancestors...'.format(item))
     ancestors = []
-    if item:
-        ancestors = mc.listRelatives(item, p=True)
-        if ancestors is not None:
+    if not item:
+        raise RuntimeError(
+            'Expected Maya item, got {} ({})'.format(item, type(item)))
+
+    logging.debug('{}item {}'.format(SPACE, item))
+
+    item = pm.PyNode(item)
+    logging.debug('{}item {}'.format(SPACE, item))
+
+    # ancestors = mc.listRelatives(item, p=True)
+    ancestors = pm.listRelatives(item, p=True)
+    if ancestors is not None:
+        if ancestors:
             ancestor = ancestors[0]
-            logging.debug('{} ancestor is: {}'.format(item, ancestor))
+            logging.debug('{}{} ancestor is: {}'.format(
+                SPACE * 2, item, ancestor))
             grand_ancestors = get_all_ancestors(ancestor)
             if grand_ancestors is not None:
                 ancestors += grand_ancestors
+
     if ancestors:
         logging.debug(LINE)
-        logging.debug('{} ancestors:'.format(item))
+        logging.debug('{}{} ancestors:'.format(SPACE, item))
         for ancestor in ancestors:
-            logging.debug('{}- {}'.format(SPACE, ancestor))
+            logging.debug('{}- {}'.format(SPACE * 2, ancestor))
 
         return ancestors
 
@@ -184,44 +203,51 @@ def place_like_jnt(item, jnt):
     for attr in ('t', 'r', 's', 'jo'):
         src_attr = '{}.{}'.format(jnt, attr)
         dest_attr = '{}.{}'.format(item, attr)
-        if mc.objExists(src_attr):
-            value = mc.getAttr(src_attr)[0]
-            if mc.objExists(dest_attr):
-                mc.setAttr(dest_attr, *value)
+        if pm.objExists(src_attr):
+            src_attr = pm.Attribute(src_attr)
+            # value = mc.getAttr(src_attr)[0]
+            if pm.objExists(dest_attr):
+                dest_attr = pm.Attribute(dest_attr)
+                # mc.setAttr(dest_attr, *src_attr.get())
+                dest_attr.set(*src_attr.get())
 
 
 #      ___ ___  __     __       ___  ___  __
 #  /\   |   |  |__) | |__) |  |  |  |__  /__`
 # /~~\  |   |  |  \ | |__) \__/  |  |___ .__/
 def mirror_radius(src, dest, ns=''):
-    src_jnts = mc.ls('{}{}*'.format(ns, src))
+    src_jnts = pm.ls('{}{}*'.format(ns, src))
     # dest_jnts = mc.ls('{}{}*'.format(ns, dest))
 
     for src_jnt in src_jnts:
         dest_jnt = src_jnt.replace(src, dest)
-        mc.setAttr('{}.radius'.format(src_jnt), mc.getAttr(
-            '{}.radius'.format(dest_jnt)))
+        # mc.setAttr('{}.radius'.format(src_jnt), mc.getAttr(
+        #     '{}.radius'.format(dest_jnt)))
+        src_jnt.radius.set(dest_jnt.radius.get())
 
 
 def mimic_matrix(src_item, dest_itemn):
-    matrix = mc.xform(src_item, q=True, ws=True, matrix=True)
+    matrix = pm.xform(src_item, q=True, ws=True, matrix=True)
     logging.debug('Applying matrix {} from {} on dest_itemn {}...'.format(
         matrix, src_item, dest_itemn))
-    mc.xform(dest_itemn, ws=True, matrix=matrix)
+    pm.xform(dest_itemn, ws=True, matrix=matrix)
 
 
 def mimic_radius(item, jnt, attr='radius'):
-    return mc.setAttr(
-        '{}.{}'.format(item, attr), mc.getAttr('{}.{}'.format(jnt, attr)))
+    jnt_attr = pm.Attribute('{}.{}'.format(jnt, attr))
+    item_attr = pm.Attribute('{}.{}'.format(item, attr))
+    # return pm.setAttr(
+    #     '{}.{}'.format(item, attr), pm.getAttr('{}.{}'.format(jnt, attr)))
+    return item_attr.set(jnt_attr.get())
 
 
 def place_roll_bones(root):
     """
     place roll_bones half way between parent and other sibling
     """
-    roll_joints = mc.ls(mc.listConnections(root, p=False), type='joint')
+    roll_joints = pm.ls(pm.listConnections(root, p=False), type='joint')
     if not roll_joints:
-        roll_joints = mc.listRelatives(root, ad=True, type='joint')
+        roll_joints = pm.listRelatives(root, ad=True, type='joint')
     if not roll_joints:
         raise RuntimeError('No roll joints could be found from {}'.format(
             roll_joints))
@@ -229,12 +255,13 @@ def place_roll_bones(root):
         if 'Roll' not in roll_jnt:
             logging.debug('ignoring item {}'.format(roll_jnt))
             continue
-        logging.info('{}- {}'.format(SPACE, roll_jnt))
+        logging.debug('{}- {}'.format(SPACE, roll_jnt))
         parent_name = roll_jnt.replace('Leaf', '')
         parent_name = parent_name.replace('Roll1', '')
-        logging.info('{}parent_name: {}'.format(SPACE * 2, parent_name))
-        relative_parent = mc.listRelatives(roll_jnt, p=True)[0]
-        logging.info('{}relative_parent: {}'.format(
+        logging.debug('{}parent_name: {}'.format(SPACE * 2, parent_name))
+        # relative_parent = pm.listRelatives(roll_jnt, p=True)[0]
+        relative_parent = roll_jnt.getParent()
+        logging.debug('{}relative_parent: {}'.format(
             SPACE * 2, relative_parent))
 
         if parent_name != relative_parent:
@@ -242,31 +269,35 @@ def place_roll_bones(root):
                 'parent_name {} is different from relative_parent {}'.format(
                     parent_name, relative_parent))
         parent_jnt = parent_name
-        logging.info('{}parent_jnt: {}'.format(SPACE * 2, parent_jnt))
+        logging.debug('{}parent_jnt: {}'.format(SPACE * 2, parent_jnt))
 
-        children = mc.listRelatives(parent_jnt, c=True)
+        # children = mc.listRelatives(parent_jnt, c=True)
+        children = parent_jnt.getChildren()
         real_children = []
         for child in children:
             if child != roll_jnt:
                 real_children.append(child)
 
-        logging.info('{}real_children:'.format(SPACE * 2))
+        logging.debug('{}real_children:'.format(SPACE * 2))
         for child in real_children:
-            logging.info('{}- {}'.format(SPACE * 3, real_children))
+            logging.debug('{}- {}'.format(SPACE * 3, real_children))
         if len(real_children) > 1:
             raise RuntimeError('More than on real child has been found.')
         real_child = real_children[0]
-        translate = mc.getAttr('{}.{}'.format(real_child, 't'))[0]
-        logging.info('{}translate: {}'.format(SPACE * 2, translate))
+        # translate = mc.getAttr('{}.{}'.format(real_child, 't'))[0]
+        translate = real_child.t.get()
+        logging.debug('{}translate: {}'.format(SPACE * 2, translate))
         roll_translate = [float(_) * .5 for _ in translate]
-        mc.setAttr('{}.{}'.format(roll_jnt, 't'), *roll_translate)
-        mc.setAttr('{}.{}'.format(roll_jnt, 'jo'), *(0, 0, 0))
+        # mc.setAttr('{}.{}'.format(roll_jnt, 't'), *roll_translate)
+        roll_jnt.t.set(roll_translate)
+        # mc.setAttr('{}.{}'.format(roll_jnt, 'jo'), *(0, 0, 0))
+        roll_jnt.jo.set(0, 0, 0)
 
 
 def break_input_connections(item):
     for at in maya_lib.JOINTS_XFORM_ATTS_EXTENDED:
-        attr = '.'.join([item, at])
-        if mc.objExists(attr):
+        attr = '{}.{}'.format(item, at)
+        if pm.objExists(attr):
             attributes.break_connections(attr, silent=True)
 
 
@@ -276,8 +307,8 @@ def connect_items(input_jnt, anim_null, anim_output, jnt):
         null_attr = '{}.{}'.format(anim_null, attr)
         anim_output_attr = '{}.{}'.format(anim_output, attr)
         dest_attr = '{}.{}'.format(jnt, attr)
-        mc.connectAttr(input_attr, null_attr)
-        mc.connectAttr(anim_output_attr, dest_attr)
+        pm.connectAttr(input_attr, null_attr)
+        pm.connectAttr(anim_output_attr, dest_attr)
 
 
 def store_text_data(item, data_name, text):
@@ -288,12 +319,12 @@ def store_text_data(item, data_name, text):
 # /  ` |__) |__   /\   |  | /  \ |\ |
 # \__, |  \ |___ /~~\  |  | \__/ | \|
 def create_joint(name):
-    logging.info('creating joint: {}'.format(name))
-    mc.select(clear=True)
-    joint = mc.joint(n=name)
-    logging.info('{}joint: {}'.format(SPACE, joint))
+    logging.debug('creating joint: {}'.format(name))
+    pm.select(clear=True)
+    joint = pm.joint(n=name)
+    logging.debug('{}joint: {}'.format(SPACE, joint))
     return joint
 
 
 def select_head_faces():
-    mc.select('body_sym_skin.f[0:4681]')
+    pm.select('body_sym_skin.f[0:4681]')

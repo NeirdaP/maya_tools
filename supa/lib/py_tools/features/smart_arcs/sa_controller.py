@@ -2,17 +2,12 @@
 import logging
 import pprint
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt import dialogs
+from supa.lib.py_tools.qt import smart_dialogs
 from . import sa_builder, sa_view, sa_dialogs
-# reload(selection)
-# reload(dialogs)
-# reload(sa_builder)
-# reload(sa_view)
-# reload(sa_dialogs)
-# reload(sa_system)
 
 
 SPACE = ' ' * 4
+
 
 class SmartArcsController(object):
     """Smart Arc Object."""
@@ -40,13 +35,13 @@ class SmartArcsController(object):
 
         self.view.set_controller(self)
 
-    def set_model(model):
+    def set_model(self, model):
         """Set a new model instance."""
         self.model = model
 
     def query_base_name(self):
         """Ask User to Provide System Base Name."""
-        my_instance = dialogs.NameInputDialog(
+        my_instance = smart_dialogs.NameInputDialog(
             name=self.default_base_name, parent=self.view)
         if my_instance.exec_():
             name = my_instance.textValue()

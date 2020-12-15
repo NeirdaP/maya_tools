@@ -71,38 +71,29 @@ class CometMenu(RunMELTool):
 
     def get_mel_file(self):
         import os
+        import supa.third_party as lib
+
+        third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
         path = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)),
-            'lib',
-            'third_party',
-            'cometScripts',
-            'cometMenu.mel')
+            third_party_root_path, 'cometScripts', 'cometMenu.mel')
         print 'path: {}'.format(path)
         return path
-        # return "third_party/cometScripts/cometMenu.mel;"
 
     def title(self):
         return "CometMenu"
 
     def color(self):
         return self.get_color('orange')
-        # return 255, 150, 0
 
     def icon(self):
         return "comet_menu"
 
     def run(self, session, environment, context_oid):
-        # import sys
-        # import maya.mel
         import os
         import supa.third_party as lib
 
         third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
-        # if third_party_root_path not in sys.path:
-        #     sys.path.append(third_party_root_path)
-
-        comet_root_path = os.path.join(
-            third_party_root_path, "cometScripts")
+        comet_root_path = os.path.join(third_party_root_path, "cometScripts")
         MAYA_SCRIPT_PATH = os.environ.get("MAYA_SCRIPT_PATH", "")
         MAYA_SCRIPT_PATH = MAYA_SCRIPT_PATH.split(';')
 
