@@ -239,8 +239,9 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
     def _from_selected_vertices(self):
         """Update shape from selected vertices (Selection Order Sensitive)."""
+        raise RuntimeError('Temporarily disabled for stability issue.')
         vtx = selection.get_selected_items(os=True, fl=True)
-        curve_tools.curve_tools.curve_from_vertices(
+        curve_tools.curve_from_vertices(
             transform_ref=self.controller_holder.get(),
             components_selection=vtx,
             delete_original_shapes=self.replace_shape)
