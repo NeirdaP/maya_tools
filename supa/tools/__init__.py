@@ -196,6 +196,7 @@ class RunPythonTool(Tool):
     def __init__(self, toolbox):
         super(RunPythonTool, self).__init__(toolbox)
         self.python_command = ''
+        self.module = None
 
     def get_python_file(self):
         raise NotImplementedError()
@@ -214,13 +215,11 @@ class RunPythonTool(Tool):
         if module_dir not in sys.path:
             sys.path.append(module_dir)
         module = os.path.splitext(module_name)[0]
-        if module not in sys.modules:
-            module = importlib.import_module(module)
-        else:
-            module = imp.reload(importlib.import_module(module))
+        if module not in sys.modules or not self.module:
+            self.module = importlib.import_module(module)
         for attribute in dir(module):
             if attribute == 'run':
-                module.run(session, environment, context_oid)
+                self.module.run(session, environment, context_oid)
                 return module
         return module
 
