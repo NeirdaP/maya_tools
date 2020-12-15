@@ -232,7 +232,7 @@ class RunUserPythonTool(RunPythonTool):
         register('icons', os.path.dirname(script))
         self.script = script
 
-        super(RunPythonTool, self).__init__(toolbox)
+        super(RunUserPythonTool, self).__init__(toolbox)
 
     def title(self):
         title = os.path.splitext(os.path.basename(self.script))[0]
