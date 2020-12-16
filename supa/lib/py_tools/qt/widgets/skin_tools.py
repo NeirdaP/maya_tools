@@ -3,8 +3,8 @@ import logging
 import maya.cmds
 from qtpy import QtWidgets
 from . import skin_proxy_ui
-from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt import decorators, smart_widgets as sw
+from supa.lib.py_tools.qt import smart_dialogs, holders
 from smks_core.pipe import tools
 from smks_core.utils.maya import selection
 from smks_core.rigging import skin_tools
@@ -40,15 +40,14 @@ class SkinTools(QtWidgets.QWidget):
         super(SkinTools, self).__init__(parent=parent)
         self.model = model
 
-        layout = QtWidgets.QVBoxLayout()
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         # Tools ###############################################################
         tools_layout = QtWidgets.QGridLayout()
 
         copy_skin_layout = QtWidgets.QGridLayout()
-        copy_skin_layout.setColumnStretch(0, 20)
-        copy_skin_layout.setColumnStretch(1, 20)
-        copy_skin_layout.setColumnStretch(2, 80)
+        for column, stretch in enumerate([20, 20, 80]):
+            copy_skin_layout.setColumnStretch(column, stretch)
 
         # Copy Skin vertices Layout -------------------------------------------
         copy_skin_vertices_layout = QtWidgets.QVBoxLayout()
@@ -64,21 +63,16 @@ class SkinTools(QtWidgets.QWidget):
         mirror_skin_btn.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
-        source_item_btn = sw.SmartButton(
-            self._source_item, sw.SmartIcon('source_item'))
         dest_item_btn = sw.SmartButton(
             self._dest_item, sw.SmartIcon('dest_item'))
         copy_skin_vertices_btn = sw.SmartButton(
             self._copy_skin_vertices, sw.SmartIcon('copy_vertices'))
 
         # Source Item layout --------------------------------------------------
-        load_source_item_layout = QtWidgets.QHBoxLayout()
-
-        self.source_item_line = QtWidgets.QLineEdit()
-        self.source_item_line.setReadOnly(True)
-
-        load_source_item_layout.addWidget(source_item_btn)
-        load_source_item_layout.addWidget(self.source_item_line)
+        self.source_item_holder = holders.SmartHolder(
+            label='source_item',
+            item_type='deformable',
+            callback=self.update_deformable_item)
 
         # Dest Item layout ----------------------------------------------------
         load_dest_item_layout = QtWidgets.QHBoxLayout()
@@ -90,7 +84,8 @@ class SkinTools(QtWidgets.QWidget):
         load_dest_item_layout.addWidget(dest_item_btn)
         load_dest_item_layout.addWidget(self.dest_item_line)
 
-        copy_skin_vertices_layout.addLayout(load_source_item_layout)
+        # copy_skin_vertices_layout.addLayout(load_source_item_layout)
+        copy_skin_vertices_layout.addWidget(self.source_item_holder)
         copy_skin_vertices_layout.addLayout(load_dest_item_layout)
         copy_skin_vertices_layout.addWidget(copy_skin_vertices_btn)
 
@@ -106,20 +101,43 @@ class SkinTools(QtWidgets.QWidget):
 
         #######################################################################
 
-        layout.addLayout(tools_layout)
-        layout.addStretch()
+        self.layout().addLayout(tools_layout)
+        self.layout().addStretch()
 
-        self.setLayout(layout)
         #######################################################################
 
-        self._initialize()
+        # self._initialize()
         self._progress_dialog = None
+
+    @decorators.notify_user
+    def update_deformable_item(self):
+        """Get skin file path for export."""
+        self.deformable_item = self.source_item_holder.get()
+        # short_name = self.deformable_item_holder.get_short_name()
+        self.model.source_item = self.source_item_holder.get()
+        # logging.debug('short_name: {}'.format(short_name))
+        # item_name_parts = short_name.split(':')
+        # clean_item_name = item_name_parts[-1]
+        # self.file_path_module.update_default_file_path_line(
+        #     item=clean_item_name)
 
     @property
     def progress_dialog(self):
         if not self._progress_dialog:
             self._progress_dialog = QtWidgets.QProgressDialog(parent=self)
         return self._progress_dialog
+
+    @property
+    def source_item(self):
+        return self.model.source_item
+
+    @property
+    def dest_items(self):
+        return self.model.dest_items
+
+    @dest_items.setter
+    def dest_items(self, items):
+        self.model.dest_items = items
 
     def _initialize(self):
         self._update_source_item_line()
@@ -135,7 +153,7 @@ class SkinTools(QtWidgets.QWidget):
 
     # Update methods
     def _update_source_item_line(self):
-        self.source_item_line.setText(self.model.source_item)
+        self.source_item_line.setText(str(self.source_item))
 
     def _update_dest_item_line(self):
         self.dest_item_line.setText(str(self.model.dest_items))
@@ -178,29 +196,28 @@ class SkinTools(QtWidgets.QWidget):
     def _source_item(self):
         """Load skin source objects or components."""
         selected_items = selection.get_selected_items()
-        self.model.source_item = selected_items[0]
+        self.source_item = selected_items[0]
         self._update_source_item_line()
 
     def _dest_item(self):
         """Load skin destination objects or components."""
         selected_items = selection.get_selected_items()
-        self.model.dest_items = selected_items
+        self.dest_items = selected_items
         self._update_dest_item_line()
 
     def _copy_skin_vertices(self):
         """Load source items and destination items to copy skin."""
-        skin_tools.copy_skin_vertices(
-            self.model.source_item, self.model.dest_items)
+        skin_tools.copy_skin_vertices(self.source_item, self.dest_items)
 
-    def update_deformable_item(self):
-        """Get skin file path for export."""
-        self.model.deformable_item = self.deformable_item_holder.get()
-        short_name = self.deformable_item_holder.get_short_name()
-        logging.debug('short_name: {}'.format(short_name))
-        item_name_parts = short_name.split(':')
-        clean_item_name = item_name_parts[-1]
-        self.file_path_module.update_default_file_path_line(
-            item=clean_item_name)
+    # def update_deformable_item(self):
+    #     """Get skin file path for export."""
+    #     self.model.deformable_item = self.source_item_holder.get()
+    #     short_name = self.source_item_holder.get_short_name()
+    #     logging.debug('short_name: {}'.format(short_name))
+    #     item_name_parts = short_name.split(':')
+    #     clean_item_name = item_name_parts[-1]
+    #     self.file_path_module.update_default_file_path_line(
+    #         item=clean_item_name)
 
     def _export_skin(self):
         logging.debug('_export_skin...')
