@@ -212,16 +212,21 @@ class RunPythonTool(Tool):
 
         python_file = self.get_python_file()
         module_dir, module_name = os.path.split(python_file)
+
         if module_dir not in sys.path:
             sys.path.append(module_dir)
         module = os.path.splitext(module_name)[0]
-        if module not in sys.modules or not self.module:
-            self.module = importlib.import_module(module)
+        self.module = importlib.import_module(module)
         for attribute in dir(module):
             if attribute == 'run':
                 self.module.run(session, environment, context_oid)
-                return module
-        return module
+                return self.module
+            if attribute == 'main':
+                self.module.main(session, environment, context_oid)
+                return self.module
+        print(python_file, module, self.module)
+        imp.reload(self.module)
+        return self.module
 
 
 class RunUserPythonTool(RunPythonTool):
@@ -246,7 +251,6 @@ class RunUserPythonTool(RunPythonTool):
         icon = os.path.splitext(os.path.basename(self.script))[0]
         try:
             if os.path.exists(get_file_path('icons', icon)):
-                logging.getLogger('maya_tools').info('icon: {}'.format(icon))
                 return icon
         except ValueError:
             pass
