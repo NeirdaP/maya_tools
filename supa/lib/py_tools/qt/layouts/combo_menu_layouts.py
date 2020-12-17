@@ -56,7 +56,7 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
     def fill(self):
         self.items = list(self.items)
         for item in self.items:
-            self.menu.addAction(self.get_icon(item), item)
+            self.menu.addAction(self.get_icon(str(item)), str(item))
 
     def get(self):
         value = self.label.text()
