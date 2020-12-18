@@ -2,6 +2,7 @@ import maya.cmds as mc
 import logging
 import sys
 from smks_core.pipe import tools
+from smks_core.utils.maya import animation
 
 #  _                                  ____       _   _   _
 # | |    ___   __ _  __ _  ___ _ __  / ___|  ___| |_| |_(_)_ __   __ _ ___
@@ -47,11 +48,26 @@ if mc.objExists(super_root_name):
     super_root = super_root_name
     mc.setAttr('{}.globalScale'.format(super_root), 10)
 
-logger.info('looking for BKSN: {}'.format(mc.objExists('Piper_BKSN')))
+# logger.info('looking for BKSN...')
+# bksn_sets = mc.ls('*BKSN*', type='objectSet')
+# if not bksn_sets:
+#     raise RuntimeError('No _BKSN set could be found in the scene.')
+# if len(bksn_sets) > 1:
+#     raise RuntimeError(
+#         'More than one _BKSN set has been found in the scene ({}).'.format(
+#             bksn_sets))
+# mc.sets([
+#     'cgfxShader_baking_proxy',
+#     'face_center_loc',
+#     'face_front_loc',
+#     'face_up_loc'], addElement=bksn_sets[0])
+
 tools.add_to_BKSN([
     'cgfxShader_baking_proxy',
     'face_center_loc',
     'face_front_loc',
     'face_up_loc'])
+
+animation.remove_all_anim_curves()
 
 logger.info('End.')
