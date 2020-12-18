@@ -15,6 +15,8 @@ handler.setFormatter(formatter)
 logger.addHandler(handler)
 logger.setLevel(logging.INFO)
 
+logger.info('Start...')
+
 #   ____                 ____            _       _
 #  / ___|___  _ __ ___  / ___|  ___ _ __(_)_ __ | |_
 # | |   / _ \| '__/ _ \ \___ \ / __| '__| | '_ \| __|
@@ -28,3 +30,5 @@ logger.info('Looking for superROOT')
 if pm.objExists(super_root_name):
     super_root = pm.PyNode(super_root_name)
     super_root.globalScale.set(10)
+
+logger.info('End.')
