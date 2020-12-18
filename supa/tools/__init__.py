@@ -216,6 +216,7 @@ class RunPythonTool(Tool):
         if module_dir not in sys.path:
             sys.path.append(module_dir)
         module = os.path.splitext(module_name)[0]
+        do_reload = module in sys.modules
         self.module = importlib.import_module(module)
         for attribute in dir(module):
             if attribute == 'run':
@@ -224,8 +225,8 @@ class RunPythonTool(Tool):
             if attribute == 'main':
                 self.module.main(session, environment, context_oid)
                 return self.module
-        print(python_file, module, self.module)
-        imp.reload(self.module)
+        if do_reload:
+            imp.reload(self.module)
         return self.module
 
 
