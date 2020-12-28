@@ -1,122 +1,81 @@
-"""Attributes Ui Model."""
-import logging
+# import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs
-from smks_core.utils.maya import attributes, scene
+from supa.lib.py_tools.qt import extendable_model, smart_dialogs
+from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
+from supa.lib.py_tools.qt.widgets import report_attributes_widget as raw
+from supa.lib.py_tools.qt.widgets import attributes_variations_widget as avw
+from smks_core.utils.maya import attributes, selection
+
+
+class AttributesDialogModel(extendable_model.ExtendableModel):
+    """Attributes Dialog Model."""
+
+    def __init__(self):
+        """Constructor."""
 
 
 class AttributesDialog(smart_dialogs.DockableDialog):
-    """Attributes Ui Class."""
+    """Attributes Dialog."""
+    ui_name = 'Attributes Dialog'
 
-    ui_name = 'Attributes_ui'
-
-    def __init__(self, parent=None):
+    def __init__(self, model, *args, **kwargs):
         """Constructor."""
-        super(AttributesDialog, self).__init__(parent=parent)
+        super(AttributesDialog, self).__init__(*args, **kwargs)
 
-        self.item = None
-        self.attr = None
-        self.min_time = None
-        self.max_time = None
-        self.time_step = None
+        self.model = model
+        self.model.extend_model(reset_attributes_dialog.ResetAttributesModel())
 
-        layout = QtWidgets.QVBoxLayout()
+        # Layout ##############################################################
+        self.setLayout(QtWidgets.QVBoxLayout())
 
-        sub_layout = QtWidgets.QGridLayout()
+        tab_widget = QtWidgets.QTabWidget()
+        tab_widget.addTab(
+            raw.ReportAttributesWidget(self.model),
+            'Report Attributes',
+        )
+        tab_widget.addTab(
+            avw.AttributesVariationsWidget(self.model),
+            'Attributes Variations',
+        )
 
-        # Line Edits ##########################################################
-        item_label = QtWidgets.QLabel('item')
-        attr_label = QtWidgets.QLabel('attr')
-        min_label = QtWidgets.QLabel('min')
-        max_label = QtWidgets.QLabel('max')
-        step_label = QtWidgets.QLabel('step')
+        separator_button = sw.SmartButton(self._add_separator)
 
-        self.item_line = QtWidgets.QLineEdit()
-        self.item_line.textChanged.connect(self._item_line_text_changed)
-        attr_line = QtWidgets.QLineEdit()
-        attr_line.textChanged.connect(self._attr_line_text_changed)
-        min_line = QtWidgets.QLineEdit()
-        min_line.textChanged.connect(self._min_line_text_changed)
-        max_line = QtWidgets.QLineEdit()
-        max_line.textChanged.connect(self._max_line_text_changed)
-        step_line = QtWidgets.QLineEdit()
-        step_line.textChanged.connect(self._step_line_text_changed)
+        self.layout().addWidget(tab_widget)
+        # self.layout().addLayout(grid_layout)
+        self.layout().addWidget(separator_button)
+        self.layout().addWidget(reset_attributes_dialog.ResetAttributesDialog(
+            model=self.model))
+        self.layout().addStretch()
 
-        get_item_button = QtWidgets.QPushButton('Get Item')
-        get_item_button.clicked.connect(
-            self.get_item_button_clicked)
+#  ____                            _   _
+# |  _ \ _ __ ___  _ __   ___ _ __| |_(_) ___  ___
+# | |_) | '__/ _ \| '_ \ / _ \ '__| __| |/ _ \/ __|
+# |  __/| | | (_) | |_) |  __/ |  | |_| |  __/\__ \
+# |_|   |_|  \___/| .__/ \___|_|   \__|_|\___||___/
+#                 |_|
+    @property
+    def selected_attrs(self):
+        return selection.get_selected_attributes()
 
-        sub_layout.addWidget(item_label, 0, 0)
-        sub_layout.addWidget(attr_label, 1, 0)
-        sub_layout.addWidget(min_label, 2, 0)
-        sub_layout.addWidget(max_label, 3, 0)
-        sub_layout.addWidget(step_label, 4, 0)
+    @property
+    def selected_transforms(self):
+        return selection.get_selected_transforms()
 
-        sub_layout.addWidget(self.item_line, 0, 1)
-        sub_layout.addWidget(attr_line, 1, 1)
-        sub_layout.addWidget(min_line, 2, 1)
-        sub_layout.addWidget(max_line, 3, 1)
-        sub_layout.addWidget(step_line, 4, 1)
+    def _query_name(self):
+        """Ask User to Provide System Base Name."""
+        my_instance = smart_dialogs.NameInputDialog(name='', parent=self)
+        if my_instance.exec_():
+            name = my_instance.textValue()
+            return name
 
-        sub_layout.addWidget(get_item_button, 0, 2)
-
-        # Button ##############################################################
-        get_variations_button = QtWidgets.QPushButton('Get Variations')
-        get_variations_button.clicked.connect(
-            self.get_variations_button_clicked)
-
-        layout.addLayout(sub_layout)
-        layout.addWidget(get_variations_button)
-        layout.addStretch()
-
-        self.setLayout(layout)
-
-    def _item_line_text_changed(self, text):
-        logger = logging.getLogger('_item_line_text_changed')
-        logger.setLevel(logging.INFO)
-
-        self.item = text
-        logger.debug('self.item: {}'.format(self.item))
-
-    def _attr_line_text_changed(self, text):
-        logger = logging.getLogger('_attr_line_text_changed')
-        logger.setLevel(logging.INFO)
-
-        self.attr = text
-        logger.debug('self.attr: {}'.format(self.attr))
-
-    def _min_line_text_changed(self, text):
-        logger = logging.getLogger('_min_line_text_changed')
-        logger.setLevel(logging.INFO)
-
-        self.min_time = float(text)
-        logger.debug('self.min_time: {}'.format(self.min_time))
-
-    def _max_line_text_changed(self, text):
-        logger = logging.getLogger('_max_line_text_changed')
-        logger.setLevel(logging.INFO)
-
-        self.max_time = float(text)
-        logger.debug('self.max_time: {}'.format(self.max_time))
-
-    def _step_line_text_changed(self, text):
-        logger = logging.getLogger('_step_line_text_changed')
-        logger.setLevel(logging.INFO)
-
-        self.time_step = float(text)
-        logger.debug('self.time_step: {}'.format(self.time_step))
-
-    def get_item_button_clicked(self):
-        selected_items = scene.get_selection()
-        self.item_line.setText(selected_items[0])
-
-    def get_variations_button_clicked(self):
-        logger = logging.getLogger('get_variations_button_clicked')
-        logger.setLevel(logging.INFO)
-
-        attr_variations = attributes.get_attr_variations(
-            item=self.item,
-            attr=self.attr,
-            time_range=[self.min_time, self.max_time],
-            time_step=self.time_step)
-        logger.debug(attr_variations)
+#  ____        _   _                 ____      _ _ _                _
+# | __ ) _   _| |_| |_ ___  _ __    / ___|__ _| | | |__   __ _  ___| | _____
+# |  _ \| | | | __| __/ _ \| '_ \  | |   / _` | | | '_ \ / _` |/ __| |/ / __|
+# | |_) | |_| | |_| || (_) | | | | | |__| (_| | | | |_) | (_| | (__|   <\__ \
+# |____/ \__,_|\__|\__\___/|_| |_|  \____\__,_|_|_|_.__/ \__,_|\___|_|\_\___/
+    def _add_separator(self):
+        if self.selected_transforms:
+            name = self._query_name()
+            for item in self.selected_transforms:
+                attributes.add_attr(item, 'separator', name)
