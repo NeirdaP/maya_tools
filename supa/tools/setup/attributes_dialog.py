@@ -5,8 +5,8 @@ from supa.tools.am_tool import AMTool
 
 class AttributesDialog(AMTool):
     """
-    <p><h3>Rigging Panel</h3>
-    <b><i>Show a rigging tools interface</i></b></p>
+    <p><h3>Attributes Dialog</h3>
+    <b><i>Show an attribute managment tools interface</i></b></p>
     """
 
     def __init__(self, toolbox):
