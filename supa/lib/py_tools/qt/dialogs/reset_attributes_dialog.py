@@ -129,9 +129,14 @@ class ResetAttributesDialog(smart_dialogs.DockableDialog):
         for item in self.selected_transforms:
             logging.debug('item: {}'.format(item))
             reset_attrs_data = self._get_reset_attr_data(item)
+            message = ''
             if reset_attrs_data:
-                for key, value in reset_attrs_data.iteritems():
-                    logging.debug('{}{}: {}'.format(SPACE, key, value))
+                for key, value in sorted(reset_attrs_data.iteritems()):
+                    line = '{}{}: {}'.format(SPACE, key, value)
+                    message += '\n{}'.format(line)
+                    logging.info(line)
+            info_dialog = smart_dialogs.InfoDialog(message)
+            info_dialog.exec_()
 
     # QCheckBox stateChanged callbacks
     def _get_reset_attr_data(self, item):
