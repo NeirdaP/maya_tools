@@ -18,8 +18,10 @@ class StickerFaceVray(Tool):
         VRAY_FOR_MAYA = VRAY_FOR_MAYA.split(';')
 
         if sticker_face_vray_plugin_path not in VRAY_FOR_MAYA:
+            print("ADD sticker vray path %s" % sticker_face_path)
             VRAY_FOR_MAYA.append(sticker_face_vray_plugin_path)
             os.environ['VRAY_FOR_MAYA%s_PLUGINS_x64' % maya_version] = ';'.join(VRAY_FOR_MAYA)
+            os.environ['VRAY_FOR_MAYA%s_PLUGINS' % maya_version] = ';'.join(VRAY_FOR_MAYA)
 
     def title(self):
         return "SF Vray"
