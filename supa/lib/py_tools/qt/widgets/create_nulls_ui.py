@@ -3,7 +3,7 @@ import logging
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection
 from smks_core.rigging import rig_tools
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 
 
 SPACE = ' ' * 4
@@ -35,37 +35,27 @@ class CreateNullsUi(QtWidgets.QWidget):
 
         self.setLayout(main_layout)
 
-    @staticmethod
-    def create_nulls():
+    @property
+    def selected_transforms(self):
+        if not selection.get_selected_transforms():
+            raise RuntimeError('Please select transforms first.')
+        return selection.get_selected_transforms()
+
+    @decorators.notify_user
+    def create_nulls(self):
         """Create nulls above selected transforms."""
+        nulls = rig_tools.add_nulls(self.selected_transforms)
+        logging.info("Created '{}' null{}".format(
+            len(nulls), 's' * len(nulls) > 1))
+        selection.select_items(self.selected_transforms)
 
-        selected_items = selection.get_selected_transforms()
-        logging.debug('selected_items:')
-        for item in selected_items:
-            logging.debug('{}- {}'.format(SPACE, item))
-
-        nulls = rig_tools.add_nulls(selected_items)
-        logging.debug('selected_items (after rename):')
-        for item in selected_items:
-            logging.debug('{}- {}'.format(SPACE, item))
-        amount = len(nulls)
-        plural = ''
-        if amount > 1:
-            plural = 's'
-        logging.info("Created '{}' null{}".format(amount, plural))
-        selection.select_items(selected_items)
-
-    @staticmethod
-    def create_cancel_nulls():
+    @decorators.notify_user
+    def create_cancel_nulls(self):
         """
         Create cancel nulls, that nullifies the item's transformation above
         selected transforms.
         """
-        selected_items = selection.get_selected_transforms()
-        root_nulls, selected_items = rig_tools.add_cancel_nulls(selected_items)
-        amount = len(root_nulls)
-        plural = ''
-        if amount > 1:
-            plural = 's'
-        logging.info("Created '{}' cancel_null{}".format(amount, plural))
-        selection.select_items(selected_items)
+        nulls = rig_tools.add_cancel_nulls(self.selected_transforms)
+        logging.info("Created '{}' cancel_null{}".format(
+            len(nulls), 's' * len(nulls) > 1))
+        selection.select_items(self.selected_transforms)

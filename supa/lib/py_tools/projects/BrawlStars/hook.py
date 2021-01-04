@@ -1,7 +1,7 @@
 import maya.cmds as mc
 import logging
 import sys
-from smks_core.pipe import tools
+from smks_core.pipe import path_tools, tools
 from smks_core.utils.maya import animation
 
 #  _                                  ____       _   _   _
@@ -26,48 +26,58 @@ logger.info('Start...')
 #  \____\___/|_|  \___| |____/ \___|_|  |_| .__/ \__|
 #                                         |_|
 
-# Add scaleConstraint
-head_controller = 'head'
-face_root_list = mc.ls('face_anim_root')
-if not face_root_list:
-    raise RuntimeError('No face_anim_root item could be found')
-elif len(face_root_list) > 1:
-    raise RuntimeError('More than 1 face_anim_root has been found')
-face_root = face_root_list[0]
+if path_tools.get_scene_info('asset_type') == 'CHARS':
+    if path_tools.get_scene_info('asset') == 'Bot':
+        logging.info('Ignoring Character exception Bot.')
+    else:
+        # Add scaleConstraint
+        head_controller = 'head'
+        face_root_list = mc.ls('face_anim_root')
+        if not face_root_list:
+            logger.error('No face_anim_root item could be found')
+        elif len(face_root_list) > 1:
+            logging.error('More than 1 face_anim_root has been found')
+        else:
+            face_root = face_root_list[0]
+            children = mc.listRelatives(face_root, c=True)
+            scale_null = mc.createNode('transform', n='face_anim_scale_null')
+            mc.scaleConstraint(head_controller, scale_null)
+            mc.parent(scale_null, face_root, r=True)
+            mc.parent(children, scale_null)
 
-children = mc.listRelatives(face_root, c=True)
-scale_null = mc.createNode('transform', n='face_anim_scale_null')
-mc.scaleConstraint(head_controller, scale_null)
-mc.parent(scale_null, face_root, r=True)
-mc.parent(children, scale_null)
+        # Resize Character to scale 10
+        super_root_name = 'superROOT'
+        logger.info('Looking for {}...'.format(super_root_name))
+        if not mc.objExists(super_root_name):
+            logger.error('no {} item could be found'.format(super_root_name))
+        else:
+            super_root = super_root_name
+            mc.setAttr('{}.globalScale'.format(super_root), 10)
 
-# Resize Character to scale 10
-super_root_name = 'superROOT'
-logger.info('Looking for superROOT')
-if mc.objExists(super_root_name):
-    super_root = super_root_name
-    mc.setAttr('{}.globalScale'.format(super_root), 10)
+        # Add locator shape to baking_proxy item
+        logger.info('Looking for baking_proxy...')
+        baking_proxies = mc.ls('cgfxShader_baking_proxy', type='transform')
+        if not baking_proxies:
+            raise RuntimeError('No baking_proxy item could be found')
+        elif len(face_root_list) > 1:
+            raise RuntimeError(
+                'More than 1 baking_proxy has been found ({})'.format(
+                    baking_proxies))
+        baking_proxy = baking_proxies[0]
+        logger.info('baking_proxy: {}'.format(baking_proxy))
+        logger.info('Adding locator shape to baking_proxy...')
+        locator_shape = mc.createNode('locator', p=baking_proxy)
 
-# logger.info('looking for BKSN...')
-# bksn_sets = mc.ls('*BKSN*', type='objectSet')
-# if not bksn_sets:
-#     raise RuntimeError('No _BKSN set could be found in the scene.')
-# if len(bksn_sets) > 1:
-#     raise RuntimeError(
-#         'More than one _BKSN set has been found in the scene ({}).'.format(
-#             bksn_sets))
-# mc.sets([
-#     'cgfxShader_baking_proxy',
-#     'face_center_loc',
-#     'face_front_loc',
-#     'face_up_loc'], addElement=bksn_sets[0])
+        # Update BKSN
+        logger.info('Updating BKSN with stickerFace locators and baking_proxy...')
+        tools.add_to_BKSN([
+            baking_proxy,
+            'face_center_loc',
+            'face_front_loc',
+            'face_up_loc'])
 
-tools.add_to_BKSN([
-    'cgfxShader_baking_proxy',
-    'face_center_loc',
-    'face_front_loc',
-    'face_up_loc'])
-
-animation.remove_all_anim_curves()
+        # Remove Animation Curves
+        logger.info('Removing all animation curves frm the scene...')
+        animation.remove_all_anim_curves()
 
 logger.info('End.')

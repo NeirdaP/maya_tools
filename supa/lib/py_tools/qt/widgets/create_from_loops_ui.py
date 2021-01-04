@@ -4,7 +4,7 @@ from qtpy import QtGui, QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import extendable_model
 from supa.lib.ressources import ressources_manager
-from supa.lib.py_tools.qt import utils, combo_boxes
+from supa.lib.py_tools.qt import combo_boxes, decorators, utils
 from smks_core.utils.maya import selection, display, maya_qt
 from smks_core.rigging import create_placed_item, rig_tools
 
@@ -249,8 +249,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         self._update_loops()
 
     def _update_reselect_loop_line(self):
-        self.reselect_loop_line.setText(
-            str(self.model.reselect_loop_idx + 1))
+        self.reselect_loop_line.setText(str(self.model.reselect_loop_idx + 1))
 
     def _reselect_loop_selection(self):
         """Reselect each loop selection group from the stored selections."""
@@ -319,6 +318,7 @@ class CreateFromLoopsUi(QtWidgets.QWidget):
         if not self.transform_type:
             raise RuntimeError("Please specify a transform_type first")
 
+    @decorators.notify_user
     def _create_from_loops(self):
         """Create multiple items at the loop of each provided selection."""
         self._check_inputs()

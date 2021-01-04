@@ -122,7 +122,7 @@ global proc string[] amMasterItemsFromMasters( string $constrained_item, string 
 			{
 				warning("More than 1 ("+$potential_master_itemsAmount+") $potential_master_items was found with template: "+$template);
 				$master_item = "";
-				
+
 				if($debug) print( amIndent(4)+"Extracting $bestFoundParents from $potential_master_items...\n");
 				string $sidesToTry[] = {$limbSide, "c"};                                // first, check object's side, then, if nothing is found, check center side (l_leg to c_pelvis for instance)
 				string $limbNumbersToTry[] = {$limbNumber, $inheritedLimbNumber, ""};   // first, check object's limbNumber, then, if nothing is found, check with empty limbNumber and $limbNumber as $inheritedLimbNumber
@@ -198,7 +198,7 @@ global proc string[] amMasterItemsFromMasters( string $constrained_item, string 
 
 				if($debug) print( amIndent(4)+"Checking if $master_item ("+$master_item+") exists...\n");
 				//if((`objExists $master_item` == 0)&&($force_master_item_creation == 0)) error("Can't find any $master_item for $master "+$master);
-				
+
 			}
 		}
 		if($debug) print(amIndent(2)+"$master_item ("+$master_item+")\n\n");
@@ -579,7 +579,7 @@ global proc amConstraintSwitchesOptions(string $constrained_item, string $switch
 
 	if(`size $missing_masters`)
 	{
-		error("tmp stop");
+		//error("tmp stop");
 		string $confirm_message = ("No $master_item(s) could be found for $master(s):"+$missing_masters_print+"\n\nDo you want to ignore them or force master_nulls' creation without any parent?");
 		print ("\n"+$confirm_message+"\n");
 		$userChoice = `confirmDialog

@@ -1,183 +1,121 @@
 """Attribute Tools Ui Module."""
+
 import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_widgets as sw, holders
-from supa.lib.py_tools.qt import extendable_model
-from smks_core.utils.maya import attributes, selection
-from smks_core.rigging import deformers, attribute_tools
 from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
+from smks_core.utils.maya import attributes, scene
 
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+class AttributeToolsUi(smart_dialogs.DockableDialog):
+    """Attributes Ui Class."""
 
-
-class AttributeToolsUiModel(extendable_model.ExtendableModel):
-    """Attribute Toold Ui Model."""
-
-    def __init__(self):
+    def __init__(self, parent=None):
         """Constructor."""
-        self.source_attr = ''
-        self.dest_attr = ''
-        self.deformer = ''
-        self.dest_item = ''
+        super(AttributeToolsUi, self).__init__(parent=parent)
 
+        self.item = None
+        self.attr = None
+        self.min_time = None
+        self.max_time = None
+        self.time_step = None
 
-class AttributeToolsUi(QtWidgets.QWidget):
-    """Attribute Tools Ui."""
-
-    def __init__(self, controller, *args, **kwargs):
-        """Constructor."""
-        super(AttributeToolsUi, self).__init__(*args, **kwargs)
-
-        self.controller = controller
-        self.model = self.controller.model
-        self.model.extend_model(reset_attributes_dialog.ResetAttributesModel())
-
-        # Widget creation
-        self.deformer_holder = holders.SmartHolder(
-            icon='export',
-            item_type='nonlinear', callback=self.update_deformer)
-        self.dest_item_holder = holders.SmartHolder(
-            label=' -> ', icon='import',
-            item_type='Destination item', callback=self.update_dest_item)
-
-        self.source_attr_holder = holders.SmartHolder(
-            icon='export', item_type='attribute',
-            callback=self.update_source_attr)
-        self.dest_attr_holder = holders.SmartHolder(
-            label=' -> ', icon='import', item_type='attribute',
-            callback=self.update_dest_attr)
-
-        # Layout ##############################################################
         layout = QtWidgets.QVBoxLayout()
 
-        grid_layout = QtWidgets.QGridLayout()
+        sub_layout = QtWidgets.QGridLayout()
 
-        # V Layout 1 ----------------------------------------------------------
-        v_layout1 = QtWidgets.QVBoxLayout()
+        # Line Edits ##########################################################
+        item_label = QtWidgets.QLabel('item')
+        attr_label = QtWidgets.QLabel('attr')
+        min_label = QtWidgets.QLabel('min')
+        max_label = QtWidgets.QLabel('max')
+        step_label = QtWidgets.QLabel('step')
 
-        h_layout1 = QtWidgets.QHBoxLayout()
+        self.item_line = QtWidgets.QLineEdit()
+        self.item_line.textChanged.connect(self._item_line_text_changed)
+        attr_line = QtWidgets.QLineEdit()
+        attr_line.textChanged.connect(self._attr_line_text_changed)
+        min_line = QtWidgets.QLineEdit()
+        min_line.textChanged.connect(self._min_line_text_changed)
+        max_line = QtWidgets.QLineEdit()
+        max_line.textChanged.connect(self._max_line_text_changed)
+        step_line = QtWidgets.QLineEdit()
+        step_line.textChanged.connect(self._step_line_text_changed)
 
-        h_layout1.addWidget(self.deformer_holder)
-        h_layout1.addWidget(self.dest_item_holder)
+        get_item_button = QtWidgets.QPushButton('Get Item')
+        get_item_button.clicked.connect(
+            self.get_item_button_clicked)
 
-        v_layout1.addLayout(h_layout1)
+        sub_layout.addWidget(item_label, 0, 0)
+        sub_layout.addWidget(attr_label, 1, 0)
+        sub_layout.addWidget(min_label, 2, 0)
+        sub_layout.addWidget(max_label, 3, 0)
+        sub_layout.addWidget(step_label, 4, 0)
 
-        self.explicit_name_box = QtWidgets.QCheckBox('Use Explicit Long Name')
-        self.explicit_name_box.setChecked(True)
+        sub_layout.addWidget(self.item_line, 0, 1)
+        sub_layout.addWidget(attr_line, 1, 1)
+        sub_layout.addWidget(min_line, 2, 1)
+        sub_layout.addWidget(max_line, 3, 1)
+        sub_layout.addWidget(step_line, 4, 1)
 
-        v_layout1.addWidget(self.explicit_name_box)
+        sub_layout.addWidget(get_item_button, 0, 2)
 
-        callbacks = (
-            (self._report_deformer_attributes, 'deformer'),
-            (self._report_blendshape_attributes, 'blendshape'),
-        )
-        for callback, icon_name in callbacks:
-            button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
-            v_layout1.addWidget(button)
+        # Button ##############################################################
+        get_variations_button = QtWidgets.QPushButton('Get Variations')
+        get_variations_button.clicked.connect(
+            self.get_variations_button_clicked)
 
-        # V Layout 1 ----------------------------------------------------------
-        v_layout2 = QtWidgets.QVBoxLayout()
-
-        attr_layout = QtWidgets.QGridLayout()
-
-        attr_layout.addWidget(self.source_attr_holder, 0, 0)
-        attr_layout.addWidget(self.dest_attr_holder, 0, 1)
-
-        v_layout2.addLayout(attr_layout)
-
-        callbacks = (
-            (self.get_attribute_variations, 'variation'),
-            (self.set_default_value, 'default'),
-        )
-        for i, (callback, icon_name) in enumerate(callbacks):
-            button = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
-            attr_layout.addWidget(button, i + 1, 0)
-
-        button = sw.SmartButton(self._blend_attributes, icon=sw.SmartIcon(
-            'blend_attributes'))
-        v_layout2.addWidget(button)
-
-        grid_layout.addLayout(v_layout1, 0, 0)
-        grid_layout.addLayout(v_layout2, 0, 1)
-
-        separator_button = sw.SmartButton(self._add_separator)
-
-        layout.addLayout(grid_layout)
-        layout.addWidget(separator_button)
-        layout.addWidget(reset_attributes_dialog.ResetAttributesDialog(
-            model=self.model))
+        layout.addLayout(sub_layout)
+        layout.addWidget(get_variations_button)
         layout.addStretch()
 
         self.setLayout(layout)
 
-        self._initialize()
+    def _item_line_text_changed(self, text):
+        logger = logging.getLogger('_item_line_text_changed')
+        logger.setLevel(logging.INFO)
 
-    def _initialize(self):
-        self.source_attr_holder.set(self.model.source_attr)
-        self.dest_attr_holder.set(self.model.dest_attr)
-        self.deformer_holder.set(self.model.deformer)
-        self.dest_item_holder.set(self.model.dest_item)
+        self.item = text
+        logger.debug('self.item: {}'.format(self.item))
 
-    def _blend_attributes(self):
-        """
-        Blend Attributes.
+    def _attr_line_text_changed(self, text):
+        logger = logging.getLogger('_attr_line_text_changed')
+        logger.setLevel(logging.INFO)
 
-        Drive destination attribute so that its value is 1 - source's value.
-        """
-        LOGGER.error('Not implemented yet.')
-        attribute_tools.blend_attributes(
-            self.model.source_attr,
-            self.model.dest_item)
+        self.attr = text
+        logger.debug('self.attr: {}'.format(self.attr))
 
-    def _report_deformer_attributes(self):
-        """Report Deformer Attributes."""
-        deformers.report_deformer_attributes(
-            deformer=self.model.deformer,
-            dest_item=self.model.dest_item,
-            explicit_long_name=self.explicit_name_box.isChecked())
+    def _min_line_text_changed(self, text):
+        logger = logging.getLogger('_min_line_text_changed')
+        logger.setLevel(logging.INFO)
 
-    def _report_blendshape_attributes(self):
-        """Report Blendshape Attributes."""
-        LOGGER.error('Not implemented yet.')
+        self.min_time = float(text)
+        logger.debug('self.min_time: {}'.format(self.min_time))
 
-    def set_default_value(self):
-        """Set Default Value."""
-        LOGGER.error('Not implemented yet.')
+    def _max_line_text_changed(self, text):
+        logger = logging.getLogger('_max_line_text_changed')
+        logger.setLevel(logging.INFO)
 
-    def get_attribute_variations(self):
-        """Get Attribute Variations over time."""
-        LOGGER.error('Not implemented yet.')
+        self.max_time = float(text)
+        logger.debug('self.max_time: {}'.format(self.max_time))
 
-    def update_source_attr(self):
-        """Update Source Attribute."""
-        self.model.source_attr = self.source_attr_holder.get()
+    def _step_line_text_changed(self, text):
+        logger = logging.getLogger('_step_line_text_changed')
+        logger.setLevel(logging.INFO)
 
-    def update_dest_attr(self):
-        """Update Destination Attribute."""
-        self.model.dest_attr = self.dest_attr_holder.get()
+        self.time_step = float(text)
+        logger.debug('self.time_step: {}'.format(self.time_step))
 
-    def update_deformer(self):
-        """Update Deformer."""
-        self.model.deformer = self.deformer_holder.get()
+    def get_item_button_clicked(self):
+        selected_items = scene.get_selection()
+        self.item_line.setText(selected_items[0])
 
-    def update_dest_item(self):
-        """Update Destination Item."""
-        self.model.dest_item = self.dest_item_holder.get()
+    def get_variations_button_clicked(self):
+        logger = logging.getLogger('get_variations_button_clicked')
+        logger.setLevel(logging.INFO)
 
-    def query_name(self):
-        """Ask User to Provide System Base Name."""
-        my_instance = smart_dialogs.NameInputDialog(name='', parent=self)
-        if my_instance.exec_():
-            name = my_instance.textValue()
-            return name
-
-    def _add_separator(self):
-        selected_items = selection.get_selected_items()
-
-        if selected_items:
-            name = self.query_name()
-            for item in selected_items:
-                attributes.add_attr(item, 'separator', name)
+        attr_variations = attributes.get_attr_variations(
+            item=self.item,
+            attr=self.attr,
+            time_range=[self.min_time, self.max_time],
+            time_step=self.time_step)
+        logger.debug(attr_variations)

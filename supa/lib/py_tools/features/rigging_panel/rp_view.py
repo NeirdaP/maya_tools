@@ -8,7 +8,8 @@ from supa.lib.py_tools.qt.dialogs import shape_tools_dialog
 from supa.lib.py_tools.qt.widgets import create_from_loops_ui, rig_fk_ui
 from supa.lib.py_tools.qt.widgets import rig_wheel_ui, constraint_switch_ui
 from supa.lib.py_tools.qt.widgets import update_shape_ui, rig_selected_ui
-from supa.lib.py_tools.qt.widgets import curve_tools_ui, attribute_tools_ui
+from supa.lib.py_tools.qt.widgets import curve_tools_ui
+# from supa.lib.py_tools.qt.widgets import attribute_tools_ui
 from supa.lib.py_tools.qt.widgets import bend_tools, xforms_ui
 from supa.lib.py_tools.qt.widgets import visibility_switch_ui
 from supa.lib.py_tools.qt.widgets import generate_from_ffd_ui
@@ -234,7 +235,7 @@ class TabsWidget(QtWidgets.QTabWidget):
             (create_from_loops_ui.CreateFromLoopsUi, 'loops'),
             (update_shape_ui.UpdateShapeUi, 'shapes'),
             (curve_tools_ui.CurveToolsUi, 'curve'),
-            (attribute_tools_ui.AttributeToolsUi, 'attributes'),
+            # (attribute_tools_ui.AttributeToolsUi, 'attributes'),
             (xforms_ui.XformsUi, 'local_axes_on'),
             (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'ffd'),
             (rig_wheel_ui.RigWheelUi, 'wheel'),
@@ -348,7 +349,7 @@ class View(smart_dialogs.DockableDialog):
             update_shape_ui.UpdateShapeUiModel,
             rig_selected_ui.RigSelectedUiModel,
             bend_tools.BendToolsModel,
-            attribute_tools_ui.AttributeToolsUiModel,
+            # attribute_tools_ui.AttributeToolsUiModel,
             xforms_ui.XformsUiModel,
             visibility_switch_ui.VisibilitySwitchModel,
             generate_from_ffd_ui.GenerateItemsFromFfdUiModel,

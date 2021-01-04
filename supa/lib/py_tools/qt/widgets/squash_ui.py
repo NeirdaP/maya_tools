@@ -2,7 +2,7 @@
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection
 from smks_core.rigging import squash
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 
 SPACE = ' ' * 4
 
@@ -32,9 +32,14 @@ class SquashUi(QtWidgets.QWidget):
 
         self.setLayout(main_layout)
 
+    @property
+    def selected_transforms(self):
+        if not selection.get_selected_transforms():
+            raise RuntimeError('Please select transforms first.')
+        return selection.get_selected_transforms()
+
+    @decorators.notify_user
     def _add_squash(self):
         """Add Squash controller above selected item."""
-        selected_transforms = selection.get_selected_transforms()
-        if selected_transforms:
-            for transform in selected_transforms:
-                squash.create_squash(transform)
+        for transform in self.selected_transforms:
+            squash.create_squash(transform)

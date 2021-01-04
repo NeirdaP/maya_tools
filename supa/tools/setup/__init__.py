@@ -3,6 +3,7 @@ import am_menu
 import rig_menu
 import automonk_dialog
 import rigging_dialog
+import attributes_dialog
 import skinning_dialog
 import display_dialog
 import guides_dialog

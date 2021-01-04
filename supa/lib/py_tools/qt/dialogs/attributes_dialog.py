@@ -1,122 +1,105 @@
-"""Attributes Ui Model."""
-import logging
+# import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs
-from smks_core.utils.maya import attributes, scene
+from supa.lib.py_tools.qt import decorators, extendable_model, smart_dialogs
+from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
+from supa.lib.py_tools.qt.widgets import report_attributes_widget as raw
+from supa.lib.py_tools.qt.widgets import attributes_variations_widget as avw
+from smks_core.utils.maya import attributes, selection
+from smks_core.pipe import lib, tools
+
+
+class AttributesDialogModel(extendable_model.ExtendableModel):
+    """Attributes Dialog Model."""
+
+    def __init__(self):
+        """Constructor."""
 
 
 class AttributesDialog(smart_dialogs.DockableDialog):
-    """Attributes Ui Class."""
+    """Attributes Dialog."""
+    ui_name = 'Attributes Dialog'
 
-    ui_name = 'Attributes_ui'
-
-    def __init__(self, parent=None):
+    def __init__(self, model, *args, **kwargs):
         """Constructor."""
-        super(AttributesDialog, self).__init__(parent=parent)
+        super(AttributesDialog, self).__init__(*args, **kwargs)
 
-        self.item = None
-        self.attr = None
-        self.min_time = None
-        self.max_time = None
-        self.time_step = None
+        self.model = model
+        self.model.extend_model(reset_attributes_dialog.ResetAttributesModel())
 
-        layout = QtWidgets.QVBoxLayout()
+        # Layout ##############################################################
+        self.setLayout(QtWidgets.QVBoxLayout())
 
-        sub_layout = QtWidgets.QGridLayout()
+        settings = (
+            [raw.ReportAttributesWidget, 'Report Attributes'],
+            [avw.AttributesVariationsWidget, 'Attributes Variations'],
+            [
+                reset_attributes_dialog.ResetAttributesDialog,
+                'Reset Attributes'],
+        )
+        tab_widget = QtWidgets.QTabWidget()
+        for widget, label in settings:
+            tab_widget.addTab(widget(self.model), label)
+        self.layout().addWidget(tab_widget)
 
-        # Line Edits ##########################################################
-        item_label = QtWidgets.QLabel('item')
-        attr_label = QtWidgets.QLabel('attr')
-        min_label = QtWidgets.QLabel('min')
-        max_label = QtWidgets.QLabel('max')
-        step_label = QtWidgets.QLabel('step')
+        for callback, icon_name in (
+                [self._add_separator_attribute, 'separator'],
+                [self._update_vray_user_attribute, 'update'],
+                [self._get_vray_user_attribute, 'get']):
+            self.layout().addWidget(sw.SmartButton(
+                callback, icon=sw.SmartIcon(icon_name, color='yellow')))
+        self.layout().addStretch()
 
-        self.item_line = QtWidgets.QLineEdit()
-        self.item_line.textChanged.connect(self._item_line_text_changed)
-        attr_line = QtWidgets.QLineEdit()
-        attr_line.textChanged.connect(self._attr_line_text_changed)
-        min_line = QtWidgets.QLineEdit()
-        min_line.textChanged.connect(self._min_line_text_changed)
-        max_line = QtWidgets.QLineEdit()
-        max_line.textChanged.connect(self._max_line_text_changed)
-        step_line = QtWidgets.QLineEdit()
-        step_line.textChanged.connect(self._step_line_text_changed)
+#  ____                            _   _
+# |  _ \ _ __ ___  _ __   ___ _ __| |_(_) ___  ___
+# | |_) | '__/ _ \| '_ \ / _ \ '__| __| |/ _ \/ __|
+# |  __/| | | (_) | |_) |  __/ |  | |_| |  __/\__ \
+# |_|   |_|  \___/| .__/ \___|_|   \__|_|\___||___/
+#                 |_|
+    @property
+    def selected_attrs(self):
+        return selection.get_selected_attributes()
 
-        get_item_button = QtWidgets.QPushButton('Get Item')
-        get_item_button.clicked.connect(
-            self.get_item_button_clicked)
+    @property
+    def selected_transforms(self):
+        if not selection.get_selected_transforms():
+            raise RuntimeError('Please select at least one transform first.')
+        return selection.get_selected_transforms()
 
-        sub_layout.addWidget(item_label, 0, 0)
-        sub_layout.addWidget(attr_label, 1, 0)
-        sub_layout.addWidget(min_label, 2, 0)
-        sub_layout.addWidget(max_label, 3, 0)
-        sub_layout.addWidget(step_label, 4, 0)
+    def _query_name(self):
+        """Ask User to Provide System Base Name."""
+        my_instance = smart_dialogs.NameInputDialog(name='', parent=self)
+        if my_instance.exec_():
+            name = my_instance.textValue()
+            return name
 
-        sub_layout.addWidget(self.item_line, 0, 1)
-        sub_layout.addWidget(attr_line, 1, 1)
-        sub_layout.addWidget(min_line, 2, 1)
-        sub_layout.addWidget(max_line, 3, 1)
-        sub_layout.addWidget(step_line, 4, 1)
+#  ____        _   _                 ____      _ _ _                _
+# | __ ) _   _| |_| |_ ___  _ __    / ___|__ _| | | |__   __ _  ___| | _____
+# |  _ \| | | | __| __/ _ \| '_ \  | |   / _` | | | '_ \ / _` |/ __| |/ / __|
+# | |_) | |_| | |_| || (_) | | | | | |__| (_| | | | |_) | (_| | (__|   <\__ \
+# |____/ \__,_|\__|\__\___/|_| |_|  \____\__,_|_|_|_.__/ \__,_|\___|_|\_\___/
+    @decorators.notify_user
+    def _add_separator_attribute(self):
+        if self.selected_transforms:
+            name = self._query_name()
+            for item in self.selected_transforms:
+                attributes.add_attr(item, 'separator', name)
 
-        sub_layout.addWidget(get_item_button, 0, 2)
+    @decorators.notify_user
+    def _update_vray_user_attribute(self):
+        """
+        Create a new vrayUserAttributes, or update its value for selected items
+        """
+        for transform in self.selected_transforms:
+            tools.update_vray_attr_from_asset(transform)
 
-        # Button ##############################################################
-        get_variations_button = QtWidgets.QPushButton('Get Variations')
-        get_variations_button.clicked.connect(
-            self.get_variations_button_clicked)
-
-        layout.addLayout(sub_layout)
-        layout.addWidget(get_variations_button)
-        layout.addStretch()
-
-        self.setLayout(layout)
-
-    def _item_line_text_changed(self, text):
-        logger = logging.getLogger('_item_line_text_changed')
-        logger.setLevel(logging.INFO)
-
-        self.item = text
-        logger.debug('self.item: {}'.format(self.item))
-
-    def _attr_line_text_changed(self, text):
-        logger = logging.getLogger('_attr_line_text_changed')
-        logger.setLevel(logging.INFO)
-
-        self.attr = text
-        logger.debug('self.attr: {}'.format(self.attr))
-
-    def _min_line_text_changed(self, text):
-        logger = logging.getLogger('_min_line_text_changed')
-        logger.setLevel(logging.INFO)
-
-        self.min_time = float(text)
-        logger.debug('self.min_time: {}'.format(self.min_time))
-
-    def _max_line_text_changed(self, text):
-        logger = logging.getLogger('_max_line_text_changed')
-        logger.setLevel(logging.INFO)
-
-        self.max_time = float(text)
-        logger.debug('self.max_time: {}'.format(self.max_time))
-
-    def _step_line_text_changed(self, text):
-        logger = logging.getLogger('_step_line_text_changed')
-        logger.setLevel(logging.INFO)
-
-        self.time_step = float(text)
-        logger.debug('self.time_step: {}'.format(self.time_step))
-
-    def get_item_button_clicked(self):
-        selected_items = scene.get_selection()
-        self.item_line.setText(selected_items[0])
-
-    def get_variations_button_clicked(self):
-        logger = logging.getLogger('get_variations_button_clicked')
-        logger.setLevel(logging.INFO)
-
-        attr_variations = attributes.get_attr_variations(
-            item=self.item,
-            attr=self.attr,
-            time_range=[self.min_time, self.max_time],
-            time_step=self.time_step)
-        logger.debug(attr_variations)
+    @decorators.notify_user
+    def _get_vray_user_attribute(self):
+        """Shows the value of select items' vrayUserAttributes."""
+        message = []
+        for transform in self.selected_transforms:
+            message.append('- {}.{}:\n{}{}'.format(
+                str(transform), lib.VRAY_ATTR, ' ' * 8,
+                tools.get_vray_attr_value(transform)))
+        info_dialog = smart_dialogs.InfoDialog('\n'.join(message))
+        info_dialog.exec_()
