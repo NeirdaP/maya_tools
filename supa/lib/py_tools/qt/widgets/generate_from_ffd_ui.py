@@ -1,10 +1,10 @@
 """Generate From Ffd Ui."""
 import logging
-import traceback
+# import traceback
 from qtpy import QtWidgets
 from smks_core.utils.maya import display, deformers, selection
 from smks_core.rigging import rig_ffd, lib
-from supa.lib.py_tools.qt import combo_boxes, smart_dialogs
+from supa.lib.py_tools.qt import decorators, combo_boxes, smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 SPACE = ' ' * 4
@@ -87,6 +87,17 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
 
         self.setLayout(layout)
 
+    @property
+    def selected_ffd(self):
+        # selected_ffd = selection.get_selected_items_of_type('lattice')
+        selected_ffd = selection.get_selected_items_of_shape_type('lattice')
+        if selected_ffd:
+            if len(selected_ffd) > 1:
+                display.message('Using only the last selected ffd')
+            return selected_ffd[-1]
+        else:
+            raise RuntimeError('Please select a ffd first.')
+
     def _add_nulls_state_changed(self, state):
         self.model.add_nulls = state
         logging.debug('self.model.add_nulls: {}'.format(self.model.add_nulls))
@@ -99,12 +110,12 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
         self.model.auto_rig = state
         logging.debug('self.model.auto_rig: {}'.format(self.model.auto_rig))
 
-    def _get_selected_ffd(self):
-        selected_ffd = selection.get_selected_items_of_type('lattice')
-        if selected_ffd:
-            return selected_ffd[-1]
-        else:
-            return ''
+    # def _get_selected_ffd(self):
+    #     selected_ffd = selection.get_selected_items_of_type('lattice')
+    #     if selected_ffd:
+    #         return selected_ffd[-1]
+    #     else:
+    #         return ''
 
     def _query_base_name(self, pre_filled_base_name=''):
         my_instance = smart_dialogs.NameInputDialog(
@@ -114,30 +125,26 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
         else:
             raise RuntimeError('Cancelled by user.')
 
+    @decorators.notify_user
     def _generate_items_from_ffd(self):
         """Generate Items From Ffd."""
-        try:
-            selected_ffd = self._get_selected_ffd()
-            if not selected_ffd:
-                raise RuntimeError('No ffd selected.')
-
-            base_name = self._query_base_name(selected_ffd.split('|')[-1])
-            created_items = rig_ffd.rig_ffd(
-                selected_ffd,
-                axis=self.axis_combo_box.get_axis_vec(),
-                shape_aspect=self.model.shape_preset,
-                add_nulls=self.model.add_nulls,
-                auto_skin=self.model.auto_skin,
-                auto_rig=self.model.auto_rig,
-                auto_color=self.model.auto_color,
-                rig_mode=self.model.rig_mode,
-                base_name=base_name)
-            if not created_items:
-                raise RuntimeError('No items created during rig_ffd!')
-        except Exception as e:
-            traceback.print_exc()
-            for action in (display.message, logging.error):
-                action(str(e))
+        created_items = rig_ffd.rig_ffd(
+            self.selected_ffd,
+            axis=self.axis_combo_box.get_axis_vec(),
+            shape_aspect=self.model.shape_preset,
+            add_nulls=self.model.add_nulls,
+            auto_skin=self.model.auto_skin,
+            auto_rig=self.model.auto_rig,
+            auto_color=self.model.auto_color,
+            rig_mode=self.model.rig_mode,
+            base_name=self._query_base_name(
+                self.selected_ffd.split('|')[-1]))
+        if not created_items:
+            raise RuntimeError('No items created during rig_ffd!')
+        # except Exception as e:
+        #     traceback.print_exc()
+        #     for action in (display.message, logging.error):
+        #         action(str(e))
 
     def _mirror_ffd(self):
         lattices = selection.get_selected_items_of_type('lattice')
