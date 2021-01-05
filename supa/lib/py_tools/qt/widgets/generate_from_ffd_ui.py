@@ -52,12 +52,13 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
 
         options_layout = QtWidgets.QHBoxLayout()
 
-        check_boxes = (
+        settings = (
             ('Add Nulls', self._add_nulls_state_changed, self.model.add_nulls),
             ('Auto Skin', self._auto_skin_state_changed, self.model.auto_skin),
             ('Auto Rig', self._auto_rig_state_changed, self.model.auto_rig)
         )
-        for label, callback, model_var in check_boxes:
+        check_boxes = []
+        for label, callback, model_var in settings:
             cb_layout = QtWidgets.QHBoxLayout()
             check_box = QtWidgets.QCheckBox()
             check_box.setChecked(model_var)
@@ -68,6 +69,10 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
             cb_layout.addStretch()
 
             options_layout.addLayout(cb_layout)
+            check_boxes.append(check_box)
+        self.add_nulls_check_box = check_boxes[0]
+        self.auto_skin_check_box = check_boxes[1]
+        self.auto_rig_check_box = check_boxes[2]
 
         layout.addLayout(label_layout)
         layout.addLayout(options_layout)
@@ -97,6 +102,22 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
             return selected_ffd[-1]
         else:
             raise RuntimeError('Please select a ffd first.')
+
+    @property
+    def shape_preset(self):
+        return self.controller.shape_preset
+
+    @property
+    def add_nulls(self):
+        return self.add_nulls_check_box.state()
+
+    @property
+    def auto_skin(self):
+        return self.auto_skin_check_box.state()
+
+    @property
+    def auto_rig(self):
+        return self.auto_rig_check_box.state()
 
     def _add_nulls_state_changed(self, state):
         self.model.add_nulls = state
@@ -131,7 +152,7 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
         created_items = rig_ffd.rig_ffd(
             self.selected_ffd,
             axis=self.axis_combo_box.get_axis_vec(),
-            shape_aspect=self.model.shape_preset,
+            shape_aspect=self.shape_preset,
             add_nulls=self.model.add_nulls,
             auto_skin=self.model.auto_skin,
             auto_rig=self.model.auto_rig,

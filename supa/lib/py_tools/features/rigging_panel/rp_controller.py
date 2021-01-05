@@ -60,6 +60,14 @@ class Controller(object):
     def auto_color(self):
         return self.view.auto_color
 
+    # @property
+    # def add_nulls(self):
+    #     return self._add_nulls
+
+    # @property
+    # def auto_skin(self):
+    #     return False
+
     @property
     def auto_rig(self):
         return False
