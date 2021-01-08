@@ -92,4 +92,9 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
         logger.info('Removing all animation curves frm the scene...')
         animation.remove_all_anim_curves()
 
+        for side in 'LR':
+            attr = '{}_upperLeg_fk.space'.format(side)
+            if mc.objExists(attr):
+                mc.setAttr(attr, 2)
+
 logger.info('End.')
