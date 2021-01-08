@@ -520,7 +520,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         if os.path.isdir(project_path):
             for root, dirs, files in os.walk(project_path):
                 root_base = root[len(project_path)+1:]
-                if root_base.startswith('_') and root_base.startswith('.'):
+                if root_base.startswith('_') or root_base.startswith('.'):
                     continue
                 for element in files:
                     if element.startswith('.') or element.startswith('_'):
