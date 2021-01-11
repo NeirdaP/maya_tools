@@ -27,9 +27,10 @@ logger.info('Start...')
 #                                         |_|
 
 asset = path_tools.get_scene_info('asset')
+logger.info('Asset is: {}'.format(asset))
 if path_tools.get_scene_info('asset_type') == 'CHARS':
     if asset == 'Bot':
-        logging.info('Ignoring Character exception Bot.')
+        logging.info("Ignoring Character exception 'Bot'.")
     else:
         facial_exceptions = (
             'Spike',
@@ -61,6 +62,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
         if not mc.objExists(super_root_name):
             logger.error('no {} item could be found'.format(super_root_name))
         else:
+            logging.info('Resizing character to scale 10...')
             super_root = super_root_name
             mc.setAttr('{}.globalScale'.format(super_root), 10)
 
