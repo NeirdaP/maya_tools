@@ -90,13 +90,13 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
                 'face_front_loc',
                 'face_up_loc'])
 
-        # Remove Animation Curves
-        logger.info('Removing all animation curves frm the scene...')
-        animation.remove_all_anim_curves()
-
         for side in 'LR':
             attr = '{}_upperLeg_fk.space'.format(side)
             if mc.objExists(attr):
                 mc.setAttr(attr, 2)
+
+# Remove Animation Curves
+logger.info('Removing all animation curves frm the scene...')
+animation.remove_all_anim_curves()
 
 logger.info('End.')
