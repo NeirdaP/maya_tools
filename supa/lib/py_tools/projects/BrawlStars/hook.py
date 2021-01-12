@@ -95,6 +95,9 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
             if mc.objExists(attr):
                 mc.setAttr(attr, 2)
 
+if asset == 'Hand':
+    mc.setAttr('c_position_anim.globalScale', 10)
+
 # Remove Animation Curves
 logger.info('Removing all animation curves frm the scene...')
 animation.remove_all_anim_curves()
