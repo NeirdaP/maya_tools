@@ -3,6 +3,7 @@ import logging
 import sys
 from smks_core.pipe import path_tools, tools
 from smks_core.utils.maya import animation
+from supa.lib.py_tools.projects.BrawlStars import patches
 
 #  _                                  ____       _   _   _
 # | |    ___   __ _  __ _  ___ _ __  / ___|  ___| |_| |_(_)_ __   __ _ ___
@@ -17,7 +18,6 @@ handler.setFormatter(formatter)
 logger.addHandler(handler)
 logger.setLevel(logging.INFO)
 
-logger.info('Start...')
 
 #   ____                 ____            _       _
 #  / ___|___  _ __ ___  / ___|  ___ _ __(_)_ __ | |_
@@ -25,12 +25,16 @@ logger.info('Start...')
 # | |__| (_) | | |  __/  ___) | (__| |  | | |_) | |_
 #  \____\___/|_|  \___| |____/ \___|_|  |_| .__/ \__|
 #                                         |_|
-
+logger.info('Start...')
 asset = path_tools.get_scene_info('asset')
 logger.info('Asset is: {}'.format(asset))
 if path_tools.get_scene_info('asset_type') == 'CHARS':
     if asset == 'Bot':
         logging.info("Ignoring Character exception 'Bot'.")
+    elif asset == 'Lamp':
+        logging.info("Applying lamp_patch...")
+        patches.lamp_patch()
+        patches.resize_character()
     else:
         facial_exceptions = (
             'Spike',
@@ -40,6 +44,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
             'Crow',
         )
         if asset not in facial_exceptions:
+            logging.info("Asset is not in facial exception list...")
             # Add scaleConstraint
             head_controller = 'head'
             face_root_list = mc.ls('face_anim_root')
@@ -56,16 +61,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
                 mc.parent(scale_null, face_root, r=True)
                 mc.parent(children, scale_null)
 
-        # Resize Character to scale 10
-        super_root_name = 'superROOT'
-        logger.info('Looking for {}...'.format(super_root_name))
-        if not mc.objExists(super_root_name):
-            logger.error('no {} item could be found'.format(super_root_name))
-        else:
-            logging.info('Resizing character to scale 10...')
-            super_root = super_root_name
-            mc.setAttr('{}.globalScale'.format(super_root), 10)
-
+        patches.resize_character()
         if asset not in facial_exceptions:
             # Add locator shape to baking_proxy item
             logger.info('Looking for baking_proxy...')
