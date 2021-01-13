@@ -3,6 +3,12 @@ import maya.cmds as mc
 import logging
 from smks_core.utils.maya import bounding_boxes, deformers as maya_deformers
 from smks_core.rigging import deformers as rig_deformers, rig_tools
+from smks_core.rigging import mass_compensation, name
+
+
+SPACE = ' ' * 4
+
+DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
 
 
 def resize_character():
@@ -48,12 +54,7 @@ def lamp_patch():
                 pm.connectAttr(md.output, '{}.{}'.format(anim_null, channel))
 
 
-def create_body_squash(geometries):
-    """
-    Create a body squash non linear deformer on given geoetries, place it at
-    the center of the grid and return its handle
-    """
-    width, height, depth = bounding_boxes.get_dimensions(geometries)
+def create_squash_controller(height):
     squash_anim = rig_tools.create_controller(
         'Sphere',
         name='new_controller',
@@ -61,23 +62,89 @@ def create_body_squash(geometries):
         direction=(0, 1, 0),
         scale=(height * .5, ) * 3,
         naming_convention=None)
-    pm.select('{}.cv[*]'.format(squash_anim), r=True)
-    pm.move(r=True, os=True, wd=(0, height * .5, 0))
-    pm.select(clear=True)
+    for shape in squash_anim.getShapes():
+        pm.select('{}.cv[*]'.format(shape), r=True)
+        pm.move((0, height * .5, 0), r=True, os=True, wd=True)
+        pm.select(clear=True)
     logging.info('squash_anim: {}'.format(squash_anim))
+    return squash_anim
+
+
+def create_body_squash(geometries):
+    """
+    Create a body squash non linear deformer on given geoetries, place it at
+    the center of the grid and return its handle
+    """
+    width, height, depth = bounding_boxes.get_dimensions(geometries)
+    squash_anim = create_squash_controller(height)
 
     body_squash_handle = rig_deformers.add_nonLinear(
-        geometries, 'squash', name='body_squash', controller=None,
+        geometries, 'squash', name='body_squash', controller=squash_anim,
         custom_name='', remove_list=[])
     pm.xform(body_squash_handle, ws=True, t=[0, 0, 0])
+    pm.parent(body_squash_handle, squash_anim)
     logging.info('body_squash_handle: {}'.format(body_squash_handle))
 
     body_squash = maya_deformers.get_deformer_from_handle(body_squash_handle)
     logging.info('body_squash: {}'.format(body_squash))
-    body_squash.lowBound.set(0)
-    body_squash.highBound.set(2)
+    squash_anim.lowBound.set(0)
+    squash_anim.highBound.set(2)
 
 
-def squash_patch(geometries):
+def create_facial_squash(edges, naming_convention=DEFAULT_NAMING_CONVENTION):
+    """Create a facial squash system base on distance between rivets"""
+    curves = []
+    logging.info('Creating curves from edges...')
+    base_name = 'head_squash'
+    for edge in edges:
+        curve, curve_node = pm.polyToCurve(
+            edge, form=2, degree=1, conformToSmoothMeshPreview=1)
+        curves.append(curve)
+    logging.info('{}curves: {}'.format(SPACE, curves))
+
+    loft, loft_node = pm.loft(curves)
+    logging.info('{}loft: {}'.format(SPACE, loft))
+    logging.info('{}loft_node: {}'.format(SPACE, loft_node))
+
+    loft_shape = loft.getShapes()[0]
+    logging.info('{}loft_shape: {}'.format(SPACE, loft_shape))
+
+    cfsi = pm.createNode('curveFromSurfaceIso', n='{}_cfsi'.format(base_name))
+    cfsi.isoparmValue.set(0.5)
+    pm.connectAttr(loft_shape.worldSpace[0], cfsi.inputSurface)
+
+    curve_info = pm.createNode('curveInfo', n='{}_ci'.format(base_name))
+    pm.connectAttr(cfsi.outputCurve, curve_info.inputCurve)
+
+    # rest_value = curve_info.arcLength.get()
+    stretch_ratio_attr = mass_compensation.get_stretch_ratio_attr(
+        input_attr=curve_info.arcLength,
+        base_name=base_name,
+        global_scale_attr=pm.Attribute('superROOT.globalScale'))
+
+    mass_comp_attr = mass_compensation.add_mass_compensation(
+        stretch_ratio_attr=stretch_ratio_attr,
+        base_name=base_name)
+    logging.info('{}mass_comp_attr: {}'.format(SPACE, mass_comp_attr))
+
+    sphere, sphere_node = pm.sphere(n=naming_convention.get_name(
+        '{}_test_sphere'.format(base_name), 'nurbsSurface'))
+    pm.connectAttr(stretch_ratio_attr, sphere.scaleX)
+    pm.connectAttr(mass_comp_attr, sphere.scaleY)
+    pm.connectAttr(stretch_ratio_attr, sphere.scaleZ)
+
+    pm.xform(
+        sphere, ws=True,
+        t=[
+            pm.xform(edges[0], q=True, ws=True, t=True)[1],
+            pm.xform(edges[0], q=True, ws=True, t=True)[1],
+            0,
+        ]
+    )
+    logging.info('{}sphere: {}'.format(SPACE, sphere))
+
+
+def squash_patch(geometries, edges):
     logging.info('Applying Squash patch...')
     create_body_squash(geometries)
+    create_facial_squash(edges)
