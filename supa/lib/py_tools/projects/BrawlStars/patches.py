@@ -179,4 +179,4 @@ def squash_patch(geometries, edges, face_root='face_anim_root'):
 
     head_rivet = rivet.create_rivet(edges)
     constraint.remove_constraints(face_root)
-    pm.parentConstraint(head_rivet, face_root)
+    pm.parentConstraint(head_rivet, face_root, mo=True)
