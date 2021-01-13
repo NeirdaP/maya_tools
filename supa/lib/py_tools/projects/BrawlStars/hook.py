@@ -45,21 +45,9 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
         )
         if asset not in facial_exceptions:
             logging.info("Asset is not in facial exception list...")
-            # Add scaleConstraint
-            head_controller = 'head'
-            face_root_list = mc.ls('face_anim_root')
-            if not face_root_list:
-                logger.error('No face_anim_root item could be found')
-            elif len(face_root_list) > 1:
-                logging.error('More than 1 face_anim_root has been found')
-            else:
-                face_root = face_root_list[0]
-                children = mc.listRelatives(face_root, c=True)
-                scale_null = mc.createNode(
-                    'transform', n='face_anim_scale_null')
-                mc.scaleConstraint(head_controller, scale_null)
-                mc.parent(scale_null, face_root, r=True)
-                mc.parent(children, scale_null)
+            scale_null = patches.insert_child_null(
+                'face_anim_root', 'face_anim_scale_null')
+            mc.scaleConstraint('head', scale_null)
 
         patches.resize_character()
         if asset not in facial_exceptions:
@@ -68,7 +56,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
             baking_proxies = mc.ls('cgfxShader_baking_proxy', type='transform')
             if not baking_proxies:
                 raise RuntimeError('No baking_proxy item could be found')
-            elif len(face_root_list) > 1:
+            elif len(baking_proxies) > 1:
                 raise RuntimeError(
                     'More than 1 baking_proxy has been found ({})'.format(
                         baking_proxies))
