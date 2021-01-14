@@ -1,7 +1,7 @@
 import pymel.core as pm
 import maya.cmds as mc
 import logging
-from smks_core.utils.maya import bounding_boxes, constraint
+from smks_core.utils.maya import bounding_boxes, constraint, decorators
 from smks_core.utils.maya import deformers as maya_deformers
 from smks_core.rigging import deformers as rig_deformers, rig_tools
 from smks_core.rigging import mass_compensation, name, rivet
@@ -115,17 +115,17 @@ def create_body_squash(geometries):
 
 
 def create_facial_squash(
-        edges, squash_null, test_sphere=False,
+        edges, squash_null, squash_system_grp, test_sphere=False,
         naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create a facial squash system base on distance between rivets"""
     curves = []
     logging.info('Creating curves from edges...')
     base_name = 'head_squash'
-    for edge in edges:
+    for i, edge in enumerate(edges):
         curve, curve_node = pm.polyToCurve(
             edge, form=2, degree=1, conformToSmoothMeshPreview=1,
             n=naming_convention.get_name(
-                '{}_test_sphere'.format(base_name), 'nurbsSurface'))
+                '{}_{}'.format(base_name, i + 1), 'nurbsCurve'))
         curves.append(curve)
     logging.info('{}curves: {}'.format(SPACE, curves))
 
@@ -155,6 +155,7 @@ def create_facial_squash(
         base_name=base_name)
     logging.info('{}mass_comp_attr: {}'.format(SPACE, mass_comp_attr))
 
+    pm.parent(curves, loft, squash_system_grp)
     if test_sphere:
         sphere, sphere_node = pm.sphere(n=naming_convention.get_name(
             '{}_test_sphere'.format(base_name), 'nurbsSurface'))
@@ -168,6 +169,7 @@ def create_facial_squash(
                 pm.xform(edges[0], q=True, ws=True, t=True)[1],
                 pm.xform(edges[0], q=True, ws=True, t=True)[1],
                 0])
+        pm.parent(sphere, squash_system_grp)
         logging.info('{}sphere: {}'.format(SPACE, sphere))
 
     pm.connectAttr(stretch_ratio_attr, squash_null.scaleX)
@@ -175,15 +177,22 @@ def create_facial_squash(
     pm.connectAttr(stretch_ratio_attr, squash_null.scaleZ)
 
 
+@decorators.undoable
 def squash_patch(
-        geometries, edges, face_root='face_anim_root', anim_root='ROOT'):
+        geometries, edges, face_root='face_anim_root', anim_root='ROOT',
+        naming_convention=DEFAULT_NAMING_CONVENTION):
     logging.info('Applying Squash patch...')
+    squash_system_grp = pm.createNode(
+        'transform', n=naming_convention.get_name('squash_system', 'group'))
+
     squash_anim = create_body_squash(geometries)
     face_squash_null = insert_child_null(face_root, 'face_squash_null')
     face_squash_null = pm.PyNode(face_squash_null)
-    create_facial_squash(edges, face_squash_null, test_sphere=True)
+    create_facial_squash(
+        edges, face_squash_null, squash_system_grp, test_sphere=True,
+        naming_convention=naming_convention)
 
-    head_rivet = rivet.create_rivet(edges)
+    head_rivet = rivet.create_rivet(edges, name='head')
     constraint.remove_constraints(face_root)
     pm.parentConstraint(head_rivet, face_root, mo=True)
 
