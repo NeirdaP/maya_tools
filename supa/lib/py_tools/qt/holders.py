@@ -110,6 +110,7 @@ class SmartHolder(QtWidgets.QWidget):
             'nonLinears': selection.get_selected_nonlinears,
             'deformable': selection.get_selected_deformables,
             'attribute': selection.get_selected_attributes,
+            'edge': selection.get_selected_edges,
             'frame': animation.get_selected_time_range,
         }
         logging.debug('item_type: {}'.format(self.item_type))
@@ -168,11 +169,12 @@ class SmartHolder(QtWidgets.QWidget):
             else:
                 self.set('')
             traceback.print_exc()
-            n = ''
-            if self.item_type[0] in ('aeiouy'):
-                n = 'n'
-            raise TypeError(
-                "Please select a{} '{}' first.".format(n, self.item_type))
+            # n = ''
+            # if self.item_type[0] in ('aeiouy'):
+            #     n = 'n'
+            raise
+            # raise TypeError("Please select a{} '{}' first.".format(
+            #     n, self.item_type))
 
     # ______         _      _  _
     # | ___ \       | |    | |(_)
@@ -195,7 +197,7 @@ class SmartHolder(QtWidgets.QWidget):
         """
         logging.debug('Setting long_name_multi to: {}...'.format(_list))
         self._set_long_name_multi(_list)
-        self.line.setToolTip(str('\n'.join(self._long_name)))
+        self.line.setToolTip(str('\n'.join(str(self._long_name))))
         self.line.setText(self._short_name)
         self._run_callback()
 

@@ -111,6 +111,8 @@ def create_body_squash(geometries):
     squash_anim.lowBound.set(0)
     squash_anim.highBound.set(2)
 
+    return squash_anim
+
 
 def create_facial_squash(
         edges, squash_null, test_sphere=False,
@@ -121,11 +123,14 @@ def create_facial_squash(
     base_name = 'head_squash'
     for edge in edges:
         curve, curve_node = pm.polyToCurve(
-            edge, form=2, degree=1, conformToSmoothMeshPreview=1)
+            edge, form=2, degree=1, conformToSmoothMeshPreview=1,
+            n=naming_convention.get_name(
+                '{}_test_sphere'.format(base_name), 'nurbsSurface'))
         curves.append(curve)
     logging.info('{}curves: {}'.format(SPACE, curves))
 
-    loft, loft_node = pm.loft(curves)
+    loft, loft_node = pm.loft(curves, n=naming_convention.get_name(
+        base_name, 'loft'))
     logging.info('{}loft: {}'.format(SPACE, loft))
     logging.info('{}loft_node: {}'.format(SPACE, loft_node))
 
@@ -170,9 +175,10 @@ def create_facial_squash(
     pm.connectAttr(stretch_ratio_attr, squash_null.scaleZ)
 
 
-def squash_patch(geometries, edges, face_root='face_anim_root'):
+def squash_patch(
+        geometries, edges, face_root='face_anim_root', anim_root='ROOT'):
     logging.info('Applying Squash patch...')
-    create_body_squash(geometries)
+    squash_anim = create_body_squash(geometries)
     face_squash_null = insert_child_null(face_root, 'face_squash_null')
     face_squash_null = pm.PyNode(face_squash_null)
     create_facial_squash(edges, face_squash_null, test_sphere=True)
@@ -180,3 +186,5 @@ def squash_patch(geometries, edges, face_root='face_anim_root'):
     head_rivet = rivet.create_rivet(edges)
     constraint.remove_constraints(face_root)
     pm.parentConstraint(head_rivet, face_root, mo=True)
+
+    pm.parent(squash_anim, anim_root)
