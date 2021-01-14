@@ -2,9 +2,9 @@ import pymel.core as pm
 import maya.cmds as mc
 import logging
 from smks_core.utils.maya import bounding_boxes, constraint, decorators
-from smks_core.utils.maya import deformers as maya_deformers
+from smks_core.utils.maya import deformers as maya_deformers, display, joints
 from smks_core.rigging import deformers as rig_deformers, rig_tools
-from smks_core.rigging import mass_compensation, name, rivet
+from smks_core.rigging import mass_compensation, name, rivet, squash
 
 
 SPACE = ' ' * 4
@@ -12,7 +12,7 @@ SPACE = ' ' * 4
 DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
 
 
-def insert_child_null(item, name):
+def insert_child_null(item, name, transform_ref=None):
     """
     Create and return a scale_null which is child or given face_anim_root_name
     """
@@ -28,6 +28,9 @@ def insert_child_null(item, name):
         child_null = mc.createNode('transform', n=name)
 
         mc.parent(child_null, item, r=True)
+        if transform_ref:
+            pm.xform(child_null, ws=True, t=pm.xform(
+                transform_ref, q=True, ws=True, t=True))
         mc.parent(children, child_null)
     return child_null
 
@@ -75,14 +78,15 @@ def lamp_patch():
                 pm.connectAttr(md.output, '{}.{}'.format(anim_null, channel))
 
 
-def create_squash_controller(height):
+def create_squash_controller(
+        height, naming_convention=DEFAULT_NAMING_CONVENTION):
     squash_anim = rig_tools.create_controller(
         'Sphere',
         name='new_controller',
-        suffix='anim',
+        suffix=None,
         direction=(0, 1, 0),
         scale=(height * .5, ) * 3,
-        naming_convention=None)
+        naming_convention=naming_convention)
     for shape in squash_anim.getShapes():
         pm.select('{}.cv[*]'.format(shape), r=True)
         pm.move((0, height * .5, 0), r=True, os=True, wd=True)
@@ -104,6 +108,7 @@ def create_body_squash(geometries):
         custom_name='', remove_list=[])
     pm.xform(body_squash_handle, ws=True, t=[0, 0, 0])
     pm.parent(body_squash_handle, squash_anim)
+    display.set_color(squash_anim, 'orange')
     logging.info('body_squash_handle: {}'.format(body_squash_handle))
 
     body_squash = maya_deformers.get_deformer_from_handle(body_squash_handle)
@@ -111,7 +116,21 @@ def create_body_squash(geometries):
     squash_anim.lowBound.set(0)
     squash_anim.highBound.set(2)
 
+    # pm.deformer(body_squash, e=True, g=squash_anim)
+    shapes = mc.listRelatives(str(squash_anim), s=True)
+    for shape in shapes:
+        logging.info('shape: {}'.format(shape))
+        mc.deformer('body_squash', e=True, g=shape)
+
     return squash_anim
+
+
+def create_head_squash(head_jnt='head_s'):
+    head_jnt = pm.PyNode(head_jnt)
+    head_squash_anim_null = squash.create_squash(head_jnt)
+    pm.showHidden(head_jnt, above=True)
+    joints.set_draw_style(mc.ls(type='joint'), 2)
+    return head_squash_anim_null
 
 
 def create_facial_squash(
@@ -185,15 +204,21 @@ def squash_patch(
     squash_system_grp = pm.createNode(
         'transform', n=naming_convention.get_name('squash_system', 'group'))
 
+    head_rivet = rivet.create_rivet(edges, name='head')
+    pm.parent(head_rivet, squash_system_grp)
+
     squash_anim = create_body_squash(geometries)
-    face_squash_null = insert_child_null(face_root, 'face_squash_null')
+    face_squash_null = insert_child_null(
+        face_root, 'face_squash_null', transform_ref=head_rivet)
     face_squash_null = pm.PyNode(face_squash_null)
     create_facial_squash(
         edges, face_squash_null, squash_system_grp, test_sphere=True,
         naming_convention=naming_convention)
 
-    head_rivet = rivet.create_rivet(edges, name='head')
     constraint.remove_constraints(face_root)
     pm.parentConstraint(head_rivet, face_root, mo=True)
 
     pm.parent(squash_anim, anim_root)
+
+    head_squash_anim_null = create_head_squash()
+    pm.parent(head_squash_anim_null, squash_system_grp)
