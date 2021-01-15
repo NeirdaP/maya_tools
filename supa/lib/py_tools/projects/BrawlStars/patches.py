@@ -82,7 +82,7 @@ def create_squash_controller(
         height, naming_convention=DEFAULT_NAMING_CONVENTION):
     squash_anim = rig_tools.create_controller(
         'Sphere',
-        name='new_controller',
+        name='body_squash',
         suffix=None,
         direction=(0, 1, 0),
         scale=(height * .5, ) * 3,
