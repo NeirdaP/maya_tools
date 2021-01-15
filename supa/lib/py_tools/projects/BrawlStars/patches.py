@@ -125,9 +125,10 @@ def create_body_squash(geometries):
     return squash_anim
 
 
-def create_head_squash(head_jnt='head_s'):
+def create_head_squash(rest_length, head_jnt='head_s'):
     head_jnt = pm.PyNode(head_jnt)
-    head_squash_anim_null = squash.create_squash(head_jnt)
+    head_squash_anim_null = squash.create_squash(
+        head_jnt, scale=[rest_length, ] * 3)
     pm.showHidden(head_jnt, above=True)
     joints.set_draw_style(mc.ls(type='joint'), 2)
     return head_squash_anim_null
@@ -195,6 +196,8 @@ def create_facial_squash(
     pm.connectAttr(mass_comp_attr, squash_null.scaleY)
     pm.connectAttr(stretch_ratio_attr, squash_null.scaleZ)
 
+    return curve_info.arcLength.get()
+
 
 @decorators.undoable
 def squash_patch(
@@ -211,7 +214,7 @@ def squash_patch(
     face_squash_null = insert_child_null(
         face_root, 'face_squash_null', transform_ref=head_rivet)
     face_squash_null = pm.PyNode(face_squash_null)
-    create_facial_squash(
+    rest_length = create_facial_squash(
         edges, face_squash_null, squash_system_grp, test_sphere=True,
         naming_convention=naming_convention)
 
@@ -220,5 +223,6 @@ def squash_patch(
 
     pm.parent(squash_anim, anim_root)
 
-    head_squash_anim_null = create_head_squash()
-    pm.parent(head_squash_anim_null, squash_system_grp)
+    create_head_squash(rest_length)
+    pm.parent(squash_system_grp, 'root')
+    squash_system_grp.visibility.set(False)
