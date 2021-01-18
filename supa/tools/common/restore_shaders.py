@@ -30,7 +30,7 @@ class RestoreShaders(AMTool):
 
     def color(self):
         """Label Color."""
-        return 0, 255, 0
+        return self.get_color('green')
 
     @decorators.undoable
     def restore_shaders(self):
