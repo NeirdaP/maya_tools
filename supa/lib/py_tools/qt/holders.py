@@ -27,6 +27,16 @@ class SmartHolder(QtWidgets.QWidget):
         """Constructor."""
         super(SmartHolder, self).__init__(parent=parent)
 
+        # Set item_type
+        logging.debug('item_type: {}'.format(item_type))
+        if not item_type:
+            self.item_type = 'item'
+        else:
+            self.item_type = item_type
+        logging.debug('self.item_type: {}'.format(self.item_type))
+
+        self.multi = multi
+
         self._icon = None
         self._label = None
         self._callback = None
@@ -43,6 +53,8 @@ class SmartHolder(QtWidgets.QWidget):
             button_label = False
         self.button = smart_widgets.SmartButton(
             self._clicked, icon=self._icon, label=button_label)
+        self.button.setToolTip('Get selected item{} of {} type'.format(
+            's' * self.multi, self.item_type))
 
         # Line
         self.line = QtWidgets.QLineEdit()
@@ -60,19 +72,9 @@ class SmartHolder(QtWidgets.QWidget):
             layout.addWidget(self.button)
             layout.addWidget(self.line)
 
-        self.multi = multi
-
         self.setLayout(layout)
 
-        # Set item_type
-        logging.debug('item_type: {}'.format(item_type))
-        if not item_type:
-            self.item_type = 'item'
-        else:
-            self.item_type = item_type
-        logging.debug('self.item_type: {}'.format(self.item_type))
-
-        if item_type:
+        if self.item_type:
             self._set_tool_tip()
         logging.debug('self.item_type: {}'.format(self.item_type))
 
@@ -92,24 +94,33 @@ class SmartHolder(QtWidgets.QWidget):
     def instance(self):
         return self.instances[0]
 
-    @property
-    def short_name(self):
-        return self.instance.shortName()
+    # @property
+    # def short_name(self):
+    #     return self.instance.shortName()
+
+    # @property
+    # def node_name(self):
+    #     return self.instance.nodeName()
+
+    # @property
+    # def long_name(self):
+    #     return self.instance.longName()
 
     @property
-    def node_name(self):
-        return self.instance.nodeName()
-
-    @property
-    def long_name(self):
-        return self.instance.longName()
+    def text(self):
+        if self.multi:
+            plural = 'es' if self.item_type in ('meshes') else 's'
+            return str('{} {}{} selected'.format(
+                len(self.instances), self.item_type, plural))
+        else:
+            return str(str(self.instance))
 
     @property
     def tooltip(self):
         if not self.instances:
             return 'Load selected {}'.format(self.item_type)
         if self.multi:
-            return str('\n'.join(str(self.instance)))
+            return str('\n'.join(str(self.instances)))
         else:
             return str(self.instances[0])
 
@@ -142,7 +153,7 @@ class SmartHolder(QtWidgets.QWidget):
 
     def _set_tool_tip(self):
         """Set default tooltip."""
-        for widget in (self._label, self.line, self.button):
+        for widget in (self._label, self.line):
             if widget:
                 widget.setToolTip(self.tooltip)
 
@@ -168,15 +179,15 @@ class SmartHolder(QtWidgets.QWidget):
             else:
                 logging.info('self.instances:')
                 for instance in self.instances:
-                    logging.format('{}-{} ({})'.format(
+                    logging.info('{}-{} ({})'.format(
                         SPACE, str(instance), type(instance)))
 
         except Exception:
-            if self.multi:
-                self.set_multi([])
-            else:
-                self.set(None)
-            traceback.print_exc()
+            # if self.multi:
+            #     self.set_multi([])
+            # else:
+            #     self.set(None)
+            # traceback.print_exc()
             # n = ''
             # if self.item_type[0] in ('aeiouy'):
             #     n = 'n'
@@ -187,7 +198,7 @@ class SmartHolder(QtWidgets.QWidget):
             self._finalize()
 
     def _finalize(self):
-        self.line.setText(self.short_name)
+        self.line.setText(self.text)
         self._set_tool_tip()
         self._run_callback()
 
@@ -207,21 +218,26 @@ class SmartHolder(QtWidgets.QWidget):
         # logging.debug('self.instance: {}...'.format(self.instance))
         self._finalize()
 
-    def set_multi(self, _list):
-        """
-        Set multiple long_name data items and then run optionnal callback.
-        """
-        logging.debug('Setting long_name_multi to: {}...'.format(_list))
-        self._set_long_name_multi(_list)
-        self.line.setToolTip(str('\n'.join(str(str(self.instance)))))
-        self.line.setText(self.short_name)
-        self._run_callback()
+    # def set_multi(self, _list):
+    #     """
+    #     Set multiple long_name data items and then run optionnal callback.
+    #     """
+    #     logging.debug('Setting long_name_multi to: {}...'.format(_list))
+    #     self._set_long_name_multi(_list)
+    #     self.line.setToolTip(str('\n'.join(str(str(self.instance)))))
+    #     self.line.setText(self.short_name)
+    #     self._run_callback()
 
     def get(self):
         """Return long_name version of held data."""
         if self.item_type in ('frame'):
             return float(self._long_name)
         else:
-            logging.debug('Returning self.instances {}...'.format(
-                self.instances))
-            return self.instances
+            if self.multi:
+                logging.debug('Returning self.instances {}...'.format(
+                    self.instances))
+                return self.instances
+            else:
+                logging.debug('Returning self.instance {}...'.format(
+                    self.instance))
+                return self.instance
