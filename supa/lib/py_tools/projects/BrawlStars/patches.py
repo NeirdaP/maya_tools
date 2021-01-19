@@ -1,8 +1,10 @@
 import pymel.core as pm
 import maya.cmds as mc
 import logging
-from smks_core.utils.maya import bounding_boxes, constraint, decorators
-from smks_core.utils.maya import deformers as maya_deformers, display, joints
+from smks_core.utils.maya import attributes, bounding_boxes, constraint
+from smks_core.utils.maya import decorators, deformers as maya_deformers
+from smks_core.utils.maya import display, joints
+
 from smks_core.rigging import deformers as rig_deformers, rig_tools
 from smks_core.rigging import mass_compensation, name, rivet, squash
 
@@ -226,3 +228,70 @@ def squash_patch(
     create_head_squash(rest_length)
     pm.parent(squash_system_grp, 'root')
     squash_system_grp.visibility.set(False)
+
+
+@decorators.undoable
+def squash_scale_patch(
+        stretch_ratio_attr='head_squash_mass_comp_md.output.outputX',
+        mass_comp_attr='head_squash_inv_sqrt_md.output.outputX',
+        squash_null='face_squash_null',
+        squash_pivot_null='head_squash_pivot_null',
+        head_rivet='head_rivet',
+        head_ctrl='head',
+        head_squash_null='head_squash_null',
+        face_anim_root='face_anim_root',
+        naming_convention=DEFAULT_NAMING_CONVENTION):
+
+    logging.info('Running squash_scale_patch...')
+    stretch_ratio_attr = pm.Attribute(stretch_ratio_attr)
+    mass_comp_attr = pm.Attribute(mass_comp_attr)
+    squash_null = pm.PyNode(squash_null)
+    squash_pivot_null = pm.PyNode(squash_pivot_null)
+    head_rivet = pm.PyNode(head_rivet)
+    head_ctrl = pm.PyNode(head_ctrl)
+    head_squash_null = pm.PyNode(head_squash_null)
+    face_anim_root = pm.PyNode(face_anim_root)
+
+    # # Create squash_scale_md
+    # squash_scale_md = pm.createNode(
+    #     'multiplyDivide', n=naming_convention.get_name(
+    #         'squash_scale', 'multiplyDivide'))
+    # squash_scale_md.operation.set(1)
+    # pm.connectAttr(stretch_ratio_attr, squash_scale_md.input1X)
+    # pm.connectAttr(mass_comp_attr, squash_scale_md.input1Y)
+    # pm.connectAttr(stretch_ratio_attr, squash_scale_md.input1Z)
+
+    # pm.connectAttr(squash_pivot_null.s, squash_scale_md.input2)
+
+    # pm.connectAttr(squash_scale_md.output, squash_null.scale)
+
+    # Add pointConstraint
+    pm.pointConstraint(head_rivet, squash_null)
+
+    # Add sub_squash_null
+    sub_squash_null = pm.duplicate(
+        squash_null, po=True, n='face_sub_squash_null')[0]
+    pm.parent(pm.listRelatives(squash_null, c=True, s=False), sub_squash_null)
+    pm.parent(sub_squash_null, squash_null)
+
+    pm.connectAttr(squash_pivot_null.s, sub_squash_null.s)
+
+    # Break connections
+    # joints = [
+    #     'head_s',
+    #     'ponytail_01_s',
+    #     'ponytail_02_s',
+    #     'ponytail_03_s',
+    #     'hair_01_s1',
+    # ]
+    # for joint in joints:
+    #     attributes.break_connections('{}.s'.format(joint), silent=True)
+
+    # Remove old constraint on face_anim_root
+    pm.delete(pm.listRelatives(face_anim_root, type='constraint'))
+
+    # Create appropriate constraints
+    pm.parentConstraint(head_ctrl, head_squash_null)
+    pm.parentConstraint(head_ctrl, face_anim_root)
+
+    logging.info('Squash Scale Patch completed.')
