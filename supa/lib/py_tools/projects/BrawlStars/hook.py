@@ -56,63 +56,64 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
             squash_sqrt = 'head_squash_inv_sqrt_md'
             body_squash_dfm = 'body_squash' 
 
-            
-            # remove constraints
+            if mc.objExists(face_squash_null):
+        
+                # remove constraints
 
 
-            mc.delete(mc.listRelatives(face_anim_root, c=1, typ='constraint'))
+                mc.delete(mc.listRelatives(face_anim_root, c=1, typ='constraint'))
 
-            root_children = []
+                root_children = []
 
-            for child in mc.listRelatives(face_anim_root, c=1, typ='transform'):
+                for child in mc.listRelatives(face_anim_root, c=1, typ='transform'):
 
-                mc.parent(child, w=1)
-                root_children.append(child)
+                    mc.parent(child, w=1)
+                    root_children.append(child)
 
-            # match transform to head joint for scale constraint
+                # match transform to head joint for scale constraint
 
-            mc.matchTransform(face_anim_root, head_jnt, pos=1, rot=1)
+                mc.matchTransform(face_anim_root, head_jnt, pos=1, rot=1)
 
-            for child in root_children:
-                mc.parent(child, face_anim_root)
-            
-            # head constraint
-            mc.parentConstraint(head_jnt, face_anim_root, mo=1)
+                for child in root_children:
+                    mc.parent(child, face_anim_root)
+                
+                # head constraint
+                mc.parentConstraint(head_jnt, face_anim_root, mo=1)
 
-            
-            # match transform to head joint for scale constraint
+                
+                # match transform to head joint for scale constraint
 
-            squash_children = []
+                squash_children = []
 
-            for child in mc.listRelatives(face_squash_null, c=1, typ='transform'):
-                mc.parent(child, w=1)
-                squash_children.append(child)
+                for child in mc.listRelatives(face_squash_null, c=1, typ='transform'):
+                    mc.parent(child, w=1)
+                    squash_children.append(child)
 
-            mc.matchTransform(face_squash_null, head_jnt, pos=1, rot=1)
+                mc.matchTransform(face_squash_null, head_jnt, pos=1, rot=1)
 
-            for child in squash_children:
-                mc.parent(child, face_squash_null)
+                for child in squash_children:
+                    mc.parent(child, face_squash_null)
 
-            # add mult offset for head squash
+                # add mult offset for head squash
 
-            squash_mult_mdl = mc.createNode('multDoubleLinear', n='squash_mult')
-            mc.connectAttr(squash_sqrt + '.ox', squash_mult_mdl + '.i1')
-            mc.connectAttr(head_squash_anim + '.sy', squash_mult_mdl + '.i2')
+                squash_mult_mdl = mc.createNode('multDoubleLinear', n='squash_mult')
+                mc.connectAttr(squash_sqrt + '.ox', squash_mult_mdl + '.i1')
+                mc.connectAttr(head_squash_anim + '.sy', squash_mult_mdl + '.i2')
 
-            mc.connectAttr(squash_mult_mdl + '.o', face_squash_null + '.sy', f=1)
+                mc.connectAttr(squash_mult_mdl + '.o', face_squash_null + '.sy', f=1)
 
-            # body squash fix
+                # body squash fix
 
-            body_squash_scale = mc.group(em=1, w=1, n='body_squash_scale')
-            null_parent = mc.listRelatives(face_squash_null, p=1, typ='transform')[0]
-            mc.parent(body_squash_scale, null_parent)
-            mc.parent(face_squash_null, body_squash_scale)
-            body_squash_scale_adl = mc.createNode('addDoubleLinear', n=body_squash_scale + '_adl')
-            mc.connectAttr(body_squash_dfm + '.factor', body_squash_scale_adl + '.i1')
-            mc.setAttr(body_squash_scale_adl + '.i2', 1)
-            mc.connectAttr(body_squash_scale_adl + '.o', body_squash_scale + '.sy')
+                body_squash_scale = mc.group(em=1, w=1, n='body_squash_scale')
+                null_parent = mc.listRelatives(face_squash_null, p=1, typ='transform')[0]
+                mc.parent(body_squash_scale, null_parent)
+                mc.parent(face_squash_null, body_squash_scale)
+                body_squash_scale_adl = mc.createNode('addDoubleLinear', n=body_squash_scale + '_adl')
+                mc.connectAttr(body_squash_dfm + '.factor', body_squash_scale_adl + '.i1')
+                mc.setAttr(body_squash_scale_adl + '.i2', 1)
+                mc.connectAttr(body_squash_scale_adl + '.o', body_squash_scale + '.sy')
 
-            
+                
             scale_null = patches.insert_child_null(
                 'face_anim_root', 'face_anim_scale_null')
             mc.scaleConstraint('head', scale_null)
