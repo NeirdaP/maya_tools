@@ -107,7 +107,8 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
     # QPushButton clicked callbacks
     def update_up_object(self):
         """Update up object."""
-        self.model.up_object = self.up_object_holder.get_short_name()
+        # self.model.up_object = self.up_object_holder.get_short_name()
+        self.model.up_object = self.up_object_holder.get()
         logging.debug('self.model.up_object: {}'.format(self.model.up_object))
         logging.debug('Using first selected item ({}) as up'.format(
             self.model.up_object))

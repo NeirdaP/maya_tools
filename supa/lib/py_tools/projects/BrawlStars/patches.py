@@ -260,9 +260,7 @@ def squash_scale_patch(
     # pm.connectAttr(stretch_ratio_attr, squash_scale_md.input1X)
     # pm.connectAttr(mass_comp_attr, squash_scale_md.input1Y)
     # pm.connectAttr(stretch_ratio_attr, squash_scale_md.input1Z)
-
     # pm.connectAttr(squash_pivot_null.s, squash_scale_md.input2)
-
     # pm.connectAttr(squash_scale_md.output, squash_null.scale)
 
     # Add pointConstraint

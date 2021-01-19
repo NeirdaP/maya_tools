@@ -70,7 +70,7 @@ class RigFkChainUi(QtWidgets.QWidget):
         self.root_item_line.set(self.model.root_item)
 
     def _update_leader_objects_line(self):
-        self.leader_objects_line.set_multi(self.model.leader_objects)
+        self.leader_objects_line.set(self.model.leader_objects)
 
     def _initialize(self):
         self._update_root_item_line()

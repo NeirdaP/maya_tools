@@ -79,7 +79,7 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         self._initialize()
 
     def _initialize(self):
-        self.input_items_holder.set_multi(self.model.input_items)
+        self.input_items_holder.set(self.model.input_items)
         self.switch_holder_holder.set(self.model.switch_holder)
 
     def _update_switch_name(self, text):

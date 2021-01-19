@@ -92,7 +92,15 @@ class SmartHolder(QtWidgets.QWidget):
 
     @property
     def instance(self):
-        return self.instances[0]
+        if self.multi:
+            raise AttributeError(
+                'Single item should ne be called from a multi holder')
+        if type(self.instances) in (list, tuple):
+            return self.instances[0]
+        elif type(self.instances) is float:
+            return self.instances
+        else:
+            return None
 
     # @property
     # def short_name(self):
@@ -113,7 +121,7 @@ class SmartHolder(QtWidgets.QWidget):
             return str('{} {}{} selected'.format(
                 len(self.instances), self.item_type, plural))
         else:
-            return str(str(self.instance))
+            return str(self.instance)
 
     @property
     def tooltip(self):
@@ -121,8 +129,12 @@ class SmartHolder(QtWidgets.QWidget):
             return 'Load selected {}'.format(self.item_type)
         if self.multi:
             return str('\n'.join(str(self.instances)))
-        else:
+        elif type(self.instances) in (list, tuple):
             return str(self.instances[0])
+        elif type(self.instance) is float:
+            return str(self.instances)
+        else:
+            raise TypeError('Unable to determine type properly')
 
     # ______        _                _
     # | ___ \      (_)              | |
@@ -212,9 +224,12 @@ class SmartHolder(QtWidgets.QWidget):
         """Set single long_name data item and then run optionnal callback."""
         logging.info('set {} ({})'.format(instances, type(instances)))
         self.instances = instances
-        if self.instances:
-            logging.debug('self.instances ({}): {}...'.format(
-                len(self.instances), self.instances))
+        if self.item_type in ('frame'):
+            logging.debug('self.instances: {}...'.format(self.instances))
+        else:
+            if self.instances:
+                logging.debug('self.instances ({}): {}...'.format(
+                    len(self.instances), self.instances))
         # logging.debug('self.instance: {}...'.format(self.instance))
         self._finalize()
 
@@ -231,7 +246,11 @@ class SmartHolder(QtWidgets.QWidget):
     def get(self):
         """Return long_name version of held data."""
         if self.item_type in ('frame'):
-            return float(self._long_name)
+            if type(self.instances) not in (float, int):
+                raise TypeError(
+                    'Frame should be of type float or int, got {}'.format(
+                        type(self.instances)))
+            return float(self.instances)
         else:
             if self.multi:
                 logging.debug('Returning self.instances {}...'.format(
