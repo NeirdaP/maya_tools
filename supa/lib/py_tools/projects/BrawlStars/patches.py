@@ -293,7 +293,7 @@ def squash_scale_patch(
     pm.delete(pm.listRelatives(face_anim_root, type='constraint'))
 
     # Create appropriate constraints
-    pm.parentConstraint(head_ctrl, head_squash_null)
-    pm.parentConstraint(head_ctrl, face_anim_root)
+    pm.parentConstraint(head_ctrl, head_squash_null, mo=True)
+    pm.parentConstraint(head_ctrl, face_anim_root, mo=True)
 
     logging.info('Squash Scale Patch completed.')
