@@ -47,83 +47,33 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
         if asset not in facial_exceptions:
             logging.info("Asset is not in facial exception list...")
 
-            # super_root_ctrl = 'superROOT'
-            # face_anim_root = 'face_anim_root'
-            # head_jnt = 'head_s'
             face_squash_null = 'face_squash_null'
-            # head_squash_anim = 'head_squash_anim'
-            # squash_sqrt = 'head_squash_inv_sqrt_md'
-            # body_squash_dfm = 'body_squash'
 
             if mc.objExists(face_squash_null):
-                # Raph code
-                # # remove constraints
-                # mc.delete(mc.listRelatives(
-                #     face_anim_root, c=1, typ='constraint'))
-
-                # root_children = []
-
-                # for child in mc.listRelatives(
-                #         face_anim_root, c=1, typ='transform'):
-                #     mc.parent(child, w=1)
-                #     root_children.append(child)
-
-                # # match transform to head joint for scale constraint
-
-                # mc.matchTransform(face_anim_root, head_jnt, pos=1, rot=1)
-
-                # for child in root_children:
-                #     mc.parent(child, face_anim_root)
-
-                # # head constraint
-                # mc.parentConstraint(head_jnt, face_anim_root, mo=1)
-
-                # # match transform to head joint for scale constraint
-
-                # squash_children = []
-
-                # for child in mc.listRelatives(
-                #         face_squash_null, c=1, typ='transform'):
-                #     mc.parent(child, w=1)
-                #     squash_children.append(child)
-
-                # mc.matchTransform(face_squash_null, head_jnt, pos=1, rot=1)
-
-                # for child in squash_children:
-                #     mc.parent(child, face_squash_null)
-
-                # # add mult offset for head squash
-
-                # squash_mult_mdl = mc.createNode(
-                #     'multDoubleLinear', n='squash_mult')
-                # mc.connectAttr(squash_sqrt + '.ox', squash_mult_mdl + '.i1')
-                # mc.connectAttr(
-                #     head_squash_anim + '.sy', squash_mult_mdl + '.i2')
-
-                # mc.connectAttr(
-                #     squash_mult_mdl + '.o', face_squash_null + '.sy', f=1)
-
-                # # body squash fix
-
-                # body_squash_scale = mc.group(em=1, w=1, n='body_squash_scale')
-                # null_parent = mc.listRelatives(
-                #     face_squash_null, p=1, typ='transform')[0]
-                # mc.parent(body_squash_scale, null_parent)
-                # mc.parent(face_squash_null, body_squash_scale)
-                # body_squash_scale_adl = mc.createNode(
-                #     'addDoubleLinear', n=body_squash_scale + '_adl')
-                # mc.connectAttr(
-                #     body_squash_dfm + '.factor', body_squash_scale_adl + '.i1')
-                # mc.setAttr(body_squash_scale_adl + '.i2', 1)
-                # mc.connectAttr(
-                #     body_squash_scale_adl + '.o', body_squash_scale + '.sy')
-                # Raph code end
 
                 patches.squash_scale_patch()
 
             scale_null = patches.insert_child_null(
                 'face_anim_root', 'face_anim_scale_null')
             mc.scaleConstraint('head', scale_null)
+
+        # rotate orders
+
+        ro_dict = {'xyz' : 0, 'yzx': 1, 'zxy' : 2, 'xzy' : 3, 'yxz' : 4, 'zyx' : 5}
+        side_xzy_list = ['wrist_fk', 'wrist_fk','elbow_fk', 'arm', 'leg']
+        xzy_list = ['head', 'neck', 'chest', 'torso', 'hips']
+        side_yzx_list = ['shoulder_fk', 'clavicle']
+
+        for side in ['L_', 'R_']:
+            for ctrl_list, ro in zip((side_xzy_list, side_yzx_list), ('xzy', 'yzx')):
+                for ctrl in ctrl_list:
+                    mc.setAttr('%s%s.ro'%(side, ctrl), e=1, k=1)
+                    mc.setAttr('%s%s.ro'%(side, ctrl), ro_dict[ro])
+
+        for ctrl in xzy_list:
+            mc.setAttr('%s.ro'%(ctrl), e=1, k=1)
+            mc.setAttr('%s.ro'%(ctrl), ro_dict['xzy'])
+
 
         patches.resize_character()
         if asset not in facial_exceptions:
