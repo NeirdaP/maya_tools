@@ -28,8 +28,15 @@ class SquashDialog(smart_dialogs.DockableDialog):
             item_type='edge',
             multi=True,
         )
+
+        self.apply_patch_check_box = QtWidgets.QCheckBox('Apply Scale Patch')
+        self.apply_patch_check_box.setChecked(True)
+
+        self.layout().addWidget(
+            sw.SmartButton(self._run_patch_only, icon=sw.SmartIcon('patch')))
         self.layout().addWidget(self.meshes_holder)
         self.layout().addWidget(self.edges_holder)
+        self.layout().addWidget(self.apply_patch_check_box)
         self.layout().addWidget(
             sw.SmartButton(self._add_squash, icon=self.icon))
         self.layout().addStretch(1)
@@ -45,4 +52,9 @@ class SquashDialog(smart_dialogs.DockableDialog):
     def _add_squash(self):
         logging.info('Selected meshes: {}'.format(self.selected_meshes))
         logging.info('Selected edges: {}'.format(self.selected_edges))
-        patches.squash_patch(self.selected_meshes, edges=self.selected_edges)
+        patches.squash_patch(
+            self.selected_meshes, edges=self.selected_edges,
+            apply_patch=self.apply_patch_check_box.isChecked())
+
+    def _run_patch_only(self):
+        patches.squash_scale_patch()

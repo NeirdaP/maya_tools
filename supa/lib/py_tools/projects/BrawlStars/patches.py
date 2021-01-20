@@ -204,6 +204,7 @@ def create_facial_squash(
 @decorators.undoable
 def squash_patch(
         geometries, edges, face_root='face_anim_root', anim_root='ROOT',
+        apply_patch=True,
         naming_convention=DEFAULT_NAMING_CONVENTION):
     logging.info('Applying Squash patch...')
     squash_system_grp = pm.createNode(
@@ -228,6 +229,9 @@ def squash_patch(
     create_head_squash(rest_length)
     pm.parent(squash_system_grp, 'root')
     squash_system_grp.visibility.set(False)
+
+    if apply_patch:
+        squash_scale_patch()
 
 
 @decorators.undoable
