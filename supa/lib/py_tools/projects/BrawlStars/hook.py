@@ -60,21 +60,21 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
         # rotate orders
 
         ro_dict = {'xyz' : 0, 'yzx': 1, 'zxy' : 2, 'xzy' : 3, 'yxz' : 4, 'zyx' : 5}
-        side_xzy_list = ['wrist_fk', 'wrist_fk','elbow_fk', 'arm', 'leg']
-        xzy_list = ['head', 'neck', 'chest', 'torso', 'hips']
-        side_yzx_list = ['shoulder_fk', 'clavicle']
+        side_xzy_ctrl_list = ['%s_wrist_fk', 'wrist_%s_fk','%s_elbow_fk', 'lowerArm_%s_fk', '%s_arm', '%s_leg']
+        xzy_ctrl_list = ['head', 'neck', 'chest', 'torso', 'hips', 'neck_guide']
+        side_yzx_ctrl_list = ['%s_shoulder_fk', 'upperArm_%s_fk', '%s_clavicle']
 
-        for side in ['L_', 'R_']:
-            for ctrl_list, ro in zip((side_xzy_list, side_yzx_list), ('xzy', 'yzx')):
+        for side in ['L', 'R']:
+            for ctrl_list, ro in zip((side_xzy_ctrl_list, side_yzx_ctrl_list), ('xzy', 'yzx')):
                 for ctrl in ctrl_list:
-                    mc.setAttr('%s%s.ro'%(side, ctrl), e=1, k=1)
-                    mc.setAttr('%s%s.ro'%(side, ctrl), ro_dict[ro])
+                    mc.setAttr('%s.ro'%(ctrl%side), e=1, k=1)
+                    mc.setAttr('%s.ro'%(ctrl%side), ro_dict[ro])
 
-        for ctrl in xzy_list:
+        for ctrl in xzy_ctrl_list:
             mc.setAttr('%s.ro'%(ctrl), e=1, k=1)
             mc.setAttr('%s.ro'%(ctrl), ro_dict['xzy'])
 
-
+            
         patches.resize_character()
         if asset not in facial_exceptions:
             # Add locator shape to baking_proxy item
