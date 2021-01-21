@@ -58,21 +58,41 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
             mc.scaleConstraint('head', scale_null)
 
         # rotate orders
-
+        jnt_rotate_order_exeption = ('Pam')
         ro_dict = {'xyz' : 0, 'yzx': 1, 'zxy' : 2, 'xzy' : 3, 'yxz' : 4, 'zyx' : 5}
-        side_xzy_ctrl_list = ['%s_wrist_fk', 'wrist_%s_fk','%s_elbow_fk', 'lowerArm_%s_fk', '%s_arm', '%s_leg']
-        xzy_ctrl_list = ['head', 'neck', 'chest', 'torso', 'hips', 'neck_guide']
-        side_yzx_ctrl_list = ['%s_shoulder_fk', 'upperArm_%s_fk', '%s_clavicle']
+
+        side_xzy_ctrl_list = ['%s_wrist_fk','%s_elbow_fk', '%s_arm', '%s_leg']
+        side_xzy_jnt_list = ['wrist_%s_fk', 'lowerArm_%s_fk']
+
+        xzy_ctrl_list = ['head', 'neck', 'chest', 'torso', 'hips']
+        xzy_jnt_list = ['neck_guide']
+
+        side_yzx_ctrl_list = ['%s_shoulder_fk', '%s_clavicle']
+        side_yzx_jnt_list = ['upperArm_%s_fk']
 
         for side in ['L', 'R']:
+
             for ctrl_list, ro in zip((side_xzy_ctrl_list, side_yzx_ctrl_list), ('xzy', 'yzx')):
                 for ctrl in ctrl_list:
                     mc.setAttr('%s.ro'%(ctrl%side), e=1, k=1)
                     mc.setAttr('%s.ro'%(ctrl%side), ro_dict[ro])
+           
+            if asset not in jnt_rotate_order_exeption:
+
+                for jnt_list, ro in zip((side_xzy_jnt_list, side_yzx_jnt_list), ('xzy', 'yzx')):
+                    for jnt in jnt_list:
+                        mc.setAttr('%s.ro'%(jnt%side), e=1, k=1)
+                        mc.setAttr('%s.ro'%(jnt%side), ro_dict[ro])
 
         for ctrl in xzy_ctrl_list:
             mc.setAttr('%s.ro'%(ctrl), e=1, k=1)
             mc.setAttr('%s.ro'%(ctrl), ro_dict['xzy'])
+
+        if asset not in jnt_rotate_order_exeption:
+
+            for jnt in xzy_jnt_list:
+                mc.setAttr('%s.ro'%(jnt), e=1, k=1)
+                mc.setAttr('%s.ro'%(jnt), ro_dict['xzy'])
 
             
         patches.resize_character()
