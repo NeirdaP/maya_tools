@@ -61,39 +61,40 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
         jnt_rotate_order_exeption = ('Pam')
         ro_dict = {'xyz' : 0, 'yzx': 1, 'zxy' : 2, 'xzy' : 3, 'yxz' : 4, 'zyx' : 5}
 
-        side_xzy_ctrl_list = ['%s_wrist_fk','%s_elbow_fk', '%s_arm', '%s_leg']
-        side_xzy_jnt_list = ['wrist_%s_fk', 'lowerArm_%s_fk']
+        side_xzy_ctrl_list = ['%s_wrist_fk','%s_elbow_fk', '%s_clavicle', '%s_arm', '%s_leg', '%s_upperLeg_fk', '%s_lowerLeg_fk', '%s_ankle_fk', '%s_toes_fk']
+
+        side_xzy_jnt_list = [['%s_wrist_s', 'wrist_%s', 'wrist_%s_fk', 'wrist_%s_ik'], ['%s_elbow_s', 'lowerArm_%s', 'lowerArm_%s_fk', 'lowerArm_%s_ik'],
+                            ['%s_clavicle_s', 'clavicle_%s'], [], [], 
+                            ['%s_upperLeg_s', 'upperLeg_%s', 'upperLeg_%s_fk', 'upperLeg_%s_ik'], ['%s_lowerLeg_s', 'lowerLeg_%s', 'lowerLeg_%s_fk', 'lowerLeg_%s_ik'],
+                            ['%s_ankle_s', 'ankle_%s', 'ankle_%s_fk', 'ankle_%s_ik'], ['%s_toes_s', 'toes_%s', 'toes_%s_fk', 'toes_%s_ik']]
 
         xzy_ctrl_list = ['head', 'neck', 'chest', 'torso', 'hips']
-        xzy_jnt_list = ['neck_guide']
+        xzy_jnt_list = [['head_s'], ['neck_s', 'neck_guide'], ['chest_s', 'spine_04_guide'], [], ['hips_s', 'hips_guide']]
 
-        side_yzx_ctrl_list = ['%s_shoulder_fk', '%s_clavicle']
-        side_yzx_jnt_list = ['upperArm_%s_fk']
+        side_yzx_ctrl_list = ['%s_shoulder_fk']
+        side_yzx_jnt_list = [['%s_shoulder_s', 'upperArm_%s', 'upperArm_%s_fk', 'upperArm_%s_ik']]
 
         for side in ['L', 'R']:
 
-            for ctrl_list, ro in zip((side_xzy_ctrl_list, side_yzx_ctrl_list), ('xzy', 'yzx')):
-                for ctrl in ctrl_list:
-                    mc.setAttr('%s.ro'%(ctrl%side), e=1, k=1)
+            for ctrl_list, jnt_lists, ro in zip((side_xzy_ctrl_list, side_yzx_ctrl_list), (side_xzy_jnt_list, side_yzx_jnt_list), ('xzy', 'yzx')):
+                for ctrl, jnt_list in zip(ctrl_list, jnt_lists):
+                    mc.setAttr('%s.ro'%(ctrl%side), e=1, cb=1, k=0)
                     mc.setAttr('%s.ro'%(ctrl%side), ro_dict[ro])
-           
-            if asset not in jnt_rotate_order_exeption:
+                    if jnt_list:
+                        for jnt in jnt_list:
+                            jnt_name = jnt%side
+                            if mc.objExists(jnt_name):
+                                print jnt + ' exists'
+                                mc.connectAttr('%s.ro'%(ctrl%side), '%s.ro'%(jnt_name))
 
-                for jnt_list, ro in zip((side_xzy_jnt_list, side_yzx_jnt_list), ('xzy', 'yzx')):
-                    for jnt in jnt_list:
-                        mc.setAttr('%s.ro'%(jnt%side), e=1, k=1)
-                        mc.setAttr('%s.ro'%(jnt%side), ro_dict[ro])
-
-        for ctrl in xzy_ctrl_list:
+        for ctrl, jnts in zip(xzy_ctrl_list, xzy_jnt_list):
             mc.setAttr('%s.ro'%(ctrl), e=1, k=1)
             mc.setAttr('%s.ro'%(ctrl), ro_dict['xzy'])
 
-        if asset not in jnt_rotate_order_exeption:
-
-            for jnt in xzy_jnt_list:
-                mc.setAttr('%s.ro'%(jnt), e=1, k=1)
-                mc.setAttr('%s.ro'%(jnt), ro_dict['xzy'])
-
+            if jnts:
+                for jnt in jnts:
+                    if mc.objExists(jnt):
+                        mc.connectAttr('%s.ro'%(ctrl), '%s.ro'%(jnt))
             
         patches.resize_character()
         if asset not in facial_exceptions:
