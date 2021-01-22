@@ -25,7 +25,7 @@ class ShadersDialog(AMTool):
 
     def icon(self):
         """Tool Icon."""
-        return "dialog"
+        return "shaders_dialog"
 
     def color(self):
         """Label Color."""

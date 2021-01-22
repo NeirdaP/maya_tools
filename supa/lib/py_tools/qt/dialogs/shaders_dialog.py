@@ -1,6 +1,7 @@
 import logging
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_dialogs, holders, smart_widgets as sw
+from smks_core.utils.maya import shaders, shapes
 # from supa.lib.py_tools.projects.BrawlStars import patches
 
 
@@ -11,6 +12,10 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         # self.model = model
         super(ShadersDialog, self).__init__(parent=parent)
 
+        self.mesh_icon = sw.SmartIcon('mesh')
+        # self.shape_icon = sw.SmartIcon('shape')
+        self.shader_icon = sw.SmartIcon('shader')
+
         self.setLayout(QtWidgets.QVBoxLayout())
 
         self.shaded_geometry_holder = holders.SmartHolder(
@@ -20,11 +25,18 @@ class ShadersDialog(smart_dialogs.DockableDialog):
             multi=False,
             callback=self._list_shapes,
         )
-        self.layout().addWidget(self.shaded_geometry_holder)
 
+        list_layout = QtWidgets.QGridLayout()
         self.shapes_list_wid = QtWidgets.QListWidget()
-        self.layout().addWidget(self.shapes_list_wid)
+        self.shapes_list_wid.currentItemChanged.connect(self._list_shaders)
+        self.shaders_list_wid = QtWidgets.QListWidget()
+        list_layout.addWidget(self.shapes_list_wid)
+        list_layout.addWidget(self.shaders_list_wid)
 
+        self.layout().addWidget(self.shaded_geometry_holder)
+        self.layout().addLayout(list_layout)
+        self.layout().addWidget(sw.SmartButton(
+            self._restore_shaders, icon=sw.SmartIcon('restore_shaders')))
         self.layout().addStretch(1)
 
     @property
@@ -36,11 +48,36 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         return self.selected_shaded_geometry.getShapes()
 
     @property
+    def selected_shape(self):
+        return self.selection_shapes[self.shapes_list_wid.currentRow()]
+
+    @property
     def selection_shaders(self):
-        return self._selection_shaders
+        return shaders.get_assigned_shaders(self.selected_shape)
 
     def _list_shapes(self):
         logging.info("Listing {}'s shapes...".format(
             self.selected_shaded_geometry))
+        logging.info('self.selection_shapes: {}'.format(self.selection_shapes))
         self.shapes_list_wid.clear()
-        self.shapes_list_wid.addItems(self.selection_shapes)
+        if self.selection_shapes:
+            for shape in self.selection_shapes:
+                self.shapes_list_wid.addItem(
+                    QtWidgets.QListWidgetItem(
+                        self.mesh_icon, str('{}{}'.format(
+                            shape,
+                            ' (Intermediate)' * shapes.get_intermediate_state(
+                                shape)))))
+
+    def _list_shaders(self):
+        logging.info("Listing {}'s shaders...".format(self.selected_shape))
+        self.shaders_list_wid.clear()
+        if self.selection_shaders:
+            for shader in self.selection_shaders:
+                self.shaders_list_wid.addItem(
+                    QtWidgets.QListWidgetItem(
+                        self.shader_icon, str('{} ({})'.format(
+                            shader, shader.type()))))
+
+    def _restore_shaders(self):
+        logging.info('Restoring shaders...')
