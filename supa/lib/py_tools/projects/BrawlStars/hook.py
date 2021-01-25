@@ -29,6 +29,9 @@ logger.info('Start...')
 asset = path_tools.get_scene_info('asset')
 logger.info('Asset is: {}'.format(asset))
 if path_tools.get_scene_info('asset_type') == 'CHARS':
+    
+    animation.remove_all_anim_curves()
+
     if asset == 'Bot':
         logging.info("Ignoring Character exception 'Bot'.")
     elif asset == 'Lamp':
@@ -84,7 +87,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
                         for jnt in jnt_list:
                             jnt_name = jnt%side
                             if mc.objExists(jnt_name):
-                                print jnt + ' exists'
+
                                 mc.connectAttr('%s.ro'%(ctrl%side), '%s.ro'%(jnt_name))
 
         for ctrl, jnts in zip(xzy_ctrl_list, xzy_jnt_list):
@@ -97,6 +100,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
                         mc.connectAttr('%s.ro'%(ctrl), '%s.ro'%(jnt))
             
         patches.resize_character()
+        
         if asset not in facial_exceptions:
             # Add locator shape to baking_proxy item
             logger.info('Looking for baking_proxy...')
@@ -131,6 +135,5 @@ if asset == 'Hand':
 
 # Remove Animation Curves
 logger.info('Removing all animation curves frm the scene...')
-animation.remove_all_anim_curves()
 
 logger.info('End.')
