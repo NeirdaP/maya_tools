@@ -42,8 +42,8 @@ class SmartHolder(QtWidgets.QWidget):
         self._callback = None
         self._instances = None
 
-        layout = QtWidgets.QHBoxLayout()
-        layout.setContentsMargins(0, 0, 0, 3)
+        self.setLayout(QtWidgets.QGridLayout())
+        self.layout().setContentsMargins(0, 0, 0, 3)
 
         # Button
         button_label = True

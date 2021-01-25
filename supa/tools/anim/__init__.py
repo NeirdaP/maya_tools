@@ -17,3 +17,4 @@ import fix_skin
 import select_anim_curves
 import reset_attrs
 import aspicker
+import prSelectionUi

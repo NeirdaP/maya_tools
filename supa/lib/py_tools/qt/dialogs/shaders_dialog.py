@@ -1,5 +1,5 @@
 import logging
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import smart_dialogs, holders, smart_widgets as sw
 from smks_core.utils.maya import shaders, shapes
 # from supa.lib.py_tools.projects.BrawlStars import patches
@@ -19,7 +19,7 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         self.setLayout(QtWidgets.QVBoxLayout())
 
         self.shaded_geometry_holder = holders.SmartHolder(
-            label='Shaded Geometry',
+            label=None,
             icon='mesh',
             item_type='mesh',
             multi=False,
@@ -30,9 +30,14 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         self.shapes_list_wid = QtWidgets.QListWidget()
         self.shapes_list_wid.currentItemChanged.connect(self._list_shaders)
         self.shaders_list_wid = QtWidgets.QListWidget()
-        list_layout.addWidget(self.shapes_list_wid)
-        list_layout.addWidget(self.shaders_list_wid)
+        for i, label in enumerate(['Shapes', 'Shaders']):
+            label_wid = QtWidgets.QLabel(label)
+            label_wid.setAlignment(QtCore.Qt.AlignCenter)
+            list_layout.addWidget(label_wid, 0, i)
+        list_layout.addWidget(self.shapes_list_wid, 1, 0)
+        list_layout.addWidget(self.shaders_list_wid, 1, 1)
 
+        self.layout().addWidget(QtWidgets.QLabel('Shaded Geometry'))
         self.layout().addWidget(self.shaded_geometry_holder)
         self.layout().addLayout(list_layout)
         self.layout().addWidget(sw.SmartButton(
