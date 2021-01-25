@@ -1308,7 +1308,7 @@ class Selection(SetElement):
     def members_add(self, memberArg):
         ''' add given string or string array to member variable '''
         # if memberArg.isinstance('string'):
-        if isinstance(memberArg, str):
+        if isinstance(memberArg, basestring):
             memberArg = [memberArg, 1]
         for each in memberArg:
             self.members.append([each, 1])
