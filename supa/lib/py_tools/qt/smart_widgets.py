@@ -15,7 +15,7 @@ class SmartIcon(QtGui.QIcon):
         """Get Icon File Path from given Name."""
         if not icon_name:
             raise RuntimeError(
-                'Cannot create a SmartIcon without any icon_name.')
+                'Cannot create a SmartIcon with an empty icon_name.')
         if icon_name[0] == '_':
             icon_name = icon_name[1:]
         icon_path = ressources_manager.get_icon_path(icon_name)

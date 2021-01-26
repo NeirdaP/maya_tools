@@ -1,6 +1,6 @@
 """Combo Menu Layouts."""
 import logging
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtCore
 from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib_manager, lib as rig_lib
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -9,12 +9,29 @@ from smks_core.rigging import name
 SPACE = ' ' * 4
 
 
+class IconWidget(QtWidgets.QPushButton):
+    def __init__(self, *args, **kwargs):
+        super(IconWidget, self).__init__(*args, **kwargs)
+        logging.debug('New IconWidget {}'.format(self))
+
+    def mousePressEvent(self, event):
+        logging.debug('event.type(): {}'.format(event.type()))
+        print self.toolTip()
+
+    def enterEvent(self, event):
+        logging.debug('event.type(): {}'.format(event.type()))
+        self.setAttribute(QtCore.Qt.WA_UnderMouse, False)
+
+    def leaveEvent(self, event):
+        logging.debug('event.type(): {}'.format(event.type()))
+
+
 class ComboMenuLayout(QtWidgets.QVBoxLayout):
     @staticmethod
     def get_icon(_type):
         return sw.SmartIcon(_type)
 
-    def __init__(self, menu_name, *args, **kwargs):
+    def __init__(self, menu_name, label=False, *args, **kwargs):
         super(ComboMenuLayout, self).__init__(*args, **kwargs)
         menu_layout = QtWidgets.QHBoxLayout()
         self.menu_bar = QtWidgets.QMenuBar()
@@ -25,12 +42,22 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
         menu_layout.addStretch()
 
         label_layout = QtWidgets.QHBoxLayout()
-        self.icon_label = QtWidgets.QLabel()
+
+        self.use_label = False
+        if self.use_label:
+            self.icon_widget = QtWidgets.QLabel()
+            self.icon_widget.setAlignment(QtCore.Qt.AlignCenter)
+        else:
+            self.icon_widget = IconWidget()
+            self.icon_widget.isFlat()
+            self.icon_widget.setDisabled(False)
+            # self.icon_widget.animateClick(0)
         self.label = QtWidgets.QLineEdit()
         self.label.setReadOnly(True)
-        label_layout.addWidget(self.icon_label)
-        label_layout.addWidget(self.label)
-        label_layout.addStretch()
+        label_layout.addWidget(self.icon_widget)
+        if label:
+            label_layout.addWidget(self.label)
+            label_layout.addStretch()
 
         self.addLayout(menu_layout)
         self.addLayout(label_layout)
@@ -40,7 +67,12 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
     def _update(self, q_action):
         logging.info('q_action: {}'.format(q_action))
         self.label.setText(q_action.text())
-        self.icon_label.setPixmap(q_action.icon().pixmap(20, 20))
+
+        self.icon_widget.setToolTip(q_action.text())
+        if self.use_label:
+            self.icon_widget.setPixmap(q_action.icon().pixmap(24, 24))
+        else:
+            self.icon_widget.setIcon(q_action.icon())
 
     def initialize(self, index=None):
         if not self.items:
@@ -141,7 +173,7 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
     @staticmethod
     def get_icon(_type):
-        if _type.lower() == 'automonk':
+        if _type.lower() == 'supamonks':
             return sw.SmartIcon(_type, color='yellow')
         return sw.SmartIcon(_type)
 

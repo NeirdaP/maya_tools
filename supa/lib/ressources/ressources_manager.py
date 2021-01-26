@@ -1,6 +1,5 @@
 import os
 import logging
-import maya.utils
 
 RASTER_EXTS = ('png', 'bmp', 'tif', 'gif', 'jpg')
 VECTOR_EXTS = ('svg', 'eps', 'pdf', 'ai', 'dxf')
@@ -9,6 +8,7 @@ DEFAULT_EXT = RASTER_EXTS[0]
 MAYA_ICONS = {
     'objectSet': 'out_objectSet',
     'nurbsCurve': 'out_nurbsCurve',
+    'nurbsSurface': 'out_nurbsSurface',
     'mesh': 'pickGeometryObj',
     'lattice': 'out_lattice',
     'locator': 'out_locator',
