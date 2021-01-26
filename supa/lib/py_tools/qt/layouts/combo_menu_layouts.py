@@ -5,6 +5,7 @@ from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib_manager, lib as rig_lib
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging import name
+from smks_core.utils.maya import display
 
 SPACE = ' ' * 4
 
@@ -16,7 +17,7 @@ class IconWidget(QtWidgets.QPushButton):
 
     def mousePressEvent(self, event):
         logging.debug('event.type(): {}'.format(event.type()))
-        print self.toolTip()
+        display.message(str(self.toolTip()), time=1.0)
 
     def enterEvent(self, event):
         logging.debug('event.type(): {}'.format(event.type()))
@@ -134,6 +135,10 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
 
 class ShapeDirectionComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
+    @staticmethod
+    def get_icon(_type):
+        return sw.SmartIcon(_type.replace('-', 'minus_'))
+
     def __init__(self, *args, **kwargs):
         super(ShapeDirectionComboMenuLayout, self).__init__(
             menu_name='Direction', *args, **kwargs)

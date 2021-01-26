@@ -25,9 +25,9 @@
      borderopacity="1.0"
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
-     inkscape:zoom="1.4"
-     inkscape:cx="80.969699"
-     inkscape:cy="29.585098"
+     inkscape:zoom="0.98994949"
+     inkscape:cx="-88.404168"
+     inkscape:cy="58.156527"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      showgrid="false"
@@ -55,19 +55,27 @@
      inkscape:groupmode="layer"
      id="layer1"
      transform="translate(0,-263.13332)">
+    <rect
+       style="opacity:1;fill:#ff0000;fill-opacity:1;stroke:none;stroke-width:2.11666656;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;paint-order:markers stroke fill"
+       id="rect2498"
+       width="33.866665"
+       height="33.866665"
+       x="8.0676267e-07"
+       y="263.13333"
+       ry="6.8035712" />
     <g
        aria-label="-X"
-       transform="matrix(0.26458333,0,0,0.26458333,6.6471395,264.82585)"
-       style="font-style:normal;font-weight:normal;font-size:133.33332825px;line-height:1.25;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:none;fill-opacity:1;stroke:#ff0000;stroke-width:8;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       id="flowRoot840">
+       transform="matrix(0.26458333,0,0,0.26458333,0.14624416,262.15733)"
+       style="font-style:normal;font-weight:normal;font-size:40px;line-height:1.25;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none"
+       id="flowRoot2500">
       <path
-         d="m 18.064453,68.220209 h -35.765625 v -13.5 h 35.765625 z"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:96px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:none;fill-opacity:1;stroke:#ff0000;stroke-width:8;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         id="path2493" />
+         d="M 44.947267,77.126277 H 13.155599 v -12 h 31.791668 z"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:85.33333588px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start"
+         id="path6410" />
       <path
-         d="m 95.455078,92.501459 h -20.8125 L 59.595703,69.532709 44.267578,92.501459 h -19.875 l 24.75,-35.15625 -24.234375,-34.640625 h 20.765625 l 14.53125,21.75 14.953125,-21.75 h 19.921875 l -24.375,33.9375 z"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:96px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start;fill:none;fill-opacity:1;stroke:#ff0000;stroke-width:8;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         id="path2495" />
+         d="M 113.73893,98.709611 H 95.238934 L 81.863933,78.292944 68.238933,98.709611 H 50.572266 l 22,-31.250001 L 51.030599,36.667943 H 69.488933 L 82.4056,56.001277 95.697267,36.667943 H 113.4056 L 91.738934,66.83461 Z"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:85.33333588px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;writing-mode:lr-tb;text-anchor:start"
+         id="path6412" />
     </g>
   </g>
 </svg>
