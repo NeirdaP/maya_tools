@@ -21,6 +21,7 @@ class SmartHolder(QtWidgets.QWidget):
             icon='',
             label='',
             item_type='',
+            button_left=False,
             multi=False,
             callback=None,
             parent=None):
@@ -62,17 +63,15 @@ class SmartHolder(QtWidgets.QWidget):
         self.line.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
+        btn_col = 0 if button_left else 2
+        label_col = 2 if button_left else 0
+
+        self.layout().addWidget(self.button, 0, btn_col)
+        self.layout().addWidget(self.line, 0, 1)
         # Label
         if label:
             self._label = QtWidgets.QLabel(label)
-            layout.addWidget(self._label)
-            layout.addWidget(self.line)
-            layout.addWidget(self.button)
-        else:
-            layout.addWidget(self.button)
-            layout.addWidget(self.line)
-
-        self.setLayout(layout)
+            self.layout().addWidget(self._label, 0, label_col)
 
         if self.item_type:
             self._set_tool_tip()
@@ -165,9 +164,8 @@ class SmartHolder(QtWidgets.QWidget):
 
     def _set_tool_tip(self):
         """Set default tooltip."""
-        for widget in (self._label, self.line):
-            if widget:
-                widget.setToolTip(self.tooltip)
+        for widget in filter(None, [self._label, self.line]):
+            widget.setToolTip(self.tooltip)
 
     def _run_callback(self):
         if self._callback:

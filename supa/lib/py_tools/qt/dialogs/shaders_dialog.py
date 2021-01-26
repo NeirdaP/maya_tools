@@ -20,6 +20,7 @@ class ShadersDialog(smart_dialogs.DockableDialog):
 
         self.shaded_geometry_holder = holders.SmartHolder(
             label=None,
+            button_left=False,
             icon='mesh',
             item_type='mesh',
             multi=False,
@@ -43,6 +44,7 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         self.layout().addWidget(sw.SmartButton(
             self._restore_shaders, icon=sw.SmartIcon('restore_shaders')))
         self.layout().addStretch(1)
+        self.setMinimumWidth(600)
 
     @property
     def selected_shaded_geometry(self):
