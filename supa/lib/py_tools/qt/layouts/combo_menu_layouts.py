@@ -5,26 +5,8 @@ from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib_manager, lib as rig_lib
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging import name
-from smks_core.utils.maya import display
 
 SPACE = ' ' * 4
-
-
-class IconWidget(QtWidgets.QPushButton):
-    def __init__(self, *args, **kwargs):
-        super(IconWidget, self).__init__(*args, **kwargs)
-        logging.debug('New IconWidget {}'.format(self))
-
-    def mousePressEvent(self, event):
-        logging.debug('event.type(): {}'.format(event.type()))
-        display.message(str(self.toolTip()), time=1.0)
-
-    def enterEvent(self, event):
-        logging.debug('event.type(): {}'.format(event.type()))
-        self.setAttribute(QtCore.Qt.WA_UnderMouse, False)
-
-    def leaveEvent(self, event):
-        logging.debug('event.type(): {}'.format(event.type()))
 
 
 class ComboMenuLayout(QtWidgets.QVBoxLayout):
@@ -49,10 +31,8 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
             self.icon_widget = QtWidgets.QLabel()
             self.icon_widget.setAlignment(QtCore.Qt.AlignCenter)
         else:
-            self.icon_widget = IconWidget()
+            self.icon_widget = sw.IconWidget()
             self.icon_widget.isFlat()
-            self.icon_widget.setDisabled(False)
-            # self.icon_widget.animateClick(0)
         self.label = QtWidgets.QLineEdit()
         self.label.setReadOnly(True)
         label_layout.addWidget(self.icon_widget)

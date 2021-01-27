@@ -4,6 +4,7 @@ from datetime import datetime
 from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
 from supa.lib.ressources import ressources_manager
+from smks_core.utils.maya import display
 
 SPACE = ' ' * 4
 
@@ -253,3 +254,20 @@ class SortedGraphicsView(QtWidgets.QGraphicsView):
         logging.debug('\n{}'.format('-' * 80))
 
         return self._sorted_selected_items
+
+
+class IconWidget(QtWidgets.QPushButton):
+    def __init__(self, *args, **kwargs):
+        super(IconWidget, self).__init__(*args, **kwargs)
+        logging.debug('New IconWidget {}'.format(self))
+
+    def mousePressEvent(self, event):
+        logging.debug('event.type(): {}'.format(event.type()))
+        display.message(str(self.toolTip()), time=1.0)
+
+    def enterEvent(self, event):
+        logging.debug('event.type(): {}'.format(event.type()))
+        self.setAttribute(QtCore.Qt.WA_UnderMouse, False)
+
+    def leaveEvent(self, event):
+        logging.debug('event.type(): {}'.format(event.type()))
