@@ -1,9 +1,62 @@
 import logging
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets, QtCore, QtGui
 from supa.lib.py_tools.qt import smart_dialogs, holders, smart_widgets as sw
 from smks_core.utils.maya import shaders, shapes
 
 SPACE = ' ' * 4
+
+
+class ShapeItem(QtWidgets.QListWidgetItem):
+    """QListWidgetITem that represents a Maya Shape node"""
+
+    @property
+    def icon(self):
+        if shapes.get_intermediate_state(self.shape):
+            if self.ghost:
+                icon = self.ghost_shape_icon
+            else:
+                icon = self.intermediate_shape_icon
+        else:
+            icon = self.mesh_icon
+
+        if self.shader in self.assigned_shaders:
+            icon.set_color(QtGui.QColor(QtCore.Qt.yellow))
+        return icon
+
+    def __init__(self, shape, *args, **kwargs):
+
+        super(ShapeItem, self).__init__(str(shape), *args, **kwargs)
+        self.mesh_icon = sw.SmartIcon('mesh')
+        self.ghost_shape_icon = sw.SmartIcon('ghost_shape')
+        self.intermediate_shape_icon = sw.SmartIcon('intermediate_shape')
+        self.shape = shape
+        self.intermediate = False
+        self.ghost = False
+        self.shader = None
+        self.assigned_shaders = []
+        self.setIcon(self.icon)
+
+
+class ShaderItem(QtWidgets.QListWidgetItem):
+    """QListWidgetITem that represents a Maya Shader node"""
+
+    @property
+    def icon(self):
+        icon = self.shader_icon
+        if self.shape in self.shaded_shapes:
+            icon.set_color(QtGui.QColor(QtCore.Qt.yellow))
+        return icon
+
+    def __init__(self, shader, *args, **kwargs):
+
+        super(ShaderItem, self).__init__(str(shader), *args, **kwargs)
+        self.shader_icon = sw.SmartIcon('shader')
+        self.assigned_shader_icon = sw.SmartIcon('assigned_shader')
+        self.shader = shader
+        self.shaded_shapes = []
+        self.shape = None
+
+        self.setIcon(self.icon)
 
 
 class ShadersDialog(smart_dialogs.DockableDialog):
@@ -13,14 +66,11 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         # self.model = model
         super(ShadersDialog, self).__init__(parent=parent)
 
-        self.shaders = []
-        self.shaders_dict = {}
-        self.shapes_dict = {}
+        self.shader_items = []
+        self.shape_items = []
+        self.shader_icon = sw.SmartIcon('shader')
 
         self.warning_icon = sw.SmartIcon('warning')
-
-        self.mesh_icon = sw.SmartIcon('mesh')
-        self.shader_icon = sw.SmartIcon('shader')
 
         self.setWindowIcon(self.shader_icon)
         self.setLayout(QtWidgets.QVBoxLayout())
@@ -36,11 +86,13 @@ class ShadersDialog(smart_dialogs.DockableDialog):
 
         list_layout = QtWidgets.QGridLayout()
         self.shapes_list_wid = QtWidgets.QListWidget()
-        self.shapes_list_wid.currentRowChanged.connect(
-            self._select_shaders_from_shape)
+        # self.shapes_list_wid.currentRowChanged.connect(
+        #     self._select_shaders_from_shape)
         self.shaders_list_wid = QtWidgets.QListWidget()
-        self.shaders_list_wid.currentRowChanged.connect(
-            self._select_shapes_from_shader)
+        # self.shaders_list_wid.currentRowChanged.connect(
+        #     self._select_shapes_from_shader)
+        # self.shaders_list_wid.currentItemChanged.connect(
+        #     self._highlight_shapes_from_shader)
         for i, label in enumerate(['Shapes', 'Shaders']):
             label_wid = QtWidgets.QLabel(label)
             label_wid.setAlignment(QtCore.Qt.AlignCenter)
@@ -77,6 +129,10 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         return self.selected_shaded_geometry.getShapes()
 
     @property
+    def ghost_shapes(self):
+        return shapes.get_ghost_shapes(self.selected_shaded_geometry)
+
+    @property
     def selected_shape(self):
         return self.selection_shapes[self.shapes_list_wid.currentRow()]
 
@@ -95,37 +151,33 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         self.shapes_list_wid.clear()
         self.shaders_list_wid.clear()
         self.shaders = []
-        self.shaders_dict = {}
-        self.shapes_dict = {}
         face_assignation = False
         if self.selection_shapes:
             for shape in self.selection_shapes:
-                self.shapes_list_wid.addItem(
-                    QtWidgets.QListWidgetItem(
-                        self.mesh_icon,
-                        str('{}{}'.format(shape,
-                            ' (Intermediate)' * shapes.get_intermediate_state(
-                                shape)))))
-                assigned_shaders = shaders.get_assigned_shaders(shape)
-                self.shaders_dict[str(shape)] = assigned_shaders
+                shape_item = ShapeItem(shape)
+                shape_item.assigned_shaders = shaders.get_assigned_shaders(
+                    shape)
+                self.shapes_list_wid.addItem(shape_item)
+                self.shape_items.append(shape_item)
 
-                if assigned_shaders:
-                    if len(assigned_shaders) > 1:
+                # self.shaders_dict[str(shape)] = assigned_shaders
+
+                if shape_item.assigned_shaders:
+                    if len(shape_item.assigned_shaders) > 1:
                         face_assignation = True
-                    for assigned_shader in assigned_shaders:
-                        if self.shapes_dict.get(
-                                str(assigned_shader), None) is None:
-                            self.shapes_dict[str(assigned_shader)] = []
-                        self.shapes_dict[str(assigned_shader)].append(shape)
+                    for assigned_shader in shape_item.assigned_shaders:
+                        # if self.shapes_dict.get(
+                        #         str(assigned_shader), None) is None:
+                        #     self.shapes_dict[str(assigned_shader)] = []
+                        # self.shapes_dict[str(assigned_shader)].append(shape)
                         if assigned_shader not in self.shaders:
                             self.shaders.append(assigned_shader)
 
         if self.shaders:
             for shader in self.shaders:
-                self.shaders_list_wid.addItem(
-                    QtWidgets.QListWidgetItem(
-                        self.shader_icon, str('{} ({})'.format(
-                            shader, shader.type()))))
+                shader_item = ShaderItem(shader)
+                self.shaders_list_wid.addItem(shader_item)
+                self.shader_items.append(shader_item)
             message = ''
             if len(self.shaders) > 1:
                 message += (
@@ -145,32 +197,39 @@ class ShadersDialog(smart_dialogs.DockableDialog):
 
             self._update_diagnosis(message)
 
-        logging.debug('shaders_dict:')
-        for items in self.shaders_dict.iteritems():
-            logging.debug('{}{}: {}'.format(SPACE, *items))
+        # logging.debug('shaders_dict:')
+        # for items in self.shaders_dict.iteritems():
+        #     logging.debug('{}{}: {}'.format(SPACE, *items))
 
-        logging.debug('shapes_dict:')
-        for items in self.shapes_dict.iteritems():
-            logging.debug('{}{}: {}'.format(SPACE, *items))
+        # logging.debug('shapes_dict:')
+        # for items in self.shapes_dict.iteritems():
+        #     logging.debug('{}{}: {}'.format(SPACE, *items))
 
-    def _select_shaders_from_shape(self, row):
-        logging.info('shaders_dict:')
-        for items in self.shaders_dict.iteritems():
-            logging.info('{}{}: {}'.format(SPACE, *items))
+    # def _hilight_shaders_from_shape(self, row):
+    #     """automatically select shaders that are assigned to selected shape."""
+    #     logging.info('shaders_dict:')
+    #     for items in self.shaders_dict.iteritems():
+    #         logging.info('{}{}: {}'.format(SPACE, *items))
 
-        logging.info('shaders: {}'.format(
-            str(self.selected_shape),
-            self.shaders_dict.get(
-                str(self.selected_shape))))
+    #     logging.info('shaders: {}'.format(
+    #         str(self.selected_shape),
+    #         self.shaders_dict.get(str(self.selected_shape))))
+    #     shader_index =
+    #     # self.shaders_list_wid.setCurrentItem(0)
+    #     self.shaders_list_wid.setCurrentRow(shader_index)
 
-    def _select_shapes_from_shader(self, row):
-        logging.info('shapes_dict:')
-        for items in self.shapes_dict.iteritems():
-            logging.info('{}{}: {}'.format(SPACE, *items))
+    # def _highlight_shapes_from_shader(self, item):
+    #     """automatically select shapes that are shaded by selected shader."""
+    #     logging.info('shapes_dict:')
+    #     for items in self.shapes_dict.iteritems():
+    #         logging.info('{}{}: {}'.format(SPACE, *items))
 
-        logging.info('shapes ({}): {}'.format(
-            str(self.selected_shader), self.shapes_dict.get(
-                str(self.selected_shader))))
+    #     logging.info('shapes ({}): {}'.format(
+    #         str(self.selected_shader), self.shapes_dict.get(
+    #             str(self.selected_shader))))
+    #     shape_index =
+    #     # self.shapes_list_wid.setCurrentItem(0)
+    #     self.shapes_list_wid.setCurrentRow(shape_index)
 
     def _restore_shaders(self):
         logging.info('Restoring shaders...')
