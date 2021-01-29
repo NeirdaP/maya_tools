@@ -19,8 +19,13 @@ class ShapeItem(QtWidgets.QListWidgetItem):
         else:
             icon = self.mesh_icon
 
-        if self.shader in self.assigned_shaders:
-            icon.set_color(QtGui.QColor(QtCore.Qt.yellow))
+        for _ in self.assigned_shaders:
+            logging.info('{}looking if {} is {}...'.format(
+                SPACE, _, self.shader))
+            if _ is self.shader:
+                logging.info('{}Yes. Using yellow Icon.'.format(SPACE * 2))
+                # icon = self.yellow_icon
+                icon.set_color(QtGui.QColor(QtCore.Qt.yellow))
         return icon
 
     def __init__(self, shape, *args, **kwargs):
@@ -29,11 +34,16 @@ class ShapeItem(QtWidgets.QListWidgetItem):
         self.mesh_icon = sw.SmartIcon('mesh')
         self.ghost_shape_icon = sw.SmartIcon('ghost_shape')
         self.intermediate_shape_icon = sw.SmartIcon('intermediate_shape')
+        # self.yellow_icon = sw.SmartIcon('ref_position')
         self.shape = shape
         self.intermediate = False
         self.ghost = False
         self.shader = None
         self.assigned_shaders = []
+        self.setIcon(self.icon)
+
+    def set_shader(self, shader):
+        self.shader = shader
         self.setIcon(self.icon)
 
 
@@ -43,8 +53,13 @@ class ShaderItem(QtWidgets.QListWidgetItem):
     @property
     def icon(self):
         icon = self.shader_icon
-        if self.shape in self.shaded_shapes:
-            icon.set_color(QtGui.QColor(QtCore.Qt.yellow))
+        logging.info('ShaderItem: {}'.format(self.shader))
+        logging.info('{}shape: {}'.format(SPACE, self.shape))
+        logging.info('{}shaded_shapes: {}'.format(SPACE, self.shaded_shapes))
+        for _ in self.shaded_shapes:
+            if _ is self.shape:
+                icon.set_color(QtGui.QColor(QtCore.Qt.yellow))
+                # icon = self.yellow_icon
         return icon
 
     def __init__(self, shader, *args, **kwargs):
@@ -52,10 +67,16 @@ class ShaderItem(QtWidgets.QListWidgetItem):
         super(ShaderItem, self).__init__(str(shader), *args, **kwargs)
         self.shader_icon = sw.SmartIcon('shader')
         self.assigned_shader_icon = sw.SmartIcon('assigned_shader')
+        # self.yellow_icon = sw.SmartIcon('ref_position')
         self.shader = shader
         self.shaded_shapes = []
         self.shape = None
 
+        self.setIcon(self.icon)
+
+    def set_shape(self, shape):
+        self.shape = shape
+        # self.setIcon(self.yellow_icon)
         self.setIcon(self.icon)
 
 
@@ -63,13 +84,13 @@ class ShadersDialog(smart_dialogs.DockableDialog):
     ui_name = 'Shaders_Dialog'
 
     def __init__(self, parent=None):
-        # self.model = model
         super(ShadersDialog, self).__init__(parent=parent)
 
         self.shader_items = []
         self.shape_items = []
-        self.shader_icon = sw.SmartIcon('shader')
+        self.shaders = []
 
+        self.shader_icon = sw.SmartIcon('shader')
         self.warning_icon = sw.SmartIcon('warning')
 
         self.setWindowIcon(self.shader_icon)
@@ -85,14 +106,15 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         )
 
         list_layout = QtWidgets.QGridLayout()
+
         self.shapes_list_wid = QtWidgets.QListWidget()
-        # self.shapes_list_wid.currentRowChanged.connect(
-        #     self._select_shaders_from_shape)
+        self.shapes_list_wid.currentItemChanged.connect(
+            self._selected_shape_changed)
+
         self.shaders_list_wid = QtWidgets.QListWidget()
-        # self.shaders_list_wid.currentRowChanged.connect(
-        #     self._select_shapes_from_shader)
-        # self.shaders_list_wid.currentItemChanged.connect(
-        #     self._highlight_shapes_from_shader)
+        self.shaders_list_wid.currentItemChanged.connect(
+            self._selected_shader_changed)
+
         for i, label in enumerate(['Shapes', 'Shaders']):
             label_wid = QtWidgets.QLabel(label)
             label_wid.setAlignment(QtCore.Qt.AlignCenter)
@@ -150,7 +172,10 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         logging.info('self.selection_shapes: {}'.format(self.selection_shapes))
         self.shapes_list_wid.clear()
         self.shaders_list_wid.clear()
+        self.shader_items = []
+        self.shape_items = []
         self.shaders = []
+        self.shaded_shapes = []
         face_assignation = False
         if self.selection_shapes:
             for shape in self.selection_shapes:
@@ -160,22 +185,19 @@ class ShadersDialog(smart_dialogs.DockableDialog):
                 self.shapes_list_wid.addItem(shape_item)
                 self.shape_items.append(shape_item)
 
-                # self.shaders_dict[str(shape)] = assigned_shaders
-
                 if shape_item.assigned_shaders:
                     if len(shape_item.assigned_shaders) > 1:
                         face_assignation = True
                     for assigned_shader in shape_item.assigned_shaders:
-                        # if self.shapes_dict.get(
-                        #         str(assigned_shader), None) is None:
-                        #     self.shapes_dict[str(assigned_shader)] = []
-                        # self.shapes_dict[str(assigned_shader)].append(shape)
                         if assigned_shader not in self.shaders:
                             self.shaders.append(assigned_shader)
+                            self.shaded_shapes.append([])
+                            self.shaded_shapes[-1].append(shape)
 
         if self.shaders:
-            for shader in self.shaders:
+            for shader, shaded_shapes in zip(self.shaders, self.shaded_shapes):
                 shader_item = ShaderItem(shader)
+                shader_item.shaded_shapes = shaded_shapes
                 self.shaders_list_wid.addItem(shader_item)
                 self.shader_items.append(shader_item)
             message = ''
@@ -197,39 +219,37 @@ class ShadersDialog(smart_dialogs.DockableDialog):
 
             self._update_diagnosis(message)
 
-        # logging.debug('shaders_dict:')
-        # for items in self.shaders_dict.iteritems():
-        #     logging.debug('{}{}: {}'.format(SPACE, *items))
+        logging.info('shaders and shaded_shapes:')
+        for shader, shaded_shapes in zip(self.shaders, self.shaded_shapes):
+            logging.info('{}- {}: {}'.format(SPACE, shader, shaded_shapes))
 
-        # logging.debug('shapes_dict:')
-        # for items in self.shapes_dict.iteritems():
-        #     logging.debug('{}{}: {}'.format(SPACE, *items))
+    def _selected_shape_changed(self, shape_item):
+        self.shaders_list_wid.clearSelection()
+        self._set_shader(None)
+        self._set_shape(shape_item)
 
-    # def _hilight_shaders_from_shape(self, row):
-    #     """automatically select shaders that are assigned to selected shape."""
-    #     logging.info('shaders_dict:')
-    #     for items in self.shaders_dict.iteritems():
-    #         logging.info('{}{}: {}'.format(SPACE, *items))
+    def _set_shape(self, shape_item):
+        for shader_item in self.shader_items:
+            logging.info('setting shape to shader_item {}'.format(
+                str(shader_item.shader)))
+            if shape_item:
+                shader_item.set_shape(shape_item.shape)
+            else:
+                shader_item.set_shape(None)
 
-    #     logging.info('shaders: {}'.format(
-    #         str(self.selected_shape),
-    #         self.shaders_dict.get(str(self.selected_shape))))
-    #     shader_index =
-    #     # self.shaders_list_wid.setCurrentItem(0)
-    #     self.shaders_list_wid.setCurrentRow(shader_index)
+    def _selected_shader_changed(self, shader_item):
+        self.shapes_list_wid.clearSelection()
+        self._set_shape(None)
+        self._set_shader(shader_item)
 
-    # def _highlight_shapes_from_shader(self, item):
-    #     """automatically select shapes that are shaded by selected shader."""
-    #     logging.info('shapes_dict:')
-    #     for items in self.shapes_dict.iteritems():
-    #         logging.info('{}{}: {}'.format(SPACE, *items))
-
-    #     logging.info('shapes ({}): {}'.format(
-    #         str(self.selected_shader), self.shapes_dict.get(
-    #             str(self.selected_shader))))
-    #     shape_index =
-    #     # self.shapes_list_wid.setCurrentItem(0)
-    #     self.shapes_list_wid.setCurrentRow(shape_index)
+    def _set_shader(self, shader_item):
+        for shape_item in self.shape_items:
+            logging.info('setting shader to shape_item {}'.format(
+                str(shape_item.shape)))
+            if shader_item:
+                shape_item.set_shader(shader_item.shader)
+            else:
+                shape_item.set_shader(None)
 
     def _restore_shaders(self):
         logging.info('Restoring shaders...')

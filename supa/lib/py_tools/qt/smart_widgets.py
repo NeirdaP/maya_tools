@@ -23,20 +23,21 @@ class SmartIcon(QtGui.QIcon):
         return icon_path
 
     def set_color(self, color):
-        painter = QtGui.QPainter(self.pixmap)
+        painter = QtGui.QPainter(self.base_pixmap)
         painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
-        painter.fillRect(self.pixmap.rect(), color)
+        painter.fillRect(self.base_pixmap.rect(), color)
         painter.end()
+        self.paint(painter, QtCore.QRect(0, 0, 100, 100))
 
     def __init__(self, icon_name, color=None, parent=None):
         """Constructor."""
-        pixmap = QtGui.QPixmap(self.get_icon_path(icon_name))
+        self.base_pixmap = QtGui.QPixmap(self.get_icon_path(icon_name))
         if color:
-            painter = QtGui.QPainter(pixmap)
+            painter = QtGui.QPainter(self.base_pixmap)
             painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
-            painter.fillRect(pixmap.rect(), color)
+            painter.fillRect(self.base_pixmap.rect(), color)
             painter.end()
-        super(SmartIcon, self).__init__(pixmap, parent=parent)
+        super(SmartIcon, self).__init__(self.base_pixmap, parent=parent)
         self.pixmap(QtCore.QSize())
 
 
