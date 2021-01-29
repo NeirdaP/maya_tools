@@ -1,6 +1,7 @@
 import maya.cmds as mc
 import logging
 import sys
+from smks_core.rigging import rig_tools
 from smks_core.pipe import path_tools, tools
 from smks_core.utils.maya import animation
 from supa.lib.py_tools.projects.BrawlStars import patches
@@ -59,6 +60,42 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
             scale_null = patches.insert_child_null(
                 'face_anim_root', 'face_anim_scale_null')
             mc.scaleConstraint('head', scale_null)
+
+            # add look at controller
+        
+            pupil_null = 'pupil%s_anim_null'
+        
+            bounding_box = mc.exactWorldBoundingBox(pupil_null%'L', pupil_null%'R')
+            distance = abs(bounding_box[0]-bounding_box[3])
+            
+            pupils_anim = rig_tools.create_controller(
+              'Eyes', name='pupils', suffix='', direction='z',
+              scale=(0.8*distance,0.8*distance,0.8*distance)).name()
+
+            cls = mc.cluster(pupils_anim)
+            mc.xform(cls, ro=(90,0,90))
+            mc.delete(pupils_anim, ch=1)
+            mc.setAttr(pupils_anim + '.ove', 1)
+            mc.setAttr(pupils_anim + '.ovc', 22)
+            mc.delete(mc.pointConstraint(pupil_null%'L', pupil_null%'R', pupils_anim))
+
+            # create offset
+
+            off = mc.group(n = pupils_anim + '_null' , em=1, w=1)
+            obj_parent = mc.listRelatives(pupils_anim, p=1)
+            mc.matchTransform(off, pupils_anim)
+            mc.parent(pupils_anim, off)
+            mc.xform(pupils_anim, t=(0, 0, 0), ro=(0,0,0), s=(1,1,1))
+            mc.parent(off, 'eyes_anim')
+
+            for side in ('L', 'R'):
+
+                mc.parentConstraint(pupils_anim, pupil_null%side, mo=1)
+
+    
+
+
+
 
         # rotate orders
         jnt_rotate_order_exeption = ('Pam')
