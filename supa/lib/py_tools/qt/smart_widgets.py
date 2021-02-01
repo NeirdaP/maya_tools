@@ -27,7 +27,7 @@ class SmartIcon(QtGui.QIcon):
         painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
         painter.fillRect(self.base_pixmap.rect(), color)
         painter.end()
-        self.paint(painter, QtCore.QRect(0, 0, 100, 100))
+        self.paint(painter, self.base_pixmap.rect())
 
     def __init__(self, icon_name, color=None, parent=None):
         """Constructor."""

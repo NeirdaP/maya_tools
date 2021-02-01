@@ -12,10 +12,8 @@ class ShapeItem(QtWidgets.QListWidgetItem):
     @property
     def icon(self):
         if shapes.get_intermediate_state(self.shape):
-            if self.ghost:
-                icon = self.ghost_shape_icon
-            else:
-                icon = self.intermediate_shape_icon
+            icon = self.ghost_shape_icon if self.ghost \
+                else self.intermediate_shape_icon
         else:
             icon = self.mesh_icon
 
@@ -24,8 +22,13 @@ class ShapeItem(QtWidgets.QListWidgetItem):
                 SPACE, _, self.shader))
             if _ is self.shader:
                 logging.info('{}Yes. Using yellow Icon.'.format(SPACE * 2))
+                if shapes.get_intermediate_state(self.shape):
+                    icon = self.ghost_shape_icon_y if self.ghost \
+                        else self.intermediate_shape_icon_y
+                else:
+                    icon = self.mesh_icon_y
                 # icon = self.yellow_icon
-                icon.set_color(QtGui.QColor(QtCore.Qt.yellow))
+                # icon.set_color(QtGui.QColor(QtCore.Qt.yellow))
         return icon
 
     def __init__(self, shape, *args, **kwargs):
@@ -34,6 +37,12 @@ class ShapeItem(QtWidgets.QListWidgetItem):
         self.mesh_icon = sw.SmartIcon('mesh')
         self.ghost_shape_icon = sw.SmartIcon('ghost_shape')
         self.intermediate_shape_icon = sw.SmartIcon('intermediate_shape')
+
+        self.mesh_icon_y = sw.SmartIcon('mesh', color='yellow')
+        self.ghost_shape_icon_y = sw.SmartIcon('ghost_shape', color='yellow')
+        self.intermediate_shape_icon_y = sw.SmartIcon(
+            'intermediate_shape', color='yellow')
+
         # self.yellow_icon = sw.SmartIcon('ref_position')
         self.shape = shape
         self.intermediate = False
@@ -58,7 +67,8 @@ class ShaderItem(QtWidgets.QListWidgetItem):
         logging.info('{}shaded_shapes: {}'.format(SPACE, self.shaded_shapes))
         for _ in self.shaded_shapes:
             if _ is self.shape:
-                icon.set_color(QtGui.QColor(QtCore.Qt.yellow))
+                icon = self.shader_icon_y
+                # icon.set_color(QtGui.QColor(QtCore.Qt.yellow))
                 # icon = self.yellow_icon
         return icon
 
@@ -66,6 +76,7 @@ class ShaderItem(QtWidgets.QListWidgetItem):
 
         super(ShaderItem, self).__init__(str(shader), *args, **kwargs)
         self.shader_icon = sw.SmartIcon('shader')
+        self.shader_icon_y = sw.SmartIcon('shader', color='yellow')
         self.assigned_shader_icon = sw.SmartIcon('assigned_shader')
         # self.yellow_icon = sw.SmartIcon('ref_position')
         self.shader = shader
