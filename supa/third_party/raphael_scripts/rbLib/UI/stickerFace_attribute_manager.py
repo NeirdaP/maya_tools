@@ -33,7 +33,9 @@ class View(smart_dialogs.DockableDialog):
         self.controller = controller
         self.window = window.Window(
             icon_type='cartoon_cogwheel',
-            title='Sticker Face Attribute Manager')
+            title='Sticker Face Attribute Manager',
+            parented_to_maya=False,
+            parent=self)
 
         # layouts
         box_layout = QVBoxLayout()

@@ -3,7 +3,7 @@ window class
 '''
 from shiboken2 import wrapInstance
 from PySide2.QtWidgets import QWidget
-import PySide2.QtCore as QtCore
+from PySide2.QtCore import Qt
 import maya.OpenMayaUI as omui
 
 from . import icon
@@ -36,7 +36,7 @@ class Window(QWidget):
 
         super(Window, self).__init__(parent=parent)
 
-        self.setWindowFlags(QtCore.Qt.Window)
+        self.setWindowFlags(Qt.Window)
 
         self.init_UI(title, icon_type, icon_path)
         self.setStyleSheet('{ background-color: rgb(255, 255, 255)}')
