@@ -1,4 +1,5 @@
 import stickerface_vray
+import stickerFace_attribute_manager
 import render_preset
 import save_as_vfb_images
 import vfb_panel
