@@ -30,7 +30,7 @@ logger.info('Start...')
 asset = path_tools.get_scene_info('asset')
 logger.info('Asset is: {}'.format(asset))
 if path_tools.get_scene_info('asset_type') == 'CHARS':
-    
+
     animation.remove_all_anim_curves()
 
     if asset == 'Bot':
@@ -62,12 +62,12 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
             mc.scaleConstraint('head', scale_null)
 
             # add look at controller
-        
+
             pupil_null = 'pupil%s_anim_null'
-        
+
             bounding_box = mc.exactWorldBoundingBox(pupil_null%'L', pupil_null%'R')
             distance = abs(bounding_box[0]-bounding_box[3])
-            
+
             pupils_anim = rig_tools.create_controller(
               'Eyes', name='pupils', suffix='', direction='z',
               scale=(0.8*distance,0.8*distance,0.8*distance)).name()
@@ -92,7 +92,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
 
                 mc.parentConstraint(pupils_anim, pupil_null%side, mo=1)
 
-    
+
 
 
 
@@ -104,7 +104,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
         side_xzy_ctrl_list = ['%s_wrist_fk','%s_elbow_fk', '%s_clavicle', '%s_arm', '%s_leg', '%s_upperLeg_fk', '%s_lowerLeg_fk', '%s_ankle_fk', '%s_toes_fk']
 
         side_xzy_jnt_list = [['%s_wrist_s', 'wrist_%s', 'wrist_%s_fk', 'wrist_%s_ik'], ['%s_elbow_s', 'lowerArm_%s', 'lowerArm_%s_fk', 'lowerArm_%s_ik'],
-                            ['%s_clavicle_s', 'clavicle_%s'], [], [], 
+                            ['%s_clavicle_s', 'clavicle_%s'], [], [],
                             ['%s_upperLeg_s', 'upperLeg_%s', 'upperLeg_%s_fk', 'upperLeg_%s_ik'], ['%s_lowerLeg_s', 'lowerLeg_%s', 'lowerLeg_%s_fk', 'lowerLeg_%s_ik'],
                             ['%s_ankle_s', 'ankle_%s', 'ankle_%s_fk', 'ankle_%s_ik'], ['%s_toes_s', 'toes_%s', 'toes_%s_fk', 'toes_%s_ik']]
 
@@ -135,9 +135,9 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
                 for jnt in jnts:
                     if mc.objExists(jnt):
                         mc.connectAttr('%s.ro'%(ctrl), '%s.ro'%(jnt))
-            
+
         patches.resize_character()
-        
+
         if asset not in facial_exceptions:
             # Add locator shape to baking_proxy item
             logger.info('Looking for baking_proxy...')

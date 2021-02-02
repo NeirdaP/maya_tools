@@ -68,6 +68,10 @@ class View(smart_dialogs.DockableDialog):
 
     def _minus_callback(self):
 
+        '''
+        Remove stickerFace attribute from selected item in list
+        '''
+
         selected = self.obj_list.selectedItems()
         for item in selected:
             index = self.obj_list.row(item)
@@ -76,9 +80,17 @@ class View(smart_dialogs.DockableDialog):
 
     def _plus_callback(self):
 
+        '''
+        Add stickerFace attribute to deformed shape of selected mesh
+        '''
+
         self.controller.add_attr_to_selected()
 
     def _refresh_callback(self):
+
+        '''
+        Refresh list
+        '''
 
         self.obj_list.clear()
         self.controller.update_interface()

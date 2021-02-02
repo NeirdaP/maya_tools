@@ -20,7 +20,7 @@ class StickerFaceAttributeManager(AMTool):
 
     def title(self):
         """Define title."""
-        return self.__class__.__name__
+        return 'SF Attr'
 
     def icon(self):
         """Define icon."""

@@ -9,21 +9,20 @@ from PySide2.QtWidgets import QLineEdit
 
 class TextField(QLineEdit):
 
-	def __init__(self, file=False):
+    def __init__(self, file=False):
 
-		super(TextField, self).__init__()
+        super(TextField, self).__init__()
 
-		if file:
+        if file:
 
-			self.textChanged.connect(self.check_path)
+            self.textChanged.connect(self.check_path)
 
+    def check_path(self):
 
-	def check_path(self):
-    	
-		if os.path.exists(self.text()):
-		    
-		    self.setStyleSheet("background-color: rgb(0, 150, 0);")
-		   
-		else:
-		    
-		    self.setStyleSheet("background-color: rgb(150, 0, 0);")
+        if os.path.exists(self.text()):
+
+            self.setStyleSheet("background-color: rgb(0, 150, 0);")
+
+        else:
+
+            self.setStyleSheet("background-color: rgb(150, 0, 0);")

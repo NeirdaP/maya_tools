@@ -11,6 +11,7 @@ class Button(QPushButton):
         self,
         text='',
         callback=None,
+        tool_tip='',
         icon_type='',
         icon_path='',
         background_color_name='red',
@@ -40,12 +41,27 @@ class Button(QPushButton):
             border_color_name,
             border_rgb)
 
+        self.set_tool_tip(callback, tool_tip)
+
     def _set_icon(self, icon_type, icon_path):
 
         if icon_path:
             self.setIcon(icon.Icon(icon_path))
         elif icon:
             self.setIcon(icon.Icon(icon_type=icon_type))
+
+    def set_tool_tip(self, callback, tool_tip):
+
+        if not tool_tip:
+            if callback:
+                tool_tip = callback.__doc__
+        if tool_tip:
+            tool_tip = tool_tip.strip()
+
+        print tool_tip
+        self.setToolTip(tool_tip)
+
+        return str(tool_tip)
 
     def _set_style_sheet(
         self, background_color_name, background_rgb,
@@ -63,6 +79,7 @@ class Button(QPushButton):
             background_rgb = (50, 50, 50)
         if not border_rgb:
             border_rgb = background_rgb
+
     '''
         self.released.connect(self._set_style_sheet_released)
         self.pressed.connect(self._set_style_sheet_pressed)
