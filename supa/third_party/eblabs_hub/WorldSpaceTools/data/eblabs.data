@@ -1,0 +1,41 @@
+{
+    "description": "Advanced animation tools for manipulating animation focusing on switching between local, world, path and other parent spaces. Animator friendly, uses only existing key frames that the animator sets. Works for virtually any control type or rig.", 
+    "id": "WorldSpaceTools", 
+    "long_name": "World Space Tools", 
+    "shelf_data": [
+        {
+            "color": [
+                0.596, 
+                0.467, 
+                0.839, 
+                1
+            ], 
+            "command_data": {
+                "alt_command": "", 
+                "command": "install_path = 'E:\\\\system\\\\profiles\\\\simonk\\\\Documents\\\\maya\\\\scripts'\npackage_id = 'WorldSpaceTools'\n\nimport os\nimport sys\nif not install_path in sys.path:\n    sys.path.append(install_path)\nimport eblabs_hub.WorldSpaceTools.scripts.worldspace as tool\ntool.window.load()", 
+                "description": "", 
+                "id": "", 
+                "long_name": "", 
+                "source_type": "python"
+            }, 
+            "data": {}, 
+            "description": "World Space Tool v2", 
+            "icon": {
+                "image": "E:\\system\\profiles\\simonk\\Documents\\maya\\scripts\\eblabs_hub\\WorldSpaceTools\\images\\eblabs_worldSpaceTools.png", 
+                "label": ""
+            }, 
+            "id": "install_path = '/Users/eric/GIT/eblabs-hub/'\npackage_id = 'World...", 
+            "items": [], 
+            "long_name": "World Space Tool v2", 
+            "sub_type": "", 
+            "tags": [
+                "eblabs_HUB_dev"
+            ], 
+            "type": "standardButton", 
+            "uuid": "1a09ac12085a42138be963ad631da176"
+        }
+    ], 
+    "support": "https://github.com/eblabs/eblabs_docs/issues", 
+    "version": "1.0.5", 
+    "website": "https://eblabs.com/shop/world-space-2/"
+}

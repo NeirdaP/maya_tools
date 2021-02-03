@@ -1,0 +1,41 @@
+{
+    "description": "A simple and fast tool for moving/rotating/scaling a group of objects. \n\n* Shift and rotate entire poses as a group.\n* Works with virtually any object or control, even in complex hierarchies.\n* Use scale mode to shift controls closer and farther apart.\n* Relocate pivots on the fly.\n* Tool will update when you scrub or flip between frames.", 
+    "id": "GroupMoveTool", 
+    "long_name": "Group Move Tool", 
+    "shelf_data": [
+        {
+            "color": [
+                0.388, 
+                0.737, 
+                0.808, 
+                1
+            ], 
+            "command_data": {
+                "alt_command": "", 
+                "command": "\ninstall_path = 'E:\\\\system\\\\profiles\\\\simonk\\\\Documents\\\\maya\\\\scripts'\npackage_id = 'GroupMoveTool'\n\nimport os\nimport sys\nif not install_path in sys.path:\n    sys.path.append(install_path)\n\nimport eblabs_hub.GroupMoveTool.scripts.GroupMoveTool as tool\nreload(tool)\ntool.GroupMove()", 
+                "description": "", 
+                "id": "", 
+                "long_name": "", 
+                "source_type": "python"
+            }, 
+            "data": {}, 
+            "description": "Group Move Tool", 
+            "icon": {
+                "image": "E:\\system\\profiles\\simonk\\Documents\\maya\\scripts\\eblabs_hub\\GroupMoveTool\\images\\eblabs_groupMoveTool.png", 
+                "label": ""
+            }, 
+            "id": "Group Move Tool", 
+            "items": [], 
+            "long_name": "Group Move Tool", 
+            "sub_type": "", 
+            "tags": [
+                "eblabs_HUB_DEV"
+            ], 
+            "type": "standardButton", 
+            "uuid": "6f51afe69f0b469bbeb6c284a3f173b4"
+        }
+    ], 
+    "support": "https://github.com/eblabs/eblabs_docs/issues", 
+    "version": "1.4", 
+    "website": "https://eblabs.com/shop/group-move-tool/"
+}

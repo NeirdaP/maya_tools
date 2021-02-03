@@ -6,6 +6,7 @@ import right_click
 import spell
 import stickerface_picker
 import sn_world_space
+import world_space_tool_v2
 import dkAnim
 import orient_switch
 import tween_anim
