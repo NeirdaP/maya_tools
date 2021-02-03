@@ -1,0 +1,16 @@
+global proc toggleRotateManipTool()
+{
+
+int $value = `manipRotateContext -q -mode Rotate`;
+
+if ($value == 2) $value = 0;
+   else ++$value;
+
+if ($value == 0) print ("rotate is in LOCAL mode");
+  else
+  if ($value == 1) print ("rotate is in WORLD mode");
+      else print ("rotate is in GIMBAL mode");
+
+manipRotateContext -e -mode $value Rotate;
+
+}

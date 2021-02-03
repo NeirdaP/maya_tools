@@ -1,0 +1,17 @@
+global proc toggleMoveManipTool()
+{
+
+int $value = `manipMoveContext -q -mode Move`;
+
+if ($value == 2) $value=0;
+
+   else ++$value;
+   
+if ($value == 0) print ("translate is in OBJECT mode");
+   else
+   if ($value == 1) print ("translate is in LOCAL mode");
+       else print ("translate is in WORLD mode");
+
+manipMoveContext -e -mode $value Move;
+
+}
