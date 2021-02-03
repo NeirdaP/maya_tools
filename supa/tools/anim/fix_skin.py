@@ -1,6 +1,6 @@
 """fix_skin Module."""
 from supa.tools import get_toolbox_for
-from supa.tools.am_tool  import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class FixSkin(AMTool):
@@ -24,7 +24,8 @@ class FixSkin(AMTool):
 
     def color(self):
         """Label Color."""
-        return 55, 220, 55
+        return self.get_color('green')
+        # return 55, 220, 55
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
@@ -32,5 +33,6 @@ class FixSkin(AMTool):
         from smks_core.utils.maya import deformers
         deformers.force_eval()
         print "Done"
+
 
 FixSkin(get_toolbox_for(__file__))

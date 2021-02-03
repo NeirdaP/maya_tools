@@ -20,7 +20,8 @@ class AnimValidation(Tool):
         return "checklist"
 
     def color(self):
-        return 90, 255, 220
+        return self.get_color('green')
+        # return 90, 255, 220
 
     def createGroupForCleaningAnimScene(self):
         import maya.cmds as cmds

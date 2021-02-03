@@ -33,7 +33,7 @@ class SNCopyWorldSpace(RunMELTool):
         return 150, 55, 220
 
     def get_mel_file(self):
-        import os
+        # import os
         return os.path.join(os.path.dirname(__file__), "snWorldSpaceTool.mel")
 
     def run(self, session, environment, context_oid):

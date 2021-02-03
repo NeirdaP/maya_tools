@@ -13,7 +13,8 @@ class RightClick(Tool):
         return "right_click"
 
     def color(self):
-        return 255, 90, 220
+        return self.get_color('pink')
+        # return 255, 90, 220
 
     def run(self, session, environment, context_oid):
         # import imp

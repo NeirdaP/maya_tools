@@ -14,7 +14,8 @@ class AnimMenu(AMTool):
         return "anim_menu"
 
     def color(self):
-        return 220, 55, 55
+        return self.get_color('red')
+        # return 220, 55, 55
 
     def run(self, session, environment, context_oid):
         super(AnimMenu, self).run(session, environment, context_oid)

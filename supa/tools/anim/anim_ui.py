@@ -13,7 +13,8 @@ class AnimUI(Tool):
         return "anim_ui"
 
     def color(self):
-        return 255, 200, 255
+        return self.get_color('orange')
+        # return 255, 200, 255
 
     def run(self, session, environment, context_oid):
         # import imp

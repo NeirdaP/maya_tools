@@ -7,7 +7,7 @@ class OrientSwitch(UITool):
     <h5>Author</h5>
     <p>Victor Besseau</p>
     """
-    
+
     WINDOW_NAME = "Orient_Switch"
 
     def __init__(self, toolbox):
@@ -28,7 +28,8 @@ class OrientSwitch(UITool):
         return "orient_switch"
 
     def color(self):
-        return 45, 45, 50
+        return self.get_color('blue')
+        # return 45, 45, 50
 
     def get_channels(self):
         import maya.cmds as cmds
@@ -107,7 +108,7 @@ class OrientSwitch(UITool):
         cmds.window(self.win, e=True, w=w_width, h=w_height)
 
         main_layout = cmds.columnLayout(columnAlign='center')
-        
+
         cmds.text(w=w_width, h=20, l='Control', enableBackground=True, backgroundColor=(0.2, 0.2, 0.2),
                   fn='boldLabelFont')
 

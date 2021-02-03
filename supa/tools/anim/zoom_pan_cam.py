@@ -22,7 +22,8 @@ class ZoomPanCam(UITool):
         return "cam"
 
     def color(self):
-        return 245, 222, 50
+        return self.get_color('blue')
+        # return 245, 222, 50
 
     def reset(self, *args):
         import maya.cmds as cmds

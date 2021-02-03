@@ -13,7 +13,8 @@ class Spell(Tool):
         return "spell"
 
     def color(self):
-        return 120, 200, 255
+        return self.get_color('blue')
+        # return 120, 200, 255
 
     def run(self, session, environment, context_oid):
         # import imp

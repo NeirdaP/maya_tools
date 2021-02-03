@@ -30,7 +30,8 @@ class AnimSchoolPicker(Tool):
         return "A S Picker"
 
     def color(self):
-        return 240, 160, 90
+        return self.get_color('orange')
+        # return 240, 160, 90
 
     def icon(self):
         return "AnimSchoolLogoIcon"

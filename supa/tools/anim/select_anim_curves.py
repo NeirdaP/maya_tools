@@ -1,6 +1,6 @@
 """fix_skin Module."""
 from supa.tools import get_toolbox_for
-from supa.tools.am_tool  import AMTool
+from supa.tools.am_tool import AMTool
 
 
 class SelectAnimCurves(AMTool):
@@ -20,7 +20,8 @@ class SelectAnimCurves(AMTool):
 
     def color(self):
         """Label Color."""
-        return 55, 255, 55
+        return self.get_color('green')
+        # return 55, 255, 55
 
     def run(self, session, environment, context_oid):
         """Run Tool."""
@@ -30,5 +31,6 @@ class SelectAnimCurves(AMTool):
         amount = animation.select_anim_curves()
         maya.cmds.headsUpMessage(
             'Selected {} animation curves.'.format(amount))
+
 
 SelectAnimCurves(get_toolbox_for(__file__))

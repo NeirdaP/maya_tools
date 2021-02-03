@@ -10,7 +10,8 @@ class StickerFacePicker(Tool):
         return "SF Picker"
 
     def color(self):
-        return 200, 90, 220
+        return self.get_color('blue')
+        # return 200, 90, 220
 
     def icon(self):
         return "stickerface_p"

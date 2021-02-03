@@ -52,8 +52,8 @@ class DKAnim(RunMELTool):
     """
 
     def get_mel_file(self):
-        import os
-        return os.path.join(os.path.dirname(__file__), os.path.splitext(os.path.basename(__file__))[0] + ".mel")
+        return os.path.join(os.path.dirname(__file__), os.path.splitext(
+            os.path.basename(__file__))[0] + ".mel")
 
     def title(self):
         return "DK Anim"
@@ -62,7 +62,8 @@ class DKAnim(RunMELTool):
         return "dk_anim"
 
     def color(self):
-        return 176, 145, 80
+        return self.get_color('purple')
+        # return 176, 145, 80
 
     def run(self, session, environment, context_oid):
         import maya.mel as mel
