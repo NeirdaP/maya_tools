@@ -1,9 +1,71 @@
 import logging
-from qtpy import QtWidgets, QtCore, QtGui
+from qtpy import QtWidgets, QtCore
+from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_dialogs, holders, smart_widgets as sw
-from smks_core.utils.maya import shaders, shapes
+from smks_core.utils.maya import display, shaders, shapes
 
 SPACE = ' ' * 4
+
+
+class Dialog(QtWidgets.QDialog):
+    def __init__(self, shaders, message='', *args, **kwargs):
+        super(Dialog, self).__init__(*args, **kwargs)
+
+        self.setWindowFlags(
+            self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
+        self.setModal(True)
+
+        # self.setStyleSheet(Style.get_style(font='bold'))
+
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        # Label
+        label = QtWidgets.QLabel(message)
+        self.layout().addWidget(label)
+
+        self.shaders_list_wid = QtWidgets.QListWidget()
+        # self.shaders_list_wid.addItems(shaders)
+        if type(shaders) in (list, tuple):
+            for shader in shaders:
+                shader_item = ShaderItem(shader)
+                # shader_item.shaded_shapes = shaded_shapes
+                self.shaders_list_wid.addItem(shader_item)
+                # self.shader_items.append(shader_item)
+        else:
+            self.shaders_list_wid.addItem(shaders)
+        self.layout().addWidget(self.shaders_list_wid)
+
+        # Buttons
+        buttons_widget = QtWidgets.QWidget()
+        buttons_widget.setLayout(QtWidgets.QHBoxLayout())
+        self.layout().addWidget(buttons_widget)
+
+        self.accept_button = QtWidgets.QPushButton('Ok')
+        self.accept_button.clicked.connect(self.ok_button_clicked)
+        # self.accept_button.setStyleSheet(
+        #     Style.get_style(
+        #         bg_color='green', text_color='dark grey', font='bold'))
+
+        self.reject_button = QtWidgets.QPushButton('Cancel')
+        self.reject_button.clicked.connect(self.reject)
+        # self.reject_button.setStyleSheet(
+        #     Style.get_style(
+        #         bg_color='red', text_color='dark grey', font='bold'))
+
+        buttons_widget.layout().addWidget(self.accept_button)
+
+    def ok_button_clicked(self):
+        # self.close()
+        # self.accept
+        self.done(self.shaders_list_wid.currentRow())
+
+    def cancel_button_clicked(self):
+        self.close()
+
+    def closeEvent(self, event):
+        logging.info('Setting self.done to -1')
+        self.done(-1)
+        super(Dialog, self).closeEvent(event)
 
 
 class ShapeItem(QtWidgets.QListWidgetItem):
@@ -148,8 +210,9 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         self.layout().addWidget(self.shaded_geometry_holder)
         self.layout().addLayout(list_layout)
         self.layout().addLayout(diagnosis_layout)
-        self.layout().addWidget(sw.SmartButton(
-            self._restore_shaders, icon=sw.SmartIcon('restore_shaders')))
+        for callback in (self._assign_shader, self._restore_shaders):
+            self.layout().addWidget(sw.SmartButton(
+                callback, icon=sw.SmartIcon(callback.__name__[1:])))
         self.layout().addStretch(1)
         self.setMinimumWidth(600)
 
@@ -261,6 +324,21 @@ class ShadersDialog(smart_dialogs.DockableDialog):
                 shape_item.set_shader(shader_item.shader)
             else:
                 shape_item.set_shader(None)
+
+    @decorators.notify_user
+    def _assign_shader(self):
+        logging.info('Assigning shader to {}...'.format(self.selected_shape))
+
+        dialog = Dialog(
+            shaders=self.shaders, message='please select shader to assign')
+        shader_index = dialog.exec_()
+        logging.info('shader_index: {}'.format(shader_index))
+        if shader_index < 0:
+            # display.message('Aborted by user')
+            raise RuntimeError('Aborted by user')
+        shaders.assignObjectListToShader(
+            objList=[self.selected_shape],
+            shader=self.shaders[shader_index])
 
     def _restore_shaders(self):
         logging.info('Restoring shaders...')
