@@ -36,23 +36,21 @@ class ManipHotkeys(AMTool):
         import logging
 
         dialog = smart_dialogs.ConfirmDialog(
-            'Are your sure you want to override your current Maya Hotkey '
-            'Settings on Alt + W and Alt + E ? These new hotkeys will be '
-            'stored in your Maya prefs until your change or reset these prefs.'
+            'Are your sure you want to override your current Maya Hotkeys: '
+            '\n- Alt + W\n- Alt + E ?\nThese new hotkeys will be stored in '
+            'your Maya prefs until your change or reset your preferences.'
         )
         if dialog.exec_():
             logging.debug('animation: {}'.format(animation))
             base_cmd = (
                 'python("from smks_core.utils.maya import animation;'
                 'animation.toggleManipTool(')
-            for mode in ('Move', 'Rotate'):
+            for mode, shortcut in (('Move', 'w'), ('Rotate', 'e')):
                 pm.hotkey(
-                    keyShortcut='w', alt=True,
-                    name=pm.nameCommand(
+                    keyShortcut=shortcut, alt=True, name=pm.nameCommand(
                         'toggle{}Tool'.format(mode),
                         command='{}\'{}\')")'.format(base_cmd, mode),
-                        annotation='toggle{}Tool Command'.format(mode))
-                )
+                        annotation='toggle{}Tool Command'.format(mode)))
 
 
 ManipHotkeys(get_toolbox_for(__file__))

@@ -2,7 +2,7 @@ import logging
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_dialogs, holders, smart_widgets as sw
-from smks_core.utils.maya import display, shaders, shapes
+from smks_core.utils.maya import shaders, shapes
 
 SPACE = ' ' * 4
 
@@ -210,7 +210,11 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         self.layout().addWidget(self.shaded_geometry_holder)
         self.layout().addLayout(list_layout)
         self.layout().addLayout(diagnosis_layout)
-        for callback in (self._assign_shader, self._restore_shaders):
+        for callback in (
+                self._delete_ghost_shape,
+                self._assign_shader,
+                self._restore_shaders,
+        ):
             self.layout().addWidget(sw.SmartButton(
                 callback, icon=sw.SmartIcon(callback.__name__[1:])))
         self.layout().addStretch(1)
@@ -340,5 +344,28 @@ class ShadersDialog(smart_dialogs.DockableDialog):
             objList=[self.selected_shape],
             shader=self.shaders[shader_index])
 
+    @decorators.notify_user
+    def _delete_ghost_shape(self):
+        """Delete selected shape (only if it's a real ghost shape)"""
+        if not self.shapes_list_wid.currentItem().intermediate:
+            raise RuntimeError(
+                'Selected shape {} is not an intermediate shape hence cannot '
+                'be a ghost shape.'
+                '\nDelete aborted.'.format(self.selected_shape))
+        if not self.shapes_list_wid.currentItem().ghost:
+            raise RuntimeError(
+                'Selected shape {} is not identified as a ghost shape.'
+                '\nDelete aborted.'.format(self.selected_shape))
+        # else:
+        #     raise RuntimeError(
+        #         'Selected shape {} has connections and is not a ghost shape.'
+        #         '\nDelete aborted.'
+        #         .format(self.selected_shape))
+
+        logging.info('Deleting selected ghost shape: {}...'.format(
+            self.selected_shape))
+
+    @decorators.notify_user
     def _restore_shaders(self):
         logging.info('Restoring shaders...')
+        raise RuntimeError('Not implemented yet.')
