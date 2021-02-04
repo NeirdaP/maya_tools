@@ -20,3 +20,4 @@ import reset_attrs
 import aspicker
 import prSelectionUi
 import ml_convertRotationOrder
+import manip_hotkeys
