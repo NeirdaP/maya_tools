@@ -213,6 +213,7 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         for callback in (
                 self._delete_ghost_shape,
                 self._assign_shader,
+                self._unassign_shader,
                 self._restore_shaders,
         ):
             self.layout().addWidget(sw.SmartButton(
@@ -332,6 +333,22 @@ class ShadersDialog(smart_dialogs.DockableDialog):
     @decorators.notify_user
     def _assign_shader(self):
         logging.info('Assigning shader to {}...'.format(self.selected_shape))
+
+        dialog = Dialog(
+            shaders=self.shaders, message='please select shader to assign')
+        shader_index = dialog.exec_()
+        logging.info('shader_index: {}'.format(shader_index))
+        if shader_index < 0:
+            # display.message('Aborted by user')
+            raise RuntimeError('Aborted by user')
+        shaders.assignObjectListToShader(
+            objList=[self.selected_shape],
+            shader=self.shaders[shader_index])
+
+    @decorators.notify_user
+    def _unassign_shader(self):
+        logging.info('Unassigning shader from {}...'.format(
+            self.selected_shape))
 
         dialog = Dialog(
             shaders=self.shaders, message='please select shader to assign')
