@@ -210,14 +210,16 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         self.layout().addWidget(self.shaded_geometry_holder)
         self.layout().addLayout(list_layout)
         self.layout().addLayout(diagnosis_layout)
+        buttons_layout = QtWidgets.QHBoxLayout()
         for callback in (
                 self._delete_ghost_shape,
                 self._assign_shader,
                 self._unassign_shader,
                 self._restore_shaders,
         ):
-            self.layout().addWidget(sw.SmartButton(
+            buttons_layout.addWidget(sw.SmartButton(
                 callback, icon=sw.SmartIcon(callback.__name__[1:])))
+        self.layout().addLayout(buttons_layout)
         self.layout().addStretch(1)
         self.setMinimumWidth(600)
 
@@ -282,9 +284,9 @@ class ShadersDialog(smart_dialogs.DockableDialog):
             message = ''
             if len(self.shaders) > 1:
                 message += (
-                    'More than one shader has been found on various shapes.\n'
-                    'Please make sure that only the correct shader is assigned'
-                    .format(self.selected_shaded_geometry))
+                    'More than one shader has been found on various shapes of '
+                    'the same item.\nPlease make sure that only the correct '
+                    'shader is assigned'.format(self.selected_shaded_geometry))
 
             if face_assignation:
                 face_assignation_message = (
@@ -350,20 +352,22 @@ class ShadersDialog(smart_dialogs.DockableDialog):
         logging.info('Unassigning shader from {}...'.format(
             self.selected_shape))
 
-        dialog = Dialog(
-            shaders=self.shaders, message='please select shader to assign')
-        shader_index = dialog.exec_()
-        logging.info('shader_index: {}'.format(shader_index))
-        if shader_index < 0:
-            # display.message('Aborted by user')
+        dialog = smart_dialogs.ConfirmDialog(
+            message='Are you sure you want to unassign shader from shape {}'
+            .format(self.selected_shape))
+        if not dialog.exec_():
             raise RuntimeError('Aborted by user')
-        shaders.assignObjectListToShader(
-            objList=[self.selected_shape],
-            shader=self.shaders[shader_index])
+        shaders.unassign_shader(self.selected_shape)
 
     @decorators.notify_user
     def _delete_ghost_shape(self):
         """Delete selected shape (only if it's a real ghost shape)"""
+        dialog = smart_dialogs.ConfirmDialog(
+            message='Are you sure you want to delete shape {} ?'.format(
+                self.selected_shape))
+        if not dialog.exec_():
+            raise RuntimeError('Aborted by user')
+
         if not self.shapes_list_wid.currentItem().intermediate:
             raise RuntimeError(
                 'Selected shape {} is not an intermediate shape hence cannot '
