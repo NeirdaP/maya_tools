@@ -16,3 +16,4 @@ import ref_manager
 import shaders_dialog
 import restore_shaders
 import reset_display_type
+import lists_dialog
