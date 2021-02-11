@@ -194,10 +194,11 @@ class SkinExport(QtWidgets.QWidget):
     def update_deformable_item(self):
         """Get skin file path for export."""
         self.deformable_item = self.deformable_item_holder.get()
-        short_name = self.deformable_item_holder.get_short_name()
+        # short_name = self.deformable_item_holder.get_short_name()
+        item_name = str(self.deformable_item_holder.get())
 
         self.file_path_module.update_default_file_path_line(
-            item=self.get_core_name(short_name))
+            item=self.get_core_name(item_name))
 
     @decorators.notify_user
     def _export_skin(self):
