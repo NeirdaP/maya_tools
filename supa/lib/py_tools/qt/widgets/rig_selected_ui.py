@@ -1,8 +1,8 @@
 """Rig Selected Ui Module."""
 import logging
 from qtpy import QtWidgets
-from smks_core.utils.maya import joints
-from smks_core.rigging import lib, rig_tools
+# from smks_core.utils.maya import joints
+from smks_core.rigging import lib, orient, rig_tools
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import snap_items_ui, create_nulls_ui
 from supa.lib.py_tools.qt.widgets import rivets_ui, display_ui, squash_ui
@@ -35,12 +35,15 @@ class RigSelectedUi(QtWidgets.QWidget):
         self.model.extend_model(snap_items_ui.SnapItemsUiModel())
         self.model.extend_model(rivets_ui.RivetsUiModel())
 
-        layout = QtWidgets.QVBoxLayout()
-
+        self.setLayout(QtWidgets.QVBoxLayout())
+        buttons_layout = QtWidgets.QHBoxLayout()
         self.rig_selected_transforms_button = sw.SmartButton(
-            self._rig_selected_transforms, sw.SmartIcon('rig'),
+            self._rig_selected_transforms, sw.SmartIcon('rig'))
+        self.orient_selected_items_button = sw.SmartButton(
             self._orient_selected_items, sw.SmartIcon('xform'))
-        layout.addWidget(self.rig_selected_transforms_button)
+        buttons_layout.addWidget(self.rig_selected_transforms_button)
+        buttons_layout.addWidget(self.orient_selected_items_button)
+        self.layout().addLayout(buttons_layout)
 
         settings = (
             ('Nulls', create_nulls_ui.CreateNullsUi()),
@@ -56,11 +59,8 @@ class RigSelectedUi(QtWidgets.QWidget):
             label = QtWidgets.QGroupBox(group_name)
             grid_layout.addWidget(label, i, 0)
             grid_layout.addWidget(widget, i, 1)
-        layout.addLayout(grid_layout)
-
-        layout.addStretch()
-
-        self.setLayout(layout)
+        self.layout().addLayout(grid_layout)
+        self.layout().addStretch()
 
     @property
     def base_name(self):
@@ -73,6 +73,11 @@ class RigSelectedUi(QtWidgets.QWidget):
     @property
     def shape_direction(self):
         return self.controller.shape_direction
+
+    @property
+    def up_axis(self):
+        # return self.controller.up_axis
+        return (0, 1, 0)
 
     @property
     def rig_mode(self):
@@ -120,6 +125,14 @@ class RigSelectedUi(QtWidgets.QWidget):
 
     @decorators.notify_user
     def _orient_selected_items(self):
+        """
+        aim first selected item toward second selected item with an optional
+        third item as an up object
+        """
         if not self.selected_transforms:
             raise RuntimeError('Please select transforms first.')
-        joints.orient_joint(self.selected_transforms)
+        # orient.orient_joint(self.selected_transforms)
+        orient.reorient_items(
+            items=self.selected_transforms,
+            aim_axis=self.shape_direction,
+            up_axis=self.up_axis)
