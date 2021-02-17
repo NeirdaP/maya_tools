@@ -153,13 +153,13 @@ global proc string defaultExtraRibbonSideList(){ 	return "eyebrow boob";}
 
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-global proc float amDefaultHeight(){ 		return 100.0; 	} 				// default character size 
+global proc float amDefaultHeight(){ 		return 100.0; 	} 				// default character size
 global proc float amFootLength()
 {
-	float $defaultLength 	= amDefaultHeight(); 	// default character size 
+	float $defaultLength 	= amDefaultHeight(); 	// default character size
 	float $footLength 		= $defaultLength * 0.146;
-	return $footLength;	
-} 				
+	return $footLength;
+}
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 global proc string amDefaultLimbParent(string $limb)
@@ -239,7 +239,7 @@ global proc float amDefaultFootLength()
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 global proc vector amDefaultLimbOffset( string $limbName, string $limbIncrement )
 {
-	
+
 	float $defaultHeight = amDefaultHeight();
 	float $footOffset;
 
@@ -273,6 +273,7 @@ global proc vector amDefaultLimbOffset( string $limbName, string $limbIncrement 
 	else if ($limbName == "eyes") 				$offset = <<  0.0	,  0.07	,  0.03		>> ;
 	else if ($limbName == "eye") 				$offset = <<  0.02	,  0.0	,  0.0		>> ;
 	else if ($limbName == "eyebrow") 			$offset = <<  0.0	,  0.0	,  0.0		>> ;
+	else if ($limbName == "eyebrows") 			$offset = <<  0.0	,  0.0	,  0.0		>> ;
 	else if ($limbName == "shoulders") 			$offset = <<  0.0	,  0.05	,  0.0		>> ;
 	else if ($limbName == "clavicle") 			$offset = <<  0.01	,  0.0	,  0.0		>> ;
 	else if ($limbName == "shoulderAverage") 	$offset = <<  0.125	,  0.0	,  0.0		>> ;
@@ -296,7 +297,7 @@ global proc vector amDefaultLimbOffset( string $limbName, string $limbIncrement 
 	else if ($limbName == "rfOut") 				$offset = << $defaultHalfFootLength	, -0.05	,  $defaultHalfFootLength		>> ;
 	else 										error("Unrecognized $limbName ("+$limbName+")");
 
-	
+
 	$offset = << (($offset.x)*$defaultHeight) , (($offset.y)*$defaultHeight) , (($offset.z)*$defaultHeight) >>;
 
 	return $offset;

@@ -1,36 +1,52 @@
 import logging
-import maya.cmds
-from smks_core.utils.rigging import orient
+# import maya.cmds
+import pymel.core as pm
+from smks_core.rigging import orient
+from smks_core.utils.maya import display
 
 
-def reorient_template_joints(template_joints):
-    if len(template_joints) > 3:
+def reorient_template_joints(input_items):
+    if len(input_items) > 3:
         raise RuntimeError(
             'Please select at most 3 template_joints (target, aiming and up')
-    if len(template_joints) < 2:
+    if len(input_items) < 2:
         raise RuntimeError(
             'Please select at least 2 template_joints (target, and aiming')
+
+    template_joints = []
+    for _ in input_items:
+        template_joints.append(pm.PyNode(_))
 
     # Duplicate template_joints
     duplicates = []
     for joint in template_joints:
-        duplicate = maya.cmds.duplicate(joint, po=True)[0]
+        duplicate = pm.duplicate(joint, po=True)[0]
         duplicates.append(duplicate)
 
     orient.reorient_items(duplicates)
 
     joint = template_joints[1]
     duplicate = duplicates[1]
-    for axis in ('X', 'Y', 'Z'):
-        old_value = maya.cmds.getAttr('{}.jointOrient{}'.format(joint, axis))
-        logging.info('old_value {}'.format(old_value))
-        value = maya.cmds.getAttr('{}.jointOrient{}'.format(duplicate, axis))
-        logging.info('value {}'.format(value))
-        logging.info('Applying value {} to joint {}'.format(value, joint))
-        maya.cmds.setAttr('{}.jointOrient{}'.format(joint, axis), value)
+
+    old_value = joint.jointOrient.get()
+    logging.info('old_value {}'.format(old_value))
+    value = duplicate.jointOrient.get()
+    logging.info('value {}'.format(value))
+    logging.info('Applying value {} to joint {}'.format(value, joint))
+    joint.jointOrient.set(value)
+
+    # for axis in ('X', 'Y', 'Z'):
+    #     old_value = pm.getAttr('{}.jointOrient{}'.format(joint, axis))
+    #     logging.info('old_value {}'.format(old_value))
+    #     value = pm.getAttr('{}.jointOrient{}'.format(duplicate, axis))
+    #     logging.info('value {}'.format(value))
+    #     logging.info('Applying value {} to joint {}'.format(value, joint))
+    #     pm.setAttr('{}.jointOrient{}'.format(joint, axis), value)
 
     logging.info('Deleting duplicates {}...'.format(duplicates))
-    maya.cmds.delete(duplicates)
+    pm.delete(duplicates)
 
-    logging.info('Reoriented joint {}'.format(joint))
+    message = 'Reoriented {}'.format(joint)
+    logging.info(message)
+    display.message(message)
     return True
