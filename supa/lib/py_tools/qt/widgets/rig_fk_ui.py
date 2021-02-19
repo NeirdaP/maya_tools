@@ -87,6 +87,10 @@ class RigFkChainUi(QtWidgets.QWidget):
         logging.debug('self.model.add_mult: {}'.format(self.model.add_mult))
 
     def _rig_fk_chain(self):
+        """
+        Create controllers for selected joints that drive the entire chain
+        example: Drive a chain of 30 joints with only 5 leader controllers
+        """
         builder = rig_fk_chain.RigFkChain(
             masters=self.model.leader_objects,
             root_override=self.model.root_item,
