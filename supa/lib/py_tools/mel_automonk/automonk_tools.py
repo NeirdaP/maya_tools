@@ -6,6 +6,7 @@ from smks_core.utils.maya import display
 
 
 def reorient_template_joints(input_items):
+    """item, target, up_item"""
     if len(input_items) > 3:
         raise RuntimeError(
             'Please select at most 3 template_joints (target, aiming and up')
@@ -25,8 +26,8 @@ def reorient_template_joints(input_items):
 
     orient.reorient_items(duplicates)
 
-    joint = template_joints[1]
-    duplicate = duplicates[1]
+    joint = template_joints[0]
+    duplicate = duplicates[0]
 
     old_value = joint.jointOrient.get()
     logging.info('old_value {}'.format(old_value))
@@ -34,6 +35,7 @@ def reorient_template_joints(input_items):
     logging.info('value {}'.format(value))
     logging.info('Applying value {} to joint {}'.format(value, joint))
     joint.jointOrient.set(value)
+    logging.info('joint.jointOrient.get() {}'.format(joint.jointOrient.get()))
 
     # for axis in ('X', 'Y', 'Z'):
     #     old_value = pm.getAttr('{}.jointOrient{}'.format(joint, axis))
