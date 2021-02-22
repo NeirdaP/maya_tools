@@ -105,11 +105,12 @@ class RigSelectedUi(QtWidgets.QWidget):
         logging.debug('self.selected_transforms: {}'.format(
             self.selected_transforms))
         base_name = self.base_name
-        logging.debug('base_name: {}'.format(base_name))
-        logging.debug('self.shape_preset: {}'.format(self.shape_preset))
-        logging.debug('self.shape_direction: {}'.format(self.shape_direction))
-        logging.debug('self.rig_mode: {}'.format(self.rig_mode))
-        logging.debug('self: {}'.format(self))
+        logging.info('base_name: {}'.format(base_name))
+        logging.info('self.shape_preset: {}'.format(self.shape_preset))
+        logging.info('self.shape_direction: {}'.format(self.shape_direction))
+        logging.info('self.rig_mode: {}'.format(self.rig_mode))
+        logging.info('self.auto_color: {}'.format(self.auto_color))
+        logging.info('self: {}'.format(self))
 
         controllers, followers_dict = rig_tools.rig_items(
             self.selected_transforms,
