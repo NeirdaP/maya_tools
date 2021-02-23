@@ -1,0 +1,41 @@
+{
+    "description": "Advanced animation tools for manipulating animation relative to screen space, including the ability to switch spaces to/from local space and screen space for almost any control.\n\n* Quickly edit your animation of one or many controls in screen space.\n* Animation becomes relative to the camera, using x-horizontal, y-vertical and depth-(distance to camera) curves.\n* Great for animating flying objects, or finding depth bumps in object tracks.\n* Animator friendly, have the choice to use only your existing keyframes.\n* Matchmove friendly, have the choice to bake all keys.\n* Can be used in many more creative ways.", 
+    "id": "ScreenSpace", 
+    "long_name": "Screen Space", 
+    "shelf_data": [
+        {
+            "color": [
+                0.596, 
+                0.467, 
+                0.839, 
+                1
+            ], 
+            "command_data": {
+                "alt_command": "", 
+                "command": "install_path = 'E:\\\\system\\\\profiles\\\\simonk\\\\Documents\\\\maya\\\\scripts'\npackage_id = 'ScreenSpace'\n\nimport os\nfrom maya import mel\n\n\nmelCommand = os.path.normpath(os.path.join(install_path, 'eblabs_hub', 'ScreenSpace', 'scripts', 'eblabs_screenSpace.mel'))\nmelCommand = melCommand.replace('\\\\','\\\\\\\\')\nmel.eval('source \\\"{0}\\\"'.format(melCommand))\nmel.eval('ebLabs_screenSpace;')", 
+                "description": "", 
+                "id": "", 
+                "long_name": "", 
+                "source_type": "python"
+            }, 
+            "data": {}, 
+            "description": "Screen Space Tools", 
+            "icon": {
+                "image": "E:\\system\\profiles\\simonk\\Documents\\maya\\scripts\\eblabs_hub\\ScreenSpace\\images\\eblabs_screenSpace.png", 
+                "label": ""
+            }, 
+            "id": "Screen Space Tools", 
+            "items": [], 
+            "long_name": "Screen Space Tools", 
+            "sub_type": "", 
+            "tags": [
+                "eblabs_HUB_DEV"
+            ], 
+            "type": "standardButton", 
+            "uuid": "26cdb6f371674a49ac3213b6419628ee"
+        }
+    ], 
+    "support": "https://github.com/eblabs/eblabs_docs/issues", 
+    "version": "1.0.3", 
+    "website": "https://eblabs.com/shop/screenspace-tools/"
+}
