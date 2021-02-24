@@ -40,10 +40,15 @@ class ScreenSpaceTool(RunMELTool):
     def get_mel_file(self):
         # import os
         from supa.third_party.eblabs_hub.ScreenSpace import scripts
-        print 'os.path.dirname(scripts): {}'.format(os.path.dirname(scripts))
-        return os.path.join(os.path.dirname(scripts), "eblabs_screenSpace.mel")
+        directory = os.path.dirname(scripts.__file__)
+        # print 'directory: {}'.format(directory)
+        mel_path = os.path.join(directory, "eblabs_screenSpace.mel")
+        mel_path = mel_path.replace('\\', '/')
+        # print 'mel_path: {}'.format(mel_path)
+        return mel_path
 
     def run(self, session, environment, context_oid):
+        mel.eval('source "{}";'.format(self.get_mel_file()))
         mel.eval('ebLabs_screenSpace;')
 
 
