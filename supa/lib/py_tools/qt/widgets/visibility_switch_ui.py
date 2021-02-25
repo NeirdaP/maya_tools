@@ -49,7 +49,7 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
             ),
             (
                 'Switch Labels',
-                'Enum labels (Optionnal)',
+                'Enum labels (Optionnal. Separate with ,)',
                 self._update_switch_labels,
                 self.model.switch_labels
             )
