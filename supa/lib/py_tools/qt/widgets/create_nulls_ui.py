@@ -1,6 +1,7 @@
 """Create Nulls Ui Module."""
 import logging
 from qtpy import QtWidgets
+from smks_core.utils.python import list_tools
 from smks_core.utils.maya import selection
 from smks_core.rigging import rig_tools
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
@@ -55,7 +56,8 @@ class CreateNullsUi(QtWidgets.QWidget):
         Create cancel nulls, that nullifies the item's transformation above
         selected transforms.
         """
-        nulls = rig_tools.add_cancel_nulls(self.selected_transforms)
+        selected_transforms = self.selected_transforms
+        nulls = rig_tools.add_cancel_nulls(selected_transforms)
         logging.info("Created '{}' cancel_null{}".format(
-            len(nulls), 's' * len(nulls) > 1))
-        selection.select_items(self.selected_transforms)
+            len(nulls), list_tools.plural(nulls)))
+        selection.select_items(selected_transforms)

@@ -20,7 +20,8 @@ class FileDialogModel():
         self.override_file_path = False
         self.auto_connect_facial = True
         self.head_controller = 'c_head_anim'
-        self.result_part = pipe_lib.RESULT_PART
+        self.replace = pipe_lib.RESULT_PART
+        self.replace_by = ''
 
 
 class FileDialog(smart_dialogs.DockableDialog):
@@ -37,11 +38,10 @@ class FileDialog(smart_dialogs.DockableDialog):
         super(FileDialog, self).__init__(parent=parent)
 
         # Qt Layout Content
-        layout = QtWidgets.QVBoxLayout()
-        self.setLayout(layout)
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         settings_layout = QtWidgets.QHBoxLayout()
-        layout.addLayout(settings_layout)
+        self.layout().addLayout(settings_layout)
 
         # Import Mode ---------------------------------------------------------
         combo_box_setings = (
@@ -70,40 +70,42 @@ class FileDialog(smart_dialogs.DockableDialog):
         # ---------------------------------------------------------------------
 
         self.file_path_module = qtl.FilePath(self.model)
-        layout.addWidget(self.file_path_module)
+        self.layout().addWidget(self.file_path_module)
 
-        self.result_part_line = QtWidgets.QLineEdit('Result name particle')
-        self.result_part_line.setText(self.model.result_part)
-        layout.addWidget(self.result_part_line)
+        self.replace_line = QtWidgets.QLineEdit('Replace')
+        self.replace_line.setText(self.model.replace)
+        self.layout().addWidget(self.replace_line)
+
+        self.replace_by_line = QtWidgets.QLineEdit('By')
+        self.replace_by_line.setText(self.model.replace_by)
+        self.layout().addWidget(self.replace_by_line)
 
         buttons_layout = QtWidgets.QHBoxLayout()
 
         # Import Button -------------------------------------------------------
         import_file_button = QtWidgets.QPushButton('Import File')
-        import_file_button.setPalette(
-            qtl.CustomPalette(lib.YELLOW).get())
+        import_file_button.setPalette(qtl.CustomPalette(lib.YELLOW).get())
         import_file_button.clicked.connect(self._import_file_button_clicked)
         buttons_layout.addWidget(import_file_button)
         # ---------------------------------------------------------------------
 
         # Remove Button -------------------------------------------------------
         remove_file_button = QtWidgets.QPushButton('Remove File')
-        remove_file_button.setPalette(
-            qtl.CustomPalette(lib.ORANGE).get())
+        remove_file_button.setPalette(qtl.CustomPalette(lib.ORANGE).get())
         remove_file_button.clicked.connect(self._remove_file_button_clicked)
         buttons_layout.addWidget(remove_file_button)
         # ---------------------------------------------------------------------
 
-        layout.addLayout(buttons_layout)
-        layout.addStretch()
+        self.layout().addLayout(buttons_layout)
+        self.layout().addStretch()
         # self.file_path_module.initialize()
 
     @property
-    def result_part(self):
-        return self.result_part_line.text()
+    def replace(self):
+        return self.replace_line.text(), self.replace_by_line.text()
 
-    def _update_result_part(self, text):
-        self.model.result_part = text
+    # def _update_replace(self, text):
+    #     self.model.replace = text
 
     # Private methods #########################################################
     def _confirm_namespace_removal(self, namespace):
@@ -152,11 +154,9 @@ class FileDialog(smart_dialogs.DockableDialog):
                     namespace=namespace)
                 if namespace == 'facial' and self.model.auto_connect_facial:
                     try:
-                        logging.debug(
-                            'self.model.result_part: {}'.format(
-                                self.model.result_part))
-                        facial_tools.connect_facial(
-                            result_part=self.result_part)
+                        logging.debug('self.model.replace: {}'.format(
+                            self.model.replace))
+                        facial_tools.connect_facial(replace=self.replace)
                         facial_tools.parent_set_members(
                             parent_item=self.model.head_controller)
                         facial_tools.hide_items()
