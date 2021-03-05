@@ -13,6 +13,7 @@ import orient_switch
 import tween_anim
 import zoom_pan_cam
 import studio_library
+import studio_library_shared
 import anim_ui
 import js_anim_polish
 import fix_skin
