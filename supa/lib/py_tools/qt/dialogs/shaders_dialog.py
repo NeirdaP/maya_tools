@@ -2,7 +2,8 @@ import logging
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_dialogs, holders, smart_widgets as sw
-from smks_core.utils.maya import shaders, shapes
+from smks_core.utils.maya import exceptions, shaders, shapes, scene
+from smks_core.rigging import shaders as rig_shaders
 
 SPACE = ' ' * 4
 
@@ -340,12 +341,31 @@ class ShadersDialog(smart_dialogs.DockableDialog):
             shaders=self.shaders, message='please select shader to assign')
         shader_index = dialog.exec_()
         logging.info('shader_index: {}'.format(shader_index))
+        shader_to_assign = None
         if shader_index < 0:
             # display.message('Aborted by user')
             raise RuntimeError('Aborted by user')
-        shaders.assignObjectListToShader(
-            objList=[self.selected_shape],
-            shader=self.shaders[shader_index])
+        try:
+            shader_to_assign = str(self.shaders[shader_index])
+            shaders.assignObjectListToShader(
+                objList=[self.selected_shape],
+                shader=self.shaders[shader_index])
+
+        except exceptions.ReferencedShadingError as e:
+            dialog = smart_dialogs.ConfirmDialog(
+                message='Selected geometry "{}" is assigned to a shader, which'
+                ' does not longer exist, from a previous version of the '
+                'reference "{}".'
+                '\nThis reference needs to be unloaded in order to '
+                'automatically remove the irrelevant referenceEdits.'
+                '\nDo you want to continue ? (This is not undoable)'.format(
+                    e.shape, e.reference))
+            if dialog.exec_():
+                rig_shaders.remove_reference_shader_edits(e.reference, e.shape)
+
+                shaders.assignObjectListToShader(
+                    objList=[self.selected_shape],
+                    shader=scene.get_pynode_item(shader_to_assign))
 
     @decorators.notify_user
     def _unassign_shader(self):
