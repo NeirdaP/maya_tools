@@ -153,13 +153,13 @@ class SmartHolder(QtWidgets.QWidget):
             'edge': selection.get_selected_edges,
             'frame': animation.get_selected_time_range,
         }
-        logging.info('item_type: {}'.format(self.item_type))
+        logging.debug('item_type: {}'.format(self.item_type))
         callback = callback_dict.get(
             self.item_type, selection.get_selected_items)
         items = callback()
-        logging.info('{}items: {}'.format(SPACE, items))
+        logging.debug('{}items: {}'.format(SPACE, items))
         for item in items:
-            logging.info('{}- {} ({})'.format(SPACE, item, type(item)))
+            logging.debug('{}- {} ({})'.format(SPACE, item, type(item)))
         self.instances = items
 
     def _set_tool_tip(self):
@@ -178,7 +178,7 @@ class SmartHolder(QtWidgets.QWidget):
         """Load selected item."""
         logging.debug('_clicked')
         try:
-            logging.info('Getting items of type: {}'.format(self.item_type))
+            logging.debug('Getting items of type: {}'.format(self.item_type))
             self._get_items_of_type()
 
             # selected_items = selection.get_selected_items()
@@ -187,9 +187,9 @@ class SmartHolder(QtWidgets.QWidget):
                     "No item of type '{}' found from selection.".format(
                         self.item_type))
             else:
-                logging.info('self.instances:')
+                logging.debug('self.instances:')
                 for instance in self.instances:
-                    logging.info('{}-{} ({})'.format(
+                    logging.debug('{}-{} ({})'.format(
                         SPACE, str(instance), type(instance)))
 
         except Exception:
@@ -220,7 +220,7 @@ class SmartHolder(QtWidgets.QWidget):
     # \_|     \__,_||_.__/ |_||_| \___|
     def set(self, instances):
         """Set single long_name data item and then run optionnal callback."""
-        logging.info('set {} ({})'.format(instances, type(instances)))
+        logging.debug('set {} ({})'.format(instances, type(instances)))
         self.instances = instances
         if self.item_type in ('frame'):
             logging.debug('self.instances: {}...'.format(self.instances))

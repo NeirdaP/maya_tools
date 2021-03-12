@@ -56,13 +56,13 @@ class BendTools(QtWidgets.QWidget):
         return self.splits_field.value()
 
     def _initialize(self):
-        logging.info('Initializing self.model.bend_splits: {}'.format(
+        logging.debug('Initializing self.model.bend_splits: {}'.format(
             self.model.bend_splits))
         self.splits_field.setValue(self.model.bend_splits)
 
     def _update_splits(self, value):
         self.model.bend_splits = value
-        logging.info('self.model.bend_splits: {}'.format(
+        logging.debug('self.model.bend_splits: {}'.format(
             self.model.bend_splits))
 
     def _add_bend_and_stretch(self):

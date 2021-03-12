@@ -46,7 +46,7 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
         self.items = []
 
     def _update(self, q_action):
-        logging.info('q_action: {}'.format(q_action))
+        logging.debug('q_action: {}'.format(q_action))
         self.label.setText(q_action.text())
 
         self.icon_widget.setToolTip(q_action.text())
