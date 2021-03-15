@@ -182,6 +182,17 @@ class BlendShapesDialog(smart_dialogs.DockableDialog):
         return selection.get_selected_meshes()
 
     @property
+    def selected_deformables(self):
+        return selection.get_selected_meshes()
+        selected_deformables = selection.get_selected_deformables()
+        logging.debug('{} deformable items are selected'.format(
+            len(selected_deformables)))
+        if not self.selected_deformables:
+            raise RuntimeError(
+                'Please select at least one deformable item first.')
+        return selected_deformables
+
+    @property
     def selected_item(self):
         return self.selected_items[0]
 
@@ -321,14 +332,9 @@ class BlendShapesDialog(smart_dialogs.DockableDialog):
 
     @decorators.notify_user
     def _add_input_blendshapes(self):
-        selected_deformables = []
-        selected_deformables = selection.get_selected_deformables()
-        logging.debug('{} deformable items are selected'.format(
-            len(selected_deformables)))
-        if not selected_deformables:
-            raise RuntimeError(
-                'Please select at least one deformable item first.')
-        blendshape_tools.add_smart_input_blendshapes(selected_deformables)
+        logging.info('self.selected_deformables: {}'.format(
+            self.selected_deformables))
+        blendshape_tools.add_smart_input_blendshapes(self.selected_deformables)
 
     @decorators.notify_user
     def _copy_blendshape_node(self):
