@@ -3,7 +3,7 @@ import logging
 # import traceback
 from qtpy import QtWidgets
 from . import smart_widgets, decorators
-from smks_core.utils.maya import selection, animation
+from smks_core.utils.maya import animation, lib, selection
 
 
 SPACE = ' ' * 4
@@ -124,6 +124,10 @@ class SmartHolder(QtWidgets.QWidget):
 
     @property
     def tooltip(self):
+        logging.info('self.instances: {} (type: {})'.format(
+            self.instances, type(self.instances)))
+        logging.info('lib.PM_TRANSFORM_TYPES: {}'.format(
+            lib.PM_TRANSFORM_TYPES))
         if not self.instances:
             return 'Load selected {}'.format(self.item_type)
         if self.multi:
@@ -131,6 +135,8 @@ class SmartHolder(QtWidgets.QWidget):
         elif type(self.instances) in (list, tuple):
             return str(self.instances[0])
         elif type(self.instance) is float:
+            return str(self.instances)
+        elif any([type(self.instance) is _ for _ in lib.PM_TRANSFORM_TYPES]):
             return str(self.instances)
         else:
             raise TypeError('Unable to determine type properly')
@@ -226,8 +232,12 @@ class SmartHolder(QtWidgets.QWidget):
             logging.debug('self.instances: {}...'.format(self.instances))
         else:
             if self.instances:
-                logging.debug('self.instances ({}): {}...'.format(
-                    len(self.instances), self.instances))
+                if type(self.instances) in (tuple, list):
+                    logging.debug('self.instances ({}): {}...'.format(
+                        len(self.instances), self.instances))
+                else:
+                    logging.debug('self.instances: {}...'.format(
+                        self.instances))
         # logging.debug('self.instance: {}...'.format(self.instance))
         self._finalize()
 

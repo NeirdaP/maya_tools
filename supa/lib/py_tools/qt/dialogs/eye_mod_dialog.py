@@ -5,6 +5,7 @@ from smks_core.rigging.eye import controller as eye_ctrl
 from smks_core.rigging.eye import model
 from supa.lib.py_tools.qt import combo_boxes, decorators, holders
 from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
+from smks_core.utils.maya import selection
 
 
 class EyeModDialog(smart_dialogs.DockableDialog):
@@ -32,6 +33,10 @@ class EyeModDialog(smart_dialogs.DockableDialog):
     def side(self):
         return self.side_cb.get()
 
+    @property
+    def selected_transforms(self):
+        return selection.get_selected_transforms()
+
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
@@ -46,6 +51,12 @@ class EyeModDialog(smart_dialogs.DockableDialog):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    @decorators.notify_user
+    def _set_items(self, checked):
+        if checked:
+            self.center_field.set(self.selected_transforms[0])
+            self.tip_field.set(self.selected_transforms[1])
+
     def _create_naming_content(self):
         layout = QtWidgets.QGridLayout()
         settings = (
@@ -81,6 +92,8 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         option_group.layout().addLayout(h_layout)
 
         self.layout().addWidget(option_group)
+
+        option_group.toggled.connect(self._set_items)
 
     def _create_content(self):
         """Qt Content creation"""
