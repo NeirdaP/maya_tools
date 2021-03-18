@@ -93,25 +93,15 @@ class SmartHolder(QtWidgets.QWidget):
     def instance(self):
         if self.multi:
             raise AttributeError(
-                'Single item should ne be called from a multi holder')
+                'Single item should not be called from a multi holder')
         if type(self.instances) in (list, tuple):
             return self.instances[0]
+        elif type(self.instances) in lib.PM_TRANSFORM_TYPES:
+            return self.instances
         elif type(self.instances) is float:
             return self.instances
         else:
             return None
-
-    # @property
-    # def short_name(self):
-    #     return self.instance.shortName()
-
-    # @property
-    # def node_name(self):
-    #     return self.instance.nodeName()
-
-    # @property
-    # def long_name(self):
-    #     return self.instance.longName()
 
     @property
     def text(self):
@@ -120,6 +110,7 @@ class SmartHolder(QtWidgets.QWidget):
             return str('{} {}{} selected'.format(
                 len(self.instances), self.item_type, plural))
         else:
+            logging.info('self.text: {}'.format(self.instance))
             return str(self.instance)
 
     @property
@@ -136,9 +127,15 @@ class SmartHolder(QtWidgets.QWidget):
             return str(self.instances[0])
         elif type(self.instance) is float:
             return str(self.instances)
-        elif any([type(self.instance) is _ for _ in lib.PM_TRANSFORM_TYPES]):
-            return str(self.instances)
         else:
+            logging.info("checking instances' type ({})...".format(
+                type(self.instances)))
+            for transform_type in lib.PM_TRANSFORM_TYPES:
+                logging.info('{}- {}'.format(SPACE, transform_type))
+                if type(self.instances) is transform_type:
+                    logging.info('{}Type {} detected'.format(
+                        SPACE * 2, type(self.instances)))
+                    return str(self.instances)
             raise TypeError('Unable to determine type properly')
 
     # ______        _                _
@@ -148,6 +145,7 @@ class SmartHolder(QtWidgets.QWidget):
     # | |    | |   | | \ V / | (_| || |_ |  __/
     # \_|    |_|   |_|  \_/   \__,_| \__| \___|
     def _get_items_of_type(self):
+        logging.debug('Getting items of type: {}'.format(self.item_type))
         callback_dict = {
             'deformer': selection.get_selected_deformers,
             'transform': selection.get_selected_transforms,
@@ -166,7 +164,7 @@ class SmartHolder(QtWidgets.QWidget):
         logging.debug('{}items: {}'.format(SPACE, items))
         for item in items:
             logging.debug('{}- {} ({})'.format(SPACE, item, type(item)))
-        self.instances = items
+        return items
 
     def _set_tool_tip(self):
         """Set default tooltip."""
@@ -179,13 +177,18 @@ class SmartHolder(QtWidgets.QWidget):
                 self._callback))
             self._callback()
 
+    def _finalize(self):
+        self.line.setText(self.text)
+        self._set_tool_tip()
+        self._run_callback()
+
     @decorators.notify_user
     def _clicked(self):
         """Load selected item."""
         logging.debug('_clicked')
         try:
-            logging.debug('Getting items of type: {}'.format(self.item_type))
-            self._get_items_of_type()
+
+            self.set(self._get_items_of_type())
 
             # selected_items = selection.get_selected_items()
             if not self.instances:
@@ -197,26 +200,8 @@ class SmartHolder(QtWidgets.QWidget):
                 for instance in self.instances:
                     logging.debug('{}-{} ({})'.format(
                         SPACE, str(instance), type(instance)))
-
         except Exception:
-            # if self.multi:
-            #     self.set_multi([])
-            # else:
-            #     self.set(None)
-            # traceback.print_exc()
-            # n = ''
-            # if self.item_type[0] in ('aeiouy'):
-            #     n = 'n'
             raise
-            # raise TypeError("Please select a{} '{}' first.".format(
-            #     n, self.item_type))
-        finally:
-            self._finalize()
-
-    def _finalize(self):
-        self.line.setText(self.text)
-        self._set_tool_tip()
-        self._run_callback()
 
     # ______         _      _  _
     # | ___ \       | |    | |(_)
