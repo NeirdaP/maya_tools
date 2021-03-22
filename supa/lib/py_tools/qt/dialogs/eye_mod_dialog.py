@@ -1,11 +1,14 @@
 """Animation Ui Module."""
-# import logging
+import logging
 from qtpy import QtCore, QtWidgets
-from smks_core.rigging.eye import controller as eye_ctrl
-from smks_core.rigging.eye import model
+from smks_core.utils.maya import selection, scene
+from smks_core.rigging import safe_duplicate
+from smks_core.rigging.eye import controller as eye_ctrl, model
 from supa.lib.py_tools.qt import combo_boxes, decorators, holders
 from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
-from smks_core.utils.maya import selection
+
+
+SPACE = ' ' * 4
 
 
 class EyeModDialog(smart_dialogs.DockableDialog):
@@ -37,6 +40,12 @@ class EyeModDialog(smart_dialogs.DockableDialog):
     def selected_transforms(self):
         return selection.get_selected_transforms()
 
+    @property
+    def edit_uv_duplicates(self):
+        if not self._edit_uv_duplicates:
+            self._edit_uv_duplicates = scene.get_items()
+        return self._edit_uv_duplicates
+
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
@@ -47,6 +56,8 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         self.model = model.EyeModel()
         self.controller = eye_ctrl.EyeController(
             self.model, self.center, self.tip)
+
+        self._edit_uv_duplicates = []
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -107,7 +118,12 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         create_eye_button = sw.SmartButton(
             self._create_eye_meshes, icon=self.icon)
 
+        h_layout = QtWidgets.QHBoxLayout()
+        for callback in (self._edit_uvs, self._update_uvs):
+            h_layout.addWidget(sw.SmartButton(callback))
+
         self.layout().addWidget(create_eye_button)
+        self.layout().addLayout(h_layout)
 
     @decorators.notify_user
     def _create_eye_meshes(self):
@@ -118,3 +134,23 @@ class EyeModDialog(smart_dialogs.DockableDialog):
             self.model, self.center, self.tip,
             naming_convention=self.naming_convention, side=self.side)
         self.controller.create_msh()
+
+    @decorators.notify_user
+    def _edit_uvs(self):
+        """
+        Create duplicates of eye geometries to edit UVs.
+        """
+
+        logging.info('system_mshs:')
+        for _ in self.controller.system_mshs:
+            logging.info('{}- {}'.format(SPACE, _))
+        self._edit_uv_duplicates = safe_duplicate.safe_duplicates(
+            self.controller.system_mshs)
+
+    @decorators.notify_user
+    def _update_uvs(self):
+        """
+        Update eyes UVs from edit UVs duplicates.
+        """
+        if not self.edit_uv_duplicates:
+            raise RuntimeError('No Edit Uv Duplicates were found.')
