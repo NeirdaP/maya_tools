@@ -2,7 +2,8 @@ import logging
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_dialogs, holders, smart_widgets as sw
-from smks_core.utils.maya import exceptions, shaders, shapes, scene
+from smks_core.utils.maya import exceptions, shaders, shapes
+from smks_core.utils.maya import pymel_tools
 from smks_core.rigging import shaders as rig_shaders
 
 SPACE = ' ' * 4
@@ -365,7 +366,7 @@ class ShadersDialog(smart_dialogs.DockableDialog):
 
                 shaders.assignObjectListToShader(
                     objList=[self.selected_shape],
-                    shader=scene.get_pynode_item(shader_to_assign))
+                    shader=pymel_tools.cast_node(shader_to_assign))
 
     @decorators.notify_user
     def _unassign_shader(self):
