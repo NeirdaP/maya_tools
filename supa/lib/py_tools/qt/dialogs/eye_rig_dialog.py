@@ -1,11 +1,8 @@
 """Animation Ui Module."""
 import logging
 import pprint
-# from qtpy import QtWidgets
-# from smks_core.rigging.eye import controller as eye_ctrl
 from smks_core.rigging.eye import exceptions, tools
-# from supa.lib.py_tools.qt import combo_boxes
-from supa.lib.py_tools.qt import decorators, holders
+from supa.lib.py_tools.qt import decorators
 from smks_core.utils.maya import pymel_tools
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import eye_mod_dialog
@@ -29,10 +26,15 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
 
     @property
     def eye_locs(self):
-        if not tools.get_selected_eye_locs():
+        logging.info('{}'.format('#' * 80))
+        selected_eye_locs = tools.get_selected_eye_locs()
+        if not selected_eye_locs:
             raise exceptions.EyeLocSelectionError(
                 'Please select at least one eye locator')
-        return tools.get_selected_eye_locs()
+
+        logging.info('Returning: {}'.format(selected_eye_locs))
+        logging.info('{}'.format('#' * 80))
+        return selected_eye_locs
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -56,9 +58,10 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
         """
         Rig en existing eye msh system grp driven by a placement/scale locator.
         """
-        logging.info('self.eye_locs: {}'.format(self.eye_locs))
+        eye_locs = self.eye_locs
+        logging.info('eye_locs: {}'.format(eye_locs))
 
-        for eye_loc in self.eye_locs:
+        for eye_loc in eye_locs:
             logging.info('{}- {}'.format(SPACE, eye_loc))
             pprint.pprint(tools.get_stored_model(eye_loc))
             self.controller.create_rig()

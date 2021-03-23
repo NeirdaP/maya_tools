@@ -1,7 +1,7 @@
 """Animation Ui Module."""
 import logging
 from qtpy import QtCore, QtWidgets
-from smks_core.utils.maya import selection, scene
+from smks_core.utils.maya import selection
 from smks_core.rigging import safe_duplicate
 from smks_core.rigging.eye import controller as eye_ctrl, model
 from supa.lib.py_tools.qt import combo_boxes, decorators, holders
@@ -42,9 +42,7 @@ class EyeModDialog(smart_dialogs.DockableDialog):
 
     @property
     def edit_uv_duplicates(self):
-        if not self._edit_uv_duplicates:
-            self._edit_uv_duplicates = scene.get_items()
-        return self._edit_uv_duplicates
+        return self.self.controller.edit_uv_duplicates
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -56,8 +54,6 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         self.model = model.EyeModel()
         self.controller = eye_ctrl.EyeController(
             self.model, self.center, self.tip)
-
-        self._edit_uv_duplicates = []
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -140,12 +136,7 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         """
         Create duplicates of eye geometries to edit UVs.
         """
-
-        logging.info('system_mshs:')
-        for _ in self.controller.system_mshs:
-            logging.info('{}- {}'.format(SPACE, _))
-        self._edit_uv_duplicates = safe_duplicate.safe_duplicates(
-            self.controller.system_mshs)
+        self.controller.edit_uvs()
 
     @decorators.notify_user
     def _update_uvs(self):
