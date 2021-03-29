@@ -1,8 +1,7 @@
 """Animation Ui Module."""
-import logging
+# import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
-from smks_core.rigging import safe_duplicate
 from smks_core.rigging.eye import controller as eye_ctrl, model
 from supa.lib.py_tools.qt import combo_boxes, decorators, holders
 from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
@@ -42,7 +41,7 @@ class EyeModDialog(smart_dialogs.DockableDialog):
 
     @property
     def edit_uv_duplicates(self):
-        return self.self.controller.edit_uv_duplicates
+        return self.controller.edit_uv_duplicates
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -143,5 +142,4 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         """
         Update eyes UVs from edit UVs duplicates.
         """
-        if not self.edit_uv_duplicates:
-            raise RuntimeError('No Edit Uv Duplicates were found.')
+        self.controller.update_uvs()
