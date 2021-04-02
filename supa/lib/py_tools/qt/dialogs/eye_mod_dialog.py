@@ -50,6 +50,7 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         super(EyeModDialog, self).__init__(*args, **kwargs)
 
         self._create_content()
+
         self.model = model.EyeModel()
         self.controller = eye_ctrl.EyeController(
             self.model, self.center, self.tip)
@@ -114,8 +115,17 @@ class EyeModDialog(smart_dialogs.DockableDialog):
             self._create_eye_meshes, icon=self.icon)
 
         h_layout = QtWidgets.QHBoxLayout()
-        for callback in (self._edit_uvs, self._update_uvs):
-            h_layout.addWidget(sw.SmartButton(callback))
+        # for callback in (self._edit_uvs, self._update_uvs):
+        #     button = sw.SmartButton(callback)
+        #     button.setCheckable(True)
+        #     h_layout.addWidget(button)
+        # callback = self._toggle_edit_uvs
+        button = QtWidgets.QPushButton('Edit UVs')
+        button.setCheckable(True)
+        button.toggled.connect(self._toggle_edit_uvs)
+        # button.released.connect(self._update_uvs)
+        # button = sw.SmartButton(self._toggle_edit_uvs)
+        h_layout.addWidget(button)
 
         self.layout().addWidget(create_eye_button)
         self.layout().addLayout(h_layout)
@@ -143,3 +153,13 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         Update eyes UVs from edit UVs duplicates.
         """
         self.controller.update_uvs()
+
+    @decorators.notify_user
+    def _toggle_edit_uvs(self, checked=False):
+        """
+        Create duplicates of eye geometries to edit UVs.
+        """
+        if checked:
+            self._edit_uvs()
+        else:
+            self._update_uvs()
