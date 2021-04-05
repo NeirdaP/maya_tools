@@ -39,8 +39,8 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, *args, **kwargs):
-        super(EyeRigDialog, self).__init__(*args, **kwargs)
+    def __init__(self, controller, parent=None):
+        super(EyeRigDialog, self).__init__(controller, parent=parent)
 
         # self.eye_loc_holder = holders.SmartHolder()
         # self.layout().addWidget(self.eye_loc_holder)

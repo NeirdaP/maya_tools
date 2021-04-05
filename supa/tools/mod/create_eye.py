@@ -26,10 +26,9 @@ class CreateEye(AMTool):
 
     def run(self, session, environment, context_oid):
         super(CreateEye, self).run(session, environment, context_oid)
-
-        from supa.lib.py_tools.qt.dialogs.eye_mod_dialog import EyeModDialog
-        self.dialog = EyeModDialog()
-        self.dialog.show()
+        from smks_core.rigging.eye import controller as eye_ctrl
+        self.controller = eye_ctrl.EyeController()
+        self.controller.create_mod_view()
 
 
 CreateEye(get_toolbox_for(__file__))

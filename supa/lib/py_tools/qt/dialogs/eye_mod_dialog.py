@@ -2,7 +2,6 @@
 # import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
-from smks_core.rigging.eye import controller as eye_ctrl, model
 from supa.lib.py_tools.qt import combo_boxes, decorators, holders
 from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
 
@@ -46,14 +45,11 @@ class EyeModDialog(smart_dialogs.DockableDialog):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, *args, **kwargs):
-        super(EyeModDialog, self).__init__(*args, **kwargs)
+    def __init__(self, controller, parent=None):
+        super(EyeModDialog, self).__init__(parent=parent)
 
+        self.controller = controller
         self._create_content()
-
-        self.model = model.EyeModel()
-        self.controller = eye_ctrl.EyeController(
-            self.model, self.center, self.tip)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -125,7 +121,11 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         button.toggled.connect(self._toggle_edit_uvs)
         # button.released.connect(self._update_uvs)
         # button = sw.SmartButton(self._toggle_edit_uvs)
+        self.selected_eye_loc_line = QtWidgets.QLineEdit('')
+        self.selected_eye_loc_line.setEnabled(False)
+
         h_layout.addWidget(button)
+        h_layout.addWidget(self.selected_eye_loc_line)
 
         self.layout().addWidget(create_eye_button)
         self.layout().addLayout(h_layout)
@@ -136,8 +136,8 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         Create an eye msh system grp driven by a placement/scale locator.
         """
         self.controller.__init__(
-            self.model, self.center, self.tip,
-            naming_convention=self.naming_convention, side=self.side)
+            self.center, self.tip, naming_convention=self.naming_convention,
+            side=self.side)
         self.controller.create_msh()
 
     @decorators.notify_user
@@ -163,3 +163,6 @@ class EyeModDialog(smart_dialogs.DockableDialog):
             self._edit_uvs()
         else:
             self._update_uvs()
+
+    def set_selected_eye_loc(self, eye_loc):
+        self.selected_eye_loc_line.setText(str(eye_loc))
