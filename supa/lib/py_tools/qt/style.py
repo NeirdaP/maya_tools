@@ -10,7 +10,8 @@ class Style(object):
         'green': [100, 255, 100],
         'blue': [50, 200, 255],
         'light blue': [90, 200, 200],
-        'red': [255, 140, 90]
+        'red': [255, 140, 90],
+        'orange': [255, 100, 0],
     }
     align_types = {
         'left': 'AlignLeft',

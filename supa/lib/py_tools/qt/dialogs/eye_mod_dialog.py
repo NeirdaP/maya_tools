@@ -1,12 +1,33 @@
 """Animation Ui Module."""
-# import logging
+import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import combo_boxes, decorators, holders
 from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
-
+from supa.lib.py_tools.qt.style import Style
+from smks_core.rigging.eye.exceptions import EditUvStateError
+from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 
 SPACE = ' ' * 4
+
+
+class EditUVsButton(QtWidgets.QPushButton):
+    def __init__(self, callback, *args, **kwargs):
+        super(EditUVsButton, self).__init__('Edit UVs', *args, **kwargs)
+        # button = QtWidgets.QPushButton()
+        expand_policy = QtWidgets.QSizePolicy.Expanding
+        size_policy = QtWidgets.QSizePolicy(expand_policy, expand_policy)
+        self.setSizePolicy(size_policy)
+        self.setCheckable(True)
+        self.setObjectName('EditUVsButton')
+        self.setStyleSheet("""
+            QPushButton#EditUVsButton:checked{
+                background-color: rgb(0, 224, 0, 255);
+                border: none;
+                color: rgb(0, 0, 0, 255);
+            }
+        """)
+        self.toggled.connect(callback)
 
 
 class EyeModDialog(smart_dialogs.DockableDialog):
@@ -49,6 +70,7 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         super(EyeModDialog, self).__init__(parent=parent)
 
         self.controller = controller
+        self._active = True
         self._create_content()
 
     #  __   __              ___  ___           ___ ___       __   __   __
@@ -111,21 +133,21 @@ class EyeModDialog(smart_dialogs.DockableDialog):
             self._create_eye_meshes, icon=self.icon)
 
         h_layout = QtWidgets.QHBoxLayout()
-        # for callback in (self._edit_uvs, self._update_uvs):
-        #     button = sw.SmartButton(callback)
-        #     button.setCheckable(True)
-        #     h_layout.addWidget(button)
-        # callback = self._toggle_edit_uvs
-        button = QtWidgets.QPushButton('Edit UVs')
-        button.setCheckable(True)
-        button.toggled.connect(self._toggle_edit_uvs)
-        # button.released.connect(self._update_uvs)
-        # button = sw.SmartButton(self._toggle_edit_uvs)
-        self.selected_eye_loc_line = QtWidgets.QLineEdit('')
-        self.selected_eye_loc_line.setEnabled(False)
 
-        h_layout.addWidget(button)
-        h_layout.addWidget(self.selected_eye_loc_line)
+        self.edit_uvs_button = EditUVsButton(self._toggle_edit_uvs)
+
+        self.selected_eye_loc_label = QtWidgets.QLabel('')
+        self.selected_eye_loc_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.selected_eye_loc_label.setStyleSheet
+
+        group_box = QtWidgets.QGroupBox('Selected Eye Locator')
+        group_box_layout = QtWidgets.QVBoxLayout()
+        group_box_layout.setContentsMargins(2, 2, 2, 2)
+        group_box.setLayout(group_box_layout)
+        group_box.layout().addWidget(self.selected_eye_loc_label)
+
+        h_layout.addWidget(self.edit_uvs_button)
+        h_layout.addWidget(group_box)
 
         self.layout().addWidget(create_eye_button)
         self.layout().addLayout(h_layout)
@@ -140,12 +162,23 @@ class EyeModDialog(smart_dialogs.DockableDialog):
             side=self.side)
         self.controller.create_msh()
 
-    @decorators.notify_user
+    def _uncheck_button(self):
+        self._active = False
+        self.edit_uvs_button.setChecked(False)
+        self._active = True
+
+    # @decorators.notify_user
     def _edit_uvs(self):
         """
         Create duplicates of eye geometries to edit UVs.
         """
-        self.controller.edit_uvs()
+        try:
+            self.controller.edit_uvs()
+            logging.info('edit_uvs done')
+        except (EditUvStateError, EyeLocSelectionError, Exception):
+            logging.info('Error triggered, unchecking button...')
+            self._uncheck_button()
+            raise
 
     @decorators.notify_user
     def _update_uvs(self):
@@ -159,10 +192,20 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         """
         Create duplicates of eye geometries to edit UVs.
         """
-        if checked:
+        logging.info('Toggling button state...')
+        if checked and self._active:
             self._edit_uvs()
-        else:
+        elif not checked and self._active:
             self._update_uvs()
 
     def set_selected_eye_loc(self, eye_loc):
-        self.selected_eye_loc_line.setText(str(eye_loc))
+        text = str(eye_loc) if eye_loc is not None else ''
+        self.selected_eye_loc_label.setText(text)
+        self.selected_eye_loc_label.setStyleSheet(Style.get_style(
+            text_color='green', font='bold'))
+
+    # def uncheck_edit_uv_button(self):
+    #     logging.info('setting self.edit_uvs_button.setChecked to False')
+    #     self.edit_uvs_button.setChecked(False)
+    #     logging.info('self.edit_uvs_button.isChecked(): {}'.format(
+    #         self.edit_uvs_button.isChecked()))

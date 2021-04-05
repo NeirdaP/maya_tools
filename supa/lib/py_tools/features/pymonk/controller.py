@@ -2,7 +2,7 @@ import logging
 import pprint
 # import traceback
 import copy
-from supa.tools.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import decorators
 from smks_core.pipe import path_tools
 from .view_bank import dialogs
 from .model_bank import exceptions, presets as model_presets

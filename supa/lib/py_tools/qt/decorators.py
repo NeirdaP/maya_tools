@@ -19,6 +19,7 @@ def notify_user(func):
             print '-' * 80
             error_dialog = smart_dialogs.ErrorDialog(e.message)
             error_dialog.exec_()
+            # raise
 
     inner.__name__ = func.__name__
     inner.__doc__ = func.__doc__
