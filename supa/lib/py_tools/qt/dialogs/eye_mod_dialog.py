@@ -7,11 +7,16 @@ from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
 from supa.lib.py_tools.qt.style import Style
 from smks_core.rigging.eye.exceptions import EditUvStateError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
+from smks_core.rigging import naming
 
 SPACE = ' ' * 4
 
 
 class EditUVsButton(QtWidgets.QPushButton):
+    """
+    Custom subclassed QPushButton that is checkable and changes color when
+    checked.
+    """
     def __init__(self, callback, *args, **kwargs):
         super(EditUVsButton, self).__init__('Edit UVs', *args, **kwargs)
         # button = QtWidgets.QPushButton()
@@ -49,6 +54,8 @@ class EyeModDialog(smart_dialogs.DockableDialog):
 
     @property
     def naming_convention(self):
+        logging.info('returning self.naming_cb.get(): {}'.format(
+            self.naming_cb.get()))
         return self.naming_cb.get()
 
     @property
@@ -129,6 +136,9 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         self._create_naming_content()
         self._create_options_content()
 
+        check_naming_convention_btn = sw.SmartButton(
+            self._check_naming_convention, icon=sw.SmartIcon('check'))
+
         create_eye_button = sw.SmartButton(
             self._create_eye_meshes, icon=self.icon)
 
@@ -149,6 +159,7 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         h_layout.addWidget(self.edit_uvs_button)
         h_layout.addWidget(group_box)
 
+        self.layout().addWidget(check_naming_convention_btn)
         self.layout().addWidget(create_eye_button)
         self.layout().addLayout(h_layout)
 
@@ -157,9 +168,6 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         """
         Create an eye msh system grp driven by a placement/scale locator.
         """
-        self.controller.__init__(
-            self.center, self.tip, naming_convention=self.naming_convention,
-            side=self.side)
         self.controller.create_msh()
 
     def _uncheck_button(self):
@@ -199,13 +207,13 @@ class EyeModDialog(smart_dialogs.DockableDialog):
             self._update_uvs()
 
     def set_selected_eye_loc(self, eye_loc):
+        """
+        Update the selected_eye_loc label alongwith its color if not empty
+        """
         text = str(eye_loc) if eye_loc is not None else ''
         self.selected_eye_loc_label.setText(text)
         self.selected_eye_loc_label.setStyleSheet(Style.get_style(
             text_color='green', font='bold'))
 
-    # def uncheck_edit_uv_button(self):
-    #     logging.info('setting self.edit_uvs_button.setChecked to False')
-    #     self.edit_uvs_button.setChecked(False)
-    #     logging.info('self.edit_uvs_button.isChecked(): {}'.format(
-    #         self.edit_uvs_button.isChecked()))
+    def _check_naming_convention(self):
+        self.controller.check_naming_convention()

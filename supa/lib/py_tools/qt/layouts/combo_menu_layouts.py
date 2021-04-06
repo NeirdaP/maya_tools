@@ -4,7 +4,7 @@ from qtpy import QtWidgets, QtCore
 from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib_manager, lib as rig_lib
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.rigging import name
+from smks_core.rigging import naming
 
 SPACE = ' ' * 4
 
@@ -73,10 +73,10 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
 
     def get(self):
         value = self.label.text()
-        if value == 'none':
-            return None
-        else:
-            return value
+        return_value = None if value == 'none' else value
+        logging.info('return_value: {} (type: {})'.format(
+            return_value, type(return_value)))
+        return return_value
 
 
 class TransformTypeComboMenuLayout(ComboMenuLayout):
@@ -165,6 +165,13 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
     def __init__(self, *args, **kwargs):
         super(NamingConventionComboMenuLayout, self).__init__(
             menu_name='Naming Convention', *args, **kwargs)
-        self.items = name.get_convention_names()
+        self.items = naming.get_convention_names()
         self.fill()
         self.initialize(0)
+
+    # def get(self):
+    #     return_value = super(NamingConventionComboMenuLayout, self).get()
+    #     check = naming.check_convention(return_value)
+    #     logging.info('check: {}'.format(check))
+
+    #     return return_value

@@ -2,10 +2,10 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class CreateEye(AMTool):
+class EyeModDialog(AMTool):
     """
     <p>
-    <h3>Create Eye</h3>
+    <h3>Eye Mod Dialog</h3>
     <br>
     <b><i>
     Create a settable Eye msh group with a placement locator.
@@ -13,7 +13,7 @@ class CreateEye(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(CreateEye, self).__init__(toolbox)
+        super(EyeModDialog, self).__init__(toolbox)
 
     def title(self):
         return 'Create Eye'
@@ -25,10 +25,10 @@ class CreateEye(AMTool):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(CreateEye, self).run(session, environment, context_oid)
-        from smks_core.rigging.eye import controller as eye_ctrl
-        self.controller = eye_ctrl.EyeController()
+        super(EyeModDialog, self).run(session, environment, context_oid)
+        from smks_core.rigging.eye.controllers import controller
+        self.controller = controller.EyeController()
         self.controller.create_mod_view()
 
 
-CreateEye(get_toolbox_for(__file__))
+EyeModDialog(get_toolbox_for(__file__))

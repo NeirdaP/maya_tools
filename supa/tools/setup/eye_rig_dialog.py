@@ -26,11 +26,8 @@ class EyeRigToolDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         super(EyeRigToolDialog, self).run(session, environment, context_oid)
-        # from supa.lib.py_tools.qt.dialogs.eye_rig_dialog import EyeRigDialog
-        # self.dialog = EyeRigDialog()
-        # self.dialog.show()
-        from smks_core.rigging.eye import controller as eye_ctrl
-        self.controller = eye_ctrl.EyeController()
+        from smks_core.rigging.eye.controllers import controller
+        self.controller = controller.EyeController()
         self.controller.create_rig_view()
 
 
