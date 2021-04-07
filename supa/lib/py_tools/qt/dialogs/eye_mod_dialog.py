@@ -7,7 +7,7 @@ from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
 from supa.lib.py_tools.qt.style import Style
 from smks_core.rigging.eye.exceptions import EditUvStateError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
-from smks_core.rigging import naming
+# from smks_core.rigging import naming
 
 SPACE = ' ' * 4
 
@@ -46,15 +46,19 @@ class EyeModDialog(smart_dialogs.DockableDialog):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     @property
     def center(self):
+        logging.debug('Returning self.tip_field.get(): {}'.format(
+            self.center_field.get()))
         return self.center_field.get()
 
     @property
     def tip(self):
+        logging.debug('Returning self.tip_field.get(): {}'.format(
+            self.tip_field.get()))
         return self.tip_field.get()
 
     @property
     def naming_convention(self):
-        logging.info('returning self.naming_cb.get(): {}'.format(
+        logging.debug('returning self.naming_cb.get(): {}'.format(
             self.naming_cb.get()))
         return self.naming_cb.get()
 
@@ -139,6 +143,15 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         check_naming_convention_btn = sw.SmartButton(
             self._check_naming_convention, icon=sw.SmartIcon('check'))
 
+        print_stored_model_btn = sw.SmartButton(
+            self._print_stored_model, icon=sw.SmartIcon('query'))
+
+        print_current_model_btn = sw.SmartButton(
+            self._print_current_model, icon=sw.SmartIcon('query'))
+
+        set_stored_model_btn = sw.SmartButton(
+            self._set_stored_model, icon=sw.SmartIcon('set'))
+
         create_eye_button = sw.SmartButton(
             self._create_eye_meshes, icon=self.icon)
 
@@ -160,6 +173,9 @@ class EyeModDialog(smart_dialogs.DockableDialog):
         h_layout.addWidget(group_box)
 
         self.layout().addWidget(check_naming_convention_btn)
+        self.layout().addWidget(print_stored_model_btn)
+        self.layout().addWidget(print_current_model_btn)
+        self.layout().addWidget(set_stored_model_btn)
         self.layout().addWidget(create_eye_button)
         self.layout().addLayout(h_layout)
 
@@ -217,3 +233,12 @@ class EyeModDialog(smart_dialogs.DockableDialog):
 
     def _check_naming_convention(self):
         self.controller.check_naming_convention()
+
+    def _print_stored_model(self):
+        self.controller.print_stored_model()
+
+    def _print_current_model(self):
+        self.controller.print_current_model()
+
+    def _set_stored_model(self):
+        self.controller.set_stored_model()

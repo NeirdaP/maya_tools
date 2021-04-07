@@ -236,9 +236,9 @@ class NamingConventionComboBox(TypeComboBox):
         index = self.currentIndex()
         return_value = self.conventions[index]
 
-        logging.info('checking returned naming convention...')
+        logging.debug('checking returned naming convention...')
         check = naming.check_convention(return_value)
-        logging.info('check: {}'.format(check))
+        logging.debug('check: {}'.format(check))
 
         return return_value
 
@@ -253,7 +253,7 @@ class SidesComboBox(AbstractComboBox):
         # self.sides = naming_conventions.NamingConvention().sides
         # self.sides = naming_conventions.get_sides()
         self.sides = naming.get_sides()
-        logging.info('self.sides: {}'.format(self.sides))
+        logging.debug('self.sides: {}'.format(self.sides))
         self.fill()
 
     def fill(self):
@@ -261,7 +261,7 @@ class SidesComboBox(AbstractComboBox):
         # sides.insert(0, 'None')
         # logging.info('sides: {}'.format(sides))
         for side in self.sides:
-            logging.info('Adding item: {}'.format(side))
+            logging.debug('Adding item: {}'.format(side))
             if side is None:
                 self.addItem(self.get_icon('None'), 'None')
             else:
