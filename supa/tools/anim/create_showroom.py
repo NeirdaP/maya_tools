@@ -31,7 +31,7 @@ class CreateShowroom(AMTool):
         from smks_core.td import showroom
         selection = pm.ls(sl=True)
         showroom.create_showroom(
-            camera='camera1', items=selection if selection else None)
+            camera=None, items=selection if selection else None)
 
 
 CreateShowroom(get_toolbox_for(__file__))
