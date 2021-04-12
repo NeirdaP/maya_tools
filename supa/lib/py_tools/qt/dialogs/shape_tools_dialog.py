@@ -1,11 +1,13 @@
 import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
-from smks_core.utils.maya import selection, shapes
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import smart_widgets as sw
+from smks_core.utils.maya import selection
+from smks_core.utils.maya import shapes
 from supa.lib.py_tools.qt.widgets import curve_script_ui
 
 
-class ShapeToolsDialog(smart_dialogs.DockableDialog):
+class ShapeToolsDialog(MayaDockableDialog):
     ui_name = 'Shape_Tools_Dialog'
 
     def __init__(self, controller, *args, **kwargs):

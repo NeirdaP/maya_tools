@@ -1,15 +1,18 @@
 """Rigging Panel View."""
 import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
-from supa.lib.py_tools.qt import decorators, utils
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.qt.widgets import skin_tools,
+from supa.lib.py_tools.qt.widgets import skin_export
 from supa.third_party.edgard_cross_scripts import reset_skin
-from supa.lib.py_tools.qt.widgets import skin_tools, skin_export
 
 SPACE = ' ' * 4
 
 
-class View(smart_dialogs.DockableDialog):
+class View(MayaDockableDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Skinning_Panel'

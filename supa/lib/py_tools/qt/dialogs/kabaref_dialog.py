@@ -3,8 +3,9 @@ import logging
 from qtpy import QtCore, QtGui, QtWidgets
 from smks_core.utils.maya import references, selection, name
 from smks_core.pipe import tools, path_tools, lib as pipe_lib
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import style, smart_dialogs
+from supa.lib.py_tools.qt import style
 from supa.lib.ressources import ressources_manager
 
 Style = style.Style
@@ -118,7 +119,7 @@ class EditDialog(QtWidgets.QDialog):
         self.setLayout(layout)
 
 
-class KabarefDialog(smart_dialogs.DockableDialog):
+class KabarefDialog(MayaDockableDialog):
     """References Ui Class."""
 
     ui_name = 'Kabaref Manager'

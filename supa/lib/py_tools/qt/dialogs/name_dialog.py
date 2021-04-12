@@ -2,12 +2,12 @@ import logging
 import maya.cmds
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import name
-from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 
 SPACE = ' ' * 4
 
 
-class NameDialog(smart_dialogs.DockableDialog):
+class NameDialog(MayaDockableDialog):
     """My NameDialog docstring ^^"""
     ui_name = 'Name_Dialog'
 

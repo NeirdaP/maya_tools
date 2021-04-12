@@ -1,10 +1,12 @@
 import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs, holders, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import holders
+from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.projects.BrawlStars import patches
 
 
-class SquashDialog(smart_dialogs.DockableDialog):
+class SquashDialog(MayaDockableDialog):
     ui_name = 'Squash_Dialog'
 
     def __init__(self, parent=None):

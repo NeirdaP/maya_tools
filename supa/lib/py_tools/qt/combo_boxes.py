@@ -1,8 +1,9 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib
-from smks_core.rigging import shapes_lib_manager, lib as rig_lib
-from smks_core.rigging import naming, naming_conventions
+from smks_core.rigging import lib as rig_lib
+from smks_core.rigging import naming
+from smks_core.rigging import shapes_lib_manager
 from . import smart_widgets as sw
 
 SPACE = ' ' * 4
@@ -221,7 +222,6 @@ class NamingConventionComboBox(TypeComboBox):
     """Naming Convention"""
     def __init__(self, *args, **kwargs):
         super(NamingConventionComboBox, self).__init__(*args, **kwargs)
-        # self.types = naming_conventions.get_convention_names()
         self.types = naming.get_convention_names()
         self.conventions = naming.get_conventions()
         self.fill()
@@ -250,8 +250,6 @@ class SidesComboBox(AbstractComboBox):
 
     def __init__(self, *args, **kwargs):
         super(SidesComboBox, self).__init__(*args, **kwargs)
-        # self.sides = naming_conventions.NamingConvention().sides
-        # self.sides = naming_conventions.get_sides()
         self.sides = naming.get_sides()
         logging.debug('self.sides: {}'.format(self.sides))
         self.fill()

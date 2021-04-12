@@ -1,7 +1,7 @@
 import logging
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_dialogs, holders, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, holders, smart_widgets as sw
 from smks_core.utils.maya import exceptions, shaders, shapes
 from smks_core.utils.maya import pymel_tools
 from smks_core.rigging import shaders as rig_shaders
@@ -155,7 +155,7 @@ class ShaderItem(QtWidgets.QListWidgetItem):
         self.setIcon(self.icon)
 
 
-class ShadersDialog(smart_dialogs.DockableDialog):
+class ShadersDialog(MayaDockableDialog):
     ui_name = 'Shaders_Dialog'
 
     def __init__(self, parent=None):

@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, smart_widgets as sw
 from smks_core.utils.maya import selection, get_type_objects
 
 ITEM_TYPES = (
@@ -20,7 +20,7 @@ class SelectionDialogModel():
         self.full_scene = False
 
 
-class SelectionDialog(smart_dialogs.DockableDialog):
+class SelectionDialog(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Selection_Dialog'
 

@@ -2,7 +2,7 @@
 import logging
 import traceback
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs, qt_tools as qtl
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, qt_tools as qtl
 from supa.lib.py_tools.qt import lib
 from smks_core.pipe import path_tools, lib as pipe_lib
 from smks_core.utils.maya import files, scene
@@ -24,7 +24,7 @@ class FileDialogModel():
         self.replace_by = ''
 
 
-class FileDialog(smart_dialogs.DockableDialog):
+class FileDialog(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'File_Dialog'
 

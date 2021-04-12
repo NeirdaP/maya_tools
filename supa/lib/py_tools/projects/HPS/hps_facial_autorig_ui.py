@@ -1,10 +1,11 @@
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import decorators, smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.projects.HPS import hps_facial_autorig
 
 
-class FacialAutorigUi(smart_dialogs.DockableDialog):
+class FacialAutorigUi(MayaDockableDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Hps Facial Autorig'

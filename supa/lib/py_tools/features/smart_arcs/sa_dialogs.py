@@ -1,5 +1,5 @@
 """Sa Dialogs Module."""
-from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 
 
 class SidesDialog(smart_dialogs.Dialog):

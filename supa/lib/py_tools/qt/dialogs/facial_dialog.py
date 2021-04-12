@@ -1,5 +1,6 @@
 import logging
 from qtpy import QtWidgets
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import facial_create_ui
@@ -19,7 +20,7 @@ class FacialDialogModel():
         self.replace_hide_set = False
 
 
-class FacialDialog(smart_dialogs.DockableDialog):
+class FacialDialog(MayaDockableDialog):
     """Facial Ui Model."""
 
     # Make this unique enough if using it to clear previous instance!
@@ -160,7 +161,8 @@ class FacialDialog(smart_dialogs.DockableDialog):
             set_members, set_name=lib.HEAD_CHILDREN_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
-        logging.debug('Updated head_children_set: {}'.format(head_children_set))
+        logging.debug('Updated head_children_set: {}'.format(
+            head_children_set))
 
     def _add_to_hide_set(self):
         """
@@ -174,7 +176,8 @@ class FacialDialog(smart_dialogs.DockableDialog):
             set_members, set_name=lib.HIDE_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
-        logging.debug('Updated head_children_set: {}'.format(head_children_set))
+        logging.debug('Updated head_children_set: {}'.format(
+            head_children_set))
 
     # tab_changed callbacks
     def current_tab_changed(self, info):

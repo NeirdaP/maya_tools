@@ -1,0 +1,62 @@
+import logging
+from supa.lib.py_tools.qt.input_dialogs._abstract import _MayaInputDialog
+
+SPACE = ' ' * 4
+
+
+class NamePatternInputDialog(_MayaInputDialog):
+    """Input Dialog."""
+
+    def __init__(self, optionnal_label='', pre_filled='', parent=None):
+        """Constructor."""
+        logging.info('{}optionnal_label: {}'.format(SPACE, optionnal_label))
+        logging.info('{}pre_filled: {}'.format(SPACE, pre_filled))
+        logging.info('{}parent: {}'.format(SPACE, parent))
+        logging.info('{}parent type: {}'.format(SPACE, type(parent)))
+
+        super(NamePatternInputDialog, self).__init__(
+            parent=parent or self.maya_window)
+
+        text_label_value = 'Please enter a name pattern'
+        if optionnal_label:
+            text_label_value = '\n'.join([optionnal_label, text_label_value])
+        self.setLabelText(text_label_value)
+
+        pre_filled_value = pre_filled if pre_filled else 'pre filled text'
+        self.setTextValue(pre_filled_value)
+
+
+class InputDialog(_MayaInputDialog):
+    """Input Dialog."""
+
+    def __init__(self, option_label='', parent=None):
+        """Constructor."""
+        logging.debug('option_label: {}'.format(option_label))
+        logging.debug('parent: {}'.format(parent))
+        logging.debug('parent type: {}'.format(type(parent)))
+
+        super(InputDialog, self).__init__(parent=parent)
+        self.setLabelText('\n'.join([option_label, 'Please enter a name']))
+        self.setTextValue('pre filled text')
+
+
+class NameInputDialog(InputDialog):
+    """Name Input Dialog."""
+
+    def __init__(self, name='new_item', option_label='', parent=None):
+        """Constructor."""
+        logging.debug('name: {}'.format(name))
+        logging.debug('option_label: {}'.format(option_label))
+        logging.debug('parent: {}'.format(parent))
+        super(NameInputDialog, self).__init__(
+            option_label=option_label, parent=parent)
+        self.setLabelText('Please enter a base name')
+        self.setTextValue(name)
+
+
+def input_dialog_test():
+    """Test."""
+    my_instance = InputDialog()
+    if my_instance.exec_():
+        user_input = my_instance.textValue()
+        print user_input

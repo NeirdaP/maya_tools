@@ -5,7 +5,7 @@ import maya
 from shiboken import wrapInstance
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import hierarchy
-from supa.lib.py_tools.qt import smart_dialogs, supa_dialog
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, supa_dialog
 from supa.lib.py_tools.projects.entomon import tests
 
 ICON_PATH = os.path.join(
@@ -29,7 +29,7 @@ TEST_ICON_PATH = os.path.join(
     'query_icon.png')
 
 
-class SetupUi(smart_dialogs.DockableDialog):
+class SetupUi(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Entomon_Setup_Ui'
 

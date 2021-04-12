@@ -1,73 +1,10 @@
 import logging
-try:
-    from shiboken import wrapInstance
-except ImportError:
-    from shiboken2 import wrapInstance
-from maya.OpenMayaUI import MQtUtil
 from qtpy import QtCore, QtGui, QtWidgets
 from . import style
 
 Style = style.Style
 
 SPACE = ' ' * 4
-
-
-class DockableDialog(QtWidgets.QDialog):
-    """Dockable Ui Class."""
-
-    # Make this unique enough if using it to clear previous instance!
-    ui_name = 'smart_dialogs'
-
-    def __init__(self, parent=None):
-        """
-        Constructor.
-
-        Delete any previous instances that is detected.
-        (Do this before parenting self to main window!)
-        """
-        self._maya_window = None
-        self.delete_instances()
-
-        super(DockableDialog, self).__init__(parent=parent or self.maya_window)
-        # super(DockableDialog, self).__init__(*args, **kwargs)
-
-        # Setup window's properties
-        self.setObjectName(self.__class__.ui_name)
-        self.setWindowTitle(self.__class__.ui_name)
-        self.resize(10, 10)
-
-    @property
-    def maya_window(self):
-        maya_main_window_ptr = MQtUtil.mainWindow()
-
-        self._maya_window = wrapInstance(
-            long(maya_main_window_ptr), QtWidgets.QMainWindow)
-        # Important that it's QMainWindow, and not QWidget/QDialog
-        return self._maya_window
-
-    def closeEvent(self, event):
-        """
-        Sub-Classed closeEvent.
-
-        If it's floating or docked, this will run and delete it self when it
-        closes.
-        You can choose not to delete it here so that you can still re-open it
-        through the right-click menu, but do disable any callbacks/timers that
-        will eat memory.
-        """
-        self.delete_instances()
-
-    def delete_instances(self):
-        """Delete any instances of this class."""
-        # Go through main window's children to find any previous instances
-        for obj in self.maya_window.children():
-            if obj.objectName() == self.__class__.ui_name:
-                # Compare object names
-                # If they share the same name then remove it
-                # Delete it for good
-                obj.close()
-                obj.setParent(None)
-                obj.deleteLater()
 
 
 class ProgressDialog(QtWidgets.QProgressDialog):
@@ -295,39 +232,3 @@ class ThumbnailDialog(QtWidgets.QDialog):
         self.pixmap.setPos(
             -x - self.winframe_w,
             -y - self._decoration_height - self.winframe_h)
-
-
-class InputDialog(QtWidgets.QInputDialog):
-    """Input Dialog."""
-
-    def __init__(self, option_label='', parent=None):
-        """Constructor."""
-        logging.debug('option_label: {}'.format(option_label))
-        logging.debug('parent: {}'.format(parent))
-        logging.debug('parent type: {}'.format(type(parent)))
-
-        super(InputDialog, self).__init__(parent=parent)
-        self.setLabelText('\n'.join([option_label, 'Please enter a name']))
-        self.setTextValue('pre filled text')
-
-
-class NameInputDialog(InputDialog):
-    """Name Input Dialog."""
-
-    def __init__(self, name='new_item', option_label='', parent=None):
-        """Constructor."""
-        logging.debug('name: {}'.format(name))
-        logging.debug('option_label: {}'.format(option_label))
-        logging.debug('parent: {}'.format(parent))
-        super(NameInputDialog, self).__init__(
-            option_label=option_label, parent=parent)
-        self.setLabelText('Please enter a base name')
-        self.setTextValue(name)
-
-
-def input_dialog_test():
-    """Test."""
-    my_instance = InputDialog()
-    if my_instance.exec_():
-        user_input = my_instance.textValue()
-        print user_input

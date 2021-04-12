@@ -2,9 +2,12 @@
 import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt import combo_boxes, decorators, holders
-from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.style import Style
+from supa.lib.py_tools.qt import combo_boxes
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import holders
+from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging.eye.exceptions import EditUvStateError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 # from smks_core.rigging import naming
@@ -35,7 +38,7 @@ class EditUVsButton(QtWidgets.QPushButton):
         self.toggled.connect(callback)
 
 
-class EyeModDialog(smart_dialogs.DockableDialog):
+class EyeModDialog(MayaDockableDialog):
     """Animation UI."""
 
     # Make this unique enough if using it to clear previous instance!

@@ -29,9 +29,23 @@ class CreateShowroom(AMTool):
     def run(self, session, environment, context_oid):
         """Run Tool."""
         from smks_core.td import showroom
+        from supa.lib.py_tools.qt.input_dialogs.bank import \
+            NamePatternInputDialog
         selection = pm.ls(sl=True)
-        showroom.create_showroom(
-            camera=None, items=selection if selection else None)
+
+        input_dialog = NamePatternInputDialog(
+            pre_filled='*:*position_anim, *:*ROOT_CTRL')
+        if input_dialog.exec_():
+            name_patterns_string_input = input_dialog.textValue()
+
+            name_patterns_list = name_patterns_string_input.split(', ')
+
+            showroom.create_showroom(
+                camera=None,
+                items=selection if selection else None,
+                name_patterns=name_patterns_list)
+        else:
+            raise RuntimeError('Aborted by user')
 
 
 CreateShowroom(get_toolbox_for(__file__))

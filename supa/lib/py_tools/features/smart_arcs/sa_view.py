@@ -1,7 +1,9 @@
 """Smart Arcs Ui Module."""
 import logging
 from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt import smart_widgets as sw, qt_tools, lib
+from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import qt_tools
+from supa.lib.py_tools.qt import lib
 
 
 class SmartArcsView(QtWidgets.QWidget):

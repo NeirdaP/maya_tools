@@ -2,7 +2,7 @@ import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from smks_core.rigging import cam
-from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 
 
@@ -77,7 +77,7 @@ class ConfirmDialog(QtWidgets.QDialog):
         return self.add_aim_check_box.isChecked()
 
 
-class RigCamDialog(smart_dialogs.DockableDialog):
+class RigCamDialog(MayaDockableDialog):
     ui_name = 'Rig Cam'
 
     def __init__(self, cams=None, parent=None):

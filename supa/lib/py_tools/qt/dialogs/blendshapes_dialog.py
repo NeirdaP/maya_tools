@@ -1,10 +1,11 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.utils.maya import blendshapes, selection
 from smks_core.rigging import extract_blendshapes
 from smks_core.rigging import blendshape_tools
-from supa.lib.py_tools.qt import decorators, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import smart_widgets as sw
 
 
 class BlendShapesDialogModel():
@@ -23,7 +24,7 @@ class BlendShapesDialogModel():
         self.keep_current_weights = 0
 
 
-class BlendShapesDialog(smart_dialogs.DockableDialog):
+class BlendShapesDialog(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'blendshapes_dialog'
 

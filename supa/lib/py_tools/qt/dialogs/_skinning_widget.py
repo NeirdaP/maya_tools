@@ -1,7 +1,9 @@
 import logging
 from qtpy import QtWidgets
 from .blocs import skin_proxy_ui
-from supa.lib.py_tools.qt import decorators, smart_dialogs, smart_widgets as sw
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import qt_tools as qtl, holders
 from smks_core.pipe import tools
 from smks_core.utils.maya import selection

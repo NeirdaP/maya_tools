@@ -21,7 +21,7 @@ class AnimationUiModel(extendable_model.ExtendableModel):
         self.new_frame = 1
 
 
-class AnimationUi(smart_dialogs.DockableDialog):
+class AnimationUi(MayaDockableDialog):
     """Animation UI."""
 
     # Make this unique enough if using it to clear previous instance!

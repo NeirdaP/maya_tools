@@ -4,7 +4,7 @@ import logging
 # import threading
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
-from supa.lib.py_tools.qt import smart_dialogs, qt_tools as qtl, holders
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, qt_tools as qtl, holders
 from smks_core.pipe import path_tools
 from smks_core.utils.maya import name, selection
 from smks_core.rigging import skin_tools

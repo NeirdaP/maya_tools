@@ -2,7 +2,7 @@
 import logging
 import pprint
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from . import sa_builder, sa_view, sa_dialogs
 
 

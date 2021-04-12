@@ -104,7 +104,7 @@ class ShapeSelector(QtWidgets.QGroupBox):
         selection.select_items([self.selected_shape, ])
 
 
-class UvUi(smart_dialogs.DockableDialog):
+class UvUi(MayaDockableDialog):
 
     ui_name = 'UVs Ui'
 

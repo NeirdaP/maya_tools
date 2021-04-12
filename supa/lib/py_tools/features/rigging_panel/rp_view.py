@@ -3,11 +3,17 @@ import logging
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw, utils
+from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.dialogs import shape_tools_dialog
-from supa.lib.py_tools.qt.widgets import create_from_loops_ui, rig_fk_ui
-from supa.lib.py_tools.qt.widgets import rig_wheel_ui, constraint_switch_ui
-from supa.lib.py_tools.qt.widgets import update_shape_ui, rig_selected_ui
+from supa.lib.py_tools.qt.widgets import create_from_loops_ui
+from supa.lib.py_tools.qt.widgets import rig_fk_ui
+from supa.lib.py_tools.qt.widgets import rig_wheel_ui
+from supa.lib.py_tools.qt.widgets import constraint_switch_ui
+from supa.lib.py_tools.qt.widgets import update_shape_ui
+from supa.lib.py_tools.qt.widgets import rig_selected_ui
 from supa.lib.py_tools.qt.widgets import curve_tools_ui
 # from supa.lib.py_tools.qt.widgets import attribute_tools_ui
 from supa.lib.py_tools.qt.widgets import bend_tools, xforms_ui
@@ -15,8 +21,9 @@ from supa.lib.py_tools.qt.widgets import visibility_switch_ui
 from supa.lib.py_tools.qt.widgets import generate_from_ffd_ui
 from supa.lib.py_tools.qt.widgets import curve_script_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
-from supa.lib.py_tools.features.rig_eye import eye_view
-from supa.lib.py_tools.features.smart_arcs import sa_model, sa_view
+# from supa.lib.py_tools.features.rig_eye import eye_view
+from supa.lib.py_tools.features.smart_arcs import sa_model
+from supa.lib.py_tools.features.smart_arcs import sa_view
 
 SPACE = ' ' * 4
 
@@ -267,7 +274,7 @@ class TabsWidget(QtWidgets.QTabWidget):
                 smart_arc_view_widget = widget
 
 
-class View(smart_dialogs.DockableDialog):
+class View(MayaDockableDialog):
     """Build Rigging Panel."""
 
     ui_name = 'Rigging_Panel'
@@ -353,7 +360,7 @@ class View(smart_dialogs.DockableDialog):
             xforms_ui.XformsUiModel,
             visibility_switch_ui.VisibilitySwitchModel,
             generate_from_ffd_ui.GenerateItemsFromFfdUiModel,
-            eye_view.RigEyeUiModel,
+            # eye_view.RigEyeUiModel,
             sa_model.SmartArcsModel,
             curve_script_ui.CurveScriptModel,
         )

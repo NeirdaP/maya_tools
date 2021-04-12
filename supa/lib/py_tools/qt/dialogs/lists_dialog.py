@@ -1,11 +1,11 @@
 import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs, holders, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, holders, smart_widgets as sw
 from smks_core.utils.maya import selection
 from smks_core.utils.python import list_tools
 
 
-class ListsDialog(smart_dialogs.DockableDialog):
+class ListsDialog(MayaDockableDialog):
     ui_name = 'Shaders_Dialog'
 
     def __init__(self, parent=None):

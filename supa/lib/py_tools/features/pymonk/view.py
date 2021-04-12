@@ -1,11 +1,12 @@
 """Automonk View."""
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import smart_widgets as sw
 from .view_bank import buttons, char_editor, graph as graph_module
 from .view_bank import limb_editor as lb_ed, presets, selected_limbs_label
 
 
-class View(smart_dialogs.DockableDialog):
+class View(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'PyMonk - Python Supamonks Autorig - by Simon Reynaud'
 

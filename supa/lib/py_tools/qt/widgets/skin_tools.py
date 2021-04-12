@@ -4,7 +4,7 @@ import maya.cmds
 from qtpy import QtWidgets
 from . import skin_proxy_ui
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
-from supa.lib.py_tools.qt import smart_dialogs, holders
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, holders
 from smks_core.pipe import tools
 from smks_core.utils.maya import selection
 from smks_core.rigging import skin_tools

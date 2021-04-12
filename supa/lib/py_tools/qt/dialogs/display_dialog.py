@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.widgets import display_ui
 from supa.lib.py_tools.qt.widgets import resize_controller_ui as resize_ui
 from supa.lib.py_tools.qt.widgets import set_members_display_ui
@@ -10,7 +10,7 @@ class DisplayDialogModel(object):
         super(DisplayDialogModel, self).__init__()
 
 
-class DisplayDialog(smart_dialogs.DockableDialog):
+class DisplayDialog(MayaDockableDialog):
     ui_name = 'Display_Dialog'
 
     def __init__(self, model, parent=None):

@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs, style
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, style
 from smks_core.utils.maya import scene
 from supa.lib.py_tools.supa_anim_bank import controller
 from supa.lib.py_tools.supa_anim_bank import path
@@ -14,7 +14,7 @@ from supa.lib.py_tools.supa_anim_bank import export_widget
 Style = style.Style
 
 
-class Ui(smart_dialogs.DockableDialog):
+class Ui(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Supa_Anim_Bank'
 

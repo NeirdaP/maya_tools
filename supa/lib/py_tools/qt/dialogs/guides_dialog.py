@@ -1,8 +1,11 @@
 import logging
 from qtpy import QtWidgets, QtCore
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt import combo_boxes, decorators, smart_dialogs
-from supa.lib.py_tools.qt import extendable_model, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import combo_boxes
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import extendable_model
+from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging import guides, orient
 
 
@@ -16,7 +19,7 @@ class GuidesDialogModel(extendable_model.ExtendableModel):
         """Constructor."""
 
 
-class GuidesDialog(smart_dialogs.DockableDialog):
+class GuidesDialog(MayaDockableDialog):
     """Generate From Curve Ui Class."""
 
     # Make this unique enough if using it to clear previous instance!

@@ -1,6 +1,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.qt import smart_dialogs, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.ressources import ressources_manager
 from smks_core.utils.maya import selection, hierarchy, skin, files
 from . import mixamo_tools
@@ -23,7 +24,7 @@ class MixamoToolsDialogModel():
         logging.debug('self.connect_mode: {}'.format(self.connect_mode))
 
 
-class MixamoToolsDialog(smart_dialogs.DockableDialog):
+class MixamoToolsDialog(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Mixamo_Tools_Dialog'
 

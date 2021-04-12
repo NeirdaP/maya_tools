@@ -1,7 +1,10 @@
 # import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import decorators, extendable_model, smart_dialogs
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import extendable_model
+from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
 from supa.lib.py_tools.qt.widgets import report_attributes_widget as raw
 from supa.lib.py_tools.qt.widgets import attributes_variations_widget as avw
@@ -16,7 +19,7 @@ class AttributesDialogModel(extendable_model.ExtendableModel):
         """Constructor."""
 
 
-class AttributesDialog(smart_dialogs.DockableDialog):
+class AttributesDialog(MayaDockableDialog):
     """Attributes Dialog."""
     ui_name = 'Attributes Dialog'
 
