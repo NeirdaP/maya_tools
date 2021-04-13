@@ -2,8 +2,11 @@
 import logging
 import pprint
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
-from . import sa_builder, sa_view, sa_dialogs
+# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.input_dialog.bank import NameInputDialog
+from . import sa_builder
+# from . import sa_view
+from . import sa_dialogs
 
 
 SPACE = ' ' * 4
@@ -41,7 +44,7 @@ class SmartArcsController(object):
 
     def query_base_name(self):
         """Ask User to Provide System Base Name."""
-        my_instance = smart_dialogs.NameInputDialog(
+        my_instance = NameInputDialog(
             name=self.default_base_name, parent=self.view)
         if my_instance.exec_():
             name = my_instance.textValue()

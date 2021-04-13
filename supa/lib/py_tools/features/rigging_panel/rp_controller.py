@@ -3,7 +3,8 @@ from smks_core.utils.maya import selection
 from smks_core.rigging import smart_create
 
 from smks_core.utils.maya import name
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.input_dialog.bank import NameInputDialog
 from . import rp_dialogs, rp_view as view
 
 
@@ -74,7 +75,7 @@ class Controller(object):
 
     @property
     def base_name(self):
-        name_dialog = smart_dialogs.NameInputDialog(
+        name_dialog = NameInputDialog(
             name=self.get_pre_filled_base_name(), parent=self.view)
         if name_dialog.exec_():
             return name_dialog.textValue()

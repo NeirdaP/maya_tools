@@ -43,7 +43,8 @@ class CreateShowroom(AMTool):
             showroom.create_showroom(
                 camera=None,
                 items=selection if selection else None,
-                name_patterns=name_patterns_list)
+                name_patterns=name_patterns_list,
+                biggest_ref_frame=False)
         else:
             raise RuntimeError('Aborted by user')
 

@@ -2,7 +2,9 @@ import logging
 from qtpy import QtWidgets
 from .blocs import skin_proxy_ui
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import smart_dialogs
+# from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.dialogs.bank import ConfirmDialog
+from supa.lib.py_tools.qt.input_dialogs.bank import
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import qt_tools as qtl, holders
 from smks_core.pipe import tools
@@ -276,7 +278,7 @@ class CopySkin(QtWidgets.QWidget):
         if tools.check_file_exists(self.file_path):
             message = "File Already Exists.\nDo you want to override it?"
             logging.warning(message)
-            self.confirm_dialog = smart_dialogs.ConfirmDialog(message)
+            self.confirm_dialog = ConfirmDialog(message)
             if not self.confirm_dialog.exec_():
                 raise RuntimeError('Export cancelled bu user.')
 
@@ -297,7 +299,7 @@ class CopySkin(QtWidgets.QWidget):
         missing_influences = skin.check_skin_dict_missing_influences()
         if missing_influences:
             for influence in missing_influences:
-                smart_dialogs.InputDialog(name=influence)
+                InputDialog(name=influence)
 
         if len(self.selected_transforms) > 1:
             raise RuntimeError('Please select only 1 skin_data transform.')

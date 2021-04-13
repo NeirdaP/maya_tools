@@ -1,10 +1,12 @@
 # import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import extendable_model
-from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt import smart_widgets as sw
+# from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.input_dialog.bank import NameInputDialog
+from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
 from supa.lib.py_tools.qt.widgets import report_attributes_widget as raw
 from supa.lib.py_tools.qt.widgets import attributes_variations_widget as avw
@@ -71,7 +73,7 @@ class AttributesDialog(MayaDockableDialog):
 
     def _query_name(self):
         """Ask User to Provide System Base Name."""
-        my_instance = smart_dialogs.NameInputDialog(name='', parent=self)
+        my_instance = NameInputDialog(name='', parent=self)
         if my_instance.exec_():
             name = my_instance.textValue()
             return name
@@ -104,5 +106,5 @@ class AttributesDialog(MayaDockableDialog):
             message.append('- {}.{}:\n{}{}'.format(
                 str(transform), lib.VRAY_ATTR, ' ' * 8,
                 tools.get_vray_attr_value(transform)))
-        info_dialog = smart_dialogs.InfoDialog('\n'.join(message))
+        info_dialog = InfoDialog('\n'.join(message))
         info_dialog.exec_()

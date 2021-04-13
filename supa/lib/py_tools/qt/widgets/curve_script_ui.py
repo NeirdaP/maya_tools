@@ -3,6 +3,7 @@ import pprint
 import logging
 from qtpy import QtWidgets
 # from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.utils.maya import selection
@@ -107,7 +108,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         return
 
     def _store_curve_script_button_clicked(self):
-        name_dialog = smart_dialogs.NameInputDialog(parent=self)
+        name_dialog = NameInputDialog(parent=self)
         if name_dialog.exec_():
             shape_name = name_dialog.textValue()
             update = True

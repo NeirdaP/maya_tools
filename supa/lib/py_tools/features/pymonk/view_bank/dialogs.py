@@ -1,4 +1,7 @@
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs.bank import ConfirmDialog
+from supa.lib.py_tools.qt.dialogs.bank import ErrorDialog
+from supa.lib.py_tools.qt.input_dialogs.bank import InputDialog
 
 
 # class Dialog(dialogs.Dialog):
@@ -6,7 +9,7 @@ from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 #         super(Dialog, self).__init__(*args, **kwargs)
 
 
-class ConfirmDialog(smart_dialogs.ConfirmDialog):
+class ConfirmDialog(ConfirmDialog):
     """Confirm Dialog."""
 
     def __init__(self, *args, **kwargs):
@@ -22,7 +25,7 @@ class ConfirmDialog(smart_dialogs.ConfirmDialog):
 #         super(WarningDialog, self).__init__(*args, **kwargs)
 
 
-class ErrorDialog(smart_dialogs.ErrorDialog):
+class ErrorDialog(ErrorDialog):
     """Error Dialog."""
 
     def __init__(self, *args, **kwargs):
@@ -46,7 +49,7 @@ class ErrorDialog(smart_dialogs.ErrorDialog):
 #         super(InputDialog, self).__init__(*args, **kwargs)
 
 
-class NameInputDialog(smart_dialogs.InputDialog):
+class NameInputDialog(InputDialog):
     """Name Input Dialog."""
 
     def __init__(self, name=None, *args, **kwargs):
