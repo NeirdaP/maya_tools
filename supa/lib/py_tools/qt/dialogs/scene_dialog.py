@@ -3,7 +3,7 @@ import logging
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
-from smks_core.utils.maya import name, references
+from smks_core.utils.maya import naming, references
 from smks_core.utils.maya import shapes, scene, display
 
 SPACE = ' ' * 4
@@ -112,7 +112,7 @@ class SceneDialog(MayaDockableDialog):
 
     def _get_scene_homonyms(self):
         """Get scene homonyms."""
-        print name.get_scene_homonyms()
+        print naming.get_scene_homonyms()
 
     def _delete_ref_nodes(self):
         """Delete Reference Nodes."""

@@ -1,7 +1,7 @@
 import logging
 import maya.cmds
 from smks_core.pipe import tools
-from smks_core.utils.maya import name
+from smks_core.utils.maya import naming
 from smks_core.utils.maya import display
 from smks_core.utils.python import math_tools as s_math
 
@@ -257,7 +257,7 @@ class NoHomonymsTest(Test):
             'No item has the same name as any other item in the scene')
 
     def run_test(self):
-        homonyms_dict = name.get_scene_homonyms()
+        homonyms_dict = naming.get_scene_homonyms()
         if homonyms_dict:
             homonyms = []
             for item, amount in homonyms_dict.iteritems():

@@ -134,5 +134,5 @@ def run():
     user_choice = cam_dialog.exec_()
     if user_choice:
         logging.debug('user_choice: {}'.format(user_choice))
-        actor.actorize(items=selected_transforms)
+        actor.actorize(items=selected_transforms, size=-1)
         logging.debug('Succesfully actorized selection.')

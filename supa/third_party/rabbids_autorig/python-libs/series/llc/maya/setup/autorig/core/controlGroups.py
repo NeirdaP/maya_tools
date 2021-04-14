@@ -8,10 +8,12 @@ import maya.cmds as mc
 from series.llc.maya.setup.rig_S3.rigFacial.core import control
 from series.llc.maya.setup.autorig.core import namespace
 
+
 def getCgParent(nspace):
     nsFather = namespace.getNspaceFather(nspace)
     cgFather = mc.ls(nsFather+':cg_*') or [0]
     return cgFather
+
 
 def addCtrlToCg(lCtrl, nCg):
     nspaceRIG = namespace.getNspaceFromObj(lCtrl[0])
@@ -79,7 +81,4 @@ def cgAllDescentants(oldCgNode):
     return allDescendants
 
 
-#cgAllDescentants('cg_all')
-
-
-
+# cgAllDescentants('cg_all')

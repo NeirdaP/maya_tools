@@ -1,7 +1,7 @@
 import pprint
 import logging
 import maya.cmds
-from smks_core.utils.maya import name
+from smks_core.utils.maya import naming
 from smks_core.rigging import selection_sets
 
 
@@ -66,7 +66,7 @@ def create_character_sets(type_suffix):
                 set_name = '{}_{}_set'.format(sided_sub_part, type_suffix)
                 remove_name_pattern = '{}*_tip_{}'.format(
                     sided_sub_part, type_suffix)
-                items = name.get_items_from_name_pattern(name_pattern)
+                items = naming.get_items_from_name_pattern(name_pattern)
                 if items:
                     every_part.append(sided_sub_part)
                     sub_set = selection_sets.create_set(

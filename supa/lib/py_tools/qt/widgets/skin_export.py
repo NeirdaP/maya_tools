@@ -3,10 +3,14 @@ import logging
 # import maya.cmds
 # import threading
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import decorators, smart_widgets as sw
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, qt_tools as qtl, holders
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import smart_widgets as sw
+# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt import qt_tools as qtl
+from supa.lib.py_tools.qt import holders
 from smks_core.pipe import path_tools
-from smks_core.utils.maya import name, selection
+from smks_core.utils.maya import naming, selection
 from smks_core.rigging import skin_tools
 
 SPACE = ' ' * 4
@@ -246,7 +250,7 @@ class SkinExport(QtWidgets.QWidget):
                 i = 1
                 logging.debug(
                     'Querying missing influence replacement...')
-                while not name.check_homonyms(new_influence):
+                while not naming.check_homonyms(new_influence):
                     name_input_dialog = smart_dialogs.NameInputDialog(
                         name=influence, option_label='Item {} does not exist.'
                         .format(influence))

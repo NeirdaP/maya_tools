@@ -1,6 +1,6 @@
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
-import maya_tools
+import supa
 import smks_core
 import logging
 
@@ -15,15 +15,15 @@ class DevDialog(MayaDockableDialog):
         super(DevDialog, self).__init__(*args, **kwargs)
 
         self.setLayout(QtWidgets.QVBoxLayout())
-        self.mt_lbl = QtWidgets.QLabel(self.maya_tools)
+        self.mt_lbl = QtWidgets.QLabel(self.supa)
         self.sc_lbl = QtWidgets.QLabel(self.smks_core)
         self.layout().addWidget(self.mt_lbl)
         self.layout().addWidget(self.sc_lbl)
         self._update_labels()
 
     @property
-    def maya_tools(self):
-        return maya_tools.__file__
+    def supa(self):
+        return supa.__file__
 
     @property
     def smks_core(self):

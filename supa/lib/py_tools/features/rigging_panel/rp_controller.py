@@ -2,7 +2,7 @@ import logging
 from smks_core.utils.maya import selection
 from smks_core.rigging import smart_create
 
-from smks_core.utils.maya import name
+from smks_core.utils.maya import naming
 # from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.input_dialog.bank import NameInputDialog
 from . import rp_dialogs, rp_view as view
@@ -93,7 +93,7 @@ class Controller(object):
             base_name = 'new_{}'.format(self.transform_type)
             if self.selected_transforms:
                 base_name = self.selected_transforms[0]
-            base_name = name.filter_name(
+            base_name = naming.filter_name(
                 base_name,
                 show_namespace=False,
                 search_replace=search_replace)

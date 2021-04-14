@@ -1,7 +1,7 @@
 import logging
 import maya.cmds
 from qtpy import QtGui, QtWidgets, QtCore
-from smks_core.utils.maya import name
+from smks_core.utils.maya import naming
 from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 
 SPACE = ' ' * 4
@@ -80,7 +80,7 @@ class NameDialog(MayaDockableDialog):
     def get_homonyms_callback(self):
         logger = logging.getLogger('get_homonyms_callback')
         logger.setLevel(logging.INFO)
-        self.homonyms = name.get_scene_homonyms()
+        self.homonyms = naming.get_scene_homonyms()
         logger.debug('self.homonyms: {}'.format(self.homonyms))
         self.update_table_widget()
 
