@@ -115,9 +115,9 @@ class SmartHolder(QtWidgets.QWidget):
 
     @property
     def tooltip(self):
-        logging.info('self.instances: {} (type: {})'.format(
+        logging.debug('self.instances: {} (type: {})'.format(
             self.instances, type(self.instances)))
-        logging.info('lib.PM_TRANSFORM_TYPES: {}'.format(
+        logging.debug('lib.PM_TRANSFORM_TYPES: {}'.format(
             lib.PM_TRANSFORM_TYPES))
         if not self.instances:
             return 'Load selected {}'.format(self.item_type)

@@ -3,7 +3,7 @@ import logging
 import pprint
 from smks_core.utils.maya import selection
 # from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
-from supa.lib.py_tools.qt.input_dialog.bank import NameInputDialog
+from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from . import sa_builder
 # from . import sa_view
 from . import sa_dialogs

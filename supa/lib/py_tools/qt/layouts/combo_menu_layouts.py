@@ -74,7 +74,7 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
     def get(self):
         value = self.label.text()
         return_value = None if value == 'none' else value
-        logging.info('return_value: {} (type: {})'.format(
+        logging.debug('return_value: {} (type: {})'.format(
             return_value, type(return_value)))
         return return_value
 

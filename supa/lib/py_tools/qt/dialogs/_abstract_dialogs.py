@@ -8,7 +8,9 @@ from maya.OpenMayaUI import MQtUtil
 
 class _MayaQDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
-        super(_MayaQDialog, self).__init__()
+        super(_MayaQDialog, self).__init__(
+            parent=parent if parent else self.maya_window)
+        self._maya_window = None
 
     @property
     def maya_window(self):
@@ -17,6 +19,7 @@ class _MayaQDialog(QtWidgets.QDialog):
         self._maya_window = wrapInstance(
             long(maya_main_window_ptr), QtWidgets.QMainWindow)
         # Important that it's QMainWindow, and not QWidget/QDialog
+        print 'maya_window: {}'.format(self._maya_window)
         return self._maya_window
 
 
@@ -33,16 +36,16 @@ class MayaDockableDialog(_MayaQDialog):
         Delete any previous instances that is detected.
         (Do this before parenting self to main window!)
         """
-        self._maya_window = None
-        self.delete_instances()
 
-        super(MayaDockableDialog, self).__init__(
-            parent=parent or self.maya_window)
+        self.delete_instances()
+        super(MayaDockableDialog, self).__init__(parent=parent)
         # super(DockableDialog, self).__init__(*args, **kwargs)
 
         # Setup window's properties
         self.setObjectName(self.__class__.ui_name)
-        self.setWindowTitle(self.__class__.ui_name)
+        title = self.__class__.ui_name
+        # title = '{} ({})'.format(self.__class__.ui_name, self.parent())
+        self.setWindowTitle(title)
         self.resize(10, 10)
 
     def closeEvent(self, event):

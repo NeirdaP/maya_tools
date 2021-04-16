@@ -5,7 +5,7 @@ from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt.widgets import skin_tools,
+from supa.lib.py_tools.qt.widgets import skin_tools
 from supa.lib.py_tools.qt.widgets import skin_export
 from supa.third_party.edgard_cross_scripts import reset_skin
 
