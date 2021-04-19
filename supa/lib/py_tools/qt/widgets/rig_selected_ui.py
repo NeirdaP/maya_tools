@@ -105,14 +105,14 @@ class RigSelectedUi(QtWidgets.QWidget):
         logging.debug('self.selected_transforms: {}'.format(
             self.selected_transforms))
         base_name = self.base_name
-        logging.info('base_name: {}'.format(base_name))
         logging.info('self.shape_preset: {}'.format(self.shape_preset))
+        logging.info('base_name: {}'.format(base_name))
         logging.info('self.shape_direction: {}'.format(self.shape_direction))
         logging.info('self.rig_mode: {}'.format(self.rig_mode))
         logging.info('self.auto_color: {}'.format(self.auto_color))
         logging.info('self: {}'.format(self))
 
-        controllers, followers_dict = rig_tools.rig_items(
+        controllers = rig_tools.rig_items(
             self.selected_transforms,
             shape_preset=self.shape_preset,
             add_nulls=True,
@@ -122,7 +122,7 @@ class RigSelectedUi(QtWidgets.QWidget):
             rig_mode=self.rig_mode,
             auto_color=self.auto_color)
         logging.info('controllers: {}'.format(controllers))
-        logging.info('followers_dict: {}'.format(followers_dict))
+        # logging.info('followers_dict: {}'.format(followers_dict))
 
     @decorators.notify_user
     def _orient_selected_items(self):

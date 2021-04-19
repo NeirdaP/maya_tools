@@ -2,7 +2,9 @@
 import logging
 import traceback
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, qt_tools as qtl
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import qt_tools as qtl
+from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import lib
 from smks_core.pipe import path_tools, lib as pipe_lib
 from smks_core.utils.maya import files, scene
@@ -20,7 +22,7 @@ class FileDialogModel():
         self.override_file_path = False
         self.auto_connect_facial = True
         self.head_controller = 'c_head_anim'
-        self.replace = pipe_lib.RESULT_PART
+        self.replace = '_{}'.format(pipe_lib.RESULT_PART)
         self.replace_by = ''
 
 
