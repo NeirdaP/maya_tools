@@ -1,6 +1,7 @@
 """Animation Ui Module."""
 from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.qt import extendable_model, smart_dialogs
+from supa.lib.py_tools.qt import extendable_model
+from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.ressources import ressources_manager
 from supa.lib.py_tools.qt.widgets import tangent_ui, time_offset_ui
 from supa.lib.py_tools.qt.widgets import mass_constrain_ui
