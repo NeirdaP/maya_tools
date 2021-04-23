@@ -1,0 +1,1334 @@
+//
+
+
+
+
+
+
+global int $jobNumContainer;
+
+
+global proc string GKgraphEditorAlt(string $parent)
+{
+
+	if (!`itemFilterAttr -q -exists userAnimItemFilter`)
+	{
+			//itemFilterAttr -hc 1 -k 1 -bs "GKuserAnimFilter" userAnimItemFilter; // marche dans maya2014 mais fait planter maya2015
+			itemFilterAttr -bs "GKuserAnimFilter" userAnimItemFilter; // marche dans maya2015
+	}
+
+	if (!`optionVar -ex "GKshowPinGE"`)
+	{
+	  optionVar -iv "GKshowPinGE" 0;
+	}
+	
+	if (!`optionVar -ex "GKscaleRatioGraphAlt"`)
+	{
+	  optionVar -fv GKscaleRatioGraphAlt 0.1;
+	}
+	namespace -set ":";
+	//string $framelayout = `menuBarLayout`;
+	//string $pl = `paneLayout -p $framelayout -ps 1 30 100 -api 2 -configuration "vertical2"`;
+	global string $GKgraphEditGridLayout;
+	string $fl = `formLayout -p $parent`;
+	string $col = `columnLayout -p $fl -h 30 -adj 1`;
+	string $r = `formLayout -h 25 -p $col`;
+	string $pinButt = `iconTextButton -ann "Toggle Pin Selected Attributes\nRMB = Access to Pin Menu" -st "iconOnly" -i "pin" -w 30 -h 25 -p $r`;
+	string $tx = `textField -h 25 -ann ("Enter an Attribute Name to find. no need to be the full name. Eg: Typing "+"\""+"ans"+"\""+" = filter all attributes containing "+"\""+"ans"+"\""+", like trANSlate.\nRMB = Show Filter History Menu") -p $r`;
+	string $row = `flowLayout -p $r -vis 0 -h 30`;
+	global string $GKoutlinerPanel;
+	//string $GKgraphEditGridLayout = `button -w 25 -h 25  -l " X "`;
+	$GKgraphEditGridLayout = `gridLayout -p $r -w 120 -cr 1 -aec 0 -numberOfColumns 6 -cellWidthHeight 20 25`;
+	string $bt2 = `button -p $GKgraphEditGridLayout -h 25 -ann "clear & Reset All Filters" -label "X"`;
+	separator -w 5 -hr 0;
+	//iconTextCheckBox -p $GKgraphEditGridLayout -h 25 -style "textOnly" -label "All";
+	string $translateFilterButton = `button -p $GKgraphEditGridLayout -h 25 -ann "Show Only Translate Attributes" -label "T"`;
+	string $rotateFilterButton = `button -p $GKgraphEditGridLayout -h 25 -ann "Show Only Rotate Attributes" -label "R"`;
+	string $scaleFilterButton = `button -p $GKgraphEditGridLayout -h 25 -ann "Show Only Scale Attributes" -label "S"`;
+	string $userFilterButton = `button -p $GKgraphEditGridLayout -h 25 -ann "Show Only Custom Attributes" -label "C"`;
+	//string $bt2 = `button -p $r -w 20 -h 25  -l " X "`;
+	
+
+	formLayout -e 
+	-attachForm     $tx     "bottom" 0
+	-attachControl $tx  "left"   0 $pinButt
+	-attachForm  $tx     "top" 0 
+	-attachControl     $tx     "right" 0 $GKgraphEditGridLayout
+
+	-attachForm     $pinButt     "bottom" 0
+	-attachForm $pinButt  "left"   0
+	-attachForm  $pinButt    "top" 0 
+	-attachNone     $pinButt     "right"
+
+	-attachForm     $row     "bottom" 0
+	-attachForm $row  "left"   0
+	-attachForm  $row     "top" 0 
+	-attachControl     $row     "right" 0 $GKgraphEditGridLayout
+
+	-attachForm     $GKgraphEditGridLayout     "top" 0
+	-attachNone $GKgraphEditGridLayout  "left"
+	-attachForm     $GKgraphEditGridLayout    "bottom" 0
+	-attachForm    $GKgraphEditGridLayout    "right" 0
+
+	$r;
+
+	$GKoutlinerPanel = `outlinerEditor -p $fl -ln 1 -dm "List" -showPinIcons 0 -showSelected 1 -ignoreDagHierarchy 1 -showNamespace 1 -showUpstreamCurves 0 -showShapes 1 -showAttributes 1 -showConnected 1 -showAnimCurvesOnly 1 -showDagOnly 0 -autoExpand 1 -saw 1 -expandObjects 0 -expandConnections 0 -showNumericAttrsOnly 0 -autoSelectNewObjects 0 -doNotSelectNewObjects 0 -transmitFilters 1 -showSetMembers 0 -showCompounds 0 -showLeafs 0 -scc 1 -sco 1 -cif 1 -mainListConnection "graphEditorList" -highlightConnection "keyframeList"`;
+	iconTextButton -e -c ("GKtogglePinSelected("+"\""+$GKoutlinerPanel+"\""+")") $pinButt;
+	  string $pinMenu = `popupMenu -p $pinButt -b 3`;
+	      menuItem -c ("GKpinAll("+"\""+$GKoutlinerPanel+"\""+",0)") -l "unPin All";
+	      //menuItem -l "Invert Pin All";
+	      menuItem -c ("GKpinAll("+"\""+$GKoutlinerPanel+"\""+",1)") -l "Pin All";
+	      //menuItem -l "Show Only Pinned";
+	      setParent..;
+	global string $SelectionfromEditor;
+
+	$SelectionfromEditor  =  "graphEditor1FromOutliner";
+	editor -edit -selectionConnection $SelectionfromEditor  $GKoutlinerPanel;
+	animCurveEditor -e -mainListConnection $SelectionfromEditor  graphEditor1GraphEd;
+
+	button -e -c ("pushTransform("+"\""+$tx+"\""+","+"\""+$translateFilterButton+"\""+","+"\""+$GKgraphEditGridLayout+"\""+"); GEfilterQueue ("+"\""+$GKgraphEditGridLayout+"\""+","+"\""+$GKoutlinerPanel+"\""+","+"\""+$tx+"\""+")") $translateFilterButton;
+	button -e -c ("pushTransform("+"\""+$tx+"\""+","+"\""+$rotateFilterButton+"\""+","+"\""+$GKgraphEditGridLayout+"\""+"); GEfilterQueue ("+"\""+$GKgraphEditGridLayout+"\""+","+"\""+$GKoutlinerPanel+"\""+","+"\""+$tx+"\""+")") $rotateFilterButton;
+	button -e -c ("pushTransform("+"\""+$tx+"\""+","+"\""+$scaleFilterButton+"\""+","+"\""+$GKgraphEditGridLayout+"\""+"); GEfilterQueue ("+"\""+$GKgraphEditGridLayout+"\""+","+"\""+$GKoutlinerPanel+"\""+","+"\""+$tx+"\""+")") $scaleFilterButton;
+	button -e -c ("pushTransform("+"\""+$tx+"\""+","+"\""+$userFilterButton+"\""+","+"\""+$GKgraphEditGridLayout+"\""+"); GEfilterQueue ("+"\""+$GKgraphEditGridLayout+"\""+","+"\""+$GKoutlinerPanel+"\""+","+"\""+$tx+"\""+")") $userFilterButton;
+	textField -e -ec ("outlinerEditor -e -attrFilter 0 -showConnected true "+"\""+$GKoutlinerPanel+"\""+"; matchFilter(`textField -q -tx "+"\""+$tx+"\""+"`); GEfilterQueue ("+"\""+$GKgraphEditGridLayout+"\""+","+"\""+$GKoutlinerPanel+"\""+","+"\""+$tx+"\""+"); textField -e -ebg 1 -bgc 0.871 0.875 0.478 "+"\""+$tx+"\"") $tx;
+
+	button -e -c ("global int $GKisolateCurveActive; $GKisolateCurveActive = 0; GKresetTransformButtons ("+"\""+$GKgraphEditGridLayout+"\""+"); textField -e -vis 1 "+"\""+$tx+"\""+"; flowLayout -e -vis 0 "+"\""+$row+"\""+";global string $recompAttr; $recompAttr = "+"\""+""+"\""+"; global string $userAttrFilter[]; clear $userAttrFilter; textField -e -tx "+"\""+""+"\" "+ $tx+"; GEfilterQueue ("+"\""+$GKgraphEditGridLayout+"\""+","+"\""+$GKoutlinerPanel+"\""+","+"\""+$tx+"\""+")"+"; GKresetAllpin ("+"\""+$GKoutlinerPanel+"\""+"); GKreselectAll("+"\""+$tx+"\""+","+"\""+$GKoutlinerPanel+"\""+"); textField -e -ebg 1 -bgc 0.165 0.165 0.165 " +"\""+$tx+"\""+"; outlinerEditor -e -attrFilter 0 -mainListConnection "+"\""+"graphEditorList"+"\""+" "+"\""+$GKoutlinerPanel+"\"") $bt2;
+	string $pe = `outlinerEditor -q -pnl $GKoutlinerPanel`;
+
+	string $hispop = `popupMenu -p $tx -b 3`;
+	popupMenu -e -pmc ("updateFilterHistoryMenu("+"\""+$hispop+"\""+","+"\""+$tx+"\""+")") $hispop;
+
+	formLayout -edit
+	-attachForm     $GKoutlinerPanel     "bottom" 0
+	-attachForm     $GKoutlinerPanel     "left"   0
+	-attachControl  $GKoutlinerPanel     "top" 0 $col
+	-attachForm     $GKoutlinerPanel     "right"  0
+	
+	-attachForm     $col     "top" 0
+	-attachForm     $col     "left"   0
+	-attachNone     $col     "bottom"
+	-attachForm     $col     "right"  0
+	$fl;
+
+	scriptJob -uid $tx "GKrebuidDefautSelectionConnection";
+	if (!`selectionConnection -q -ex graphEditor1FromOutliner`)
+	{
+	  selectionConnection graphEditor1FromOutliner;
+	  outlinerEditor -e -mainListConnection "graphEditorList" -selectionConnection graphEditor1FromOutliner graphEditor1OutlineEd;
+	  //animCurveEditor -e -mainListConnection "graphEditor1FromOutliner"  graphEditor1GraphEd;
+	}
+	outlinerEditor -e -hir 1 -sco 0 -scc 1 -expandConnections 1 $GKoutlinerPanel;
+	return $fl;
+
+
+}
+
+global proc GKprefilterGraphEditor(string $tx, string $GKoutlinerPanel)
+{
+	if (!`itemFilterAttr -q -exists userAnimItemFilter`)
+	{
+			itemFilterAttr -hc 1 -k 1 -bs "GKuserAnimFilter" userAnimItemFilter;
+	}
+	global string $userAttrFilter[];
+	clear $userAttrFilter;
+	translateFilter(1, $tx);
+	rotateFilter(1, $tx);
+	scaleFilter(1, $tx);
+	userAttrFilter(1, $tx);
+	$userAttrFilter = stringArrayRemoveDuplicates( $userAttrFilter );
+	//print $userAttrFilter;
+	outlinerEditor -e -attrFilter userAnimItemFilter -showConnected 1 $GKoutlinerPanel;
+}
+
+global proc GKpinAll (string $outLiner, int $mode)
+{
+  string $selectedChannels[] = `selectionConnection -q -obj "graphEditorList"`;
+  string $animated[] = `listConnections -s 1 -d 0 -c 1 -p 0 -type "animCurve" $selectedChannels`;
+  for ($chan in  $animated)
+  {
+    if ($mode)
+    {outlinerEditor -e -pin $chan $outLiner;}
+    else
+    {outlinerEditor -e -unp $chan $outLiner;}
+  }
+}
+
+global proc GKresetAllpin (string $outLiner)
+{
+  global string $GKpinedList[];
+  for ($chan in  $GKpinedList)
+  {
+    if (attributeExists(`plugAttr $chan`, `plugNode $chan`))
+    {outlinerEditor -e -unp $chan $outLiner;}
+  }
+}
+
+global proc GKtogglePinSelected (string $outLiner)
+{
+  global string $SelectionfromEditor;
+  string $selectedChannels[] = `selectionConnection -q -obj $SelectionfromEditor`;
+  string $pinned[] = `outlinerEditor -q -pin $outLiner`;
+  for ($chan in $selectedChannels)
+  {
+    //$chan = plugAttr($chan);
+    if (stringArrayContains($chan , $pinned))
+    {outlinerEditor -e -unp $chan $outLiner;}
+    else
+    {outlinerEditor -e -pin $chan $outLiner;}
+   }
+
+}
+
+global proc GKtogglePinInvert (string $outLiner)
+{
+
+}
+
+
+global proc GKtoggleShowPin(string $outLiner)
+{
+  outlinerEditor -e -spi (1-`outlinerEditor -q -spi $outLiner`) $outLiner;
+  if (`optionVar -ex "GKshowPinGE"`)
+  {
+    optionVar -iv "GKshowPinGE" `outlinerEditor -q -spi $outLiner`;
+  }
+}
+
+global proc string GKbuildHyperPinRegExp()
+{
+  global string $SelectionfromEditor;
+  string $conAttr[] = `listConnections -s 0 -d 1 -connections 1 $SelectionfromEditor`;
+  int $r=0;
+  string $finalstring ="";
+  for ($df in $conAttr)
+  {
+    $finalstring += (plugAttr($conAttr[$r]));
+    $r+=2;
+    if ($r>(`size $conAttr`/2))
+    {break;}
+    $finalstring += "+";
+  }
+  return $finalstring;
+}
+
+
+global proc GKisolateSelected2(string $editorName, string $curveEditor)
+{
+	global string $GKgraphCurve;
+	global string $SelectionfromEditor;
+	$GKgraphCurve = "graphEditor1GraphEd";
+	string $dff[] = `GKlistSelectedCurves $GKgraphCurve`;
+	string $dff2[] = `selectionConnection -q -obj "keyframeList"`;
+	selectionConnection -e -clear $SelectionfromEditor;
+	string $attr[];
+	string $tmp[];
+	clear $attr;
+	for ($curv in $dff2)
+	{
+	 $tmp = `listConnections -s 0 -d 1 -c 0 -p 1 $curv`;
+	 $attr[`size $attr`] = plugNode($tmp[0]);
+	}
+	//select $attr;
+	for ($curve in $dff2)
+	{
+		string $t[] = `listConnections -s 0 -d 1 -p 1 $curve`;
+		selectionConnection -e -select $t[0] $SelectionfromEditor;
+	}
+	animCurveEditor -e -af 1 $curveEditor;
+	animCurveEditor -e -af 0 $curveEditor;
+	
+	//evalDeferred("selectionAsFilter("+"\""+$editorName+"\""+", "+"\""+$curveEditor+"\""+")");
+}
+
+global proc GKisolateSelected(string $editorName, string $curveEditor)
+{
+	global string $GKtmpCurrentSel[];
+	global string $GKgraphCurve;
+	global string $SelectionfromEditor;
+	global string $GKemptySelectionfromEditor;
+	global string $GKpinedList[];
+	global int $GKisolateCurveActive;
+	$GKgraphCurve = "graphEditor1GraphEd";
+	string $dff[] = `GKlistSelectedCurves $GKgraphCurve`;
+	string $dff2[] = `selectionConnection -q -obj "keyframeList"`;
+	selectionConnection -e -clear $SelectionfromEditor;
+	string $attr[];
+	string $tmp[];
+	clear $attr;
+	$GKemptySelectionfromEditor = `selectionConnection`;
+	selectionConnection -e -clear $GKemptySelectionfromEditor;
+	//string $pinlist[] = `outlinerEditor -q -pin $outLiner`;
+	outlinerEditor -e -mainListConnection $GKemptySelectionfromEditor $editorName;
+	clear $GKpinedList;
+	for ($curve in $dff2)
+	{
+		string $t[] = `listConnections -s 0 -d 1 -p 1 $curve`;
+		outlinerEditor -e -pin $t[0] $editorName;
+		evalDeferred("selectionConnection -e -select "+$t[0]+" "+"\""+$SelectionfromEditor+"\"");
+		$GKpinedList[`size $GKpinedList`] = $t[0];
+	}
+	string $parent = `outlinerEditor -q -p $editorName`;
+	string $children[] = `formLayout -q -ca $parent`;
+	$children = `columnLayout -q -ca $children[0]`;
+	$children = `formLayout -q -ca $children[0]`;
+	textField -e -ebg 1 -bgc 0.871 0.875 0.478 $children[1];
+	$GKisolateCurveActive = 1;
+	print "hello";
+	//GKtogglePinSelected ($editorName);
+
+	//select -cl;
+	//for ($curve in $dff2)
+	//{
+	//	string $t[] = `listConnections -s 0 -d 1 -p 1 $curve`;
+		
+	//}
+	
+	//selectionConnection -e -clear $GKemptySelectionfromEditor;
+	
+	
+	//animCurveEditor -e -af 1 $curveEditor;
+	//animCurveEditor -e -af 0 $curveEditor;
+	
+	//evalDeferred("selectionAsFilter("+"\""+$editorName+"\""+", "+"\""+$curveEditor+"\""+")");
+}
+
+global proc GKisolateSelectedMaya(string $editorName, string $curveEditor)
+{
+  global int $GKisolateCurveActive;
+  global string $GKgraphCurve;
+  //print ("isolateAnimCurve true "+$editorName+" "+$GKgraphCurve);
+  	string $parent = `outlinerEditor -q -p $editorName`;
+	string $children[] = `formLayout -q -ca $parent`;
+	$children = `columnLayout -q -ca $children[0]`;
+	$children = `formLayout -q -ca $children[0]`;
+	textField -e -ebg 1 -bgc 0.871 0.875 0.478 $children[1];
+
+  isolateAnimCurve (1-$GKisolateCurveActive) graphEditor1FromOutliner $GKgraphCurve; 
+  $GKisolateCurveActive = (1-$GKisolateCurveActive);
+
+}
+global proc switchFilterType(int $mode)
+{
+  if (`optionVar -ex "GKgraphQuickFilterMode"` && `optionVar -ex "GKgraphTightFilterMode"`)
+  {
+    optionVar -iv "GKgraphQuickFilterMode" $mode;
+    //print ("set quickFilter to "+ `optionVar -q "GKgraphQuickFilterMode"`+"\n");
+    optionVar -iv "GKgraphTightFilterMode" (1-$mode);
+    //print ("set tightFilter to "+ `optionVar -q "GKgraphTightFilterMode"`+"\n");
+  }
+}
+
+global proc GKreplaceOutliner()
+{
+   GKreplaceOutlinerSwitch(1);
+}
+
+global proc GKreplaceOutlinerSwitch(int $mode)
+{
+    global string $GKgraphEditorAltPath;
+    string $path = `whatIs "GKreplaceOutliner"`;
+    string $paths[] = stringToStringArray($path, " ");
+    string $root = dirname($paths[`size $paths`-1]);
+    $GKgraphEditorAltPath = ($root+"/");
+
+    string $GKrootPath = (GKstripPathLength($GKgraphEditorAltPath , 1)+"/");
+    //GKverbosePrint($GKgraphEditorAltPath);
+    GKrecursiveSourcingSkip($GKgraphEditorAltPath, "*.mel", "GKgraphEditor.mel");
+    
+    string $tmps[] = stringToStringArray(`playblast -ae`,"|");
+    string $panel = $tmps[`size $tmps`-1];
+    if ($panel == "")
+    {
+      $panel = `getPanel -wf`;
+    }
+    if ($mode == 1 )
+    {GraphEditor;}
+    if ($mode == 2 )
+    {scriptedPanel -e -rp $panel graphEditor1;}
+    if (`iconTextCheckBox -exists "graphEditor1OutlineEdloadToggleButton"`)
+    {iconTextCheckBox -e -enable 0 "graphEditor1OutlineEdloadToggleButton";}
+    string $altParent = `control -q -p graphEditor1OutlineEdForm`;
+    control -e -m 0 graphEditor1OutlineEdForm;
+    global string $alternateED;
+    $alternateED = `GKgraphEditorAlt ($altParent)`;
+    paneLayout -e -ps 1 25 100 -sp $alternateED 1 $altParent;
+    GKreplaceGEiconBar;
+    //evalDeferred("GKreselectAll");
+
+}
+
+global proc GKrebuidDefautSelectionConnection()
+{
+    //print "\nhello toto";
+    if (!`control -q -ex graphEditor1OutlineEdForm`)
+    {
+      if (!`selectionConnection -q -ex graphEditor1FromOutliner`)
+      {
+	selectionConnection graphEditor1FromOutliner;
+	outlinerEditor -e -mainListConnection "graphEditorList" -selectionConnection graphEditor1FromOutliner graphEditor1OutlineEd;
+	animCurveEditor -e -mainListConnection "graphEditor1FromOutliner"  graphEditor1GraphEd;
+      }
+      if (`animCurveEditor -q -mainListConnection "graphEditor1GraphEd"` != "graphEditor1FromOutliner")
+      {animCurveEditor -e -mainListConnection "graphEditor1FromOutliner"  graphEditor1GraphEd;}
+    }
+    else
+    {
+      global string $SelectionfromEditor;
+      animCurveEditor -e -mainListConnection $SelectionfromEditor  graphEditor1GraphEd;
+    }
+    global string $GKflow;
+    $GKflow = "";
+}
+
+global proc ifContainer()
+{
+  string $sel[] = `ls -sl`;
+  global string $GKoutlinerPanel;
+  string $cont2="";
+  $cont2 = `container -q -fc $sel`;
+  if ($GKoutlinerPanel != "")
+  {
+    if ($cont2!="")
+    {outlinerEditor -e -hir 0 -sco 0 -scc 0 -expandConnections 1 $GKoutlinerPanel;}
+    else
+    {outlinerEditor -e -hir 1 -sco 1 -scc 1 -expandConnections 0 $GKoutlinerPanel;}
+  }
+}
+
+global proc ifContainer2()
+{
+  string $sel[] = `ls -sl`;
+  global string $GKoutlinerPanel;
+  outlinerEditor -e -hir 1 -sco 1 -expandConnections 0 $GKoutlinerPanel;
+  for ($obj in $sel)
+  {
+    if (`objectType $obj` == "container")
+    {outlinerEditor -e -hir 0 -sco 0 -expandConnections 1 $GKoutlinerPanel;
+      break;}
+  }
+}
+
+
+global proc removeOutliner()
+{
+    string $altParent = `control -q -p graphEditor1OutlineEdForm`;
+    control -e -m 1 graphEditor1OutlineEdForm;
+    global string $alternateED;
+    if (`objExists $alternateED`)
+    {deleteUI $alternateED; }
+    paneLayout -e -sp graphEditor1OutlineEdForm 1 $altParent;
+}
+
+global proc updateFilterHistoryMenu(string $popupname, string $tx)
+{
+	string $optionVarContent[];
+	global string $GKoutlinerPanel;
+	int $i = 0;
+	if (`optionVar -ex "graphEditorFilterHistory"`)
+	{
+		popupMenu -e -dai $popupname;
+		int $size = tokenizeList(`optionVar -q "graphEditorFilterHistory"`, $optionVarContent);
+		//optionVar -sv "graphEditorFilterHistory" "";
+		if ($size)
+		{
+			for ($item in $optionVarContent)
+			{
+				menuItem -l $item -p $popupname -c ("outlinerEditor -e -attrFilter 0 -showConnected true "+"\""+$GKoutlinerPanel+"\""+"; matchFilter("+"\""+$item+"\""+"); outlinerEditor -e -attrFilter userAnimItemFilter -showConnected 0 "+"\""+$GKoutlinerPanel+"\""+";textField -e -ebg 1 -bgc 0.871 0.875 0.478 "+"\""+$tx+"\""+"; textField -e -tx "+"\""+$item+"\""+" "+$tx);
+				$i++;
+				//optionVar -sv "graphEditorFilterHistory" (`optionVar -q "graphEditorFilterHistory"` + " " + $item );
+				if($i>6)
+				  break;
+			}
+			menuItem -p $popupname -d 1;
+			//menuItem -l "Clear History" -c ("optionVar -sv "+"\""+"graphEditorFilterHistory"+"\""+"\""+""+"\"");
+			menuItem -p $popupname -l "Clear History" -c ("optionVar -sv "+"\""+"graphEditorFilterHistory"+"\""+"\""+""+"\"");
+		}
+		
+		//else
+		//{
+		//	menuItem -l "-----";
+		//}
+	}
+}
+
+global proc string[] GKlistSelectedCurves (string $editorName)
+{
+	return `animCurveEditor -q -cs graphEditor1GraphEd`;
+}
+
+
+
+global proc GKselectionAsFilter(string $editorName, string $curveEditor)
+{
+	global string $userAttrFilter[];
+	global string $GKgraphCurve;
+	$GKgraphCurve = "graphEditor1GraphEd";
+	outlinerEditor -e -attrFilter 0 $editorName;
+	clear $userAttrFilter;
+	//$curveEditor = "ultimGraph";
+	string $dff[] = `GKlistSelectedCurves $GKgraphCurve`;
+	string $attrsg[];
+	clear $attrsg;
+	for ($curve in $dff)
+	{
+	 string $t[] = `listConnections -p 1 $curve`;
+	 $attrsg[`size $attrsg`] = $t[0];
+	}
+	string $tempd[];
+	clear $tempd;
+	for ($d in $attrsg)
+	{
+	 $tempd[`size $tempd`] = `plugAttr $d`;
+	}
+	string $shorterList[] = stringArrayRemoveDuplicates($tempd);
+	$userAttrFilter = $shorterList;
+	outlinerEditor -e -attrFilter userAnimItemFilter $editorName;
+	//print $editorName;
+	string $parent = `outlinerEditor -q -p $editorName`;
+	string $children[] = `formLayout -q -ca $parent`;
+	$children = `columnLayout -q -ca $children[0]`;
+	$children = `formLayout -q -ca $children[0]`;
+	textField -e -ebg 1 -bgc 0.871 0.875 0.478 $children[1];
+}
+
+global proc GEfilterQueue (string $buttonParent, string $GKoutlinerPanel, string $text)
+{
+	global string $recompAttr;
+	if (!`itemFilterAttr -q -exists userAnimItemFilter`)
+	{
+			//itemFilterAttr -hc 1 -k 1 -bs "GKuserAnimFilter" userAnimItemFilter;
+			itemFilterAttr -bs "GKuserAnimFilter" userAnimItemFilter;
+	}
+	string $childArray[] =  `gridLayout -q -ca $buttonParent`;
+	global string $userAttrFilter[];
+	//if ((`iconTextCheckBox -q -v $childArray[2]`+`iconTextCheckBox -q -v $childArray[3]`+`iconTextCheckBox -q -v $childArray[4]`+`iconTextCheckBox -q -v $childArray[5]`) == 1)
+	//{clear $userAttrFilter;}
+
+	translateFilter(`button -q -ebg $childArray[2]`, $text );
+	rotateFilter(`button -q -ebg $childArray[3]`, $text);
+	scaleFilter(`button -q -ebg $childArray[4]`, $text);
+	userAttrFilter(`button -q -ebg $childArray[5]`, $text);
+	$userAttrFilter = stringArrayRemoveDuplicates( $userAttrFilter );
+	//print $userAttrFilter;
+	if ((`button -q -ebg $childArray[2]`+`button -q -ebg $childArray[3]`+`button -q -ebg $childArray[4]`+`button -q -ebg $childArray[5]`) == 0)
+	{
+		if (`textField -q -tx $text` != "" || $recompAttr != "")
+		{
+		  if (`textField -q -tx $text` != "")
+		  {matchFilter(`textField -q -tx $text`);}
+		  else
+		  {matchFilter($recompAttr);}
+		  outlinerEditor -e -attrFilter 0 -showConnected 1 $GKoutlinerPanel;
+		  outlinerEditor -e -attrFilter userAnimItemFilter -showConnected 1 $GKoutlinerPanel;
+		}
+		else
+		{outlinerEditor -e -attrFilter 0 -showConnected 0 $GKoutlinerPanel;
+		  outlinerEditor -e -attrFilter 0 -showConnected 1 $GKoutlinerPanel;}
+		
+	}
+	else
+	{
+	  outlinerEditor -e -attrFilter 0 -showConnected 1 $GKoutlinerPanel;
+	  outlinerEditor -e -attrFilter userAnimItemFilter -showConnected 1 $GKoutlinerPanel;
+	  
+	}
+	global string $SelectionfromEditor;
+	string $dff3[] = `selectionConnection -q -obj "graphEditorList"`;
+	//print $dff3;
+	
+	
+
+	//global string $GKgraphCurve;
+	//$GKgraphCurve = "graphEditor1GraphEd";
+	//string $dff3[] = `selectionConnection -q -obj "animationList"`;
+	//selectionConnection -e -clear "graphEditor1FromOutliner";
+	//global string $SelectionfromEditor;
+	//selectionConnection -e -clear $SelectionfromEditor;
+	//for ($curve in $dff3)
+	//{
+	//	selectionConnection -e -select $curve $SelectionfromEditor;
+	//}
+}
+
+global proc GKrefreshFilterByMenu ()
+{
+	string $buffer[];
+	global string $GKgraphCurve;
+	$GKgraphCurve = "graphEditor1GraphEd";
+	string $shorterList[] = `listSubNameFilter($GKgraphCurve)`;
+	$numTokens = `tokenize $shorterList[0] "_" $buffer`;
+	for ($tok in $buffer)
+	{
+		menuItem -l $tok;
+	}
+}
+
+global proc GKlinkFilterToObject()
+{
+
+
+}
+
+global proc string[] listSubNameFilter (string $curveEditor)
+{
+	global string $userAttrFilter[];
+	global string $GKgraphCurve;
+	$GKgraphCurve = "graphEditor1GraphEd";
+	clear $userAttrFilter;
+	//$curveEditor = "ultimGraph";
+	string $dff[] = `GKlistSelectedCurves $GKgraphCurve`;
+	string $attrsg[];
+	clear $attrsg;
+	for ($curve in $dff)
+	{
+	 string $t[] = `listConnections -p 1 $curve`;
+	 $attrsg[`size $attrsg`] = $t[0];
+	}
+	string $tempd[];
+	clear $tempd;
+	for ($d in $attrsg)
+	{
+	 $tempd[`size $tempd`] = `plugAttr $d`;
+	}
+	
+	string $shorterList[] = stringArrayRemoveDuplicates($tempd);
+	return $shorterList;
+}
+
+global proc int isBigList(string $list[])
+{
+	string $buffer[];
+	$numTokens = `tokenize $list[0] "_" $buffer`;
+	return $numTokens;
+}
+
+global proc GKreselectAll(string $tx, string $GKoutlinerPanel)
+{
+	global string $GKgraphCurve;
+	$GKgraphCurve = "graphEditor1GraphEd";
+	string $dff3[] = `selectionConnection -q -obj "animationList"`;
+	//selectionConnection -e -clear "graphEditor1FromOutliner";
+	global string $SelectionfromEditor;
+	selectionConnection -e -clear $SelectionfromEditor;
+	//GKprefilterGraphEditor($tx, $GKoutlinerPanel);
+	for ($curve in $dff3)
+	{
+		selectionConnection -e -select $curve $SelectionfromEditor;
+	}
+
+}
+
+global proc GKselectSameName (string $editorName, string $curveEditor)
+{
+	//$curveEditor = "ultimGraph";
+	global string $GKgraphCurve;
+	$GKgraphCurve = "graphEditor1GraphEd";
+	//editor -edit -selectionConnection $fromEditor1 $GKoutlinerPanel;
+	string $sc = `editor -q -selectionConnection $editorName`;
+	string $dff[] = `GKlistSelectedCurves $GKgraphCurve`;
+	selectionConnection -e -clear $sc;
+	for ($curve in $dff)
+	{
+		string $t[] = `listConnections -s 0 -d 1 -p 1 $curve`;
+		$tempdd = `plugAttr $t[0]`;
+		string $conAttr[] = `listConnections -s 1 -d 0 -connections 1 animationList`;
+		for ($attr in $conAttr)
+		{
+			//selectionConnection -e -d $attr $sc;
+			if (`gmatch $attr ("*."+$tempdd)`)
+			{
+			  selectionConnection -e -select $attr $sc;
+			}
+		}
+	}
+}
+
+global proc selectFromAutoPin (string $editorName)
+{
+	//$curveEditor = "ultimGraph";
+	global string $GKgraphCurve;
+	global string $userAttrFilter[];
+	$GKgraphCurve = "graphEditor1GraphEd";
+
+	string $sel[] = `ls -sl`;
+	if (`attributeExists "GKuserFilter" $sel[0]`)
+	{
+	  string $filter[] = `listConnections ($sel[0]+".GKuserFilter")`;
+	  string $conAttr[];
+	  clear $conAttr;
+	  if(`size $filter`)
+	  {
+	    $conAttr = stringToStringArray(`getAttr  ($filter[0]+".regexp")`, "+");
+	  }
+	  //editor -edit -selectionConnection $fromEditor1 $GKoutlinerPanel;
+	  string $tempd[];
+	  clear $tempd;
+	  for ($attr in $conAttr)
+	  {
+	    $tempd[`size $tempd`] = $attr;
+	  }
+	  $userAttrFilter = stringArrayRemoveDuplicates($tempd);
+	  outlinerEditor -e -as 0 -attrFilter userAnimItemFilter $editorName;
+	}
+
+}
+
+global proc GKaddDynamicFilter( string $regexp )
+{
+    string $list[] = `ls -sl`;
+    for ($obj in $list)
+    {
+        if (!`attributeExists "GKuserFilter" $obj`)
+        {
+	  addAttr -ln "GKuserFilter"  -at long $obj;
+	  string $node = `createNode network -ss -n "GraphEdUserFilter"`;
+	  addAttr -ln "regexp"  -dt "string" $node;
+	  connectAttr -f ($obj+".GKuserFilter") ($node+".affectedBy[0]");
+        }
+        string $con[] = `listConnections ($obj+".GKuserFilter")`;
+        setAttr -e -type "string" ($con[0]+".regexp") $regexp;
+    }
+   // select $list;
+}
+
+
+global proc int GKuserAnimFilter ( string $nodeName, string $attrName)
+{
+	
+	int $good = 0;
+	global string $userAttrFilter[];
+	for ($attr in $userAttrFilter)
+	{
+		if ($attrName == $attr)
+			$good = 1;
+	}
+	
+	return $good;
+
+}
+
+//global string storeKeySelelection()
+//{
+//string $historyList[] = `repeatLast -q -commandList`;
+//eval( $historyList[15])
+//}
+global proc fitCurentTime(string $graphEditorName)
+{
+ 	//animCurveEditor -edit -lookAt currentTime $graphEditorName;
+}
+
+global proc buildCustomGraphEditorPanel(string $GKoutlinerPanel)
+{
+		//popupMenu -p $GKoutlinerPanel -button 3;
+			menuItem -c "curveShow" -l "curveShowed";	
+			setParent -m ..;
+}
+
+global proc synchroSelect3 (string $text, string $row, string $curveEditor)
+{
+  string $dff[] = `GKlistSelectedCurves $curveEditor`;
+//print $dff;
+global string $GKoutlinerPanel;
+  if (`size $dff`==1) 
+  { 
+    string $attrs[] = `listConnections -s 0 -d 1 -p 1 ($dff[0]+".output")`;
+    
+    string $tmp = `plugAttr $attrs[0]`;
+    //print $tmp;
+    string $node = `plugNode $attrs[0]`;
+    string $buffer[];
+    string $attr = `attributeQuery -node $node -nn $tmp`;
+    //print $attr;
+    $numTokens = `tokenize $tmp "_" $buffer`;
+    int $columnIndex=1;
+    if ($numTokens > 1)
+    {
+      //print $numTokens;
+      //flowLayout -e -nc `size $buffer` $row;
+      string $children[] = `flowLayout -q -ca $row`;
+      textField -e -vis 0 $text;
+      //print $children;
+      for ($tmp in $children)	
+      {
+	deleteUI $tmp;
+	//print "je passe";
+      }
+      
+      for ($attrPart in $buffer)	
+      {
+	  
+	  //string $low = tolower($attrPart);
+	  //print $attrPart;
+	  string $button = `button -p $row -l $attrPart`;
+	  button -e -c ("pushColor("+"\""+$text+"\""+","+"\""+$button+"\""+","+"\""+$row+"\""+")")  $button;
+	  //flowLayout -e  -columnWidth $columnIndex (`size $attrPart`*9) $row;
+	  $columnIndex++;
+      }
+      flowLayout -e -vis 1 $row;
+    }
+    else
+    {
+      flowLayout -e -vis 0 $row;
+      textField -e  -vis 1 $text;
+    }
+    //outlinerEditor -e -as 0 $GKoutlinerPanel;
+  }
+
+}
+
+global proc pullColor(string $tx, string $button, string $row)
+{
+	    button -e -ebg 0 -bgc 0.392 0.392 0.392 $button;
+	    //iconTextCheckBox -e -ebg 1 -v 1 -bgc 0.871 0.875 0.478 $child;
+}
+
+global proc GKresetTransformButtons (string $row)
+{
+      string $children[] = `gridLayout -q -ca $row`;
+      for ($child in $children)
+      {
+	  //print (($path+$child) +" "+$button+"\n");
+	  if (`objectTypeUI $child` == "button")
+	  {
+	    button -e -ebg 0 -bgc 0.392 0.392 0.392 $child;
+	  }
+      }
+}
+
+global proc pushTransform (string $tx, string $button, string $row)
+{
+
+    global string $GKoutlinerPanel;
+    global string $GKgraphEditGridLayout;
+    global string $recompAttr;
+    string $children[] = `gridLayout -q -ca $row`;
+    string $child;
+    string $path;
+    string $buffer[];
+    int $numTokens = `tokenize $button "|" $buffer`;
+       int $i =0;
+       string $d;
+      // print $buffer;
+ 
+    for ($d in $buffer)
+    {
+        if ($i==($numTokens-1))
+        {break;}        
+        $path+= ($d+"|");
+        $i++;
+
+    }
+
+    int $multiSel = 0;
+
+    if (`getModifiers` != 1 && `getModifiers` != 4)
+    {
+      for ($child in $children)
+      {
+	if (`objectTypeUI $child` == "button")
+	{$multiSel += `button -q -ebg $child`;}
+      }
+      //print ("multiSel= "+$multiSel+"\n");
+      for ($child in $children)
+      {
+	  //print (($path+$child) +" "+$button+"\n");
+	  if (`objectTypeUI $child` == "button")
+	  {
+	    if (($path+$child) == $button)
+	    {
+
+	      if ($multiSel == 1 || $multiSel == 0)
+	      {
+		if (!`button -q -ebg $button`)
+		{
+		  button -e -ebg 1 -bgc 0.871 0.875 0.478 $button;
+		  textField -e -ebg 1 -bgc 0.871 0.875 0.478 $tx;
+		}
+		else
+		{
+		  button -e -ebg 0 -bgc 0.392 0.392 0.392 $button;
+		  textField -e -ebg 1 -bgc 0.165 0.165 0.165 $tx;
+		}
+	      }
+	      else
+	      {
+		button -e -ebg 1 -bgc 0.871 0.875 0.478 $button;
+		textField -e -ebg 1 -bgc 0.871 0.875 0.478 $tx;
+	      }
+  
+
+	    }
+	    else
+	    {
+	      button -e -ebg 0 -bgc 0.392 0.392 0.392 $child;
+	    }
+	  }
+      }
+    }
+    else
+    {
+      if (`objectTypeUI $button` == "button")
+      {
+	if (`button -q -ebg $button` == 1)
+	{
+	  button -e -ebg 0 -bgc 0.392 0.392 0.392 $button;
+	  textField -e -ebg 1 -bgc 0.165 0.165 0.165 $tx;
+	}
+	else 
+	{
+	  button -e -ebg 1 -bgc 0.871 0.875 0.478 $button;
+	  textField -e -ebg 1 -bgc 0.871 0.875 0.478 $tx;
+	}
+      }
+      //GKbuildRegExpFromButton($children);
+    }
+   //outlinerEditor -e -attrFilter 0 -showConnected true -showAnimCurvesOnly true $GKoutlinerPanel;
+    //print `button -q -l $button`;
+    //matchFilter(`button -q -l $button`);
+    //GEfilterQueue ($GKgraphEditGridLayout,$GKoutlinerPanel,$tx);
+   // print $recompAttr;
+
+}
+
+
+global proc pushColor(string $tx, string $button, string $row)
+{
+
+    global string $GKoutlinerPanel;
+    global string $GKgraphEditGridLayout;
+    global string $recompAttr;
+    string $children[] = `flowLayout -q -ca $row`;
+    string $child;
+    string $path;
+    string $buffer[];
+    int $numTokens = `tokenize $button "|" $buffer`;
+       int $i =0;
+       string $d;
+      // print $buffer;
+ 
+    for ($d in $buffer)
+    {
+        if ($i==($numTokens-1))
+        {break;}        
+        $path+= ($d+"|");
+        $i++;
+
+    }
+    if (`getModifiers` != 1 && `getModifiers` != 4)
+    {
+      for ($child in $children)
+      {
+	  //print (($path+$child) +" "+$button+"\n");      
+	  if (($path+$child) != $button)
+	  {
+	    button -e -ebg 0 -bgc 0.392 0.392 0.392 $child;
+	  }
+	  else
+	  {
+	    if (`button -q -ebg $button` == 0)
+	    {
+	      button -e -ebg 1 -bgc 0.871 0.875 0.478 $button;
+	    }
+	    else
+	    {button -e -ebg 0 -bgc 0.392 0.392 0.392 $button;}
+	    int $index = GKgetStringIndex(`button -q -l $button`, $children);
+	    //print $index;
+	    if ($index == 0)
+	    {$recompAttr = (`button -q -l $button`+"*");}
+	    if ($index == (`size $children`-1))
+	    {$recompAttr = ("*"+`button -q -l $button`);}
+	    if ($index != 0 && $index != (`size $children`-1))
+	    {$recompAttr = `button -q -l $button`;}
+	  }
+      }
+    }
+    else
+    {
+      if (`button -q -ebg $button` == 1)
+      {
+	button -e -ebg 0 -bgc 0.392 0.392 0.392 $button;
+      }
+      else 
+      {button -e -ebg 1 -bgc 0.871 0.875 0.478 $button;}
+      GKbuildRegExpFromButton($children);
+    }
+   outlinerEditor -e -attrFilter 0 -showConnected true -showAnimCurvesOnly true $GKoutlinerPanel;
+    //print `button -q -l $button`;
+    matchFilter(`button -q -l $button`);
+    GEfilterQueue ($GKgraphEditGridLayout,$GKoutlinerPanel,$tx);
+    textField -e -ebg 1 -bgc 0.871 0.875 0.478 $tx;
+    print $recompAttr;
+
+}
+
+global proc GKbuildRegExpFromButton (string $array[])
+{
+  global string $recompAttr;
+  $recompAttr = "";
+  int $index = 0;
+  int $index2 = 0;
+  for ($child in $array)
+  {
+      if (`button -q -ebg $child` == 1)
+      {
+	if ($index==$index2)
+	{
+	  $recompAttr += `button -q -l $child`+"_";
+	  $index2++;
+	}
+	else
+	{
+	  $recompAttr += ("*"+`button -q -l $child`+"*");
+	  $index2 = $index;
+	}
+      }
+      $index++;
+  }
+}
+
+global proc int GKgetStringIndex(string $stringToFind, string $array[])
+{
+  int $index = 0;
+  for ($child in $array)
+  {
+    if (`button -q -l $child`== $stringToFind)
+    {break;}
+    $index++;
+  }
+  return $index;
+}
+
+
+global proc synchroSelect (string $GKoutlinerPanel, string $curveEditor)
+{
+  if (size(`ls -sl`)>1) 
+  { 
+    if (`optionVar -ex autoSyncSelGE`)
+    {
+      if (`optionVar -q autoSyncSelGE`==1)
+      {
+	evalDeferred ("selectSameName ("+"\""+$GKoutlinerPanel+"\""+","+"\""+$curveEditor+"\""+")");
+	//selectSameName ($GKoutlinerPanel,$curveEditor);
+      }
+    }
+  }
+
+  if (size(`ls -sl`)==1)
+  {
+    if (`optionVar -ex autoSyncSelGE`)
+    {
+      if (`optionVar -q autoSyncSelGE`==1)
+      {
+	selectFromAutoPin($GKoutlinerPanel);
+      }
+    }
+  }
+  else
+  {	
+	outlinerEditor -e -attrFilter 0 $GKoutlinerPanel;
+	global string $userAttrFilter[];
+	clear $userAttrFilter;
+  }
+}
+
+
+
+global proc matchFilter(string $regex)
+{
+	global string $userAttrFilter[];
+	int $smart = `optionVar -q "GKgraphQuickFilterMode"`;
+	//print ("smart ="+$smart+"\n");
+	clear $userAttrFilter;
+	string $history;
+	//clear $history;
+	string $seltmp[] = `ls -sl`;
+	//python("import gmatch as gm");
+	//string $selString = stringArrayToString(`listAttr -u -k`, " ");
+	if (`size  $seltmp`)
+	{
+	  string $sel[] = `listAttr -u -k $seltmp`;
+	  $sel = stringArrayRemoveDuplicates($sel);
+	  //string $userAttrFilterTmp[] = python("gm.gmatch('"+$regex+"','"+$selString+"')");
+	  //string $userAttrFilter[];
+	  //$userAttrFilter = stringArrayRemoveDuplicates($userAttrFilterTmp);
+	  if (`size $sel`)
+	  {
+		  //string $sel[] = `listAttr -u -k $seltmp`;
+		  for ($attr in $sel)
+		  {
+			  
+			  if (`gmatch $regex ("*+*")`)
+			  {
+				  string $buffer[];
+				  $numTokens = `tokenize $regex "+" $buffer`;
+				  for ($attrs in $buffer)
+				  {
+					  if (`gmatch $attr ("*"+$attrs+"*")`)
+					  {$userAttrFilter[`size $userAttrFilter`] = $attr;}
+				  }
+			  }
+			  else
+			  {
+				  //print ($attr+"\n");
+				  if (`isValidObjectName($regex)`)
+				  {
+				    python("import re");
+				    python("m = re.search('"+$regex+"', '"+$attr+"', re.IGNORECASE)");
+				    int $result = python("bool(m)");
+				    //print ("je passe en Smart\n");
+				    if ($result)
+				    {$userAttrFilter[`size $userAttrFilter`] = $attr;}
+				  }
+				  else
+				  {
+				    if (`gmatch $attr $regex`)
+				    {$userAttrFilter[`size $userAttrFilter`] = $attr;}
+				  }
+			  }
+		  }
+	  }
+	  string $optionVarContent[];
+	  if (`optionVar -ex "graphEditorFilterHistory"`)
+	  {
+	    $history = `optionVar -q "graphEditorFilterHistory"`;
+	    tokenizeList($history, $optionVarContent);
+	  }
+	  int $i = 0;
+	  if (`size $optionVarContent`== 0)
+	  {optionVar -sv "graphEditorFilterHistory" ( $regex+ " " + $history );}
+	  else
+	  {
+	    for ($r in $optionVarContent)
+	    {
+		    if (`gmatch $history ("*"+$regex+"*")`)
+		    { break;}
+		    else
+		    {optionVar -sv "graphEditorFilterHistory" ( $regex+ " " + $history );}
+		    if($i>6)
+		    {break;}
+		    
+	    }
+	  }
+	}
+}
+
+global proc translateFilter(int $clear,string $text)
+{
+	global string $userAttrFilter[];
+	//if ($clear == 0)
+	//{
+	//	clear $userAttrFilter;
+	//}
+	string $regex = `textField -q -tx $text`;
+	string $sel[] = `ls -sl`;
+	if (`size $sel`)
+	{
+		string $sel[] = `listAttr -se -u -k -v`;
+		for ($attr in $sel)
+		{
+			if (`gmatch $attr ("translate*"+$regex+"*")`)
+			{
+				//$userAttrFilter[`size $userAttrFilter`] = $attr;
+				if ($clear==1)
+				{$userAttrFilter[`size $userAttrFilter`] = $attr;}
+				else
+				{$userAttrFilter = stringArrayRemove({$attr}, $userAttrFilter);}
+			}
+		}
+	}
+	//print $userAttrFilter;
+}
+
+global proc rotateFilter(int $clear,string $text)
+{
+	global string $userAttrFilter[];
+	string $sel[] = `ls -sl`;
+	string $regex = `textField -q -tx $text`;
+	if (`size $sel`)
+	{
+		string $sel[] = `listAttr -se -u -k -v`;
+		for ($attr in $sel)
+		{
+			if (`gmatch $attr ("rotate*"+$regex+"*")`)
+			{
+				//$userAttrFilter[`size $userAttrFilter`] = $attr;
+				if ($clear==1)
+				{$userAttrFilter[`size $userAttrFilter`] = $attr;}
+				else
+				{$userAttrFilter = stringArrayRemove({$attr}, $userAttrFilter);}
+			}
+		}
+	}
+	//print $userAttrFilter;
+}
+
+global proc scaleFilter(int $clear, string $text)
+{
+	global string $userAttrFilter[];
+	string $regex = `textField -q -tx $text`;
+	string $sel[] = `ls -sl`;
+	if (`size $sel`)
+	{
+		string $sel[] = `listAttr -se -u -k -v`;
+		for ($attr in $sel)
+		{
+			if (`gmatch $attr ("scale*"+$regex+"*")`)
+			{
+				if ($clear==1)
+				{$userAttrFilter[`size $userAttrFilter`] = $attr;}
+				else
+				{$userAttrFilter = stringArrayRemove({$attr}, $userAttrFilter);}
+			}
+		}
+	}
+	//print $userAttrFilter;
+}
+
+global proc userAttrFilter(int $clear, string $text)
+{
+	global string $userAttrFilter[];
+	string $sel[] = `ls -sl`;
+	string $regex = `textField -q -tx $text`;
+	if (`size $sel`)
+	{
+		string $sel[] = `listAttr -se -k -u -v -ud`;
+		//string $sel[] = `listAttr -cb -u -v -ud`;
+		for ($attr in $sel)
+		{
+				if ($regex != "")
+				{
+				  if (`gmatch $attr ("*"+$regex+"*")`)
+				  {
+				    if ($clear==1)
+				    {$userAttrFilter[`size $userAttrFilter`] = $attr;}
+				    else
+				    {$userAttrFilter = stringArrayRemove({$attr}, $userAttrFilter);}
+				  }
+				}
+				else
+				{
+				  if ($clear==1)
+				  {$userAttrFilter[`size $userAttrFilter`] = $attr;}
+				  else
+				  {$userAttrFilter = stringArrayRemove({$attr}, $userAttrFilter);}
+				}
+		}
+	}
+	//print $userAttrFilter;
+}
+
+global proc string GKstripPathLength(string $path , int $stripBackValue)
+{
+    string $tmpPath[] = stringToStringArray($path, "/");
+    string $tmpPath2 = "";
+    int $size = (`size $tmpPath`-$stripBackValue);
+    int $i = 0;
+    for ($chunk in $tmpPath)
+    {
+	if( $size > $i)
+	{
+	    $tmpPath2 += ("/"+$chunk);
+	    
+	}
+	else
+	    break;
+
+	$i+=1;
+    }
+    
+    return $tmpPath2;
+}
+
+global proc GKrecursiveSourcingSkip(string $scriptPath, string $ext, string $toSkip)
+{
+	string $files[] = `getFileList -fld ( $scriptPath +"/")`;
+	//waitCursor -state on;
+
+	if ( size($files) )
+		{
+			string	$file;
+			string	$tokens[];
+			
+			for ($file in $files)
+			{
+
+				$file = ($scriptPath + $file);
+				
+				if ( `gmatch $file $ext` && !`gmatch $file ("*"+$toSkip)`)
+				{
+					//GKverbosePrint ("je source " + $file);
+					int $result = catchQuiet(`eval("source \""+$file+"\"")`);
+				}
+	
+				//	Parse sub-directory
+				if ( `filetest -d $file` )
+					GKrecursiveSourcing( ($file +"/"), $ext );
+			}
+		}
+		//waitCursor -state off;
+}
+
+global proc GKrecursiveSourcing(string $scriptPath, string $ext)
+{
+	string $files[] = `getFileList -fld ( $scriptPath +"/") -fs $ext`;
+	//waitCursor -state on;
+	print $files;
+        print ("\n\n");
+	if ( size($files) )
+	{
+		string	$file;
+		string	$tokens[];
+		
+		for ($file in $files)
+		{
+
+			$file = ($scriptPath +"/"+ $file);
+			//print ($file+"\n");
+			if ( !`filetest -d $file` )
+			{
+			  //if ( `gmatch $file $ext` )
+			  //{
+				  
+				  //int $result = catchQuiet(`eval("source \""+$file+"\"")`);
+				  
+				  $exampleFileName = ( `internalVar -userTmpDir` + "log.txt" );
+				  $fileId=`fopen $exampleFileName "a"`;
+				  fprint $fileId ($file+"\n");
+				  fclose $fileId;
+				  
+				  int $result = catchQuiet(`eval("source \""+$file+"\"")`);
+			          
+				  if ($result == 0 )
+				  {
+					  
+					  print ("sourcing ---> "+basename( $file, ".mel" )+"\n");
+				  }
+				  else
+				  {
+					  print ("Failed ---> "+basename( $file, ".mel" )+"\n");
+				  }
+			  //}
+			 }
+			else
+			{ GKrecursiveSourcing( $file , $ext ); }
+		}
+	}
+		//waitCursor -state off;
+}
+
+global proc GKshowHelp(string $path, int $mode)
+{
+   if($mode==1)
+   {
+    $pipe = popen( "/bin/sh", "w" );
+    fwrite $pipe ("firefox "+$path+" &\n");
+    pclose( $pipe );
+   }
+   else
+   {
+    showHelp -a $path;
+   }
+}
+
+
+//GKreplaceOutliner;

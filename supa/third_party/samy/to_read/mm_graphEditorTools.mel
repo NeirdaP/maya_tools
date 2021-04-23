@@ -1,0 +1,248 @@
+/////////////////////////////////////
+//////// mm_GraphEditotTools ////////
+/////////////////////////////////////
+/// ce script genialissime a ete con� par Mathias Martin, 
+/// connu pour avoir pirater pendant 24h le serveur du pentagone, 
+/// sous le nom d�ormais celebre de "BUSHHASALITTLEDICK" 
+///
+/// script creant deux markingMenus pour le graphEditor offrant
+/// des raccourcis pratiques et des presets
+///
+/// on checke si les menus existent deja	
+///
+
+global proc creation_interface_GET ()
+{
+	if ( `popupMenu -exists mm_GET_menuRaccourcis` )
+	{ 
+		deleteUI mm_GET_menuRaccourcis;
+	}
+	
+		string $popupMenu_raccourcis = `popupMenu
+		- shiftModifier true
+		- button 3
+		- markingMenu true
+		- parent graphEditor1
+		- allowOptionBoxes 1 mm_GET_menuRaccourcis`;
+		
+	if (`popupMenu -exists mm_GET_menuPreset`)
+	{ 
+		deleteUI mm_GET_menuPreset;
+	}
+	
+		string $popupMenu_preset = `popupMenu
+		- ctrlModifier true
+		- button 3
+		- markingMenu true
+		- parent graphEditor1
+		- allowOptionBoxes 1 mm_GET_menuPreset`;	
+		
+	///
+	/// creation des menuItems du menu raccourcis
+	///
+		
+		string $mm_menuItem_flat = `menuItem
+	        -label "flat" 
+	        -command "keyTangent -itt flat -ott flat" 
+			-parent mm_GET_menuRaccourcis
+	        -radialPosition "NW" mm_GET_mItem_flat`;
+	
+		string $mm_menuItem_step = `menuItem
+	        -label "stepped" 
+	        -command "keyTangent -itt auto -ott step" 
+			-parent mm_GET_menuRaccourcis
+	        -radialPosition "S" mm_GET_mItem_step`;
+	
+		string $mm_menuItem_auto = `menuItem
+	        -label "auto" 
+	        -command "keyTangent -itt auto -ott auto" 
+			-parent mm_GET_menuRaccourcis
+	        -radialPosition "N" mm_GET_mItem_auto`;
+	
+		string $mm_menuItem_linear = `menuItem
+	        -label "linear" 
+	        -command "keyTangent -itt linear -ott linear" 
+			-parent mm_GET_menuRaccourcis
+	        -radialPosition "NE" mm_GET_mItem_linear`;
+		
+		string $mm_menuItem_prevKey = `menuItem
+	        -label "|<" 
+	        -command "keyframe -e -r -tc -1;" 
+			-parent mm_GET_menuRaccourcis
+	        -radialPosition "W" mm_GET_mItem_prevKey`;
+	
+		string $mm_menuItem_nextKey = `menuItem
+	        -label ">|" 
+	        -command "keyframe -e -r -tc 1;" 
+			-parent mm_GET_menuRaccourcis
+	        -radialPosition "E" mm_GET_mItem_nextKey`;
+	
+		string $mm_menuItem_setKey = `menuItem
+	        -label "set Key" 
+	        -command "setToolTo setKeySuperContext;" 
+			-parent mm_GET_menuRaccourcis
+	        -radialPosition "SW" mm_GET_mItem_setKey`;
+	
+		string $mm_menuItem_insertKey = `menuItem
+	        -label "insert Key" 
+	        -command "setToolTo insertKeySuperContext;" 
+			-parent mm_GET_menuRaccourcis
+	        -radialPosition "SE" mm_GET_mItem_insertKey`;
+	
+		string $mm_menuItem_menuCam = `menuItem
+			-label "camera"
+			-subMenu 1
+			-parent mm_GET_menuRaccourcis mm_GET_mItem_menuCam`;
+}
+creation_interface_GET;
+	
+///
+/// on lance une procedure qui liste les cameras de la scene,
+/// cree un menuItem pour chacune,
+/// et affecte a chaque menuItem une commande 
+/// permettant de voir �travers la camera souhaitee
+///
+global proc liste_cameras()
+{
+	string $cameras[] = `listCameras -p`;
+	int $i;
+	for ($i = 0; $i < size($cameras); $i++)
+	{
+		string $mm_menuItem_cameraName = `menuItem
+			-label $cameras[$i]
+			-parent mm_GET_mItem_menuCam
+			-command ("lookThru " + $cameras[$i])
+			("menuItem_"+ $cameras[$i])`;
+	}
+}
+liste_cameras;
+
+///
+/// creation des menuItems du menu preset
+///
+	string $mm_menuItem = `menuItem
+		-label "go to currentTime"
+		-command "ev_goToCurrentTime"
+		-parent mm_GET_menuPreset	
+		-radialPosition "N" mm_GET_mItem_goToCurrentTime`;
+
+
+	string $mm_menuItem = `menuItem
+		-label "= 0"
+		-command "mise_a_zero"
+		-parent mm_GET_menuPreset	
+		-radialPosition "S" mm_GET_mItem_miseZero`;
+	
+	string $mm_menuItem = `menuItem
+		-label "= next"
+		-command "egal_next"
+		-parent mm_GET_menuPreset	
+		-radialPosition "E" mm_GET_mItem_egalNext`;
+
+	string $mm_menuItem = `menuItem
+		-label "= prev"
+		-command "egal_prev"
+		-parent mm_GET_menuPreset	
+		-radialPosition "W" mm_GET_mItem_egalPrev`;
+	
+	string $mm_menuItem = `menuItem
+		-label "- 0.1"
+		-command "ev__0_1"
+		-parent mm_GET_menuPreset	
+		-radialPosition "SW" mm_GET_mItem__0_1`;
+	
+	string $mm_menuItem = `menuItem
+		-label "+ 0.1"
+		-command "ev_0_1"
+		-parent mm_GET_menuPreset	
+		-radialPosition "SE" mm_GET_mItem_0_1`;
+
+///	
+/// procedure pour mettre a zero la valeur des clefs selectionnees
+///
+		
+global proc mise_a_zero ()
+{
+	keyframe -e -a -valueChange 0;
+	keyTangent -itt flat -ott flat;
+}	
+
+///
+/// procedure qui met la valeur de la clef selectionnee
+/// a la valeur de la clef suivante
+///
+
+global proc egal_next()
+{
+	string $courbe[] = `keyframe -q -selected -name`;
+	print $courbe;
+	int $index[] = `keyframe -q -selected -indexValue`;
+	print $index;
+	int $i;
+
+	for ($i = 0; $i < size ($courbe); $i++)
+	{
+		selectKey -r -index (($index[$i])+ 1) $courbe[$i];
+		keyTangent -itt flat -ott flat;
+		float $valeur_next[]= `keyframe -q -selected -valueChange`;
+		print $valeur_next[0];
+		print $i;
+		selectKey -r -index ($index[$i]) $courbe[$i];
+		keyTangent -itt flat -ott flat;
+		keyframe -valueChange $valeur_next[0];
+	}
+	selectKey -cl;
+	
+	for ($i = 0; $i < size ($courbe); $i++)
+	{
+		selectKey -add -index $index[$i] $courbe[$i];
+	}
+}
+
+///
+/// procedure qui met la valeur de la clef selectionnee
+/// a la valeur de la clef precedente
+///
+
+global proc egal_prev()
+{
+	string $courbe[] = `keyframe -q -selected -name`;
+	print $courbe;
+	int $index[] = `keyframe -q -selected -indexValue`;
+	print $index;
+	int $i;
+
+	for ($i = 0; $i < size ($courbe); $i++)
+	{
+		selectKey -r -index (($index[$i])-1) $courbe[$i];
+		keyTangent -itt flat -ott flat;
+		float $valeur_prev[]= `keyframe -q -selected -valueChange`;
+		print $valeur_prev[0];
+		print $i;
+		selectKey -r -index ($index[$i]) $courbe[$i];
+		keyTangent -itt flat -ott flat;
+		keyframe -valueChange $valeur_prev[0];
+	}
+	selectKey -cl;
+	
+	for ($i = 0; $i < size ($courbe); $i++)
+	{
+		selectKey -add -index $index[$i] $courbe[$i];
+	}
+}
+
+global proc ev_goToCurrentTime()
+{
+	float $currentTime = `currentTime -q`;
+	keyframe -e -absolute -tc $currentTime;
+}
+
+global proc ev__0_1()
+{
+	keyframe -e -r -valueChange -0.1;
+}
+
+global proc ev_0_1()
+{
+	keyframe -e -r -valueChange 0.1;
+}

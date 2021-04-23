@@ -1,0 +1,167 @@
+
+    menuItem
+        -label "Reset Scale" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "scale -a -os 1 1 1 ;" 
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "NW" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem1;
+
+    menuItem
+        -label "Curve Toggle" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "string $panel = `getPanel -wf`;\nmodelEditor -e -nurbsCurves (!`modelEditor -q -nurbsCurves $panel`) $panel;\n\nstring $panel = `getPanel -wf`;\nmodelEditor -e -locators (!`modelEditor -q -locators $panel`) $panel;" 
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "W" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem2;
+
+    menuItem
+        -label "Remove Frame" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "if(size(`ls -sl`)) cutKey -clear -time `currentTime -q`;\nkeyframe -time (`currentTime -q`+\":\") -e -r -timeChange -1; " 
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "SW" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -image "Remove Frame" 
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem3;
+
+    menuItem
+        -label "Insert Frame" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "keyframe -time (`currentTime -q`+\":\") -e -r -timeChange 1;\n" 
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "SE" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -image "Insert Frame" 
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem4;
+
+    menuItem
+        -label "Reset Rotate" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "rotate -a -os 0 0 0 ;" 
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "E" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem5;
+
+    menuItem
+        -label "Reset Move" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "move -a -os 0 0 0 ;" 
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "NE" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem6;
+
+    menuItem
+        -label "Tween Machine" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "tweenMachine;" 
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "N" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -image "twnMchn" 
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem8;
+
+    menuItem
+        -label "Pr Selection" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "python(\"import prSelectionUi\");\npython(\"reload(prSelectionUi)\");\npython(\"prSelectionUi.UI()\");" 
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "S" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -image "Pr Selection" 
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem7;
+
+setParent -m ..;
+

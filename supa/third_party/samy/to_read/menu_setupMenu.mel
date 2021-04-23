@@ -1,0 +1,207 @@
+
+    menuItem
+        -label "All" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "selectMode -object; selectType -handle 1 -ikHandle 1 -joint 1 -nurbsCurve 1 -cos 1 -stroke 1 -nurbsSurface 1 -polymesh 1 -subdiv 1 -plane 1 -lattice 1 -cluster 1 -sculpt 1 -nonlinear 1 -particleShape 1 -emitter 1 -field 1 -spring 1 -rigidBody 1 -fluid 1 -hairSystem 1 -follicle 1 -rigidConstraint 1 -collisionModel 1 -light 1 -camera 1 -texture 1 -ikEndEffector 1 -locator 1 -dimension 1" 
+        -altModifier 0
+        -optionModifier 0
+        -commandModifier 0
+        -ctrlModifier 0
+        -shiftModifier 0
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "N" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem1;
+
+    menuItem
+        -label "Script Editor" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "ScriptEditor" 
+        -altModifier 0
+        -optionModifier 0
+        -commandModifier 0
+        -ctrlModifier 0
+        -shiftModifier 0
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "NW" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -image "Script Editor" 
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem2;
+
+    menuItem
+        -label "Surfaces" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "selectMode -object; selectType -handle 0 -ikHandle 0 -joint 0 -nurbsCurve 0 -cos 0 -stroke 0 -nurbsSurface 1 -polymesh 1 -subdiv 1 -plane 1 -lattice 0 -cluster 0 -sculpt 0 -nonlinear 0 -particleShape 0 -emitter 0 -field 0 -spring 0 -rigidBody 0 -fluid 0 -hairSystem 0 -follicle 0 -rigidConstraint 0 -collisionModel 0 -light 0 -camera 0 -texture 0 -ikEndEffector 0 -locator 0 -dimension 0" 
+        -altModifier 0
+        -optionModifier 0
+        -commandModifier 0
+        -ctrlModifier 0
+        -shiftModifier 0
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "W" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem3;
+
+    menuItem
+        -label "Set In" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "//set in\nfloat $t = `currentTime -q`;\nplaybackOptions -min $t;\n" 
+        -altModifier 0
+        -optionModifier 0
+        -commandModifier 0
+        -ctrlModifier 0
+        -shiftModifier 0
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "SW" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -image "Set In" 
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem4;
+
+    menuItem
+        -label "Miscellanous" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "selectMode -object; selectType -handle 0 -ikHandle 0 -joint 0 -nurbsCurve 0 -cos 0 -stroke 0 -nurbsSurface 0 -polymesh 0 -subdiv 0 -plane 0 -lattice 0 -cluster 0 -sculpt 0 -nonlinear 0 -particleShape 0 -emitter 0 -field 0 -spring 0 -rigidBody 0 -fluid 0 -hairSystem 0 -follicle 0 -rigidConstraint 0 -collisionModel 0 -light 0 -camera 0 -texture 0 -ikEndEffector 1 -locator 1 -dimension 1" 
+        -altModifier 0
+        -optionModifier 0
+        -commandModifier 0
+        -ctrlModifier 0
+        -shiftModifier 0
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "S" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem5;
+
+    menuItem
+        -label "Set Out" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "//set out\nfloat $t = `currentTime -q`;\nplaybackOptions -max $t;\n" 
+        -altModifier 0
+        -optionModifier 0
+        -commandModifier 0
+        -ctrlModifier 0
+        -shiftModifier 0
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "SE" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -image "Set Out" 
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem6;
+
+    menuItem
+        -label "Curves" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "selectMode -object; selectType -handle 0 -ikHandle 0 -joint 0 -nurbsCurve 1 -cos 1 -stroke 1 -nurbsSurface 0 -polymesh 0 -subdiv 0 -plane 0 -lattice 0 -cluster 0 -sculpt 0 -nonlinear 0 -particleShape 0 -emitter 0 -field 0 -spring 0 -rigidBody 0 -fluid 0 -hairSystem 0 -follicle 0 -rigidConstraint 0 -collisionModel 0 -light 0 -camera 0 -texture 0 -ikEndEffector 0 -locator 0 -dimension 0" 
+        -altModifier 0
+        -optionModifier 0
+        -commandModifier 0
+        -ctrlModifier 0
+        -shiftModifier 0
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "E" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem7;
+
+    menuItem
+        -label "Graph Editor" 
+        -divider 0
+        -subMenu 0
+        -tearOff 0
+        -command "source GKgraphEditor;\nGKreplaceOutlinerSwitch(1);\nglobal proc creation_interface_GET ()\n{\n\tif ( `popupMenu -exists mm_GET_menuRaccourcis` )\n\t{ \n\t\tdeleteUI mm_GET_menuRaccourcis;\n\t}\n\t\n\t\tstring $popupMenu_raccourcis = `popupMenu\n\t\t- shiftModifier true\n\t\t- button 3\n\t\t- markingMenu true\n\t\t- parent graphEditor1\n\t\t- allowOptionBoxes 1 mm_GET_menuRaccourcis`;\n\t\t\n\tif (`popupMenu -exists mm_GET_menuPreset`)\n\t{ \n\t\tdeleteUI mm_GET_menuPreset;\n\t}\n\t\n\t\tstring $popupMenu_preset = `popupMenu\n\t\t- ctrlModifier true\n\t\t- button 3\n\t\t- markingMenu true\n\t\t- parent graphEditor1\n\t\t- allowOptionBoxes 1 mm_GET_menuPreset`;\t\n\t\t\n\t///\n\t/// creation des menuItems du menu raccourcis\n\t///\n\t\t\n\t\tstring $mm_menuItem_flat = `menuItem\n\t        -label \"flat\" \n\t        -command \"keyTangent -itt flat -ott flat\" \n\t\t\t-parent mm_GET_menuRaccourcis\n\t        -radialPosition \"NW\" mm_GET_mItem_flat`;\n\t\n\t\tstring $mm_menuItem_spline = `menuItem\n\t        -label \"spline\" \n\t        -command \"keyTangent -itt spline -ott spline\" \n\t\t\t-parent mm_GET_menuRaccourcis\n\t        -radialPosition \"N\" mm_GET_mItem_spline`;\n\t\n\t\tstring $mm_menuItem_linear = `menuItem\n\t        -label \"linear\" \n\t        -command \"keyTangent -itt linear -ott linear\" \n\t\t\t-parent mm_GET_menuRaccourcis\n\t        -radialPosition \"NE\" mm_GET_mItem_linear`;\n\t\t\n\t\tstring $mm_menuItem_prevKey = `menuItem\n\t        -label \"|<\" \n\t        -command \"keyframe -e -r -tc -1;\" \n\t\t\t-parent mm_GET_menuRaccourcis\n\t        -radialPosition \"W\" mm_GET_mItem_prevKey`;\n\t\n\t\tstring $mm_menuItem_nextKey = `menuItem\n\t        -label \">|\" \n\t        -command \"keyframe -e -r -tc 1;\" \n\t\t\t-parent mm_GET_menuRaccourcis\n\t        -radialPosition \"E\" mm_GET_mItem_nextKey`;\n\t\n\t\tstring $mm_menuItem_setKey = `menuItem\n\t        -label \"set Key\" \n\t        -command \"setToolTo setKeySuperContext;\" \n\t\t\t-parent mm_GET_menuRaccourcis\n\t        -radialPosition \"SW\" mm_GET_mItem_setKey`;\n\t\n\t\tstring $mm_menuItem_insertKey = `menuItem\n\t        -label \"insert Key\" \n\t        -command \"setToolTo insertKeySuperContext;\" \n\t\t\t-parent mm_GET_menuRaccourcis\n\t        -radialPosition \"SE\" mm_GET_mItem_insertKey`;\n\n\t\tstring $mm_menuItem_auto = `menuItem\n\t        -label \"auto\" \n\t        -command \"keyTangent -itt auto -ott auto;\" \n\t\t\t-parent mm_GET_menuRaccourcis\n\t        -radialPosition \"S\" mm_GET_mItem_spline`;\n\t\n\t\tstring $mm_menuItem_menuCam = `menuItem\n\t\t\t-label \"camera\"\n\t\t\t-subMenu 1\n\t\t\t-parent mm_GET_menuRaccourcis mm_GET_mItem_menuCam`;\n\t\t\n\t\tstring $mm_menuItem_zoomCam = `menuItem\n\t\t\t-label \"Zoom Camera\"\n\t\t\t-command \"zoom_camera_2D\"\n\t\t\t-parent mm_GET_menuRaccourcis mm_GET_mItem_zoomCam`;\n}\ncreation_interface_GET;\n\t\n///\n/// on lance une procedure qui liste les cameras de la scene,\n/// cree un menuItem pour chacune,\n/// et affecte a chaque menuItem une commande \n/// permettant de voir ???travers la camera souhaitee\n///\nglobal proc liste_cameras()\n{\n\tstring $cameras[] = `listCameras -p`;\n\tint $i;\n\tfor ($i = 0; $i < size($cameras); $i++)\n\t{\n\t\tstring $mm_menuItem_cameraName = `menuItem\n\t\t\t-label $cameras[$i]\n\t\t\t-parent mm_GET_mItem_menuCam\n\t\t\t-command (\"lookThru \" + $cameras[$i])\n\t\t\t(\"menuItem_\"+ $cameras[$i])`;\n\t}\n}\nliste_cameras;\n\n///\n/// creation du bouton ZOOM CAMERA\n///\n\nglobal proc zoom_camera_2D ()\n{\nif ( `window -exists mm_GET_win_zoom2DWindow` )\n{ \n\tdeleteUI mm_GET_win_zoom2DWindow;\n}\n\t\n\tstring $active_camera = `lookThru -q`;\n\tstring $cameras[] = `listCameras -p`;\n\tint $i;\n\t\n\tstring $mm_window = `window\n\t\t-title \"zoom camera\"\n\t\t-width 250\n\t\t-resizeToFitChildren 1 mm_GET_win_zoom2DWindow`;\n\t\n\n\tstring $mm_col = `columnLayout\n\t\t-columnOffset \"left\" 5 mm_GET_layout01_zoom2DWindow`;\n\n\tstring $mm_text = `text \n\t\t-label ($active_camera)\n\t\t-align \"left\"\n\t\t-align \"top\"\n\t\t-height 30\n\t\t-width 250\n\t\t-font \"boldLabelFont\" mm_GET_text_camActive`;\n\t\t\n\tstring $mm_checkBoxGrp = `checkBoxGrp\n\t\t-numberOfCheckBoxes 1\n\t\t-label1 \"film gate\"\n\t\t-onCommand (\"setAttr \" + $active_camera + \"Shape.displayFilmGate 1\")\n\t\t-offCommand (\"setAttr \" + $active_camera + \"Shape.displayFilmGate 0\") mm_GET_checkBox_filmGate`;\n\n\tstring $mm_columnLayout = `columnLayout mm_GET_layout02_zoom2DWindow`;\n\n\tstring $mm_attrControlGrp_overscan = `attrControlGrp\n\t\t-label \"overscan\"\n\t\t-hideMapButton 1\n\t\t-a ($active_camera + \"Shape.overscan\") mm_GET_control_overscan`;\n\t\t\n\tstring $mm_attrControlGrp_offsetX = `attrControlGrp\n\t\t-label \"offset X\"\n\t\t-hideMapButton 1\n\t\t-a ($active_camera + \"Shape.horizontalFilmOffset\") mm_GET_control_offsetX`;\n\t\t\n\tstring $mm_attrControlGrp = `attrControlGrp\n\t\t-label \"offset Y\"\n\t\t-hideMapButton 1\n\t\t-a ($active_camera + \"Shape.verticalFilmOffset\") mm_GET_control_offsetY`;\n\t\t\n\tstring $mm_button = `button\n\t\t-label \"reset\"\n\t\t-width 100\n\t\t-align \"center\"\n\t\t-command \"reset_la_cam\" mm_GET_butt_resetCam`;\n\t\t\n\tshowWindow mm_GET_win_zoom2DWindow;\n}\n\n///\n/// procedure de remise a zero de l overscan et des films offset\n///\n\nglobal proc reset_la_cam ()\n{\n\tstring $active_camera = `lookThru -q`;\n\t\n\tsetAttr ($active_camera + \"Shape.overscan\" )1;\n\tsetAttr ($active_camera + \"Shape.horizontalFilmOffset\" )0;\n\tsetAttr ($active_camera + \"Shape.verticalFilmOffset\" )0;\n}\n\n///\n/// creation des menuItems du menu preset\n///\n\tstring $mm_menuItem = `menuItem\n\t\t-label \"go to currentTime\"\n\t\t-command \"ev_goToCurrentTime\"\n\t\t-parent mm_GET_menuPreset\t\n\t\t-radialPosition \"N\" mm_GET_mItem_goToCurrentTime`;\n\n\n\tstring $mm_menuItem = `menuItem\n\t\t-label \"= 0\"\n\t\t-command \"mise_a_zero\"\n\t\t-parent mm_GET_menuPreset\t\n\t\t-radialPosition \"S\" mm_GET_mItem_miseZero`;\n\t\n\tstring $mm_menuItem = `menuItem\n\t\t-label \"= next\"\n\t\t-command \"egal_next\"\n\t\t-parent mm_GET_menuPreset\t\n\t\t-radialPosition \"E\" mm_GET_mItem_egalNext`;\n\n\tstring $mm_menuItem = `menuItem\n\t\t-label \"= prev\"\n\t\t-command \"egal_prev\"\n\t\t-parent mm_GET_menuPreset\t\n\t\t-radialPosition \"W\" mm_GET_mItem_egalPrev`;\n\t\n\tstring $mm_menuItem = `menuItem\n\t\t-label \"- 0.1\"\n\t\t-command \"ev__0_1\"\n\t\t-parent mm_GET_menuPreset\t\n\t\t-radialPosition \"SW\" mm_GET_mItem__0_1`;\n\t\n\tstring $mm_menuItem = `menuItem\n\t\t-label \"+ 0.1\"\n\t\t-command \"ev_0_1\"\n\t\t-parent mm_GET_menuPreset\t\n\t\t-radialPosition \"SE\" mm_GET_mItem_0_1`;\n\n///\t\n/// procedure pour mettre a zero la valeur des clefs selectionnees\n///\n\t\t\nglobal proc mise_a_zero ()\n{\n\tkeyframe -e -a -valueChange 0;\n\tkeyTangent -itt flat -ott flat;\n}\t\n\n///\n/// procedure qui met la valeur de la clef selectionnee\n/// a la valeur de la clef suivante\n///\n\nglobal proc egal_next()\n{\n\tstring $courbe[] = `keyframe -q -selected -name`;\n\tprint $courbe;\n\tint $index[] = `keyframe -q -selected -indexValue`;\n\tprint $index;\n\tint $i;\n\n\tfor ($i = 0; $i < size ($courbe); $i++)\n\t{\n\t\tselectKey -r -index (($index[$i])+ 1) $courbe[$i];\n\t\tkeyTangent -itt flat -ott flat;\n\t\tfloat $valeur_next[]= `keyframe -q -selected -valueChange`;\n\t\tprint $valeur_next[0];\n\t\tprint $i;\n\t\tselectKey -r -index ($index[$i]) $courbe[$i];\n\t\tkeyTangent -itt flat -ott flat;\n\t\tkeyframe -valueChange $valeur_next[0];\n\t}\n\tselectKey -cl;\n\t\n\tfor ($i = 0; $i < size ($courbe); $i++)\n\t{\n\t\tselectKey -add -index $index[$i] $courbe[$i];\n\t}\n}\n\n///\n/// procedure qui met la valeur de la clef selectionnee\n/// a la valeur de la clef precedente\n///\n\nglobal proc egal_prev()\n{\n\tstring $courbe[] = `keyframe -q -selected -name`;\n\tprint $courbe;\n\tint $index[] = `keyframe -q -selected -indexValue`;\n\tprint $index;\n\tint $i;\n\n\tfor ($i = 0; $i < size ($courbe); $i++)\n\t{\n\t\tselectKey -r -index (($index[$i])-1) $courbe[$i];\n\t\tkeyTangent -itt flat -ott flat;\n\t\tfloat $valeur_prev[]= `keyframe -q -selected -valueChange`;\n\t\tprint $valeur_prev[0];\n\t\tprint $i;\n\t\tselectKey -r -index ($index[$i]) $courbe[$i];\n\t\tkeyTangent -itt flat -ott flat;\n\t\tkeyframe -valueChange $valeur_prev[0];\n\t}\n\tselectKey -cl;\n\t\n\tfor ($i = 0; $i < size ($courbe); $i++)\n\t{\n\t\tselectKey -add -index $index[$i] $courbe[$i];\n\t}\n}\n\nglobal proc ev_goToCurrentTime()\n{\n\tfloat $currentTime = `currentTime -q`;\n\tkeyframe -e -absolute -tc $currentTime;\n}\n\nglobal proc ev__0_1()\n{\n\tkeyframe -e -r -valueChange -0.1;\n}\n\nglobal proc ev_0_1()\n{\n\tkeyframe -e -r -valueChange 0.1;\n}" 
+        -altModifier 0
+        -optionModifier 0
+        -commandModifier 0
+        -ctrlModifier 0
+        -shiftModifier 0
+        -optionBox 0
+        -enable 1
+        -data 0
+        -radialPosition "NE" 
+        -allowOptionBoxes 1
+        -postMenuCommandOnce 0
+        -enableCommandRepeat 1
+        -image "Graph Editor" 
+        -echoCommand 0
+        -italicized 0
+        -boldFont 1
+        -sourceType "mel" 
+        -longDivider 1
+        menuEditorMenuItem8;
+
+setParent -m ..;
+

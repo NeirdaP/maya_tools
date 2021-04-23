@@ -1,0 +1,6 @@
+Faire un bouton par ligne une shelf barre
+
+
+GKgraphEditor;
+
+GKreplaceOutlinerSwitch(1);
