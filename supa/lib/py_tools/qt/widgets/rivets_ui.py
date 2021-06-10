@@ -2,10 +2,12 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.lib.ressources import ressources_manager
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.input_dialogs import bank
 from smks_core.utils.maya import selection
 from smks_core.rigging import rivet
 from smks_core.rigging import riveted_controllers
@@ -142,7 +144,7 @@ class RivetsUi(QtWidgets.QWidget):
                 '{}self.model.item_ref_position: {}'
                 .format(SPACE, self.model.item_ref_position))
 
-            my_instance = smart_dialogs.NameInputDialog(parent=self)
+            my_instance = bank.NameInputDialog(parent=self)
             if my_instance.exec_():
                 name = my_instance.textValue()
                 check_twist = True
@@ -172,7 +174,7 @@ class RivetsUi(QtWidgets.QWidget):
         """
         if self._check_input_edges():
             logging.debug('Creating riveted controller...')
-            my_instance = smart_dialogs.NameInputDialog(parent=self)
+            my_instance = bank.NameInputDialog(parent=self)
             if my_instance.exec_():
                 name = my_instance.textValue()
                 riveted_controllers.create_riveted_controllers(
