@@ -4,7 +4,8 @@ from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import combo_boxes
 from smks_core.rigging import skin_proxy
-from smks_core.utils.maya import selection, name as maya_name
+from smks_core.utils.maya import selection
+from smks_core.utils.maya import naming as maya_name
 
 
 class SkinProxyNameInputDialog(QtWidgets.QInputDialog):
