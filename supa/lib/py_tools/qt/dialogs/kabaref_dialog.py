@@ -1,7 +1,9 @@
 """References Ui Module."""
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from smks_core.utils.maya import references, selection, name
+from smks_core.utils.maya import references
+from smks_core.utils.maya import selection
+from smks_core.utils.maya import naming
 from smks_core.pipe import tools, path_tools, lib as pipe_lib
 from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -292,7 +294,7 @@ class KabarefDialog(MayaDockableDialog):
         new_namespace = self._get_new_namespace()
         logging.debug('new_namespace: {}'.format(new_namespace))
         self.new_ns_lbl.setText(new_namespace)
-        state = 1 - name.check_namespace(new_namespace)
+        state = 1 - naming.check_namespace(new_namespace)
         message = 'Namespace {} exist{}.'.format(
             'does not' * state + 'already' * (1 - state), 's' * (1 - state))
         color = '{}'.format(self.green * state + self.red * (1 - state))
