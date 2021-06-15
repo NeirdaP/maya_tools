@@ -4,6 +4,7 @@ from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.utils.maya import exceptions, shaders, shapes
 from smks_core.utils.maya import pymel_tools
 from smks_core.rigging import shaders as rig_shaders
