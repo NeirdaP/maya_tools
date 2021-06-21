@@ -132,7 +132,7 @@ class SmartHolder(QtWidgets.QWidget):
                 type(self.instances)))
             for transform_type in lib.PM_TRANSFORM_TYPES:
                 logging.info('{}- {}'.format(SPACE, transform_type))
-                if type(self.instances) is transform_type:
+                if isinstance(self.instances, transform_type):
                     logging.info('{}Type {} detected'.format(
                         SPACE * 2, type(self.instances)))
                     return str(self.instances)
