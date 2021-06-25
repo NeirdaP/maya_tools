@@ -48,12 +48,19 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
     @staticmethod
     def _get_tool_tip(input_var):
         if type(input_var) is list:
-            return str('- {}'.format('\n- '.join(input_var)))
+            # get rid of pymel type by forcing type to str()
+            str_input_list = [str(_) for _ in input_var]
+            return str('- {}'.format('\n- '.join(str_input_list)))
         else:
             return str(input_var)
 
     @classmethod
     def _update_line(cls, q_line_edit, variable):
+        valid_types = (str, unicode, list)
+        if type(variable) not in valid_types:
+            raise TypeError(
+                'variable should be of type {}, got {}'.format(
+                    valid_types, type(variable)))
         q_line_edit.setText(cls._get_line_text(variable))
         tool_tip = cls._get_tool_tip(variable)
         if tool_tip:
