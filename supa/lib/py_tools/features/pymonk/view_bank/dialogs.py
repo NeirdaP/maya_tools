@@ -1,6 +1,6 @@
 # from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
-from supa.lib.py_tools.qt.dialogs.bank import ConfirmDialog
-from supa.lib.py_tools.qt.dialogs.bank import ErrorDialog
+from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
+from supa.lib.py_tools.qt.smart_dialogs import ErrorDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import InputDialog
 
 
