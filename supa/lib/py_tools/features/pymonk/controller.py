@@ -1,18 +1,22 @@
+# Absolute dependencies
 import logging
 import pprint
-# import traceback
 import copy
 from supa.lib.py_tools.qt import decorators
 from smks_core.pipe import path_tools
-from .view_bank import dialogs
-from .model_bank import exceptions, presets as model_presets
-from . import view
 
+# Relative dependencies
+from . import view
+from .view_bank import dialogs
+from .model_bank import exceptions
+from .model_bank import presets as model_presets
+from .char_controller import CharController
+from .model_bank.char_config import CharConfig
 
 SPACE = ' ' * 4
 
 
-class Controller(object):
+class Controller(CharController):
     """Controller Class."""
 
     COLOR_DICT = {
@@ -143,6 +147,9 @@ class Controller(object):
                 raise exceptions.ConfigError(
                     "Preset '{}' returned an empty hierarchy config dict."
                     .format(preset))
+            if not isinstance(preset_hierarchy_config, CharConfig):
+                raise TypeError('Expected CharConfig type, got {}'.format(
+                    type(preset_hierarchy_config)))
             self._apply_hierarchy_config(preset_hierarchy_config)
 
             logging.debug("{}Applying Graph Config...".format(SPACE))

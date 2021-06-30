@@ -107,12 +107,12 @@ class LimbBuilder(object):
 
     def _create_type_items(self, item_type):
         """Build Limb joints and return a list of joints."""
-        logging.debug('self.limb: {}'.format(self.limb))
+        logging.info('self.limb: {}'.format(self.limb))
         items = []
 
         for i in range(self.limb.segments):
             item_dict = pymonk_lib.get_item_dict(item_type)
-            logging.debug('item_dict: {}'.format(item_dict))
+            logging.info('item_dict: {}'.format(item_dict))
             item = create.create_item(
                 transform_type=item_dict.get('transform', 'transform'),
                 shape_type=item_dict.get('shape', None),
@@ -144,7 +144,7 @@ class LimbBuilder(object):
         if item_type == 'guide':
             shaders.set_guide_display(items, self.limb.color)
 
-        logging.debug('{}items: {}'.format(SPACE * 2, items))
+        logging.info('{}items: {}'.format(SPACE * 2, items))
         return items
 
     #  __        __          __            ___ ___       __   __   __

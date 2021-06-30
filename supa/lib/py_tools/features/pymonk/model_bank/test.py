@@ -1,43 +1,43 @@
 import pprint
-from . import char
-from . import limbs
+from .char import Char
+from .limbs import *
 
 
 def test(
         build=0, save_limbs=0, load_limbs=0, create_guides=0,
         save_template=0, load_template=0):
 
-    supermoine = char.Char('Supermoine')
+    supermoine = Char('Supermoine')
 
     if build == 1:
-        spine = limbs.Spine(supermoine.root)
-        shoulders = limbs.Shoulders(spine)
-        clavicle = limbs.Clavicle(shoulders)
-        arm = limbs.Arm(clavicle)
-        hand = limbs.Hand(arm)
+        spine = Spine(supermoine.root)
+        shoulders = Shoulders(spine)
+        clavicle = Clavicle(shoulders)
+        arm = Arm(clavicle)
+        hand = Hand(arm)
 
-        thumb_metacarpal = limbs.ThumbMetacarpal(hand)
-        index_metacarpal = limbs.IndexMetacarpal(hand)
-        middle_metacarpal = limbs.MiddleMetacarpal(hand)
-        ring_metacarpal = limbs.RingMetacarpal(hand)
-        little_metacarpal = limbs.LittleMetacarpal(hand)
-        thumb_finger = limbs.ThumbFinger(thumb_metacarpal)
-        index_finger = limbs.IndexFinger(index_metacarpal)
-        middle_finger = limbs.MiddleFinger(middle_metacarpal)
-        ring_finger = limbs.RingFinger(ring_metacarpal)
-        little_finger = limbs.LittleFinger(little_metacarpal)
+        thumb_metacarpal = ThumbMetacarpal(hand)
+        index_metacarpal = IndexMetacarpal(hand)
+        middle_metacarpal = MiddleMetacarpal(hand)
+        ring_metacarpal = RingMetacarpal(hand)
+        little_metacarpal = LittleMetacarpal(hand)
+        thumb_finger = ThumbFinger(thumb_metacarpal)
+        index_finger = IndexFinger(index_metacarpal)
+        middle_finger = MiddleFinger(middle_metacarpal)
+        ring_finger = RingFinger(ring_metacarpal)
+        little_finger = LittleFinger(little_metacarpal)
 
-        neck = limbs.Neck(shoulders)
-        head = limbs.Head(neck)
-        eyes = limbs.Eyes(head)
-        eye = limbs.Eye(eyes)
-        jaw = limbs.Jaw(head)
-        teeth_high = limbs.TeethHigh(head)
-        teeth_low = limbs.TeethLow(jaw)
+        neck = Neck(shoulders)
+        head = Head(neck)
+        eyes = Eyes(head)
+        eye = Eye(eyes)
+        jaw = Jaw(head)
+        teeth_high = TeethHigh(head)
+        teeth_low = TeethLow(jaw)
 
-        leg = limbs.Leg(supermoine.root)
-        foot = limbs.Foot(leg)
-        toe = limbs.Toe(foot)
+        leg = Leg(supermoine.root)
+        foot = Foot(leg)
+        toe = Toe(foot)
         # arm.create_other_side()
 
         print 'index_finger.path: {}'.format(index_finger.path())
@@ -69,3 +69,26 @@ def test(
 
 def test_delete(char_instance):
     char_instance.delete_guides()
+
+
+def ideal_test():
+    """
+    Ideal instruction sequence to interact with the autorig
+    """
+    new_char = Char()
+
+    # (is it usefull?)
+    Root(character=new_char)
+
+    spine = Spine(new_char.root)
+    # Spine will automatically parent itself to new_char.root by default
+
+    Arm(spine)
+
+    new_char.create_guides()
+
+    new_char.create_joints()
+
+    new_char.build_rig()
+
+    new_char.rebuild_rig()

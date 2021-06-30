@@ -1,5 +1,12 @@
 import logging
-from .model_bank import builder, char, lib, limb, limbs, presets
+from .model_bank import builder
+from .model_bank import char
+from .model_bank import lib
+from .model_bank import limb
+from .model_bank import limbs
+from .model_bank.char_config import CharConfig
+from .model_bank.presets import PRESETS
+from .model_bank.presets import PRESETS_LIST
 
 
 SPACE = ' ' * 4
@@ -72,7 +79,7 @@ class Model(object):
 
     @staticmethod
     def get_preset_config(preset):
-        return presets.PRESETS.get(preset, {})
+        return CharConfig(PRESETS.get(preset, {}))
 
     # @staticmethod
     # def check_limb_type(limb_instance):
@@ -148,7 +155,7 @@ class Model(object):
     #
     @property
     def presets(self):
-        return list(presets.PRESETS_LIST)
+        return list(PRESETS_LIST)
 
     @property
     def chars(self):

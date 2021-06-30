@@ -1,3 +1,5 @@
+from .char_config import CharConfig
+
 PRESETS_LIST = ('biped', 'quadruped', 'insect', 'arachnid')
 
 DEFAULT_HIERARCHY_CONFIG = {
@@ -9,7 +11,7 @@ DEFAULT_HIERARCHY_CONFIG = {
     }
 }
 
-PRESETS = {
+_PRESETS = {
     'none': DEFAULT_HIERARCHY_CONFIG,
     'biped':
     {
@@ -135,3 +137,4 @@ PRESETS = {
 
     }
 }
+PRESETS = CharConfig(_PRESETS)

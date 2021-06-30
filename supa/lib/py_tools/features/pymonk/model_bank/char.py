@@ -1,6 +1,9 @@
 import os
 import logging
-from . import builder, lib, limbs
+from . import builder
+from . import lib
+from .limbs import Root
+from .char_config import CharConfig
 
 SPACE = ' ' * 4
 
@@ -46,6 +49,10 @@ class Char(object):
         return {self.name: self.root.config}
 
     def _initialize(self):
+        """
+        Initialize by deleting self._root instance and creating a new one
+        through the create_root method.
+        """
         del(self._root)
         self.create_root()
 
@@ -54,14 +61,17 @@ class Char(object):
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     #
     def create_root(self):
-        self._root = limbs.Root(self)
+        """
+        Cast a new instance of Root limb and assigned it to attribute
+        self._root
+        """
+        self._root = Root(self)
 
     def set_config(self, char_config):
-        input_type = type(char_config)
-        if input_type is not dict:
+        if not isinstance(char_config, CharConfig):
             raise TypeError(
-                "Please provide a valid char_config of type 'dict' "
-                "(current input_type is: '{}')".format(input_type))
+                "Expected a CharConfig input, got {}".format(
+                    type(char_config)))
         for char_name, limbs_config in char_config.iteritems():
             self._initialize()
             self.root.set_config(limbs_config)

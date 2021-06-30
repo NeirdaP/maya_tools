@@ -1,7 +1,8 @@
 import copy
 import pprint
 import logging
-
+import pprint
+from pprint import pformat
 from smks_core.utils.python import math_tools
 
 from . import limb_builder, parentable_limb
@@ -15,6 +16,10 @@ class Limb(parentable_limb.ParentableLimb):
 
     @staticmethod
     def revert_2d_position(_2d_position):
+        if not _2d_position:
+            raise ValueError(
+                'Expected a 2d position of type (x, y), got {}'.format(
+                    _2d_position))
         if len(_2d_position) != 2:
             raise IndexError(
                 'Input should be a [x, y] list. (Given: {})'.format(
@@ -67,22 +72,32 @@ class Limb(parentable_limb.ParentableLimb):
         # _2d_positions = copy.deepcopy(self.root._limbs_2d_positions)
         _2d_positions = self.root._limbs_2d_positions
         logging.debug('2d_positions:')
-        pprint.pprint(_2d_positions)
-        return copy.deepcopy(self.root._limbs_2d_positions)
+        logging.debug(pformat(_2d_positions))
+        return copy.deepcopy(_2d_positions)
 
     @property
     def limbs_2d_size(self):
         _2d_size = self.root._limbs_2d_size
         logging.debug('_2d_size:')
-        pprint.pprint(_2d_size)
+        logging.debug(pformat(_2d_size))
         return copy.deepcopy(self.root._limbs_2d_size)
 
     @staticmethod
     def get_y_min(input_dict):
+        """
+        Return minnimum Y value from input_dict
+        """
+        if not input_dict:
+            raise ValueError('input_dict cannot be empty')
+        logging.info('input_dict:')
+        logging.info(pformat(input_dict))
         y_dict = {}
         for key, value in input_dict.iteritems():
             x, y = value
             y_dict[y] = key
+
+        logging.info('sorted(y_dict.items()):')
+        logging.info(pformat(sorted(y_dict.items())))
         min_val, min_limb = min(sorted(y_dict.items()))
         logging.debug('min_val: {}'.format(min_val))
         return min_val
@@ -93,6 +108,8 @@ class Limb(parentable_limb.ParentableLimb):
         Revert and Normalize between 0 to 1 meter the entire values base on
         max Y value.
         """
+        logging.info('self.limbs_2d_positions:')
+        logging.info(pformat(self.limbs_2d_positions))
         min_val = self.get_y_min(self.limbs_2d_positions)
         normalized_2d_positions = {}
         for key, values in self.limbs_2d_positions.iteritems():
@@ -104,13 +121,18 @@ class Limb(parentable_limb.ParentableLimb):
                         old_range=(0, abs(min_val)),
                         new_range=(0, 100)))
             normalized_2d_positions[key] = new_values
+
+        logging.info('normalized_2d_positions:')
+        logging.info(pformat(normalized_2d_positions))
+        if not normalized_2d_positions:
+            raise ValueError('Unable to get normalized_2d_positions')
         return normalized_2d_positions
 
     @property
     def limbs_3d_positions(self):
         _3d_positions = copy.deepcopy(self.root._limbs_3d_positions)
-        logging.debug('3d_positions:')
-        pprint.pprint(_3d_positions)
+        logging.info('3d_positions:')
+        logging.info(pformat(_3d_positions))
         return _3d_positions
 
     #  __        __          __            ___ ___       __   __   __
@@ -119,31 +141,40 @@ class Limb(parentable_limb.ParentableLimb):
     #
     def set_limbs_2d_positions(self, limbs_2d_positions_dict):
         logging.debug('limbs_2d_positions_dict:')
-        pprint.pprint(limbs_2d_positions_dict)
+        logging.debug(pformat(limbs_2d_positions_dict))
         self.root._limbs_2d_positions = limbs_2d_positions_dict
         logging.debug('self.root._limbs_2d_positions:')
-        pprint.pprint(self.root._limbs_2d_positions)
+        logging.debug(pformat(self.root._limbs_2d_positions))
 
     def set_limbs_2d_size(self, limbs_2d_size_dict):
         logging.debug('limbs_2d_size_dict:')
-        pprint.pprint(limbs_2d_size_dict)
+        logging.debug(pformat(limbs_2d_size_dict))
         self.root._limbs_2d_size = limbs_2d_size_dict
         logging.debug('self.root._limbs_2d_size:')
-        pprint.pprint(self.root._limbs_2d_size)
+        logging.debug(pformat(self.root._limbs_2d_size))
 
     def set_limbs_3d_positions(self, limbs_3d_positions_dict):
         self.root._limbs_3d_positions = limbs_3d_positions_dict
 
     def get_2d_position(self):
-        logging.debug('Getting {} 2d coordinates...'.format(self.name))
+        logging.info('Getting {} 2d coordinates...'.format(self.name))
+        if self.name not in self.normalized_2d_positions:
+            logging.info(pformat(self.normalized_2d_positions))
+            raise KeyError(
+                'Key {} does not exist in self.normalized_2d_positions'.format(
+                    self.name))
         _2d_position = self.normalized_2d_positions.get(self.name)
-        logging.debug('_2d_position: {}'.format(_2d_position))
+        logging.info('_2d_position: {}'.format(_2d_position))
+        if not _2d_position:
+            raise ValueError('Unable to get _2d_position')
         return self.revert_2d_position(_2d_position)
 
     def get_2d_size(self):
         logging.debug('Getting {} 2d size...'.format(self.name))
         _2d_size = self._limbs_2d_size.get(self.name)
         logging.debug('_2d_size: {}'.format(_2d_size))
+        if not _2d_size:
+            raise ValueError('Unable to get _2d_size')
         return self.revert_2d_position(_2d_size)
 
     def get_3d_position(self):
@@ -159,7 +190,11 @@ class Limb(parentable_limb.ParentableLimb):
         return _3d_position
 
     def get_matrix(self):
+        logging.info('Getting 3d positions...')
         x_pos, y_pos, z_pos = self.get_3d_position()
+        logging.info('x_pos: {}'.format(x_pos))
+        logging.info('y_pos: {}'.format(y_pos))
+        logging.info('z_pos: {}'.format(z_pos))
         return [
             1.0, 0.0, 0.0, 0.0,
             0.0, 1.0, 0.0, 0.0,
