@@ -43,24 +43,33 @@ class DisplayUi(QtWidgets.QWidget):
         # Dispaly Functions ---------------------------------------------------
         # labels = ('Joint Orient', 'Local Rotation Axes')
         settings = (
-            (self.show_jo, 'joint_orient_on'),
-            (self.hide_jo, 'joint_orient_off'),
-            (self.show_laxis, 'local_axes_on'),
-            (self.hide_laxis, 'local_axes_off'),
-            (self._set_normal_display, 'normal_display'),
-            (self._set_template_display, 'template_display'),
-            (self._set_reference_display, 'reference_display'),
+            (
+                (self.show_jo, 'joint_orient_on'),
+                (self.hide_jo, 'joint_orient_off'),
+            ),
+            (
+                (self.show_laxis, 'local_axes_on'),
+                (self.hide_laxis, 'local_axes_off'),
+            ),
+            (
+                (self.show_ro, 'rotate_order'),
+            ),
+            (
+                (self._set_normal_display, 'normal_display'),
+                (self._set_template_display, 'template_display'),
+                (self._set_reference_display, 'reference_display'),
+            ),
         )
 
         btn_layout = None
-        for i, (callback, icon) in enumerate(settings):
-            if not i % 2 and i < len(settings) - 1:
-                btn_layout = QtWidgets.QHBoxLayout()
-                btn_layout.setSpacing(0)
-                h_layout.addLayout(btn_layout)
-            button = sw.SmartButton(
-                callback, icon=sw.SmartIcon(icon), label=False)
-            btn_layout.addWidget(button)
+        for i, sub_group in enumerate(settings):
+            btn_layout = QtWidgets.QHBoxLayout()
+            btn_layout.setSpacing(0)
+            h_layout.addLayout(btn_layout)
+            for callback, icon in sub_group:
+                button = sw.SmartButton(
+                    callback, icon=sw.SmartIcon(icon), label=False)
+                btn_layout.addWidget(button)
         # ---------------------------------------------------------------------
 
         layout.addLayout(h_layout)
@@ -113,3 +122,12 @@ class DisplayUi(QtWidgets.QWidget):
         display.set_items_display_type(
             selection.get_selected_transforms(),
             force=True, ignore_disabled=False, value=2)
+
+    def show_ro(self):
+        """
+        Set Selected Items' Rotation Order attribute to Visible in the
+        ChannelBox and Non-Keyable.
+        """
+        logging.debug('show_ro')
+        attributes.set_items_rotate_order_for_anim(
+            selection.get_selected_transforms())
