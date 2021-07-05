@@ -115,14 +115,22 @@ class SmartHolder(QtWidgets.QWidget):
 
     @property
     def tooltip(self):
-        logging.debug('self.instances: {} (type: {})'.format(
+        logging.info('self.instances: {} (type: {})'.format(
             self.instances, type(self.instances)))
-        logging.debug('lib.PM_TRANSFORM_TYPES: {}'.format(
+        logging.info('lib.PM_TRANSFORM_TYPES: {}'.format(
             lib.PM_TRANSFORM_TYPES))
         if not self.instances:
             return 'Load selected {}'.format(self.item_type)
         if self.multi:
-            return str('\n'.join(str(self.instances)))
+            try:
+                logging.info('Trying name method...')
+                return str('\n'.join([_.shortName() for _ in self.instances]))
+            except Exception as e:
+                logging.info('Name method failed:')
+                logging.info(e)
+                return_value = str('\n'.join(str(self.instances)))
+                logging.info('Returning: {}'.format(return_value))
+                return return_value
         elif type(self.instances) in (list, tuple):
             return str(self.instances[0])
         elif type(self.instance) is float:
