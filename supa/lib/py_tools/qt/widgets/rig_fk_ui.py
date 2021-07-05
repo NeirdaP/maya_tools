@@ -15,7 +15,7 @@ class RigFkChainModel(object):
         super(RigFkChainModel, self).__init__()
         self.root_item = ''
         self.leader_objects = []
-        self.add_mult = 0
+        self.add_mult = 1
 
 
 class RigFkChainUi(QtWidgets.QWidget):
