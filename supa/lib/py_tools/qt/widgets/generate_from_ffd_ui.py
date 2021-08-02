@@ -4,7 +4,10 @@ import logging
 from qtpy import QtWidgets
 from smks_core.utils.maya import display, deformers, selection
 from smks_core.rigging import rig_ffd, lib
-from supa.lib.py_tools.qt import decorators, combo_boxes, smart_dialogs
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import combo_boxes
+# from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.input_dialogs import bank
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 SPACE = ' ' * 4
@@ -139,7 +142,7 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
     #         return ''
 
     def _query_base_name(self, pre_filled_base_name=''):
-        my_instance = smart_dialogs.NameInputDialog(
+        my_instance = bank.NameInputDialog(
             pre_filled_base_name, parent=self)
         if my_instance.exec_():
             return my_instance.textValue()
