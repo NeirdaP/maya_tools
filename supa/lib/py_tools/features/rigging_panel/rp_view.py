@@ -5,7 +5,6 @@ from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
-# from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.dialogs import shape_tools_dialog
@@ -16,13 +15,11 @@ from supa.lib.py_tools.qt.widgets import constraint_switch_ui
 from supa.lib.py_tools.qt.widgets import update_shape_ui
 from supa.lib.py_tools.qt.widgets import rig_selected_ui
 from supa.lib.py_tools.qt.widgets import curve_tools_ui
-# from supa.lib.py_tools.qt.widgets import attribute_tools_ui
 from supa.lib.py_tools.qt.widgets import bend_tools, xforms_ui
 from supa.lib.py_tools.qt.widgets import visibility_switch_ui
 from supa.lib.py_tools.qt.widgets import generate_from_ffd_ui
 from supa.lib.py_tools.qt.widgets import curve_script_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
-# from supa.lib.py_tools.features.rig_eye import eye_view
 from supa.lib.py_tools.features.smart_arcs import sa_model
 from supa.lib.py_tools.features.smart_arcs import sa_view
 
@@ -81,120 +78,9 @@ class MenusLayout(QtWidgets.QHBoxLayout):
         logging.info('rig_mode: {}'.format(self.rig_mode_layout.get()))
         return self.rig_mode_layout.get()
 
-
-# class ComboBoxesLayout(QtWidgets.QHBoxLayout):
-#     def __init__(self, model, *args, **kwargs):
-#         super(ComboBoxesLayout, self).__init__(*args, **kwargs)
-#         self.model = model
-
-#         self.hideable_widgets = []
-#         hideable_class = (cb.ShapePresetComboBox, cb.ShapeDirectionComboBox)
-#         settings = (
-#             (cb.TransformTypeComboBox, self._transform_type_activated),
-#             (cb.ShapeTypeComboBox, self.shape_type_activated),
-#             (cb.ShapePresetComboBox, self._shape_preset_activated),
-#             (cb.ShapeDirectionComboBox, self._shape_direction_activated),
-#             (cb.RigModeComboBox, self._rig_mode_activated),
-#             (cb.NamingConventionComboBox, self._naming_convention_activated),
-#         )
-#         combo_box_widgets = []
-#         for combo_box_class, callback in settings:
-#             v_layout = QtWidgets.QVBoxLayout()
-
-#             label = QtWidgets.QLabel(combo_box_class.__doc__.strip())
-#             label.setAlignment(QtCore.Qt.AlignCenter)
-
-#             combo_box = combo_box_class()
-#             combo_box.activated.connect(callback)
-#             combo_box.setToolTip(utils.get_tool_tip(callback))
-
-#             if combo_box_class in hideable_class:
-#                 self.hideable_widgets.append(label)
-#                 self.hideable_widgets.append(combo_box)
-
-#             v_layout.addWidget(label)
-#             v_layout.addWidget(combo_box)
-#             v_layout.addStretch()
-
-#             self.addLayout(v_layout)
-
-#             combo_box_widgets.append(combo_box)
-#         self.transform_type_combo_box = combo_box_widgets[0]
-#         self.shape_type_combo_box = combo_box_widgets[1]
-#         self.shape_preset_combo_box = combo_box_widgets[2]
-#         self.shape_direction_combo_box = combo_box_widgets[3]
-#         self.rig_mode_combo_box = combo_box_widgets[4]
-#         self.naming_convention_combo_box = combo_box_widgets[5]
-
-#         self.addStretch()
-
-#         self._initialize()
-
-#     @property
-#     def transform_type(self):
-#         return self.transform_type_combo_box.get()
-
-#     @property
-#     def shape_type(self):
-#         return self.shape_type_combo_box.get()
-
-#     @property
-#     def shape_preset(self):
-#         return self.shape_preset_combo_box.get()
-
-#     @property
-#     def shape_direction(self):
-#         return self.shape_direction_combo_box.get()
-
-#     @property
-#     def naming_convention(self):
-#         return self.naming_convention_combo_box.get()
-
-#     @property
-#     def rig_mode(self):
-#         return self.rig_mode_combo_box.get()
-
-#     def _initialize(self):
-#         settings = (
-#             (self.transform_type_combo_box, self.model.transform_type_index),
-#             (self.shape_type_combo_box, self.model.shape_type_index),
-#             (self.shape_preset_combo_box, self.model.shape_preset_index),
-#             (self.shape_direction_combo_box, self.model.shape_direction_index),
-#         )
-#         for combo_box, index in settings:
-#             combo_box.initialize(index)
-#         self._update_hideable_widgets()
-
-#     def _transform_type_activated(self, index):
-#         self.model.transform_type_index = index
-#         self.model.transform_type = self.transform_type
-
-#     def shape_type_activated(self, index):
-#         self.model.shape_type_index = index
-#         self.model.shape_type = self.shape_type
-#         self._update_hideable_widgets()
-
-#     def _shape_preset_activated(self, index):
-#         self.model.shape_preset_index = index
-#         self.model.shape_preset = self.shape_preset
-#         logging.debug('self.model.shape_preset_index: {}'.format(
-#             self.model.shape_preset_index))
-
-#     def _shape_direction_activated(self, index):
-#         self.model.shape_direction_index = index
-#         self.model.shape_direction = self.shape_direction
-
-#     def _rig_mode_activated(self, index):
-#         self.model.rig_mode_index = index
-#         self.model.rig_mode = self.rig_mode
-
-#     def _naming_convention_activated(self, index):
-#         self.model.naming_convention_index = index
-#         self.model.naming_convention = self.naming_convention
-
-#     def _update_hideable_widgets(self):
-#         for widget in self.hideable_widgets:
-#             widget.setEnabled(self.shape_type == 'nurbsCurve')
+    def subscribe(self, callback):
+        for layout in (self.transform_type_layout, self.shape_type_layout):
+            layout.subscribe(callback)
 
 
 class ButtonsLayout(QtWidgets.QGridLayout):
@@ -233,6 +119,44 @@ class ButtonsLayout(QtWidgets.QGridLayout):
             shape_type=self.controller.shape_type,
             shape_preset=self.controller.shape_preset,
             shape_direction=self.controller.shape_direction)
+
+
+class SettingsLayout(QtWidgets.QHBoxLayout):
+    def __init__(self, controller, *args, **kwargs):
+        super(SettingsLayout, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self._type_particle_combo_box = QtWidgets.QComboBox()
+        self.items = ['None', 'Auto', 'Custom']
+        self._type_particle_combo_box.addItems(self.items)
+        self._type_particle_combo_box.setToolTip(
+            'Automatically add a type_particle to newly created items')
+        self._type_particle_combo_box.activated.connect(self.update)
+        # self._type_particle_combo_box.setChecked(True)
+        self._custom_type_particle_line_edit = QtWidgets.QLineEdit()
+
+        self.addWidget(QtWidgets.QLabel('Type_Particle'))
+        self.addWidget(self._type_particle_combo_box)
+        self.addWidget(self._custom_type_particle_line_edit)
+
+    @property
+    def auto_type_particle(self):
+        return self._type_particle_combo_box.currentIndex()
+
+    @property
+    def custom_type_particle(self):
+        return self._custom_type_particle_line_edit.text()
+
+    def update(self):
+        current_index = self._type_particle_combo_box.currentIndex()
+        if current_index == 0:
+            self._custom_type_particle_line_edit.setText('')
+        elif current_index == 1:
+            self._custom_type_particle_line_edit.setText(
+                self.controller.get_type_particle())
+        else:
+            self._custom_type_particle_line_edit.setText('')
+
+        self._custom_type_particle_line_edit.setEnabled(current_index == 2)
 
 
 class TabsWidget(QtWidgets.QTabWidget):
@@ -330,6 +254,14 @@ class View(MayaDockableDialog):
         # return self.combo_boxes_layout.rig_mode
 
     @property
+    def auto_type_particle(self):
+        return self.settings_layout.auto_type_particle
+
+    @property
+    def custom_type_particle(self):
+        return self.settings_layout.custom_type_particle
+
+    @property
     def auto_color(self):
         return True
 
@@ -371,9 +303,13 @@ class View(MayaDockableDialog):
     def _fill_layout(self):
         self.combo_menu_layout = MenusLayout()
         create_layout = QtWidgets.QVBoxLayout()
-        # self.combo_boxes_layout = ComboBoxesLayout(self.model)
-        # create_layout.addLayout(self.combo_boxes_layout)
         create_layout.addLayout(ButtonsLayout(self.controller))
+
+        self.settings_layout = SettingsLayout(self.controller)
+        create_layout.addLayout(self.settings_layout)
+
+        self.combo_menu_layout.subscribe(self.settings_layout.update)
+
         create_layout.addWidget(TabsWidget(self.controller))
         create_layout.addStretch(100)
 

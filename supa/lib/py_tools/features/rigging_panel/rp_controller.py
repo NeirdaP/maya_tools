@@ -61,6 +61,10 @@ class Controller(object):
     def auto_color(self):
         return self.view.auto_color
 
+    @property
+    def auto_type_particle(self):
+        return self.view.auto_type_particle
+
     # @property
     # def add_nulls(self):
     #     return self._add_nulls
@@ -183,6 +187,26 @@ class Controller(object):
         """Resize selected items' shape size."""
         self.resize_dialog = rp_dialogs.ResizeDialog(self.view)
         self.resize_dialog.show()
+
+    def get_type_particle(self):
+        """
+        Return a type_particle string depending on current naming convention and
+        selected transform and shape types
+        Return 'item' if both types are 0
+        """
+        if self.transform_type and not self.shape_type:
+            item_type = self.transform_type
+        elif self.shape_type:
+            item_type = self.shape_type
+        else:
+            item_type = None
+
+        logging.info('Current naming_convention is: {}'.format(
+            self.naming_convention))
+        logging.info(
+            'Looking for item_type {} in naming_convention_type_particles...'
+            .format(item_type))
+        return self.naming_convention.get_item_type_particle(item_type)
 
     def show(self):
         self.view.show()
