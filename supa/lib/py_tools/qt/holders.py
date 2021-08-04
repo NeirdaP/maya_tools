@@ -110,38 +110,38 @@ class SmartHolder(QtWidgets.QWidget):
             return str('{} {}{} selected'.format(
                 len(self.instances), self.item_type, plural))
         else:
-            logging.info('self.text: {}'.format(self.instance))
+            logging.debug('self.text: {}'.format(self.instance))
             return str(self.instance)
 
     @property
     def tooltip(self):
-        logging.info('self.instances: {} (type: {})'.format(
+        logging.debug('self.instances: {} (type: {})'.format(
             self.instances, type(self.instances)))
-        logging.info('lib.PM_TRANSFORM_TYPES: {}'.format(
+        logging.debug('lib.PM_TRANSFORM_TYPES: {}'.format(
             lib.PM_TRANSFORM_TYPES))
         if not self.instances:
             return 'Load selected {}'.format(self.item_type)
         if self.multi:
             try:
-                logging.info('Trying name method...')
+                logging.debug('Trying name method...')
                 return str('\n'.join([_.shortName() for _ in self.instances]))
             except Exception as e:
-                logging.info('Name method failed:')
-                logging.info(e)
+                logging.debug('Name method failed:')
+                logging.debug(e)
                 return_value = str('\n'.join(str(self.instances)))
-                logging.info('Returning: {}'.format(return_value))
+                logging.debug('Returning: {}'.format(return_value))
                 return return_value
         elif type(self.instances) in (list, tuple):
             return str(self.instances[0])
         elif type(self.instance) is float:
             return str(self.instances)
         else:
-            logging.info("checking instances' type ({})...".format(
+            logging.debug("checking instances' type ({})...".format(
                 type(self.instances)))
             for transform_type in lib.PM_TRANSFORM_TYPES:
-                logging.info('{}- {}'.format(SPACE, transform_type))
+                logging.debug('{}- {}'.format(SPACE, transform_type))
                 if isinstance(self.instances, transform_type):
-                    logging.info('{}Type {} detected'.format(
+                    logging.debug('{}Type {} detected'.format(
                         SPACE * 2, type(self.instances)))
                     return str(self.instances)
             raise TypeError('Unable to determine type properly')

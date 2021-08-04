@@ -25,6 +25,7 @@ class Controller(object):
         self.view = view.View(self, self.model)
         self.resize_dialog = None
 
+    # Selection Properties
     @property
     def selected_items(self):
         return selection.get_selected_items()
@@ -33,6 +34,7 @@ class Controller(object):
     def selected_transforms(self):
         return selection.get_selected_transforms()
 
+    # View Properties
     @property
     def transform_type(self):
         return self.view.transform_type
@@ -62,8 +64,12 @@ class Controller(object):
         return self.view.auto_color
 
     @property
-    def auto_type_particle(self):
-        return self.view.auto_type_particle
+    def auto_item_type(self):
+        return self.view.auto_item_type
+
+    @property
+    def item_type(self):
+        return self.get_item_type()
 
     # @property
     # def add_nulls(self):
@@ -188,25 +194,30 @@ class Controller(object):
         self.resize_dialog = rp_dialogs.ResizeDialog(self.view)
         self.resize_dialog.show()
 
-    def get_type_particle(self):
-        """
-        Return a type_particle string depending on current naming convention and
-        selected transform and shape types
-        Return 'item' if both types are 0
-        """
+    def get_item_type(self):
         if self.transform_type and not self.shape_type:
-            item_type = self.transform_type
+            return self.transform_type
         elif self.shape_type:
-            item_type = self.shape_type
+            if self.shape_type == 'nurbsCurve':
+                return 'controller'
+            else:
+                return self.shape_type
         else:
-            item_type = None
+            return None
 
+    def get_item_type_particle(self):
+        """
+        Return a item_type string depending on current naming convention
+        and selected transform and shape types Return 'item' if both types are
+        0
+        """
         logging.info('Current naming_convention is: {}'.format(
             self.naming_convention))
         logging.info(
-            'Looking for item_type {} in naming_convention_type_particles...'
-            .format(item_type))
-        return self.naming_convention.get_item_type_particle(item_type)
+            'Looking for item_type {} in naming_convention_item_types...'
+            .format(self.get_item_type()))
+        return self.naming_convention.get_item_type_particle(
+            self.get_item_type())
 
     def show(self):
         self.view.show()

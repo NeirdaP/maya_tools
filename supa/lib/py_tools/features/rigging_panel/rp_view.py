@@ -8,7 +8,7 @@ from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.dialogs import shape_tools_dialog
-from supa.lib.py_tools.qt.widgets import create_from_loops_ui
+from supa.lib.py_tools.qt.widgets import create_from_loops_widget
 from supa.lib.py_tools.qt.widgets import rig_fk_ui
 from supa.lib.py_tools.qt.widgets import rig_wheel_ui
 from supa.lib.py_tools.qt.widgets import constraint_switch_ui
@@ -47,35 +47,36 @@ class MenusLayout(QtWidgets.QHBoxLayout):
 
     @property
     def transform_type(self):
-        logging.info('transform_type: {}'.format(
+        logging.debug('transform_type: {}'.format(
             self.transform_type_layout.get()))
         return self.transform_type_layout.get()
 
     @property
     def shape_type(self):
-        logging.info('shape_type: {}'.format(self.shape_type_layout.get()))
+        logging.debug('shape_type: {}'.format(self.shape_type_layout.get()))
         return self.shape_type_layout.get()
 
     @property
     def shape_preset(self):
-        logging.info('shape_preset: {}'.format(self.shape_preset_layout.get()))
+        logging.debug(
+            'shape_preset: {}'.format(self.shape_preset_layout.get()))
         return self.shape_preset_layout.get()
 
     @property
     def shape_direction(self):
-        logging.info('shape_direction: {}'.format(
+        logging.debug('shape_direction: {}'.format(
             self.shape_direction_layout.get()))
         return self.shape_direction_layout.get()
 
     @property
     def naming_convention(self):
-        logging.info('naming_convention: {}'.format(
+        logging.debug('naming_convention: {}'.format(
             self.naming_convention_layout.get()))
         return self.naming_convention_layout.get()
 
     @property
     def rig_mode(self):
-        logging.info('rig_mode: {}'.format(self.rig_mode_layout.get()))
+        logging.debug('rig_mode: {}'.format(self.rig_mode_layout.get()))
         return self.rig_mode_layout.get()
 
     def subscribe(self, callback):
@@ -121,42 +122,59 @@ class ButtonsLayout(QtWidgets.QGridLayout):
             shape_direction=self.controller.shape_direction)
 
 
-class SettingsLayout(QtWidgets.QHBoxLayout):
+class ItemTypeLayout(QtWidgets.QGridLayout):
     def __init__(self, controller, *args, **kwargs):
-        super(SettingsLayout, self).__init__(*args, **kwargs)
+        super(ItemTypeLayout, self).__init__(*args, **kwargs)
         self.controller = controller
-        self._type_particle_combo_box = QtWidgets.QComboBox()
+        self._item_type_combo_box = QtWidgets.QComboBox()
         self.items = ['None', 'Auto', 'Custom']
-        self._type_particle_combo_box.addItems(self.items)
-        self._type_particle_combo_box.setToolTip(
-            'Automatically add a type_particle to newly created items')
-        self._type_particle_combo_box.activated.connect(self.update)
-        # self._type_particle_combo_box.setChecked(True)
-        self._custom_type_particle_line_edit = QtWidgets.QLineEdit()
+        self._item_type_combo_box.addItems(self.items)
+        self._item_type_combo_box.setCurrentIndex(1)
+        self._item_type_combo_box.setToolTip(
+            'Automatically add a item_type to newly created items')
+        self._item_type_combo_box.activated.connect(self.update)
+        # self._item_type_combo_box.setChecked(True)
+        self._item_type_line_edit = QtWidgets.QLineEdit()
+        self._item_type_particle_line_edit = QtWidgets.QLineEdit()
 
-        self.addWidget(QtWidgets.QLabel('Type_Particle'))
-        self.addWidget(self._type_particle_combo_box)
-        self.addWidget(self._custom_type_particle_line_edit)
+        settings = [
+            ('Naming Mode', self._item_type_combo_box),
+            ('Item Type', self._item_type_line_edit),
+            ('Item Type Particle', self._item_type_particle_line_edit),
+        ]
+        for column, (label, widget) in enumerate(settings):
+            for row in range(2):
+                self.addWidget(
+                    widget if row else QtWidgets.QLabel(label), row, column)
+        # self.addWidget(QtWidgets.QLabel('Naming Mode'), 0, 0)
+        # self.addWidget(self._item_type_combo_box, 1, 0)
+        # self.addWidget(QtWidgets.QLabel('Item Type'), 0, 1)
+        # self.addWidget(self._item_type_line_edit, 1, 1)
+        # self.addWidget(QtWidgets.QLabel('Item Type Particle'), 0, 2)
+        # self.addWidget(self._item_type_particle_line_edit, 1, 2)
 
     @property
-    def auto_type_particle(self):
-        return self._type_particle_combo_box.currentIndex()
+    def auto_item_type(self):
+        return self._item_type_combo_box.currentIndex()
 
     @property
-    def custom_type_particle(self):
-        return self._custom_type_particle_line_edit.text()
+    def custom_item_type(self):
+        return self._item_type_particle_line_edit.text()
 
     def update(self):
-        current_index = self._type_particle_combo_box.currentIndex()
+        current_index = self._item_type_combo_box.currentIndex()
         if current_index == 0:
-            self._custom_type_particle_line_edit.setText('')
+            self._item_type_line_edit.setText('')
+            self._item_type_particle_line_edit.setText('')
         elif current_index == 1:
-            self._custom_type_particle_line_edit.setText(
-                self.controller.get_type_particle())
+            self._item_type_line_edit.setText(self.controller.get_item_type())
+            self._item_type_particle_line_edit.setText(
+                self.controller.get_item_type_particle())
         else:
-            self._custom_type_particle_line_edit.setText('')
+            self._item_type_line_edit.setText('')
+            self._item_type_particle_line_edit.setText('')
 
-        self._custom_type_particle_line_edit.setEnabled(current_index == 2)
+        self._item_type_particle_line_edit.setEnabled(current_index == 2)
 
 
 class TabsWidget(QtWidgets.QTabWidget):
@@ -164,7 +182,7 @@ class TabsWidget(QtWidgets.QTabWidget):
         super(TabsWidget, self).__init__(*args, **kwargs)
         feature_settings = (
             (rig_selected_ui.RigSelectedUi, 'rig'),
-            (create_from_loops_ui.CreateFromLoopsUi, 'loops'),
+            (create_from_loops_widget.CreateFromLoopsWidget, 'loops'),
             (update_shape_ui.UpdateShapeUi, 'shapes'),
             (curve_tools_ui.CurveToolsUi, 'curve'),
             # (attribute_tools_ui.AttributeToolsUi, 'attributes'),
@@ -254,12 +272,12 @@ class View(MayaDockableDialog):
         # return self.combo_boxes_layout.rig_mode
 
     @property
-    def auto_type_particle(self):
-        return self.settings_layout.auto_type_particle
+    def auto_item_type(self):
+        return self.settings_layout.auto_item_type
 
     @property
-    def custom_type_particle(self):
-        return self.settings_layout.custom_type_particle
+    def custom_item_type(self):
+        return self.settings_layout.custom_item_type
 
     @property
     def auto_color(self):
@@ -282,7 +300,7 @@ class View(MayaDockableDialog):
     # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
     def _update_model(self):
         extra_models = (
-            create_from_loops_ui.GenerateFromLoopsModel,
+            create_from_loops_widget.GenerateFromLoopsModel,
             rig_wheel_ui.RigWheelModel,
             constraint_switch_ui.ConstraintSwitchModel,
             rig_fk_ui.RigFkChainModel,
@@ -305,7 +323,7 @@ class View(MayaDockableDialog):
         create_layout = QtWidgets.QVBoxLayout()
         create_layout.addLayout(ButtonsLayout(self.controller))
 
-        self.settings_layout = SettingsLayout(self.controller)
+        self.settings_layout = ItemTypeLayout(self.controller)
         create_layout.addLayout(self.settings_layout)
 
         self.combo_menu_layout.subscribe(self.settings_layout.update)

@@ -190,5 +190,5 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
         for naming_convention in naming.get_conventions():
             if naming_convention.name == convention_name:
                 check = naming.check_convention(naming_convention)
-                logging.info('check: {}'.format(check))
+                logging.debug('check: {}'.format(check))
                 return naming_convention
