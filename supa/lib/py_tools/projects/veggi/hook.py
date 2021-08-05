@@ -1,35 +1,75 @@
-import os
+# import os
 import sys
 import logging
 import traceback
-import maya.cmds
+import maya.cmds as mc
+import pymel.core as pm
+from smks_studio.flow.organ.project.bank import asset
+from smks_core.pipe import tools
+from smks_core.rigging import attributes
 
-file_path = os.path.join(
-    'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
-    '__init__.py')
+# GLOBAL VARIABLES ############################################################
+#   PRINT VARIABLES
+BALISE = '{0} HOOK {0}'.format('#' * 35)
+SPACE = ' ' * 4
 
-execfile(file_path)
+SCALE_TABLE = {
+    'CarrotsBale': 0.594,
+    'RadishBale': 0.385,
+    'Pineapple': 0.651,
+    'Grape': 0.589,
+    'Pear': 2.809,
+    'EatenPear': 2.809,
+    'Apple': 0.794,
+    'HoloDome': 1.312,
+    'HoloSun': 0.748,
+    'Endive': 0.479,
+    'Tablet': 1.332,
+    'AppleBasket': 0.741,
+    'WatermelonSlice': 0.644,
+    'EatenWatermelon': 0.644,
+    'MagnifyingGlass': 1.166,
+    'CarrotsPot': 1.086,
+    'CeleryPot': 1.086,
+    'CucumbersPot': 1.086,
+    'PeppersPot': 1.086,
+    'ButternutSquash': 1.363,
+    'FruitCrate': 1.242,
+}
+POSITION_ANIM = 'c_position_anim'
 
-print 'sys.path:'
-for path in sys.path:
-    print path
+print BALISE
+
+# LOGGER SETTING ##############################################################
+logger = logging.getLogger()
+handler = logging.StreamHandler(sys.stdout)
+formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
 
 try:
-    logger = logging.getLogger('HOOK')
-
-    from smks_core.pipe import tools
     from smks_core.utils.maya import animation, references
     from smks_core.rigging import rig_tools, selection_sets
     from supa.lib.py_tools.projects.veggi import teeth_visibility_patch
 
     logger.info('file: {}'.format(__file__))
+    flow_shad_anim = flow_shad_anim
+    asset_name = tools.get_asset_name(flow_shad_anim)
+    asset_type = tools.get_asset_type(flow_shad_anim)
+    logger.info('Current Asset is named {} (type: {})'.format(
+        asset_name, asset_type))
+    if asset_type is asset.Prop:
+        logger.info('{}Type {} detected'.format(SPACE, asset_type))
+    if asset_type is asset.Char:
+        logger.info('{}Type {} detected'.format(SPACE, asset_type))
 
     # Update Vray User Attribute ----------------------------------------------
-    tools.update_vray_attr_from_asset()
+    tools.update_vray_attr_from_asset(POSITION_ANIM, flow_shad_anim)
     # -------------------------------------------------------------------------
 
     # Create BKSN -------------------------------------------------------------
-    mesh_groups = maya.cmds.ls('msh_grp', sn=True)
+    mesh_groups = mc.ls('msh_grp', sn=True)
     bksn_content = []
     if mesh_groups:
         bksn_content = mesh_groups
@@ -43,9 +83,9 @@ try:
                 "{} mesh_groups have been found. Adding them to bksn..."
                 .format(amount))
     else:
-        bksn_content = maya.cmds.spaceLocator(n='default_bksn_content')
+        bksn_content = mc.spaceLocator(n='default_bksn_content')
 
-    tools.add_to_BKSN(bksn_content)
+    tools.add_to_BKSN(bksn_content, flow_shad_anim)
     # -------------------------------------------------------------------------
 
     # Selection sets ----------------------------------------------------------
@@ -53,11 +93,11 @@ try:
     anim_set_name = 'anim_set'
     all_anim_set_name = 'all_anim_set'
 
-    if maya.cmds.objExists(full_body_anim_set_name):
-        maya.cmds.rename(full_body_anim_set_name, all_anim_set_name)
+    if mc.objExists(full_body_anim_set_name):
+        mc.rename(full_body_anim_set_name, all_anim_set_name)
 
     anim_set = ''
-    if not maya.cmds.objExists(anim_set_name):
+    if not mc.objExists(anim_set_name):
         # Update anim_set with facial controllers
         anim_set = selection_sets.create_pattern_set(
             '*_anim', set_name=anim_set_name,
@@ -70,12 +110,12 @@ try:
         anim_set, set_name=all_anim_set_name,
         remove_name_pattern=None, fill_existing=True, delete_old=False)
 
-    if maya.cmds.objExists("facial:*"):
+    if mc.objExists("facial:*"):
         # Update anim_set with facial controllers
         facial_anim_set = selection_sets.create_pattern_set(
             'facial:*_anim', set_name='facial:anim_set',
             remove_name_pattern=None, fill_existing=True, delete_old=False)
-        maya.cmds.sets(facial_anim_set, addElement=all_anim_set)
+        mc.sets(facial_anim_set, addElement=all_anim_set)
     # -------------------------------------------------------------------------
 
     # Animation Curves
@@ -85,10 +125,36 @@ try:
     # Import from Ref ---------------------------------------------------------
     references.import_references()
 
-    print ('[HOOK] Applying teeth_visiblity_patch...')
+    logger.info('Applying teeth_visiblity_patch...')
     teeth_visibility_patch.run()
+
+    # Scale
+    scale_value = SCALE_TABLE.get(asset_name, None)
+    if scale_value is None:
+        logger.info('{}Could not find {} in scale_table...'.format(
+            SPACE * 2, asset_name))
+    logger.info('{}Applying Scale...'.format(SPACE * 2))
+    lineup_attributes = [
+        '{}.lineupSize'.format(POSITION_ANIM),
+    ]
+    for attribute in lineup_attributes:
+        if not mc.objExists(attribute):
+            logger.info('{}Attribute {} does not exist.'.format(
+                SPACE * 2, attribute))
+            attributes.add_scale_attributes(pm.PyNode(POSITION_ANIM))
+
+        logger.info('{}Applying scale {} to {}...'.format(
+            SPACE * 2, scale_value, attribute))
+        mc.setAttr(attribute, scale_value, lock=True)
+        logger.info('{}Applied scale {} to {}'.format(
+            SPACE * 3, scale_value, attribute))
 
     rig_tools.lock_rig()
 
 except Exception:
     traceback.print_exc()
+finally:
+    logger.info('End.\n{}'.format(BALISE))
+###############################################################################
+
+logger.removeHandler(handler)
