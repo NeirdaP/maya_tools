@@ -2,7 +2,7 @@ import pprint
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import extendable_model, holders, smart_widgets as sw
 from smks_core.utils.maya import attributes
-from smks_core.rigging import attribute_tools
+from smks_core.rigging import rig_attributes
 
 
 class AttributesVariationsWidgetModel(extendable_model.ExtendableModel):
@@ -95,7 +95,7 @@ class AttributesVariationsWidget(QtWidgets.QWidget):
         Drive destination attribute so that its value is 1 - source's value.
         """
         raise RuntimeError('Not implemented yet.')
-        attribute_tools.blend_attributes(
+        rig_attributes.blend_attributes(
             self.model.source_attr,
             self.model.dest_item)
 

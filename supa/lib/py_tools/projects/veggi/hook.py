@@ -17,10 +17,10 @@ SCALE_TABLE = {
     'CarrotsBale': 0.594,
     'RadishBale': 0.385,
     'Pineapple': 0.651,
-    'Grape': 0.589,
+    'Grape_S4': 0.589,
     'Pear': 2.809,
     'EatenPear': 2.809,
-    'Apple': 0.794,
+    'Apple_S4': 0.794,
     'HoloDome': 1.312,
     'HoloSun': 0.748,
     'Endive': 0.479,
@@ -34,7 +34,7 @@ SCALE_TABLE = {
     'CucumbersPot': 1.086,
     'PeppersPot': 1.086,
     'ButternutSquash': 1.363,
-    'FruitCrate': 1.242,
+    'FruitsCrate': 1.242,
 }
 POSITION_ANIM = 'c_position_anim'
 

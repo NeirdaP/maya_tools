@@ -4,6 +4,7 @@ import traceback
 import logging
 import maya.cmds as mc
 from smks_studio.flow.organ.project.bank import asset
+from smks_core.pipe import tools
 
 
 # GLOBAL VARIABLES ############################################################
@@ -45,18 +46,8 @@ logger.setLevel(logging.INFO)
 try:
     # START ###################################################################
     logger.info('Start...')
-
-    # logger.info('flow_shad_anim:', flow_shad_anim)
-    # logger.info('flow_shad_anim.name():', flow_shad_anim.name())
-    # logger.info('flow_shad_anim.asset:', flow_shad_anim.asset)
-    # logger.info('flow_shad_anim.asset.name():', flow_shad_anim.asset.name())
-    # logger.info('type(flow_shad_anim.asset):', type(flow_shad_anim.asset))
-    # logger.info('type(asset.Prop)', type(asset.Prop))
-    # logger.info('type is Prop: {}'.format(type(flow_shad_anim.asset) is asset.Prop))
-    # logger.info('flow_shad_anim.get_work_file():', flow_shad_anim.get_work_file())
-
-    asset_name = flow_shad_anim.asset.name()
-    asset_type = type(flow_shad_anim.asset)
+    asset_name = tools.get_asset_name(flow_shad_anim)
+    asset_type = tools.get_asset_type(flow_shad_anim)
     logger.info('Current Asset is named {} (type: {})'.format(
         asset_name, asset_type))
     if asset_type is asset.Prop:

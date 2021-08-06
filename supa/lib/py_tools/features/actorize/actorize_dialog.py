@@ -2,8 +2,9 @@
 import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
+from smks_core.utils.maya import display
 from smks_core.rigging import actor
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 
 
 class SelectionError(Exception):
@@ -128,11 +129,12 @@ def run():
     selected_transforms = selection.get_selected_transforms()
     if not selected_transforms:
         raise SelectionError(
-            'Please select at least one transform with a child geometry first.')
+            'Please select at least one transform with a child geometry '
+            'first.')
 
     cam_dialog = ActorizeDialog(items=selected_transforms)
     user_choice = cam_dialog.exec_()
     if user_choice:
         logging.debug('user_choice: {}'.format(user_choice))
         actor.actorize(items=selected_transforms, size=-1)
-        logging.debug('Succesfully actorized selection.')
+        display.message('Succesfully actorized selection.')

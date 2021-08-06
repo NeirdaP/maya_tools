@@ -1,4 +1,4 @@
-import blend_attributes
+from smks_core.rigging import attributes as rig_attributes
 
 
 def rig_caterpillar_paw(first_anim, last_anim, first_ribbonJnt, last_ribbonJnt, root_anim):
@@ -120,7 +120,7 @@ def rig_caterpillar_paw(first_anim, last_anim, first_ribbonJnt, last_ribbonJnt, 
     constraint_weight0 = '%s.%s' % (fix_constraint, weight0)
     constraint_weight1 = '%s.%s' % (fix_constraint, weight1)
     cmds.connectAttr(fix_attr, constraint_weight0)
-    blend_attributes.blend_attributes(constraint_weight0, constraint_weight1)     ## blend constraint weighs
+    rig_attributes.blend_attributes(constraint_weight0, constraint_weight1)     ## blend constraint weighs
 
     cmds.parent(fix_anim, fix_anim_null)
     cmds.parent(fix_anim_null, root_anim)
