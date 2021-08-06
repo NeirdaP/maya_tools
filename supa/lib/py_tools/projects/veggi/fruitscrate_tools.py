@@ -94,3 +94,14 @@ def connect_visibility():
         # weights = constraint.get_weight_alias_list(pa_const)
         # attributes.blend_attributes(weights[1], weights[0])
         # pm.connectAttr(switch_attr, weights[1])
+
+
+@decorators.undoable
+def connect_scales():
+    positions = pm.ls('*:c_position_anim', type='transform')
+    global_position = pm.PyNode('c_position_anim')
+    for pos in positions:
+        try:
+            pm.connectAttr(global_position.sx, pos.globalScale)
+        except RuntimeError:
+            pm.connectAttr(global_position.sx, pos.size)
