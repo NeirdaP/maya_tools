@@ -23,6 +23,7 @@ SCALE_TABLE = {
     'HogRider': 10.0,
     'Skeleton': 7,
     'BabyDragon': 6.5,
+    'Hog': 10.0,
     # 'KingTower': 10.0,
     # 'PrincessTower': 10.0,
     # 'Barrier': 5.0,

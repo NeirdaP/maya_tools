@@ -3,7 +3,10 @@ import logging
 # import traceback
 from qtpy import QtWidgets
 from . import smart_widgets, decorators
-from smks_core.utils.maya import animation, lib, selection
+from smks_core.utils.maya import animation
+from smks_core.utils.maya import display
+from smks_core.utils.maya import lib
+from smks_core.utils.maya import selection
 
 
 SPACE = ' ' * 4
@@ -181,7 +184,7 @@ class SmartHolder(QtWidgets.QWidget):
 
     def _run_callback(self):
         if self._callback:
-            logging.debug("Running self._callback '{}'...".format(
+            logging.info("Running self._callback '{}'...".format(
                 self._callback))
             self._callback()
 
@@ -200,7 +203,7 @@ class SmartHolder(QtWidgets.QWidget):
 
             # selected_items = selection.get_selected_items()
             if not self.instances:
-                raise TypeError(
+                display.message(
                     "No item of type '{}' found from selection.".format(
                         self.item_type))
             else:

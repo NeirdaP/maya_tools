@@ -2,6 +2,8 @@
 import logging
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import holders
+from supa.lib.py_tools.qt import decorators
 from smks_core.utils.maya import selection
 from smks_core.rigging import snap_items
 
@@ -31,19 +33,22 @@ class SnapItemsUi(QtWidgets.QWidget):
 
         h_layout = QtWidgets.QHBoxLayout()
 
-        target_button = sw.SmartButton(
-            self._load_snap_targets, icon=sw.SmartIcon('target'), label=False)
+        # target_button = sw.SmartButton(
+        #     self._load_snap_targets, icon=sw.SmartIcon('target'), label=False)
+        self.targets_holder = holders.SmartHolder(
+            icon='target', label='', multi=True,
+            item_type='Snap target', callback=self._set_snap_targets)
 
-        self.target_line = QtWidgets.QLineEdit()
-        self.target_line.setSizePolicy(
-            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
-        self.target_line.setEnabled(False)
+        # self.target_line = QtWidgets.QLineEdit()
+        # self.target_line.setSizePolicy(
+        #     QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        # self.target_line.setEnabled(False)
 
-        self.snap_items_button = sw.SmartButton(
-            self._snap_items, sw.SmartIcon('magnet'))
+        self.snap_items_button = sw.SmartButton(self._snap_items, sw.SmartIcon(
+            'magnet'))
 
-        h_layout.addWidget(target_button)
-        h_layout.addWidget(self.target_line)
+        h_layout.addWidget(self.targets_holder)
+        # h_layout.addWidget(self.target_line)
         h_layout.addWidget(self.snap_items_button)
         # ---------------------------------------------------------------------
 
@@ -52,19 +57,37 @@ class SnapItemsUi(QtWidgets.QWidget):
 
         self.setLayout(layout)
 
-        self._update_target_line()
+        self._update_snap_items_button()
 
-    def _update_target_line(self):
-        amount = len(self.model.snap_targets)
-        self.target_line.setText('{} selected items'.format(amount))
-        self.target_line.setToolTip(
-            '\n'.join([_ for _ in self.model.snap_targets]))
+    # Properties
+    @property
+    def selected_items(self):
+        selected_items = selection.get_selected_items()
+        logging.info('selected_items: {}'.format(selected_items))
+        return selected_items
+
+    @property
+    def snap_targets(self):
+        return self.model.snap_targets
+
+    # Private methods
+    def _set_snap_targets(self):
+        self.model.snap_targets = self.selected_items
+        logging.info('self.snap_targets:')
+        for target in self.snap_targets:
+            logging.info('{}- {}'.format(SPACE, target))
+        self._update_snap_items_button()
+
+    def _update_snap_items_button(self):
         style = ''
-        if not amount:
-            self.snap_items_button.setEnabled(False)
-        else:
+        logging.info('Updating snap_item_button')
+        if len(self.snap_targets):
+            logging.info('{}Enabling snap_item_button'.format(SPACE))
             self.snap_items_button.setEnabled(True)
             style = 'background-color: lime; color: black'
+        else:
+            logging.info('{}Disabling snap_item_button'.format(SPACE))
+            self.snap_items_button.setEnabled(False)
         self.snap_items_button.setStyleSheet('QPushButton {%s}' % style)
 
     def _load_snap_targets(self):
@@ -74,25 +97,19 @@ class SnapItemsUi(QtWidgets.QWidget):
         Load one or more snap target. If more than one target is loaded, then
         selected items will be snapped at their average geometric center.
         """
-        self.model.snap_targets = selection.get_selected_items()
-        logging.debug('self.model.snap_targets:')
-        for item in self.model.snap_targets:
-            logging.debug('{}- {}'.format(SPACE, item))
-        self._update_target_line()
+        self._set_snap_targets()
+        self._update_snap_items_button()
 
+    @decorators.notify_user
     def _snap_items(self):
-        selected_items = selection.get_selected_items()
-        logging.debug('selected_items: {}'.format(selected_items))
+        if not self.selected_items:
+            raise RuntimeError(
+                'Please select at least one item that you want to snap')
 
-        if not selected_items:
-            logging.error('no selected_items: {}'.format(selected_items))
-            return False
-
-        if not self.model.snap_targets:
-            logging.error(
-                'no self.model.snap_targets: {}'.format(
-                    self.model.snap_targets))
-            return False
+        if not self.snap_targets:
+            raise RuntimeError(
+                'Please load at least one snap_target before snaping'.format(
+                    self.snap_targets))
 
         snap_items.snap_items(
-            items_to_snap=selected_items, target_items=self.model.snap_targets)
+            items_to_snap=self.selected_items, target_items=self.snap_targets)
