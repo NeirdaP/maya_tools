@@ -6,6 +6,7 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_studio.flow.organ.project.bank import asset
 from smks_core.pipe import tools
+from smks_core.pipe import assets
 from smks_core.rigging import attributes
 
 # GLOBAL VARIABLES ############################################################
@@ -55,8 +56,9 @@ try:
 
     logger.info('file: {}'.format(__file__))
     flow_shad_anim = flow_shad_anim
-    asset_name = tools.get_asset_name(flow_shad_anim)
-    asset_type = tools.get_asset_type(flow_shad_anim)
+    asset = assets.get_asset(flow_shad_anim)
+    asset_name = tools.get_asset_name(asset)
+    asset_type = tools.get_asset_type(asset)
     logger.info('Current Asset is named {} (type: {})'.format(
         asset_name, asset_type))
     if asset_type is asset.Prop:
@@ -65,7 +67,7 @@ try:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
 
     # Update Vray User Attribute ----------------------------------------------
-    tools.update_vray_attr_from_asset(POSITION_ANIM, flow_shad_anim)
+    tools.update_vray_attr_from_asset(asset, POSITION_ANIM)
     # -------------------------------------------------------------------------
 
     # Create BKSN -------------------------------------------------------------
@@ -85,7 +87,7 @@ try:
     else:
         bksn_content = mc.spaceLocator(n='default_bksn_content')
 
-    tools.add_to_BKSN(bksn_content, flow_shad_anim)
+    tools.add_to_BKSN(asset, bksn_content)
     # -------------------------------------------------------------------------
 
     # Selection sets ----------------------------------------------------------

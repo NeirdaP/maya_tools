@@ -3,8 +3,6 @@ import sys
 import traceback
 import logging
 import maya.cmds as mc
-from smks_studio.flow.organ.project.bank import asset
-from smks_core.pipe import tools
 
 
 # GLOBAL VARIABLES ############################################################
@@ -47,13 +45,20 @@ logger.setLevel(logging.INFO)
 try:
     # START ###################################################################
     logger.info('Start...')
-    asset_name = tools.get_asset_name(flow_shad_anim)
-    asset_type = tools.get_asset_type(flow_shad_anim)
+
+    logger.info('Imports...')
+    from smks_studio.flow.organ.project.bank import asset as kbr_asset
+    from smks_core.pipe import assets
+
+    logger.info('Getting asset...')
+    asset = assets.get_asset(flow_shad_anim)
+    asset_name = assets.get_asset_name(asset)
+    asset_type = assets.get_asset_type(asset)
     logger.info('Current Asset is named {} (type: {})'.format(
         asset_name, asset_type))
-    if asset_type is asset.Prop:
+    if asset_type is kbr_asset.Prop:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
-    if asset_type is asset.Char:
+    if asset_type is kbr_asset.Char:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
 
         scale_value = SCALE_TABLE.get(asset_name, None)
@@ -73,9 +78,9 @@ try:
             else:
                 logger.info('{}Attribute {} does not exist.'.format(
                     SPACE * 2, attribute))
-    if asset_type is asset.Set:
+    if asset_type is kbr_asset.Set:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
-    if asset_type is asset.Cam:
+    if asset_type is kbr_asset.Cam:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
 
 except Exception:

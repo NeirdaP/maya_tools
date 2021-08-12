@@ -59,8 +59,8 @@ class SkinExport(QtWidgets.QWidget):
         logging.debug('self.model: {}'.format(self.model))
         logging.debug('dir(self.model): {}'.format(dir(self.model)))
 
-        logging.debug(
-            'self.model.scene_type: {}'.format(self.model.scene_type))
+        logging.debug('self.model.scene_type: {}'.format(
+            self.model.scene_type))
         self.file_path_module = qtl.FilePath(self.model)
 
         import_export_layout.addWidget(self.deformable_item_holder)

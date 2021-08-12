@@ -5,7 +5,12 @@ from supa.tools.am_tool import AMMELTool
 
 class AutomonkDialog(AMMELTool):
     """
-    <p><h3>Automonk(MEL) Dialog</p></h3>
+    <p><h3>Automonk Dialog</h3>
+    <br>
+    <b><i>
+    Open MEL script character Autorigging Interface
+    </b></i>
+    </p>
     """
 
     def __init__(self, toolbox):
@@ -19,7 +24,6 @@ class AutomonkDialog(AMMELTool):
 
     def color(self):
         return self.get_color('blue')
-        # return 0, 220, 255
 
     def get_mel_file(self):
         return "am/ui/Rigging/AutoMonk.mel"
