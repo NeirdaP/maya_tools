@@ -48,12 +48,12 @@ try:
 
     logger.info('Imports...')
     from smks_studio.flow.organ.project.bank import asset as kbr_asset
-    from smks_core.pipe import assets
+    from smks_core.pipe import kabaret_tools
 
     logger.info('Getting asset...')
-    asset = assets.get_asset(flow_shad_anim)
-    asset_name = assets.get_asset_name(asset)
-    asset_type = assets.get_asset_type(asset)
+    asset = kabaret_tools.get_asset(flow_shad_anim)
+    asset_name = kabaret_tools.get_asset_name(asset)
+    asset_type = kabaret_tools.get_asset_type(asset)
     logger.info('Current Asset is named {} (type: {})'.format(
         asset_name, asset_type))
     if asset_type is kbr_asset.Prop:

@@ -6,8 +6,8 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_studio.flow.organ.project.bank import asset as kbr_asset
 from smks_core.pipe import tools
-from smks_core.pipe import assets
 from smks_core.rigging import attributes
+from smks_core.pipe import kabaret_tools
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -55,9 +55,9 @@ try:
     from supa.lib.py_tools.projects.veggi import teeth_visibility_patch
 
     logger.info('file: {}'.format(__file__))
-    asset = assets.get_asset(flow_shad_anim)
-    asset_name = assets.get_asset_name(asset)
-    asset_type = assets.get_asset_type(asset)
+    asset = kabaret_tools.get_asset(flow_shad_anim)
+    asset_name = kabaret_tools.get_asset_name(asset)
+    asset_type = kabaret_tools.get_asset_type(asset)
     logger.info('Current Asset is named {} (type: {})'.format(
         asset_name, asset_type))
     if asset_type is kbr_asset.Prop:
@@ -66,7 +66,7 @@ try:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
 
     # Update Vray User Attribute ----------------------------------------------
-    assets.update_vray_attr_from_asset(asset, POSITION_ANIM)
+    kabaret_tools.update_vray_attr_from_asset(asset, POSITION_ANIM)
     # -------------------------------------------------------------------------
 
     # Create BKSN -------------------------------------------------------------
