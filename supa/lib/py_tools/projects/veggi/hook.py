@@ -4,7 +4,7 @@ import logging
 import traceback
 import maya.cmds as mc
 import pymel.core as pm
-from smks_studio.flow.organ.project.bank import asset
+from smks_studio.flow.organ.project.bank import asset as kbr_asset
 from smks_core.pipe import tools
 from smks_core.pipe import assets
 from smks_core.rigging import attributes
@@ -55,19 +55,18 @@ try:
     from supa.lib.py_tools.projects.veggi import teeth_visibility_patch
 
     logger.info('file: {}'.format(__file__))
-    flow_shad_anim = flow_shad_anim
     asset = assets.get_asset(flow_shad_anim)
-    asset_name = tools.get_asset_name(asset)
-    asset_type = tools.get_asset_type(asset)
+    asset_name = assets.get_asset_name(asset)
+    asset_type = assets.get_asset_type(asset)
     logger.info('Current Asset is named {} (type: {})'.format(
         asset_name, asset_type))
-    if asset_type is asset.Prop:
+    if asset_type is kbr_asset.Prop:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
-    if asset_type is asset.Char:
+    if asset_type is kbr_asset.Char:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
 
     # Update Vray User Attribute ----------------------------------------------
-    tools.update_vray_attr_from_asset(asset, POSITION_ANIM)
+    assets.update_vray_attr_from_asset(asset, POSITION_ANIM)
     # -------------------------------------------------------------------------
 
     # Create BKSN -------------------------------------------------------------
