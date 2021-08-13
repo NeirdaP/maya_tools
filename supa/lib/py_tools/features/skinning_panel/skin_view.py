@@ -59,7 +59,7 @@ class View(MayaDockableDialog):
             logging.debug('{}icon: {}'.format(SPACE * 3, icon))
             logging.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
             container_layout.addWidget(widget)
-            container_layout.addStretch()
+            # container_layout.addStretch()
             create_tab.addTab(container, icon, '')
             create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
         # ----------------------------------------------------------------------

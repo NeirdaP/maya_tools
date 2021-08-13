@@ -34,13 +34,13 @@ class CustomLineEdit(QtWidgets.QLineEdit):
     def __init__(self, *args, **kwargs):
         """Constructo."""
         super(CustomLineEdit, self).__init__(*args, **kwargs)
-        self.textChanged.connect(self._update_text)
+        # self.textChanged.connect(self._update_text)
 
     def changeEvent(self, event):
         """Set Disabled Override."""
         super(CustomLineEdit, self).changeEvent(event)
         if event.type() is QtCore.QEvent.Type.EnabledChange:
-            logging.debug('EnabledChange detected!')
+            logging.info('EnabledChange detected!')
             if self.isEnabled():
                 self._update_palette()
                 self.setReadOnly(False)
@@ -49,33 +49,38 @@ class CustomLineEdit(QtWidgets.QLineEdit):
                 # self.setEnabled(True)
                 self.setReadOnly(True)
         else:
-            logging.debug('event type: {}'.format(event.type()))
+            logging.info('event type: {}'.format(event.type()))
 
     def _get_palette(self):
         if self.isEnabled():
-            logging.debug('Checking if self.text() exists...')
-            logging.debug('{}self.text(): {}'.format(SPACE, self.text()))
+            logging.info('Checking if self.text() exists...')
+            logging.info('{}self.text(): {}'.format(SPACE, self.text()))
 
             exists = path_tools.check_file_exists(self.text())
-            logging.debug('{}exists: {}'.format(SPACE, exists))
+            logging.info('{}exists: {}'.format(SPACE, exists))
             if exists:
-                logging.debug('Returning Green Palette')
+                logging.info('Returning Green Palette')
                 return CustomPalette(lib.GREEN).get()
             else:
-                logging.debug('Returning Red Palette')
+                logging.info('Returning Red Palette')
                 return CustomPalette(lib.RED).get()
         else:
-            logging.debug('Returning Grey Palette')
+            logging.info('Returning Grey Palette')
             return CustomPalette(lib.GREY).get()
 
     def _update_text(self, text):
-        # logging.debug('text: {}'.format(text))
+        logging.info('text: {}'.format(text))
         # self.setText(text.encode('unicode_escape'))
-        # logging.debug('self.text(): {}'.format(self.text()))
+        logging.info('self.text(): {}'.format(self.text()))
         self._update_palette()
 
     def _update_palette(self):
+        logging.info('Updating palette...')
         self.setPalette(self._get_palette())
+
+    def setText(self, text):
+        super(CustomLineEdit, self).setText(text)
+        self._update_text(text)
 
 
 class FilePath(QtWidgets.QWidget):
@@ -132,12 +137,17 @@ class FilePath(QtWidgets.QWidget):
     def update_default_file_path_line(self, item=None):
         """Update Default File Path Line."""
         # item_short_name = name.get_item_short_name(item)
+        logging.info('Updating self.model.default_file_path...')
+
         self.model.default_file_path = path_tools.get_default_file_path(
             self.model.scene_type, version=self.model.version, item=item)
-        logging.debug(
-            'self.model.default_file_path: {}'
-            .format(self.model.default_file_path))
-        self.default_file_path_line.setText(self.model.default_file_path)
+
+        logging.info('self.model.default_file_path: {}'.format(
+            self.model.default_file_path))
+
+        self.default_file_path_line.setText(str(self.model.default_file_path))
+        logging.info('self.default_file_path_line.text(): {}'.format(
+            self.default_file_path_line.text()))
 
     def update_override_file_path_line(self):
         """Update Override File Path Line."""

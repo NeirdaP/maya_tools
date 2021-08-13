@@ -15,7 +15,7 @@ from smks_core.rigging import skin_tools
 
 SPACE = ' ' * 4
 
-print __file__
+# print __file__
 
 
 class SkinExportModel():
@@ -46,7 +46,7 @@ class SkinExport(QtWidgets.QWidget):
         super(SkinExport, self).__init__(parent=parent)
         self.model = model
 
-        layout = QtWidgets.QVBoxLayout()
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         # Import / Export #####################################################
         import_export_layout = QtWidgets.QVBoxLayout()
@@ -79,16 +79,11 @@ class SkinExport(QtWidgets.QWidget):
             button = sw.SmartButton(callback, sw.SmartIcon(icon))
             sub_layout.addWidget(button)
 
-        import_export_layout.addStretch()
+        # import_export_layout.addStretch()
         # ---------------------------------------------------------------------
 
-        #######################################################################
-
-        layout.addLayout(import_export_layout)
-        layout.addStretch()
-
-        self.setLayout(layout)
-        #######################################################################
+        self.layout().addLayout(import_export_layout)
+        self.layout().addStretch()
 
         self._initialize()
 
@@ -189,17 +184,23 @@ class SkinExport(QtWidgets.QWidget):
         skin_tools.copy_skin_vertices(self.source_item, self.dest_items)
 
     @staticmethod
-    def get_core_name(raw_name):
-        """Return core name without any namespace."""
-        logging.debug('raw_name: {}'.format(raw_name))
-        return raw_name.split(':')[-1]
+    def get_core_name(item):
+        """Return short name without any namespace."""
+        logging.info('item: {}'.format(item))
+        # return item.split(':')[-1]
+        if item is None:
+            return item
+        else:
+            return item.shortName(stripNamespace=True)
 
     @decorators.notify_user
     def update_deformable_item(self):
         """Get skin file path for export."""
         self.deformable_item = self.deformable_item_holder.get()
         # short_name = self.deformable_item_holder.get_short_name()
-        item_name = str(self.deformable_item_holder.get())
+        # item_name = str(self.deformable_item_holder.get())
+        item_name = self.deformable_item_holder.get()
+        logging.info('item_name: {}'.format(item_name))
 
         self.file_path_module.update_default_file_path_line(
             item=self.get_core_name(item_name))
