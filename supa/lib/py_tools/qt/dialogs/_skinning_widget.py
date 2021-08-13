@@ -272,8 +272,7 @@ class CopySkin(QtWidgets.QWidget):
     @decorators.notify_user
     def _export_skin(self):
         """Export skin weights."""
-        logging.debug(
-            'Exporting Skin to file_path: {}'.format(self.file_path))
+        logging.debug('Exporting Skin to file_path: {}'.format(self.file_path))
 
         if tools.check_file_exists(self.file_path):
             message = "File Already Exists.\nDo you want to override it?"
