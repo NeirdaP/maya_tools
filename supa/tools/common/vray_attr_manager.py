@@ -89,8 +89,12 @@ class VrayUserAttrManager(UITool):
     def set_vray_attribute(cls, maya_id, vray_attribute):
         import maya.cmds
 
-        maya.cmds.vray(
-            'addAttributesFromGroup', maya_id, "vray_user_attributes", 1)
+        try:
+            maya.cmds.vray(
+                'addAttributesFromGroup', maya_id, "vray_user_attributes", 1)
+        except AttributeError:
+            maya.cmds.addAttr(maya_id, ln='vrayUserAttributes', dt="string")
+
         maya.cmds.setAttr(
             maya_id + '.vrayUserAttributes', vray_attribute, type='string')
 
@@ -240,6 +244,7 @@ class VrayUserAttrManager(UITool):
 
     def run(self, session, environment, context_oid):
         import maya.cmds as cmds
+
         super(VrayUserAttrManager, self).run(session, environment, context_oid)
         w_width = 400
         w_height = 100
