@@ -89,14 +89,15 @@ class VrayUserAttrManager(UITool):
     def set_vray_attribute(cls, maya_id, vray_attribute):
         import maya.cmds
 
-        try:
-            maya.cmds.vray(
-                'addAttributesFromGroup', maya_id, "vray_user_attributes", 1)
-        except AttributeError:
-            maya.cmds.addAttr(maya_id, ln='vrayUserAttributes', dt="string")
-
-        maya.cmds.setAttr(
-            maya_id + '.vrayUserAttributes', vray_attribute, type='string')
+        if not maya.cmds.attributeQuery('vrayUserAttributes', node=maya_id, exists=True):
+            try:
+                maya.cmds.vray(
+                    'addAttributesFromGroup', maya_id, "vray_user_attributes", 1)
+            except AttributeError:
+                maya.cmds.addAttr(maya_id, ln='vrayUserAttributes', dt="string")
+        else:
+            maya.cmds.setAttr(
+                maya_id + '.vrayUserAttributes', vray_attribute, type='string')
 
     def set_vray_attr(self, *args):
         import maya.cmds as cmds
