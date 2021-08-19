@@ -116,11 +116,10 @@ def rig_caterpillar_paw(first_anim, last_anim, first_ribbonJnt, last_ribbonJnt, 
         print "%sError: Unrecognized constraint type %s" % (print_offset, constraint_type)
         return
 
-    
     constraint_weight0 = '%s.%s' % (fix_constraint, weight0)
     constraint_weight1 = '%s.%s' % (fix_constraint, weight1)
     cmds.connectAttr(fix_attr, constraint_weight0)
-    rig_attributes.blend_attributes(constraint_weight0, constraint_weight1)     ## blend constraint weighs
+    rig_attributes.reverse_attributes(constraint_weight0, constraint_weight1)     ## blend constraint weighs
 
     cmds.parent(fix_anim, fix_anim_null)
     cmds.parent(fix_anim_null, root_anim)

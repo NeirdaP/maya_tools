@@ -47,7 +47,7 @@ def apply_config():
 
         pa_const = pm.parentConstraint(locs, pos, mo=False)
         weights = constraint.get_weight_alias_list(pa_const)
-        attributes.blend_attributes(weights[1], weights[0])
+        attributes.reverse_attributes(weights[1], weights[0])
         pm.connectAttr(switch_attr, weights[1])
 
 
@@ -92,7 +92,7 @@ def connect_visibility():
 
         # pa_const = pm.parentConstraint(locs, pos, mo=False)
         # weights = constraint.get_weight_alias_list(pa_const)
-        # attributes.blend_attributes(weights[1], weights[0])
+        # attributes.reverse_attributes(weights[1], weights[0])
         # pm.connectAttr(switch_attr, weights[1])
 
 
