@@ -155,6 +155,7 @@ class RunMELTool(Tool):
         mel_command = self.get_mel_commands()
         logging.getLogger('maya_tools').debug(
             'Running mel_command: {}...'.format(mel_command))
+        logging.info('Running mel_command: {}...'.format(mel_command))
         maya.mel.eval(mel_command)
 
 

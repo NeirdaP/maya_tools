@@ -1,4 +1,5 @@
 from supa.tools import RunMELTool, get_toolbox_for
+import logging
 
 
 class BSpiritCorrectiveShape(RunMELTool):
@@ -14,13 +15,26 @@ class BSpiritCorrectiveShape(RunMELTool):
 
     def get_mel_file(self):
         import os
+        import supa.third_party as lib
+
+        # path = os.path.join(
+        #     os.path.dirname(os.path.dirname(__file__)),
+        #     'lib',
+        #     'third_party',
+        #     'christian_breitling_scripts',
+        #     'BSpiritCorrectiveShape.mel')
+
+        third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
+        logging.info('third_party_root_path: {}'.format(third_party_root_path))
+        # if third_party_root_path not in sys.path:
+        #     sys.path.append(third_party_root_path)
+
         path = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)),
-            'lib',
-            'third_party',
-            'christian_breitling_scripts',
+            third_party_root_path, "christian_breitling_scripts",
             'BSpiritCorrectiveShape.mel')
-        print 'path: {}'.format(path)
+
+        logging.info('path: {}'.format(path))
+
         return path
         # return "third_party/cometScripts/cometMenu.mel;"
 
@@ -40,6 +54,7 @@ class BSpiritCorrectiveShape(RunMELTool):
         import maya.mel
 
         third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
+        logging.info('third_party_root_path: {}'.format(third_party_root_path))
         # if third_party_root_path not in sys.path:
         #     sys.path.append(third_party_root_path)
 
@@ -47,8 +62,10 @@ class BSpiritCorrectiveShape(RunMELTool):
             third_party_root_path, "christian_breitling_scripts")
         MAYA_SCRIPT_PATH = os.environ.get("MAYA_SCRIPT_PATH", "")
         MAYA_SCRIPT_PATH = MAYA_SCRIPT_PATH.split(';')
+        logging.info('bspirit_root_path: {}'.format(bspirit_root_path))
 
         if bspirit_root_path not in MAYA_SCRIPT_PATH:
+            logging.info('Adding bspirit_root_path to MAYA_SCRIPT_PATH')
             MAYA_SCRIPT_PATH.append(bspirit_root_path)
             os.environ["MAYA_SCRIPT_PATH"] = ';'.join(MAYA_SCRIPT_PATH)
 
