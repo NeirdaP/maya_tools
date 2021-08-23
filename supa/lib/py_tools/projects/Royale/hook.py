@@ -22,6 +22,7 @@ SCALE_TABLE = {
     'Skeleton': 7,
     'BabyDragon': 6.5,
     'Hog': 10.0,
+    'Musketeer': 10.0,
     # 'KingTower': 10.0,
     # 'PrincessTower': 10.0,
     # 'Barrier': 5.0,
@@ -69,6 +70,7 @@ try:
         attributes = [
             'placer_Ctrl.Character_Scale',
             'superROOT.globalScale',
+            'c_position_anim.lineupSize',
         ]
         for attribute in attributes:
             if mc.objExists(attribute):
