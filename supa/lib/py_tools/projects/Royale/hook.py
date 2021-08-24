@@ -49,6 +49,7 @@ try:
 
     logger.info('Imports...')
     from smks_studio.flow.organ.project.bank import asset as kbr_asset
+    from smks_core.utils.maya import animation
     from smks_core.pipe import kabaret_tools
 
     logger.info('Getting asset...')
@@ -84,6 +85,8 @@ try:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
     if asset_type is kbr_asset.Cam:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
+
+    animation.remove_all_anim_curves()
 
 except Exception:
     traceback.print_exc()
