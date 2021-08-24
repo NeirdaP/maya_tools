@@ -80,7 +80,11 @@ def import_shaders(file):
     if renaming:
         result_info = []
         for original, new in renaming.items():
-            cmds.rename(original, new)
+            print("renaming %s -> %s" % (original, new))
+            try:
+                cmds.rename(original, new)
+            except RuntimeError as e:
+                result_info.append("ERROR %s -> %s (%s)" % (original, new, e))
             result_info.append("%s -> %s" % (original, new))
         cmds.confirmDialog(title='Success', message='Following shaders has been renamed:\n%s' % '\n'.join(result_info),
                            button=['Ok'], cancelButton='Ok', dismissString='Ok')
