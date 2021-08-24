@@ -91,6 +91,16 @@ class Controller(object):
             return name_dialog.textValue()
         raise RuntimeError('Aborted by user.')
 
+    @property
+    def optionnal_base_name(self):
+        name_dialog = NameInputDialog(
+            name='',
+            label_text='(optionnal)',
+            parent=self.view)
+        if name_dialog.exec_():
+            return name_dialog.textValue()
+        raise RuntimeError('Aborted by user.')
+
     def get_pre_filled_base_name(self):
         """Get pre filled base name."""
         base_name = ''

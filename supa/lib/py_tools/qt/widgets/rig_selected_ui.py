@@ -64,7 +64,7 @@ class RigSelectedUi(QtWidgets.QWidget):
 
     @property
     def base_name(self):
-        return self.controller.base_name
+        return self.controller.optionnal_base_name
 
     @property
     def shape_preset(self):

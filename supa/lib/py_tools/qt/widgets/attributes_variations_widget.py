@@ -95,7 +95,7 @@ class AttributesVariationsWidget(QtWidgets.QWidget):
         Drive destination attribute so that its value is 1 - source's value.
         """
         # raise RuntimeError('Not implemented yet.')
-        rig_attributes.blend_attributes(self.source_attr, self.dest_attr)
+        rig_attributes.reverse_attributes(self.source_attr, self.dest_attr)
 
     def _set_default_value(self):
         """Set Default Value."""
