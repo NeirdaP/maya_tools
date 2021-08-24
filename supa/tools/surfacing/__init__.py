@@ -9,3 +9,4 @@ import gamma_attr
 import texture_shading
 import file_texture_manager
 import uv_ui
+import shader_naming_io
