@@ -23,14 +23,7 @@ SCALE_TABLE = {
     'BabyDragon': 6.5,
     'Hog': 10.0,
     'Musketeer': 10.0,
-    # 'KingTower': 10.0,
-    # 'PrincessTower': 10.0,
-    # 'Barrier': 5.0,
-    # 'Cannon': 1.0,
-    # 'Spear': 10.0,
-    # 'Target': 1.0,
-    # 'Tree': 10.0,
-    # 'Camp': 10.0,
+    'GoldenKnight': 12.5,
 }
 
 print BALISE
