@@ -80,7 +80,7 @@ try:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
 
     # Update Vray User Attribute ----------------------------------------------
-    kabaret_tools.update_vray_attr_from_asset(asset, POSITION_ANIM)
+    kabaret_tools.update_item_vray_attr_from_asset(POSITION_ANIM, asset)
     # -------------------------------------------------------------------------
 
     # Create BKSN -------------------------------------------------------------
