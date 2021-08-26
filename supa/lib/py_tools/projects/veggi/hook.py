@@ -36,6 +36,20 @@ SCALE_TABLE = {
     'PeppersPot': 1.086,
     'ButternutSquash': 1.363,
     'FruitsCrate': 1.242,
+    'EatenMelon': 0.77,
+    'Melon': 0.77,
+    'MelonCut': 0.718,
+    'Mango': 4.62,
+    'Controller': 1.4,
+    'Strawberry': 1.15,
+    'Plum': 0.93,
+    'EatenPlum': 0.93,
+    'Liana': 1.76,
+    'Watermelon': 0.42,
+    'PopcornPot': 1.428,
+    'BowlRadishChilliPepperOnion': 1.45,
+    'Pepper': 1.27,
+    'ChilliPepper': 1.25,
 }
 POSITION_ANIM = 'c_position_anim'
 
