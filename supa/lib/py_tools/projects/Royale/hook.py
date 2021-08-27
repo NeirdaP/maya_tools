@@ -17,7 +17,7 @@ SCALE_TABLE = {
     'SpearGoblin': 7.0,
     'Barbarian': 10.0,
     'King': 9.5,
-    'ArcherQueen': 10.0,
+    'ArcherQueen': 10.7,
     'HogRider': 10.0,
     'Skeleton': 7,
     'BabyDragon': 6.5,
