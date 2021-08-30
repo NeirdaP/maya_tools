@@ -13,14 +13,6 @@ GLM_SUFFIX = str(lib.GLM_SUFFIX)
 GRP_SUFFIX = 'grp'
 SPACE = ' ' * 4
 
-# LOGGER SETTING ##############################################################
-# logger = logging.getLogger()
-# handler = logging.StreamHandler(sys.stdout)
-# formatter = logging.Formatter('[royale_tools] [%(levelname)s] -> %(message)s')
-# handler.setFormatter(formatter)
-# logger.addHandler(handler)
-# logger.setLevel(logging.INFO)
-
 
 def detect_color_change(
         attr_name='placer_Ctrl.color', item='DEFORM', searched_key='color'):
@@ -117,6 +109,12 @@ def create_glm_influences(all_influences):
     :return: list of duplicate skin influences (joints)
     :rtype: list
     """
+    # Create new group
+    glm_grp = pm.createNode('transform', n='{}_{}'.format(
+        GLM_SUFFIX, GRP_SUFFIX))
+    glm_skin_grp = pm.createNode('transform', p=glm_grp, n='{}_skin_{}'.format(
+        GLM_SUFFIX, GRP_SUFFIX))
+
     glm_influences = {}
     for influence in all_influences:
         glm_influence = pm.duplicate(
@@ -127,6 +125,9 @@ def create_glm_influences(all_influences):
 
 
 def smart_parent(glm_influences, all_influences):
+    """
+    parent each glm_influence to its best glm parent
+    """
     parented_influences = []
     for influence in all_influences:
         logging.debug('{}- {}'.format(SPACE, influence))
@@ -147,6 +148,10 @@ def smart_parent(glm_influences, all_influences):
             pm.parent(glm_influence, glm_parent)
             parented_influences.append(glm_influence)
 
+    logging.info(
+        '{}/{} influence joints are parented to another influence joint.'
+        .format(len(parented_influences), len(all_influences)))
+
     return parented_influences
 
 
@@ -154,22 +159,5 @@ def smart_parent(glm_influences, all_influences):
 def create_golaem_rig(skinned_geometries):
 
     all_influences = get_all_influences(skinned_geometries)
-
-    # Create new group
-    glm_grp = pm.createNode('transform', n='{}_{}'.format(
-        GLM_SUFFIX, GRP_SUFFIX))
-    glm_skin_grp = pm.createNode('transform', p=glm_grp, n='{}_skin_{}'.format(
-        GLM_SUFFIX, GRP_SUFFIX))
-
-
     glm_influences = create_glm_influences(all_influences)
-
-    # parent each glm_influence to its best glm parent
     parented_influences = smart_parent(glm_influences, all_influences)
-
-    logging.info(
-        '{}/{} influence joints are parented to another influence joint.'
-        .format(len(parented_influences), len(all_influences)))
-
-
-# logger.removeHandler(handler)
