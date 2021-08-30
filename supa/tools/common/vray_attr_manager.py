@@ -128,7 +128,8 @@ class VrayUserAttrManager(UITool):
             except Exception:
                 pass
             if not existing == '':
-                existing = existing + ';'
+                if not existing.endswith(';'):
+                    existing = existing + ';'
             self.set_vray_attribute(sel, existing + attr_value)
 
     def remove_vray_attr(self, *args):
