@@ -6,8 +6,11 @@ from smks_core.utils.maya import display
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import skin
 from smks_core.utils.maya import hierarchy
+from smks_core.rigging import skin_tools
+from smks_core.rigging import safe_duplicate
 from smks_core.pipe import tools as pipe_tools
 from smks_core.pipe import lib
+from smks_core.pipe import kabaret_tools as kbt
 
 GLM_SUFFIX = str(lib.GLM_SUFFIX)
 GRP_SUFFIX = 'grp'
@@ -118,7 +121,7 @@ def create_glm_influences(all_influences):
     glm_influences = {}
     for influence in all_influences:
         glm_influence = pm.duplicate(
-            influence, po=True, n='{}_{}'.format(influence, GLM_SUFFIX))
+            influence, po=True, n='{}_{}'.format(influence, GLM_SUFFIX))[0]
         pm.parent(glm_influence, glm_skin_grp)
         glm_influences[influence] = glm_influence
     return glm_influences
@@ -155,9 +158,30 @@ def smart_parent(glm_influences, all_influences):
     return parented_influences
 
 
+def get_glm_geometry(geometry):
+    return safe_duplicate.safe_duplicate(geometry, suffix=GLM_SUFFIX)
+
+
+def transfert_skin(source_geometry, dest_geometry):
+    current_task = kbt.get_current_task()
+    skin_export_path = kbt.get_item_skin_export_path_from_task(
+        source_geometry, current_task)
+    skin_tools.export_skin(source_geometry, skin_export_path)
+    remap = '.*;$1_glm'
+    skin_tools.import_skin(dest_geometry, skin_export_path, remap=remap)
+
+
 @decorators.undoable
 def create_golaem_rig(skinned_geometries):
-
     all_influences = get_all_influences(skinned_geometries)
     glm_influences = create_glm_influences(all_influences)
-    parented_influences = smart_parent(glm_influences, all_influences)
+    # parented_influences = smart_parent(glm_influences, all_influences)
+    glm_geometries = {}
+    for geo in skinned_geometries:
+        glm_geo = get_glm_geometry(geo)
+        skin_influences = list(glm_influences.values())
+        logging.info('skin_influences: {}'.format(skin_influences))
+        skin_cluster = skin.create_skin_cluster(glm_geo, skin_influences)
+        logging.info('skin_cluster: {}'.format(skin_cluster))
+        transfert_skin(geo, glm_geo)
+        glm_geometries[geo] = glm_geo
