@@ -1,16 +1,19 @@
 # import sys
 import logging
 import maya.cmds as mc
+from maya import mel
 import pymel.core as pm
-from smks_core.utils.maya import display
+from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import skin
+from smks_core.utils.maya import display
 from smks_core.utils.maya import hierarchy
-from smks_core.rigging import skin_tools
+from smks_core.utils.maya import skin
 from smks_core.rigging import safe_duplicate
-from smks_core.pipe import tools as pipe_tools
-from smks_core.pipe import lib
+from smks_core.rigging import skin_tools
+from smks_core.rigging import in_mesh_tools
 from smks_core.pipe import kabaret_tools as kbt
+from smks_core.pipe import lib
+from smks_core.pipe import tools as pipe_tools
 
 GLM_SUFFIX = str(lib.GLM_SUFFIX)
 GRP_SUFFIX = 'grp'
@@ -112,18 +115,23 @@ def create_glm_influences(all_influences):
     :return: list of duplicate skin influences (joints)
     :rtype: list
     """
-    # Create new group
-    glm_grp = pm.createNode('transform', n='{}_{}'.format(
-        GLM_SUFFIX, GRP_SUFFIX))
-    glm_skin_grp = pm.createNode('transform', p=glm_grp, n='{}_skin_{}'.format(
-        GLM_SUFFIX, GRP_SUFFIX))
-
     glm_influences = {}
     for influence in all_influences:
-        glm_influence = pm.duplicate(
-            influence, po=True, n='{}_{}'.format(influence, GLM_SUFFIX))[0]
-        pm.parent(glm_influence, glm_skin_grp)
+        glm_influence_name = '{}_{}'.format(influence, GLM_SUFFIX)
+        if not pm.objExists(glm_influence_name):
+            glm_influence = pm.duplicate(
+                influence, po=True, n=glm_influence_name)[0]
+            attrs = []
+            for channel in 'trs':
+                for axis in 'xyz':
+                    attrs.append('{}.{}{}'.format(
+                        glm_influence, channel, axis))
+            attributes.lock_attributes(
+                attrs, lock=False, keyable=True, channelBox=True)
+        else:
+            glm_influence = pm.PyNode(glm_influence_name)
         glm_influences[influence] = glm_influence
+
     return glm_influences
 
 
@@ -159,10 +167,20 @@ def smart_parent(glm_influences, all_influences):
 
 
 def get_glm_geometry(geometry):
-    return safe_duplicate.safe_duplicate(geometry, suffix=GLM_SUFFIX)
+    """
+    :return: clean duplicate of given geometry with no ghost shape
+    :rtype: pm.nt.Transform
+    """
+    out_msh = in_mesh_tools.get_out_msh(geometry)
+    return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
 
 
 def transfert_skin(source_geometry, dest_geometry):
+    """
+    transfert skin weights from soucre_geometry to dest_geometry
+    :param source_geometry: maya geometry deformed by a skinCluster
+    :param dest _geometry: maya geometry that already has a skinCluster on it
+    """
     current_task = kbt.get_current_task()
     skin_export_path = kbt.get_item_skin_export_path_from_task(
         source_geometry, current_task)
@@ -171,17 +189,65 @@ def transfert_skin(source_geometry, dest_geometry):
     skin_tools.import_skin(dest_geometry, skin_export_path, remap=remap)
 
 
+def smooth_vertex0(geo):
+    """
+    smooth weights on  given geometry's vertex 0
+    """
+    mc.select('{}.vtx[0]'.format(geo), replace=True)
+    logging.info('current selection: {}'.format(mc.ls(sl=True)))
+    mel.eval('doSmoothSkinWeightsArgList 3 { "0", "5", "0", "1"   }')
+
+
+def create_constraints(glm_influences):
+    for src, dest in glm_influences.iteritems():
+        pm.parentConstraint(src, dest)
+        pm.scaleConstraint(src, dest)
+
+
+def create_grp(name, parent=None):
+    logging.info('name: {}'.format(name))
+    group_name = '{}_{}'.format(name, GRP_SUFFIX)
+    logging.info('Looking for a group already named {}...{}'.format(
+        group_name, pm.objExists(group_name)))
+    if not pm.objExists(group_name):
+        logging.info('Creating group {}...'.format(group_name))
+        return pm.createNode('transform', p=parent, n=group_name)
+    else:
+        logging.info('Group {} already exists.'.format(group_name))
+        return pm.PyNode(group_name)
+
+
 @decorators.undoable
-def create_golaem_rig(skinned_geometries):
+def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
+    """
+    Create a new version of the given skinned geometry with an alternate set of
+     influence joints adding a suffix
+    """
+    if not skinned_geometries:
+        raise RuntimeError('Please provide at least one skinned geometry.')
     all_influences = get_all_influences(skinned_geometries)
     glm_influences = create_glm_influences(all_influences)
+
+    # Create new groups
+    glm_grp = create_grp(suffix)
+    glm_skin_grp = create_grp('{}_skin'.format(suffix), parent=glm_grp)
+    glm_geo_grp = create_grp('{}_geo'.format(suffix), parent=glm_grp)
+
+    # Parent Golaem influences to glm_grp
+    pm.parent(glm_influences.values(), glm_skin_grp)
+
     # parented_influences = smart_parent(glm_influences, all_influences)
     glm_geometries = {}
     for geo in skinned_geometries:
         glm_geo = get_glm_geometry(geo)
+        pm.parent(glm_geo, glm_geo_grp)
         skin_influences = list(glm_influences.values())
         logging.info('skin_influences: {}'.format(skin_influences))
         skin_cluster = skin.create_skin_cluster(glm_geo, skin_influences)
         logging.info('skin_cluster: {}'.format(skin_cluster))
         transfert_skin(geo, glm_geo)
+
+        smooth_vertex0(glm_geo)
         glm_geometries[geo] = glm_geo
+
+    create_constraints(glm_influences)
