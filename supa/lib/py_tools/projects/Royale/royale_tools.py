@@ -8,6 +8,7 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya import hierarchy
 from smks_core.utils.maya import skin
+from smks_core.utils.maya import joints
 from smks_core.rigging import safe_duplicate
 from smks_core.rigging import skin_tools
 from smks_core.rigging import in_mesh_tools
@@ -130,6 +131,7 @@ def create_glm_influences(all_influences):
                 attrs, lock=False, keyable=True, channelBox=True)
         else:
             glm_influence = pm.PyNode(glm_influence_name)
+        joints.set_draw_style([glm_influence], 0)
         glm_influences[influence] = glm_influence
 
     return glm_influences
@@ -172,7 +174,10 @@ def get_glm_geometry(geometry):
     :rtype: pm.nt.Transform
     """
     out_msh = in_mesh_tools.get_out_msh(geometry)
-    return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
+    if out_msh:
+        return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
+    else:
+        return None
 
 
 def transfert_skin(source_geometry, dest_geometry):
@@ -187,6 +192,14 @@ def transfert_skin(source_geometry, dest_geometry):
     skin_tools.export_skin(source_geometry, skin_export_path)
     remap = '.*;$1_glm'
     skin_tools.import_skin(dest_geometry, skin_export_path, remap=remap)
+
+
+def normalize_weights(geo, skin_cluster):
+    pm.select(geo, replace=True)
+    logging.info(
+        'normalizing weights on geo: \'{}\' (skinCluster: \'{}\')'.format(
+            geo, skin_cluster))
+    return pm.skinPercent(skin_cluster, normalize=True)
 
 
 def smooth_vertex0(geo):
@@ -240,14 +253,76 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
     glm_geometries = {}
     for geo in skinned_geometries:
         glm_geo = get_glm_geometry(geo)
-        pm.parent(glm_geo, glm_geo_grp)
-        skin_influences = list(glm_influences.values())
-        logging.info('skin_influences: {}'.format(skin_influences))
-        skin_cluster = skin.create_skin_cluster(glm_geo, skin_influences)
-        logging.info('skin_cluster: {}'.format(skin_cluster))
-        transfert_skin(geo, glm_geo)
+        if glm_geo:
+            pm.parent(glm_geo, glm_geo_grp)
 
-        smooth_vertex0(glm_geo)
-        glm_geometries[geo] = glm_geo
+            skin_influences = list(glm_influences.values())
+            logging.info('skin_influences: {}'.format(skin_influences))
+
+            skin_cluster = skin.create_skin_cluster(glm_geo, skin_influences)
+            logging.info('skin_cluster: {}'.format(skin_cluster))
+
+            transfert_skin(geo, glm_geo)
+
+            normalize_weights(glm_geo, skin_cluster)
+
+            # smooth_vertex0(glm_geo)
+
+            glm_geometries[geo] = glm_geo
 
     create_constraints(glm_influences)
+    reparent(glm_influences.values())
+    pm.select(skinned_geometries, replace=True)
+
+
+@decorators.undoable
+def reparent(joints=[]):
+    if not joints:
+        joints = pm.ls('*_glm', type='joint')
+    for jnt in joints:
+        logging.info('{}- {}'.format(SPACE, jnt))
+        name = jnt.shortName()
+        digits = []
+        parent_name_characters = []
+        for character in name:
+            if character.isdigit():
+                logging.info('{}Found digit: {}!'.format(
+                    SPACE * 2, character))
+                digits.append(character)
+            else:
+                parent_name_characters.append(character)
+
+        logging.info('{}digits: {}'.format(SPACE * 3, digits))
+        if digits:
+            digit = int(''.join(digits))
+            logging.info('{}digit: {}'.format(SPACE * 3, character))
+
+            if digit > 0:
+                logging.info('{}looking for parent digit...'.format(
+                    SPACE * 4))
+                parent_digit = '%02d' % (digit - 1)
+                logging.info('{}parent_digit: {}'.format(
+                    SPACE * 5, parent_digit))
+                parent_name_parts.append(parent_digit)
+            else:
+                parent_name_parts.append(part)
+        else:
+            parent_name_parts.append(part)
+
+        if name_parts != parent_name_parts:
+            parent_name = '_'.join(parent_name_parts)
+            logging.info('{}looking for parent named {}...'.format(
+                SPACE * 2, parent_name))
+            parents = pm.ls(parent_name, type='joint')
+            logging.info('{}parents: \'{}\''.format(SPACE * 2, parents))
+            if len(parents) > 1:
+                raise RuntimeError(
+                    'More than one parent has been found for jnt \'{}\''
+                    .format(jnt))
+            if parents:
+                logging.info('{}Parenting \'{}\' to \'{}\'...'.format(
+                    SPACE * 2, jnt, parents[0]))
+                pm.parent(jnt, parents[0])
+
+
+crowd_root_jnt = 'crowd_root_jnt'
