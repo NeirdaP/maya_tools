@@ -1,7 +1,6 @@
 # import sys
 import logging
 import maya.cmds as mc
-from maya import mel
 import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
@@ -9,10 +8,10 @@ from smks_core.utils.maya import display
 from smks_core.utils.maya import hierarchy
 from smks_core.utils.maya import skin
 from smks_core.utils.maya import joints
+from smks_core.rigging import in_mesh_tools
+from smks_core.rigging import naming
 from smks_core.rigging import safe_duplicate
 from smks_core.rigging import skin_tools
-from smks_core.rigging import in_mesh_tools
-from smks_core.pipe import kabaret_tools as kbt
 from smks_core.pipe import lib
 from smks_core.pipe import tools as pipe_tools
 
@@ -97,6 +96,37 @@ def get_best_parent(item, reference_list, indentation=0):
     return None
 
 
+def smart_parent(glm_influences, all_influences):
+    """
+    parent each glm_influence to its best glm parent
+    """
+    parented_influences = []
+    for influence in all_influences:
+        logging.debug('{}- {}'.format(SPACE, influence))
+
+        best_parent = get_best_parent(influence, all_influences)
+        logging.debug('{}best_parent: {}'.format(SPACE * 2, best_parent))
+
+        if best_parent is not None:
+            glm_influence = glm_influences.get(influence)
+            logging.debug('{}glm_influence: {}'.format(
+                SPACE * 2, glm_influence))
+            glm_parent = glm_influences.get(best_parent)
+            logging.debug('{}glm_parent: {}'.format(SPACE * 2, glm_parent))
+            if glm_parent is None:
+                raise RuntimeError(
+                    'best_parent {} does not seem to have a corresponding '
+                    'glm_parent')
+            pm.parent(glm_influence, glm_parent)
+            parented_influences.append(glm_influence)
+
+    logging.info(
+        '{}/{} influence joints are parented to another influence joint.'
+        .format(len(parented_influences), len(all_influences)))
+
+    return parented_influences
+
+
 def get_all_influences(skinned_geometries):
     all_influences = []
     for geometry in skinned_geometries:
@@ -137,37 +167,6 @@ def create_glm_influences(all_influences):
     return glm_influences
 
 
-def smart_parent(glm_influences, all_influences):
-    """
-    parent each glm_influence to its best glm parent
-    """
-    parented_influences = []
-    for influence in all_influences:
-        logging.debug('{}- {}'.format(SPACE, influence))
-
-        best_parent = get_best_parent(influence, all_influences)
-        logging.debug('{}best_parent: {}'.format(SPACE * 2, best_parent))
-
-        if best_parent is not None:
-            glm_influence = glm_influences.get(influence)
-            logging.debug('{}glm_influence: {}'.format(
-                SPACE * 2, glm_influence))
-            glm_parent = glm_influences.get(best_parent)
-            logging.debug('{}glm_parent: {}'.format(SPACE * 2, glm_parent))
-            if glm_parent is None:
-                raise RuntimeError(
-                    'best_parent {} does not seem to have a corresponding '
-                    'glm_parent')
-            pm.parent(glm_influence, glm_parent)
-            parented_influences.append(glm_influence)
-
-    logging.info(
-        '{}/{} influence joints are parented to another influence joint.'
-        .format(len(parented_influences), len(all_influences)))
-
-    return parented_influences
-
-
 def get_glm_geometry(geometry):
     """
     :return: clean duplicate of given geometry with no ghost shape
@@ -178,37 +177,6 @@ def get_glm_geometry(geometry):
         return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
     else:
         return None
-
-
-def transfert_skin(source_geometry, dest_geometry):
-    """
-    transfert skin weights from soucre_geometry to dest_geometry
-    :param source_geometry: maya geometry deformed by a skinCluster
-    :param dest _geometry: maya geometry that already has a skinCluster on it
-    """
-    current_task = kbt.get_current_task()
-    skin_export_path = kbt.get_item_skin_export_path_from_task(
-        source_geometry, current_task)
-    skin_tools.export_skin(source_geometry, skin_export_path)
-    remap = '.*;$1_glm'
-    skin_tools.import_skin(dest_geometry, skin_export_path, remap=remap)
-
-
-def normalize_weights(geo, skin_cluster):
-    pm.select(geo, replace=True)
-    logging.info(
-        'normalizing weights on geo: \'{}\' (skinCluster: \'{}\')'.format(
-            geo, skin_cluster))
-    return pm.skinPercent(skin_cluster, normalize=True)
-
-
-def smooth_vertex0(geo):
-    """
-    smooth weights on  given geometry's vertex 0
-    """
-    mc.select('{}.vtx[0]'.format(geo), replace=True)
-    logging.info('current selection: {}'.format(mc.ls(sl=True)))
-    mel.eval('doSmoothSkinWeightsArgList 3 { "0", "5", "0", "1"   }')
 
 
 def create_constraints(glm_influences):
@@ -228,6 +196,34 @@ def create_grp(name, parent=None):
     else:
         logging.info('Group {} already exists.'.format(group_name))
         return pm.PyNode(group_name)
+
+
+@decorators.undoable
+def reparent(joints=[]):
+    if not joints:
+        joints = pm.ls('*_glm', type='joint')
+    for jnt in joints:
+        logging.info('{}- {}'.format(SPACE, jnt))
+        name = jnt.shortName()
+
+        parent_name = naming.get_parent_name_from_digits(name)
+        if parent_name:
+            logging.info('{}looking for parent named {}...'.format(
+                SPACE * 2, parent_name))
+            parents = pm.ls(parent_name, type='joint')
+            logging.info('{}parents: \'{}\''.format(SPACE * 2, parents))
+            if not parents:
+                logging.info(
+                    'No existing parent could be found from digits for \'{}\''
+                    .format(jnt))
+            if len(parents) > 1:
+                raise IndexError(
+                    'More than one parent has been found for jnt \'{}\''
+                    .format(jnt))
+            if parents:
+                logging.info('{}Parenting \'{}\' to \'{}\'...'.format(
+                    SPACE * 2, jnt, parents[0]))
+                pm.parent(jnt, parents[0])
 
 
 @decorators.undoable
@@ -262,11 +258,9 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
             skin_cluster = skin.create_skin_cluster(glm_geo, skin_influences)
             logging.info('skin_cluster: {}'.format(skin_cluster))
 
-            transfert_skin(geo, glm_geo)
+            skin_tools.transfert_skin(geo, glm_geo)
 
-            normalize_weights(glm_geo, skin_cluster)
-
-            # smooth_vertex0(glm_geo)
+            skin.normalize_weights(glm_geo, skin_cluster)
 
             glm_geometries[geo] = glm_geo
 
@@ -275,54 +269,4 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
     pm.select(skinned_geometries, replace=True)
 
 
-@decorators.undoable
-def reparent(joints=[]):
-    if not joints:
-        joints = pm.ls('*_glm', type='joint')
-    for jnt in joints:
-        logging.info('{}- {}'.format(SPACE, jnt))
-        name = jnt.shortName()
-        digits = []
-        parent_name_characters = []
-        for character in name:
-            if character.isdigit():
-                logging.info('{}Found digit: {}!'.format(
-                    SPACE * 2, character))
-                digits.append(character)
-            else:
-                parent_name_characters.append(character)
-
-        logging.info('{}digits: {}'.format(SPACE * 3, digits))
-        if digits:
-            digit = int(''.join(digits))
-            logging.info('{}digit: {}'.format(SPACE * 3, character))
-
-            if digit > 0:
-                logging.info('{}looking for parent digit...'.format(
-                    SPACE * 4))
-                parent_digit = '%02d' % (digit - 1)
-                logging.info('{}parent_digit: {}'.format(
-                    SPACE * 5, parent_digit))
-                parent_name_parts.append(parent_digit)
-            else:
-                parent_name_parts.append(part)
-        else:
-            parent_name_parts.append(part)
-
-        if name_parts != parent_name_parts:
-            parent_name = '_'.join(parent_name_parts)
-            logging.info('{}looking for parent named {}...'.format(
-                SPACE * 2, parent_name))
-            parents = pm.ls(parent_name, type='joint')
-            logging.info('{}parents: \'{}\''.format(SPACE * 2, parents))
-            if len(parents) > 1:
-                raise RuntimeError(
-                    'More than one parent has been found for jnt \'{}\''
-                    .format(jnt))
-            if parents:
-                logging.info('{}Parenting \'{}\' to \'{}\'...'.format(
-                    SPACE * 2, jnt, parents[0]))
-                pm.parent(jnt, parents[0])
-
-
-crowd_root_jnt = 'crowd_root_jnt'
+# crowd_root_jnt = 'crowd_root_jnt'
