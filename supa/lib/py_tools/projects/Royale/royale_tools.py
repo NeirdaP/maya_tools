@@ -127,14 +127,19 @@ def smart_parent(glm_influences, all_influences):
     return parented_influences
 
 
-def get_all_influences(skinned_geometries):
+def get_all_influences(skinned_geometries, remove_unused=True):
     all_influences = []
-    for geometry in skinned_geometries:
+    for geo in skinned_geometries:
         # Get shapes
-        # shapes = skin.get_shapes(geometry)
-
-        influences = skin.get_skin_influences(geometry)
-        all_influences = set(list(all_influences) + influences)
+        # shapes = skin.get_shapes(geo)
+        if skin.get_skin_cluster(geo):
+            skin.remove_unused_influences(geo)
+            influences = skin.get_skin_influences(geo)
+            all_influences = set(list(all_influences) + influences)
+        else:
+            logging.info(
+                'Given geometry \'{}\' has no skin cluster. Ignoring it.'
+                .format(geo))
     logging.debug('Found {} unique influences over {} geometries'.format(
         len(all_influences), len(skinned_geometries)))
     return all_influences
@@ -159,6 +164,9 @@ def create_glm_influences(all_influences):
                         glm_influence, channel, axis))
             attributes.lock_attributes(
                 attrs, lock=False, keyable=True, channelBox=True)
+            attributes.lock_attributes(
+                [glm_influence.radius], lock=False, keyable=False,
+                channelBox=True)
         else:
             glm_influence = pm.PyNode(glm_influence_name)
         joints.set_draw_style([glm_influence], 0)
