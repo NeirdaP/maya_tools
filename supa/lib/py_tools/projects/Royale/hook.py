@@ -47,6 +47,9 @@ try:
     from smks_core.pipe import kabaret_tools
 
     logger.info('Getting asset...')
+
+    animation.remove_all_anim_curves()
+
     asset = kabaret_tools.get_asset(flow_shad_anim)
     asset_name = kabaret_tools.get_asset_name(asset)
     asset_type = kabaret_tools.get_asset_type(asset)
@@ -79,8 +82,6 @@ try:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
     if asset_type is kbr_asset.Cam:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
-
-    animation.remove_all_anim_curves()
 
 except Exception:
     traceback.print_exc()

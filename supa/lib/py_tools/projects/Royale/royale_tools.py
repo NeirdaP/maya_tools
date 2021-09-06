@@ -181,6 +181,9 @@ def get_glm_geometry(geometry):
     :rtype: pm.nt.Transform
     """
     out_msh = in_mesh_tools.get_out_msh(geometry)
+    if not in_mesh_tools.is_mesh(out_msh):
+        raise TypeError('out_msh is not a mesh!')
+
     if out_msh:
         return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
     else:
@@ -271,6 +274,8 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
             skin.normalize_weights(glm_geo, skin_cluster)
 
             glm_geometries[geo] = glm_geo
+        else:
+            logging.info('geometry: {} has been ignored.'.format(geo))
 
     create_constraints(glm_influences)
     reparent(glm_influences.values())
