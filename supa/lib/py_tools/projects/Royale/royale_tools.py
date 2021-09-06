@@ -20,6 +20,11 @@ GRP_SUFFIX = 'grp'
 SPACE = ' ' * 4
 
 
+class GmlGeoError(Exception):
+    def __init__(self, message):
+        super(GmlGeoError, self).__init__(message)
+
+
 def detect_color_change(
         attr_name='placer_Ctrl.color', item='DEFORM', searched_key='color'):
     """Function to be run when team color attribute changes"""
@@ -182,7 +187,7 @@ def get_glm_geometry(geometry):
     """
     out_msh = in_mesh_tools.get_out_msh(geometry)
     if not in_mesh_tools.is_mesh(out_msh):
-        raise TypeError('out_msh is not a mesh!')
+        raise GmlGeoError('out_msh is not a mesh!')
 
     if out_msh:
         return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
@@ -259,8 +264,8 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
     # parented_influences = smart_parent(glm_influences, all_influences)
     glm_geometries = {}
     for geo in skinned_geometries:
-        glm_geo = get_glm_geometry(geo)
-        if glm_geo:
+        try:
+            glm_geo = get_glm_geometry(geo)
             pm.parent(glm_geo, glm_geo_grp)
 
             skin_influences = list(glm_influences.values())
@@ -270,12 +275,14 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
             logging.info('skin_cluster: {}'.format(skin_cluster))
 
             skin_tools.transfert_skin(geo, glm_geo)
+            # raise RuntimeError('transferred skin')
 
             skin.normalize_weights(glm_geo, skin_cluster)
 
             glm_geometries[geo] = glm_geo
-        else:
-            logging.info('geometry: {} has been ignored.'.format(geo))
+        except GmlGeoError as e:
+            logging.info(
+                'geometry: {} has been ignored ({}).'.format(geo, e.message))
 
     create_constraints(glm_influences)
     reparent(glm_influences.values())
