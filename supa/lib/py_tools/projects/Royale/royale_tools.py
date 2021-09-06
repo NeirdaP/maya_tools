@@ -250,26 +250,31 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
     """
     if not skinned_geometries:
         raise RuntimeError('Please provide at least one skinned geometry.')
-    all_influences = get_all_influences(skinned_geometries)
-    glm_influences = create_glm_influences(all_influences)
 
     # Create new groups
     glm_grp = create_grp(suffix)
     glm_skin_grp = create_grp('{}_skin'.format(suffix), parent=glm_grp)
     glm_geo_grp = create_grp('{}_geo'.format(suffix), parent=glm_grp)
 
-    # Parent Golaem influences to glm_grp
-    pm.parent(glm_influences.values(), glm_skin_grp)
-
-    # parented_influences = smart_parent(glm_influences, all_influences)
-    glm_geometries = {}
+    all_glm_geometries = {}
+    all_glm_influences = {}
     for geo in skinned_geometries:
+        source_influences = get_all_influences([geo])
+        glm_influences = create_glm_influences(source_influences)
+        all_glm_influences.update(glm_influences)
+
+        # Parent Golaem influences to glm_grp
+        pm.parent(glm_influences.values(), glm_skin_grp)
+
+        # parented_influences = smart_parent(glm_influences, all_influences)
+
         try:
             glm_geo = get_glm_geometry(geo)
             pm.parent(glm_geo, glm_geo_grp)
 
             skin_influences = list(glm_influences.values())
-            logging.info('skin_influences: {}'.format(skin_influences))
+            logging.info('skin_influences {}: {}'.format(
+                len(skin_influences), skin_influences))
 
             skin_cluster = skin.create_skin_cluster(glm_geo, skin_influences)
             logging.info('skin_cluster: {}'.format(skin_cluster))
@@ -279,13 +284,13 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
 
             skin.normalize_weights(glm_geo, skin_cluster)
 
-            glm_geometries[geo] = glm_geo
+            all_glm_geometries[geo] = glm_geo
         except GmlGeoError as e:
             logging.info(
                 'geometry: {} has been ignored ({}).'.format(geo, e.message))
 
-    create_constraints(glm_influences)
-    reparent(glm_influences.values())
+    create_constraints(all_glm_influences)
+    reparent(all_glm_influences.values())
     pm.select(skinned_geometries, replace=True)
 
 
