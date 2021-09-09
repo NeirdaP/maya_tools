@@ -6,11 +6,12 @@ from smks_core.utils.python import math_tools
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
+from smks_core.utils.maya import exceptions as maya_err
 from smks_core.utils.maya import hierarchy
 from smks_core.utils.maya import skin
 from smks_core.utils.maya import joints
-from smks_core.rigging import in_mesh_tools
-from smks_core.rigging import exceptions as err
+from smks_core.rigging import connections
+from smks_core.rigging import exceptions as rig_err
 from smks_core.rigging import naming
 from smks_core.rigging import safe_duplicate
 from smks_core.rigging import skin_tools
@@ -67,35 +68,59 @@ def get_item_type(item):
             return shape_type
 
 
-def get_single_identical_Value_from_list(input_list, tolerance=0.0):
+def get_single_identical_value_from_list(input_list, tolerance=0.0):
+    logging.info('getting single identical value from list...')
+
+    logging.info('{}input_list:'.format(SPACE))
+    for item in input_list:
+        logging.info('{}- {}'.format(SPACE * 2, item))
+
+    logging.info('{}tolerance: {}'.format(SPACE, tolerance))
+
+    work_list = []
     if tolerance:
-        simplified_list = []
         for i, item in enumerate(input_list):
             if i:
                 if math_tools.is_close(input_list[i - 1], input_list[i]):
                     continue
-            simplified_list.append(item)
-        input_list = [tolerance]
-    reduced_list = list(set(input_list))
-    if len(reduced_list) > 1:
-        logging.info(
+            work_list.append(item)
+    else:
+        work_list = list(input_list)
+
+    reduced_list = list(set(work_list))
+    if len(work_list) > 1:
+        logging.warning(
             'more than one identical_value has been found in input list')
         return reduced_list
     elif len(reduced_list) == 1:
         return reduced_list[0]
 
 
-def get_global_scale(items):
-    global_scales = [
-        get_single_identical_Value_from_list(
-            pm.xform(_, q=True, ws=True, s=True), tolerance=0.001)
-        for _ in items]
+def get_global_scale(items, tolerance=0.001):
+    global_scales = []
+    logging.info('Getting items global_scale...')
+    for item in items:
+        logging.info('{}- {}'.format(SPACE, item))
+        scale = pm.xform(item, q=True, ws=True, s=True)
+        logging.info('{}- {} (scale: {})'.format(SPACE, item, scale))
+        global_scales.append(
+            get_single_identical_value_from_list(scale, tolerance=tolerance))
+
     logging.info('global_scales: {}'.format(global_scales))
-    global_scale = get_single_identical_Value_from_list(global_scales)
-    if isinstance(global_scales, list) and len(global_scales) > 1:
-        raise err.GlobalScaleError('More than one global scale has been found')
+    global_scale = get_single_identical_value_from_list(
+        global_scales, tolerance=tolerance)
+    logging.info('global_scale: {}'.format(global_scale))
+    if isinstance(global_scale, list) and len(global_scale) > 1:
+        raise rig_err.GlobalScaleError(
+            'More than one global scale has been found')
     else:
         return global_scale
+
+
+def set_global_scale(skin_grp, global_scale):
+    for value in pm.xform(skin_grp, q=True, ws=True, s=True):
+        if not math_tools.is_close(value, global_scale):
+            pm.xform(skin_grp, ws=True, s=(global_scale,) * 3)
 
 
 def get_best_parent(item, reference_list, indentation=0):
@@ -175,13 +200,12 @@ def get_all_influences(skinned_geometry, remove_unused=True):
     # shapes = skin.get_shapes(geo)
     if skin.get_skin_cluster(skinned_geometry):
         skin.remove_unused_influences(skinned_geometry)
-        influences = skin.get_skin_influences(skinned_geometry)
-        all_influences = set(list(all_influences) + influences)
+        all_influences = skin.get_skin_influences(skinned_geometry)
     else:
-        logging.info(
+        raise maya_err.NoSkinClusterError(
             'Given geometry \'{}\' has no skin cluster. Ignoring it.'
             .format(skinned_geometry))
-    logging.debug('Found {} unique influences on geometry {}'.format(
+    logging.debug('Found {} influences on geometry {}'.format(
         len(all_influences), skinned_geometry))
     return all_influences
 
@@ -221,10 +245,10 @@ def get_glm_geometry(geometry):
     :return: clean duplicate of given geometry with no ghost shape
     :rtype: pm.nt.Transform
     """
-    out_msh = in_mesh_tools.get_out_msh(geometry)
+    out_msh = connections.get_out_msh(geometry)
     if out_msh is None:
         raise GmlGeoError('out_msh is None!')
-    elif not in_mesh_tools.is_mesh(out_msh):
+    elif not connections.is_mesh(out_msh):
         raise GmlGeoError('out_msh is not a mesh!')
 
     return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
@@ -294,17 +318,19 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
     all_glm_geometries = {}
     all_glm_influences = {}
     for geo in skinned_geometries:
-        source_influences = get_all_influences(geo)
-        get_global_scale(source_influences)
-        glm_influences = create_glm_influences(source_influences)
-        all_glm_influences.update(glm_influences)
-
-        # Parent Golaem influences to glm_grp
-        pm.parent(glm_influences.values(), glm_skin_grp)
-
-        # parented_influences = smart_parent(glm_influences, all_influences)
-
         try:
+            source_influences = get_all_influences(geo)
+            global_scale = get_global_scale(source_influences)
+            set_global_scale(glm_skin_grp, global_scale)
+
+            glm_influences = create_glm_influences(source_influences)
+            all_glm_influences.update(glm_influences)
+
+            # Parent Golaem influences to glm_grp
+            pm.parent(glm_influences.values(), glm_skin_grp)
+
+            # parented_influences = smart_parent(glm_influences, all_influences)
+
             glm_geo = get_glm_geometry(geo)
             pm.parent(glm_geo, glm_geo_grp)
 
@@ -321,7 +347,7 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
             skin.normalize_weights(glm_geo, skin_cluster)
 
             all_glm_geometries[geo] = glm_geo
-        except GmlGeoError as e:
+        except (GmlGeoError, maya_err.NoSkinClusterError) as e:
             logging.info(
                 'geometry: {} has been ignored ({}).'.format(geo, e.message))
 

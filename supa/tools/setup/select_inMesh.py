@@ -24,9 +24,9 @@ class SelectInMesh(AMTool):
     def run(self, session, environment, context_oid):
         super(SelectInMesh, self).run(session, environment, context_oid)
 
-        from smks_core.rigging import in_mesh_tools
+        from smks_core.rigging import connections
         from smks_core.utils.maya import selection
-        in_mesh_tools.select_in_msh(selection.get_selected_transforms())
+        connections.select_in_msh(selection.get_selected_transforms())
 
 
 SelectInMesh(get_toolbox_for(__file__))
