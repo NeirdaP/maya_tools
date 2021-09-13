@@ -69,13 +69,13 @@ def get_item_type(item):
 
 
 def get_single_identical_value_from_list(input_list, tolerance=0.0):
-    logging.info('getting single identical value from list...')
+    logging.debug('getting single identical value from list...')
 
-    logging.info('{}input_list:'.format(SPACE))
+    logging.debug('{}input_list:'.format(SPACE))
     for item in input_list:
-        logging.info('{}- {}'.format(SPACE * 2, item))
+        logging.debug('{}- {}'.format(SPACE * 2, item))
 
-    logging.info('{}tolerance: {}'.format(SPACE, tolerance))
+    logging.debug('{}tolerance: {}'.format(SPACE, tolerance))
 
     work_list = []
     if tolerance:
@@ -98,26 +98,28 @@ def get_single_identical_value_from_list(input_list, tolerance=0.0):
 
 def get_global_scale(items, tolerance=0.001):
     global_scales = []
-    logging.info('Getting items global_scale...')
+    logging.info('Getting global_scale from {} items...'.format(len(items)))
     for item in items:
-        logging.info('{}- {}'.format(SPACE, item))
+        logging.debug('{}- {}'.format(SPACE, item))
         scale = pm.xform(item, q=True, ws=True, s=True)
-        logging.info('{}- {} (scale: {})'.format(SPACE, item, scale))
+        logging.debug('{}- {} (scale: {})'.format(SPACE, item, scale))
         global_scales.append(
             get_single_identical_value_from_list(scale, tolerance=tolerance))
 
-    logging.info('global_scales: {}'.format(global_scales))
+    logging.debug('global_scales: {}'.format(global_scales))
     global_scale = get_single_identical_value_from_list(
         global_scales, tolerance=tolerance)
-    logging.info('global_scale: {}'.format(global_scale))
+    logging.debug('global_scale: {}'.format(global_scale))
     if isinstance(global_scale, list) and len(global_scale) > 1:
         raise rig_err.GlobalScaleError(
             'More than one global scale has been found')
     else:
+        logging.info('{}global_scale: {}'.format(SPACE, global_scale))
         return global_scale
 
 
 def set_global_scale(skin_grp, global_scale):
+    logging.info('Setting global_scale to skin_grp \'{}\'...'.format(skin_grp))
     for value in pm.xform(skin_grp, q=True, ws=True, s=True):
         if not math_tools.is_close(value, global_scale):
             pm.xform(skin_grp, ws=True, s=(global_scale,) * 3)
@@ -195,6 +197,7 @@ def get_all_influences(skinned_geometry, remove_unused=True):
     :return: joints that influence given geometries
     :rtype: list
     """
+    logging.info('Getting influences from {}...'.format(skinned_geometry))
     all_influences = []
     # Get shapes
     # shapes = skin.get_shapes(geo)
@@ -205,8 +208,8 @@ def get_all_influences(skinned_geometry, remove_unused=True):
         raise maya_err.NoSkinClusterError(
             'Given geometry \'{}\' has no skin cluster. Ignoring it.'
             .format(skinned_geometry))
-    logging.debug('Found {} influences on geometry {}'.format(
-        len(all_influences), skinned_geometry))
+    logging.info('{}Found {} influences on geometry {}'.format(
+        SPACE, len(all_influences), skinned_geometry))
     return all_influences
 
 
@@ -216,6 +219,8 @@ def create_glm_influences(all_influences):
     :return: list of duplicate skin influences (joints)
     :rtype: list
     """
+    logging.info('Creating glm_influences from {} influences...'.format(
+        len(all_influences)))
     glm_influences = {}
     for influence in all_influences:
         glm_influence_name = '{}_{}'.format(influence, GLM_SUFFIX)
@@ -237,39 +242,52 @@ def create_glm_influences(all_influences):
         joints.set_draw_style([glm_influence], 0)
         glm_influences[influence] = glm_influence
 
+    logging.info('Sucessfully created {} glm_influences'.format(
+        len(glm_influences)))
     return glm_influences
 
 
-def get_glm_geometry(geometry):
+def get_glm_geometry(geometry, use_out_msh=True):
     """
     :return: clean duplicate of given geometry with no ghost shape
     :rtype: pm.nt.Transform
     """
-    out_msh = connections.get_out_msh(geometry)
-    if out_msh is None:
-        raise GmlGeoError('out_msh is None!')
-    elif not connections.is_mesh(out_msh):
-        raise GmlGeoError('out_msh is not a mesh!')
-
-    return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
+    if use_out_msh:
+        logging.info('Getting glm_geometry from out_msh...')
+        out_msh = connections.get_out_msh(geometry)
+        logging.info('{}out_msh: {}'.format(SPACE, out_msh))
+        if out_msh is None:
+            raise GmlGeoError('out_msh is None!')
+        elif not connections.is_mesh(out_msh):
+            raise GmlGeoError('out_msh is not a mesh!')
+        return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
+    else:
+        logging.info('Getting glm_geometry from \'{}\'...'.format(
+            geometry))
+        return safe_duplicate.safe_duplicate(
+            geometry, suffix=GLM_SUFFIX, disable_deformers=False)
 
 
 def create_constraints(glm_influences):
+    logging.info('Creating_constraints...')
     for src, dest in glm_influences.iteritems():
         pm.parentConstraint(src, dest)
         pm.scaleConstraint(src, dest)
 
 
 def create_grp(name, parent=None):
-    logging.info('name: {}'.format(name))
+    logging.info('Creating a group named \'{}\''.format(name))
     group_name = '{}_{}'.format(name, GRP_SUFFIX)
-    logging.info('Looking for a group already named {}...{}'.format(
-        group_name, pm.objExists(group_name)))
+    logging.debug('{}Looking for a group already named {}...'.format(
+        SPACE, group_name))
+    logging.debug('{}'.format(SPACE * 2, pm.objExists(group_name)))
     if not pm.objExists(group_name):
-        logging.info('Creating group {}...'.format(group_name))
+        logging.info('{}Creating group \'{}\'...'.format(
+            SPACE * 3, group_name))
         return pm.createNode('transform', p=parent, n=group_name)
     else:
-        logging.info('Group {} already exists.'.format(group_name))
+        logging.info('{}Group {} already exists.'.format(
+            SPACE * 3, group_name))
         return pm.PyNode(group_name)
 
 
@@ -277,18 +295,19 @@ def create_grp(name, parent=None):
 def reparent(joints=[]):
     if not joints:
         joints = pm.ls('*_glm', type='joint')
+    logging.info('Reparenting {} joints...'.format(len(joints)))
     for jnt in joints:
         logging.info('{}- {}'.format(SPACE, jnt))
         name = jnt.shortName()
 
         parent_name = naming.get_parent_name_from_digits(name)
         if parent_name:
-            logging.info('{}looking for parent named {}...'.format(
+            logging.debug('{}looking for parent named {}...'.format(
                 SPACE * 2, parent_name))
             parents = pm.ls(parent_name, type='joint')
-            logging.info('{}parents: \'{}\''.format(SPACE * 2, parents))
+            logging.debug('{}parents: \'{}\''.format(SPACE * 2, parents))
             if not parents:
-                logging.info(
+                logging.debug(
                     'No existing parent could be found from digits for \'{}\''
                     .format(jnt))
             if len(parents) > 1:
@@ -296,13 +315,13 @@ def reparent(joints=[]):
                     'More than one parent has been found for jnt \'{}\''
                     .format(jnt))
             if parents:
-                logging.info('{}Parenting \'{}\' to \'{}\'...'.format(
+                logging.debug('{}Parenting \'{}\' to \'{}\'...'.format(
                     SPACE * 2, jnt, parents[0]))
                 pm.parent(jnt, parents[0])
 
 
 @decorators.undoable
-def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
+def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
     """
     Create a new version of the given skinned geometry with an alternate set of
      influence joints adding a suffix
@@ -319,6 +338,13 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
     all_glm_influences = {}
     for geo in skinned_geometries:
         try:
+            # Geometry
+            glm_geo = get_glm_geometry(geo, use_out_msh=use_out_msh)
+            if not glm_geo:
+                raise GmlGeoError('No glm_geo was created')
+            pm.parent(glm_geo, glm_geo_grp)
+
+            # Influences
             source_influences = get_all_influences(geo)
             global_scale = get_global_scale(source_influences)
             set_global_scale(glm_skin_grp, global_scale)
@@ -328,11 +354,6 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
 
             # Parent Golaem influences to glm_grp
             pm.parent(glm_influences.values(), glm_skin_grp)
-
-            # parented_influences = smart_parent(glm_influences, all_influences)
-
-            glm_geo = get_glm_geometry(geo)
-            pm.parent(glm_geo, glm_geo_grp)
 
             skin_influences = list(glm_influences.values())
             logging.info('skin_influences {}: {}'.format(
@@ -347,12 +368,15 @@ def create_golaem_rig(skinned_geometries, suffix=GLM_SUFFIX):
             skin.normalize_weights(glm_geo, skin_cluster)
 
             all_glm_geometries[geo] = glm_geo
+
+            create_constraints(glm_influences)
+            reparent(glm_influences.values())
+
         except (GmlGeoError, maya_err.NoSkinClusterError) as e:
             logging.info(
-                'geometry: {} has been ignored ({}).'.format(geo, e.message))
+                'geometry: {} has been ignored because: {}.'.format(
+                    geo, e.message))
 
-    create_constraints(all_glm_influences)
-    reparent(all_glm_influences.values())
     pm.select(skinned_geometries, replace=True)
 
 
