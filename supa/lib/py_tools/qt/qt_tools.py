@@ -139,8 +139,9 @@ class FilePath(QtWidgets.QWidget):
         # item_short_name = name.get_item_short_name(item)
         logging.info('Updating self.model.default_file_path...')
 
-        self.model.default_file_path = path_tools.get_default_file_path(
-            self.model.scene_type, version=self.model.version, item=item)
+        if item is not None:
+            self.model.default_file_path = path_tools.get_default_file_path(
+                self.model.scene_type, version=self.model.version, item=item)
 
         logging.info('self.model.default_file_path: {}'.format(
             self.model.default_file_path))

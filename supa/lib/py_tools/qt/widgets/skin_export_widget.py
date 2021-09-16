@@ -1,21 +1,16 @@
 """Skin Export."""
 import logging
-# import maya.cmds
-# import threading
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
-# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import holders
 from smks_core.pipe import path_tools
 from smks_core.utils.maya import naming, selection
-from smks_core.rigging import skin_tools
+from smks_core.rigging import skinning
 
 SPACE = ' ' * 4
-
-# print __file__
 
 
 class SkinExportModel():
@@ -61,10 +56,10 @@ class SkinExport(QtWidgets.QWidget):
 
         logging.debug('self.model.scene_type: {}'.format(
             self.model.scene_type))
-        self.file_path_module = qtl.FilePath(self.model)
+        self.file_path_widget = qtl.FilePath(self.model)
 
         import_export_layout.addWidget(self.deformable_item_holder)
-        import_export_layout.addWidget(self.file_path_module)
+        import_export_layout.addWidget(self.file_path_widget)
 
         # Add buttons
         ie_btns_layout = QtWidgets.QHBoxLayout()
@@ -166,7 +161,7 @@ class SkinExport(QtWidgets.QWidget):
 
         for dest_geo in self.dest_geometries:
             logging.debug('dest_geo: {}'.format(dest_geo))
-            skin_tools.copy_skin(
+            skinning.copy_skin(
                 source_geo=self.source_geo, destination_geo=dest_geo)
 
     def _source_item(self):
@@ -181,17 +176,17 @@ class SkinExport(QtWidgets.QWidget):
 
     def _copy_skin_vertices(self):
         """Load source items and destination items to copy skin."""
-        skin_tools.copy_skin_vertices(self.source_item, self.dest_items)
+        skinning.copy_skin_vertices(self.source_item, self.dest_items)
 
-    @staticmethod
-    def get_core_name(item):
-        """Return short name without any namespace."""
-        logging.info('item: {}'.format(item))
-        # return item.split(':')[-1]
-        if item is None:
-            return item
-        else:
-            return item.shortName(stripNamespace=True)
+    # @staticmethod
+    # def get_core_name(item):
+    #     """Return short name without any namespace."""
+    #     logging.info('item: {}'.format(item))
+    #     # return item.split(':')[-1]
+    #     if item is None:
+    #         return item
+    #     else:
+    #         return item.shortName(stripNamespace=True)
 
     @decorators.notify_user
     def update_deformable_item(self):
@@ -199,11 +194,10 @@ class SkinExport(QtWidgets.QWidget):
         self.deformable_item = self.deformable_item_holder.get()
         # short_name = self.deformable_item_holder.get_short_name()
         # item_name = str(self.deformable_item_holder.get())
-        item_name = self.deformable_item_holder.get()
-        logging.info('item_name: {}'.format(item_name))
+        item = self.deformable_item_holder.get()
+        logging.info('item: {}'.format(item))
 
-        self.file_path_module.update_default_file_path_line(
-            item=self.get_core_name(item_name))
+        self.file_path_widget.update_default_file_path_line(item=item)
 
     @decorators.notify_user
     def _export_skin(self):
@@ -219,7 +213,7 @@ class SkinExport(QtWidgets.QWidget):
 
         logging.debug('Exporting Skin to file_path: {}'.format(self.file_path))
 
-        skin_backup = skin_tools.export_skin(
+        skin_backup = skinning.export_skin(
             self.deformable_item, self.file_path)
         if not skin_backup:
             raise RuntimeError('Export Failed: No Skin Backup created.')
@@ -231,7 +225,7 @@ class SkinExport(QtWidgets.QWidget):
     @decorators.notify_user
     def _import_skin(self):
         """Import Skin Weights."""
-        skin_tools.import_skin(self.deformable_item, self.file_path)
+        skinning.import_skin(self.deformable_item, self.file_path)
 
     @decorators.notify_user
     def _restore_skin(self):
@@ -241,8 +235,8 @@ class SkinExport(QtWidgets.QWidget):
             raise RuntimeError(
                 'Please selected a skin backup transform first.')
         skin_backup_transform = selected_transforms[0]
-        skin_dict = skin_tools.get_skin_dict(skin_backup_transform)
-        missing_influences = skin_tools.get_missing_influences(
+        skin_dict = skinning.get_skin_dict(skin_backup_transform)
+        missing_influences = skinning.get_missing_influences(
             skin_dict)
         new_influences = {}
         if missing_influences:
@@ -268,7 +262,7 @@ class SkinExport(QtWidgets.QWidget):
         for key, value in new_influences.iteritems():
             logging.debug('{}- {}: {}'.format(SPACE, key, value))
 
-        skin_tools.restore_skin(
+        skinning.restore_skin(
             geometry=self.deformable_item,
             skin_backup=skin_backup_transform,
             new_influences=new_influences)

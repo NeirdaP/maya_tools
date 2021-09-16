@@ -28,9 +28,9 @@ class CopySkin(AMTool):
     def run(self, session, environment, context_oid):
         super(CopySkin, self).run(session, environment, context_oid)
         from smks_core.utils.maya import selection
-        from smks_core.rigging import skin_tools
+        from smks_core.rigging import skinning
         # reload(selection)
-        # reload(skin_tools)
+        # reload(skinning)
         print 'Copying skin...'
 
         selected_items = selection.get_selected_items()
@@ -38,7 +38,7 @@ class CopySkin(AMTool):
         source_geo = selected_items[-1]
 
         for destination_geo in destination_geometries:
-            skin_tools.copy_skin(
+            skinning.copy_skin(
                 source_geo=source_geo, destination_geo=destination_geo)
 
 

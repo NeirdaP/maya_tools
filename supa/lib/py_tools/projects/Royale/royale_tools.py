@@ -14,7 +14,7 @@ from smks_core.rigging import connections
 from smks_core.rigging import exceptions as rig_err
 from smks_core.rigging import naming
 from smks_core.rigging import safe_duplicate
-from smks_core.rigging import skin_tools
+from smks_core.rigging import skinning
 from smks_core.pipe import lib
 from smks_core.pipe import tools as pipe_tools
 
@@ -362,7 +362,7 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
             skin_cluster = skin.create_skin_cluster(glm_geo, skin_influences)
             logging.info('skin_cluster: {}'.format(skin_cluster))
 
-            skin_tools.transfert_skin(geo, glm_geo)
+            skinning.transfert_skin(geo, glm_geo)
             # raise RuntimeError('transferred skin')
 
             skin.normalize_weights(glm_geo, skin_cluster)
