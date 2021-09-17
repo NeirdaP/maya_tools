@@ -3,6 +3,7 @@ import sys
 import traceback
 import logging
 import maya.cmds as mc
+from supa.lib.py_tools.projects.Royale import royale_tools
 
 
 # GLOBAL VARIABLES ############################################################
@@ -65,19 +66,40 @@ try:
             logger.info('{}Could not find {} in scale_table...'.format(
                 SPACE * 2, asset_name))
         logger.info('{}Applying Scale...'.format(SPACE * 2))
-        attributes = [
-            'placer_Ctrl.Character_Scale',
-            'superROOT.globalScale',
-            'c_position_anim.lineupSize',
-        ]
-        for attribute in attributes:
-            if mc.objExists(attribute):
+
+        scale_attrs = {
+            'placer_Ctrl': 'Character_Scale',
+            'superROOT': 'globalScale',
+            'c_position_anim': 'lineupSize',
+        }
+        for controller in scale_attrs.keys():
+            if mc.objExists(controller):
+
+                # Set Global Scale
+                attribute = '{}.{}'.format(
+                    controller, scale_attrs.get(controller))
+                if not mc.objExists(attribute):
+                    raise AttributeError(
+                        'Controller \'{}\' has no \'{}\' attribute'.format(
+                            controller, attribute))
                 mc.setAttr(attribute, scale_value)
                 logger.info('{}Applied scale {} to {}'.format(
                     SPACE * 2, scale_value, attribute))
+
+                # Add Color Switch
+                logging.info(
+                    '{}Adding color_switch to controller \'{}\'...'.format(
+                        SPACE, controller))
+                color_attribute = '{}.color'.format(controller)
+                if not mc.objExists(color_attribute):
+                    logging.info(
+                        'Controller \'{}\' has no \'color\' attribute'.format(
+                            controller))
+                    royale_tools.add_color_attr(controller)
+                royale_tools.set_script_job(color_attribute)
             else:
-                logger.info('{}Attribute {} does not exist.'.format(
-                    SPACE * 2, attribute))
+                logger.info('{}Controller \'{}\' does not exist.'.format(
+                    SPACE * 2, controller))
     if asset_type is kbr_asset.Set:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
     if asset_type is kbr_asset.Cam:

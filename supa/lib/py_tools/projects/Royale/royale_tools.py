@@ -20,12 +20,22 @@ from smks_core.pipe import tools as pipe_tools
 
 GLM_SUFFIX = str(lib.GLM_SUFFIX)
 GRP_SUFFIX = 'grp'
+COLOR_ATTR_NAME = 'color'
+ENUM_LIST = 'blue:red'
+SWITCH_ATTR = 'switchcolor.inputs[0].alpha'
 SPACE = ' ' * 4
 
 
 class GmlGeoError(Exception):
     def __init__(self, message):
         super(GmlGeoError, self).__init__(message)
+
+
+def add_color_attr(controller):
+    color_attr = attributes.add_attr(
+        controller, 'enum', ln=COLOR_ATTR_NAME, en=ENUM_LIST)
+    alpha_switch_attr = pm.Attribute(SWITCH_ATTR)
+    pm.connectAttr(color_attr, alpha_switch_attr)
 
 
 def detect_color_change(
