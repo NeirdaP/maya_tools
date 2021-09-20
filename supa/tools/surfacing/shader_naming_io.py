@@ -37,7 +37,7 @@ def execute_export(*args):
     from smks_core.utils.maya import shapes
 
     current_selection = cmds.ls(selection=True)
-    current_selection = shapes.get_children_shapes(current_selection)
+    current_selection = [str(o) for o in shapes.get_children_shapes(current_selection)]
 
     if not current_selection:
         cmds.confirmDialog(title='Error', message="Please select a mesh",
@@ -59,7 +59,7 @@ def execute_export(*args):
 
 def import_shaders(file):
     import maya.cmds as cmds
-    from smks_core.utils.maya.surfacing.shading import get_shaders_from_objects
+    from smks_core.utils.maya.surfacing.shading import get_shaders_from_objects, assign_shader
     import tempfile
     import json
 
@@ -68,14 +68,23 @@ def import_shaders(file):
         result = json.load(fp)
 
     renaming = dict()
+    visited = set()
+
+    print(result.items())
 
     for shader, assignations in result.items():
         assignations = cmds.ls(assignations)
         if assignations:
+            print(assignations)
             original_shaders = get_shaders_from_objects(assignations)
             if original_shaders:
-                for original in original_shaders:
-                    renaming[original] = shader
+                original = original_shaders[0]
+                if original in visited:
+                    print("Duplicate %s" % original)
+                    original = cmds.duplicate(original)[0]
+                    assign_shader(original, assignations)
+                renaming[original] = shader
+                visited.add(original)
 
     if renaming:
         result_info = []
