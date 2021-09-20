@@ -5,8 +5,8 @@ from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt.widgets import skin_tools
-from supa.lib.py_tools.qt.widgets import skin_export
+from supa.lib.py_tools.qt.widgets import skinning_widget
+from supa.lib.py_tools.qt.widgets import skin_export_widget
 from supa.third_party.edgard_cross_scripts import reset_skin
 
 SPACE = ' ' * 4
@@ -27,7 +27,7 @@ class View(MayaDockableDialog):
         self.model = model
 
         extra_models = (
-            skin_tools.SkinToolsModel,
+            skinning_widget.SkinToolsModel,
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model())
@@ -43,8 +43,8 @@ class View(MayaDockableDialog):
         # Features ------------------------------------------------------------
         create_tab = QtWidgets.QTabWidget()
         feature_settings = (
-            (skin_tools.SkinTools, 'copy'),
-            (skin_export.SkinExport, 'export'),
+            (skinning_widget.SkinTools, 'copy'),
+            (skin_export_widget.SkinExport, 'export'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             container = QtWidgets.QWidget()

@@ -95,6 +95,9 @@ class VrayUserAttrManager(UITool):
                     'addAttributesFromGroup', maya_id, "vray_user_attributes", 1)
             except AttributeError:
                 maya.cmds.addAttr(maya_id, ln='vrayUserAttributes', dt="string")
+
+            maya.cmds.setAttr(
+                maya_id + '.vrayUserAttributes', vray_attribute, type='string')
         else:
             maya.cmds.setAttr(
                 maya_id + '.vrayUserAttributes', vray_attribute, type='string')
@@ -124,8 +127,9 @@ class VrayUserAttrManager(UITool):
                 existing = cmds.getAttr(sel + ".vrayUserAttributes")
             except Exception:
                 pass
-            else:
-                existing = existing + ';'
+            if not existing == '':
+                if not existing.endswith(';'):
+                    existing = existing + ';'
             self.set_vray_attribute(sel, existing + attr_value)
 
     def remove_vray_attr(self, *args):

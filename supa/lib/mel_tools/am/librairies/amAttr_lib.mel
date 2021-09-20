@@ -1538,7 +1538,7 @@ global proc amReportDeformerAttrs(string $deformer, string $ctrl, string $remove
 		else                        $newAttr = ($deformerName+"_"+$attr);
 
 		$newAttr = addAtDouble($ctrl, $newAttr, $attr, $dv);
-		connectAttr $newAttr ($deformer+"."+$attr);
+		connectAttr $newAttr ($deformer+"."+$attr) -force;
 		setAttr $newAttr $dv;
 	}
 

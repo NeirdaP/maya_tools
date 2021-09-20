@@ -9,7 +9,7 @@ from supa.lib.py_tools.qt import holders
 # from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
 from smks_core.pipe import tools
 from smks_core.utils.maya import selection
-from smks_core.rigging import skin_tools
+from smks_core.rigging import skinning
 
 
 class SkinToolsModel():
@@ -174,7 +174,7 @@ class SkinTools(QtWidgets.QWidget):
 
         for destination_geo in destination_geometries:
             logging.debug('destination_geo: {}'.format(destination_geo))
-            skin_tools.copy_skin(
+            skinning.copy_skin(
                 source_geo=source_geo,
                 destination_geo=destination_geo,
                 mirror=mirror)
@@ -209,7 +209,7 @@ class SkinTools(QtWidgets.QWidget):
 
     def _copy_skin_vertices(self):
         """Load source items and destination items to copy skin."""
-        skin_tools.copy_skin_vertices(self.source_item, self.dest_items)
+        skinning.copy_skin_vertices(self.source_item, self.dest_items)
 
     # def update_deformable_item(self):
     #     """Get skin file path for export."""
@@ -224,7 +224,7 @@ class SkinTools(QtWidgets.QWidget):
     def _export_skin(self):
         logging.debug('_export_skin...')
 
-        skin_tools.export_skin(
+        skinning.export_skin(
             self.model.deformable_item,
             self._get_file_path(), progress_dialog=self.progress_dialog)
         logging.debug('Export Done.')
@@ -255,11 +255,11 @@ class SkinTools(QtWidgets.QWidget):
         file_path = self.model.default_file_path
         if self.model.override_file_path:
             file_path = self.model.overriding_file_path
-        skin_tools.import_skin(self.model.deformable_item, file_path)
+        skinning.import_skin(self.model.deformable_item, file_path)
 
     def _restore_skin(self):
         """Apply skin data from selected skin backup null item."""
         selected_transforms = selection.get_selected_transforms()
-        skin_tools.restore_skin(
+        skinning.restore_skin(
             geometry=self.model.deformable_item,
             skin_backup=selected_transforms[0])
