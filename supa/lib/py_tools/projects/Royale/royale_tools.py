@@ -8,7 +8,7 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya import exceptions as maya_err
 from smks_core.utils.maya import hierarchy
-from smks_core.utils.maya import skin
+from smks_core.utils.maya import skinning
 from smks_core.utils.maya import joints
 from smks_core.rigging import connections
 from smks_core.rigging import exceptions as rig_err

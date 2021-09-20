@@ -6,7 +6,7 @@ from smks_core.pipe import tools
 from smks_core.rigging import squash
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import deformers
-from smks_core.utils.maya import skin
+from smks_core.utils.maya import skinning
 from supa.lib.py_tools.projects.veggi import veggiHairControl
 from smks_core.rigging import rivet
 
@@ -448,7 +448,7 @@ def patch_restore_skin(character):
             print(
                 "Restoring skin on geometry '{}' from skin_backup '{}'"
                 .format(geometry, skin_backup))
-            skin.restore_skin(geometry, skin_backup)
+            skinning.restore_skin(geometry, skin_backup)
 
             # Delete imported skin backup
             maya.cmds.namespace(

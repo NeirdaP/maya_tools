@@ -207,8 +207,7 @@ class SkinExport(QtWidgets.QWidget):
             message = "File Already Exists.\nDo you want to override it?"
             logging.warning(message)
             self.confirm_dialog = smart_dialogs.ConfirmDialog(message)
-            confirm_export = self.confirm_dialog.exec_()
-            if not confirm_export:
+            if not self.confirm_dialog.exec_():
                 raise RuntimeError('Export aborted by user.')
 
         logging.debug('Exporting Skin to file_path: {}'.format(self.file_path))

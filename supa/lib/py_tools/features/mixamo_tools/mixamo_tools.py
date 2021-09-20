@@ -1,6 +1,6 @@
 import logging
 import maya.cmds
-from smks_core.utils.maya import skin, hierarchy, attributes
+from smks_core.utils.maya import skinning, hierarchy, attributes
 
 
 CONNECT_MAPPING = {

@@ -1,5 +1,5 @@
 from smks_core.utils.maya import deformers
-from smks_core.utils.maya import skin
+from smks_core.utils.maya import skinning
 import logging
 import maya.cmds
 
