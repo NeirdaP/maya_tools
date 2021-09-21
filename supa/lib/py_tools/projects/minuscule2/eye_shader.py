@@ -2,6 +2,8 @@ import os
 import maya.cmds
 import maya.mel
 import supa.lib.py_tools.maya.attributes as maya_attr
+from smks_core.rigging import attributes as rig_attributes
+from smks_core.rigging import connections
 from smks_core.utils.maya import bounding_boxes
 from smks_core.utils.python import math_tools
 
@@ -169,7 +171,7 @@ def connect_locator_position(locator, shader, attr_target):
     shader_attributes = [shader + '.' + attr for attr in shader_specific_attrs]
     logger.debug('{}shader_attributes: {}'.format(shader_attributes))
 
-    maya_attr.connect_attributes(
+    connections.connect_attributes(
         locator_translates, shader_attributes, force=True)
 
 
@@ -220,7 +222,7 @@ def create_shader_anim(eye_anim):
 
 
 def connect_shader_anim_to_shader(shader_anim, shader):
-    maya_attr.connect_similar_attributes(
+    rig_attributes.connect_similar_attributes(
         shader_anim,
         shader,
         ('0', '1', '2', 'R', 'G', 'B', 'CorneaIndexOfRefraction'),
@@ -229,7 +231,7 @@ def connect_shader_anim_to_shader(shader_anim, shader):
 
 
 def connect_shader_attributes_to_item_attributes(shader, item):
-    maya_attr.connect_similar_attributes(
+    rig_attributes.connect_similar_attributes(
         shader,
         item,
         ('X', 'Y', 'Z', 'X', 'Y', 'Z', 'CorneaRefractIOR'),
@@ -238,7 +240,7 @@ def connect_shader_attributes_to_item_attributes(shader, item):
 
 
 def update_shader_anim_from_eye_geo_attributes(shader_anim, item):
-    maya_attr.update_similar_attributes(
+    rig_attributes.update_similar_attributes(
         item,
         shader_anim,
         ('0', '1', '2', 'R', 'G', 'B', 'CorneaIndexOfRefraction'),

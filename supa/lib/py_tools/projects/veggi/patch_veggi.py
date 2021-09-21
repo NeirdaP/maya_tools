@@ -9,6 +9,7 @@ from smks_core.utils.maya import deformers
 from smks_core.utils.maya import skinning
 from supa.lib.py_tools.projects.veggi import veggiHairControl
 from smks_core.rigging import rivet
+from smks_core.rigging import connections
 
 # reload(tools)
 # reload(squash)
@@ -266,7 +267,7 @@ def patch_eye_offset(side):
         dest = offset_jnt
         print 'src: {}'.format(src)
         print 'dest: {}'.format(dest)
-        attributes.connect_attributes(
+        connections.connect_attributes(
             ['.'.join((src, channel))], ['.'.join((dest, channel))])
 
 

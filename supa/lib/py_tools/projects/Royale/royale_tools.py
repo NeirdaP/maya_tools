@@ -8,13 +8,13 @@ from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya import exceptions as maya_err
 from smks_core.utils.maya import hierarchy
-from smks_core.utils.maya import skinning
 from smks_core.utils.maya import joints
+from smks_core.utils.maya import skinning as maya_skin
 from smks_core.rigging import connections
 from smks_core.rigging import exceptions as rig_err
 from smks_core.rigging import naming
 from smks_core.rigging import safe_duplicate
-from smks_core.rigging import skinning
+from smks_core.rigging import skinning as rig_skin
 from smks_core.pipe import lib
 from smks_core.pipe import tools as pipe_tools
 
@@ -211,9 +211,9 @@ def get_all_influences(skinned_geometry, remove_unused=True):
     all_influences = []
     # Get shapes
     # shapes = skin.get_shapes(geo)
-    if skin.get_skin_cluster(skinned_geometry):
-        skin.remove_unused_influences(skinned_geometry)
-        all_influences = skin.get_skin_influences(skinned_geometry)
+    if maya_skin.get_skin_cluster(skinned_geometry):
+        maya_skin.remove_unused_influences(skinned_geometry)
+        all_influences = maya_skin.get_skin_influences(skinned_geometry)
     else:
         raise maya_err.NoSkinClusterError(
             'Given geometry \'{}\' has no skin cluster. Ignoring it.'
@@ -369,13 +369,14 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
             logging.info('skin_influences {}: {}'.format(
                 len(skin_influences), skin_influences))
 
-            skin_cluster = skin.create_skin_cluster(glm_geo, skin_influences)
+            skin_cluster = maya_skin.create_skin_cluster(
+                glm_geo, skin_influences)
             logging.info('skin_cluster: {}'.format(skin_cluster))
 
-            skinning.transfert_skin(geo, glm_geo)
+            rig_skin.transfert_skin(geo, glm_geo)
             # raise RuntimeError('transferred skin')
 
-            skin.normalize_weights(glm_geo, skin_cluster)
+            maya_skin.normalize_weights(glm_geo, skin_cluster)
 
             all_glm_geometries[geo] = glm_geo
 
