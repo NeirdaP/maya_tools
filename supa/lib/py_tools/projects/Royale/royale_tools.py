@@ -16,13 +16,16 @@ from smks_core.rigging import naming
 from smks_core.rigging import safe_duplicate
 from smks_core.rigging import skinning as rig_skin
 from smks_core.pipe import lib
-from smks_core.pipe import tools as pipe_tools
+from smks_core.pipe import attributes as pipe_attributes
+from smks_core.pipe import kabaret_tools as kbt
+# from smks_core.pipe import tools as pipe_tools
 
 GLM_SUFFIX = str(lib.GLM_SUFFIX)
 GRP_SUFFIX = 'grp'
 COLOR_ATTR_NAME = 'color'
 ENUM_LIST = 'blue:red'
 SWITCH_ATTR = 'switchcolor.inputs[0].alpha'
+CONTROLLERS = ('placer_Ctrl', 'superROOT', 'c_position_anim')
 SPACE = ' ' * 4
 
 
@@ -32,28 +35,96 @@ class GmlGeoError(Exception):
 
 
 def add_color_attr(controller):
+    alpha_switch_attr = pm.Attribute(SWITCH_ATTR)
     color_attr = attributes.add_attr(
         controller, 'enum', ln=COLOR_ATTR_NAME, en=ENUM_LIST)
-    alpha_switch_attr = pm.Attribute(SWITCH_ATTR)
     pm.connectAttr(color_attr, alpha_switch_attr)
+    return color_attr
 
 
-def detect_color_change(
-        attr_name='placer_Ctrl.color', item='DEFORM', searched_key='color'):
+def detect_color_change(attr_name, item, searched_key='color'):
     """Function to be run when team color attribute changes"""
-    color = 'red' if mc.getAttr(attr_name) else 'blue'
+    logging.info('Getting attr \'{}\' value...'.format(attr_name))
+    value = mc.getAttr(attr_name)
+    logging.info('{}value: {}'.format(SPACE, value))
+
+    logging.info('Getting color from value...')
+    color = 'red' if value else 'blue'
+    logging.info('{}color: {}'.format(SPACE, color))
+
     display.message('Setting color to {}'.format(color))
     # mc.setAttr(
     #     vrayUserAttr,
     #     'ASSETNAME=King;TYPENAME=CHARS;King=sel;color={}'.format(color),
     #     type='string')
-    pipe_tools.update_vray_attr_sub_value(
-        item, searched_key=searched_key, new_value=color)
+    pipe_attributes.update_vray_attr_sub_value(
+        item, searched_key=searched_key, new_sub_value=color)
 
 
-def set_script_job(attr_name='placer_Ctrl.color'):
+def detect_placer_Ctrl_color():
+    detect_color_change(attr_name='placer_Ctrl.color', item='DEFORM')
+
+
+def detect_superROOT_color():
+    detect_color_change(attr_name='superROOT.color', item='msh_grp')
+
+
+def detect_c_position_anim_color():
+    detect_color_change(attr_name='c_position_anim.color', item='msh_grp')
+
+
+def set_script_job(attr_name, item):
     """Create a new script job to watch over team color attribute changes"""
-    mc.scriptJob(attributeChange=[attr_name, detect_color_change])
+    logging.info('Setting script job...')
+
+    callbacks = {
+        'placer_Ctrl.color': detect_placer_Ctrl_color,
+        'superROOT.color': detect_superROOT_color,
+        'c_position_anim.color': detect_c_position_anim_color,
+    }
+    # attr_name = mc.ls(callbacks.keys())[0]
+    logging.info('attr_name: {}'.format(attr_name))
+
+    callback = callbacks.get(attr_name)
+    logging.info('callback: {}'.format(callback))
+    script_job = mc.scriptJob(
+        attributeChange=[attr_name, callback])
+    logging.info('{}script_job: {}'.format(SPACE, script_job))
+    if script_job is None:
+        raise RuntimeError('Unable to set scriptJob')
+
+
+def rig_color_switch():
+    controller = mc.ls(CONTROLLERS, type='transform')[0]
+    # Add Color Switch
+    logging.info(
+        '{}Adding color_switch to controller \'{}\'...'.format(
+            SPACE, controller))
+    color_attribute = '{}.color'.format(controller)
+    exists = mc.objExists(color_attribute)
+    logging.info('{}Checking if color_attribute \'{}\' exists...{}'.format(
+        SPACE, color_attribute, exists))
+    if not exists:
+        logging.warning('{}color_attribute \'{}\' does not exist.'.format(
+            SPACE * 2, color_attribute))
+        logging.info('{}Adding color_attribute...'.format(SPACE * 3))
+        color_attribute = str(add_color_attr(controller))
+    else:
+        logging.info('Skipping attribute creation.')
+    logging.info('{}color_attribute: \'{}\''.format(
+        SPACE * 4, color_attribute))
+    if not mc.objExists('switchcolor'):
+        raise RuntimeError('Asset has no \'switchcolor\' node.')
+
+    # color_attribute = str(add_color_attr(controller))
+
+    # Update VrayUserAttribute
+    asset = kbt.get_asset()
+    item = mc.ls('msh_grp', 'DEFORM', type='transform')[0]
+    kbt.update_vray_attr(item, asset)
+
+    # Set Script Job
+    set_script_job(color_attribute, item)
 
 
 def parent_cape_offsets(side='l'):

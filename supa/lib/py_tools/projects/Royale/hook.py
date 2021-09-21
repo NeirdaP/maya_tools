@@ -3,8 +3,7 @@ import sys
 import traceback
 import logging
 import maya.cmds as mc
-from supa.lib.py_tools.projects.Royale import royale_tools
-
+# from supa.lib.py_tools.projects.Royale import royale_tools
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -45,15 +44,15 @@ try:
     logger.info('Imports...')
     from smks_studio.flow.organ.project.bank import asset as kbr_asset
     from smks_core.utils.maya import animation
-    from smks_core.pipe import kabaret_tools
+    from smks_core.pipe import kabaret_tools as kbt
 
     logger.info('Getting asset...')
 
     animation.remove_all_anim_curves()
 
-    asset = kabaret_tools.get_asset(flow_shad_anim)
-    asset_name = kabaret_tools.get_asset_name(asset)
-    asset_type = kabaret_tools.get_asset_type(asset)
+    asset = kbt.get_asset(flow_shad_anim)
+    asset_name = kbt.get_asset_name(asset)
+    asset_type = kbt.get_asset_type(asset)
     logger.info('Current Asset is named {} (type: {})'.format(
         asset_name, asset_type))
     if asset_type is kbr_asset.Prop:
@@ -86,17 +85,8 @@ try:
                 logger.info('{}Applied scale {} to {}'.format(
                     SPACE * 2, scale_value, attribute))
 
-                # Add Color Switch
-                logging.info(
-                    '{}Adding color_switch to controller \'{}\'...'.format(
-                        SPACE, controller))
-                color_attribute = '{}.color'.format(controller)
-                if not mc.objExists(color_attribute):
-                    logging.info(
-                        'Controller \'{}\' has no \'color\' attribute'.format(
-                            controller))
-                    royale_tools.add_color_attr(controller)
-                royale_tools.set_script_job(color_attribute)
+                # royale_tools.set_script_job(
+                #     color_attribute, vray_attr_holder, asset)
             else:
                 logger.info('{}Controller \'{}\' does not exist.'.format(
                     SPACE * 2, controller))
