@@ -62,9 +62,28 @@ def get_item_from_list(input_list, ns=''):
         raise RuntimeError(
             'No item matches given list: {}.'.format(namespaced_list))
     if len(items) > 1:
+        message = 'More than one item matches the list.'
         for item in items:
-            logging.error('{}- {}'.format(SPACE, item))
-        raise RuntimeError('More than one global controller has been found.')
+            logging.warning('{}- {}'.format(SPACE, item))
+
+        resolved_item = None
+        for i, item in enumerate(items):
+            if i:
+                previous_item = items[i - 1]
+                if item in mc.listRelatives(
+                        previous_item, ad=True, type='transform'):
+                    resolved_item = previous_item
+
+                elif previous_item in mc.listRelatives(
+                        item, ad=True, type='transform'):
+                    resolved_item = item
+
+        if not resolved_item:
+            for item in items:
+                logging.error('{}- {}'.format(SPACE, item))
+            raise RuntimeError(message)
+        else:
+            return resolved_item
     return items[0]
 
 
@@ -155,7 +174,7 @@ def set_script_node():
     return script_node_id
 
 
-def rig_color_switch():
+def rig_color_switch(asset):
     controller = mc.ls(CONTROLLERS, type='transform')[0]
     # Add Color Switch
     logging.info(
@@ -180,8 +199,9 @@ def rig_color_switch():
     # color_attribute = str(add_color_attr(controller))
 
     # Update VrayUserAttribute
-    asset = kbt.get_asset()
-    item = mc.ls('msh_grp', 'DEFORM', type='transform')[0]
+    # asset = kbt.get_asset()
+    # item = mc.ls('msh_grp', 'DEFORM', type='transform')[0]
+    item = get_item_from_list(VRAY_HOLDERS)
     kbt.update_vray_attr(item, asset)
 
     # Set Script Job

@@ -3,7 +3,7 @@ import sys
 import traceback
 import logging
 import maya.cmds as mc
-# from supa.lib.py_tools.projects.Royale import royale_tools
+from supa.lib.py_tools.projects.Royale import royale_tools
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -87,6 +87,10 @@ try:
 
                 # royale_tools.set_script_job(
                 #     color_attribute, vray_attr_holder, asset)
+                if mc.objExists('switchcolor'):
+                    royale_tools.rig_color_switch(asset)
+                    royale_tools.set_script_node()
+
             else:
                 logger.info('{}Controller \'{}\' does not exist.'.format(
                     SPACE * 2, controller))
