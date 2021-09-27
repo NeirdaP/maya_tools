@@ -1,24 +1,23 @@
-# import sys
+import os
 import logging
-import maya.cmds as mc
+from maya import cmds as mc
+from maya import mel
 import pymel.core as pm
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import decorators
-# from smks_core.utils.maya import display
 from smks_core.utils.maya import exceptions as maya_err
 from smks_core.utils.maya import hierarchy
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import skinning as maya_skin
+from smks_core.pipe import lib
+from smks_core.pipe import attributes as pipe_attributes
+from smks_core.pipe import kabaret_tools as kbt
 from smks_core.rigging import connections
 from smks_core.rigging import exceptions as rig_err
 from smks_core.rigging import naming
 from smks_core.rigging import safe_duplicate
 from smks_core.rigging import skinning as rig_skin
-from smks_core.pipe import lib
-from smks_core.pipe import attributes as pipe_attributes
-from smks_core.pipe import kabaret_tools as kbt
-# from smks_core.pipe import tools as pipe_tools
 
 GLM_SUFFIX = str(lib.GLM_SUFFIX)
 GRP_SUFFIX = 'grp'
@@ -26,6 +25,13 @@ COLOR_ATTR_NAME = 'color'
 ENUM_LIST = 'blue:red'
 SWITCH_ATTR = 'switchcolor.inputs[0].alpha'
 CONTROLLERS = ('placer_Ctrl', 'superROOT', 'c_position_anim')
+VRAY_HOLDERS = ('msh_grp', 'DEFORM')
+source_path = os.path.join(
+    'P:', os.path.sep, 'KABARET_PROJECTS', 'Royale', 'TOOLS', 'MAYA',
+    'SCRIPTS', 'lib.mel')
+logging.info('source_path: {}'.format(source_path))
+MAYA_SOURCE_PATH = source_path.replace('\\', '/')
+logging.info('MAYA_SOURCE_PATH: {}'.format(MAYA_SOURCE_PATH))
 SPACE = ' ' * 4
 
 
@@ -41,219 +47,112 @@ def add_color_attr(controller):
     pm.connectAttr(color_attr, alpha_switch_attr)
     return color_attr
 
-# from functools import partial
-# import maya.cmds as cmds
+
+def get_item_from_list(input_list, ns=''):
+    """
+    Return first existing Maya item from given input list and raises an error
+    if more than one exists.
+
+    :return: Maya item
+    :rtype: str
+    """
+    namespaced_list = ['{}:{}'.format(ns, _) for _ in input_list]
+    items = mc.ls(namespaced_list)
+    if not items:
+        raise RuntimeError(
+            'No item matches given list: {}.'.format(namespaced_list))
+    if len(items) > 1:
+        for item in items:
+            logging.error('{}- {}'.format(SPACE, item))
+        raise RuntimeError('More than one global controller has been found.')
+    return items[0]
 
 
-# def delete_cube(cube):
-#     if cmds.objExists(cube):
-#         cmds.delete(cube)
+def set_script_job(color_switch_attr, vray_user_attr):
+    """
+    Setup a scriptJob in current Maya scene
+    """
+    logging.info('Sourcing MAYA_SOURCE_PATH...')
+    mel.eval('source "{}";'.format(MAYA_SOURCE_PATH))
+
+    script_job_cmd = (
+        'scriptJob -attributeChange '
+        '"{0}" "color_switch_callback(\\"{0}\\", \\"{1}\\");"'.format(
+            color_switch_attr, vray_user_attr))
+    script_job_id = mel.eval(script_job_cmd)
+
+    # script_job_id = mc.scriptJob(attributeChange=[
+    #     color_switch_attr,
+    #     '"color_switch_callback(\\"{0}\\", \\"{1}\\");"'.format(
+    #         color_switch_attr, vray_user_attr)])
+    logging.info('Created new scriptJob (id: {})'.format(script_job_id))
+    return script_job_id
 
 
-# cube = "pCube1"
-# cid = cmds.scriptJob(ac=["pCube2.translateY", partial(delete_cube, cube)])
+def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
+    namespaces = mc.namespaceInfo(listOnlyNamespaces=True)
+    if not namespaces:
+        raise RuntimeError('No namespaces found in the scene.')
 
-def set_script_job(attr_name, item):
-    """Create a new script job to watch over team color attribute changes"""
-    from functools import partial
-    from maya import cmds
+    logging.info('namespaces ({}):'.format(len(namespaces)))
 
-    def update_vray_attr_sub_value(item, searched_key, new_sub_value):
-        vray_user_attr = '{}.vrayUserAttributes'.format(item)
-        previous_value = cmds.getAttr(vray_user_attr)
-        print('previous_value: {}'.format(previous_value))
+    script_job_ids = []
+    script_jobs_dict = {}
 
-        value_dict = {}
-        for sub_value in previous_value.split(';'):
-            split_parts = sub_value.split('=')
-            print('{}split_parts: {}'.format(SPACE * 2, split_parts))
-            key, value = split_parts
-            if key == searched_key:
-                value_dict[key] = new_sub_value
-            else:
-                value_dict[key] = value
-        if searched_key not in value_dict.keys():
-            value_dict[searched_key] = new_sub_value
+    # Wipe previous scriptJobs
+    mc.scriptJob(killAll=True)
 
-        new_parts = []
-        for key, value in value_dict.iteritems():
-            new_parts.append('{}={}'.format(key, value))
-        print('new_parts: {}'.format(new_parts))
+    for ns in namespaces:
+        logging.info('{}- {}'.format(SPACE, ns))
+        if ns in ns_exceptions:
+            logging.warning(
+                'Namespace \'{}\' is an exception and will bee ignored.'
+                .format(ns))
+            continue
+        controller = get_item_from_list(CONTROLLERS, ns=ns)
+        color_switch_attr = '{}.{}'.format(controller, COLOR_ATTR_NAME)
+        logging.info('{}color_switch_attr: {}'.format(
+            SPACE * 3, color_switch_attr))
 
-        new_value = ';'.join(new_parts)
-        print('new_value: {}'.format(new_value))
-        if previous_value == new_value:
-            print('previous and new values are identical!')
+        vray_holder = get_item_from_list(VRAY_HOLDERS, ns=ns)
+        vray_user_attr = pipe_attributes.get_item_vray_user_attr_name(
+            vray_holder)
+        logging.info('{}vray_user_attr: {}'.format(SPACE * 3, vray_user_attr))
 
-        print('Updating vray_user_attr \'{}\' with new_value: {}'.format(
-            vray_user_attr, new_value))
-        cmds.setAttr(vray_user_attr, new_value, type="string")
-
-    def detect_color_change(attr_name, item, searched_key='color'):
-        """Function to be run when team color attribute changes"""
-        color = cmds.getAttr(attr_name, asString=True)
-        pipe_attributes.update_vray_attr_sub_value(
-            item, searched_key=searched_key, new_sub_value=color)
-
-    script_job = cmds.scriptJob(
-        attributeChange=[attr_name, partial(
-            detect_color_change, attr_name=attr_name, item=item)])
-    logging.info('{}script_job: {}'.format(SPACE, script_job))
-
-    if script_job is None:
-        raise RuntimeError('Unable to set scriptJob')
+        logging.info(
+            '{}Setting scriptJob for color_switch_attr: \'{}\''.format(
+                SPACE * 2, color_switch_attr))
+        script_job_id = set_script_job(color_switch_attr, vray_user_attr)
+        logging.info('{}script_job_id: {}'.format(SPACE * 3, script_job_id))
+        script_job_ids.append(script_job_id)
+        script_jobs_dict[script_job_id] = (color_switch_attr, vray_user_attr)
 
 
-# def set_script_node(attr_name):
-#     """
-#     :param command: Maya python command (string)
-#     :return: None
-#     :rtype: NoneType
-#     """
-#     # script_node = mc.scriptNode(
-#     #     st=2, bs=command, n='script', stp='python')
-#     # logging.info('script_node: {}'.format(script_node))
-
-#     # mel_command = ("""
-#     #     global string $attr_name;
-#     #     $attr_name = "superROOT.color";
-#     #     global proc update_color(){
-#     #         global string $attr_name;
-#     #         string $value = `getAttr msh_grp.vrayUserAttributes`;
-#     #         print($value + "\\n");
-#     #         if(`getAttr $attr_name`){
-#     #             print("red\\n");
-#     #             setAttr -type "string" msh_grp.vrayUserAttributes
-#     #                 "ASSETNAME=Giant;TYPENAME=CHARS;CHARS=sel;color=red";
-#     #         }
-#     #         else{
-#     #             print("blue\\n");
-#     #             setAttr -type "string" msh_grp.vrayUserAttributes
-#     #                 "ASSETNAME=Giant;TYPENAME=CHARS;CHARS=sel;color=blue";
-#     #         }
-
-#     #     }
-#     #     scriptJob -attributeChange $attr_name update_color;
-#     # """)
-
-#     python_cmd = """
-#         def set_script_job(attr_name, item):
-#             logging.info('Setting script job...')
-
-#             callbacks = {
-#                 'placer_Ctrl.color': detect_placer_Ctrl_color,
-#                 'superROOT.color': detect_superROOT_color,
-#                 'c_position_anim.color': detect_c_position_anim_color,
-#             }
-#             # attr_name = mc.ls(callbacks.keys())[0]
-#             logging.info('attr_name: {}'.format(attr_name))
-
-#             callback = callbacks.get(attr_name)
-#             logging.info('callback: {}'.format(callback))
-
-#             script_job_cmd = (
-#                 'cmds.scriptJob(attributeChange=[{}, {}])'.format(attr_name, callback))
-#             logging.info('script_job_cmd:')
-#             print script_job_cmd
-
-#             script_job = mc.scriptJob(
-#                 attributeChange=[attr_name, callback])
-#             logging.info('{}script_job: {}'.format(SPACE, script_job))
-
-#             if script_job is None:
-#                 raise RuntimeError('Unable to set scriptJob')
-#     """
-#     mc.scriptNode(st=1, bs=python_cmd, n='color_switch', stp='python')
-
-
-def set_script_node_example():
-    from functools import partial
-    import maya.cmds as cmds
-
-    def delete_cube(cube):
-        if cmds.objExists(cube):
-            cmds.delete(cube)
-
-    cube = "pCube1"
-    script_job_id = mc.scriptJob(
-        st=1, n='color_switch', stp='python',
-        attributeChange=["pCube2.translateY", partial(delete_cube, cube)])
-    logging.info('Created new scriptJob (id): {}'.format(script_job_id))
+# def color_switch_callback(color_switch_attr, vray_user_attr):
+#     color = mc.getAttr(color_switch_attr)
 
 
 def set_script_node():
-    # from functools import partial
-    import maya.cmds as cmds
+    """
+    Run set_script_node function
+    """
 
-    cmds.scriptJob(killAll=True)
-    # royale_tools.set_script_job('superROOT.color', item='msh_grp')
+    # Get tool path
 
-    set_script_job_cmd = """
-global string $item;
-global string $attr_name;
-global string $current_color;
-global int $color_switch_script_job;
+    import_path = 'from supa.lib.py_tools.projects.Royale import royale_tools'
 
-string $items[] = `ls -type \"transform\" \"msh_grp\" \"DEFORM\"`;
-string $controllers[] = `ls -type \"transform\" \"superROOT\" \"placer_Ctrl\" \"c_position_anim\"`;
-$item = $items[0];
-$attr_name = ($controllers[0] + \".color\");
+    # Get script node command
+    script_node_cmd = 'source "{}";\n'.format(MAYA_SOURCE_PATH)
+    script_node_cmd += 'python("{}");\n'.format(import_path)
+    script_node_cmd += 'python("royale_tools.set_mass_script_jobs()");\n'
 
-global proc update_vray_attr_sub_value(){
-    global string $item;
-    global string $current_color;
-
-    string $searched_key = \"color\";
-    global string $current_color;
-    string $vray_user_attr = $item + \".vrayUserAttributes\";
-    string $previous_value = `getAttr $vray_user_attr`;
-    print(\"$previous_value: \" + $previous_value + \"\\n\");
-
-    string $value_array[] = stringToStringArray($previous_value, \";\");
-    int $found_key = 0;
-    for($i=0; $i<`size $value_array`; $i++){
-        string $sub_value = $value_array[$i];
-        print(\"$sub_value: \" + $sub_value + \"\\n\");
-        string $split_parts[] = stringToStringArray($sub_value, \"=\");
-        if($split_parts[0] == $searched_key){
-            $value_array[$i] = ($split_parts[0] + \"=\" + $current_color);
-            $found_key = 1;
-        }
-    }
-
-    // get new value
-    string $new_value = $new_value = stringArrayToString($value_array, \";\");
-    if($found_key == 0){
-        $new_value += ($searched_key + \"=\" + $current_color);
-    }
-    print(\"$new_value: \" + $new_value + \"\\n\");
-    if($previous_value == $new_value){
-        print(\"previous and new values are identical!\\n\");
-    }
-    else{
-        print(\"Updating vray_user_attr '\" + $vray_user_attr + \"' with new_value: \" + $new_value + \"...\\n\");
-        setAttr $vray_user_attr -type \"string\" $new_value;
-        print(\"vray_user_attr value is now: '\" + `getAttr $vray_user_attr` + \"\\n\");
-    }
-}
-
-global proc detect_color_change(){
-    global string $item;
-    global string $attr_name;
-    global string $current_color;
-    $current_color = `getAttr -asString $attr_name`;
-    update_vray_attr_sub_value();
-}
-
-$color_switch_script_job = `scriptJob -attributeChange $attr_name detect_color_change`;
-
-print(\"$color_switch_script_job: \" + $color_switch_script_job);
-
-"""
-
+    # Create scriptNode
     script_node_id = mc.scriptNode(
-        scriptType=1, beforeScript=set_script_job_cmd, n='color_switch')
-    logging.info('Created new scriptNode (id): {}'.format(script_node_id))
+        scriptType=1, beforeScript=script_node_cmd,
+        n='color_switch_scriptNode')
+    logging.info(
+        'Created new scriptNode (name: \'{}\')'.format(script_node_id))
+    return script_node_id
 
 
 def rig_color_switch():
@@ -286,7 +185,7 @@ def rig_color_switch():
     kbt.update_vray_attr(item, asset)
 
     # Set Script Job
-    set_script_job(color_attribute, item)
+    # set_script_job(color_attribute, item)
 
 
 def parent_cape_offsets(side='l'):
