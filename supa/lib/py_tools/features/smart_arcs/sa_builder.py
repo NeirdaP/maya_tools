@@ -1,13 +1,14 @@
 """Smart Arcs."""
 import logging
 import maya.cmds as mc
-from smks_core.utils.maya import display, attributes
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import connections
+from smks_core.utils.maya import display
 # from . import sa_system
-# reload(display)
-# reload(attributes)
-# reload(sa_system)
+
 
 SPACE = ' ' * 4
+
 
 class SmartArcsBuilder(object):
     """Smart Arc Object."""
@@ -69,13 +70,11 @@ class SmartArcsBuilder(object):
                     name='_'.join([joint, 'motion', 'path']),
                     worldUpType='object',
                     worldUpObject=self.center_loc)
-                attributes.break_connections('.'.join([mo_path, 'uValue']))
+                connections.break_connections('.'.join([mo_path, 'uValue']))
                 mc.setAttr('.'.join([mo_path, 'uValue']), i * 1.0 / max_value)
                 self.joints.append(joint)
         finally:
             mc.undoInfo(chunkName='create_joints_from_arc', closeChunk=True)
-
-
 
     def _create_smart_arcs(self):
         color_dict = {

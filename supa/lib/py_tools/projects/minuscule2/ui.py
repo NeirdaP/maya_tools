@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.projects.minuscule2 import eye_shader
 from smks_core.utils.maya import attributes as maya_attr
 

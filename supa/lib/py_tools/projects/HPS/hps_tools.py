@@ -1,7 +1,11 @@
 import logging
 import pymel.core as pm
-from smks_core.utils.maya import attributes, decorators
-from smks_core.utils.maya import lib as maya_lib, references, scene
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import connections
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import lib as maya_lib
+from smks_core.utils.maya import references
+from smks_core.utils.maya import scene
 from smks_core.pipe import path_tools
 
 SPACE = ' ' * 4
@@ -298,7 +302,7 @@ def break_input_connections(item):
     for at in maya_lib.JOINTS_XFORM_ATTS_EXTENDED:
         attr = '{}.{}'.format(item, at)
         if pm.objExists(attr):
-            attributes.break_connections(attr, silent=True)
+            connections.break_connections(attr, silent=True)
 
 
 def connect_items(input_jnt, anim_null, anim_output, jnt):

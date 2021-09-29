@@ -5,7 +5,7 @@ from smks_core.utils.maya import references
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import naming
 from smks_core.pipe import tools, path_tools, lib as pipe_lib
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import style
 from supa.lib.ressources import ressources_manager

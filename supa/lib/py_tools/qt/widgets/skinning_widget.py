@@ -6,7 +6,7 @@ from . import skin_proxy_ui
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import holders
-# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from smks_core.pipe import tools
 from smks_core.utils.maya import selection
 from smks_core.rigging import skinning

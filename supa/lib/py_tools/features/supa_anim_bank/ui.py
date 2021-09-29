@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, style
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, style
 from smks_core.utils.maya import scene
 from supa.lib.py_tools.supa_anim_bank import controller
 from supa.lib.py_tools.supa_anim_bank import path

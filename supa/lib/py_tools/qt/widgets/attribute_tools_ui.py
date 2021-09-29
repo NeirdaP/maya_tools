@@ -2,7 +2,7 @@
 
 import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from smks_core.utils.maya import attributes, scene
 
 

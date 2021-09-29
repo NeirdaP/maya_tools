@@ -1,5 +1,5 @@
 from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, utils, style
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, utils, style
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import picker_graph
 

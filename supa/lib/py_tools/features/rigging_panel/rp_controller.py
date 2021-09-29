@@ -3,7 +3,7 @@ from smks_core.utils.maya import selection
 from smks_core.rigging import smart_create
 
 from smks_core.utils.maya import naming
-# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from . import rp_dialogs, rp_view as view
 

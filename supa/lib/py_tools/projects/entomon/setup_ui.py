@@ -5,7 +5,7 @@ import maya
 from shiboken import wrapInstance
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import hierarchy
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, supa_dialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, supa_dialog
 from supa.lib.py_tools.projects.entomon import tests
 
 ICON_PATH = os.path.join(

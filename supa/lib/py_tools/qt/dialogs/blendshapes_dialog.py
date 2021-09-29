@@ -3,7 +3,7 @@ from qtpy import QtGui, QtWidgets
 from smks_core.utils.maya import blendshapes, selection
 from smks_core.rigging import extract_blendshapes
 from smks_core.rigging import blendshape_tools
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw

@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.widgets import display_ui
 from supa.lib.py_tools.qt.widgets import resize_controller_ui as resize_ui
 from supa.lib.py_tools.qt.widgets import set_members_display_ui

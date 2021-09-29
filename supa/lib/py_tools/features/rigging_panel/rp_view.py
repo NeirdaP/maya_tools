@@ -6,7 +6,7 @@ from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.dialogs import shape_tools_dialog
 from supa.lib.py_tools.qt.widgets import create_from_loops_widget
 from supa.lib.py_tools.qt.widgets import rig_fk_ui

@@ -2,7 +2,7 @@
 import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.style import Style
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators

@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, holders, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, holders, smart_widgets as sw
 # from supa.lib.py_tools.projects.BrawlStars import patches
 
 

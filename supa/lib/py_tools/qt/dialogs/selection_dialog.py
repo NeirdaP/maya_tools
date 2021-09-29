@@ -1,6 +1,6 @@
 import logging
 from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, smart_widgets as sw
 from smks_core.utils.maya import selection, get_type_objects
 
 ITEM_TYPES = (

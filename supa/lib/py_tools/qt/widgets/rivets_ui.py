@@ -2,7 +2,7 @@
 import logging
 from qtpy import QtGui, QtWidgets
 from supa.lib.ressources import ressources_manager
-# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import holders

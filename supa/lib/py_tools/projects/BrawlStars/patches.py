@@ -1,7 +1,9 @@
 import pymel.core as pm
 import maya.cmds as mc
 import logging
-from smks_core.utils.maya import attributes, bounding_boxes, constraint
+from smks_core.utils.maya import bounding_boxes
+# from smks_core.utils.maya import connections
+from smks_core.utils.maya import constraint
 from smks_core.utils.maya import decorators, deformers as maya_deformers
 from smks_core.utils.maya import display, joints
 
@@ -287,7 +289,7 @@ def squash_scale_patch(
     #     'hair_01_s1',
     # ]
     # for joint in joints:
-    #     attributes.break_connections('{}.s'.format(joint), silent=True)
+    #     connections.break_connections('{}.s'.format(joint), silent=True)
 
     # Remove old constraint on face_anim_root
     pm.delete(pm.listRelatives(face_anim_root, type='constraint'))

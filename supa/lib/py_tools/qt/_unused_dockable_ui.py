@@ -5,15 +5,11 @@ except ImportError:
     from shiboken2 import wrapInstance
 from qtpy import QtWidgets
 from maya.OpenMayaUI import MQtUtil
-# from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
-
-# print 'module imported: {}'.format(__name__)
 
 
 SPACE = ' ' * 4
 
 
-# class DockableDialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
 class DockableDialog(QtWidgets.QDialog):
     """Dockable Ui Class."""
 
