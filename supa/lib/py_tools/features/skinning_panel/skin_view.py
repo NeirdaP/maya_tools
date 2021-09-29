@@ -7,7 +7,7 @@ from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt.widgets import skinning_widget
 from supa.lib.py_tools.qt.widgets import skin_export_widget
-from supa.third_party.edgard_cross_scripts import reset_skin
+from smks_core.utils.maya import skinning
 
 SPACE = ' ' * 4
 
@@ -108,4 +108,4 @@ class View(MayaDockableDialog):
     # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
     @decorators.notify_user
     def _reset_skin(self):
-        reset_skin.reset_skin()
+        skinning.reset_skin()
