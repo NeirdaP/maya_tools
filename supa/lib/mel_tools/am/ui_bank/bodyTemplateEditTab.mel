@@ -298,9 +298,8 @@ global proc string bodyTemplateEditTab()
 
 			frameLayout -label "Reorient Template Joints"  -lv 1 -borderStyle $borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 				columnLayout -adj 1;
-				  //button -align "center"   -label "amReorientTemplateJoints"  -bgc 1.0   1.0   0.0 -command ("python(\"from supa_python.mel_automonk import automonk_tools; reload(automonk_tools); automonk_tools.reorient_template_joints(maya.cmds.ls(sl=True));\")");
-					button -align "center"   -label "amReorientTemplateJoints"  -bgc 1.0   1.0   0.0 -command ("python(\"from supa.lib.py_tools.mel_automonk import automonk_tools; reload(automonk_tools); automonk_tools.reorient_template_joints(maya.cmds.ls(sl=True));\")");
-					button -align "center"   -label "Update Anim Radius"  -bgc 0.0   1.0   0.0 -command ("python(\"from supa.lib.py_tools.mel_automonk import update_anim_radius;update_anim_radius.update_anim_radius();\")");
+					button -align "center"   -label "amReorientTemplateJoints"  -bgc 1.0   1.0   0.0 -command ("python(\"from smks_core.rigging.automonk import automonk_tools; automonk_tools.reorient_template_joints(maya.cmds.ls(sl=True));\")");
+					button -align "center"   -label "Update Anim Radius"  -bgc 0.0   1.0   0.0 -command ("python(\"from smks_core.rigging.automonk import update_anim_radius; update_anim_radius.update_anim_radius();\")");
 
 				setParent ..;
 			setParent ..;
