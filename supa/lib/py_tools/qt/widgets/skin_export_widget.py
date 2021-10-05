@@ -233,35 +233,33 @@ class SkinExport(QtWidgets.QWidget):
         if not selected_transforms:
             raise RuntimeError(
                 'Please selected a skin backup transform first.')
-        skin_backup_transform = selected_transforms[0]
-        skin_dict = skinning.get_skin_dict(skin_backup_transform)
-        missing_influences = skinning.get_missing_influences(
-            skin_dict)
-        new_influences = {}
-        if missing_influences:
-            for influence in missing_influences:
-                new_influence = ''
-                i = 1
-                logging.debug(
-                    'Querying missing influence replacement...')
-                while not naming.check_homonyms(new_influence):
-                    name_input_dialog = smart_dialogs.NameInputDialog(
-                        name=influence, option_label='Item {} does not exist.'
-                        .format(influence))
-                    if name_input_dialog.exec_():
-                        new_influence = name_input_dialog.textValue()
-                        logging.debug(
-                            '{}new_influence: {}'.format(SPACE, new_influence))
-                    print(i)
-                    i += 1
-                logging.debug('Valid new_influence: {}'.format(new_influence))
-                new_influences[influence] = new_influence
+        # skin_backup_transform = selected_transforms[0]
+        # skin_dict = skinning.get_skin_dict(skin_backup_transform)
+        # missing_influences = skinning.get_missing_influences(
+        #     skin_dict)
+        # new_influences = {}
+        # if missing_influences:
+        #     for influence in missing_influences:
+        #         new_influence = ''
+        #         i = 1
+        #         logging.debug(
+        #             'Querying missing influence replacement...')
+        #         while not naming.check_homonyms(new_influence):
+        #             name_input_dialog = smart_dialogs.NameInputDialog(
+        #                 name=influence, option_label='Item {} does not exist.'
+        #                 .format(influence))
+        #             if name_input_dialog.exec_():
+        #                 new_influence = name_input_dialog.textValue()
+        #                 logging.debug(
+        #                     '{}new_influence: {}'.format(SPACE, new_influence))
+        #             print(i)
+        #             i += 1
+        #         logging.debug('Valid new_influence: {}'.format(new_influence))
+        #         new_influences[influence] = new_influence
 
-        logging.debug('new_influences dict')
-        for key, value in new_influences.iteritems():
-            logging.debug('{}- {}: {}'.format(SPACE, key, value))
+        # logging.debug('new_influences dict')
+        # for key, value in new_influences.iteritems():
+        #     logging.debug('{}- {}: {}'.format(SPACE, key, value))
 
         skinning.restore_skin(
-            geometry=self.deformable_item,
-            skin_backup=skin_backup_transform,
-            new_influences=new_influences)
+            item=self.deformable_item, file_path=self.file_path)

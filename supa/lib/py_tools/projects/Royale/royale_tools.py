@@ -59,8 +59,10 @@ def get_item_from_list(input_list, ns=''):
     namespaced_list = ['{}:{}'.format(ns, _) for _ in input_list]
     items = mc.ls(namespaced_list)
     if not items:
-        raise RuntimeError(
-            'No item matches given list: {}.'.format(namespaced_list))
+        message = 'No item matches given list: {}.'.format(namespaced_list)
+        # raise RuntimeError(message)
+        logging.warning(message)
+        return None
     if len(items) > 1:
         message = 'More than one item matches the list.'
         for item in items:
@@ -128,10 +130,19 @@ def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
                 'Namespace \'{}\' is an exception and will bee ignored.'
                 .format(ns))
             continue
+
         controller = get_item_from_list(CONTROLLERS, ns=ns)
+        if not controller:
+            continue
+
         color_switch_attr = '{}.{}'.format(controller, COLOR_ATTR_NAME)
         logging.info('{}color_switch_attr: {}'.format(
             SPACE * 3, color_switch_attr))
+        if not mc.objExists(color_switch_attr):
+            logging.info(
+                'Asset {} has no color_switch_attr {}. Skipping it.'.format(
+                    ns, color_switch_attr))
+            continue
 
         vray_holder = get_item_from_list(VRAY_HOLDERS, ns=ns)
         vray_user_attr = pipe_attributes.get_item_vray_user_attr_name(
