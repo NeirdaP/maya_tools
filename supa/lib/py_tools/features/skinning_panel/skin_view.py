@@ -17,20 +17,11 @@ class View(MayaDockableDialog):
 
     ui_name = 'Skinning_Panel'
 
-    def __init__(self, controller, model, parent=None):
+    def __init__(self, controller, parent=None):
         """Constructor."""
         super(View, self).__init__(parent=parent)
 
         self.controller = controller
-
-        # Update Model --------------------------------------------------------
-        self.model = model
-
-        extra_models = (
-            skinning_widget.SkinToolsModel,
-        )
-        for extra_model in extra_models:
-            self.model.extend_model(extra_model())
         # ----------------------------------------------------------------------
 
         # Qt ##################################################################
@@ -44,14 +35,14 @@ class View(MayaDockableDialog):
         create_tab = QtWidgets.QTabWidget()
         feature_settings = (
             (skinning_widget.SkinTools, 'copy'),
-            (skin_export_widget.SkinExport, 'export'),
+            (skin_export_widget.SkinExportWidget, 'export'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             container = QtWidgets.QWidget()
             container_layout = QtWidgets.QHBoxLayout()
             container.setLayout(container_layout)
 
-            widget = feature(model=self.model)
+            widget = feature(controller=self.controller)
             # label = utils.get_tool_tip(feature)
             logging.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
             icon = sw.SmartIcon(icon_name)

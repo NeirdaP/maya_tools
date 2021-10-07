@@ -7,8 +7,10 @@ from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import holders
 from smks_core.pipe import path_tools
-from smks_core.utils.maya import naming, selection
-from smks_core.rigging import skinning
+# from smks_core.utils.maya import naming
+from smks_core.utils.maya import selection
+from smks_core.rigging import skinning as rig_skin
+from smks_core.pipe import skinning as pipe_skin
 
 SPACE = ' ' * 4
 
@@ -18,7 +20,7 @@ class SkinExportModel():
 
     def __init__(self):
         """Constructor."""
-        self.deformable_item = ''
+        self.deformable_items = []
         self.scene_type = 'skin'
         self.version = 'last'
         self.default_file_path = ''
@@ -31,15 +33,15 @@ class SkinExportModel():
         self.post_inter = 0
 
 
-class SkinExport(QtWidgets.QWidget):
+class SkinExportWidget(QtWidgets.QWidget):
     """Copy Skin."""
 
-    ui_name = 'SkinExport'
+    ui_name = 'SkinExportWidget'
 
-    def __init__(self, model, parent=None):
+    def __init__(self, controller, parent=None):
         """Constructor."""
-        super(SkinExport, self).__init__(parent=parent)
-        self.model = model
+        super(SkinExportWidget, self).__init__(parent=parent)
+        self.controller = controller
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -51,12 +53,12 @@ class SkinExport(QtWidgets.QWidget):
             item_type='deformable', callback=self.update_deformable_item)
 
         # File path module
-        logging.debug('self.model: {}'.format(self.model))
-        logging.debug('dir(self.model): {}'.format(dir(self.model)))
+        logging.debug('self.controller: {}'.format(self.controller))
+        # logging.debug('dir(self.model): {}'.format(dir(self.model)))
 
-        logging.debug('self.model.scene_type: {}'.format(
-            self.model.scene_type))
-        self.file_path_widget = qtl.FilePath(self.model)
+        logging.debug('self.controller.scene_type: {}'.format(self.scene_type))
+        self.file_path_widget = qtl.FilePath()
+        self.file_path_widget.set_scene_type(self.scene_type)
 
         import_export_layout.addWidget(self.deformable_item_holder)
         import_export_layout.addWidget(self.file_path_widget)
@@ -85,15 +87,15 @@ class SkinExport(QtWidgets.QWidget):
     # Properties
     @property
     def override_file_path(self):
-        return self.model.override_file_path
+        return self.controller.override_file_path
 
     @property
     def default_file_path(self):
-        return self.model.default_file_path
+        return self.controller.default_file_path
 
     @property
     def overriding_file_path(self):
-        return self.model.overriding_file_path
+        return self.controller.overriding_file_path
 
     @property
     def file_path(self):
@@ -106,12 +108,27 @@ class SkinExport(QtWidgets.QWidget):
         return self.default_file_path
 
     @property
+    def scene_type(self):
+        return self.controller.scene_type
+
+    @property
+    def deformable_items(self):
+        return self.controller.deformable_items
+
+    @deformable_items.setter
+    def deformable_items(self, items_names):
+        if not isinstance(items_names, list):
+            raise ValueError('items_names should be a list. Got {}'.format(
+                type(items_names)))
+        self.controller.deformable_items = items_names
+
+    @property
     def deformable_item(self):
-        return self.model.deformable_item
+        return self.deformable_items[0] if self.deformable_items else ''
 
     @deformable_item.setter
     def deformable_item(self, item_name):
-        self.model.deformable_item = item_name
+        self.controller.deformable_items = [item_name, ]
 
     @property
     def selected_items(self):
@@ -127,19 +144,19 @@ class SkinExport(QtWidgets.QWidget):
 
     @property
     def source_item(self):
-        return self.model.source_item
+        return self.controller.source_item
 
     @source_item.setter
     def source_item(self, item):
-        self.model.source_item = item
+        self.controller.source_item = item
 
     @property
     def dest_items(self):
-        return self.model.dest_items
+        return self.controller.dest_items
 
     @dest_items.setter
     def dest_items(self, item):
-        self.model.dest_items = item
+        self.controller.dest_items = item
 
     def _initialize(self):
         self.deformable_item_holder.set(self.deformable_item)
@@ -161,7 +178,7 @@ class SkinExport(QtWidgets.QWidget):
 
         for dest_geo in self.dest_geometries:
             logging.debug('dest_geo: {}'.format(dest_geo))
-            skinning.copy_skin(
+            rig_skin.copy_skin(
                 source_geo=self.source_geo, destination_geo=dest_geo)
 
     def _source_item(self):
@@ -176,7 +193,7 @@ class SkinExport(QtWidgets.QWidget):
 
     def _copy_skin_vertices(self):
         """Load source items and destination items to copy skin."""
-        skinning.copy_skin_vertices(self.source_item, self.dest_items)
+        rig_skin.copy_skin_vertices(self.source_item, self.dest_items)
 
     # @staticmethod
     # def get_core_name(item):
@@ -212,7 +229,7 @@ class SkinExport(QtWidgets.QWidget):
 
         logging.debug('Exporting Skin to file_path: {}'.format(self.file_path))
 
-        skin_backup = skinning.export_skin(
+        skin_backup = rig_skin.export_skin(
             self.deformable_item, self.file_path)
         if not skin_backup:
             raise RuntimeError('Export Failed: No Skin Backup created.')
@@ -224,7 +241,7 @@ class SkinExport(QtWidgets.QWidget):
     @decorators.notify_user
     def _import_skin(self):
         """Import Skin Weights."""
-        skinning.import_skin(self.deformable_item, self.file_path)
+        rig_skin.import_skin(self.deformable_item, self.file_path)
 
     @decorators.notify_user
     def _restore_skin(self):
@@ -233,33 +250,17 @@ class SkinExport(QtWidgets.QWidget):
         if not selected_transforms:
             raise RuntimeError(
                 'Please selected a skin backup transform first.')
-        # skin_backup_transform = selected_transforms[0]
-        # skin_dict = skinning.get_skin_dict(skin_backup_transform)
-        # missing_influences = skinning.get_missing_influences(
-        #     skin_dict)
-        # new_influences = {}
-        # if missing_influences:
-        #     for influence in missing_influences:
-        #         new_influence = ''
-        #         i = 1
-        #         logging.debug(
-        #             'Querying missing influence replacement...')
-        #         while not naming.check_homonyms(new_influence):
-        #             name_input_dialog = smart_dialogs.NameInputDialog(
-        #                 name=influence, option_label='Item {} does not exist.'
-        #                 .format(influence))
-        #             if name_input_dialog.exec_():
-        #                 new_influence = name_input_dialog.textValue()
-        #                 logging.debug(
-        #                     '{}new_influence: {}'.format(SPACE, new_influence))
-        #             print(i)
-        #             i += 1
-        #         logging.debug('Valid new_influence: {}'.format(new_influence))
-        #         new_influences[influence] = new_influence
-
-        # logging.debug('new_influences dict')
-        # for key, value in new_influences.iteritems():
-        #     logging.debug('{}- {}: {}'.format(SPACE, key, value))
-
-        skinning.restore_skin(
+        rig_skin.restore_skin(
             item=self.deformable_item, file_path=self.file_path)
+
+    @decorators.notify_user
+    def _mass_import_skin(self):
+        pipe_skin.mass_skin_import(self.deformable_items)
+
+    @decorators.notify_user
+    def _mass_restore_skin(self):
+        pipe_skin.mass_skin_restore(self.deformable_items)
+
+    @decorators.notify_user
+    def _mass_export_skin(self):
+        pipe_skin.mass_skin_export(self.deformable_items)

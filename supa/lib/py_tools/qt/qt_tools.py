@@ -2,6 +2,7 @@ import logging
 from qtpy import QtGui, QtWidgets, QtCore
 from . import lib, utils
 from smks_core.pipe import path_tools
+from smks_core.pipe import lib as pipe_lib
 
 SPACE = ' ' * 4
 
@@ -86,9 +87,9 @@ class CustomLineEdit(QtWidgets.QLineEdit):
 class FilePath(QtWidgets.QWidget):
     """File Path."""
 
-    def __init__(self, model, parent=None):
+    def __init__(self, parent=None):
         """Constructor."""
-        self.model = model
+        # self.model = model
         super(FilePath, self).__init__(parent=parent)
 
         layout = QtWidgets.QVBoxLayout()
@@ -118,7 +119,40 @@ class FilePath(QtWidgets.QWidget):
 
         self.setLayout(layout)
 
+        self._scene_type = ''
+        self._version = ''
+
         self.initialize()
+
+    @property
+    def scene_type(self):
+        return self._scene_type
+
+    def set_scene_type(self, scene_type):
+        self._scene_type = scene_type
+
+    @property
+    def version(self):
+        return self._version
+
+    @version.setter
+    def version(self, version_name):
+        self._version = version_name
+
+    @property
+    def default_file_path(self):
+        return self.default_file_path_line.text()
+
+    @property
+    def overriding_file_path(self):
+        return self.override_file_path_line.text()
+
+    @property
+    def file_path(self):
+        if self.override_path_check_box.isChecked():
+            return self.override_file_path_line.text()
+        else:
+            return self.default_file_path_line.text()
 
     # QLineEdit.textChanged callbacks -----------------------------------------
     def _override_file_path(self, text):
@@ -138,26 +172,21 @@ class FilePath(QtWidgets.QWidget):
         """Update Default File Path Line."""
         # item_short_name = name.get_item_short_name(item)
         logging.info('Updating self.model.default_file_path...')
-
+        default_file_path = None
         if item is not None:
-            self.model.default_file_path = path_tools.get_default_file_path(
-                self.model.scene_type, version=self.model.version, item=item)
+            default_file_path = path_tools.get_default_file_path(
+                self.scene_type, version=self.version, item=item)
+        logging.info('default_file_path: {}'.format(default_file_path))
+        self.default_file_path_line.setText(str(default_file_path))
 
-        logging.info('self.model.default_file_path: {}'.format(
-            self.model.default_file_path))
-
-        self.default_file_path_line.setText(str(self.model.default_file_path))
-        logging.info('self.default_file_path_line.text(): {}'.format(
-            self.default_file_path_line.text()))
-
-    def update_override_file_path_line(self):
+    def update_override_file_path_line(self, overriding_file_path):
         """Update Override File Path Line."""
-        self.override_file_path_line.setText(self.model.overriding_file_path)
+        self.override_file_path_line.setText(overriding_file_path)
 
     def initialize(self):
         """Initialize."""
         self.update_default_file_path_line()
-        self.update_override_file_path_line()
+        self.update_override_file_path_line('')
         self._set_override_status(False)
 
     def set_default_path(self, text):
@@ -168,12 +197,6 @@ class FilePath(QtWidgets.QWidget):
 
     def set_override_state(self, state):
         self.override_path_check_box.setChecked(state)
-
-    def get(self):
-        if self.override_path_check_box.isChecked():
-            return self.override_file_path_line.text()
-        else:
-            return self.default_file_path_line.text()
 
 
 def create_separator(

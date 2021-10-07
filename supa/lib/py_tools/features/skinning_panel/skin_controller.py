@@ -4,6 +4,7 @@ from smks_core.rigging import smart_create
 
 from . import skin_view as view
 from . import skin_dialogs as dialogs
+from supa.lib.py_tools.qt.widgets import skinning_widget
 
 
 class Controller(object):
@@ -20,7 +21,14 @@ class Controller(object):
     def __init__(self, model):
         super(Controller, self).__init__()
         self.model = model
-        self.view = view.View(self, self.model)
+
+        # Update Model --------------------------------------------------------
+        extra_models = (
+            skinning_widget.SkinToolsModel,
+        )
+        for extra_model in extra_models:
+            self.model.extend_model(extra_model())
+        self.view = view.View(self)
         self.resize_dialog = None
 
     @property
@@ -30,6 +38,30 @@ class Controller(object):
     @property
     def selected_transforms(self):
         return selection.get_selected_transforms()
+
+    @property
+    def pre_inter(self):
+        return self.model.pre_inter
+
+    @property
+    def post_inter(self):
+        return self.model.post_inter
+
+    @property
+    def scene_type(self):
+        return 'skin'
+
+    @property
+    def version(self):
+        return 'last'
+
+    @property
+    def deformable_items(self):
+        return self.model.deformable_items
+
+    @deformable_items.setter
+    def deformable_items(self, items_list):
+        self.model.deformable_items = items_list
 
     def create_items(
             self, transform_type, shape_type, shape_preset, shape_direction):
