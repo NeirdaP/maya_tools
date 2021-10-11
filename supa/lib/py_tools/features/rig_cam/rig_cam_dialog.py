@@ -2,6 +2,7 @@ import logging
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from smks_core.rigging import cam
+from smks_core.pipe import kabaret_tools as kbt
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 
@@ -113,5 +114,7 @@ class RigCamDialog(MayaDockableDialog):
         cam_dialog = ConfirmDialog(self.selected_cameras)
         if cam_dialog.exec_():
             print 'rigging cams...'
-            cam.rig_cams(cams=self.selected_cameras, aim_system=self.add_aim)
+            cam.rig_cams(
+                asset=kbt.get_asset(), cams=self.selected_cameras,
+                aim_system=self.add_aim)
             logging.debug('Succesfully created Cam Rig.')

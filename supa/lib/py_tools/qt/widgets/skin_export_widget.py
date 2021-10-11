@@ -45,19 +45,20 @@ class SkinExportWidget(QtWidgets.QWidget):
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
+        ie_group_box = QtWidgets.QGroupBox('Single Item')
+
         # Import / Export #####################################################
         import_export_layout = QtWidgets.QVBoxLayout()
 
         self.deformable_item_holder = holders.SmartHolder(
-            label='Deformable', icon='select',
-            item_type='deformable', callback=self.update_deformable_item)
+            icon='select', item_type='deformable',
+            callback=self.update_deformable_item)
 
         # File path module
         logging.debug('self.controller: {}'.format(self.controller))
-        # logging.debug('dir(self.model): {}'.format(dir(self.model)))
 
         logging.debug('self.controller.scene_type: {}'.format(self.scene_type))
-        self.file_path_widget = qtl.FilePath()
+        self.file_path_widget = qtl.FilePath(label='Import/Export file path')
         self.file_path_widget.set_scene_type(self.scene_type)
 
         import_export_layout.addWidget(self.deformable_item_holder)
@@ -67,45 +68,31 @@ class SkinExportWidget(QtWidgets.QWidget):
         ie_btns_layout = QtWidgets.QHBoxLayout()
         import_export_layout.addLayout(ie_btns_layout)
 
+        mass_ie_btns_layout = QtWidgets.QHBoxLayout()
+
         settings = (
             (self._import_skin, 'import', ie_btns_layout),
             (self._export_skin, 'export', ie_btns_layout),
-            (self._restore_skin, 'Restore', import_export_layout)
+            (self._mass_import_skin, 'import', mass_ie_btns_layout),
+            (self._mass_export_skin, 'export', mass_ie_btns_layout),
         )
         for callback, icon, sub_layout in settings:
             button = sw.SmartButton(callback, sw.SmartIcon(icon))
             sub_layout.addWidget(button)
 
-        # import_export_layout.addStretch()
         # ---------------------------------------------------------------------
+        ie_group_box.setLayout(import_export_layout)
 
-        self.layout().addLayout(import_export_layout)
+        self.layout().addWidget(ie_group_box)
+        self.layout().addLayout(mass_ie_btns_layout)
         self.layout().addStretch()
 
         self._initialize()
 
-    # Properties
-    @property
-    def override_file_path(self):
-        return self.controller.override_file_path
-
-    @property
-    def default_file_path(self):
-        return self.controller.default_file_path
-
-    @property
-    def overriding_file_path(self):
-        return self.controller.overriding_file_path
-
     @property
     def file_path(self):
-        if self.override_file_path:
-            logging.info('Returning overriding_file_path: {}'.format(
-                self.overriding_file_path))
-            return self.overriding_file_path
-        logging.info('Returning default_file_path: {}'.format(
-            self.default_file_path))
-        return self.default_file_path
+        raise RuntimeError(self.file_path_widget.file_path)
+        return self.file_path_widget.file_path
 
     @property
     def scene_type(self):
@@ -114,6 +101,10 @@ class SkinExportWidget(QtWidgets.QWidget):
     @property
     def deformable_items(self):
         return self.controller.deformable_items
+
+    @property
+    def selected_deformable_items(self):
+        return self.controller.selected_deformable_items
 
     @deformable_items.setter
     def deformable_items(self, items_names):
@@ -161,14 +152,6 @@ class SkinExportWidget(QtWidgets.QWidget):
     def _initialize(self):
         self.deformable_item_holder.set(self.deformable_item)
 
-    # Private methods #########################################################
-    def _get_file_path(self):
-        file_path = self.default_file_path
-        if self.override_file_path:
-            file_path = self.overriding_file_path
-        logging.debug(file_path)
-        return file_path
-
     # QPushButton pushed callbacks ############################################
     def _copy_skin(self):
         """Select destination items and a source item last."""
@@ -195,26 +178,13 @@ class SkinExportWidget(QtWidgets.QWidget):
         """Load source items and destination items to copy skin."""
         rig_skin.copy_skin_vertices(self.source_item, self.dest_items)
 
-    # @staticmethod
-    # def get_core_name(item):
-    #     """Return short name without any namespace."""
-    #     logging.info('item: {}'.format(item))
-    #     # return item.split(':')[-1]
-    #     if item is None:
-    #         return item
-    #     else:
-    #         return item.shortName(stripNamespace=True)
-
     @decorators.notify_user
     def update_deformable_item(self):
         """Get skin file path for export."""
         self.deformable_item = self.deformable_item_holder.get()
-        # short_name = self.deformable_item_holder.get_short_name()
-        # item_name = str(self.deformable_item_holder.get())
-        item = self.deformable_item_holder.get()
-        logging.info('item: {}'.format(item))
+        logging.info('self.deformable_item: {}'.format(self.deformable_item))
 
-        self.file_path_widget.update_default_file_path_line(item=item)
+        self.file_path_widget.set_item(item=self.deformable_item)
 
     @decorators.notify_user
     def _export_skin(self):
@@ -240,11 +210,6 @@ class SkinExportWidget(QtWidgets.QWidget):
 
     @decorators.notify_user
     def _import_skin(self):
-        """Import Skin Weights."""
-        rig_skin.import_skin(self.deformable_item, self.file_path)
-
-    @decorators.notify_user
-    def _restore_skin(self):
         """Apply skin data from selected skin backup null item."""
         selected_transforms = selection.get_selected_transforms()
         if not selected_transforms:
@@ -253,14 +218,14 @@ class SkinExportWidget(QtWidgets.QWidget):
         rig_skin.restore_skin(
             item=self.deformable_item, file_path=self.file_path)
 
-    @decorators.notify_user
-    def _mass_import_skin(self):
-        pipe_skin.mass_skin_import(self.deformable_items)
+    # @decorators.notify_user
+    # def _mass_import_skin(self):
+    #     pipe_skin.mass_skin_import(self.selected_deformable_items)
 
     @decorators.notify_user
-    def _mass_restore_skin(self):
-        pipe_skin.mass_skin_restore(self.deformable_items)
+    def _mass_import_skin(self):
+        pipe_skin.mass_skin_restore(self.selected_deformable_items)
 
     @decorators.notify_user
     def _mass_export_skin(self):
-        pipe_skin.mass_skin_export(self.deformable_items)
+        pipe_skin.mass_skin_export(self.selected_deformable_items)

@@ -63,6 +63,10 @@ class Controller(object):
     def deformable_items(self, items_list):
         self.model.deformable_items = items_list
 
+    @property
+    def selected_deformable_items(self):
+        return selection.get_selected_deformables()
+
     def create_items(
             self, transform_type, shape_type, shape_preset, shape_direction):
         """
