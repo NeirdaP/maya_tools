@@ -1,8 +1,11 @@
 import logging
+import os
 from qtpy import QtGui, QtWidgets, QtCore
 from . import lib
 from smks_core.pipe import path_tools
 from supa.lib.py_tools.qt import smart_widgets as sw
+from maya import cmds as mc
+from smks_core.pipe import lib as pipe_lib
 
 SPACE = ' ' * 4
 
@@ -105,6 +108,7 @@ class FilePath(QtWidgets.QWidget):
         self._default_file_path = None
         self._scene_type = ''
         self._version = ''
+        self._user_file_path = None
 
         self.setLayout(QtWidgets.QHBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
@@ -126,13 +130,21 @@ class FilePath(QtWidgets.QWidget):
 
         self.layout().addLayout(path_layout)
 
-        button_layout = QtWidgets.QVBoxLayout()
-        button_layout.addStretch()
-        button_layout.addWidget(
+        buttons_placer_layout = QtWidgets.QVBoxLayout()
+        buttons_placer_layout.addStretch()
+
+        buttons_layout = QtWidgets.QHBoxLayout()
+        buttons_placer_layout.addLayout(buttons_layout)
+
+        buttons_layout.addWidget(
             sw.SmartButton(
                 self._reset, icon=sw.SmartIcon('reset_attributes'),
                 label=False))
-        self.layout().addLayout(button_layout)
+
+        buttons_layout.addWidget(sw.SmartButton(
+            self._browse, icon=sw.SmartIcon('browse'), label=False))
+
+        self.layout().addLayout(buttons_placer_layout)
 
         self.initialize()
 
@@ -156,6 +168,14 @@ class FilePath(QtWidgets.QWidget):
         return self._default_file_path
 
     @property
+    def user_file_path(self):
+        return self._user_file_path
+
+    @property
+    def default_dirname(self):
+        return os.path.dirname(self.default_file_path)
+
+    @property
     def file_path(self):
         return self.file_path_line.text()
 
@@ -167,11 +187,28 @@ class FilePath(QtWidgets.QWidget):
         logging.info(self.default_file_path)
         self.file_path_line.setText(str(self.default_file_path))
 
+    def _set_user_file_path(self):
+        logging.info('Setting user_file_path...')
+        logging.info(self.user_file_path)
+        self.file_path_line.setText(str(self.user_file_path))
+
     def _reset(self):
         """
         Restore default file path
         """
         self._set_default_file_path()
+
+    def _browse(self):
+        """
+        Browse directory
+        """
+        file_filter = '*{}'.format(pipe_lib.SKIN_DATA_EXT)
+        user_choice = mc.fileDialog2(
+            startingDirectory=self.default_dirname, fileFilter=file_filter,
+            fileMode=1)
+        if user_choice:
+            self._user_file_path = user_choice[0]
+            self._set_user_file_path()
 
 #  __        __          __            ___ ___       __   __   __
 # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -183,7 +220,6 @@ class FilePath(QtWidgets.QWidget):
         dvfp = path_tools.get_default_versionned_file_path(
             self.scene_type, version=self.version, item=item)
         logging.info('default_versionned_file_path: {}'.format(dvfp))
-        raise RuntimeError('TMP')
         return dvfp
 
     def set_item(self, item):

@@ -11,6 +11,7 @@ from smks_core.pipe import path_tools
 from smks_core.utils.maya import selection
 from smks_core.rigging import skinning as rig_skin
 from smks_core.pipe import skinning as pipe_skin
+from smks_core.pipe import versioning
 
 SPACE = ' ' * 4
 
@@ -47,7 +48,7 @@ class SkinExportWidget(QtWidgets.QWidget):
 
         ie_group_box = QtWidgets.QGroupBox('Single Item')
 
-        # Import / Export #####################################################
+        # Import / Export -----------------------------------------------------
         import_export_layout = QtWidgets.QVBoxLayout()
 
         self.deformable_item_holder = holders.SmartHolder(
@@ -67,7 +68,10 @@ class SkinExportWidget(QtWidgets.QWidget):
         # Add buttons
         ie_btns_layout = QtWidgets.QHBoxLayout()
         import_export_layout.addLayout(ie_btns_layout)
+        ie_group_box.setLayout(import_export_layout)
+        # ---------------------------------------------------------------------
 
+        # Mass Import Export --------------------------------------------------
         mass_ie_btns_layout = QtWidgets.QHBoxLayout()
 
         settings = (
@@ -79,20 +83,38 @@ class SkinExportWidget(QtWidgets.QWidget):
         for callback, icon, sub_layout in settings:
             button = sw.SmartButton(callback, sw.SmartIcon(icon))
             sub_layout.addWidget(button)
-
         # ---------------------------------------------------------------------
-        ie_group_box.setLayout(import_export_layout)
+
+        increment_layout = QtWidgets.QGridLayout()
+        increment_layout.setColumnStretch(0, 50)
+        increment_layout.setColumnStretch(1, 50)
+        self.increment_check_box = QtWidgets.QCheckBox('Incremental Export')
+        self.increment_check_box.setToolTip(
+            'Automatically increment version when exporting skin Data to avoid'
+            ' data loss.')
+        self.increment_check_box.setChecked(True)
+        # increment_layout.addStretch()
+        increment_layout.addWidget(QtWidgets.QLabel(''), 0, 0)
+        increment_layout.addWidget(self.increment_check_box, 0, 1)
 
         self.layout().addWidget(ie_group_box)
         self.layout().addLayout(mass_ie_btns_layout)
+        self.layout().addLayout(increment_layout)
         self.layout().addStretch()
 
         self._initialize()
 
     @property
     def file_path(self):
-        raise RuntimeError(self.file_path_widget.file_path)
+        # raise RuntimeError(self.file_path_widget.file_path)
         return self.file_path_widget.file_path
+
+    @property
+    def file_export_path(self):
+        if self.increment:
+            return versioning.increment_path(self.file_path)
+        else:
+            return self.file_path
 
     @property
     def scene_type(self):
@@ -149,6 +171,10 @@ class SkinExportWidget(QtWidgets.QWidget):
     def dest_items(self, item):
         self.controller.dest_items = item
 
+    @property
+    def increment(self):
+        return self.increment_check_box.isChecked()
+
     def _initialize(self):
         self.deformable_item_holder.set(self.deformable_item)
 
@@ -189,18 +215,19 @@ class SkinExportWidget(QtWidgets.QWidget):
     @decorators.notify_user
     def _export_skin(self):
         logging.debug('Checking if file already exists at path: {}'.format(
-            self.file_path))
-        if path_tools.check_file_exists(self.file_path):
+            self.file_export_path))
+        if path_tools.check_file_exists(self.file_export_path):
             message = "File Already Exists.\nDo you want to override it?"
             logging.warning(message)
             self.confirm_dialog = smart_dialogs.ConfirmDialog(message)
             if not self.confirm_dialog.exec_():
                 raise RuntimeError('Export aborted by user.')
 
-        logging.debug('Exporting Skin to file_path: {}'.format(self.file_path))
+        logging.debug('Exporting Skin to file_export_path: {}'.format(
+            self.file_export_path))
 
         skin_backup = rig_skin.export_skin(
-            self.deformable_item, self.file_path)
+            self.deformable_item, self.file_export_path)
         if not skin_backup:
             raise RuntimeError('Export Failed: No Skin Backup created.')
 
