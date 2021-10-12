@@ -52,6 +52,7 @@ SCALE_TABLE = {
     'ChilliPepper': 1.25,
 }
 POSITION_ANIM = 'c_position_anim'
+MSH_GRP = 'msh_grp'
 
 print BALISE
 
@@ -80,19 +81,20 @@ try:
         logger.info('{}Type {} detected'.format(SPACE, asset_type))
 
     # Update Vray User Attribute ----------------------------------------------
-    kabaret_tools.update_item_vray_attr_from_asset(POSITION_ANIM, asset)
+    msh_grps = pm.ls(MSH_GRP, type='transform')
+    bksn_content = []
+    for msh_grp in msh_grps:
+        kabaret_tools.update_item_vray_attr_from_asset(msh_grp, asset)
     # -------------------------------------------------------------------------
 
     # Create BKSN -------------------------------------------------------------
-    mesh_groups = mc.ls('msh_grp', sn=True)
-    bksn_content = []
-    if mesh_groups:
-        bksn_content = mesh_groups
-        amount = len(mesh_groups)
+    if msh_grps:
+        bksn_content = msh_grps
+        amount = len(msh_grps)
         if amount == 1:
             logger.info(
                 "A mesh_group '{}' has been found. Adding it to bksn..."
-                .format(mesh_groups[0]))
+                .format(msh_grps[0]))
         else:
             logger.info(
                 "{} mesh_groups have been found. Adding them to bksn..."
