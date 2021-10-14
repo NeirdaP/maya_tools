@@ -53,6 +53,8 @@ class View(MayaDockableDialog):
             # container_layout.addStretch()
             create_tab.addTab(container, icon, '')
             create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
+            if i:
+                self.skin_export_widget = widget
         # ----------------------------------------------------------------------
 
         create_layout.addWidget(create_tab)
@@ -70,6 +72,10 @@ class View(MayaDockableDialog):
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+        #       __   __
+        # |    /  \ /  `  /\  |
+        # |___ \__/ \__, /~~\ |___
+
     @property
     def transform_type(self):
         return self.transform_type_combo_box.get()
@@ -93,6 +99,17 @@ class View(MayaDockableDialog):
     @property
     def rig_mode(self):
         return self.rig_mode_combo_box.get()
+
+        #  __                  ___      __   __   __  ___
+        # /__` |__/ | |\ |    |__  \_/ |__) /  \ |__)  |
+        # .__/ |  \ | | \|    |___ / \ |    \__/ |  \  |
+    @property
+    def increment(self):
+        return self.skin_export_widget.increment
+
+    @property
+    def file_path(self):
+        return self.skin_export_widget.file_path
 
     #  __                  __        __        __
     # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`

@@ -1,10 +1,14 @@
 import logging
-from smks_core.utils.maya import selection
-from smks_core.rigging import smart_create
 
 from . import skin_view as view
 from . import skin_dialogs as dialogs
 from supa.lib.py_tools.qt.widgets import skinning_widget
+from supa.lib.py_tools.qt import smart_dialogs
+from smks_core.pipe import versioning
+from smks_core.utils.maya import exceptions
+from smks_core.utils.maya import selection
+from smks_core.utils.maya import skinning as maya_skin
+from smks_core.rigging import smart_create
 
 
 class Controller(object):
@@ -31,6 +35,9 @@ class Controller(object):
         self.view = view.View(self)
         self.resize_dialog = None
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     @property
     def selected_items(self):
         return selection.get_selected_items()
@@ -67,6 +74,29 @@ class Controller(object):
     def selected_deformable_items(self):
         return selection.get_selected_deformables()
 
+    @property
+    def file_export_path(self):
+        if self.view.increment:
+            return versioning.increment_path(self.view.file_path)
+        else:
+            return self.view.file_path
+
+    #  __  ___      ___    __            ___ ___       __   __   __
+    # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    @staticmethod
+    def select_items(items):
+        selection.select_items(items)
+
+    @staticmethod
+    def is_skinned(item):
+        if maya_skin.get_skin_cluster(item) is None:
+            raise exceptions.NoSkinClusterError(
+                'Item \'{}\' is not deformed by any skinCluster.'.format(item))
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_items(
             self, transform_type, shape_type, shape_preset, shape_direction):
         """
@@ -144,7 +174,7 @@ class Controller(object):
         if not self.selected_items:
             raise RuntimeError('Please select items first')
 
-        color_dialog = dialogs.ColorDialog()
+        color_dialog = dialogs.WarningDialog()
         color_dialog.exec_()
 
     def resize(self):
@@ -152,5 +182,30 @@ class Controller(object):
         self.resize_dialog = dialogs.ResizeDialog(self.view)
         self.resize_dialog.show()
 
+    def get_only_skinned_items(self, items):
+        skinned_items = []
+        non_skinned_items = []
+        for item in items:
+            try:
+                self.is_skinned(item)
+                skinned_items.append(item)
+            except exceptions.NoSkinClusterError:
+                non_skinned_items.append(item)
+        if non_skinned_items:
+            message = (
+                'not deformed by any skinCluster.\nDo you want to ignore')
+            if len(items) > 1:
+                message = '{}/{} items are {} then?'.format(
+                    len(non_skinned_items), len(items), message)
+            else:
+                message = 'Given item is {} it?'.format(message)
+            confirm_dialog = smart_dialogs.ConfirmDialog(message)
+            if not confirm_dialog.exec_():
+                raise RuntimeError('Operation cancelled. :)')
+        return skinned_items
+
+    #         ___
+    # \  / | |__  |  |
+    #  \/  | |___ |/\|
     def show(self):
         self.view.show()

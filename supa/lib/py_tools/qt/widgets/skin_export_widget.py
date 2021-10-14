@@ -1,4 +1,4 @@
-"""Skin Export."""
+"""Skin Export Widget."""
 import logging
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import decorators
@@ -7,11 +7,8 @@ from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import holders
 from smks_core.pipe import path_tools
-# from smks_core.utils.maya import naming
-from smks_core.utils.maya import selection
-from smks_core.rigging import skinning as rig_skin
 from smks_core.pipe import skinning as pipe_skin
-from smks_core.pipe import versioning
+from smks_core.rigging import skinning as rig_skin
 
 SPACE = ' ' * 4
 
@@ -104,17 +101,27 @@ class SkinExportWidget(QtWidgets.QWidget):
 
         self._initialize()
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+        #       __   __
+        # |    /  \ /  `  /\  |
+        # |___ \__/ \__, /~~\ |___
     @property
     def file_path(self):
         # raise RuntimeError(self.file_path_widget.file_path)
         return self.file_path_widget.file_path
 
     @property
+    def increment(self):
+        return self.increment_check_box.isChecked()
+
+        #  __     __  ___           ___
+        # |  \ | /__`  |   /\  |\ |  |
+        # |__/ | .__/  |  /~~\ | \|  |
+    @property
     def file_export_path(self):
-        if self.increment:
-            return versioning.increment_path(self.file_path)
-        else:
-            return self.file_path
+        return self.controller.file_export_path
 
     @property
     def scene_type(self):
@@ -123,10 +130,6 @@ class SkinExportWidget(QtWidgets.QWidget):
     @property
     def deformable_items(self):
         return self.controller.deformable_items
-
-    @property
-    def selected_deformable_items(self):
-        return self.controller.selected_deformable_items
 
     @deformable_items.setter
     def deformable_items(self, items_names):
@@ -144,8 +147,31 @@ class SkinExportWidget(QtWidgets.QWidget):
         self.controller.deformable_items = [item_name, ]
 
     @property
+    def skinned_items(self):
+        return self.controller.get_only_skinned_items(self.deformable_items)
+
+    @property
+    def skinned_item(self):
+        return self.controller.get_only_skinned_items([self.deformable_item, ])
+
+    @property
+    def selected_deformable_items(self):
+        return self.controller.selected_deformable_items
+
+    @property
+    def selected_skinned_items(self):
+        selected_skinned_items = []
+        selected_non_skinned_items = []
+        for item in self.selected_deformable_items:
+            if self.controller.is_skinned(item):
+                selected_skinned_items.append(item)
+            else:
+                selected_non_skinned_items.append(item)
+        return self._selected_skinned_items
+
+    @property
     def selected_items(self):
-        return selection.get_selected_items()
+        return self.controller.selected_items()
 
     @property
     def source_geometry(self):
@@ -171,38 +197,37 @@ class SkinExportWidget(QtWidgets.QWidget):
     def dest_items(self, item):
         self.controller.dest_items = item
 
-    @property
-    def increment(self):
-        return self.increment_check_box.isChecked()
-
     def _initialize(self):
         self.deformable_item_holder.set(self.deformable_item)
 
+    def _select_items(self, items):
+        self.controller.select_items(items)
+
     # QPushButton pushed callbacks ############################################
-    def _copy_skin(self):
-        """Select destination items and a source item last."""
-        logging.debug('dest_geometries ({}): {}'.format(
-            len(self.dest_geometries), self.dest_geometries))
-        logging.debug('source_geo: {}'.format(self.source_geo))
+    # def _copy_skin(self):
+    #     """Select destination items and a source item last."""
+    #     logging.debug('dest_geometries ({}): {}'.format(
+    #         len(self.dest_geometries), self.dest_geometries))
+    #     logging.debug('source_geo: {}'.format(self.source_geo))
 
-        for dest_geo in self.dest_geometries:
-            logging.debug('dest_geo: {}'.format(dest_geo))
-            rig_skin.copy_skin(
-                source_geo=self.source_geo, destination_geo=dest_geo)
+    #     for dest_geo in self.dest_geometries:
+    #         logging.debug('dest_geo: {}'.format(dest_geo))
+    #         rig_skin.copy_skin(
+    #             source_geo=self.source_geo, destination_geo=dest_geo)
 
-    def _source_item(self):
-        """Load skin source objects or components."""
-        self.source_item = self.source_geometry
-        self._update_source_item_line()
+    # def _source_item(self):
+    #     """Load skin source objects or components."""
+    #     self.source_item = self.source_geometry
+    #     self._update_source_item_line()
 
-    def _dest_item(self):
-        """Load skin destination objects or components."""
-        self.dest_items = self.selected_items
-        self._update_dest_item_line()
+    # def _dest_item(self):
+    #     """Load skin destination objects or components."""
+    #     self.dest_items = self.selected_items
+    #     self._update_dest_item_line()
 
-    def _copy_skin_vertices(self):
-        """Load source items and destination items to copy skin."""
-        rig_skin.copy_skin_vertices(self.source_item, self.dest_items)
+    # def _copy_skin_vertices(self):
+    #     """Load source items and destination items to copy skin."""
+    #     rig_skin.copy_skin_vertices(self.source_item, self.dest_items)
 
     @decorators.notify_user
     def update_deformable_item(self):
@@ -214,6 +239,11 @@ class SkinExportWidget(QtWidgets.QWidget):
 
     @decorators.notify_user
     def _export_skin(self):
+        """
+Export skin Weights into a Json file at given Import / Export file path
+file path may be incremented if "Incremental Export" is checked.
+Note: Shapeless transforms such as groups will be Automatically ignored.
+"""
         logging.debug('Checking if file already exists at path: {}'.format(
             self.file_export_path))
         if path_tools.check_file_exists(self.file_export_path):
@@ -227,17 +257,22 @@ class SkinExportWidget(QtWidgets.QWidget):
             self.file_export_path))
 
         skin_backup = rig_skin.export_skin(
-            self.deformable_item, self.file_export_path)
+            self.skinned_item, self.file_export_path)
         if not skin_backup:
             raise RuntimeError('Export Failed: No Skin Backup created.')
 
-        selection.select_items([self.deformable_item])
+        self._select_items([self.deformable_item])
         self.update_deformable_item()
         logging.info('Successfully exported skin.')
 
     @decorators.notify_user
     def _import_skin(self):
-        """Apply skin data from selected skin backup null item."""
+        """
+Import skin weights from Json file located at "Import / Export file path" onto
+selected "Single Item" defomer history. A skinCluster node will be created for
+it if none deforms it yet.
+Note: Shapeless transforms such as groups will be Automatically ignored.
+"""
         selected_transforms = selection.get_selected_transforms()
         if not selected_transforms:
             raise RuntimeError(
@@ -251,8 +286,18 @@ class SkinExportWidget(QtWidgets.QWidget):
 
     @decorators.notify_user
     def _mass_import_skin(self):
-        pipe_skin.mass_skin_restore(self.selected_deformable_items)
+        """
+Import skin weights from associated Json files corresponding to all the
+selected deformable items.
+Note: Shapeless transforms such as groups will be Automatically ignored.
+"""
+        pipe_skin.mass_skin_restore(self.selected_skinned_items)
 
     @decorators.notify_user
     def _mass_export_skin(self):
+        """
+Export skin weights from all the selected deformable items into a correponding
+Json file.
+Note: Shapeless transforms such as groups will be Automatically ignored.
+"""
         pipe_skin.mass_skin_export(self.selected_deformable_items)
