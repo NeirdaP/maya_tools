@@ -59,20 +59,23 @@ class Controller(object):
         return selection.get_selected_transforms()
 
     @property
-    def pre_inter(self):
-        return self.model.pre_inter
-
-    @property
-    def post_inter(self):
-        return self.model.post_inter
-
-    @property
     def scene_type(self):
         return 'skin'
 
     @property
     def version(self):
         return 'last'
+
+        #       __   __   ___
+        # |\/| /  \ |  \ |__  |
+        # |  | \__/ |__/ |___ |___
+    @property
+    def pre_inter(self):
+        return self.model.pre_inter
+
+    @property
+    def post_inter(self):
+        return self.model.post_inter
 
     @property
     def deformable_items(self):
@@ -95,27 +98,26 @@ class Controller(object):
         return selection.get_selected_deformables()
 
     @property
-    def file_export_path(self):
-        if self.view.increment:
-            return versioning.increment_path(self.view.file_path)
-        else:
-            return self.view.file_path
-
-    @property
     def selected_skinned_items(self):
         return self.get_only_skinned_items(self.selected_deformable_items)
-        # selected_skinned_items = []
-        # selected_non_skinned_items = []
-        # for item in self.selected_deformable_items:
-        #     if self.controller.is_skinned(item):
-        #         selected_skinned_items.append(item)
-        #     else:
-        #         selected_non_skinned_items.append(item)
-        # return self._selected_skinned_items
 
     @property
     def skinned_item(self):
-        return self.get_only_skinned_items([self.deformable_item, ])
+        return self.get_only_skinned_items([self.deformable_item, ])[0]
+
+        #         ___
+        # \  / | |__  |  |
+        #  \/  | |___ |/\|
+    @property
+    def file_path(self):
+        return self.view.file_path
+
+    @property
+    def file_export_path(self):
+        if self.view.increment:
+            return versioning.increment_path(self.file_path)
+        else:
+            self.file_path
 
     #  __  ___      ___    __            ___ ___       __   __   __
     # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -299,7 +301,7 @@ Note: Shapeless transforms such as groups will be Automatically ignored.
         if not skin_backup:
             raise RuntimeError('Export Failed: No Skin Backup created.')
 
-        self._select_items([self.deformable_item])
+        self.select_items([self.deformable_item])
         self.update_deformable_item()
         logging.info('Successfully exported skin.')
 
@@ -310,7 +312,7 @@ Import skin weights from associated Json files corresponding to all the
 selected deformable items.
 Note: Shapeless transforms such as groups will be Automatically ignored.
 """
-        pipe_skin.mass_skin_restore(self.selected_skinned_items)
+        pipe_skin.mass_skin_restore(self.selected_deformable_items)
 
     @decorators.notify_user
     def mass_export_skin(self):
@@ -320,5 +322,5 @@ Json file.
 Note: Shapeless transforms such as groups will be Automatically ignored.
 """
         pipe_skin.mass_skin_export(self.selected_skinned_items)
-        self._select_items([self.selected_deformable_items])
+        self.select_items([self.selected_deformable_items])
         logging.info('Successfully exported skin.')
