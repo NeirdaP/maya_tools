@@ -2,13 +2,25 @@ import logging
 
 from . import skin_view as view
 from . import skin_dialogs as dialogs
-from supa.lib.py_tools.qt.widgets import skinning_widget
+from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt.widgets import skinning_widget
+from smks_core.pipe import path_tools
+from smks_core.pipe import skinning as pipe_skin
 from smks_core.pipe import versioning
 from smks_core.utils.maya import exceptions
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import skinning as maya_skin
+from smks_core.rigging import skinning as rig_skin
 from smks_core.rigging import smart_create
+
+
+class SkinExportModel():
+    """Copy Skin Model."""
+
+    def __init__(self):
+        """Constructor."""
+        self.deformable_items = []
 
 
 class Controller(object):
@@ -71,6 +83,14 @@ class Controller(object):
         self.model.deformable_items = items_list
 
     @property
+    def deformable_item(self):
+        return self.deformable_items[0] if self.deformable_items else ''
+
+    @deformable_item.setter
+    def deformable_item(self, item_name):
+        self.deformable_items = [item_name, ]
+
+    @property
     def selected_deformable_items(self):
         return selection.get_selected_deformables()
 
@@ -80,6 +100,22 @@ class Controller(object):
             return versioning.increment_path(self.view.file_path)
         else:
             return self.view.file_path
+
+    @property
+    def selected_skinned_items(self):
+        return self.get_only_skinned_items(self.selected_deformable_items)
+        # selected_skinned_items = []
+        # selected_non_skinned_items = []
+        # for item in self.selected_deformable_items:
+        #     if self.controller.is_skinned(item):
+        #         selected_skinned_items.append(item)
+        #     else:
+        #         selected_non_skinned_items.append(item)
+        # return self._selected_skinned_items
+
+    @property
+    def skinned_item(self):
+        return self.get_only_skinned_items([self.deformable_item, ])
 
     #  __  ___      ___    __            ___ ___       __   __   __
     # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -193,15 +229,25 @@ class Controller(object):
                 non_skinned_items.append(item)
         if non_skinned_items:
             message = (
-                'not deformed by any skinCluster.\nDo you want to ignore')
+                'not deformed by any skinCluster.')
+            if len(items) == len(non_skinned_items):
+                if len(items) == 1:
+                    raise exceptions.NoSkinClusterError('\'{}\' is {}'.format(
+                        items[0], message))
+                else:
+                    raise exceptions.NoSkinClusterError(
+                        'items are {}'.format(message))
+
+            message = ('{}\nDo you want to ignore'.format(message))
             if len(items) > 1:
                 message = '{}/{} items are {} then?'.format(
                     len(non_skinned_items), len(items), message)
             else:
-                message = 'Given item is {} it?'.format(message)
+                message = '\'{}\' is {} it?'.format(items[0], message)
             confirm_dialog = smart_dialogs.ConfirmDialog(message)
             if not confirm_dialog.exec_():
                 raise RuntimeError('Operation cancelled. :)')
+
         return skinned_items
 
     #         ___
@@ -209,3 +255,70 @@ class Controller(object):
     #  \/  | |___ |/\|
     def show(self):
         self.view.show()
+        self.view.initialize()
+
+    @decorators.notify_user
+    def update_deformable_item(self):
+        """Get skin file path for export."""
+        self.deformable_item = self.view.get_deformable_item()
+        logging.info('self.deformable_item: {}'.format(self.deformable_item))
+        self.view.set_item(self.deformable_item)
+
+    @decorators.notify_user
+    def import_skin(self):
+        """
+Import skin weights from Json file located at "Import / Export file path" onto
+selected "Single Item" defomer history. A skinCluster node will be created for
+it if none deforms it yet.
+Note: Shapeless transforms such as groups will be Automatically ignored.
+"""
+        rig_skin.restore_skin(
+            item=self.deformable_item, file_path=self.file_path)
+
+    @decorators.notify_user
+    def export_skin(self):
+        """
+Export skin Weights into a Json file at given Import / Export file path
+file path may be incremented if "Incremental Export" is checked.
+Note: Shapeless transforms such as groups will be Automatically ignored.
+"""
+        logging.debug('Checking if file already exists at path: {}'.format(
+            self.file_export_path))
+        if path_tools.check_file_exists(self.file_export_path):
+            message = "File Already Exists.\nDo you want to override it?"
+            logging.warning(message)
+            self.confirm_dialog = smart_dialogs.ConfirmDialog(message)
+            if not self.confirm_dialog.exec_():
+                raise RuntimeError('Export aborted by user.')
+
+        logging.debug('Exporting Skin to file_export_path: {}'.format(
+            self.file_export_path))
+
+        skin_backup = rig_skin.export_skin(
+            self.skinned_item, self.file_export_path)
+        if not skin_backup:
+            raise RuntimeError('Export Failed: No Skin Backup created.')
+
+        self._select_items([self.deformable_item])
+        self.update_deformable_item()
+        logging.info('Successfully exported skin.')
+
+    @decorators.notify_user
+    def mass_import_skin(self):
+        """
+Import skin weights from associated Json files corresponding to all the
+selected deformable items.
+Note: Shapeless transforms such as groups will be Automatically ignored.
+"""
+        pipe_skin.mass_skin_restore(self.selected_skinned_items)
+
+    @decorators.notify_user
+    def mass_export_skin(self):
+        """
+Export skin weights from all the selected deformable items into a correponding
+Json file.
+Note: Shapeless transforms such as groups will be Automatically ignored.
+"""
+        pipe_skin.mass_skin_export(self.selected_skinned_items)
+        self._select_items([self.selected_deformable_items])
+        logging.info('Successfully exported skin.')

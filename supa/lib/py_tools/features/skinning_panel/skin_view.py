@@ -117,3 +117,12 @@ class View(MayaDockableDialog):
     @decorators.notify_user
     def _reset_skin(self):
         skinning.reset_skin()
+
+    def get_deformable_item(self):
+        return self.skin_export_widget.get_deformable_item()
+
+    def set_item(self, item):
+        self.skin_export_widget.set_item(item)
+
+    def initialize(self):
+        self.skin_export_widget.initialize()
