@@ -143,18 +143,6 @@ class EyeModDialog(MayaDockableDialog):
         self._create_naming_content()
         self._create_options_content()
 
-        check_naming_convention_btn = sw.SmartButton(
-            self._check_naming_convention, icon=sw.SmartIcon('check'))
-
-        print_stored_model_btn = sw.SmartButton(
-            self._print_stored_model, icon=sw.SmartIcon('query'))
-
-        print_current_model_btn = sw.SmartButton(
-            self._print_current_model, icon=sw.SmartIcon('query'))
-
-        set_stored_model_btn = sw.SmartButton(
-            self._set_stored_model, icon=sw.SmartIcon('set'))
-
         create_eye_button = sw.SmartButton(
             self._create_eye_meshes, icon=self.icon)
 
@@ -162,23 +150,19 @@ class EyeModDialog(MayaDockableDialog):
 
         self.edit_uvs_button = EditUVsButton(self._toggle_edit_uvs)
 
-        self.selected_eye_loc_label = QtWidgets.QLabel('')
-        self.selected_eye_loc_label.setAlignment(QtCore.Qt.AlignCenter)
-        self.selected_eye_loc_label.setStyleSheet
+        self.current_eye_loc_label = QtWidgets.QLabel('')
+        self.current_eye_loc_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.current_eye_loc_label.setStyleSheet
 
-        group_box = QtWidgets.QGroupBox('Selected Eye Locator')
+        group_box = QtWidgets.QGroupBox('Current Eye Locator')
         group_box_layout = QtWidgets.QVBoxLayout()
         group_box_layout.setContentsMargins(2, 2, 2, 2)
         group_box.setLayout(group_box_layout)
-        group_box.layout().addWidget(self.selected_eye_loc_label)
+        group_box.layout().addWidget(self.current_eye_loc_label)
 
         h_layout.addWidget(self.edit_uvs_button)
         h_layout.addWidget(group_box)
 
-        self.layout().addWidget(check_naming_convention_btn)
-        self.layout().addWidget(print_stored_model_btn)
-        self.layout().addWidget(print_current_model_btn)
-        self.layout().addWidget(set_stored_model_btn)
         self.layout().addWidget(create_eye_button)
         self.layout().addLayout(h_layout)
 
@@ -194,7 +178,7 @@ class EyeModDialog(MayaDockableDialog):
         self.edit_uvs_button.setChecked(False)
         self._active = True
 
-    # @decorators.notify_user
+    @decorators.notify_user
     def _edit_uvs(self):
         """
         Create duplicates of eye geometries to edit UVs.
@@ -225,23 +209,11 @@ class EyeModDialog(MayaDockableDialog):
         elif not checked and self._active:
             self._update_uvs()
 
-    def set_selected_eye_loc(self, eye_loc):
+    def set_current_eye_loc(self, eye_loc):
         """
-        Update the selected_eye_loc label alongwith its color if not empty
+        Update the current_eye_loc label alongwith its color if not empty
         """
         text = str(eye_loc) if eye_loc is not None else ''
-        self.selected_eye_loc_label.setText(text)
-        self.selected_eye_loc_label.setStyleSheet(Style.get_style(
+        self.current_eye_loc_label.setText(text)
+        self.current_eye_loc_label.setStyleSheet(Style.get_style(
             text_color='green', font='bold'))
-
-    def _check_naming_convention(self):
-        self.controller.check_naming_convention()
-
-    def _print_stored_model(self):
-        self.controller.print_stored_model()
-
-    def _print_current_model(self):
-        self.controller.print_current_model()
-
-    def _set_stored_model(self):
-        self.controller.set_stored_model()

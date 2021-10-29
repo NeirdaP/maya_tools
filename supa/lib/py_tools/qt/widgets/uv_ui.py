@@ -1,9 +1,12 @@
 """UVs UI module."""
 import logging
 from qtpy import QtWidgets
-from smks_core.utils.maya import selection, uvs, shapes
+from smks_core.utils.maya import exceptions
+from smks_core.utils.maya import selection,
+from smks_core.utils.maya import shapes
+from smks_core.utils.maya import uvs
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
-# from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -261,14 +264,36 @@ class UvUi(MayaDockableDialog):
         logging.debug('delete_history: {}'.format(self.delete_history))
         logging.debug('re-lock: {}'.format(self.re_lock))
 
-        uvs.check_source_shapes(self.source_geometry)
+        # uvs.check_source_shapes(self.source_geometry)
+        # Get Source Shape
+        try:
+            source_shape = uvs.get_source_shape(self.source_geometry)
+        except exceptions.TooManyShapesError as e:
+            self._choice_dialog = smart_dialogs.ChoiceDialog(
+                message=e.message, items=e.shapes)
+            if self._choice_dialog.exec_():
+                source_shape = self._choice_dialog.user_choice
+                logging.info('source_shape: {}'.format(source_shape))
 
+        # Get Destination Shapes
+        destination_shapes = []
         for dest_msh in self.destination_geometries:
-            uvs.check_destination_shapes(dest_msh)
+            try:
+                destination_shape = uvs.get_destination_shape(dest_msh)
+                destination_shapes.append(destination_shape)
+            except exceptions.TooManyShapesError as e:
+                self._choice_dialog = smart_dialogs.ChoiceDialog(
+                    message=e.message, items=e.shapes)
+                if self._choice_dialog.exec_():
+                    destination_shape = self._choice_dialog.user_choice
+                    logging.info('destination_shape: {}'.format(
+                        destination_shape))
+                    destination_shapes.append(destination_shape)
+                    # uvs.check_destination_shapes(dest_msh)
 
         uvs.transferUV(
-            source_msh=self.source_geometry,
-            dest_meshes=self.destination_geometries,
+            source_shape=source_shape,
+            dest_shapes=destination_shapes,
             transferUVs=self.transfer_uvs,
             sample_space=self.sample_space,
             delete_history=self.delete_history,
