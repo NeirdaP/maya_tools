@@ -23,7 +23,7 @@ def print_message(func):
     return wrapper
 
 
-class LoggerWidget(QListWidget, LOGGER.Handler):
+class LoggerWidget(QListWidget, logging.Handler):
     """
     Can be added as an handler to a logger.
     """
@@ -48,7 +48,7 @@ class LoggerWidget(QListWidget, LOGGER.Handler):
 
     def __init__(self, parent=None, store_history=True, name="Logger"):
         QListWidget.__init__(self, parent)
-        LOGGER.Handler.__init__(self)
+        logging.Handler.__init__(self)
         self.setFormatter(get_std_formatter())
         # stylesheet.apply(self)
 
