@@ -2,7 +2,7 @@
 from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from smks_core.utils.maya import exceptions
-from smks_core.utils.maya import selection,
+from smks_core.utils.maya import selection
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import uvs
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
@@ -10,6 +10,8 @@ from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class UvUiModel(object):

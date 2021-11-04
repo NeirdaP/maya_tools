@@ -5,6 +5,7 @@ import smks_core
 from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class DevDialog(MayaDockableDialog):

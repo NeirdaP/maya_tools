@@ -8,6 +8,7 @@ from smks_core.utils.maya import naming, references
 from smks_core.utils.maya import shapes, scene, display
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class SceneDialog(MayaDockableDialog):

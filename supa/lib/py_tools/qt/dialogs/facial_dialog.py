@@ -8,6 +8,8 @@ from smks_core.utils.maya import selection
 from smks_core.rigging import facial_tools, selection_sets
 from smks_core.pipe import lib
 
+LOGGER = logging_tools.get_smks_core_logger()
+
 
 class FacialDialogModel():
     """Facial Ui Model Class."""

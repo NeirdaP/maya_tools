@@ -6,6 +6,8 @@ from smks_core.utils.maya import display
 from smks_core.rigging import actor
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 
+LOGGER = logging_tools.get_smks_core_logger()
+
 
 class SelectionError(Exception):
     """."""
