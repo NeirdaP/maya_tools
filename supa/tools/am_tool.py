@@ -1,5 +1,4 @@
 import logging
-
 from supa.tools import RunMELTool, Tool
 
 SPACE = ' ' * 4
@@ -15,9 +14,11 @@ class PrintHandler(logging.StreamHandler):
 def setup():
     import os
     import sys
-    import logging
+    from smks_core.utils.python import logging_tools
     import maya.mel as mel
     from supa.lib.mel_tools import am as am_module
+
+    LOGGER = logging_tools.get_smks_core_logger()
 
     # maya_tools/supa/lib/mel_tools
     # am_root = os.path.join(os.path.dirname(os.path.dirname(__file__)))
@@ -27,13 +28,13 @@ def setup():
     MAYA_SCRIPT_PATH = MAYA_SCRIPT_PATH.split(';')
 
     if am_root not in MAYA_SCRIPT_PATH:
-        logging.debug(
+        LOGGER.debug(
             'Adding am_root {} to MAYA_SCRIPT_PATH...'.format(am_root))
         MAYA_SCRIPT_PATH.append(am_root)
         os.environ["MAYA_SCRIPT_PATH"] = ';'.join(MAYA_SCRIPT_PATH)
-    logging.debug("SETUP AM:")
+    LOGGER.debug("SETUP AM:")
     for path in MAYA_SCRIPT_PATH:
-        logging.debug('{}- {}'.format(SPACE, path))
+        LOGGER.debug('{}- {}'.format(SPACE, path))
     mel.eval("rehash; source \"am/amSrc.mel\";")
 
     sys.path.append(am_root)

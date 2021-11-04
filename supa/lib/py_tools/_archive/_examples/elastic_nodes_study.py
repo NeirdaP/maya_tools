@@ -23,7 +23,7 @@
 
 import weakref
 import math
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui
 
 
@@ -84,8 +84,8 @@ class Edge(QtWidgets.QGraphicsItem):
         self.destPoint = line.p2() - edgeOffset
 
     def boundingRect(self):
-        logger = logging.getLogger('boundingRect')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('boundingRect')
+        logger.setLevel(LOGGER.INFO)
 
         if not self.source() or not self.dest():
             return QtCore.QRectF()

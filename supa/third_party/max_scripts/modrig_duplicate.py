@@ -1,6 +1,6 @@
 """modrig duplicate module."""
 import maya.cmds
-import logging
+from smks_core.utils.python import logging_tools
 
 
 def for_rig_naming():
@@ -9,7 +9,7 @@ def for_rig_naming():
     mod_grp_name_pattern = '%s_grp'%(names[0],)
     mod_grp = maya.cmds.ls(mod_grp_name_pattern)
     if not mod_grp:
-        logging.error("No mod_grp found from pattern '{}'".format(
+        LOGGER.error("No mod_grp found from pattern '{}'".format(
             mod_grp_name_pattern))
         return False
 
@@ -17,7 +17,7 @@ def for_rig_naming():
         mod_grp = mod_grp[0]
     rel = maya.cmds.listRelatives(mod_grp, f=True)
     if not rel:
-        logging.error("No relatives found for mod_grp '{}'".format(mod_grp))
+        LOGGER.error("No relatives found for mod_grp '{}'".format(mod_grp))
         return False
 
     for i in rel:

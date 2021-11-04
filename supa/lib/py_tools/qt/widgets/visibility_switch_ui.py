@@ -1,8 +1,10 @@
 """Visibility Switch."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import holders, smart_widgets as sw
 from smks_core.rigging import attribute_switches
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class VisibilitySwitchModel(object):
@@ -84,19 +86,19 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
 
     def _update_switch_name(self, text):
         self.model.switch_name = text
-        logging.debug(
+        LOGGER.debug(
             'self.model.switch_name: {}'.format(self.model.switch_name))
 
     def _update_switch_labels(self, text):
         """Enter as many labels as input items selected. Separate with ':' ."""
         self.model.switch_labels = text
 
-        logging.debug(
+        LOGGER.debug(
             'self.model.switch_labels: {}'.format(self.model.switch_labels))
 
     def _update_input_items(self):
         self.model.input_items = self.input_items_holder.get()
-        logging.debug(self.model.input_items)
+        LOGGER.debug(self.model.input_items)
 
     def _update_switch_holder(self):
         self.model.switch_holder = self.switch_holder_holder.get()
@@ -108,13 +110,13 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         Create a new custom attribute to control every given input's
         vibility.
         """
-        logging.debug(
+        LOGGER.debug(
             'self.model.input_items: {}'.format(self.model.input_items))
-        logging.debug(
+        LOGGER.debug(
             'self.model.switch_holder: {}'.format(self.model.switch_holder))
-        logging.debug(
+        LOGGER.debug(
             'self.model.switch_name: {}'.format(self.model.switch_name))
-        logging.debug(
+        LOGGER.debug(
             'self.model.switch_labels: {}'.format(self.model.switch_labels))
 
         inputs = ['{}.v'.format(_) for _ in self.model.input_items]

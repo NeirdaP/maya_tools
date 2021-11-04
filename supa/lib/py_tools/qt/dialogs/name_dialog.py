@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import naming
@@ -14,8 +14,8 @@ class NameDialog(MayaDockableDialog):
     def __init__(self, *args, **kwargs):
         super(NameDialog, self).__init__(*args, **kwargs)
 
-        logger = logging.getLogger('NameUI')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('NameUI')
+        logger.setLevel(LOGGER.INFO)
         logger.debug('self.parent: {}'.format(self.parent))
 
         self.homonyms = None
@@ -78,8 +78,8 @@ class NameDialog(MayaDockableDialog):
             self.table_widget.setItem(0, 0, table_widget_item)
 
     def get_homonyms_callback(self):
-        logger = logging.getLogger('get_homonyms_callback')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('get_homonyms_callback')
+        logger.setLevel(LOGGER.INFO)
         self.homonyms = naming.get_scene_homonyms()
         logger.debug('self.homonyms: {}'.format(self.homonyms))
         self.update_table_widget()
@@ -95,8 +95,8 @@ class NameDialog(MayaDockableDialog):
         maya.cmds.select(items, r=True)
 
     def print_homonyms(self):
-        logger = logging.getLogger('print_homonyms')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('print_homonyms')
+        logger.setLevel(LOGGER.INFO)
 
         logger.debug('Homonyms:')
         for table_item, item_name in self.table:

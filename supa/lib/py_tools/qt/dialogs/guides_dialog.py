@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets, QtCore
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
@@ -8,7 +8,7 @@ from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging import guides, orient
 
-
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 
@@ -62,7 +62,7 @@ class GuidesDialog(MayaDockableDialog):
         for callback in btn_callbacks:
             icon_name_parts = callback.__name__.split('_')
             icon_name = '_'.join(icon_name_parts[1:])
-            logging.info("icon_name = '{}'".format(icon_name))
+            LOGGER.info("icon_name = '{}'".format(icon_name))
             btn = sw.SmartButton(callback, icon=sw.SmartIcon(icon_name))
             btns.append(btn)
 

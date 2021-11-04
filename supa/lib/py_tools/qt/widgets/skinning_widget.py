@@ -1,5 +1,5 @@
 """Skin Tools Module."""
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from qtpy import QtWidgets
 from . import skin_proxy_ui
@@ -118,7 +118,7 @@ class SkinTools(QtWidgets.QWidget):
         self.deformable_item = self.source_item_holder.get()
         # short_name = self.deformable_item_holder.get_short_name()
         self.model.source_item = self.source_item_holder.get()
-        # logging.debug('short_name: {}'.format(short_name))
+        # LOGGER.debug('short_name: {}'.format(short_name))
         # item_name_parts = short_name.split(':')
         # clean_item_name = item_name_parts[-1]
         # self.file_path_module.update_default_file_path_line(
@@ -174,7 +174,7 @@ class SkinTools(QtWidgets.QWidget):
     #     file_path = self.model.default_file_path
     #     if self.model.override_file_path:
     #         file_path = self.model.overriding_file_path
-    #     logging.debug(file_path)
+    #     LOGGER.debug(file_path)
     #     return file_path
 
     # Update methods
@@ -192,12 +192,12 @@ class SkinTools(QtWidgets.QWidget):
         selected_items = selection.get_selected_items()
         destination_geometries = selected_items[:-1]
         source_geo = selected_items[-1]
-        logging.debug('destination_geometries ({}): {}'.format(
+        LOGGER.debug('destination_geometries ({}): {}'.format(
             len(destination_geometries), destination_geometries))
-        logging.debug('source_geo: {}'.format(source_geo))
+        LOGGER.debug('source_geo: {}'.format(source_geo))
 
         for destination_geo in destination_geometries:
-            logging.debug('destination_geo: {}'.format(destination_geo))
+            LOGGER.debug('destination_geo: {}'.format(destination_geo))
             skinning.copy_skin(
                 source_geo=source_geo,
                 destination_geo=destination_geo,
@@ -239,34 +239,34 @@ class SkinTools(QtWidgets.QWidget):
     #     """Get skin file path for export."""
     #     self.model.deformable_item = self.source_item_holder.get()
     #     short_name = self.source_item_holder.get_short_name()
-    #     logging.debug('short_name: {}'.format(short_name))
+    #     LOGGER.debug('short_name: {}'.format(short_name))
     #     item_name_parts = short_name.split(':')
     #     clean_item_name = item_name_parts[-1]
     #     self.file_path_module.update_default_file_path_line(
     #         item=clean_item_name)
 
     def _export_skin(self):
-        logging.debug('_export_skin...')
+        LOGGER.debug('_export_skin...')
 
         skinning.export_skin(
             self.deformable_item,
             self._get_file_path(), progress_dialog=self.progress_dialog)
-        logging.debug('Export Done.')
+        LOGGER.debug('Export Done.')
         return True
 
     def _run_export_skin(self):
         """Export skin weights."""
         # file_path = self._get_file_path()
-        logging.debug(
+        LOGGER.debug(
             'Exporting Skin to self.file_path: {}'.format(self.file_path))
 
         if tools.check_file_exists(self.file_path):
             message = "File Already Exists.\nDo you want to override it?"
-            logging.warning(message)
+            LOGGER.warning(message)
             self.confirm_dialog = smart_dialogs.ConfirmDialog(message)
             confirm_export = self.confirm_dialog.exec_()
             if not confirm_export:
-                logging.warning('Export cancelled.')
+                LOGGER.warning('Export cancelled.')
                 return False
 
         # self.progress_dialog = QtWidgets.QProgressDialog(parent=self)

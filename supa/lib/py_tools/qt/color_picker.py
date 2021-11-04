@@ -1,5 +1,5 @@
 """Color Picker Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets, QtCore, QtGui
 from smks_core.utils.maya import display, lib, selection
 
@@ -13,7 +13,7 @@ class ColorPicker(QtWidgets.QTableWidget):
 
         self.colors = colors
         max_col = len(self.colors) / max_row
-        logging.debug('max col = {} max row = {}'.format(max_col, max_row))
+        LOGGER.debug('max col = {} max row = {}'.format(max_col, max_row))
 
         self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
         self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -49,7 +49,7 @@ class ColorPicker(QtWidgets.QTableWidget):
 
         total_width = self.columnCount() * ICON_WIDTH
         total_height = self.rowCount() * ICON_HEIGHT
-        logging.debug(
+        LOGGER.debug(
             'specified size = {} x {}'.format(total_width, total_height))
 
         self.setContentsMargins(0, 0, 0, 0)
@@ -68,17 +68,17 @@ class ColorPicker(QtWidgets.QTableWidget):
 
     def _set_item_color(self, item):
         """Set Item Color."""
-        logging.debug('item: {}'.format(item))
+        LOGGER.debug('item: {}'.format(item))
         selected_items = selection.get_selected_items()
         for color_name, table_item in self.item_dict.iteritems():
             if item is table_item:
                 self.color = color_name
-        logging.debug('self.color: {}'.format(self.color))
-        logging.debug(self.color)
+        LOGGER.debug('self.color: {}'.format(self.color))
+        LOGGER.debug(self.color)
 
         if selected_items:
             for item in selected_items:
                 display.set_color(item, self.color)
-            logging.debug(
+            LOGGER.debug(
                 "Succesfully set '{}' color on {} selected items.".format(
                     self.color, len(selected_items)))

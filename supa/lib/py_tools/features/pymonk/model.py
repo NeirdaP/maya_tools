@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from .model_bank import builder
 from .model_bank import char
 from .model_bank import lib
@@ -41,7 +41,7 @@ class Model(object):
                 "Given limb input '{}' is not a limb instance".format(
                     limb_instance))
         limb_name = limb_instance.name
-        logging.debug('Returning {} limb_name: {}'.format(
+        LOGGER.debug('Returning {} limb_name: {}'.format(
             limb_instance, limb_name))
         return limb_name
 
@@ -64,9 +64,9 @@ class Model(object):
     @staticmethod
     def config(char_instance):
         """Print Character's config Dict"""
-        logging.debug('char_instance: {}'.format(char_instance))
+        LOGGER.debug('char_instance: {}'.format(char_instance))
         hierarchy_dict = char_instance.config
-        logging.debug('hierarchy_dict: {}'.format(hierarchy_dict))
+        LOGGER.debug('hierarchy_dict: {}'.format(hierarchy_dict))
         return hierarchy_dict
 
     @staticmethod
@@ -87,14 +87,14 @@ class Model(object):
     #     Return True is the provided limb_instance is a descendant of class
     #     Limb and False otherwise.
     #     """
-    #     logging.debug("Checking limb_instance '{}' ...".format(
+    #     LOGGER.debug("Checking limb_instance '{}' ...".format(
     #         limb_instance))
     #     return issubclass(type(limb_instance), limb.Limb)
 
     @staticmethod
     def set_limb_type(_type):
         """Set Limb segments Value"""
-        logging.debug("Setting new limb type '{}'...".format(_type))
+        LOGGER.debug("Setting new limb type '{}'...".format(_type))
         raise RuntimeError('not implemented yet.')
 
     @staticmethod
@@ -103,23 +103,23 @@ class Model(object):
         Add a new limb of provided 'new_limb_type', to the provided
         'parent_limb_instance'.
         """
-        logging.debug('parent_limb_instance: {}'.format(parent_limb_instance))
-        logging.debug('new_limb_type: {}'.format(new_limb_type))
+        LOGGER.debug('parent_limb_instance: {}'.format(parent_limb_instance))
+        LOGGER.debug('new_limb_type: {}'.format(new_limb_type))
 
         if not limbs.is_valid_type(new_limb_type):
             raise RuntimeError('Invalid Limb Type {}'.format(new_limb_type))
 
         new_limb_class = lib.get('LIMB_TYPES').get(new_limb_type)
-        logging.debug('new_limb_class: {}'.format(new_limb_class))
+        LOGGER.debug('new_limb_class: {}'.format(new_limb_class))
 
         new_limb_instance = new_limb_class(parent_limb_instance)
-        logging.debug('new_limb_instance: {}'.format(new_limb_instance))
+        LOGGER.debug('new_limb_instance: {}'.format(new_limb_instance))
 
     @staticmethod
     def parent_limbs(child_limbs, parent_limb):
         """Parent children_limbs to parent_limb."""
         for child_limb in child_limbs:
-            logging.debug(
+            LOGGER.debug(
                 "Reparenting child_limb '{}' to parent_limb '{}'...".format(
                     child_limb, parent_limb))
             child_limb.set_parent(parent_limb)
@@ -127,7 +127,7 @@ class Model(object):
     @staticmethod
     def print_char_dict(char_instance):
         """Print Character's config dict"""
-        logging.debug('char_instance: {}'.format(char_instance))
+        LOGGER.debug('char_instance: {}'.format(char_instance))
         return char_instance.config
 
     @staticmethod
@@ -232,7 +232,7 @@ class Model(object):
     def build_rig(self, char_instance):
         """Build Rig."""
         char_instance.build_rig()
-        # logging.debug("Building character '{}'...".format(char_instance.name))
-        # logging.debug('{}char_instance: {}'.format(SPACE, char_instance))
+        # LOGGER.debug("Building character '{}'...".format(char_instance.name))
+        # LOGGER.debug('{}char_instance: {}'.format(SPACE, char_instance))
         # l_builder = limb_builder.LimbBuilder(char_instance)
         # l_builder.build()

@@ -1,6 +1,6 @@
 from qtpy import QtWidgets
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
 
@@ -50,7 +50,7 @@ class SysPathManagerUi(QtWidgets.QWidget):
         self._update_list_widget()
 
     def remove_button_clicked(self):
-        logger = logging.getLogger('maya_tools.py_tools')
+        logger = LOGGER.getLogger('maya_tools.py_tools')
         selected_items = self.list_widget.selectedItems()
         if not selected_items:
             logger.warning('No path to remove was selected.')
@@ -64,11 +64,11 @@ class SysPathManagerUi(QtWidgets.QWidget):
             if path in sys.path:
                 removed_paths.append(path)
                 sys.path.remove(path)
-                logging.debug('removed path: {}'.format(path))
+                LOGGER.debug('removed path: {}'.format(path))
             else:
-                logging.warning('This path is not in sys.path.')
+                LOGGER.warning('This path is not in sys.path.')
 
-        logging.debug(
+        LOGGER.debug(
             'Removed successfully {}/{} path from sys.path.'.format(
                 len(removed_paths), len(selected_items)))
 

@@ -1,5 +1,7 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class Style(object):
@@ -22,12 +24,6 @@ class Style(object):
     font = 'bold'                   # default font type
 
     @staticmethod
-    def _init_logger(function_name):
-        logger = logging.getLogger('{}.{}'.format(__name__, function_name))
-        logger.setLevel(logging.INFO)
-        return logger
-
-    @staticmethod
     def get_color_name(color):
         if color not in Style.colors:
             raise NameError("color '{}' is not referenced yet.".format(color))
@@ -48,9 +44,8 @@ class Style(object):
 
     @staticmethod
     def get_color(color):
-        logger = Style._init_logger('get_color')
         style_color = Style.colors.get(color)
-        logger.debug("Getting color {}... : {}".format(color, style_color))
+        LOGGER.debug("Getting color {}... : {}".format(color, style_color))
         return style_color
 
     @staticmethod
@@ -65,13 +60,12 @@ class Style(object):
         QWidget {font: bold; color: dark grey; background_color: yellow}
         QLabel {qproperty-alignment: AlignRight; color: green}
         '''
-        logger = Style._init_logger('get_style')
-        logger.debug('get_style()...')
-        logger.debug('q_class={}'.format(q_class))
-        logger.debug('bg_color={}'.format(bg_color))
-        logger.debug('font={}'.format(font))
-        logger.debug('text_color={}'.format(text_color))
-        logger.debug('align={}'.format(align))
+        LOGGER.debug('get_style()...')
+        LOGGER.debug('q_class={}'.format(q_class))
+        LOGGER.debug('bg_color={}'.format(bg_color))
+        LOGGER.debug('font={}'.format(font))
+        LOGGER.debug('text_color={}'.format(text_color))
+        LOGGER.debug('align={}'.format(align))
 
         style_string = ''
         if font:
@@ -102,7 +96,7 @@ class Style(object):
             '%s {%s}'
             % (q_class, style_string))
 
-        logger.debug('Returning style: {}.'.format(style))
+        LOGGER.debug('Returning style: {}.'.format(style))
         return style
 
     @staticmethod

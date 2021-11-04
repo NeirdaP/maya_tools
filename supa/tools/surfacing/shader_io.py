@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 
 from supa.tools import UITool, get_toolbox_for
 import os
@@ -23,7 +23,7 @@ def get_shading_groups(objects):
                 raise RuntimeError()
             shading_groups = shading_groups.union(shading_group)
         except Exception as e:
-            logging.getLogger("maya_tools.surfacing").warning("%s is not linked to a surfacing engine (%r)" % (obj, e))
+            LOGGER.getLogger("maya_tools.surfacing").warning("%s is not linked to a surfacing engine (%r)" % (obj, e))
     return shading_groups
 
 
@@ -145,7 +145,7 @@ def import_shaders(files):
                 shapes = find_scene_object(node)
 
                 if not shapes:
-                    logging.getLogger("maya_tools.surfacing").warning("%s not found in the scene !!" % node)
+                    LOGGER.getLogger("maya_tools.surfacing").warning("%s not found in the scene !!" % node)
                     continue
 
                 for shape in shapes:

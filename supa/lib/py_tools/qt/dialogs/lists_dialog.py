@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, holders, smart_widgets as sw
 from smks_core.utils.maya import selection
@@ -54,4 +54,4 @@ class ListsDialog(MayaDockableDialog):
         """
         mismatching_items = list_tools.get_mismatching_items(
             self.list1, self.list2)
-        logging.info('mismatching_items: {}'.format(mismatching_items))
+        LOGGER.info('mismatching_items: {}'.format(mismatching_items))

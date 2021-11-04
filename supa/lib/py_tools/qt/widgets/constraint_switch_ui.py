@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
@@ -6,6 +6,7 @@ from smks_core.utils.maya import selection
 from smks_core.rigging import constraint_switch
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ConstraintSwitchModel(object):
@@ -135,7 +136,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         world_leader_layout = QtWidgets.QHBoxLayout()
         world_leader_label = QtWidgets.QLabel('Add World Leader')
         self.world_leader_check_box = QtWidgets.QCheckBox()
-        logging.debug(
+        LOGGER.debug(
             'self.model.world_leader_state: {}'.format(
                 self.model.world_leader_state))
         self.world_leader_check_box.setChecked(self.model.world_leader_state)
@@ -234,7 +235,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         control_objects = selection.get_selected_transforms()
         if control_objects:
             if len(control_objects) > 1:
-                logging.warning(
+                LOGGER.warning(
                     'More than one objects are selected, but only one control '
                     'object at a time can be provided. Only the first selected'
                     ' object will be used.')
@@ -251,11 +252,11 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
     def _update_leader_objects(self):
         leader_objects = selection.get_selected_transforms()
         if not leader_objects:
-            logging.error('Please select some leader objects first.')
+            LOGGER.error('Please select some leader objects first.')
             return False
         for constrained_object in self.model.constrained_objects:
             if constrained_object in leader_objects:
-                logging.warning(
+                LOGGER.warning(
                     "constrained_object '{}' can not be its own leader."
                     .format(self.model.constrained_object))
                 leader_objects.remove(constrained_object)
@@ -269,29 +270,29 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         if state is None:
             state = self.world_leader_check_box.isChecked()
         if state and world_leader not in self.model.leader_objects:
-            logging.debug('Adding World leader...')
+            LOGGER.debug('Adding World leader...')
             self.model.leader_objects.insert(0, world_leader)
         elif not state and world_leader in self.model.leader_objects:
-            logging.debug('Removing World leader...')
+            LOGGER.debug('Removing World leader...')
             self.model.leader_objects.remove(world_leader)
         self.model.world_leader_state = state
-        logging.debug(
+        LOGGER.debug(
             'self.model.world_leader_state: {}'.format(
                 self.model.world_leader_state))
         self._update_leader_objects_line()
 
     def _update_default_leader(self, index):
         self.model.default_leader = index
-        logging.debug('self.model.default_leader is now: {}'.format(index))
+        LOGGER.debug('self.model.default_leader is now: {}'.format(index))
 
     def _update_maintain_offset(self, state):
         self.model.maintain_offset = state
-        logging.debug(
+        LOGGER.debug(
             'self.model.maintain_offset: {}'.format(
                 self.model.maintain_offset))
 
     def _add_constraint_switch(self):
-        logging.debug('Adding constraint switch of type(s):')
+        LOGGER.debug('Adding constraint switch of type(s):')
 
         # Constraint Type(s)
         constraint_types = []
@@ -303,33 +304,33 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         )
         for label, variable in variables:
             if variable:
-                logging.debug('{}- {}'.format(SPACE, label))
+                LOGGER.debug('{}- {}'.format(SPACE, label))
                 constraint_types.append(label)
 
         # Constrained Objects
-        logging.debug(
+        LOGGER.debug(
             'self.model.constrained_objects:')
         for constrained_object in self.model.constrained_objects:
-            logging.debug('{}- {}'.format(SPACE, constrained_object))
+            LOGGER.debug('{}- {}'.format(SPACE, constrained_object))
 
         # Control Object
-        logging.debug('self.model.control_object:')
-        logging.debug('{}- {}'.format(SPACE, self.model.control_object))
+        LOGGER.debug('self.model.control_object:')
+        LOGGER.debug('{}- {}'.format(SPACE, self.model.control_object))
 
         # Leader Objects
-        logging.debug(
+        LOGGER.debug(
             'self.model.leader_objects:')
         for leader_object in self.model.leader_objects:
-            logging.debug('{}- {}'.format(SPACE, leader_object))
+            LOGGER.debug('{}- {}'.format(SPACE, leader_object))
 
         # Default Leader Index
-        logging.debug('self.model.default_leader:')
-        logging.debug('{}- {}'.format(SPACE, self.model.default_leader))
+        LOGGER.debug('self.model.default_leader:')
+        LOGGER.debug('{}- {}'.format(SPACE, self.model.default_leader))
 
-        logging.debug(
+        LOGGER.debug(
             'self.model.leader_objects (before):')
         for leader_object in self.model.leader_objects:
-            logging.debug('{}- {}'.format(SPACE, leader_object))
+            LOGGER.debug('{}- {}'.format(SPACE, leader_object))
         constraint_switch.constraint_switch(
             constraint_types=constraint_types,
             leader_items=self.model.leader_objects,
@@ -337,7 +338,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             control_object=self.model.control_object,
             default_leader_index=self.model.default_leader,
             maintain_offset=self.model.maintain_offset)
-        logging.debug(
+        LOGGER.debug(
             'self.model.leader_objects (after):')
         for leader_object in self.model.leader_objects:
-            logging.debug('{}- {}'.format(SPACE, leader_object))
+            LOGGER.debug('{}- {}'.format(SPACE, leader_object))

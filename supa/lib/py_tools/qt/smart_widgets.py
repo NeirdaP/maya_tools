@@ -1,11 +1,12 @@
 """Smart Widgets."""
-import logging
+from smks_core.utils.python import logging_tools
 from datetime import datetime
 from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
 from supa.lib.ressources import ressources_manager
 from smks_core.utils.maya import display
 
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 
@@ -53,12 +54,12 @@ class SmartButton(QtWidgets.QPushButton):
             *args, **kwargs):
         """Constructor."""
         nice_name = utils.get_nice_name(callback)
-        logging.debug('nice_name: {}'.format(nice_name))
+        LOGGER.debug('nice_name: {}'.format(nice_name))
 
-        logging.debug('icon: {}'.format(icon))
+        LOGGER.debug('icon: {}'.format(icon))
         if smart_icon:
             icon = SmartIcon(callback.__name__)
-            logging.debug('icon: {}'.format(icon))
+            LOGGER.debug('icon: {}'.format(icon))
 
         if isinstance(icon, QtGui.QIcon):
             kwargs['icon'] = icon
@@ -68,15 +69,15 @@ class SmartButton(QtWidgets.QPushButton):
             kwargs['text'] = nice_name
 
         super(SmartButton, self).__init__(*args, **kwargs)
-        logging.debug('self: {}'.format(self))
+        LOGGER.debug('self: {}'.format(self))
 
         tool_tip = utils.get_tool_tip(callback)
-        logging.debug(
+        LOGGER.debug(
             'tool_tip: {} (type: {})'.format(tool_tip, type(tool_tip)))
-        logging.debug('self.parent: {}'.format(self.parent()))
-        logging.debug('setting tooltip on : {} ...'.format(self))
+        LOGGER.debug('self.parent: {}'.format(self.parent()))
+        LOGGER.debug('setting tooltip on : {} ...'.format(self))
         self.setToolTip(tool_tip)
-        logging.debug('toolTip is now: {} ...'.format(self.toolTip()))
+        LOGGER.debug('toolTip is now: {} ...'.format(self.toolTip()))
         self.clicked.connect(callback)
 
 
@@ -129,7 +130,7 @@ class SortableGraphicsItem(QtWidgets.QGraphicsItem):
 
     @property
     def timestamp(self):
-        logging.debug('self._timestamp: {}'.format(self._timestamp))
+        LOGGER.debug('self._timestamp: {}'.format(self._timestamp))
         return self._timestamp
 
     def itemChange(self, change, value):
@@ -138,16 +139,16 @@ class SortableGraphicsItem(QtWidgets.QGraphicsItem):
         a timestamp integer composed by current:
         year-month-day-hour-minute-second-millisecond
         """
-        logging.debug("change '{}' value: {}".format(change, value))
+        LOGGER.debug("change '{}' value: {}".format(change, value))
         if change == QtWidgets.QGraphicsItem.ItemSelectedHasChanged:
-            logging.debug("self '{}' has been selected {}".format(self, value))
+            LOGGER.debug("self '{}' has been selected {}".format(self, value))
             if value:
                 now = datetime.now()
                 current_time = int(now.strftime("%Y%m%H%M%S%f"))
-                logging.debug(current_time)
+                LOGGER.debug(current_time)
                 if current_time > self._timestamp:
                     self._timestamp = current_time
-                    logging.debug('self.timestamp is now: {}'.format(
+                    LOGGER.debug('self.timestamp is now: {}'.format(
                         self._timestamp))
             else:
                 self._timestamp = 0
@@ -163,15 +164,15 @@ class GridGraphicsView(QtWidgets.QGraphicsView):
     def draw_landmarks(self, grid_size=10, grid_step=10):
         grid_size = grid_size * grid_step
 
-        logging.debug("Grid Step is set to: {}".format(grid_step))
-        logging.debug("Grid Size is set to: {}".format(grid_size))
+        LOGGER.debug("Grid Step is set to: {}".format(grid_step))
+        LOGGER.debug("Grid Size is set to: {}".format(grid_size))
 
         landmark_items = []
 
         # Draw Grid
         grid_range = range(
             grid_step, grid_size + grid_step, grid_step)
-        logging.debug("Drawing scene grid...")
+        LOGGER.debug("Drawing scene grid...")
         for i in grid_range:
             for axis in [(1, 0), (0, 1)]:
                 for direction in (1, -1):
@@ -197,7 +198,7 @@ class GridGraphicsView(QtWidgets.QGraphicsView):
                         landmark_items.append(line)
 
         # Draw Landmark
-        logging.debug("Drawing scene landmark...")
+        LOGGER.debug("Drawing scene landmark...")
         # pen = QtGui.QPen(QtGui.QColor('black'))
         line_x = QtWidgets.QGraphicsLineItem(-1 * grid_size, 0, grid_size, 0)
         line_y = QtWidgets.QGraphicsLineItem(0, -1 * grid_size, 0, grid_size)
@@ -220,18 +221,18 @@ class SortedGraphicsView(QtWidgets.QGraphicsView):
 
     @property
     def sorted_selected_items(self):
-        logging.debug(
+        LOGGER.debug(
             '\n{}\nReturning sorted selected items...'.format('-' * 80))
         selected_items = self.scene().selectedItems()
-        logging.debug('{}{} items selected'.format(
+        LOGGER.debug('{}{} items selected'.format(
             SPACE, len(selected_items)))
         sorted_items_dict = {}
-        logging.debug('sorted_items_dict:')
+        LOGGER.debug('sorted_items_dict:')
         for item in selected_items:
             item_type = type(item)
             if issubclass(item_type, SortableGraphicsItem):
-                logging.debug('{}- {}'.format(SPACE * 2, item))
-                logging.debug('{}item.timestamp: {}'.format(
+                LOGGER.debug('{}- {}'.format(SPACE * 2, item))
+                LOGGER.debug('{}item.timestamp: {}'.format(
                     SPACE * 3, item.timestamp))
                 sorted_items_dict[item.timestamp] = item
             else:
@@ -243,22 +244,22 @@ class SortedGraphicsView(QtWidgets.QGraphicsView):
         self._sorted_selected_items = []
         for time in sorted(sorted_items_dict.keys()):
             item = sorted_items_dict.get(time)
-            logging.debug('{}- {}{}'.format(SPACE, time, item))
+            LOGGER.debug('{}- {}{}'.format(SPACE, time, item))
             if time:
-                logging.debug('{}Appending...'.format(SPACE * 2))
+                LOGGER.debug('{}Appending...'.format(SPACE * 2))
                 self._sorted_selected_items.append(item)
             else:
-                logging.debug('{}Will be last...'.format(SPACE * 2))
+                LOGGER.debug('{}Will be last...'.format(SPACE * 2))
                 last_item = item
         if last_item:
             self._sorted_selected_items.append(last_item)
 
-        logging.debug('sorted_selected_items ({}):'.format(
+        LOGGER.debug('sorted_selected_items ({}):'.format(
             len(self._sorted_selected_items)))
         for item in self._sorted_selected_items:
-            logging.debug('{}- {}'.format(SPACE, item))
+            LOGGER.debug('{}- {}'.format(SPACE, item))
 
-        logging.debug('\n{}'.format('-' * 80))
+        LOGGER.debug('\n{}'.format('-' * 80))
 
         return self._sorted_selected_items
 
@@ -266,15 +267,15 @@ class SortedGraphicsView(QtWidgets.QGraphicsView):
 class IconWidget(QtWidgets.QPushButton):
     def __init__(self, *args, **kwargs):
         super(IconWidget, self).__init__(*args, **kwargs)
-        logging.debug('New IconWidget {}'.format(self))
+        LOGGER.debug('New IconWidget {}'.format(self))
 
     def mousePressEvent(self, event):
-        logging.debug('event.type(): {}'.format(event.type()))
+        LOGGER.debug('event.type(): {}'.format(event.type()))
         display.message(str(self.toolTip()), time=1.0)
 
     def enterEvent(self, event):
-        logging.debug('event.type(): {}'.format(event.type()))
+        LOGGER.debug('event.type(): {}'.format(event.type()))
         self.setAttribute(QtCore.Qt.WA_UnderMouse, False)
 
     def leaveEvent(self, event):
-        logging.debug('event.type(): {}'.format(event.type()))
+        LOGGER.debug('event.type(): {}'.format(event.type()))

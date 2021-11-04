@@ -1,5 +1,5 @@
 """Rigging Panel View."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import decorators
@@ -24,6 +24,7 @@ from supa.lib.py_tools.features.smart_arcs import sa_model
 from supa.lib.py_tools.features.smart_arcs import sa_view
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class MenusLayout(QtWidgets.QHBoxLayout):
@@ -47,36 +48,36 @@ class MenusLayout(QtWidgets.QHBoxLayout):
 
     @property
     def transform_type(self):
-        logging.debug('transform_type: {}'.format(
+        LOGGER.debug('transform_type: {}'.format(
             self.transform_type_layout.get()))
         return self.transform_type_layout.get()
 
     @property
     def shape_type(self):
-        logging.debug('shape_type: {}'.format(self.shape_type_layout.get()))
+        LOGGER.debug('shape_type: {}'.format(self.shape_type_layout.get()))
         return self.shape_type_layout.get()
 
     @property
     def shape_preset(self):
-        logging.debug(
+        LOGGER.debug(
             'shape_preset: {}'.format(self.shape_preset_layout.get()))
         return self.shape_preset_layout.get()
 
     @property
     def shape_direction(self):
-        logging.debug('shape_direction: {}'.format(
+        LOGGER.debug('shape_direction: {}'.format(
             self.shape_direction_layout.get()))
         return self.shape_direction_layout.get()
 
     @property
     def naming_convention(self):
-        logging.debug('naming_convention: {}'.format(
+        LOGGER.debug('naming_convention: {}'.format(
             self.naming_convention_layout.get()))
         return self.naming_convention_layout.get()
 
     @property
     def rig_mode(self):
-        logging.debug('rig_mode: {}'.format(self.rig_mode_layout.get()))
+        LOGGER.debug('rig_mode: {}'.format(self.rig_mode_layout.get()))
         return self.rig_mode_layout.get()
 
     def subscribe(self, callback):
@@ -201,14 +202,14 @@ class TabsWidget(QtWidgets.QTabWidget):
             container = QtWidgets.QWidget()
             container_layout = QtWidgets.QHBoxLayout()
             container.setLayout(container_layout)
-            # logging.info('feature: {}'.format(feature.__name__))
+            # LOGGER.info('feature: {}'.format(feature.__name__))
             widget = feature(controller)
             # label = utils.get_tool_tip(feature)
-            logging.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
+            LOGGER.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
             icon = sw.SmartIcon(icon_name)
-            logging.debug('{}widget: {}'.format(SPACE * 3, widget))
-            logging.debug('{}icon: {}'.format(SPACE * 3, icon))
-            logging.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
+            LOGGER.debug('{}widget: {}'.format(SPACE * 3, widget))
+            LOGGER.debug('{}icon: {}'.format(SPACE * 3, icon))
+            LOGGER.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
             container_layout.addWidget(widget)
             container_layout.addStretch()
             self.addTab(container, icon, '')
@@ -236,7 +237,7 @@ class View(MayaDockableDialog):
         # self.layout().addWidget(QtWidgets.QLabel('LOLILOL'))
         self._fill_layout()
 
-        logging.debug('Rigging Panel Succesfully Loaded.')
+        LOGGER.debug('Rigging Panel Succesfully Loaded.')
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from . import buttons
 
@@ -95,7 +95,7 @@ class CharEditor(QtWidgets.QWidget):
 
     # Private methods #########################################################
     # def _set_manual_edit(self, state):
-    #     logging.debug("Turning manual editing '{}'.".format(state))
+    #     LOGGER.debug("Turning manual editing '{}'.".format(state))
     #     self._body_preset_group.setDisabled(state)
 
     def _apply_preset(self, preset):
@@ -197,7 +197,7 @@ class CharEditor(QtWidgets.QWidget):
 
     def init_limb_types(self, limb_types):
         for limb_type in sorted(limb_types):
-            logging.debug('limb_type: {}'.format(limb_type))
+            LOGGER.debug('limb_type: {}'.format(limb_type))
             self._limb_type_combo_box.addItem(str(limb_type))
 
     def get_nodes(self):

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets, QtGui
 
 SPACE = ' ' * 4
@@ -35,11 +35,11 @@ class SelectedLimbsLabel(QtWidgets.QLabel):
     def set_selected_limbs(self, selected_limbs):
         """set current selection and update widgets accordingly."""
         limb_names = []
-        logging.debug('Getting limb_names...')
+        LOGGER.debug('Getting limb_names...')
         for limb in selected_limbs:
-            logging.debug('{}- {}'.format(SPACE, limb))
+            LOGGER.debug('{}- {}'.format(SPACE, limb))
             limb_name = self.controller.get_limb_name(limb)
-            logging.debug('{}limb_name: {}'.format(SPACE * 2, limb_name))
+            LOGGER.debug('{}limb_name: {}'.format(SPACE * 2, limb_name))
             limb_names.append(limb_name)
-        logging.debug('limb_names: {}'.format(limb_names))
+        LOGGER.debug('limb_names: {}'.format(limb_names))
         self._update_selection_text(len(selected_limbs), limb_names)

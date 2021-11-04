@@ -34,7 +34,7 @@ class ManipHotkeys(AMTool):
     def run(self, session, environment, context_oid):
         super(ManipHotkeys, self).run(session, environment, context_oid)
 
-        import logging
+        from smks_core.utils.python import logging_tools
 
         dialog = smart_dialogs.ConfirmDialog(
             'Are your sure you want to override your current Maya Hotkeys: '
@@ -42,7 +42,7 @@ class ManipHotkeys(AMTool):
             'your Maya prefs until your change or reset your preferences.'
         )
         if dialog.exec_():
-            logging.debug('animation: {}'.format(animation))
+            LOGGER.debug('animation: {}'.format(animation))
             base_cmd = (
                 'python("from smks_core.utils.maya import animation;'
                 'animation.toggleManipTool(')

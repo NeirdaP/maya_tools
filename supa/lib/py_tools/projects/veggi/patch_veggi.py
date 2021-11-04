@@ -1,5 +1,5 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 import maya.mel
 from smks_core.pipe import tools
@@ -596,7 +596,7 @@ def get_character():
 
 def patch_veggi():
     maya.cmds.undoInfo(openChunk=True)
-    logger = logging.getLogger('patch_veggi')
+    logger = LOGGER.getLogger('patch_veggi')
 
     character = get_character()
     print character

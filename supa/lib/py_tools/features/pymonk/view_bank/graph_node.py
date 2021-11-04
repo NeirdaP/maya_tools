@@ -1,5 +1,5 @@
 import weakref
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 
@@ -64,15 +64,15 @@ class Node(sw.SortableGraphicsItem):
 
     def set_node_color(self, color):
         self.color = self.graph.get_q_color(color)
-        logging.debug('self.color: {}'.format(self.color))
+        LOGGER.debug('self.color: {}'.format(self.color))
 
     def set_segments(self, segments):
         self.segments = segments
-        logging.debug('segments are now: {}'.format(self.segments))
+        LOGGER.debug('segments are now: {}'.format(self.segments))
         self.update_center()
 
     def paint(self, painter, option, widget):
-        logging.debug('painting...')
+        LOGGER.debug('painting...')
 
         corner_radius_x = 10
         corner_radius_y = 10
@@ -86,7 +86,7 @@ class Node(sw.SortableGraphicsItem):
 
         # Alternative Color when selected -------------------------------------
         color = QtGui.QColor(self.color)
-        logging.debug('using color: {}'.format(self.color))
+        LOGGER.debug('using color: {}'.format(self.color))
         if option.state & QtWidgets.QStyle.State_Selected:
             color = QtGui.QColor(self.color).lighter(200)
         else:
@@ -115,7 +115,7 @@ class Node(sw.SortableGraphicsItem):
                 self.node_width * -.5, self.node_height * 3)
             point2 = QtCore.QPointF(self.node_width * .5, self.node_height * 3)
             painter.setPen(QtGui.QPen(QtCore.Qt.black, 0))
-            logging.debug('Drawing line at {}, {}'.format(point1, point2))
+            LOGGER.debug('Drawing line at {}, {}'.format(point1, point2))
             painter.drawLine(point1, point2)
 
     def update_edges(self):
@@ -129,7 +129,7 @@ class Node(sw.SortableGraphicsItem):
             # store position change
             limb_instance = self.graph.get_instance_from_node(self)
             self.graph._nodes_position[limb_instance] = [value.x(), value.y()]
-            logging.debug(
+            LOGGER.debug(
                 'Position value for instance {} is now {}'.format(
                     limb_instance, value))
             self.graph._nodes_size[limb_instance] = self.boundingRect().height()

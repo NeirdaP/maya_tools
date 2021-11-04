@@ -1,6 +1,6 @@
 import pymel.core as pm
 import maya.cmds as mc
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.maya import bounding_boxes
 # from smks_core.utils.maya import connections
 from smks_core.utils.maya import constraint
@@ -23,9 +23,9 @@ def insert_child_null(item, name, transform_ref=None):
     # head_controller = 'head'
     item_homonyms = mc.ls(item)
     if not item_homonyms:
-        logging.error('No item named {} could be found.'.format(item))
+        LOGGER.error('No item named {} could be found.'.format(item))
     elif len(item_homonyms) > 1:
-        logging.error('More than 1 item named {} has been found'.format(item))
+        LOGGER.error('More than 1 item named {} has been found'.format(item))
     else:
         item = item_homonyms[0]
         children = mc.listRelatives(item, c=True)
@@ -42,11 +42,11 @@ def insert_child_null(item, name, transform_ref=None):
 def resize_character():
     # Resize Character to scale 10
     super_root_name = 'superROOT'
-    logging.info('Looking for {}...'.format(super_root_name))
+    LOGGER.info('Looking for {}...'.format(super_root_name))
     if not mc.objExists(super_root_name):
-        logging.error('no {} item could be found'.format(super_root_name))
+        LOGGER.error('no {} item could be found'.format(super_root_name))
     else:
-        logging.info('Resizing character to scale 10...')
+        LOGGER.info('Resizing character to scale 10...')
         super_root = super_root_name
         mc.setAttr('{}.globalScale'.format(super_root), 10)
 
@@ -60,7 +60,7 @@ def lamp_patch():
             if 'curve_null' in str(child):
                 curve_null = child
         # if curve_null is None:
-        #     logging.warning('No curve_null could be found for {}.'.format(
+        #     LOGGER.warning('No curve_null could be found for {}.'.format(
         #         anim_null))
         for channel in 'trs':
             md = pm.createNode('multiplyDivide', n='{}_{}_md'.format(
@@ -95,7 +95,7 @@ def create_squash_controller(
         pm.select('{}.cv[*]'.format(shape), r=True)
         pm.move((0, height * .5, 0), r=True, os=True, wd=True)
         pm.select(clear=True)
-    logging.info('squash_anim: {}'.format(squash_anim))
+    LOGGER.info('squash_anim: {}'.format(squash_anim))
     return squash_anim
 
 
@@ -113,17 +113,17 @@ def create_body_squash(geometries):
     pm.xform(body_squash_handle, ws=True, t=[0, 0, 0])
     pm.parent(body_squash_handle, squash_anim)
     display.set_color(squash_anim, 'orange')
-    logging.info('body_squash_handle: {}'.format(body_squash_handle))
+    LOGGER.info('body_squash_handle: {}'.format(body_squash_handle))
 
     body_squash = maya_deformers.get_deformer_from_handle(body_squash_handle)
-    logging.info('body_squash: {}'.format(body_squash))
+    LOGGER.info('body_squash: {}'.format(body_squash))
     squash_anim.lowBound.set(0)
     squash_anim.highBound.set(2)
 
     # pm.deformer(body_squash, e=True, g=squash_anim)
     shapes = mc.listRelatives(str(squash_anim), s=True)
     for shape in shapes:
-        logging.info('shape: {}'.format(shape))
+        LOGGER.info('shape: {}'.format(shape))
         mc.deformer('body_squash', e=True, g=shape)
 
     return squash_anim
@@ -143,7 +143,7 @@ def create_facial_squash(
         naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create a facial squash system base on distance between rivets"""
     curves = []
-    logging.info('Creating curves from edges...')
+    LOGGER.info('Creating curves from edges...')
     base_name = 'head_squash'
     for i, edge in enumerate(edges):
         curve, curve_node = pm.polyToCurve(
@@ -151,15 +151,15 @@ def create_facial_squash(
             n=naming_convention.get_name(
                 '{}_{}'.format(base_name, i + 1), 'nurbsCurve'))
         curves.append(curve)
-    logging.info('{}curves: {}'.format(SPACE, curves))
+    LOGGER.info('{}curves: {}'.format(SPACE, curves))
 
     loft, loft_node = pm.loft(curves, n=naming_convention.get_name(
         base_name, 'loft'))
-    logging.info('{}loft: {}'.format(SPACE, loft))
-    logging.info('{}loft_node: {}'.format(SPACE, loft_node))
+    LOGGER.info('{}loft: {}'.format(SPACE, loft))
+    LOGGER.info('{}loft_node: {}'.format(SPACE, loft_node))
 
     loft_shape = loft.getShapes()[0]
-    logging.info('{}loft_shape: {}'.format(SPACE, loft_shape))
+    LOGGER.info('{}loft_shape: {}'.format(SPACE, loft_shape))
 
     cfsi = pm.createNode('curveFromSurfaceIso', n='{}_cfsi'.format(base_name))
     cfsi.isoparmValue.set(0.5)
@@ -177,7 +177,7 @@ def create_facial_squash(
     mass_comp_attr = mass_compensation.add_mass_compensation(
         stretch_ratio_attr=stretch_ratio_attr,
         base_name=base_name)
-    logging.info('{}mass_comp_attr: {}'.format(SPACE, mass_comp_attr))
+    LOGGER.info('{}mass_comp_attr: {}'.format(SPACE, mass_comp_attr))
 
     pm.parent(curves, loft, squash_system_grp)
     if test_sphere:
@@ -194,7 +194,7 @@ def create_facial_squash(
                 pm.xform(edges[0], q=True, ws=True, t=True)[1],
                 0])
         pm.parent(sphere, squash_system_grp)
-        logging.info('{}sphere: {}'.format(SPACE, sphere))
+        LOGGER.info('{}sphere: {}'.format(SPACE, sphere))
 
     pm.connectAttr(stretch_ratio_attr, squash_null.scaleX)
     pm.connectAttr(mass_comp_attr, squash_null.scaleY)
@@ -208,7 +208,7 @@ def squash_patch(
         geometries, edges, face_root='face_anim_root', anim_root='ROOT',
         apply_patch=True,
         naming_convention=DEFAULT_NAMING_CONVENTION):
-    logging.info('Applying Squash patch...')
+    LOGGER.info('Applying Squash patch...')
     squash_system_grp = pm.createNode(
         'transform', n=naming_convention.get_name('squash_system', 'group'))
 
@@ -248,7 +248,7 @@ def squash_scale_patch(
         face_anim_root='face_anim_root',
         naming_convention=DEFAULT_NAMING_CONVENTION):
 
-    logging.info('Running squash_scale_patch...')
+    LOGGER.info('Running squash_scale_patch...')
     stretch_ratio_attr = pm.Attribute(stretch_ratio_attr)
     mass_comp_attr = pm.Attribute(mass_comp_attr)
     squash_null = pm.PyNode(squash_null)
@@ -298,4 +298,4 @@ def squash_scale_patch(
     pm.parentConstraint(head_ctrl, head_squash_null, mo=True)
     pm.parentConstraint(head_ctrl, face_anim_root, mo=True)
 
-    logging.info('Squash Scale Patch completed.')
+    LOGGER.info('Squash Scale Patch completed.')

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pprint
 import copy
 
@@ -18,8 +18,8 @@ class ParentableObject(object):
     def __init__(self, parent=None):
         super(ParentableObject, self).__init__()
 
-        logging.debug("Initializing ParentableObject {}".format(self))
-        logging.debug("parent: {}".format(parent))
+        LOGGER.debug("Initializing ParentableObject {}".format(self))
+        LOGGER.debug("parent: {}".format(parent))
 
         self._ancestors = []
         self._parent = None
@@ -72,14 +72,14 @@ class ParentableObject(object):
 
     def _get_ancestors(self, ancestors_list=[]):
         if self is self.root:
-            logging.debug(
+            LOGGER.debug(
                 '{}Self {} is root: Returning ancestors_list'.format(
                     self.d_space(1), self.name))
             # pprint.pprint(ancestors_list)
             return ancestors_list
         else:
             ancestors_list.append(self.parent)
-            logging.debug('{}Adding {} to ancestors_list'.format(
+            LOGGER.debug('{}Adding {} to ancestors_list'.format(
                 self.d_space(1), self.name))
             return self.parent._get_ancestors(
                 ancestors_list=ancestors_list)
@@ -136,11 +136,11 @@ class ParentableObject(object):
         limb_dict = copy.deepcopy(self._config)
         limb_dict['instance'] = self
         children_config_list = []
-        logging.debug('{}children:'.format(self.d_space(0)))
+        LOGGER.debug('{}children:'.format(self.d_space(0)))
         for child in self.children:
-            logging.debug('{}- {}'.format(self.d_space(1), child))
+            LOGGER.debug('{}- {}'.format(self.d_space(1), child))
             child_instance = child.instance
-            logging.debug('{}child_instance: {}'.format(
+            LOGGER.debug('{}child_instance: {}'.format(
                 self.d_space(3), child_instance))
             children_config_list.append(child_instance.config)
         limb_dict['children'] = children_config_list
@@ -155,9 +155,9 @@ class ParentableObject(object):
         """Add a new child to the object."""
         self._children.append(child)
 
-        logging.debug("{} children are now:")
+        LOGGER.debug("{} children are now:")
         for child in self._children:
-            logging.debug("{}- {}".format(SPACE, child))
+            LOGGER.debug("{}- {}".format(SPACE, child))
 
     def remove_child(self, child):
         """Remove a child from object's children list."""
@@ -166,14 +166,14 @@ class ParentableObject(object):
                 "Specified child '{}' is not a declared child of '{}' and thus"
                 " cannot be removed from it's children list".format(child))
 
-        logging.debug(
+        LOGGER.debug(
             "Removing child '{}' from {}._children...".format(
                 child, self.name))
         self._children.remove(child)
         # child.set_parent(None)
 
     def delete(self):
-        logging.debug('Deleting {} ({})...'.format(self, self.name))
+        LOGGER.debug('Deleting {} ({})...'.format(self, self.name))
         self.parent.remove_child(self)
         del(self)
 
@@ -182,26 +182,26 @@ class ParentableObject(object):
 
     def set_config(self, config):
         param_exceptions = ()
-        logging.debug('{}config: {}'.format(
+        LOGGER.debug('{}config: {}'.format(
             self.d_space(2), config))
         for param, value in config.iteritems():
-            logging.debug('{}param: {}'.format(self.d_space(3), param))
+            LOGGER.debug('{}param: {}'.format(self.d_space(3), param))
             if param == 'children':
-                logging.debug('{}value: {}'.format(self.d_space(4), value))
+                LOGGER.debug('{}value: {}'.format(self.d_space(4), value))
                 for child_config in value:
                     child_type = child_config.get('type')
                     child_instance = eval(child_type + '()')
-                    logging.debug('{}child_instance: {}'.format(
+                    LOGGER.debug('{}child_instance: {}'.format(
                         self.d_space(5), child_instance))
-                    logging.debug('{}self: {}'.format(
+                    LOGGER.debug('{}self: {}'.format(
                         self.d_space(5), self))
                     child_instance.set_parent(self)
                     child_instance.set_config(child_config)
             elif param in param_exceptions or param not in self._config:
-                logging.debug("{}ignoring parameter '{}'".format(
+                LOGGER.debug("{}ignoring parameter '{}'".format(
                     self.d_space(4), param))
             else:
-                logging.debug("{}copying parameter '{}'".format(
+                LOGGER.debug("{}copying parameter '{}'".format(
                     self.d_space(4), param))
                 self._config[param] = config[param]
 

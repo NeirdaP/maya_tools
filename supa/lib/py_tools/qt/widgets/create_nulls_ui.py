@@ -1,5 +1,5 @@
 """Create Nulls Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import selection
@@ -47,7 +47,7 @@ class CreateNullsUi(QtWidgets.QWidget):
         """Create nulls above selected transforms."""
         selected_transforms = self.selected_transforms
         nulls = rig_tools.add_nulls(selected_transforms)
-        logging.info("Created {} null{} from {} selected transforms.".format(
+        LOGGER.info("Created {} null{} from {} selected transforms.".format(
             len(nulls), list_tools.plural(nulls), len(selected_transforms)))
         selection.select_items(selected_transforms)
 
@@ -59,7 +59,7 @@ class CreateNullsUi(QtWidgets.QWidget):
         """
         selected_transforms = self.selected_transforms
         nulls = rig_tools.add_cancel_nulls(selected_transforms)
-        logging.info(
+        LOGGER.info(
             "Created {} cancel_null{} from {} selected_transforms".format(
                 len(nulls), list_tools.plural(nulls),
                 len(selected_transforms)))

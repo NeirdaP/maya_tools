@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 from smks_core.utils.maya import decorators, display
 from smks_core.rigging import lib
@@ -13,17 +13,17 @@ def set_auto_color(items):
     if not items:
         raise RuntimeError('Please provide items to set color of.')
 
-    logging.debug('Setting auto color on {} items:'.format(len(items)))
+    LOGGER.debug('Setting auto color on {} items:'.format(len(items)))
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
 
-        logging.debug("{}Getting item's side...".format(SPACE * 2))
+        LOGGER.debug("{}Getting item's side...".format(SPACE * 2))
         side = hps_tools.get_item_side(item)
-        logging.debug("{}side: '{}'".format(SPACE * 3, side))
+        LOGGER.debug("{}side: '{}'".format(SPACE * 3, side))
 
-        logging.debug("{}Getting corresponding color...".format(SPACE * 2))
+        LOGGER.debug("{}Getting corresponding color...".format(SPACE * 2))
         color = lib.COLORS.get(side, lib.DEFAULT_COLOR)
-        logging.debug("{}Setting color: '{}'".format(SPACE * 3, color))
+        LOGGER.debug("{}Setting color: '{}'".format(SPACE * 3, color))
         display.set_color(item, color)
 
 
@@ -31,10 +31,10 @@ def add_to_display_layer(items, layer_name, color_index=None):
     if not mc.objExists(layer_name):
         layer = mc.createDisplayLayer(
             items, name=layer_name, number=1, empty=True)
-        logging.debug('Created new display layer {}'.format(layer))
+        LOGGER.debug('Created new display layer {}'.format(layer))
     layer_type = mc.objectType(layer_name)
     if layer_type != 'displayLayer':
-        logging.warning('layer_name is of type: {}'.format(layer_type))
+        LOGGER.warning('layer_name is of type: {}'.format(layer_type))
         raise RuntimeError('Given layer name is not a displayLayer')
     else:
         layer = layer_name

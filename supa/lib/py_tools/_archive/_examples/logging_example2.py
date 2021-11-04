@@ -1,22 +1,22 @@
-import logging
+from smks_core.utils.python import logging_tools
 
 
 
-logger = logging.getLogger('simple_example')
+logger = LOGGER.getLogger('simple_example')
 
-logger.setLevel(logging.DEBUG)
+logger.setLevel(LOGGER.DEBUG)
 
 
 
-ch = logging.StreamHandler()
+ch = LOGGER.StreamHandler()
 
-ch.setLevel(logging.DEBUG)
+ch.setLevel(LOGGER.DEBUG)
 
 
 
 # create formatter
 
-formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+formatter = LOGGER.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
 ch.setFormatter(formatter)
 

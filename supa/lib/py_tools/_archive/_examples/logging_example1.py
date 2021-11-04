@@ -1,11 +1,11 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.utils
 
-myLogger = logging.getLogger("MyLogger")
+myLogger = LOGGER.getLogger("MyLogger")
 myLogger.propagate = False
 handler = maya.utils.MayaGuiLogHandler()
-handler.setLevel(logging.INFO)
-formatter = logging.Formatter("%(asctime)s %(message)s")
+handler.setLevel(LOGGER.INFO)
+formatter = LOGGER.Formatter("%(asctime)s %(message)s")
 handler.setFormatter(formatter)
 myLogger.addHandler(handler)
 

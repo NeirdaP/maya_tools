@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets
 from smks_core.utils.maya import blendshapes, selection
 from smks_core.rigging import extract_blendshapes
@@ -187,7 +187,7 @@ class BlendShapesDialog(MayaDockableDialog):
     def selected_deformables(self):
         return selection.get_selected_meshes()
         selected_deformables = selection.get_selected_deformables()
-        logging.debug('{} deformable items are selected'.format(
+        LOGGER.debug('{} deformable items are selected'.format(
             len(selected_deformables)))
         if not self.selected_deformables:
             raise RuntimeError(
@@ -271,7 +271,7 @@ class BlendShapesDialog(MayaDockableDialog):
     @decorators.notify_user
     def _load_source_item(self):
         if self.selected_items:
-            logging.debug('self.selected_item: {}'.format(self.selected_item))
+            LOGGER.debug('self.selected_item: {}'.format(self.selected_item))
             self._update_source_item_line()
 
     @decorators.notify_user
@@ -297,14 +297,14 @@ class BlendShapesDialog(MayaDockableDialog):
     @decorators.notify_user
     def _extract_blendshapes(self):
         if not self.model.bs_nodes:
-            logging.error(
+            LOGGER.error(
                 'Please Load an item deformed by a blendShape node first!')
         for bs_node in self.model.bs_nodes:
             bs_names = extract_blendshapes.extract_blendshapes_from_item(
                 self.model.selected_item,
                 values=self.model.extract_weight_values,
                 keep_current_weights=self.model.keep_current_weights)
-            logging.debug('Extracted {} blendshapes'.format(len(bs_names)))
+            LOGGER.debug('Extracted {} blendshapes'.format(len(bs_names)))
 
     @decorators.notify_user
     def _remote_blendshapes_from_bs_node(self):
@@ -328,13 +328,13 @@ class BlendShapesDialog(MayaDockableDialog):
         Default is set to 1 only.
         """
         self.model.extract_weight_values = [int(v) for v in text.split(',')]
-        logging.debug(
+        LOGGER.debug(
             'self.model.extract_weight_values: {}'.format(
                 self.model.extract_weight_values))
 
     @decorators.notify_user
     def _add_input_blendshapes(self):
-        logging.info('self.selected_deformables: {}'.format(
+        LOGGER.info('self.selected_deformables: {}'.format(
             self.selected_deformables))
         blendshape_tools.add_smart_input_blendshapes(self.selected_deformables)
 
@@ -352,9 +352,9 @@ class BlendShapesDialog(MayaDockableDialog):
                 "source geometry, and then the destination geometry.")
 
         source_item = self.selected_meshes[0]
-        logging.debug('source_item: {}'.format(source_item))
+        LOGGER.debug('source_item: {}'.format(source_item))
         destination_item = self.selected_meshes[1]
-        logging.debug('destination_item: {}'.format(destination_item))
+        LOGGER.debug('destination_item: {}'.format(destination_item))
 
         # source_bsnodes = deformers.get_related_deformer(
         #     item=source_item, deformer_type='blendshape')

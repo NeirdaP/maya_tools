@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from smks_core.utils.maya import skinning, hierarchy, attributes
 
@@ -238,7 +238,7 @@ def set_bind_pose(
                 value = maya.cmds.getAttr(attribute)
                 if time:
                     value = 0
-                logging.debug(
+                LOGGER.debug(
                     "Setting keyframe value '{}' on attribute '{}', at frame "
                     "{}".format(value, attribute, time))
                 maya.cmds.setKeyframe(
@@ -282,21 +282,21 @@ def set_bind_pose(
         v0_dest_pos[1] - v0_src_pos[1],
         v0_dest_pos[2] - v0_src_pos[2],
     ]
-    logging.debug('Calculated v0_offset: {}'.format(v0_offset))
+    LOGGER.debug('Calculated v0_offset: {}'.format(v0_offset))
 
     root_dest_pos = [
         root_src_pos[0] + v0_offset[0],
         root_src_pos[1] + v0_offset[1],
         root_src_pos[2] + v0_offset[2],
     ]
-    logging.debug('root_dest_pos: {}'.format(root_dest_pos))
+    LOGGER.debug('root_dest_pos: {}'.format(root_dest_pos))
 
     ###########################################################################
 
     # Offsetting root_joint to match mesh's bind pose
     maya.cmds.xform(root_joint, ws=True, t=root_dest_pos)
 
-    logging.debug("Restore SkinCluster's enveloppe")
+    LOGGER.debug("Restore SkinCluster's enveloppe")
     maya.cmds.setAttr(envelope_attr, 1)
 
     return True
@@ -309,7 +309,7 @@ def connect_mixamo(
     automonk rig
     '''
 
-    logging.debug('mode: {}'.format(mode))
+    LOGGER.debug('mode: {}'.format(mode))
 
     # Get automonk items
     automonk_items = maya.cmds.ls(anim_pattern)
@@ -320,12 +320,12 @@ def connect_mixamo(
             "Unable to find any automonk_item from pattern ('{}') in the "
             "current scene.\nPlease make sure that an automonk setup has been "
             "imported first.".format(anim_pattern))
-        logging.error(message)
+        LOGGER.error(message)
         return message
 
-    logging.debug('automonk_items:')
+    LOGGER.debug('automonk_items:')
     for item in automonk_items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
         if item in CONNECT_MAPPING:
             mixamo_item_dict = CONNECT_MAPPING.get(item)
 
@@ -333,51 +333,51 @@ def connect_mixamo(
             default_axes = ('x', 'y', 'z')
             mixamo_item_axes = mixamo_item_dict.get('axes', default_axes)
             if mixamo_item:
-                logging.debug(
+                LOGGER.debug(
                     '{}mixamo_item: {}'.format(SPACE * 2, mixamo_item))
                 item_parent = maya.cmds.listRelatives(item, parent=True)[0]
-                logging.debug(
+                LOGGER.debug(
                     '{}item_parent: {}'.format(SPACE * 3, item_parent))
 
                 target = item
                 if mode == 0:
-                    logging.debug(
+                    LOGGER.debug(
                         '{}Applying orientConstraint {} {}'.format(
                             SPACE * 3, mixamo_item, target))
                     try:
                         maya.cmds.orientConstraint(
                             mixamo_item, target, mo=True)
                     except Exception:
-                        logging.debug('orientConstraint Failed')
+                        LOGGER.debug('orientConstraint Failed')
 
-                    logging.debug(
+                    LOGGER.debug(
                         '{}Applying pointConstraint {} {}'.format(
                             SPACE * 3, mixamo_item, target))
                     try:
                         maya.cmds.pointConstraint(mixamo_item, target, mo=True)
                     except Exception:
-                        logging.debug('pointConstraint Failed')
+                        LOGGER.debug('pointConstraint Failed')
                 elif mode > 0:
-                    logging.debug('{}Using Connections mode'.format(SPACE * 3))
-                    logging.debug(
+                    LOGGER.debug('{}Using Connections mode'.format(SPACE * 3))
+                    LOGGER.debug(
                         '{}looking for leg_3_fk {}'.format(
                             SPACE * 3, item))
                     if 'leg_3_fk' in item:
-                        logging.debug('Ignoring {}'.format(mixamo_item))
+                        LOGGER.debug('Ignoring {}'.format(mixamo_item))
                         continue
                     for channel in ('r', 's'):
-                        logging.debug('default_axes: {}'.format(default_axes))
-                        logging.debug(
+                        LOGGER.debug('default_axes: {}'.format(default_axes))
+                        LOGGER.debug(
                             'mixamo_item_axes: {}'.format(mixamo_item_axes))
                         for s_axis, t_axis in zip(
                                 default_axes, mixamo_item_axes):
                             tgt_attr = (
                                 '{}.{}{}'.format(target, channel, t_axis))
                             if '-' in t_axis:
-                                logging.debug(
+                                LOGGER.debug(
                                     '{}t_axis: {}'.format(SPACE, t_axis))
                                 t_axis = t_axis[1:]
-                                logging.debug(
+                                LOGGER.debug(
                                     '{}t_axis: {}'.format(SPACE, t_axis))
                                 tgt_attr = (
                                     '{}.{}{}'.format(target, channel, t_axis))
@@ -401,7 +401,7 @@ def connect_mixamo(
                     if mixamo_item == 'mixamorig:Hips':
                         maya.cmds.pointConstraint(mixamo_item, target, mo=True)
             if item in automonk_switches:
-                logging.debug(
+                LOGGER.debug(
                     "{}item '{}' is  a switch and will be set to fk mode"
                     .format(SPACE * 2, item))
                 maya.cmds.setAttr('{}.ik'.format(item), 0)
@@ -413,15 +413,15 @@ def convert_skeleton(root_joint='mixamorig:Hips'):
     # from a generic mixamo generated skeleton.
     '''
     relatives = hierarchy.get_full_hierarchy(root_joint)
-    logging.debug('relatives:')
+    LOGGER.debug('relatives:')
 
     am_skeleton = []
     for item in relatives:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
         # Get automonk name
         am_name = SKELETON_MAPPING.get(item, None)
         if not am_name:
-            logging.warning(
+            LOGGER.warning(
                 "{}Unrecognized item '{}' will be ignored".format(
                     SPACE * 2, item))
             continue
@@ -434,7 +434,7 @@ def convert_skeleton(root_joint='mixamorig:Hips'):
             am_parent = SKELETON_MAPPING.get(item_parent)
 
         # Duplicate item
-        logging.debug(
+        LOGGER.debug(
             "{}Duplicating item with name '{}'...".format(SPACE * 2, am_name))
         am_item = maya.cmds.duplicate(item, po=True, name=am_name)[0]
 

@@ -1,5 +1,5 @@
 """UVs UI module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from smks_core.utils.maya import exceptions
 from smks_core.utils.maya import selection,
@@ -99,7 +99,7 @@ class ShapeSelector(QtWidgets.QGroupBox):
     @property
     def selected_shape(self):
         selected_shape = self.shapes[self.shapes_combo_box.currentIndex()]
-        logging.debug('selected_shape: {}'.format(selected_shape))
+        LOGGER.debug('selected_shape: {}'.format(selected_shape))
         return selected_shape
 
     def _update_shapes(self):
@@ -255,14 +255,14 @@ class UvUi(MayaDockableDialog):
         """
         Transfer UVs from first selected item to evey other selected item.
         """
-        logging.debug('transferring uvs...')
-        logging.debug('source_geometry: {}'.format(self.source_geometry))
-        logging.debug('destination_geometries: {}'.format(
+        LOGGER.debug('transferring uvs...')
+        LOGGER.debug('source_geometry: {}'.format(self.source_geometry))
+        LOGGER.debug('destination_geometries: {}'.format(
             self.destination_geometries))
-        logging.debug('sample_space: {}'.format(self.sample_space))
-        logging.debug('transfer_uvs: {}'.format(self.transfer_uvs))
-        logging.debug('delete_history: {}'.format(self.delete_history))
-        logging.debug('re-lock: {}'.format(self.re_lock))
+        LOGGER.debug('sample_space: {}'.format(self.sample_space))
+        LOGGER.debug('transfer_uvs: {}'.format(self.transfer_uvs))
+        LOGGER.debug('delete_history: {}'.format(self.delete_history))
+        LOGGER.debug('re-lock: {}'.format(self.re_lock))
 
         # uvs.check_source_shapes(self.source_geometry)
         # Get Source Shape
@@ -273,7 +273,7 @@ class UvUi(MayaDockableDialog):
                 message=e.message, items=e.shapes)
             if self._choice_dialog.exec_():
                 source_shape = self._choice_dialog.user_choice
-                logging.info('source_shape: {}'.format(source_shape))
+                LOGGER.info('source_shape: {}'.format(source_shape))
 
         # Get Destination Shapes
         destination_shapes = []
@@ -286,7 +286,7 @@ class UvUi(MayaDockableDialog):
                     message=e.message, items=e.shapes)
                 if self._choice_dialog.exec_():
                     destination_shape = self._choice_dialog.user_choice
-                    logging.info('destination_shape: {}'.format(
+                    LOGGER.info('destination_shape: {}'.format(
                         destination_shape))
                     destination_shapes.append(destination_shape)
                     # uvs.check_destination_shapes(dest_msh)

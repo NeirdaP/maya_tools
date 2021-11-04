@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import holders
@@ -52,8 +52,8 @@ class SquashDialog(MayaDockableDialog):
         return self.edges_holder.get()
 
     def _add_squash(self):
-        logging.info('Selected meshes: {}'.format(self.selected_meshes))
-        logging.info('Selected edges: {}'.format(self.selected_edges))
+        LOGGER.info('Selected meshes: {}'.format(self.selected_meshes))
+        LOGGER.info('Selected edges: {}'.format(self.selected_edges))
         patches.squash_patch(
             self.selected_meshes, edges=self.selected_edges,
             apply_patch=self.apply_patch_check_box.isChecked())

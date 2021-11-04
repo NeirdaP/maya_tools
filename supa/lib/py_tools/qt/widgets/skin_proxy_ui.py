@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -80,20 +80,20 @@ class SkinProxyUi(QtWidgets.QWidget):
         return self.controller.post_inter
 
     def _pre_inter(self, text):
-        logger = logging.getLogger('maya_tools.py_tools')
+        logger = LOGGER.getLogger('maya_tools.py_tools')
         self.controler.pre_inter = float(text)
         logger.debug('self.model.pre_inter: {}'.format(
             self.controller.pre_inter))
 
     def _post_inter(self, text):
-        logger = logging.getLogger('maya_tools.py_tools')
+        logger = LOGGER.getLogger('maya_tools.py_tools')
         self.controller.post_inter = float(text)
         logger.debug('self.model.post_inter: {}'.format(
             self.controller.post_inter))
 
     def _create_skin_proxy(self):
         """Create a skin proxy from the selected joints."""
-        logger = logging.getLogger('maya_tools.py_tools')
+        logger = LOGGER.getLogger('maya_tools.py_tools')
         selected_items = selection.get_selected_items()
         logger.debug(
             '{} item(s) selected: {}'.format(

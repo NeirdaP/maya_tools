@@ -1,6 +1,6 @@
 """Poopy Hook."""
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds
 
@@ -13,21 +13,21 @@ SPACE = ' ' * 4
 print BALISE
 
 # LOGGER SETTING ##############################################################
-logger = logging.getLogger()
-handler = logging.StreamHandler(sys.stdout)
-formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+logger = LOGGER.getLogger()
+handler = LOGGER.StreamHandler(sys.stdout)
+formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.INFO)
+logger.setLevel(LOGGER.INFO)
 
 # LOG SYS.PATH ################################################################
-logging.debug('sys.path:')
+LOGGER.debug('sys.path:')
 for path in sys.path:
     logger.debug('{}- {}'.format(SPACE, path))
 
 try:
     # START ###################################################################
-    logging.info('Start...')
+    LOGGER.info('Start...')
     from smks_core.utils.maya import references
     from smks_core.utils.maya import animation
     from smks_core.rigging import rig_tools
@@ -51,7 +51,7 @@ try:
     # MSH_GRP = str(lib.MSH_GRP)
 
     # Import from Ref ---------------------------------------------------------
-    logging.info('Importing references...')
+    LOGGER.info('Importing references...')
     references.import_references()
     # -------------------------------------------------------------------------
 
@@ -75,5 +75,5 @@ except Exception:
     traceback.print_exc()
 
 finally:
-    logging.info('End.\n{}'.format(BALISE))
+    LOGGER.info('End.\n{}'.format(BALISE))
 ################################################################################

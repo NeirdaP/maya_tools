@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import utils, smart_widgets as sw
 from smks_core.utils.maya import constraint
@@ -136,7 +136,7 @@ class MassConstrainUi(QtWidgets.QWidget):
 
     def _update_maintain_offset(self, state):
         self.model.maintain_offset = state
-        logging.debug(
+        LOGGER.debug(
             'self.model.maintain_offset: {}'.format(
                 self.model.maintain_offset))
 

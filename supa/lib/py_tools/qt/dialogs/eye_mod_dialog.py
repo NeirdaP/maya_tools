@@ -1,5 +1,5 @@
 """Animation Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
@@ -49,19 +49,19 @@ class EyeModDialog(MayaDockableDialog):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     @property
     def center(self):
-        logging.debug('Returning self.tip_field.get(): {}'.format(
+        LOGGER.debug('Returning self.tip_field.get(): {}'.format(
             self.center_field.get()))
         return self.center_field.get()
 
     @property
     def tip(self):
-        logging.debug('Returning self.tip_field.get(): {}'.format(
+        LOGGER.debug('Returning self.tip_field.get(): {}'.format(
             self.tip_field.get()))
         return self.tip_field.get()
 
     @property
     def naming_convention(self):
-        logging.debug('returning self.naming_cb.get(): {}'.format(
+        LOGGER.debug('returning self.naming_cb.get(): {}'.format(
             self.naming_cb.get()))
         return self.naming_cb.get()
 
@@ -185,9 +185,9 @@ class EyeModDialog(MayaDockableDialog):
         """
         try:
             self.controller.edit_uvs()
-            logging.info('edit_uvs done')
+            LOGGER.info('edit_uvs done')
         except (EditUvStateError, EyeLocSelectionError, Exception):
-            logging.info('Error triggered, unchecking button...')
+            LOGGER.info('Error triggered, unchecking button...')
             self._uncheck_button()
             raise
 
@@ -203,7 +203,7 @@ class EyeModDialog(MayaDockableDialog):
         """
         Create duplicates of eye geometries to edit UVs.
         """
-        logging.info('Toggling button state...')
+        LOGGER.info('Toggling button state...')
         if checked and self._active:
             self._edit_uvs()
         elif not checked and self._active:

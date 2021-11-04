@@ -1,5 +1,5 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 from maya import cmds as mc
 from maya import mel
 import pymel.core as pm
@@ -29,9 +29,9 @@ VRAY_HOLDERS = ('msh_grp', 'DEFORM')
 source_path = os.path.join(
     'P:', os.path.sep, 'KABARET_PROJECTS', 'Royale', 'TOOLS', 'MAYA',
     'SCRIPTS', 'lib.mel')
-logging.info('source_path: {}'.format(source_path))
+LOGGER.info('source_path: {}'.format(source_path))
 MAYA_SOURCE_PATH = source_path.replace('\\', '/')
-logging.info('MAYA_SOURCE_PATH: {}'.format(MAYA_SOURCE_PATH))
+LOGGER.info('MAYA_SOURCE_PATH: {}'.format(MAYA_SOURCE_PATH))
 SPACE = ' ' * 4
 
 
@@ -61,12 +61,12 @@ def get_item_from_list(input_list, ns=''):
     if not items:
         message = 'No item matches given list: {}.'.format(namespaced_list)
         # raise RuntimeError(message)
-        logging.warning(message)
+        LOGGER.warning(message)
         return None
     if len(items) > 1:
         message = 'More than one item matches the list.'
         for item in items:
-            logging.warning('{}- {}'.format(SPACE, item))
+            LOGGER.warning('{}- {}'.format(SPACE, item))
 
         resolved_item = None
         for i, item in enumerate(items):
@@ -82,7 +82,7 @@ def get_item_from_list(input_list, ns=''):
 
         if not resolved_item:
             for item in items:
-                logging.error('{}- {}'.format(SPACE, item))
+                LOGGER.error('{}- {}'.format(SPACE, item))
             raise RuntimeError(message)
         else:
             return resolved_item
@@ -93,7 +93,7 @@ def set_script_job(color_switch_attr, vray_user_attr):
     """
     Setup a scriptJob in current Maya scene
     """
-    logging.info('Sourcing MAYA_SOURCE_PATH...')
+    LOGGER.info('Sourcing MAYA_SOURCE_PATH...')
     mel.eval('source "{}";'.format(MAYA_SOURCE_PATH))
 
     script_job_cmd = (
@@ -106,7 +106,7 @@ def set_script_job(color_switch_attr, vray_user_attr):
     #     color_switch_attr,
     #     '"color_switch_callback(\\"{0}\\", \\"{1}\\");"'.format(
     #         color_switch_attr, vray_user_attr)])
-    logging.info('Created new scriptJob (id: {})'.format(script_job_id))
+    LOGGER.info('Created new scriptJob (id: {})'.format(script_job_id))
     return script_job_id
 
 
@@ -115,7 +115,7 @@ def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
     if not namespaces:
         raise RuntimeError('No namespaces found in the scene.')
 
-    logging.info('namespaces ({}):'.format(len(namespaces)))
+    LOGGER.info('namespaces ({}):'.format(len(namespaces)))
 
     script_job_ids = []
     script_jobs_dict = {}
@@ -124,9 +124,9 @@ def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
     mc.scriptJob(killAll=True)
 
     for ns in namespaces:
-        logging.info('{}- {}'.format(SPACE, ns))
+        LOGGER.info('{}- {}'.format(SPACE, ns))
         if ns in ns_exceptions:
-            logging.warning(
+            LOGGER.warning(
                 'Namespace \'{}\' is an exception and will bee ignored.'
                 .format(ns))
             continue
@@ -136,10 +136,10 @@ def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
             continue
 
         color_switch_attr = '{}.{}'.format(controller, COLOR_ATTR_NAME)
-        logging.info('{}color_switch_attr: {}'.format(
+        LOGGER.info('{}color_switch_attr: {}'.format(
             SPACE * 3, color_switch_attr))
         if not mc.objExists(color_switch_attr):
-            logging.info(
+            LOGGER.info(
                 'Asset {} has no color_switch_attr {}. Skipping it.'.format(
                     ns, color_switch_attr))
             continue
@@ -147,13 +147,13 @@ def set_mass_script_jobs(ns_exceptions=['UI', 'shared']):
         vray_holder = get_item_from_list(VRAY_HOLDERS, ns=ns)
         vray_user_attr = pipe_attributes.get_item_vray_user_attr_name(
             vray_holder)
-        logging.info('{}vray_user_attr: {}'.format(SPACE * 3, vray_user_attr))
+        LOGGER.info('{}vray_user_attr: {}'.format(SPACE * 3, vray_user_attr))
 
-        logging.info(
+        LOGGER.info(
             '{}Setting scriptJob for color_switch_attr: \'{}\''.format(
                 SPACE * 2, color_switch_attr))
         script_job_id = set_script_job(color_switch_attr, vray_user_attr)
-        logging.info('{}script_job_id: {}'.format(SPACE * 3, script_job_id))
+        LOGGER.info('{}script_job_id: {}'.format(SPACE * 3, script_job_id))
         script_job_ids.append(script_job_id)
         script_jobs_dict[script_job_id] = (color_switch_attr, vray_user_attr)
 
@@ -180,7 +180,7 @@ def set_script_node():
     script_node_id = mc.scriptNode(
         scriptType=1, beforeScript=script_node_cmd,
         n='color_switch_scriptNode')
-    logging.info(
+    LOGGER.info(
         'Created new scriptNode (name: \'{}\')'.format(script_node_id))
     return script_node_id
 
@@ -188,21 +188,21 @@ def set_script_node():
 def rig_color_switch(asset):
     controller = mc.ls(CONTROLLERS, type='transform')[0]
     # Add Color Switch
-    logging.info(
+    LOGGER.info(
         '{}Adding color_switch to controller \'{}\'...'.format(
             SPACE, controller))
     color_attribute = '{}.color'.format(controller)
     exists = mc.objExists(color_attribute)
-    logging.info('{}Checking if color_attribute \'{}\' exists...{}'.format(
+    LOGGER.info('{}Checking if color_attribute \'{}\' exists...{}'.format(
         SPACE, color_attribute, exists))
     if not exists:
-        logging.warning('{}color_attribute \'{}\' does not exist.'.format(
+        LOGGER.warning('{}color_attribute \'{}\' does not exist.'.format(
             SPACE * 2, color_attribute))
-        logging.info('{}Adding color_attribute...'.format(SPACE * 3))
+        LOGGER.info('{}Adding color_attribute...'.format(SPACE * 3))
         color_attribute = str(add_color_attr(controller))
     else:
-        logging.info('Skipping attribute creation.')
-    logging.info('{}color_attribute: \'{}\''.format(
+        LOGGER.info('Skipping attribute creation.')
+    LOGGER.info('{}color_attribute: \'{}\''.format(
         SPACE * 4, color_attribute))
     if not mc.objExists('switchcolor'):
         raise RuntimeError('Asset has no \'switchcolor\' node.')
@@ -242,13 +242,13 @@ def get_item_type(item):
 
 
 def get_single_identical_value_from_list(input_list, tolerance=0.0):
-    logging.debug('getting single identical value from list...')
+    LOGGER.debug('getting single identical value from list...')
 
-    logging.debug('{}input_list:'.format(SPACE))
+    LOGGER.debug('{}input_list:'.format(SPACE))
     for item in input_list:
-        logging.debug('{}- {}'.format(SPACE * 2, item))
+        LOGGER.debug('{}- {}'.format(SPACE * 2, item))
 
-    logging.debug('{}tolerance: {}'.format(SPACE, tolerance))
+    LOGGER.debug('{}tolerance: {}'.format(SPACE, tolerance))
 
     work_list = []
     if tolerance:
@@ -262,7 +262,7 @@ def get_single_identical_value_from_list(input_list, tolerance=0.0):
 
     reduced_list = list(set(work_list))
     if len(work_list) > 1:
-        logging.warning(
+        LOGGER.warning(
             'more than one identical_value has been found in input list')
         return reduced_list
     elif len(reduced_list) == 1:
@@ -271,28 +271,28 @@ def get_single_identical_value_from_list(input_list, tolerance=0.0):
 
 def get_global_scale(items, tolerance=0.001):
     global_scales = []
-    logging.info('Getting global_scale from {} items...'.format(len(items)))
+    LOGGER.info('Getting global_scale from {} items...'.format(len(items)))
     for item in items:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
         scale = pm.xform(item, q=True, ws=True, s=True)
-        logging.debug('{}- {} (scale: {})'.format(SPACE, item, scale))
+        LOGGER.debug('{}- {} (scale: {})'.format(SPACE, item, scale))
         global_scales.append(
             get_single_identical_value_from_list(scale, tolerance=tolerance))
 
-    logging.debug('global_scales: {}'.format(global_scales))
+    LOGGER.debug('global_scales: {}'.format(global_scales))
     global_scale = get_single_identical_value_from_list(
         global_scales, tolerance=tolerance)
-    logging.debug('global_scale: {}'.format(global_scale))
+    LOGGER.debug('global_scale: {}'.format(global_scale))
     if isinstance(global_scale, list) and len(global_scale) > 1:
         raise rig_err.GlobalScaleError(
             'More than one global scale has been found')
     else:
-        logging.info('{}global_scale: {}'.format(SPACE, global_scale))
+        LOGGER.info('{}global_scale: {}'.format(SPACE, global_scale))
         return global_scale
 
 
 def set_global_scale(skin_grp, global_scale):
-    logging.info('Setting global_scale to skin_grp \'{}\'...'.format(skin_grp))
+    LOGGER.info('Setting global_scale to skin_grp \'{}\'...'.format(skin_grp))
     for value in pm.xform(skin_grp, q=True, ws=True, s=True):
         if not math_tools.is_close(value, global_scale):
             pm.xform(skin_grp, ws=True, s=(global_scale,) * 3)
@@ -303,33 +303,33 @@ def get_best_parent(item, reference_list, indentation=0):
     :return: item's first maya relative that appears in reference_list
     :rtype: pm.nt.Transform
     """
-    logging.info('{}Looking for item {}\'s relatives...'.format(
+    LOGGER.info('{}Looking for item {}\'s relatives...'.format(
         SPACE * (1 + indentation), item))
     # relatives = pm.listRelatives(item, allParents=True)
     all_parents = hierarchy.get_all_parents(item)
 
-    logging.debug('reference_list:')
+    LOGGER.debug('reference_list:')
     for ref_item in reference_list:
-        logging.debug('{}- {} ({})'.format(
+        LOGGER.debug('{}- {} ({})'.format(
             SPACE * (1 + indentation), ref_item, get_item_type(ref_item)))
 
-    logging.info('all_parents: ')
+    LOGGER.info('all_parents: ')
     for degree, relative in enumerate(all_parents):
-        logging.info('{}- [{}] {} ({})'.format(
+        LOGGER.info('{}- [{}] {} ({})'.format(
             SPACE * (2 + indentation), degree, relative,
             get_item_type(relative)))
         if relative.name() == item.name():
-            logging.info(
+            LOGGER.info(
                 '{}relative {} is the same as item {} and will be ignored'
                 .format(SPACE * (3 + indentation), relative, item))
         else:
             if relative in reference_list:
-                logging.info(
+                LOGGER.info(
                     '{}relative {} is the closest relative ({}) to item {}'
                     .format(SPACE * (3 + indentation), relative, degree, item))
                 return relative
 
-    logging.info('{}No relative appear in the reference_list'.format(
+    LOGGER.info('{}No relative appear in the reference_list'.format(
         SPACE * (1 + indentation)))
     return None
 
@@ -340,17 +340,17 @@ def smart_parent(glm_influences, all_influences):
     """
     parented_influences = []
     for influence in all_influences:
-        logging.debug('{}- {}'.format(SPACE, influence))
+        LOGGER.debug('{}- {}'.format(SPACE, influence))
 
         best_parent = get_best_parent(influence, all_influences)
-        logging.debug('{}best_parent: {}'.format(SPACE * 2, best_parent))
+        LOGGER.debug('{}best_parent: {}'.format(SPACE * 2, best_parent))
 
         if best_parent is not None:
             glm_influence = glm_influences.get(influence)
-            logging.debug('{}glm_influence: {}'.format(
+            LOGGER.debug('{}glm_influence: {}'.format(
                 SPACE * 2, glm_influence))
             glm_parent = glm_influences.get(best_parent)
-            logging.debug('{}glm_parent: {}'.format(SPACE * 2, glm_parent))
+            LOGGER.debug('{}glm_parent: {}'.format(SPACE * 2, glm_parent))
             if glm_parent is None:
                 raise RuntimeError(
                     'best_parent {} does not seem to have a corresponding '
@@ -358,7 +358,7 @@ def smart_parent(glm_influences, all_influences):
             pm.parent(glm_influence, glm_parent)
             parented_influences.append(glm_influence)
 
-    logging.info(
+    LOGGER.info(
         '{}/{} influence joints are parented to another influence joint.'
         .format(len(parented_influences), len(all_influences)))
 
@@ -370,7 +370,7 @@ def get_all_influences(skinned_geometry, remove_unused=True):
     :return: joints that influence given geometries
     :rtype: list
     """
-    logging.info('Getting influences from {}...'.format(skinned_geometry))
+    LOGGER.info('Getting influences from {}...'.format(skinned_geometry))
     all_influences = []
     # Get shapes
     # shapes = skin.get_shapes(geo)
@@ -381,7 +381,7 @@ def get_all_influences(skinned_geometry, remove_unused=True):
         raise maya_err.NoSkinClusterError(
             'Given geometry \'{}\' has no skin cluster. Ignoring it.'
             .format(skinned_geometry))
-    logging.info('{}Found {} influences on geometry {}'.format(
+    LOGGER.info('{}Found {} influences on geometry {}'.format(
         SPACE, len(all_influences), skinned_geometry))
     return all_influences
 
@@ -392,7 +392,7 @@ def create_glm_influences(all_influences):
     :return: list of duplicate skin influences (joints)
     :rtype: list
     """
-    logging.info('Creating glm_influences from {} influences...'.format(
+    LOGGER.info('Creating glm_influences from {} influences...'.format(
         len(all_influences)))
     glm_influences = {}
     for influence in all_influences:
@@ -415,7 +415,7 @@ def create_glm_influences(all_influences):
         joints.set_draw_style([glm_influence], 0)
         glm_influences[influence] = glm_influence
 
-    logging.info('Sucessfully created {} glm_influences'.format(
+    LOGGER.info('Sucessfully created {} glm_influences'.format(
         len(glm_influences)))
     return glm_influences
 
@@ -426,40 +426,40 @@ def get_glm_geometry(geometry, use_out_msh=True):
     :rtype: pm.nt.Transform
     """
     if use_out_msh:
-        logging.info('Getting glm_geometry from out_msh...')
+        LOGGER.info('Getting glm_geometry from out_msh...')
         out_msh = connections.get_out_msh(geometry)
-        logging.info('{}out_msh: {}'.format(SPACE, out_msh))
+        LOGGER.info('{}out_msh: {}'.format(SPACE, out_msh))
         if out_msh is None:
             raise GmlGeoError('out_msh is None!')
         elif not connections.is_mesh(out_msh):
             raise GmlGeoError('out_msh is not a mesh!')
         return safe_duplicate.safe_duplicate(out_msh, suffix=GLM_SUFFIX)
     else:
-        logging.info('Getting glm_geometry from \'{}\'...'.format(
+        LOGGER.info('Getting glm_geometry from \'{}\'...'.format(
             geometry))
         return safe_duplicate.safe_duplicate(
             geometry, suffix=GLM_SUFFIX, disable_deformers=False)
 
 
 def create_constraints(glm_influences):
-    logging.info('Creating_constraints...')
+    LOGGER.info('Creating_constraints...')
     for src, dest in glm_influences.iteritems():
         pm.parentConstraint(src, dest)
         pm.scaleConstraint(src, dest)
 
 
 def create_grp(name, parent=None):
-    logging.info('Creating a group named \'{}\''.format(name))
+    LOGGER.info('Creating a group named \'{}\''.format(name))
     group_name = '{}_{}'.format(name, GRP_SUFFIX)
-    logging.debug('{}Looking for a group already named {}...'.format(
+    LOGGER.debug('{}Looking for a group already named {}...'.format(
         SPACE, group_name))
-    logging.debug('{}'.format(SPACE * 2, pm.objExists(group_name)))
+    LOGGER.debug('{}'.format(SPACE * 2, pm.objExists(group_name)))
     if not pm.objExists(group_name):
-        logging.info('{}Creating group \'{}\'...'.format(
+        LOGGER.info('{}Creating group \'{}\'...'.format(
             SPACE * 3, group_name))
         return pm.createNode('transform', p=parent, n=group_name)
     else:
-        logging.info('{}Group {} already exists.'.format(
+        LOGGER.info('{}Group {} already exists.'.format(
             SPACE * 3, group_name))
         return pm.PyNode(group_name)
 
@@ -468,19 +468,19 @@ def create_grp(name, parent=None):
 def reparent(joints=[]):
     if not joints:
         joints = pm.ls('*_glm', type='joint')
-    logging.info('Reparenting {} joints...'.format(len(joints)))
+    LOGGER.info('Reparenting {} joints...'.format(len(joints)))
     for jnt in joints:
-        logging.info('{}- {}'.format(SPACE, jnt))
+        LOGGER.info('{}- {}'.format(SPACE, jnt))
         name = jnt.shortName()
 
         parent_name = naming.get_parent_name_from_digits(name)
         if parent_name:
-            logging.debug('{}looking for parent named {}...'.format(
+            LOGGER.debug('{}looking for parent named {}...'.format(
                 SPACE * 2, parent_name))
             parents = pm.ls(parent_name, type='joint')
-            logging.debug('{}parents: \'{}\''.format(SPACE * 2, parents))
+            LOGGER.debug('{}parents: \'{}\''.format(SPACE * 2, parents))
             if not parents:
-                logging.debug(
+                LOGGER.debug(
                     'No existing parent could be found from digits for \'{}\''
                     .format(jnt))
             if len(parents) > 1:
@@ -488,7 +488,7 @@ def reparent(joints=[]):
                     'More than one parent has been found for jnt \'{}\''
                     .format(jnt))
             if parents:
-                logging.debug('{}Parenting \'{}\' to \'{}\'...'.format(
+                LOGGER.debug('{}Parenting \'{}\' to \'{}\'...'.format(
                     SPACE * 2, jnt, parents[0]))
                 pm.parent(jnt, parents[0])
 
@@ -529,12 +529,12 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
             pm.parent(glm_influences.values(), glm_skin_grp)
 
             skin_influences = list(glm_influences.values())
-            logging.info('skin_influences {}: {}'.format(
+            LOGGER.info('skin_influences {}: {}'.format(
                 len(skin_influences), skin_influences))
 
             skin_cluster = maya_skin.create_skin_cluster(
                 glm_geo, skin_influences)
-            logging.info('skin_cluster: {}'.format(skin_cluster))
+            LOGGER.info('skin_cluster: {}'.format(skin_cluster))
 
             rig_skin.transfert_skin(geo, glm_geo)
             # raise RuntimeError('transferred skin')
@@ -547,7 +547,7 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
             reparent(glm_influences.values())
 
         except (GmlGeoError, maya_err.NoSkinClusterError) as e:
-            logging.info(
+            LOGGER.info(
                 'geometry: {} has been ignored because: {}.'.format(
                     geo, e.message))
 

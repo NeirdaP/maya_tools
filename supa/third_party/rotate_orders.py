@@ -1,6 +1,6 @@
 import maya.cmds as cmds
 import pymel.core as pm
-import logging
+from smks_core.utils.python import logging_tools
 
 
 def change_rotate_orders(ctrl, config, tilt, twist):
@@ -26,10 +26,10 @@ def change_rotate_orders(ctrl, config, tilt, twist):
     swing = swing.replace(twist, '')
     swing = swing.replace(tilt, '')
 
-    logging.debug("swing : " + swing)
+    LOGGER.debug("swing : " + swing)
 
     # Get rotate order from config specifyed by user
-    logging.debug("config : " + str(config))
+    LOGGER.debug("config : " + str(config))
 
     changed_rotate_orders = twist + swing + tilt
     if (config == 0):

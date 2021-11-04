@@ -1,5 +1,5 @@
 import traceback
-import logging
+from smks_core.utils.python import logging_tools
 try:
 
     from smks_core.rigging import attribute_switches
@@ -11,7 +11,7 @@ try:
     suffixes = ('msh', 'geo')
     attribute_name = 'visibility'
     asset = path_tools.get_scene_info('asset')
-    logging.info('asset: {}'.format(asset))
+    LOGGER.info('asset: {}'.format(asset))
 
     for suffix in suffixes:
         hair_pattern = '{}{}_{}.{}'.format(

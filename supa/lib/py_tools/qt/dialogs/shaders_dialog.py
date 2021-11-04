@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import decorators
@@ -68,7 +68,7 @@ class Dialog(QtWidgets.QDialog):
         self.close()
 
     def closeEvent(self, event):
-        logging.info('Setting self.done to -1')
+        LOGGER.info('Setting self.done to -1')
         self.done(-1)
         super(Dialog, self).closeEvent(event)
 
@@ -85,10 +85,10 @@ class ShapeItem(QtWidgets.QListWidgetItem):
             icon = self.mesh_icon
 
         for _ in self.assigned_shaders:
-            logging.info('{}looking if {} is {}...'.format(
+            LOGGER.info('{}looking if {} is {}...'.format(
                 SPACE, _, self.shader))
             if _ is self.shader:
-                logging.info('{}Yes. Using yellow Icon.'.format(SPACE * 2))
+                LOGGER.info('{}Yes. Using yellow Icon.'.format(SPACE * 2))
                 if shapes.get_intermediate_state(self.shape):
                     icon = self.ghost_shape_icon_y if self.ghost \
                         else self.intermediate_shape_icon_y
@@ -129,9 +129,9 @@ class ShaderItem(QtWidgets.QListWidgetItem):
     @property
     def icon(self):
         icon = self.shader_icon
-        logging.info('ShaderItem: {}'.format(self.shader))
-        logging.info('{}shape: {}'.format(SPACE, self.shape))
-        logging.info('{}shaded_shapes: {}'.format(SPACE, self.shaded_shapes))
+        LOGGER.info('ShaderItem: {}'.format(self.shader))
+        LOGGER.info('{}shape: {}'.format(SPACE, self.shape))
+        LOGGER.info('{}shaded_shapes: {}'.format(SPACE, self.shaded_shapes))
         for _ in self.shaded_shapes:
             if _ is self.shape:
                 icon = self.shader_icon_y
@@ -253,9 +253,9 @@ class ShadersDialog(MayaDockableDialog):
         self.diagnosis_label.setText(message)
 
     def _updates_lists(self):
-        logging.info("Listing {}'s shapes...".format(
+        LOGGER.info("Listing {}'s shapes...".format(
             self.selected_shaded_geometry))
-        logging.info('self.selection_shapes: {}'.format(self.selection_shapes))
+        LOGGER.info('self.selection_shapes: {}'.format(self.selection_shapes))
         self.shapes_list_wid.clear()
         self.shaders_list_wid.clear()
         self.shader_items = []
@@ -305,9 +305,9 @@ class ShadersDialog(MayaDockableDialog):
 
             self._update_diagnosis(message)
 
-        logging.info('shaders and shaded_shapes:')
+        LOGGER.info('shaders and shaded_shapes:')
         for shader, shaded_shapes in zip(self.shaders, self.shaded_shapes):
-            logging.info('{}- {}: {}'.format(SPACE, shader, shaded_shapes))
+            LOGGER.info('{}- {}: {}'.format(SPACE, shader, shaded_shapes))
 
     def _selected_shape_changed(self, shape_item):
         self.shaders_list_wid.clearSelection()
@@ -316,7 +316,7 @@ class ShadersDialog(MayaDockableDialog):
 
     def _set_shape(self, shape_item):
         for shader_item in self.shader_items:
-            logging.info('setting shape to shader_item {}'.format(
+            LOGGER.info('setting shape to shader_item {}'.format(
                 str(shader_item.shader)))
             if shape_item:
                 shader_item.set_shape(shape_item.shape)
@@ -330,7 +330,7 @@ class ShadersDialog(MayaDockableDialog):
 
     def _set_shader(self, shader_item):
         for shape_item in self.shape_items:
-            logging.info('setting shader to shape_item {}'.format(
+            LOGGER.info('setting shader to shape_item {}'.format(
                 str(shape_item.shape)))
             if shader_item:
                 shape_item.set_shader(shader_item.shader)
@@ -339,12 +339,12 @@ class ShadersDialog(MayaDockableDialog):
 
     @decorators.notify_user
     def _assign_shader(self):
-        logging.info('Assigning shader to {}...'.format(self.selected_shape))
+        LOGGER.info('Assigning shader to {}...'.format(self.selected_shape))
 
         dialog = Dialog(
             shaders=self.shaders, message='please select shader to assign')
         shader_index = dialog.exec_()
-        logging.info('shader_index: {}'.format(shader_index))
+        LOGGER.info('shader_index: {}'.format(shader_index))
         shader_to_assign = None
         if shader_index < 0:
             # display.message('Aborted by user')
@@ -373,7 +373,7 @@ class ShadersDialog(MayaDockableDialog):
 
     @decorators.notify_user
     def _unassign_shader(self):
-        logging.info('Unassigning shader from {}...'.format(
+        LOGGER.info('Unassigning shader from {}...'.format(
             self.selected_shape))
 
         dialog = smart_dialogs.ConfirmDialog(
@@ -407,10 +407,10 @@ class ShadersDialog(MayaDockableDialog):
         #         '\nDelete aborted.'
         #         .format(self.selected_shape))
 
-        logging.info('Deleting selected ghost shape: {}...'.format(
+        LOGGER.info('Deleting selected ghost shape: {}...'.format(
             self.selected_shape))
 
     @decorators.notify_user
     def _restore_shaders(self):
-        logging.info('Restoring shaders...')
+        LOGGER.info('Restoring shaders...')
         raise RuntimeError('Not implemented yet.')

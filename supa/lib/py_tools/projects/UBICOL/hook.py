@@ -1,6 +1,6 @@
 """Hook Module."""
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds
 
@@ -13,12 +13,12 @@ SPACE = ' ' * 4
 print(BALISE)
 
 # LOGGER SETTING ##############################################################
-logger = logging.getLogger()
-handler = logging.StreamHandler(sys.stdout)
-formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+logger = LOGGER.getLogger()
+handler = LOGGER.StreamHandler(sys.stdout)
+formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.INFO)
+logger.setLevel(LOGGER.INFO)
 
 # LOG SYS.PATH ################################################################
 logger.debug('sys.path:')

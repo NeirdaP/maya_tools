@@ -1,6 +1,6 @@
 import os
 import maya.OpenMayaUI as omui
-import logging
+from smks_core.utils.python import logging_tools
 import maya
 from qtpy import QtGui, QtWidgets, QtCore
 from shiboken import wrapInstance
@@ -39,7 +39,7 @@ class SetupUi(MayaQWidgetDockableMixin, QtWidgets.QDialog):
     ui_name = 'Entomon_Setup_Ui'
 
     def __init__(self, parent=None):
-        logger = logging.getLogger('maya_tools')
+        logger = LOGGER.getLogger('maya_tools')
 
         # Delete any previous instances that is detected.
         # (Do this before parenting self to main window!)

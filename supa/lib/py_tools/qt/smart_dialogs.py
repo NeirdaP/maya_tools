@@ -1,9 +1,10 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.lib.py_tools.qt.style import Style
 from supa.lib.py_tools.qt.buttons import default_buttons
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ProgressDialog(QtWidgets.QProgressDialog):
@@ -21,11 +22,11 @@ class ProgressDialog(QtWidgets.QProgressDialog):
 
 class Dialog(QtWidgets.QDialog):
     def __init__(self, message=None, *args, **kwargs):
-        logging.debug('Dialog: {}'.format(Dialog))
-        logging.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
-        logging.debug('message: {}'.format(message))
-        logging.debug('self: {}'.format(self))
-        logging.debug('type(self): {}'.format(type(self)))
+        LOGGER.debug('Dialog: {}'.format(Dialog))
+        LOGGER.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
+        LOGGER.debug('message: {}'.format(message))
+        LOGGER.debug('self: {}'.format(self))
+        LOGGER.debug('type(self): {}'.format(type(self)))
         super(Dialog, self).__init__(*args, **kwargs)
 
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)

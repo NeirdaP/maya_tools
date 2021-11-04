@@ -1,5 +1,5 @@
 """Skinning Panel View."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -10,6 +10,7 @@ from supa.lib.py_tools.qt.widgets import skin_export_widget
 from smks_core.utils.maya import skinning
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class View(MayaDockableDialog):
@@ -44,11 +45,11 @@ class View(MayaDockableDialog):
 
             widget = feature(controller=self.controller)
             # label = utils.get_tool_tip(feature)
-            logging.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
+            LOGGER.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
             icon = sw.SmartIcon(icon_name)
-            logging.debug('{}widget: {}'.format(SPACE * 3, widget))
-            logging.debug('{}icon: {}'.format(SPACE * 3, icon))
-            logging.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
+            LOGGER.debug('{}widget: {}'.format(SPACE * 3, widget))
+            LOGGER.debug('{}icon: {}'.format(SPACE * 3, icon))
+            LOGGER.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
             container_layout.addWidget(widget)
             # container_layout.addStretch()
             create_tab.addTab(container, icon, '')
@@ -67,7 +68,7 @@ class View(MayaDockableDialog):
         #######################################################################
 
         # self._initialize()
-        logging.debug('Skinning Panel Succesfully Loaded.')
+        LOGGER.debug('Skinning Panel Succesfully Loaded.')
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

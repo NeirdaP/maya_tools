@@ -1,5 +1,5 @@
 import math
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtCore, QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import graph_node, graph_edge
@@ -66,27 +66,27 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.controller.set_current_limbs(self.get_selected_limb_instances())
 
     def _draw_limbs(self, input_dict, parent_node=None):
-        logging.debug('drawing limbs...')
-        logging.debug("input_dict: '{}'".format(input_dict))
-        logging.debug("parent_node: '{}'".format(parent_node))
+        LOGGER.debug('drawing limbs...')
+        LOGGER.debug("input_dict: '{}'".format(input_dict))
+        LOGGER.debug("parent_node: '{}'".format(parent_node))
         limb_instance = input_dict.get('instance')
-        logging.debug("{}limb_instance: '{}'".format(SPACE, limb_instance))
-        # logging.debug("{}limb_dict: '{}'".format(SPACE, limb_dict))
-        logging.debug("{}parent_node: '{}'".format(SPACE, parent_node))
+        LOGGER.debug("{}limb_instance: '{}'".format(SPACE, limb_instance))
+        # LOGGER.debug("{}limb_dict: '{}'".format(SPACE, limb_dict))
+        LOGGER.debug("{}parent_node: '{}'".format(SPACE, parent_node))
 
         limb_name = limb_instance.name
-        logging.debug("{}limb_name: '{}'".format(SPACE * 2, limb_name))
+        LOGGER.debug("{}limb_name: '{}'".format(SPACE * 2, limb_name))
 
-        logging.debug("{}Creating node...".format(SPACE * 2))
+        LOGGER.debug("{}Creating node...".format(SPACE * 2))
         node = self.create_node(
             limb_instance=limb_instance, label=limb_name,
             parent_node=parent_node)
-        logging.debug("{}node: '{}'".format(SPACE * 3, node))
+        LOGGER.debug("{}node: '{}'".format(SPACE * 3, node))
 
         position = QtCore.QPointF(*self.get_limb_position(limb_instance))
-        logging.debug("{}position: '{}'".format(SPACE * 3, position))
+        LOGGER.debug("{}position: '{}'".format(SPACE * 3, position))
 
-        logging.debug("{}Applying node position...".format(SPACE * 2))
+        LOGGER.debug("{}Applying node position...".format(SPACE * 2))
         node.setPos(position)
         node.update_edges()
         self._register_node(node, limb_instance)
@@ -98,7 +98,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         children = input_dict.get('children', [])
         if children:
             for child in children:
-                logging.debug("{}child: '{}'".format(SPACE * 4, child))
+                LOGGER.debug("{}child: '{}'".format(SPACE * 4, child))
                 self._draw_limbs(child, parent_node=node)
 
     def _register_node(self, node, limb_instance):
@@ -129,7 +129,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.scaleView(math.pow(2.0, event.delta() / 240.0))
 
     def drawBackground(self, painter, rect):
-        logging.debug('drawBackground')
+        LOGGER.debug('drawBackground')
         # Shadow.
         sceneRect = self.sceneRect()
 
@@ -187,30 +187,30 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         return found_node
 
     def get_limb_node_from_name(self, name):
-        logging.debug('Getting limb_node from name: {}...'.format(name))
+        LOGGER.debug('Getting limb_node from name: {}...'.format(name))
         limb_node = None
-        logging.debug(
+        LOGGER.debug(
             '{}Looking through {} nodes...'.format(SPACE, len(self._nodes)))
         for node, registered_instance in self._nodes.iteritems():
-            logging.debug('{}- {}'.format(SPACE * 2, node))
-            logging.debug('{}{}'.format(SPACE * 3, registered_instance))
+            LOGGER.debug('{}- {}'.format(SPACE * 2, node))
+            LOGGER.debug('{}{}'.format(SPACE * 3, registered_instance))
 
-            logging.debug(
+            LOGGER.debug(
                 "{}Checking if name '{}' is the same as "
                 "registered_instance.name '{}'".format(
                     SPACE * 3, name, registered_instance.name))
             if name == registered_instance.name:
                 limb_node = node
-        logging.debug('limb_node: {}'.format(limb_node))
+        LOGGER.debug('limb_node: {}'.format(limb_node))
         return limb_node
 
     def draw_char(self, hierarchy_dict):
         # separator = '-' * 80
 
-        # logging.debug('\n{}\nhierarchy_dict:'.format(separator))
-        # if logging.level == logging.DEBUG:
+        # LOGGER.debug('\n{}\nhierarchy_dict:'.format(separator))
+        # if LOGGER.level == LOGGER.DEBUG:
         # pprint.pprint(hierarchy_dict)
-        # logging.debug('{}'.format(separator))
+        # LOGGER.debug('{}'.format(separator))
 
         # Re-init scene
         self.scene().clear()
@@ -225,21 +225,21 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def get_selected_limb_instances(self):
         limb_instances = []
         for i, item in enumerate(self.sorted_selected_items):
-            logging.debug('{} - [{}] {}'.format(SPACE, i, item))
+            LOGGER.debug('{} - [{}] {}'.format(SPACE, i, item))
             limb_instances.append(self.get_instance_from_node(item))
-            logging.debug('{}{}'.format(SPACE * 2, i, limb_instances))
-        logging.debug(
+            LOGGER.debug('{}{}'.format(SPACE * 2, i, limb_instances))
+        LOGGER.debug(
             'returning selected_limb_instances: {}'.format(limb_instances))
         return limb_instances
 
     def apply_graph_config(self, config_dict):
         for limb_name, position in config_dict.iteritems():
-            logging.debug('{}- limb_name: {}'.format(SPACE, limb_name))
-            logging.debug('{}- position: {}'.format(SPACE, position))
+            LOGGER.debug('{}- limb_name: {}'.format(SPACE, limb_name))
+            LOGGER.debug('{}- position: {}'.format(SPACE, position))
             limb_node = self.get_limb_node_from_name(limb_name)
-            logging.debug('{}- limb_node: {}'.format(SPACE * 2, limb_node))
+            LOGGER.debug('{}- limb_node: {}'.format(SPACE * 2, limb_node))
             if limb_node:
-                logging.debug('{}position: {}'.format(SPACE * 3, position))
+                LOGGER.debug('{}position: {}'.format(SPACE * 3, position))
                 limb_node.setPos(QtCore.QPointF(*position))
                 limb_node.update_edges()
 
@@ -247,8 +247,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         for limb_name, position in config_dict.iteritems():
             limb_node = self.get_limb_node_from_name(limb_name)
             if limb_node:
-                logging.debug('{}- limb_node: {}'.format(SPACE, limb_node))
-                logging.debug('{}- position: {}'.format(SPACE, position))
-                logging.debug('{}Got position: {}'.format(SPACE * 3, position))
+                LOGGER.debug('{}- limb_node: {}'.format(SPACE, limb_node))
+                LOGGER.debug('{}- position: {}'.format(SPACE, position))
+                LOGGER.debug('{}Got position: {}'.format(SPACE * 3, position))
                 limb_node.setPos(QtCore.QPointF(*position))
                 limb_node.update_edges()

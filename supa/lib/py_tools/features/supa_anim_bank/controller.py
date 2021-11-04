@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.pipe import tools as pipe_tools
 from supa.lib.py_tools.supa_anim_bank import path
 from supa.lib.py_tools.supa_anim_bank import model
@@ -16,16 +16,16 @@ class Controller(object):
     def _initialize(self):
 
         self.model.default_icon_path = path.get_default_icon_path()
-        logging.debug(
+        LOGGER.debug(
             'default_icon_path: {}'.format(self.model.default_icon_path))
 
         self.model.locked_texture_path = path.get_locked_texture_path()
-        logging.debug(
+        LOGGER.debug(
             'locked_texture_path: {}'.format(self.model.locked_texture_path))
 
         # from scene name
         self.model.current_project = pipe_tools.get_current_project()
-        logging.debug(
+        LOGGER.debug(
             'current_project: {}'.format(self.model.current_project))
 
         real_user = pipe_tools.get_current_user()
@@ -34,31 +34,31 @@ class Controller(object):
             self.set_current_user(override_user)
         else:
             self.set_current_user(real_user)
-        logging.debug(
+        LOGGER.debug(
             'current_user: {}'.format(self.model.current_user))
 
         self.model.registered_assets = data_manager.get_registered_assets(
             self.model.current_project)
-        logging.debug(
+        LOGGER.debug(
             'registered_assets: {}'.format(self.model.registered_assets))
 
     # Get Methods
     def get_current_project(self):
-        logging.debug(
+        LOGGER.debug(
             'Current project: {}'.format(self.model.current_project))
         return self.model.current_project
 
     def get_selected_project(self):
-        logging.debug(
+        LOGGER.debug(
             'Selected project: {}'.format(self.model.selected_project))
         return self.model.selected_project
 
     def get_current_user(self):
-        logging.debug('Current user: {}'.format(self.model.current_user))
+        LOGGER.debug('Current user: {}'.format(self.model.current_user))
         return self.model.current_user
 
     def get_selected_user(self):
-        logging.debug('Selected user: {}'.format(self.model.selected_user))
+        LOGGER.debug('Selected user: {}'.format(self.model.selected_user))
         return self.model.selected_user
 
     def edit_anim_data(self):
@@ -69,36 +69,36 @@ class Controller(object):
         self.model.current_user = user_name
 
     def set_selected_project(self, project):
-        logging.debug('project: {}'.format(project))
+        LOGGER.debug('project: {}'.format(project))
 
         # Update model's 'selected_project' value
-        logging.debug('Setting selected project in model...')
+        LOGGER.debug('Setting selected project in model...')
         self.model.selected_project = project
-        logging.debug(
+        LOGGER.debug(
             'self.model.selected_project: {}'
             .format(self.model.selected_project))
 
-        logging.debug('Getting registered_users...')
+        LOGGER.debug('Getting registered_users...')
         self.model.registered_users = data_manager.get_registered_users(
             self.model.selected_project)
-        logging.debug(
+        LOGGER.debug(
             'self.model.registered_users: {}'
             .format(self.model.registered_users))
 
-        logging.debug('Getting registered_assets...')
+        LOGGER.debug('Getting registered_assets...')
         self.model.registered_assets = data_manager.get_registered_assets(
             self.model.selected_project)
-        logging.debug(
+        LOGGER.debug(
             'self.model.registered_assets: {}'
             .format(self.model.registered_assets))
 
     def set_selected_time_mode(self, time_mode):
-        logging.debug('time_mode: {}'.format(time_mode))
+        LOGGER.debug('time_mode: {}'.format(time_mode))
 
         self.model.selected_time_mode = time_mode
 
-        logging.debug("Looking for time_mode '{}' index...".format(time_mode))
+        LOGGER.debug("Looking for time_mode '{}' index...".format(time_mode))
         index = self.ui.time_mode_combo_box.findText(time_mode)
-        logging.debug('index: {}'.format(index))
+        LOGGER.debug('index: {}'.format(index))
         if index:
             self.ui.time_mode_combo_box.setCurrentIndex(index)

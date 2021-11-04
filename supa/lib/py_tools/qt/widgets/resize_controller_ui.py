@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import selection, shapes
 
@@ -84,7 +84,7 @@ class ResizeControllerUi(QtWidgets.QWidget):
         self.setLayout(layout)
 
     def scale_selected_items(self, scale_value):
-        logger = logging.getLogger('maya_tools.py_tools')
+        logger = LOGGER.getLogger('maya_tools.py_tools')
         selected_items = selection.get_selected_items()
         buttons = (self.x_button, self.y_button, self.z_button)
 
@@ -100,8 +100,8 @@ class ResizeControllerUi(QtWidgets.QWidget):
         selection.select_items(selected_items)
 
     def _size_slider_value_changed(self):
-        logger = logging.getLogger('_size_slider_value_changed')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('_size_slider_value_changed')
+        logger.setLevel(LOGGER.INFO)
 
         value = float(self.size_slider.value()) / self.default_value
         logger.debug('value: {}'.format(value))
@@ -117,8 +117,8 @@ class ResizeControllerUi(QtWidgets.QWidget):
         self.size_slider.setPalette(palette)
 
     def _size_slider_released(self):
-        logger = logging.getLogger('_size_slider_released')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('_size_slider_released')
+        logger.setLevel(LOGGER.INFO)
         value = float(self.size_slider.value())
         logger.debug('value: {}'.format(value))
         scale_value = value / self.default_value
@@ -133,13 +133,13 @@ class ResizeControllerUi(QtWidgets.QWidget):
         self.scale_selected_items(1.01)
 
     def x_pressed(self, checked):
-        logging.debug('checked: {}'.format(checked))
+        LOGGER.debug('checked: {}'.format(checked))
         self._update_button_style(self.x_button, checked, 'red')
 
     def y_pressed(self, checked):
-        logging.debug('checked: {}'.format(checked))
+        LOGGER.debug('checked: {}'.format(checked))
         self._update_button_style(self.y_button, checked, 'lime')
 
     def z_pressed(self, checked):
-        logging.debug('checked: {}'.format(checked))
+        LOGGER.debug('checked: {}'.format(checked))
         self._update_button_style(self.z_button, checked, 'blue')

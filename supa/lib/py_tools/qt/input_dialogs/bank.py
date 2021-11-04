@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from supa.lib.py_tools.qt.input_dialogs._abstract import _MayaInputDialog
 
 SPACE = ' ' * 4
@@ -9,10 +9,10 @@ class NamePatternInputDialog(_MayaInputDialog):
 
     def __init__(self, optionnal_label='', pre_filled='', parent=None):
         """Constructor."""
-        logging.info('{}optionnal_label: {}'.format(SPACE, optionnal_label))
-        logging.info('{}pre_filled: {}'.format(SPACE, pre_filled))
-        logging.info('{}parent: {}'.format(SPACE, parent))
-        logging.info('{}parent type: {}'.format(SPACE, type(parent)))
+        LOGGER.info('{}optionnal_label: {}'.format(SPACE, optionnal_label))
+        LOGGER.info('{}pre_filled: {}'.format(SPACE, pre_filled))
+        LOGGER.info('{}parent: {}'.format(SPACE, parent))
+        LOGGER.info('{}parent type: {}'.format(SPACE, type(parent)))
 
         super(NamePatternInputDialog, self).__init__(
             parent=parent or self.maya_window)
@@ -32,9 +32,9 @@ class InputDialog(_MayaInputDialog):
 
     def __init__(self, option_label='', parent=None):
         """Constructor."""
-        logging.debug('option_label: {}'.format(option_label))
-        logging.debug('parent: {}'.format(parent))
-        logging.debug('parent type: {}'.format(type(parent)))
+        LOGGER.debug('option_label: {}'.format(option_label))
+        LOGGER.debug('parent: {}'.format(parent))
+        LOGGER.debug('parent type: {}'.format(type(parent)))
 
         super(InputDialog, self).__init__(parent=parent)
         self.setWindowTitle('Enter Text')
@@ -49,9 +49,9 @@ class NameInputDialog(InputDialog):
             self, name='new_item', label_text='Please enter a base name',
             option_label='', parent=None):
         """Constructor."""
-        logging.debug('name: {}'.format(name))
-        logging.debug('option_label: {}'.format(option_label))
-        logging.debug('parent: {}'.format(parent))
+        LOGGER.debug('name: {}'.format(name))
+        LOGGER.debug('option_label: {}'.format(option_label))
+        LOGGER.debug('parent: {}'.format(parent))
         super(NameInputDialog, self).__init__(
             option_label=option_label, parent=parent)
         self.setWindowTitle('Enter Name')

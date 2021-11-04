@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import sys
 from smks_core.utils.maya import animation
 
@@ -8,12 +8,12 @@ from smks_core.utils.maya import animation
 # | |__| (_) | (_| | (_| |  __/ |     ___) |  __/ |_| |_| | | | | (_| \__ \
 # |_____\___/ \__, |\__, |\___|_|    |____/ \___|\__|\__|_|_| |_|\__, |___/
 #             |___/ |___/                                        |___/
-logger = logging.getLogger('HOOK')
-handler = logging.StreamHandler(sys.stdout)
-formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+logger = LOGGER.getLogger('HOOK')
+handler = LOGGER.StreamHandler(sys.stdout)
+formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.INFO)
+logger.setLevel(LOGGER.INFO)
 
 #   ____                 ____            _       _
 #  / ___|___  _ __ ___  / ___|  ___ _ __(_)_ __ | |_

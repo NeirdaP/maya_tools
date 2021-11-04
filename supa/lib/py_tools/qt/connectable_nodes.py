@@ -1,6 +1,6 @@
 import weakref
 import math
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets, QtCore, QtGui
 
 
@@ -61,8 +61,8 @@ class Edge(QtWidgets.QGraphicsItem):
         self.destPoint = line.p2() - edgeOffset
 
     def boundingRect(self):
-        logger = logging.getLogger('boundingRect')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('boundingRect')
+        logger.setLevel(LOGGER.INFO)
 
         if not self.source() or not self.dest():
             return QtCore.QRectF()
@@ -198,14 +198,14 @@ class Node(QtWidgets.QGraphicsItem):
 
     def set_segments(self, segments):
         self.segments = segments
-        logger = logging.getLogger('set_segments')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('set_segments')
+        logger.setLevel(LOGGER.INFO)
         logger.debug('segments are now: {}'.format(self.segments))
         self.update_center()
 
     def paint(self, painter, option, widget):
-        logger = logging.getLogger('paint')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('paint')
+        logger.setLevel(LOGGER.INFO)
         logger.debug('painting...')
 
         corner_radius_x = 10
@@ -310,7 +310,7 @@ class GraphWidget(QtWidgets.QGraphicsView):
         self.setWindowTitle(self.tr("Automonk"))
 
     def _scene_selection_changed(self):
-        logger = logging.getLogger('_scene_selection_changed')
+        logger = LOGGER.getLogger('_scene_selection_changed')
         selected_items = self.scene().selectedItems()
         logger.info('selected_items: {}'.format(selected_items))
 

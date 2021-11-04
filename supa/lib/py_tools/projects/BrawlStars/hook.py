@@ -1,5 +1,5 @@
 import maya.cmds as mc
-import logging
+from smks_core.utils.python import logging_tools
 import sys
 from smks_core.rigging import rig_tools
 from smks_core.pipe import path_tools, tools
@@ -12,12 +12,12 @@ from supa.lib.py_tools.projects.BrawlStars import patches
 # | |__| (_) | (_| | (_| |  __/ |     ___) |  __/ |_| |_| | | | | (_| \__ \
 # |_____\___/ \__, |\__, |\___|_|    |____/ \___|\__|\__|_|_| |_|\__, |___/
 #             |___/ |___/                                        |___/
-logger = logging.getLogger('HOOK')
-handler = logging.StreamHandler(sys.stdout)
-formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+logger = LOGGER.getLogger('HOOK')
+handler = LOGGER.StreamHandler(sys.stdout)
+formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.INFO)
+logger.setLevel(LOGGER.INFO)
 
 
 #   ____                 ____            _       _
@@ -34,9 +34,9 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
     animation.remove_all_anim_curves()
 
     if asset == 'Bot':
-        logging.info("Ignoring Character exception 'Bot'.")
+        LOGGER.info("Ignoring Character exception 'Bot'.")
     elif asset == 'Lamp':
-        logging.info("Applying lamp_patch...")
+        LOGGER.info("Applying lamp_patch...")
         patches.lamp_patch()
         patches.resize_character()
     else:
@@ -49,7 +49,7 @@ if path_tools.get_scene_info('asset_type') == 'CHARS':
         )
 
         if asset not in facial_exceptions:
-            logging.info("Asset is not in facial exception list...")
+            LOGGER.info("Asset is not in facial exception list...")
 
             face_squash_null = 'face_squash_null'
 

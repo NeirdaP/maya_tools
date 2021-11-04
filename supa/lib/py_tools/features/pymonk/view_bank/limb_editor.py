@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets, QtGui, QtCore
 from . import buttons, dev_panel
 
@@ -77,7 +77,7 @@ class LimbEditor(QtWidgets.QWidget):
         color = ''
         name = ''
         if last_limb:
-            logging.debug("Querying last_limb '{}' color and name...".format(
+            LOGGER.debug("Querying last_limb '{}' color and name...".format(
                 last_limb))
             color = self.controller.get_limb_color(last_limb)
             name = self.controller.get_limb_name(last_limb)
@@ -90,7 +90,7 @@ class LimbEditor(QtWidgets.QWidget):
         color = ''
         name = ''
         if parent:
-            logging.debug("Querying parent '{}' color...".format(parent))
+            LOGGER.debug("Querying parent '{}' color...".format(parent))
             color = self.controller.get_limb_color(parent)
             name = self.controller.get_limb_name(parent)
         self.selected_node_parent_btn.bg_color = color
@@ -117,13 +117,13 @@ class LimbEditor(QtWidgets.QWidget):
     def set_current_limbs(self, selected_limbs, limbs_dict):
         """set current selection and update widgets accordingly."""
         limb_names = []
-        logging.debug('Getting limb_names...')
+        LOGGER.debug('Getting limb_names...')
         for limb in selected_limbs:
-            logging.debug('{}- {}'.format(SPACE, limb))
+            LOGGER.debug('{}- {}'.format(SPACE, limb))
             limb_name = self.controller.get_limb_name(limb)
-            logging.debug('{}limb_name: {}'.format(SPACE * 2, limb_name))
+            LOGGER.debug('{}limb_name: {}'.format(SPACE * 2, limb_name))
             limb_names.append(limb_name)
-        logging.debug('limb_names: {}'.format(limb_names))
+        LOGGER.debug('limb_names: {}'.format(limb_names))
 
         last_limb = ''
         last_limb_dict = {}

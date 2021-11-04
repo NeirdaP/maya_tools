@@ -1,5 +1,5 @@
 """Create From Loops Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import extendable_model
@@ -9,6 +9,7 @@ from smks_core.rigging import create_placed_item, rig_tools
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class GenerateFromLoopsModel(extendable_model.ExtendableModel):
@@ -95,7 +96,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
                 grid_layout.addWidget(line_edit, row, column)
                 line_edits.append(line_edit)
 
-        logging.debug(
+        LOGGER.debug(
             'line_edits: {}'.format(
                 ['{}- {}'.format(SPACE, _) for _ in line_edits]))
 
@@ -209,9 +210,9 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
     # Private Methods
     def _set_mirror_plane(self, index):
         self.model.mirror_plane_index = index
-        logging.debug('self.model.mirror_plane_index: {}'.format(
+        LOGGER.debug('self.model.mirror_plane_index: {}'.format(
             self.model.mirror_plane_index))
-        logging.debug('self.mirror_plane: {}'.format(self.mirror_plane))
+        LOGGER.debug('self.mirror_plane: {}'.format(self.mirror_plane))
 
     def _initialize(self):
         self.model.reselect_loop_idx = 0
@@ -225,25 +226,25 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
 
     # QCheckBoox stateChanged callbacks
     def _orient_items(self, state):
-        logging.debug('State changed: {}'.format(state))
+        LOGGER.debug('State changed: {}'.format(state))
         self.model.orient_items = state
         print 'self.model.orient_items: {}'.format(self.model.orient_items)
 
     def _parent_items(self, state):
-        logging.debug('State changed: {}'.format(state))
+        LOGGER.debug('State changed: {}'.format(state))
         self.model.parent_items = state
         print 'self.model.parent_items: {}'.format(self.model.parent_items)
 
     def _show_local_axis(self, state):
-        logging.debug('State changed: {}'.format(state))
+        LOGGER.debug('State changed: {}'.format(state))
         self.model.show_local_axis = state
-        logging.debug(
+        LOGGER.debug(
             'self.model.show_local_axis: {}'.format(
                 self.model.show_local_axis))
 
     # Center Selection
     def _update_loops(self):
-        logging.debug(
+        LOGGER.debug(
             'self.loops_selection_line: {}'.format(self.loops_selection_line))
         self.loops_selection_line.setText(
             str(len(self.model.loops_selection_seq)))
@@ -283,7 +284,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
 
     # Up Selection
     def _update_ups(self):
-        logging.debug(
+        LOGGER.debug(
             'self.ups_selection_line: {}'.format(self.ups_selection_line))
         self.ups_selection_line.setText(str(len(self.model.ups_selection_seq)))
 
@@ -294,7 +295,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         created items.
         """
         selected_items = selection.get_selected_items()
-        logging.debug(selected_items)
+        LOGGER.debug(selected_items)
         self.model.ups_selection_seq.append(selected_items)
         self._update_ups()
 
@@ -314,7 +315,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
     def _remove_last_up_selection(self):
         """Remove last selection group from the stored selections."""
         selected_items = selection.get_selected_items()
-        logging.debug('selected_items: {}'.format(selected_items))
+        LOGGER.debug('selected_items: {}'.format(selected_items))
         del self.model.ups_selection_seq[-1]
         self._update_ups()
 
@@ -324,7 +325,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         self._update_ups()
 
     def _check_inputs(self):
-        logging.debug('self.transform_type: {}'.format(self.transform_type))
+        LOGGER.debug('self.transform_type: {}'.format(self.transform_type))
         if not self.transform_type:
             raise RuntimeError("Please specify a transform_type first")
 
@@ -333,12 +334,12 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         """Create multiple items at the loop of each provided selection."""
         self._check_inputs()
         base_name = self.base_name
-        logging.debug('base_name: {}'.format(base_name))
+        LOGGER.debug('base_name: {}'.format(base_name))
         if base_name:
             loops = self.loops_selection_seq
             ups = self.ups_selection_seq
             if len(loops) != len(ups):
-                logging.warning('More Centers than Ups provided.')
+                LOGGER.warning('More Centers than Ups provided.')
             max_amount = len(loops)
             if len(ups) > len(loops):
                 max_amount = len(ups)
@@ -350,7 +351,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
                 if ups:
                     if i in range(len(ups)):
                         up = ups[i]
-                logging.debug('Center: {} || Up: {}'.format(loop, up))
+                LOGGER.debug('Center: {} || Up: {}'.format(loop, up))
 
             placed_items = create_placed_item.create_placed_items(
                 items=self.loops_selection_seq,
@@ -367,9 +368,9 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
                 # suffix=self.suffix,
                 mirror_plane=self.mirror_plane)
 
-            logging.debug('self.model.auto_rig: {}'.format(self.auto_rig))
+            LOGGER.debug('self.model.auto_rig: {}'.format(self.auto_rig))
             if self.auto_rig:
-                logging.debug(
+                LOGGER.debug(
                     "{}Auto_rigging {} placed_items...".format(
                         SPACE, len(placed_items)))
                 controllers, followers_dict = rig_tools.rig_items(
@@ -380,11 +381,11 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
                     direction=self.shape_direction,
                     scale=(1, 1, 1),
                     rig_mode=self.rig_mode)
-                logging.debug('controllers:')
+                LOGGER.debug('controllers:')
                 for controller in controllers:
-                    logging.debug('{}- {}'.format(SPACE, controller))
+                    LOGGER.debug('{}- {}'.format(SPACE, controller))
                 if controllers:
                     if self.auto_color:
-                        logging.debug('Applying auto_color ...')
+                        LOGGER.debug('Applying auto_color ...')
                         display.set_auto_color(controllers)
                     return True

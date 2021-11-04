@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.rigging import create, rig_tools
@@ -44,9 +44,9 @@ def create_fk_pv(jnts, base_name):
     hps_tools.place_like_jnt(middle_loc, jnts[0])
     pt_const = pm.pointConstraint(jnts[0], jnts[2], middle_loc)
     weight_aliases = pm.pointConstraint(pt_const, q=True, wal=True)
-    logging.debug('{}weight_aliases:'.format(SPACE * 2))
+    LOGGER.debug('{}weight_aliases:'.format(SPACE * 2))
     for alias, weight in zip(weight_aliases, [abs(length2), abs(length1)]):
-        logging.debug('{}- {}: {}'.format(SPACE * 2, alias, weight))
+        LOGGER.debug('{}- {}: {}'.format(SPACE * 2, alias, weight))
         # mc.setAttr('{}.{}'.format(pt_const, alias), weight)
         alias.set(weight)
 
@@ -102,10 +102,10 @@ def create_ik_switch(side, parent_anim, jnt_switches):
     mult_attr = '{}.output'.format(mult)
 
     for triple_switches in jnt_switches:
-        logging.debug('{}triple_switches: {}'.format(SPACE, triple_switches))
+        LOGGER.debug('{}triple_switches: {}'.format(SPACE, triple_switches))
         for jnt_switch in triple_switches:
-            logging.debug('{}jnt_switch: {}'.format(SPACE * 2, jnt_switch))
-            logging.debug('{}Connecting: {} -> {}'.format(
+            LOGGER.debug('{}jnt_switch: {}'.format(SPACE * 2, jnt_switch))
+            LOGGER.debug('{}Connecting: {} -> {}'.format(
                 SPACE * 3, mult_attr, jnt_switch))
             pm.connectAttr(mult_attr, jnt_switch)
     return switch_attr
@@ -118,7 +118,7 @@ def create_ik_switch(side, parent_anim, jnt_switches):
 #     """
 
 #     facing_ratios = xforms.get_facing_ratios(item, target_world_axis)
-#     logging.debug('facing_ratios: {}'.format(facing_ratios))
+#     LOGGER.debug('facing_ratios: {}'.format(facing_ratios))
 
 #     up_axis_ratios = []
 #     for axis, ratio in zip(ignore_axis, facing_ratios):
@@ -126,13 +126,13 @@ def create_ik_switch(side, parent_anim, jnt_switches):
 #             up_axis_ratios.append(0)
 #         else:
 #             up_axis_ratios.append(ratio)
-#     logging.debug('up_axis_ratios: {}'.format(up_axis_ratios))
+#     LOGGER.debug('up_axis_ratios: {}'.format(up_axis_ratios))
 
 #     abs_ratios = [abs(_) for _ in up_axis_ratios]
-#     logging.debug('abs_ratios: {}'.format(abs_ratios))
+#     LOGGER.debug('abs_ratios: {}'.format(abs_ratios))
 
 #     most_facing_value = max(abs_ratios)
-#     logging.debug('most_facing_value: {}'.format(most_facing_value))
+#     LOGGER.debug('most_facing_value: {}'.format(most_facing_value))
 
 #     up_axis = []
 #     for ratio in up_axis_ratios:
@@ -140,20 +140,20 @@ def create_ik_switch(side, parent_anim, jnt_switches):
 #             up_axis.append(ratio / abs(ratio))
 #         else:
 #             up_axis.append(0)
-#     logging.debug('up_axis: {}'.format(up_axis))
+#     LOGGER.debug('up_axis: {}'.format(up_axis))
 #     return up_axis
 
 
 def rig_ik_chain(ik_jnts, ik_pv, base_name):
     root_jnt, middle_jnt, end_jnt = ik_jnts
-    logging.debug('root_jnt: {}'.format(root_jnt))
-    logging.debug('middle_jnt: {}'.format(middle_jnt))
-    logging.debug('end_jnt: {}'.format(end_jnt))
+    LOGGER.debug('root_jnt: {}'.format(root_jnt))
+    LOGGER.debug('middle_jnt: {}'.format(middle_jnt))
+    LOGGER.debug('end_jnt: {}'.format(end_jnt))
 
     ik_handle_name = '{}_ik_handle'.format(end_jnt)
     ik_handle, effector = pm.ikHandle(
         solver='ikRPsolver', sj=root_jnt, ee=end_jnt, n=ik_handle_name)
-    logging.debug('{}ik_handle: {}'.format(SPACE, ik_handle))
+    LOGGER.debug('{}ik_handle: {}'.format(SPACE, ik_handle))
 
     scale_factor = hps_tools.get_scale_factor(end_jnt)
 
@@ -180,10 +180,10 @@ def rig_ik_chain(ik_jnts, ik_pv, base_name):
     # mc.xform(anim, ws=True, matrix=matrix)
     hps_tools.mimic_matrix(matrix_source, anim)
 
-    logging.debug('ik_handle: {}'.format(ik_handle))
+    LOGGER.debug('ik_handle: {}'.format(ik_handle))
     if ik_handle is None:
         raise RuntimeError('No ikHandle')
-    logging.debug('anim: {}'.format(anim))
+    LOGGER.debug('anim: {}'.format(anim))
     pm.parent(ik_handle, anim, absolute=True)
     pm.poleVectorConstraint(ik_pv, ik_handle)
 
@@ -197,7 +197,7 @@ def rig_ik_hand(hand_jnt, anim):
     # hand_offset = mc.getAttr('{}.t'.format(hand_jnt))[0]
     hand_offset = hand_jnt.t.get()
     # offset = [a * b for a, b in zip(main_axis, hand_offset)]
-    # logging.debug('{}offset: {}'.format(SPACE, offset))
+    # LOGGER.debug('{}offset: {}'.format(SPACE, offset))
 
     end_jnt = hps_tools.create_joint('{}_end'.format(hand_jnt))
     hps_tools.place_like_jnt(end_jnt, hand_jnt)
@@ -207,8 +207,8 @@ def rig_ik_hand(hand_jnt, anim):
     ik_handle, effector = pm.ikHandle(
         solver='ikSCsolver', sj=hand_jnt, ee=end_jnt, n='{}_ik_handle'.format(
             end_jnt))
-    logging.debug('{}ik_handle: {}'.format(SPACE, ik_handle))
-    logging.debug('{}effector: {}'.format(SPACE, effector))
+    LOGGER.debug('{}ik_handle: {}'.format(SPACE, ik_handle))
+    LOGGER.debug('{}effector: {}'.format(SPACE, effector))
     pm.parent(ik_handle, anim, absolute=True)
     # mc.setAttr('{}.v'.format(ik_handle), False)
     ik_handle.v.set(False)
@@ -257,11 +257,11 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
             raise RuntimeError("foot_ik_jnt '{}' is empty.".format(jnt))
         if not pm.objExists(jnt):
             raise RuntimeError("foot_ik_jnt '{}' does not exist.".format(jnt))
-    logging.debug('foot_ik_jnts: {}'.format(SPACE, foot_ik_jnts))
+    LOGGER.debug('foot_ik_jnts: {}'.format(SPACE, foot_ik_jnts))
     foot_jnt, toes_jnt, end_jnt = foot_ik_jnts
-    logging.debug('{}foot_jnt: {}'.format(SPACE, foot_jnt))
-    logging.debug('{}toes_jnt: {}'.format(SPACE, toes_jnt))
-    logging.debug('{}end_jnt: {}'.format(SPACE, end_jnt))
+    LOGGER.debug('{}foot_jnt: {}'.format(SPACE, foot_jnt))
+    LOGGER.debug('{}toes_jnt: {}'.format(SPACE, toes_jnt))
+    LOGGER.debug('{}end_jnt: {}'.format(SPACE, end_jnt))
 
     base_name = foot_jnt.shortName().replace('_ik_jnt', '')
 
@@ -272,10 +272,10 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
     end_ik_handle, end_effector = pm.ikHandle(
         solver='ikSCsolver', sj=toes_jnt, ee=end_jnt, n='{}_ik_handle'.format(
             end_jnt))
-    logging.debug('{}toes_ik_handle: {}'.format(SPACE, toes_ik_handle))
-    logging.debug('{}toes_effector: {}'.format(SPACE, toes_effector))
-    logging.debug('{}end_ik_handle: {}'.format(SPACE, end_ik_handle))
-    logging.debug('{}end_effector: {}'.format(SPACE, end_effector))
+    LOGGER.debug('{}toes_ik_handle: {}'.format(SPACE, toes_ik_handle))
+    LOGGER.debug('{}toes_effector: {}'.format(SPACE, toes_effector))
+    LOGGER.debug('{}end_ik_handle: {}'.format(SPACE, end_ik_handle))
+    LOGGER.debug('{}end_effector: {}'.format(SPACE, end_effector))
 
     # Set Handles Visibility
     for handle in (ik_handle, toes_ik_handle, end_ik_handle):

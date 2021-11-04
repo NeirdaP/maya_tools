@@ -1,5 +1,5 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 from . import builder
 from . import lib
 from .limbs import Root
@@ -33,7 +33,7 @@ class Char(object):
         self.template_namespace = ''
         self.setup_namespace = ''
 
-        logging.debug(
+        LOGGER.debug(
             "\n#### Created new Char named: '{}' ####\n".format(self.name))
 
     #  __   __   __   __   ___  __  ___    ___  __
@@ -90,25 +90,25 @@ class Char(object):
 
     def build_skeleton(self):
         """Build basic sekeleton."""
-        logging.debug('self.root: {}'.format(self.root))
+        LOGGER.debug('self.root: {}'.format(self.root))
         self.create_base_joints()
         self.create_controllers()
 
     @builder.undoable
     def create_guides(self):
-        logging.debug("Creating '{}' character guides...".format(self.name))
+        LOGGER.debug("Creating '{}' character guides...".format(self.name))
         self.root.create_guides()
 
     @builder.undoable
     def create_base_joints(self):
         """Build joints for given limb and all of its children."""
-        logging.debug("Creating {} base_joints...".format(self.name))
+        LOGGER.debug("Creating {} base_joints...".format(self.name))
         self.root.create_base_joints()
 
     @builder.undoable
     def create_skin_joints(self):
         """Build joints for given limb and all of its children."""
-        logging.debug("Creating {} skin_joints...".format(self.name))
+        LOGGER.debug("Creating {} skin_joints...".format(self.name))
         self.root.create_skin_joints()
 
     @builder.undoable
@@ -117,7 +117,7 @@ class Char(object):
         Build joints for given limb and all of its children and return a
         joints dict.
         """
-        logging.debug("Creating {} controllers...".format(self.name))
+        LOGGER.debug("Creating {} controllers...".format(self.name))
         self.root.create_controllers()
 
     @builder.undoable

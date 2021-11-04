@@ -1,5 +1,5 @@
 """Rivets Ui."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets
 from supa.lib.ressources import ressources_manager
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
@@ -13,8 +13,7 @@ from smks_core.rigging import rivet
 from smks_core.rigging import riveted_controllers
 
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+LOGGER = logging_tools.get_smks_core_logger()
 
 SPACE = ' ' * 4
 
@@ -138,9 +137,9 @@ class RivetsUi(QtWidgets.QWidget):
     def _create_rivet(self):
         """Create an item that will stick between two given edges."""
         if self._check_input_edges():
-            logging.debug(
+            LOGGER.debug(
                 '{}self.model.edges: {}'.format(SPACE, self.model.edges))
-            logging.debug(
+            LOGGER.debug(
                 '{}self.model.item_ref_position: {}'
                 .format(SPACE, self.model.item_ref_position))
 
@@ -151,7 +150,7 @@ class RivetsUi(QtWidgets.QWidget):
                 delete_tmp_curves = True
                 rivet_suffix = 'rivet'
 
-                logging.debug('Creating rivet...')
+                LOGGER.debug('Creating rivet...')
                 rivet.create_rivet(
                     edges=self.model.edges,
                     transform_type=self.model.transform_type,
@@ -173,7 +172,7 @@ class RivetsUi(QtWidgets.QWidget):
         stick between two given edges.
         """
         if self._check_input_edges():
-            logging.debug('Creating riveted controller...')
+            LOGGER.debug('Creating riveted controller...')
             my_instance = bank.NameInputDialog(parent=self)
             if my_instance.exec_():
                 name = my_instance.textValue()
@@ -196,16 +195,16 @@ class RivetsUi(QtWidgets.QWidget):
         during the riveted controller's creation
         """
         self.model.cancel_null = state
-        logging.debug(
+        LOGGER.debug(
             'self.model.cancel_null: {}'.format(self.model.cancel_null))
 
     def _update_create_riveted_controller_button_label(self):
         new_label = ("Create Riveted '{}' shaped Controller".format(
             self.model.selected_shape))
-        logging.debug('new_label: {}'.format(new_label))
+        LOGGER.debug('new_label: {}'.format(new_label))
 
         icon_path = ressources_manager.get_icon_path('riveted_controller_icon')
-        logging.debug('icon_path: {}'.format(icon_path))
+        LOGGER.debug('icon_path: {}'.format(icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)
 

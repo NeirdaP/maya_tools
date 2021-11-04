@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as cmds
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import _dockable_ui
@@ -22,13 +22,13 @@ def change_rotate_orders(ctrl, config, tilt, twist, connectJnt):
     # check that tilt != twist
     if (tilt == twist):
         message = "tilt and twist have to be different axis"
-        logging.error(message)
+        LOGGER.error(message)
         raise RuntimeError(message)
 
     if (cmds.nodeType(ctrl, api=True) != 'kTransform' and cmds.nodeType(
             ctrl, api=True) != 'kJoint'):
         message = "controller has to be a transform or a joint"
-        logging.error(message)
+        LOGGER.error(message)
         raise RuntimeError(message)
 
     # Define Swing
@@ -58,7 +58,7 @@ def change_rotate_orders(ctrl, config, tilt, twist, connectJnt):
     # apply rotate order
     cmds.xform(ctrl, p=True, roo=changed_rotate_orders)
 
-    logging.info("rotation order changed")
+    LOGGER.info("rotation order changed")
     return changed_rotate_orders
 
 

@@ -1,5 +1,5 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 
 RASTER_EXTS = ('png', 'bmp', 'tif', 'gif', 'jpg')
 VECTOR_EXTS = ('svg', 'eps', 'pdf', 'ai', 'dxf')
@@ -30,36 +30,37 @@ MAYA_ICONS = {
     'point and orient': 'rotate_M',
 }
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_root_path():
     current_file_path = os.path.abspath(__file__)
-    logging.debug('current_file_path: {}'.format(current_file_path))
+    LOGGER.debug('current_file_path: {}'.format(current_file_path))
 
     # Get upper directory path twice
     parent_dir_path = os.path.abspath(
         os.path.join(current_file_path, os.pardir))
-    logging.debug('parent_dir_path: {}'.format(parent_dir_path))
+    LOGGER.debug('parent_dir_path: {}'.format(parent_dir_path))
 
     icons_path = os.path.join(parent_dir_path, 'icons')
-    logging.debug('icons_path: {}'.format(icons_path))
+    LOGGER.debug('icons_path: {}'.format(icons_path))
     return icons_path
 
 
 def check_icon_path(folder, file_name, ext=DEFAULT_EXT, silent=False):
-    logging.debug('file_name: {}'.format(file_name))
-    logging.debug('ext: {}'.format(ext))
+    LOGGER.debug('file_name: {}'.format(file_name))
+    LOGGER.debug('ext: {}'.format(ext))
     icon_path = os.path.join(
         get_root_path(), folder, '.'.join([file_name, ext]))
-    logging.debug('icon_path: {}'.format(icon_path))
+    LOGGER.debug('icon_path: {}'.format(icon_path))
     if not os.path.isfile(icon_path):
         if not silent:
-            logging.warning('Icon does not exist at path:')
-            logging.warning("{}'{}'".format(SPACE, icon_path))
+            LOGGER.warning('Icon does not exist at path:')
+            LOGGER.warning("{}'{}'".format(SPACE, icon_path))
         return None
 
-    logging.debug('Icon exists at path:')
-    logging.debug("{} '{}'".format(SPACE, icon_path))
+    LOGGER.debug('Icon exists at path:')
+    LOGGER.debug("{} '{}'".format(SPACE, icon_path))
     return icon_path
 
 
@@ -67,7 +68,7 @@ def get_maya_icon(icon_name, silent=False):
     name_match = MAYA_ICONS.get(icon_name, '')
     if not name_match:
         if not silent:
-            logging.warning(
+            LOGGER.warning(
                 "No match for '{}' in MAYA_ICONS dict.".format(icon_name))
         return None
     return check_icon_path('maya', name_match, silent=silent)
@@ -92,7 +93,7 @@ def get_icon_path(icon_name, raise_empty=False, silent=True):
             raise RuntimeError(message)
         else:
             if not silent:
-                logging.warning(message)
+                LOGGER.warning(message)
     if generic_icon:
         return generic_icon
     if shape_icon:

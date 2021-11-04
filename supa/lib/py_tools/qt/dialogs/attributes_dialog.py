@@ -1,4 +1,4 @@
-# import logging
+# from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 # from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog

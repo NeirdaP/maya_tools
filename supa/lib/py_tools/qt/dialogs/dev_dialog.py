@@ -2,7 +2,7 @@ from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 import supa
 import smks_core
-import logging
+from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
 
@@ -30,14 +30,14 @@ class DevDialog(MayaDockableDialog):
         return smks_core.__file__
 
     def _update_labels(self):
-        logging.info('Updating labels...')
+        LOGGER.info('Updating labels...')
         for lbl in (self.mt_lbl, self.sc_lbl):
             if 'E:' in lbl.text():
-                logging.info('E: has been found')
+                LOGGER.info('E: has been found')
                 lbl.setStyleSheet('QLabel {color: lime; font: bold}')
             elif 'C:' in lbl.text():
-                logging.info('C: has been found')
+                LOGGER.info('C: has been found')
                 lbl.setStyleSheet('QLabel {color: yellow; font: bold}')
             else:
-                logging.info('Neither E: nor C: has been found')
+                LOGGER.info('Neither E: nor C: has been found')
                 lbl.setStyleSheet('QLabel {color: orange; font: bold}')

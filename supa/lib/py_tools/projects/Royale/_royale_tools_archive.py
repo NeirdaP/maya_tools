@@ -1,5 +1,5 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 from maya import cmds as mc
 
 
@@ -19,7 +19,7 @@ def get_script_job_cmd(fixed_path, color_switch_attr, vray_user_attr):
         .format(color_switch_attr, vray_user_attr)
     )
 
-    logging.info('script_job_cmd: {}'.format(script_job_cmd))
+    LOGGER.info('script_job_cmd: {}'.format(script_job_cmd))
     return script_job_cmd
 
 
@@ -36,9 +36,9 @@ def set_script_node(color_switch_attr, vray_user_attr):
     path = os.path.join(
         'P:', os.path.sep, 'KABARET_PROJECTS', 'Royale', 'TOOLS', 'MAYA',
         'SCRIPTS', 'lib.mel')
-    logging.info('path: {}'.format(path))
+    LOGGER.info('path: {}'.format(path))
     fixed_path = path.replace('\\', '/')
-    logging.info('fixed_path: {}'.format(fixed_path))
+    LOGGER.info('fixed_path: {}'.format(fixed_path))
 
     # Get scriptJob Mel command
     script_job_cmd = get_script_job_cmd(
@@ -48,5 +48,5 @@ def set_script_node(color_switch_attr, vray_user_attr):
     # Create scriptNode
     script_node_id = mc.scriptNode(
         scriptType=1, beforeScript=script_job_cmd, n='color_switch_scriptNode')
-    logging.info('Created new scriptNode (id): {}'.format(script_node_id))
+    LOGGER.info('Created new scriptNode (id): {}'.format(script_node_id))
     return script_node_id

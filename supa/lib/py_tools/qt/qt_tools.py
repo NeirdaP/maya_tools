@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import os
 from qtpy import QtGui, QtWidgets, QtCore
 from . import lib
@@ -8,6 +8,7 @@ from maya import cmds as mc
 from smks_core.pipe import lib as pipe_lib
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 #  __             ___ ___ ___  ___
@@ -54,7 +55,7 @@ class CustomLineEdit(QtWidgets.QLineEdit):
         """Set Disabled Override."""
         super(CustomLineEdit, self).changeEvent(event)
         if event.type() is QtCore.QEvent.Type.EnabledChange:
-            logging.debug('EnabledChange detected!')
+            LOGGER.debug('EnabledChange detected!')
             if self.isEnabled():
                 self._update_palette()
                 self.setReadOnly(False)
@@ -62,32 +63,32 @@ class CustomLineEdit(QtWidgets.QLineEdit):
                 self._update_palette()
                 self.setReadOnly(True)
         else:
-            logging.debug('event type: {}'.format(event.type()))
+            LOGGER.debug('event type: {}'.format(event.type()))
 
     def _get_palette(self):
         if self.isEnabled():
-            logging.debug('Checking if self.text() exists...')
-            logging.debug('{}self.text(): {}'.format(SPACE, self.text()))
+            LOGGER.debug('Checking if self.text() exists...')
+            LOGGER.debug('{}self.text(): {}'.format(SPACE, self.text()))
 
             exists = path_tools.check_file_exists(self.text())
-            logging.debug('{}exists: {}'.format(SPACE, exists))
+            LOGGER.debug('{}exists: {}'.format(SPACE, exists))
             if exists:
-                logging.debug('Returning Green Palette')
+                LOGGER.debug('Returning Green Palette')
                 return CustomPalette(lib.GREEN).get()
             else:
-                logging.debug('Returning Red Palette')
+                LOGGER.debug('Returning Red Palette')
                 return CustomPalette(lib.RED).get()
         else:
-            logging.debug('Returning Grey Palette')
+            LOGGER.debug('Returning Grey Palette')
             return CustomPalette(lib.GREY).get()
 
     def _update_text(self, text):
-        logging.debug('text: {}'.format(text))
-        logging.debug('self.text(): {}'.format(self.text()))
+        LOGGER.debug('text: {}'.format(text))
+        LOGGER.debug('self.text(): {}'.format(self.text()))
         self._update_palette()
 
     def _update_palette(self):
-        logging.debug('Updating palette...')
+        LOGGER.debug('Updating palette...')
         self.setPalette(self._get_palette())
 
     def setText(self, text):
@@ -183,13 +184,13 @@ class FilePath(QtWidgets.QWidget):
 # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
 # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     def _set_default_file_path(self):
-        logging.info('Setting default_file_path...')
-        logging.info(self.default_file_path)
+        LOGGER.info('Setting default_file_path...')
+        LOGGER.info(self.default_file_path)
         self.file_path_line.setText(str(self.default_file_path))
 
     def _set_user_file_path(self):
-        logging.info('Setting user_file_path...')
-        logging.info(self.user_file_path)
+        LOGGER.info('Setting user_file_path...')
+        LOGGER.info(self.user_file_path)
         self.file_path_line.setText(str(self.user_file_path))
 
     def _reset(self):
@@ -214,12 +215,12 @@ class FilePath(QtWidgets.QWidget):
 # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
 # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def get_path_from_item(self, item):
-        logging.info('Getting path from item: \'{}\''.format(item))
+        LOGGER.info('Getting path from item: \'{}\''.format(item))
         # return path_tools.get_default_file_path(
         #     self.scene_type, version=self.version, item=item)
         dvfp = path_tools.get_default_versionned_file_path(
             self.scene_type, version=self.version, item=item)
-        logging.info('default_versionned_file_path: {}'.format(dvfp))
+        LOGGER.info('default_versionned_file_path: {}'.format(dvfp))
         return dvfp
 
     def set_item(self, item):
@@ -227,7 +228,7 @@ class FilePath(QtWidgets.QWidget):
         # self.update_default_file_path_line(self._item)
         if self.item is not None:
             self._default_file_path = self.get_path_from_item(item)
-        logging.info('self._default_file_path: {}'.format(
+        LOGGER.info('self._default_file_path: {}'.format(
             self._default_file_path))
         self._set_default_file_path()
 

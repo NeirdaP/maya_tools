@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 
 from . import skin_view as view
 from . import skin_dialogs as dialogs
@@ -29,7 +29,7 @@ class Controller(object):
         new_dialog = dialogs.SelectionDialog(len(selected_items))
         user_choice = new_dialog.exec_()
         if not user_choice:
-            logging.warning('Aborted by user')
+            LOGGER.warning('Aborted by user')
             return False
         else:
             return user_choice
@@ -185,16 +185,16 @@ class Controller(object):
         parent.
         """
 
-        logging.debug('-' * 80)
-        logging.debug('transform_type: {}'.format(transform_type))
-        logging.debug('shape_type: {}'.format(shape_type))
-        logging.debug('shape_preset: {}'.format(shape_preset))
-        logging.debug('shape_direction: {}'.format(shape_direction))
-        logging.debug('-' * 80)
+        LOGGER.debug('-' * 80)
+        LOGGER.debug('transform_type: {}'.format(transform_type))
+        LOGGER.debug('shape_type: {}'.format(shape_type))
+        LOGGER.debug('shape_preset: {}'.format(shape_preset))
+        LOGGER.debug('shape_direction: {}'.format(shape_direction))
+        LOGGER.debug('-' * 80)
 
         # matrices, ref_transforms = self.get_matrices_and_ref_transforms()
 
-        logging.warning('Not Implemented yet')
+        LOGGER.warning('Not Implemented yet')
 
     def ignore_selection(self):
         # get_ignore_selection_matrices take an argument, let's set an empty
@@ -263,7 +263,7 @@ class Controller(object):
     def update_deformable_item(self):
         """Get skin file path for export."""
         self.deformable_item = self.view.get_deformable_item()
-        logging.info('self.deformable_item: {}'.format(self.deformable_item))
+        LOGGER.info('self.deformable_item: {}'.format(self.deformable_item))
         self.view.set_item(self.deformable_item)
 
     @decorators.notify_user
@@ -284,16 +284,16 @@ Export skin Weights into a Json file at given Import / Export file path
 file path may be incremented if "Incremental Export" is checked.
 Note: Shapeless transforms such as groups will be Automatically ignored.
 """
-        logging.debug('Checking if file already exists at path: {}'.format(
+        LOGGER.debug('Checking if file already exists at path: {}'.format(
             self.file_export_path))
         if path_tools.check_file_exists(self.file_export_path):
             message = "File Already Exists.\nDo you want to override it?"
-            logging.warning(message)
+            LOGGER.warning(message)
             self.confirm_dialog = smart_dialogs.ConfirmDialog(message)
             if not self.confirm_dialog.exec_():
                 raise RuntimeError('Export aborted by user.')
 
-        logging.debug('Exporting Skin to file_export_path: {}'.format(
+        LOGGER.debug('Exporting Skin to file_export_path: {}'.format(
             self.file_export_path))
 
         skin_backup = rig_skin.export_skin(
@@ -303,7 +303,7 @@ Note: Shapeless transforms such as groups will be Automatically ignored.
 
         self.select_items([self.deformable_item])
         self.update_deformable_item()
-        logging.info('Successfully exported skin.')
+        LOGGER.info('Successfully exported skin.')
 
     @decorators.notify_user
     def mass_import_skin(self):
@@ -323,4 +323,4 @@ Note: Shapeless transforms such as groups will be Automatically ignored.
 """
         pipe_skin.mass_skin_export(self.selected_skinned_items)
         self.select_items([self.selected_deformable_items])
-        logging.info('Successfully exported skin.')
+        LOGGER.info('Successfully exported skin.')

@@ -1,6 +1,6 @@
 """Attribute Tools Ui Module."""
 
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from smks_core.utils.maya import attributes, scene
@@ -71,36 +71,36 @@ class AttributeToolsUi(MayaDockableDialog):
         self.setLayout(layout)
 
     def _item_line_text_changed(self, text):
-        logger = logging.getLogger('_item_line_text_changed')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('_item_line_text_changed')
+        logger.setLevel(LOGGER.INFO)
 
         self.item = text
         logger.debug('self.item: {}'.format(self.item))
 
     def _attr_line_text_changed(self, text):
-        logger = logging.getLogger('_attr_line_text_changed')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('_attr_line_text_changed')
+        logger.setLevel(LOGGER.INFO)
 
         self.attr = text
         logger.debug('self.attr: {}'.format(self.attr))
 
     def _min_line_text_changed(self, text):
-        logger = logging.getLogger('_min_line_text_changed')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('_min_line_text_changed')
+        logger.setLevel(LOGGER.INFO)
 
         self.min_time = float(text)
         logger.debug('self.min_time: {}'.format(self.min_time))
 
     def _max_line_text_changed(self, text):
-        logger = logging.getLogger('_max_line_text_changed')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('_max_line_text_changed')
+        logger.setLevel(LOGGER.INFO)
 
         self.max_time = float(text)
         logger.debug('self.max_time: {}'.format(self.max_time))
 
     def _step_line_text_changed(self, text):
-        logger = logging.getLogger('_step_line_text_changed')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('_step_line_text_changed')
+        logger.setLevel(LOGGER.INFO)
 
         self.time_step = float(text)
         logger.debug('self.time_step: {}'.format(self.time_step))
@@ -110,8 +110,8 @@ class AttributeToolsUi(MayaDockableDialog):
         self.item_line.setText(selected_items[0])
 
     def get_variations_button_clicked(self):
-        logger = logging.getLogger('get_variations_button_clicked')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('get_variations_button_clicked')
+        logger.setLevel(LOGGER.INFO)
 
         attr_variations = attributes.get_attr_variations(
             item=self.item,

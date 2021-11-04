@@ -1,6 +1,6 @@
 # import os
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds as mc
 import pymel.core as pm
@@ -57,12 +57,12 @@ MSH_GRP = 'msh_grp'
 print BALISE
 
 # LOGGER SETTING ##############################################################
-logger = logging.getLogger()
-handler = logging.StreamHandler(sys.stdout)
-formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+logger = LOGGER.getLogger()
+handler = LOGGER.StreamHandler(sys.stdout)
+formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.INFO)
+logger.setLevel(LOGGER.INFO)
 
 try:
     from smks_core.utils.maya import animation, references

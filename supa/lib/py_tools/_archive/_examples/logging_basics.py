@@ -1,15 +1,15 @@
-import logging
+from smks_core.utils.python import logging_tools
 
 print ('\nGetting logging basic config...')
-basic_config = logging.basicConfig
+basic_config = LOGGER.basicConfig
 print ('basic_config instance: {}'.format(basic_config))
 
 print ('\nGetting logger...')
-logger = logging.getLogger('package1.module1')
+logger = LOGGER.getLogger('package1.module1')
 print ('logger: {}'.format(logger))
 
 print ('\nSetting logger level...')
-logger.setLevel(logging.DEBUG)
+logger.setLevel(LOGGER.DEBUG)
 print ('logger level has been set to: {}'.format(logger.level))
 
 logger.debug('This is a debug message')

@@ -1,6 +1,6 @@
 import os
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds
 
@@ -15,10 +15,10 @@ for path in sys.path:
     print path
 
 try:
-    logger = logging.getLogger('HOOK')
-    # logger.setLevel(logging.INFO)
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setLevel(logging.INFO)
+    logger = LOGGER.getLogger('HOOK')
+    # logger.setLevel(LOGGER.INFO)
+    handler = LOGGER.StreamHandler(sys.stdout)
+    handler.setLevel(LOGGER.INFO)
     logger.addHandler(handler)
 
     from smks_core.pipe import tools

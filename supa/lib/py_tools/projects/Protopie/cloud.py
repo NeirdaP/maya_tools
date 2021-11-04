@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 from smks_core.utils.maya import bounding_boxes
 from smks_core.rigging import create, rig_tools
@@ -23,23 +23,23 @@ def add_cores(items):
         locators.append(locator)
         matrix = mc.xform(item, q=True, ws=True, matrix=True)
 
-        logging.info('Applying {} matrix to {}...'.format(item, locator))
+        LOGGER.info('Applying {} matrix to {}...'.format(item, locator))
         mc.select(cl=True)
         mc.xform(locator, ws=True, matrix=matrix)
         duplicate_item = mc.duplicate(item, rr=True, name='_'.join(
             core_name_parts))[0]
-        logging.info('{}- {}'.format(SPACE, duplicate_item))
+        LOGGER.info('{}- {}'.format(SPACE, duplicate_item))
         duplicate_items.append(duplicate_item)
-    logging.info('items ({})'.format(len(items)))
-    logging.info('duplicate_item ({})'.format(len(duplicate_item)))
-    logging.info('locators ({})'.format(len(locators)))
+    LOGGER.info('items ({})'.format(len(items)))
+    LOGGER.info('duplicate_item ({})'.format(len(duplicate_item)))
+    LOGGER.info('locators ({})'.format(len(locators)))
 
-    logging.info('Parenting items...')
+    LOGGER.info('Parenting items...')
     for item, duplicate_item, locator in zip(items, duplicate_items, locators):
-        logging.info('{}- item: {}'.format(SPACE, item))
-        logging.info('{}- duplicate_item: {}'.format(SPACE, duplicate_item))
-        logging.info('{}- locator: {}'.format(SPACE, locator))
-        logging.info('')
+        LOGGER.info('{}- item: {}'.format(SPACE, item))
+        LOGGER.info('{}- duplicate_item: {}'.format(SPACE, duplicate_item))
+        LOGGER.info('{}- locator: {}'.format(SPACE, locator))
+        LOGGER.info('')
 
         for i, obj in enumerate([item, duplicate_item]):
             mc.parent(obj, locator, a=True)
@@ -105,7 +105,7 @@ def rig_blobs(loc_grps, anim_suffix='ctrl'):
         dimensions = bounding_boxes.get_dimensions([loc, ])
         set_loc_scale(loc, 0)
 
-        logging.info('dimensions: {}'.format(dimensions))
+        LOGGER.info('dimensions: {}'.format(dimensions))
         scale = [_ * .5 for _ in dimensions]
 
         anim = create.create_preset_curve(
@@ -189,17 +189,17 @@ def add_lights(ns='AnimBake', val=.55):
         '{}:{}'.format(ns, loc_name), '{}:{}'.format(ns, cloudlets_name))
     lights = []
     for i, loc in enumerate(locators):
-        logging.info('{}- {}'.format(SPACE, loc))
+        LOGGER.info('{}- {}'.format(SPACE, loc))
 
         # loc_ns = loc.split(':')[-2]
         asset_attr = '.'.join([loc, 'smks_asset_namespace'])
         asset_id = mc.getAttr(asset_attr)
 
-        logging.info('{}Creating {}...'.format(SPACE * 2, light_type))
+        LOGGER.info('{}Creating {}...'.format(SPACE * 2, light_type))
         light = mc.shadingNode(light_type, asLight=True)
         light = mc.rename(light, '{}_blob{}_light'.format(asset_id, i))
-        logging.info('{}- {}'.format(SPACE * 3, light))
+        LOGGER.info('{}- {}'.format(SPACE * 3, light))
         light = mc.parent(light, loc, relative=True)[0]
         mc.xform(light, ws=True, s=(val, ) * 3)
         lights.append(light)
-    logging.info('Created {} {}s.'.format(len(lights), light_type))
+    LOGGER.info('Created {} {}s.'.format(len(lights), light_type))

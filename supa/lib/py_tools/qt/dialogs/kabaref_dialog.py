@@ -1,5 +1,5 @@
 """References Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
 from smks_core.utils.maya import references
 from smks_core.utils.maya import selection
@@ -131,7 +131,7 @@ class KabarefDialog(MayaDockableDialog):
         """Tidy selected asset root node under a proper asset group."""
         selected_items = selection.get_selected_transforms()
         if not selected_items:
-            logging.error('Please select a root item first!')
+            LOGGER.error('Please select a root item first!')
         for item in selected_items:
             tools.tidy_asset(item)
 
@@ -142,7 +142,7 @@ class KabarefDialog(MayaDockableDialog):
         """
         selected_items = selection.get_selected_reference()
         if not selected_items:
-            logging.error('Please select a reference item first!')
+            LOGGER.error('Please select a reference item first!')
             return
         for item in selected_items:
             references.rename_ref_node(item)
@@ -279,7 +279,7 @@ class KabarefDialog(MayaDockableDialog):
 
     def _check_file_path(self):
         new_file_path = self._get_new_file_path()
-        logging.debug('new_file_path: {}'.format(new_file_path))
+        LOGGER.debug('new_file_path: {}'.format(new_file_path))
         self.new_file_path_lbl.setText(new_file_path)
         state = path_tools.check_file(new_file_path)
         message = 'File {}exist{}.'.format(
@@ -287,12 +287,12 @@ class KabarefDialog(MayaDockableDialog):
         color = '{}'.format(self.green * state + self.red * (1 - state))
         self.new_file_path_lbl.setStyleSheet("QLabel{color: %s}" % (color))
         self.new_file_path_lbl.setToolTip(message)
-        logging.debug(message)
+        LOGGER.debug(message)
         return state
 
     def _check_namespace(self):
         new_namespace = self._get_new_namespace()
-        logging.debug('new_namespace: {}'.format(new_namespace))
+        LOGGER.debug('new_namespace: {}'.format(new_namespace))
         self.new_ns_lbl.setText(new_namespace)
         state = 1 - naming.check_namespace(new_namespace)
         message = 'Namespace {} exist{}.'.format(
@@ -300,7 +300,7 @@ class KabarefDialog(MayaDockableDialog):
         color = '{}'.format(self.green * state + self.red * (1 - state))
         self.new_ns_lbl.setStyleSheet("QLabel{color: %s}" % (color))
         self.new_ns_lbl.setToolTip(message)
-        logging.debug(message)
+        LOGGER.debug(message)
         return state
 
     def _update_button_state(self):
@@ -308,28 +308,28 @@ class KabarefDialog(MayaDockableDialog):
         # valid_namespace = self._check_namespace()
         error = False
         if not self._check_file_path():
-            logging.error('New file_path is not valid.')
+            LOGGER.error('New file_path is not valid.')
             error = True
         if not self._check_namespace():
-            logging.error('New namespace is not valid')
+            LOGGER.error('New namespace is not valid')
             error = True
         if error:
             self.edit_ref_button.setEnabled(False)
             return
         else:
-            logging.debug('Both file path and namespace are valid.')
+            LOGGER.debug('Both file path and namespace are valid.')
             self.edit_ref_button.setEnabled(True)
 
     def _update_asset_name(self, asset_name):
-        logging.debug('asset_name is now: {}'.format(asset_name))
+        LOGGER.debug('asset_name is now: {}'.format(asset_name))
         self._update_button_state()
 
     def _update_asset_type(self, asset_type):
-        logging.debug('asset_type is now: {}'.format(asset_type))
+        LOGGER.debug('asset_type is now: {}'.format(asset_type))
         self._update_button_state()
 
     def _update_id(self, value):
-        logging.debug('asset_id is now: {}'.format(value))
+        LOGGER.debug('asset_id is now: {}'.format(value))
         self._update_button_state()
 
     def _refresh_ref_nodes(self):
@@ -350,11 +350,11 @@ class KabarefDialog(MayaDockableDialog):
         if root_nodes:
             if len(root_nodes):
                 plural = True
-        logging.debug(
+        LOGGER.debug(
             "Reference '{}' has {} root node{}:".format(
                 ref_node, len(root_nodes), plural * 's'))
         for root_node in root_nodes:
-            logging.debug('{}- {}'.format(root_node))
+            LOGGER.debug('{}- {}'.format(root_node))
 
     def _get_asset_from_ref(self):
         ref_node = self.ref_combo_box.currentText()
@@ -366,11 +366,11 @@ class KabarefDialog(MayaDockableDialog):
         # self.ref_node_lbl.setText(ref_node)
 
         namespace = references.get_ref_namespace(ref_node)
-        logging.debug('namespace: {}'.format(namespace))
+        LOGGER.debug('namespace: {}'.format(namespace))
         self.current_ns_lbl.setText(namespace)
 
         file_path = references.get_ref_file_path(ref_node)
-        logging.debug('file_path: {}'.format(file_path))
+        LOGGER.debug('file_path: {}'.format(file_path))
         self.file_path_lbl.setText(file_path)
 
         asset_type = path_tools.get_scene_info('asset_type', path=file_path)
@@ -395,20 +395,20 @@ class KabarefDialog(MayaDockableDialog):
         asset_type = self.type_combo_box.currentText()
         new_file_path = path_tools.get_asset_file_path(
             asset, asset_type=asset_type)
-        logging.debug('new_file_path:{}'.format(new_file_path))
+        LOGGER.debug('new_file_path:{}'.format(new_file_path))
         return new_file_path
 
     def _edit_reference(self):
         """Replace selected reference with given Asset and Id."""
         curr_node_name = self.ref_combo_box.currentText()
         new_node_name = self._get_new_node_name()
-        logging.debug('curr_node_name: {}'.format(curr_node_name))
-        logging.debug('new_node_name: {}'.format(new_node_name))
+        LOGGER.debug('curr_node_name: {}'.format(curr_node_name))
+        LOGGER.debug('new_node_name: {}'.format(new_node_name))
 
         curr_file_path = self.file_path_lbl.text()
         new_file_path = self._get_new_file_path()
-        logging.debug('curr_file_path: {}'.format(curr_file_path))
-        logging.debug('new_file_path: {}'.format(new_file_path))
+        LOGGER.debug('curr_file_path: {}'.format(curr_file_path))
+        LOGGER.debug('new_file_path: {}'.format(new_file_path))
 
         # curr_asset_type = path_tools.get_scene_info(
         #     'asset_type', path=curr_file_path)
@@ -417,8 +417,8 @@ class KabarefDialog(MayaDockableDialog):
 
         current_namespace = self.current_ns_lbl.text()
         new_namespace = self._get_new_namespace()
-        logging.debug('current_namespace: {}'.format(current_namespace))
-        logging.debug('new_namespace: {}'.format(new_namespace))
+        LOGGER.debug('current_namespace: {}'.format(current_namespace))
+        LOGGER.debug('new_namespace: {}'.format(new_namespace))
 
         # message = (
         #     "You are about to replace reference node '{}' with:"
@@ -448,4 +448,4 @@ class KabarefDialog(MayaDockableDialog):
                     tools.tidy_asset(root_node)
             self._update_button_state()
         else:
-            logging.warning('Cancelled by user.')
+            LOGGER.warning('Cancelled by user.')

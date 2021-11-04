@@ -1,11 +1,12 @@
 """Skin Export Widget."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import holders
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class SkinExportModel():
@@ -38,9 +39,9 @@ class SkinExportWidget(QtWidgets.QWidget):
             callback=self.controller.update_deformable_item)
 
         # File path module
-        logging.debug('self.controller: {}'.format(self.controller))
+        LOGGER.debug('self.controller: {}'.format(self.controller))
 
-        logging.debug('self.controller.scene_type: {}'.format(self.scene_type))
+        LOGGER.debug('self.controller.scene_type: {}'.format(self.scene_type))
         self.file_path_widget = qtl.FilePath(label='Import/Export file path')
         self.file_path_widget.set_scene_type(self.scene_type)
 

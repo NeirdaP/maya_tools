@@ -1,6 +1,6 @@
 import os
 import traceback
-import logging
+from smks_core.utils.python import logging_tools
 import maya.utils
 from qtpy import QtWidgets
 import maya.mel
@@ -62,19 +62,19 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
     def _get_inputs(self):
         self.model.wrist_joint = self.wrist_joint_holder.get()
         self.model.elbow_joint = self.elbow_joint_holder.get()
-        logging.debug(
+        LOGGER.debug(
             'self.model.wrist_joint: {}'.format(self.model.wrist_joint))
-        logging.debug(
+        LOGGER.debug(
             'self.model.elbow_joint: {}'.format(self.model.elbow_joint))
 
     def _rig_fingers_mel(self):
         '''Rig fingers from wrist joints hierarchy'''
-        logging.debug('{}\nrig_fingers_mel'.format('-' * 80))
+        LOGGER.debug('{}\nrig_fingers_mel'.format('-' * 80))
 
         self._get_inputs()
 
         if all([self.model.wrist_joint, self.model.elbow_joint]):
-            logging.debug('Launching amRigFingers...')
+            LOGGER.debug('Launching amRigFingers...')
             try:
                 maya.mel.eval(
                     'source "am/amRigFingers.mel"; amRigFingers("{}", "{}");'
@@ -83,19 +83,19 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
                 MAYA_SCRIPT_PATH = os.environ.get("MAYA_SCRIPT_PATH", "")
                 MAYA_SCRIPT_PATH = MAYA_SCRIPT_PATH.split(';')
 
-                logging.debug('MAYA_SCRIPT_PATH:')
+                LOGGER.debug('MAYA_SCRIPT_PATH:')
                 for path in MAYA_SCRIPT_PATH:
                     print '{}- {}'.format(SPACE, path)
                 traceback.print_exc()
 
         else:
-            logging.error(
+            LOGGER.error(
                 'Please provide both a wrist and an elbow joint first.')
 
     def _rig_fk_mel(self):
         '''Apply FK Rigging to selected joint's hierarchy'''
 
-        logging.debug('{}\n_rig_fk_mel'.format('-' * 80))
+        LOGGER.debug('{}\n_rig_fk_mel'.format('-' * 80))
 
         self._get_inputs()
         item_hierarchy = hierarchy.get_full_hierarchy(self.model.wrist_joint)

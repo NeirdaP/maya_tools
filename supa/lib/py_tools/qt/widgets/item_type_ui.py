@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets
 from supa.lib.ressources import ressources_manager
 
@@ -25,8 +25,8 @@ class ItemTypeUi(QtWidgets.QWidget):
             event: dict() for event in ['Item Type Changed', ]}
 
         # Logger
-        logger = logging.getLogger('ItemTypeUi')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('ItemTypeUi')
+        logger.setLevel(LOGGER.INFO)
 
         # Qt Items
         layout = QtWidgets.QGridLayout()
@@ -72,14 +72,14 @@ class ItemTypeUi(QtWidgets.QWidget):
 
     # Private Methods
     def _base_name_line_text_changed(self, text):
-        logger = logging.getLogger('_base_name_line_text_changed')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('_base_name_line_text_changed')
+        logger.setLevel(LOGGER.INFO)
         self.model.base_name = text
         logger.debug("base_name is now: '{}'".format(self.model.base_name))
 
     def _suffix_line_text_changed(self, text):
-        logger = logging.getLogger('_suffix_line_text_changed')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('_suffix_line_text_changed')
+        logger.setLevel(LOGGER.INFO)
         self.model.suffix = text
         logger.debug("suffix is now: '{}'".format(self.model.suffix))
 
@@ -95,8 +95,8 @@ class ItemTypeUi(QtWidgets.QWidget):
         self.item_type_combo_box.setCurrentIndex(type_index)
 
     def _item_type_changed(self, text):
-        logger = logging.getLogger('_item_type_changed')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('_item_type_changed')
+        logger.setLevel(LOGGER.INFO)
         self.model.item_type = text
         logger.debug("item type is now: '{}'".format(self.model.item_type))
         self._update_suffix_from_type()
@@ -112,8 +112,8 @@ class ItemTypeUi(QtWidgets.QWidget):
         return self.events[event]
 
     def register(self, event, who, callback=None):
-        logger = logging.getLogger('register')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('register')
+        logger.setLevel(LOGGER.INFO)
 
         logger.debug(
             'registering object {} as a subscriber for event {} with callback'
@@ -126,8 +126,8 @@ class ItemTypeUi(QtWidgets.QWidget):
         del self.get_subscribers(event)[who]
 
     def dispatch(self, event, message):
-        logger = logging.getLogger('dispatch')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('dispatch')
+        logger.setLevel(LOGGER.INFO)
 
         for subscriber, callback in self.get_subscribers(event).items():
             logger.debug('event: {}'.format(event))

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, qt_tools as qtl
 from supa.lib.py_tools.qt import lib
@@ -50,6 +50,6 @@ class OptimizeDialog(MayaDockableDialog):
         my_instance = smart_dialogs.ConfirmDialog(message)
         if not my_instance.exec_():
             message = "Optimization Aborted by user."
-            logging.error(message)
+            LOGGER.error(message)
             raise RuntimeError(message)
         optimize.skin_to_constraint(single_influenced_items)

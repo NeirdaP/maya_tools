@@ -1,10 +1,12 @@
 """Skin Tools Module."""
-# import logging
+# from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.utils.maya import selection
 from smks_core.rigging import add_bend_and_stretch
-import logging
+from smks_core.utils.python import logging_tools
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class BendToolsModel():
@@ -56,13 +58,13 @@ class BendTools(QtWidgets.QWidget):
         return self.splits_field.value()
 
     def _initialize(self):
-        logging.debug('Initializing self.model.bend_splits: {}'.format(
+        LOGGER.debug('Initializing self.model.bend_splits: {}'.format(
             self.model.bend_splits))
         self.splits_field.setValue(self.model.bend_splits)
 
     def _update_splits(self, value):
         self.model.bend_splits = value
-        logging.debug('self.model.bend_splits: {}'.format(
+        LOGGER.debug('self.model.bend_splits: {}'.format(
             self.model.bend_splits))
 
     def _add_bend_and_stretch(self):

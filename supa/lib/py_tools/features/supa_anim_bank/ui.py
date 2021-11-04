@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, style
 from smks_core.utils.maya import scene
@@ -60,7 +60,7 @@ class Ui(MayaDockableDialog):
         self.setWindowTitle(self.__class__.ui_name)
 
         logger = self._init_logger('__init__')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
 
         logger.debug('self: {}'.format(self))
         logger.debug('Initializing self.model...')
@@ -193,11 +193,11 @@ class Ui(MayaDockableDialog):
 
     def _init_logger(self, function_name):
         # Logger setup
-        self.logging_basic_config = logging.basicConfig
+        self.logging_basic_config = LOGGER.basicConfig
 
-        logger = logging.getLogger(
+        logger = LOGGER.getLogger(
             '{}.{}'.format(self.__class__, function_name))
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         return logger
 
     # Show window with docking ability
@@ -212,7 +212,7 @@ class Ui(MayaDockableDialog):
     # initialize_ui
     def _init_ui(self):
         logger = self._init_logger('_init_ui')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         logger.debug('Start...')
 
         # Get current project
@@ -272,7 +272,7 @@ class Ui(MayaDockableDialog):
     # Set ---------------------------------------------------------------------
     def override_selected_project(self, project):
         logger = self._init_logger('override_selected_project')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         logger.info('project: {}'.format(project))
 
         self.controller.set_selected_project(project)
@@ -296,7 +296,7 @@ class Ui(MayaDockableDialog):
     # Combo Box callbacks -----------------------------------------------------
     def project_combo_box_activated(self, text):
         logger = self._init_logger('project_combo_box_activated')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         project = text
         logger.info('project: {}'.format(project))
         index = self.project_combo_box.findText(project)

@@ -1,6 +1,6 @@
 """sticker face patch module."""
 import os
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 
 from smks_core.utils.maya import attributes
@@ -49,7 +49,7 @@ def switch_asset(declination, generic='FrozenSisters'):
         ('atlas.fileTextureName', atlas_path),
     )
     for attribute, value in settings:
-        logging.info("Setting attribute '{}' 's value to: '{}'...")
+        LOGGER.info("Setting attribute '{}' 's value to: '{}'...")
         mc.setAttr(attribute, value, type="string")
 
 
@@ -57,12 +57,12 @@ def patch_twist():
     """Patch stickerface rig to take twist into account."""
     get_rotate_nodes = mc.ls('*_get_rotate')
     for get_rotate_node in get_rotate_nodes:
-        logging.info('get_rotate_node: {}'.format(get_rotate_node))
+        LOGGER.info('get_rotate_node: {}'.format(get_rotate_node))
         anim = '{}_anim'.format(get_rotate_node.split('_')[0])
         if not mc.objExists(anim):
-            logging.warning('{}anim {} does not exist'.format(SPACE, anim))
-        logging.info('{}anim: {}'.format(SPACE, anim))
-        logging.info('{}Connecting {} -> {}...'.format(SPACE * 2, anim, get_rotate_node))
+            LOGGER.warning('{}anim {} does not exist'.format(SPACE, anim))
+        LOGGER.info('{}anim: {}'.format(SPACE, anim))
+        LOGGER.info('{}Connecting {} -> {}...'.format(SPACE * 2, anim, get_rotate_node))
 
         twist_attr = attributes.add_attr(anim, 'double', 'twist')
         mc.connectAttr(twist_attr, '{}.rotate_z'.format(get_rotate_node))

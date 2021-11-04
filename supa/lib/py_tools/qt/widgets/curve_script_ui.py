@@ -1,6 +1,6 @@
 """Curve Script Ui Module."""
 import pprint
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
@@ -9,6 +9,8 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.utils.maya import selection
 from smks_core.rigging import script_curve, shapes_lib_manager
 from smks_core.rigging import curve_tools
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class CurveScriptModel(extendable_model.ExtendableModel):
@@ -94,7 +96,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         if selected_items:
             item = selected_items[-1]
             self.model.curve_scripts = script_curve.get_curve_script(item)
-            logging.debug(
+            LOGGER.debug(
                 'self.model.curve_scripts: {} (type: {})'
                 .format(
                     self.model.curve_scripts, type(self.model.curve_scripts)))
@@ -104,7 +106,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         self._update_curve_scripts_line()
 
     def _curve_script_line_text_changed(self, text):
-        logging.debug('text: {}'.format(text))
+        LOGGER.debug('text: {}'.format(text))
         return
 
     def _store_curve_script_button_clicked(self):
@@ -136,7 +138,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         return self.events[event]
 
     def register(self, event, who, callback=None):
-        logging.debug(
+        LOGGER.debug(
             'registering object {} as a subscriber for event {} with callback'
             ' {}'.format(who, event, callback))
         if callback is None:
@@ -148,7 +150,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
 
     def dispatch(self, event, message):
         for subscriber, callback in self.get_subscribers(event).items():
-            logging.debug('event: {}'.format(event))
-            logging.debug('subscriber: {}'.format(subscriber))
-            logging.debug('callback: {}'.format(callback))
+            LOGGER.debug('event: {}'.format(event))
+            LOGGER.debug('subscriber: {}'.format(subscriber))
+            LOGGER.debug('callback: {}'.format(callback))
             callback()

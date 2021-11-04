@@ -1,10 +1,11 @@
 import os
 import logging
-
+from smks_core.utils.python import logging_tools
 from collections import OrderedDict
 
 _tools = OrderedDict()
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class Tool(object):
@@ -155,7 +156,7 @@ class RunMELTool(Tool):
         mel_command = self.get_mel_commands()
         logging.getLogger('maya_tools').debug(
             'Running mel_command: {}...'.format(mel_command))
-        logging.info('Running mel_command: {}...'.format(mel_command))
+        LOGGER.info('Running mel_command: {}...'.format(mel_command))
         maya.mel.eval(mel_command)
 
 

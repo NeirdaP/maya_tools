@@ -1,9 +1,9 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 
 
 def run():
-    logger = logging.getLogger()
+    logger = LOGGER.getLogger()
 
     logger.info('Preparing scene for sending...')
     maya.cmds.undoInfo(openChunk=True)

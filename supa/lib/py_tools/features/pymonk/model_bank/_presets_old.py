@@ -1,15 +1,15 @@
 import pprint
-import logging
+from smks_core.utils.python import logging_tools
 from . import limbs
 
 
 def set_limbs_structure(character_instance, structure_type):
-    logging.debug(
+    LOGGER.debug(
         "Applying limb structure '{}' to current_character '{}'"
         .format(structure_type, character_instance)
     )
     if not character_instance:
-        logging.error(
+        LOGGER.error(
             'Cannot apply biped structure without character_instance')
 
     if structure_type == "biped":
@@ -29,7 +29,7 @@ def set_limbs_structure(character_instance, structure_type):
 
 def apply_biped_structure(character_instance):
     if not character_instance:
-        logging.error(
+        LOGGER.error(
             'Cannot apply biped structure without character_instance')
     spine = limbs.Spine(character_instance.root)
     shoulders = limbs.Shoulders(spine)

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib
 from smks_core.rigging import lib as rig_lib
@@ -6,6 +6,7 @@ from smks_core.rigging import naming
 from smks_core.rigging import shapes_lib_manager
 from . import smart_widgets as sw
 
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 COLORS = (
@@ -18,7 +19,6 @@ RGB_COLORS = (
     (144, 238, 144),
     (100, 149, 237),
 )
-SPACE = ' ' * 4
 ALL_AXES = tuple(lib.ALL_AXES)
 AXES_VEC = tuple(lib.AXES_VEC)
 ALL_AXES_VEC = tuple(lib.ALL_AXES_VEC)
@@ -43,11 +43,11 @@ class AbstractComboBox(QtWidgets.QComboBox):
 
         if index is None:
             index = 0
-        logging.debug('Initializing {}...'.format(__name__))
-        logging.debug('{}Setting current index to: {}'.format(SPACE, index))
+        LOGGER.debug('Initializing {}...'.format(__name__))
+        LOGGER.debug('{}Setting current index to: {}'.format(SPACE, index))
         self.setCurrentIndex(index)
         value = self.get()
-        logging.debug('{}Returning value: {}'.format(SPACE * 2, value))
+        LOGGER.debug('{}Returning value: {}'.format(SPACE * 2, value))
         return value
 
 
@@ -66,27 +66,27 @@ class AbstractAxisComboBox(AbstractComboBox):
         self.colors = []
 
     def _axis_combo_box_current_index_changed(self, axis):
-        logging.debug(
+        LOGGER.debug(
             '{} -> {}'.format(self.get_axis_str(), self.get_axis_vec()))
 
     def fill(self):
-        logging.debug('self.axes: {}'.format(self.axes))
-        logging.debug('self.axes_vec: {}'.format(self.axes_vec))
-        logging.debug('self.colors: {}'.format(self.colors))
+        LOGGER.debug('self.axes: {}'.format(self.axes))
+        LOGGER.debug('self.axes_vec: {}'.format(self.axes_vec))
+        LOGGER.debug('self.colors: {}'.format(self.colors))
 
         self.items = list(self.axes)
 
         for item, color in zip(self.items, self.colors):
-            logging.debug('{}item: {}'.format(SPACE, item))
-            logging.debug('{}color: {}'.format(SPACE, color))
+            LOGGER.debug('{}item: {}'.format(SPACE, item))
+            LOGGER.debug('{}color: {}'.format(SPACE, color))
 
             pixmap = QtGui.QPixmap(8, 5)
             q_color = QtGui.QColor(*color)
             pixmap.fill(q_color)
-            logging.debug(pixmap)
+            LOGGER.debug(pixmap)
 
             icon = QtGui.QIcon(pixmap)
-            logging.debug(icon)
+            LOGGER.debug(icon)
 
             self.addItem(icon, item.upper())
 
@@ -117,9 +117,9 @@ class OptionnalAxisComboBox(AbstractAxisComboBox):
         self.axes_vec = [()] + list(ALL_AXES_VEC)
         self.colors = list(((0, 0, 0),) + RGB_COLORS + RGB_COLORS)
 
-        logging.debug('self.axes: {}'.format(self.axes))
-        logging.debug('self.axes_vec: {}'.format(self.axes_vec))
-        logging.debug('self.colors: {}'.format(self.colors))
+        LOGGER.debug('self.axes: {}'.format(self.axes))
+        LOGGER.debug('self.axes_vec: {}'.format(self.axes_vec))
+        LOGGER.debug('self.colors: {}'.format(self.colors))
 
         self.fill()
 
@@ -131,11 +131,11 @@ class MirrorPlaneComboBox(AbstractAxisComboBox):
         self.axes_vec = [None] + list(AXES_VEC)
         self.colors = list(((0, 0, 0),) + RGB_COLORS)
 
-        logging.debug('#' * 80)
-        logging.debug('self.axes: {}'.format(self.axes))
-        logging.debug('self.axes_vec: {}'.format(self.axes_vec))
-        logging.debug('self.colors: {}'.format(self.colors))
-        logging.debug('#' * 80)
+        LOGGER.debug('#' * 80)
+        LOGGER.debug('self.axes: {}'.format(self.axes))
+        LOGGER.debug('self.axes_vec: {}'.format(self.axes_vec))
+        LOGGER.debug('self.colors: {}'.format(self.colors))
+        LOGGER.debug('#' * 80)
         self.fill()
 
     def get(self):
@@ -203,9 +203,9 @@ class ShapePresetComboBox(TypeComboBox):
         self.fill()
 
     def get(self):
-        logging.debug(self.types)
+        LOGGER.debug(self.types)
         value = self.currentText()
-        logging.debug(value)
+        LOGGER.debug(value)
         return value
 
 
@@ -236,9 +236,9 @@ class NamingConventionComboBox(TypeComboBox):
         index = self.currentIndex()
         return_value = self.conventions[index]
 
-        logging.debug('checking returned naming convention...')
+        LOGGER.debug('checking returned naming convention...')
         check = naming.check_convention(return_value)
-        logging.debug('check: {}'.format(check))
+        LOGGER.debug('check: {}'.format(check))
 
         return return_value
 
@@ -251,15 +251,15 @@ class SidesComboBox(AbstractComboBox):
     def __init__(self, *args, **kwargs):
         super(SidesComboBox, self).__init__(*args, **kwargs)
         self.sides = naming.get_sides()
-        logging.debug('self.sides: {}'.format(self.sides))
+        LOGGER.debug('self.sides: {}'.format(self.sides))
         self.fill()
 
     def fill(self):
         # sides = filter(None, self.sides.keys())
         # sides.insert(0, 'None')
-        # logging.info('sides: {}'.format(sides))
+        # LOGGER.info('sides: {}'.format(sides))
         for side in self.sides:
-            logging.debug('Adding item: {}'.format(side))
+            LOGGER.debug('Adding item: {}'.format(side))
             if side is None:
                 self.addItem(self.get_icon('None'), 'None')
             else:
@@ -284,9 +284,9 @@ class DisplayTypeComboBox(TypeComboBox):
         self.fill()
 
     def get(self):
-        logging.debug(self.types)
+        LOGGER.debug(self.types)
         # return self.types.get(self.currentText())
         # value = self.currentText()
         value = self.currentIndex()
-        logging.debug(value)
+        LOGGER.debug(value)
         return value

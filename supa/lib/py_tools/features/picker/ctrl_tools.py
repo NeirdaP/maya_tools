@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 # import math
 # import numpy
 # from scipy.spatial.distance import cdist
@@ -13,13 +13,13 @@ def get_controllers(asset=None, prefix='', suffix='_anim'):
     Method that loads every controller from the selected asset, or from
     the entire scene if no asset was set
     '''
-    logging.debug('asset: {}'.format(asset))
+    LOGGER.debug('asset: {}'.format(asset))
     controllers = []
     pattern = '{}*{}'.format(prefix, suffix)
     if asset:
         pattern = '{}:{}'.format(asset, pattern)
 
-    logging.debug('pattern: {}'.format(pattern))
+    LOGGER.debug('pattern: {}'.format(pattern))
     controllers = name.get_items_from_name_pattern(pattern)
 
     return controllers
@@ -33,28 +33,28 @@ def sort_by_tokens_amount(items):
 
     sorted_dict = sorted(
         tokens_dict.iteritems(), key=lambda (k, v): (v, k), reverse=True)
-    logging.debug('sorted_dict:')
+    LOGGER.debug('sorted_dict:')
     sorted_list = []
     for key, value in sorted_dict:
-        logging.debug("{}- {}: {}".format(SPACE, key, value))
+        LOGGER.debug("{}- {}: {}".format(SPACE, key, value))
         sorted_list.append(key)
 
-    logging.debug('sorted_list ({}):'.format(len(sorted_list)))
+    LOGGER.debug('sorted_list ({}):'.format(len(sorted_list)))
     for item in sorted_list:
-        logging.debug('{}- {}'.format(SPACE, item))
+        LOGGER.debug('{}- {}'.format(SPACE, item))
     return sorted_list
 
 
 def get_best_group_from_name(
         name, controllers, used_controllers=[], allow_full_group=False):
-    logging.debug('{}name: {}'.format(SPACE, name))
+    LOGGER.debug('{}name: {}'.format(SPACE, name))
     tokens = name.split('_')
     best_group = []
     exceptions = ('c', 'l', 'r', 'C', 'L', 'R')
     for t in range(-len(tokens), 0):
         pattern = '_'.join(tokens[:-t])
         if pattern not in exceptions:
-            logging.debug('{}pattern: {}'.format(SPACE * 2, pattern))
+            LOGGER.debug('{}pattern: {}'.format(SPACE * 2, pattern))
             members_found = []
             for controller in controllers:
                 if controller.startswith(pattern) and \
@@ -63,7 +63,7 @@ def get_best_group_from_name(
 
             if members_found:
                 members_found.sort()
-                logging.debug(
+                LOGGER.debug(
                     "{}Found '{}' members for pattern '{}'"
                     .format(SPACE * 3, len(members_found), pattern))
                 if not best_group:
@@ -73,13 +73,13 @@ def get_best_group_from_name(
                     m_amnt = len(members_found)
                     if m_amnt > len(best_group):
                         if not allow_full_group and m_amnt < tot_amnt:
-                            logging.debug(
+                            LOGGER.debug(
                                 '{}A better group with {} members has been '
                                 'found from pattern {}'.format(
                                     SPACE * 4, len(members_found), pattern))
                             best_group = list(members_found)
                         elif allow_full_group:
-                            logging.debug(
+                            LOGGER.debug(
                                 '{}A better group has been found from pattern '
                                 '{}'.format(
                                     SPACE * 4, len(members_found), pattern))
@@ -131,16 +131,16 @@ def get_group_direction(controllers, group_members):
     directions = []
     for i, item_center in enumerate(item_centers):
         couple_direction = [0, 0]
-        logging.debug('i: {}'.format(i))
+        LOGGER.debug('i: {}'.format(i))
         j = i + 1
-        logging.debug('j: {}'.format(j))
-        logging.debug('item_center: {}'.format(item_center))
+        LOGGER.debug('j: {}'.format(j))
+        LOGGER.debug('item_center: {}'.format(item_center))
         if i:
             greater_value = 0
             greater_index = 0
             for axis in range(3):
-                logging.debug('axis: {}'.format(axis))
-                logging.debug('i: {}'.format(i))
+                LOGGER.debug('axis: {}'.format(axis))
+                LOGGER.debug('i: {}'.format(i))
                 value = item_centers[i - 1][axis] - item_center[axis]
                 abs_value = abs(value)
                 if abs_value > greater_value:
@@ -178,19 +178,19 @@ def get_controllers_bbox(controllers):
 
 def check_controllers_groups(controllers, controllers_groups):
     controllers_amount = len(controllers)
-    logging.debug(
+    LOGGER.debug(
         '{} controllers to order into groups.'.format(controllers_amount))
 
-    logging.debug('')
-    logging.debug('controllers_groups:')
+    LOGGER.debug('')
+    LOGGER.debug('controllers_groups:')
     classified_controllers = 0
     fail = False
     for controllers_group in controllers_groups:
         members_amount = len(controllers_group)
-        logging.debug(
+        LOGGER.debug(
             '{}- ({}){}'.format(SPACE, members_amount, controllers_group))
         classified_controllers += members_amount
-    logging.debug(
+    LOGGER.debug(
         'classified_controllers: {}/{}'
         .format(classified_controllers, controllers_amount))
     if classified_controllers > controllers_amount:
@@ -204,11 +204,11 @@ def check_controllers_groups(controllers, controllers_groups):
             if controller in controllers_group:
                 controllers_occurences[controller] += 1
 
-    logging.debug('')
-    logging.debug('controllers_occurences:')
+    LOGGER.debug('')
+    LOGGER.debug('controllers_occurences:')
     for controller, occurences in controllers_occurences.iteritems():
         if occurences > 1:
-            logging.debug(
+            LOGGER.debug(
                 '{}- {}: {}'.format(SPACE, controller, occurences))
             fail = True
     if fail:
@@ -222,35 +222,35 @@ def get_controllers_groups(controllers, get_direction=False):
     if not controllers:
         return controllers_groups
 
-    logging.debug('{} controllers provided'.format(len(controllers)))
+    LOGGER.debug('{} controllers provided'.format(len(controllers)))
 
     sorted_controllers = sort_by_tokens_amount(controllers)
-    logging.debug('')
-    logging.debug('sorted_controllers:')
+    LOGGER.debug('')
+    LOGGER.debug('sorted_controllers:')
     used_controllers = []
     for controller in sorted_controllers:
-        logging.debug('{}- controller: {}'.format(SPACE, controller))
+        LOGGER.debug('{}- controller: {}'.format(SPACE, controller))
 
-        logging.debug(
+        LOGGER.debug(
             '{}- used_controllers: {}'.format(SPACE, used_controllers))
         best_group_members = []
         group_members, used_controllers = get_best_group_from_name(
             controller, sorted_controllers, used_controllers,
             allow_full_group=False)
-        logging.debug(
+        LOGGER.debug(
             '{}Found {} group members: {}'
             .format(SPACE * 2, len(group_members), group_members))
-        logging.debug(
+        LOGGER.debug(
             '{}- used_controllers: {}'.format(SPACE, used_controllers))
         best_group_members = list(group_members)
         if len(group_members) == 1:
             group_members, used_controllers = get_best_group_from_name(
                 controller, sorted_controllers, used_controllers,
                 allow_full_group=True)
-        logging.debug(
+        LOGGER.debug(
             '{}found {} group members: {}'
             .format(SPACE * 2, len(group_members), group_members))
-        logging.debug(
+        LOGGER.debug(
             '{}- used_controllers: {}'.format(SPACE, used_controllers))
         if len(group_members) > len(best_group_members):
             best_group_members = list(group_members)
@@ -286,22 +286,22 @@ def get_item_color(item):
     if color_index is None:
         color_index = display.get_index_color(item)
     if color_index is None:
-        logging.debug(
+        LOGGER.debug(
             'Unable to find any color for {}'.format(item))
     else:
-        logging.debug('Getting rgb code from index {}'.format(color_index))
+        LOGGER.debug('Getting rgb code from index {}'.format(color_index))
         rgb_0_1 = display.get_rgb_code_from_index(color_index)
         color = [c * 255 for c in rgb_0_1]
     return color
 
 
 def select_controllers(controllers_to_select):
-    logging.debug('Selecting controllers {}'.format(controllers_to_select))
+    LOGGER.debug('Selecting controllers {}'.format(controllers_to_select))
     selection.select_items(controllers_to_select)
     selected_items = selection.get_selected_items()
     if selected_items:
-        logging.debug(
+        LOGGER.debug(
             '{} controllers are now selected.'.format(len(selected_items)))
     else:
-        logging.debug('No controller selected.')
+        LOGGER.debug('No controller selected.')
     return selected_items

@@ -1,5 +1,5 @@
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds
 
@@ -12,21 +12,21 @@ SPACE = ' ' * 4
 print BALISE
 
 # LOGGER SETTING ##############################################################
-logger = logging.getLogger()
-handler = logging.StreamHandler(sys.stdout)
-formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+logger = LOGGER.getLogger()
+handler = LOGGER.StreamHandler(sys.stdout)
+formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.INFO)
+logger.setLevel(LOGGER.INFO)
 
 # LOG SYS.PATH ################################################################
-logging.debug('sys.path:')
+LOGGER.debug('sys.path:')
 for path in sys.path:
     logger.debug('{}- {}'.format(SPACE, path))
 
 try:
     # START ###################################################################
-    logging.info('Start...')
+    LOGGER.info('Start...')
     from supa.projects.CPNEF import lib
     from smks_core.utils.maya import references
     from smks_core.utils.maya import animation
@@ -40,7 +40,7 @@ try:
     MSH_GRP = str(lib.MSH_GRP)
 
     # Import from Ref ---------------------------------------------------------
-    logging.info('Importing references...')
+    LOGGER.info('Importing references...')
     references.import_references()
 
     # Update Vray User Attribute ----------------------------------------------
@@ -55,12 +55,12 @@ try:
             remove_name_pattern=None, fill_existing=True, delete_old=False)
     else:
         anim_set = str(ANIM_SET_NAME)
-    logging.info('Created anim_set: {}'.format(anim_set))
+    LOGGER.info('Created anim_set: {}'.format(anim_set))
 
     all_anim_set = selection_sets.create_pattern_set(
         anim_set, set_name=ALL_ANIM_SET_NAME,
         remove_name_pattern=None, fill_existing=True, delete_old=False)
-    logging.info('Created all_anim_set: {}'.format(all_anim_set))
+    LOGGER.info('Created all_anim_set: {}'.format(all_anim_set))
 
     if maya.cmds.objExists("facial:*"):
         # Update anim_set with facial controllers
@@ -88,10 +88,10 @@ try:
 
     if maya.cmds.objExists(base_bksn):
         asset = path_tools.get_scene_info('asset')
-        logging.info('Current asset: {}'.format(asset))
+        LOGGER.info('Current asset: {}'.format(asset))
         asset_bksn = '{}_BKSN'.format(asset)
-        logging.info('A base_bksn has been found.')
-        logging.info('{}Renaming it into {}...'.format(SPACE, asset_bksn))
+        LOGGER.info('A base_bksn has been found.')
+        LOGGER.info('{}Renaming it into {}...'.format(SPACE, asset_bksn))
         maya.cmds.rename(base_bksn, asset_bksn)
 
     # Update vrayUserAttr
@@ -106,7 +106,7 @@ except Exception:
     traceback.print_exc()
 
 finally:
-    logging.info('End.\n{}'.format(BALISE))
+    LOGGER.info('End.\n{}'.format(BALISE))
 ###############################################################################
 
 

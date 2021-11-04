@@ -1,13 +1,13 @@
 import os
 from smks_core.utils.python import json_tools
-import logging
+from smks_core.utils.python import logging_tools
 
 # reload(json_tools)
 
 
 def _init_logger(function_name):
-    logger = logging.getLogger('{}.{}'.format(__name__, function_name))
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger('{}.{}'.format(__name__, function_name))
+    logger.setLevel(LOGGER.INFO)
     return logger
 
 
