@@ -9,7 +9,7 @@ from smks_core.utils.maya import pymel_tools
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import eye_mod_dialog
 
-
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 

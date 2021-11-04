@@ -13,6 +13,7 @@ from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 # from smks_core.rigging import naming
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class EditUVsButton(QtWidgets.QPushButton):
