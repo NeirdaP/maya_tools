@@ -6,6 +6,8 @@ from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.features.rigging_panel import rp_dialogs
 from supa.lib.py_tools.features.rigging_panel import rp_view as view
 
+LOGGER = logging_tools.get_smks_core_logger()
+
 
 class Controller(object):
     @staticmethod

@@ -3,6 +3,8 @@ from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets, QtCore, QtGui
 from smks_core.utils.maya import display, lib, selection
 
+LOGGER = logging_tools.get_smks_core_logger()
+
 
 class ColorPicker(QtWidgets.QTableWidget):
     """Color Picker Class."""

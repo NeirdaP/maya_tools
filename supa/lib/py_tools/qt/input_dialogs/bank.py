@@ -2,6 +2,7 @@ from smks_core.utils.python import logging_tools
 from supa.lib.py_tools.qt.input_dialogs._abstract import _MayaInputDialog
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class NamePatternInputDialog(_MayaInputDialog):

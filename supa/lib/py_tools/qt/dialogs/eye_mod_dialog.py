@@ -144,6 +144,9 @@ class EyeModDialog(MayaDockableDialog):
         self._create_naming_content()
         self._create_options_content()
 
+        create_limb_button = sw.SmartButton(
+            self._create_eye_limb, icon=self.icon)
+
         create_eye_button = sw.SmartButton(
             self._create_eye_meshes, icon=self.icon)
 
@@ -164,8 +167,16 @@ class EyeModDialog(MayaDockableDialog):
         h_layout.addWidget(self.edit_uvs_button)
         h_layout.addWidget(group_box)
 
+        self.layout().addWidget(create_limb_button)
         self.layout().addWidget(create_eye_button)
         self.layout().addLayout(h_layout)
+
+    @decorators.notify_user
+    def _create_eye_limb(self):
+        """
+        Create an eye loc.
+        """
+        self.controller.create_limb()
 
     @decorators.notify_user
     def _create_eye_meshes(self):
