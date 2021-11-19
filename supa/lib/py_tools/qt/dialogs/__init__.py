@@ -14,12 +14,13 @@ class _MayaQDialog(QtWidgets.QDialog):
 
     @property
     def maya_window(self):
-        maya_main_window_ptr = MQtUtil.mainWindow()
+        if MQtUtil:
+            maya_main_window_ptr = MQtUtil.mainWindow()
 
-        self._maya_window = wrapInstance(
-            long(maya_main_window_ptr), QtWidgets.QMainWindow)
+            self._maya_window = wrapInstance(
+                long(maya_main_window_ptr), QtWidgets.QMainWindow)
         # Important that it's QMainWindow, and not QWidget/QDialog
-        print 'maya_window: {}'.format(self._maya_window)
+        # print 'maya_window: {}'.format(self._maya_window)
         return self._maya_window
 
 
@@ -63,11 +64,13 @@ class MayaDockableDialog(_MayaQDialog):
     def delete_instances(self):
         """Delete any instances of this class."""
         # Go through main window's children to find any previous instances
-        for obj in self.maya_window.children():
-            if obj.objectName() == self.__class__.ui_name:
-                # Compare object names
-                # If they share the same name then remove it
-                # Delete it for good
-                obj.close()
-                obj.setParent(None)
-                obj.deleteLater()
+        if self.maya_window:
+            # print 'self.maya_window: {}'.format(self.maya_window)
+            for obj in self.maya_window.children():
+                if obj.objectName() == self.__class__.ui_name:
+                    # Compare object names
+                    # If they share the same name then remove it
+                    # Delete it for good
+                    obj.close()
+                    obj.setParent(None)
+                    obj.deleteLater()
