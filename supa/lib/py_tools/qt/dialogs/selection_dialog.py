@@ -1,6 +1,6 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, smart_widgets as sw
 from smks_core.utils.maya import selection, get_type_objects
 
 ITEM_TYPES = (
@@ -84,7 +84,7 @@ class SelectionDialog(MayaDockableDialog):
     # Private methods #########################################################
     def _initialize(self):
         amount = len(self.model.found_items)
-        logging.debug('amount: {}'.format(amount))
+        LOGGER.debug('amount: {}'.format(amount))
         self._update_select_found_items_button(amount)
 
     def _update_select_found_items_button(self, amount):
@@ -104,38 +104,38 @@ class SelectionDialog(MayaDockableDialog):
     # Callbacks ###############################################################
     def _type_combo_box_activated(self, item_type):
         self.model.selected_object_type = item_type
-        logging.debug(self.model.selected_object_type)
+        LOGGER.debug(self.model.selected_object_type)
 
         self.model.found_items = \
             get_type_objects.get_items_of_type(
                 self.model.selected_object_type, self.model.full_scene)
-        logging.info(
+        LOGGER.info(
             'self.model.found_items: {}'.format(self.model.found_items))
         amount = len(self.model.found_items)
         plural = ''
         if amount > 1:
             plural = 's'
-        logging.info("Found '{}' item{}.".format(amount, plural))
+        LOGGER.info("Found '{}' item{}.".format(amount, plural))
         self._update_select_found_items_button(amount)
 
     def _select_found_items_button_clicked(self):
         if not self.model.found_items:
-            logging.warning(
+            LOGGER.warning(
                 'No item has been found yet so there is nothing to select!')
         else:
-            logging.info(
+            LOGGER.info(
                 'Selecting {} items...'.format(len(self.model.found_items)))
             for item in self.model.found_items:
-                logging.debug('item: {}'.format(item))
+                LOGGER.debug('item: {}'.format(item))
             selection.select_items(items=self.model.found_items)
 
     def _scene_filtering_check_box_changed(self, state):
-        logging.debug('state: {}'.format(state))
+        LOGGER.debug('state: {}'.format(state))
         if state:
-            logging.info(
+            LOGGER.info(
                 "Allowing full scene filtering when nothing's selected")
             self.model.full_scene = True
         else:
-            logging.info(
+            LOGGER.info(
                 "Prohibiting full scene filtering when nothing's selected")
             self.model.full_scene = False

@@ -1,6 +1,6 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import shapes
@@ -40,9 +40,9 @@ class ShapeToolsDialog(MayaDockableDialog):
         if not self.selected_items:
             raise RuntimeError('Please select items')
         ghost_shapes = shapes.get_items_ghost_shapes(self.selected_items)
-        logging.info('Found {} ghost shapes.'.format(len(ghost_shapes)))
+        LOGGER.info('Found {} ghost shapes.'.format(len(ghost_shapes)))
         if ghost_shapes:
-            logging.info(
+            LOGGER.info(
                 'Selecting the {} found ghost shapes.'
                 .format(len(ghost_shapes)))
             selection.select_items(ghost_shapes)

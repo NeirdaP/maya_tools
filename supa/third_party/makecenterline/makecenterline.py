@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as cmd
 import maya.mel as mel
 import re
@@ -56,7 +56,7 @@ def makeCenterLine(c=1, j=1):
                     cmd.joint(p = (posi[0][0], posi[0][1], posi[0][2])))
             cmd.delete (clust[0])
         if c:
-            logging.debug('points: {}'.format(points))
+            LOGGER.debug('points: {}'.format(points))
             out.append(mel.eval(points))
         if j:
             for i in reversed(range(1, len(edges))):

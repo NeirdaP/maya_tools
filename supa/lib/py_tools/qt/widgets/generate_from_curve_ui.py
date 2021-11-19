@@ -1,8 +1,10 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import selection
 from smks_core.rigging import curve_tools, rig_ik_chain
 from supa.lib.py_tools.qt import holders, smart_widgets as sw
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class RigIkChainUiModel():
@@ -28,7 +30,7 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
         super(GenerateFromCurveUi, self).__init__(parent=parent)
 
         # Setup window's properties
-        logging.debug('Setting Window Flags...')
+        LOGGER.debug('Setting Window Flags...')
         self.setWindowFlags(QtCore.Qt.Window)
         self.setWindowFlags(
             self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint
@@ -87,20 +89,20 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
 
     def joints_amount_changed(self, text):
         """Update joints amount."""
-        logging.debug(
+        LOGGER.debug(
             'joints_amount_changed for: {}. Updating model value...'
             .format(text))
         self.model.joints_amount = text
-        logging.debug(
+        LOGGER.debug(
             'model.joints_amount is now {}.'
             .format(self.model.joints_amount))
 
     def joints_radius_changed(self, text):
         """Update joints radius."""
         self.model.joints_radius = text
-        logging.debug(
+        LOGGER.debug(
             'self.model.joints_radius: {}'.format(self.model.joints_radius))
-        logging.debug(
+        LOGGER.debug(
             'model.joints_radius is now {}.'
             .format(self.model.joints_radius))
 
@@ -109,8 +111,8 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
         """Update up object."""
         # self.model.up_object = self.up_object_holder.get_short_name()
         self.model.up_object = self.up_object_holder.get()
-        logging.debug('self.model.up_object: {}'.format(self.model.up_object))
-        logging.debug('Using first selected item ({}) as up'.format(
+        LOGGER.debug('self.model.up_object: {}'.format(self.model.up_object))
+        LOGGER.debug('Using first selected item ({}) as up'.format(
             self.model.up_object))
 
     def _create_ik_chain_from_curve(self):
@@ -124,11 +126,11 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
             raise RuntimeError("Please provide a positive amount.")
 
         curves = selection.get_selected_curves()
-        logging.debug('curves: {}'.format(curves))
+        LOGGER.debug('curves: {}'.format(curves))
         if not curves:
             raise RuntimeError("Please selected a Nurbs curve.")
 
-        logging.debug(
+        LOGGER.debug(
             'creating a {} joints chain'.format(self.model.joints_amount))
         rig_ik_chain.create_ik_chain_from_curve(
             int(self.model.joints_amount),
@@ -139,11 +141,11 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
     def _create_curve_from_chain(self):
         """Create Linear Curve From selected Joint Chain."""
         selected_transforms = selection.get_selected_transforms()
-        logging.debug('selected_transforms: {}'.format(selected_transforms))
+        LOGGER.debug('selected_transforms: {}'.format(selected_transforms))
         if not selected_transforms:
             raise RuntimeError("Please selected a Nurbs curve.")
 
-        logging.debug(
+        LOGGER.debug(
             'creating a {} points curve'.format(len(selected_transforms)))
         curve_tools.curve_tools.create_curve_from_transforms(
             selected_transforms)

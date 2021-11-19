@@ -1,6 +1,6 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import facial_create_ui
@@ -8,13 +8,15 @@ from smks_core.utils.maya import selection
 from smks_core.rigging import facial_tools, selection_sets
 from smks_core.pipe import lib
 
+LOGGER = logging_tools.get_smks_core_logger()
+
 
 class FacialDialogModel():
     """Facial Ui Model Class."""
 
     def __init__(self):
         """Constructor."""
-        logging.debug('FacialDialogModel')
+        LOGGER.debug('FacialDialogModel')
         self.replace_result_set = False
         self.replace_head_children_set = False
         self.replace_hide_set = False
@@ -111,10 +113,10 @@ class FacialDialog(MayaDockableDialog):
     @staticmethod
     def _check_scene():
         result = facial_tools.check_facial_scene()
-        logging.debug('result: {}'.format(result))
+        LOGGER.debug('result: {}'.format(result))
         success, message = result
-        logging.debug('success: {}'.format(success))
-        logging.debug('message: {}'.format(message))
+        LOGGER.debug('success: {}'.format(success))
+        LOGGER.debug('message: {}'.format(message))
         new_message = ['- ' + m for m in message]
         message_str = '\n'.join(new_message)
         dialog = None
@@ -147,7 +149,7 @@ class FacialDialog(MayaDockableDialog):
             set_members, set_name=lib.RESULTS_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_result_set)
-        logging.debug('Updated result_set: {}'.format(result_set))
+        LOGGER.debug('Updated result_set: {}'.format(result_set))
 
     def _add_to_head_children_set(self):
         """
@@ -161,7 +163,7 @@ class FacialDialog(MayaDockableDialog):
             set_members, set_name=lib.HEAD_CHILDREN_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
-        logging.debug('Updated head_children_set: {}'.format(
+        LOGGER.debug('Updated head_children_set: {}'.format(
             head_children_set))
 
     def _add_to_hide_set(self):
@@ -176,14 +178,14 @@ class FacialDialog(MayaDockableDialog):
             set_members, set_name=lib.HIDE_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
-        logging.debug('Updated head_children_set: {}'.format(
+        LOGGER.debug('Updated head_children_set: {}'.format(
             head_children_set))
 
     # tab_changed callbacks
     def current_tab_changed(self, info):
-        logging.debug('current_tab_changed to {}'.format(info))
+        LOGGER.debug('current_tab_changed to {}'.format(info))
         self.current_tab = info
-        logging.debug('self.current_tab is now: {}...'.format(
+        LOGGER.debug('self.current_tab is now: {}...'.format(
             self.current_tab))
 
     def _add_to_results_set_check_box_changed(self, state):
@@ -191,7 +193,7 @@ class FacialDialog(MayaDockableDialog):
             self.model.replace_result_set = True
         else:
             self.model.replace_result_set = False
-        logging.debug(
+        LOGGER.debug(
             'self.model.replace_result_set: {}'
             .format(self.model.replace_result_set))
 
@@ -200,7 +202,7 @@ class FacialDialog(MayaDockableDialog):
             self.model.replace_head_children_set = True
         else:
             self.model.replace_head_children_set = False
-        logging.debug(
+        LOGGER.debug(
             'self.model.replace_head_children_set: {}'
             .format(self.model.replace_head_children_set))
 
@@ -209,5 +211,5 @@ class FacialDialog(MayaDockableDialog):
             self.model.replace_hide_set = True
         else:
             self.model.replace_hide_set = False
-        logging.debug('self.model.replace_hide_set: {}'.format(
+        LOGGER.debug('self.model.replace_hide_set: {}'.format(
             self.model.replace_hide_set))

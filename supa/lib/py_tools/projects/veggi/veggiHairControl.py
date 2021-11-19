@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as cmds
 from math import pow, sqrt
 
@@ -26,8 +26,8 @@ def hair_control(
                 .format(variable_name, bound_jnt))
 
     # init logger
-    logger = logging.getLogger('hair_control')
-    logger.setLevel(logging.DEBUG)
+    logger = LOGGER.getLogger('hair_control')
+    logger.setLevel(LOGGER.DEBUG)
 
     # Setting up all needed elements
     hairs = cmds.ls(hair_pattern, sn=True)

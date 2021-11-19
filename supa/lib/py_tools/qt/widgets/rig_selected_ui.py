@@ -1,11 +1,14 @@
 """Rig Selected Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 # from smks_core.utils.maya import joints
 from smks_core.rigging import lib, orient, rig_tools
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import snap_items_ui, create_nulls_ui
 from supa.lib.py_tools.qt.widgets import rivets_ui, display_ui, squash_ui
+
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class RigSelectedUiModel(object):
@@ -55,7 +58,7 @@ class RigSelectedUi(QtWidgets.QWidget):
         )
         grid_layout = QtWidgets.QGridLayout()
         for i, (group_name, widget) in enumerate(settings):
-            logging.debug('group_name: {}'.format(group_name))
+            LOGGER.debug('group_name: {}'.format(group_name))
             label = QtWidgets.QGroupBox(group_name)
             grid_layout.addWidget(label, i, 0)
             grid_layout.addWidget(widget, i, 1)
@@ -82,7 +85,7 @@ class RigSelectedUi(QtWidgets.QWidget):
     @property
     def rig_mode(self):
         rig_mode = self.controller.rig_mode
-        logging.debug('rig_mode: {}'.format(rig_mode))
+        LOGGER.debug('rig_mode: {}'.format(rig_mode))
         return rig_mode
 
     @property
@@ -99,18 +102,18 @@ class RigSelectedUi(QtWidgets.QWidget):
     def _rig_selected_transforms(self):
         """Rig Select transforms."""
 
-        logging.debug('Rigging {} Selected transforms...'.format(
+        LOGGER.debug('Rigging {} Selected transforms...'.format(
             len(self.selected_transforms)))
 
-        logging.debug('self.selected_transforms: {}'.format(
+        LOGGER.debug('self.selected_transforms: {}'.format(
             self.selected_transforms))
         base_name = self.base_name
-        logging.info('self.shape_preset: {}'.format(self.shape_preset))
-        logging.info('base_name: {}'.format(base_name))
-        logging.info('self.shape_direction: {}'.format(self.shape_direction))
-        logging.info('self.rig_mode: {}'.format(self.rig_mode))
-        logging.info('self.auto_color: {}'.format(self.auto_color))
-        logging.info('self: {}'.format(self))
+        LOGGER.info('self.shape_preset: {}'.format(self.shape_preset))
+        LOGGER.info('base_name: {}'.format(base_name))
+        LOGGER.info('self.shape_direction: {}'.format(self.shape_direction))
+        LOGGER.info('self.rig_mode: {}'.format(self.rig_mode))
+        LOGGER.info('self.auto_color: {}'.format(self.auto_color))
+        LOGGER.info('self: {}'.format(self))
 
         controllers = rig_tools.rig_items(
             self.selected_transforms,
@@ -121,8 +124,8 @@ class RigSelectedUi(QtWidgets.QWidget):
             scale=None,
             rig_mode=self.rig_mode,
             auto_color=self.auto_color)
-        logging.info('controllers: {}'.format(controllers))
-        # logging.info('followers_dict: {}'.format(followers_dict))
+        LOGGER.info('controllers: {}'.format(controllers))
+        # LOGGER.info('followers_dict: {}'.format(followers_dict))
 
     @decorators.notify_user
     def _orient_selected_items(self):

@@ -1,6 +1,6 @@
 import weakref
 import math
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
 
 
@@ -43,8 +43,8 @@ class Edge(QtWidgets.QGraphicsItem):
     def adjust(self):
         if not self.source() or not self.dest():
             return
-        logging.debug('self.source(): {}'.format(self.source()))
-        logging.debug('self.dest(): {}'.format(self.dest()))
+        LOGGER.debug('self.source(): {}'.format(self.source()))
+        LOGGER.debug('self.dest(): {}'.format(self.dest()))
 
         line = QtCore.QLineF(
             self.mapFromItem(self.source(), 0, 0),
@@ -66,19 +66,19 @@ class Edge(QtWidgets.QGraphicsItem):
         if not self.source() or not self.dest():
             return QtCore.QRectF()
 
-        logging.debug('self.sourcePoint: {}'.format(self.sourcePoint))
-        logging.debug('self.destPoint: {}'.format(self.destPoint))
+        LOGGER.debug('self.sourcePoint: {}'.format(self.sourcePoint))
+        LOGGER.debug('self.destPoint: {}'.format(self.destPoint))
 
         size = QtCore.QSizeF(
             self.destPoint.x() - self.sourcePoint.x(),
             self.destPoint.y() - self.sourcePoint.y())
-        logging.debug('size: {}'.format(size))
+        LOGGER.debug('size: {}'.format(size))
 
         rect = QtCore.QRectF(self.sourcePoint, size)
 
         output_rect = rect.normalized().adjusted(
             -self.arrowSize, -self.arrowSize, self.arrowSize, self.arrowSize)
-        logging.debug('output_rect: {}'.format(output_rect))
+        LOGGER.debug('output_rect: {}'.format(output_rect))
 
         return output_rect
 

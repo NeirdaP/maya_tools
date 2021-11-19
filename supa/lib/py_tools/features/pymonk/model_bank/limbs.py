@@ -1,5 +1,5 @@
 import pprint
-import logging
+from smks_core.utils.python import logging_tools
 from . import lib, limb, sided_limb
 
 
@@ -33,7 +33,7 @@ class Root(limb.Limb):
         return self.name()
 
     def finalize(self, descendant):
-        logging.debug('finalize: {}'.format(descendant.type))
+        LOGGER.debug('finalize: {}'.format(descendant.type))
         descendant._global_index = self._limb_count
         self._limb_count += 1
         self._global_types.append(descendant.type)
@@ -43,43 +43,43 @@ class Root(limb.Limb):
         Return the computed increment for any given limb_type and global_index
         in the hierarchy.
         """
-        logging.debug('Getting increment from:')
-        logging.debug('{}- limb_type: {}'.format(SPACE, limb_type))
-        logging.debug('{}- global_index: {}'.format(SPACE, global_index))
+        LOGGER.debug('Getting increment from:')
+        LOGGER.debug('{}- limb_type: {}'.format(SPACE, limb_type))
+        LOGGER.debug('{}- global_index: {}'.format(SPACE, global_index))
         self._global_types[global_index] = limb_type
         increment = 0
         type_indexes = [
             i for i, _type in enumerate(self._global_types)
             if _type == limb_type]
         if type_indexes:
-            logging.debug('Found {} limbs of type {}'.format(
+            LOGGER.debug('Found {} limbs of type {}'.format(
                 len(type_indexes), limb_type))
         for type_index in type_indexes:
-            logging.debug('{}- {}'.format(SPACE * 2, type_index))
+            LOGGER.debug('{}- {}'.format(SPACE * 2, type_index))
         if type_indexes:
             if len(type_indexes) > 1:
                 increment = type_indexes.index(global_index) + 1
 
-        logging.debug('increment: {}'.format(increment))
+        LOGGER.debug('increment: {}'.format(increment))
         return increment
 
     def delete_descendant(self, descendant_index):
         deleted_type = self._global_types[descendant_index]
         self._global_types[descendant_index] = 'deleted'
-        logging.debug(
+        LOGGER.debug(
             "Removed descendant index '{}' and type '{}' from global types."
             .format(descendant_index, deleted_type))
 
     def update_nice_names(self):
-        logging.debug('update_nice_names() {}...'.format(self))
+        LOGGER.debug('update_nice_names() {}...'.format(self))
 
         # Update limbs_by_type dictionnary
-        logging.debug('updating limbs_by_type...')
+        LOGGER.debug('updating limbs_by_type...')
         limbs_by_type = {}
         self._add_children_limbs(limbs_by_type=limbs_by_type)
 
-        logging.debug('')
-        logging.debug('limbs_by_type:')
+        LOGGER.debug('')
+        LOGGER.debug('limbs_by_type:')
 
         # Update nice_names
         for typ, limbs in limbs_by_type.iteritems():
@@ -93,7 +93,7 @@ class Root(limb.Limb):
             for i, index in enumerate(indices):
                 increment = i + 1
                 sorted_limb = index_to_limb[index]
-                logging.debug("Updating limb's increment...".format(increment))
+                LOGGER.debug("Updating limb's increment...".format(increment))
                 sorted_limb.increment = increment
         return limbs_by_type
 
@@ -108,7 +108,7 @@ class Spine(limb.Limb):
     def __init__(self, parent):
         super(Spine, self).__init__(parent)
         self._default_segments = 3
-        logging.debug('self.segments: {}'.format(self.segments))
+        LOGGER.debug('self.segments: {}'.format(self.segments))
         self._default_length = 15
         self._default_offset = [0, 2, 0]
         self._default_orient = [0, 1, 0]

@@ -1,7 +1,7 @@
 import os
 import maya.cmds
 import maya.mel
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.python import json_tools
 from smks_core.utils.maya import animation, name, scene
 from smks_core.pipe import get_item_candidate
@@ -21,8 +21,8 @@ def get_duration_from_json_file(json_file_path):
     min_time = 0
     max_time = 0
     for key, value in json_dictionnary.iteritems():
-        logging.debug('key:{}'.format(key))
-        logging.debug('value:{}'.format(value))
+        LOGGER.debug('key:{}'.format(key))
+        LOGGER.debug('value:{}'.format(value))
 
         if key == 'max_time':
             max_time = value
@@ -30,7 +30,7 @@ def get_duration_from_json_file(json_file_path):
             min_time = value
 
     duration = max_time - min_time
-    logging.debug('duration:{}'.format(duration))
+    LOGGER.debug('duration:{}'.format(duration))
     if duration < 0:
         raise ValueError('Duration should be either null or positive!')
 
@@ -38,7 +38,7 @@ def get_duration_from_json_file(json_file_path):
 
 
 def get_anim_data_from_file(source_file_path=None):
-    logging.debug('get_anim_data_from_file()...')
+    LOGGER.debug('get_anim_data_from_file()...')
 
     # Verify that source_file_path is not empty
     if not source_file_path:
@@ -83,11 +83,11 @@ def apply_anim_data(
     any namespace (Warning: may lead to name clash).
     '''
 
-    logging.debug('anim_data: {}'.format(anim_data))
-    logging.debug('replace_id: {}'.format(replace_id))
-    logging.debug('use_short_name: {}'.format(use_short_name))
-    logging.debug('ignore_namespace: {}'.format(ignore_namespace))
-    logging.debug('time_offset: {}'.format(time_offset))
+    LOGGER.debug('anim_data: {}'.format(anim_data))
+    LOGGER.debug('replace_id: {}'.format(replace_id))
+    LOGGER.debug('use_short_name: {}'.format(use_short_name))
+    LOGGER.debug('ignore_namespace: {}'.format(ignore_namespace))
+    LOGGER.debug('time_offset: {}'.format(time_offset))
 
     saved_asset_id = anim_data.get('asset_id', '')
     saved_asset_name = anim_data.get('asset_name', '')
@@ -97,7 +97,7 @@ def apply_anim_data(
     if progress_callback:
         progress_callback(progress=0, maximum=saved_items_amount)
 
-    logging.debug(
+    LOGGER.debug(
         'saved_items_amount: {}'.format(saved_items_amount))
 
     read_items = 0
@@ -106,18 +106,18 @@ def apply_anim_data(
     not_animated_items = []
 
     for general, general_data in anim_data.iteritems():
-        logging.debug('general: {}'.format(general))
-        logging.debug('general_data: {}'.format(general_data))
+        LOGGER.debug('general: {}'.format(general))
+        LOGGER.debug('general_data: {}'.format(general_data))
         if general == 'items':
             # Open a new undo chunk (to allow proper undo on the whole
             # function)
             maya.cmds.undoInfo(openChunk=True)
             for saved_item_long, data in general_data.iteritems():
 
-                logging.debug(
+                LOGGER.debug(
                     'saved_item_long: {}'
                     .format(saved_item_long))
-                logging.debug('data: {}'.format(data))
+                LOGGER.debug('data: {}'.format(data))
 
                 item_candidate = get_item_candidate.get_best_item_candidate(
                     saved_item_long=saved_item_long,
@@ -128,7 +128,7 @@ def apply_anim_data(
                     use_short_name=use_short_name,
                     ignore_namespace=ignore_namespace,
                     on_selection_only=on_selection_only)
-                logging.debug(
+                LOGGER.debug(
                     'item_candidate: {}'.format(item_candidate))
 
                 item_candidate_amount = name.check_item_candidate(
@@ -139,7 +139,7 @@ def apply_anim_data(
                 elif item_candidate_amount > 1:
                     name_clashing_items.append(item_candidate)
                 elif item_candidate_amount == 1:
-                    logging.debug('time_offset: {}'.format(time_offset))
+                    LOGGER.debug('time_offset: {}'.format(time_offset))
                     apply_success = animation.apply_anim_data_on_item(
                         item=item_candidate,
                         data=data,
@@ -157,7 +157,7 @@ def apply_anim_data(
                             # emit progress signal...
                             progress_callback(progress=read_items)
 
-    logging.debug('Total items read from file: {}'.format(read_items))
+    LOGGER.debug('Total items read from file: {}'.format(read_items))
 
     # Close maya undo chunk
     maya.cmds.undoInfo(closeChunk=True)
@@ -183,9 +183,9 @@ def apply_anim_data(
                     '\nSuccesfully imported some of the saved animation data '
                     '({}/{}).'.format(found_items, saved_items_amount))
             # Print missing items list
-            logging.debug('missing_items:')
+            LOGGER.debug('missing_items:')
             for item in missing_items:
-                logging.debug('    {}'.format(item))
+                LOGGER.debug('    {}'.format(item))
 
         # Clashing Items
         if name_clashing_items:
@@ -193,9 +193,9 @@ def apply_anim_data(
                 '\nSome item have ambiguous name. Please select the items '
                 'you want to import Animation Data onto to avoid clashes.')
             # Print clashing_items list
-            logging.debug('name_clashing_items:')
+            LOGGER.debug('name_clashing_items:')
             for item in name_clashing_items:
-                logging.debug('    {}'.format(item))
+                LOGGER.debug('    {}'.format(item))
         # Not Animated Items
         if not_animated_items:
             # Calculate found items from missing items amount
@@ -207,9 +207,9 @@ def apply_anim_data(
                 '\n({}/{} saved items had no animation data)'
                 .format(not_animated_amount, saved_items_amount))
             # Print not animated items list
-            logging.debug('not_animated_items:')
+            LOGGER.debug('not_animated_items:')
             for item in not_animated_items:
-                logging.debug('    {}'.format(item))
+                LOGGER.debug('    {}'.format(item))
     else:
         result = (
             '\nSuccesfully imported all the saved animation data ({}/{}).'
@@ -228,11 +228,11 @@ def import_from_file(
         on_selection_only=[],
         progress_callback=None):
 
-    logging.debug('Importing Animation Data...')
-    logging.debug("source_file_path: '{}'".format(source_file_path))
-    logging.debug('replace_id: {}'.format(replace_id))
-    logging.debug('ignore_namespace: {}'.format(ignore_namespace))
-    logging.debug('time_offset: {}'.format(time_offset))
+    LOGGER.debug('Importing Animation Data...')
+    LOGGER.debug("source_file_path: '{}'".format(source_file_path))
+    LOGGER.debug('replace_id: {}'.format(replace_id))
+    LOGGER.debug('ignore_namespace: {}'.format(ignore_namespace))
+    LOGGER.debug('time_offset: {}'.format(time_offset))
 
     # Verify that source_file_path is not empty
     if not source_file_path:
@@ -247,7 +247,7 @@ def import_from_file(
 
     # Get data from file
     anim_data = get_anim_data_from_file(source_file_path)
-    logging.debug('anim_data: {}'.format(anim_data))
+    LOGGER.debug('anim_data: {}'.format(anim_data))
 
     # Get Import Settings - (WIP: use a dict for all the settings?)
     # import_settings = None
@@ -279,13 +279,13 @@ def export_items(
         max_time=None,
         progress_callback=None):
 
-    logging.debug('Exporting Animation Data...')
-    logging.debug('export_animation()...')
-    logging.debug(
+    LOGGER.debug('Exporting Animation Data...')
+    LOGGER.debug('export_animation()...')
+    LOGGER.debug(
         'destination_file_path:'.format(destination_file_path))
-    logging.debug('items_to_save', items_to_save)
-    logging.debug('min_time:'.format(min_time))
-    logging.debug('max_time:'.format(max_time))
+    LOGGER.debug('items_to_save', items_to_save)
+    LOGGER.debug('min_time:'.format(min_time))
+    LOGGER.debug('max_time:'.format(max_time))
 
     # Verify that destination_file_path is not empty
     if not destination_file_path:
@@ -314,7 +314,7 @@ def export_items(
     # get_items_anim_data #################################################
     if progress_callback:
         # 1: get_items_anim_data
-        logging.debug(
+        LOGGER.debug(
             'progress_callback: {}'.format(progress_callback))
         progress_callback(
             maximum=10000,
@@ -335,7 +335,7 @@ def export_items(
         max_time=max_time,
         progress_callback=progress_callback)
 
-    logging.debug('anim_data: {}'.format(anim_data))
+    LOGGER.debug('anim_data: {}'.format(anim_data))
 
     # Write file ##########################################################
     if progress_callback:
@@ -356,6 +356,6 @@ def export_items(
 
 
 def create_generic_bank_items():
-    logging.debug('Creating Generic Bank Items...')
+    LOGGER.debug('Creating Generic Bank Items...')
 
-    logging.warning('Function Not Implemented Yet.')
+    LOGGER.warning('Function Not Implemented Yet.')

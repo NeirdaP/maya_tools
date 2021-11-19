@@ -1,5 +1,5 @@
 import maya.cmds
-import logging
+from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
 
@@ -10,7 +10,7 @@ def smart_rig():
         maya.cmds.select(cl=True)
         antenna_name = '{}_antenna'.format(side)
 
-        logger = logging.getLogger('maya_tools')
+        logger = LOGGER.getLogger('maya_tools')
 
         # Get Antenna controllers
         antenna_controllers = maya.cmds.ls(

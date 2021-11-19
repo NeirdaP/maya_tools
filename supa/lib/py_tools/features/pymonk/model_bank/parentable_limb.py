@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from supa.lib.py_tools import parentable_object
 from . import lib
 
@@ -22,7 +22,7 @@ class ParentableLimb(parentable_object.ParentableObject):
         self._nice_name = ''
 
         self.root.finalize(self)
-        logging.debug(
+        LOGGER.debug(
             'global index {}: {}'.format(self.type, self.global_index))
 
         self._default_side = ''
@@ -103,21 +103,21 @@ class ParentableLimb(parentable_object.ParentableObject):
     @segments.setter
     def segments(self, segments):
         if not segments > 0:
-            logging.warning('Given segments value: {}'.format(segments))
+            LOGGER.warning('Given segments value: {}'.format(segments))
             raise ValueError('Segments should be strictly positive.')
-        logging.debug('Setting segments to {}'.format(segments))
+        LOGGER.debug('Setting segments to {}'.format(segments))
         self._limbs_config['segments'] = segments
-        logging.debug('Segments are now set to: {}'.format(self.segments))
+        LOGGER.debug('Segments are now set to: {}'.format(self.segments))
 
     @property
     def color(self):
         self._color = self._limbs_config.get('color', self._default_color)
-        logging.debug('self._color: {}'.format(self._color))
+        LOGGER.debug('self._color: {}'.format(self._color))
         return self._color
 
     @color.setter
     def color(self, new_color):
-        logging.debug('Setting new_color: {}'.format(new_color))
+        LOGGER.debug('Setting new_color: {}'.format(new_color))
         self._template_config['color'] = new_color
 
     # Radius
@@ -136,7 +136,7 @@ class ParentableLimb(parentable_object.ParentableObject):
     def delete(self):
         for child in self.children:
             child.delete()
-        logging.debug('Deleting {} ({})...'.format(self, self.name))
+        LOGGER.debug('Deleting {} ({})...'.format(self, self.name))
         self.root.delete_descendant(self.global_index)
         self.parent.remove_child(self)
         del(self)
@@ -145,14 +145,14 @@ class ParentableLimb(parentable_object.ParentableObject):
         parent_item = None
         if self._parent:
             parent_item_index = self.get_parent_item_index()
-            logging.debug("parent_item_index: '{}'".format(parent_item_index))
+            LOGGER.debug("parent_item_index: '{}'".format(parent_item_index))
             parent_items = self._parent._template_config[item_type]
             if parent_items:
                 if parent_item_index == -1:
                     # default, using last
                     parent_item = parent_items[parent_item_index]
                 elif parent_item_index > -1:
-                    logging.debug(
+                    LOGGER.debug(
                         "len(parent_items) '{}', parent_item_index-1 '{}'"
                         .format(len(parent_items), parent_item_index - 1))
                     # default, using last
@@ -161,11 +161,11 @@ class ParentableLimb(parentable_object.ParentableObject):
 
     def set_parent_item_index(self, parent_item_index=-1):
         if parent_item_index == 0:
-            logging.debug("Error: parent_item_index Can't be '0'")
+            LOGGER.debug("Error: parent_item_index Can't be '0'")
         elif parent_item_index < -1:
-            logging.debug("Error: parent_item_index Can't be inferior to '-1'")
+            LOGGER.debug("Error: parent_item_index Can't be inferior to '-1'")
         elif parent_item_index > self.segments:
-            logging.debug(
+            LOGGER.debug(
                 "Error: parent_item_index Can't be superior to '{}'"
                 .format(self.segments))
 
@@ -177,20 +177,20 @@ class ParentableLimb(parentable_object.ParentableObject):
 
     def set_config(self, config):
         param_exceptions = ()
-        logging.debug('{}config: {}'.format(
+        LOGGER.debug('{}config: {}'.format(
             self.d_space(2), config))
         for param, value in config.iteritems():
-            logging.debug('{}param: {}'.format(self.d_space(3), param))
+            LOGGER.debug('{}param: {}'.format(self.d_space(3), param))
             if param == 'children':
-                logging.debug('{}value: {}'.format(self.d_space(4), value))
+                LOGGER.debug('{}value: {}'.format(self.d_space(4), value))
                 for child_config in value:
                     child_type = child_config.get('type')
                     child_instance = create_limb(child_type, self)
                     child_instance.set_config(child_config)
             elif param in param_exceptions or param not in self._config:
-                logging.debug("{}ignoring parameter '{}'".format(
+                LOGGER.debug("{}ignoring parameter '{}'".format(
                     self.d_space(4), param))
             else:
-                logging.debug("{}copying parameter '{}'".format(
+                LOGGER.debug("{}copying parameter '{}'".format(
                     self.d_space(4), param))
                 self._config[param] = config[param]

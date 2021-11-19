@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds as mc
 import sys
@@ -11,12 +11,12 @@ SPACE = ' ' * 4
 print(BALISE)
 
 # LOGGER SETTING ##############################################################
-logger = logging.getLogger('smks.sept_on')
-handler = logging.StreamHandler(sys.stdout)
-formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+logger = LOGGER.getLogger('smks.sept_on')
+handler = LOGGER.StreamHandler(sys.stdout)
+formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.INFO)
+logger.setLevel(LOGGER.INFO)
 
 try:
     from smks_core.pipe import path_tools, tools
@@ -29,11 +29,11 @@ try:
 
     # Update BKSN
     asset = path_tools.get_scene_info('asset')
-    logging.info('Looking for BKSN...')
+    LOGGER.info('Looking for BKSN...')
     bksns = mc.ls('*_BKSN')
     if not bksns:
         msh_grp = 'msh_grp'
-        logging.info(
+        LOGGER.info(
             'No BKSN could be found in the scene. Creating one from {}'
             .format(msh_grp))
         if not mc.objExists(msh_grp):
@@ -45,9 +45,9 @@ try:
         raise RuntimeError(
             'More than one BKSN ({}) were found in the scene'.format(bksns))
     else:
-        logging.info('{}Updating _BKSN name...'.format(SPACE))
+        LOGGER.info('{}Updating _BKSN name...'.format(SPACE))
         new_bksn = mc.rename(bksns[0], '{}_BKSN'.format(asset))
-        logging.info('{}Successfully renamed {} into {}'.format(
+        LOGGER.info('{}Successfully renamed {} into {}'.format(
             SPACE * 2, bksns[0], new_bksn))
 
     # Update VrayUserAttr

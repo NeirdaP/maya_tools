@@ -1,5 +1,5 @@
 import maya.cmds
-import logging
+from smks_core.utils.python import logging_tools
 import get_asset_mod_locator
 
 
@@ -7,7 +7,7 @@ def get_shapes_from_asset_loc():
     '''
     get a list of the shapes
     '''
-    logger = logging.getLogger(':')
+    logger = LOGGER.getLogger(':')
 
     logger.info("Looking for asset_loc...")
     asset_loc = get_asset_mod_locator.get_asset_mod_locator()

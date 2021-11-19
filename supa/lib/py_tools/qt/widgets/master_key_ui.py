@@ -1,7 +1,7 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import decorators, combo_boxes
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.utils.maya import display, history, scene, selection
 
@@ -63,10 +63,10 @@ class DisplayTypeUi(QtWidgets.QGroupBox):
             items = self.selected_transforms
         else:
             items = self.all_transforms
-        logging.info('self.display_type: {}'.format(self.display_type))
-        logging.info('self.ignore_disabled: {}'.format(self.ignore_disabled))
-        logging.info('self.force_locked: {}'.format(self.force_locked))
-        logging.info('self.ignore_connected: {}'.format(self.ignore_connected))
+        LOGGER.info('self.display_type: {}'.format(self.display_type))
+        LOGGER.info('self.ignore_disabled: {}'.format(self.ignore_disabled))
+        LOGGER.info('self.force_locked: {}'.format(self.force_locked))
+        LOGGER.info('self.ignore_connected: {}'.format(self.ignore_connected))
         display.set_items_display_type(
             items, value=self.display_type,
             ignore_disabled=self.ignore_disabled,

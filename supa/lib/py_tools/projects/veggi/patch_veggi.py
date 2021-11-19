@@ -1,14 +1,15 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 import maya.mel
 from smks_core.pipe import tools
 from smks_core.rigging import squash
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import deformers
-from smks_core.utils.maya import skin
+from smks_core.utils.maya import skinning
 from supa.lib.py_tools.projects.veggi import veggiHairControl
 from smks_core.rigging import rivet
+from smks_core.rigging import connections
 
 # reload(tools)
 # reload(squash)
@@ -266,7 +267,7 @@ def patch_eye_offset(side):
         dest = offset_jnt
         print 'src: {}'.format(src)
         print 'dest: {}'.format(dest)
-        attributes.connect_attributes(
+        connections.connect_attributes(
             ['.'.join((src, channel))], ['.'.join((dest, channel))])
 
 
@@ -448,7 +449,7 @@ def patch_restore_skin(character):
             print(
                 "Restoring skin on geometry '{}' from skin_backup '{}'"
                 .format(geometry, skin_backup))
-            skin.restore_skin(geometry, skin_backup)
+            skinning.restore_skin(geometry, skin_backup)
 
             # Delete imported skin backup
             maya.cmds.namespace(
@@ -595,7 +596,7 @@ def get_character():
 
 def patch_veggi():
     maya.cmds.undoInfo(openChunk=True)
-    logger = logging.getLogger('patch_veggi')
+    logger = LOGGER.getLogger('patch_veggi')
 
     character = get_character()
     print character

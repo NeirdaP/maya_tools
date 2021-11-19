@@ -1,11 +1,11 @@
 import maya.cmds
-import logging
+from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
 
 
 def create_smart_slaves():
-    logger = logging.getLogger('maya_tools')
+    logger = LOGGER.getLogger('maya_tools')
 
     selected_joints = maya.cmds.ls(sl=True)
 

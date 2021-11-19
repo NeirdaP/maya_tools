@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import color_picker
 from supa.lib.py_tools.qt import utils
@@ -152,7 +152,7 @@ class WarningDialog(MessageDialog):
             "QLabel {color: black; font: bold}"
             "QPushButton "
             "{background-color: springGreen; color: black; font: bold}")
-        logging.warning(message)
+        LOGGER.warning(message)
 
 
 class ErrorDialog(MessageDialog):
@@ -167,4 +167,4 @@ class ErrorDialog(MessageDialog):
             "QLabel {color: black; font: bold}"
             "QPushButton "
             "{background-color: springGreen; color: black; font: bold}")
-        logging.error(message)
+        LOGGER.error(message)

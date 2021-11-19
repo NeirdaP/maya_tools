@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from . import view
 
 

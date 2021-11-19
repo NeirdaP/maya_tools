@@ -1,12 +1,12 @@
 import maya.cmds
-import logging
+from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
 
 
 def run():
-    logger = logging.getLogger('|')
-    logger.setLevel(logging.INFO)
+    logger = LOGGER.getLogger('|')
+    logger.setLevel(LOGGER.INFO)
 
     file_nodes = maya.cmds.ls(type='file')
     logger.debug(file_nodes)

@@ -1,11 +1,11 @@
 import maya.cmds
-import logging
+from smks_core.utils.python import logging_tools
 
 SPACE = ' ' * 4
 
 
 def auto_stretch_connect(cgfx_shader):
-    logger = logging.getLogger('maya_tools.krema')
+    logger = LOGGER.getLogger('maya_tools.krema')
 
     attrs = maya.cmds.listAttr(cgfx_shader, ud=True, m=True)
     if not attrs:

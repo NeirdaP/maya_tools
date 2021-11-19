@@ -1,5 +1,5 @@
 """Snape Items Ui."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import holders
@@ -8,6 +8,7 @@ from smks_core.utils.maya import selection
 from smks_core.rigging import snap_items
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class SnapItemsUiModel(object):
@@ -63,7 +64,7 @@ class SnapItemsUi(QtWidgets.QWidget):
     @property
     def selected_items(self):
         selected_items = selection.get_selected_items()
-        logging.info('selected_items: {}'.format(selected_items))
+        LOGGER.info('selected_items: {}'.format(selected_items))
         return selected_items
 
     @property
@@ -73,20 +74,20 @@ class SnapItemsUi(QtWidgets.QWidget):
     # Private methods
     def _set_snap_targets(self):
         self.model.snap_targets = self.selected_items
-        logging.info('self.snap_targets:')
+        LOGGER.info('self.snap_targets:')
         for target in self.snap_targets:
-            logging.info('{}- {}'.format(SPACE, target))
+            LOGGER.info('{}- {}'.format(SPACE, target))
         self._update_snap_items_button()
 
     def _update_snap_items_button(self):
         style = ''
-        logging.info('Updating snap_item_button')
+        LOGGER.info('Updating snap_item_button')
         if len(self.snap_targets):
-            logging.info('{}Enabling snap_item_button'.format(SPACE))
+            LOGGER.info('{}Enabling snap_item_button'.format(SPACE))
             self.snap_items_button.setEnabled(True)
             style = 'background-color: lime; color: black'
         else:
-            logging.info('{}Disabling snap_item_button'.format(SPACE))
+            LOGGER.info('{}Disabling snap_item_button'.format(SPACE))
             self.snap_items_button.setEnabled(False)
         self.snap_items_button.setStyleSheet('QPushButton {%s}' % style)
 

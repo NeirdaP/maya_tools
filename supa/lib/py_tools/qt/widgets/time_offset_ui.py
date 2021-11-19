@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import animation, scene
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -119,13 +119,13 @@ class TimeOffsetUi(QtWidgets.QWidget):
         plural = False
         if offset_value > 1:
             plural = True
-        logging.debug(
+        LOGGER.debug(
             'Time Offset is now of {} frame{}..'.format(
                 offset_value, 's' * plural))
         self.offset_line.setText(str(offset_value))
 
     def offset_time_range(self, state):
-        logger = logging.getLogger('maya_tools.py_tools')
+        logger = LOGGER.getLogger('maya_tools.py_tools')
         self.model.offset_time_range = state
         logger.debug(
             'self.model.offset_time_range: {}'.format(
@@ -146,7 +146,7 @@ class TimeOffsetUi(QtWidgets.QWidget):
         curves_plural = False
         if len(animation_curves) > 1:
             curves_plural = True
-        logging.debug(
+        LOGGER.debug(
             'Applying a {} frame{} offset on {} animation curve{}..'
             .format(
                 offset_value,

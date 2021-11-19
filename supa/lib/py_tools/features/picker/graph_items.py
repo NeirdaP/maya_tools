@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
 
 
@@ -41,13 +41,13 @@ class ControllerNode(QtWidgets.QGraphicsRectItem):
                 grid_step),
             parent=parent)
 
-        logging.debug('self.rect().x(): {}'.format(self.rect().x()))
-        logging.debug('self.rect().y(): {}'.format(self.rect().y()))
-        logging.debug('self.rect().width(): {}'.format(self.rect().width()))
-        logging.debug('self.rect().height(): {}'.format(self.rect().height()))
+        LOGGER.debug('self.rect().x(): {}'.format(self.rect().x()))
+        LOGGER.debug('self.rect().y(): {}'.format(self.rect().y()))
+        LOGGER.debug('self.rect().width(): {}'.format(self.rect().width()))
+        LOGGER.debug('self.rect().height(): {}'.format(self.rect().height()))
 
         self.label = label
-        logging.debug('label: {}'.format(label))
+        LOGGER.debug('label: {}'.format(label))
         self.color = color
 
         self.setFlags(
@@ -74,7 +74,7 @@ class ControllerNode(QtWidgets.QGraphicsRectItem):
     #     return label_item
 
     def paint(self, painter, option, widget):
-        logging.debug('painting...')
+        LOGGER.debug('painting...')
 
         # Draw Node Rect ######################################################
         # Node Shape ----------------------------------------------------------
@@ -83,7 +83,7 @@ class ControllerNode(QtWidgets.QGraphicsRectItem):
 
         # Node Color ----------------------------------------------------------
         color = QtGui.QColor(self.color)
-        logging.debug('using color: {}'.format(self.color))
+        LOGGER.debug('using color: {}'.format(self.color))
         if option.state & QtWidgets.QStyle.State_Selected:
             color = QtGui.QColor(self.color).lighter(180)
         else:
@@ -115,11 +115,11 @@ class ControllerNode(QtWidgets.QGraphicsRectItem):
             change_font = True
             if change_font:
                 font = painter.font()
-                logging.debug('current pointSize: {}'.format(font.pointSize()))
+                LOGGER.debug('current pointSize: {}'.format(font.pointSize()))
                 pixel_size = font.pixelSize()
-                logging.debug('current pixel_size: {}'.format(pixel_size))
+                LOGGER.debug('current pixel_size: {}'.format(pixel_size))
                 # font.setPixelSize(pixel_size * 2)
-                # logging.debug('new pixel_size: {}'.format(font.pixelSize()))
+                # LOGGER.debug('new pixel_size: {}'.format(font.pixelSize()))
                 font.setBold(True)
                 painter.setFont(font)
 

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -23,11 +23,11 @@ class SkinProxyNameInputDialog(QtWidgets.QInputDialog):
 class SkinProxyUi(QtWidgets.QWidget):
     """Skin Proxy Ui."""
 
-    def __init__(self, model=None, parent=None):
+    def __init__(self, controller=None, parent=None):
         """Constructor."""
         super(SkinProxyUi, self).__init__(parent=parent)
 
-        self.model = model
+        self.controller = controller
 
         # Skin Proxy ----------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
@@ -37,8 +37,8 @@ class SkinProxyUi(QtWidgets.QWidget):
 
         validator = QtGui.QDoubleValidator()
         settings = (
-            (self._pre_inter, self.model.pre_inter),
-            (self._post_inter, self.model.post_inter))
+            (self._pre_inter, self.pre_inter),
+            (self._post_inter, self.post_inter))
         for column, (callback, model_var) in enumerate(settings):
             label_text = utils.get_nice_name(callback)
             label = QtWidgets.QLabel(label_text)
@@ -71,19 +71,29 @@ class SkinProxyUi(QtWidgets.QWidget):
 
         self.setLayout(layout)
 
+    @property
+    def pre_inter(self):
+        return self.controller.pre_inter
+
+    @property
+    def post_inter(self):
+        return self.controller.post_inter
+
     def _pre_inter(self, text):
-        logger = logging.getLogger('maya_tools.py_tools')
-        self.model.pre_inter = float(text)
-        logger.debug('self.model.pre_inter: {}'.format(self.model.pre_inter))
+        logger = LOGGER.getLogger('maya_tools.py_tools')
+        self.controler.pre_inter = float(text)
+        logger.debug('self.model.pre_inter: {}'.format(
+            self.controller.pre_inter))
 
     def _post_inter(self, text):
-        logger = logging.getLogger('maya_tools.py_tools')
-        self.model.post_inter = float(text)
-        logger.debug('self.model.post_inter: {}'.format(self.model.post_inter))
+        logger = LOGGER.getLogger('maya_tools.py_tools')
+        self.controller.post_inter = float(text)
+        logger.debug('self.model.post_inter: {}'.format(
+            self.controller.post_inter))
 
     def _create_skin_proxy(self):
         """Create a skin proxy from the selected joints."""
-        logger = logging.getLogger('maya_tools.py_tools')
+        logger = LOGGER.getLogger('maya_tools.py_tools')
         selected_items = selection.get_selected_items()
         logger.debug(
             '{} item(s) selected: {}'.format(

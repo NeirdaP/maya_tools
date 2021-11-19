@@ -1,9 +1,9 @@
 import sys
 import math
-import logging
+from smks_core.utils.python import logging_tools
 from . import model, view, grid_tools, ctrl_tools as ctrl_t
 from smks_core.utils.maya import references
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 
 SPACE = ' ' * 4
 
@@ -18,22 +18,22 @@ class ControlCenter(object):
         Automatically rounds to the next higher square value, in order to make
         sure that the grid is wide enough to hold every controller
         '''
-        logging.debug('controllers_amount: {}'.format(controllers_amount))
+        LOGGER.debug('controllers_amount: {}'.format(controllers_amount))
 
         # Find the next higher square value (4, 9, 16, 25, 36, etc...)
         while math.sqrt(controllers_amount) % 1:
             controllers_amount += 1
-            logging.debug(
+            LOGGER.debug(
                 '{}increasing controllers_amount to {}'.format(
                     SPACE, controllers_amount))
 
         sqrt = math.sqrt(controllers_amount)
-        logging.debug('sqrt: {}'.format(sqrt))
+        LOGGER.debug('sqrt: {}'.format(sqrt))
 
         side = sqrt * 2 - 1
         result = int(side)
 
-        logging.debug('result: {}'.format(result))
+        LOGGER.debug('result: {}'.format(result))
         return result
 
     @staticmethod
@@ -45,10 +45,10 @@ class ControlCenter(object):
         coordinates_dict = {}
         for controller in controllers:
             ws_coordinates = ctrl_t.get_space_info([controller])
-            logging.debug('{}ws_coordinates: {}'.format(SPACE, ws_coordinates))
+            LOGGER.debug('{}ws_coordinates: {}'.format(SPACE, ws_coordinates))
             local_coordinates = (
                 ws_coordinates[0] - bbox[0], ws_coordinates[1] - bbox[1])
-            logging.debug(
+            LOGGER.debug(
                 '{}local_coordinates: {}'.format(SPACE, local_coordinates))
             coordinates_dict[controller] = local_coordinates
         return coordinates_dict
@@ -68,7 +68,7 @@ class ControlCenter(object):
         height = max((bbox[4] - bbox[1]) + 1, min_length)
         for dimension, label in ((width, 'width'), (height, 'height')):
             if not sys.float_info.min < width < sys.float_info.max:
-                logging.error(
+                LOGGER.error(
                     '{} ({}) is too important! '.format(label, dimension))
                 return False
         return (width, height)
@@ -76,17 +76,17 @@ class ControlCenter(object):
     @classmethod
     def _get_grid_instance(cls, asset, prefix, suffix):
         # Get controllers list
-        logging.debug('{}Getting controllers list...'.format(SPACE * 2))
+        LOGGER.debug('{}Getting controllers list...'.format(SPACE * 2))
         controllers = ctrl_t.get_controllers(
             asset=asset,
             prefix=prefix,
             suffix=suffix)
         if not controllers:
             raise RuntimeError('No controllers found!')
-        logging.debug('Found ({}) controllers'.format(len(controllers)))
+        LOGGER.debug('Found ({}) controllers'.format(len(controllers)))
 
         # Get controllers' color dict
-        logging.debug(
+        LOGGER.debug(
             "{}Getting controllers' color dict...".format(SPACE * 2))
         color_dict = {}
         for ctrl in controllers:
@@ -105,11 +105,11 @@ class ControlCenter(object):
         controllers_groups = ctrl_t.get_controllers_groups(controllers)
 
         # Create a grid at bounding box dimensions
-        logging.debug(
+        LOGGER.debug(
             "{}Create a grid at bounding box dimensions...".format(
                 SPACE * 2))
         grid_instance = grid_tools.Grid(width, height)
-        logging.debug('grid_instance: {}'.format(grid_instance))
+        LOGGER.debug('grid_instance: {}'.format(grid_instance))
         grid_instance.controllers = controllers
         grid_instance.color_dict = color_dict
         grid_instance.coordinates_dict = coordinates_dict
@@ -125,7 +125,7 @@ class ControlCenter(object):
         plural = False
         if len(controllers_to_select) > 1:
             plural = True
-        logging.debug(
+        LOGGER.debug(
             "Selected {} controller{}".format(
                 len(controllers_to_select), 's' * plural))
 
@@ -136,35 +136,35 @@ class ControlCenter(object):
         self.view = view.View(control_center=self, model=self.model)
 
     def assets_combo_box_activated(self, index):
-        logging.debug('index: {}'.format(index))
+        LOGGER.debug('index: {}'.format(index))
         self.model.selected_asset = self.model.assets[index]
 
     def update_model_prefix(self, text):
 
         self.model.prefix = text
-        logging.debug('self.model.prefix: {}'.format(self.model.prefix))
+        LOGGER.debug('self.model.prefix: {}'.format(self.model.prefix))
 
     def update_model_suffix(self, text):
         self.model.suffix = text
-        logging.debug('self.model.suffix: {}'.format(self.model.suffix))
+        LOGGER.debug('self.model.suffix: {}'.format(self.model.suffix))
 
     def update_assets(self):
         """
         Get every assets found from the current scene and add them to the
         Selectable Assets list"""
-        logging.debug('Updating assets...')
+        LOGGER.debug('Updating assets...')
 
         self.view.assets_combo_box.clear()
         self.model.assets = self._get_assets()
         if not self.model.assets:
-            logging.warning(
+            LOGGER.warning(
                 'No referenced asset could be found in current scene.')
             self.view.assets_combo_box.addItem('None')
             self.view.assets_combo_box.setDisabled(True)
         else:
-            logging.debug('self.model.assets:')
+            LOGGER.debug('self.model.assets:')
             for asset in self.model.assets:
-                logging.debug('{}- {}'.format(SPACE, asset))
+                LOGGER.debug('{}- {}'.format(SPACE, asset))
             self.view.assets_combo_box.addItems(self.model.assets)
             self.view.assets_combo_box.setDisabled(False)
 
@@ -173,26 +173,26 @@ class ControlCenter(object):
         Load all the controllers found for the 'Selected Asset', from given
         'Name Pattern'
         '''
-        logging.debug(
+        LOGGER.debug(
             "self.model.selected_asset: {}".format(self.model.selected_asset))
 
         prefixes = self.model.prefix.split(',')
-        logging.debug('prefixes: {}'.format(prefixes))
+        LOGGER.debug('prefixes: {}'.format(prefixes))
         grid_instances = []
         placed_controllers = []
         for prefix in prefixes:
-            logging.debug("{}prefix: '{}'".format(SPACE, prefix))
+            LOGGER.debug("{}prefix: '{}'".format(SPACE, prefix))
 
             # Get grid_instance
             grid_instance = self._get_grid_instance(
                 self.model.selected_asset,
                 prefix,
                 self.model.suffix)
-            logging.debug(
+            LOGGER.debug(
                 '{}grid_instance: {}'.format(SPACE * 3, grid_instance))
 
             # Fill some of the empty grid cells with controllers
-            logging.debug(
+            LOGGER.debug(
                 "{}Fill the grid with controllers from the controllers_groups"
                 "...".format(SPACE * 2))
 
@@ -207,7 +207,7 @@ class ControlCenter(object):
             def progress_callback(
                     progress=None, maximum=None, label_text=None, query=None):
                 if query:
-                    logging.debug("querying '{}'...".format(query))
+                    LOGGER.debug("querying '{}'...".format(query))
                     if query == 'progress':
                         queried_value = progress_dialog.value()
                     elif query == 'maximum':
@@ -215,33 +215,33 @@ class ControlCenter(object):
                     else:
                         raise RuntimeError(
                             'Non-valid query {}.'.format(query))
-                    logging.debug(
+                    LOGGER.debug(
                         "Found: '{}'...".format(queried_value))
                     return queried_value
                 else:
                     if maximum:
-                        logging.debug('setting maximum...')
+                        LOGGER.debug('setting maximum...')
                         progress_dialog.setMaximum(maximum)
                     if progress:
-                        logging.debug(
+                        LOGGER.debug(
                             'setting progress value...{}'.format(progress))
                         progress_dialog.setValue(progress)
                     if label_text:
-                        logging.debug(
+                        LOGGER.debug(
                             'setting label_text value...{}'
                             .format(label_text))
                         progress_dialog.setLabelText(label_text)
             progress_callback(progress=0)
             if not grid_instance.fill_with_controllers(
                     progress_callback=progress_callback):
-                logging.error('fill_with_controllers function failed.')
+                LOGGER.error('fill_with_controllers function failed.')
                 return False
 
             # Print the resulting grid
-            logging.debug('grid_instance.controllers:')
+            LOGGER.debug('grid_instance.controllers:')
             for i, controller in enumerate(grid_instance.controllers):
-                logging.debug('{}- [{}] {}'.format(SPACE, i, controller))
-            logging.debug(
+                LOGGER.debug('{}- [{}] {}'.format(SPACE, i, controller))
+            LOGGER.debug(
                 'Placed {} controllers from pattern {}*{}'.format(
                     len(grid_instance.controllers), prefix, self.model.suffix))
             placed_controllers.extend(grid_instance.controllers)
@@ -252,7 +252,7 @@ class ControlCenter(object):
                 grid_instance.offset = (1, 0)
             grid_instances.append(grid_instance)
 
-        logging.debug(
+        LOGGER.debug(
             'Placed a total of {} controllers'.format(len(placed_controllers)))
 
         # Draw Controllers in the graph
@@ -285,7 +285,7 @@ class ControlCenter(object):
         plural = False
         if len(selected_items) > 1:
             plural = True
-        logging.debug(
+        LOGGER.debug(
             "{} controller{} selected".format(
                 len(selected_items), 's' * plural))
 
@@ -293,13 +293,13 @@ class ControlCenter(object):
         '''
         Select all the animation curves from current scene
         '''
-        logging.warning('Not implemented yet')
+        LOGGER.warning('Not implemented yet')
 
     def reset_selected_button_clicked(self):
         '''
         Resets the Translate, Rotate and Scale attributes of the selected items
         '''
-        logging.warning('Not implemented yet')
+        LOGGER.warning('Not implemented yet')
 
     def get_custom_grid_size(self):
         width_dialog = view.InputDialog(
@@ -353,7 +353,7 @@ class ControlCenter(object):
 
     def empty_selected_cells(self):
         selected_items = self.view.graph.scene().selectedItems()
-        logging.debug(
+        LOGGER.debug(
             'selected_items ({}): {}'.format(
                 len(selected_items), selected_items))
 
@@ -369,11 +369,11 @@ class ControlCenter(object):
             # empty corresponding cell
             # index = int(controller)
             index = grid_instance.controllers.index(controller)
-            logging.debug(
+            LOGGER.debug(
                 'Setting grid_instance.cells[{}] value to -1'.format(index))
             grid_instance.cells[index] = -1
 
-        logging.debug(
+        LOGGER.debug(
             'identified {} grid_instances from selected_items: {}'.format(
                 len(grid_instances), grid_instances))
         self.view.graph.draw_controllers(
@@ -382,25 +382,25 @@ class ControlCenter(object):
 
     # def print_empty_rows(self):
     #     for grid_instance in self.view.graph.grid_instances:
-    #         logging.debug('{}'.format(grid_instance))
-    #         logging.debug('{}empty_rows:'.format(SPACE))
+    #         LOGGER.debug('{}'.format(grid_instance))
+    #         LOGGER.debug('{}empty_rows:'.format(SPACE))
     #         for row in grid_instance.get_empty_rows():
-    #             logging.debug('{}- {}'.format(SPACE * 2, row))
+    #             LOGGER.debug('{}- {}'.format(SPACE * 2, row))
 
     # def print_empty_columns(self):
     #     for grid_instance in self.view.graph.grid_instances:
-    #         logging.debug('{}'.format(grid_instance))
-    #         logging.debug('{}empty_columns:'.format(SPACE))
+    #         LOGGER.debug('{}'.format(grid_instance))
+    #         LOGGER.debug('{}empty_columns:'.format(SPACE))
     #         for column in grid_instance.get_empty_columns():
-    #             logging.debug('{}- {}'.format(SPACE * 2, column))
+    #             LOGGER.debug('{}- {}'.format(SPACE * 2, column))
 
     # def delete_empty_rows(self):
     #     for grid_instance in self.view.graph.grid_instances:
-    #         logging.debug('{}'.format(grid_instance))
-    #         logging.debug(
+    #         LOGGER.debug('{}'.format(grid_instance))
+    #         LOGGER.debug(
     #             '{}grid_instance.cells: {}'.format(SPACE, grid_instance.cells))
     #         for row in grid_instance.get_empty_rows():
-    #             logging.debug('{}deleting empty_row {}...'.format(SPACE, row))
+    #             LOGGER.debug('{}deleting empty_row {}...'.format(SPACE, row))
     #             grid_instance.remove_row(row)
     #     self.view.graph.draw_controllers(
     #         ignore_empty_rows=self.model.simplify_rows,
@@ -408,11 +408,11 @@ class ControlCenter(object):
 
     # def delete_empty_columns(self):
     #     for grid_instance in self.view.graph.grid_instances:
-    #         logging.debug('{}'.format(grid_instance))
-    #         logging.debug(
+    #         LOGGER.debug('{}'.format(grid_instance))
+    #         LOGGER.debug(
     #             '{}grid_instance.cells: {}'.format(SPACE, grid_instance.cells))
     #         for column in grid_instance.get_empty_columns():
-    #             logging.debug(
+    #             LOGGER.debug(
     #                 '{}deleting empty_column {}...'.format(SPACE, column))
     #             grid_instance.remove_column(column)
     #     self.view.graph.draw_controllers(
@@ -420,11 +420,11 @@ class ControlCenter(object):
     #         ignore_empty_columns=self.model.simplify_columns)
 
     def display_landmarks(self, state):
-        logging.debug('landmark_items:')
+        LOGGER.debug('landmark_items:')
         if not self.view.graph.landmark_items:
             self.view.graph.draw_landmarks()
         for item in self.view.graph.landmark_items:
-            logging.debug('{}- {}'.format(SPACE, item))
+            LOGGER.debug('{}- {}'.format(SPACE, item))
             item.setVisible(state)
 
     def update_grid_display(self):

@@ -1,8 +1,8 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as cmds
 
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
+LOGGER = LOGGER.getLogger(':')
+LOGGER.setLevel(LOGGER.INFO)
 
 
 def create_anim_set(anim_set_name='anim_set'):

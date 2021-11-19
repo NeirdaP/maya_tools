@@ -1,18 +1,18 @@
 """EMIRATES HOOK SCRIPT Module."""
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from smks_core.utils.maya import references, selection, name
 from smks_core.pipe import tools, path_tools
 from smks_core.rigging import actor, clean
 
 # Logger ----------------------------------------------------------------------
-logger = logging.getLogger('hook')
-handler = logging.StreamHandler(sys.stdout)
-formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+logger = LOGGER.getLogger('hook')
+handler = LOGGER.StreamHandler(sys.stdout)
+formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.INFO)
+logger.setLevel(LOGGER.INFO)
 SPACE = ' ' * 4
 
 # Import References -----------------------------------------------------------

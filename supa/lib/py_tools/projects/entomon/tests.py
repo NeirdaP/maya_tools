@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from smks_core.pipe import tools
 from smks_core.utils.maya import naming
@@ -17,8 +17,8 @@ class Test(object):
     def __init__(self, test_label):
         super(Test, self).__init__()
 
-        self.logger = logging.getLogger(':')
-        self.logger.setLevel(logging.INFO)
+        self.logger = LOGGER.getLogger(':')
+        self.logger.setLevel(LOGGER.INFO)
         self.label = test_label
         self.carriage_return = '\n'
         self.dash = '[Test]'
@@ -378,7 +378,7 @@ class PoleVectorTest(Test):
 
     def run_test(self):
         logger = self.logger
-        # logger.setLevel(logging.DEBUG)
+        # logger.setLevel(LOGGER.DEBUG)
         fly_name = 'Fly_anim'
         root_name = 'RootX_M_anim'
         for part in self.parts:

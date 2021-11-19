@@ -1,15 +1,16 @@
-"""Rigging Panel View."""
-import logging
+"""Skinning Panel View."""
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt.widgets import skin_tools
-from supa.lib.py_tools.qt.widgets import skin_export
-from supa.third_party.edgard_cross_scripts import reset_skin
+from supa.lib.py_tools.qt.widgets import skinning_widget
+from supa.lib.py_tools.qt.widgets import skin_export_widget
+from smks_core.utils.maya import skinning
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class View(MayaDockableDialog):
@@ -17,20 +18,11 @@ class View(MayaDockableDialog):
 
     ui_name = 'Skinning_Panel'
 
-    def __init__(self, controller, model, parent=None):
+    def __init__(self, controller, parent=None):
         """Constructor."""
         super(View, self).__init__(parent=parent)
 
         self.controller = controller
-
-        # Update Model --------------------------------------------------------
-        self.model = model
-
-        extra_models = (
-            skin_tools.SkinToolsModel,
-        )
-        for extra_model in extra_models:
-            self.model.extend_model(extra_model())
         # ----------------------------------------------------------------------
 
         # Qt ##################################################################
@@ -43,25 +35,27 @@ class View(MayaDockableDialog):
         # Features ------------------------------------------------------------
         create_tab = QtWidgets.QTabWidget()
         feature_settings = (
-            (skin_tools.SkinTools, 'copy'),
-            (skin_export.SkinExport, 'export'),
+            (skinning_widget.SkinTools, 'copy'),
+            (skin_export_widget.SkinExportWidget, 'export'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             container = QtWidgets.QWidget()
             container_layout = QtWidgets.QHBoxLayout()
             container.setLayout(container_layout)
 
-            widget = feature(model=self.model)
+            widget = feature(controller=self.controller)
             # label = utils.get_tool_tip(feature)
-            logging.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
+            LOGGER.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
             icon = sw.SmartIcon(icon_name)
-            logging.debug('{}widget: {}'.format(SPACE * 3, widget))
-            logging.debug('{}icon: {}'.format(SPACE * 3, icon))
-            logging.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
+            LOGGER.debug('{}widget: {}'.format(SPACE * 3, widget))
+            LOGGER.debug('{}icon: {}'.format(SPACE * 3, icon))
+            LOGGER.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
             container_layout.addWidget(widget)
             # container_layout.addStretch()
             create_tab.addTab(container, icon, '')
             create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
+            if i:
+                self.skin_export_widget = widget
         # ----------------------------------------------------------------------
 
         create_layout.addWidget(create_tab)
@@ -74,11 +68,15 @@ class View(MayaDockableDialog):
         #######################################################################
 
         # self._initialize()
-        logging.debug('Skinning Panel Succesfully Loaded.')
+        LOGGER.debug('Skinning Panel Succesfully Loaded.')
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+        #       __   __
+        # |    /  \ /  `  /\  |
+        # |___ \__/ \__, /~~\ |___
+
     @property
     def transform_type(self):
         return self.transform_type_combo_box.get()
@@ -103,9 +101,29 @@ class View(MayaDockableDialog):
     def rig_mode(self):
         return self.rig_mode_combo_box.get()
 
+        #  __                  ___      __   __   __  ___
+        # /__` |__/ | |\ |    |__  \_/ |__) /  \ |__)  |
+        # .__/ |  \ | | \|    |___ / \ |    \__/ |  \  |
+    @property
+    def increment(self):
+        return self.skin_export_widget.increment
+
+    @property
+    def file_path(self):
+        return self.skin_export_widget.file_path
+
     #  __                  __        __        __
     # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
     # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
     @decorators.notify_user
     def _reset_skin(self):
-        reset_skin.reset_skin()
+        skinning.reset_skin()
+
+    def get_deformable_item(self):
+        return self.skin_export_widget.get_deformable_item()
+
+    def set_item(self, item):
+        self.skin_export_widget.set_item(item)
+
+    def initialize(self):
+        self.skin_export_widget.initialize()

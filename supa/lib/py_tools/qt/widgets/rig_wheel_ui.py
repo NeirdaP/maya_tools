@@ -1,5 +1,5 @@
 """Rig wheel Ui."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import holders as smart_holders
@@ -163,28 +163,28 @@ class RigWheelUi(QtWidgets.QWidget):
             self.model.wheel_rot_sign = -1
         else:
             self.model.wheel_rot_sign = 1
-        logging.debug(
+        LOGGER.debug(
             'self.model.wheel_rot_sign: {}'.format(self.model.wheel_rot_sign))
 
     # Launch Procedure
     def _rig_wheel(self):
         """Rig wheel to add Auto Roll feature to given wheel rig items."""
-        logging.debug('Executing _rig_wheel...')
-        logging.debug('self.model.wheel_radius: {}'.format(
+        LOGGER.debug('Executing _rig_wheel...')
+        LOGGER.debug('self.model.wheel_radius: {}'.format(
             self.model.wheel_radius))
-        logging.debug('self.model.wheel_translate_attr: {}'.format(
+        LOGGER.debug('self.model.wheel_translate_attr: {}'.format(
             self.model.wheel_translate_attr))
-        logging.debug('self.model.wheel_rot_attr: {}'.format(
+        LOGGER.debug('self.model.wheel_rot_attr: {}'.format(
             self.model.wheel_rot_attr))
-        logging.debug('self.model.wheel_blend_ctrl: {}'.format(
+        LOGGER.debug('self.model.wheel_blend_ctrl: {}'.format(
             self.model.wheel_blend_ctrl))
-        logging.debug('self.model.wheel_rot_sign: {}'.format(
+        LOGGER.debug('self.model.wheel_rot_sign: {}'.format(
             self.model.wheel_rot_sign))
-        logging.debug('self.model.blend_attr_name: {}'.format(
+        LOGGER.debug('self.model.blend_attr_name: {}'.format(
             self.model.blend_attr_name))
 
         if self.model.wheel_radius <= 0:
-            logging.error("Radius cannot be negative")
+            LOGGER.error("Radius cannot be negative")
         rig_wheel.rig_wheel(
             radius_value=self.model.wheel_radius,
             translate_input=self.model.wheel_translate_attr,

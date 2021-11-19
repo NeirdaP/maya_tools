@@ -27,14 +27,14 @@ class GetHomonyms(AMTool):
     def run(self, session, environment, context_oid):
         super(GetHomonyms, self).run(session, environment, context_oid)
         # from smks_core.utils.maya import clean, selection
-        # from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+        # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 
         # message = clean.clean_items(selection.get_selected_transforms())
         # info_dialog = dialogs.InfoDialog(message)
         # info_dialog.exec_()
 
         from smks_core.pipe import tools
-        from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+        from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
         message = tools.sort_homonyms()
         info_dialog = smart_dialogs.InfoDialog(message)
         info_dialog.exec_()

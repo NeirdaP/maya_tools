@@ -1,5 +1,5 @@
 """Holders Module."""
-import logging
+from smks_core.utils.python import logging_tools
 # import traceback
 from qtpy import QtWidgets
 from . import smart_widgets, decorators
@@ -8,7 +8,7 @@ from smks_core.utils.maya import display
 from smks_core.utils.maya import lib
 from smks_core.utils.maya import selection
 
-
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 
@@ -32,12 +32,12 @@ class SmartHolder(QtWidgets.QWidget):
         super(SmartHolder, self).__init__(parent=parent)
 
         # Set item_type
-        logging.debug('item_type: {}'.format(item_type))
+        LOGGER.debug('item_type: {}'.format(item_type))
         if not item_type:
             self.item_type = 'item'
         else:
             self.item_type = item_type
-        logging.debug('self.item_type: {}'.format(self.item_type))
+        LOGGER.debug('self.item_type: {}'.format(self.item_type))
 
         self.multi = multi
 
@@ -52,7 +52,7 @@ class SmartHolder(QtWidgets.QWidget):
         # Button
         button_label = True
         if icon:
-            logging.debug('Adding icon {}'.format(icon))
+            LOGGER.debug('Adding icon {}'.format(icon))
             self._icon = smart_widgets.SmartIcon(icon)
             button_label = False
         self.button = smart_widgets.SmartButton(
@@ -78,9 +78,9 @@ class SmartHolder(QtWidgets.QWidget):
 
         if self.item_type:
             self._set_tool_tip()
-        logging.debug('self.item_type: {}'.format(self.item_type))
+        LOGGER.debug('self.item_type: {}'.format(self.item_type))
 
-        logging.debug("Declaring self._callback: '{}'...".format(callback))
+        LOGGER.debug("Declaring self._callback: '{}'...".format(callback))
         if callback:
             self._callback = callback
 
@@ -113,38 +113,38 @@ class SmartHolder(QtWidgets.QWidget):
             return str('{} {}{} selected'.format(
                 len(self.instances), self.item_type, plural))
         else:
-            logging.debug('self.text: {}'.format(self.instance))
+            LOGGER.debug('self.text: {}'.format(self.instance))
             return str(self.instance)
 
     @property
     def tooltip(self):
-        logging.debug('self.instances: {} (type: {})'.format(
+        LOGGER.debug('self.instances: {} (type: {})'.format(
             self.instances, type(self.instances)))
-        logging.debug('lib.PM_TRANSFORM_TYPES: {}'.format(
+        LOGGER.debug('lib.PM_TRANSFORM_TYPES: {}'.format(
             lib.PM_TRANSFORM_TYPES))
         if not self.instances:
             return 'Load selected {}'.format(self.item_type)
         if self.multi:
             try:
-                logging.debug('Trying name method...')
+                LOGGER.debug('Trying name method...')
                 return str('\n'.join([_.shortName() for _ in self.instances]))
             except Exception as e:
-                logging.debug('Name method failed:')
-                logging.debug(e)
+                LOGGER.debug('Name method failed:')
+                LOGGER.debug(e)
                 return_value = str('\n'.join(str(self.instances)))
-                logging.debug('Returning: {}'.format(return_value))
+                LOGGER.debug('Returning: {}'.format(return_value))
                 return return_value
         elif type(self.instances) in (list, tuple):
             return str(self.instances[0])
         elif type(self.instance) is float:
             return str(self.instances)
         else:
-            logging.debug("checking instances' type ({})...".format(
+            LOGGER.debug("checking instances' type ({})...".format(
                 type(self.instances)))
             for transform_type in lib.PM_TRANSFORM_TYPES:
-                logging.debug('{}- {}'.format(SPACE, transform_type))
+                LOGGER.debug('{}- {}'.format(SPACE, transform_type))
                 if isinstance(self.instances, transform_type):
-                    logging.debug('{}Type {} detected'.format(
+                    LOGGER.debug('{}Type {} detected'.format(
                         SPACE * 2, type(self.instances)))
                     return str(self.instances)
             raise TypeError('Unable to determine type properly')
@@ -156,7 +156,7 @@ class SmartHolder(QtWidgets.QWidget):
     # | |    | |   | | \ V / | (_| || |_ |  __/
     # \_|    |_|   |_|  \_/   \__,_| \__| \___|
     def _get_items_of_type(self):
-        logging.debug('Getting items of type: {}'.format(self.item_type))
+        LOGGER.debug('Getting items of type: {}'.format(self.item_type))
         callback_dict = {
             'deformer': selection.get_selected_deformers,
             'transform': selection.get_selected_transforms,
@@ -168,13 +168,13 @@ class SmartHolder(QtWidgets.QWidget):
             'edge': selection.get_selected_edges,
             'frame': animation.get_selected_time_range,
         }
-        logging.debug('item_type: {}'.format(self.item_type))
+        LOGGER.debug('item_type: {}'.format(self.item_type))
         callback = callback_dict.get(
             self.item_type, selection.get_selected_items)
         items = callback()
-        logging.debug('{}items: {}'.format(SPACE, items))
+        LOGGER.debug('{}items: {}'.format(SPACE, items))
         for item in items:
-            logging.debug('{}- {} ({})'.format(SPACE, item, type(item)))
+            LOGGER.debug('{}- {} ({})'.format(SPACE, item, type(item)))
         return items
 
     def _set_tool_tip(self):
@@ -184,7 +184,7 @@ class SmartHolder(QtWidgets.QWidget):
 
     def _run_callback(self):
         if self._callback:
-            logging.info("Running self._callback '{}'...".format(
+            LOGGER.info("Running self._callback '{}'...".format(
                 self._callback))
             self._callback()
 
@@ -196,7 +196,7 @@ class SmartHolder(QtWidgets.QWidget):
     @decorators.notify_user
     def _clicked(self):
         """Load selected item."""
-        logging.debug('_clicked')
+        LOGGER.debug('_clicked')
         try:
 
             self.set(self._get_items_of_type())
@@ -207,9 +207,9 @@ class SmartHolder(QtWidgets.QWidget):
                     "No item of type '{}' found from selection.".format(
                         self.item_type))
             else:
-                logging.debug('self.instances:')
+                LOGGER.debug('self.instances:')
                 for instance in self.instances:
-                    logging.debug('{}-{} ({})'.format(
+                    LOGGER.debug('{}-{} ({})'.format(
                         SPACE, str(instance), type(instance)))
         except Exception:
             raise
@@ -222,26 +222,26 @@ class SmartHolder(QtWidgets.QWidget):
     # \_|     \__,_||_.__/ |_||_| \___|
     def set(self, instances):
         """Set single long_name data item and then run optionnal callback."""
-        logging.debug('set {} ({})'.format(instances, type(instances)))
+        LOGGER.debug('set {} ({})'.format(instances, type(instances)))
         self.instances = instances
         if self.item_type in ('frame'):
-            logging.debug('self.instances: {}...'.format(self.instances))
+            LOGGER.debug('self.instances: {}...'.format(self.instances))
         else:
             if self.instances:
                 if type(self.instances) in (tuple, list):
-                    logging.debug('self.instances ({}): {}...'.format(
+                    LOGGER.debug('self.instances ({}): {}...'.format(
                         len(self.instances), self.instances))
                 else:
-                    logging.debug('self.instances: {}...'.format(
+                    LOGGER.debug('self.instances: {}...'.format(
                         self.instances))
-        # logging.debug('self.instance: {}...'.format(self.instance))
+        # LOGGER.debug('self.instance: {}...'.format(self.instance))
         self._finalize()
 
     # def set_multi(self, _list):
     #     """
     #     Set multiple long_name data items and then run optionnal callback.
     #     """
-    #     logging.debug('Setting long_name_multi to: {}...'.format(_list))
+    #     LOGGER.debug('Setting long_name_multi to: {}...'.format(_list))
     #     self._set_long_name_multi(_list)
     #     self.line.setToolTip(str('\n'.join(str(str(self.instance)))))
     #     self.line.setText(self.short_name)
@@ -257,10 +257,10 @@ class SmartHolder(QtWidgets.QWidget):
             return float(self.instances)
         else:
             if self.multi:
-                logging.debug('Returning self.instances {}...'.format(
+                LOGGER.debug('Returning self.instances {}...'.format(
                     self.instances))
                 return self.instances
             else:
-                logging.debug('Returning self.instance {}...'.format(
+                LOGGER.debug('Returning self.instance {}...'.format(
                     self.instance))
                 return self.instance

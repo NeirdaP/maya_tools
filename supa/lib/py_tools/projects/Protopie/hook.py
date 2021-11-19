@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds as mc
 import sys
@@ -13,19 +13,19 @@ SPACE = ' ' * 4
 print BALISE
 
 # LOGGER SETTING ##############################################################
-logger = logging.getLogger()
-handler = logging.StreamHandler(sys.stdout)
-formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+logger = LOGGER.getLogger()
+handler = LOGGER.StreamHandler(sys.stdout)
+formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.INFO)
+logger.setLevel(LOGGER.INFO)
 
 try:
     asset = path_tools.get_scene_info('asset')
     asset_type = path_tools.get_scene_info('asset_type')
-    logging.info('asset_type: {}'.format(asset_type))
+    LOGGER.info('asset_type: {}'.format(asset_type))
     # Rename existing rig controllers to match wanted naming convention.
-    logging.info('renamming rig...')
+    LOGGER.info('renamming rig...')
     rename_dict = {
         'c_position_anim': 'main_ctrl',
         'c_traj_anim': 'walk_ctrl',
@@ -33,7 +33,7 @@ try:
     for old, new in rename_dict.iteritems():
         if mc.objExists(old):
             renamed = mc.rename(old, new)
-            logging.info("{} - renamed '{}' into '{}'".format(
+            LOGGER.info("{} - renamed '{}' into '{}'".format(
                 SPACE, old, renamed))
 
     # # Offset arms controllers.
@@ -42,16 +42,16 @@ try:
     #     if mc.objExists(item):
     #         attr = '.'.join([item, 'r'])
     #         value = (0, 45, 0)
-    #         logging.info('Setting {} to {}'.format(attr, value))
+    #         LOGGER.info('Setting {} to {}'.format(attr, value))
     #         mc.setAttr(attr, *value)
 
     # Update BKSN
     if asset_type != 'SETS':
-        logging.info('Looking for BKSN...')
+        LOGGER.info('Looking for BKSN...')
         bksns = mc.ls('*_BKSN')
         if not bksns:
             # Create BKSN if missing
-            logging.info(
+            LOGGER.info(
                 'No BKSN ({}) could be found in the scene. Creating one')
             bksns.append(tools.add_to_BKSN('msh_grp'))
         elif len(bksns) > 1:
@@ -59,9 +59,9 @@ try:
                 'More than one BKSN ({}) were found in the scene'.format(
                     bksns))
         else:
-            logging.info('{}Updating _BKSN name...'.format(SPACE))
+            LOGGER.info('{}Updating _BKSN name...'.format(SPACE))
             new_bksn = mc.rename(bksns[0], '{}_BKSN'.format(asset))
-            logging.info('{}Successfully renamed {} into {}'.format(
+            LOGGER.info('{}Successfully renamed {} into {}'.format(
                 SPACE * 2, bksns[0], new_bksn))
 
     # Update VrayUserAttr
@@ -131,12 +131,12 @@ try:
                 attr = '{}.rotateOrder'.format(item)
                 if mc.objExists(attr):
                     new_rotate_order = lib.ROTATE_ORDERS.index(ro)
-                    logging.info(
+                    LOGGER.info(
                         "{}changing {}'s rotate order to {} ({})...".format(
                             SPACE, item, ro, new_rotate_order))
                     mc.setAttr(attr, new_rotate_order)
                 else:
-                    logging.warning('Unable to find item {}'.format(item))
+                    LOGGER.warning('Unable to find item {}'.format(item))
                     missing_items.append(item)
 
     # # Patch Eyes

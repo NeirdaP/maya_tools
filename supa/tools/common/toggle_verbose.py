@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 
 from supa.tools import Tool, get_toolbox_for
 
@@ -15,12 +15,12 @@ class ToggleVerbose(Tool):
         return "verbose"
 
     def run(self, session, environment, context_oid):
-        logger = logging.getLogger('maya_tools')
-        if logger.level == logging.DEBUG:
-            logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('maya_tools')
+        if logger.level == LOGGER.DEBUG:
+            logger.setLevel(LOGGER.INFO)
             logger.info("Verbose deactivated")
         else:
-            logger.setLevel(logging.DEBUG)
+            logger.setLevel(LOGGER.DEBUG)
             logger.debug("Verbose activated")
 
 

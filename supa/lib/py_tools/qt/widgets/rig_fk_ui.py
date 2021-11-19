@@ -1,10 +1,11 @@
 """Rig Fk Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.rigging import rig_fk_chain
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class RigFkChainModel(object):
@@ -105,11 +106,11 @@ class RigFkChainUi(QtWidgets.QWidget):
 
     def _update_add_mult(self, state):
         self.model.add_mult = state
-        logging.debug('self.model.add_mult: {}'.format(self.model.add_mult))
+        LOGGER.debug('self.model.add_mult: {}'.format(self.model.add_mult))
 
     def _update_add_controllers(self, state):
         self.model.add_controllers = state
-        logging.debug('self.model.add_controllers: {}'.format(
+        LOGGER.debug('self.model.add_controllers: {}'.format(
             self.model.add_controllers))
 
     def _rig_fk_chain(self):

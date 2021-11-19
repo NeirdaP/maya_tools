@@ -1,6 +1,6 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, holders, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, holders, smart_widgets as sw
 # from supa.lib.py_tools.projects.BrawlStars import patches
 
 
@@ -45,8 +45,8 @@ class StickerfaceToolsDialog(MayaDockableDialog):
         return self.edges_holder.get()
 
     def _remove_from_stickerface(self):
-        logging.info('Removing {} from stickerface...'.format(
+        LOGGER.info('Removing {} from stickerface...'.format(
             self.selected_shape))
 
     def _add_to_stickerface(self):
-        logging.info('Adding {} to stickerface...'.format(self.selected_shape))
+        LOGGER.info('Adding {} to stickerface...'.format(self.selected_shape))

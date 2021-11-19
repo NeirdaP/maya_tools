@@ -1,6 +1,6 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets, QtCore
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.projects.minuscule2 import eye_shader
 from smks_core.utils.maya import attributes as maya_attr
 
@@ -25,7 +25,7 @@ class Ui(MayaDockableDialog):
         )
 
     def _init_logger(self, function_name):
-        logger = logging.getLogger(''.join([__name__, function_name]))
+        logger = LOGGER.getLogger(''.join([__name__, function_name]))
         return logger
 
     def _display_message(self, message):

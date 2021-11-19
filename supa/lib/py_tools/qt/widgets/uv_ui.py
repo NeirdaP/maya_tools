@@ -1,12 +1,17 @@
 """UVs UI module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
-from smks_core.utils.maya import selection, uvs, shapes
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
-# from supa.lib.py_tools.qt import smart_dialogs
+from smks_core.utils.maya import exceptions
+from smks_core.utils.maya import selection
+from smks_core.utils.maya import shapes
+from smks_core.utils.maya import uvs
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class UvUiModel(object):
@@ -96,7 +101,7 @@ class ShapeSelector(QtWidgets.QGroupBox):
     @property
     def selected_shape(self):
         selected_shape = self.shapes[self.shapes_combo_box.currentIndex()]
-        logging.debug('selected_shape: {}'.format(selected_shape))
+        LOGGER.debug('selected_shape: {}'.format(selected_shape))
         return selected_shape
 
     def _update_shapes(self):
@@ -252,23 +257,45 @@ class UvUi(MayaDockableDialog):
         """
         Transfer UVs from first selected item to evey other selected item.
         """
-        logging.debug('transferring uvs...')
-        logging.debug('source_geometry: {}'.format(self.source_geometry))
-        logging.debug('destination_geometries: {}'.format(
+        LOGGER.debug('transferring uvs...')
+        LOGGER.debug('source_geometry: {}'.format(self.source_geometry))
+        LOGGER.debug('destination_geometries: {}'.format(
             self.destination_geometries))
-        logging.debug('sample_space: {}'.format(self.sample_space))
-        logging.debug('transfer_uvs: {}'.format(self.transfer_uvs))
-        logging.debug('delete_history: {}'.format(self.delete_history))
-        logging.debug('re-lock: {}'.format(self.re_lock))
+        LOGGER.debug('sample_space: {}'.format(self.sample_space))
+        LOGGER.debug('transfer_uvs: {}'.format(self.transfer_uvs))
+        LOGGER.debug('delete_history: {}'.format(self.delete_history))
+        LOGGER.debug('re-lock: {}'.format(self.re_lock))
 
-        uvs.check_source_shapes(self.source_geometry)
+        # uvs.check_source_shapes(self.source_geometry)
+        # Get Source Shape
+        try:
+            source_shape = uvs.get_source_shape(self.source_geometry)
+        except exceptions.TooManyShapesError as e:
+            self._choice_dialog = smart_dialogs.ChoiceDialog(
+                message=e.message, items=e.shapes)
+            if self._choice_dialog.exec_():
+                source_shape = self._choice_dialog.user_choice
+                LOGGER.info('source_shape: {}'.format(source_shape))
 
+        # Get Destination Shapes
+        destination_shapes = []
         for dest_msh in self.destination_geometries:
-            uvs.check_destination_shapes(dest_msh)
+            try:
+                destination_shape = uvs.get_destination_shape(dest_msh)
+                destination_shapes.append(destination_shape)
+            except exceptions.TooManyShapesError as e:
+                self._choice_dialog = smart_dialogs.ChoiceDialog(
+                    message=e.message, items=e.shapes)
+                if self._choice_dialog.exec_():
+                    destination_shape = self._choice_dialog.user_choice
+                    LOGGER.info('destination_shape: {}'.format(
+                        destination_shape))
+                    destination_shapes.append(destination_shape)
+                    # uvs.check_destination_shapes(dest_msh)
 
         uvs.transferUV(
-            source_msh=self.source_geometry,
-            dest_meshes=self.destination_geometries,
+            source_shape=source_shape,
+            dest_shapes=destination_shapes,
             transferUVs=self.transfer_uvs,
             sample_space=self.sample_space,
             delete_history=self.delete_history,

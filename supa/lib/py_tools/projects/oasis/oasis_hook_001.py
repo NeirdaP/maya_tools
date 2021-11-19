@@ -1,6 +1,6 @@
 import os
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds
 
@@ -15,7 +15,7 @@ for path in sys.path:
     print path
 
 try:
-    logger = logging.getLogger('HOOK')
+    logger = LOGGER.getLogger('HOOK')
 
     from smks_core.pipe import tools
     from smks_core.utils.maya import animation, references

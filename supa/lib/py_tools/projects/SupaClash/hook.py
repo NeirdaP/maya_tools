@@ -1,6 +1,6 @@
 """Hook Module."""
 import sys
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds
 
@@ -13,12 +13,12 @@ SPACE = ' ' * 4
 print BALISE
 
 # LOGGER SETTING ##############################################################
-logger = logging.getLogger()
-handler = logging.StreamHandler(sys.stdout)
-formatter = logging.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
+logger = LOGGER.getLogger()
+handler = LOGGER.StreamHandler(sys.stdout)
+formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
-logger.setLevel(logging.INFO)
+logger.setLevel(LOGGER.INFO)
 
 # LOG SYS.PATH ################################################################
 logger.debug('sys.path:')
@@ -59,12 +59,12 @@ try:
     #         remove_name_pattern=None, fill_existing=True, delete_old=False)
     # else:
     #     anim_set = str(ANIM_SET_NAME)
-    # logging.info('Created anim_set: {}'.format(anim_set))
+    # LOGGER.info('Created anim_set: {}'.format(anim_set))
 
     # all_anim_set = selection_sets.create_pattern_set(
     #     anim_set, set_name=ALL_ANIM_SET_NAME,
     #     remove_name_pattern=None, fill_existing=True, delete_old=False)
-    # logging.info('Created all_anim_set: {}'.format(all_anim_set))
+    # LOGGER.info('Created all_anim_set: {}'.format(all_anim_set))
 
     # if maya.cmds.objExists("facial:*"):
     #     # Update anim_set with facial controllers
@@ -83,7 +83,7 @@ try:
     all_anim_set = my_inst.create_character_sets()
 
     # Animation Curves
-    logging.info('all_anim_set: {}'.format(all_anim_set))
+    LOGGER.info('all_anim_set: {}'.format(all_anim_set))
     animation.remove_anim_curves(anim_set_name=all_anim_set)
     # -----------------------------------------------------------------------
 
@@ -127,7 +127,7 @@ try:
         maya.cmds.setAttr(
             'c_position_anim.scale', scale_value, scale_value, scale_value)
     else:
-        logging.warning('Unrecognized asset_type {}'.format(asset_type))
+        LOGGER.warning('Unrecognized asset_type {}'.format(asset_type))
 
     sides = ('Lf', 'Rt')
     items = (

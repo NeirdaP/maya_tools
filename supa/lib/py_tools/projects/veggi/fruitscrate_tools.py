@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import pymel.core as pm
 from smks_core.utils.maya import constraint
 from smks_core.utils.maya import decorators
@@ -12,9 +12,9 @@ def create_config_locs():
     for i in range(1, 3):
         config = pm.createNode('transform', n='config_{}_loc_grp'.format(i))
         for item in items:
-            logging.info('- {}'.format(item))
+            LOGGER.info('- {}'.format(item))
             loc = pm.spaceLocator(n='{}_{}_loc'.format(item, i))
-            logging.info('{}loc: {}'.format(SPACE, loc))
+            LOGGER.info('{}loc: {}'.format(SPACE, loc))
             pm.parent(loc, config)
             pm.xform(loc, matrix=pm.xform(item, q=True, matrix=True))
 
@@ -22,26 +22,26 @@ def create_config_locs():
 @decorators.undoable
 def apply_config():
     trajs = pm.ls('*:c_traj_anim', type='transform')
-    logging.info('trajs:')
+    LOGGER.info('trajs:')
     switch_attr = pm.PyNode('c_position_anim.Placement_switch')
     for traj in trajs:
-        logging.info('{}- {}'.format(SPACE, traj))
+        LOGGER.info('{}- {}'.format(SPACE, traj))
         pos = traj.getParent()
-        logging.info('{}pos: {}'.format(SPACE * 2, pos))
+        LOGGER.info('{}pos: {}'.format(SPACE * 2, pos))
         if 'c_position_anim' not in str(pos):
             pos = pos.getParent()
-            logging.info('{}pos: {}'.format(SPACE * 2, pos))
+            LOGGER.info('{}pos: {}'.format(SPACE * 2, pos))
         if 'c_position_anim' not in str(pos):
             raise RuntimeError(
                 'Unable to find c_position_anim controller from traj')
-        logging.info('{}pos: {}'.format(SPACE * 2, pos))
-        logging.info('{}Looking for locators from pattern {}'.format(
+        LOGGER.info('{}pos: {}'.format(SPACE * 2, pos))
+        LOGGER.info('{}Looking for locators from pattern {}'.format(
             SPACE * 2, '{}_?_loc'.format(pos)))
         locs = pm.ls('{}_?_loc'.format(pos), type='transform')
-        logging.info('{}locs:'.format(SPACE * 2))
+        LOGGER.info('{}locs:'.format(SPACE * 2))
         pos.lineupSize.set(locs[0].scaleX.get())
         # for loc in locs:
-        #     logging.info('{}- {}'.format(SPACE * 3, loc))
+        #     LOGGER.info('{}- {}'.format(SPACE * 3, loc))
         #     # pos.translate.set(loc.translate.get())
         #     traj.rotate.set(loc.rotate.get())
 
@@ -54,26 +54,26 @@ def apply_config():
 @decorators.undoable
 def connect_visibility():
     trajs = pm.ls('*:c_traj_anim', type='transform')
-    logging.info('trajs:')
+    LOGGER.info('trajs:')
     switch_attr = pm.PyNode('c_position_anim.Placement_switch')
     for traj in trajs:
-        logging.info('{}- {}'.format(SPACE, traj))
+        LOGGER.info('{}- {}'.format(SPACE, traj))
         pos = traj.getParent()
-        logging.info('{}pos: {}'.format(SPACE * 2, pos))
+        LOGGER.info('{}pos: {}'.format(SPACE * 2, pos))
         if 'c_position_anim' not in str(pos):
             pos = pos.getParent()
-            logging.info('{}pos: {}'.format(SPACE * 2, pos))
+            LOGGER.info('{}pos: {}'.format(SPACE * 2, pos))
         if 'c_position_anim' not in str(pos):
             raise RuntimeError(
                 'Unable to find c_position_anim controller from traj')
-        logging.info('{}pos: {}'.format(SPACE * 2, pos))
-        logging.info('{}Looking for locators from pattern {}'.format(
+        LOGGER.info('{}pos: {}'.format(SPACE * 2, pos))
+        LOGGER.info('{}Looking for locators from pattern {}'.format(
             SPACE * 2, '{}_?_loc'.format(pos)))
         locs = pm.ls('{}_?_loc'.format(pos), type='transform')
-        logging.info('{}locs:'.format(SPACE * 2))
+        LOGGER.info('{}locs:'.format(SPACE * 2))
 
         namespace = traj.namespace()
-        logging.info('namespace: {}'.format(namespace))
+        LOGGER.info('namespace: {}'.format(namespace))
 
         root = pm.PyNode('{}root'.format(namespace))
 
@@ -86,7 +86,7 @@ def connect_visibility():
 
         # pos.lineupSize.set(locs[0].scaleX.get())
         # for loc in locs:
-        #     logging.info('{}- {}'.format(SPACE * 3, loc))
+        #     LOGGER.info('{}- {}'.format(SPACE * 3, loc))
         #     # pos.translate.set(loc.translate.get())
         #     traj.rotate.set(loc.rotate.get())
 

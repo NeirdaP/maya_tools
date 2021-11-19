@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib, animation
 from supa.lib.ressources import ressources_manager
@@ -46,7 +46,7 @@ class TangentUi(QtWidgets.QGroupBox):
         self.setLayout(layout)
 
     def tangent_combo_box_activated(self, index):
-        logger = logging.getLogger('maya_tools.py_tools')
+        logger = LOGGER.getLogger('maya_tools.py_tools')
 
         logger.debug('index: {}'.format(index))
 

@@ -1,5 +1,5 @@
 import os.path
-import logging
+from smks_core.utils.python import logging_tools
 import copy
 
 
@@ -50,9 +50,9 @@ instance = Lib()
 
 def get(data):
     lib_dict = instance.__dict__
-    logging.debug('lib_dict: {}'.format(lib_dict))
+    LOGGER.debug('lib_dict: {}'.format(lib_dict))
     lib_data = lib_dict.get(data)
-    logging.debug('lib_data: {}'.format(lib_data))
+    LOGGER.debug('lib_data: {}'.format(lib_data))
     return copy.deepcopy(lib_data)
 
 

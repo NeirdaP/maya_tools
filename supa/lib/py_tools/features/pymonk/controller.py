@@ -1,5 +1,5 @@
 # Absolute dependencies
-import logging
+from smks_core.utils.python import logging_tools
 import pprint
 import copy
 from supa.lib.py_tools.qt import decorators
@@ -35,7 +35,7 @@ class Controller(CharController):
 
     def __init__(self, model):
         """Create a new Automonk Controller instance."""
-        logging.debug(model)
+        LOGGER.debug(model)
         super(Controller, self).__init__()
 
         # Widgets
@@ -49,14 +49,14 @@ class Controller(CharController):
     # def notify_user(func):
     #     """Decorator that allows user notification for any raise exception."""
     #     def inner(*args, **kwargs):
-    #         logging.debug(
+    #         LOGGER.debug(
     #             "Applying 'notify_user' decorator to func: {}...".format(
     #                 func.__name__))
     #         try:
     #             func(*args, **kwargs)
     #         except Exception as e:
-    #             logging.debug('An Exception occured!')
-    #             logging.error(traceback.format_exc())
+    #             LOGGER.debug('An Exception occured!')
+    #             LOGGER.error(traceback.format_exc())
 
     #             error_dialog = dialogs.ErrorDialog(str(e))
     #             error_dialog.exec_()
@@ -69,7 +69,7 @@ class Controller(CharController):
         def inner(*args, **kwargs):
             hard_balise = '*' * 80
             soft_balise = '-' * 80
-            logging.debug(
+            LOGGER.debug(
                 "Applying 'smart_print' decorator to func: {}...".format(
                     func.__name__))
             print('{}\nSmart Print:\n{}'.format(hard_balise, soft_balise))
@@ -115,7 +115,7 @@ class Controller(CharController):
         self.view.apply_graph_config(config_dict)
 
     def _init_view(self):
-        logging.debug('initializing presets...')
+        LOGGER.debug('initializing presets...')
         presets = self.model.presets
         presets.append('none')
         self.view.init_presets(presets)
@@ -137,11 +137,11 @@ class Controller(CharController):
             "made on the limbs will be lost.\n\nDo you still want to continue?"
             .format(preset))
         if warning_dialog.exec_():
-            logging.debug("Applying preset '{}'...".format(preset))
+            LOGGER.debug("Applying preset '{}'...".format(preset))
 
-            logging.debug("{}Applying Hierarchy Config...".format(SPACE))
+            LOGGER.debug("{}Applying Hierarchy Config...".format(SPACE))
             preset_hierarchy_config = self.model.get_preset_config(preset)
-            logging.debug('{}preset_hierarchy_config: {}'.format(
+            LOGGER.debug('{}preset_hierarchy_config: {}'.format(
                 SPACE * 2, preset_hierarchy_config))
             if not preset_hierarchy_config:
                 raise exceptions.ConfigError(
@@ -152,9 +152,9 @@ class Controller(CharController):
                     type(preset_hierarchy_config)))
             self._apply_hierarchy_config(preset_hierarchy_config)
 
-            logging.debug("{}Applying Graph Config...".format(SPACE))
+            LOGGER.debug("{}Applying Graph Config...".format(SPACE))
             preset_graph_config = self.view.get_preset_config(preset)
-            logging.debug('{}preset_graph_config: {}'.format(
+            LOGGER.debug('{}preset_graph_config: {}'.format(
                 SPACE * 2, preset_graph_config))
             if not preset_graph_config:
                 raise exceptions.ConfigError(
@@ -165,7 +165,7 @@ class Controller(CharController):
     @decorators.notify_user
     def apply_default_hierarchy_config(self):
         default_config = copy.deepcopy(model_presets.DEFAULT_HIERARCHY_CONFIG)
-        logging.debug('default_config: {}'.format(default_config))
+        LOGGER.debug('default_config: {}'.format(default_config))
         self._apply_hierarchy_config(default_config)
 
     #       __   __   ___                ___ ___       __   __   __
@@ -178,7 +178,7 @@ class Controller(CharController):
     def _apply_hierarchy_config(self, hierarchy_config):
         self.model.apply_hierarchy_config(
             self.selected_char_instance, hierarchy_config)
-        logging.debug("{}Updating Character Graph...".format(SPACE))
+        LOGGER.debug("{}Updating Character Graph...".format(SPACE))
         self.draw_char()
 
         #  __        __          __
@@ -192,7 +192,7 @@ class Controller(CharController):
 
     def get_limb_name(self, limb_instance):
         limb_name = self.model.get_limb_name(limb_instance)
-        logging.debug('Returning {} limb_name: {}'.format(
+        LOGGER.debug('Returning {} limb_name: {}'.format(
             limb_instance, limb_name))
         return limb_name
 
@@ -248,7 +248,7 @@ class Controller(CharController):
     # View callbacks ----------------------------------------------------------
     @decorators.notify_user
     def update_chars_combo_box(self):
-        logging.debug('self.model.chars: {}'.format(self.model.chars))
+        LOGGER.debug('self.model.chars: {}'.format(self.model.chars))
         self.view.update_chars_combo_box(self.model.chars)
 
     @decorators.notify_user
@@ -262,7 +262,7 @@ class Controller(CharController):
         name_dialog = dialogs.NameInputDialog(name=asset, parent=self.view)
         if name_dialog.exec_():
             char_name = name_dialog.textValue()
-            logging.debug('Creating new char nammed: {}...'.format(char_name))
+            LOGGER.debug('Creating new char nammed: {}...'.format(char_name))
             self.model.create_char(char_name)
             self.update_chars_combo_box()
             self.draw_char()
@@ -270,7 +270,7 @@ class Controller(CharController):
     @decorators.notify_user
     def draw_char(self):
         """Order the view to draw the current character limb structure."""
-        logging.debug('self.selected_char_instance: {}'.format(
+        LOGGER.debug('self.selected_char_instance: {}'.format(
             self.selected_char_instance))
         hierarchy_dict = self.model.config(self.selected_char_instance)
         self.view.draw_char(hierarchy_dict)
@@ -284,7 +284,7 @@ class Controller(CharController):
         if not self.selected_limb_instances:
             raise exceptions.LimbSelectionError(
                 'No Limb selected!\n\nPlease select a parent limb first.')
-        logging.debug('self.selected_limb_instance: {}'.format(
+        LOGGER.debug('self.selected_limb_instance: {}'.format(
             self.selected_limb_instance))
         self.model.add_limb(self.selected_limb_instance, self.new_limb_type)
         self.draw_char()
@@ -362,9 +362,9 @@ class Controller(CharController):
 
     def print_nodes(self):
         nodes = self.view.get_nodes()
-        logging.debug('nodes:')
+        LOGGER.debug('nodes:')
         for node in nodes:
-            logging.debug('{}- {}'.format(SPACE, node))
+            LOGGER.debug('{}- {}'.format(SPACE, node))
 
     def print_ancestors(self):
         """Print selected limb's ancestors."""
@@ -377,7 +377,7 @@ class Controller(CharController):
                 "\n\nDo you still want to continue?".format(
                     self.model.get_limb_name(limb_instance)))
             if warning_dialog.exec_():
-                logging.debug('Deleting limb {}...'.format(limb_instance))
+                LOGGER.debug('Deleting limb {}...'.format(limb_instance))
                 self.model.delete_limb(limb_instance)
             self.draw_char()
 

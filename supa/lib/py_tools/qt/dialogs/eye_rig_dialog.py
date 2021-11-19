@@ -1,15 +1,15 @@
 """Animation Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 import pprint
 from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye import tools
-# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import decorators
 from smks_core.utils.maya import pymel_tools
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import eye_mod_dialog
 
-
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 
@@ -28,14 +28,14 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
 
     @property
     def eye_locs(self):
-        logging.info('{}'.format('#' * 80))
+        LOGGER.info('{}'.format('#' * 80))
         selected_eye_locs = tools.get_selected_eye_locs()
         if not selected_eye_locs:
             raise exceptions.EyeLocSelectionError(
                 'Please select at least one eye locator')
 
-        logging.info('Returning: {}'.format(selected_eye_locs))
-        logging.info('{}'.format('#' * 80))
+        LOGGER.info('Returning: {}'.format(selected_eye_locs))
+        LOGGER.info('{}'.format('#' * 80))
         return selected_eye_locs
 
     #  __   __        __  ___  __        __  ___  __   __
@@ -61,11 +61,11 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
         Rig en existing eye msh system grp driven by a placement/scale locator.
         """
         eye_locs = self.eye_locs
-        logging.info('eye_locs: {}'.format(eye_locs))
+        LOGGER.info('eye_locs: {}'.format(eye_locs))
 
         for eye_loc in eye_locs:
-            logging.info('{}- {}'.format(SPACE, eye_loc))
-            pprint.pprint(tools.get_stored_model(eye_loc))
+            LOGGER.info('{}- {}'.format(SPACE, eye_loc))
+            pprint.pprint(tools.get_model_from_loc(eye_loc))
             self.controller.create_rig()
         # self.controller.__init__(
         #     self.model, self.center, self.tip,

@@ -1,11 +1,11 @@
 from smks_core.utils.maya import deformers
-from smks_core.utils.maya import skin
-import logging
+from smks_core.utils.maya import skinning
+from smks_core.utils.python import logging_tools
 import maya.cmds
 
 
 def updateHoofsSkin():
-    logger = logging.getlogger('|')
+    logger = LOGGER.getlogger('|')
     disable_other_deformers = 1
 
     activate_legs_attr = 'c_root_anim.activateLegs'

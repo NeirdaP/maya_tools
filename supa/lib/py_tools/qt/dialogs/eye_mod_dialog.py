@@ -1,8 +1,8 @@
 """Animation Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.style import Style
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators
@@ -13,6 +13,7 @@ from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 # from smks_core.rigging import naming
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class EditUVsButton(QtWidgets.QPushButton):
@@ -49,19 +50,19 @@ class EyeModDialog(MayaDockableDialog):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     @property
     def center(self):
-        logging.debug('Returning self.tip_field.get(): {}'.format(
+        LOGGER.debug('Returning self.tip_field.get(): {}'.format(
             self.center_field.get()))
         return self.center_field.get()
 
     @property
     def tip(self):
-        logging.debug('Returning self.tip_field.get(): {}'.format(
+        LOGGER.debug('Returning self.tip_field.get(): {}'.format(
             self.tip_field.get()))
         return self.tip_field.get()
 
     @property
     def naming_convention(self):
-        logging.debug('returning self.naming_cb.get(): {}'.format(
+        LOGGER.debug('returning self.naming_cb.get(): {}'.format(
             self.naming_cb.get()))
         return self.naming_cb.get()
 
@@ -143,17 +144,8 @@ class EyeModDialog(MayaDockableDialog):
         self._create_naming_content()
         self._create_options_content()
 
-        check_naming_convention_btn = sw.SmartButton(
-            self._check_naming_convention, icon=sw.SmartIcon('check'))
-
-        print_stored_model_btn = sw.SmartButton(
-            self._print_stored_model, icon=sw.SmartIcon('query'))
-
-        print_current_model_btn = sw.SmartButton(
-            self._print_current_model, icon=sw.SmartIcon('query'))
-
-        set_stored_model_btn = sw.SmartButton(
-            self._set_stored_model, icon=sw.SmartIcon('set'))
+        create_limb_button = sw.SmartButton(
+            self._create_eye_limb, icon=self.icon)
 
         create_eye_button = sw.SmartButton(
             self._create_eye_meshes, icon=self.icon)
@@ -162,25 +154,29 @@ class EyeModDialog(MayaDockableDialog):
 
         self.edit_uvs_button = EditUVsButton(self._toggle_edit_uvs)
 
-        self.selected_eye_loc_label = QtWidgets.QLabel('')
-        self.selected_eye_loc_label.setAlignment(QtCore.Qt.AlignCenter)
-        self.selected_eye_loc_label.setStyleSheet
+        self.current_eye_loc_label = QtWidgets.QLabel('')
+        self.current_eye_loc_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.current_eye_loc_label.setStyleSheet
 
-        group_box = QtWidgets.QGroupBox('Selected Eye Locator')
+        group_box = QtWidgets.QGroupBox('Current Eye Locator')
         group_box_layout = QtWidgets.QVBoxLayout()
         group_box_layout.setContentsMargins(2, 2, 2, 2)
         group_box.setLayout(group_box_layout)
-        group_box.layout().addWidget(self.selected_eye_loc_label)
+        group_box.layout().addWidget(self.current_eye_loc_label)
 
         h_layout.addWidget(self.edit_uvs_button)
         h_layout.addWidget(group_box)
 
-        self.layout().addWidget(check_naming_convention_btn)
-        self.layout().addWidget(print_stored_model_btn)
-        self.layout().addWidget(print_current_model_btn)
-        self.layout().addWidget(set_stored_model_btn)
+        self.layout().addWidget(create_limb_button)
         self.layout().addWidget(create_eye_button)
         self.layout().addLayout(h_layout)
+
+    @decorators.notify_user
+    def _create_eye_limb(self):
+        """
+        Create an eye loc.
+        """
+        self.controller.create_limb()
 
     @decorators.notify_user
     def _create_eye_meshes(self):
@@ -194,16 +190,16 @@ class EyeModDialog(MayaDockableDialog):
         self.edit_uvs_button.setChecked(False)
         self._active = True
 
-    # @decorators.notify_user
+    @decorators.notify_user
     def _edit_uvs(self):
         """
         Create duplicates of eye geometries to edit UVs.
         """
         try:
             self.controller.edit_uvs()
-            logging.info('edit_uvs done')
+            LOGGER.info('edit_uvs done')
         except (EditUvStateError, EyeLocSelectionError, Exception):
-            logging.info('Error triggered, unchecking button...')
+            LOGGER.info('Error triggered, unchecking button...')
             self._uncheck_button()
             raise
 
@@ -219,29 +215,17 @@ class EyeModDialog(MayaDockableDialog):
         """
         Create duplicates of eye geometries to edit UVs.
         """
-        logging.info('Toggling button state...')
+        LOGGER.info('Toggling button state...')
         if checked and self._active:
             self._edit_uvs()
         elif not checked and self._active:
             self._update_uvs()
 
-    def set_selected_eye_loc(self, eye_loc):
+    def set_current_eye_loc(self, eye_loc):
         """
-        Update the selected_eye_loc label alongwith its color if not empty
+        Update the current_eye_loc label alongwith its color if not empty
         """
         text = str(eye_loc) if eye_loc is not None else ''
-        self.selected_eye_loc_label.setText(text)
-        self.selected_eye_loc_label.setStyleSheet(Style.get_style(
+        self.current_eye_loc_label.setText(text)
+        self.current_eye_loc_label.setStyleSheet(Style.get_style(
             text_color='green', font='bold'))
-
-    def _check_naming_convention(self):
-        self.controller.check_naming_convention()
-
-    def _print_stored_model(self):
-        self.controller.print_stored_model()
-
-    def _print_current_model(self):
-        self.controller.print_current_model()
-
-    def _set_stored_model(self):
-        self.controller.set_stored_model()

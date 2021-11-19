@@ -1,13 +1,14 @@
 """Scene Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.utils.maya import naming, references
 from smks_core.utils.maya import shapes, scene, display
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class SceneDialog(MayaDockableDialog):
@@ -67,18 +68,18 @@ class SceneDialog(MayaDockableDialog):
         parts = message.split(' ')
         action = parts[0]
         targets = ' '.join(parts[1:])
-        logging.debug('callbacks:')
+        LOGGER.debug('callbacks:')
         for callback in callbacks:
-            logging.debug('{}- {}'.format(SPACE, callback))
+            LOGGER.debug('{}- {}'.format(SPACE, callback))
         confirm_dialog = smart_dialogs.ConfirmDialog(
             'The Following actions will be performed:\n\n- {}'
             '\n\nDo you want to continue?'
             .format(message))
         if not confirm_dialog.exec_():
-            logging.debug('cleaning cancelled.')
+            LOGGER.debug('cleaning cancelled.')
             return False
         for callback in callbacks:
-            logging.debug('{}- callback: {}'.format(SPACE, callback))
+            LOGGER.debug('{}- callback: {}'.format(SPACE, callback))
             amount = callback()
             if amount is not None:
                 display.message('{}d {} {}{}'.format(
@@ -87,8 +88,8 @@ class SceneDialog(MayaDockableDialog):
 
     def _get_message(self):
         message = '\n- '.join([c.__doc__ for c in self.callbacks])
-        logging.debug('message:')
-        logging.debug(message)
+        LOGGER.debug('message:')
+        LOGGER.debug(message)
         return message
 
     def _clean_scene(self):

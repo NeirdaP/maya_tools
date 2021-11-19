@@ -1,13 +1,13 @@
 try:
-    import logging
+    from smks_core.utils.python import logging_tools
     from smks_core.utils.maya import maya_logging
 
     def reset():
-        logging.getLogger('').handlers = []
-        logging.getLogger(maya_logging.NAME).handlers = []
+        LOGGER.getLogger('').handlers = []
+        LOGGER.getLogger(maya_LOGGER.NAME).handlers = []
     reset()
 
-    logger = maya_logging.set(logging.DEBUG)
+    logger = maya_LOGGER.set(LOGGER.DEBUG)
 
 except Exception:
     import traceback

@@ -1,14 +1,11 @@
 """Display Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from smks_core.utils.maya import attributes, axes, display, joints
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import utils, smart_widgets as sw
 
-
-LOGGER = logging.getLogger(':')
-LOGGER.setLevel(logging.INFO)
-
+LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 
@@ -79,29 +76,29 @@ class DisplayUi(QtWidgets.QWidget):
 
     def show_jo(self):
         """Display Joint Orient Attributes."""
-        logging.debug('show_jo')
+        LOGGER.debug('show_jo')
         attributes.show_items_joint_orient(
             selection.get_selected_joints(), True)
 
     def hide_jo(self):
         """Hide Joint Orient Attributes."""
-        logging.debug('hide_jo')
+        LOGGER.debug('hide_jo')
         attributes.show_items_joint_orient(
             selection.get_selected_joints(), False)
 
     def show_laxis(self):
         """Display Selected Items' Local Rotation Axes."""
-        logging.debug('show_laxis')
+        LOGGER.debug('show_laxis')
         axes.show_items_local_axes(selection.get_selected_transforms())
 
     def hide_laxis(self):
         """Hide Selected Items' Local Rotation Axes."""
-        logging.debug('hide_laxis')
+        LOGGER.debug('hide_laxis')
         axes.hide_items_local_axes(selection.get_selected_transforms())
 
     def _set_draw_style(self, index):
         """Set Selected Joints' Draw Style."""
-        logging.debug('index: {}'.format(index))
+        LOGGER.debug('index: {}'.format(index))
         selected_joints = selection.get_selected_joints()
         joints.set_draw_style(selected_joints, index)
 
@@ -128,6 +125,6 @@ class DisplayUi(QtWidgets.QWidget):
         Set Selected Items' Rotation Order attribute to Visible in the
         ChannelBox and Non-Keyable.
         """
-        logging.debug('show_ro')
+        LOGGER.debug('show_ro')
         attributes.set_items_rotate_order_for_anim(
             selection.get_selected_transforms())

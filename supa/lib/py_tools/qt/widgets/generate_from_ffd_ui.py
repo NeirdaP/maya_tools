@@ -1,5 +1,5 @@
 """Generate From Ffd Ui."""
-import logging
+from smks_core.utils.python import logging_tools
 # import traceback
 from qtpy import QtWidgets
 from smks_core.utils.maya import display, deformers, selection
@@ -124,15 +124,15 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
 
     def _add_nulls_state_changed(self, state):
         self.model.add_nulls = state
-        logging.debug('self.model.add_nulls: {}'.format(self.model.add_nulls))
+        LOGGER.debug('self.model.add_nulls: {}'.format(self.model.add_nulls))
 
     def _auto_skin_state_changed(self, state):
         self.model.auto_skin = state
-        logging.debug('self.model.auto_skin: {}'.format(self.model.auto_skin))
+        LOGGER.debug('self.model.auto_skin: {}'.format(self.model.auto_skin))
 
     def _auto_rig_state_changed(self, state):
         self.model.auto_rig = state
-        logging.debug('self.model.auto_rig: {}'.format(self.model.auto_rig))
+        LOGGER.debug('self.model.auto_rig: {}'.format(self.model.auto_rig))
 
     # def _get_selected_ffd(self):
     #     selected_ffd = selection.get_selected_items_of_type('lattice')
@@ -167,14 +167,14 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
             raise RuntimeError('No items created during rig_ffd!')
         # except Exception as e:
         #     traceback.print_exc()
-        #     for action in (display.message, logging.error):
+        #     for action in (display.message, LOGGER.error):
         #         action(str(e))
 
     def _mirror_ffd(self):
         lattices = selection.get_selected_items_of_type('lattice')
         if lattices:
             if not len(lattices) > 1:
-                logging.error("Please select at least 2 lattices")
+                LOGGER.error("Please select at least 2 lattices")
                 return False
 
             source_lattice = lattices[0]

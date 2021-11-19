@@ -1,19 +1,21 @@
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 from . import smart_dialogs
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 def notify_user(func):
     """Decorator that allows user notification for any raise exception."""
 
     def inner(*args, **kwargs):
-        logging.debug(
+        LOGGER.debug(
             "Applying 'notify_user' decorator to func: {}...".format(
                 func.__name__))
         try:
             func(*args, **kwargs)
         except Exception as e:
-            logging.debug('An Exception occured!')
+            LOGGER.debug('An Exception occured!')
             print '-' * 80
             traceback.print_exc()
             print '-' * 80

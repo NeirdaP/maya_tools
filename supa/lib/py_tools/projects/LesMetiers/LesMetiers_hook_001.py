@@ -1,6 +1,6 @@
 import os
 # import sys
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 import maya.cmds
 
@@ -15,7 +15,7 @@ execfile(file_path)
 #     print path
 
 try:
-    logger = logging.getLogger('HOOK')
+    logger = LOGGER.getLogger('HOOK')
 
     # logger.info('file: {}'.format(__file__))
 

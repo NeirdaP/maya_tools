@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
 from smks_core.rigging import autorig, guides, rig_tools
 from smks_core.utils.maya import decorators
@@ -20,7 +20,7 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
         roll_pattern = hps_lib.get('roll_pattern')
         all_rolls = mc.ls(roll_pattern)
         roll_jnts = [_ for _ in all_rolls if _ in all_jnts]
-        logging.info('roll_jnts: {}'.format(roll_jnts))
+        LOGGER.info('roll_jnts: {}'.format(roll_jnts))
         return roll_jnts
 
     @staticmethod
@@ -34,7 +34,7 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
     def __init__(self):
         super(HpsFacialAutoRig, self).__init__()
         self.version = self._get_version()
-        logging.info('{} version: {}'.format(self.file_name, self.version))
+        LOGGER.info('{} version: {}'.format(self.file_name, self.version))
 
         # Initialize attributes
         # Project attributes
@@ -79,10 +79,10 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
             eye_jnt = self.eye_jnts.get(side)
             end_jnt = self.end_jnts.get(side)
             aim_axis = self._get_side_axis(side, self.primary_axis)
-            logging.info('aim_axis: {}'.format(aim_axis))
+            LOGGER.info('aim_axis: {}'.format(aim_axis))
 
             up_axis = self._get_side_axis(side, self.secondary_axis)
-            logging.info('up_axis: {}'.format(up_axis))
+            LOGGER.info('up_axis: {}'.format(up_axis))
 
             side_guides, side_guide_ups = guides.guide_items(
                 [eye_jnt, end_jnt], aim_axis=aim_axis, up_axis=up_axis)
@@ -155,7 +155,7 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
 
     @staticmethod
     def match_guides(src_guide, dest_guide):
-        logging.info('Matching guides: {} -> {}'.format(src_guide, dest_guide))
+        LOGGER.info('Matching guides: {} -> {}'.format(src_guide, dest_guide))
         src_position = mc.xform(src_guide, q=True, ws=True, t=True)
         dest_position = (
             -1 * src_position[0], src_position[1], src_position[2])
@@ -164,28 +164,28 @@ class HpsFacialAutoRig(autorig.AbstractAutorig):
     @decorators.undoable
     def match_side(self, src, dest):
 
-        logging.info('src: {}'.format(src))
-        logging.info('dest: {}'.format(dest))
+        LOGGER.info('src: {}'.format(src))
+        LOGGER.info('dest: {}'.format(dest))
 
         for guide_type in (self.guides, self.guide_ups):
             src_guides = guide_type.get(src)
-            logging.info('{}src_guides: {}'.format(SPACE, src_guides))
+            LOGGER.info('{}src_guides: {}'.format(SPACE, src_guides))
 
             dest_guides = guide_type.get(dest)
-            logging.info('{}dest_guides: {}'.format(SPACE, dest_guides))
+            LOGGER.info('{}dest_guides: {}'.format(SPACE, dest_guides))
 
             for jnt_type in (self.eye_jnts, self.end_jnts):
                 src_jnt = jnt_type.get(src)
-                logging.info('{}src_jnt: {}'.format(SPACE * 2, src_jnt))
+                LOGGER.info('{}src_jnt: {}'.format(SPACE * 2, src_jnt))
 
                 src_guide = src_guides.get(src_jnt)
-                logging.info('{}src_guide: {}'.format(SPACE * 3, src_guide))
+                LOGGER.info('{}src_guide: {}'.format(SPACE * 3, src_guide))
 
                 dest_jnt = jnt_type.get(dest)
-                logging.info('{}dest_jnt: {}'.format(SPACE * 2, dest_jnt))
+                LOGGER.info('{}dest_jnt: {}'.format(SPACE * 2, dest_jnt))
 
                 dest_guide = dest_guides.get(dest_jnt)
-                logging.info('{}dest_guide: {}'.format(SPACE * 3, dest_guide))
+                LOGGER.info('{}dest_guide: {}'.format(SPACE * 3, dest_guide))
 
                 self.match_guides(src_guide, dest_guide)
 

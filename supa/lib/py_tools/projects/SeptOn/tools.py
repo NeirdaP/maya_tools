@@ -1,5 +1,5 @@
 import maya.cmds as mc
-import logging
+from smks_core.utils.python import logging_tools
 
 
 def set_ribbon_values():
@@ -41,7 +41,7 @@ def patch_ours():
         mid_joint_name = mid_anim.replace('anim', 'skin')
         mc.select(clear=True)
         mid_joint = mc.joint(n=mid_joint_name)
-        logging.debug('mid_joint: {}'.format(mid_joint))
+        LOGGER.debug('mid_joint: {}'.format(mid_joint))
         mc.parent(mid_joint, mid_anim, r=True)
 
     set_ribbon_values()

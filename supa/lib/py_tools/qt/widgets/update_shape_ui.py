@@ -1,5 +1,5 @@
 import traceback
-import logging
+from smks_core.utils.python import logging_tools
 import os
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection, shapes
@@ -11,6 +11,7 @@ from smks_core.pipe import path_tools
 
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class UpdateShapeUiModel(extendable_model.ExtendableModel):
@@ -160,13 +161,13 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
     @property
     def selected_shape(self):
-        logging.debug('self.model.selected_shape: {}'.format(
+        LOGGER.debug('self.model.selected_shape: {}'.format(
             self.model.selected_shape))
         return self.model.selected_shape
 
     @property
     def shape_scale(self):
-        logging.debug('self.model.shape_scale: {}'.format(
+        LOGGER.debug('self.model.shape_scale: {}'.format(
             self.model.shape_scale))
         return self.model.shape_scale
 
@@ -176,21 +177,21 @@ class UpdateShapeUi(QtWidgets.QWidget):
         selection.track_select_order()
 
     def _update_replace_shape_check_box(self):
-        logging.debug("setting self.replace_shape to {}".format(
+        LOGGER.debug("setting self.replace_shape to {}".format(
             self.replace_shape))
         self.replace_shape_check_box.setChecked(self.replace_shape)
 
     def _replace_shape_check_box_state_changed(self, state):
         self.model.replace_shape = state
-        logging.debug("self.replace_shape: {}".format(self.replace_shape))
+        LOGGER.debug("self.replace_shape: {}".format(self.replace_shape))
 
     @decorators.notify_user
     def _from_shape_preset(self):
         """Use selected shape preset to update selected transforms' shape."""
         selected_items = self.selected_items
 
-        logging.debug('Creating ref shape item...')
-        logging.info('{}self.shape_preset: {}'.format(
+        LOGGER.debug('Creating ref shape item...')
+        LOGGER.info('{}self.shape_preset: {}'.format(
             SPACE, self.shape_preset))
         ref_shape_item = create.create_preset_curve(
             shape_preset=self.shape_preset,
@@ -198,11 +199,11 @@ class UpdateShapeUi(QtWidgets.QWidget):
             shape_direction=self.shape_direction,
             scale=(1,) * 3,
             name='new_preset_curve#')
-        logging.debug('{}- ref_shape_item: {}'.format(SPACE, ref_shape_item))
+        LOGGER.debug('{}- ref_shape_item: {}'.format(SPACE, ref_shape_item))
 
-        logging.debug('Updating selected_items with ref shape item...')
-        logging.debug('{}- selected_items: {}'.format(SPACE, selected_items))
-        logging.debug('{}- ref_shape_item: {}'.format(SPACE, ref_shape_item))
+        LOGGER.debug('Updating selected_items with ref shape item...')
+        LOGGER.debug('{}- selected_items: {}'.format(SPACE, selected_items))
+        LOGGER.debug('{}- ref_shape_item: {}'.format(SPACE, ref_shape_item))
         update_item_shape.add_shape_to_items(
             selected_items, ref_shape_item, replace_shape=self.replace_shape)
         selection.select_items(selected_items, replace=True)
@@ -220,18 +221,18 @@ class UpdateShapeUi(QtWidgets.QWidget):
     @decorators.notify_user
     def _from_last_selected_item(self):
         """Update Selected items' shapes from the last item's shape."""
-        logging.debug('Updating shapes...')
+        LOGGER.debug('Updating shapes...')
         selected_items = selection.get_selected_items()
         if not selected_items:
-            logging.error('Select at least one item first.')
+            LOGGER.error('Select at least one item first.')
             return False
         items = selected_items
         shape_ref_item = selected_items[-1]
         if len(selected_items) > 1:
             items = selected_items[:-1]
 
-        logging.debug('items: {}'.format(items))
-        logging.debug('shape_ref_item: {}'.format(shape_ref_item))
+        LOGGER.debug('items: {}'.format(items))
+        LOGGER.debug('shape_ref_item: {}'.format(shape_ref_item))
         update_item_shape.update_items_shape(
             items, shape_ref_item, replace_shape=self.replace_shape,
             scale=self.model.shape_scale)
@@ -256,7 +257,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             shape_preset=None,
             shape_direction=None,
         )
-        logging.debug('Created item: {}'.format(ref_shape_item))
+        LOGGER.debug('Created item: {}'.format(ref_shape_item))
 
         try:
             update_item_shape.add_shape_to_items(
@@ -265,7 +266,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             selection.select_items(selected_items, replace=True)
         except Exception as e:
             traceback.print_exc()
-            logging.error(e)
+            LOGGER.error(e)
 
     @decorators.notify_user
     def _select_cvs(self):
@@ -294,14 +295,14 @@ class UpdateShapeUi(QtWidgets.QWidget):
         if self.check_export_items():
             destination_file_path = path_tools.get_default_file_path(
                 scene_type='shapes')
-            logging.debug(
+            LOGGER.debug(
                 'destination_file_path: {}'.format(destination_file_path))
 
             # check if directory exists
             dir_name = os.path.dirname(destination_file_path)
-            logging.debug('dir_name: {}'.format(dir_name))
+            LOGGER.debug('dir_name: {}'.format(dir_name))
             if not os.path.isdir(dir_name):
-                logging.warning('Directory does not exist! Creating it...')
+                LOGGER.warning('Directory does not exist! Creating it...')
                 os.mkdir(dir_name)
 
             # Save animation as a json file
@@ -316,7 +317,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
                 override = self.confirm_dialog.exec_()
                 if not override:
                     save = 0
-                    logging.debug('Export cancelled by User.')
+                    LOGGER.debug('Export cancelled by User.')
 
             if save:
                 progress_dialog = smart_dialogs.ProgressDialog(
@@ -329,7 +330,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
                         query=None):
 
                     if query:
-                        logging.debug("querying '{}'...".format(query))
+                        LOGGER.debug("querying '{}'...".format(query))
                         if query == 'progress':
                             queried_value = progress_dialog.value()
                         elif query == 'maximum':
@@ -338,20 +339,20 @@ class UpdateShapeUi(QtWidgets.QWidget):
                             raise RuntimeError(
                                 'Non-valid query {}.'.format(query))
 
-                        logging.debug(
+                        LOGGER.debug(
                             "Found: '{}'...".format(queried_value))
 
                         return queried_value
                     else:
                         if maximum:
-                            logging.debug('setting maximum...')
+                            LOGGER.debug('setting maximum...')
                             progress_dialog.setMaximum(maximum)
                         if progress:
-                            logging.debug(
+                            LOGGER.debug(
                                 'setting progress value...{}'.format(progress))
                             progress_dialog.setValue(progress)
                         if label_text:
-                            logging.debug(
+                            LOGGER.debug(
                                 'setting label_text value...{}'
                                 .format(label_text))
                             progress_dialog.setLabelText(label_text)
@@ -360,7 +361,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
                         items=self.selected_curves,
                         destination_file_path=destination_file_path,
                         progress_callback=progress_callback):
-                    logging.debug(
+                    LOGGER.debug(
                         'Successfully written animation file: \n{}...'
                         .format(destination_file_path))
 
@@ -369,7 +370,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         """Import shape Data."""
         # Get Selected Curves
         if not self.selected_curves:
-            logging.error('Please select at least one nurbs item first')
+            LOGGER.error('Please select at least one nurbs item first')
             return False
 
         # Ask User for Action Confirmation
@@ -383,16 +384,16 @@ class UpdateShapeUi(QtWidgets.QWidget):
             .format(items_amount, 's' * plural))
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
-            logging.debug('Export cancelled.')
+            LOGGER.debug('Export cancelled.')
             return False
 
-        logging.debug(
+        LOGGER.debug(
             'Importing shape data on {} item{}...'.format(
                 items_amount, 's' * plural))
 
         source_file_path = path_tools.get_default_file_path(
             scene_type='shapes')
-        logging.debug('source_file_path: {}'.format(source_file_path))
+        LOGGER.debug('source_file_path: {}'.format(source_file_path))
 
         progress_dialog = smart_dialogs.ProgressDialog(
             'Saving animation data...')
@@ -404,7 +405,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
                 query=None):
 
             if query:
-                logging.debug("querying '{}'...".format(query))
+                LOGGER.debug("querying '{}'...".format(query))
                 if query == 'progress':
                     queried_value = progress_dialog.value()
                 elif query == 'maximum':
@@ -413,20 +414,20 @@ class UpdateShapeUi(QtWidgets.QWidget):
                     raise RuntimeError(
                         'Non-valid query {}.'.format(query))
 
-                logging.debug(
+                LOGGER.debug(
                     "Found: '{}'...".format(queried_value))
 
                 return queried_value
             else:
                 if maximum:
-                    logging.debug('setting maximum...')
+                    LOGGER.debug('setting maximum...')
                     progress_dialog.setMaximum(maximum)
                 if progress:
-                    logging.debug(
+                    LOGGER.debug(
                         'setting progress value...{}'.format(progress))
                     progress_dialog.setValue(progress)
                 if label_text:
-                    logging.debug(
+                    LOGGER.debug(
                         'setting label_text value...{}'
                         .format(label_text))
                     progress_dialog.setLabelText(label_text)

@@ -1,6 +1,6 @@
 """Eye building module."""
 
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import hierarchy
@@ -9,7 +9,7 @@ from smks_core.utils.maya import naming
 from smks_core.utils.maya import xforms
 from smks_core.rigging.eye import eye_builder
 from . import eye_model
-# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 
 SPACE = ' ' * 4
 
@@ -37,32 +37,32 @@ class EyeController(object):
         self.builder._check_input_items(center_item, tip_item)
 
         # Base Name
-        logging.debug("Getting base_name from center_item...")
+        LOGGER.debug("Getting base_name from center_item...")
         self.model.base_name = naming.get_base_name(center_item)
-        logging.debug(
+        LOGGER.debug(
             '{}self.model.base_name: {}'.format(SPACE, self.model.base_name))
 
         # Radius
-        logging.debug("Getting radius and axis from center and tip items...")
+        LOGGER.debug("Getting radius and axis from center and tip items...")
         self.model.radius = xforms.get_distance_between_items(
             center_item, tip_item)
-        logging.debug(
+        LOGGER.debug(
             '{}self.model.radius: {}'.format(SPACE, self.model.radius))
 
         # Axis
-        logging.debug("Getting axis from center and tip items...")
+        LOGGER.debug("Getting axis from center and tip items...")
         self.model.axis = joints.get_smart_main_axis(center_item, tip_item)
-        logging.debug(
+        LOGGER.debug(
             '{}self.model.axis: {}'.format(SPACE, self.model.axis))
 
         # Sign
-        logging.debug("Getting sign from self.axis...")
+        LOGGER.debug("Getting sign from self.axis...")
         self.model.sign = math_tools.get_sign(self.model.axis)
-        logging.debug('{}self.model.sign: {}'.format(SPACE, self.model.sign))
+        LOGGER.debug('{}self.model.sign: {}'.format(SPACE, self.model.sign))
 
-        logging.debug("Getting center_item_parent...")
+        LOGGER.debug("Getting center_item_parent...")
         self.model.center_item_parent = hierarchy.get_parent(center_item)
-        logging.debug(
+        LOGGER.debug(
             '{}self.model.center_item_parent: {}'.format(
                 SPACE, self.model.center_item_parent))
 
@@ -104,5 +104,5 @@ class EyeController(object):
         self.model.update_node_settings()
         self.builder.set_nodes()
         self.builder.connect()
-        logging.debug('{} Rigged Successfully'.format(self.model.base_name))
+        LOGGER.debug('{} Rigged Successfully'.format(self.model.base_name))
         return True

@@ -1,0 +1,22 @@
+global proc MPreskin()
+{
+	string $list[]= `ls -sl`;
+	string $history[] = `listHistory $list`;
+	string $skinCluster[]=`ls -et skinCluster $history`;
+	$skinCluster=stringArrayRemoveDuplicates($skinCluster);
+	
+	string $shapes[], $inf[], $bp[];
+
+	for ($i=0;$i<size($skinCluster);$i++)
+	{
+		$shapes=`skinCluster -q -g $skinCluster[$i]`;
+		$inf=`skinCluster -q -inf $skinCluster[$i]`;
+		$bp = `listConnections -d 1 -s 0 -t dagPose $inf`;
+		if (size($bp))
+			delete $bp;
+		skinCluster -e -ubk $shapes[0];
+		select -r $inf;
+		skinCluster -tsb -ibp $inf $shapes[0];
+	}
+	select -r $list;
+}

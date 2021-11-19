@@ -1,13 +1,14 @@
 """Smart Arcs."""
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds as mc
-from smks_core.utils.maya import display, attributes
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import connections
+from smks_core.utils.maya import display
 # from . import sa_system
-# reload(display)
-# reload(attributes)
-# reload(sa_system)
+
 
 SPACE = ' ' * 4
+
 
 class SmartArcsBuilder(object):
     """Smart Arc Object."""
@@ -47,14 +48,14 @@ class SmartArcsBuilder(object):
     def _create_center_loc(self):
         self.center_loc = mc.spaceLocator(
             n='.'.join([self.base_name, 'center', 'loc']))[0]
-        logging.debug(
+        LOGGER.debug(
             'self.center_loc: {}'.format(self.center_loc))
 
     def _create_joints_from_arc(self, arc):
         mc.undoInfo(chunkName='create_joints_from_arc', openChunk=True)
         try:
             cvs = mc.ls('.'.join([arc, 'cv[*]']), flatten=True)
-            logging.debug(
+            LOGGER.debug(
                 'self.center_loc: {}'.format(
                     self.center_loc))
             max_value = len(cvs)
@@ -69,13 +70,11 @@ class SmartArcsBuilder(object):
                     name='_'.join([joint, 'motion', 'path']),
                     worldUpType='object',
                     worldUpObject=self.center_loc)
-                attributes.break_connections('.'.join([mo_path, 'uValue']))
+                connections.break_connections('.'.join([mo_path, 'uValue']))
                 mc.setAttr('.'.join([mo_path, 'uValue']), i * 1.0 / max_value)
                 self.joints.append(joint)
         finally:
             mc.undoInfo(chunkName='create_joints_from_arc', closeChunk=True)
-
-
 
     def _create_smart_arcs(self):
         color_dict = {
@@ -89,7 +88,7 @@ class SmartArcsBuilder(object):
             raise RuntimeError(
                 "Unexpected Sides: '{}'".format(self.sides))
         self.sides = list(self.sides)
-        logging.debug('sides: {}'.format(self.sides))
+        LOGGER.debug('sides: {}'.format(self.sides))
         self.sides.sort()
         self.sides.insert(0, 'back')
         self.sides.insert(2, 'front')
@@ -98,7 +97,7 @@ class SmartArcsBuilder(object):
 
         z = -1.5
         for i, side in enumerate(self.sides):
-            logging.debug('{}side: {}'.format(SPACE, side))
+            LOGGER.debug('{}side: {}'.format(SPACE, side))
             color = color_dict.get(side)
             base_offset = 90 * i
             ctrl_line = mc.curve(
@@ -119,7 +118,7 @@ class SmartArcsBuilder(object):
             rotate_offset_attr = self._add_rotate_offset_attr(
                 ctrl_line, base_offset)
             for direction in ('positive', 'negative'):
-                logging.debug('{}direction: {}'.format(SPACE * 2, direction))
+                LOGGER.debug('{}direction: {}'.format(SPACE * 2, direction))
                 attr = attributes.add_attr(
                     ctrl_line, 'double', '_'.join([direction, 'sweep']))
 
@@ -136,7 +135,7 @@ class SmartArcsBuilder(object):
                     attr_to_connect = '.'.join([mult, 'output'])
                     if side in 'lr':
                         node_seep_attr = '.'.join([node, 'sweep'])
-                        logging.debug(
+                        LOGGER.debug(
                             "{}Connecting attr '{}' to node_seep_attr '{}'..."
                             .format(SPACE * 3, attr, node_seep_attr))
                         mc.connectAttr(attr, node_seep_attr)
@@ -144,7 +143,7 @@ class SmartArcsBuilder(object):
                     if self.arc_nodes and side in 'lr':
                         previous_node_seep_attr = '.'.join(
                             [self.arc_nodes[-1], 'sweep'])
-                        logging.debug(
+                        LOGGER.debug(
                             "{}Connecting attr '{}' to previous_node_seep_attr"
                             " '{}'...".format(
                                 SPACE * 3, attr, previous_node_seep_attr))
@@ -166,7 +165,7 @@ class SmartArcsBuilder(object):
 
     def create(self):
         """Create a new Smart Arcs System locator."""
-        logging.debug('Creating new Smart Arcs System...')
+        LOGGER.debug('Creating new Smart Arcs System...')
 
         mc.undoInfo(chunkName='create', openChunk=True)
         try:
@@ -176,32 +175,32 @@ class SmartArcsBuilder(object):
 
     def load(self, locator):
         """Load an already existing Smart Arcs System from its locator."""
-        logging.debug(
+        LOGGER.debug(
             "Loading existing Smart Arcs System from '{}'...".format(locator))
 
     def update(self):
         """Update system components based on system attributes."""
-        logging.debug(
+        LOGGER.debug(
             "Updating existing Smart Arcs System from '{}'...".format(locator))
 
     def delete(self, locator):
         """Delete an already existing Smart Arcs System from its locator."""
-        logging.debug("Deleting Smart Arcs System from '{}'...".format(locator))
+        LOGGER.debug("Deleting Smart Arcs System from '{}'...".format(locator))
 
-        logging.debug('Deleting nodes...')
+        LOGGER.debug('Deleting nodes...')
         mc.select(clear=True)
         if type(nodes) in (str, unicode):
-            logging.debug('{}{}'.format(SPACE, nodes))
+            LOGGER.debug('{}{}'.format(SPACE, nodes))
             try:
                 mc.delete(nodes)
             except Exception as e:
-                logging.debug('exception: {}'.format(e))
+                LOGGER.debug('exception: {}'.format(e))
 
         else:
             for node in nodes:
-                logging.debug('{}- {}'.format(SPACE, node))
+                LOGGER.debug('{}- {}'.format(SPACE, node))
                 try:
                     mc.delete(node)
-                    logging.debug('{}Done.'.format(SPACE * 2))
+                    LOGGER.debug('{}Done.'.format(SPACE * 2))
                 except Exception as e:
-                    logging.debug('exception: {}'.format(e))
+                    LOGGER.debug('exception: {}'.format(e))

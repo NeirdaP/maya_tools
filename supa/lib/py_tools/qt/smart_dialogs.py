@@ -1,10 +1,10 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
-from . import style
-
-Style = style.Style
+from supa.lib.py_tools.qt.style import Style
+from supa.lib.py_tools.qt.buttons import default_buttons
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ProgressDialog(QtWidgets.QProgressDialog):
@@ -22,49 +22,43 @@ class ProgressDialog(QtWidgets.QProgressDialog):
 
 class Dialog(QtWidgets.QDialog):
     def __init__(self, message=None, *args, **kwargs):
-        logging.debug('Dialog: {}'.format(Dialog))
-        logging.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
-        logging.debug('message: {}'.format(message))
-        logging.debug('self: {}'.format(self))
-        logging.debug('type(self): {}'.format(type(self)))
+        LOGGER.debug('Dialog: {}'.format(Dialog))
+        LOGGER.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
+        LOGGER.debug('message: {}'.format(message))
+        LOGGER.debug('self: {}'.format(self))
+        LOGGER.debug('type(self): {}'.format(type(self)))
         super(Dialog, self).__init__(*args, **kwargs)
+
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setModal(True)
 
+        self.setWindowFlags(
+            self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
         self.setStyleSheet(Style.get_style(font='bold'))
 
-        self.layout = QtWidgets.QVBoxLayout()
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         # Label
-        label = QtWidgets.QLabel(message)
-        self.layout.addWidget(label)
+        label = QtWidgets.QLabel(str(message))
 
-        # Buttons
-        self.buttons_widget = QtWidgets.QWidget()
-        self.layout.addWidget(self.buttons_widget)
+        # Buttons Layout ------------------------------------------------------
+        buttons_layout = QtWidgets.QHBoxLayout()
 
-        self.buttons_layout = QtWidgets.QHBoxLayout()
-        self.buttons_widget.setLayout(self.buttons_layout)
+        # self.accept_button.clicked.connect(self.accept)
+        self.accept_button = default_buttons.OkButton('Ok', self.accept)
 
-        self.accept_button = QtWidgets.QPushButton('Ok')
-        self.accept_button.clicked.connect(self.accept)
-        self.accept_button.setStyleSheet(
-            Style.get_style(
-                bg_color='green', text_color='dark grey', font='bold'))
+        # self.reject_button = QtWidgets.QPushButton('Cancel')
+        # self.reject_button.clicked.connect(self.reject)
+        # self.reject_button.setStyleSheet(
+        #     Style.get_style(
+        #         bg_color='red', text_color='dark grey', font='bold'))
+        self.reject_button = default_buttons.CancelButton('Ok', self.reject)
 
-        self.reject_button = QtWidgets.QPushButton('Cancel')
-        self.reject_button.clicked.connect(self.reject)
-        self.reject_button.setStyleSheet(
-            Style.get_style(
-                bg_color='red', text_color='dark grey', font='bold'))
+        buttons_layout.addWidget(self.accept_button)
+        # ---------------------------------------------------------------------
 
-        self.buttons_layout.addWidget(self.accept_button)
-
-        self.setLayout(self.layout)
-
-        self.setWindowFlags(
-            self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint
-        )
+        self.layout().addWidget(label)
+        self.layout().addLayout(buttons_layout)
 
     def ok_button_clicked(self):
         self.close()
@@ -118,6 +112,19 @@ class InfoDialog(Dialog):
             Style.get_style(
                 bg_color='green',
                 text_color='dark grey', font='bold'))
+
+
+class ChoiceDialog(QtWidgets.QDialog):
+    def __init__(self, message, items, *args, **kwargs):
+        """Constructor."""
+        super(ChoiceDialog, self).__init__(*args, **kwargs)
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.list_widget = QtWidgets.QListWidget()
+        self._items = items
+        self._item_names = [
+            item.nodeName(stripNamespace=True) for item in self._items]
+        self.list_widget.addItems(self._item_names)
+        self.layout().addWidget(self.list_widget)
 
 
 class ThumbnailDialog(QtWidgets.QDialog):

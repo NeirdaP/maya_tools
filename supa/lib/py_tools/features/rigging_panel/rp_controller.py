@@ -1,11 +1,12 @@
-import logging
+from smks_core.utils.python import logging_tools
 from smks_core.utils.maya import selection
-from smks_core.rigging import smart_create
-
 from smks_core.utils.maya import naming
-# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from smks_core.rigging import smart_create
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
-from . import rp_dialogs, rp_view as view
+from supa.lib.py_tools.features.rigging_panel import rp_dialogs
+from supa.lib.py_tools.features.rigging_panel import rp_view as view
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class Controller(object):
@@ -14,7 +15,7 @@ class Controller(object):
         new_dialog = rp_dialogs.SelectionDialog(len(selected_items))
         user_choice = new_dialog.exec_()
         if not user_choice:
-            logging.warning('Aborted by user')
+            LOGGER.warning('Aborted by user')
             return False
         else:
             return user_choice
@@ -169,16 +170,16 @@ class Controller(object):
         parent.
         """
 
-        logging.debug('-' * 80)
-        logging.debug('transform_type: {}'.format(transform_type))
-        logging.debug('shape_type: {}'.format(shape_type))
-        logging.debug('shape_preset: {}'.format(shape_preset))
-        logging.debug('shape_direction: {}'.format(shape_direction))
-        logging.debug('-' * 80)
+        LOGGER.debug('-' * 80)
+        LOGGER.debug('transform_type: {}'.format(transform_type))
+        LOGGER.debug('shape_type: {}'.format(shape_type))
+        LOGGER.debug('shape_preset: {}'.format(shape_preset))
+        LOGGER.debug('shape_direction: {}'.format(shape_direction))
+        LOGGER.debug('-' * 80)
 
         # matrices, ref_transforms = self.get_matrices_and_ref_transforms()
 
-        logging.warning('Not Implemented yet')
+        LOGGER.warning('Not Implemented yet')
 
     def ignore_selection(self):
         # get_ignore_selection_matrices take an argument, let's set an empty
@@ -221,9 +222,9 @@ class Controller(object):
         and selected transform and shape types Return 'item' if both types are
         0
         """
-        logging.info('Current naming_convention is: {}'.format(
+        LOGGER.info('Current naming_convention is: {}'.format(
             self.naming_convention))
-        logging.info(
+        LOGGER.info(
             'Looking for item_type {} in naming_convention_item_types...'
             .format(self.get_item_type()))
         return self.naming_convention.get_item_type_particle(

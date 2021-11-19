@@ -1,5 +1,5 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 import maya.cmds
 from smks_core.pipe import tools
 
@@ -9,7 +9,7 @@ SPACE = ' ' * 4
 
 
 def assign_proper_map():
-    logger = logging.getLogger('maya_tools.maps')
+    logger = LOGGER.getLogger('maya_tools.maps')
 
     # Get current asset
     current_asset = tools.get_scene_info('asset')

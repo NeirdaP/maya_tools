@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets
 
 
@@ -73,20 +73,20 @@ class SavedDataFilterWidget(QtWidgets.QWidget):
         # return layout
 
     def _init_logger(self, function_name):
-        logger = logging.getLogger(
+        logger = LOGGER.getLogger(
             '{}.{}'.format(self.__class__, function_name))
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         return logger
 
     def set_import_widget(self, import_widget):
         logger = self._init_logger('set_import_widget')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         logger.debug("Set import_widget to: {}".format(import_widget))
         self._import_widget = import_widget
 
     def set_main_widget(self, main_widget):
         logger = self._init_logger('set_main_widget')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         logger.debug("SET MAIN WIDGET TO: {}".format(main_widget))
         self._main_widget = main_widget
 

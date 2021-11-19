@@ -1,5 +1,5 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 from supa.lib.py_tools.supa_anim_bank import model
 from smks_core.utils.python import json_tools
 from supa.lib.py_tools.supa_anim_bank import path
@@ -7,8 +7,8 @@ from supa.lib.py_tools.supa_anim_bank import path
 
 # Get data
 def get_registered_admins():
-    logging.debug('Start...')
-    logging.debug('reading registered_admins json...')
+    LOGGER.debug('Start...')
+    LOGGER.debug('reading registered_admins json...')
 
     reg_admins_file = path.get_registered_admins_file_path()
     registered_admins = json_tools.get_key_value_fom_file(
@@ -16,28 +16,28 @@ def get_registered_admins():
 
     for super_admin in ['simonreynaud', 'lan12']:
         if super_admin not in registered_admins:
-            logging.debug(
+            LOGGER.debug(
                 "super_admin '{}' is not yet declared among the "
                 "registered_admins. Adding it...".format(super_admin))
             registered_admins.append(super_admin)
 
-    logging.debug("registered_admins: {}".format(registered_admins))
+    LOGGER.debug("registered_admins: {}".format(registered_admins))
 
     return registered_admins
 
 
 def get_registered_info(project):
-    logging.debug('project: {}'.format(project))
+    LOGGER.debug('project: {}'.format(project))
 
     if not project:
-        logging.debug('No project given. Returning None.')
+        LOGGER.debug('No project given. Returning None.')
         return None
 
-    logging.debug("Getting project's saved data files...")
+    LOGGER.debug("Getting project's saved data files...")
     saved_data_files = get_saved_data_files(project=project)
 
     for saved_data_file in saved_data_files:
-        logging.debug('saved_data_file: {}'.format(saved_data_file))
+        LOGGER.debug('saved_data_file: {}'.format(saved_data_file))
 
     registered_assets = []
     registered_users = []
@@ -49,28 +49,28 @@ def get_registered_info(project):
         if not root == 'Thumbs' and ext == '.json':
             name_parts = root.split(separator)
             sab_parts = name_parts[:2]
-            logging.debug('sab_parts: {}'.format(sab_parts))
+            LOGGER.debug('sab_parts: {}'.format(sab_parts))
 
             asset, user = sab_parts
 
             user_input_parts = name_parts[3:]
-            logging.debug('user_input_parts: {}'.format(user_input_parts))
+            LOGGER.debug('user_input_parts: {}'.format(user_input_parts))
 
             user_input = '_'.join(user_input_parts)
 
             if asset not in registered_assets:
-                logging.debug(
+                LOGGER.debug(
                     "Adding asset '{}' to registered_assets...".format(asset))
 
                 registered_assets.append(asset)
 
             if user not in registered_users:
-                logging.debug(
+                LOGGER.debug(
                     "Adding user '{}' to registered_users...".format(user))
                 registered_users.append(user)
 
             registered_user_inputs.append(user_input)
-        logging.debug('')
+        LOGGER.debug('')
 
     registered_informations = {}
     if registered_assets:
@@ -80,7 +80,7 @@ def get_registered_info(project):
     if registered_user_inputs:
         registered_informations['user_inputs'] = registered_user_inputs
 
-    logging.debug('registered_informations({})'.format(
+    LOGGER.debug('registered_informations({})'.format(
         registered_informations))
 
     return registered_informations
@@ -98,16 +98,16 @@ def get_registered_assets(project):
 
 
 def get_registered_users(project):
-    logging.debug('get_registered_users()...')
+    LOGGER.debug('get_registered_users()...')
 
     registered_info = get_registered_info(project=project)
-    logging.debug('registered_info: {}...'.format(registered_info))
+    LOGGER.debug('registered_info: {}...'.format(registered_info))
 
     registered_users = []
 
     if registered_info:
         registered_users = registered_info.get('users', [])
-        logging.debug('registered_users: {}'.format(registered_users))
+        LOGGER.debug('registered_users: {}'.format(registered_users))
 
     return registered_users
 
@@ -126,7 +126,7 @@ def get_registered_user_inputs(project):
 def get_locked_data(project):
     locked_data = []
     if project:
-        logging.debug('reading locked_data json...')
+        LOGGER.debug('reading locked_data json...')
         locked_data_file_path = path.get_locked_data_file_path(
             project=project)
 
@@ -134,7 +134,7 @@ def get_locked_data(project):
             locked_data = json_tools.get_key_value_fom_file(
                 locked_data_file_path, 'locked_files', warning=False)
         else:
-            logging.debug(
+            LOGGER.debug(
                 "No file could be found at '{}'."
                 .format(locked_data_file_path))
 
@@ -144,14 +144,14 @@ def get_locked_data(project):
 def get_public_data(project):
     public_data = []
     if project:
-        logging.debug('Getting public_data json file path...')
+        LOGGER.debug('Getting public_data json file path...')
         public_data_file_path = path.get_public_data_file_path(project=project)
 
         if os.path.isfile(public_data_file_path):
             public_data = json_tools.get_key_value_fom_file(
                 public_data_file_path, 'public_files', warning=False)
         else:
-            logging.debug(
+            LOGGER.debug(
                 "No file could be found at '{}'."
                 .format(public_data_file_path))
 
@@ -161,22 +161,22 @@ def get_public_data(project):
 def get_registered_projects():
     projects_data_path = path.get_projects_data_path()
 
-    logging.debug('projects_data_path: {}'.format(projects_data_path))
+    LOGGER.debug('projects_data_path: {}'.format(projects_data_path))
     registered_projects = []
 
     projects_data_path_content = os.listdir(projects_data_path)
-    logging.debug(
+    LOGGER.debug(
         'projects_data_path_content: {}'
         .format(projects_data_path_content))
 
     for item in projects_data_path_content:
-        logging.debug('item: {}'.format(item))
+        LOGGER.debug('item: {}'.format(item))
         full_item_path = os.path.join(projects_data_path, item)
-        logging.debug('full_item_path: {}'.format(full_item_path))
+        LOGGER.debug('full_item_path: {}'.format(full_item_path))
         if os.path.isdir(full_item_path):
             registered_projects.append(item)
 
-    logging.debug('registered_projects: {}'.format(registered_projects))
+    LOGGER.debug('registered_projects: {}'.format(registered_projects))
     return registered_projects
 
 
@@ -201,7 +201,7 @@ def get_saved_data_files(project=None):
 
     saved_data_files = os.listdir(project_anim_data_path)
     saved_data_files.sort()
-    logging.debug('saved_data_files: {}'.format(
+    LOGGER.debug('saved_data_files: {}'.format(
         saved_data_files))
 
     return saved_data_files
@@ -215,28 +215,28 @@ def filter_data_files(
         filter_by_asset=True):
 
     if not data_files:
-        logging.error('no data_files given.')
+        LOGGER.error('no data_files given.')
         return []
 
-    logging.debug('queried_asset_name: {}'.format(queried_asset_name))
-    logging.debug('queried_user: {}'.format(queried_user))
-    logging.debug('filter_by_user: {}'.format(filter_by_user))
-    logging.debug('filter_by_asset: {}'.format(filter_by_asset))
+    LOGGER.debug('queried_asset_name: {}'.format(queried_asset_name))
+    LOGGER.debug('queried_user: {}'.format(queried_user))
+    LOGGER.debug('filter_by_user: {}'.format(filter_by_user))
+    LOGGER.debug('filter_by_asset: {}'.format(filter_by_asset))
 
     filtered_data_files = []
     for data_file in data_files:
-        logging.debug('data_file: {}'.format(data_file))
+        LOGGER.debug('data_file: {}'.format(data_file))
         matching = 1
 
         if filter_by_asset and queried_asset_name not in data_file:
-            logging.debug(
+            LOGGER.debug(
                 "queried_asset_name '{}' not in data_file."
                 .format(queried_asset_name))
             matching = 0
 
         if filter_by_user:
             if queried_user not in data_file:
-                logging.debug(
+                LOGGER.debug(
                     "queried_user '{}' not in data_file."
                     .format(queried_user))
                 matching = 0
@@ -244,7 +244,7 @@ def filter_data_files(
         if matching:
             filtered_data_files.append(data_file)
 
-    logging.debug('filtered_data_files: {}'.format(filtered_data_files))
+    LOGGER.debug('filtered_data_files: {}'.format(filtered_data_files))
 
     return filtered_data_files
 
@@ -263,11 +263,11 @@ def get_saved_data(
     '''
     anim_data = {}
     if not project:
-        logging.warning(
+        LOGGER.warning(
             "No project provided to get saved data from.")
         return anim_data
 
-    logging.debug(
+    LOGGER.debug(
         "Getting project_anim_data_path fro project '{}'...".format(project))
     project_anim_data_path = path.get_project_anim_data_path(
         project=project)
@@ -290,7 +290,7 @@ def get_saved_data(
     if filtered_saved_data_files:
         filtered_data_amount = len(filtered_saved_data_files)
 
-    logging.debug(
+    LOGGER.debug(
         'Data filtered: Showing {}/{} saved data.'
         .format(filtered_data_amount, saved_data_amount))
 
@@ -302,16 +302,16 @@ def get_saved_data(
 
     exceptions = ('Thumbs.db')
     for saved_data_file in filtered_saved_data_files:
-        logging.debug('')
-        logging.debug('saved_data_file: {}'.format(saved_data_file))
+        LOGGER.debug('')
+        LOGGER.debug('saved_data_file: {}'.format(saved_data_file))
 
         if saved_data_file in exceptions:
-            logging.debug(
+            LOGGER.debug(
                 "'{}' is an exception to be ignored. ".format(saved_data_file))
         else:
             base_name, extention = os.path.splitext(saved_data_file)
-            logging.debug('base_name: {}'.format(base_name))
-            logging.debug('extention: {}'.format(extention))
+            LOGGER.debug('base_name: {}'.format(base_name))
+            LOGGER.debug('extention: {}'.format(extention))
 
             saved_data_file_path = os.path.join(
                 project_anim_data_path, saved_data_file)
@@ -330,20 +330,20 @@ def get_saved_data(
                 user_input = saved_data.get('user_input', None)
                 items = saved_data.get('items', None)
 
-                logging.debug('asset_name: {}'.format(asset_name))
-                logging.debug('asset_id: {}'.format(asset_id))
-                logging.debug('author: {}'.format(author))
-                logging.debug('min_time: {}'.format(min_time))
-                logging.debug('max_time: {}'.format(max_time))
-                logging.debug('user_input: {}'.format(user_input))
-                logging.debug('items: {}'.format(items))
+                LOGGER.debug('asset_name: {}'.format(asset_name))
+                LOGGER.debug('asset_id: {}'.format(asset_id))
+                LOGGER.debug('author: {}'.format(author))
+                LOGGER.debug('min_time: {}'.format(min_time))
+                LOGGER.debug('max_time: {}'.format(max_time))
+                LOGGER.debug('user_input: {}'.format(user_input))
+                LOGGER.debug('items: {}'.format(items))
                 items_amount = len(items)
-                logging.debug('items_amount: {}'.format(items_amount))
+                LOGGER.debug('items_amount: {}'.format(items_amount))
 
                 anim_data_values = anim_data[user_input] \
                     if base_name in anim_data \
                     else {}
-                logging.debug('anim_data_values: {}'.format(anim_data_values))
+                LOGGER.debug('anim_data_values: {}'.format(anim_data_values))
 
                 anim_data_values['anim_file'] = saved_data_file_path
                 anim_data_values['asset_name'] = asset_name
@@ -358,15 +358,15 @@ def get_saved_data(
 
                 anim_data[saved_data_file_path] = anim_data_values
             else:
-                logging.debug("Ignoring file '{}'".format(saved_data_file))
+                LOGGER.debug("Ignoring file '{}'".format(saved_data_file))
 
         reading_progress += 1
         if progress_callback:
             progress_callback(
                 progress=reading_progress)
 
-    logging.debug('')
-    logging.debug('anim_data: {}'.format(anim_data))
+    LOGGER.debug('')
+    LOGGER.debug('anim_data: {}'.format(anim_data))
 
     return anim_data
 
@@ -383,17 +383,17 @@ def filter_saved_data(
         progress_callback=None):
 
     if not current_user:
-        logging.debug(
+        LOGGER.debug(
             "No current_user provided.")
         return {}
 
     if not project:
-        logging.debug(
+        LOGGER.debug(
             "No project provided.")
         return {}
 
     if not anim_data:
-        logging.debug(
+        LOGGER.debug(
             "No anim_data to filter.")
         return {}
 
@@ -404,15 +404,15 @@ def filter_saved_data(
 
     filtered_anim_data = {}
     for key, item in anim_data.iteritems():
-        logging.debug('key: {}'.format(key))
+        LOGGER.debug('key: {}'.format(key))
 
         anim_datum = item
         author = anim_datum['author']
         asset_name = anim_datum['asset_name']
 
-        logging.debug('anim_datum: {}'.format(anim_datum))
-        logging.debug('author: {}'.format(author))
-        logging.debug('asset_name: {}'.format(asset_name))
+        LOGGER.debug('anim_datum: {}'.format(anim_datum))
+        LOGGER.debug('author: {}'.format(author))
+        LOGGER.debug('asset_name: {}'.format(asset_name))
 
         remove = 0
         reason = ''
@@ -440,11 +440,11 @@ def filter_saved_data(
                 .format(asset_name, queried_asset_name))
 
         if remove:
-            logging.debug("Ignoring item {}...".format(key))
-            logging.debug('reason: {}'.format(reason))
-            logging.debug('anim_data[key]: {}'.format(anim_data[key]))
+            LOGGER.debug("Ignoring item {}...".format(key))
+            LOGGER.debug('reason: {}'.format(reason))
+            LOGGER.debug('anim_data[key]: {}'.format(anim_data[key]))
         else:
-            logging.debug('Adding anim_datum to filtered_anim_data dict...')
+            LOGGER.debug('Adding anim_datum to filtered_anim_data dict...')
             filtered_anim_data[key] = anim_datum
 
     return filtered_anim_data
@@ -474,8 +474,8 @@ def lock_data(data_file=None, project=None):
         print "Please specify a data_file."
     if not project:
         print "Please specify a project."
-    logging.debug('data_file: {}'.format(data_file))
-    logging.debug('project: {}'.format(project))
+    LOGGER.debug('data_file: {}'.format(data_file))
+    LOGGER.debug('project: {}'.format(project))
 
     locked_data_file_path = path.get_locked_data_file_path(project)
     locked_data_files = get_locked_data(project)
@@ -499,8 +499,8 @@ def unlock_data(data_file=None, project=None):
         print "Please specify a data_file."
     if not project:
         print "Please specify a project."
-    logging.debug('data_file: {}'.format(data_file))
-    logging.debug('project: {}'.format(project))
+    LOGGER.debug('data_file: {}'.format(data_file))
+    LOGGER.debug('project: {}'.format(project))
 
     locked_data_file_path = path.get_locked_data_file_path(project)
     locked_data_files = get_locked_data(project)
@@ -526,14 +526,14 @@ def publish_data(data_file=None, project=None):
         print "Please specify a data_file."
     if not project:
         print "Please specify a project."
-    logging.debug('data_file: {}'.format(data_file))
-    logging.debug('project: {}'.format(project))
+    LOGGER.debug('data_file: {}'.format(data_file))
+    LOGGER.debug('project: {}'.format(project))
 
     public_data_file_path = path.get_public_data_file_path(project)
     public_data_files = get_public_data(project)
     if public_data_files:
         if data_file in public_data_files:
-            logging.debug("data_file '{}' is already public.".format(data_file))
+            LOGGER.debug("data_file '{}' is already public.".format(data_file))
             return False
     else:
         public_data_files = []
@@ -551,17 +551,17 @@ def unpublish_data(data_file=None, project=None):
         print "Please specify a data_file."
     if not project:
         print "Please specify a project."
-    logging.debug('data_file: {}'.format(data_file))
-    logging.debug('project: {}'.format(project))
+    LOGGER.debug('data_file: {}'.format(data_file))
+    LOGGER.debug('project: {}'.format(project))
 
     public_data_file_path = path.get_public_data_file_path(project)
     public_data_files = get_public_data(project)
     if not public_data_files:
-        logging.debug("data_file '{}' is already private.".format(data_file))
+        LOGGER.debug("data_file '{}' is already private.".format(data_file))
         return False
 
     if data_file not in public_data_files:
-        logging.debug("data_file '{}' is already private.".format(data_file))
+        LOGGER.debug("data_file '{}' is already private.".format(data_file))
         return False
 
     public_data_files.remove(data_file)
@@ -599,10 +599,10 @@ def compute_destination_file_path(
             "project '{}' is not registered.".format(project))
 
     if asset not in get_registered_assets(project):
-        logging.debug("asset '{}' is not registered yet.".format(asset))
+        LOGGER.debug("asset '{}' is not registered yet.".format(asset))
 
     if user not in get_registered_users(project):
-        logging.debug("user '{}' is not yet registered.".format(user))
+        LOGGER.debug("user '{}' is not yet registered.".format(user))
 
     if extention not in ('.json', '.jpg'):
         raise RuntimeError(
@@ -615,13 +615,13 @@ def compute_destination_file_path(
             raise RuntimeError(
                 "project_anim_data_path '{}' doesn't exist."
                 .format(project_anim_data_path))
-    logging.debug('project_anim_data_path: {}'.format(project_anim_data_path))
+    LOGGER.debug('project_anim_data_path: {}'.format(project_anim_data_path))
     separator = model.Model.SETTINGS.get('filename_sep')
     file_name = separator.join([asset, user, user_input])
     file_name += extention
-    logging.debug('file_name: {}'.format(file_name))
+    LOGGER.debug('file_name: {}'.format(file_name))
 
     destination_file_path = os.path.join(project_anim_data_path, file_name)
-    logging.debug('destination_file_path: {}'.format(destination_file_path))
+    LOGGER.debug('destination_file_path: {}'.format(destination_file_path))
 
     return destination_file_path

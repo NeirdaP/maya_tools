@@ -1,5 +1,5 @@
 from qtpy import QtCore, QtGui
-import logging
+from smks_core.utils.python import logging_tools
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 LIGHT_SHIFT = 150
@@ -109,7 +109,7 @@ class RoundButton(sw.SmartButton):
                     content += 'border-radius: 10px; padding: 4px;'
             style_sheet += '%s {%s}' % (widget, content)
 
-        logging.info('style_sheet: {}'.format(style_sheet))
+        LOGGER.info('style_sheet: {}'.format(style_sheet))
         self.setStyleSheet(style_sheet)
 
 

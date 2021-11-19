@@ -1,11 +1,11 @@
 import os
-import logging
+from smks_core.utils.python import logging_tools
 import maya.OpenMayaUI as omui
 import maya
 from shiboken import wrapInstance
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import hierarchy
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog, supa_dialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, supa_dialog
 from supa.lib.py_tools.projects.entomon import tests
 
 ICON_PATH = os.path.join(
@@ -41,7 +41,7 @@ class SetupUi(MayaDockableDialog):
         super(SetupUi, self).__init__(parent=parent)
 
         # Setup window's properties
-        logging.debug('Setting Window Flags...')
+        LOGGER.debug('Setting Window Flags...')
         self.setWindowFlags(QtCore.Qt.Window)
         self.setWindowFlags(
             self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint
@@ -132,7 +132,7 @@ class SetupUi(MayaDockableDialog):
             override = self.confirm_dialog.exec_()
             if not override:
                 save = 0
-                logging.warning("Export cancelled by User.")
+                LOGGER.warning("Export cancelled by User.")
 
         if save:
             root_instance.export_xform()

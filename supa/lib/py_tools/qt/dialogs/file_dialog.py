@@ -1,8 +1,8 @@
 """File Ui Podule."""
-import logging
+from smks_core.utils.python import logging_tools
 import traceback
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import lib
@@ -116,7 +116,7 @@ class FileDialog(MayaDockableDialog):
             "want to continue?".format(namespace))
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
-            logging.warning('Import cancelled.')
+            LOGGER.warning('Import cancelled.')
             return False
         return True
 
@@ -124,23 +124,23 @@ class FileDialog(MayaDockableDialog):
     # QComboBox.activated callbacks -------------------------------------------
     def _scene_type_combo_box_activated(self, scene_type):
         self.model.scene_type = scene_type
-        logging.debug('scene_type: {}'.format(self.model.scene_type))
+        LOGGER.debug('scene_type: {}'.format(self.model.scene_type))
         self.file_path_module.update_default_file_path_line()
 
     def _version_combo_box_activated(self, version):
         self.model.version = version
-        logging.debug('version: {}'.format(self.model.version))
+        LOGGER.debug('version: {}'.format(self.model.version))
         self.file_path_module.update_default_file_path_line()
 
     def _import_mode_combo_box_activated(self, import_mode):
         self.model.import_mode = import_mode
-        logging.debug('import_mode: {}'.format(self.model.import_mode))
+        LOGGER.debug('import_mode: {}'.format(self.model.import_mode))
 
     # QPushButton.clicked callbacks -------------------------------------------
     def _import_file_button_clicked(self):
-        logging.debug('scene_type: {}'.format(self.model.scene_type))
-        logging.debug('import_mode: {}'.format(self.model.import_mode))
-        logging.debug('version: {}'.format(self.model.version))
+        LOGGER.debug('scene_type: {}'.format(self.model.scene_type))
+        LOGGER.debug('import_mode: {}'.format(self.model.import_mode))
+        LOGGER.debug('version: {}'.format(self.model.version))
 
         import_file_path = self.file_path_module.get()
 
@@ -156,7 +156,7 @@ class FileDialog(MayaDockableDialog):
                     namespace=namespace)
                 if namespace == 'facial' and self.model.auto_connect_facial:
                     try:
-                        logging.debug('self.model.replace: {}'.format(
+                        LOGGER.debug('self.model.replace: {}'.format(
                             self.model.replace))
                         facial_tools.connect_facial(replace=self.replace)
                         facial_tools.parent_set_members(
@@ -166,7 +166,7 @@ class FileDialog(MayaDockableDialog):
                         traceback.print_exc()
                         message = (
                             'Import File was not complete:\n\n{}'.format(e))
-                        logging.debug('message: {}'.format(message))
+                        LOGGER.debug('message: {}'.format(message))
                         error_dialog = smart_dialogs.ErrorDialog(message)
                         error_dialog.exec_()
 
@@ -178,9 +178,9 @@ class FileDialog(MayaDockableDialog):
                 raise RuntimeError('Unrecognized import mode: {}'.format(
                     self.model.import_mode))
         else:
-            logging.debug('import_file_path: {}'.format(import_file_path))
-            logging.error('Given file path does not exist')
+            LOGGER.debug('import_file_path: {}'.format(import_file_path))
+            LOGGER.error('Given file path does not exist')
 
     def _remove_file_button_clicked(self):
-        logging.debug('Removing File...')
+        LOGGER.debug('Removing File...')
         scene.delete_namespace(self.model.scene_type)

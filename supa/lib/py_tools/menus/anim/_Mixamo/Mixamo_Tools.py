@@ -1,5 +1,5 @@
 import traceback
-import logging
+from smks_core.utils.python import logging_tools
 
 
 try:
@@ -8,8 +8,8 @@ try:
     force_init_model = False
     if force_init_model or 'MODEL' not in locals():
         MODEL = mixamo_tools_dialog.MixamoToolsDialogModel()
-    logging.debug('MODEL.connect_mode: {}'.format(MODEL.connect_mode))
-    logging.debug('MODEL: {}'.format(MODEL))
+    LOGGER.debug('MODEL.connect_mode: {}'.format(MODEL.connect_mode))
+    LOGGER.debug('MODEL: {}'.format(MODEL))
     new_ui = mixamo_tools_dialog.MixamoToolsDialog(MODEL)
     new_ui.show()
 

@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets
 
 
@@ -25,9 +25,9 @@ class SavedDataPropertiesWidget(QtWidgets.QGroupBox):
         self.setChecked(False)
 
     def _init_logger(self, function_name):
-        logger = logging.getLogger(
+        logger = LOGGER.getLogger(
             '{}.{}'.format(self.__class__, function_name))
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         return logger
 
     # CheckBox.stateChanged signal
@@ -38,8 +38,8 @@ class SavedDataPropertiesWidget(QtWidgets.QGroupBox):
         self.data_properties_widget.setVisible(state)
 
     def create_data_properties_layout(self):
-        logger = logging.getLogger('create_data_properties_layout')
-        logger.setLevel(logging.INFO)
+        logger = LOGGER.getLogger('create_data_properties_layout')
+        logger.setLevel(LOGGER.INFO)
         data_properties_main_layout = QtWidgets.QVBoxLayout()
         data_properties_main_layout.setContentsMargins(0, 0, 0, 0)
         self.data_properties_widget = QtWidgets.QWidget()

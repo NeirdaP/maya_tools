@@ -1,5 +1,5 @@
 """Smart Arcs Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import qt_tools
@@ -86,9 +86,9 @@ class SmartArcsView(QtWidgets.QWidget):
     @staticmethod
     def _get_style(text):
         style = 'QLabel {font: bold}'
-        logging.debug("Checking text '{}'...".format(text))
+        LOGGER.debug("Checking text '{}'...".format(text))
         if text is None:
-            logging.debug('Returning Red Palette')
+            LOGGER.debug('Returning Red Palette')
             style = 'QLabel {color: orange; font: bold}'
         return style
 
@@ -114,7 +114,7 @@ class SmartArcsView(QtWidgets.QWidget):
     #     if self.controller:
     #         config = self.controller.get_config()
     #         for key, value in config.iteritems():
-    #             logging.debug('key: {}'.format(key))
+    #             LOGGER.debug('key: {}'.format(key))
     #             label_instance = self.labels.get(key)
-    #             logging.debug('label_instance: {}'.format(label_instance))
+    #             LOGGER.debug('label_instance: {}'.format(label_instance))
     #             label_instance.setText(str(value))

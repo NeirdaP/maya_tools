@@ -33,6 +33,7 @@ existing_tools = [
     'surfacing',
     'lighting',
     'render',
+    'dev',
 ]
 supa_tools_module_names = existing_tools
 
@@ -729,7 +730,7 @@ def install(session, environment_oid, kabaret_context_oid):
 def install_env(tools=[]):
     global supa_tools_module_names
 
-    supa_tools_module_names = existing_tools[:-1]
+    supa_tools_module_names = existing_tools
     if tools:
         supa_tools_module_names = [tool for tool in existing_tools if tool in tools]
     for module_name in supa_tools_module_names:

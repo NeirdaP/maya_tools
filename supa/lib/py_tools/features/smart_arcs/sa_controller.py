@@ -1,8 +1,8 @@
 """Smart Arcs Controllers."""
-import logging
+from smks_core.utils.python import logging_tools
 import pprint
 from smks_core.utils.maya import selection
-# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from . import sa_builder
 # from . import sa_view
@@ -64,9 +64,9 @@ class SmartArcsController(object):
         builder.set_sides(self.query_sides())
         builder.create()
 
-        logging.debug(
+        LOGGER.debug(
             'Succesfully created new smart arcs system: {}'.format())
-        logging.debug('with config:')
+        LOGGER.debug('with config:')
 
     def load_smart_arc_system(self):
         """Load an already existing Smart Arc system."""
@@ -85,7 +85,7 @@ class SmartArcsController(object):
 
     def delete_selected_smart_arcs_system(self):
         """."""
-        logging.debug('Deleting self.system...')
+        LOGGER.debug('Deleting self.system...')
         if self.system:
             config = self.get_config()
             pprint.pprint(config)
@@ -108,7 +108,7 @@ class SmartArcsController(object):
     def get_joints(self):
         """Get Joints."""
         for joint in self.joints:
-            logging.debug(joint)
+            LOGGER.debug(joint)
         return self.joints
 
     def get_config(self):
@@ -118,7 +118,7 @@ class SmartArcsController(object):
     def set_config(self, config):
         """Set Configuration dict."""
         for key, value in config.iteritems():
-            logging.debug(
+            LOGGER.debug(
                 'setting self.config[{}] to value {}...'.format(
                     key, value))
             self.config[key] = value

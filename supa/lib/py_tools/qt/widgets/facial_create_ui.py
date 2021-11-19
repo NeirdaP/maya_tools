@@ -1,5 +1,5 @@
 """Facial Create Ui Module."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
 from . import create_nulls_ui
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -36,7 +36,7 @@ class FacialCreateUi(QtWidgets.QWidget):
 
     @staticmethod
     def _create_base_joints():
-        logging.error('Not implemented yet')
+        LOGGER.error('Not implemented yet')
 
     @staticmethod
     def _modrig_duplicate():

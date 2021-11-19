@@ -1,12 +1,13 @@
 """Reset Attributes Ui."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.utils.maya import selection
 from smks_core.rigging import reset_attributes
 
 SPACE = ' ' * 4
+LOGGER = logging_tools.get_smks_core_logger()
 
 BASE_XFORMS = 'trs'
 XFORMS_DICT = {'t': 'translate', 'r': 'rotate', 's': 'scale'}
@@ -75,20 +76,20 @@ class ResetAttributesDialog(MayaDockableDialog):
         return selection.get_selected_transforms()
 
     def _init_ui(self):
-        logging.debug(
+        LOGGER.debug(
             'self.model.ignored_xforms: {}'.format(self.model.ignored_xforms))
         for check_box, xform_short in zip(self.check_boxes, BASE_XFORMS):
             state = (1 - int(xform_short in self.model.ignored_xforms))
-            logging.debug('setting check_box {} at state {}'.format(
+            LOGGER.debug('setting check_box {} at state {}'.format(
                 check_box.text(), state))
             check_box.setChecked(state)
 
-        logging.debug(
+        LOGGER.debug(
             'self._get_ignored_xforms(): {}'.format(
                 self._get_ignored_xforms()))
         for check_box in self.check_boxes:
             check_box.stateChanged.connect(self._update_ignored_xforms)
-        logging.debug(
+        LOGGER.debug(
             'self._get_ignored_xforms(): {}'.format(
                 self._get_ignored_xforms()))
 
@@ -96,7 +97,7 @@ class ResetAttributesDialog(MayaDockableDialog):
     def _store_reset_data(self):
         """Store reset data values."""
         for item in self.selected_transforms:
-            logging.debug('item: {}'.format(item))
+            LOGGER.debug('item: {}'.format(item))
             reset_attributes.store_reset_attr_data(item)
 
     def _update_ignored_xforms(self):
@@ -105,7 +106,7 @@ class ResetAttributesDialog(MayaDockableDialog):
             self.model.ignored_xforms += (
                 xform_short * (1 - int(check_box.isChecked()))
             )
-        logging.debug('self.model.ignored_xforms are now: {}'.format(
+        LOGGER.debug('self.model.ignored_xforms are now: {}'.format(
             self.model.ignored_xforms))
 
     def _get_ignored_xforms(self):
@@ -128,19 +129,19 @@ class ResetAttributesDialog(MayaDockableDialog):
     def _query_reset_data(self):
         """Query reset data stored on selected items."""
         for item in self.selected_transforms:
-            logging.debug('item: {}'.format(item))
+            LOGGER.debug('item: {}'.format(item))
             reset_attrs_data = self._get_reset_attr_data(item)
             message = ''
             if reset_attrs_data:
                 for key, value in sorted(reset_attrs_data.iteritems()):
                     line = '{}{}: {}'.format(SPACE, key, value)
                     message += '\n{}'.format(line)
-                    logging.info(line)
+                    LOGGER.info(line)
             info_dialog = smart_dialogs.InfoDialog(message)
             info_dialog.exec_()
 
     # QCheckBox stateChanged callbacks
     def _get_reset_attr_data(self, item):
         reset_attr_data = reset_attributes.get_stored_reset_attr_data(item)
-        logging.debug('{}: {}'.format(item, reset_attr_data))
+        LOGGER.debug('{}: {}'.format(item, reset_attr_data))
         return reset_attr_data

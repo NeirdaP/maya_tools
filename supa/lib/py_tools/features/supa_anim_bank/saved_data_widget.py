@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
 from smks_core.utils.maya import scene
 from supa.lib.py_tools.supa_anim_bank import dialog
@@ -62,29 +62,29 @@ class SavedDataWidget(QtWidgets.QListWidget):
         # self.addWidget(data_properties_box)
 
     def _init_logger(self, function_name):
-        logger = logging.getLogger(
+        logger = LOGGER.getLogger(
             '{}.{}'.format(self.__class__, function_name))
-        logging.setLevel(logging.INFO)
+        LOGGER.setLevel(LOGGER.INFO)
         return logger
 
     def set_import_widget(self, import_widget):
         logger = self._init_logger('set_import_widget')
-        logging.setLevel(logging.INFO)
-        logging.debug("Set import_widget to: {}".format(import_widget))
+        LOGGER.setLevel(LOGGER.INFO)
+        LOGGER.debug("Set import_widget to: {}".format(import_widget))
         self._import_widget = import_widget
 
     def set_main_widget(self, main_widget):
         logger = self._init_logger('set_main_widget')
-        logging.setLevel(logging.INFO)
-        logging.debug("SET MAIN WIDGET TO: {}".format(main_widget))
+        LOGGER.setLevel(LOGGER.INFO)
+        LOGGER.debug("SET MAIN WIDGET TO: {}".format(main_widget))
         self._main_widget = main_widget
 
     # QListWidget.currentTextChanged
     def saved_data_text_changed(self, text):
         logger = self._init_logger('saved_data_text_changed')
-        logging.debug('saved_data_text_changed({})'.format(text))
+        LOGGER.debug('saved_data_text_changed({})'.format(text))
         self.model.export_name_property = text
-        logging.debug(
+        LOGGER.debug(
             'self.model.export_name_property: {}'
             .format(self.model.export_name_property))
 
@@ -92,11 +92,11 @@ class SavedDataWidget(QtWidgets.QListWidget):
     def saved_data_item_changed(self, item):
         logger = self._init_logger('saved_data_item_changed')
 
-        logging.debug('item: {}'.format(item))
+        LOGGER.debug('item: {}'.format(item))
         self.model.current_data_item = item
 
         if item:
-            logging.debug(
+            LOGGER.debug(
                 'item.data(QtCore.Qt.UserRole): {}'
                 .format(item.data(QtCore.Qt.UserRole)))
             self.model.selected_file_name = item.data(QtCore.Qt.UserRole)
@@ -106,25 +106,25 @@ class SavedDataWidget(QtWidgets.QListWidget):
         self._import_widget.update_datum_properties()
 
     def create_context_menu(self):
-        logging.debug('Creating context menu...')
+        LOGGER.debug('Creating context menu...')
 
         current_user = self.model.current_user
         registered_admins = self.model.registered_admins
         anim_file_property = self.model.anim_file_property
         author_property = self.model.author_property
 
-        logging.debug('current_user: {}'.format(current_user))
-        logging.debug('registered_admins: {}'.format(registered_admins))
-        logging.debug('anim_file_property: {}'.format(anim_file_property))
-        logging.debug('author_property: {}'.format(author_property))
+        LOGGER.debug('current_user: {}'.format(current_user))
+        LOGGER.debug('registered_admins: {}'.format(registered_admins))
+        LOGGER.debug('anim_file_property: {}'.format(anim_file_property))
+        LOGGER.debug('author_property: {}'.format(author_property))
 
         authorized_users = list(registered_admins)
         authorized_users.append(author_property)
-        logging.debug('authorized_users: {}'.format(authorized_users))
+        LOGGER.debug('authorized_users: {}'.format(authorized_users))
 
-        logging.debug("Checking if current_user is in authorized_users...")
+        LOGGER.debug("Checking if current_user is in authorized_users...")
         if not authorized_users:
-            logging.debug("No authorized_users...")
+            LOGGER.debug("No authorized_users...")
             return False
 
         if current_user not in authorized_users:
@@ -132,11 +132,11 @@ class SavedDataWidget(QtWidgets.QListWidget):
                 'Only the original author ({}) or an admin is '
                 'allowed to edit or delete these animation data.'
                 .format(self.model.author_property))
-            logging.warning(message)
+            LOGGER.warning(message)
             scene.mPrint(message)
             return False
 
-        logging.debug(
+        LOGGER.debug(
             "Data modification granted for file '{}'."
             .format(anim_file_property))
 
@@ -182,19 +182,19 @@ class SavedDataWidget(QtWidgets.QListWidget):
 
     def update_saved_data_layout(self):
         logger = self._init_logger('update_saved_data_layout')
-        logging.setLevel(logging.INFO)
+        LOGGER.setLevel(LOGGER.INFO)
 
         parent = self._main_widget
         # Settings
-        logging.debug('nativeParentWidget: {}'.format(parent))
+        LOGGER.debug('nativeParentWidget: {}'.format(parent))
         selected_project = parent.controller.get_selected_project()
         anim_data = self.model.anim_data
         update_saved_data_required = self.model.update_saved_data_required
 
         if not selected_project:
-            logging.warning(
+            LOGGER.warning(
                 "No project selected")
-            logging.debug(
+            LOGGER.debug(
                 "selected_project: '{}'"
                 .format(selected_project))
             return False
@@ -218,7 +218,7 @@ class SavedDataWidget(QtWidgets.QListWidget):
                 filter_by_asset=self.model.filter_by_asset,
                 progress_callback=progress_callback)
 
-        logging.debug(
+        LOGGER.debug(
             'self.model.anim_data: {}'.format(self.model.anim_data))
 
         if self.model.anim_data:
@@ -248,8 +248,8 @@ class SavedDataWidget(QtWidgets.QListWidget):
             else:
                 for file_name, anim_datum in \
                         self.model.filtered_anim_data.iteritems():
-                    logging.debug('file_name: {}'.format(file_name))
-                    logging.debug('anim_datum: {}'.format(anim_datum))
+                    LOGGER.debug('file_name: {}'.format(file_name))
+                    LOGGER.debug('anim_datum: {}'.format(anim_datum))
 
                     default_icon_path = path.get_default_icon_path()
 
@@ -269,15 +269,15 @@ class SavedDataWidget(QtWidgets.QListWidget):
                         user_input = anim_datum.get('user_input', 'No name')
                         icon_path = anim_datum.get('icon', default_icon_path)
 
-                        logging.debug('icon_path: {}'.format(icon_path))
+                        LOGGER.debug('icon_path: {}'.format(icon_path))
 
                         # Qt
                         font = QtGui.QFont()
                         font.setPointSize(10)
 
                         list_item = QtWidgets.QListWidgetItem(user_input)
-                        logging.debug('list_item: {}'.format(list_item))
-                        logging.debug('file_name: {}'.format(file_name))
+                        LOGGER.debug('list_item: {}'.format(list_item))
+                        LOGGER.debug('file_name: {}'.format(file_name))
                         list_item.setData(QtCore.Qt.UserRole, file_name)
 
                         # item_dict[long(list_item)] = file_name
@@ -290,12 +290,12 @@ class SavedDataWidget(QtWidgets.QListWidget):
                         list_item.setFont(font)
 
                         if self._import_widget.get_data_lock_state(file_name):
-                            logging.debug(
+                            LOGGER.debug(
                                 "self.model.anim_file_property '{}' is "
                                 "locked".format(file_name))
                             self._import_widget.set_item_locked(list_item)
                         else:
-                            logging.debug(
+                            LOGGER.debug(
                                 "self.model.anim_file_property '{}' is "
                                 "unlocked".format(file_name))
                             self._import_widget.set_item_unlocked(list_item)
@@ -308,7 +308,7 @@ class SavedDataWidget(QtWidgets.QListWidget):
             return True
 
         else:
-            logging.debug(
+            LOGGER.debug(
                 "self.model.anim_data is empty '{}'"
                 .format(self.model.anim_data))
             return False

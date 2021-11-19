@@ -1,10 +1,12 @@
 """Actorize tool user interface."""
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import display
 from smks_core.rigging import actor
-# from supa.lib.py_tools.qt.dialogs._abstract_dialogs import MayaDockableDialog
+# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class SelectionError(Exception):
@@ -101,25 +103,25 @@ class ActorizeDialog(QtWidgets.QDialog):
     def update_hair(self, state):
         """Update hair attribute."""
         self.hair = int(state * .5)
-        logging.debug('result: {}'.format(self.get_result()))
+        LOGGER.debug('result: {}'.format(self.get_result()))
 
     def update_clothes(self, state):
         """Update clothes attribute."""
         self.clothes = int(state * .5)
-        logging.debug('result: {}'.format(self.get_result()))
+        LOGGER.debug('result: {}'.format(self.get_result()))
 
     def get_result(self):
         """Compute final result."""
-        logging.debug('self.hair: {}'.format(self.hair))
-        logging.debug('self.clothes: {}'.format(self.clothes))
+        LOGGER.debug('self.hair: {}'.format(self.hair))
+        LOGGER.debug('self.clothes: {}'.format(self.clothes))
         tmp_string = ''.join((str(self.hair), str(self.clothes)))
-        logging.debug('tmp_string: {}'.format(tmp_string))
+        LOGGER.debug('tmp_string: {}'.format(tmp_string))
         return int(tmp_string, 2)
 
     def ok(self):
         """Return result."""
         result = self.get_result()
-        logging.debug('result: {}'.format(result))
+        LOGGER.debug('result: {}'.format(result))
         self.done(result + 1)
         self.accept()
 
@@ -135,6 +137,6 @@ def run():
     cam_dialog = ActorizeDialog(items=selected_transforms)
     user_choice = cam_dialog.exec_()
     if user_choice:
-        logging.debug('user_choice: {}'.format(user_choice))
+        LOGGER.debug('user_choice: {}'.format(user_choice))
         actor.actorize(items=selected_transforms, size=-1)
         display.message('Succesfully actorized selection.')

@@ -1,6 +1,8 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import selection, shapes
+
+LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ResizeControllerUi(QtWidgets.QWidget):
@@ -84,27 +86,23 @@ class ResizeControllerUi(QtWidgets.QWidget):
         self.setLayout(layout)
 
     def scale_selected_items(self, scale_value):
-        logger = logging.getLogger('maya_tools.py_tools')
         selected_items = selection.get_selected_items()
         buttons = (self.x_button, self.y_button, self.z_button)
 
         scale_values = (scale_value, scale_value, scale_value)
-        logger.info('scale_values (old): {}'.format(scale_values))
+        LOGGER.info('scale_values (old): {}'.format(scale_values))
 
         scale_values = [
             (1 - b.isChecked()) + scale_value * b.isChecked() for b in buttons]
-        logger.info('scale_values (new): {}'.format(scale_values))
+        LOGGER.info('scale_values (new): {}'.format(scale_values))
 
         for item in selected_items:
             shapes.scale_shapes(item, scale=scale_values)
         selection.select_items(selected_items)
 
     def _size_slider_value_changed(self):
-        logger = logging.getLogger('_size_slider_value_changed')
-        logger.setLevel(logging.INFO)
-
         value = float(self.size_slider.value()) / self.default_value
-        logger.debug('value: {}'.format(value))
+        LOGGER.debug('value: {}'.format(value))
         if value > 1:
             color = self.blue_color
             color.setAlpha((value - 1) * 255)
@@ -112,15 +110,13 @@ class ResizeControllerUi(QtWidgets.QWidget):
             color = self.yellow_color
             color.setAlpha((1 - value) * 255)
         palette = QtGui.QPalette(color, QtCore.Qt.darkGray)
-        logger.debug('color: {}'.format(color.toRgb()))
+        LOGGER.debug('color: {}'.format(color.toRgb()))
 
         self.size_slider.setPalette(palette)
 
     def _size_slider_released(self):
-        logger = logging.getLogger('_size_slider_released')
-        logger.setLevel(logging.INFO)
         value = float(self.size_slider.value())
-        logger.debug('value: {}'.format(value))
+        LOGGER.debug('value: {}'.format(value))
         scale_value = value / self.default_value
         self.scale_selected_items(scale_value)
 
@@ -133,13 +129,13 @@ class ResizeControllerUi(QtWidgets.QWidget):
         self.scale_selected_items(1.01)
 
     def x_pressed(self, checked):
-        logging.debug('checked: {}'.format(checked))
+        LOGGER.debug('checked: {}'.format(checked))
         self._update_button_style(self.x_button, checked, 'red')
 
     def y_pressed(self, checked):
-        logging.debug('checked: {}'.format(checked))
+        LOGGER.debug('checked: {}'.format(checked))
         self._update_button_style(self.y_button, checked, 'lime')
 
     def z_pressed(self, checked):
-        logging.debug('checked: {}'.format(checked))
+        LOGGER.debug('checked: {}'.format(checked))
         self._update_button_style(self.z_button, checked, 'blue')

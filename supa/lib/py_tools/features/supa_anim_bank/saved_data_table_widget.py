@@ -1,4 +1,4 @@
-import logging
+from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtGui, QtWidgets
 from smks_core.utils.maya import scene
 from supa.lib.py_tools.supa_anim_bank import path
@@ -48,9 +48,9 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
 
     # Logger
     def _init_logger(self, function_name):
-        logger = logging.getLogger(
+        logger = LOGGER.getLogger(
             '{}.{}'.format(self.__class__, function_name))
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         return logger
 
     # Callback
@@ -66,7 +66,7 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
             self, current_item, previous_item):
         logger = self._init_logger(
             'saved_data_table_widget_current_item_changed')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
 
         logger.debug('current_item: {}'.format(current_item))
         logger.debug('previous_item: {}'.format(previous_item))
@@ -79,13 +79,13 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
 
     def set_import_widget(self, import_widget):
         logger = self._init_logger('set_import_widget')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         logger.debug("Set import_widget to: {}".format(import_widget))
         self._import_widget = import_widget
 
     def set_main_widget(self, main_widget):
         logger = self._init_logger('set_main_widget')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         logger.debug("SET MAIN WIDGET TO: {}".format(main_widget))
         self._main_widget = main_widget
 
@@ -164,7 +164,7 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
                 'Only the original author ({}) or an admin is '
                 'allowed to edit or delete these animation data.'
                 .format(author))
-            maya_logger = logging.getLogger('SAB')
+            maya_logger = LOGGER.getLogger('SAB')
             maya_logger.warning(message)
             return False
 
@@ -216,7 +216,7 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
 
     def set_table_item(self, qtablewidget_item, value):
         logger = self._init_logger('set_table_item')
-        logger.setLevel(logging.INFO)
+        logger.setLevel(LOGGER.INFO)
         logger.debug(
             "Setting item '{}' text to value '{}'"
             .format(qtablewidget_item, value))
