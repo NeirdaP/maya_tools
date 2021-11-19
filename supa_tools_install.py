@@ -689,7 +689,6 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
     showRepr = settings.value("supa_tools/showRepr", '')
 
     tool_view.show(dockable=True, area='left', floating=False, width=200)
-
     if int(cmds.about(version=True)) > 2015:
         workspace_control = tool_view.objectName() + "WorkspaceControl"
         cmds.workspaceControl(
@@ -700,14 +699,12 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
         workspaces = cmds.lsUI(type='workspaceControl')
         sibling_workspace = ''
         for workspace in workspaces:
-            if 'main' in workspace.lower() or 'kabaret' in workspace.lower():
+            if  "ChannelBoxLayerEditor" in workspace: # 'main' in workspace.lower() or 'kabaret' in workspace.lower():
                 sibling_workspace = workspace
                 break
         if sibling_workspace:
             cmds.workspaceControl(workspace_control, e=True,
-                                  dockToControl=[sibling_workspace, 'left'])
-            cmds.workspaceControl(workspace_control, e=True,
-                                  dockToPanel=[sibling_workspace, 'left', True])
+                                  tabToControl=[sibling_workspace, -1])
     if showRepr and 'left' not in showRepr:
         exec_('tool_view.' + showRepr, globals(), locals())
 
