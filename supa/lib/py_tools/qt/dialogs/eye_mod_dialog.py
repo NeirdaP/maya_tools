@@ -144,15 +144,11 @@ class EyeModDialog(MayaDockableDialog):
         self._create_naming_content()
         self._create_options_content()
 
+        # Eye Loc Layout ------------------------------------------------------
+        eye_loc_layout = QtWidgets.QGridLayout()
+
         create_limb_button = sw.SmartButton(
-            self._create_eye_limb, icon=self.icon)
-
-        create_eye_button = sw.SmartButton(
-            self._create_eye_meshes, icon=self.icon)
-
-        h_layout = QtWidgets.QHBoxLayout()
-
-        self.edit_uvs_button = EditUVsButton(self._toggle_edit_uvs)
+            self._create_eye_limb, icon=sw.SmartIcon('locator'))
 
         self.current_eye_loc_label = QtWidgets.QLabel('')
         self.current_eye_loc_label.setAlignment(QtCore.Qt.AlignCenter)
@@ -164,17 +160,29 @@ class EyeModDialog(MayaDockableDialog):
         group_box.setLayout(group_box_layout)
         group_box.layout().addWidget(self.current_eye_loc_label)
 
+        eye_loc_layout.addWidget(group_box, 0, 0)
+        eye_loc_layout.addWidget(create_limb_button, 0, 1)
+        eye_loc_layout.setColumnStretch(0, 100)
+        # ---------------------------------------------------------------------
+
+        create_eye_button = sw.SmartButton(
+            self._create_eye_meshes, icon=self.icon)
+
+        h_layout = QtWidgets.QHBoxLayout()
+
+        self.edit_uvs_button = EditUVsButton(self._toggle_edit_uvs)
+
         h_layout.addWidget(self.edit_uvs_button)
         h_layout.addWidget(group_box)
 
-        self.layout().addWidget(create_limb_button)
+        self.layout().addLayout(eye_loc_layout)
         self.layout().addWidget(create_eye_button)
         self.layout().addLayout(h_layout)
 
     @decorators.notify_user
     def _create_eye_limb(self):
         """
-        Create an eye loc.
+        Create a new eye locator representing a new eye limb.
         """
         self.controller.create_limb()
 
