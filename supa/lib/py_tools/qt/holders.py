@@ -1,5 +1,5 @@
 """Holders Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import traceback
 from qtpy import QtWidgets
 from . import smart_widgets, decorators
@@ -8,7 +8,6 @@ from smks_core.utils.maya import display
 from smks_core.utils.maya import lib
 from smks_core.utils.maya import selection
 
-LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 

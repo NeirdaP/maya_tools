@@ -1,5 +1,5 @@
 import traceback
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import os
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection, shapes
@@ -11,7 +11,6 @@ from smks_core.pipe import path_tools
 
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class UpdateShapeUiModel(extendable_model.ExtendableModel):

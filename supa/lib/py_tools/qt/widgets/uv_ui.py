@@ -1,5 +1,5 @@
 """UVs UI module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from smks_core.utils.maya import exceptions
 from smks_core.utils.maya import selection
@@ -11,7 +11,6 @@ from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class UvUiModel(object):

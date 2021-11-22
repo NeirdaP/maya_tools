@@ -1,5 +1,5 @@
 # Absolute dependencies
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import pprint
 import copy
 from supa.lib.py_tools.qt import decorators

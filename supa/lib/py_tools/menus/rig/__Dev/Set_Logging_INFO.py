@@ -1,6 +1,6 @@
 try:
     print 'Set Logging'
-    from smks_core.utils.python import logging_tools
+    from smks_core.logging import LOGGER
     from smks_core.utils.maya import maya_logging
     def reset():
         LOGGER.getLogger('').handlers = []

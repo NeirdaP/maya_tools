@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.projects.minuscule2 import eye_shader

@@ -1,6 +1,6 @@
 import sys
 import math
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from . import model, view, grid_tools, ctrl_tools as ctrl_t
 from smks_core.utils.maya import references
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import os
 import traceback
 # from LOGGER.handlers import RotatingFileHandler

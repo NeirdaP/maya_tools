@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, style
 from smks_core.utils.maya import scene

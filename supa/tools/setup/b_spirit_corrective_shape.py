@@ -1,5 +1,5 @@
 from supa.tools import RunMELTool, get_toolbox_for
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 
 
 class BSpiritCorrectiveShape(RunMELTool):

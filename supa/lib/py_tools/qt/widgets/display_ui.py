@@ -1,11 +1,10 @@
 """Display Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from smks_core.utils.maya import attributes, axes, display, joints
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import utils, smart_widgets as sw
 
-LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 

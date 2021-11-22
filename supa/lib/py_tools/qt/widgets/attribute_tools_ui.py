@@ -1,6 +1,6 @@
 """Attribute Tools Ui Module."""
 
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from smks_core.utils.maya import attributes, scene

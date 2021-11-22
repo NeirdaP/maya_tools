@@ -1,5 +1,5 @@
 import os
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 
 RASTER_EXTS = ('png', 'bmp', 'tif', 'gif', 'jpg')
 VECTOR_EXTS = ('svg', 'eps', 'pdf', 'ai', 'dxf')
@@ -30,7 +30,6 @@ MAYA_ICONS = {
     'point and orient': 'rotate_M',
 }
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 def get_root_path():

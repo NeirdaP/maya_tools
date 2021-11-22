@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, holders, smart_widgets as sw
 # from supa.lib.py_tools.projects.BrawlStars import patches

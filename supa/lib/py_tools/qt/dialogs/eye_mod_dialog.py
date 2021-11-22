@@ -1,5 +1,5 @@
 """Animation Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
@@ -13,7 +13,6 @@ from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 # from smks_core.rigging import naming
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class EditUVsButton(QtWidgets.QPushButton):

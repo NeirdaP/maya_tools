@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 
 from . import skin_view as view
 from . import skin_dialogs as dialogs

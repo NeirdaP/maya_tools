@@ -1,10 +1,9 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import selection
 from smks_core.rigging import curve_tools, rig_ik_chain
 from supa.lib.py_tools.qt import holders, smart_widgets as sw
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class RigIkChainUiModel():

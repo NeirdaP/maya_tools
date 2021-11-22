@@ -1,5 +1,5 @@
 import pprint
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from . import lib, limb, sided_limb
 
 

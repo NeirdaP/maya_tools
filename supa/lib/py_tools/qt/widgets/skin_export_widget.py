@@ -1,12 +1,11 @@
 """Skin Export Widget."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import holders
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class SkinExportModel():

@@ -1,5 +1,5 @@
 """Generate From Ffd Ui."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import traceback
 from qtpy import QtWidgets
 from smks_core.utils.maya import display, deformers, selection

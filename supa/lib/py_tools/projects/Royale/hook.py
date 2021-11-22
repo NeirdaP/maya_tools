@@ -1,7 +1,7 @@
 """Hook Module."""
 import sys
 import traceback
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 from supa.lib.py_tools.projects.Royale import royale_tools
 

@@ -1,5 +1,5 @@
 """Scene Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -8,7 +8,6 @@ from smks_core.utils.maya import naming, references
 from smks_core.utils.maya import shapes, scene, display
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class SceneDialog(MayaDockableDialog):

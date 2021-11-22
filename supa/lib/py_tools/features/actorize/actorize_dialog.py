@@ -1,12 +1,11 @@
 """Actorize tool user interface."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import display
 from smks_core.rigging import actor
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class SelectionError(Exception):

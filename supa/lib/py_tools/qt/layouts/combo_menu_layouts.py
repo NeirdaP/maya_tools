@@ -1,5 +1,5 @@
 """Combo Menu Layouts."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets, QtCore
 from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib_manager, lib as rig_lib
@@ -7,7 +7,6 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging import naming
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ComboMenuLayout(QtWidgets.QVBoxLayout):

@@ -1,6 +1,6 @@
 """Curve Script Ui Module."""
 import pprint
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
@@ -10,7 +10,6 @@ from smks_core.utils.maya import selection
 from smks_core.rigging import script_curve, shapes_lib_manager
 from smks_core.rigging import curve_tools
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class CurveScriptModel(extendable_model.ExtendableModel):

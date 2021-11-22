@@ -1,5 +1,5 @@
 import os
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds
 from smks_core.pipe import tools
 

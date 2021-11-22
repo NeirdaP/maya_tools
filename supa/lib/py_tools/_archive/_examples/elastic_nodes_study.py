@@ -23,7 +23,7 @@
 
 import weakref
 import math
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui
 
 

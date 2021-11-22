@@ -1,5 +1,5 @@
 """Animation Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import pprint
 from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye import tools
@@ -9,7 +9,6 @@ from smks_core.utils.maya import pymel_tools
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import eye_mod_dialog
 
-LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 

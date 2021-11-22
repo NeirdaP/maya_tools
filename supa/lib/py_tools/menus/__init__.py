@@ -1,5 +1,5 @@
 """Package that creates custom maya menus."""
-# from smks_core.utils.python import logging_tools
+# from smks_core.logging import LOGGER
 # import traceback
 """model_bank package."""
 # print '[package] {}'.format(__name__)

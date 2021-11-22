@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import os
 from qtpy import QtGui, QtWidgets, QtCore
 from . import lib
@@ -8,7 +8,6 @@ from maya import cmds as mc
 from smks_core.pipe import lib as pipe_lib
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 #  __             ___ ___ ___  ___

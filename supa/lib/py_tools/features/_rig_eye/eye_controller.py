@@ -1,6 +1,6 @@
 """Eye building module."""
 
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import hierarchy

@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from .model_bank import builder
 from .model_bank import char
 from .model_bank import lib

@@ -1,5 +1,5 @@
 from qtpy import QtCore, QtGui
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 LIGHT_SHIFT = 150

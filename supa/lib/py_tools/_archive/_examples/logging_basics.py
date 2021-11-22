@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 
 print ('\nGetting logging basic config...')
 basic_config = LOGGER.basicConfig

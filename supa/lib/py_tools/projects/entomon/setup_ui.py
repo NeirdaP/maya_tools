@@ -1,5 +1,5 @@
 import os
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.OpenMayaUI as omui
 import maya
 from shiboken import wrapInstance

@@ -1,5 +1,5 @@
 """Smart Arcs."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import connections

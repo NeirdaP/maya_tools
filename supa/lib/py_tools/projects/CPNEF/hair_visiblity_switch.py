@@ -1,5 +1,5 @@
 import traceback
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 try:
 
     from smks_core.rigging import attribute_switches

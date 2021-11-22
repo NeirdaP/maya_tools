@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from smks_core.rigging import cam
@@ -6,7 +6,6 @@ from smks_core.pipe import kabaret_tools as kbt
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ConfirmDialog(QtWidgets.QDialog):

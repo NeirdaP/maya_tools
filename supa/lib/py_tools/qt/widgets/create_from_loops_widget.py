@@ -1,5 +1,5 @@
 """Create From Loops Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import extendable_model
@@ -9,7 +9,6 @@ from smks_core.rigging import create_placed_item, rig_tools
 
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class GenerateFromLoopsModel(extendable_model.ExtendableModel):

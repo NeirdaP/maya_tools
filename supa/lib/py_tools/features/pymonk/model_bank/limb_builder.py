@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as mc
 from . import lib as pymonk_lib
 from smks_core.rigging import create, lib as rigging_lib

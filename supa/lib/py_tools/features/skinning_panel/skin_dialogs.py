@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import color_picker
 from supa.lib.py_tools.qt import utils

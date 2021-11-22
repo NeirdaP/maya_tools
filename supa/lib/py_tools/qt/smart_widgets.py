@@ -1,12 +1,11 @@
 """Smart Widgets."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from datetime import datetime
 from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
 from supa.lib.ressources import ressources_manager
 from smks_core.utils.maya import display
 
-LOGGER = logging_tools.get_smks_core_logger()
 SPACE = ' ' * 4
 
 

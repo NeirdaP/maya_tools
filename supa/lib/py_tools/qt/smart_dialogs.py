@@ -1,10 +1,9 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.lib.py_tools.qt.style import Style
 from supa.lib.py_tools.qt.buttons import default_buttons
 
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class ProgressDialog(QtWidgets.QProgressDialog):
