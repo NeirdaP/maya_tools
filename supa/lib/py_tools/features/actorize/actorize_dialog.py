@@ -7,7 +7,6 @@ from smks_core.rigging import actor
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 
 
-
 class SelectionError(Exception):
     """."""
 
@@ -53,7 +52,7 @@ class ActorizeDialog(QtWidgets.QDialog):
         rigging_layout.addStretch()
         # ----------------------------------------------------------------------
 
-        options_layout = QtWidgets.QVBoxLayout()
+        options_layout = QtWidgets.QHBoxLayout()
         settings = (
             ('hair', self.update_hair),
             ('clothes', self.update_clothes)
@@ -63,9 +62,8 @@ class ActorizeDialog(QtWidgets.QDialog):
             checkbox.stateChanged.connect(callback)
             options_layout.addWidget(checkbox)
 
-        warning_label = QtWidgets.QLabel(
-            '\nCheck extra group creation.')
-        warning_label.setStyleSheet('QLabel {color: red; font: bold}')
+        optionnal_group_box = QtWidgets.QGroupBox('Optionnal groups')
+        optionnal_group_box.setLayout(options_layout)
         # ----------------------------------------------------------------------
 
         # Continue Label ------------------------------------------------------
@@ -92,8 +90,8 @@ class ActorizeDialog(QtWidgets.QDialog):
         # ----------------------------------------------------------------------
 
         layout.addLayout(rigging_layout)
-        layout.addWidget(warning_label)
-        layout.addLayout(options_layout)
+        # layout.addWidget(warning_label)
+        layout.addWidget(optionnal_group_box)
         layout.addWidget(continue_label)
         layout.addLayout(buttons_layout)
 
