@@ -26,7 +26,7 @@ class EyeModDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         super(EyeModDialog, self).run(session, environment, context_oid)
-        from smks_core.rigging.eye.controllers import controller
+        from smks_core.rigging.eye import controller
         self.controller = controller.EyeController()
         self.controller.create_mod_view()
 
