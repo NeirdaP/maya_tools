@@ -7,7 +7,6 @@ from supa.lib.py_tools.features.rigging_panel import rp_dialogs
 from supa.lib.py_tools.features.rigging_panel import rp_view as view
 
 
-
 class Controller(object):
     @staticmethod
     def _get_creation_mode(selected_items):

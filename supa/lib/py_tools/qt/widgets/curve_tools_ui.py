@@ -1,8 +1,10 @@
 """Curve Tools Ui."""
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.utils.maya import shapes, selection
+from smks_core.utils.maya import decorators
+from smks_core.utils.maya import shapes
+from smks_core.utils.maya import selection
 from smks_core.rigging import rig_tools
+from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import generate_from_curve_ui as g_crv_ui
 
 
@@ -53,6 +55,26 @@ class CurveToolsUi(QtWidgets.QWidget):
 
         self.setLayout(layout)
 
+    @property
+    def shape_preset(self):
+        return self.controller.shape_preset
+
+    @property
+    def rig_mode(self):
+        return self.controller.rig_mode
+
+    @property
+    def shape_direction(self):
+        return self.controller.shape_direction
+
+    @property
+    def naming_convention(self):
+        return self.controller.naming_convention
+
+    @property
+    def auto_color(self):
+        return self.controller.auto_color
+
     def create_curve(self):
         """Create Curve."""
         shapes.get_ring_centers(c=1, j=0)
@@ -65,8 +87,20 @@ class CurveToolsUi(QtWidgets.QWidget):
         """Create Both."""
         shapes.get_ring_centers(c=1, j=1)
 
+    @decorators.undoable
     def _rig_curve(self):
         selected_curves = selection.get_selected_curves()
         if selected_curves:
             for curve in selected_curves:
-                rig_tools.rig_curve(curve)
+                rig_tools.rig_curve(
+                    curve,
+                    shape_preset=self.shape_preset,
+                    add_nulls=True,
+                    base_name='',
+                    direction=self.shape_direction,
+                    scale=None,
+                    rig_mode=self.rig_mode,
+                    force_parent=None,
+                    auto_color=self.auto_color,
+                    naming_convention=self.naming_convention
+                )

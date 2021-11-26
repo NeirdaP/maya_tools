@@ -3,7 +3,6 @@ import traceback
 from . import smart_dialogs
 
 
-
 def notify_user(func):
     """Decorator that allows user notification for any raise exception."""
 
