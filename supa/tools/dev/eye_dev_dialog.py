@@ -26,8 +26,8 @@ class EyeDevToolDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         super(EyeDevToolDialog, self).run(session, environment, context_oid)
-        from smks_core.rigging.eye import controller
-        self.controller = controller.EyeController()
+        from smks_core.rigging.eye.eye_controller import EyeController
+        self.controller = EyeController()
         self.controller.create_dev_view()
 
 
