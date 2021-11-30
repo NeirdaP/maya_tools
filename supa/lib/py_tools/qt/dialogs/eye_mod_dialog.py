@@ -10,7 +10,6 @@ from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging.eye.exceptions import EditUvStateError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
-# from smks_core.rigging import naming
 
 SPACE = ' ' * 4
 

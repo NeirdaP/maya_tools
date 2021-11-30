@@ -64,7 +64,7 @@ class EyeRigDialog(eye_mod_dialog.EyeModDialog):
 
         for eye_loc in eye_locs:
             LOGGER.info('{}- {}'.format(SPACE, eye_loc))
-            pprint.pprint(tools.get_model_from_loc(eye_loc))
+            # pprint.pprint(tools.get_model_from_loc(eye_loc))
             self.controller.create_rig()
         # self.controller.__init__(
         #     self.model, self.center, self.tip,
