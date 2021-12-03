@@ -9,9 +9,6 @@ from .model_bank.presets import PRESETS
 from .model_bank.presets import PRESETS_LIST
 
 
-SPACE = ' ' * 4
-
-
 class Model(object):
 
     #  __  ___      ___    __            ___ ___       __   __   __

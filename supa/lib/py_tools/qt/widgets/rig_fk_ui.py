@@ -4,7 +4,6 @@ from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.rigging import rig_fk_chain
 
-SPACE = ' ' * 4
 
 
 class RigFkChainModel(object):

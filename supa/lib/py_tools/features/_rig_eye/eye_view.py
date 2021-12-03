@@ -1,13 +1,10 @@
 """Rig Eye View."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import holders, smart_widgets as sw
 from supa.lib.py_tools.mel_automonk import patch
 # from . import eye_controller as e_ctrl
 from smks_core.rigging.eye import controller as e_ctrl
-
-
-SPACE = ' ' * 4
 
 
 class RigEyeUiModel(object):

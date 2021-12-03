@@ -1,5 +1,5 @@
 """Holders Module."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import traceback
 from qtpy import QtWidgets
 from . import smart_widgets, decorators
@@ -7,8 +7,6 @@ from smks_core.utils.maya import animation
 from smks_core.utils.maya import display
 from smks_core.utils.maya import lib
 from smks_core.utils.maya import selection
-
-SPACE = ' ' * 4
 
 
 class SmartHolder(QtWidgets.QWidget):

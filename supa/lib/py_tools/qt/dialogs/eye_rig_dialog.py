@@ -1,6 +1,6 @@
 """Animation Ui Module."""
-from smks_core.logging import LOGGER
-import pprint
+from smks_core.logging import LOGGER, SPACE
+# import pprint
 from smks_core.rigging.eye import exceptions
 from smks_core.rigging.eye import tools
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
@@ -8,8 +8,6 @@ from supa.lib.py_tools.qt import decorators
 from smks_core.utils.maya import pymel_tools
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import eye_mod_dialog
-
-SPACE = ' ' * 4
 
 
 class EyeRigDialog(eye_mod_dialog.EyeModDialog):

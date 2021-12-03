@@ -1,8 +1,6 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets, QtGui, QtCore
 from . import buttons, dev_panel
-
-SPACE = ' ' * 4
 
 
 class LimbEditor(QtWidgets.QWidget):

@@ -1,14 +1,13 @@
 """Hook Module."""
 import sys
 import traceback
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from supa.lib.py_tools.projects.Royale import royale_tools
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
 BALISE = '{0} HOOK {0}'.format('#' * 35)
-SPACE = ' ' * 4
 
 SCALE_TABLE = {
     'Giant': 11.5,

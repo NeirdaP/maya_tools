@@ -1,10 +1,8 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from . import lib as pymonk_lib
 from smks_core.rigging import create, lib as rigging_lib
 from . import shaders
-
-SPACE = ' ' * 4
 
 
 class LimbBuilder(object):

@@ -1,5 +1,5 @@
 import os
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from maya import cmds as mc
 from maya import mel
 import pymel.core as pm
@@ -32,7 +32,6 @@ source_path = os.path.join(
 LOGGER.info('source_path: {}'.format(source_path))
 MAYA_SOURCE_PATH = source_path.replace('\\', '/')
 LOGGER.info('MAYA_SOURCE_PATH: {}'.format(MAYA_SOURCE_PATH))
-SPACE = ' ' * 4
 
 
 class GmlGeoError(Exception):

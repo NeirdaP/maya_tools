@@ -1,10 +1,8 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from smks_core.utils.maya import decorators, display
 from smks_core.rigging import lib
 from . import hps_tools
-
-SPACE = ' ' * 4
 
 
 @decorators.undoable

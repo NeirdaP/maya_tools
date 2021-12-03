@@ -5,7 +5,6 @@ from smks_core.rigging import create_placed_item
 # reload(snap_items)
 # reload(create_placed_item)
 
-SPACE = ' ' * 4
 
 
 def patch_thumbs():

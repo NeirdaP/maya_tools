@@ -1,7 +1,5 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets, QtGui
-
-SPACE = ' ' * 4
 
 
 class SelectedLimbsLabel(QtWidgets.QLabel):

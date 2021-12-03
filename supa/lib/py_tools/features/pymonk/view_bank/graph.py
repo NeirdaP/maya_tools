@@ -1,11 +1,8 @@
 import math
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtCore, QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import graph_node, graph_edge
-
-
-SPACE = ' ' * 4
 
 
 class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):

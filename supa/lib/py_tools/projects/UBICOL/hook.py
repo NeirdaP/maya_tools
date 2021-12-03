@@ -1,6 +1,6 @@
 """Hook Module."""
 import sys
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds
 
@@ -8,7 +8,6 @@ import maya.cmds
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
 BALISE = '{0} HOOK {0}'.format('#' * 35)
-SPACE = ' ' * 4
 
 print(BALISE)
 

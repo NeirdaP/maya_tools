@@ -1,5 +1,5 @@
 """Skinning Panel View."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -8,8 +8,6 @@ from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt.widgets import skinning_widget
 from supa.lib.py_tools.qt.widgets import skin_export_widget
 from smks_core.utils.maya import skinning
-
-SPACE = ' ' * 4
 
 
 class View(MayaDockableDialog):

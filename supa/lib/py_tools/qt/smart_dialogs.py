@@ -3,7 +3,6 @@ from qtpy import QtCore, QtGui, QtWidgets
 from supa.lib.py_tools.qt.style import Style
 from supa.lib.py_tools.qt.buttons import default_buttons
 
-SPACE = ' ' * 4
 
 
 class ProgressDialog(QtWidgets.QProgressDialog):

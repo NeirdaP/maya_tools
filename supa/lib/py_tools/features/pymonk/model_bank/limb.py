@@ -8,7 +8,6 @@ from smks_core.utils.python import math_tools
 from . import limb_builder, parentable_limb
 from . import exceptions
 
-SPACE = ' ' * 4
 
 
 class Limb(parentable_limb.ParentableLimb):

@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib
 from smks_core.rigging import lib as rig_lib
@@ -6,7 +6,6 @@ from smks_core.rigging import naming
 from smks_core.rigging import shapes_lib_manager
 from . import smart_widgets as sw
 
-SPACE = ' ' * 4
 
 COLORS = (
     QtCore.Qt.red,

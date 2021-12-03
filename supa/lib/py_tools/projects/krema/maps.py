@@ -5,7 +5,6 @@ from smks_core.pipe import tools
 
 # reload(tools)
 
-SPACE = ' ' * 4
 
 
 def assign_proper_map():

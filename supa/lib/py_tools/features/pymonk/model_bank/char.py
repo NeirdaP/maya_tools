@@ -5,7 +5,6 @@ from . import lib
 from .limbs import Root
 from .char_config import CharConfig
 
-SPACE = ' ' * 4
 
 
 class Char(object):

@@ -1,10 +1,8 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import naming
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
-
-SPACE = ' ' * 4
 
 
 class NameDialog(MayaDockableDialog):

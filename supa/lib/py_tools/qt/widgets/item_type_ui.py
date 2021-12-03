@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets
 from supa.lib.ressources import ressources_manager
 
@@ -11,7 +11,6 @@ TYPE_SUFFIXES = {
     'joint': 'skin',
     'transform': ''
 }
-SPACE = ' ' * 4
 
 
 class ItemTypeUi(QtWidgets.QWidget):

@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 # import pprint
 # import maya.cmds as mc
 import pymel.core as pm
@@ -7,7 +7,6 @@ from smks_core.utils.maya import axes, decorators, joints, lib, xforms
 from smks_core.rigging import autorig, axes as rig_axes, create
 from smks_core.rigging import constraint_switch, rig_tools, update_item_shape
 
-SPACE = ' ' * 4
 LINE = '-' * 80
 
 

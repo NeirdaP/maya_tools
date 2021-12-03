@@ -11,7 +11,6 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging.eye.exceptions import EditUvStateError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 
-SPACE = ' ' * 4
 
 
 class EditUVsButton(QtWidgets.QPushButton):

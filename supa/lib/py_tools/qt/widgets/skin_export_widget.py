@@ -5,7 +5,6 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import holders
 
-SPACE = ' ' * 4
 
 
 class SkinExportModel():

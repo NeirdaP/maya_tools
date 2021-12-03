@@ -1,11 +1,9 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
 from smks_core.utils.maya import selection
 from smks_core.rigging import constraint_switch
-
-SPACE = ' ' * 4
 
 
 class ConstraintSwitchModel(object):

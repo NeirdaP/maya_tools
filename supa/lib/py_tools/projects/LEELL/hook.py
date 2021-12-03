@@ -12,7 +12,6 @@ formatter = LOGGER.Formatter('[HOOK] [%(levelname)s] -> %(message)s')
 handler.setFormatter(formatter)
 logger.addHandler(handler)
 logger.setLevel(LOGGER.INFO)
-SPACE = ' ' * 4
 
 # Import References -----------------------------------------------------------
 logger.info('Importing references...')

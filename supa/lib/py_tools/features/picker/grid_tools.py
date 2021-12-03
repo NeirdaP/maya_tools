@@ -1,6 +1,4 @@
-from smks_core.logging import LOGGER
-
-SPACE = ' ' * 4
+from smks_core.logging import LOGGER, SPACE
 
 
 class Grid(object):

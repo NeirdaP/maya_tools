@@ -8,7 +8,6 @@ from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging import guides, orient
 
-SPACE = ' ' * 4
 
 
 class GuidesDialogModel(extendable_model.ExtendableModel):

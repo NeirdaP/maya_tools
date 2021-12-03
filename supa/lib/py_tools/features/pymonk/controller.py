@@ -1,5 +1,5 @@
 # Absolute dependencies
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pprint
 import copy
 from supa.lib.py_tools.qt import decorators
@@ -12,8 +12,6 @@ from .model_bank import exceptions
 from .model_bank import presets as model_presets
 from .char_controller import CharController
 from .model_bank.char_config import CharConfig
-
-SPACE = ' ' * 4
 
 
 class Controller(CharController):

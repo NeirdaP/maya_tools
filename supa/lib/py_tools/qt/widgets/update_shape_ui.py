@@ -1,5 +1,5 @@
 import traceback
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import os
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection, shapes
@@ -8,9 +8,6 @@ from smks_core.rigging import curve_tools, create
 from supa.lib.py_tools.qt import decorators, smart_dialogs, extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.pipe import path_tools
-
-
-SPACE = ' ' * 4
 
 
 class UpdateShapeUiModel(extendable_model.ExtendableModel):

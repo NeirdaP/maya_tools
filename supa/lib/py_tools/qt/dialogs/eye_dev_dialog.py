@@ -5,7 +5,6 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from . import eye_rig_dialog
 
 
-SPACE = ' ' * 4
 
 
 class EyeDevDialog(eye_rig_dialog.EyeRigDialog):

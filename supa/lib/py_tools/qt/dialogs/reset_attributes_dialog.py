@@ -1,12 +1,11 @@
 """Reset Attributes Ui."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.utils.maya import selection
 from smks_core.rigging import reset_attributes
 
-SPACE = ' ' * 4
 
 BASE_XFORMS = 'trs'
 XFORMS_DICT = {'t': 'translate', 'r': 'rotate', 's': 'scale'}

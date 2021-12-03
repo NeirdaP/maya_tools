@@ -1,8 +1,6 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pprint
 import copy
-
-SPACE = ' ' * 4
 
 
 class HierarchyError(Exception):

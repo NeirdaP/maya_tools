@@ -6,10 +6,7 @@ from smks_core.rigging import attributes as rig_attributes
 from smks_core.rigging import connections
 from smks_core.utils.maya import bounding_boxes
 from smks_core.utils.python import math_tools
-
-# reload(maya_attr)
-# reload(bounding_boxes)
-# reload(math_tools)
+from smks_core.logging import SPACE
 
 
 def create_locators_from_attributes(source_item):

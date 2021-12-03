@@ -5,7 +5,6 @@ from smks_core.utils.maya import attributes, axes, display, joints
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import utils, smart_widgets as sw
 
-SPACE = ' ' * 4
 
 
 class DisplayUi(QtWidgets.QWidget):

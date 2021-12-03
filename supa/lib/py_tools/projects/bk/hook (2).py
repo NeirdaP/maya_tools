@@ -1,5 +1,5 @@
 import sys
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds
 
@@ -7,7 +7,6 @@ import maya.cmds
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
 BALISE = '{0} HOOK {0}'.format('#' * 35)
-SPACE = ' ' * 4
 
 print BALISE
 
@@ -28,7 +27,8 @@ try:
     # START ###################################################################
     LOGGER.info('Start...')
     from supa.projects.CPNEF import lib
-    from smks_core.utils.maya import references, create_items
+    from smks_core.utils.maya import references
+    # from smks_core.utils.maya import create_items
     from smks_core.utils.maya import animation
     from smks_core.pipe import tools
     from smks_core.rigging import rig_tools

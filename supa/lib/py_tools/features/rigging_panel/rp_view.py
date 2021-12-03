@@ -1,5 +1,5 @@
 """Rigging Panel View."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import decorators
@@ -22,8 +22,6 @@ from supa.lib.py_tools.qt.widgets import curve_script_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
 from supa.lib.py_tools.features.smart_arcs import sa_model
 from supa.lib.py_tools.features.smart_arcs import sa_view
-
-SPACE = ' ' * 4
 
 
 class MenusLayout(QtWidgets.QHBoxLayout):

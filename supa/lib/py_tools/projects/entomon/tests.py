@@ -1,16 +1,9 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 from smks_core.pipe import tools
 from smks_core.utils.maya import naming
 from smks_core.utils.maya import display
 from smks_core.utils.python import math_tools as s_math
-
-# reload(display)
-# reload(name)
-# reload(tools)
-# reload(s_math)
-
-SPACE = ' ' * 4
 
 
 class Test(object):

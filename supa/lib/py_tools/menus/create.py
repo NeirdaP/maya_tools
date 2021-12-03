@@ -1,9 +1,7 @@
 import os
 import sys
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-
-SPACE = ' ' * 4
 
 
 def get_maya_main_window():

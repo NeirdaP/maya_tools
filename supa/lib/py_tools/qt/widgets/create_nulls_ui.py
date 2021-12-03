@@ -8,7 +8,6 @@ from smks_core.rigging import rig_tools
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 
 
-SPACE = ' ' * 4
 
 
 class CreateNullsUi(QtWidgets.QWidget):

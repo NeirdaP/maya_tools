@@ -1,7 +1,5 @@
 import maya.cmds
-from smks_core.logging import LOGGER
-
-SPACE = ' ' * 4
+from smks_core.logging import LOGGER, SPACE
 
 
 def run():

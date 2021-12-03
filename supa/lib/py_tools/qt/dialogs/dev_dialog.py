@@ -4,7 +4,6 @@ import supa
 import smks_core
 from smks_core.logging import LOGGER
 
-SPACE = ' ' * 4
 
 
 class DevDialog(MayaDockableDialog):

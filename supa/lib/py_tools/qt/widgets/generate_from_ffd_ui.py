@@ -10,7 +10,6 @@ from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt.input_dialogs import bank
 from supa.lib.py_tools.qt import smart_widgets as sw
 
-SPACE = ' ' * 4
 
 
 class GenerateItemsFromFfdUiModel(object):

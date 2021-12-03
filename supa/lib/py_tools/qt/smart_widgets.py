@@ -1,12 +1,10 @@
 """Smart Widgets."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from datetime import datetime
 from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
 from supa.lib.ressources import ressources_manager
 from smks_core.utils.maya import display
-
-SPACE = ' ' * 4
 
 
 class SmartIcon(QtGui.QIcon):

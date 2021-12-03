@@ -1,13 +1,12 @@
 import math
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtCore, QtGui, QtWidgets
 from . import model, graph_items
 
-reload(model)
-reload(graph_items)
+# reload(model)
+# reload(graph_items)
 
 SETTINGS = model.Model.SETTINGS
-SPACE = ' ' * 4
 
 
 class PickerGraph(QtWidgets.QGraphicsView):

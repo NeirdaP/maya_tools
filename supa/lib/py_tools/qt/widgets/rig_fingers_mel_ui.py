@@ -1,6 +1,6 @@
 import os
 import traceback
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import maya.utils
 from qtpy import QtWidgets
 import maya.mel
@@ -8,8 +8,6 @@ from supa.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.utils.maya import hierarchy
 from supa.lib.mel_tools import utils
 from smks_core.utils.maya import lists
-
-SPACE = ' ' * 4
 
 
 class RigFingersMelUiModel(object):

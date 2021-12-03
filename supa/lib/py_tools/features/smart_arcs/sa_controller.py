@@ -9,7 +9,6 @@ from . import sa_builder
 from . import sa_dialogs
 
 
-SPACE = ' ' * 4
 
 
 class SmartArcsController(object):

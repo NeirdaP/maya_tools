@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 import os
 from qtpy import QtGui, QtWidgets, QtCore
 from . import lib
@@ -6,8 +6,6 @@ from smks_core.pipe import path_tools
 from supa.lib.py_tools.qt import smart_widgets as sw
 from maya import cmds as mc
 from smks_core.pipe import lib as pipe_lib
-
-SPACE = ' ' * 4
 
 
 #  __             ___ ___ ___  ___
