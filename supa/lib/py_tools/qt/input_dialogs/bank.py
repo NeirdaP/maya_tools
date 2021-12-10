@@ -62,4 +62,4 @@ def input_dialog_test():
     my_instance = InputDialog()
     if my_instance.exec_():
         user_input = my_instance.textValue()
-        print user_input
+        LOGGER.info(user_input)

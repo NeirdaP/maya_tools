@@ -225,7 +225,7 @@ class KabarefDialog(MayaDockableDialog):
             edit_layout.addLayout(h_layout, 0, i)
         self.type_combo_box, self.asset_line, self.id_line = lines
         self.type_combo_box.addItems(pipe_lib.ASSET_TYPES)
-        self.type_combo_box.currentIndexChanged[unicode].connect(
+        self.type_combo_box.currentIndexChanged[str].connect(
             self._update_asset_type)
 
         self.asset_line.textChanged.connect(self._update_asset_name)
@@ -272,7 +272,7 @@ class KabarefDialog(MayaDockableDialog):
 
     def _initialize(self):
         self._refresh_ref_nodes()
-        self.ref_combo_box.currentIndexChanged[unicode].connect(
+        self.ref_combo_box.currentIndexChanged[str].connect(
             self._update_properties)
         for i in (1, 0):
             self.ref_combo_box.setCurrentIndex(i)

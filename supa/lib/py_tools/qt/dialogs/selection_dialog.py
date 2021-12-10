@@ -58,7 +58,7 @@ class SelectionDialog(MayaDockableDialog):
         for item_type, icon_name in ITEM_TYPES:
             type_combo_box.addItem(sw.SmartIcon(icon_name), item_type)
 
-        type_combo_box.activated[unicode].connect(
+        type_combo_box.activated[str].connect(
             self._type_combo_box_activated)
         # type_combo_box.activated.connect(self._combo_box_highlighted)
         # ----------------------------------------------------------------------

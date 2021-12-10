@@ -642,7 +642,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         try:
             tool.run(self.session, self.environment_oid, self.context_oid)
         except Exception as e:
-            self.error_message(e.message)
+            self.error_message(e)
             raise
         self.message_box.hide()
 

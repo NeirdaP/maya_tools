@@ -88,7 +88,7 @@ class AbstractAxisComboBox(AbstractComboBox):
 
             self.addItem(icon, item.upper())
 
-        self.currentIndexChanged[unicode].connect(
+        self.currentIndexChanged[str].connect(
             self._axis_combo_box_current_index_changed)
 
     def get_axis_str(self):

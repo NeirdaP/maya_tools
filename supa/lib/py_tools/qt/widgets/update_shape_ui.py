@@ -60,7 +60,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             'along.')
         for axis in ('None', 'X', 'Y', 'Z'):
             reverse_axis_combo_box.addItem(axis)
-        reverse_axis_combo_box.currentIndexChanged[unicode].connect(
+        reverse_axis_combo_box.currentIndexChanged[str].connect(
             self._reverse_axis_combo_box_current_index_changed)
         reverse_axis_combo_box.setCurrentIndex(0)
         self.model.shape_scale = (1, 1, 1)

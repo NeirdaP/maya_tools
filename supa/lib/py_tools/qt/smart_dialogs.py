@@ -4,7 +4,6 @@ from supa.lib.py_tools.qt.style import Style
 from supa.lib.py_tools.qt.buttons import default_buttons
 
 
-
 class ProgressDialog(QtWidgets.QProgressDialog):
     def __init__(self, label_text, parent=None):
         super(ProgressDialog, self).__init__(parent=parent)
@@ -216,8 +215,8 @@ class ThumbnailDialog(QtWidgets.QDialog):
 
     def save_button_clicked(self):
         """Save."""
-        print "save_button_clicked..."
-        print "Graphics Size: {}".format(self.graphics_view.frameSize())
+        LOGGER.info("save_button_clicked...")
+        LOGGER.info("Graphics Size: {}".format(self.graphics_view.frameSize()))
 
     def get_thumbnail(self):
         """Return Thumbnail pixmap."""

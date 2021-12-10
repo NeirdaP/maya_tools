@@ -10,7 +10,9 @@ class ExtendableModel(object):
 
     def extend_model(self, new_model):
         """Extend Model."""
-        for key, value in new_model.__dict__.iteritems():
-            if key not in self.__dict__.iterkeys():
+        # for key, value in new_model.__dict__.iteritems():
+        for key, value in iter(new_model.__dict__.items()):
+            # if key not in self.__dict__.iterkeys():
+            if key not in iter(self.__dict__):
                 self.__dict__[key] = value
         return True

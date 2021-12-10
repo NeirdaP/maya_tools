@@ -349,7 +349,7 @@ class Ui(MayaDockableDialog):
 
         # Project Combo Box
         self.project_combo_box = QtWidgets.QComboBox()
-        self.project_combo_box.activated[unicode].connect(
+        self.project_combo_box.activated[str].connect(
             self.project_combo_box_activated)
         # self.project_combo_box.currentIndexChanged[unicode].connect(
         #     self.project_combo_box_current_index_changed)

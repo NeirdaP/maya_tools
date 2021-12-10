@@ -66,7 +66,7 @@ class FileDialog(MayaDockableDialog):
             combo_box = QtWidgets.QComboBox()
             for item in items:
                 combo_box.addItem(item)
-            combo_box.activated[unicode].connect(callback)
+            combo_box.activated[str].connect(callback)
             combo_box_layout.addWidget(combo_box)
             settings_layout.addLayout(combo_box_layout)
         # ---------------------------------------------------------------------

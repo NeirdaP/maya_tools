@@ -47,7 +47,7 @@ class ItemTypeUi(QtWidgets.QWidget):
             icon = QtGui.QIcon(pixmap)
             self.item_type_combo_box.addItem(icon, item_type)
             i += 1
-        self.item_type_combo_box.currentIndexChanged[unicode].connect(
+        self.item_type_combo_box.currentIndexChanged[str].connect(
             self._item_type_changed)
 
         self._base_name_line = QtWidgets.QLineEdit()

@@ -224,12 +224,14 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
     def _orient_items(self, state):
         LOGGER.debug('State changed: {}'.format(state))
         self.model.orient_items = state
-        print 'self.model.orient_items: {}'.format(self.model.orient_items)
+        LOGGER.info('self.model.orient_items: {}'.format(
+            self.model.orient_items))
 
     def _parent_items(self, state):
         LOGGER.debug('State changed: {}'.format(state))
         self.model.parent_items = state
-        print 'self.model.parent_items: {}'.format(self.model.parent_items)
+        LOGGER.info('self.model.parent_items: {}'.format(
+            self.model.parent_items))
 
     def _show_local_axis(self, state):
         LOGGER.debug('State changed: {}'.format(state))

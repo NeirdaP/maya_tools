@@ -18,7 +18,7 @@ class _MayaQDialog(QtWidgets.QDialog):
             maya_main_window_ptr = MQtUtil.mainWindow()
 
             self._maya_window = wrapInstance(
-                long(maya_main_window_ptr), QtWidgets.QMainWindow)
+                int(maya_main_window_ptr), QtWidgets.QMainWindow)
         # Important that it's QMainWindow, and not QWidget/QDialog
         # print 'maya_window: {}'.format(self._maya_window)
         return self._maya_window
