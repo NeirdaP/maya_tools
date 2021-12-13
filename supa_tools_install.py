@@ -446,7 +446,7 @@ class MessageBox(QtWidgets.QDialog):
         self.icon_lbl.setPixmap(self._message_box.iconPixmap())
 
     def setText(self, message):
-        self.message_lbl.setText(message)
+        self.message_lbl.setText(str(message))
 
     def showEvent(self, event):
         super(MessageBox, self).showEvent(event)
