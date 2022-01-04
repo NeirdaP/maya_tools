@@ -12,7 +12,6 @@ from smks_core.rigging.eye.exceptions import EditUvStateError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 
 
-
 class EditUVsButton(QtWidgets.QPushButton):
     """
     Custom subclassed QPushButton that is checkable and changes color when
