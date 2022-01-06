@@ -8,7 +8,8 @@ from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.rigging.eye.exceptions import EditUvStateError
+from smks_core.rigging.eye.exceptions import EditUvInactiveError
+from smks_core.rigging.eye.exceptions import EditUvAlreadyActiveError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 
 
@@ -194,6 +195,11 @@ class EyeModDialog(MayaDockableDialog):
         self.edit_uvs_button.setChecked(False)
         self._active = True
 
+    def _check_button(self):
+        self._active = True
+        self.edit_uvs_button.setChecked(True)
+        self._active = False
+
     @decorators.notify_user
     def _edit_uvs(self):
         """
@@ -202,7 +208,9 @@ class EyeModDialog(MayaDockableDialog):
         try:
             self.controller.edit_uvs()
             LOGGER.info('edit_uvs done')
-        except (EditUvStateError, EyeLocSelectionError, Exception):
+        except EditUvAlreadyActiveError:
+            self._check_button()
+        except (EditUvInactiveError, EyeLocSelectionError, Exception):
             LOGGER.info('Error triggered, unchecking button...')
             self._uncheck_button()
             raise
