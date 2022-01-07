@@ -206,13 +206,23 @@ class EyeModDialog(MayaDockableDialog):
         Create duplicates of eye geometries to edit UVs.
         """
         try:
-            self.controller.edit_uvs()
-            LOGGER.info('edit_uvs done')
+            LOGGER.info('Toggling button state...')
+            self.controller.toggle_edit_uvs_button_state()
+            LOGGER.info('toggle_edit_uvs_button_state done.')
         except EditUvAlreadyActiveError:
+            LOGGER.error('EditUvAlreadyActiveError, checking button.')
             self._check_button()
-        except (EditUvInactiveError, EyeLocSelectionError, Exception):
-            LOGGER.info('Error triggered, unchecking button...')
+            raise
+        except EyeLocSelectionError:
+            LOGGER.error('EyeLocSelectionError, unchecking button.')
             self._uncheck_button()
+            raise
+        except EditUvInactiveError:
+            LOGGER.error('EditUvInactiveError, unchecking button.')
+            self._uncheck_button()
+            raise
+        except Exception:
+            LOGGER.error('Unexpected Exception.')
             raise
 
     @decorators.notify_user

@@ -18,20 +18,22 @@ class ProgressDialog(QtWidgets.QProgressDialog):
 
 
 class Dialog(QtWidgets.QDialog):
-    def __init__(self, message=None, *args, **kwargs):
+    def __init__(self, message=None, parent=None, *args, **kwargs):
         LOGGER.debug('Dialog: {}'.format(Dialog))
         LOGGER.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
         LOGGER.debug('message: {}'.format(message))
         LOGGER.debug('self: {}'.format(self))
         LOGGER.debug('type(self): {}'.format(type(self)))
-        super(Dialog, self).__init__(*args, **kwargs)
+        super(Dialog, self).__init__(parent=parent, *args, **kwargs)
 
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setModal(True)
 
         self.setWindowFlags(
             self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
-        self.setStyleSheet(Style.get_style(font='bold'))
+        new_style = (Style.get_style(font='bold'))
+        LOGGER.info('Setting new style sheet (mother): {}'.format(new_style))
+        self.setStyleSheet(new_style)
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -39,41 +41,40 @@ class Dialog(QtWidgets.QDialog):
         label = QtWidgets.QLabel(str(message))
 
         # Buttons Layout ------------------------------------------------------
-        buttons_layout = QtWidgets.QHBoxLayout()
+        self.buttons_layout = QtWidgets.QHBoxLayout()
 
-        # self.accept_button.clicked.connect(self.accept)
-        self.accept_button = default_buttons.OkButton('Ok', self.accept)
+        self.accept_button = default_buttons.OkButton(self.accept)
+        self.reject_button = default_buttons.CancelButton(self.reject)
 
-        # self.reject_button = QtWidgets.QPushButton('Cancel')
-        # self.reject_button.clicked.connect(self.reject)
-        # self.reject_button.setStyleSheet(
-        #     Style.get_style(
-        #         bg_color='red', text_color='dark grey', font='bold'))
-        self.reject_button = default_buttons.CancelButton('Ok', self.reject)
-
-        buttons_layout.addWidget(self.accept_button)
+        self.buttons_layout.addWidget(self.accept_button)
         # ---------------------------------------------------------------------
 
         self.layout().addWidget(label)
-        self.layout().addLayout(buttons_layout)
+        self.layout().addLayout(self.buttons_layout)
 
-    def ok_button_clicked(self):
-        self.close()
+    # def ok_button_clicked(self):
+    #     self.close()
 
-    def cancel_button_clicked(self):
-        self.close()
+    # def cancel_button_clicked(self):
+    #     self.close()
 
 
 class ConfirmDialog(Dialog):
     """Confirm Dialog."""
 
-    def __init__(self, message):
+    def __init__(self, message, parent=None):
         """Constructor."""
-        super(ConfirmDialog, self).__init__(message)
+        super(ConfirmDialog, self).__init__(message, parent=parent)
         self.buttons_layout.addWidget(self.reject_button)
 
-        self.setStyleSheet(Style.get_style(
-            bg_color='light yellow', text_color='dark grey', font='bold'))
+        new_style = Style.get_style(
+            q_class='QWidget',
+            bg_color='yellow', text_color='dark grey', font='bold')
+        LOGGER.info('Setting new style sheet (daughter): {}'.format(new_style))
+        self.setStyleSheet(new_style)
+
+        LOGGER.info('self.parent: {} ({})'.format(
+            self.parent(), type(self.parent())))
 
 
 class WarningDialog(Dialog):

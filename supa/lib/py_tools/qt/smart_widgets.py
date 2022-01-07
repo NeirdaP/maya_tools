@@ -45,36 +45,47 @@ class SmartButton(QtWidgets.QPushButton):
     def __init__(
             self,
             callback,
-            icon=None,
-            label=True,
-            smart_icon=False,
+            icon=-1,
+            label=-1,
             *args, **kwargs):
         """Constructor."""
-        nice_name = utils.get_nice_name(callback)
-        LOGGER.debug('nice_name: {}'.format(nice_name))
+        if not isinstance(callback, str):
+            nice_name = utils.get_nice_name(callback)
+            LOGGER.debug('nice_name: {}'.format(nice_name))
 
-        LOGGER.debug('icon: {}'.format(icon))
-        if smart_icon:
-            icon = SmartIcon(callback.__name__)
             LOGGER.debug('icon: {}'.format(icon))
+            if icon == -1:
+                LOGGER.debug('icon is set to auto (-1)')
+                icon = SmartIcon(callback.__name__)
+                LOGGER.debug('icon: {}'.format(icon))
 
-        if isinstance(icon, QtGui.QIcon):
-            kwargs['icon'] = icon
-            if label:
+            if isinstance(icon, QtGui.QIcon):
+                kwargs['icon'] = icon
+                if label:
+                    if label == -1:
+                        LOGGER.debug('label is set to auto (-1)')
+                        kwargs['text'] = nice_name
+                    elif str(label):
+                        kwargs['text'] = str(label)
+                    else:
+                        raise TypeError(
+                            'Unrecognized label format: {} ({})'.format(
+                                label, type(label)))
+            else:
                 kwargs['text'] = nice_name
-        else:
-            kwargs['text'] = nice_name
 
         super(SmartButton, self).__init__(*args, **kwargs)
         LOGGER.debug('self: {}'.format(self))
 
-        tool_tip = utils.get_tool_tip(callback)
-        LOGGER.debug(
-            'tool_tip: {} (type: {})'.format(tool_tip, type(tool_tip)))
-        LOGGER.debug('self.parent: {}'.format(self.parent()))
-        LOGGER.debug('setting tooltip on : {} ...'.format(self))
-        self.setToolTip(tool_tip)
-        LOGGER.debug('toolTip is now: {} ...'.format(self.toolTip()))
+        if not isinstance(callback, str):
+            tool_tip = utils.get_tool_tip(callback)
+            LOGGER.debug(
+                'tool_tip: {} (type: {})'.format(tool_tip, type(tool_tip)))
+            LOGGER.debug('self.parent: {}'.format(self.parent()))
+            LOGGER.debug('setting tooltip on : {} ...'.format(self))
+            self.setToolTip(tool_tip)
+            LOGGER.debug('toolTip is now: {} ...'.format(self.toolTip()))
+
         self.clicked.connect(callback)
 
 

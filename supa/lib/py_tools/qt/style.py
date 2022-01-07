@@ -2,7 +2,6 @@ from smks_core.logging import LOGGER
 from qtpy import QtGui
 
 
-
 class Style(object):
     colors = {
         'dark grey': [30, 30, 30],
@@ -91,9 +90,7 @@ class Style(object):
             style_string += bg_color_style
 
         # Compute style string
-        style = (
-            '%s {%s}'
-            % (q_class, style_string))
+        style = '%s {%s}' % (q_class, style_string)
 
         LOGGER.debug('Returning style: {}.'.format(style))
         return style
