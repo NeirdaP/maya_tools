@@ -18,11 +18,12 @@ class Style(object):
         'center': 'AlignCenter',
         'right': 'AlignRight'
     }
-    text_color = 'dark grey'        # default text color
-    font = 'bold'                   # default font type
+    default_text_color = 'dark grey'        # default text color
+    default_font = 'bold'                   # default font type
 
     @staticmethod
     def get_color_name(color):
+        LOGGER.debug('Looking for color: {}'.format(color))
         if color not in Style.colors:
             raise NameError("color '{}' is not referenced yet.".format(color))
         corresponding_color = Style.colors.get(color, (0, 0, 0))
@@ -31,7 +32,7 @@ class Style(object):
             corresponding_color[1],
             corresponding_color[2])
         color_name = q_color.name()
-
+        LOGGER.debug('Returning color_name: {}'.format(color_name))
         return color_name
 
     @staticmethod
@@ -103,12 +104,10 @@ class Style(object):
             text_color=None,
             align=''):
 
-        colored_style = Style.get_style(
+        return Style.get_style(
             q_class=q_class,
             bg_color=bg_color,
             font=font,
             text_color=Style.text_color,
             align=align
         )
-
-        return colored_style

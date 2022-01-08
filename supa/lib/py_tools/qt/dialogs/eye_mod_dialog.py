@@ -4,13 +4,12 @@ from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.style import Style
+from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.rigging.eye.exceptions import EditUvInactiveError
 from smks_core.rigging.eye.exceptions import EditUvAlreadyActiveError
-from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 
 
 class EditUVsButton(QtWidgets.QPushButton):
@@ -34,6 +33,15 @@ class EditUVsButton(QtWidgets.QPushButton):
             }
         """)
         self.toggled.connect(callback)
+
+        if not isinstance(callback, str):
+            tool_tip = utils.get_tool_tip(callback)
+            LOGGER.debug(
+                'tool_tip: {} (type: {})'.format(tool_tip, type(tool_tip)))
+            LOGGER.debug('self.parent: {}'.format(self.parent()))
+            LOGGER.debug('setting tooltip on : {} ...'.format(self))
+            self.setToolTip(tool_tip)
+            LOGGER.debug('toolTip is now: {} ...'.format(self.toolTip()))
 
 
 class EyeModDialog(MayaDockableDialog):
@@ -203,7 +211,8 @@ class EyeModDialog(MayaDockableDialog):
     @decorators.notify_user
     def _edit_uvs(self):
         """
-        Create duplicates of eye geometries to edit UVs.
+        Create duplicates of eye geometries to edit UVs amd then re-inject new
+        UVs back into the main geometries.
         """
         try:
             LOGGER.info('Toggling button state...')
@@ -213,16 +222,9 @@ class EyeModDialog(MayaDockableDialog):
             LOGGER.error('EditUvAlreadyActiveError, checking button.')
             self._check_button()
             raise
-        except EyeLocSelectionError:
-            LOGGER.error('EyeLocSelectionError, unchecking button.')
+        except:
+            LOGGER.error('unchecking button')
             self._uncheck_button()
-            raise
-        except EditUvInactiveError:
-            LOGGER.error('EditUvInactiveError, unchecking button.')
-            self._uncheck_button()
-            raise
-        except Exception:
-            LOGGER.error('Unexpected Exception.')
             raise
 
     @decorators.notify_user
@@ -235,7 +237,8 @@ class EyeModDialog(MayaDockableDialog):
     @decorators.notify_user
     def _toggle_edit_uvs(self, checked=False):
         """
-        Create duplicates of eye geometries to edit UVs.
+        Create duplicates of eye geometries to edit UVs on first click and
+re-inject new UVs back into the main geometries on second click.
         """
         LOGGER.info('Toggling button state...')
         if checked and self._active:

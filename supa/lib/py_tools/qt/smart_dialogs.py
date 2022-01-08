@@ -4,6 +4,10 @@ from supa.lib.py_tools.qt.style import Style
 from supa.lib.py_tools.qt.buttons import default_buttons
 
 
+LABEL_STYLE = Style.get_style(
+    q_class='QLabel', text_color='dark grey', font='bold')
+
+
 class ProgressDialog(QtWidgets.QProgressDialog):
     def __init__(self, label_text, parent=None):
         super(ProgressDialog, self).__init__(parent=parent)
@@ -17,28 +21,37 @@ class ProgressDialog(QtWidgets.QProgressDialog):
         self.show()
 
 
-class Dialog(QtWidgets.QDialog):
-    def __init__(self, message=None, parent=None, *args, **kwargs):
-        LOGGER.debug('Dialog: {}'.format(Dialog))
+class CustomDialog(QtWidgets.QDialog):
+    def __init__(self, message=None, *args, **kwargs):
+        LOGGER.debug('CustomDialog: {}'.format(CustomDialog))
         LOGGER.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
         LOGGER.debug('message: {}'.format(message))
         LOGGER.debug('self: {}'.format(self))
         LOGGER.debug('type(self): {}'.format(type(self)))
-        super(Dialog, self).__init__(parent=parent, *args, **kwargs)
+        super(CustomDialog, self).__init__(*args, **kwargs)
 
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setModal(True)
 
         self.setWindowFlags(
             self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
-        new_style = (Style.get_style(font='bold'))
-        LOGGER.info('Setting new style sheet (mother): {}'.format(new_style))
-        self.setStyleSheet(new_style)
+
+        name = 'CustomDialog'
+        self.setObjectName(name)
+        new_style = Style.get_style(
+            q_class='QDialog#{}'.format(name), font='bold')
+        LOGGER.debug('Setting new_style (mother): {}'.format(new_style))
+        # self.setStyleSheet(new_style)
+        self.setAttribute(QtCore.Qt.WA_StyledBackground)
+
+        LOGGER.debug(
+            'self.styleSheet() (mother): {}'.format(self.styleSheet()))
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
         # Label
         label = QtWidgets.QLabel(str(message))
+        label.setStyleSheet(LABEL_STYLE)
 
         # Buttons Layout ------------------------------------------------------
         self.buttons_layout = QtWidgets.QHBoxLayout()
@@ -52,32 +65,27 @@ class Dialog(QtWidgets.QDialog):
         self.layout().addWidget(label)
         self.layout().addLayout(self.buttons_layout)
 
-    # def ok_button_clicked(self):
-    #     self.close()
 
-    # def cancel_button_clicked(self):
-    #     self.close()
-
-
-class ConfirmDialog(Dialog):
+class ConfirmDialog(CustomDialog):
     """Confirm Dialog."""
 
-    def __init__(self, message, parent=None):
+    def __init__(self, message, *args, **kwargs):
         """Constructor."""
-        super(ConfirmDialog, self).__init__(message, parent=parent)
+        super(ConfirmDialog, self).__init__(message, *args, **kwargs)
         self.buttons_layout.addWidget(self.reject_button)
 
-        new_style = Style.get_style(
-            q_class='QWidget',
-            bg_color='yellow', text_color='dark grey', font='bold')
-        LOGGER.info('Setting new style sheet (daughter): {}'.format(new_style))
-        self.setStyleSheet(new_style)
+        self.setObjectName('ConfirmDialog')
+        css_style = Style.get_style(
+            q_class='QDialog#{}'.format(self.objectName()),
+            bg_color='light yellow', text_color='dark grey', font='bold')
+        LOGGER.debug('Setting css_style: {}'.format(css_style))
+        self.setStyleSheet(css_style)
 
-        LOGGER.info('self.parent: {} ({})'.format(
+        LOGGER.debug('self.parent: {} ({})'.format(
             self.parent(), type(self.parent())))
 
 
-class WarningDialog(Dialog):
+class WarningDialog(CustomDialog):
     """Warning Dialog."""
 
     def __init__(self, message):
@@ -87,7 +95,7 @@ class WarningDialog(Dialog):
             bg_color='yellow', text_color='dark grey', font='bold'))
 
 
-class ErrorDialog(Dialog):
+class ErrorDialog(CustomDialog):
     """Error Dialog."""
 
     def __init__(self, message):
@@ -97,7 +105,7 @@ class ErrorDialog(Dialog):
             bg_color='red', text_color='dark grey', font='bold'))
 
 
-class InfoDialog(Dialog):
+class InfoDialog(CustomDialog):
     """Error Dialog."""
 
     def __init__(self, message):

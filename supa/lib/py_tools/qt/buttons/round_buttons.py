@@ -92,7 +92,6 @@ class RoundButton(sw.SmartButton):
 
         style_sheet = ''
         for state in states:
-            # print 'state'.format(state)
             widget = 'QPushButton'
             if state:
                 widget = ':'.join([widget, state])
@@ -100,7 +99,6 @@ class RoundButton(sw.SmartButton):
             for param, value in params:
                 if state:
                     modifier = modifiers_dict.get(param).get(state, '')
-                    # print 'modifier: {}'.format(modifier)
                     if modifier:
                         value = modifier(value)
                 content += '{}: rgb{};'.format(param, value.getRgb())
