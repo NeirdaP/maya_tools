@@ -44,6 +44,15 @@ class EditUVsButton(QtWidgets.QPushButton):
             LOGGER.debug('toolTip is now: {} ...'.format(self.toolTip()))
 
 
+# class CreateLimbOptionsDialog(QtWidgets.QDialog):
+#     def __init__(self, controller, parent=None):
+#         super(EyeModDialog, self).__init__(parent=parent)
+
+#         self.controller = controller
+
+#         self.setLayout(QtWidgets.QVBoxLayout())
+
+
 class EyeModDialog(MayaDockableDialog):
     """Animation UI."""
 
@@ -91,40 +100,104 @@ class EyeModDialog(MayaDockableDialog):
 
         self.controller = controller
         self._active = True
+        self.setLayout(QtWidgets.QVBoxLayout())
         self._create_content()
+        self._create_options_content()
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    @decorators.notify_user
-    def _set_items(self, checked):
-        if checked:
-            self.center_field.set(self.selected_transforms[0])
-            self.tip_field.set(self.selected_transforms[1])
+    def _create_content(self):
+        """Qt Content creation"""
+        self.grid_layout = QtWidgets.QGridLayout()
 
-    def _create_naming_content(self):
-        layout = QtWidgets.QGridLayout()
+        self.main_layout = QtWidgets.QVBoxLayout()
+
+        self.icon = sw.SmartIcon('eye')
+        self.setWindowIcon(self.icon)
+
+        # Eye Loc Layout ------------------------------------------------------
+        # eye_loc_layout = QtWidgets.QGridLayout()
+        self.current_eye_loc_label = QtWidgets.QLabel('')
+        self.current_eye_loc_label.setAlignment(QtCore.Qt.AlignCenter)
+        # self.current_eye_loc_label.setStyleSheet
+
+        # group_box = QtWidgets.QGroupBox('Current Eye Locator')
+        # group_box_layout = QtWidgets.QVBoxLayout()
+        # group_box_layout.setContentsMargins(2, 2, 2, 2)
+        # group_box.setLayout(group_box_layout)
+        # # group_box.layout().addWidget(self.current_eye_loc_label)
+
+        # eye_loc_layout.addWidget(group_box, 0, 0)
+        # eye_loc_layout.addWidget(create_limb_button, 0, 1)
+        # eye_loc_layout.setColumnStretch(0, 100)
+        # self.main_layout.addLayout(eye_loc_layout)
+        # h_layout.addWidget(group_box)
+        # ---------------------------------------------------------------------
+
+        create_limb_button = sw.SmartButton(
+            self._create_eye_limb, icon=sw.SmartIcon('locator'))
+
+        create_meshes_button = sw.SmartButton(
+            self._create_eye_meshes, icon=self.icon)
+
+        h_layout = QtWidgets.QHBoxLayout()
+
+        self.edit_uvs_button = EditUVsButton(self._toggle_edit_uvs)
+
+        h_layout.addWidget(self.edit_uvs_button)
+
+        self.main_layout.addWidget(create_limb_button)
+        self.main_layout.addWidget(create_meshes_button)
+        self.main_layout.addLayout(h_layout)
+        self.grid_layout.addLayout(self.main_layout, 0, 0)
+
+        # --------------------------------------------------------------------
+        model_layout = QtWidgets.QVBoxLayout()
+
+        self.eye_loc_group_box = QtWidgets.QGroupBox('Current Eye Locator')
+
+        eye_loc_layout = QtWidgets.QVBoxLayout()
+
+        self.current_eye_loc_label = QtWidgets.QLabel('')
+        self.current_eye_loc_label.setAlignment(QtCore.Qt.AlignCenter)
+
+        self.model_list_widget = QtWidgets.QListWidget()
+
+        model_layout.addWidget(self.eye_loc_group_box)
+        self.eye_loc_group_box.setLayout(eye_loc_layout)
+        eye_loc_layout.addWidget(self.model_list_widget)
+        eye_loc_layout.addWidget(self.current_eye_loc_label)
+        self.grid_layout.addLayout(model_layout, 0, 1)
+        self.layout().addLayout(self.grid_layout)
+
+    def _create_options_content(self):
+        options_group_box = QtWidgets.QGroupBox('Create options')
+        layout = QtWidgets.QVBoxLayout()
+
+        grid_layout = QtWidgets.QGridLayout()
+
+        options_group_box.setLayout(layout)
         settings = (
+            ['Side', combo_boxes.SidesComboBox],
             ['Naming Convention', combo_boxes.NamingConventionComboBox],
-            ['Side', combo_boxes.SidesComboBox])
+        )
         cbs = []
         for col, (name, cb) in enumerate(settings):
             label = QtWidgets.QLabel(name)
             label.setAlignment(QtCore.Qt.AlignCenter)
-            layout.addWidget(label, 0, col)
+            grid_layout.addWidget(label, col, 0)
             cb = cb()
-            layout.addWidget(cb, 1, col)
+            grid_layout.addWidget(cb, col, 1)
             cbs.append(cb)
-        self.naming_cb, self.side_cb = cbs
+        self.side_cb, self.naming_cb = cbs
 
-        self.layout().addLayout(layout)
-
-    def _create_options_content(self):
-        option_group = QtWidgets.QGroupBox(
+        center_tip_group = QtWidgets.QGroupBox(
             'Specify Eye center and tip (optionnal)')
-        option_group.setCheckable(True)
-        option_group.setChecked(False)
-        option_group.setLayout(QtWidgets.QVBoxLayout())
+        center_tip_group.setCheckable(True)
+        center_tip_group.setChecked(False)
+        center_tip_group.setLayout(QtWidgets.QVBoxLayout())
+        center_tip_group.toggled.connect(self._set_items)
 
         h_layout = QtWidgets.QHBoxLayout()
         self.center_field = holders.SmartHolder(
@@ -134,55 +207,17 @@ class EyeModDialog(MayaDockableDialog):
             icon='eye_tip', label=None, item_type='Eye Tip transform')
         h_layout.addWidget(self.center_field)
         h_layout.addWidget(self.tip_field)
-        option_group.layout().addLayout(h_layout)
+        center_tip_group.layout().addLayout(h_layout)
 
-        self.layout().addWidget(option_group)
+        layout.addLayout(grid_layout)
+        layout.addWidget(center_tip_group)
+        self.layout().addWidget(options_group_box)
 
-        option_group.toggled.connect(self._set_items)
-
-    def _create_content(self):
-        """Qt Content creation"""
-        self.setLayout(QtWidgets.QVBoxLayout())
-        self.icon = sw.SmartIcon('eye')
-        self.setWindowIcon(self.icon)
-
-        self._create_naming_content()
-        self._create_options_content()
-
-        # Eye Loc Layout ------------------------------------------------------
-        eye_loc_layout = QtWidgets.QGridLayout()
-
-        create_limb_button = sw.SmartButton(
-            self._create_eye_limb, icon=sw.SmartIcon('locator'))
-
-        self.current_eye_loc_label = QtWidgets.QLabel('')
-        self.current_eye_loc_label.setAlignment(QtCore.Qt.AlignCenter)
-        self.current_eye_loc_label.setStyleSheet
-
-        group_box = QtWidgets.QGroupBox('Current Eye Locator')
-        group_box_layout = QtWidgets.QVBoxLayout()
-        group_box_layout.setContentsMargins(2, 2, 2, 2)
-        group_box.setLayout(group_box_layout)
-        group_box.layout().addWidget(self.current_eye_loc_label)
-
-        eye_loc_layout.addWidget(group_box, 0, 0)
-        eye_loc_layout.addWidget(create_limb_button, 0, 1)
-        eye_loc_layout.setColumnStretch(0, 100)
-        # ---------------------------------------------------------------------
-
-        create_eye_button = sw.SmartButton(
-            self._create_eye_meshes, icon=self.icon)
-
-        h_layout = QtWidgets.QHBoxLayout()
-
-        self.edit_uvs_button = EditUVsButton(self._toggle_edit_uvs)
-
-        h_layout.addWidget(self.edit_uvs_button)
-        h_layout.addWidget(group_box)
-
-        self.layout().addLayout(eye_loc_layout)
-        self.layout().addWidget(create_eye_button)
-        self.layout().addLayout(h_layout)
+    @decorators.notify_user
+    def _set_items(self, checked):
+        if checked:
+            self.center_field.set(self.selected_transforms[0])
+            self.tip_field.set(self.selected_transforms[1])
 
     @decorators.notify_user
     def _create_eye_limb(self):
@@ -250,7 +285,22 @@ re-inject new UVs back into the main geometries on second click.
         """
         Update the current_eye_loc label alongwith its color if not empty
         """
+        LOGGER.info('eye_mod_dialog.')
         text = str(eye_loc) if eye_loc is not None else ''
+        # self.eye_loc_group_box.setTitle(text)
+        # self.eye_loc_group_box.setStyleSheet(Style.get_style(
+        #     text_color='green', font='bold'))
+
         self.current_eye_loc_label.setText(text)
         self.current_eye_loc_label.setStyleSheet(Style.get_style(
             text_color='green', font='bold'))
+
+    def update_eye_loc_model(self):
+        """
+        Update the current_eye_loc model display
+        """
+        model_list = [
+            '{}: {}'.format(a, b) for a, b
+            in self.controller.eye_loc.safe_model.items()
+        ]
+        self.model_list_widget.addItems(model_list)

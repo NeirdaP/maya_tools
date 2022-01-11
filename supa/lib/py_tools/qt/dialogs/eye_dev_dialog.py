@@ -1,5 +1,6 @@
 """Animation Ui Module."""
 from qtpy import QtWidgets
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import eye_rig_dialog
@@ -23,7 +24,7 @@ class EyeDevDialog(eye_rig_dialog.EyeRigDialog):
 
         grid_layout = QtWidgets.QGridLayout()
         settings = [
-            ('check', self._check_naming_convention, 0, 0),
+            # ('check', self._check_naming_convention, 0, 0),
             # ('set_value', self._set_current_eye_loc, 1, 1),
             # ('set_value', self.update_core_model, 2, 0),
             # ('set_value', self.set_current_model_from_current_eye_loc, 2, 1),
@@ -38,14 +39,14 @@ class EyeDevDialog(eye_rig_dialog.EyeRigDialog):
                 sw.SmartButton(callback, icon=sw.SmartIcon(icon_name)),
                 row, column)
 
-        self.layout().addLayout(grid_layout)
+        self.main_layout.addLayout(grid_layout)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    @decorators.notify_user
-    def _check_naming_convention(self):
-        self.controller.check_naming_convention()
+    # @decorators.notify_user
+    # def _check_naming_convention(self):
+    #     self.controller.check_naming_convention()
 
     # @decorators.notify_user
     # def _set_current_eye_loc(self):

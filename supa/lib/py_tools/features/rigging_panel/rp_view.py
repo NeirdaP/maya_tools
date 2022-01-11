@@ -93,7 +93,9 @@ class ButtonsLayout(QtWidgets.QGridLayout):
             (self.controller.resize, 0, False),
         )
         for column, (callback, stretch_value, label) in enumerate(settings):
-            button = sw.SmartButton(callback, smart_icon=True, label=label)
+            LOGGER.info('callback: {}'.format(callback))
+            LOGGER.info('label: {}'.format(label))
+            button = sw.SmartButton(callback, label=label)
             self.addWidget(button, 0, column)
             self.setColumnStretch(column, stretch_value)
 
