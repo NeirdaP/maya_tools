@@ -185,7 +185,7 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 		python("from " + $PYTHON_PATH + " import *; create_character_sets('" + $n + "')");
 	}
 	// Assign Rotate Order Settings
-	python("from " + $PYTHON_PATH + " import *; set_rotate_orders()");
+	//python("from " + $PYTHON_PATH + " import *; set_rotate_orders()");
 
 	amColors({});																					// set animation controllers color
 

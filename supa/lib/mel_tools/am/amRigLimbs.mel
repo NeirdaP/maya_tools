@@ -527,12 +527,11 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 	}
 	if($debug) print(amIndent(1)+"Rigging aims...\n");
 	amRigAims($lAimAnimNulls, $rAimAnimNulls);
-
 	if($patch_spine_ribbon)
 	{
 		if(`objExists($pelvis_anim)` && `objExists($spine_first_ribbonJnt)`)
 		{
-			if(1) print (amIndent(3)+"Parenting $spine_first_ribbonJnt ("+$spine_first_ribbonJnt+") to $$pelvis_anim ("+$pelvis_anim+")...\n");
+			if(1) print (amIndent(3)+"Parenting $spine_first_ribbonJnt ("+$spine_first_ribbonJnt+") to $pelvis_anim ("+$pelvis_anim+")...\n");
 			parent $spine_first_ribbonJnt $pelvis_anim;
 		}
 	}
