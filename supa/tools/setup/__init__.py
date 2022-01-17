@@ -10,6 +10,7 @@ import guides_dialog
 import eye_rig_dialog
 import yzWeightSaveUI
 import safe_duplicate
+import brSmoothWeights
 import copy_skin
 import reset_skin
 import am_wipe_plugins

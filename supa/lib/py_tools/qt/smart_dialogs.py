@@ -22,7 +22,7 @@ class ProgressDialog(QtWidgets.QProgressDialog):
 
 
 class CustomDialog(QtWidgets.QDialog):
-    def __init__(self, message=None, *args, **kwargs):
+    def __init__(self, message=None, center=False, *args, **kwargs):
         LOGGER.debug('CustomDialog: {}'.format(CustomDialog))
         LOGGER.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
         LOGGER.debug('message: {}'.format(message))
@@ -52,6 +52,8 @@ class CustomDialog(QtWidgets.QDialog):
         # Label
         label = QtWidgets.QLabel(str(message))
         label.setStyleSheet(LABEL_STYLE)
+        if center:
+            label.setAlignment(QtCore.Qt.AlignTop | QtCore.Qt.AlignCenter)
 
         # Buttons Layout ------------------------------------------------------
         self.buttons_layout = QtWidgets.QHBoxLayout()
@@ -108,16 +110,21 @@ class ErrorDialog(CustomDialog):
 class InfoDialog(CustomDialog):
     """Error Dialog."""
 
-    def __init__(self, message):
+    def __init__(self, message, center=False):
         """Constructor."""
-        super(InfoDialog, self).__init__(message)
-        self.setStyleSheet(Style.get_style(
-            # bg_color='green',
-            text_color='green', font='bold'))
-        self.accept_button.setStyleSheet(
-            Style.get_style(
-                bg_color='green',
-                text_color='dark grey', font='bold'))
+        super(InfoDialog, self).__init__(message, center=center)
+
+        self.setObjectName('InfoDialog')
+        css_style = Style.get_style(
+            q_class='QDialog#{}'.format(self.objectName()),
+            bg_color='light yellow', text_color='dark grey', font='bold')
+        LOGGER.debug('Setting css_style: {}'.format(css_style))
+        self.setStyleSheet(css_style)
+
+        # self.accept_button.setStyleSheet(
+        #     Style.get_style(
+        #         bg_color='green',
+        #         text_color='dark grey', font='bold'))
 
 
 class ChoiceDialog(QtWidgets.QDialog):
