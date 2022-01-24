@@ -53,6 +53,8 @@ class View(MayaDockableDialog):
             create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
             if i:
                 self.skin_export_widget = widget
+            else:
+                self.skin_tools_widget = widget
         # ----------------------------------------------------------------------
 
         create_layout.addWidget(create_tab)
@@ -97,6 +99,14 @@ class View(MayaDockableDialog):
     @property
     def rig_mode(self):
         return self.rig_mode_combo_box.get()
+
+    @property
+    def deformable_item(self):
+        return self.skin_tools_widget.source_item_holder.get()
+
+    @property
+    def source_item(self):
+        return self.skin_tools_widget.source_item_holder.get()
 
         #  __                  ___      __   __   __  ___
         # /__` |__/ | |\ |    |__  \_/ |__) /  \ |__)  |

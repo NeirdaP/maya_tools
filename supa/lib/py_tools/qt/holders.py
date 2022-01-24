@@ -95,6 +95,9 @@ class SmartHolder(QtWidgets.QWidget):
             raise AttributeError(
                 'Single item should not be called from a multi holder')
         if type(self.instances) in (list, tuple):
+            LOGGER.warning(
+                'self.instances is of type {} but self.multi is {}'.format(
+                    type(self.instances), self.multi))
             return self.instances[0]
         elif type(self.instances) in lib.PM_TRANSFORM_TYPES:
             return self.instances
@@ -153,7 +156,7 @@ class SmartHolder(QtWidgets.QWidget):
     # | |    | |   | | \ V / | (_| || |_ |  __/
     # \_|    |_|   |_|  \_/   \__,_| \__| \___|
     def _get_items_of_type(self):
-        LOGGER.debug('Getting items of type: {}'.format(self.item_type))
+        LOGGER.info('Getting items of type: {}'.format(self.item_type))
         callback_dict = {
             'deformer': selection.get_selected_deformers,
             'transform': selection.get_selected_transforms,
@@ -164,14 +167,15 @@ class SmartHolder(QtWidgets.QWidget):
             'attribute': selection.get_selected_attributes,
             'edge': selection.get_selected_edges,
             'frame': animation.get_selected_time_range,
+            'components': selection.get_selected_components,
         }
-        LOGGER.debug('item_type: {}'.format(self.item_type))
+        LOGGER.info('item_type: {}'.format(self.item_type))
         callback = callback_dict.get(
             self.item_type, selection.get_selected_items)
         items = callback()
-        LOGGER.debug('{}items: {}'.format(SPACE, items))
+        LOGGER.info('{}items: {}'.format(SPACE, items))
         for item in items:
-            LOGGER.debug('{}- {} ({})'.format(SPACE, item, type(item)))
+            LOGGER.info('{}- {} ({})'.format(SPACE, item, type(item)))
         return items
 
     def _set_tool_tip(self):
