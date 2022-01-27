@@ -61,7 +61,7 @@ class SnapItemsUi(QtWidgets.QWidget):
     @property
     def selected_items(self):
         selected_items = selection.get_selected_items()
-        LOGGER.info('selected_items: {}'.format(selected_items))
+        LOGGER.debug('selected_items: {}'.format(selected_items))
         return selected_items
 
     @property
@@ -71,20 +71,20 @@ class SnapItemsUi(QtWidgets.QWidget):
     # Private methods
     def _set_snap_targets(self):
         self.model.snap_targets = self.selected_items
-        LOGGER.info('self.snap_targets:')
+        LOGGER.debug('self.snap_targets:')
         for target in self.snap_targets:
-            LOGGER.info('{}- {}'.format(SPACE, target))
+            LOGGER.debug('{}- {}'.format(SPACE, target))
         self._update_snap_items_button()
 
     def _update_snap_items_button(self):
         style = ''
-        LOGGER.info('Updating snap_item_button')
+        LOGGER.debug('Updating snap_item_button')
         if len(self.snap_targets):
-            LOGGER.info('{}Enabling snap_item_button'.format(SPACE))
+            LOGGER.debug('{}Enabling snap_item_button'.format(SPACE))
             self.snap_items_button.setEnabled(True)
             style = 'background-color: lime; color: black'
         else:
-            LOGGER.info('{}Disabling snap_item_button'.format(SPACE))
+            LOGGER.debug('{}Disabling snap_item_button'.format(SPACE))
             self.snap_items_button.setEnabled(False)
         self.snap_items_button.setStyleSheet('QPushButton {%s}' % style)
 

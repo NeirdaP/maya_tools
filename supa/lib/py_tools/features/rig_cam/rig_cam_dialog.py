@@ -7,7 +7,6 @@ from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 
 
-
 class ConfirmDialog(QtWidgets.QDialog):
     def __init__(self, cams=None, parent=None):
         super(ConfirmDialog, self).__init__(parent=parent)

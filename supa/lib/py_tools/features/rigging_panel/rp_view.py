@@ -87,14 +87,14 @@ class ButtonsLayout(QtWidgets.QGridLayout):
         super(ButtonsLayout, self).__init__(*args, **kwargs)
         self.controller = controller
         settings = (
-            (self._create, 5, True),
-            (self._create_multiple, 5, True),
+            (self._create, 5, -1),
+            (self._create_multiple, 5, -1),
             (self._set_color, 0, False),
             (self.controller.resize, 0, False),
         )
         for column, (callback, stretch_value, label) in enumerate(settings):
-            LOGGER.info('callback: {}'.format(callback))
-            LOGGER.info('label: {}'.format(label))
+            LOGGER.debug('callback: {}'.format(callback))
+            LOGGER.debug('label: {}'.format(label))
             button = sw.SmartButton(callback, label=label)
             self.addWidget(button, 0, column)
             self.setColumnStretch(column, stretch_value)

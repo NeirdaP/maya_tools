@@ -185,7 +185,7 @@ class SmartHolder(QtWidgets.QWidget):
 
     def _run_callback(self):
         if self._callback:
-            LOGGER.info("Running self._callback '{}'...".format(
+            LOGGER.debug("Running self._callback '{}'...".format(
                 self._callback))
             self._callback()
 
