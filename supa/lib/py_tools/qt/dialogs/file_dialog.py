@@ -78,13 +78,11 @@ class FileDialog(MayaDockableDialog):
         self.import_mode_cb = combo_boxes[2]
         # ---------------------------------------------------------------------
 
-        self.file_path_module = qtl.FilePath(
-            controller=file_controller.TaskPathController(),
-            label='Import Path')
-        self.file_path_module.set_scene_type(self.scene_type)
+        self.file_path_controller = file_controller.TaskPathController()
+        self.file_path_controller.set_scene_type(self.scene_type)
         # self.file_path_module.set_input_path()
 
-        self.layout().addWidget(self.file_path_module)
+        self.layout().addWidget(self.file_path_controller.view)
 
         self.replace_line = QtWidgets.QLineEdit('Replace')
         self.layout().addWidget(self.replace_line)

@@ -74,8 +74,8 @@ class SmartButton(QtWidgets.QPushButton):
             else:
                 kwargs['text'] = nice_name
 
-        LOGGER.info('*args: {}'.format(args))
-        LOGGER.info('**kwargs: {}'.format(kwargs))
+        LOGGER.debug('*args: {}'.format(args))
+        LOGGER.debug('**kwargs: {}'.format(kwargs))
         super(SmartButton, self).__init__(*args, **kwargs)
         LOGGER.debug('self: {}'.format(self))
 

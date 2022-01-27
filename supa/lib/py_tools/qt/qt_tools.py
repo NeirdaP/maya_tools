@@ -130,7 +130,6 @@ class FilePath(QtWidgets.QWidget):
         self.layout().addLayout(buttons_placer_layout)
 
         self._item = None
-        self.controller.initialize(self)
 
 #  __   __   __   __   ___  __  ___    ___  __
 # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

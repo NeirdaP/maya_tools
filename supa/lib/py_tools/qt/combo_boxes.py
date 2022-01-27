@@ -3,7 +3,7 @@ from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib
 from smks_core.rigging import lib as rig_lib
 from smks_core.rigging import naming
-from smks_core.rigging import shapes_lib_manager
+from smks_core.rigging import shapes_lib
 from . import smart_widgets as sw
 
 
@@ -196,7 +196,7 @@ class ShapePresetComboBox(TypeComboBox):
 
     def __init__(self, parent=None):
         super(ShapePresetComboBox, self).__init__(parent=parent)
-        self.types = shapes_lib_manager.get_ordered_shapes_list(
+        self.types = shapes_lib.get_ordered_shapes_list(
             rig_lib.DEFAULT_CONTROLLER)
         self.fill()
 
