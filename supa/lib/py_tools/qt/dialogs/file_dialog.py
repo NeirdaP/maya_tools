@@ -8,7 +8,7 @@ from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import lib
 from smks_core.pipe import path_tools
 from smks_core.pipe import lib as pipe_lib
-from smks_core.pipe import file_controller
+from supa.lib.py_tools.features import path_manager
 from smks_core.utils.maya import files, scene
 from smks_core.rigging import facial_tools
 
@@ -78,7 +78,7 @@ class FileDialog(MayaDockableDialog):
         self.import_mode_cb = combo_boxes[2]
         # ---------------------------------------------------------------------
 
-        self.file_path_controller = file_controller.TaskPathController()
+        self.file_path_controller = path_manager.TaskPathController()
         self.file_path_controller.set_scene_type(self.scene_type)
         # self.file_path_module.set_input_path()
 
