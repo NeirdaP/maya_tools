@@ -1,2 +1,3 @@
 import dev_dialog
+import kabaret_tools_tests
 import eye_dev_dialog

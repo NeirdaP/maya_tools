@@ -15,7 +15,7 @@ from smks_core.rigging import facial_tools
 
 class FileDialogModel():
     def __init__(self):
-        print('FileDialogModel')
+        LOGGER.debug('FileDialogModel')
         self.scene_type = 'facial'
         self.import_mode = 'import'
         self.version = 'VALID'
@@ -148,18 +148,18 @@ class FileDialog(MayaDockableDialog):
     # Callbacks ###############################################################
     # QComboBox.activated callbacks -------------------------------------------
     def _scene_type_combo_box_activated(self, scene_type):
-        self.file_path_module.set_scene_type(scene_type)
+        self.file_path_controller.set_scene_type(scene_type)
         self.model.scene_type = scene_type
         LOGGER.debug('self.scene_type: {}'.format(self.scene_type))
         # self.file_path_module.update_default_file_path_line()
-        self.file_path_module.set_item(None)
+        # self.file_path_controller.set_item(None)
 
     def _version_combo_box_activated(self, version):
         self.model.version = version
         LOGGER.debug('version: {}'.format(self.version))
-        self.file_path_module.set_version(self.version)
+        self.file_path_controller.set_version(self.version)
         # self.file_path_module.update_default_file_path_line()
-        self.file_path_module.set_item(None)
+        # self.file_path_controller.set_item(None)
 
     def _import_mode_combo_box_activated(self, import_mode):
         self.model.import_mode = import_mode
@@ -171,7 +171,7 @@ class FileDialog(MayaDockableDialog):
         LOGGER.debug('import_mode: {}'.format(self.import_mode))
         LOGGER.debug('version: {}'.format(self.version))
 
-        import_file_path = self.file_path_module.get()
+        import_file_path = self.file_path_controller.file_path
 
         namespace = self.scene_type
         if path_tools.check_file(import_file_path):

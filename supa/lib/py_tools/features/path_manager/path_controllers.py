@@ -32,9 +32,9 @@ class PaletteController(object):
 
 
 class PathController(PaletteController):
-    def __init__(self):
+    def __init__(self, label='Path'):
         super(PathController, self).__init__()
-
+        self._view = qtl.FilePath(controller=self, label=label)
         self._default_file_path = None
         self._scene_type = ''
         self._version = ''
@@ -43,10 +43,6 @@ class PathController(PaletteController):
     @property
     def view(self):
         return self._view
-
-    @property
-    def item(self):
-        return self._item
 
     @property
     def scene_type(self):
@@ -88,6 +84,86 @@ class PathController(PaletteController):
         """
         self._set_default_file_path()
 
+#  __        __          __            ___ ___       __   __   __
+# |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+# |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    def set_scene_type(self, scene_type):
+        self._scene_type = scene_type
+        self._default_file_path = self.get_default_file_path()
+        LOGGER.info('self._default_file_path: {}'.format(
+            self._default_file_path))
+        self._set_default_file_path()
+
+    def set_version(self, version_name):
+        self._version = version_name
+        self._default_file_path = self.get_default_file_path()
+        LOGGER.info('self._default_file_path: {}'.format(
+            self._default_file_path))
+        self._set_default_file_path()
+
+
+class TaskPathController(PathController):
+    """
+    Controller that updates a File Path Custom Widget from a given Kabaret task
+    """
+
+    def __init__(self, label='Task Path'):
+        super(TaskPathController, self).__init__(label=label)
+
+    def get_default_file_path(self):
+        LOGGER.info('Getting default file path: \'{}\'')
+        dvfp = path_tools.get_default_file_path(
+            self.scene_type, version=self.version, item=None)
+        LOGGER.info('default_versionned_file_path: {}'.format(dvfp))
+        return dvfp
+
+    def browse(self):
+        """
+        Browse directory
+        """
+        file_filter = '*ma'
+        user_choice = mc.fileDialog2(
+            startingDirectory=self.default_dirname, fileFilter=file_filter,
+            fileMode=1)
+        if user_choice:
+            self._user_file_path = user_choice[0]
+            self._set_user_file_path()
+
+
+class XportPathController(PathController):
+    """
+    Controller that updates a File Path Custom Widget from a given Maya item
+    """
+    def __init__(self, label='Xport Path'):
+        super(XportPathController, self).__init__(label=label)
+        self.initialize()
+        self._item = None
+
+    @property
+    def item(self):
+        return self._item
+
+    def initialize(self):
+        """Initialize."""
+        self.set_item(None)
+
+    def set_item(self, item):
+        self._item = item
+        # self.update_default_file_path_line(self._item)
+        if self.item is not None:
+            self._default_file_path = self.get_default_file_path()
+        LOGGER.info('self._default_file_path: {}'.format(
+            self._default_file_path))
+        self._set_default_file_path()
+
+    def get_default_file_path(self):
+        LOGGER.info('Getting default file path from self.item: \'{}\''.format(
+            self.item))
+        dvfp = path_tools.get_default_versionned_file_path(
+            self.scene_type, version=self.version, item=self.item)
+        LOGGER.info('default_versionned_file_path: {}'.format(dvfp))
+        return dvfp
+
     def browse(self):
         """
         Browse directory
@@ -99,57 +175,3 @@ class PathController(PaletteController):
         if user_choice:
             self._user_file_path = user_choice[0]
             self._set_user_file_path()
-
-#  __        __          __            ___ ___       __   __   __
-# |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-# |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def set_scene_type(self, scene_type):
-        self._scene_type = scene_type
-
-    def set_version(self, version_name):
-        self._version = version_name
-
-
-class TaskPathController(PathController):
-    """
-    Controller that updates a File Path Custom Widget from a given Kabaret task
-    """
-
-    def __init__(self):
-        super(TaskPathController, self).__init__()
-
-    def get_default_file_path(self):
-        return path_tools.get_default_file_path(
-            self.scene_type, version=self.version, item=self.item)
-
-
-class XportPathController(PathController):
-    """
-    Controller that updates a File Path Custom Widget from a given Maya item
-    """
-    def __init__(self, label='Import Path'):
-        super(XportPathController, self).__init__()
-        self._view = qtl.FilePath(controller=self, label=label)
-        self.initialize()
-
-    def initialize(self):
-        """Initialize."""
-        self.set_item(None)
-
-    def get_default_file_path(self, item):
-        LOGGER.info('Getting path from item: \'{}\''.format(item))
-        # return path_tools.get_default_file_path(
-        #     self.scene_type, version=self.version, item=item)
-        dvfp = path_tools.get_default_versionned_file_path(
-            self.scene_type, version=self.version, item=item)
-        LOGGER.info('default_versionned_file_path: {}'.format(dvfp))
-        return dvfp
-
-    def set_item(self, item):
-        self._item = item
-        # self.update_default_file_path_line(self._item)
-        if self.item is not None:
-            self._default_file_path = self.get_default_file_path(item)
-        LOGGER.info('self._default_file_path: {}'.format(
-            self._default_file_path))
-        self._set_default_file_path()
