@@ -4,6 +4,7 @@ from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import decorators
 from smks_core.utils.maya import selection
 from smks_core.rigging import reset_attributes
 
@@ -37,16 +38,27 @@ class ResetAttributesDialog(MayaDockableDialog):
         self.setLayout(QtWidgets.QGridLayout())
         self.layout().setContentsMargins(10, 10, 10, 10)
 
-        self.check_boxes = []
+        # self.check_boxes = []
         check_boxes_layout = QtWidgets.QHBoxLayout()
-        # check_boxes_layout.addStretch(10)
-        for xform_short in BASE_XFORMS:
-            check_box = QtWidgets.QCheckBox(
-                XFORMS_DICT.get(xform_short).capitalize())
-            check_boxes_layout.addWidget(check_box)
-            self.check_boxes.append(check_box)
-        self.t_checkbox, self.r_check_box, self.s_checkbox = self.check_boxes
-        # check_boxes_layout.addStretch(10)
+
+        self.t_checkbox = QtWidgets.QCheckBox('Translate')
+        check_boxes_layout.addWidget(self.t_checkbox)
+
+        self.r_check_box = QtWidgets.QCheckBox('Rotate')
+        check_boxes_layout.addWidget(self.r_check_box)
+
+        self.s_checkbox = QtWidgets.QCheckBox('Translate')
+        check_boxes_layout.addWidget(self.s_checkbox)
+
+        self.cust_attr_checkbox = QtWidgets.QCheckBox('Custom attributes')
+        check_boxes_layout.addWidget(self.cust_attr_checkbox)
+
+        # for channel in BASE_XFORMS:
+        #     check_box = QtWidgets.QCheckBox(channel)
+        #     check_boxes_layout.addWidget(check_box)
+        #     self.check_boxes.append(check_box)
+        # self.t_checkbox, self.r_check_box, self.s_checkbox = self.check_boxes
+        # # check_boxes_layout.addStretch(10)
 
         self.layout().addLayout(check_boxes_layout, 0, 0)
 
@@ -57,7 +69,7 @@ class ResetAttributesDialog(MayaDockableDialog):
 
         buttons = []
         for i, (callback, icon) in enumerate(settings):
-            label = True
+            label = -1
             if i:
                 label = False
             buttons.append(
@@ -125,11 +137,13 @@ class ResetAttributesDialog(MayaDockableDialog):
         reset_attributes.reset_items_attrs(
             self.selected_transforms, self._get_exceptions())
 
+    @decorators.notify_user
     def _query_reset_data(self):
         """Query reset data stored on selected items."""
         for item in self.selected_transforms:
             LOGGER.debug('item: {}'.format(item))
             reset_attrs_data = self._get_reset_attr_data(item)
+            LOGGER.info('reset_attrs_data: {}'.format(reset_attrs_data))
             message = ''
             if reset_attrs_data:
                 for key, value in sorted(reset_attrs_data.iteritems()):
@@ -140,7 +154,8 @@ class ResetAttributesDialog(MayaDockableDialog):
             info_dialog.exec_()
 
     # QCheckBox stateChanged callbacks
+    @decorators.notify_user
     def _get_reset_attr_data(self, item):
         reset_attr_data = reset_attributes.get_stored_reset_attr_data(item)
-        LOGGER.debug('{}: {}'.format(item, reset_attr_data))
+        LOGGER.info('{}: {}'.format(item, reset_attr_data))
         return reset_attr_data

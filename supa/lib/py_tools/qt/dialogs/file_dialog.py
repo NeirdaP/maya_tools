@@ -127,6 +127,10 @@ class FileDialog(MayaDockableDialog):
     def scene_type(self):
         return self.scene_type_cb.currentText()
 
+    @property
+    def auto_connect_facial(self):
+        return True
+
     # def _update_replace(self, text):
     #     self.model.replace = text
 
