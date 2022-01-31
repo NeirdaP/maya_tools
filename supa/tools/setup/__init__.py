@@ -34,5 +34,6 @@ import ribbon
 import rabbids_panel
 import pymonk_panel
 import geometries_dialog
+import reset_attrs_rig_dialog
 # import am_colors
 # import am_reset_attrs
