@@ -154,11 +154,12 @@ class ResetAttributesDialog(MayaDockableDialog):
         self.user_defined_checkbox.setChecked(True)
 
     # QPushButton clicked callbacks
+    @decorators.notify_user
     def _store_reset_data(self):
         """Store reset data values."""
-        for item in self.selected_transforms:
-            LOGGER.debug('item: {}'.format(item))
-            reset_attributes.store_reset_attr_data(item)
+        LOGGER.debug('self.selected_transforms: {}'.format(
+            self.selected_transforms))
+        reset_attributes.store_items_reset_attr_data(self.selected_transforms)
 
     # def _update_ignored_xforms(self):
     #     self.model.ignored_xforms = ''
