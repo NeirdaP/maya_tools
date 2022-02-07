@@ -177,15 +177,15 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 	if($debug) print (amIndent(1)+"Rigging Limbs...\n");													// Rigging Limbs message
 	amRigLimbs( $jnts, $globalScaleMasterAttr, $teethHighMesh, $teethLowMesh,  $footPivot, $globalScaleMinus);		// rig found limbs
 
-	// Create Sets //////////////////////////////////////////
-	//amAnimSet();
+	// Apply patches ----------------------------------------------------------
 	string $PYTHON_PATH = "smks_core.rigging.automonk";
-	for($n in {"skin", "anim"})
-	{
-		python("from " + $PYTHON_PATH + " import *; create_character_sets('" + $n + "')");
-	}
+	python("from " + $PYTHON_PATH + " import *;")
+	for($n in {"skin", "anim"}){python("create_character_sets('" + $n + "')");}
+
 	// Assign Rotate Order Settings
-	//python("from " + $PYTHON_PATH + " import *; set_rotate_orders()");
+	python("set_rotate_orders()");
+	python("blend_rotate_orders()");
+	// ------------------------------------------------------------------------
 
 	amColors({});																					// set animation controllers color
 

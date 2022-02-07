@@ -6,6 +6,7 @@ from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import lib
+from supa.lib.py_tools.qt import decorators
 from smks_core.pipe import path_tools
 from smks_core.pipe import lib as pipe_lib
 from supa.lib.py_tools.features import path_manager
@@ -112,6 +113,10 @@ class FileDialog(MayaDockableDialog):
         self._initialize()
 
     @property
+    def head_controller(self):
+        return self.model.head_controller
+
+    @property
     def replace(self):
         return self.replace_line.text(), self.replace_by_line.text()
 
@@ -170,6 +175,7 @@ class FileDialog(MayaDockableDialog):
         LOGGER.debug('import_mode: {}'.format(self.import_mode))
 
     # QPushButton.clicked callbacks -------------------------------------------
+    @decorators.notify_user
     def _import_file_button_clicked(self):
         LOGGER.debug('scene_type: {}'.format(self.scene_type))
         LOGGER.debug('import_mode: {}'.format(self.import_mode))
@@ -178,41 +184,67 @@ class FileDialog(MayaDockableDialog):
         import_file_path = self.file_path_controller.file_path
 
         namespace = self.scene_type
-        if path_tools.check_file(import_file_path):
+
+        report = []
+        try:
+            if not path_tools.check_file(import_file_path):
+                raise RuntimeError('Import path does not exist.')
+
             if scene.check_namespace(namespace):
                 if not self._confirm_namespace_removal(namespace):
-                    return False
+                    raise RuntimeError('Namespace removal aborted by user.')
                 scene.delete_namespace(namespace)
+                report.append('delete_namespace complete.')
             if self.import_mode == 'import':
-                files.import_file(
-                    file_path=import_file_path,
-                    namespace=namespace)
+                try:
+                    files.import_file(
+                        file_path=import_file_path, namespace=namespace)
+                    LOGGER.info('import_file complete.')
+                except Exception as e:
+                    traceback.print_exc()
+                    raise RuntimeError(
+                        'Import File was not complete: {}'.format(str(e)))
+
                 if namespace == 'facial' and self.auto_connect_facial:
                     try:
                         LOGGER.debug('self.replace: {}'.format(
                             self.replace))
                         facial_tools.connect_facial(replace=self.replace)
+                        LOGGER.info('connect_facial complete.')
+                    except Exception as e:
+                        traceback.print_exc()
+                        raise RuntimeError(
+                            'Connect Facial was not complete: {}'.format(
+                                str(e)))
+
+                    try:
                         facial_tools.parent_set_members(
                             parent_item=self.head_controller)
+                    except Exception as e:
+                        traceback.print_exc()
+                        raise RuntimeError(
+                            'Parent Set Members was not complete: {}'.format(
+                                str(e)))
+
+                    try:
                         facial_tools.hide_items()
                     except Exception as e:
                         traceback.print_exc()
-                        message = (
-                            'Import File was not complete:\n\n{}'.format(e))
-                        LOGGER.debug('message: {}'.format(message))
-                        error_dialog = smart_dialogs.ErrorDialog(message)
-                        error_dialog.exec_()
+                        raise RuntimeError(
+                            'Hide Items was not complete: {}'.format(str(e)))
 
             elif self.import_mode == 'reference':
                 files.reference_file(
-                    file_path=self.file_path_module.get(),
-                    namespace=namespace)
+                    file_path=self.file_path_module.get(), namespace=namespace)
             else:
                 raise RuntimeError('Unrecognized import mode: {}'.format(
                     self.import_mode))
-        else:
-            LOGGER.debug('import_file_path: {}'.format(import_file_path))
-            LOGGER.error('Given file path does not exist')
+
+        except Exception as e:
+            report.append(e)
+        self.report_dialog = smart_dialogs.ReportDialog(
+            report, title='File Import')
+        self.report_dialog.exec_()
 
     def _remove_file_button_clicked(self):
         LOGGER.debug('Removing File...')

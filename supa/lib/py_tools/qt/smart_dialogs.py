@@ -21,14 +21,13 @@ class ProgressDialog(QtWidgets.QProgressDialog):
         self.show()
 
 
-class CustomDialog(QtWidgets.QDialog):
-    def __init__(self, message=None, center=False, *args, **kwargs):
-        LOGGER.debug('CustomDialog: {}'.format(CustomDialog))
+class AbstractDialog(QtWidgets.QDialog):
+    def __init__(self, *args, **kwargs):
+        LOGGER.debug('AbstractDialog: {}'.format(AbstractDialog))
         LOGGER.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
-        LOGGER.debug('message: {}'.format(message))
         LOGGER.debug('self: {}'.format(self))
         LOGGER.debug('type(self): {}'.format(type(self)))
-        super(CustomDialog, self).__init__(*args, **kwargs)
+        super(AbstractDialog, self).__init__(*args, **kwargs)
 
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setModal(True)
@@ -49,12 +48,6 @@ class CustomDialog(QtWidgets.QDialog):
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
-        # Label
-        label = QtWidgets.QLabel(str(message))
-        label.setStyleSheet(LABEL_STYLE)
-        if center:
-            label.setAlignment(QtCore.Qt.AlignTop | QtCore.Qt.AlignCenter)
-
         # Buttons Layout ------------------------------------------------------
         self.buttons_layout = QtWidgets.QHBoxLayout()
 
@@ -64,11 +57,92 @@ class CustomDialog(QtWidgets.QDialog):
         self.buttons_layout.addWidget(self.accept_button)
         # ---------------------------------------------------------------------
 
+
+class ReportDialog(AbstractDialog):
+    """
+    Report Dialog.
+    QDialog Sublass that takes a title and a report list and displays each
+    element in the report list in a specific color red for Exceptions, green
+    for strings
+    """
+
+    def __init__(self, report, title='Report', *args, **kwargs):
+        """Constructor.
+        :param report: list of either string (success) or exceptions
+        """
+        super(ReportDialog, self).__init__(*args, **kwargs)
+        # self.layout().setContentsMargins(0, 0, 0, 0)
+
+        self.setObjectName('ReportDialog')
+        css_style = Style.get_style(
+            q_class='QDialog#{}'.format(self.objectName()),
+            bg_color='light yellow', text_color='dark grey', font='bold')
+        LOGGER.debug('Setting css_style: {}'.format(css_style))
+        self.setStyleSheet(css_style)
+
+        LOGGER.debug('self.parent: {} ({})'.format(
+            self.parent(), type(self.parent())))
+
+        # Title ---------------------------------------------------------------
+        title_layout = QtWidgets.QVBoxLayout()
+
+        title_label = QtWidgets.QLabel(title)
+        css_style = Style.get_style(
+            q_class='QLabel', bg_color='light yellow', text_color='dark grey',
+            font='bold')
+        title_label.setStyleSheet(css_style)
+        title_layout.addWidget(title_label)
+        self.layout().addLayout(title_layout)
+        # ---------------------------------------------------------------------
+
+        # Report --------------------------------------------------------------
+        report_widget = QtWidgets.QWidget()
+        report_widget.setObjectName('ReportWidget')
+        css_style = Style.get_style(
+            q_class='QWidget#{}'.format(report_widget.objectName()),
+            bg_color='dark grey')
+        LOGGER.debug('Setting css_style: {}'.format(css_style))
+        report_widget.setStyleSheet(css_style)
+
+        report_layout = QtWidgets.QVBoxLayout()
+        for line in report:
+            label = QtWidgets.QLabel(str(line))
+            if isinstance(line, Exception):
+                LOGGER.info('Exception: {}'.format(str(line)))
+                css_style = Style.get_style(
+                    q_class='QLabel', text_color='orange', font='bold')
+            elif isinstance(line, basestring):
+                LOGGER.info('String: {}'.format(line))
+                css_style = Style.get_style(
+                    q_class='QLabel', text_color='green', font='bold')
+            else:
+                LOGGER.error('Unexpected report line of type {}'.format(
+                    type(line)))
+            label.setStyleSheet(css_style)
+            report_layout.addWidget(label)
+
+        report_layout.addLayout(self.buttons_layout)
+        report_widget.setLayout(report_layout)
+
+        self.layout().addWidget(report_widget)
+
+
+class AbstractConfirmDialog(AbstractDialog):
+    def __init__(self, message=None, center=False, *args, **kwargs):
+        LOGGER.debug('message: {}'.format(message))
+        super(AbstractConfirmDialog, self).__init__(*args, **kwargs)
+
+        # Label
+        label = QtWidgets.QLabel(str(message))
+        label.setStyleSheet(LABEL_STYLE)
+        if center:
+            label.setAlignment(QtCore.Qt.AlignTop | QtCore.Qt.AlignCenter)
+
         self.layout().addWidget(label)
         self.layout().addLayout(self.buttons_layout)
 
 
-class ConfirmDialog(CustomDialog):
+class ConfirmDialog(AbstractConfirmDialog):
     """Confirm Dialog."""
 
     def __init__(self, message, *args, **kwargs):
@@ -87,7 +161,7 @@ class ConfirmDialog(CustomDialog):
             self.parent(), type(self.parent())))
 
 
-class WarningDialog(CustomDialog):
+class WarningDialog(AbstractConfirmDialog):
     """Warning Dialog."""
 
     def __init__(self, message):
@@ -97,7 +171,7 @@ class WarningDialog(CustomDialog):
             bg_color='yellow', text_color='dark grey', font='bold'))
 
 
-class ErrorDialog(CustomDialog):
+class ErrorDialog(AbstractConfirmDialog):
     """Error Dialog."""
 
     def __init__(self, message):
@@ -107,7 +181,7 @@ class ErrorDialog(CustomDialog):
             bg_color='red', text_color='dark grey', font='bold'))
 
 
-class InfoDialog(CustomDialog):
+class InfoDialog(AbstractConfirmDialog):
     """Error Dialog."""
 
     def __init__(self, message, center=False):
