@@ -199,39 +199,37 @@ class FileDialog(MayaDockableDialog):
                 try:
                     files.import_file(
                         file_path=import_file_path, namespace=namespace)
-                    LOGGER.info('import_file complete.')
+                    report.append('import_file complete.')
                 except Exception as e:
                     traceback.print_exc()
-                    raise RuntimeError(
-                        'Import File was not complete: {}'.format(str(e)))
+                    report.append(RuntimeError(
+                        'Import File was not complete ({})'.format(str(e))))
 
                 if namespace == 'facial' and self.auto_connect_facial:
                     try:
                         LOGGER.debug('self.replace: {}'.format(
                             self.replace))
                         facial_tools.connect_facial(replace=self.replace)
-                        LOGGER.info('connect_facial complete.')
+                        report.append('connect_facial complete.')
                     except Exception as e:
                         traceback.print_exc()
-                        raise RuntimeError(
-                            'Connect Facial was not complete: {}'.format(
-                                str(e)))
-
+                        report.append(RuntimeError(
+                            'Connect Facial was not complete ({})'.format(
+                                str(e))))
                     try:
                         facial_tools.parent_set_members(
                             parent_item=self.head_controller)
                     except Exception as e:
                         traceback.print_exc()
-                        raise RuntimeError(
-                            'Parent Set Members was not complete: {}'.format(
-                                str(e)))
-
+                        report.append(RuntimeError(
+                            'parent_set_members was not complete ({})'.format(
+                                str(e))))
                     try:
                         facial_tools.hide_items()
                     except Exception as e:
                         traceback.print_exc()
-                        raise RuntimeError(
-                            'Hide Items was not complete: {}'.format(str(e)))
+                        report.append(RuntimeError(
+                            'hide_items was not complete ({})'.format(str(e))))
 
             elif self.import_mode == 'reference':
                 files.reference_file(
@@ -242,9 +240,10 @@ class FileDialog(MayaDockableDialog):
 
         except Exception as e:
             report.append(e)
-        self.report_dialog = smart_dialogs.ReportDialog(
-            report, title='File Import')
-        self.report_dialog.exec_()
+        finally:
+            self.report_dialog = smart_dialogs.ReportDialog(
+                report, title='File Import')
+            self.report_dialog.exec_()
 
     def _remove_file_button_clicked(self):
         LOGGER.debug('Removing File...')

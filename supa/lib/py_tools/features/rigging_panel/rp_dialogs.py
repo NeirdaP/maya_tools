@@ -1,6 +1,5 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt import color_picker
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt.widgets import resize_controller_ui
 
@@ -75,25 +74,6 @@ class SelectionDialog(QtWidgets.QDialog):
     def cancel(self):
         """Cancel items creation."""
         self.reject()
-
-
-class ColorDialog(QtWidgets.QDialog):
-    """Color Picking Dialog."""
-
-    def __init__(self, parent=None):
-        """."""
-        super(ColorDialog, self).__init__(parent=parent)
-
-        self.setWindowTitle('Pick a Color')
-
-        layout = QtWidgets.QVBoxLayout()
-
-        color_table = color_picker.ColorPicker()
-        color_table.itemClicked.connect(self.accept)
-
-        layout.addWidget(color_table)
-
-        self.setLayout(layout)
 
 
 class ResizeDialog(QtWidgets.QDialog):

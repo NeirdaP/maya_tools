@@ -163,10 +163,13 @@ class XportPathController(PathController):
     def get_default_file_path(self):
         LOGGER.info('Getting default file path from self.item: \'{}\''.format(
             self.item))
-        dvfp = path_tools.get_default_versionned_file_path(
-            self.scene_type, version=self.version, item=self.item)
-        LOGGER.info('default_versionned_file_path: {}'.format(dvfp))
-        return dvfp
+        if self.item:
+            dvfp = path_tools.get_default_versionned_file_path(
+                self.scene_type, version=self.version, item=self.item)
+            LOGGER.info('default_versionned_file_path: {}'.format(dvfp))
+            return dvfp
+        else:
+            return ''
 
     def browse(self):
         """

@@ -5,7 +5,6 @@ import smks_core
 from smks_core.logging import LOGGER
 
 
-
 class DevDialog(MayaDockableDialog):
     """DevDialog"""
     ui_name = 'Dev_Dialog'
