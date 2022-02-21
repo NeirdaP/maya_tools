@@ -675,13 +675,16 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
                 shelf = shelf_layout
                 break
 
-        if not shelf:
-            for tab in cmds.lsUI(type='tabLayout'):
-                if 'shelf' in tab.lower():
-                    shelf = cmds.shelfLayout("SupaToolsShelf", parent=tab)
+        if shelf:
+            cmds.deleteShelfTab(shelf)
+
+        for tab in cmds.lsUI(type='tabLayout'):
+            if 'shelf' in tab.lower():
+                shelf = cmds.shelfLayout("SupaToolsShelf", parent=tab)
+
         cmds.shelfButton(label="OpenSupaTools", annotation='Open Supa Tools',
                          image1='commandButton.png',
-                         command='from supa_tools_install import tool_view; reload(tool_view); '
+                         command='from supa_tools_install import tool_view; '
                                  'tool_view.show();',
                          sourceType="python", parent=shelf)
         if not shelfs:
