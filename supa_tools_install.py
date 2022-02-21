@@ -676,7 +676,7 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
                 break
 
         if shelf:
-            cmds.deleteShelfTab(shelf)
+            cmds.deleteUI(shelf)
 
         for tab in cmds.lsUI(type='tabLayout'):
             if 'shelf' in tab.lower():
