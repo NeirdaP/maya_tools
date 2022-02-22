@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.features import path_manager
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import qt_tools as qtl
+# from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import holders
 
 
@@ -33,7 +33,7 @@ class SkinExportWidget(QtWidgets.QWidget):
         import_export_layout = QtWidgets.QVBoxLayout()
 
         self.deformable_item_holder = holders.SmartHolder(
-            icon='select', item_type='deformable',
+            icon='select', item_type='deformables',
             callback=self.controller.update_deformable_item)
 
         # File path module

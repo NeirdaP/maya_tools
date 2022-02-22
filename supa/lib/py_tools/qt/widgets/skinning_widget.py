@@ -72,13 +72,13 @@ class SkinTools(QtWidgets.QWidget):
         # Source Item layout --------------------------------------------------
         self.source_item_holder = holders.SmartHolder(
             label='source_item',
-            item_type='deformable',
+            item_type='deformables',
             multi=False,
         )
 
         self.dest_items_holder = holders.SmartHolder(
             label='dest_item',
-            item_type='deformable',
+            item_type='components',
             multi=True,
         )
 
@@ -123,9 +123,15 @@ class SkinTools(QtWidgets.QWidget):
 
     @property
     def dest_items(self):
-        LOGGER.info('Returning self.dest_items_holder.get(): {}'.format(
-            self.dest_items_holder.get()))
-        return self.dest_items_holder.get()
+        import logging
+        LOGGER.setLevel(logging.DEBUG)
+        dest_items = self.dest_items_holder.get()
+        LOGGER.info('Returning dest_items: {}'.format(dest_items))
+        if not dest_items:
+            raise RuntimeError(
+                'No dest item could be found from self.dest_items_holder.get()'
+            )
+        return dest_items
         # return self.controller.dest_items
 
     # @dest_items.setter

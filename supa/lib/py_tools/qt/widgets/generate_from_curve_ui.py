@@ -57,7 +57,7 @@ class GenerateFromCurveUi(QtWidgets.QWidget):
 
         self.up_object_holder = holders.SmartHolder(
             label='(Optionnal)',
-            item_type='Up Object',
+            item_type='transforms',
             callback=self.update_up_object)
 
         # Button

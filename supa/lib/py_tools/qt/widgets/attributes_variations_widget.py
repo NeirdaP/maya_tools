@@ -25,10 +25,10 @@ class AttributesVariationsWidget(QtWidgets.QWidget):
         sub_layout = QtWidgets.QGridLayout()
 
         self.source_attr_holder = holders.SmartHolder(
-            icon='export', item_type='attribute',
+            icon='export', item_type='attributes',
             callback=self.update_source_attr)
         self.dest_attr_holder = holders.SmartHolder(
-            label=' -> ', icon='import', item_type='attribute',
+            label=' -> ', icon='import', item_type='attributes',
             callback=self.update_dest_attr)
 
         sub_layout.addWidget(self.source_attr_holder, 0, 0)
