@@ -1,5 +1,5 @@
 """Rigging Panel View."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import decorators
@@ -22,9 +22,6 @@ from supa.lib.py_tools.qt.widgets import curve_script_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
 from supa.lib.py_tools.features.smart_arcs import sa_model
 from supa.lib.py_tools.features.smart_arcs import sa_view
-
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class MenusLayout(QtWidgets.QHBoxLayout):
@@ -90,13 +87,15 @@ class ButtonsLayout(QtWidgets.QGridLayout):
         super(ButtonsLayout, self).__init__(*args, **kwargs)
         self.controller = controller
         settings = (
-            (self._create, 5, True),
-            (self._create_multiple, 5, True),
+            (self._create, 5, -1),
+            (self._create_multiple, 5, -1),
             (self._set_color, 0, False),
             (self.controller.resize, 0, False),
         )
         for column, (callback, stretch_value, label) in enumerate(settings):
-            button = sw.SmartButton(callback, smart_icon=True, label=label)
+            LOGGER.debug('callback: {}'.format(callback))
+            LOGGER.debug('label: {}'.format(label))
+            button = sw.SmartButton(callback, label=label)
             self.addWidget(button, 0, column)
             self.setColumnStretch(column, stretch_value)
 

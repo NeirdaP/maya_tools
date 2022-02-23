@@ -1,12 +1,11 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import naming
 from smks_core.rigging import smart_create
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
+from supa.lib.py_tools.qt.dialogs import color_dialog
 from supa.lib.py_tools.features.rigging_panel import rp_dialogs
 from supa.lib.py_tools.features.rigging_panel import rp_view as view
-
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class Controller(object):
@@ -197,8 +196,8 @@ class Controller(object):
         if not self.selected_items:
             raise RuntimeError('Please select items first')
 
-        color_dialog = rp_dialogs.ColorDialog()
-        color_dialog.exec_()
+        self.color_dialog = color_dialog.ColorDialog()
+        self.color_dialog.exec_()
 
     def resize(self):
         """Resize selected items' shape size."""

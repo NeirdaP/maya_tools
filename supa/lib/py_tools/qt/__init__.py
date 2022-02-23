@@ -7,7 +7,6 @@ from qtpy import QtWidgets
 from maya.OpenMayaUI import MQtUtil
 
 
-SPACE = ' ' * 4
 
 
 class DockableDialog(QtWidgets.QDialog):

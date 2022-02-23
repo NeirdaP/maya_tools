@@ -446,7 +446,7 @@ class MessageBox(QtWidgets.QDialog):
         self.icon_lbl.setPixmap(self._message_box.iconPixmap())
 
     def setText(self, message):
-        self.message_lbl.setText(message)
+        self.message_lbl.setText(str(message))
 
     def showEvent(self, event):
         super(MessageBox, self).showEvent(event)
@@ -642,7 +642,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         try:
             tool.run(self.session, self.environment_oid, self.context_oid)
         except Exception as e:
-            self.error_message(e.message)
+            self.error_message(e)
             raise
         self.message_box.hide()
 
@@ -675,13 +675,16 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
                 shelf = shelf_layout
                 break
 
-        if not shelf:
-            for tab in cmds.lsUI(type='tabLayout'):
-                if 'shelf' in tab.lower():
-                    shelf = cmds.shelfLayout("SupaToolsShelf", parent=tab)
+        if shelf:
+            cmds.deleteUI(shelf)
+
+        for tab in cmds.lsUI(type='tabLayout'):
+            if 'shelf' in tab.lower():
+                shelf = cmds.shelfLayout("SupaToolsShelf", parent=tab)
+
         cmds.shelfButton(label="OpenSupaTools", annotation='Open Supa Tools',
                          image1='commandButton.png',
-                         command='from supa_tools_install import tool_view; reload(tool_view); '
+                         command='from supa_tools_install import tool_view; '
                                  'tool_view.show();',
                          sourceType="python", parent=shelf)
         if not shelfs:

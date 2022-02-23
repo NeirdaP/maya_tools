@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib, animation
 from supa.lib.ressources import ressources_manager

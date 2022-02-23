@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 from smks_core.utils.maya import blendshapes, selection
 from smks_core.rigging import extract_blendshapes

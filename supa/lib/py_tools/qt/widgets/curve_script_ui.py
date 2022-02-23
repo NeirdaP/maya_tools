@@ -1,16 +1,16 @@
 """Curve Script Ui Module."""
 import pprint
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
-from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt import extendable_model
+from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from smks_core.utils.maya import selection
-from smks_core.rigging import script_curve, shapes_lib_manager
+from smks_core.rigging import script_curve
+from smks_core.rigging import shapes_lib
 from smks_core.rigging import curve_tools
-
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class CurveScriptModel(extendable_model.ExtendableModel):
@@ -114,7 +114,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         if name_dialog.exec_():
             shape_name = name_dialog.textValue()
             update = True
-            if shapes_lib_manager.clashing_shape_definition(shape_name):
+            if shapes_lib.clashing_shape_definition(shape_name):
                 update = False
                 override_dialog = smart_dialogs.ConfirmDialog(
                     'A shape nammed {} has already been declared into '
@@ -124,7 +124,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
                     update = True
 
             if update:
-                shapes_lib_manager.update_shapes_lib(
+                shapes_lib.update_shapes_lib(
                     shape_name, self.model.curve_scripts)
                 self.dispatch(
                     'New Curve Script Stored', 'A New curve scripts anmmed {}'

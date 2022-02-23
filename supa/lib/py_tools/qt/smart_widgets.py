@@ -1,13 +1,10 @@
 """Smart Widgets."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 from datetime import datetime
 from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
 from supa.lib.ressources import ressources_manager
 from smks_core.utils.maya import display
-
-LOGGER = logging_tools.get_smks_core_logger()
-SPACE = ' ' * 4
 
 
 class SmartIcon(QtGui.QIcon):
@@ -48,36 +45,49 @@ class SmartButton(QtWidgets.QPushButton):
     def __init__(
             self,
             callback,
-            icon=None,
-            label=True,
-            smart_icon=False,
+            icon=-1,
+            label=-1,
             *args, **kwargs):
         """Constructor."""
-        nice_name = utils.get_nice_name(callback)
-        LOGGER.debug('nice_name: {}'.format(nice_name))
+        if not isinstance(callback, str):
+            nice_name = utils.get_nice_name(callback)
+            LOGGER.debug('nice_name: {}'.format(nice_name))
 
-        LOGGER.debug('icon: {}'.format(icon))
-        if smart_icon:
-            icon = SmartIcon(callback.__name__)
             LOGGER.debug('icon: {}'.format(icon))
+            if icon == -1:
+                LOGGER.debug('icon is set to auto (-1)')
+                icon = SmartIcon(callback.__name__)
+                LOGGER.debug('icon: {}'.format(icon))
 
-        if isinstance(icon, QtGui.QIcon):
-            kwargs['icon'] = icon
-            if label:
+            if isinstance(icon, QtGui.QIcon):
+                kwargs['icon'] = icon
+                if label:
+                    if label == -1:
+                        LOGGER.debug('label is set to auto (-1)')
+                        kwargs['text'] = nice_name
+                    elif str(label):
+                        kwargs['text'] = str(label)
+                    else:
+                        raise TypeError(
+                            'Unrecognized label format: {} ({})'.format(
+                                label, type(label)))
+            else:
                 kwargs['text'] = nice_name
-        else:
-            kwargs['text'] = nice_name
 
+        LOGGER.debug('*args: {}'.format(args))
+        LOGGER.debug('**kwargs: {}'.format(kwargs))
         super(SmartButton, self).__init__(*args, **kwargs)
         LOGGER.debug('self: {}'.format(self))
 
-        tool_tip = utils.get_tool_tip(callback)
-        LOGGER.debug(
-            'tool_tip: {} (type: {})'.format(tool_tip, type(tool_tip)))
-        LOGGER.debug('self.parent: {}'.format(self.parent()))
-        LOGGER.debug('setting tooltip on : {} ...'.format(self))
-        self.setToolTip(tool_tip)
-        LOGGER.debug('toolTip is now: {} ...'.format(self.toolTip()))
+        if not isinstance(callback, str):
+            tool_tip = utils.get_tool_tip(callback)
+            LOGGER.debug(
+                'tool_tip: {} (type: {})'.format(tool_tip, type(tool_tip)))
+            LOGGER.debug('self.parent: {}'.format(self.parent()))
+            LOGGER.debug('setting tooltip on : {} ...'.format(self))
+            self.setToolTip(tool_tip)
+            LOGGER.debug('toolTip is now: {} ...'.format(self.toolTip()))
+
         self.clicked.connect(callback)
 
 

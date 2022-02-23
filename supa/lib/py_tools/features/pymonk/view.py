@@ -29,7 +29,7 @@ class View(MayaDockableDialog):
 
         # selected_char_label = QtWidgets.QLabel('Character')
         self.chars_combo_box = QtWidgets.QComboBox()
-        self.chars_combo_box.activated[unicode].connect(self._draw_char)
+        self.chars_combo_box.activated[str].connect(self._draw_char)
 
         create_char_btn = buttons.GreenButton(self._create_char, icon='plus')
 

@@ -1,6 +1,4 @@
-from smks_core.utils.python import logging_tools
-
-SPACE = ' ' * 4
+from smks_core.logging import LOGGER, SPACE
 
 
 class Grid(object):

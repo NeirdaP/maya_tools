@@ -1,5 +1,5 @@
 import traceback
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 import os
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection, shapes
@@ -8,10 +8,6 @@ from smks_core.rigging import curve_tools, create
 from supa.lib.py_tools.qt import decorators, smart_dialogs, extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.pipe import path_tools
-
-
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class UpdateShapeUiModel(extendable_model.ExtendableModel):
@@ -64,7 +60,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
             'along.')
         for axis in ('None', 'X', 'Y', 'Z'):
             reverse_axis_combo_box.addItem(axis)
-        reverse_axis_combo_box.currentIndexChanged[unicode].connect(
+        reverse_axis_combo_box.currentIndexChanged[str].connect(
             self._reverse_axis_combo_box_current_index_changed)
         reverse_axis_combo_box.setCurrentIndex(0)
         self.model.shape_scale = (1, 1, 1)

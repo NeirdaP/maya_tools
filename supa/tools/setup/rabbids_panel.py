@@ -7,10 +7,10 @@ from supa.tools.am_tool import AMTool
 class RabbidsPanel(AMTool):
     """
     <p>
-    <h3>Pymonk Panel</h3>
+    <h3>Ubisoft Autorig</h3>
     <br>
     <b><i>
-    Supamonks Python Autorig (Not fully implemented yet)
+    Ubisoft Setup Multy Asset Builder
     </i></b>
     </p>
     """

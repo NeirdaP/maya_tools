@@ -10,6 +10,7 @@ import guides_dialog
 import eye_rig_dialog
 import yzWeightSaveUI
 import safe_duplicate
+import brSmoothWeights
 import copy_skin
 import reset_skin
 import am_wipe_plugins
@@ -23,15 +24,16 @@ import select_constraint_leaders
 import b_spirit_corrective_shape
 import colors_ui
 import lock_monk
-import outMesh_inMesh
-import select_inMesh
+# import outMesh_inMesh
+# import select_inMesh
 import matrix_constraint
 import master_key
 import profile_frame
 import create_puppet
-import ribbon
 import rabbids_panel
-import pymonk_panel
 import geometries_dialog
+import reset_attrs_rig_dialog
+import pymonk_panel
+import ribbon
 # import am_colors
 # import am_reset_attrs

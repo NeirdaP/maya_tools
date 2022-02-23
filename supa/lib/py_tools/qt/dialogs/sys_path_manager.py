@@ -1,8 +1,6 @@
 from qtpy import QtWidgets
 import sys
-from smks_core.utils.python import logging_tools
-
-SPACE = ' ' * 4
+from smks_core.logging import LOGGER, SPACE
 
 
 class SysPathManagerUi(QtWidgets.QWidget):

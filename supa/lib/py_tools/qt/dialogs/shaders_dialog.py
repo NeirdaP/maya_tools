@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import decorators
@@ -8,8 +8,6 @@ from supa.lib.py_tools.qt import smart_dialogs
 from smks_core.utils.maya import exceptions, shaders, shapes
 from smks_core.utils.maya import pymel_tools
 from smks_core.rigging import shaders as rig_shaders
-
-SPACE = ' ' * 4
 
 
 class Dialog(QtWidgets.QDialog):

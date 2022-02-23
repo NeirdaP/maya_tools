@@ -1,15 +1,11 @@
 """Create From Loops Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt import combo_boxes, decorators, utils
 from smks_core.utils.maya import selection, display, maya_qt
 from smks_core.rigging import create_placed_item, rig_tools
-
-
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class GenerateFromLoopsModel(extendable_model.ExtendableModel):
@@ -228,12 +224,14 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
     def _orient_items(self, state):
         LOGGER.debug('State changed: {}'.format(state))
         self.model.orient_items = state
-        print 'self.model.orient_items: {}'.format(self.model.orient_items)
+        LOGGER.info('self.model.orient_items: {}'.format(
+            self.model.orient_items))
 
     def _parent_items(self, state):
         LOGGER.debug('State changed: {}'.format(state))
         self.model.parent_items = state
-        print 'self.model.parent_items: {}'.format(self.model.parent_items)
+        LOGGER.info('self.model.parent_items: {}'.format(
+            self.model.parent_items))
 
     def _show_local_axis(self, state):
         LOGGER.debug('State changed: {}'.format(state))

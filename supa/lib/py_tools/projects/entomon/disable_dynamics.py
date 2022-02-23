@@ -1,6 +1,5 @@
 import maya.cmds
-
-SPACE = ' ' * 4
+from smks_core.logging import SPACE
 
 
 def disable_dynamics():

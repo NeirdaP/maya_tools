@@ -1,6 +1,6 @@
 import os
 import sys
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import traceback
 import maya.cmds
 

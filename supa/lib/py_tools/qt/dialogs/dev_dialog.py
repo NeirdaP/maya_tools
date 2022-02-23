@@ -2,10 +2,7 @@ from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 import supa
 import smks_core
-from smks_core.utils.python import logging_tools
-
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
+from smks_core.logging import LOGGER
 
 
 class DevDialog(MayaDockableDialog):

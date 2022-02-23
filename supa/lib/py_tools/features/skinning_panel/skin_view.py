@@ -1,5 +1,5 @@
 """Skinning Panel View."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -8,9 +8,6 @@ from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt.widgets import skinning_widget
 from supa.lib.py_tools.qt.widgets import skin_export_widget
 from smks_core.utils.maya import skinning
-
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class View(MayaDockableDialog):
@@ -56,6 +53,8 @@ class View(MayaDockableDialog):
             create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
             if i:
                 self.skin_export_widget = widget
+            else:
+                self.skin_tools_widget = widget
         # ----------------------------------------------------------------------
 
         create_layout.addWidget(create_tab)
@@ -100,6 +99,14 @@ class View(MayaDockableDialog):
     @property
     def rig_mode(self):
         return self.rig_mode_combo_box.get()
+
+    @property
+    def deformable_item(self):
+        return self.skin_tools_widget.source_item_holder.get()
+
+    @property
+    def source_item(self):
+        return self.skin_tools_widget.source_item_holder.get()
 
         #  __                  ___      __   __   __  ___
         # /__` |__/ | |\ |    |__  \_/ |__) /  \ |__)  |

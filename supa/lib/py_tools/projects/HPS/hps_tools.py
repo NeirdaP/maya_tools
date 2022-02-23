@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import connections
@@ -8,7 +8,6 @@ from smks_core.utils.maya import references
 from smks_core.utils.maya import scene
 from smks_core.pipe import path_tools
 
-SPACE = ' ' * 4
 LINE = '-' * 80
 
 

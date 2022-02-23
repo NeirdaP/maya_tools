@@ -1,9 +1,5 @@
 from qtpy import QtCore, QtGui, QtWidgets
-from supa.lib.py_tools.qt import style
-
-# reload(style)
-
-Style = style.Style
+from supa.lib.py_tools.qt.styles import Style
 
 
 class ProgressDialog(QtWidgets.QProgressDialog):

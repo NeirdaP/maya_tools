@@ -1,14 +1,6 @@
-from smks_core.utils.python import logging_tools
-import os
 from qtpy import QtGui, QtWidgets, QtCore
-from . import lib
-from smks_core.pipe import path_tools
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt import smart_widgets as sw
-from maya import cmds as mc
-from smks_core.pipe import lib as pipe_lib
-
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 #  __             ___ ___ ___  ___
@@ -46,10 +38,15 @@ class CustomLineEdit(QtWidgets.QLineEdit):
     Turns Green when text value is ans existing file path and Red otherwise.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, controller, *args, **kwargs):
         """Constructo."""
         super(CustomLineEdit, self).__init__(*args, **kwargs)
+        self._controller = controller
         self.textChanged.connect(self._update_palette)
+
+    @property
+    def controller(self):
+        return self._controller
 
     def changeEvent(self, event):
         """Set Disabled Override."""
@@ -65,27 +62,15 @@ class CustomLineEdit(QtWidgets.QLineEdit):
         else:
             LOGGER.debug('event type: {}'.format(event.type()))
 
-    def _get_palette(self):
-        if self.isEnabled():
-            LOGGER.debug('Checking if self.text() exists...')
-            LOGGER.debug('{}self.text(): {}'.format(SPACE, self.text()))
-
-            exists = path_tools.check_file_exists(self.text())
-            LOGGER.debug('{}exists: {}'.format(SPACE, exists))
-            if exists:
-                LOGGER.debug('Returning Green Palette')
-                return CustomPalette(lib.GREEN).get()
-            else:
-                LOGGER.debug('Returning Red Palette')
-                return CustomPalette(lib.RED).get()
-        else:
-            LOGGER.debug('Returning Grey Palette')
-            return CustomPalette(lib.GREY).get()
-
     def _update_text(self, text):
         LOGGER.debug('text: {}'.format(text))
         LOGGER.debug('self.text(): {}'.format(self.text()))
         self._update_palette()
+
+    def _get_palette(self):
+        color = self.controller.get_color_from_path(
+            self.text(), self.isEnabled())
+        return CustomPalette(color).get()
 
     def _update_palette(self):
         LOGGER.debug('Updating palette...')
@@ -102,14 +87,11 @@ class CustomLineEdit(QtWidgets.QLineEdit):
 class FilePath(QtWidgets.QWidget):
     """File Path Holder Widget."""
 
-    def __init__(self, label='File Path', parent=None):
+    def __init__(self, controller, label='File Path', parent=None):
         """Constructor."""
         super(FilePath, self).__init__(parent=parent)
 
-        self._default_file_path = None
-        self._scene_type = ''
-        self._version = ''
-        self._user_file_path = None
+        self._controller = controller
 
         self.setLayout(QtWidgets.QHBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
@@ -124,7 +106,7 @@ class FilePath(QtWidgets.QWidget):
                     .format(type(label)))
             path_layout.addWidget(QtWidgets.QLabel(label))
 
-        self.file_path_line = CustomLineEdit()
+        self.file_path_line = CustomLineEdit(self.controller)
         if label:
             self.file_path_line.setToolTip(label)
         path_layout.addWidget(self.file_path_line)
@@ -147,34 +129,34 @@ class FilePath(QtWidgets.QWidget):
 
         self.layout().addLayout(buttons_placer_layout)
 
-        self.initialize()
+        self._item = None
 
 #  __   __   __   __   ___  __  ___    ___  __
 # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
 # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     @property
+    def controller(self):
+        return self._controller
+
+    @property
     def item(self):
-        return self._item
+        return self.controller.item
 
     @property
     def scene_type(self):
-        return self._scene_type
+        return self.controller.scene_type
 
     @property
     def version(self):
-        return self._version
+        return self.controller.version
 
     @property
     def default_file_path(self):
-        return self._default_file_path
+        return self.controller.default_file_path
 
     @property
     def user_file_path(self):
-        return self._user_file_path
-
-    @property
-    def default_dirname(self):
-        return os.path.dirname(self.default_file_path)
+        return self.controller.user_file_path
 
     @property
     def file_path(self):
@@ -183,64 +165,23 @@ class FilePath(QtWidgets.QWidget):
 #  __   __              ___  ___           ___ ___       __   __   __
 # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
 # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _set_default_file_path(self):
-        LOGGER.info('Setting default_file_path...')
-        LOGGER.info(self.default_file_path)
-        self.file_path_line.setText(str(self.default_file_path))
-
-    def _set_user_file_path(self):
-        LOGGER.info('Setting user_file_path...')
-        LOGGER.info(self.user_file_path)
-        self.file_path_line.setText(str(self.user_file_path))
-
     def _reset(self):
         """
         Restore default file path
         """
-        self._set_default_file_path()
+        return self.controller.reset()
 
     def _browse(self):
         """
         Browse directory
         """
-        file_filter = '*{}'.format(pipe_lib.SKIN_DATA_EXT)
-        user_choice = mc.fileDialog2(
-            startingDirectory=self.default_dirname, fileFilter=file_filter,
-            fileMode=1)
-        if user_choice:
-            self._user_file_path = user_choice[0]
-            self._set_user_file_path()
+        return self.controller.browse()
 
 #  __        __          __            ___ ___       __   __   __
 # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
 # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def get_path_from_item(self, item):
-        LOGGER.info('Getting path from item: \'{}\''.format(item))
-        # return path_tools.get_default_file_path(
-        #     self.scene_type, version=self.version, item=item)
-        dvfp = path_tools.get_default_versionned_file_path(
-            self.scene_type, version=self.version, item=item)
-        LOGGER.info('default_versionned_file_path: {}'.format(dvfp))
-        return dvfp
-
-    def set_item(self, item):
-        self._item = item
-        # self.update_default_file_path_line(self._item)
-        if self.item is not None:
-            self._default_file_path = self.get_path_from_item(item)
-        LOGGER.info('self._default_file_path: {}'.format(
-            self._default_file_path))
-        self._set_default_file_path()
-
-    def set_scene_type(self, scene_type):
-        self._scene_type = scene_type
-
-    def set_version(self, version_name):
-        self._version = version_name
-
-    def initialize(self):
-        """Initialize."""
-        self.set_item(None)
+    def set_text(self, text):
+        self.file_path_line.setText(text)
 
 
 def create_separator(

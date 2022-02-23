@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 
 from supa.tools import Tool, get_toolbox_for
 

@@ -1,5 +1,5 @@
 """Generate From Ffd Ui."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 # import traceback
 from qtpy import QtWidgets
 from smks_core.utils.maya import display, deformers, selection
@@ -10,7 +10,6 @@ from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt.input_dialogs import bank
 from supa.lib.py_tools.qt import smart_widgets as sw
 
-SPACE = ' ' * 4
 
 
 class GenerateItemsFromFfdUiModel(object):

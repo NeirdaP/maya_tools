@@ -1,6 +1,6 @@
 """Eye building module."""
 
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.python import math_tools
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import hierarchy
@@ -10,8 +10,6 @@ from smks_core.utils.maya import xforms
 from smks_core.rigging.eye import eye_builder
 from . import eye_model
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
-
-SPACE = ' ' * 4
 
 
 class EyeController(object):

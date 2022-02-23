@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 
 
@@ -44,7 +44,7 @@ class SavedDataFilterWidget(QtWidgets.QWidget):
         self._main_widget.user_combo_box = QtWidgets.QComboBox()
         self._main_widget.user_combo_box.setSizeAdjustPolicy(
             QtWidgets.QComboBox.AdjustToContents)
-        self._main_widget.user_combo_box.activated[unicode].connect(
+        self._main_widget.user_combo_box.activated[str].connect(
             self.user_combo_box_activated)
         # self.model.update_user_combo_box()
 
@@ -53,7 +53,7 @@ class SavedDataFilterWidget(QtWidgets.QWidget):
         self._main_widget.asset_combo_box = QtWidgets.QComboBox()
         self._main_widget.asset_combo_box.setSizeAdjustPolicy(
             QtWidgets.QComboBox.AdjustToContents)
-        self._main_widget.asset_combo_box.activated[unicode].connect(
+        self._main_widget.asset_combo_box.activated[str].connect(
             self.asset_combo_box_activated)
         # self.model.update_asset_combo_box()
 

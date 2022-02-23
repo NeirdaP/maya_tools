@@ -1,9 +1,8 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import utils, smart_widgets as sw
 from smks_core.utils.maya import constraint
 
-SPACE = ' ' * 4
 
 
 class MassConstrainUiModel(object):

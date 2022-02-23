@@ -1,12 +1,13 @@
 """Actorize tool user interface."""
-from smks_core.utils.python import logging_tools
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import display
+from smks_core.logging import LOGGER
 from smks_core.rigging import actor
+from smks_core.rigging import naming
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 
-LOGGER = logging_tools.get_smks_core_logger()
+DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 
 class SelectionError(Exception):
@@ -24,15 +25,17 @@ class ActorizeDialog(QtWidgets.QDialog):
         """Constructor."""
         super(ActorizeDialog, self).__init__(parent=parent)
 
-        self.hair = 0
-        self.clothes = 0
+        # self.hair = 0
+        # self.clothes = 0
 
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 
-        layout = QtWidgets.QVBoxLayout()
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        self.items = items
 
         plural = ''
-        if len(items) > 1:
+        if len(self.items) > 1:
             plural = 's'
 
         # Rigging Label -------------------------------------------------------
@@ -41,7 +44,7 @@ class ActorizeDialog(QtWidgets.QDialog):
         rigging_label = QtWidgets.QLabel('Actorizing')
         rigging_label.setStyleSheet('QLabel {font: bold}')
 
-        amount_label = QtWidgets.QLabel(str(len(items)))
+        amount_label = QtWidgets.QLabel(str(len(self.items)))
         amount_label.setStyleSheet('QLabel {color: yellow; font: bold}')
 
         sel_cam_label = QtWidgets.QLabel('selected item{}'.format(plural))
@@ -54,19 +57,25 @@ class ActorizeDialog(QtWidgets.QDialog):
         rigging_layout.addStretch()
         # ----------------------------------------------------------------------
 
-        options_layout = QtWidgets.QVBoxLayout()
-        settings = (
-            ('hair', self.update_hair),
-            ('clothes', self.update_clothes)
-        )
-        for name, callback in settings:
-            checkbox = QtWidgets.QCheckBox('{}_grp'.format(name))
-            checkbox.stateChanged.connect(callback)
-            options_layout.addWidget(checkbox)
+        group_box = QtWidgets.QGroupBox('Options')
+        group_box.setLayout(QtWidgets.QVBoxLayout())
+        self.layout().addWidget(group_box)
 
-        warning_label = QtWidgets.QLabel(
-            '\nCheck extra group creation.')
-        warning_label.setStyleSheet('QLabel {color: red; font: bold}')
+        self.add_fly_checkbox = QtWidgets.QCheckBox('add fly_anim')
+        self.add_msh_grp_checkbox = QtWidgets.QCheckBox('add msh_grp')
+        self.add_root_grp_checkbox = QtWidgets.QCheckBox('add root_grp')
+        self.add_bksn_set_checkbox = QtWidgets.QCheckBox('add BKSN set')
+        self.add_vray_attr_checkbox = QtWidgets.QCheckBox('add V Ray attr')
+        self.add_anim_grp_checkbox = QtWidgets.QCheckBox('add anim_grp')
+        self.raise_error_checkbox = QtWidgets.QCheckBox('raise error')
+
+        group_box.layout().addWidget(self.add_fly_checkbox)
+        group_box.layout().addWidget(self.add_msh_grp_checkbox)
+        group_box.layout().addWidget(self.add_root_grp_checkbox)
+        group_box.layout().addWidget(self.add_bksn_set_checkbox)
+        group_box.layout().addWidget(self.add_anim_grp_checkbox)
+        group_box.layout().addWidget(self.raise_error_checkbox)
+
         # ----------------------------------------------------------------------
 
         # Continue Label ------------------------------------------------------
@@ -81,7 +90,7 @@ class ActorizeDialog(QtWidgets.QDialog):
         ok_button = QtWidgets.QPushButton('Ok')
         ok_button.setStyleSheet(
             'QPushButton {background-color: green; font: bold}')
-        ok_button.clicked.connect(self.ok)
+        ok_button.clicked.connect(self._ok)
 
         cancel_button = QtWidgets.QPushButton('Cancel')
         cancel_button.setStyleSheet(
@@ -92,38 +101,69 @@ class ActorizeDialog(QtWidgets.QDialog):
         buttons_layout.addWidget(cancel_button)
         # ----------------------------------------------------------------------
 
-        layout.addLayout(rigging_layout)
-        layout.addWidget(warning_label)
-        layout.addLayout(options_layout)
-        layout.addWidget(continue_label)
-        layout.addLayout(buttons_layout)
+        self.layout().addLayout(rigging_layout)
 
-        self.setLayout(layout)
+        self.layout().addWidget(continue_label)
+        self.layout().addLayout(buttons_layout)
 
-    def update_hair(self, state):
-        """Update hair attribute."""
-        self.hair = int(state * .5)
-        LOGGER.debug('result: {}'.format(self.get_result()))
+    @property
+    def add_fly(self):
+        return self.add_fly_checkbox.isChecked()
 
-    def update_clothes(self, state):
-        """Update clothes attribute."""
-        self.clothes = int(state * .5)
-        LOGGER.debug('result: {}'.format(self.get_result()))
+    @property
+    def add_msh_grp(self):
+        return self.add_msh_grp_checkbox.isChecked()
 
-    def get_result(self):
-        """Compute final result."""
-        LOGGER.debug('self.hair: {}'.format(self.hair))
-        LOGGER.debug('self.clothes: {}'.format(self.clothes))
-        tmp_string = ''.join((str(self.hair), str(self.clothes)))
-        LOGGER.debug('tmp_string: {}'.format(tmp_string))
-        return int(tmp_string, 2)
+    @property
+    def add_root_grp(self):
+        return self.add_root_grp_checkbox.isChecked()
 
-    def ok(self):
+    @property
+    def add_bksn_grp(self):
+        return self.add_bksn_set_checkbox.isChecked()
+
+    @property
+    def add_vray_attr(self):
+        return self.add_vray_attr_checkbox.isChecked()
+
+    @property
+    def add_anim_grp(self):
+        return self.add_anim_grp_checkbox.isChecked()
+
+    @property
+    def raise_error(self):
+        return self.raise_error_checkbox.isChecked()
+
+    @property
+    def size_setting(self):
+        """
+        :return: Size scale value (-1 for auto size)
+        :rtype: int"""
+        return -1
+
+    def _ok(self):
         """Return result."""
-        result = self.get_result()
-        LOGGER.debug('result: {}'.format(result))
-        self.done(result + 1)
-        self.accept()
+        try:
+            actor.actorize(
+                items=self.items,
+                size=self.size_setting,
+                add_fly=self.add_fly,
+                add_msh_grp=self.add_msh_grp,
+                add_root_grp=self.add_root_grp,
+                add_bksn=self.add_bksn_grp,
+                add_vray_attr=self.add_vray_attr,
+                add_anim_grp=self.add_anim_grp,
+                raise_error=self.raise_error,
+                naming_convention=DEFAULT_NAMING_CONVENTION
+            )
+            display.message('Succesfully actorized {} item{}.'.format(
+                len(self.items), 's' * len(self.items) > 1))
+        except Exception as e:
+            LOGGER.error(str(e))
+            display.message(str(e))
+            raise e
+        finally:
+            self.accept()
 
 
 def run():
@@ -133,10 +173,6 @@ def run():
         raise SelectionError(
             'Please select at least one transform with a child geometry '
             'first.')
-
     cam_dialog = ActorizeDialog(items=selected_transforms)
     user_choice = cam_dialog.exec_()
-    if user_choice:
-        LOGGER.debug('user_choice: {}'.format(user_choice))
-        actor.actorize(items=selected_transforms, size=-1)
-        display.message('Succesfully actorized selection.')
+    LOGGER.info('user_choice: {}'.format(user_choice))

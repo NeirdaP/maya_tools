@@ -1,6 +1,6 @@
 import os
 import maya.OpenMayaUI as omui
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya
 from qtpy import QtGui, QtWidgets, QtCore
 from shiboken import wrapInstance

@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
@@ -6,7 +6,6 @@ from smks_core.utils.maya import selection
 from smks_core.rigging import create_placed_item, snap_items
 from smks_core.rigging import scale_tools
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class XformsUiModel(extendable_model.ExtendableModel):

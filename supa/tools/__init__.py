@@ -1,11 +1,10 @@
 import os
 import logging
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from collections import OrderedDict
 
 _tools = OrderedDict()
 SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class Tool(object):

@@ -1,5 +1,5 @@
 """Smart Arcs Controllers."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import pprint
 from smks_core.utils.maya import selection
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
@@ -9,7 +9,6 @@ from . import sa_builder
 from . import sa_dialogs
 
 
-SPACE = ' ' * 4
 
 
 class SmartArcsController(object):

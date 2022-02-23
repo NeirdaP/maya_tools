@@ -1,5 +1,5 @@
 import os
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 from smks_core.pipe import tools as pipe_tools
 from smks_core.utils.maya import scene
@@ -152,9 +152,9 @@ class ExportWidget(QtWidgets.QWidget):
         # time_range_main_layout.setContentsMargins(0, 0, 0, 0)
 
         combo_box = QtWidgets.QComboBox()
-        combo_box.activated[unicode].connect(
+        combo_box.activated[str].connect(
             self.time_mode_combo_box_activated)
-        combo_box.currentIndexChanged[unicode].connect(
+        combo_box.currentIndexChanged[str].connect(
             self.time_mode_combo_box_activated)
         self._main_widget.time_mode_combo_box = combo_box
 

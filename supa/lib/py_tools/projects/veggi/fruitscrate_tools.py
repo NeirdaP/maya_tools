@@ -1,10 +1,8 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import constraint
 from smks_core.utils.maya import decorators
 from smks_core.rigging import attributes
-
-SPACE = ' ' * 4
 
 
 def create_config_locs():

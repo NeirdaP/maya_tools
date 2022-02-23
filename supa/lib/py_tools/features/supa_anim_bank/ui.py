@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, style
 from smks_core.utils.maya import scene
@@ -349,7 +349,7 @@ class Ui(MayaDockableDialog):
 
         # Project Combo Box
         self.project_combo_box = QtWidgets.QComboBox()
-        self.project_combo_box.activated[unicode].connect(
+        self.project_combo_box.activated[str].connect(
             self.project_combo_box_activated)
         # self.project_combo_box.currentIndexChanged[unicode].connect(
         #     self.project_combo_box_current_index_changed)

@@ -1,4 +1,3 @@
-from smks_core.utils.python import logging_tools
 import tempfile
 import json
 
@@ -19,12 +18,14 @@ def export_shader(geometries, export_file):
     from smks_core.utils.maya import naming
 
     result = dict()
-    for shader, assignations in shading.get_shaders_assignations(geometries)[0].items():
+    for shader, assignations in shading.get_shaders_assignations(
+            geometries)[0].items():
         print(shader)
         result[shader] = list()
         for assigned in assignations:
             assigned = cmds.ls(assigned)[0]
-            result[shader].append(naming.remove_namespaces_from_maya_name(assigned))
+            result[shader].append(
+                naming.remove_namespaces_from_maya_name(assigned))
 
     print(result)
     json_buffer = export_file or json_buffer_file_path()
@@ -37,7 +38,8 @@ def execute_export(*args):
     from smks_core.utils.maya import shapes
 
     current_selection = cmds.ls(selection=True)
-    current_selection = [str(o) for o in shapes.get_children_shapes(current_selection)]
+    current_selection = [
+        str(o) for o in shapes.get_children_shapes(current_selection)]
 
     if not current_selection:
         cmds.confirmDialog(title='Error', message="Please select a mesh",
@@ -59,8 +61,8 @@ def execute_export(*args):
 
 def import_shaders(file):
     import maya.cmds as cmds
-    from smks_core.utils.maya.surfacing.shading import get_shaders_from_objects, assign_shader
-    import tempfile
+    from smks_core.utils.maya.surfacing import shading
+    # import tempfile
     import json
 
     json_buffer = file or json_buffer_file_path()
@@ -76,13 +78,13 @@ def import_shaders(file):
         assignations = cmds.ls(assignations)
         if assignations:
             print(assignations)
-            original_shaders = get_shaders_from_objects(assignations)
+            original_shaders = shading.get_shaders_from_objects(assignations)
             if original_shaders:
                 original = original_shaders[0]
                 if original in visited:
                     print("Duplicate %s" % original)
                     original = cmds.duplicate(original)[0]
-                    assign_shader(original, assignations)
+                    shading.assign_shader(original, assignations)
                 renaming[original] = shader
                 visited.add(original)
 
@@ -95,11 +97,15 @@ def import_shaders(file):
             except RuntimeError as e:
                 result_info.append("ERROR %s -> %s (%s)" % (original, new, e))
             result_info.append("%s -> %s" % (original, new))
-        cmds.confirmDialog(title='Success', message='Following shaders has been renamed:\n%s' % '\n'.join(result_info),
-                           button=['Ok'], cancelButton='Ok', dismissString='Ok')
+        cmds.confirmDialog(
+            title='Success',
+            message='Following shaders has been renamed:\n%s' % '\n'.join(
+                result_info),
+            button=['Ok'], cancelButton='Ok', dismissString='Ok')
     else:
-        cmds.confirmDialog(title='Error', message='Cannot find any shaders to rename', button=['Ok'], cancelButton='Ok',
-                           dismissString='Ok')
+        cmds.confirmDialog(
+            title='Error', message='Cannot find any shaders to rename',
+            button=['Ok'], cancelButton='Ok', dismissString='Ok')
 
 
 def execute_import(*args):
@@ -160,7 +166,9 @@ class ShaderNamingIO(UITool):
         import maya.cmds as cmds
         import os
 
-        export_path = cmds.textField(self.path_field, q=True, tx=True).strip() or self.compute_export_path()
+        export_path = cmds.textField(
+            self.path_field, q=True, tx=True).strip() or \
+            self.compute_export_path()
         os.startfile(export_path)
 
     def run(self, session, environment, context_oid):
@@ -171,22 +179,32 @@ class ShaderNamingIO(UITool):
         formL = cmds.formLayout()
         # tabLayout
         tabL = cmds.tabLayout(innerMarginWidth=2, innerMarginHeight=2)
-        cmds.formLayout(formL, edit=True,
-                        attachForm=((tabL, 'top', 0), (tabL, 'left', 0), (tabL, 'bottom', 0), (tabL, 'right', 0)))
+        cmds.formLayout(
+            formL, edit=True,
+            attachForm=(
+                (tabL, 'top', 0), (tabL, 'left', 0), (tabL, 'bottom', 0),
+                (tabL, 'right', 0)))
 
         # columnLayout
-        exportColumnL = cmds.columnLayout(columnAttach=('both', 0), rowSpacing=10, columnWidth=300)
-        cmds.text(label='Select objects for which you want to export shaders names.', align='left')
+        exportColumnL = cmds.columnLayout(
+            columnAttach=('both', 0), rowSpacing=10, columnWidth=300)
+        cmds.text(
+            label='Select objects for which you want to export shaders names.',
+            align='left')
         cmds.button(label='Export', command=execute_export)
         cmds.setParent('..')
 
         # columnLayout
-        importColumnL = cmds.columnLayout(columnAttach=('both', 0), rowSpacing=10, columnWidth=300)
+        importColumnL = cmds.columnLayout(
+            columnAttach=('both', 0), rowSpacing=10, columnWidth=300)
         cmds.button(label='Import', command=execute_import)
 
         cmds.setParent('..')
 
-        cmds.tabLayout(tabL, edit=True, tabLabel=((exportColumnL, 'Export Shader'), (importColumnL, 'Import Shader')))
+        cmds.tabLayout(
+            tabL, edit=True, tabLabel=(
+                (exportColumnL, 'Export Shader'),
+                (importColumnL, 'Import Shader')))
 
         # Show Windows
         cmds.showWindow(self.win)
@@ -195,4 +213,3 @@ class ShaderNamingIO(UITool):
 
 
 ShaderNamingIO(get_toolbox_for(__file__))
-

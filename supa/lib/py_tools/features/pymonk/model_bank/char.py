@@ -1,11 +1,10 @@
 import os
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from . import builder
 from . import lib
 from .limbs import Root
 from .char_config import CharConfig
 
-SPACE = ' ' * 4
 
 
 class Char(object):

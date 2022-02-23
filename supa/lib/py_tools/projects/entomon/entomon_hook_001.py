@@ -1,6 +1,6 @@
 import os
 import sys
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds
 
@@ -85,8 +85,7 @@ try:
     logger.info('joints: {}'.format(joints))
     logger.info('set_members: {}'.format(set_members))
 
-    SPACE = ' ' * 4
-    for jnt in joints:
+        for jnt in joints:
         print '{}- {}'.format(SPACE, jnt)
         if jnt not in set_members:
             for attr in ('t', 'r', 's'):

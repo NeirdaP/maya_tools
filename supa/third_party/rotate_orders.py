@@ -1,6 +1,6 @@
 import maya.cmds as cmds
 import pymel.core as pm
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 
 
 def change_rotate_orders(ctrl, config, tilt, twist):

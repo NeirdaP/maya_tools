@@ -1,11 +1,10 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds
 from smks_core.rigging import snap_items
 from smks_core.rigging import create_placed_item
 # reload(snap_items)
 # reload(create_placed_item)
 
-SPACE = ' ' * 4
 
 
 def patch_thumbs():

@@ -1,11 +1,9 @@
 """sticker face patch module."""
 import os
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 
 from smks_core.utils.maya import attributes
-
-SPACE = ' ' * 4
 
 
 def switch_asset(declination, generic='FrozenSisters'):
@@ -62,7 +60,8 @@ def patch_twist():
         if not mc.objExists(anim):
             LOGGER.warning('{}anim {} does not exist'.format(SPACE, anim))
         LOGGER.info('{}anim: {}'.format(SPACE, anim))
-        LOGGER.info('{}Connecting {} -> {}...'.format(SPACE * 2, anim, get_rotate_node))
+        LOGGER.info('{}Connecting {} -> {}...'.format(
+            SPACE * 2, anim, get_rotate_node))
 
         twist_attr = attributes.add_attr(anim, 'double', 'twist')
         mc.connectAttr(twist_attr, '{}.rotate_z'.format(get_rotate_node))

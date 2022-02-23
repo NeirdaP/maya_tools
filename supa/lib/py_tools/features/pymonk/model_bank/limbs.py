@@ -1,9 +1,6 @@
-import pprint
-from smks_core.utils.python import logging_tools
+# import pprint
+from smks_core.logging import LOGGER, SPACE
 from . import lib, limb, sided_limb
-
-
-SPACE = ' ' * 4
 
 
 def register_limb_type(limb_type):

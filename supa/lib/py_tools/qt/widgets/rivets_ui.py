@@ -1,5 +1,5 @@
 """Rivets Ui."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets
 from supa.lib.ressources import ressources_manager
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
@@ -11,11 +11,6 @@ from supa.lib.py_tools.qt.input_dialogs import bank
 from smks_core.utils.maya import selection
 from smks_core.rigging import rivet
 from smks_core.rigging import riveted_controllers
-
-
-LOGGER = logging_tools.get_smks_core_logger()
-
-SPACE = ' ' * 4
 
 
 class RivetsUiModel(object):

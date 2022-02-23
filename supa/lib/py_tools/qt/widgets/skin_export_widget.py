@@ -1,12 +1,10 @@
 """Skin Export Widget."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
+from supa.lib.py_tools.features import path_manager
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import qt_tools as qtl
+# from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import holders
-
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class SkinExportModel():
@@ -35,18 +33,19 @@ class SkinExportWidget(QtWidgets.QWidget):
         import_export_layout = QtWidgets.QVBoxLayout()
 
         self.deformable_item_holder = holders.SmartHolder(
-            icon='select', item_type='deformable',
+            icon='select', item_type='deformables',
             callback=self.controller.update_deformable_item)
 
         # File path module
         LOGGER.debug('self.controller: {}'.format(self.controller))
 
         LOGGER.debug('self.controller.scene_type: {}'.format(self.scene_type))
-        self.file_path_widget = qtl.FilePath(label='Import/Export file path')
-        self.file_path_widget.set_scene_type(self.scene_type)
+        self.xport_path_controller = path_manager.XportPathController(
+            label='Import/Export file path')
+        self.xport_path_controller.set_scene_type(self.scene_type)
 
         import_export_layout.addWidget(self.deformable_item_holder)
-        import_export_layout.addWidget(self.file_path_widget)
+        import_export_layout.addWidget(self.xport_path_controller.view)
 
         # Add buttons
         ie_btns_layout = QtWidgets.QHBoxLayout()
@@ -94,7 +93,7 @@ class SkinExportWidget(QtWidgets.QWidget):
         # |___ \__/ \__, /~~\ |___
     @property
     def file_path(self):
-        return self.file_path_widget.file_path
+        return self.xport_path_controller.file_path
 
     @property
     def increment(self):
@@ -129,4 +128,4 @@ class SkinExportWidget(QtWidgets.QWidget):
         return self.deformable_item_holder.get()
 
     def set_item(self, item):
-        self.file_path_widget.set_item(item=item)
+        self.xport_path_controller.set_item(item=item)

@@ -1,5 +1,5 @@
 """Rig Selected Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 # from smks_core.utils.maya import joints
 from smks_core.rigging import lib, orient, rig_tools
@@ -8,7 +8,6 @@ from supa.lib.py_tools.qt.widgets import snap_items_ui, create_nulls_ui
 from supa.lib.py_tools.qt.widgets import rivets_ui, display_ui, squash_ui
 
 
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class RigSelectedUiModel(object):

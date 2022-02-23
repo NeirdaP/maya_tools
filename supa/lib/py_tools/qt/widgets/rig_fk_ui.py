@@ -1,11 +1,9 @@
 """Rig Fk Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.rigging import rig_fk_chain
 
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class RigFkChainModel(object):
@@ -45,7 +43,7 @@ class RigFkChainUi(QtWidgets.QWidget):
         for callback, icon, multi in callbacks:
             holder = holders.SmartHolder(
                 icon=icon,
-                item_type='transform',
+                item_type='transforms',
                 callback=callback,
                 multi=multi)
             v_layout.addWidget(holder)

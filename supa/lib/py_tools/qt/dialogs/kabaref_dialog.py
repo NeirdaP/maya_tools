@@ -1,5 +1,5 @@
 """References Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 from smks_core.utils.maya import references
 from smks_core.utils.maya import selection
@@ -7,10 +7,8 @@ from smks_core.utils.maya import naming
 from smks_core.pipe import tools, path_tools, lib as pipe_lib
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import style
+from supa.lib.py_tools.qt.styles import Style
 from supa.lib.ressources import ressources_manager
-
-Style = style.Style
 
 
 class EditDialog(QtWidgets.QDialog):
@@ -225,7 +223,7 @@ class KabarefDialog(MayaDockableDialog):
             edit_layout.addLayout(h_layout, 0, i)
         self.type_combo_box, self.asset_line, self.id_line = lines
         self.type_combo_box.addItems(pipe_lib.ASSET_TYPES)
-        self.type_combo_box.currentIndexChanged[unicode].connect(
+        self.type_combo_box.currentIndexChanged[str].connect(
             self._update_asset_type)
 
         self.asset_line.textChanged.connect(self._update_asset_name)
@@ -272,7 +270,7 @@ class KabarefDialog(MayaDockableDialog):
 
     def _initialize(self):
         self._refresh_ref_nodes()
-        self.ref_combo_box.currentIndexChanged[unicode].connect(
+        self.ref_combo_box.currentIndexChanged[str].connect(
             self._update_properties)
         for i in (1, 0):
             self.ref_combo_box.setCurrentIndex(i)

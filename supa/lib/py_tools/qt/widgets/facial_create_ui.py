@@ -1,5 +1,5 @@
 """Facial Create Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from . import create_nulls_ui
 from supa.lib.py_tools.qt import smart_widgets as sw

@@ -1,19 +1,22 @@
 """File Ui Podule."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import traceback
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import lib
-from smks_core.pipe import path_tools, lib as pipe_lib
+from supa.lib.py_tools.qt import decorators
+from smks_core.pipe import path_tools
+from smks_core.pipe import lib as pipe_lib
+from supa.lib.py_tools.features import path_manager
 from smks_core.utils.maya import files, scene
 from smks_core.rigging import facial_tools
 
 
 class FileDialogModel():
     def __init__(self):
-        print('FileDialogModel')
+        LOGGER.debug('FileDialogModel')
         self.scene_type = 'facial'
         self.import_mode = 'import'
         self.version = 'VALID'
@@ -57,6 +60,7 @@ class FileDialog(MayaDockableDialog):
                 'Import Mode', ('import', 'reference'),
                 self._import_mode_combo_box_activated),
         )
+        combo_boxes = []
         for label, items, callback in combo_box_setings:
             combo_box_layout = QtWidgets.QVBoxLayout()
 
@@ -66,20 +70,25 @@ class FileDialog(MayaDockableDialog):
             combo_box = QtWidgets.QComboBox()
             for item in items:
                 combo_box.addItem(item)
-            combo_box.activated[unicode].connect(callback)
+            combo_box.activated[str].connect(callback)
             combo_box_layout.addWidget(combo_box)
+            combo_boxes.append(combo_box)
             settings_layout.addLayout(combo_box_layout)
+        self.scene_type_cb = combo_boxes[0]
+        self.version_cb = combo_boxes[1]
+        self.import_mode_cb = combo_boxes[2]
         # ---------------------------------------------------------------------
 
-        self.file_path_module = qtl.FilePath(self.model)
-        self.layout().addWidget(self.file_path_module)
+        self.file_path_controller = path_manager.TaskPathController()
+        self.file_path_controller.set_scene_type(self.scene_type)
+        # self.file_path_module.set_input_path()
+
+        self.layout().addWidget(self.file_path_controller.view)
 
         self.replace_line = QtWidgets.QLineEdit('Replace')
-        self.replace_line.setText(self.model.replace)
         self.layout().addWidget(self.replace_line)
 
         self.replace_by_line = QtWidgets.QLineEdit('By')
-        self.replace_by_line.setText(self.model.replace_by)
         self.layout().addWidget(self.replace_by_line)
 
         buttons_layout = QtWidgets.QHBoxLayout()
@@ -101,15 +110,40 @@ class FileDialog(MayaDockableDialog):
         self.layout().addLayout(buttons_layout)
         self.layout().addStretch()
         # self.file_path_module.initialize()
+        self._initialize()
+
+    @property
+    def head_controller(self):
+        return self.model.head_controller
 
     @property
     def replace(self):
         return self.replace_line.text(), self.replace_by_line.text()
 
+    @property
+    def version(self):
+        return self.version_cb.currentText()
+
+    @property
+    def import_mode(self):
+        return self.import_mode_cb.currentText()
+
+    @property
+    def scene_type(self):
+        return self.scene_type_cb.currentText()
+
+    @property
+    def auto_connect_facial(self):
+        return True
+
     # def _update_replace(self, text):
     #     self.model.replace = text
 
     # Private methods #########################################################
+    def _initialize(self):
+        self.replace_line.setText(self.model.replace)
+        self.replace_by_line.setText(self.model.replace_by)
+
     def _confirm_namespace_removal(self, namespace):
         self.confirm_dialog = smart_dialogs.ConfirmDialog(
             "Namespace '{}' will be deleted with all of its content.\nDo you "
@@ -123,64 +157,94 @@ class FileDialog(MayaDockableDialog):
     # Callbacks ###############################################################
     # QComboBox.activated callbacks -------------------------------------------
     def _scene_type_combo_box_activated(self, scene_type):
+        self.file_path_controller.set_scene_type(scene_type)
         self.model.scene_type = scene_type
-        LOGGER.debug('scene_type: {}'.format(self.model.scene_type))
-        self.file_path_module.update_default_file_path_line()
+        LOGGER.debug('self.scene_type: {}'.format(self.scene_type))
+        # self.file_path_module.update_default_file_path_line()
+        # self.file_path_controller.set_item(None)
 
     def _version_combo_box_activated(self, version):
         self.model.version = version
-        LOGGER.debug('version: {}'.format(self.model.version))
-        self.file_path_module.update_default_file_path_line()
+        LOGGER.debug('version: {}'.format(self.version))
+        self.file_path_controller.set_version(self.version)
+        # self.file_path_module.update_default_file_path_line()
+        # self.file_path_controller.set_item(None)
 
     def _import_mode_combo_box_activated(self, import_mode):
         self.model.import_mode = import_mode
-        LOGGER.debug('import_mode: {}'.format(self.model.import_mode))
+        LOGGER.debug('import_mode: {}'.format(self.import_mode))
 
     # QPushButton.clicked callbacks -------------------------------------------
+    @decorators.notify_user
     def _import_file_button_clicked(self):
-        LOGGER.debug('scene_type: {}'.format(self.model.scene_type))
-        LOGGER.debug('import_mode: {}'.format(self.model.import_mode))
-        LOGGER.debug('version: {}'.format(self.model.version))
+        LOGGER.debug('scene_type: {}'.format(self.scene_type))
+        LOGGER.debug('import_mode: {}'.format(self.import_mode))
+        LOGGER.debug('version: {}'.format(self.version))
 
-        import_file_path = self.file_path_module.get()
+        import_file_path = self.file_path_controller.file_path
 
-        namespace = self.model.scene_type
-        if path_tools.check_file(import_file_path):
+        namespace = self.scene_type
+
+        report = []
+        try:
+            if not path_tools.check_file(import_file_path):
+                raise RuntimeError('Import path does not exist.')
+
             if scene.check_namespace(namespace):
                 if not self._confirm_namespace_removal(namespace):
-                    return False
+                    raise RuntimeError('Namespace removal aborted by user.')
                 scene.delete_namespace(namespace)
-            if self.model.import_mode == 'import':
-                files.import_file(
-                    file_path=import_file_path,
-                    namespace=namespace)
-                if namespace == 'facial' and self.model.auto_connect_facial:
+                report.append('delete_namespace complete.')
+            if self.import_mode == 'import':
+                try:
+                    files.import_file(
+                        file_path=import_file_path, namespace=namespace)
+                    report.append('import_file complete.')
+                except Exception as e:
+                    traceback.print_exc()
+                    report.append(RuntimeError(
+                        'Import File was not complete ({})'.format(str(e))))
+
+                if namespace == 'facial' and self.auto_connect_facial:
                     try:
-                        LOGGER.debug('self.model.replace: {}'.format(
-                            self.model.replace))
+                        LOGGER.debug('self.replace: {}'.format(
+                            self.replace))
                         facial_tools.connect_facial(replace=self.replace)
+                        report.append('connect_facial complete.')
+                    except Exception as e:
+                        traceback.print_exc()
+                        report.append(RuntimeError(
+                            'Connect Facial was not complete ({})'.format(
+                                str(e))))
+                    try:
                         facial_tools.parent_set_members(
-                            parent_item=self.model.head_controller)
+                            parent_item=self.head_controller)
+                    except Exception as e:
+                        traceback.print_exc()
+                        report.append(RuntimeError(
+                            'parent_set_members was not complete ({})'.format(
+                                str(e))))
+                    try:
                         facial_tools.hide_items()
                     except Exception as e:
                         traceback.print_exc()
-                        message = (
-                            'Import File was not complete:\n\n{}'.format(e))
-                        LOGGER.debug('message: {}'.format(message))
-                        error_dialog = smart_dialogs.ErrorDialog(message)
-                        error_dialog.exec_()
+                        report.append(RuntimeError(
+                            'hide_items was not complete ({})'.format(str(e))))
 
-            elif self.model.import_mode == 'reference':
+            elif self.import_mode == 'reference':
                 files.reference_file(
-                    file_path=self.file_path_module.get(),
-                    namespace=namespace)
+                    file_path=self.file_path_module.get(), namespace=namespace)
             else:
                 raise RuntimeError('Unrecognized import mode: {}'.format(
-                    self.model.import_mode))
-        else:
-            LOGGER.debug('import_file_path: {}'.format(import_file_path))
-            LOGGER.error('Given file path does not exist')
+                    self.import_mode))
+
+        except Exception as e:
+            report.append(e)
+        finally:
+            self.report_dialog = smart_dialogs.ReportDialog(
+                report, title='File Import')
+            self.report_dialog.exec_()
 
     def _remove_file_button_clicked(self):
         LOGGER.debug('Removing File...')
-        scene.delete_namespace(self.model.scene_type)
+        scene.delete_namespace(self.scene_type)

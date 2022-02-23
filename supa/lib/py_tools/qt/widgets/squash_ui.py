@@ -4,7 +4,6 @@ from smks_core.utils.maya import selection
 from smks_core.rigging import squash
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 
-SPACE = ' ' * 4
 
 
 class SquashUi(QtWidgets.QWidget):

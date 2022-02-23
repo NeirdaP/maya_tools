@@ -1,6 +1,6 @@
 import pymel.core as pm
+from smks_core.logging import SPACE
 
-SPACE = ' ' * 4
 for i in range(23):
     items = pm.ls('_{}_*'.format(i), type='transform')
     print items

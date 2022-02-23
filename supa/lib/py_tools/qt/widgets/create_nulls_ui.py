@@ -1,5 +1,5 @@
 """Create Nulls Ui Module."""
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from smks_core.utils.python import list_tools
 from smks_core.utils.maya import selection
@@ -8,8 +8,6 @@ from smks_core.rigging import rig_tools
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
 
 
-SPACE = ' ' * 4
-LOGGER = logging_tools.get_smks_core_logger()
 
 
 class CreateNullsUi(QtWidgets.QWidget):

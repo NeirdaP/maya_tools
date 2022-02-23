@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 import maya.cmds as cmds
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import _dockable_ui

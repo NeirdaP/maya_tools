@@ -1,4 +1,4 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, smart_widgets as sw
 from smks_core.utils.maya import selection, get_type_objects
@@ -58,7 +58,7 @@ class SelectionDialog(MayaDockableDialog):
         for item_type, icon_name in ITEM_TYPES:
             type_combo_box.addItem(sw.SmartIcon(icon_name), item_type)
 
-        type_combo_box.activated[unicode].connect(
+        type_combo_box.activated[str].connect(
             self._type_combo_box_activated)
         # type_combo_box.activated.connect(self._combo_box_highlighted)
         # ----------------------------------------------------------------------

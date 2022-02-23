@@ -1,13 +1,11 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core.utils.maya import lib
 from smks_core.rigging import lib as rig_lib
 from smks_core.rigging import naming
-from smks_core.rigging import shapes_lib_manager
+from smks_core.rigging import shapes_lib
 from . import smart_widgets as sw
 
-LOGGER = logging_tools.get_smks_core_logger()
-SPACE = ' ' * 4
 
 COLORS = (
     QtCore.Qt.red,
@@ -90,7 +88,7 @@ class AbstractAxisComboBox(AbstractComboBox):
 
             self.addItem(icon, item.upper())
 
-        self.currentIndexChanged[unicode].connect(
+        self.currentIndexChanged[str].connect(
             self._axis_combo_box_current_index_changed)
 
     def get_axis_str(self):
@@ -198,7 +196,7 @@ class ShapePresetComboBox(TypeComboBox):
 
     def __init__(self, parent=None):
         super(ShapePresetComboBox, self).__init__(parent=parent)
-        self.types = shapes_lib_manager.get_ordered_shapes_list(
+        self.types = shapes_lib.get_ordered_shapes_list(
             rig_lib.DEFAULT_CONTROLLER)
         self.fill()
 

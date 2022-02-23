@@ -34,7 +34,7 @@ class ManipHotkeys(AMTool):
     def run(self, session, environment, context_oid):
         super(ManipHotkeys, self).run(session, environment, context_oid)
 
-        from smks_core.utils.python import logging_tools
+        from smks_core.logging import LOGGER
 
         dialog = smart_dialogs.ConfirmDialog(
             'Are your sure you want to override your current Maya Hotkeys: '

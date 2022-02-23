@@ -1,6 +1,6 @@
 import pymel.core as pm
 import maya.cmds as mc
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import bounding_boxes
 # from smks_core.utils.maya import connections
 from smks_core.utils.maya import constraint
@@ -10,8 +10,6 @@ from smks_core.utils.maya import display, joints
 from smks_core.rigging import deformers as rig_deformers, rig_tools
 from smks_core.rigging import mass_compensation, name, rivet, squash
 
-
-SPACE = ' ' * 4
 
 DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
 

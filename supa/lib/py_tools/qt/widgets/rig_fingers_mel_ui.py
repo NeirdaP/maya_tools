@@ -1,6 +1,6 @@
 import os
 import traceback
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 import maya.utils
 from qtpy import QtWidgets
 import maya.mel
@@ -8,8 +8,6 @@ from supa.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.utils.maya import hierarchy
 from supa.lib.mel_tools import utils
 from smks_core.utils.maya import lists
-
-SPACE = ' ' * 4
 
 
 class RigFingersMelUiModel(object):
@@ -37,8 +35,7 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
         new_holders = []
         for joint in ('wrist', 'elbow'):
             item_type = '{} joint'.format(joint)
-            holder = holders.SmartHolder(
-                icon=joint, item_type='{} joint'.format(joint))
+            holder = holders.SmartHolder(icon=joint, item_type='joints')
             holder.item_type = item_type
             new_holders.append(holder)
         self.wrist_joint_holder, self.elbow_joint_holder = new_holders

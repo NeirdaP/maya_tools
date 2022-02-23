@@ -1,6 +1,8 @@
-from smks_core.utils.python import logging_tools
+from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-from smks_core.utils.maya import skinning, hierarchy, attributes
+# from smks_core.utils.maya import skinning
+from smks_core.utils.maya import hierarchy
+from smks_core.utils.maya import attributes
 
 
 CONNECT_MAPPING = {
@@ -217,7 +219,6 @@ SKELETON_MAPPING = {
     'mixamorig:RightToe_End': 'r_toes_tip_jnt',
 }
 
-SPACE = ' ' * 4
 ORIGIN_MTX = [
     1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0,
     1.0]
