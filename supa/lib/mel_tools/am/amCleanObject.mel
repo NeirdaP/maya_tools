@@ -22,7 +22,7 @@ global proc int amCleanObjectOptions(string $object, int $objExport, int $backup
 	{
 		string $parent = amGetParent($object);
 
-		string $tmpPath = "E:/TPS/";
+		string $tmpPath = "C:/TPS/";
 		if(`sysFile -makeDir $tmpPath` == 0) error("Invalid directory ("+$tmpPath+")");
 
 		string $fileName = $object;
