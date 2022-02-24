@@ -43,7 +43,7 @@ class RigFkChainUi(QtWidgets.QWidget):
         for callback, icon, multi in callbacks:
             holder = holders.SmartHolder(
                 icon=icon,
-                item_type='transforms',
+                item_type='transform',
                 callback=callback,
                 multi=multi)
             v_layout.addWidget(holder)

@@ -23,12 +23,12 @@ class ReportAttributesWidget(QtWidgets.QWidget):
         sub_layout = QtWidgets.QHBoxLayout()
         self.deformer_holder = holders.SmartHolder(
             icon='export',
-            item_type='nonLinears',
+            item_type='nonlinear',
             # callback=self._update_deformer
         )
         self.dest_item_holder = holders.SmartHolder(
             label=' -> ', icon='import',
-            item_type='transforms',
+            item_type='Destination item',
             # callback=self._update_dest_item
         )
         sub_layout.addWidget(self.deformer_holder)

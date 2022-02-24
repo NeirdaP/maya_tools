@@ -1,5 +1,5 @@
 """Holders Module."""
-from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.logging import LOGGER, SPACE
 # import traceback
 from qtpy import QtWidgets
 from . import smart_widgets, decorators
@@ -9,69 +9,7 @@ from smks_core.utils.maya import lib
 from smks_core.utils.maya import selection
 
 
-class AbstractHolder(QtWidgets.QWidget):
-    """
-    Class that take an item type as argument and checks if it's valid
-    """
-
-    def __init__(self, item_type='', parent=None):
-        super(AbstractHolder, self).__init__(parent=parent)
-        ind = Indent(0)
-        DEFAULT_ITEM_TYPE = 'transforms'
-
-        self.selection_callbacks = {
-            'deformers': selection.get_selected_deformers,
-            'transforms': selection.get_selected_transforms,
-            'objectSets': selection.get_selected_sets,
-            'meshes': selection.get_selected_meshes,
-            'joints': selection.get_selected_joints,
-            'nonLinears': selection.get_selected_nonlinears,
-            'deformables': selection.get_selected_deformables,
-            'attributes': selection.get_selected_attributes,
-            'edges': selection.get_selected_edges,
-            'frames': animation.get_selected_time_range,
-            'components': selection.get_selected_components,
-        }
-
-        # Set item_type
-        LOGGER.debug('item_type: {}'.format(item_type))
-        if not item_type:
-            LOGGER.info('Setting item_type as DEFAULT_ITEM_TYPE: {}...'.format(
-                DEFAULT_ITEM_TYPE))
-            self._item_type = DEFAULT_ITEM_TYPE
-        else:
-            self._item_type = item_type
-
-        LOGGER.debug('self.item_type: {}'.format(self.item_type))
-
-        valid_types = self.selection_callbacks.keys()
-        if self.item_type not in valid_types:
-            # Checking with plural item type name
-            if '{}s'.format(self.item_type) not in valid_types:
-                LOGGER.info('Valid Types:')
-                for _type in self.selection_callbacks.keys():
-                    LOGGER.info('{}- {}'.format(ind.nt(1), _type))
-                raise TypeError(
-                    'item_type {} is not a valid type. Please see the script '
-                    'editor for a list of valid types.'.format(self.item_type))
-
-    @property
-    def item_type(self):
-        return self._item_type
-
-    def _get_items_of_type(self):
-        LOGGER.info('Getting items of type: {}'.format(self.item_type))
-
-        LOGGER.info('item_type: {}'.format(self.item_type))
-        callback = self.selection_callbacks.get(self.item_type)
-        items = callback()
-        LOGGER.info('{}items: {}'.format(SPACE, items))
-        for item in items:
-            LOGGER.info('{}- {} ({})'.format(SPACE, item, type(item)))
-        return items
-
-
-class SmartHolder(AbstractHolder):
+class SmartHolder(QtWidgets.QWidget):
     """
     SmartHolder.
 
@@ -88,7 +26,15 @@ class SmartHolder(AbstractHolder):
             callback=None,
             parent=None):
         """Constructor."""
-        super(SmartHolder, self).__init__(item_type=item_type, parent=parent)
+        super(SmartHolder, self).__init__(parent=parent)
+
+        # Set item_type
+        LOGGER.debug('item_type: {}'.format(item_type))
+        if not item_type:
+            self.item_type = 'item'
+        else:
+            self.item_type = item_type
+        LOGGER.debug('self.item_type: {}'.format(self.item_type))
 
         self.multi = multi
 
@@ -209,6 +155,28 @@ class SmartHolder(AbstractHolder):
     # |  __/ | '__|| |\ \ / / / _` || __| / _ \
     # | |    | |   | | \ V / | (_| || |_ |  __/
     # \_|    |_|   |_|  \_/   \__,_| \__| \___|
+    def _get_items_of_type(self):
+        LOGGER.info('Getting items of type: {}'.format(self.item_type))
+        callback_dict = {
+            'deformer': selection.get_selected_deformers,
+            'transform': selection.get_selected_transforms,
+            'objectSet': selection.get_selected_sets,
+            'mesh': selection.get_selected_meshes,
+            'nonLinears': selection.get_selected_nonlinears,
+            'deformable': selection.get_selected_deformables,
+            'attribute': selection.get_selected_attributes,
+            'edge': selection.get_selected_edges,
+            'frame': animation.get_selected_time_range,
+            'components': selection.get_selected_components,
+        }
+        LOGGER.info('item_type: {}'.format(self.item_type))
+        callback = callback_dict.get(
+            self.item_type, selection.get_selected_items)
+        items = callback()
+        LOGGER.info('{}items: {}'.format(SPACE, items))
+        for item in items:
+            LOGGER.info('{}- {} ({})'.format(SPACE, item, type(item)))
+        return items
 
     def _set_tool_tip(self):
         """Set default tooltip."""
