@@ -5,7 +5,7 @@ from smks_core.utils.maya import lib
 from smks_core.rigging import shapes_lib
 from smks_core.rigging import lib as rig_lib
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.rigging import naming
+from smks_core import naming_conventions
 
 
 class ComboMenuLayout(QtWidgets.QVBoxLayout):
@@ -180,14 +180,14 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
     def __init__(self, *args, **kwargs):
         super(NamingConventionComboMenuLayout, self).__init__(
             menu_name='Naming Convention', *args, **kwargs)
-        self.items = naming.get_convention_names()
+        self.items = naming_conventions.get_convention_names()
         self.fill()
         self.initialize(0)
 
     def get(self):
         convention_name = super(NamingConventionComboMenuLayout, self).get()
-        for naming_convention in naming.get_conventions():
+        for naming_convention in naming_conventions.get_conventions():
             if naming_convention.name == convention_name:
-                check = naming.check_convention(naming_convention)
+                check = naming_conventions.check_convention(naming_convention)
                 LOGGER.debug('check: {}'.format(check))
                 return naming_convention
