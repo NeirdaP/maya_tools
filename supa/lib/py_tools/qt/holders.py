@@ -98,7 +98,12 @@ class SmartHolder(QtWidgets.QWidget):
             LOGGER.warning(
                 'self.instances is of type {} but self.multi is {}'.format(
                     type(self.instances), self.multi))
-            return self.instances[0]
+            try:
+                return self.instances[0]
+            except Exception as e:
+                LOGGER.warning('{}. Returning None'.format(str(e)))
+                return None
+
         elif type(self.instances) in lib.PM_TRANSFORM_TYPES:
             return self.instances
         elif type(self.instances) is float:
@@ -113,7 +118,8 @@ class SmartHolder(QtWidgets.QWidget):
             return str('{} {}{} selected'.format(
                 len(self.instances), self.item_type, plural))
         else:
-            LOGGER.debug('self.text: {}'.format(self.instance))
+            LOGGER.info('self.multi: {}'.format(self.multi))
+            LOGGER.info('self.text: {}'.format(self.instance))
             return str(self.instance)
 
     @property
