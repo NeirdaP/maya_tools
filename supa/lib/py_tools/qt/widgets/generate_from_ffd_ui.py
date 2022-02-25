@@ -1,15 +1,13 @@
 """Generate From Ffd Ui."""
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 # import traceback
 from qtpy import QtWidgets
 from smks_core.utils.maya import display, deformers, selection
 from smks_core.rigging import rig_ffd, lib
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import combo_boxes
-# from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt.input_dialogs import bank
 from supa.lib.py_tools.qt import smart_widgets as sw
-
 
 
 class GenerateItemsFromFfdUiModel(object):
@@ -111,15 +109,27 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
 
     @property
     def add_nulls(self):
-        return self.add_nulls_check_box.state()
+        return self.add_nulls_check_box.isChecked()
 
     @property
     def auto_skin(self):
-        return self.auto_skin_check_box.state()
+        return self.auto_skin_check_box.isChecked()
 
     @property
     def auto_rig(self):
-        return self.auto_rig_check_box.state()
+        return self.auto_rig_check_box.isChecked()
+
+    @property
+    def auto_color(self):
+        return self.controller.auto_color
+
+    @property
+    def axis(self):
+        return self.axis_combo_box.get_axis_vec()
+
+    @property
+    def rig_mode(self):
+        return self.controller.rig_mode
 
     def _add_nulls_state_changed(self, state):
         self.model.add_nulls = state
@@ -149,25 +159,37 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
             raise RuntimeError('Cancelled by user.')
 
     @decorators.notify_user
-    def _generate_items_from_ffd(self):
+    def _generate_items_from_ffd(self, indent=0):
         """Generate Items From Ffd."""
+        ind = Indent(indent)
+
+        pre_filled_base_name = self.selected_ffd.shortName(stripNamespace=True)
+        base_name = self._query_base_name(pre_filled_base_name)
+
+        LOGGER.info('{}self.selected_ffd: {}'.format(
+            ind.nt(1), self.selected_ffd))
+        LOGGER.info('{}self.axis: {}'.format(ind.nt(1), self.axis))
+        LOGGER.info('{}self.shape_preset: {}'.format(
+            ind.nt(1), self.shape_preset))
+        LOGGER.info('{}self.add_nulls: {}'.format(ind.nt(1), self.add_nulls))
+        LOGGER.info('{}self.auto_skin: {}'.format(ind.nt(1), self.auto_skin))
+        LOGGER.info('{}self.auto_rig: {}'.format(ind.nt(1), self.auto_rig))
+        LOGGER.info('{}self.auto_color: {}'.format(ind.nt(1), self.auto_color))
+        LOGGER.info('{}self.rig_mode: {}'.format(ind.nt(1), self.rig_mode))
+        LOGGER.info('{}base_name: {}'.format(ind.nt(1), base_name))
+
         created_items = rig_ffd.rig_ffd(
             self.selected_ffd,
             axis=self.axis_combo_box.get_axis_vec(),
             shape_aspect=self.shape_preset,
-            add_nulls=self.model.add_nulls,
-            auto_skin=self.model.auto_skin,
-            auto_rig=self.model.auto_rig,
-            auto_color=self.model.auto_color,
-            rig_mode=self.model.rig_mode,
-            base_name=self._query_base_name(
-                self.selected_ffd.split('|')[-1]))
+            add_nulls=self.add_nulls,
+            auto_skin=self.auto_skin,
+            auto_rig=self.auto_rig,
+            auto_color=self.auto_color,
+            rig_mode=self.rig_mode,
+            base_name=base_name)
         if not created_items:
             raise RuntimeError('No items created during rig_ffd!')
-        # except Exception as e:
-        #     traceback.print_exc()
-        #     for action in (display.message, LOGGER.error):
-        #         action(str(e))
 
     def _mirror_ffd(self):
         lattices = selection.get_selected_items_of_type('lattice')
