@@ -118,8 +118,8 @@ class SmartHolder(QtWidgets.QWidget):
             return str('{} {}{} selected'.format(
                 len(self.instances), self.item_type, plural))
         else:
-            LOGGER.info('self.multi: {}'.format(self.multi))
-            LOGGER.info('self.text: {}'.format(self.instance))
+            LOGGER.debug('self.multi: {}'.format(self.multi))
+            LOGGER.debug('self.text: {}'.format(self.instance))
             return str(self.instance)
 
     @property

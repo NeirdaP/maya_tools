@@ -371,7 +371,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
                 LOGGER.debug(
                     "{}Auto_rigging {} placed_items...".format(
                         SPACE, len(placed_items)))
-                controllers, followers_dict = rig_tools.rig_items(
+                controllers = rig_tools.rig_items(
                     placed_items,
                     shape_preset=self.selected_shape,
                     add_nulls=self.add_nulls,
@@ -379,9 +379,11 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
                     direction=self.shape_direction,
                     scale=(1, 1, 1),
                     rig_mode=self.rig_mode)
+
                 LOGGER.debug('controllers:')
                 for controller in controllers:
                     LOGGER.debug('{}- {}'.format(SPACE, controller))
+
                 if controllers:
                     if self.auto_color:
                         LOGGER.debug('Applying auto_color ...')

@@ -166,17 +166,18 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
         pre_filled_base_name = self.selected_ffd.shortName(stripNamespace=True)
         base_name = self._query_base_name(pre_filled_base_name)
 
-        LOGGER.info('{}self.selected_ffd: {}'.format(
+        LOGGER.debug('{}self.selected_ffd: {}'.format(
             ind.nt(1), self.selected_ffd))
-        LOGGER.info('{}self.axis: {}'.format(ind.nt(1), self.axis))
-        LOGGER.info('{}self.shape_preset: {}'.format(
+        LOGGER.debug('{}self.axis: {}'.format(ind.nt(1), self.axis))
+        LOGGER.debug('{}self.shape_preset: {}'.format(
             ind.nt(1), self.shape_preset))
-        LOGGER.info('{}self.add_nulls: {}'.format(ind.nt(1), self.add_nulls))
-        LOGGER.info('{}self.auto_skin: {}'.format(ind.nt(1), self.auto_skin))
-        LOGGER.info('{}self.auto_rig: {}'.format(ind.nt(1), self.auto_rig))
-        LOGGER.info('{}self.auto_color: {}'.format(ind.nt(1), self.auto_color))
-        LOGGER.info('{}self.rig_mode: {}'.format(ind.nt(1), self.rig_mode))
-        LOGGER.info('{}base_name: {}'.format(ind.nt(1), base_name))
+        LOGGER.debug('{}self.add_nulls: {}'.format(ind.nt(1), self.add_nulls))
+        LOGGER.debug('{}self.auto_skin: {}'.format(ind.nt(1), self.auto_skin))
+        LOGGER.debug('{}self.auto_rig: {}'.format(ind.nt(1), self.auto_rig))
+        LOGGER.debug('{}self.auto_color: {}'.format(
+            ind.nt(1), self.auto_color))
+        LOGGER.debug('{}self.rig_mode: {}'.format(ind.nt(1), self.rig_mode))
+        LOGGER.debug('{}base_name: {}'.format(ind.nt(1), base_name))
 
         created_items = rig_ffd.rig_ffd(
             self.selected_ffd,
