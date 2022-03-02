@@ -228,7 +228,7 @@ global proc string amCreateTemplateGrp(string $type)
 	//string $currentNamespace = `namespaceInfo -cur`;                                        // get the current namespace
 	//print(amIndent(2)+"$currentNamespace: ("+$currentNamespace+")");
 
-	string $templateGrpName	=  ("template"+sep()+$type+sep()+"grp");
+	string $templateGrpName	=  ("template" + sep() + $type + sep() + grp());
 
 	if($debug) print(amIndent(1)+"Looking for $templateGrp ("+$templateGrpName+")...");
 	if(`objExists $templateGrpName`)
@@ -249,7 +249,7 @@ global proc string amCreateTemplateGrp(string $type)
 		string $limbAttrs[] = amAddLimbAttrs($templateGrp, "", "template", "", ($type+sep()+"grp"), (""), ("") );
 		if($debug) amPrint( 1, "$limbAttrs", $limbAttrs );
 
-		string $amGrp	= parentUnique($templateGrp, amGrp() );            // parent $templateGrp to $amGrp (creates autoMonk_grp)
+		string $bodyTempalteRootGrp	= parentUnique($templateGrp, bodyTemplateRootGrp() );            // parent $templateGrp to $bodyTemplateRootGrp (creates autoMonk_grp)
 
 
 		if($debug) amPrintEnd("amCreateTemplateGrp");
@@ -263,7 +263,7 @@ global proc string amCreateSizeFrame()
 {
 	int $debug = amDebug();
 	string $sizeFrame	= amCreateObject( "shiftedSquare", <<0,1,0>>,  amDefaultHeight(),  amSizeFrame() );		// create size frame, usefull to quickly set character's size
-	string $amGrp		= parentUnique($sizeFrame, amGrp() );		// parent $sizeFrame to $amGrp (creates autoMonk_grp)
+	string $bodyTempalteRootGrp		= parentUnique($sizeFrame, bodyTemplateRootGrp() );		// parent $sizeFrame to $bodyTempalteRootGrp (creates autoMonk_grp)
 	
 
 	////////////////////////////////////////////////////////////////////////////////////////  TemplateGrps creation ////////////////////////////////////////////////////////////////////////////////////////

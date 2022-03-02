@@ -12,7 +12,7 @@ global proc string amCreateLine(string $obj0 , string $obj1){
         $lineGrp = `group -em -n $lineGrp`;
     }
     parentUnique( $lineGrp, setupGrp());                       // parent lineGrp to setupGrp (and create it if doesn't exist yet)
-    parentUnique( setupGrp(), amGrp());                         // parent setupGrp to amGrp (and create it if doesn't exist yet)
+    //parentUnique( setupGrp(), amGrp());                         // parent setupGrp to amGrp (and create it if doesn't exist yet)
 
     select -r $lineGrp;
     for($i=0; $i<`size $obj`; $i++){

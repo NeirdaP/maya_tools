@@ -153,7 +153,7 @@ global proc string amFaceTemplate( string $name, string $frameNulls[], string $m
 	$masterGrp = parentUnique($grp, $masterGrp);
 	string $bsAnimGrp 	= parentUnique( $masterGrp, bsAnimGrp());
 	string $animGrp 	= parentUnique( $bsAnimGrp, animGrp());                       			// parent lineGrp to setupGrp (and create it if doesn't exist yet)
-	string $amGrp 		= parentUnique( $animGrp, amGrp());                         			// parent setupGrp to amGrp (and create it if doesn't exist yet)
+	string $rootGrp 		= parentUnique( $animGrp, rootGrp());                         			// parent setupGrp to rootGrp (and create it if doesn't exist yet)
 	
 	
 

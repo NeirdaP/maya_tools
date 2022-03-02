@@ -96,21 +96,20 @@ global proc string[] amCreatePosition( float $sizeValue, string $globalScaleMinu
 	parent $trajAnim $positionAnim;																// Parenting trajAnim to positionAnim
 	string $animGrp = parentUnique($positionAnim, animGrp());									// Anim Grp
 	
-	parentUnique($animGrp, amGrp() );															// Parenting animGrp to amGrp)
+	//parentUnique($animGrp, amGrp() );															// Parenting animGrp to amGrp)
+	string $rootGrp = parentUnique($animGrp, rootGrp() );															// Parenting animGrp to amGrp)
 
 	
-	string $assetName = amGetAssetName();
-	string $assetGrp = $assetName;
+	//string $assetGrp = rootGrp();
 	if($globalScaleMinus)
 	{
+		string $assetName = amGetAssetName();
 		string $ASSET_NAME = toupper($assetName);
 		string $spaceLocators[] = `spaceLocator -n ("POS_"+$ASSET_NAME+"_LOC")`;
 		if(`size $spaceLocators`>1) error("Unexpected amount of locator were created");
-		$assetGrp = $spaceLocators[0];
+		$rootGrp = $spaceLocators[0];
 	}
-
-	
-	parentUnique(amGrp(), $assetGrp );															// Parenting amGrp to assetGrp)
+	//parentUnique(amGrp(), $assetGrp );															// Parenting amGrp to assetGrp)
 
 	if(`objExists $positionAnim` == 0)
 	if($positionAnim != $positionAnimName)

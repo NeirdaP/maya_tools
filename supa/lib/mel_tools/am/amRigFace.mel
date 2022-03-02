@@ -296,7 +296,7 @@ global proc string[] amRigFace( string $faceBsNull, string $slaveBsNull, string 
 
 	string $linesGrp 	= parentsUnique( $lines, linesGrp() );
 	string $animGrp 	= parentUnique( $linesGrp, animGrp() );
-	string $amGrp 		= parentUnique( animGrp(), amGrp() );
+	string $rootGrp 		= parentUnique( animGrp(), rootGrp() );
 
 	addAdditionnalBs($additionnalBs, $lBrowMasterFrame, $rBrowMasterFrame, $lLidHighFrame , $rLidHighFrame, $lLidLowFrame , $rLidLowFrame, $lCheekboneFrame, $rCheekboneFrame, $lLipCornerFrame, $rLipCornerFrame, $mouthMasterFrame);
 

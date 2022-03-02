@@ -332,14 +332,14 @@ global proc string amNurbsEye(string $eye_skins[])
 
 
 	////////////////////////////////////////////////////////////////////////////////////////// Parenting ////////////////////////////////////////////////////////////////////////////////////////////////////
-	string $amGrp = amGrp();
+	string $rootGrp = rootGrp();
 	string $animGrp = animGrp();
 	string $mshGrp = mshGrp();
 	string $setupGrp = setupGrp();
 
-	if($debug) print("\n"+amIndent(1)+"Parenting "+setupGrp()+" and "+animGrp()+" to "+amGrp()+"...\n");
-	parentsUnique( 	{$setupGrp, $animGrp},	$amGrp );		// Make sure that the base groups are properly parented
-	parentsUnique( 	{$mshGrp, $animGrp, $setupGrp},	$amGrp );		// Make sure that the base groups are properly parented
+	if($debug) print("\n"+amIndent(1)+"Parenting "+setupGrp()+" and "+animGrp()+" to "+rootGrp()+"...\n");
+	parentsUnique( 	{$setupGrp, $animGrp},	$rootGrp );		// Make sure that the base groups are properly parented
+	parentsUnique( 	{$mshGrp, $animGrp, $setupGrp},	$rootGrp );		// Make sure that the base groups are properly parented
 	amVrayAttrs();
 	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

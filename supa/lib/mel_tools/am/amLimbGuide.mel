@@ -214,7 +214,7 @@ global proc string[] amLimbGuide(string $type, string $parentGuide, string $side
 				string $line = linkJnts($parentGuide , $guides[0]);
 				select -cl;
 				$linesDisplayGrp = parentUnique( $line, $linesDisplayGrp);								// parent line to linesDisplayGrp
-				parentUnique( $linesDisplayGrp, amGrp() );								// parent line to linesDisplayGrp
+				parentUnique( $linesDisplayGrp, bodyTemplateRootGrp() );								// parent line to linesDisplayGrp
 			}
 		}
 		else warning("$parentGuide doesn't exist. Skipped line creation.");

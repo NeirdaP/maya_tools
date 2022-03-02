@@ -109,7 +109,7 @@ global proc string amBodyTemplate2(string $slidersLists[])
 
 
 		if($debug) print("Removing previous version of bodyTemplate...\n");
-		delete (amGrp());
+		delete (bodyTemplateRootGrp());
 		amRemoveBodyTemplateNamespace();
 		//namespace -rm -dnc $bodyTemplateNamespace;
 

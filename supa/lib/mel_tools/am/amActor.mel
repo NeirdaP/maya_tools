@@ -35,7 +35,8 @@ global proc amActor(string $binding, string $project)
 			if($size < 100000)
 			{
 				string $mshGrp 			= mshGrp();								// Get Valid Name for the Rendered   Meshes 	  Group
-				string $amGrp 			= amGrp();								// Get Valid Name for the Rendered   Meshes 	  Group
+				//string $amGrp 			= amGrp();								// Get Valid Name for the Rendered   Meshes 	  Group
+				string $rootGrp 		= rootGrp();
 				string $clothMshGrp 	= clothMshGrp();
 				string $hairGeoGrp 		= hairGeoGrp();
 
@@ -49,7 +50,7 @@ global proc amActor(string $binding, string $project)
 					$hairGeoGrp 			= `group -em -n $hairGeoGrp`;			// Create a Rendered   Hair Meshes Sub-Group with a valid name
 
 					$mshGrp = parentUnique($clothMshGrp, $mshGrp);					// Parenting clothMshGrp to mshGrp
-					$amGrp 	= parentUnique($hairGeoGrp, $amGrp);					// Parenting hairGeoGrp to amGrp
+					$rootGrp 	= parentUnique($hairGeoGrp, $rootGrp);					// Parenting hairGeoGrp to rootGrp
 
 					if($debug) print (amIndent(4)+"Parenting $selectedTransforms ("+arrayAsList($selectedTransforms)+") to $mshGrp ("+$mshGrp+")\n");
 					parent $selectedTransforms $mshGrp;								// Parenting selectedTransforms to mshGrp

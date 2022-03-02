@@ -26,7 +26,7 @@ global proc amBsSystem(string $baseGeo, string $browVertices[], string $eyeVerti
 			string $inputBs 	= $baseGeo;
 			string $bsSystemGrp = parentUnique( $inputBs, bsSystemGrp() );
 			string $setupGrp 	= parentUnique( $bsSystemGrp, setupGrp() );
-			string $amGrp 		= parentUnique( $setupGrp, amGrp() );
+			string $rootGrp 		= parentUnique( $setupGrp, rootGrp() );
 
 			amHideObject($setupGrp);
 

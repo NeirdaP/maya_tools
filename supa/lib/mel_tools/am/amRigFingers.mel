@@ -37,6 +37,7 @@ global proc string amRigFingers(string $handJnt, string $elbow_jnt)
     	string $hand_duplicate = $hand_duplicates[0];
     	parent $hand_duplicate $elbow_duplicate;
     	$masterAxisVec = getAxis($hand_duplicate);
+    	delete $elbow_duplicate;
     }
     if($debug) print("$masterAxisVec: " + $masterAxisVec + "\n");
 
