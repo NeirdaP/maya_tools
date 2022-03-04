@@ -230,18 +230,17 @@ global proc amFacialRigImport(string $filePath, int $importMode)
 				}
 			}
 		}
-		
-		
 
-		if(`objExists (setupGrp())`)
+
+		if(`objExists (systemGrp())`)
 		{
-			if(`objExists $resultGrp`) 		parent $resultGrp (setupGrp());													// parent result_grp to setup_grp
+			if(`objExists $resultGrp`) 		parent $resultGrp (systemGrp());													// parent result_grp to setup_grp
 			else 							amWarning("$resultGrp ("+$resultGrp+") doesn't exist");
 
-			if(`objExists $notTouchGrp`) 	parent $notTouchGrp (setupGrp());												// parent not_touch_grp to setup_grp
+			if(`objExists $notTouchGrp`) 	parent $notTouchGrp (systemGrp());												// parent not_touch_grp to setup_grp
 			else 							amWarning("$notTouchGrp ("+$notTouchGrp+") doesn't exist");
 		}
-		else amWarning("setupGrp ("+(setupGrp())+") doesn't exist");
+		else amWarning("setupGrp ("+(systemGrp())+") doesn't exist");
 
 		
 

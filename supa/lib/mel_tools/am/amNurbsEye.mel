@@ -127,7 +127,9 @@ global proc string amNurbsEye(string $eye_skins[])
 	///////////////////////////////////////////////////////////////////////////// Create Eye System Grp /////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($debug) print(amIndent(1)+"Creating $eye_system_grp named after $baseName \""+$baseName+"\"...\n");
 	$eye_system_grp		= `group -em -n $eye_system_grp`;
-	parentUnique($eye_system_grp, setupGrp());
+	//parentUnique($eye_system_grp, systemGrp());
+	string $automonkSystemGrp = parentUnique($eye_system_grp, automonkSystemGrp());
+	string $setupGrp = parentUnique($automonkSystemGrp, systemGrp());
 	if($debug) print(amIndent(1)+"$eye_system_grp: "+$eye_system_grp+"\n\n");
 
 
@@ -241,7 +243,8 @@ global proc string amNurbsEye(string $eye_skins[])
 	///////////////////////////////////////////////////////////////////////////// Create Eye Anim Grp /////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($debug) print(amIndent(1)+"Creating $eye_anim_grp named after $baseName \""+$baseName+"\"...\n");
 	$eye_anim_grp		= `group -em -n $eye_anim_grp`;
-	parentUnique($eye_anim_grp, animGrp());
+	string $automonkAnimGrp = parentUnique($eye_anim_grp, automonkAnimGrp());
+	string $animGrp = parentUnique($automonkAnimGrp, animGrp());
 	if($debug) print(amIndent(1)+"$eye_anim_grp: "+$eye_anim_grp+"\n\n");
 	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -283,11 +286,6 @@ global proc string amNurbsEye(string $eye_skins[])
 	if($debug) print(amIndent(1)+"Added Display Switch: \""+$shapesDisplayAttr+"\"\n\n");
 	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-
-	// NEW #####################
-
-
-//---------------->> ############################################################################################# VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV ---------------------------OOOOOOOOOOOOOOOOOOOOOOOOOOO
 
 	///////////////////////////////////////////////////////////////////// Set x_offset value ///////////////////////////////////////////////////////////////////////////////////////////////
 	float $x_offset;
@@ -332,15 +330,16 @@ global proc string amNurbsEye(string $eye_skins[])
 
 
 	////////////////////////////////////////////////////////////////////////////////////////// Parenting ////////////////////////////////////////////////////////////////////////////////////////////////////
-	string $rootGrp = rootGrp();
-	string $animGrp = animGrp();
+	string $setupRootGrp = setupRootGrp();
+	//string $animGrp = animGrp();
 	string $mshGrp = mshGrp();
-	string $setupGrp = setupGrp();
+	string $automonkMshGrp = automonkMshGrp();
+	//string $setupGrp = systemGrp();
 
-	if($debug) print("\n"+amIndent(1)+"Parenting "+setupGrp()+" and "+animGrp()+" to "+rootGrp()+"...\n");
-	parentsUnique( 	{$setupGrp, $animGrp},	$rootGrp );		// Make sure that the base groups are properly parented
-	parentsUnique( 	{$mshGrp, $animGrp, $setupGrp},	$rootGrp );		// Make sure that the base groups are properly parented
-	amVrayAttrs();
+	if($debug) print("\n"+amIndent(1)+"Parenting "+$setupGrp+" and "+$animGrp+" to "+$setupRootGrp+"...\n");
+	//parentsUnique( 	{$setupGrp, $animGrp},	$setupRootGrp );		// Make sure that the base groups are properly parented
+	parentsUnique( 	{$mshGrp, $animGrp, $setupGrp},	$setupRootGrp );		// Make sure that the base groups are properly parented
+	//amVrayAttrs();
 	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 	////////////////////////////////////////////////////////////////////////////////////////// Adding Parent constraint on eye aim nulls ////////////////////////////////////////////////////////////////////////////////////////////////////

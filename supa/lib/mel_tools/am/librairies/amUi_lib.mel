@@ -98,8 +98,6 @@ global proc int[] checkBoxesQuery(string $checkBoxes[])
     int $debug = amUi_debug();
     if($debug) amPrintTitle("checkBoxesQuery");
 
-
-    int $debug = amUi_debug();
     int $states[];
     string $amLimbs[] = amLimbs();
     for($i=0;$i<`size $amLimbs`; $i++)
@@ -178,7 +176,6 @@ global proc string updateSlotWithSel(string $field)
     int $debug = amUi_debug();
     if($debug) amPrintTitle("updateSlotWithSel");
 
-    string $fullAttr;
     string $sel[] = `ls -sl`;
     string $object;
     vector $bgColor = `textFieldButtonGrp -q -bgc $field`;

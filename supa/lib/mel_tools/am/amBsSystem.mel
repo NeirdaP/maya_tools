@@ -25,10 +25,11 @@ global proc amBsSystem(string $baseGeo, string $browVertices[], string $eyeVerti
 		if(  stringArrayContains( $baseGeo, $existingBlendShapes ) == 0 ){
 			string $inputBs 	= $baseGeo;
 			string $bsSystemGrp = parentUnique( $inputBs, bsSystemGrp() );
-			string $setupGrp 	= parentUnique( $bsSystemGrp, setupGrp() );
-			string $rootGrp 		= parentUnique( $setupGrp, rootGrp() );
+			string $automonkSystemGrp = parentUnique( $bsSystemGrp, automonkSystemGrp() );
+			string $setupGrp 	= parentUnique( $automonkSystemGrp, systemGrp() );
+			string $setupRootGrp 		= parentUnique( $setupGrp, setupRootGrp() );
 
-			amHideObject($setupGrp);
+			amHideObject($automonkSystemGrp);
 
 
 			string $bsNames[] 	= amBsNames();												// Get all valid default names for face rig

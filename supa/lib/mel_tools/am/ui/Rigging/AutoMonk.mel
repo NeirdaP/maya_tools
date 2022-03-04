@@ -118,7 +118,7 @@ $gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 		$form;
 
 	////////////////////////////////////////////////////////// FIRST TAB ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		string $bodyTemplateTab = `frameLayout -label "Body Template"  -lv 0 -borderStyle $borderStyle`;
+		string $bodyTemplateTab = `frameLayout -label "Body Template"  -lv 0`;
 			columnLayout -adj 1;
 				rowColumnLayout -numberOfColumns 2;
 					text -label "Current Preset:  ";
@@ -127,7 +127,7 @@ $gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 				
 				columnLayout -adj 1;
 					
-					frameLayout -label ("Body Template Settings")  -lv 1 -borderStyle $borderStyle  -cll 1 -cl $bodyTemplateSettingsCollapseState -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+					frameLayout -label ("Body Template Settings")  -lv 1    -cll 1 -cl $bodyTemplateSettingsCollapseState -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 						scrollLayout -h 500;
 
 							rowColumnLayout -numberOfColumns 2 -cal 1 "center" ;
@@ -201,9 +201,9 @@ $gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 
 
 	////////////////////////////////////////////////////// THIRD TAB ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		string $rigGenerationTab = `frameLayout -label "Rig Generation"  -lv 0 -borderStyle $borderStyle`;
+		string $rigGenerationTab = `frameLayout -label "Rig Generation"  -lv 0  `;
 			columnLayout -adj 1;
-				frameLayout -label "Motion Capture (WIP)"  -en 0 -lv 1 -borderStyle $borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+				frameLayout -label "Motion Capture (WIP)"  -en 0 -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 					string $mocapCheckBox = `checkBoxGrp
 						-l ""
 						-cw 1 $labelWidth -numberOfCheckBoxes 1
@@ -249,19 +249,12 @@ $gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 						int $options[] = {$deleteTemplateGrps, $rotate_orders_patch, $shoulder_twist_patch, $import_body_picker, $import_facial_picker, $auto_color_controllers};
 						rowColumnLayout -numberOfRows `size $option_labels` "center" ;
 							for($i=0; $i < `size $option_labels`; $i++){
-								checkBox -label $option_labels[$i] -value $options[$i] -onc ("$options[" + $i + "] = 1;") -ofc ("$options[" + $i + "] = 0;") -cc ("print (\"$options[" + $i + "]: \"+$options[" + $i + "]+\"\\n\");");
+								string $option_label = $option_labels[$i];
+								int $option = $options[$i];
+								checkBox -label $option_labels[$i] -value $options[$i] -onc ("$options[" + $i + "] = 1;") -ofc ("$options[" + $i + "] = 0;") -cc ("print (\""+$option_label+": "+$option+"\\n\");");
 							}
-							//text -l "Global Scale Attr Type:    ";
-							/*
-							checkBox -label "Delete Body Template after build" -value $deleteTemplateGrps -onc ("$deleteTemplateGrps = 1;") -ofc ("$deleteTemplateGrps = 0;") -cc ("print (\"$deleteTemplateGrps: \"+$deleteTemplateGrps+\"\\n\");");
-							checkBox -label "Rotate Orders Patch" -value $rotate_orders_patch -onc ("$rotate_orders_patch = 1;") -ofc ("$rotate_orders_patch = 0;") -cc ("print (\"$rotate_orders_patch: \"+$rotate_orders_patch+\"\\n\");");
-							checkBox -label "Shoulder Twist Patch" -value $shoulder_twist_patch -onc ("$shoulder_twist_patch = 1;") -ofc ("$shoulder_twist_patch = 0;") -cc ("print (\"$shoulder_twist_patch: \"+$shoulder_twist_patch+\"\\n\");");
-							checkBox -label "Import Body Picker" -value $import_body_picker -onc ("$import_body_picker = 1;") -ofc ("$import_body_picker = 0;") -cc ("print (\"$import_body_picker: \"+$import_body_picker+\"\\n\");");
-							checkBox -label "Import Facial Picker" -value $import_facial_picker -onc ("$import_facial_picker = 1;") -ofc ("$import_facial_picker = 0;") -cc ("print (\"$import_facial_picker: \"+$import_facial_picker+\"\\n\");");
-							checkBox -label "Auto Color Controllers" -value $auto_color_controllers -onc ("$auto_color_controllers = 1;") -ofc ("$auto_color_controllers = 0;") -cc ("print (\"$auto_color_controllers: \"+$auto_color_controllers+\"\\n\");");
-							*/
 						setParent ..;
-					button -label ($function) -height $buttonHeight -bgc ($pureGreen.r) ($pureGreen.g) ($pureGreen.b) -command ("amSrc(amPath()+\"autoMonk2.mel\"); print($options); autoMonk2(\"c_root_jnt\", 0, $teethHighMesh, $teethLowMesh, $footPivot, $globalScaleMinus, $options)");
+					button -label ("(Re)Build Rig") -height $buttonHeight -bgc ($pureGreen.r) ($pureGreen.g) ($pureGreen.b) -command ("amSrc(amPath()+\"autoMonk2.mel\"); print($options); autoMonk2(\"c_root_jnt\", 0, $teethHighMesh, $teethLowMesh, $footPivot, $globalScaleMinus, $options)");
 					//;
 				setParent ..;
 			setParent ..;

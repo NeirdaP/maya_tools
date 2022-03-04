@@ -119,7 +119,7 @@ global proc string getOpposite(string $object)
         $pfx = "";
         warning("You must select at least one object of the current character you want to select for !!!!");
     }
-    string $gCurrNamespace = $pfx;
+    $gCurrNamespace = $pfx;
     
     if($debug) print $pfx;
 

@@ -11,8 +11,9 @@ global proc string amCreateLine(string $obj0 , string $obj1){
     if(`objExists $lineGrp`==0){
         $lineGrp = `group -em -n $lineGrp`;
     }
-    parentUnique( $lineGrp, setupGrp());                       // parent lineGrp to setupGrp (and create it if doesn't exist yet)
-    //parentUnique( setupGrp(), amGrp());                         // parent setupGrp to amGrp (and create it if doesn't exist yet)
+    string $automonkSystemGrp = parentUnique( $lineGrp, automonkSystemGrp());     // parent lineGrp to setupGrp (and create it if doesn't exist yet)
+    string $setupGrp = parentUnique( $automonkSystemGrp, systemGrp());                     // parent lineGrp to setupGrp (and create it if doesn't exist yet)
+    //parentUnique( systemGrp(), amGrp());                         // parent setupGrp to amGrp (and create it if doesn't exist yet)
 
     select -r $lineGrp;
     for($i=0; $i<`size $obj`; $i++){

@@ -1140,7 +1140,7 @@ global proc string amCopyRenamedScaledAttr(string $newMaster, string $sourceObje
 
 
 		string $addAttrCmd = addAttrCmd($newMaster, $attributeName, $nn, $dt, $at, $en, $min, $max, $dv, "");
-		if($debug) print ("\n"+amIndent(2)+$addAttrCmd);        string $newAttr;
+		if($debug) print ("\n"+amIndent(2)+$addAttrCmd);
 
 		string $newAttr;
 		if($debug)      $newAttr = `evalEcho($addAttrCmd)`;

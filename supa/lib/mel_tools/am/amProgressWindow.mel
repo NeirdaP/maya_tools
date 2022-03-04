@@ -1,0 +1,24 @@
+global proc create_progress_window()
+{
+    string $window_title = "Automonk_progressWindow";
+    int $debug = amDebug();
+    if ( catch( `progressWindow -title $window_title` ) ) {
+        if($debug) print ("Successfully created progressWindow.\n");
+    }
+    else{
+        warning("Could not create a progressWindow. Forcing endProgress.\n");
+        progressWindow -endProgress;
+        progressWindow -title $window_title;
+    }
+}
+
+global proc set_progress(string $step, int $progress, int $indent){
+    int $debug = amDebug();
+    $debug = 1;
+    if($debug) print (amIndent($indent) + $step + "\n");
+    progressWindow
+        -edit
+        -progress $progress
+        -status $step;
+    $debug = amDebug();
+}

@@ -204,7 +204,7 @@ global proc eye_aim_system(string $eye_skin, string $eye_skin_parent, string $ba
 		string $lookLineDisplayAttr = addAtBool($eye_aim_anim, "lookLineDisplay", "", 1 );
 		connectAttr $lookLineDisplayAttr ($line+".v");
 		lockAttr($line, {"v"});
-		parent $line (animGrp());
+		parent $line (automonkAnimGrp());
 
 		if($debug) print(amIndent(1)+"Added Display Switch Attribute: \""+$lookLineDisplayAttr+"\"\n\n");
 		//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

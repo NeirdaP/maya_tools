@@ -276,6 +276,7 @@ global proc string[] amRigFace( string $faceBsNull, string $slaveBsNull, string 
 	}
 
 	if($debug) print (amIndent(3)+"Creating Lines...\n");
+
 	string $lines[];
 	for($i=1;$i<`size $lBrowLinkFrames`; $i++){
 		string $anim0 = `getAttr ($lBrowLinkFrames[($i-1)] 	+".anim")`;
@@ -293,10 +294,11 @@ global proc string[] amRigFace( string $faceBsNull, string $slaveBsNull, string 
 		string $anim1 = `getAttr ($mouthLinkFrames[($i)] 	+".anim")`;
 		$lines[`size $lines`] = amCreateLine($anim0 , $anim1);
 	}
+	string $linesGrp 		= parentsUnique( $lines, linesGrp() );
 
-	string $linesGrp 	= parentsUnique( $lines, linesGrp() );
-	string $animGrp 	= parentUnique( $linesGrp, animGrp() );
-	string $rootGrp 		= parentUnique( animGrp(), rootGrp() );
+	string $automonkAnimGrp = parentUnique( $linesGrp, automonkAnimGrp() );
+	string $animGrp 		= parentUnique( $automonkAnimGrp, animGrp() );
+	string $setupRootGrp 	= parentUnique( $animGrp, setupRootGrp() );
 
 	addAdditionnalBs($additionnalBs, $lBrowMasterFrame, $rBrowMasterFrame, $lLidHighFrame , $rLidHighFrame, $lLidLowFrame , $rLidLowFrame, $lCheekboneFrame, $rCheekboneFrame, $lLipCornerFrame, $rLipCornerFrame, $mouthMasterFrame);
 

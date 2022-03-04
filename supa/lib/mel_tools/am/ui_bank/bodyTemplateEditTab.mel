@@ -16,19 +16,19 @@ global proc string[] bodyPartNameLayout(string $baseName)
 	string $partSide, $partName, $partIncrement;
 
 
-	string $bodyPartNameLayout = ($baseName+"NameLayout");
-	if(catchQuiet(`menuItem -q -l $bodyPartNameLayout`) == 0) error("Name $bodyPartNameLayout \""+$bodyPartNameLayout+"\" is already in use.");
-	if($debug) print (amIndent(1)+"$bodyPartNameLayout: "+$bodyPartNameLayout+"\n");
+	string $bodyPartNameLayoutName = ($baseName+"NameLayout");
+	if(catchQuiet(`menuItem -q -l $bodyPartNameLayoutName`) == 0) error("Name $bodyPartNameLayoutName \""+$bodyPartNameLayoutName+"\" is already in use.");
+	if($debug) print (amIndent(1)+"$bodyPartNameLayoutName: "+$bodyPartNameLayoutName+"\n");
 
 
-	string $bodyPartSideField = ($baseName+"SideField");
-	if(catchQuiet(`menuItem -q -l $bodyPartSideField`) == 0) error("Name $bodyPartNameLayout \""+$bodyPartSideField+"\" is already in use.");
-	if($debug) print (amIndent(1)+"$bodyPartSideField: "+$bodyPartSideField+"\n");
+	string $bodyPartSideFieldName = ($baseName+"SideField");
+	if(catchQuiet(`menuItem -q -l $bodyPartSideFieldName`) == 0) error("Name $bodyPartNameLayoutName \""+$bodyPartSideFieldName+"\" is already in use.");
+	if($debug) print (amIndent(1)+"$bodyPartSideFieldName: "+$bodyPartSideFieldName+"\n");
 
 
-	string $bodyPartMemberField = ($baseName+"NameField");
-	if(catchQuiet(`menuItem -q -l $bodyPartMemberField`) == 0) error("Name $bodyPartNameLayout \""+$bodyPartMemberField+"\" is already in use.");
-	if($debug) print (amIndent(1)+"$bodyPartMemberField: "+$bodyPartMemberField+"\n");
+	string $bodyPartMemberFieldName = ($baseName+"NameField");
+	if(catchQuiet(`menuItem -q -l $bodyPartMemberFieldName`) == 0) error("Name $bodyPartNameLayoutName \""+$bodyPartMemberFieldName+"\" is already in use.");
+	if($debug) print (amIndent(1)+"$bodyPartMemberFieldName: "+$bodyPartMemberFieldName+"\n");
 
 	/*
 	string $bodyPartIncrementField = ($baseName+"NameField");
@@ -38,12 +38,12 @@ global proc string[] bodyPartNameLayout(string $baseName)
 
 
 	string $bodyPartNameField = ($baseName+"NameField");
-	if(catchQuiet(`menuItem -q -l $bodyPartNameField`) == 0) error("Name $bodyPartNameLayout \""+$bodyPartNameField+"\" is already in use.");
+	if(catchQuiet(`menuItem -q -l $bodyPartNameField`) == 0) error("Name $bodyPartNameLayoutName \""+$bodyPartNameField+"\" is already in use.");
 	if($debug) print (amIndent(1)+"$bodyPartNameField: "+$bodyPartNameField+"\n");
 
 	string $side, $member, $increment;
-	string $getSideCmd 		= ("`textFieldGrp -query -text "+$bodyPartSideField+"`");
-	string $getMemberCmd 	= ("`textFieldGrp -query -text "+$bodyPartMemberField+"`");
+	string $getSideCmd 		= ("`textFieldGrp -query -text "+$bodyPartSideFieldName+"`");
+	string $getMemberCmd 	= ("`textFieldGrp -query -text "+$bodyPartMemberFieldName+"`");
 	//string $getIncrementCmd = ("`textFieldGrp -query -text "+$bodyPartIncrementField+"`");
 	string $updateNameCmd 	= ($getSideCmd);
 
@@ -54,26 +54,26 @@ global proc string[] bodyPartNameLayout(string $baseName)
 		-numberOfRadioButtons 4
 		-labelArray4 "None" "Left" "Center" "Right"
 		-sl 1
-		-on1 ("textFieldGrp -e -text \"\" "+$bodyPartSideField)
-		-on2 ("textFieldGrp -e -text \"l\" "+$bodyPartSideField)
-		-on3 ("textFieldGrp -e -text \"c\" "+$bodyPartSideField)
-		-on4 ("textFieldGrp -e -text \"r\" "+$bodyPartSideField)
+		-on1 ("textFieldGrp -e -text \"\" "+$bodyPartSideFieldName)
+		-on2 ("textFieldGrp -e -text \"l\" "+$bodyPartSideFieldName)
+		-on3 ("textFieldGrp -e -text \"c\" "+$bodyPartSideFieldName)
+		-on4 ("textFieldGrp -e -text \"r\" "+$bodyPartSideFieldName)
 		;
 
 		rowLayout -numberOfColumns 3 -adj 2;
 			columnLayout -adj 0 -w 40;
-				frameLayout -label "Side"	-lv 1 -borderStyle $borderStyle;
+				frameLayout -label "Side"	-lv 1  ;
 					string $bodyPartSideField	=	`textFieldGrp -ed 0 -text $partSide $bodyPartSideField`;
 				setParent ..;
 			setParent ..;
 			columnLayout -adj 1;
-				frameLayout -label "Member"	-lv 1 -borderStyle $borderStyle;
+				frameLayout -label "Member"	-lv 1  ;
 					string $bodyPartMemberField	=	`textFieldGrp -text $partName $bodyPartMemberField`;
 				setParent ..;
 			setParent ..;
 			/*
 			columnLayout -adj 1 -w 150;
-				frameLayout -label "Increment"	-lv 1 -borderStyle $borderStyle;
+				frameLayout -label "Increment"	-lv 1  ;
 					string $bodyPartIncrementField	= `textFieldGrp -cw 1 $labelWidth -text $partIncrement $bodyPartIncrementField`;
 				setParent ..;
 			setParent ..;
@@ -97,7 +97,7 @@ global proc renameBodyPartLayout()
 	string $borderStyle	= 	borderStyle();
 
 
-	frameLayout -label	"Rename Body Part"	-lv 1	-borderStyle	$borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+	frameLayout -label	"Rename Body Part"	-lv 1 -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 		columnLayout -adj 1;
 			string $nameFields[] = bodyPartNameLayout("newBodyPartName");
 			string $bodyPartSideField = $nameFields[0];
@@ -117,7 +117,7 @@ global proc reparentBodyPartLayout()
 {
 	string $borderStyle	= 	borderStyle();
 
-	frameLayout -label	"Reparent Body Part"	-lv 1	-borderStyle	$borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+	frameLayout -label	"Reparent Body Part"	-lv 1 -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 		rowColumnLayout -nc 3;
 
 			string $guideToReparentField = "guideToReparentField";
@@ -155,26 +155,26 @@ global proc addBodyPartLayout()
 	string $partAmountSliderGrp = "partAmountSliderGrp";
 	string $partSegmentsSliderGrp = "partSegmentsSliderGrp";
 
-	frameLayout -label "Add Body Part"  -lv 1 -borderStyle $borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+	frameLayout -label "Add Body Part"  -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 		columnLayout -adj 1;
 			rowColumnLayout -numberOfColumns 2 -cal 1 "center" ;
-				frameLayout -lv 0 -borderStyle $borderStyle;
+				frameLayout -lv 0  ;
 					text -label "New Body Part Name";
 				setParent ..;
 
-				frameLayout -lv 0 -borderStyle $borderStyle;
+				frameLayout -lv 0  ;
 					string $nameFields[] = bodyPartNameLayout("addBodyPartName");
 					string $bodyPartSideField = $nameFields[0];
 					string $bodyPartMemberField = $nameFields[1];
 					string $bodyPartIncrementField = $nameFields[2];
 				setParent ..;
 
-				frameLayout -lv 0 -borderStyle $borderStyle;
+				frameLayout -lv 0  ;
 					text -label "Amount and Segments";
 				setParent ..;
 
-				frameLayout -lv 0 -borderStyle $borderStyle;
-					frameLayout -label "Add Body Part Sliders"  -lv 0 -borderStyle $borderStyle;
+				frameLayout -lv 0  ;
+					frameLayout -label "Add Body Part Sliders"  -lv 0  ;
 						rowColumnLayout -numberOfColumns 2 -cal 1 "center" ;
 
 							text -l "Amount" 	-align "center" -bgc 0.6 0.6 0.6;
@@ -188,7 +188,7 @@ global proc addBodyPartLayout()
 
 
 					/*
-					frameLayout -label "Part Direction"  -lv 0 -borderStyle $borderStyle;
+					frameLayout -label "Part Direction"  -lv 0  ;
 						string $axisRadioCollection = `radioButtonGrp -label "Part Direction" -cw 1 $labelWidth -numberOfRadioButtons 3 -labelArray3 "x" "y" "z"
 							-sl 1
 							-on1 "$x=1;$y=0;$z=0;"
@@ -210,7 +210,7 @@ global proc addBodyPartLayout()
 							-cc "$directionVec = <<$x,$y,$z>>; $directionVec = vectorMult($directionVec, <<10,10,10>>); $lengthVec = vectorMult($directionVec, <<2,2,2>>); print (\"\\n\"+$directionVec);"
 							`;
 					setParent ..;
-					frameLayout -label "Part Up"  -lv 0 -borderStyle $borderStyle;
+					frameLayout -label "Part Up"  -lv 0  ;
 							string $axisRadioCollection = `radioButtonGrp -label "Part Up" -cw 1 $labelWidth -numberOfRadioButtons 3 -labelArray3 "x" "y" "z"
 							-sl 1
 							-on1 "$x=1;$y=0;$z=0;"
@@ -260,13 +260,13 @@ global proc string bodyTemplateEditTab()
 
 	string $partSide, $partName, $partIncrement;
 
-	string $bodyTemplateEditTab = `frameLayout -label "Body Template Editing"	-lv 0	-borderStyle $borderStyle`;
+	string $bodyTemplateEditTab = `frameLayout -label "Body Template Editing"	-lv 0	 `;
 		columnLayout -adj 1;
 			renameBodyPartLayout();
 			reparentBodyPartLayout();
 			addBodyPartLayout();
 
-			frameLayout -label "Lock / Unlock Guides"  -lv 1 -borderStyle $borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+			frameLayout -label "Lock / Unlock Guides"  -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 				columnLayout -adj 1;
 					rowColumnLayout -numberOfColumns 3 -cal 1 "center" ;
 						button -align "center"   -label "Lock Guide"  				-bgc 1.0   0.0   0.0 -command ("amSrc(amPath()+\"amLockGuide.mel\"); amLockSelectedGuides(1)");
@@ -275,7 +275,7 @@ global proc string bodyTemplateEditTab()
 					setParent ..;
 				setParent ..;
 			setParent ..;
-			frameLayout -label "Add / Remove Guide Flags"  -lv 1 -borderStyle $borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+			frameLayout -label "Add / Remove Guide Flags"  -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 				rowColumnLayout -numberOfColumns 2 -cal 1 "center" ;
 					/*
 					text -label "Add Flag" -bgc ($greenVec.r) ($greenVec.g) ($greenVec.b);
@@ -292,11 +292,11 @@ global proc string bodyTemplateEditTab()
 			setParent ..;
 
 
-			frameLayout -label "Rebuild Single bodyPart (WIP)" -en 0 -lv 1 -borderStyle $borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+			frameLayout -label "Rebuild Single bodyPart (WIP)" -en 0 -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 				string $rebuildGuideButton = `button -align "center" -en 0  -label "Rebuild Selected Guide"  -bgc 0   1   0.64 -command ("amSrc(amPath()+\"amRebuildGuide.mel\"); amRebuildSelectedGuides(`ls -sl`);")`;
 			setParent ..;
 
-			frameLayout -label "Reorient Template Joints"  -lv 1 -borderStyle $borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+			frameLayout -label "Reorient Template Joints"  -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 				columnLayout -adj 1;
 					button -align "center"   -label "amReorientTemplateJoints"  -bgc 1.0   1.0   0.0 -command ("python(\"from smks_core.rigging.automonk import automonk_tools; automonk_tools.reorient_template_joints(maya.cmds.ls(sl=True));\")");
 					button -align "center"   -label "Update Anim Radius"  -bgc 0.0   1.0   0.0 -command ("python(\"from smks_core.rigging.automonk import update_anim_radius; update_anim_radius.update_anim_radius();\")");
@@ -304,7 +304,7 @@ global proc string bodyTemplateEditTab()
 				setParent ..;
 			setParent ..;
 
-			frameLayout -label "Convert to Base Joints"  -lv 1 -borderStyle $borderStyle -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+			frameLayout -label "Convert to Base Joints"  -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 				columnLayout -adj 1;
 					button -align "center"   -label "amBaseJnts"  -bgc 0.5   0.5   0.5 -command ("amSrc(amPath()+\"amBaseJnts.mel\"); amBaseJnts(\"c_root_jnt\")");
 					button -align "center"   -label "amBaseJnts selected"  -bgc 0.5   0.5   0.5 -command ("amSrc(amPath()+\"amBaseJnts.mel\"); string $sel[] = `ls -sl`; amBaseJnts($sel[0]);");

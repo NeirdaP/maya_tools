@@ -29,7 +29,7 @@ global proc string amRigFingerParts(string $handJnt, string $fingersAnim, string
 	
 	addAtSeparator($fingersAnim, (`toupper $fingerPart`+"S_CONTROLS") );							// Add a Separator named after Master Attribute Name
 	
-	string $side, $fingerJntsToParent[];
+	string $fingerJntsToParent[];
     for($i=0; $i<`size $masterAttrNames`; $i++)
     {
     	string $masterAttrName 		= ($masterAttrNames[$i]);										// Define Master Attribute Name

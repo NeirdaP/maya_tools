@@ -72,8 +72,8 @@ global proc string amShader(string $baseName, string $object, string $shaderType
 			string $specularColorAttr	= ($shader+".specularColor");
 			if(`objExists $specularColorAttr`)		setAttr $specularColorAttr -type double3 ($specColor.r) ($specColor.g) ($specColor.b) ;
 
-			string $transparencyAttr	= ($shader+".incandescence");
-			if(`objExists $transparencyAttr`) 		setAttr $transparencyAttr -type double3 ($incandescence.r) ($incandescence.g) ($incandescence.b) ;
+			string $incandescenceAttr	= ($shader+".incandescence");
+			if(`objExists $incandescenceAttr`) 		setAttr $incandescenceAttr -type double3 ($incandescence.r) ($incandescence.g) ($incandescence.b) ;
 		}
 
 		/////////////////////////////////////////////////////// Assign shader ///////////////////////////////////////////////////////

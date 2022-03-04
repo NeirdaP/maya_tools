@@ -40,7 +40,7 @@ global proc string anim(){      return "anim";}     // Anim suffix name conventi
 global proc string frame(){     return "frame";}    // Frames suffix name convention (mostly used to surround object(s) in order to display blendShape groups)
 
 global proc string bodyTemplateRootGrp(){return ("bodyTemplate" + sep() + "root" + sep() + grp());}
-global proc string rootGrp(){return ("setup" + sep() + "root" + sep() + grp());}
+global proc string setupRootGrp(){return ("setup" + sep() + "root" + sep() + grp());}
 global proc string amSizeFrame(){ return ("size" + sep() + frame() );}                // sizeFrame is a shifted square of 100 centimeters sides, used in bodyTemplate function to create a global size frame to quickly handle character's template size
 global proc string amFootFrame(string $inheritedLimbNumber, string $limbNumber)
 { 
@@ -88,10 +88,12 @@ global proc string flyAnim(){                   return ( c()+sep()+  "fly"  +sep
 
 
 // AutoMonk Main ///////////////////////////////////////////////////////////////////////////////////////////////////////////  Grps
-global proc string amGrp(){                     return ( "autoMonk"+sep()+grp() );}
+global proc string autoMonk(){					return ( "autoMonk");}
+global proc string amGrp(){                     return ( autoMonk()+sep()+grp() );}
 global proc string animGrp(){                   return ( anim()+sep()+grp() );}
 global proc string bsAnimGrp(){                 return ( bs()+sep()+anim()+sep()+grp() );}
 global proc string linesGrp(){                  return ( "lines"+sep()+grp() );}
+global proc string template(){					return ( "template");}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////// msh groups
 global proc string mshGrp(){                    return ( msh()+sep()+grp() );}
@@ -99,7 +101,7 @@ global proc string geoGrp(){                    return ( geo()+sep()+grp() );}
 global proc string clothMshGrp(){               return ( "cloth"+sep()+mshGrp() );}
 global proc string hairGeoGrp(){                return ( hair()+sep()+geoGrp() );}
 ///////////////////////////////////////////////////////////////////////////////////////////////////// setup grps
-global proc string setupGrp(){                  return ( "setup"+sep()+grp() );}
+global proc string systemGrp(){                  return ( "setup"+sep()+grp() );}
 global proc string skinGrp(){                   return ( skin()+sep()+grp() );}
 global proc string skinProxyGrp(){              return ( skin()+sep()+"proxy"+sep()+grp() );}
 global proc string mocapGrp(){                  return ( mocap()+sep()+grp() );}
@@ -107,9 +109,9 @@ global proc string systemGrp(){                 return ( "system"+sep()+grp() );
 global proc string bsSystemGrp(){               return ( bs()+sep()+systemGrp() );}
 global proc string limbSystemGrp(string $limb){ return ( $limb+sep()+systemGrp() );}
 global proc string limbAnimGrp(string $limb){ 	return ( $limb+sep()+animGrp() );}
-global proc string templateJntGrp(){            return ( "template"+sep()+jnt()+sep()+grp() );}
-global proc string templateGuideGrp(){          return ( "template"+sep()+guide()+sep()+grp() );}
-global proc string templateLineGrp(){           return ("template"+sep()+"line"+sep()+grp() );}
+global proc string templateJntGrp(){            return ( template()+sep()+jnt()+sep()+grp() );}
+global proc string templateGuideGrp(){          return ( template()+sep()+guide()+sep()+grp() );}
+global proc string templateLineGrp(){           return ( template()+sep()+"line"+sep()+grp() );}
 
 global proc string bankGrp(){                   return ( "bank"+sep()+grp() );}
 global proc string bsBankGrp(){                 return ( bs()+sep()+bankGrp() );}
@@ -118,6 +120,12 @@ global proc string iBsBankGrp(){                return ( iBs()+sep()+bankGrp() )
 global proc string bsFrameGrp(){                return ( bs()+sep()+frame()+sep()+grp() );}
 global proc string iBsFrameGrp(){               return ( iBs()+sep()+frame()+sep()+grp() );}
 global proc string bsInputFrameGrp(){           return ( bs()+sep()+"input"+sep()+frame()+sep()+grp() );}
+
+// Automonk Grps ///////////////////////////////////////////////////////////////////////////////////////////////////////////
+global proc string automonkMshGrp(){			return ( autoMonk()+sep()+mshGrp());}
+global proc string automonkAnimGrp(){			return ( autoMonk()+sep()+animGrp());}
+global proc string automonkSystemGrp(){			return ( autoMonk()+sep()+systemGrp());}
+global proc string[] automonkGrps(){				return {automonkMshGrp(), automonkAnimGrp(), automonkSystemGrp()};}
 
 global proc string backupGrp(){                 return ("amUpdateBackup"+sep()+grp());}
 

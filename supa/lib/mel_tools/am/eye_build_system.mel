@@ -337,7 +337,7 @@ global proc string[] eye_build_system(string $baseName, string $eye_system_grp, 
 
 	string $irisNurbs = ($baseName+sep()+"iris_nurbs");
 	$eyeNodes = `loft -ch 1 -u 0 -c 0 -ar 1 -d 3 -ss 1 -rn 0 -po 0 -rsn true -n ($baseName+sep()+"iris_nurbs") $iris1Crv $iris2Crv`;
-	string $irisNurbs = $eyeNodes[0];
+	$irisNurbs = $eyeNodes[0];
 
 
 

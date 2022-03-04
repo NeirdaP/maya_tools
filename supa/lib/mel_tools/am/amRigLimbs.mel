@@ -18,12 +18,13 @@ amSrc(amPath()+"amListUniqueLimbs.mel");
 amSrc(amPath()+"amHeadOrient.mel");
 amSrc(amPath()+"amGetCVs.mel");
 amSrc(amPath()+"amTeethBend.mel");
+amSrc(amPath() + "amProgressWindow.mel");
 
 
-global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, string $teethHighMesh, string $teethLowMesh, int $footPivot, int $minuscule)
+global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, string $teethHighMesh, string $teethLowMesh, int $footPivot, int $minuscule, int $progress)
 {
 	int $debug = amDebug();
-
+	create_progress_window();
 	if($debug) amPrintTitle("amRigLimbs");                                      // print title (in debug mode)
 
 	////////////////////////////////////////////////////////////////////////////////////// Detect Limbs //////////////////////////////////////////////////////////////////////////////////////
@@ -53,6 +54,11 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 
 	string $excludeLimbs[], $lAimAnimNulls[], $rAimAnimNulls[];
 	string $pelvis_anim, $spine_first_ribbonJnt;
+
+	int $step = 0;
+	string $message;
+
+	progressWindow -edit -maxValue $max;
 	for($i=0; $i<$max; $i++)
 	{																	// for each limb
 		if($debug) print (amIndent(2)+"$i          ("+$i+")\n");				// Print index
@@ -70,13 +76,18 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 		if($debug) print (amIndent(2)+"$limbInheritedNumber ("+$limbInheritedNumber+")\n\n");	// Print limbInheritedNumber
 
 		int $ribbon;
-		int $autoConstraintRibbon 	= 1;
+		int $autoConstraintRibbon = 1;
 		int $single = 1;
 
 		if($debug) print (amIndent(2)+"Computing current Limb from $limbSide, $limb and $limbNumber...\n");
 		string $currentLimb = amComputeName($limbSide, $limb, $limbInheritedNumber, $limbNumber, "");
-		if($debug) print (amIndent(2)+"Current Limb ("+$currentLimb+")\n\n");
 
+		$debug = 1;
+		if($debug) print (amIndent(2)+"Current Limb ("+$currentLimb+")\n");
+
+		$message = ("Rigging Limb \"" + $currentLimb + "\"");
+		set_progress($message, $i, 2);
+		//progressWindow -edit -status $message -progress $i;
 
 		if($debug) print (amIndent(2)+"Checking if $currentLimb ("+$currentLimb+") is to be excluded...\n");
 		if($debug>1) amPrint(2, "$excludeLimbs", $excludeLimbs);
@@ -100,10 +111,8 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 				if($debug) amPrint(4, "$limbJnts", $limbJnts);
 
 				string $jnt = $limbJnts[0];
-				//string $jntSide, $jntSideAttr 					= ($jnt+".amSide");
-				string $jntLimbType, $jntLimbAttr 					= ($jnt+".amLimb");
-				string $jntLimbNumber, $jntLimbNumberAttr 			= ($jnt+".amLimbNumber");
-				//string $jntSegmentNumber, $jntSegmentNumberAttr 	= ($jnt+".amSegmentNumber");
+				string $jntLimbAttr = ($jnt+".amLimb");
+				string $jntLimbNumberAttr = ($jnt+".amLimbNumber");
 
 				int $noFk 	= amDetectAttr($jnt, noFkAttr());
 				int $fk 	= (1-$noFk);
@@ -501,7 +510,7 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 						}
 					}
 
-					if($limbSize < 2) amWarning("A ribbon needs at least 2 \"holder\" joints.\n\nNo Ribbon will be created for single joint: \""+$limbJnts[0]+"\".");
+					if($limbSize < 2) warning("A ribbon needs at least 2 \"holder\" joints.\n\nNo Ribbon will be created for single joint: \""+$limbJnts[0]+"\".");
 					else
 					{
 						int $attachedMid = 1;
@@ -539,6 +548,9 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 	if($debug) amPrint (1, "$excludeLimbs", $excludeLimbs);						// Print all limbsSides 	(including mirrored joints)
 
 	if($debug) amPrintEnd("amRigLimbs");                         // print that the procedure ends now (in debug mode)
+
+	set_progress("Rigging Limbs Done", 100, 1);
+	progressWindow -endProgress;
 
 	return $excludeLimbs;
 }

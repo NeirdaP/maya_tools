@@ -241,7 +241,6 @@ global proc string amReverseFoot(string $footIkJnts[], string $toesIkJnts[], str
 	if($debug) print(amIndent(1)+"Creating Joints...\n");
 	
 	select -cl;												// Clear selection
-	string 
 	////////////////////////////////////////////////////// Create $rfHeel ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	$rfHeel		= `joint -p ($posHeel.x)	0	($posHeel.z)  -n $rfHeel`;			// Creating rfHeel joint
 

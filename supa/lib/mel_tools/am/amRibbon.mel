@@ -125,8 +125,10 @@ global proc string[] amRibbon(string $holders[], int $single, int $attachedMid, 
 		{
 			//////////////////////////////////////////////////////////// Naming convention ////////////////////////////////////////////////////////////
 			string $follicleSx		= "follicle";
-			string $animGrp			= animGrp();
-			string $setupGrp		= setupGrp();
+			//string $animGrp			= animGrp();
+			//string $automonkAnimGrp = automonkAnimGrp();
+			string $setupGrp		= systemGrp();
+			string $automonkSystemGrp = automonkSystemGrp();
 			string $skinGrp			= skinGrp();
 
 			
@@ -378,7 +380,10 @@ global proc string[] amRibbon(string $holders[], int $single, int $attachedMid, 
 					connectAttr $switchRibbonExtremesDisplayAttr    $ribbonExtremesDisplayAttr;
 					connectAttr $switchRibbonSubAnimsDisplayAttr    $ribbonSubAnimsDisplayAttr;
 				}
-				else parentUnique($ribbonAnimGrp, $animGrp);
+				else{
+					string $automonkAnimGrp = parentUnique($ribbonAnimGrp, automonkAnimGrp());
+					string $animGrp = parentUnique($automonkAnimGrp, animGrp());
+				}
 				select -cl;
 
 				//////////////////////////////////////////////////////////// Creating main Ribbon Geometry ////////////////////////////////////////////////////////////
@@ -470,7 +475,7 @@ global proc string[] amRibbon(string $holders[], int $single, int $attachedMid, 
 				}
 
 
-				string $parent = firstParentOf($ribbonSystemGrp);
+				$parent = firstParentOf($ribbonSystemGrp);
 				if($debug) print (amIndent(3)  +$ribbonSystemGrp+"'s parent is: "+$parent+"\n");
 			  
 				//////////////////////////////////////////////////////////// Create skinClusters on ribbon Nurbs ////////////////////////////////////////////////////////////
@@ -530,7 +535,8 @@ global proc string[] amRibbon(string $holders[], int $single, int $attachedMid, 
 					string $skinProxyGeo = ribbonSkinProxy( $masterAxisVec,  $upAxisVec, $sections, $segmentLength, $jntRad, ($ribbonBaseName+"_skin_proxy") );
 					string $skinProxyInfluences[] = stringArrayCatenate($skinJnts, {$ribbonCtrlJnts[0], $ribbonCtrlJnts[`size $ribbonCtrlJnts`-1]});
 					parentUnique( $skinProxyGeo, skinProxyGrp());
-					$setupGrp = parentUnique( skinProxyGrp(), $setupGrp);
+					$automonkSystemGrp = parentUnique( skinProxyGrp(), $automonkSystemGrp);
+					$setupGrp = parentUnique( $automonkSystemGrp, $setupGrp);
 					amSkinObject( $skinProxyGeo,  $skinProxyInfluences, 1 );
 				}
 				
@@ -726,22 +732,22 @@ global proc string[] amRibbon(string $holders[], int $single, int $attachedMid, 
 				if($debug) print ("parented "+$ribbonSystemGrp+" to "+$limbSystemGrp+"\n");
 
 
-				if($debug) print (amIndent(4)  +"parenting "+$limbSystemGrp+" to "+$setupGrp+"...\n");
-				$setupGrp       = parentUnique( $limbSystemGrp,     $setupGrp);                                     // Parent $limbSystemGrp to $setupGrp (after creating it if necessary)
-				if($debug) print ("parented "+$limbSystemGrp+" to "+$setupGrp+"\n");
+				if($debug) print (amIndent(4)  +"parenting "+$limbSystemGrp+" to "+$automonkSystemGrp+"...\n");
+				$automonkSystemGrp       = parentUnique( $limbSystemGrp,     $automonkSystemGrp);                                     // Parent $limbSystemGrp to $automonkSystemGrp (after creating it if necessary)
+				if($debug) print ("parented "+$limbSystemGrp+" to "+$automonkSystemGrp+"\n");
 
 				if($debug) print (amIndent(4)  +"parenting "+$ribbonSkinGrp+" to "+$skinGrp+"...\n");
 				$skinGrp        = parentUnique( $ribbonSkinGrp,     $skinGrp );                                     // Parent $ribbonSkinGrp to $skinGrp (after creating it if necessary)
 				if($debug) print ("parented "+$ribbonSkinGrp+" to "+$skinGrp+"\n");
 
 
-				if($debug) print (amIndent(4)  +"parenting "+$skinGrp+" to "+$setupGrp+"...\n");
-				$setupGrp       = parentUnique( $skinGrp,           $setupGrp);                                     // Parent $skinGrp to $setupGrp (after creating it if necessary)
-				if($debug) print ("parented "+$skinGrp+" to "+$setupGrp+"\n");
+				if($debug) print (amIndent(4)  +"parenting "+$skinGrp+" to "+$automonkSystemGrp+"...\n");
+				$automonkSystemGrp       = parentUnique( $skinGrp,           $automonkSystemGrp);                                     // Parent $skinGrp to $automonkSystemGrp (after creating it if necessary)
+				if($debug) print ("parented "+$skinGrp+" to "+$automonkSystemGrp+"\n");
 
 				
 
-				amHideObject($setupGrp);                                                    // add SetupGrp to amHideObject_set
+				amHideObject($automonkSystemGrp);                                                    // add SetupGrp to amHideObject_set
 				
 				/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 				//////////////////////////////////////////////////////////////// LOCK EXTREMES //////////////////////////////////////////////////////////////////////////////////////////////////////////////

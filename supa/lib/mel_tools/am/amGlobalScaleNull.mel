@@ -5,15 +5,21 @@ global proc string amGlobalScaleNull(string $rootJnt)
 	if(`objExists $rootJnt` == 0) error("$rootJnt ("+$rootJnt+") doesn't exist");
 
 	string $globalScaleNullName = globalScaleNull();
-	if(`objExists $globalScaleNullName`) error("$globalScaleNullName ("+$globalScaleNullName+") already exists");
-	string $globalScaleNull = `group -em -n $globalScaleNullName`;
+	string $globalScaleNull;
 
+	if(`objExists $globalScaleNullName`) {
+		warning("$globalScaleNullName ("+$globalScaleNullName+") already exists");
+		$globalScaleNull = $globalScaleNullName;
+	}
+	else{
+		$globalScaleNull = `group -em -n $globalScaleNullName`;
+		parent -r $globalScaleNull $rootJnt;
+		parentConstraint $rootJnt $globalScaleNull;
+		scaleConstraint  $rootJnt $globalScaleNull;
 
-	parent -r $globalScaleNull $rootJnt;
-	parentConstraint $rootJnt $globalScaleNull;
-	scaleConstraint  $rootJnt $globalScaleNull;
+		string $automonkSystemGrp = parentUnique($globalScaleNull, automonkSystemGrp());
+		string $setupGrp = parentUnique($automonkSystemGrp, systemGrp());
+	}
 
-	parentUnique($globalScaleNull, setupGrp());
-	
 	return ($globalScaleNull+".sy");
 }

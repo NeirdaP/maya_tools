@@ -315,9 +315,9 @@ global proc string createFrameOnObjects(string $name, string $objects[], int $ti
 
 	string $frameCrv = `curve -d 1 -p $frameBuildMinX $frameBuildMinY 0 -p $frameBuildMinX $frameBuildMaxY 0 -p $frameBuildMaxX $frameBuildMaxY 0 -p $frameBuildMaxX $frameBuildMinY 0 -p $frameBuildMinX $frameBuildMinY 0 -k 0 -k 1 -k 2 -k 3 -k 4 -n ($name+"_frame")`;
 	xform -ws -t $frameMinX $frameMinY 0 $frameCrv;
-	float $bBox[]   = `exactWorldBoundingBox $frameCrv`;          // get $object's boundingBox
-	float $frameMinX     = $bBox[0];
-	float $frameMaxX     = $bBox[3];
+	$bBox   = `exactWorldBoundingBox $frameCrv`;          // get $object's boundingBox
+	$frameMinX     = $bBox[0];
+	$frameMaxX     = $bBox[3];
 	//float $frameMinY     = $bBox[1];
 	//float $frameMaxY     = $bBox[4];
 	//float $frameMinZ     = $bBox[2];

@@ -94,9 +94,11 @@ global proc string[] amMasterItemsFromMasters( string $constrained_item, string 
 		if($master == "world")
 		{
 			string $animGrp = animGrp();
-			if(`objExists $animGrp`)    $master_item = $animGrp;
+			string $automonkAnimGrp = automonkAnimGrp();
+			if(`objExists $automonkAnimGrp`)    $master_item = $automonkAnimGrp;
+			else if(`objExists $animGrp`)    $master_item = $animGrp;
 			//else if($force_master_item_creation)  $master_item = "";
-			else                        error("$animGrp ("+$animGrp+") doesn't exist");
+			else error("None of $automonkAnimGrp ("+$automonkAnimGrp+") or $animGrp ("+$animGrp+") exists.");
 
 			if($debug) print( amIndent(3)+"Parent is World: $master_item is $animGrp ("+$animGrp+")\n");
 		}

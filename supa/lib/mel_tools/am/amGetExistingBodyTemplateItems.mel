@@ -11,9 +11,6 @@ global proc string[] amGetExistingBodyTemplateItems()
 	string $templateGuideGrp 	= templateGuideGrp();
 	string $templateLineGrp 	= templateLineGrp();
 	string $templateJntGrp 		= templateJntGrp();
-
-
-
 	
 	//string $guides[] = `ls -sn "*_frame" "*_frame?" "*_guide"`;		// get all frames and guides in the scene
 

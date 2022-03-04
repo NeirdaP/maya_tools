@@ -87,7 +87,8 @@ global proc string amAverageJoint(string $mainJoint, string $refJoint)
 	select -cl;
 	parentConstraint 	$baseJnt $skinGrp;
 	scaleConstraint 	$baseJnt $skinGrp;
-	parentUnique($skinGrp, setupGrp());
+	string $automonkSystemGrp = parentUnique($skinGrp, automonkSystemGrp());
+	string $setupGrp = parentUnique($automonkSystemGrp, systemGrp());
 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Adding Attributes to control average factor (default 0.5)

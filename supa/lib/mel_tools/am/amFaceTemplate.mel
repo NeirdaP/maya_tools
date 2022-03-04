@@ -151,10 +151,10 @@ global proc string amFaceTemplate( string $name, string $frameNulls[], string $m
 		sPrint ( ("\n$masterFrameNull ("+$masterFrameNull+") doesn't exist"), $displayPrint);
 	}
 	$masterGrp = parentUnique($grp, $masterGrp);
-	string $bsAnimGrp 	= parentUnique( $masterGrp, bsAnimGrp());
-	string $animGrp 	= parentUnique( $bsAnimGrp, animGrp());                       			// parent lineGrp to setupGrp (and create it if doesn't exist yet)
-	string $rootGrp 		= parentUnique( $animGrp, rootGrp());                         			// parent setupGrp to rootGrp (and create it if doesn't exist yet)
-	
+	string $bsAnimGrp 		= parentUnique( $masterGrp, bsAnimGrp());
+	string $automonkAnimGrp = parentUnique( $bsAnimGrp, automonkAnimGrp());
+	string $animGrp 		= parentUnique( $automonkAnimGrp, animGrp());                       			// parent lineGrp to setupGrp (and create it if doesn't exist yet)
+	string $setupRootGrp 	= parentUnique( $animGrp, setupRootGrp());                         			// parent setupGrp to setupRootGrp (and create it if doesn't exist yet)
 	
 
 	// translate frames

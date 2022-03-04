@@ -21,6 +21,7 @@ amSrc(amPath() + "amLockGuide.mel");
 amSrc(amPath() + "amSnap.mel");
 amSrc(amPath() + "amCheckJointTwist.mel");
 amSrc(amPath() + "amStoreGuideUpPosition.mel");
+amSrc(amPath() + "amProgressWindow.mel");
 
 
 // function that checks if $twistedAttrs contains items. If so, casts a confirmDialog to ask user's validation to cotinue and returns 1 if es is clicked, or 0  if Cancel is clicked.
@@ -42,19 +43,15 @@ global proc int amTwistDialog( string $twistedAttrs[] )
 	else return 1;
 }
 
-global proc start_step(string $step, int $progress, int $indent){
-
-	int $debug = amDebug();
-	if($debug) print (amIndent($indent) + $step + "\n");
-	progressWindow
-		-edit
-		-progress $progress
-		-status ("Building Rig... " + $progress + "%\n" + $step + "...");
-}
 
 global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string $teethLowMesh, int $footPivot, int $globalScaleMinus, int $options[])
 {
 	int $debug = amDebug();
+
+	string $automonkGrps[] = automonkGrps();
+	$automonkGrps = `ls -type "transform" $automonkGrps`;
+	if(`size $automonkGrps`) delete $automonkGrps;
+
 	int $displayTitle = 1;
 
 	int $deleteTemplateGrps = $options[0];
@@ -68,215 +65,237 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 	string $step = "";
 	int $progress_step = 5;
 
-	waitCursor -state on;
-	progressWindow
-		-title "AutoMonk"
-		-progress $progress
-		-status "Building Rig... 0%"
-		-isInterruptable true;
-
-	start_step("Initialization", $progress, 1);
-
-	while (true){
-
-		// Check if the dialog has been cancelled
-		if ( `progressWindow -query -isCancelled` ) break;
-
-		// Check if end condition has been reached
-		if ( `progressWindow -query -progress` >= 100 ) break;
+	//waitCursor -state on;
+	create_progress_window();
 
 
-		if($displayTitle) amPrintTitle("autoMonk");
+	// first Step ----------------------------------------------------------------------------------------------------------------------------------------------------
+	set_progress("Initialization", 0, 1);
 
-		// Check Scene Unit
-		string $unit = `currentUnit -query -linear`;
-		if($unit!="cm") amError("Scene Unit is not set to 'Centimeters'.");
+	/*// Check if the dialog has been cancelled
+	if ( `progressWindow -query -isCancelled` ) progressWindow -endProgress;
 
-		if(`objExists $rootJnt` == 0 ) error("$rootJnt (" + $rootJnt + ") doesn't exist");
-		if($debug) print (amIndent(1) + "$rootJnt: (" + $rootJnt + ")\n");					// get root joint
-		if($debug) print (amIndent(1) + "$mocap: (" + $mocap + ")\n");						// get root joint
+	// Check if end condition has been reached
+	if ( `progressWindow -query -progress` >= 100 ) progressWindow -endProgress;*/
+
+	if($displayTitle) amPrintTitle("autoMonk");
+
+	// Check Scene Unit
+	string $unit = `currentUnit -query -linear`;
+	if($unit!="cm") amError("Scene Unit is not set to 'Centimeters'.");
+
+	if(`objExists $rootJnt` == 0 ) error("$rootJnt (" + $rootJnt + ") doesn't exist");
+	if($debug) print (amIndent(1) + "$rootJnt: (" + $rootJnt + ")\n");					// get root joint
+	if($debug) print (amIndent(1) + "$mocap: (" + $mocap + ")\n");						// get root joint
 
 
-		// Step 1 --------------------------------------------------------------------------------------------------------------------------------------------
+	// Step 1 ----------------------------------------------------------------------------------------------------------------------------------------------------
+	set_progress("Getting $existingGuides", 25, 1);
+
+	string $existingGuides[] = amGetExistingGuides();
+	if($debug) amPrint(1, "$existingGuides", $existingGuides);
+	if($debug>1) amDebugPoint("amGetExistingGuides() Done");
+	if(`size $existingGuides`)
+	{
+		if($debug) print (amIndent(2) + "Unlocking $existingGuides...\n");				// Unlocking existingGuides
+		amLockGuides($existingGuides, 0);
+		if($debug>1) amDebugPoint("amLockGuides($existingGuides, 0) Done.");
+
+		if($debug) print (amIndent(2) + "Normalizing $existingGuides radiuses...\n");		// Normalize existingGuides' radiuses
+		amNormaliseRadius($existingGuides);												// Normalise radiuses of every guide in the scene in order to avoid biased radius values because of scale inheritance
+		if($debug>1) amDebugPoint("amNormaliseRadius() Done");
+
+		if($debug) print (amIndent(2) + "Storing $existingGuides up positions...\n");		// Store up positions for foot guides
+		amStoreGuidesUpPosition("foot");
+	}
+	else
+	{
+		if($debug) print (amIndent(2) + "No guides found.\n");
+	}
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	// Step 2 ----------------------------------------------------------------------------------------------------------------------------------------------------
+	set_progress("Getting only $baseJnts from $rootJnt", 50, 1);				// get a clean hierarchy from root joint
+
+	string $baseJnts[] = amBaseJnts($rootJnt);										// for joint cleaning (no constraints or connexions on them and frozen rotations)
+	if($debug) amPrint(1, "$baseJnts", $baseJnts);
+	if($debug>1) amDebugPoint("amBaseJnts($rootJnt) Done");
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	int $checkTwists = 0;
+	if($checkTwists)
+	{
+		// Step 3 -----------------------------------------------------------------------------------------------------------------------------------------------
 		$progress  += $progress_step;
-		start_step("Getting $existingGuides", $progress, 1);
+		set_progress("Checking Joint Twists", 60, 2);							// get a clean hierarchy from root joint
 
-		string $existingGuides[] = amGetExistingGuides();
-		if($debug) amPrint(1, "$existingGuides", $existingGuides);
-		if($debug>1) amDebugPoint("amGetExistingGuides() Done");
-		if(`size $existingGuides`)
-		{
-			if($debug) print (amIndent(2) + "Unlocking $existingGuides...\n");				// Unlocking existingGuides
-			amLockGuides($existingGuides, 0);
-			if($debug>1) amDebugPoint("amLockGuides($existingGuides, 0) Done.");
+		string $twistedAttrs[] = amCheckJointsTwist($baseJnts);
+		amTwistDialog($twistedAttrs);
+		if($debug>1) amDebugPoint("amTwistDialog($twistedAttrs) Done");
+		// ------------------------------------------------------------------------------------------------------------------------------------------------------
 
-			if($debug) print (amIndent(2) + "Normalizing $existingGuides radiuses...\n");		// Normalize existingGuides' radiuses
-			amNormaliseRadius($existingGuides);												// Normalise radiuses of every guide in the scene in order to avoid biased radius values because of scale inheritance
-			if($debug>1) amDebugPoint("amNormaliseRadius() Done");
-
-			if($debug) print (amIndent(2) + "Storing $existingGuides up positions...\n");		// Store up positions for foot guides
-			amStoreGuidesUpPosition("foot");
-		}
-		else
-		{
-			if($debug) print (amIndent(2) + "No guides found.\n");
-		}
-		// -----------------------------------------------------------------------------------------------------------------------------------------------------------
-
-		// Step 2 --------------------------------------------------------------------------------------------------------------------------------------------
-		$progress  += $progress_step;
-		start_step("Getting only $baseJnts from $rootJnt", $progress, 1);				// get a clean hierarchy from root joint
-
-		string $baseJnts[] = amBaseJnts($rootJnt);										// for joint cleaning (no constraints or connexions on them and frozen rotations)
-		if($debug) amPrint(1, "$baseJnts", $baseJnts);
-		if($debug>1) amDebugPoint("amBaseJnts($rootJnt) Done");
-		// -----------------------------------------------------------------------------------------------------------------------------------------------------------
-
-
-		int $checkTwists = 0;
-		if($checkTwists)
-		{
-			// Step 3 --------------------------------------------------------------------------------------------------------------------------------------------
-			$progress  += $progress_step;
-			start_step("Checking Joint Twists", $progress, 2);							// get a clean hierarchy from root joint
-
-			string $twistedAttrs[] = amCheckJointsTwist($baseJnts);
-			amTwistDialog($twistedAttrs);
-			if($debug>1) amDebugPoint("amTwistDialog($twistedAttrs) Done");
-			// -----------------------------------------------------------------------------------------------------------------------------------------------------------
-
-		}
-
-		// Step 4 --------------------------------------------------------------------------------------------------------------------------------------------
-		$step = "Duplicating Joints...";
-		if($debug) print (amIndent(1) + $step + "\n");
-		$progress  += $progress_step;
-		progressWindow
-			-edit
-			-progress $progress
-			-status ("Building Rig... " + $progress + "%\n" + $step);
-		string $jnts[] = amDuplicate( $rootJnt, jnt(), skin() );									// Duplicate skeletton ////////////////////////////////////////////////////////////////////////////////////////
-		// -----------------------------------------------------------------------------------------------------------------------------------------------------------
-
-
-		if($debug) amPrint(1, "$jnts", $jnts);
-		if($debug>1) amDebugPoint("amDuplicate( $rootJnt, jnt(), skin() ) Done");
-
-
-		string $rootSkinJnt = $jnts[0];
-		string $globalScaleMasterAttr = amGlobalScaleNull($rootSkinJnt);
-		if($debug>1) amDebugPoint("amGlobalScaleNull($rootSkinJnt) Done");
-
-
-		// create position controller
-		string $size 			= amSize($rootSkinJnt);												// Detect skeleton's size from hierarchy's boundingBox
-		//string $currentProject	= minusculeDialog();
-		string $globalAnims[]	= amCreatePosition($size, $globalScaleMinus);											// Create Position and Traj controllers
-		$positionAnim			= $globalAnims[0];
-		$trajAnim				= $globalAnims[1];
-		if($debug) print (amIndent(1) + "$positionAnim " + $positionAnim + ")\n");						// Normalize existingGuides' radiuses
-		if($debug) print (amIndent(1) + "$trajAnim " + $trajAnim + ")\n");								// Normalize existingGuides' radiuses
-
-		string $flyAnim = amCreateFly($jnts, $trajAnim);											// Create Fly controller
-		if($debug) print (amIndent(1) + "$flyAnim " + $flyAnim + ")\n");									// Normalize existingGuides' radiuses
-
-
-		string $centeredJnts[], $uncenteredJnts[];
-		for($jnt in $jnts)
-		{
-			if(amCentered($jnt))	$centeredJnts[`size $centeredJnts`] 	= $jnt;						// detect centered joints
-			else 					$uncenteredJnts[`size $uncenteredJnts`] = $jnt;						// detect uncentered joints
-		}
-
-		if($debug) amPrint(2,"$centeredJnts", $centeredJnts);
-		if($debug) amPrint(2,"$uncenteredJnts", $uncenteredJnts);
-
-		amSmartMirror($uncenteredJnts, $centeredJnts);													// mirror uncenteredJnts
-		if($debug>1) amDebugPoint("amSmartMirror($uncenteredJnts, $centeredJnts) Done");
-
-		select -r -hi $rootSkinJnt;																		// select replace first jnt (root)'s entire hierarchy
-		$jnts = `ls -sl`;																				// list selection and redefine $jnts[] from the selection
-		if($debug) amPrint(2,"All Joints", $jnts);														// Print all joints (including mirrored joints)
-
-
-		string $bodyTemplateItems[] = amGetExistingBodyTemplateItems();
-		if(`size $bodyTemplateItems`)
-		{
-			delete $bodyTemplateItems;										// delete template groups
-			if($debug>1) amDebugPoint("delete " + arrayAsList($bodyTemplateItems) + " Done");
-		}
-
-
-		if($debug) print (amIndent(1) + "Rigging Limbs...\n");													// Rigging Limbs message
-		amRigLimbs( $jnts, $globalScaleMasterAttr, $teethHighMesh, $teethLowMesh,  $footPivot, $globalScaleMinus);		// rig found limbs
-
-		// Apply patches ----------------------------------------------------------
-		string $PYTHON_PATH = "smks_core.rigging.automonk";
-		python("from " + $PYTHON_PATH + " import *;");
-		for($n in {"skin", "anim"})
-		{
-			python("create_character_sets('" + $n + "')");
-		}
-
-		// Shoulder twist patch
-		if($shoulder_twist_patch) python("shoulder_twist_patch()");
-
-		// Assign Rotate Order Settings
-		if($rotate_orders_patch)
-		{
-			print("Applying Rotate Orders Patch!\n");
-			python("set_rotate_orders()");
-			python("blend_rotate_orders()");
-		}
-
-		// picker
-		if($import_body_picker) python("import_body_picker()");
-		if($import_facial_picker) python("import_facial_picker()");
-		// ------------------------------------------------------------------------
-
-		if($auto_color_controllers)
-		{
-			//amColors({});																					// set animation controllers color
-			python("import pymel.core as pm; from smks_core.rigging import display; display.set_auto_color(pm.ls('*_anim'))");
-		}
-
-		// Clean remainning of bodyTemplate
-		//int $deleteTemplateGrps = 1;
-		if($deleteTemplateGrps)
-		{
-			print("Deleting Body Template Groups!");
-			string $sizeFrame 			= amSizeFrame();							// get sizeFrame name convention
-			string $templateJntGrp 		= templateJntGrp();							// get templateJntGrp name convention
-			string $templateGuideGrp 	= templateGuideGrp();						// get templateGuideGrp name convention
-			string $templateLineGrp 	= templateLineGrp();						// get templateLineGrp name convention
-
-			string $templateGrps[] = {$sizeFrame, $templateJntGrp, $templateGuideGrp, $templateLineGrp};
-			if($debug) amPrint(2, "$templateGrps", $templateGrps);
-
-			if($debug) print(amIndent(2) + "Deleting $templateGrps...\n");
-
-			for($templateGrp in $templateGrps)
-			{
-				if($debug) print(amIndent(3) + "Looking for existing $templateGrp (" + $templateGrp + ")...\n");
-				if(`objExists $templateGrp` == 0 ) print(amIndent(3) + "$templateGrp (" + $templateGrp + ") doesn't exist\n\n");
-
-				if($debug) print(amIndent(3) + "$templateGrp (" + $templateGrp + ") exists\n");
-				select -cl;
-
-				if(`objExists($templateGrp)`)
-				{
-					if($debug) print(amIndent(3) + "Deleting $templateGrp (" + $templateGrp + ")...\n");
-					delete $templateGrp;
-				}
-				if(`objExists $templateGrp`) error("$templateGrp (" + $templateGrp + ") should have been deleted but still exists");
-
-				if($debug) print(amIndent(3) + "Deleted\n\n");
-			}
-		}
 	}
 
+	// Step 4 ----------------------------------------------------------------------------------------------------------------------------------------------------
+	$progress  += $progress_step;
+	set_progress("Duplicating Joints", 75, 1);
+	string $jnts[] = amDuplicate( $rootJnt, jnt(), skin() );									// Duplicate skeletton ////////////////////////////////////////////////////////////////////////////////////////
+
+	if($debug) amPrint(1, "$jnts", $jnts);
+	if($debug>1) amDebugPoint("amDuplicate( $rootJnt, jnt(), skin() ) Done");
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	// Step 5 ----------------------------------------------------------------------------------------------------------------------------------------------------
+	$progress  += $progress_step;
+	set_progress("Create GlobalScale Null", 80, 1);
+
+	string $rootSkinJnt = $jnts[0];
+	string $globalScaleMasterAttr = amGlobalScaleNull($rootSkinJnt);
+	if($debug>1) amDebugPoint("amGlobalScaleNull($rootSkinJnt) Done");
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	// Step 6 ----------------------------------------------------------------------------------------------------------------------------------------------------
+	$progress  += $progress_step;
+	set_progress("Create Core Controllers", 85, 1);
+	// create position controller
+	string $size 			= amSize($rootSkinJnt);												// Detect skeleton's size from hierarchy's boundingBox
+	//string $currentProject	= minusculeDialog();
+	string $globalAnims[]	= amCreatePosition($size, $globalScaleMinus);											// Create Position and Traj controllers
+	$positionAnim			= $globalAnims[0];
+	$trajAnim				= $globalAnims[1];
+	if($debug) print (amIndent(1) + "$positionAnim " + $positionAnim + ")\n");						// Normalize existingGuides' radiuses
+	if($debug) print (amIndent(1) + "$trajAnim " + $trajAnim + ")\n");								// Normalize existingGuides' radiuses
+
+	string $flyAnim = amCreateFly($jnts, $trajAnim);											// Create Fly controller
+	if($debug) print (amIndent(1) + "$flyAnim " + $flyAnim + ")\n");									// Normalize existingGuides' radiuses
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	// Step 7 ----------------------------------------------------------------------------------------------------------------------------------------------------
+	$progress  += $progress_step;
+	set_progress("Detect Centered Joints", 90, 1);
+	string $centeredJnts[], $uncenteredJnts[];
+	for($jnt in $jnts)
+	{
+		if(amCentered($jnt))	$centeredJnts[`size $centeredJnts`] 	= $jnt;						// detect centered joints
+		else 					$uncenteredJnts[`size $uncenteredJnts`] = $jnt;						// detect uncentered joints
+	}
+
+	if($debug) amPrint(2,"$centeredJnts", $centeredJnts);
+	if($debug) amPrint(2,"$uncenteredJnts", $uncenteredJnts);
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	// Step 8 ----------------------------------------------------------------------------------------------------------------------------------------------------
+	$progress  += $progress_step;
+	set_progress("Mirror Uncentered Joints", 95, 1);
+	amSmartMirror($uncenteredJnts, $centeredJnts);													// mirror uncenteredJnts
+	if($debug>1) amDebugPoint("amSmartMirror($uncenteredJnts, $centeredJnts) Done");
+
+	select -r -hi $rootSkinJnt;																		// select replace first jnt (root)'s entire hierarchy
+	$jnts = `ls -sl`;																				// list selection and redefine $jnts[] from the selection
+	if($debug) amPrint(2,"All Joints", $jnts);														// Print all joints (including mirrored joints)
+	set_progress("Created joints", 100, 1);
 	progressWindow -endProgress;
-	waitCursor -state off;
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	// Step 9 ----------------------------------------------------------------------------------------------------------------------------------------------------
+	amRigLimbs( $jnts, $globalScaleMasterAttr, $teethHighMesh, $teethLowMesh,  $footPivot, $globalScaleMinus, $progress);		// rig found limbs
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+	// Step 10 ---------------------------------------------------------------------------------------------------------------------------------------------------
+	$progress = 0;
+	create_progress_window();
+	set_progress("Creating Character Sets", $progress, 1);
+	string $PYTHON_PATH = "smks_core.rigging.automonk";
+	python("from " + $PYTHON_PATH + " import *;");
+	for($n in {"skin", "anim"})
+	{
+		python("create_character_sets('" + $n + "')");
+	}
+
+	// Shoulder twist patch
+	$progress = 25;
+	set_progress("Applying Shoulder Twist Patch", $progress, 1);
+	if($shoulder_twist_patch) python("shoulder_twist_patch()");
+
+	// Assign Rotate Order Settings
+	$progress = 50;
+	set_progress("Assigning Rotate Order Settings", $progress, 1);
+	if($rotate_orders_patch)
+	{
+		print("Applying Rotate Orders Patch!\n");
+		python("set_rotate_orders()");
+		python("blend_rotate_orders()");
+	}
+
+	// picker
+	// Step 11 ---------------------------------------------------------------------------------------------------------------------------------------------------
+	$progress = 75;
+	set_progress("Importing Pickers", $progress, 1);
+	if($import_body_picker) python("import_body_picker()");
+	if($import_facial_picker) python("import_facial_picker()");
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	// Step 12 ---------------------------------------------------------------------------------------------------------------------------------------------------
+	if($auto_color_controllers){
+		$progress = 85;
+		set_progress("Setting Auto Color on Controllers", $progress, 1);
+		python("import pymel.core as pm; from smks_core.rigging import display; display.set_auto_color(pm.ls('*_anim'))");
+	}
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+	// Step 13 ---------------------------------------------------------------------------------------------------------------------------------------------------
+	$progress = 85;
+	if($deleteTemplateGrps)
+	{
+		set_progress("Deleting Body Template Items", $progress, 1);
+		string $sizeFrame 			= amSizeFrame();							// get sizeFrame name convention
+		string $templateJntGrp 		= templateJntGrp();							// get templateJntGrp name convention
+		string $templateGuideGrp 	= templateGuideGrp();						// get templateGuideGrp name convention
+		string $templateLineGrp 	= templateLineGrp();						// get templateLineGrp name convention
+
+		//string $templateGrps[] = {$sizeFrame, $templateJntGrp, $templateGuideGrp, $templateLineGrp};
+		string $bodyTemplateItems[] = amGetExistingBodyTemplateItems();
+		if($debug) amPrint(2, "$bodyTemplateItems", $bodyTemplateItems);
+
+		if(`size $bodyTemplateItems`)
+		{
+			if($debug) print(amIndent(2) + "Deleting $bodyTemplateItems...\n");
+			for( $templateItem in $bodyTemplateItems)
+			{
+				if($debug) print(amIndent(3) + "Looking for existing  $templateItem (" +  $templateItem + ")...\n");
+				if(`objExists  $templateItem` == 0 ) print(amIndent(3) + " $templateItem (" +  $templateItem + ") doesn't exist\n\n");
+
+				if($debug) print(amIndent(3) + " $templateItem (" +  $templateItem + ") exists\n");
+				select -cl;
+
+				if(`objExists( $templateItem)`)
+				{
+					if($debug) print(amIndent(3) + "Deleting  $templateItem (" +  $templateItem + ")...\n");
+					delete  $templateItem;
+				}
+				if(`objExists  $templateItem`) error(" $templateItem (" +  $templateItem + ") should have been deleted but still exists");
+
+				if($debug) print(amIndent(3) + "Deleted\n\n");
+			}								// delete template groups
+			if($debug>1) amDebugPoint("delete " + arrayAsList($bodyTemplateItems) + " Done");
+		}
+		else{
+			if($debug) print(amIndent(2) + "No $bodyTemplateItems.\n");
+		}
+	}
+	else{
+		set_progress("Parenting Body Template Items to system_grp", $progress, 1);
+		parentUnique(bodyTemplateRootGrp(), systemGrp());
+	}
+
+	set_progress("Finalizing", 100, 1);
+	progressWindow -endProgress;
+	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
 	if($displayTitle) amPrintEnd("autoMonk");
 }

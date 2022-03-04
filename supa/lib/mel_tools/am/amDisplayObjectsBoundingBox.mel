@@ -150,8 +150,8 @@ global proc string amDisplayObjectsBoundingBox(string $objects[], float $scale)
                 $i++;
             }
 
-            int $i = 0;
-            print(amIndent(3)+"$curveBBox:\n");
+            $i = 0;
+            print(amIndent(3) + "$curveBBox:\n");
             for($val in $curveBBox)
             {
                 print(amIndent(4)+$i+": "+$val+"\n");

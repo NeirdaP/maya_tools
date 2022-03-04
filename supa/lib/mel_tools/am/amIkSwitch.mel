@@ -134,9 +134,10 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 
 
 	// Nomenclature
-	string $animMasterGrp   = animGrp();
+	string $animGrp   = animGrp();
+	string $animMasterGrp   = automonkAnimGrp();
 	string $animScaleGrp    = ("scale"+sep()+grp());
-	//string $setupMasterGrp  = setupGrp();
+	//string $setupMasterGrp  = systemGrp();
 	string $animSuffix      = anim();
 	string $alignSuffix     = "align";
 	string $nullSuffix      = null();
@@ -189,7 +190,8 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 
 
 	$systemGrp = `group -em -n $systemGrp`;                                                                         // Creating system grp to hold system nodes
-	parentUnique( $systemGrp, setupGrp());                                                                          // Parenting $systemGrp to setupGrp()
+	string $automonkSystemGrp = parentUnique( $systemGrp, automonkSystemGrp());                                                                          // Parenting $systemGrp to systemGrp()
+	string $setupGrp = parentUnique( $automonkSystemGrp, systemGrp());
 
 
 	//if($revertScale) setAttr ($systemGrp+".scaleX") -1;                                                             // Reverting SystemGrp if needed
@@ -200,7 +202,8 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 
 	if(`objExists $animFather`)     parent $switchAnimNull $animFather;
 	else if(`objExists $animScaleGrp`){
-		parentUnique($animScaleGrp, $animMasterGrp);
+		$animMasterGrp = parentUnique($animScaleGrp, $animMasterGrp);
+		$animGrp = parentUnique($animMasterGrp, $animGrp);
 		parent $switchAnimNull $animScaleGrp;
 		parent -w $switchAnimNull;
 		select -cl;
@@ -397,7 +400,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	string $pvLine = amCreateLine($ikPvAnim, $ikJnts[1]);
 	string $lineGrp = `group -em -n ($pvLine+"_grp")`;
 	parent $pvLine $lineGrp;
-	parentUnique( $lineGrp, $animMasterGrp);
+	$animMasterGrp = parentUnique( $lineGrp, $animMasterGrp);
 	connectAttr $ikAttr ($lineGrp+".visibility");
 
 

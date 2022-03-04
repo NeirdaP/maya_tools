@@ -156,9 +156,8 @@ global proc string[] eye_ffd_system(string $baseName, string $eye_system_grp, st
 	// Remove constraint and Apply SkinCluster
 	delete $parentConst;
 
-
-
-	parentUnique( 	$eye_msh_grp,	mshGrp() );
+	string $automonkMshGrp = parentUnique($eye_msh_grp, automonkMshGrp());
+	parentUnique($automonkMshGrp, mshGrp());
 
 	if($debug) amPrintEnd("eye_ffd_system");
 

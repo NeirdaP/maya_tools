@@ -361,10 +361,10 @@ global proc string amRigNamedObject(string $object, string $name, vector $mainAx
     }
     else    $keptParts = $parts;
     
-    float $radius = amRadius($object+".radius");
+    float $radius = amRadius($object + ".radius");
 
     string $baseName = stringArrayToString($keptParts,"_");
-    string $name = ($baseName+"_"+$name+"_"+$animSx);
+    $name = ($baseName + "_" + $name + "_" + $animSx);
 
     string $anim = amCreateObject($shapeType, $mainAxisVec, $radius, $name);
     
