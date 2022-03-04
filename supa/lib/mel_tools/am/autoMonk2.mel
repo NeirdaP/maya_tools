@@ -43,34 +43,39 @@ global proc int amTwistDialog( string $twistedAttrs[] )
 	else return 1;
 }
 
-
-global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string $teethLowMesh, int $footPivot, int $globalScaleMinus, int $options[])
-{
-	int $debug = amDebug();
-
+global proc deleteAutoMonkBuild(){
 	string $automonkGrps[] = automonkGrps();
 	$automonkGrps = `ls -type "transform" $automonkGrps`;
 	if(`size $automonkGrps`) delete $automonkGrps;
+	string $remaining_nodes[] = `ls -r 1 "*"`;
+	print(`size $remaining_nodes` + " remaining nodes in the scene after Built Rig Delete.");
+}
 
+
+global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, int $options[])
+{
+	int $debug = amDebug();
 	int $displayTitle = 1;
 
-	int $deleteTemplateGrps = $options[0];
-	int $rotate_orders_patch = $options[1];
-	int $import_body_picker = $options[2];
-	int $import_facial_picker = $options[3];
-	int $shoulder_twist_patch = $options[4];
-	int $auto_color_controllers = $options[5];
+	create_progress_window(); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	int $progress = 0;
-	string $step = "";
-	int $progress_step = 5;
-
-	//waitCursor -state on;
-	create_progress_window();
+	set_progress("Initialization", 0, 1); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-	// first Step ----------------------------------------------------------------------------------------------------------------------------------------------------
-	set_progress("Initialization", 0, 1);
+	// Delete Existing Rig build
+	deleteAutoMonkBuild();
+
+	string $teethHighMesh = $teethMeshes[0];
+	string $teethLowMesh = $teethMeshes[1];
+
+	int $mocap 					= $options[0];
+	int $globalScaleMinus 		= $options[1];
+	int $deleteTemplateGrps 	= $options[2];
+	int $rotate_orders_patch 	= $options[3];
+	int $import_body_picker 	= $options[4];
+	int $import_facial_picker 	= $options[5];
+	int $shoulder_twist_patch 	= $options[6];
+	int $auto_color_controllers = $options[7];
 
 	/*// Check if the dialog has been cancelled
 	if ( `progressWindow -query -isCancelled` ) progressWindow -endProgress;
@@ -89,8 +94,7 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 	if($debug) print (amIndent(1) + "$mocap: (" + $mocap + ")\n");						// get root joint
 
 
-	// Step 1 ----------------------------------------------------------------------------------------------------------------------------------------------------
-	set_progress("Getting $existingGuides", 25, 1);
+	set_progress("Getting $existingGuides", 25, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	string $existingGuides[] = amGetExistingGuides();
 	if($debug) amPrint(1, "$existingGuides", $existingGuides);
@@ -112,52 +116,39 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 	{
 		if($debug) print (amIndent(2) + "No guides found.\n");
 	}
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
-	// Step 2 ----------------------------------------------------------------------------------------------------------------------------------------------------
-	set_progress("Getting only $baseJnts from $rootJnt", 50, 1);				// get a clean hierarchy from root joint
+	set_progress("Getting only $baseJnts from $rootJnt", 50, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	string $baseJnts[] = amBaseJnts($rootJnt);										// for joint cleaning (no constraints or connexions on them and frozen rotations)
 	if($debug) amPrint(1, "$baseJnts", $baseJnts);
 	if($debug>1) amDebugPoint("amBaseJnts($rootJnt) Done");
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 	int $checkTwists = 0;
 	if($checkTwists)
 	{
-		// Step 3 -----------------------------------------------------------------------------------------------------------------------------------------------
-		$progress  += $progress_step;
-		set_progress("Checking Joint Twists", 60, 2);							// get a clean hierarchy from root joint
-
+		set_progress("Checking Joint Twists", 60, 2); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		// get a clean hierarchy from root joint
 		string $twistedAttrs[] = amCheckJointsTwist($baseJnts);
 		amTwistDialog($twistedAttrs);
 		if($debug>1) amDebugPoint("amTwistDialog($twistedAttrs) Done");
-		// ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 	}
 
-	// Step 4 ----------------------------------------------------------------------------------------------------------------------------------------------------
-	$progress  += $progress_step;
-	set_progress("Duplicating Joints", 75, 1);
-	string $jnts[] = amDuplicate( $rootJnt, jnt(), skin() );									// Duplicate skeletton ////////////////////////////////////////////////////////////////////////////////////////
+	set_progress("Duplicating Joints", 75, 1); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Duplicate skeletton
+	string $jnts[] = amDuplicate( $rootJnt, jnt(), skin() );
 
 	if($debug) amPrint(1, "$jnts", $jnts);
 	if($debug>1) amDebugPoint("amDuplicate( $rootJnt, jnt(), skin() ) Done");
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
-	// Step 5 ----------------------------------------------------------------------------------------------------------------------------------------------------
-	$progress  += $progress_step;
-	set_progress("Create GlobalScale Null", 80, 1);
+	set_progress("Create GlobalScale Null", 80, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	string $rootSkinJnt = $jnts[0];
 	string $globalScaleMasterAttr = amGlobalScaleNull($rootSkinJnt);
 	if($debug>1) amDebugPoint("amGlobalScaleNull($rootSkinJnt) Done");
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
-	// Step 6 ----------------------------------------------------------------------------------------------------------------------------------------------------
-	$progress  += $progress_step;
-	set_progress("Create Core Controllers", 85, 1);
+	set_progress("Create Core Controllers", 85, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// create position controller
 	string $size 			= amSize($rootSkinJnt);												// Detect skeleton's size from hierarchy's boundingBox
 	//string $currentProject	= minusculeDialog();
@@ -169,12 +160,9 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 
 	string $flyAnim = amCreateFly($jnts, $trajAnim);											// Create Fly controller
 	if($debug) print (amIndent(1) + "$flyAnim " + $flyAnim + ")\n");									// Normalize existingGuides' radiuses
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
-	// Step 7 ----------------------------------------------------------------------------------------------------------------------------------------------------
-	$progress  += $progress_step;
-	set_progress("Detect Centered Joints", 90, 1);
+	set_progress("Detect Centered Joints", 90, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	string $centeredJnts[], $uncenteredJnts[];
 	for($jnt in $jnts)
 	{
@@ -184,32 +172,25 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 
 	if($debug) amPrint(2,"$centeredJnts", $centeredJnts);
 	if($debug) amPrint(2,"$uncenteredJnts", $uncenteredJnts);
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
-	// Step 8 ----------------------------------------------------------------------------------------------------------------------------------------------------
-	$progress  += $progress_step;
-	set_progress("Mirror Uncentered Joints", 95, 1);
+	set_progress("Mirror Uncentered Joints", 95, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	amSmartMirror($uncenteredJnts, $centeredJnts);													// mirror uncenteredJnts
 	if($debug>1) amDebugPoint("amSmartMirror($uncenteredJnts, $centeredJnts) Done");
 
 	select -r -hi $rootSkinJnt;																		// select replace first jnt (root)'s entire hierarchy
 	$jnts = `ls -sl`;																				// list selection and redefine $jnts[] from the selection
 	if($debug) amPrint(2,"All Joints", $jnts);														// Print all joints (including mirrored joints)
-	set_progress("Created joints", 100, 1);
-	progressWindow -endProgress;
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+	set_progress("Created joints", 100, 1); /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	progressWindow -endProgress; ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-	// Step 9 ----------------------------------------------------------------------------------------------------------------------------------------------------
-	amRigLimbs( $jnts, $globalScaleMasterAttr, $teethHighMesh, $teethLowMesh,  $footPivot, $globalScaleMinus, $progress);		// rig found limbs
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+	amRigLimbs( $jnts, $globalScaleMasterAttr, $teethHighMesh, $teethLowMesh,  $footPivot, $globalScaleMinus);		// rig found limbs
 
 
-	// Step 10 ---------------------------------------------------------------------------------------------------------------------------------------------------
-	$progress = 0;
-	create_progress_window();
-	set_progress("Creating Character Sets", $progress, 1);
+	create_progress_window(); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	set_progress("Creating Character Sets", 0, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	string $PYTHON_PATH = "smks_core.rigging.automonk";
 	python("from " + $PYTHON_PATH + " import *;");
 	for($n in {"skin", "anim"})
@@ -217,14 +198,10 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 		python("create_character_sets('" + $n + "')");
 	}
 
-	// Shoulder twist patch
-	$progress = 25;
-	set_progress("Applying Shoulder Twist Patch", $progress, 1);
+	set_progress("Applying Shoulder Twist Patch", 25, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($shoulder_twist_patch) python("shoulder_twist_patch()");
 
-	// Assign Rotate Order Settings
-	$progress = 50;
-	set_progress("Assigning Rotate Order Settings", $progress, 1);
+	set_progress("Assigning Rotate Order Settings", 50, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($rotate_orders_patch)
 	{
 		print("Applying Rotate Orders Patch!\n");
@@ -232,27 +209,19 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 		python("blend_rotate_orders()");
 	}
 
-	// picker
-	// Step 11 ---------------------------------------------------------------------------------------------------------------------------------------------------
-	$progress = 75;
-	set_progress("Importing Pickers", $progress, 1);
+	set_progress("Importing Pickers", 75, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($import_body_picker) python("import_body_picker()");
 	if($import_facial_picker) python("import_facial_picker()");
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
-	// Step 12 ---------------------------------------------------------------------------------------------------------------------------------------------------
 	if($auto_color_controllers){
-		$progress = 85;
-		set_progress("Setting Auto Color on Controllers", $progress, 1);
+		set_progress("Setting Auto Color on Controllers", 85, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		python("import pymel.core as pm; from smks_core.rigging import display; display.set_auto_color(pm.ls('*_anim'))");
 	}
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
-	// Step 13 ---------------------------------------------------------------------------------------------------------------------------------------------------
-	$progress = 85;
+	int $progress = 85;
 	if($deleteTemplateGrps)
 	{
-		set_progress("Deleting Body Template Items", $progress, 1);
+		set_progress("Deleting Body Template Items", $progress, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		string $sizeFrame 			= amSizeFrame();							// get sizeFrame name convention
 		string $templateJntGrp 		= templateJntGrp();							// get templateJntGrp name convention
 		string $templateGuideGrp 	= templateGuideGrp();						// get templateGuideGrp name convention
@@ -289,13 +258,12 @@ global proc autoMonk2(string $rootJnt, int $mocap, string $teethHighMesh, string
 		}
 	}
 	else{
-		set_progress("Parenting Body Template Items to system_grp", $progress, 1);
+		set_progress("Parenting Body Template Items to system_grp", $progress, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////
 		parentUnique(bodyTemplateRootGrp(), systemGrp());
 	}
 
-	set_progress("Finalizing", 100, 1);
-	progressWindow -endProgress;
-	// -----------------------------------------------------------------------------------------------------------------------------------------------------------
+	set_progress("Finalizing", 100, 1); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	progressWindow -endProgress; /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	if($displayTitle) amPrintEnd("autoMonk");
 }

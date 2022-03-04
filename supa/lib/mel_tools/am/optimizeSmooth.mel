@@ -23,16 +23,16 @@ global proc setSmoothLevel(string $shape, int $smoothLevel){
 }
 
 global proc optimizeSmooth(string $objects[]){
-    amPrintTitle("optimizeSmooth");
     int $debug = amDebug();
+    if($debug) amPrintTitle("optimizeSmooth");
     for($object in $objects)
     {
         string $shapes[] = amGetShapes($object);
         for($shape in $shapes)
         {
-            sPrint(("\n$shape: "+$shape),$debug );
+            sPrint(("\n$shape: "+$shape), $debug);
             setSmoothLevel($shape, 1);
         }
     }
-    amPrintEnd("optimizeSmooth");
+    if($debug) amPrintEnd("optimizeSmooth");
 }

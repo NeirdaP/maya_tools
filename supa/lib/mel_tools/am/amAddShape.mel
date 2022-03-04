@@ -53,7 +53,7 @@ global proc amAddShape(string $newShapesTransform, string $objects[], int $delet
             if($debug) amPrint(3, "$duplicates", $duplicates);
             
             string $father = amGetParent($obj);                                                         // Detect Father
-            if(`objExists $father`) parent -r $duplicates $father;
+            if(`objExists $father`) catchQuiet(`parent -r $duplicates $father`);
             else                    print("\nNo parent to parent $duplicates to.");
             
             string $newShapes[] = `listRelatives -s $duplicates`;                                           // Detect new Shapes

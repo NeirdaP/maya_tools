@@ -41,7 +41,8 @@ global proc string[] amDuplicateJoints(string $sourceJnts[], string $searchStrin
 			if(`objExists $duplicateParent`){
 				if($duplicateParent != $parent){
 					parent $newJnt[0] $duplicateParent;
-					catch(`connectAttr -f ($duplicateParent+".scale") ($newJnt[0]+".inverseScale")`);
+					//catch(`connectAttr -f ($duplicateParent+".scale") ($newJnt[0]+".inverseScale")`);
+					catchQuiet(`connectAttr -f ($duplicateParent+".scale") ($newJnt[0]+".inverseScale")`);
 				}
 				else
 				{

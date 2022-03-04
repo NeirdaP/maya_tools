@@ -21,7 +21,7 @@ amSrc(amPath()+"amTeethBend.mel");
 amSrc(amPath() + "amProgressWindow.mel");
 
 
-global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, string $teethHighMesh, string $teethLowMesh, int $footPivot, int $minuscule, int $progress)
+global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, string $teethHighMesh, string $teethLowMesh, int $footPivot, int $minuscule)
 {
 	int $debug = amDebug();
 	create_progress_window();
@@ -31,24 +31,17 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 
 	if($debug) amPrint (1,"$jnts", $jnts);								// Print all joints (including mirrored joints)
 
-	/*
-	global string $gAmMinuscule;
-	if($debug) print (amIndent(1)+"Grabbing global variable gAmMinuscule: ("+$gAmMinuscule+")\n");
-	*/
-
 	int $patch_spine_ribbon = 1;
 	string $uniqueFullLimbs[] 				= amListUniqueLimbs( $jnts, "unique");				// get all limbs in the hierarchy from limbInfos
 	string $uniqueSides[] 					= amListUniqueLimbs( $jnts, "side");				// get all limbs in the hierarchy from limbInfos
 	string $uniqueLimbs[] 					= amListUniqueLimbs( $jnts, "limb");				// get all limbs in the hierarchy from limbInfos
 	string $uniqueLimbNumbers[] 			= amListUniqueLimbs( $jnts, "limbNumber");			// get all limbs in the hierarchy from limbInfos
 	string $uniqueInheritedLimbNumbers[] 	= amListUniqueLimbs( $jnts, "inheritedLimbNumber");	// get all limbs in the hierarchy from limbInfos
-	//$debug = 1;
 	if($debug) amPrint (1,"$uniqueFullLimbs", $uniqueFullLimbs);								// Print all joints (including mirrored joints)
 	if($debug) amPrint (1,"$uniqueSides", $uniqueSides);										// Print all joints (including mirrored joints)
 	if($debug) amPrint (1,"$uniqueLimbs", $uniqueLimbs);										// Print all joints (including mirrored joints)
 	if($debug) amPrint (1,"$uniqueLimbNumbers", $uniqueLimbNumbers);							// Print all joints (including mirrored joints)
 	if($debug) amPrint (1,"$uniqueInheritedLimbNumbers", $uniqueInheritedLimbNumbers);			// Print all joints (including mirrored joints)
-	//$debug = 0;
 	int $max = `size $uniqueFullLimbs`;
 	if($debug) print (amIndent(1)+"Detected ("+$max+") unique limbs to rig from $uniqueFullLimbs...\n\n");
 
@@ -82,12 +75,10 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 		if($debug) print (amIndent(2)+"Computing current Limb from $limbSide, $limb and $limbNumber...\n");
 		string $currentLimb = amComputeName($limbSide, $limb, $limbInheritedNumber, $limbNumber, "");
 
-		$debug = 1;
 		if($debug) print (amIndent(2)+"Current Limb ("+$currentLimb+")\n");
 
 		$message = ("Rigging Limb \"" + $currentLimb + "\"");
 		set_progress($message, $i, 2);
-		//progressWindow -edit -status $message -progress $i;
 
 		if($debug) print (amIndent(2)+"Checking if $currentLimb ("+$currentLimb+") is to be excluded...\n");
 		if($debug>1) amPrint(2, "$excludeLimbs", $excludeLimbs);
@@ -107,7 +98,6 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 			string $limbChild;
 			if( amCheckObjects($limbJnts) )
 			{
-
 				if($debug) amPrint(4, "$limbJnts", $limbJnts);
 
 				string $jnt = $limbJnts[0];
@@ -135,15 +125,11 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					else 					$armInheritedLimbNumber = $limbInheritedNumber;
 					if($debug) print(amIndent(5)+"$armInheritedLimbNumber: "+$armInheritedLimbNumber);
 
-					print "\n////////////////////////////////// test clavicle? //////////////////////////////////";
 					string $clavicleJnts[] = amGetSubLimbItems( $limbSide, "clavicle", $armInheritedLimbNumber, $limbNumber, $jnts, "jnts" );
 					if($debug) amPrint(5, "$clavicleJnts", $clavicleJnts);
 
-
 					string $uniqueClavicleLimbs[] = amGetSubLimbItems( $limbSide, "clavicle", $armInheritedLimbNumber, $limbNumber, $jnts, "uniqueLimb" );
 					$excludeLimbs[`size $excludeLimbs`] = $uniqueClavicleLimbs[0];
-					print "\n////////////////////////////////// end of test clavicle //////////////////////////////////";
-
 
 					string $handJnts[] = amGetSubLimbItems( $limbSide, "hand", $limbNumber, $armInheritedLimbNumber, $jnts, "jnts" );
 					if($debug) amPrint(5, "$handJnts", $handJnts);
@@ -161,7 +147,6 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 					if($debug) print (amIndent(5)+"Rigging ("+arrayAsList($clavicleJnts)+" "+arrayAsList($armJnts)+" "+arrayAsList($handJnts)+")\n");
 					amRigArm( $clavicleJnts, $armJnts, $handJnts, $shoulderAverageJnts, $footPivot, $minuscule);																	// rig arm and hand
 					$single = 0;
-					//amConfirm("check 1");
 				}
 				else if($jntLimbType == "shoulderAverage")
 				{
@@ -226,13 +211,13 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 
 					string $footLimbName 		= "foot";
 					string $footLimbNumber = "";
-					//string $uniqueFootLimb 		= ($limbSide+" "+$footLimbName+" "+$limbNumber);
+
 					if($debug) print (amIndent(2)+"Computing uniqueFootLimb from $limbSide, $footLimbName, $legInheritedLimbNumber, $footLimbNumber...\n");
 					string $uniqueFootLimb = amComputeName($limbSide, $footLimbName, $legInheritedLimbNumber, $footLimbNumber, "");
 					if($debug) print (amIndent(2)+"uniqueFootLimb ("+$uniqueFootLimb+")\n\n");
 
 					$excludeLimbs[`size $excludeLimbs`] = $uniqueFootLimb;
-					//if( isValidString($jntLimbNumber,"[0-9]*") ) 				$footLimbName 			+= (" "+$jntLimbNumber);
+
 					if($debug>1) print( amIndent(5)+"Looking for $footJnts...( amExtractSpecificLimbItems("+$limbSide+", "+$footLimbName+", "+$limbNumber+", "+ $limbInheritedNumber+", "+arrayAsList($jnts)+") )\n");
 					string $footJnts[] = amExtractSpecificLimbItems( $limbSide, $footLimbName, $legInheritedLimbNumber, $footLimbNumber, $jnts );												// get foot joints
 					if($debug) amPrint(5, "$footJnts", $footJnts);
@@ -244,11 +229,11 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 
 					string $toesLimbName = "toes";
 					string $toesLimbNumber = "";
-					//string $uniqueToesLimb 		= ($limbSide+" "+$toesLimbName+" "+$limbNumber);
+
 					if($debug) print (amIndent(2)+"Computing uniqueToesLimb from $limbSide, $toesLimbName, $legInheritedLimbNumber, $toesLimbNumber, ...\n");
 					string $uniqueToesLimb = amComputeName($limbSide, $toesLimbName, $legInheritedLimbNumber, $toesLimbNumber, "");
 					$excludeLimbs[`size $excludeLimbs`] = $uniqueToesLimb;
-					//if( isValidString($jntLimbNumber,"[0-9]*") ) 				$footLimbName 			+= (" "+$jntLimbNumber);
+
 					if($debug>1) print( amIndent(5)+"Looking for $toesJnts...\n");
 					string $toesJnts[] = amExtractSpecificLimbItems( $limbSide, $toesLimbName, $legInheritedLimbNumber, $toesLimbNumber, $jnts );												// get foot joints
 					if($debug) amPrint(5, "$toesJnts", $toesJnts);
@@ -260,11 +245,11 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 
 					string $heelLimbName = "heel";
 					string $heelLimbNumber = "";
-					//string $uniqueHeelLimb 		= ($limbSide+" "+$heelLimbName+" "+$limbNumber);
+
 					if($debug) print (amIndent(2)+"Computing uniqueToesLimb from $limbSide, $heelLimbName, $legInheritedLimbNumber, $heelLimbNumber ...\n");
 					string $uniqueHeelLimb = amComputeName($limbSide, $heelLimbName, $legInheritedLimbNumber, $heelLimbNumber, "");
 					$excludeLimbs[`size $excludeLimbs`] = $uniqueHeelLimb;
-					//if( isValidString($jntLimbNumber,"[0-9]*") ) 			$heelLimbName 			+= (" "+$jntLimbNumber);
+
 					if($debug>1) print( amIndent(5)+"Looking for $heelJnts...\n");
 					string $heelJnts[] = amExtractSpecificLimbItems( $limbSide, $heelLimbName, $legInheritedLimbNumber, $heelLimbNumber, $jnts );												// get heel joints
 					if($debug) amPrint(5, "$heelJnts", $heelJnts);
@@ -274,11 +259,11 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 
 					string $rfInLimbName = "rfIn";
 					string $rfInLimbNumber = "";
-					//string $uniqueRfInLimb 		= ($limbSide+" "+$rfInLimbName+" "+$limbNumber);
+
 					if($debug) print (amIndent(2)+"Computing uniqueToesLimb from $limbSide, $rfInLimbName, $legInheritedLimbNumber, $rfInLimbNumber ...\n");
 					string $uniqueRfInLimb = amComputeName($limbSide, $rfInLimbName, $legInheritedLimbNumber, $rfInLimbNumber, "");
 					$excludeLimbs[`size $excludeLimbs`] = $uniqueRfInLimb;
-					//if( isValidString($jntLimbNumber,"[0-9]*") ) 		$rfInLimbName 			+= (" "+$jntLimbNumber);
+
 					if($debug>1) print( amIndent(5)+"Looking for $rfInJnts...\n");
 					string $rfInJnts[] = amExtractSpecificLimbItems( $limbSide, $rfInLimbName, $legInheritedLimbNumber, $rfInLimbNumber, $jnts );												// get rfIn joints
 					if($debug) amPrint(5, "$rfInJnts", $rfInJnts);
@@ -288,11 +273,11 @@ global proc string[] amRigLimbs( string $jnts[], string $globalScaleMasterAttr, 
 
 					string $rfOutLimbName = "rfOut";
 					string $rfOutLimbNumber = "";
-					//string $uniqueRfOutLimb 	= ($limbSide+" "+$rfOutLimbName+" "+$limbNumber);
+
 					if($debug) print (amIndent(2)+"Computing uniqueToesLimb from $limbSide, $rfOutLimbName, $legInheritedLimbNumber, $rfOutLimbNumber ...\n");
 					string $uniqueRfOutLimb = amComputeName($limbSide, $rfOutLimbName, $legInheritedLimbNumber, $rfOutLimbNumber, "");
 					$excludeLimbs[`size $excludeLimbs`] = $uniqueRfOutLimb;
-					//if( isValidString($jntLimbNumber,"[0-9]*") ) 		$rfOutLimbName 			+= (" "+$jntLimbNumber);
+
 					if($debug>1) print( amIndent(5)+"Looking for $rfOutJnts...\n");
 					string $rfOutJnts[] 		= amExtractSpecificLimbItems( $limbSide, $rfOutLimbName, $legInheritedLimbNumber, $rfOutLimbNumber, $jnts );												// get rfOut joints
 					if($debug) amPrint(5, "$rfOutJnts", $rfOutJnts);

@@ -292,7 +292,7 @@ global proc string amNurbsEye(string $eye_skins[])
 	if($sign < 0) $x_offset = 180;			// Define the X axis offset (-180 for a regular right eye (when the look is aiming at -X and Y axis is pointing downward))
 	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-	warning("CheckPoint 1");
+	if($debug) warning("CheckPoint 1");
 
 	///////////////////////////////////////////////////////////////////////////// Create Eye Build System ////////////////////////////////////////////////////////////////////////////////////////////////////////
 	string $skinGeos[] = eye_build_system($baseName, $eye_system_grp, $radius, $eyeRadiusAttr, $irisRadiusAttr, $pupilDepthAttr, $pupilRadiusAttr, $irisInDepthAttr, $irisHScaleAttr, $irisVScaleAttr, $pupilHScaleAttr, $pupilVScaleAttr, $eyeballRatioAttr, $eyeballRadiusAttr, $eyeballFadeLengthAttr, $irisOutDepthAttr, $irisOutSizeOffsetAttr, $irisRadiusDynAttr, $specularSphereRadiusAttr, $specularRadiusAttr, $specularHOffsetAttr, $specularVOffsetAttr, $specularHScaleAttr, $specularVScaleAttr);
@@ -303,7 +303,7 @@ global proc string amNurbsEye(string $eye_skins[])
 	{
 		setAttr -lock 1 $attr;
 	}
-	warning("CheckPoint 2");
+	if($debug) warning("CheckPoint 2");
 	///////////////////////////////////////////////////////////////////////////// Create Ffd System //////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($debug) print("\n"+amIndent(1)+"Creating Ffd System...\n");
 	string $mshs[] = eye_ffd_system($baseName, $eye_system_grp, $skinGeos, $eye_jnt, $sign, $x_offset);

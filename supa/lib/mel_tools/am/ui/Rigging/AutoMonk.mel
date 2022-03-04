@@ -85,6 +85,7 @@ int $globalScaleMinus;
 int $footPivot;
 
 vector $pureGreen = amMenuColor("pureGreen");
+vector $orange = amMenuColor("orange");
 //vector $pureGreen = amMenuColor("pureGreen");
 
 int $buttonHeight = 50;
@@ -203,6 +204,7 @@ $gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 	////////////////////////////////////////////////////// THIRD TAB ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		string $rigGenerationTab = `frameLayout -label "Rig Generation"  -lv 0  `;
 			columnLayout -adj 1;
+				/*
 				frameLayout -label "Motion Capture (WIP)"  -en 0 -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 					string $mocapCheckBox = `checkBoxGrp
 						-l ""
@@ -214,6 +216,7 @@ $gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 						-of1 ("$mocap = 0;")
 						`;
 				setParent ..;
+				*/
 
 				frameLayout -label "AutoMonk Build";
 					rowColumnLayout -numberOfColumns 3 -cal 1 "center" ;
@@ -228,10 +231,12 @@ $gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 						button -label "Load Selected" -c ("string $sel[] = `ls -sl`; $teethLowMesh = $sel[0]; textFieldGrp -edit -text $teethLowMesh $teethLowMeshField");
 
 					setParent ..;
+						/*
 						rowColumnLayout -numberOfColumns 2 -cal 1 "center" ;
 							text -l "Global Scale Attr Type:    ";
 							checkBox -label "Minuscule" -value $globalScaleMinus -onc ("$globalScaleMinus = \"minuscule\";") -ofc ("$globalScaleMinus = \"\";") -cc ("print (\"$globalScaleMinus: \"+$globalScaleMinus+\"\\n\");");
 						setParent ..;
+						*/
 						rowColumnLayout -numberOfColumns 2 -cal 1 "center" ;
 							text -label  "Foot Pivot:    ";
 							string $footPivotRadioCollection = `radioButtonGrp 
@@ -245,8 +250,17 @@ $gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 							`;
 						setParent ..;
 
-						string $option_labels[] = {"Delete Body Template after build", "Rotate Orders Patch", "Shoulder Twist Patch", "Import Body Picker", "Import Facial Picker", "Auto Color Controllers"};
-						int $options[] = {$deleteTemplateGrps, $rotate_orders_patch, $shoulder_twist_patch, $import_body_picker, $import_facial_picker, $auto_color_controllers};
+						string $option_labels[] = {
+							"Generate Motion Capture Input Skeleton",
+							"Use Minuscule Global Scale Attr Type",
+							"Delete Body Template after build",
+							"Rotate Orders Patch",
+							"Shoulder Twist Patch",
+							"Import Body Picker",
+							"Import Facial Picker",
+							"Auto Color Controllers"
+						};
+						int $options[] = {$mocap, $globalScaleMinus, $deleteTemplateGrps, $rotate_orders_patch, $shoulder_twist_patch, $import_body_picker, $import_facial_picker, $auto_color_controllers};
 						rowColumnLayout -numberOfRows `size $option_labels` "center" ;
 							for($i=0; $i < `size $option_labels`; $i++){
 								string $option_label = $option_labels[$i];
@@ -254,8 +268,9 @@ $gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 								checkBox -label $option_labels[$i] -value $options[$i] -onc ("$options[" + $i + "] = 1;") -ofc ("$options[" + $i + "] = 0;") -cc ("print (\""+$option_label+": "+$option+"\\n\");");
 							}
 						setParent ..;
-					button -label ("(Re)Build Rig") -height $buttonHeight -bgc ($pureGreen.r) ($pureGreen.g) ($pureGreen.b) -command ("amSrc(amPath()+\"autoMonk2.mel\"); print($options); autoMonk2(\"c_root_jnt\", 0, $teethHighMesh, $teethLowMesh, $footPivot, $globalScaleMinus, $options)");
-					//;
+					button -label ("(Re)Build Rig") -height $buttonHeight -bgc ($pureGreen.r) ($pureGreen.g) ($pureGreen.b) -command ("amSrc(amPath()+\"autoMonk2.mel\"); print($options); autoMonk2(\"c_root_jnt\", {$teethHighMesh, $teethLowMesh}, $footPivot, $options)");
+					button -label ("Delete Built Rig") -height $buttonHeight -bgc ($orange.r) ($orange.g) ($orange.b) -command ("amSrc(amPath()+\"autoMonk2.mel\"); deleteAutoMonkBuild()");
+
 				setParent ..;
 			setParent ..;
 		setParent ..;

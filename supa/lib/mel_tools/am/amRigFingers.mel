@@ -10,7 +10,7 @@ amSrc(amPath()+"amRigFingerParts.mel");
 
 global proc string amRigFingers(string $handJnt, string $elbow_jnt)
 {
-	int $debug = 1; //amDebug();
+	int $debug = amDebug();
 	if($debug) amPrintTitle("amRigFingers");
 
 	string $side 				= `getAttr ($handJnt+".amSide")`;
