@@ -31,18 +31,12 @@ class ReferenceLengthPuppet(AMTool):
         super(ReferenceLengthPuppet, self).run(
             session, environment, context_oid)
         try:
-            import os
-            from maya import cmds
-            file_path = os.path.join(
-                'L:', os.path.sep, 'RIGBANK',
-                'mod_check_puppet', 'mod_check_puppet.ma')
-            cmds.file(
-                file_path,
-                r=True, type="mayaAscii", ignoreVersion=True, gl=True,
-                mergeNamespacesOnClash=False, namespace="length_puppet",
-                options="v=0;")
+            from smks_core.pipe import asset_size_tools
+            asset_size_tools.manage_length_puppet()
             print "Done"
         except Exception as e:
+            import traceback
+            traceback.print_exc()
             raise e
 
 
