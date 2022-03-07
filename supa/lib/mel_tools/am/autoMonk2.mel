@@ -72,10 +72,12 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 	int $globalScaleMinus 		= $options[1];
 	int $deleteTemplateGrps 	= $options[2];
 	int $rotate_orders_patch 	= $options[3];
-	int $import_body_picker 	= $options[4];
-	int $import_facial_picker 	= $options[5];
-	int $shoulder_twist_patch 	= $options[6];
-	int $auto_color_controllers = $options[7];
+	int $shoulder_twist_patch 	= $options[4];
+	int $limits_patch			= $options[5];
+	int $import_body_picker 	= $options[6];
+	int $import_facial_picker 	= $options[7];
+	int $auto_color_controllers = $options[8];
+
 
 	/*// Check if the dialog has been cancelled
 	if ( `progressWindow -query -isCancelled` ) progressWindow -endProgress;
@@ -198,10 +200,10 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 		python("create_character_sets('" + $n + "')");
 	}
 
-	set_progress("Applying Shoulder Twist Patch", 25, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	set_progress("Applying Shoulder Twist Patch", 20, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($shoulder_twist_patch) python("shoulder_twist_patch()");
 
-	set_progress("Assigning Rotate Order Settings", 50, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	set_progress("Assigning Rotate Order Settings", 40, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($rotate_orders_patch)
 	{
 		print("Applying Rotate Orders Patch!\n");
@@ -209,7 +211,10 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 		python("blend_rotate_orders()");
 	}
 
-	set_progress("Importing Pickers", 75, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	set_progress("Limiting Knees and Elbows Rotations", 60, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($limits_patch) python("patch_all_limits()");
+
+	set_progress("Importing Pickers", 80, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($import_body_picker) python("import_body_picker()");
 	if($import_facial_picker) python("import_facial_picker()");
 
@@ -218,7 +223,10 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 		python("import pymel.core as pm; from smks_core.rigging import display; display.set_auto_color(pm.ls('*_anim'))");
 	}
 
-	int $progress = 85;
+	set_progress("Storing Reset Values", 90, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if($limits_patch) python("store_reset_attr()");
+
+	int $progress = 95;
 	if($deleteTemplateGrps)
 	{
 		set_progress("Deleting Body Template Items", $progress, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -260,6 +268,7 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 	else{
 		set_progress("Parenting Body Template Items to system_grp", $progress, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////
 		parentUnique(bodyTemplateRootGrp(), systemGrp());
+		setAttr (bodyTemplateRootGrp() + ".v") 0;
 	}
 
 	set_progress("Finalizing", 100, 1); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

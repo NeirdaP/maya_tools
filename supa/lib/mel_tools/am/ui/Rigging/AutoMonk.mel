@@ -73,6 +73,7 @@ int $segmentWidth		= segmentWidth();
 int $deleteTemplateGrps = 0;
 int $rotate_orders_patch = 1;
 int $shoulder_twist_patch = 1;
+int $limits_patch = 1;
 int $import_body_picker = 1;
 int $import_facial_picker = 1;
 int $auto_color_controllers = 1;
@@ -256,11 +257,21 @@ $gAutoMonk_UI = `window -rtf true -s 0  -menuBar 1 -mnb 0 -mxb 0 $windowName`;
 							"Delete Body Template after build",
 							"Rotate Orders Patch",
 							"Shoulder Twist Patch",
+							"Knee/Elbow Limits Patch",
 							"Import Body Picker",
 							"Import Facial Picker",
 							"Auto Color Controllers"
 						};
-						int $options[] = {$mocap, $globalScaleMinus, $deleteTemplateGrps, $rotate_orders_patch, $shoulder_twist_patch, $import_body_picker, $import_facial_picker, $auto_color_controllers};
+						int $options[] = {
+							$mocap,
+							$globalScaleMinus,
+							$deleteTemplateGrps,
+							$rotate_orders_patch,
+							$shoulder_twist_patch,
+							$limits_patch,
+							$import_body_picker,
+							$import_facial_picker,
+							$auto_color_controllers};
 						rowColumnLayout -numberOfRows `size $option_labels` "center" ;
 							for($i=0; $i < `size $option_labels`; $i++){
 								string $option_label = $option_labels[$i];

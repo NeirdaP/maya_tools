@@ -190,7 +190,7 @@ global proc string amNurbsEye(string $eye_skins[])
 	string $irisOutDepthAttr		= addAtDoubleLimited($eye_aim_anim, "irisOutDepthOffset", "", "0", "10", $irisOutDepth);
 	if($debug) print(amIndent(1)+"$irisOutDepthAttr: "+$irisOutDepthAttr+"\n");
 
-	string $irisOutSizeOffsetAttr	= addAtDoubleLimited($eye_aim_anim, "irisOutSizeOffset", "", "0", "10", 0);
+	string $irisOutSizeOffsetAttr	= addAtDoubleLimited($eye_aim_anim, "irisOutSizeOffset", "", "0", "10", 0.66);
 	if($debug) print(amIndent(1)+"$irisOutSizeOffsetAttr: "+$irisOutSizeOffsetAttr+"\n");
 
 	string $irisHScaleAttr			= addAtDoubleLimited($eye_aim_anim, "irisHScale", "", "-10", "0", 0);
