@@ -25,6 +25,8 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 {
 	int $debug = amDebug();
 	if($debug) amPrintTitle ("amIkSwitch");
+	string $PYTHON_PATH = "smks_core.rigging.automonk";
+	python("from " + $PYTHON_PATH + " import *;");
 
 	if($debug) print (amIndent(1)+"$baseJnt: "+$baseJnt+"\n");
 	if($debug) print (amIndent(1)+"$lastJnt: "+$lastJnt+"\n");
@@ -428,6 +430,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	lockAttr($fkPv, {"tx","ty","tz","rx","ry","rz","sx","sy","sz","v"});
 	lockAttr($fkPvLocs[1], {"tx","ty","tz","rx","ry","rz","sx","sy","sz","v"});
 
+	python("set_snap_target('"+$ikPvAnim+"', '"+$fkPv+"')");
 
 	////////////////////////////////////////////////////////////////////////////////////////// Creating FK Controllers //////////////////////////////////////////////////////////////////////////////////
 	if($debug) print(amIndent(1)+"Creating Fk Controllers...\n");
@@ -436,11 +439,16 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	int $autoParent = 1;
 	string $fkAnims[] = amRigs($fkJnts);
 	string $handFkAnims[];
-	for($anim in $fkAnims)
+	for($i=0; $i<`size $fkAnims`;$i++)
 	{
+		string $anim = $fkAnims[$i];
+		string $ik = $ikJnts[$i];
 		string $parts[] = stringToStringArray($anim, "_0123456789");
 		if(stringArrayContains("hand", $parts)) $handFkAnims[`size $handFkAnims`] = $anim;
+
+		python("set_snap_target('"+$anim+"', '"+$ik+"')");
 	}
+
 
 	string $fkAnimNulls[] = amNulls($fkAnims);
 	string $handFkAnimNulls[];
@@ -587,6 +595,9 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 		if($debug) print ("Scale 0" + "\n");
 		string $handIkAnim = amRigFull($handIkJnts[0], $masterAxisVec, "", {}, {}, {}, "square", 0);
 		if($debug) print ("$handIkAnim:" + $handIkAnim + "\n");
+
+		// Set Snap Target
+		python("set_snap_target('"+$handIkAnim+"', '"+$handFkJnts[0]+"')");
 
 		float $radius = amRadius($handIkJnts[0] + ".radius") * 1.9;
         string $handIkOffsetAnim = amCreateObject( "circle", $masterAxisVec, $radius, $handIkJnts[0] + "_offset_anim");
