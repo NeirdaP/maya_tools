@@ -2,10 +2,17 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 # from smks_core.utils.maya import joints
-from smks_core.rigging import lib, orient, rig_tools
-from supa.lib.py_tools.qt import decorators, smart_widgets as sw
-from supa.lib.py_tools.qt.widgets import snap_items_ui, create_nulls_ui
-from supa.lib.py_tools.qt.widgets import rivets_ui, display_ui, squash_ui
+from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_DIRECTION
+from smks_core.rigging import DEFAULT_RIG_MODE, DEFAULT_AUTO_COLOR_STATE
+from smks_core.rigging import orient
+from smks_core.rigging import rig_tools
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.widgets import snap_items_ui
+from supa.lib.py_tools.qt.widgets import create_nulls_ui
+from supa.lib.py_tools.qt.widgets import rivets_ui
+from supa.lib.py_tools.qt.widgets import display_ui
+from supa.lib.py_tools.qt.widgets import squash_ui
 
 
 
@@ -18,10 +25,10 @@ class RigSelectedUiModel(object):
         super(RigSelectedUiModel, self).__init__()
         # self.rig_mode = lib.RIG_MODES[0]
         self.base_name = ''
-        self.shape_preset = lib.DEFAULT_CONTROLLER
-        self.shape_direction = lib.DEFAULT_DIRECTION
-        self.rig_mode = lib.DEFAULT_RIG_MODE
-        self.auto_color = lib.DEFAULT_AUTO_COLOR_STATE
+        self.shape_preset = DEFAULT_CONTROLLER
+        self.shape_direction = DEFAULT_DIRECTION
+        self.rig_mode = DEFAULT_RIG_MODE
+        self.auto_color = DEFAULT_AUTO_COLOR_STATE
 
 
 class RigSelectedUi(QtWidgets.QWidget):

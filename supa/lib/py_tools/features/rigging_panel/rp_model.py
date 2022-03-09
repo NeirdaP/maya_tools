@@ -1,6 +1,7 @@
 """Rigging Panel Model."""
 from supa.lib.py_tools.qt import extendable_model
-from smks_core.rigging import lib
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
+from smks_core.rigging import DEFAULT_DIRECTION, DEFAULT_RIG_MODE
 
 
 class Model(extendable_model.ExtendableModel):
@@ -13,8 +14,8 @@ class Model(extendable_model.ExtendableModel):
         self.shape_direction_index = 0
         self.rig_mode_index = 0
 
-        self.transform_type = str(lib.DEFAULT_TRANSFORM_TYPE)
+        self.transform_type = str(DEFAULT_TRANSFORM_TYPE)
         self.shape_type = None
-        self.shape_preset = str(lib.DEFAULT_CONTROLLER)
-        self.shape_direction = tuple(lib.DEFAULT_DIRECTION)
-        self.rig_mode = str(lib.DEFAULT_RIG_MODE)
+        self.shape_preset = str(DEFAULT_CONTROLLER)
+        self.shape_direction = tuple(DEFAULT_DIRECTION)
+        self.rig_mode = str(DEFAULT_RIG_MODE)

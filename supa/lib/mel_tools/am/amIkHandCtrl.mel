@@ -1,5 +1,4 @@
 // amIkHandCtrl.mel
-// version : 23/032015
 amSrc(amPath()+"librairies/amDebug_lib.mel");
 amSrc(amPath()+"librairies/amAttr_lib.mel");
 amSrc(amPath()+"amConstraintSwitch.mel");
@@ -26,14 +25,11 @@ global proc string[] amIkHandCtrl(string $ikHandAnim, string $switchAnim, string
    
     // add Parent Switch Attribute
     string $defaultParent = "fly";
-    //amConstraintSwitch($ikHandAnimNull,$ikHandAnim, {"world","position","traj","fly","root","spine","clavicle","head"}, $defaultParent, "parent");
-    //amConstraintSwitchesOptions($ikHandAnimNull,$ikHandAnim, {"world","position","traj","fly","root","spine","clavicle"}, $defaultParent, {"parent"}, 1);             // removed head
-    amConstraintSwitchesOptions($ikHandAnimNull,$ikHandAnim, {"world","position","traj","fly","root","spine","clavicle"}, $defaultParent, {"parent"});             // removed head
+    print("Checkpoint prop");
+    amConstraintSwitchesOptions($ikHandAnimNull,$ikHandAnim, {"world","position","traj","fly","root","spine","clavicle", "prop"}, $defaultParent, {"parent"});             // removed head
 
     string $ikPvAnimNull = amGetParent($ikPvAnim);
     $defaultParent = "clavicle";
-    //amConstraintSwitch($ikPvAnimNull,$ikPvAnim, {"world","position","traj","fly","root","spine","clavicle","head","hand"}, $defaultParent, "parent");
-    //amConstraintSwitchesOptions($ikPvAnimNull,$ikPvAnim, {"world","position","traj","fly","root","spine","clavicle"}, $defaultParent, {"parent"}, 1);          // removed head
     amConstraintSwitchesOptions($ikPvAnimNull,$ikPvAnim, {"world","position","traj","fly","root","spine","clavicle"}, $defaultParent, {"parent"});          // removed head
         
     string $ikHandCtrls[] = {$ikHandAnim};

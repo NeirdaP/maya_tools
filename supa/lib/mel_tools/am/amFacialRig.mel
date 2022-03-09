@@ -120,7 +120,7 @@ global proc string[] amGetFacialReceivers( string $facialResults[], string $name
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 global proc amFacialRigImport(string $filePath, int $importMode)
 {
-	int $debug = 1;//amDebug();
+	int $debug = amDebug();
 	if($debug) amPrintTitle("amFacialRigImport");
 
 	// Naming Convention 

@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from smks_core.utils.maya import shapes_visibility_from_sets
+from smks_core.rigging import sets
 
 
 class SetMembersDisplayUi(QtWidgets.QGroupBox):
@@ -51,9 +51,9 @@ class SetMembersDisplayUi(QtWidgets.QGroupBox):
     def _hide_shapes_from_set_button_clicked(self):
         logger = LOGGER.getLogger('_hide_shapes_from_set_button_clicked')
         logger.debug('start...')
-        shapes_visibility_from_sets.hide_shapes_from_set()
+        sets.hide_shapes_from_set()
 
     def _show_shapes_from_set_button_clicked(self):
         logger = LOGGER.getLogger('_show_shapes_from_set_button_clicked')
         logger.debug('start...')
-        shapes_visibility_from_sets.show_shapes_from_set()
+        sets.show_shapes_from_set()

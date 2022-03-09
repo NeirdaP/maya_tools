@@ -18,15 +18,15 @@ amSrc(amPath()+"amDisplaySwitch.mel");
 amSrc(amPath()+"amReverseFoot.mel");
 amSrc(amPath()+"amCreateLine.mel");
 amSrc(amPath()+"amCreateObject.mel");
-
+amSrc(amPath() + "python_tools.mel");
 
 
 global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt, string $rfInJnt, string $rfOutJnt, int $footPivot, int $minuscule)
 {
 	int $debug = amDebug();
 	if($debug) amPrintTitle ("amIkSwitch");
-	string $PYTHON_PATH = "smks_core.rigging.automonk";
-	python("from " + $PYTHON_PATH + " import *;");
+
+	import_python_tools();
 
 	if($debug) print (amIndent(1)+"$baseJnt: "+$baseJnt+"\n");
 	if($debug) print (amIndent(1)+"$lastJnt: "+$lastJnt+"\n");
@@ -633,7 +633,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 
 		// add Parent Switch Attribute
 		$defaultParent = "root";
-		amConstraintSwitchesOptions($handIkAnimNull, $handIkAnim, {"world", "position", "traj", "fly", "root", "spine", "clavicle"}, $defaultParent,  {"parent"} );             //
+		amConstraintSwitchesOptions($handIkAnimNull, $handIkAnim, {"world", "position", "traj", "fly", "root", "spine", "clavicle", "propOffset"}, $defaultParent,  {"parent"} );             //
 
 		connectAttr ($handIkAnim+".scale")        ($scaleComputeMd+".input2");
 

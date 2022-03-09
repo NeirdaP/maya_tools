@@ -22,6 +22,7 @@ amSrc(amPath() + "amSnap.mel");
 amSrc(amPath() + "amCheckJointTwist.mel");
 amSrc(amPath() + "amStoreGuideUpPosition.mel");
 amSrc(amPath() + "amProgressWindow.mel");
+amSrc(amPath() + "python_tools.mel");
 
 
 // function that checks if $twistedAttrs contains items. If so, casts a confirmDialog to ask user's validation to cotinue and returns 1 if es is clicked, or 0  if Cancel is clicked.
@@ -77,6 +78,7 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 	int $import_body_picker 	= $options[6];
 	int $import_facial_picker 	= $options[7];
 	int $auto_color_controllers = $options[8];
+	int $patch_limb_3_fk		= $options[9];
 
 
 	/*// Check if the dialog has been cancelled
@@ -186,15 +188,21 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 	set_progress("Created joints", 100, 1); /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	progressWindow -endProgress; ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+	import_python_tools();
+	python("create_prop_anim()");  // Create prop anim controller before Rigging Limbs
 
 	amRigLimbs( $jnts, $globalScaleMasterAttr, $teethHighMesh, $teethLowMesh,  $footPivot, $globalScaleMinus);		// rig found limbs
+
+	parent "c_prop_anim_null" "c_root_anim";
+
+	//error("Bruh");
+	python("patch_prop_offset()");
 
 
 	create_progress_window(); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	set_progress("Creating Character Sets", 0, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	string $PYTHON_PATH = "smks_core.rigging.automonk";
-	python("from " + $PYTHON_PATH + " import *;");
+
 	for($n in {"skin", "anim"})
 	{
 		python("create_character_sets('" + $n + "')");
@@ -220,8 +228,10 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 
 	if($auto_color_controllers){
 		set_progress("Setting Auto Color on Controllers", 85, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		python("import pymel.core as pm; from smks_core.rigging import display; display.set_auto_color(pm.ls('*_anim'))");
+		python("set_auto_color()");
 	}
+
+	if($patch_limb_3_fk) python("patch_limb_3_fk()");
 
 	set_progress("Storing Reset Values", 90, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($limits_patch) python("store_reset_attr()");

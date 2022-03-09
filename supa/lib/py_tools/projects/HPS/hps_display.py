@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from smks_core.utils.maya import decorators, display
-from smks_core.rigging import lib
+from smks_core.rigging import COLORS, DEFAULT_COLOR
 from . import hps_tools
 
 
@@ -20,7 +20,7 @@ def set_auto_color(items):
         LOGGER.debug("{}side: '{}'".format(SPACE * 3, side))
 
         LOGGER.debug("{}Getting corresponding color...".format(SPACE * 2))
-        color = lib.COLORS.get(side, lib.DEFAULT_COLOR)
+        color = COLORS.get(side, DEFAULT_COLOR)
         LOGGER.debug("{}Setting color: '{}'".format(SPACE * 3, color))
         display.set_color(item, color)
 

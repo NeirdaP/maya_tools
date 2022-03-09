@@ -1,0 +1,6 @@
+    
+    global proc import_python_tools(){
+    string $PYTHON_PATH = "smks_core.rigging.automonk";
+    python("from " + $PYTHON_PATH + " import *;");
+
+    }

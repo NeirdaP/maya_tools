@@ -2,8 +2,8 @@
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets, QtCore
 from smks_core.utils.maya import lib
+from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from smks_core.rigging import shapes_lib
-from smks_core.rigging import lib as rig_lib
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core import naming_conventions
 
@@ -122,7 +122,7 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
         super(ShapePresetComboMenuLayout, self).__init__(
             menu_name='Shape Preset', *args, **kwargs)
         self.items = shapes_lib.get_ordered_shapes_list(
-            rig_lib.DEFAULT_CONTROLLER)
+            DEFAULT_CONTROLLER)
         # self.items.insert(0, 'none')
         self.fill()
         self.initialize(0)
@@ -163,7 +163,7 @@ class RigModeComboMenuLayout(ComboMenuLayout):
     def __init__(self, *args, **kwargs):
         super(RigModeComboMenuLayout, self).__init__(
             menu_name='Rig Modes', *args, **kwargs)
-        self.items = list(rig_lib.RIG_MODES)
+        self.items = list(RIG_MODES)
         # self.items.insert(0, 'none')
         self.fill()
         self.initialize(0)

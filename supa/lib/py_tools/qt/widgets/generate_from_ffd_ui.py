@@ -3,7 +3,8 @@ from smks_core.logging import LOGGER, Indent
 # import traceback
 from qtpy import QtWidgets
 from smks_core.utils.maya import display, deformers, selection
-from smks_core.rigging import rig_ffd, lib
+from smks_core.rigging import rig_ffd
+from smks_core.rigging import DEFAULT_AUTO_COLOR_STATE, DEFAULT_FFD_RIG_MODE
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt.input_dialogs import bank
@@ -19,8 +20,8 @@ class GenerateItemsFromFfdUiModel(object):
         self.add_nulls = True
         self.auto_skin = True
         self.auto_rig = True
-        self.auto_color = lib.DEFAULT_AUTO_COLOR_STATE
-        self.rig_mode = lib.DEFAULT_FFD_RIG_MODE
+        self.auto_color = DEFAULT_AUTO_COLOR_STATE
+        self.rig_mode = DEFAULT_FFD_RIG_MODE
 
 
 class GenerateItemsFromFfdUi(QtWidgets.QWidget):

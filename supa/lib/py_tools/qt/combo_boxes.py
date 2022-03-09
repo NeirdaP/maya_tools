@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets, QtCore
+from smks_core import naming_conventions
 from smks_core.utils.maya import lib
-from smks_core.rigging import lib as rig_lib
-from smks_core.rigging import naming
+from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from smks_core.rigging import shapes_lib
 from . import smart_widgets as sw
 
@@ -197,7 +197,7 @@ class ShapePresetComboBox(TypeComboBox):
     def __init__(self, parent=None):
         super(ShapePresetComboBox, self).__init__(parent=parent)
         self.types = shapes_lib.get_ordered_shapes_list(
-            rig_lib.DEFAULT_CONTROLLER)
+            DEFAULT_CONTROLLER)
         self.fill()
 
     def get(self):
@@ -211,7 +211,7 @@ class RigModeComboBox(TypeComboBox):
     """Rig Mode"""
     def __init__(self, parent=None):
         super(RigModeComboBox, self).__init__(parent=parent)
-        self.types = list(rig_lib.RIG_MODES)
+        self.types = list(RIG_MODES)
         self.types.insert(0, 'none')
         self.fill()
 
@@ -220,8 +220,8 @@ class NamingConventionComboBox(TypeComboBox):
     """Naming Convention"""
     def __init__(self, *args, **kwargs):
         super(NamingConventionComboBox, self).__init__(*args, **kwargs)
-        self.types = naming.get_convention_names()
-        self.conventions = naming.get_conventions()
+        self.types = naming_conventions.get_convention_names()
+        self.conventions = naming_conventions.get_conventions()
         self.fill()
         self.setCurrentIndex(0)
 
@@ -235,7 +235,7 @@ class NamingConventionComboBox(TypeComboBox):
         return_value = self.conventions[index]
 
         LOGGER.debug('checking returned naming convention...')
-        check = naming.check_convention(return_value)
+        check = naming_conventions.check_convention(return_value)
         LOGGER.debug('check: {}'.format(check))
 
         return return_value
@@ -248,7 +248,7 @@ class SidesComboBox(AbstractComboBox):
 
     def __init__(self, *args, **kwargs):
         super(SidesComboBox, self).__init__(*args, **kwargs)
-        self.sides = naming.get_sides()
+        self.sides = naming_conventions.get_sides()
         LOGGER.debug('self.sides: {}'.format(self.sides))
         self.fill()
 

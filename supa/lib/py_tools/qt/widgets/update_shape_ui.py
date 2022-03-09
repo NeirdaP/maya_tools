@@ -3,7 +3,8 @@ from smks_core.logging import LOGGER, SPACE
 import os
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection, shapes
-from smks_core.rigging import lib, update_item_shape
+from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
+from smks_core.rigging import update_item_shape
 from smks_core.rigging import curve_tools, create
 from supa.lib.py_tools.qt import decorators, smart_dialogs, extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
@@ -248,7 +249,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         selected_items = selection.get_selected_items()
 
         ref_shape_item = create.create_items(
-            transform_type=lib.DEFAULT_TRANSFORM_TYPE,
+            transform_type=DEFAULT_TRANSFORM_TYPE,
             shape_type='locator',
             shape_preset=None,
             shape_direction=None,
