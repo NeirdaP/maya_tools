@@ -13,7 +13,8 @@ global proc string[] amDuplicateJoints(string $sourceJnts[], string $searchStrin
 	if($debug) print(amIndent(1)+"$replaceWith: ("+$replaceWith+")\n");
 	
 	string $duplicateJnts[];
-	for($sourceJnt in $sourceJnts){
+	for($sourceJnt in $sourceJnts)
+	{
 		// Detect $baseName
 		string $parts[] = stringToStringArray($sourceJnt,"_0123456789");
 		string $side = ($parts[0]);
@@ -63,7 +64,7 @@ global proc string[] amDuplicateJoints(string $sourceJnts[], string $searchStrin
 
 global proc string[] amDuplicate(string $sourceRootObject, string $searchString, string $replaceWith)
 {
-	int $debug = amDebug();
+	int $debug = 1;//amDebug();
 
 	if($debug) amPrintTitle("amDuplicate");
 
@@ -88,76 +89,90 @@ global proc string[] amDuplicate(string $sourceRootObject, string $searchString,
 	{
 		string $baseJnt = $baseJnts[$i];
 		string $duplicateJnt = $notRenamedDuplicateJnts[$i];
-
-		if( `objExists $baseJnt` == 0 )         error("$baseJnt ("+$baseJnt+") doesn't exist");
-		if( `objExists $duplicateJnt` == 0 )    error("$duplicateJnt ("+$duplicateJnt+") doesn't exist");
-
-		// Update radius attribute from animRadius attribute
-		if($debug) print(amIndent(2)+"$duplicateJnt (" +$duplicateJnt  +")\n");
-		string $baseRadiusAttr              = ($baseJnt     +".radius");
-		string $baseAnimRadiusAttr          = ($baseJnt     +".animRadius");
-		string $duplicateRadiusAttr         = ($duplicateJnt+".radius");
-		string $duplicateAnimRadiusAttr     = ($duplicateJnt+".animRadius");
-		
-		if(`objExists $baseRadiusAttr`          == 0 )  error("$baseRadiusAttr ("           +$baseRadiusAttr+           ") doesn't exist");
-		if(`objExists $baseAnimRadiusAttr`      == 0 )  error("$baseAnimRadiusAttr ("       +$baseAnimRadiusAttr+       ") doesn't exist");
-		if(`objExists $duplicateRadiusAttr`     == 0 )  error("$duplicateRadiusAttr ("      +$duplicateRadiusAttr+      ") doesn't exist");
-		if(`objExists $duplicateAnimRadiusAttr` == 0 )  error("$duplicateAnimRadiusAttr ("  +$duplicateAnimRadiusAttr+  ") doesn't exist");
-
-		float $baseRadius           = `getAttr $baseRadiusAttr`;
-		float $baseAnimRadius       = `getAttr $baseAnimRadiusAttr`;
-		float $duplicateRadius      = `getAttr $duplicateRadiusAttr`;
-		float $duplicateAnimRadius  = `getAttr $duplicateAnimRadiusAttr`;
-		
-
-		string $attributesToUpdate[] = {$duplicateRadiusAttr, $duplicateAnimRadiusAttr};
-		for($attributeToUpdate in $attributesToUpdate)
+		string $objectType = `objectType $baseJnt`;
+		if($objectType == "joint")
 		{
-			if($debug) print( amIndent(3)+"Updating $attributeToUpdate ("+$attributeToUpdate+") with $baseAnimRadius' value ("+$baseAnimRadius+")...\n");
-			int $locked = `getAttr -l $attributeToUpdate`;
-			if($locked)
+			print("$objectType: "+$objectType+"\n");
+			if( `objExists $baseJnt` == 0 )         error("$baseJnt ("+$baseJnt+") doesn't exist");
+			if( `objExists $duplicateJnt` == 0 )    error("$duplicateJnt ("+$duplicateJnt+") doesn't exist");
+
+			// Update radius attribute from animRadius attribute
+			if($debug) print(amIndent(2)+"$duplicateJnt (" +$duplicateJnt  +")\n");
+			string $baseRadiusAttr              = ($baseJnt     +".radius");
+			string $baseAnimRadiusAttr          = ($baseJnt     +".animRadius");
+			string $duplicateRadiusAttr         = ($duplicateJnt+".radius");
+			string $duplicateAnimRadiusAttr     = ($duplicateJnt+".animRadius");
+
+			if(`objExists $baseRadiusAttr`          == 0 )  error("$baseRadiusAttr ("           +$baseRadiusAttr+           ") doesn't exist");
+			if(`objExists $baseAnimRadiusAttr`      == 0 )  error("$baseAnimRadiusAttr ("       +$baseAnimRadiusAttr+       ") doesn't exist");
+			if(`objExists $duplicateRadiusAttr`     == 0 )  error("$duplicateRadiusAttr ("      +$duplicateRadiusAttr+      ") doesn't exist");
+			if(`objExists $duplicateAnimRadiusAttr` == 0 )  error("$duplicateAnimRadiusAttr ("  +$duplicateAnimRadiusAttr+  ") doesn't exist");
+
+			float $baseRadius           = `getAttr $baseRadiusAttr`;
+			float $baseAnimRadius       = `getAttr $baseAnimRadiusAttr`;
+			float $duplicateRadius      = `getAttr $duplicateRadiusAttr`;
+			float $duplicateAnimRadius  = `getAttr $duplicateAnimRadiusAttr`;
+
+
+			string $attributesToUpdate[] = {$duplicateRadiusAttr, $duplicateAnimRadiusAttr};
+			for($attributeToUpdate in $attributesToUpdate)
 			{
-				if($debug) print( amIndent(4)+"$attributeToUpdate ("+$attributeToUpdate+") is locked. Unlocking it first ...\n");
-				setAttr -l 0 $attributeToUpdate;
+				if($debug) print( amIndent(3)+"Updating $attributeToUpdate ("+$attributeToUpdate+") with $baseAnimRadius' value ("+$baseAnimRadius+")...\n");
+				int $locked = `getAttr -l $attributeToUpdate`;
+				if($locked)
+				{
+					if($debug) print( amIndent(4)+"$attributeToUpdate ("+$attributeToUpdate+") is locked. Unlocking it first ...\n");
+					setAttr -l 0 $attributeToUpdate;
+				}
+				setAttr $attributeToUpdate $baseAnimRadius;
+				if($locked )
+				{
+					if($debug) print( amIndent(4)+"$attributeToUpdate ("+$attributeToUpdate+") was locked. Relocking it...\n");
+					setAttr -l $locked $attributeToUpdate;
+				}
 			}
-			setAttr $attributeToUpdate $baseAnimRadius;
-			if($locked )
+			if($debug) print(amIndent(2)+"$duplicateJnt (" +$duplicateJnt  +")\n");
+
+			$duplicateRadius = `getAttr $duplicateRadiusAttr`;
+			if($debug) print($duplicateRadius+"\n");
+
+			$duplicateAnimRadius = `getAttr $duplicateAnimRadiusAttr`;
+			if($debug) print($duplicateAnimRadius+"\n");
+
+
+			if( ($duplicateRadius != $baseRadius) || ($duplicateAnimRadius != $baseAnimRadius) )
 			{
-				if($debug) print( amIndent(4)+"$attributeToUpdate ("+$attributeToUpdate+") was locked. Relocking it...\n");
-				setAttr -l $locked $attributeToUpdate;
+				if($debug) print(amIndent(3)+"$baseJnt ("      +$baseJnt       +")\n");
+				if($debug) print(amIndent(3)+"$duplicateJnt (" +$duplicateJnt  +")\n");
 			}
+
+			float $tolerance = 0.001;
+			if(equalFloats($duplicateRadius, $baseRadius, $tolerance) == 0 )            warning("$duplicateRadius ("      +$duplicateRadius+      ") != $baseRadius ("    +$baseRadius+       ") on $baseJnt ("+$baseJnt+")");
+			if(equalFloats($duplicateAnimRadius, $baseAnimRadius, $tolerance) == 0 )    warning("$duplicateRadius ("      +$duplicateRadius+      ") != $baseRadius ("    +$baseRadius+       ") on $baseJnt ("+$baseJnt+")");
+
+
+			//if($duplicateRadius     != $baseRadius)         error("$duplicateRadius ("      +$duplicateRadius+      ") != $baseRadius ("    +$baseRadius+       ")");
+			//if($duplicateAnimRadius != $baseAnimRadius)     error("$duplicateAnimRadius ("  +$duplicateAnimRadius+  ") != $baseAnimRadius ("+$baseAnimRadius+   ")");
+
+
+			// Rename
+			string $duplicateName   = amNameReplace($duplicateJnt,{($sourceSuffix+"1")},{$sourceSuffix});
+			$duplicateName          = amNameReplace($duplicateName,{$searchString}, {$replaceWith});
+			if($debug)              print( amIndent(2)+"Renaming $duplicateJnt ("+$duplicateJnt+") with $duplicateName ("+$duplicateName+")...\n");
+			$duplicateJnt           = `rename $duplicateJnt $duplicateName`;                                                            // rename duplicates
+
+
+			int $removeShapes = 1;
+			int $removeConstraints = 1;
+			if($removeShapes) 		amRemoveShapes($duplicateJnt);		// Remove Shapes
+			if($removeConstraints) amRemoveConstraints($duplicateJnt);
+
+			$duplicateJnts[`size $duplicateJnts`] = $duplicateJnt;
 		}
-		if($debug) print(amIndent(2)+"$duplicateJnt (" +$duplicateJnt  +")\n");
-
-		$duplicateRadius = `getAttr $duplicateRadiusAttr`;
-		if($debug) print($duplicateRadius+"\n");
-
-		$duplicateAnimRadius = `getAttr $duplicateAnimRadiusAttr`;
-		if($debug) print($duplicateAnimRadius+"\n");
-		
-
-		if( ($duplicateRadius != $baseRadius) || ($duplicateAnimRadius != $baseAnimRadius) )
+		else
 		{
-			if($debug) print(amIndent(3)+"$baseJnt ("      +$baseJnt       +")\n");
-			if($debug) print(amIndent(3)+"$duplicateJnt (" +$duplicateJnt  +")\n");
+			print("Skipping non joint item: " + $baseJnt);
 		}
-		
-		float $tolerance = 0.001;
-		if(equalFloats($duplicateRadius, $baseRadius, $tolerance) == 0 )            warning("$duplicateRadius ("      +$duplicateRadius+      ") != $baseRadius ("    +$baseRadius+       ") on $baseJnt ("+$baseJnt+")");
-		if(equalFloats($duplicateAnimRadius, $baseAnimRadius, $tolerance) == 0 )    warning("$duplicateRadius ("      +$duplicateRadius+      ") != $baseRadius ("    +$baseRadius+       ") on $baseJnt ("+$baseJnt+")");
-
-
-		//if($duplicateRadius     != $baseRadius)         error("$duplicateRadius ("      +$duplicateRadius+      ") != $baseRadius ("    +$baseRadius+       ")");
-		//if($duplicateAnimRadius != $baseAnimRadius)     error("$duplicateAnimRadius ("  +$duplicateAnimRadius+  ") != $baseAnimRadius ("+$baseAnimRadius+   ")");
-
-
-		// Rename
-		string $duplicateName   = amNameReplace($duplicateJnt,{($sourceSuffix+"1")},{$sourceSuffix});
-		$duplicateName          = amNameReplace($duplicateName,{$searchString}, {$replaceWith});
-		if($debug)              print( amIndent(2)+"Renaming $duplicateJnt ("+$duplicateJnt+") with $duplicateName ("+$duplicateName+")...\n");
-		$duplicateJnt           = `rename $duplicateJnt $duplicateName`;                                                            // rename duplicates
-
-		$duplicateJnts[`size $duplicateJnts`] = $duplicateJnt;
 	}
 
 	if($debug) amPrint(1, "$duplicateJnts", $duplicateJnts);

@@ -123,28 +123,32 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 
 	set_progress("Getting only $baseJnts from $rootJnt", 50, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	string $baseJnts[] = amBaseJnts($rootJnt);										// for joint cleaning (no constraints or connexions on them and frozen rotations)
-	if($debug) amPrint(1, "$baseJnts", $baseJnts);
-	if($debug>1) amDebugPoint("amBaseJnts($rootJnt) Done");
+	//string $baseJnts[] = amBaseJnts($rootJnt);										// for joint cleaning (no constraints or connexions on them and frozen rotations)
+	//if($debug) amPrint(1, "$baseJnts", $baseJnts);
+	//if($debug>1) amDebugPoint("amBaseJnts($rootJnt) Done");
 
+	set_progress("Duplicating Joints", 75, 1); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Duplicate skeletton
+	//string $jnts[] = amDuplicate( $rootJnt, jnt(), skin() );
+	//if($debug>1) amDebugPoint("amDuplicate( $rootJnt, jnt(), skin() ) Done");
+
+	import_python_tools();
+	string $jnts[] = `python("duplicate_template_joints('"+$rootJnt+"')")`;
+	for($jnt in $jnts){
+		print($jnt);
+	}
 
 	int $checkTwists = 0;
 	if($checkTwists)
 	{
 		set_progress("Checking Joint Twists", 60, 2); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		// get a clean hierarchy from root joint
-		string $twistedAttrs[] = amCheckJointsTwist($baseJnts);
+		string $twistedAttrs[] = amCheckJointsTwist($jnts);
 		amTwistDialog($twistedAttrs);
 		if($debug>1) amDebugPoint("amTwistDialog($twistedAttrs) Done");
-
 	}
 
-	set_progress("Duplicating Joints", 75, 1); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	// Duplicate skeletton
-	string $jnts[] = amDuplicate( $rootJnt, jnt(), skin() );
-
 	if($debug) amPrint(1, "$jnts", $jnts);
-	if($debug>1) amDebugPoint("amDuplicate( $rootJnt, jnt(), skin() ) Done");
 
 	set_progress("Create GlobalScale Null", 80, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -188,7 +192,6 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 	set_progress("Created joints", 100, 1); /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	progressWindow -endProgress; ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	import_python_tools();
 	python("create_prop_anim()");  // Create prop anim controller before Rigging Limbs
 
 	amRigLimbs( $jnts, $globalScaleMasterAttr, $teethHighMesh, $teethLowMesh,  $footPivot, $globalScaleMinus);		// rig found limbs

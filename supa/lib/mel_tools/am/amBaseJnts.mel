@@ -66,6 +66,11 @@ global proc amRemoveConstraints(string $item)
 	if(`objExists $parentConst`) delete $parentConst;			// delete aimConstraints
 
 	if($debug) print(amIndent(2)+"Constraints Deleted\n\n");
+
+	string $ghost_constraints[] = `listRelatives -type "constraint" $item`;
+	//string $ghost_constraints[] = `ls -hi -type "constraint" $item`;
+	slPrint($ghost_constraints, 1);
+	delete $ghost_constraints;
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -151,7 +156,6 @@ global proc string[] amBaseJnts(string $baseRootJnt)
 	//$baseJnts = stringArrayCatenate( $extraJnts, $baseJnts );
 
 	int $checkOrient 		= 0;											// Unstable (fatal errors in Maya...)
-
 	int $removeConstraints 	= 1;
 	int $removeShapes 		= 1;
 	int $removeConnections 	= 1;
@@ -173,8 +177,6 @@ global proc string[] amBaseJnts(string $baseRootJnt)
 		if($removeConnections)	amRemoveConnections($jnt);
 		if($freezeRotations) 	amFreezeTransforms($jnt, 0, 1, 1); 	// Freeze rotations
 	}
-
-	
 	
 
 	if($killScriptJobs)
