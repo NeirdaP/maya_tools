@@ -8,7 +8,7 @@ amSrc(amPath()+"amGetLimbItems.mel");
 global proc int[] amGetSettingsFromScene(string $limbName)
 {
 	int $debug = amDebug();
-	amPrintTitle("amGetSettingsFromScene");
+	if($debug) amPrintTitle("amGetSettingsFromScene");
 
 	if($debug) print(amIndent(1)+"Getting $limb settings from current scene...\n");
 
@@ -39,11 +39,11 @@ global proc int[] amGetSettingsFromScene(string $limbName)
 			}
 		}
 	}
-	print(amIndent(1)+"$smartAmount: "+$smartAmount+"\n");
-	print(amIndent(1)+"$segments: "+$segments+"\n");
+	if($debug) print(amIndent(1)+"$smartAmount: "+$smartAmount+"\n");
+	if($debug) print(amIndent(1)+"$segments: "+$segments+"\n");
 	int $limb[] = {$smartAmount, $segments};
 
-	amPrintEnd("amGetSettingsFromScene");
+	if($debug) amPrintEnd("amGetSettingsFromScene");
 
 	return $limb;
 }

@@ -8,7 +8,7 @@ from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import lib
 from supa.lib.py_tools.qt import decorators
 from smks_core.pipe import path_tools
-from smks_core.pipe import lib as pipe_lib
+from smks_core.pipe import RESULT_PART
 from supa.lib.py_tools.features import path_manager
 from smks_core.utils.maya import files, scene
 from smks_core.rigging import facial_tools
@@ -25,7 +25,7 @@ class FileDialogModel():
         self.override_file_path = False
         self.auto_connect_facial = True
         self.head_controller = 'c_head_anim'
-        self.replace = '_{}'.format(pipe_lib.RESULT_PART)
+        self.replace = '_{}'.format(RESULT_PART)
         self.replace_by = ''
 
 

@@ -6,8 +6,8 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import facial_create_ui
 from smks_core.utils.maya import selection
 from smks_core.rigging import facial_tools, selection_sets
-from smks_core.pipe import lib
-
+from smks_core.pipe import RESULTS_SET_NAME, HEAD_CHILDREN_SET_NAME
+from smks_core.pipe import HIDE_SET_NAME
 
 
 class FacialDialogModel():
@@ -145,7 +145,7 @@ class FacialDialog(MayaDockableDialog):
         """
         set_members = selection.get_selected_items()
         result_set = selection_sets.create_set(
-            set_members, set_name=lib.RESULTS_SET_NAME,
+            set_members, set_name=RESULTS_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_result_set)
         LOGGER.debug('Updated result_set: {}'.format(result_set))
@@ -159,7 +159,7 @@ class FacialDialog(MayaDockableDialog):
         """
         set_members = selection.get_selected_items()
         head_children_set = selection_sets.create_set(
-            set_members, set_name=lib.HEAD_CHILDREN_SET_NAME,
+            set_members, set_name=HEAD_CHILDREN_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
         LOGGER.debug('Updated head_children_set: {}'.format(
@@ -174,7 +174,7 @@ class FacialDialog(MayaDockableDialog):
         """
         set_members = selection.get_selected_items()
         head_children_set = selection_sets.create_set(
-            set_members, set_name=lib.HIDE_SET_NAME,
+            set_members, set_name=HIDE_SET_NAME,
             fill_existing=True,
             delete_old=self.model.replace_head_children_set)
         LOGGER.debug('Updated head_children_set: {}'.format(

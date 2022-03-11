@@ -10,7 +10,7 @@ from smks_core.utils.maya import exceptions as maya_err
 from smks_core.utils.maya import hierarchy
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import skinning as maya_skin
-from smks_core.pipe import lib
+from smks_core.pipe import GLM_SUFFIX
 from smks_core.pipe import attributes as pipe_attributes
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.rigging import connections
@@ -19,7 +19,6 @@ from smks_core.rigging import naming
 from smks_core.rigging import safe_duplicate
 from smks_core.rigging import skinning as rig_skin
 
-GLM_SUFFIX = str(lib.GLM_SUFFIX)
 GRP_SUFFIX = 'grp'
 COLOR_ATTR_NAME = 'color'
 ENUM_LIST = 'blue:red'

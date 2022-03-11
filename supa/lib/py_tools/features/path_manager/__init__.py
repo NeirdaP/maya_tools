@@ -2,7 +2,7 @@ import os
 from smks_core.logging import LOGGER, Indent
 from smks_core.pipe import path_tools
 from maya import cmds as mc
-from smks_core.pipe import lib as pipe_lib
+from smks_core.pipe import SKIN_DATA_EXT
 from supa.lib.py_tools.qt import lib
 from supa.lib.py_tools.qt import qt_tools as qtl
 
@@ -175,7 +175,7 @@ class XportPathController(PathController):
         """
         Browse directory
         """
-        file_filter = '*{}'.format(pipe_lib.SKIN_DATA_EXT)
+        file_filter = '*{}'.format(SKIN_DATA_EXT)
         user_choice = mc.fileDialog2(
             startingDirectory=self.default_dirname, fileFilter=file_filter,
             fileMode=1)

@@ -11,7 +11,8 @@ from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
 from supa.lib.py_tools.qt.widgets import report_attributes_widget as raw
 from supa.lib.py_tools.qt.widgets import attributes_variations_widget as avw
 from smks_core.utils.maya import attributes, selection
-from smks_core.pipe import lib, tools
+from smks_core.pipe import tools
+from smks_core.pipe import VRAY_ATTR
 
 
 class AttributesDialogModel(extendable_model.ExtendableModel):
@@ -104,7 +105,7 @@ class AttributesDialog(MayaDockableDialog):
         message = []
         for transform in self.selected_transforms:
             message.append('- {}.{}:\n{}{}'.format(
-                str(transform), lib.VRAY_ATTR, ' ' * 8,
+                str(transform), VRAY_ATTR, ' ' * 8,
                 tools.get_vray_attr_value(transform)))
         info_dialog = InfoDialog('\n'.join(message))
         info_dialog.exec_()

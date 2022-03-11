@@ -7,7 +7,7 @@ amSrc(amPath()+"amGuideHierarchy.mel");
 
 global proc string[] bodyPartNameLayout(string $baseName)
 {
-	int $debug = 0 ;
+	int $debug = 1 ;
 	if($debug) amPrintTitle("bodyPartNameLayout");
 
 	string $borderStyle	= 	borderStyle();
@@ -17,29 +17,27 @@ global proc string[] bodyPartNameLayout(string $baseName)
 
 
 	string $bodyPartNameLayoutName = ($baseName+"NameLayout");
+	string $bodyPartSideFieldName = ($baseName+"SideField");
+	string $bodyPartMemberFieldName = ($baseName+"MemberField");
+	string $bodyPartNameField = ($baseName+"NameField");
+
 	if(catchQuiet(`menuItem -q -l $bodyPartNameLayoutName`) == 0) error("Name $bodyPartNameLayoutName \""+$bodyPartNameLayoutName+"\" is already in use.");
 	if($debug) print (amIndent(1)+"$bodyPartNameLayoutName: "+$bodyPartNameLayoutName+"\n");
 
-
-	string $bodyPartSideFieldName = ($baseName+"SideField");
-	if(catchQuiet(`menuItem -q -l $bodyPartSideFieldName`) == 0) error("Name $bodyPartNameLayoutName \""+$bodyPartSideFieldName+"\" is already in use.");
+	if(catchQuiet(`menuItem -q -l $bodyPartSideFieldName`) == 0) error("Name $bodyPartSideFieldName \""+$bodyPartSideFieldName+"\" is already in use.");
 	if($debug) print (amIndent(1)+"$bodyPartSideFieldName: "+$bodyPartSideFieldName+"\n");
 
-
-	string $bodyPartMemberFieldName = ($baseName+"NameField");
-	if(catchQuiet(`menuItem -q -l $bodyPartMemberFieldName`) == 0) error("Name $bodyPartNameLayoutName \""+$bodyPartMemberFieldName+"\" is already in use.");
+	if(catchQuiet(`menuItem -q -l $bodyPartMemberFieldName`) == 0) error("Name $bodyPartMemberFieldName \""+$bodyPartMemberFieldName+"\" is already in use.");
 	if($debug) print (amIndent(1)+"$bodyPartMemberFieldName: "+$bodyPartMemberFieldName+"\n");
+
+	if(catchQuiet(`menuItem -q -l $bodyPartNameField`) == 0) error("Name $bodyPartNameField \""+$bodyPartNameField+"\" is already in use.");
+	if($debug) print (amIndent(1)+"$bodyPartNameField: "+$bodyPartNameField+"\n");
 
 	/*
 	string $bodyPartIncrementField = ($baseName+"NameField");
 	if(catchQuiet(`menuItem -q -l $bodyPartIncrementField`) == 0) error("Name $bodyPartNameLayout \""+$bodyPartIncrementField+"\" is already in use.");
 	if($debug) print (amIndent(1)+"$bodyPartIncrementField: "+$bodyPartIncrementField+"\n");
 	*/
-
-
-	string $bodyPartNameField = ($baseName+"NameField");
-	if(catchQuiet(`menuItem -q -l $bodyPartNameField`) == 0) error("Name $bodyPartNameLayoutName \""+$bodyPartNameField+"\" is already in use.");
-	if($debug) print (amIndent(1)+"$bodyPartNameField: "+$bodyPartNameField+"\n");
 
 	string $side, $member, $increment;
 	string $getSideCmd 		= ("`textFieldGrp -query -text "+$bodyPartSideFieldName+"`");
@@ -63,12 +61,12 @@ global proc string[] bodyPartNameLayout(string $baseName)
 		rowLayout -numberOfColumns 3 -adj 2;
 			columnLayout -adj 0 -w 40;
 				frameLayout -label "Side"	-lv 1  ;
-					string $bodyPartSideField	=	`textFieldGrp -ed 0 -text $partSide $bodyPartSideField`;
+					string $bodyPartSideField	=	`textFieldGrp -ed 0 -text $partSide $bodyPartSideFieldName`;
 				setParent ..;
 			setParent ..;
 			columnLayout -adj 1;
 				frameLayout -label "Member"	-lv 1  ;
-					string $bodyPartMemberField	=	`textFieldGrp -text $partName $bodyPartMemberField`;
+					string $bodyPartMemberField	=	`textFieldGrp -text $partName $bodyPartMemberFieldName`;
 				setParent ..;
 			setParent ..;
 			/*
@@ -88,59 +86,6 @@ global proc string[] bodyPartNameLayout(string $baseName)
 	return {$bodyPartSideField, $bodyPartMemberField };
 	//return $bodyPartNameField;
 }
-
-
-
-
-global proc renameBodyPartLayout()
-{
-	string $borderStyle	= 	borderStyle();
-
-
-	frameLayout -label	"Rename Body Part"	-lv 1 -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
-		columnLayout -adj 1;
-			string $nameFields[] = bodyPartNameLayout("newBodyPartName");
-			string $bodyPartSideField = $nameFields[0];
-			string $bodyPartMemberField = $nameFields[1];
-			string $bodyPartIncrementField = $nameFields[2];
-
-			string $renameSelectedGuideCmd = ("amSrc(amPath()+\"amRenameGuide.mel\"); string $sel[] = `ls -sl`; amRenameGuide($sel[0], `textFieldGrp -q -text "+$bodyPartSideField+"`, `textFieldGrp -q -text "+$bodyPartMemberField+"`);");
-			button -label "Rename Selected Guide" -bgc 0 1 1	-command $renameSelectedGuideCmd;
-		setParent ..;
-	setParent ..;
-}
-
-
-
-
-global proc reparentBodyPartLayout()
-{
-	string $borderStyle	= 	borderStyle();
-
-	frameLayout -label	"Reparent Body Part"	-lv 1 -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
-		rowColumnLayout -nc 3;
-
-			string $guideToReparentField = "guideToReparentField";
-			string $guideActualParentField = "guideActualParentField";
-			string $guideNewParentField = "guideNewParentField";
-
-			text -l "Guide to Reparent" -align "right";
-			$guideToReparentField		= `textFieldGrp -text "" -ed 0 -nbg 0 -ebg 0 "guideToReparentField"`;
-			button -label "Load Selected" -c ("string $sel[] = `ls -sl`; amUpdateGuide($sel[0], \""+$guideToReparentField+"\"); amUpdateActualParent($sel[0], \""+$guideActualParentField+"\");");
-
-			text -l "Guide's Actual Parent" -align "right";
-			$guideActualParentField	= `textFieldGrp -text "" -ed 0 -nbg 0 -ebg 0 "guideActualParentField"`;
-			text -l "";
-
-			text -l "Guide's New Parent" -align "right";
-			$guideNewParentField		= `textFieldGrp -text "" -ed 0 -nbg 0 -ebg 0`;
-			button -label "Load Selected" -c ("string $sel[] = `ls -sl`; amUpdateNewParent($sel[0], \""+$guideNewParentField+"\");");
-
-		setParent ..;
-		button -label "Reparent Selected Guide" -bgc 0 1 1	-command ("amParentGuide(`textFieldGrp -q -text \""+$guideToReparentField+"\"`, `textFieldGrp -q -text \""+$guideNewParentField+"\"`)");
-	setParent ..;
-}
-
 
 
 global proc addBodyPartLayout()
@@ -166,7 +111,9 @@ global proc addBodyPartLayout()
 					string $nameFields[] = bodyPartNameLayout("addBodyPartName");
 					string $bodyPartSideField = $nameFields[0];
 					string $bodyPartMemberField = $nameFields[1];
-					string $bodyPartIncrementField = $nameFields[2];
+					print("$bodyPartSideField: " + $bodyPartSideField + "\n");
+					print("$bodyPartMemberField: " + $bodyPartMemberField + "\n");
+					//string $bodyPartIncrementField = $nameFields[2];
 				setParent ..;
 
 				frameLayout -lv 0  ;
@@ -239,7 +186,7 @@ global proc addBodyPartLayout()
 			string $sourceAmAddBodyPartCmd = ("amSrc(amPath()+\"amAddBodyPart.mel\");");
 			string $getSideCmd 	= ("`textFieldGrp -q -text "+$bodyPartSideField+"`");
 			string $getMemberCmd = ("listAsArray(`textFieldGrp -q -text \""+$bodyPartMemberField+"\"`)");
-			string $getIncrementCmd = ("`textFieldGrp -q -text \""+$bodyPartIncrementField+"\"`");
+			//string $getIncrementCmd = ("`textFieldGrp -q -text \""+$bodyPartIncrementField+"\"`");
 			string $getAmountCmd 	= ("`intSliderGrp -q -v \""+$partAmountSliderGrp+"\"`");
 			string $getSegmentsCmd 	= ("`intSliderGrp -q -v \""+$partSegmentsSliderGrp+"\"`");
 			string $amAddBodyPartCmd = ($sourceAmAddBodyPartCmd+" string $sel[] = `ls -sl`; amAddBodyPart($sel[0], "+$getSideCmd+", "+$getMemberCmd+", "+$getAmountCmd+", "+$getSegmentsCmd+", <<10,0,0>>, <<0,10,0>>, <<20,0,0>>);");
@@ -249,6 +196,55 @@ global proc addBodyPartLayout()
 		setParent ..;
 	setParent ..;
 }
+
+
+global proc renameBodyPartLayout()
+{
+	string $borderStyle	= 	borderStyle();
+
+
+	frameLayout -label	"Rename Body Part"	-lv 1 -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+		columnLayout -adj 1;
+			string $nameFields[] = bodyPartNameLayout("newBodyPartName");
+			string $bodyPartSideField = $nameFields[0];
+			string $bodyPartMemberField = $nameFields[1];
+			string $bodyPartIncrementField = $nameFields[2];
+
+			string $renameSelectedGuideCmd = ("amSrc(amPath()+\"amRenameGuide.mel\"); string $sel[] = `ls -sl`; amRenameGuide($sel[0], `textFieldGrp -q -text "+$bodyPartSideField+"`, `textFieldGrp -q -text "+$bodyPartMemberField+"`);");
+			button -label "Rename Selected Guide" -bgc 0 1 1	-command $renameSelectedGuideCmd;
+		setParent ..;
+	setParent ..;
+}
+
+
+global proc reparentBodyPartLayout()
+{
+	string $borderStyle	= 	borderStyle();
+
+	frameLayout -label	"Reparent Body Part"	-lv 1 -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
+		rowColumnLayout -nc 3;
+
+			string $guideToReparentField = "guideToReparentField";
+			string $guideActualParentField = "guideActualParentField";
+			string $guideNewParentField = "guideNewParentField";
+
+			text -l "Guide to Reparent" -align "right";
+			$guideToReparentField		= `textFieldGrp -text "" -ed 0 -nbg 0 -ebg 0 "guideToReparentField"`;
+			button -label "Load Selected" -c ("string $sel[] = `ls -sl`; amUpdateGuide($sel[0], \""+$guideToReparentField+"\"); amUpdateActualParent($sel[0], \""+$guideActualParentField+"\");");
+
+			text -l "Guide's Actual Parent" -align "right";
+			$guideActualParentField	= `textFieldGrp -text "" -ed 0 -nbg 0 -ebg 0 "guideActualParentField"`;
+			text -l "";
+
+			text -l "Guide's New Parent" -align "right";
+			$guideNewParentField		= `textFieldGrp -text "" -ed 0 -nbg 0 -ebg 0`;
+			button -label "Load Selected" -c ("string $sel[] = `ls -sl`; amUpdateNewParent($sel[0], \""+$guideNewParentField+"\");");
+
+		setParent ..;
+		button -label "Reparent Selected Guide" -bgc 0 1 1	-command ("amParentGuide(`textFieldGrp -q -text \""+$guideToReparentField+"\"`, `textFieldGrp -q -text \""+$guideNewParentField+"\"`)");
+	setParent ..;
+}
+
 
 global proc string bodyTemplateEditTab()
 {
@@ -262,10 +258,6 @@ global proc string bodyTemplateEditTab()
 
 	string $bodyTemplateEditTab = `frameLayout -label "Body Template Editing"	-lv 0	 `;
 		columnLayout -adj 1;
-			renameBodyPartLayout();
-			reparentBodyPartLayout();
-			addBodyPartLayout();
-
 			frameLayout -label "Lock / Unlock Guides"  -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 				columnLayout -adj 1;
 					rowColumnLayout -numberOfColumns 3 -cal 1 "center" ;
@@ -275,6 +267,7 @@ global proc string bodyTemplateEditTab()
 					setParent ..;
 				setParent ..;
 			setParent ..;
+
 			frameLayout -label "Add / Remove Guide Flags"  -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 				rowColumnLayout -numberOfColumns 2 -cal 1 "center" ;
 					/*
@@ -291,6 +284,9 @@ global proc string bodyTemplateEditTab()
 				setParent ..;
 			setParent ..;
 
+			addBodyPartLayout();
+			renameBodyPartLayout();
+			reparentBodyPartLayout();
 
 			frameLayout -label "Rebuild Single bodyPart (WIP)" -en 0 -lv 1   -cll 1 -cl 1 -ec  ("resizeCmd($gAutoMonk_UI);") -cc ("resizeCmd($gAutoMonk_UI);");
 				string $rebuildGuideButton = `button -align "center" -en 0  -label "Rebuild Selected Guide"  -bgc 0   1   0.64 -command ("amSrc(amPath()+\"amRebuildGuide.mel\"); amRebuildSelectedGuides(`ls -sl`);")`;
@@ -310,8 +306,6 @@ global proc string bodyTemplateEditTab()
 					button -align "center"   -label "amBaseJnts selected"  -bgc 0.5   0.5   0.5 -command ("amSrc(amPath()+\"amBaseJnts.mel\"); string $sel[] = `ls -sl`; amBaseJnts($sel[0]);");
 				setParent ..;
 			setParent ..;
-
-
 		setParent ..;
 
 
