@@ -190,7 +190,7 @@ global proc addBodyPartLayout()
 			string $getAmountCmd 	= ("`intSliderGrp -q -v \""+$partAmountSliderGrp+"\"`");
 			string $getSegmentsCmd 	= ("`intSliderGrp -q -v \""+$partSegmentsSliderGrp+"\"`");
 			string $amAddBodyPartCmd = ($sourceAmAddBodyPartCmd+" string $sel[] = `ls -sl`; amAddBodyPart($sel[0], "+$getSideCmd+", "+$getMemberCmd+", "+$getAmountCmd+", "+$getSegmentsCmd+", <<10,0,0>>, <<0,10,0>>, <<20,0,0>>);");
-
+			print($amAddBodyPartCmd);
 			//string $partButton = `button -align "center" -label "printTest"  -bgc 0   1   0.64 -command ("print \"test: \"; print ("+$getAmountCmd+")")`;
 			string $partButton = `button -align "center" -label "amAddBodyPart"  -bgc 0   1   0.64 -command $amAddBodyPartCmd`;
 		setParent ..;
