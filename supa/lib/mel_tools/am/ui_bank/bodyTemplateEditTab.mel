@@ -7,7 +7,7 @@ amSrc(amPath()+"amGuideHierarchy.mel");
 
 global proc string[] bodyPartNameLayout(string $baseName)
 {
-	int $debug = 1 ;
+	int $debug = amDebug();
 	if($debug) amPrintTitle("bodyPartNameLayout");
 
 	string $borderStyle	= 	borderStyle();
@@ -90,6 +90,7 @@ global proc string[] bodyPartNameLayout(string $baseName)
 
 global proc addBodyPartLayout()
 {
+	int $debug = amDebug();
 	string $borderStyle	= 	borderStyle();
 
 	int $labelWidth			= labelWidth();
@@ -111,8 +112,8 @@ global proc addBodyPartLayout()
 					string $nameFields[] = bodyPartNameLayout("addBodyPartName");
 					string $bodyPartSideField = $nameFields[0];
 					string $bodyPartMemberField = $nameFields[1];
-					print("$bodyPartSideField: " + $bodyPartSideField + "\n");
-					print("$bodyPartMemberField: " + $bodyPartMemberField + "\n");
+					if($debug) print("$bodyPartSideField: " + $bodyPartSideField + "\n");
+					if($debug) print("$bodyPartMemberField: " + $bodyPartMemberField + "\n");
 					//string $bodyPartIncrementField = $nameFields[2];
 				setParent ..;
 
@@ -190,7 +191,7 @@ global proc addBodyPartLayout()
 			string $getAmountCmd 	= ("`intSliderGrp -q -v \""+$partAmountSliderGrp+"\"`");
 			string $getSegmentsCmd 	= ("`intSliderGrp -q -v \""+$partSegmentsSliderGrp+"\"`");
 			string $amAddBodyPartCmd = ($sourceAmAddBodyPartCmd+" string $sel[] = `ls -sl`; amAddBodyPart($sel[0], "+$getSideCmd+", "+$getMemberCmd+", "+$getAmountCmd+", "+$getSegmentsCmd+", <<10,0,0>>, <<0,10,0>>, <<20,0,0>>);");
-			print($amAddBodyPartCmd);
+			if($debug) print($amAddBodyPartCmd);
 			//string $partButton = `button -align "center" -label "printTest"  -bgc 0   1   0.64 -command ("print \"test: \"; print ("+$getAmountCmd+")")`;
 			string $partButton = `button -align "center" -label "amAddBodyPart"  -bgc 0   1   0.64 -command $amAddBodyPartCmd`;
 		setParent ..;

@@ -462,8 +462,8 @@ global proc string amBodyTemplate2(string $slidersLists[])
 
 
 	sPrint( ("\n\n//////////////////////////////////////		Restoring Values	      ////////////////////////////////////////\n"),$debug );
-	amXform_restore($storedGuides, $storedPos, $storedRot, $storedScl, $storedCustom, $storedRadiuses);
-	amXform_restore($storedGuides, $storedPos, $storedRot, $storedScl, $storedCustom, $storedRadiuses);		// WIP fix hip bug (parentConstrained)
+	amXform_restore($storedGuides, $storedPos, $storedRot, $storedScl, $storedCustom, $storedRadiuses, $storedFlags1, $storedFlags2);
+	amXform_restore($storedGuides, $storedPos, $storedRot, $storedScl, $storedCustom, $storedRadiuses, $storedFlags1, $storedFlags2);		// WIP fix hip bug (parentConstrained)
 
 
 	if($titleDisplay) amPrintEnd("amBodyTemplate2");                                         // print end (in debug mode)

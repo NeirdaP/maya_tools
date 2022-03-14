@@ -1,4 +1,4 @@
-global proc amXform_restore(string $storedGuides[], vector $storedPos[], vector $storedRot[], vector $storedScl[], vector $storedCustoms[], vector $storedRadiuses[])
+global proc amXform_restore(string $storedGuides[], vector $storedPos[], vector $storedRot[], vector $storedScl[], vector $storedCustoms[], vector $storedRadiuses[], vector $storedFlags1[], vector $storedFlags2[])
 {
 	int $debug = amDebug();
 	

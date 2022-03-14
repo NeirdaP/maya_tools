@@ -110,7 +110,7 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 		if($debug>1) amDebugPoint("amLockGuides($existingGuides, 0) Done.");
 
 		if($debug) print (amIndent(2) + "Normalizing $existingGuides radiuses...\n");		// Normalize existingGuides' radiuses
-		amNormaliseRadius($existingGuides);												// Normalise radiuses of every guide in the scene in order to avoid biased radius values because of scale inheritance
+		//amNormaliseRadius($existingGuides);												// Normalise radiuses of every guide in the scene in order to avoid biased radius values because of scale inheritance
 		if($debug>1) amDebugPoint("amNormaliseRadius() Done");
 
 		if($debug) print (amIndent(2) + "Storing $existingGuides up positions...\n");		// Store up positions for foot guides
@@ -133,10 +133,12 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 	//if($debug>1) amDebugPoint("amDuplicate( $rootJnt, jnt(), skin() ) Done");
 
 	import_python_tools();
-	string $jnts[] = `python("duplicate_template_joints('"+$rootJnt+"')")`;
+	string $jnts[] = `python("duplicate_template_joints('"+templateJntGrp()+"')")`;
 	for($jnt in $jnts){
-		print($jnt);
+		print($jnt + "\n");
 	}
+	//error("TMP");
+
 
 	int $checkTwists = 0;
 	if($checkTwists)
