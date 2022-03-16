@@ -11,7 +11,7 @@ from smks_core.pipe import path_tools
 from smks_core.pipe import RESULT_PART
 from supa.lib.py_tools.features import path_manager
 from smks_core.utils.maya import files, scene
-from smks_core.rigging import facial_tools
+from smks_core.rigging.facial import connect
 
 
 class FileDialogModel():
@@ -209,7 +209,7 @@ class FileDialog(MayaDockableDialog):
                     try:
                         LOGGER.debug('self.replace: {}'.format(
                             self.replace))
-                        facial_tools.connect_facial(replace=self.replace)
+                        connect.connect_facial(replace=self.replace)
                         report.append('connect_facial complete.')
                     except Exception as e:
                         traceback.print_exc()
@@ -217,7 +217,7 @@ class FileDialog(MayaDockableDialog):
                             'Connect Facial was not complete ({})'.format(
                                 str(e))))
                     try:
-                        facial_tools.parent_set_members(
+                        connect.parent_set_members(
                             parent_item=self.head_controller)
                     except Exception as e:
                         traceback.print_exc()
@@ -225,7 +225,7 @@ class FileDialog(MayaDockableDialog):
                             'parent_set_members was not complete ({})'.format(
                                 str(e))))
                     try:
-                        facial_tools.hide_items()
+                        connect.hide_items()
                     except Exception as e:
                         traceback.print_exc()
                         report.append(RuntimeError(

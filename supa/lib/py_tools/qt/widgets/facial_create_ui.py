@@ -1,9 +1,9 @@
 """Facial Create Ui Module."""
-from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from . import create_nulls_ui
+from .create_nulls_ui import CreateNullsUi
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.third_party.max_scripts import rivet_tool, modrig_duplicate
+from smks_core.rigging.facial import create
 
 
 class FacialCreateUi(QtWidgets.QWidget):
@@ -15,28 +15,20 @@ class FacialCreateUi(QtWidgets.QWidget):
 
         self.model = model
 
-        layout = QtWidgets.QVBoxLayout()
+        self.setLayout(QtWidgets.QVBoxLayout())
 
-        # Create Base Joints Button -------------------------------------------
-        create_base_joints_button = sw.SmartButton(
-            callback=self._create_base_joints, icon=sw.SmartIcon('joint'))
-        # ---------------------------------------------------------------------
-
-        cr_nulls_ui = create_nulls_ui.CreateNullsUi()
-
-        layout.addWidget(create_base_joints_button)
-        layout.addWidget(cr_nulls_ui)
+        self.layout().addWidget(sw.SmartButton(
+            callback=self._create_base_rig, icon=sw.SmartIcon('controller')))
+        self.layout().addWidget(CreateNullsUi())
 
         for callback in (self._modrig_duplicate, self._rivet_tool):
-            layout.addWidget(sw.SmartButton(callback=callback))
+            self.layout().addWidget(sw.SmartButton(callback=callback))
 
-        layout.addStretch()
-
-        self.setLayout(layout)
+        self.layout().addStretch()
 
     @staticmethod
-    def _create_base_joints():
-        LOGGER.error('Not implemented yet')
+    def _create_base_rig():
+        create.create_base_rig()
 
     @staticmethod
     def _modrig_duplicate():

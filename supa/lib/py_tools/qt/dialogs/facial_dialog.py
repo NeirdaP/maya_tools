@@ -2,10 +2,12 @@ from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_dialogs
+from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import facial_create_ui
 from smks_core.utils.maya import selection
-from smks_core.rigging import facial_tools, selection_sets
+from smks_core.test import test_facial_scene
+from smks_core.rigging import selection_sets
 from smks_core.pipe import RESULTS_SET_NAME, HEAD_CHILDREN_SET_NAME
 from smks_core.pipe import HIDE_SET_NAME
 
@@ -29,14 +31,11 @@ class FacialDialog(MayaDockableDialog):
 
     def __init__(self, model_instance, parent=None):
         """Constructor."""
-        self.model = model_instance
-        self.current_tab = None
-
-        # Delete any previous instances that is detected.
-        # (Do this before parenting self to main window!)
-        self.delete_instances()
 
         super(FacialDialog, self).__init__(parent=parent)
+
+        self.model = model_instance
+        self.current_tab = None
 
         layout = QtWidgets.QVBoxLayout()
         self.setLayout(layout)
@@ -95,13 +94,6 @@ class FacialDialog(MayaDockableDialog):
         # ---------------------------------------------------------------------
         check_layout.addLayout(set_buttons_layout)
 
-        # Check Button --------------------------------------------------------
-        # check_scene_button = QtWidgets.QPushButton('Check Facial Scene')
-        # check_scene_button.clicked.connect(self._check_scene)
-        # check_pixmap = QtGui.QPixmap(check_icon_path)
-        # check_icon = QtGui.QIcon(check_pixmap)
-        # check_scene_button.setIcon(check_icon)
-
         check_scene_button = sw.SmartButton(self._check_scene, )
 
         check_layout.addWidget(check_scene_button)
@@ -109,26 +101,10 @@ class FacialDialog(MayaDockableDialog):
         check_tab.setLayout(check_layout)
         # ---------------------------------------------------------------------
 
-    @staticmethod
-    def _check_scene():
-        result = facial_tools.check_facial_scene()
-        LOGGER.debug('result: {}'.format(result))
-        success, message = result
-        LOGGER.debug('success: {}'.format(success))
-        LOGGER.debug('message: {}'.format(message))
-        new_message = ['- ' + m for m in message]
-        message_str = '\n'.join(new_message)
-        dialog = None
-        if success > 0:
-            dialog = smart_dialogs.Dialog(message_str)
-        else:
-            amount = len(message)
-            plural = ''
-            if amount > 1:
-                plural = 's'
-            dialog = smart_dialogs.WarningDialog(
-                '{} error{} were found:\n{}'
-                .format(amount, plural, message_str))
+    @decorators.notify_user
+    def _check_scene(self):
+        success_message = test_facial_scene.run()
+        dialog = smart_dialogs.InfoDialog(success_message)
         dialog.exec_()
 
     def _add_to_results_set(self):
