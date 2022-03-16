@@ -52,6 +52,27 @@ global proc deleteAutoMonkBuild(){
 	print(`size $remaining_nodes` + " remaining nodes in the scene after Built Rig Delete.");
 }
 
+global proc string[] duplicate_joints(){
+	int $debug = amDebug();
+	string $jnts[] = `python("duplicate_template_joints('"+templateJntGrp()+"')")`;
+	for($jnt in $jnts){
+		print($jnt + "\n");
+	}
+
+	int $checkTwists = 0;
+	if($checkTwists)
+	{
+		set_progress("Checking Joint Twists", 60, 2); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		// get a clean hierarchy from root joint
+		string $twistedAttrs[] = amCheckJointsTwist($jnts);
+		amTwistDialog($twistedAttrs);
+		if($debug>1) amDebugPoint("amTwistDialog($twistedAttrs) Done");
+	}
+
+	if($debug) amPrint(1, "$jnts", $jnts);
+	return $jnts;
+}
+
 
 global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, int $options[])
 {
@@ -133,24 +154,7 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 	//if($debug>1) amDebugPoint("amDuplicate( $rootJnt, jnt(), skin() ) Done");
 
 	import_python_tools();
-	string $jnts[] = `python("duplicate_template_joints('"+templateJntGrp()+"')")`;
-	for($jnt in $jnts){
-		print($jnt + "\n");
-	}
-	//error("TMP");
-
-
-	int $checkTwists = 0;
-	if($checkTwists)
-	{
-		set_progress("Checking Joint Twists", 60, 2); //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		// get a clean hierarchy from root joint
-		string $twistedAttrs[] = amCheckJointsTwist($jnts);
-		amTwistDialog($twistedAttrs);
-		if($debug>1) amDebugPoint("amTwistDialog($twistedAttrs) Done");
-	}
-
-	if($debug) amPrint(1, "$jnts", $jnts);
+	string $jnts[] = duplicate_joints();
 
 	set_progress("Create GlobalScale Null", 80, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -180,8 +184,10 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 		else 					$uncenteredJnts[`size $uncenteredJnts`] = $jnt;						// detect uncentered joints
 	}
 
+	$debug = 1;
 	if($debug) amPrint(2,"$centeredJnts", $centeredJnts);
 	if($debug) amPrint(2,"$uncenteredJnts", $uncenteredJnts);
+	$debug = 0;
 
 
 	set_progress("Mirror Uncentered Joints", 95, 1); ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
