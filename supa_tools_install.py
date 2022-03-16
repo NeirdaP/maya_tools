@@ -592,10 +592,10 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
 
         loaded = set()
         for _ in (
+            smks_core,
             tools,
             lib,
             # third_party,
-            smks_core
         ):
             rreload(_, loaded)
         # rreload(tools, loaded)
