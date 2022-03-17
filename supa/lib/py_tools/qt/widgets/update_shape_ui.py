@@ -5,7 +5,8 @@ from qtpy import QtWidgets
 from smks_core.utils.maya import selection, shapes
 from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging import update_item_shape
-from smks_core.rigging import curve_tools, create
+from smks_core.rigging import curve_tools
+# from smks_core.rigging import create
 from supa.lib.py_tools.qt import decorators, smart_dialogs, extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 from smks_core.pipe import path_tools
@@ -190,7 +191,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         LOGGER.debug('Creating ref shape item...')
         LOGGER.info('{}self.shape_preset: {}'.format(
             SPACE, self.shape_preset))
-        ref_shape_item = create.create_preset_curve(
+        ref_shape_item = create.preset_curve(
             shape_preset=self.shape_preset,
             transform_type=self.transform_type,
             shape_direction=self.shape_direction,
@@ -248,12 +249,16 @@ class UpdateShapeUi(QtWidgets.QWidget):
     def _with_locator_shape(self):
         selected_items = selection.get_selected_items()
 
-        ref_shape_item = create.create_items(
-            transform_type=DEFAULT_TRANSFORM_TYPE,
-            shape_type='locator',
-            shape_preset=None,
-            shape_direction=None,
-        )
+        raise NotImplementedError(
+            'Please use a different function than deprecated '
+            'smks_core.rigging.create.create_items()')
+        # ref_shape_item = create.create_items(
+        #     transform_type=DEFAULT_TRANSFORM_TYPE,
+        #     shape_type='locator',
+        #     shape_preset=None,
+        #     shape_direction=None,
+        # )
+        ref_shape_item = None
         LOGGER.debug('Created item: {}'.format(ref_shape_item))
 
         try:

@@ -33,10 +33,15 @@ def create_fk_pv(jnts, base_name):
     scale_factor = jnts[1].radius.get()
 
     system_grp = hps_tools.get_system_grp('{}_system_grp'.format(base_name))
-    middle_loc = create.create_item(
-        shape_type='locator', name='{}_fk_middle_loc'.format(base_name))
-    fk_pv = create.create_item(
-        shape_type='locator', name='{}_fk_pv'.format(base_name))
+    side = None
+    if side is None:
+        raise ValueError('side is {}'.format(side))
+    middle_loc = create.locator(
+        core_name='{}_fk_middle'.format(base_name),
+        side=side)
+    fk_pv = create.pole_vector(
+        core_name='{}_fk'.format(base_name),
+        side=side)
     pm.parent(fk_pv, middle_loc)
     hps_tools.place_like_jnt(middle_loc, jnts[0])
     pt_const = pm.pointConstraint(jnts[0], jnts[2], middle_loc)

@@ -1,7 +1,8 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from . import lib as pymonk_lib
-from smks_core.rigging import create, lib as rigging_lib
+from smks_core.rigging import lib as rigging_lib
+from smks_core.create import abstract
 from . import shaders
 
 
@@ -111,7 +112,7 @@ class LimbBuilder(object):
         for i in range(self.limb.segments):
             item_dict = pymonk_lib.get_item_dict(item_type)
             LOGGER.info('item_dict: {}'.format(item_dict))
-            item = create.create_item(
+            item = abstract.dag_node(
                 transform_type=item_dict.get('transform', 'transform'),
                 shape_type=item_dict.get('shape', None),
                 shape_preset=item_dict.get('preset', None),

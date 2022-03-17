@@ -106,7 +106,7 @@ def rig_blobs(loc_grps, anim_suffix='ctrl'):
         LOGGER.info('dimensions: {}'.format(dimensions))
         scale = [_ * .5 for _ in dimensions]
 
-        anim = create.create_preset_curve(
+        anim = create.preset_curve(
             shape_preset='Sphere',
             transform_type=transform_type,
             scale=scale,
@@ -114,7 +114,7 @@ def rig_blobs(loc_grps, anim_suffix='ctrl'):
         anim_null = rig_tools.add_null(anim)
         mc.xform(anim_null, ws=True, t=position)
 
-        sub_anim = create.create_preset_curve(
+        sub_anim = create.preset_curve(
             shape_preset='Sphere',
             transform_type=transform_type,
             name='_'.join([base_name, 'sub', anim_suffix]))

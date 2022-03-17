@@ -305,7 +305,7 @@ class HpsAutoRig(autorig.AutoRig):
         self.anims['Pelvis'] = pelvis_anim
 
         # Create new Hips_anim
-        hips_anim = create.create_preset_curve(
+        hips_anim = create.preset_curve(
             shape_preset='Square',
             shape_direction=self.primary_axis,
             scale=[hips_radius, ] * 3,
@@ -338,7 +338,7 @@ class HpsAutoRig(autorig.AutoRig):
 
         # Add Square shape to Reference_anim
         reference_anim = self.anims.get(self.root)
-        ref_shape_item = create.create_preset_curve(
+        ref_shape_item = create.preset_curve(
             shape_preset='Square',
             shape_direction=self.world_up,
             scale=[hips_radius, ] * 3,
