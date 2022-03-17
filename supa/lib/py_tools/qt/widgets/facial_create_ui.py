@@ -17,8 +17,14 @@ class FacialCreateUi(QtWidgets.QWidget):
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
-        self.layout().addWidget(sw.SmartButton(
-            callback=self._create_base_rig, icon=sw.SmartIcon('controller')))
+        settings = (
+            (self._create_base_rig, 'controller'),
+            (self._create_shape_network, 'shape'),
+        )
+        for callback, icon in settings:
+            self.layout().addWidget(
+                sw.SmartButton(callback=callback, icon=sw.SmartIcon(icon)))
+
         self.layout().addWidget(CreateNullsUi())
 
         for callback in (self._modrig_duplicate, self._rivet_tool):
@@ -26,9 +32,17 @@ class FacialCreateUi(QtWidgets.QWidget):
 
         self.layout().addStretch()
 
+    @property
+    def geometry(self):
+        import pymel.core as pm
+        return pm.ls(sl=True, type='transform')[0]
+
     @staticmethod
     def _create_base_rig():
-        create.create_base_rig()
+        create.base_rig()
+
+    def _create_shape_network(self):
+        create.shape_network(self.geometry)
 
     @staticmethod
     def _modrig_duplicate():
