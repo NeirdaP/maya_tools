@@ -111,7 +111,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 	if( ($debug) && ($leg) ) print (amIndent(1)+"Leg Mode\n");
 	if($arm == 0 && $leg == 0) print (amIndent(1)+"Arm and Leg Modes: OFF\n");
 
-	if($arm) $debug = 1;
+	//if($arm) $debug = 1;
 	// Detect joints to duplicate
 	string $jntsToDuplicate[];
 	for($i=0;$i<`size $baseJnts`;$i++)
@@ -131,8 +131,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 			$jntsToDuplicate[`size $jntsToDuplicate`] = $baseJnts[$i];
 		}
 	}
-	int $tdebug = 1;
-	if($tdebug) amPrint(1, "jntsToDuplicate", $jntsToDuplicate);
+	if($debug) amPrint(1, "jntsToDuplicate", $jntsToDuplicate);
 
 
 	// Nomenclature
@@ -590,7 +589,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 		string $handFkAnimNull = $handFkAnimNulls[0];
 
 		// Ik ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		$debug = 1;
+		//$debug = 1;
 		if($debug) print ("$handIkJnts[0]:" + $handIkJnts[0] + "\n");
 		if($debug) print ("Scale 0" + "\n");
 		string $handIkAnim = amRigFull($handIkJnts[0], $masterAxisVec, "", {}, {}, {}, "square", 0);

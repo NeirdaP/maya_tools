@@ -116,13 +116,13 @@ global proc string[] amMasterItemsFromMasters( string $constrained_item, string 
 			if($potential_master_itemsAmount == 0)
 			{
 
-				warning("No $potential_master_items found with template: "+$template);
+				if($debug) warning("No $potential_master_items found with template: "+$template);
 				$master_item = "";
 			}
 			else if ($potential_master_itemsAmount == 1)  $master_item = $potential_master_items[0];
 			else
 			{
-				warning("More than 1 ("+$potential_master_itemsAmount+") $potential_master_items was found with template: "+$template);
+				if($debug) warning("More than 1 ("+$potential_master_itemsAmount+") $potential_master_items was found with template: "+$template);
 				$master_item = "";
 
 				if($debug) print( amIndent(4)+"Extracting $bestFoundParents from $potential_master_items...\n");
