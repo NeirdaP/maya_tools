@@ -196,7 +196,6 @@ class TabsWidget(QtWidgets.QTabWidget):
             (sa_view.SmartArcsView, 'smart_arc'),
             (shape_tools_dialog.ShapeToolsDialog, 'shape_tools'),
         )
-        smart_arc_view_widget = None
         for i, (feature, icon_name) in enumerate(feature_settings):
             container = QtWidgets.QWidget()
             container_layout = QtWidgets.QHBoxLayout()
@@ -213,8 +212,15 @@ class TabsWidget(QtWidgets.QTabWidget):
             container_layout.addStretch()
             self.addTab(container, icon, '')
             self.setTabToolTip(i, utils.get_tool_tip(widget))
-            if type(widget) is sa_view.SmartArcsView:
-                smart_arc_view_widget = widget
+            if isinstance(widget, sa_view.SmartArcsView):
+                self.smart_arc_view_widget = widget
+            if isinstance(widget, update_shape_ui.UpdateShapeUi):
+                self.update_shape_ui = widget
+        LOGGER.info('self.update_shape_ui: {}'.format(self.update_shape_ui))
+
+    @property
+    def replace_shape(self):
+        return self.update_shape_ui.replace_shape
 
 
 class View(MayaDockableDialog):
@@ -284,6 +290,10 @@ class View(MayaDockableDialog):
         return True
 
     @property
+    def replace_shape(self):
+        return self.tab_widget.replace_shape
+
+    @property
     def base_name(self):
         name_dialog = NameInputDialog(
             self.get_pre_filled_base_name(), parent=self)
@@ -328,7 +338,8 @@ class View(MayaDockableDialog):
 
         self.combo_menu_layout.subscribe(self.settings_layout.update)
 
-        create_layout.addWidget(TabsWidget(self.controller))
+        self.tab_widget = TabsWidget(self.controller)
+        create_layout.addWidget(self.tab_widget)
         create_layout.addStretch(100)
 
         self.layout().addLayout(self.combo_menu_layout)

@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
-from smks_core.utils.maya import selection, shapes
-
+from smks_core.utils.maya import selection
+from smks_core.utils.maya import shapes
 
 
 class ResizeControllerUi(QtWidgets.QWidget):

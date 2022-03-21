@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-# import traceback
+import traceback
 from . import smart_dialogs
 
 
@@ -15,7 +15,7 @@ def notify_user(func):
         except Exception as e:
             # LOGGER.debug('An Exception occured!')
             # LOGGER.info('-' * 80)
-            # traceback.print_exc()
+            traceback.print_exc()
             # LOGGER.info('-' * 80)
             error_dialog = smart_dialogs.ErrorDialog(e)
             error_dialog.exec_()

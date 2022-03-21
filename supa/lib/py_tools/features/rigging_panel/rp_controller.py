@@ -1,11 +1,14 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import naming
+from smks_core.utils.maya import shapes
 from smks_core.rigging import smart_create
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt.dialogs import color_dialog
 from supa.lib.py_tools.features.rigging_panel import rp_dialogs
 from supa.lib.py_tools.features.rigging_panel import rp_view as view
+from smks_core.rigging import create_multi
+from smks_core.utils.maya import decorators
 
 
 class Controller(object):
@@ -68,6 +71,10 @@ class Controller(object):
         return self.view.auto_item_type
 
     @property
+    def replace_shape(self):
+        return self.view.replace_shape
+
+    @property
     def item_type(self):
         return self.get_item_type()
 
@@ -120,7 +127,9 @@ class Controller(object):
         return base_name
 
     def create_items(
-            self, transform_type, shape_type, shape_preset, shape_direction):
+            self,
+            # transform_type, shape_type, shape_preset, shape_direction
+    ):
         """
         Triggers a smart items creation depending on selected paramaters
         and current selection
@@ -128,19 +137,21 @@ class Controller(object):
         mode = 0
         if self.selected_items:
             mode = self._get_creation_mode(self.selected_items)
-        ref_transforms = self.selected_transforms
+        # ref_transforms = self.selected_transforms
         smart_create.smart_create_items(
-            transform_type=transform_type,
-            shape_type=shape_type,
-            shape_preset=shape_preset,
-            shape_direction=shape_direction,
-            ref_transforms=ref_transforms,
+            transform_type=self.transform_type,
+            shape_type=self.shape_type,
+            shape_preset=self.shape_preset,
+            shape_direction=self.shape_direction,
+            ref_transforms=self.selected_transforms,
             selected_items=self.selected_items,
             mode=mode,
         )
 
     def create_multiple_items(
-            self, transform_type, shape_type, shape_preset, shape_direction):
+            self,
+            # transform_type, shape_type, shape_preset, shape_direction
+    ):
         """
         Triggers a smart items creation depending on selected paramaters
         and current selection
@@ -150,19 +161,41 @@ class Controller(object):
             mode = self._get_creation_mode(self.selected_items)
 
         for item in self.selected_items:
-            ref_transforms = self.selected_transforms
             smart_create.smart_create_items(
-                transform_type=transform_type,
-                shape_type=shape_type,
-                shape_preset=shape_preset,
-                shape_direction=shape_direction,
-                ref_transforms=ref_transforms,
+                transform_type=self.transform_type,
+                shape_type=self.shape_type,
+                shape_preset=self.shape_preset,
+                shape_direction=self.shape_direction,
+                ref_transforms=self.selected_transforms,
                 selected_items=[item],
                 mode=mode,
             )
 
+    @decorators.undoable
+    def replace_shapes(self):
+        selected_items = self.selected_items
+        if self.replace_shape:
+            shapes.delete_items_shapes(selected_items)
+        results = create_multi.preset_curves(
+            core_names=[],
+            matrices=[],
+            naming_convention=self.naming_convention,
+            parents=selected_items,
+            side=None,
+            # scale=DEFAULT_SCALE,
+            shape_direction=self.shape_direction,
+            shape_preset=self.shape_preset,
+            transform_type=None
+        )
+
+        LOGGER.debug('{}results: {}'.format(SPACE, results))
+        selection.select_items(selected_items, replace=True)
+        return results
+
     def insert_parent(
-            self, transform_type, shape_type, shape_preset, shape_direction):
+            self,
+            # transform_type, shape_type, shape_preset, shape_direction
+    ):
         """
         Insert a new parent item of type 'transform_type', as new parent
         of each selected item, and reparent it to the item's previous
@@ -170,15 +203,15 @@ class Controller(object):
         """
 
         LOGGER.debug('-' * 80)
-        LOGGER.debug('transform_type: {}'.format(transform_type))
-        LOGGER.debug('shape_type: {}'.format(shape_type))
-        LOGGER.debug('shape_preset: {}'.format(shape_preset))
-        LOGGER.debug('shape_direction: {}'.format(shape_direction))
+        LOGGER.debug('self.transform_type: {}'.format(self.transform_type))
+        LOGGER.debug('self.shape_type: {}'.format(self.shape_type))
+        LOGGER.debug('self.shape_preset: {}'.format(self.shape_preset))
+        LOGGER.debug('self.shape_direction: {}'.format(self.shape_direction))
         LOGGER.debug('-' * 80)
 
         # matrices, ref_transforms = self.get_matrices_and_ref_transforms()
 
-        LOGGER.warning('Not Implemented yet')
+        raise NotImplementedError('Not Implemented yet')
 
     def ignore_selection(self):
         # get_ignore_selection_matrices take an argument, let's set an empty

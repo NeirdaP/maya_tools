@@ -1,15 +1,16 @@
-import traceback
-from smks_core.logging import LOGGER, SPACE
 import os
+import traceback
 from qtpy import QtWidgets
-from smks_core.utils.maya import selection, shapes
-from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
+from smks_core.logging import LOGGER
+from smks_core.pipe import path_tools
+from smks_core.utils.maya import selection
+from smks_core.utils.maya import shapes
+# from smks_core.rigging import DEFAULT_TRANSFORM_TYPE
 from smks_core.rigging import update_item_shape
 from smks_core.rigging import curve_tools
 # from smks_core.rigging import create
 from supa.lib.py_tools.qt import decorators, smart_dialogs, extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
-from smks_core.pipe import path_tools
 
 
 class UpdateShapeUiModel(extendable_model.ExtendableModel):
@@ -34,11 +35,12 @@ class UpdateShapeUi(QtWidgets.QWidget):
         self.controller = controller
         self.model = self.controller.model
 
-        layout = QtWidgets.QVBoxLayout()
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         update_shape_group_box = QtWidgets.QGroupBox('Update Shape')
+        self.layout().addWidget(update_shape_group_box)
 
-        update_shape_layout = QtWidgets.QVBoxLayout()
+        update_shape_group_box.setLayout(QtWidgets.QVBoxLayout())
 
         # Replace check Box ---------------------------------------------------
         replace_shape_layout = QtWidgets.QHBoxLayout()
@@ -102,34 +104,28 @@ class UpdateShapeUi(QtWidgets.QWidget):
             from_options_layout.addWidget(group_box)
         # ----------------------------------------------------------------------
 
-        update_shape_layout.addLayout(replace_shape_layout)
-        update_shape_layout.addLayout(from_options_layout)
+        update_shape_group_box.layout().addLayout(replace_shape_layout)
+        update_shape_group_box.layout().addLayout(from_options_layout)
 
-        update_shape_group_box.setLayout(update_shape_layout)
-
-        layout.addWidget(update_shape_group_box)
-
-        select_cvs_button = sw.SmartButton(self._select_cvs)
-        layout.addWidget(select_cvs_button)
+        self.layout().addWidget(sw.SmartButton(self._select_cvs))
 
         h_layout = QtWidgets.QHBoxLayout()
+        self.layout().addLayout(h_layout)
 
         settings = (
             (self.export_shape_data, 'shape_export'),
             (self.import_shape_data, 'shape_import')
         )
         for callback, icon in settings:
-            button = sw.SmartButton(callback=callback, icon=sw.SmartIcon(icon))
-            h_layout.addWidget(button)
-        layout.addLayout(h_layout)
+            h_layout.addWidget(
+                sw.SmartButton(callback=callback, icon=sw.SmartIcon(icon)))
 
         # Update Selection's shape Button -------------------------------------
         self.update_shape_from_lib_button = sw.SmartButton(
             self._from_shape_preset)
         # ----------------------------------------------------------------------
 
-        layout.addStretch()
-        self.setLayout(layout)
+        self.layout().addStretch()
 
         self._initialize()
 
@@ -169,6 +165,10 @@ class UpdateShapeUi(QtWidgets.QWidget):
             self.model.shape_scale))
         return self.model.shape_scale
 
+    @property
+    def naming_convention(self):
+        return self.controller.naming_convention
+
     # Private methods #########################################################
     def _initialize(self):
         self._update_replace_shape_check_box()
@@ -186,25 +186,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
     @decorators.notify_user
     def _from_shape_preset(self):
         """Use selected shape preset to update selected transforms' shape."""
-        selected_items = self.selected_items
-
-        LOGGER.debug('Creating ref shape item...')
-        LOGGER.info('{}self.shape_preset: {}'.format(
-            SPACE, self.shape_preset))
-        ref_shape_item = create.preset_curve(
-            shape_preset=self.shape_preset,
-            transform_type=self.transform_type,
-            shape_direction=self.shape_direction,
-            scale=(1,) * 3,
-            name='new_preset_curve#')
-        LOGGER.debug('{}- ref_shape_item: {}'.format(SPACE, ref_shape_item))
-
-        LOGGER.debug('Updating selected_items with ref shape item...')
-        LOGGER.debug('{}- selected_items: {}'.format(SPACE, selected_items))
-        LOGGER.debug('{}- ref_shape_item: {}'.format(SPACE, ref_shape_item))
-        update_item_shape.add_shape_to_items(
-            selected_items, ref_shape_item, replace_shape=self.replace_shape)
-        selection.select_items(selected_items, replace=True)
+        self.controller.replace_shapes()
 
     def _reverse_axis_combo_box_current_index_changed(self, axis):
         if axis == 'X':

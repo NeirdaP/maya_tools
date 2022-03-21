@@ -104,5 +104,3 @@ def load(file_path, obj_list = []):
 				py_shape.setCV(i, cv_pos, space='world')
 				py_shape.updateCurve()
 			
-
-
