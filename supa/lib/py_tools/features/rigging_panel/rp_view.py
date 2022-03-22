@@ -20,18 +20,22 @@ from supa.lib.py_tools.qt.widgets import visibility_switch_ui
 from supa.lib.py_tools.qt.widgets import generate_from_ffd_ui
 from supa.lib.py_tools.qt.widgets import curve_script_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
+from supa.lib.py_tools.qt.layouts import shape_scale_layout
 from supa.lib.py_tools.features.smart_arcs import sa_model
 from supa.lib.py_tools.features.smart_arcs import sa_view
 
 
 class MenusLayout(QtWidgets.QHBoxLayout):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, controller, *args, **kwargs):
         super(MenusLayout, self).__init__(*args, **kwargs)
+        self.controller = controller
         self.setContentsMargins(0, 0, 0, 0)
         self.transform_type_layout = cml.TransformTypeComboMenuLayout()
         self.shape_type_layout = cml.ShapeTypeComboMenuLayout()
         self.shape_preset_layout = cml.ShapePresetComboMenuLayout()
         self.shape_direction_layout = cml.ShapeDirectionComboMenuLayout()
+        self.shape_scale_layout = shape_scale_layout.ShapeScaleLayout(
+            self.controller)
         self.rig_mode_layout = cml.RigModeComboMenuLayout()
         self.naming_convention_layout = cml.NamingConventionComboMenuLayout()
 
@@ -39,6 +43,7 @@ class MenusLayout(QtWidgets.QHBoxLayout):
         self.addLayout(self.shape_type_layout)
         self.addLayout(self.shape_preset_layout)
         self.addLayout(self.shape_direction_layout)
+        self.addLayout(self.shape_scale_layout)
         self.addLayout(self.rig_mode_layout)
         self.addLayout(self.naming_convention_layout)
         self.addStretch()
@@ -65,6 +70,10 @@ class MenusLayout(QtWidgets.QHBoxLayout):
         LOGGER.debug('shape_direction: {}'.format(
             self.shape_direction_layout.get()))
         return self.shape_direction_layout.get()
+
+    @property
+    def scale(self):
+        return self.shape_scale_layout.scale
 
     @property
     def naming_convention(self):
@@ -239,8 +248,22 @@ class View(MayaDockableDialog):
 
         self.setWindowIcon(sw.SmartIcon('gears'))
         self.setLayout(QtWidgets.QVBoxLayout())
-        # self.layout().addWidget(QtWidgets.QLabel('LOLILOL'))
-        self._fill_layout()
+
+        self.combo_menu_layout = MenusLayout(self.controller)
+        create_layout = QtWidgets.QVBoxLayout()
+        create_layout.addLayout(ButtonsLayout(self.controller))
+
+        self.settings_layout = ItemTypeLayout(self.controller)
+        create_layout.addLayout(self.settings_layout)
+
+        self.combo_menu_layout.subscribe(self.settings_layout.update)
+
+        self.tab_widget = TabsWidget(self.controller)
+        create_layout.addWidget(self.tab_widget)
+        create_layout.addStretch(100)
+
+        self.layout().addLayout(self.combo_menu_layout)
+        self.layout().addLayout(create_layout)
 
         LOGGER.debug('Rigging Panel Succesfully Loaded.')
 
@@ -294,6 +317,10 @@ class View(MayaDockableDialog):
         return self.tab_widget.replace_shape
 
     @property
+    def scale(self):
+        return self.combo_menu_layout.scale
+
+    @property
     def base_name(self):
         name_dialog = NameInputDialog(
             self.get_pre_filled_base_name(), parent=self)
@@ -327,21 +354,3 @@ class View(MayaDockableDialog):
         )
         for extra_model in extra_models:
             self.model.extend_model(extra_model())
-
-    def _fill_layout(self):
-        self.combo_menu_layout = MenusLayout()
-        create_layout = QtWidgets.QVBoxLayout()
-        create_layout.addLayout(ButtonsLayout(self.controller))
-
-        self.settings_layout = ItemTypeLayout(self.controller)
-        create_layout.addLayout(self.settings_layout)
-
-        self.combo_menu_layout.subscribe(self.settings_layout.update)
-
-        self.tab_widget = TabsWidget(self.controller)
-        create_layout.addWidget(self.tab_widget)
-        create_layout.addStretch(100)
-
-        self.layout().addLayout(self.combo_menu_layout)
-        self.layout().addLayout(create_layout)
-        # self.layout().addStretch(100)

@@ -19,3 +19,4 @@ class Model(extendable_model.ExtendableModel):
         self.shape_preset = str(DEFAULT_CONTROLLER)
         self.shape_direction = tuple(DEFAULT_DIRECTION)
         self.rig_mode = str(DEFAULT_RIG_MODE)
+        self.default_scale = 1.0

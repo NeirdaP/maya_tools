@@ -1,13 +1,12 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import naming
-from smks_core.utils.maya import shapes
 from smks_core.rigging import smart_create
+from smks_core.rigging import shapes as rigging_shapes
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt.dialogs import color_dialog
 from supa.lib.py_tools.features.rigging_panel import rp_dialogs
 from supa.lib.py_tools.features.rigging_panel import rp_view as view
-from smks_core.rigging import create_multi
 from smks_core.utils.maya import decorators
 
 
@@ -77,6 +76,18 @@ class Controller(object):
     @property
     def item_type(self):
         return self.get_item_type()
+
+    @property
+    def scale(self):
+        return self.view.scale
+
+    @property
+    def scale_vec(self):
+        return (self.view.scale, ) * 3
+
+    @property
+    def default_scale(self):
+        return self.model.default_scale
 
     # @property
     # def add_nulls(self):
@@ -174,21 +185,14 @@ class Controller(object):
     @decorators.undoable
     def replace_shapes(self):
         selected_items = self.selected_items
-        if self.replace_shape:
-            shapes.delete_items_shapes(selected_items)
-        results = create_multi.preset_curves(
-            core_names=[],
-            matrices=[],
+        results = rigging_shapes.update_with_nurbs(
+            selected_items,
+            replace=self.replace_shape,
             naming_convention=self.naming_convention,
-            parents=selected_items,
-            side=None,
-            # scale=DEFAULT_SCALE,
+            scale=self.scale_vec,
             shape_direction=self.shape_direction,
-            shape_preset=self.shape_preset,
-            transform_type=None
+            shape_preset=self.shape_preset
         )
-
-        LOGGER.debug('{}results: {}'.format(SPACE, results))
         selection.select_items(selected_items, replace=True)
         return results
 
