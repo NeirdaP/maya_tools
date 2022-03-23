@@ -445,7 +445,7 @@ global proc string amIkSwitch(string $baseJnt, string $lastJnt, string $heelJnt,
 		string $parts[] = stringToStringArray($anim, "_0123456789");
 		if(stringArrayContains("hand", $parts)) $handFkAnims[`size $handFkAnims`] = $anim;
 
-		python("set_snap_target('"+$anim+"', '"+$ik+"')");
+		if($i < 2) python("set_snap_target('"+$anim+"', '"+$ik+"')");
 	}
 
 

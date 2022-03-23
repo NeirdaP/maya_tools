@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_dialogs
@@ -10,6 +10,7 @@ from smks_core.test import test_facial_scene
 from smks_core.rigging import selection_sets
 from smks_core.pipe import RESULTS_SET_NAME, HEAD_CHILDREN_SET_NAME
 from smks_core.pipe import HIDE_SET_NAME
+from smks_core.rigging.facial import bcs_tools
 
 
 class FacialDialogModel():
@@ -37,21 +38,31 @@ class FacialDialog(MayaDockableDialog):
         self.model = model_instance
         self.current_tab = None
 
-        layout = QtWidgets.QVBoxLayout()
-        self.setLayout(layout)
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         tabs = QtWidgets.QTabWidget()
         tabs.currentChanged.connect(self.current_tab_changed)
-        layout.addWidget(tabs)
+        self.layout().addWidget(tabs)
 
         # Create Widget ----------------------------------------------------
         tabs.addTab(facial_create_ui.FacialCreateUi(), 'Create')
-        # ---------------------------------------------------------------------
+        tabs.addTab(CheckWidget(), 'Check')
+        tabs.addTab(CleanTab(), 'Clean')
 
-        # Check Tab Widget
-        check_tab = QtWidgets.QWidget()
-        check_layout = QtWidgets.QVBoxLayout()
-        tabs.addTab(check_tab, 'Check')
+    # tab_changed callbacks
+    def current_tab_changed(self, info):
+        LOGGER.debug('current_tab_changed to {}'.format(info))
+        self.current_tab = info
+        LOGGER.debug('self.current_tab is now: {}...'.format(
+            self.current_tab))
+
+
+class CheckWidget(QtWidgets.QWidget):
+    """Check Tab Widget"""
+
+    def __init__(self, parent=None):
+        super(CheckWidget, self).__init__(parent=parent)
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         # Create Result Set Button --------------------------------------------
         set_buttons_layout = QtWidgets.QGridLayout()
@@ -91,15 +102,9 @@ class FacialDialog(MayaDockableDialog):
             set_buttons_layout.addWidget(check_box, i, 1)
             set_buttons_layout.addLayout(stretch_layout, i, 2)
             i += 1
-        # ---------------------------------------------------------------------
-        check_layout.addLayout(set_buttons_layout)
-
-        check_scene_button = sw.SmartButton(self._check_scene, )
-
-        check_layout.addWidget(check_scene_button)
-        check_layout.addStretch()
-        check_tab.setLayout(check_layout)
-        # ---------------------------------------------------------------------
+        self.layout().addLayout(set_buttons_layout)
+        self.layout().addWidget(sw.SmartButton(self._check_scene, ))
+        self.layout().addStretch()
 
     @decorators.notify_user
     def _check_scene(self):
@@ -156,13 +161,6 @@ class FacialDialog(MayaDockableDialog):
         LOGGER.debug('Updated head_children_set: {}'.format(
             head_children_set))
 
-    # tab_changed callbacks
-    def current_tab_changed(self, info):
-        LOGGER.debug('current_tab_changed to {}'.format(info))
-        self.current_tab = info
-        LOGGER.debug('self.current_tab is now: {}...'.format(
-            self.current_tab))
-
     def _add_to_results_set_check_box_changed(self, state):
         if state > 0:
             self.model.replace_result_set = True
@@ -188,3 +186,39 @@ class FacialDialog(MayaDockableDialog):
             self.model.replace_hide_set = False
         LOGGER.debug('self.model.replace_hide_set: {}'.format(
             self.model.replace_hide_set))
+
+
+class CleanTab(QtWidgets.QWidget):
+    """Check Tab Widget"""
+
+    def __init__(self, parent=None):
+        super(CleanTab, self).__init__(parent=parent)
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.layout().addWidget(sw.SmartButton(callback=self._clean_bcs_nodes))
+        self.layout().addStretch()
+
+    def _get_bcs_nodes(self):
+        """
+        Return all bcs nodes in the scene
+        """
+        bcs_nodes = bcs_tools.get_bcs_nodes()
+        LOGGER.info('Found {} bcs_nodes in the scene'.format(bcs_nodes))
+        for bcs_node in bcs_nodes:
+            LOGGER.info('{}- {}'.format(SPACE, bcs_node))
+        return bcs_nodes
+
+    def _clean_bcs_nodes(self):
+        """
+        Remove every bcs node from the scene
+        """
+        bcs_nodes = self._get_bcs_nodes()
+        if bcs_nodes:
+            confirm_dialog = smart_dialogs.ConfirmDialog(
+                'You are about to delete {} DPK_bcs nodes from the scene. Do '
+                'you wish to continue?'.format(format(len(bcs_nodes))))
+            if confirm_dialog.exec_():
+                bcs_tools.clean_bcs_nodes(bcs_nodes)
+            else:
+                raise RuntimeError('Aborted by User.')
+        else:
+            smart_dialogs.InfoDialog('No DPK_bcs node in the scene :)')

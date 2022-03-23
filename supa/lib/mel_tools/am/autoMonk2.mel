@@ -240,7 +240,7 @@ global proc autoMonk2(string $rootJnt, string $teethMeshes[], int $footPivot, in
 		python("set_auto_color()");
 	}
 
-	if($patch_limb_3_fk) python("patch_limb_3_fk()");
+	if($patch_limb_3_fk) python("patch_hand()");
 
 	set_progress("Storing Reset Values", 90, 1); ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if($limits_patch) python("store_reset_attr()");
