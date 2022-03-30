@@ -18,6 +18,7 @@ class ActorizeDialog(AMTool):
     def __init__(self, toolbox):
         """Initialize constructor."""
         super(ActorizeDialog, self).__init__(toolbox)
+        self._dialog = None
 
     def title(self):
         """Define title."""
@@ -36,8 +37,8 @@ class ActorizeDialog(AMTool):
         """Run tool."""
         super(ActorizeDialog, self).run(session, environment, context_oid)
         from supa.lib.py_tools.features.actorize import actorize_dialog
-        actorize_dialog.run()
-        print("Done")
+        self._dialog = actorize_dialog.ActorizeDialog()
+        self._dialog.show()
 
 
 ActorizeDialog(get_toolbox_for(__file__))
