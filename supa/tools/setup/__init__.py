@@ -1,6 +1,7 @@
 import comet_menu
 import am_menu
 import rig_menu
+import file_dialog
 import automonk_dialog
 import rigging_dialog
 import attributes_dialog
