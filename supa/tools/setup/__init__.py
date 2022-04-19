@@ -12,6 +12,7 @@ import eye_rig_dialog
 import yzWeightSaveUI
 import safe_duplicate
 import brSmoothWeights
+import object_sets_dialog
 import copy_skin
 import reset_skin
 import am_wipe_plugins
