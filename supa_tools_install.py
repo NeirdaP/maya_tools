@@ -38,8 +38,7 @@ existing_tools = [
 supa_tools_module_names = existing_tools
 
 SPACE = ' ' * 4
-
-TOOL_WIDTH = 275
+TOOL_WIDTH = 300
 
 
 def rreload(module, loaded=None):
@@ -395,7 +394,6 @@ class ToolsTab(QtWidgets.QTabWidget):
         super(ToolsTab, self).__init__(parent)
         self.view = view
         self.setTabPosition(self.TabPosition.West)
-        # self.setWidth(250)
 
     def index_of_toolbox(self, toolbox_name):
         try:
@@ -412,15 +410,6 @@ class ToolsTab(QtWidgets.QTabWidget):
         for toolbox_name, toolbox in sorted(
                 tools.get_tools(), key=lambda x: self.index_of_toolbox(x[0])):
             self.addTab(ToolsList(self, toolbox_name, toolbox), toolbox_name)
-
-    def resizeEvent(self, event):
-        super(ToolsTab, self).resizeEvent(event)
-        # if self.width() > 250:
-        #     self.setTabPosition(self.TabPosition.North)
-        # else:
-        #     self.setTabPosition(self.TabPosition.West)
-        # self.setTabPosition(self.TabPosition.West)
-        print(self.width())
 
 
 class MessageBox(QtWidgets.QDialog):
@@ -604,33 +593,15 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
     def refresh(self):
         from supa import tools
         from supa import lib
-        # from supa import resources
-        # from supa import third_party
         import smks_core
-        # import importlib
-        # import fnmatch
 
-        # logger = logging.getLogger("maya_tools")
         if self._block_refresh:
             return
         self._block_refresh = False
 
         loaded = set()
-        for _ in (
-            smks_core,
-            tools,
-            lib,
-            # third_party,
-        ):
+        for _ in (smks_core, tools, lib):
             rreload(_, loaded)
-        # rreload(tools, loaded)
-        # rreload(smks_core, loaded)
-
-        # for module in supa_tools_module_names:
-        #     module = importlib.import_module("supa.tools" + "." + module)
-        #     rreload(module, loaded)
-
-        # print(loaded)
 
         self.project_toolbox()
 
@@ -674,8 +645,6 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self.message_box.hide()
 
     def run_tool(self, tool):
-        # import maya.cmds as cmds
-
         self.wait_message("Processing...")
         QtCore.QTimer.singleShot(20, lambda _tool=tool: self._run_tool(_tool))
 
@@ -709,11 +678,15 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
             if 'shelf' in tab.lower():
                 shelf = cmds.shelfLayout("SupaToolsShelf", parent=tab)
 
-        cmds.shelfButton(label="OpenSupaTools", annotation='Open Supa Tools',
-                         image1='commandButton.png',
-                         command='from supa_tools_install import tool_view; '
-                                 'tool_view.show();',
-                         sourceType="python", parent=shelf)
+        cmds.shelfButton(
+            label="OpenSupaTools",
+            annotation='Open Supa Tools',
+            image1='commandButton.png',
+            command=(
+                'from supa_tools_install import tool_view; tool_view.show();'
+            ),
+            sourceType="python",
+            parent=shelf)
         if not shelfs:
             cmds.ToggleShelf()
     settings = QtCore.QSettings()
@@ -724,20 +697,24 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
     if int(cmds.about(version=True)) > 2015:
         workspace_control = tool_view.objectName() + "WorkspaceControl"
         cmds.workspaceControl(
-            workspace_control, e=True,
-            wp="free", width=200, hp="free", height=200,
+            workspace_control,
+            e=True,
+            wp="free",
+            width=200,
+            hp="free",
+            height=200,
         )
 
         workspaces = cmds.lsUI(type='workspaceControl')
         sibling_workspace = ''
         for workspace in workspaces:
-            # 'main' in workspace.lower() or 'kabaret' in workspace.lower():
             if "ChannelBoxLayerEditor" in workspace:
                 sibling_workspace = workspace
                 break
         if sibling_workspace:
-            cmds.workspaceControl(workspace_control, e=True,
-                                  tabToControl=[sibling_workspace, -1])
+            cmds.workspaceControl(
+                workspace_control, e=True,
+                tabToControl=[sibling_workspace, -1])
     if showRepr and 'left' not in showRepr:
         exec_('tool_view.' + showRepr, globals(), locals())
 
@@ -745,12 +722,6 @@ def DockableWidgetUIScript(session, environment_oid, kabaret_context_oid):
 
 
 def install(session, environment_oid, kabaret_context_oid):
-
-    # try:
-    #     from shiboken import wrapInstance
-    # except ImportError:
-    #     from shiboken2 import wrapInstance
-
     logger = logging.getLogger("maya_tools")
     log_handler = logging.StreamHandler(sys.stdout)
     log_handler.setFormatter(
