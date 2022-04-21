@@ -77,8 +77,8 @@ class SkinTools(QtWidgets.QWidget):
         )
 
         self.dest_items_holder = holders.SmartHolder(
-            label='dest_item',
-            item_type='deformable',
+            label='dest_items',
+            item_type='components',
             multi=True,
         )
 
