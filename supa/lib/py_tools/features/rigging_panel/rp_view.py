@@ -115,20 +115,12 @@ class ButtonsLayout(QtWidgets.QGridLayout):
     @decorators.notify_user
     def _create(self):
         """Create items."""
-        self.controller.create_items(
-            transform_type=self.controller.transform_type,
-            shape_type=self.controller.shape_type,
-            shape_preset=self.controller.shape_preset,
-            shape_direction=self.controller.shape_direction)
+        self.controller.create_items()
 
     @decorators.notify_user
     def _create_multiple(self):
         """Create items."""
-        self.controller.create_multiple_items(
-            transform_type=self.controller.transform_type,
-            shape_type=self.controller.shape_type,
-            shape_preset=self.controller.shape_preset,
-            shape_direction=self.controller.shape_direction)
+        self.controller.create_multiple_items()
 
 
 class ItemTypeLayout(QtWidgets.QGridLayout):
