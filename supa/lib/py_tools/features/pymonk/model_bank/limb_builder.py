@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from . import lib as pymonk_lib
 from smks_core.rigging import lib as rigging_lib
-from smks_core.create import abstract
+from smks_core.rigging.create import abstract
 from . import shaders
 
 

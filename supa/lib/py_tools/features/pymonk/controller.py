@@ -3,7 +3,8 @@ from smks_core.logging import LOGGER, SPACE
 import pprint
 import copy
 from supa.lib.py_tools.qt import decorators
-from smks_core.pipe import path_tools
+# from smks_core.pipe import path_tools
+from smks_core.pipe import kabaret_tools as kbt
 
 # Relative dependencies
 from . import view
@@ -29,7 +30,10 @@ class Controller(CharController):
     #
     @staticmethod
     def get_asset():
-        return path_tools.get_scene_info('asset')
+        current_task = kbt.get_current_task()
+        asset_instance = kbt.get_asset_from_task(current_task)
+        return kbt.get_asset_name(asset_instance)
+        # return path_tools.get_scene_info('asset')
 
     def __init__(self, model):
         """Create a new Automonk Controller instance."""
