@@ -109,7 +109,7 @@ class RoundButton(sw.SmartButton):
                     content += 'border-radius: 10px; padding: 4px;'
             style_sheet += '%s {%s}' % (widget, content)
 
-        LOGGER.info('style_sheet: {}'.format(style_sheet))
+        LOGGER.debug('style_sheet: {}'.format(style_sheet))
         self.setStyleSheet(style_sheet)
 
 

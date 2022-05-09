@@ -19,7 +19,7 @@ class View(MayaDockableDialog):
         self.setWindowIcon(sw.SmartIcon('pymonk'))
 
         # Qt Interface
-        layout = QtWidgets.QVBoxLayout()
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         # Character Panel #####################################################
         select_layout = QtWidgets.QGridLayout()
@@ -67,10 +67,8 @@ class View(MayaDockableDialog):
         self.char_edit_widget.setLayout(edit_layout)
         #######################################################################
 
-        layout.addLayout(select_layout)
-        layout.addWidget(self.char_edit_widget)
-
-        self.setLayout(layout)
+        self.layout().addLayout(select_layout)
+        self.layout().addWidget(self.char_edit_widget)
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
