@@ -58,7 +58,7 @@ class LimbEditor(QtWidgets.QWidget):
 
     def init_selected_limb_buttons(self):
         """
-        
+
         :return:
         """
         self.controller.set_current_limbs([])

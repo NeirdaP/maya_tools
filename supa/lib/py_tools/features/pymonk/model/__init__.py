@@ -1,12 +1,12 @@
 from smks_core.logging import LOGGER
-from .model_bank import builder
-from .model_bank import char
-from .model_bank import lib
-from .model_bank import limb
-from .model_bank import limbs
-from .model_bank.char_config import CharConfig
-from .model_bank.presets import PRESETS
-from .model_bank.presets import PRESETS_LIST
+from . import builder
+from . import char
+from . import lib
+from . import limb
+from . import limbs
+from .char_config import CharConfig
+from .presets import PRESETS
+from .presets import PRESETS_LIST
 
 
 class Model(object):

@@ -2,17 +2,18 @@
 from smks_core.logging import LOGGER, SPACE
 import pprint
 import copy
-from supa.lib.py_tools.qt import decorators
+# from supa.lib.py_tools.qt import decorators
 # from smks_core.pipe import path_tools
 from smks_core.pipe import kabaret_tools as kbt
+from smks_core.logging import LOGGER, Indent
 
 # Relative dependencies
-from . import view
-from .view_bank import dialogs
-from .model_bank import exceptions
-from .model_bank import presets as model_presets
-from .char_controller import CharController
-from .model_bank.char_config import CharConfig
+from .. import view
+from ..view import dialogs
+from supa.lib.py_tools.features.pymonk.model import exceptions
+from supa.lib.py_tools.features.pymonk.model import presets as model_presets
+from ..char_controller import CharController
+from supa.lib.py_tools.features.pymonk.model.char_config import CharConfig
 
 
 class Controller(CharController):
@@ -31,8 +32,12 @@ class Controller(CharController):
     @staticmethod
     def get_asset():
         current_task = kbt.get_current_task()
+        LOGGER.info('current_task: {}'.format(current_task))
         asset_instance = kbt.get_asset_from_task(current_task)
-        return kbt.get_asset_name(asset_instance)
+        LOGGER.info('asset_instance: {}'.format(asset_instance))
+        asset_name = kbt.get_asset_name(asset_instance)
+        LOGGER.info('asset_name: {}'.format(asset_name))
+        return asset_name
         # return path_tools.get_scene_info('asset')
 
     def __init__(self, model):
@@ -127,12 +132,10 @@ class Controller(CharController):
         #  __        __          __
         # |__) |  | |__) |    | /  `
         # |    \__/ |__) |___ | \__,
-    @decorators.notify_user
     def fire_view(self):
         self.view.show()
         self._init_view()
 
-    @decorators.notify_user
     def apply_preset(self, preset):
         warning_dialog = dialogs.ConfirmDialog(
             "You are about to apply the '{}' preset.\nEvery modification you "
@@ -164,7 +167,6 @@ class Controller(CharController):
                     .format(preset))
             self._apply_graph_config(preset_graph_config)
 
-    @decorators.notify_user
     def apply_default_hierarchy_config(self):
         default_config = copy.deepcopy(model_presets.DEFAULT_HIERARCHY_CONFIG)
         LOGGER.debug('default_config: {}'.format(default_config))
@@ -212,7 +214,6 @@ class Controller(CharController):
     # def get_char_instance(self, char_name):
     #     return self.model.chars_instances.get(char_name)
 
-    @decorators.notify_user
     def set_current_limbs(self, selected_limbs):
         limbs_dict = {}
         for selected_limb in selected_limbs:
@@ -226,7 +227,6 @@ class Controller(CharController):
             limbs_dict[selected_limb] = limb_dict
         self.view.set_current_limbs(selected_limbs, limbs_dict)
 
-    @decorators.notify_user
     def set_limb_type(self, _type):
         """Set Limb segments Value."""
         self.model.set_limb_type()
@@ -236,7 +236,6 @@ class Controller(CharController):
     #     """Ask model is provided limb_type is valid."""
     #     self.model.check_limb_type(limb_type)
 
-    @decorators.notify_user
     def parent_limbs(self):
         """Parent every selected limb as children of the last selected limb."""
         if len(self.selected_limb_instances) < 2:
@@ -248,12 +247,11 @@ class Controller(CharController):
         self.draw_char()
 
     # View callbacks ----------------------------------------------------------
-    @decorators.notify_user
+
     def update_chars_combo_box(self):
         LOGGER.debug('self.model.chars: {}'.format(self.model.chars))
         self.view.update_chars_combo_box(self.model.chars)
 
-    @decorators.notify_user
     def create_char(self):
         """
         Ask user to input a new original character name and order model to
@@ -269,7 +267,6 @@ class Controller(CharController):
             self.update_chars_combo_box()
             self.draw_char()
 
-    @decorators.notify_user
     def draw_char(self):
         """Order the view to draw the current character limb structure."""
         LOGGER.debug('self.selected_char_instance: {}'.format(
@@ -277,7 +274,6 @@ class Controller(CharController):
         hierarchy_dict = self.model.config(self.selected_char_instance)
         self.view.draw_char(hierarchy_dict)
 
-    @decorators.notify_user
     def add_limb(self):
         """
         Add a new limb child, of selected type, to the last selected limb
@@ -301,7 +297,6 @@ class Controller(CharController):
         """Print selected limb instances."""
         return self.selected_limb_instances
 
-    @decorators.notify_user
     def update_char_edit_widget_display(self):
         self.view.update_char_edit_widget_display(self.model.chars)
 
@@ -310,19 +305,19 @@ class Controller(CharController):
         raw_dict = copy.deepcopy(self.view.nodes_position)
         position_dict = {}
         for limb_instance, position in raw_dict.iteritems():
-            print('{}limb_instance: {}'.format(SPACE, limb_instance))
+            LOGGER.info('{}limb_instance: {}'.format(SPACE, limb_instance))
             limb_name = limb_instance.name
-            print('{}limb_name: {}'.format(SPACE * 2, limb_name))
-            print('{}position: {}'.format(SPACE * 2, position))
+            LOGGER.info('{}limb_name: {}'.format(SPACE * 2, limb_name))
+            LOGGER.info('{}position: {}'.format(SPACE * 2, position))
             if len(position) > 2:
                 raise IndexError(
                     'More than 2 coordinates value have been found for {}'
                     .format(limb_instance.name))
             position_dict[limb_name] = position
 
-        print('{}\nposition_dict:'.format('-' * 80))
+        LOGGER.info('{}\nposition_dict:'.format('-' * 80))
         pprint.pprint(position_dict)
-        print('-' * 80)
+        LOGGER.info('-' * 80)
         return position_dict
 
     def get_size_dict(self):
@@ -330,10 +325,10 @@ class Controller(CharController):
         raw_dict = copy.deepcopy(self.view.nodes_position)
         position_dict = {}
         for limb_instance, position in raw_dict.iteritems():
-            print('{}limb_instance: {}'.format(SPACE, limb_instance))
+            LOGGER.info('{}limb_instance: {}'.format(SPACE, limb_instance))
             limb_name = limb_instance.name
-            print('{}limb_name: {}'.format(SPACE * 2, limb_name))
-            print('{}position: {}'.format(SPACE * 2, position))
+            LOGGER.info('{}limb_name: {}'.format(SPACE * 2, limb_name))
+            LOGGER.info('{}position: {}'.format(SPACE * 2, position))
             if len(position) > 2:
                 raise IndexError(
                     'More than 2 coordinates value have been found for {}'
@@ -345,7 +340,6 @@ class Controller(CharController):
         print('-' * 80)
         return position_dict
 
-    @decorators.notify_user
     def save_graph_config(self):
         self.model.buffered_graph_config = self.get_position_dict()
 
@@ -383,31 +377,26 @@ class Controller(CharController):
                 self.model.delete_limb(limb_instance)
             self.draw_char()
 
-    @decorators.notify_user
     def create_guides(self):
         self.model.create_guides(
             self.selected_char_instance, self.get_position_dict(),
             self.get_size_dict())
 
-    @decorators.notify_user
     def create_base_joints(self):
         self.model.create_base_joints(
             self.selected_char_instance, self.get_position_dict(),
             self.get_size_dict())
 
-    @decorators.notify_user
     def create_skin_joints(self):
         self.model.create_skin_joints(
             self.selected_char_instance, self.get_position_dict(),
             self.get_size_dict())
 
-    @decorators.notify_user
     def create_controllers(self):
         self.model.create_controllers(
             self.selected_char_instance, self.get_position_dict(),
             self.get_size_dict())
 
-    @decorators.notify_user
     def build_rig(self):
         """Build Rig."""
         self.model.build_rig(self.selected_char_instance)

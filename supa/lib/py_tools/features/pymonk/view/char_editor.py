@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from . import buttons
+from supa.lib.py_tools.qt import decorators
 
 
 class CharEditor(QtWidgets.QWidget):
@@ -78,10 +79,10 @@ class CharEditor(QtWidgets.QWidget):
         )
         for callback in yellow_callbacks:
             layout.addWidget(buttons.YellowButton(
-                callback, icon='ref_position', label=True))
+                callback, icon='ref_position', label=-1))
 
         build_button = buttons.GreenButton(
-            self._build_rig, icon='tool', label=True)
+            self._build_rig, icon='tool', label=-1)
 
         layout.addWidget(build_button)
 
@@ -131,50 +132,63 @@ class CharEditor(QtWidgets.QWidget):
         """
         self.controller.add_limb()
 
+    @decorators.notify_user
     def _parent_limbs(self):
         """Parent every selected limb as children of the last selected limb."""
         self.controller.parent_limbs()
 
+    @decorators.notify_user
     def _delete_limbs(self):
         """Delete selected limbs."""
         self.controller.delete_selected_limbs()
 
+    @decorators.notify_user
     def _save_graph_config(self):
         """Save current graph config to remember node's position."""
         self.controller.save_graph_config()
 
+    @decorators.notify_user
     def _load_graph_config(self):
         """Apply buffer graph config to node's position."""
         self.controller.load_graph_config()
 
+    @decorators.notify_user
     def _save_hierarchy_config(self):
         """Save current graph config to remember node's position."""
         self.controller.save_hierarchy_config()
 
+    @decorators.notify_user
     def _load_hierarchy_config(self):
         """Apply buffer graph config to node's position."""
         self.controller.load_hierarchy_config()
 
+    @decorators.notify_user
     def _save_config(self):
         self._save_hierarchy_config()
         self._save_graph_config()
 
+    @decorators.notify_user
     def _load_config(self):
         self._load_hierarchy_config()
         self._load_graph_config()
 
+    @decorators.notify_user
     def _create_guides(self):
         self.controller.create_guides()
 
+    @decorators.notify_user
     def _create_base_joints(self):
         self.controller.create_base_joints()
 
+    @decorators.notify_user
     def _create_skin_joints(self):
         self.controller.create_skin_joints()
 
+    @decorators.notify_user
     def _create_controllers(self):
         self.controller.create_controllers()
 
+    @decorators.notify_user
     def _build_rig(self):
         self.controller.build_rig()
 

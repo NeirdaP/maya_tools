@@ -7,8 +7,6 @@ from qtpy import QtWidgets
 from maya.OpenMayaUI import MQtUtil
 
 
-
-
 class DockableDialog(QtWidgets.QDialog):
     """Dockable Ui Class."""
 

@@ -6,7 +6,6 @@ from .limbs import Root
 from .char_config import CharConfig
 
 
-
 class Char(object):
     #          ___
     # | |\ | |  |

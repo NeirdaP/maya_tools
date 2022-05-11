@@ -9,7 +9,6 @@ from . import limb_builder, parentable_limb
 from . import exceptions
 
 
-
 class Limb(parentable_limb.ParentableLimb):
     """Class that defines the most basic limb."""
 
@@ -70,8 +69,8 @@ class Limb(parentable_limb.ParentableLimb):
     def limbs_2d_positions(self):
         # _2d_positions = copy.deepcopy(self.root._limbs_2d_positions)
         _2d_positions = self.root._limbs_2d_positions
-        LOGGER.debug('2d_positions:')
-        LOGGER.debug(pformat(_2d_positions))
+        LOGGER.info('2d_positions:')
+        LOGGER.info(pformat(_2d_positions))
         return copy.deepcopy(_2d_positions)
 
     @property
