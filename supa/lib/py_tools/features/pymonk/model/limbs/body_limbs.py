@@ -1,21 +1,7 @@
 # import pprint
 from smks_core.logging import LOGGER, SPACE
-from . import lib
+
 from . import sided_limb, abstract_limb
-
-
-def register_limb_type(limb_type):
-    """Register given limb_type into _LIMB_TYPES gobal variable."""
-    lib.register_limb_type(limb_type._get_type(), limb_type)
-
-
-def is_valid_type(limb_type):
-    """Return True if provided limb_type is valid and False otherwise."""
-    return limb_type in lib.get('LIMB_TYPES')
-
-
-def get_limb_types():
-    return lib.get('LIMB_TYPES').keys()
 
 
 class Root(abstract_limb.Limb):
@@ -355,29 +341,3 @@ class Toe(sided_limb.SidedLimb):
         self._init_limb()
 
 
-register_limb_type(Root)
-register_limb_type(Spine)
-register_limb_type(Shoulders)
-register_limb_type(Neck)
-register_limb_type(Head)
-register_limb_type(Clavicle)
-register_limb_type(Arm)
-register_limb_type(Hand)
-# register_limb_type(ThumbMetacarpal)
-# register_limb_type(IndexMetacarpal)
-# register_limb_type(MiddleMetacarpal)
-# register_limb_type(RingMetacarpal)
-# register_limb_type(LittleMetacarpal)
-# register_limb_type(ThumbFinger)
-# register_limb_type(IndexFinger)
-# register_limb_type(MiddleFinger)
-# register_limb_type(RingFinger)
-# register_limb_type(LittleFinger)
-register_limb_type(Leg)
-register_limb_type(Foot)
-register_limb_type(Toe)
-register_limb_type(Eye)
-register_limb_type(Eyes)
-register_limb_type(Jaw)
-register_limb_type(TeethHigh)
-register_limb_type(TeethLow)

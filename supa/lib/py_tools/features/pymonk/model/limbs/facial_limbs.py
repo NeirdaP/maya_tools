@@ -2,20 +2,6 @@
 from . import lib
 from maya_tools.supa.lib.py_tools.features.pymonk.model.limbs import abstract_limb
 
-
-def register_limb_type(limb_type):
-    """Register given limb_type into _LIMB_TYPES gobal variable."""
-    lib.register_limb_type(limb_type._get_type(), limb_type)
-
-
-def is_valid_type(limb_type):
-    """Return True if provided limb_type is valid and False otherwise."""
-    return limb_type in lib.get('LIMB_TYPES')
-
-
-def get_limb_types():
-    return lib.get('LIMB_TYPES').keys()
-
 class Jaw(abstract_limb.Limb):
     def __init__(self, parent):
         super(Jaw, self).__init__(parent)
@@ -106,11 +92,3 @@ class LidLow(abstract_limb.Limb):
         self._limbs_config['parent_item_index'] = 1
         self._init_limb()
 
-register_limb_type(Mouth)
-register_limb_type(Nose)
-register_limb_type(Nostril)
-register_limb_type(Brow)
-register_limb_type(Cheek)
-register_limb_type(Corner)
-register_limb_type(LidHigh)
-register_limb_type(LidLow)
