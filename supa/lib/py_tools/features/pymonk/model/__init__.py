@@ -1,9 +1,8 @@
 from smks_core.logging import LOGGER
-from . import builder
+#from maya_tools.supa.lib.py_tools.features.pymonk.model import builder
 from . import char
-from . import lib
-from . import limb
-from . import limbs
+from .limbs import abstract_limb, lib
+from .limbs import body_limbs
 from .char_config import CharConfig
 from .presets import PRESETS
 from .presets import PRESETS_LIST
@@ -17,7 +16,7 @@ class Model(object):
     #
     @staticmethod
     def get_limb_parent(limb_instance):
-        if not issubclass(type(limb_instance), limb.Limb):
+        if not issubclass(type(limb_instance), abstract_limb.Limb):
             raise TypeError(
                 "Given limb input '{}' is not a limb instance".format(
                     limb_instance))
@@ -25,7 +24,7 @@ class Model(object):
 
     @staticmethod
     def get_limb_color(limb_instance):
-        if not issubclass(type(limb_instance), limb.Limb):
+        if not issubclass(type(limb_instance), abstract_limb.Limb):
             raise TypeError(
                 "Given limb input '{}' is not a limb instance".format(
                     limb_instance))
@@ -33,7 +32,7 @@ class Model(object):
 
     @staticmethod
     def get_limb_name(limb_instance):
-        if not issubclass(type(limb_instance), limb.Limb):
+        if not issubclass(type(limb_instance), abstract_limb.Limb):
             raise TypeError(
                 "Given limb input '{}' is not a limb instance".format(
                     limb_instance))
@@ -44,7 +43,7 @@ class Model(object):
 
     @staticmethod
     def get_limb_segments(limb_instance):
-        if not issubclass(type(limb_instance), limb.Limb):
+        if not issubclass(type(limb_instance), abstract_limb.Limb):
             raise TypeError(
                 "Given limb input '{}' is not a limb instance".format(
                     limb_instance))
@@ -52,7 +51,7 @@ class Model(object):
 
     @staticmethod
     def get_limb_children(limb_instance):
-        if not issubclass(type(limb_instance), limb.Limb):
+        if not issubclass(type(limb_instance), abstract_limb.Limb):
             raise TypeError(
                 "Given limb input '{}' is not a limb instance".format(
                     limb_instance))
@@ -86,7 +85,7 @@ class Model(object):
     #     """
     #     LOGGER.debug("Checking limb_instance '{}' ...".format(
     #         limb_instance))
-    #     return issubclass(type(limb_instance), limb.Limb)
+    #     return issubclass(type(limb_instance), abstract_limb.Limb)
 
     @staticmethod
     def set_limb_type(_type):
@@ -103,7 +102,7 @@ class Model(object):
         LOGGER.debug('parent_limb_instance: {}'.format(parent_limb_instance))
         LOGGER.debug('new_limb_type: {}'.format(new_limb_type))
 
-        if not limbs.is_valid_type(new_limb_type):
+        if not body_limbs.is_valid_type(new_limb_type):
             raise RuntimeError('Invalid Limb Type {}'.format(new_limb_type))
 
         new_limb_class = lib.get('LIMB_TYPES').get(new_limb_type)
@@ -144,7 +143,7 @@ class Model(object):
         # Properties
         self._chars = []
         self._chars_instances = {}
-        self._limb_types = limbs.get_limb_types()
+        self._limb_types = body_limbs.get_limb_types()
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

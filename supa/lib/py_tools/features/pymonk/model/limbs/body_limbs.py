@@ -1,6 +1,7 @@
 # import pprint
 from smks_core.logging import LOGGER, SPACE
-from . import lib, limb, sided_limb
+from . import lib
+from . import sided_limb, abstract_limb
 
 
 def register_limb_type(limb_type):
@@ -17,7 +18,7 @@ def get_limb_types():
     return lib.get('LIMB_TYPES').keys()
 
 
-class Root(limb.Limb):
+class Root(abstract_limb.Limb):
     def __init__(self, char):
         self._limb_count = 0
         self._global_types = []
@@ -101,7 +102,7 @@ class Root(limb.Limb):
         super(Root, self)._create_items(item_type)
 
 
-class Spine(limb.Limb):
+class Spine(abstract_limb.Limb):
     def __init__(self, parent):
         super(Spine, self).__init__(parent)
         self._default_segments = 3
@@ -113,7 +114,7 @@ class Spine(limb.Limb):
         self._init_limb()
 
 
-class Shoulders(limb.Limb):
+class Shoulders(abstract_limb.Limb):
     def __init__(self, parent):
         super(Shoulders, self).__init__(parent)
         self._default_segments = 1
@@ -122,7 +123,7 @@ class Shoulders(limb.Limb):
         self._init_limb()
 
 
-class Neck(limb.Limb):
+class Neck(abstract_limb.Limb):
     def __init__(self, parent):
         super(Neck, self).__init__(parent)
         self._default_segments = 1
@@ -131,7 +132,7 @@ class Neck(limb.Limb):
         self._init_limb()
 
 
-class Head(limb.Limb):
+class Head(abstract_limb.Limb):
     def __init__(self, parent):
         super(Head, self).__init__(parent)
         self._default_segments = 4
@@ -141,7 +142,7 @@ class Head(limb.Limb):
         self._init_limb()
 
 
-class Eyes(limb.Limb):
+class Eyes(abstract_limb.Limb):
     def __init__(self, parent):
         super(Eyes, self).__init__(parent)
         self._default_segments = 1
@@ -162,7 +163,7 @@ class Eye(sided_limb.SidedLimb):
         self._init_limb()
 
 
-class Jaw(limb.Limb):
+class Jaw(abstract_limb.Limb):
     def __init__(self, parent):
         super(Jaw, self).__init__(parent)
         self._default_segments = 2
@@ -173,7 +174,7 @@ class Jaw(limb.Limb):
         self._init_limb()
 
 
-class Teeth(limb.Limb):
+class Teeth(abstract_limb.Limb):
     def __init__(self, parent):
         super(Teeth, self).__init__(parent)
         self._default_segments = 2

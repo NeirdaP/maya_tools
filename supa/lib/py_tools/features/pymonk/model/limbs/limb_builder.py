@@ -3,7 +3,7 @@ import maya.cmds as mc
 from . import lib as pymonk_lib
 from smks_core.rigging import lib as rigging_lib
 from smks_core.rigging.create import abstract
-from . import shaders
+from maya_tools.supa.lib.py_tools.features.pymonk.model import shaders
 
 
 class LimbBuilder(object):

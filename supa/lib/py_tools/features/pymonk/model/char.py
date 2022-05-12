@@ -1,8 +1,7 @@
 import os
 from smks_core.logging import LOGGER
 from . import builder
-from . import lib
-from .limbs import Root
+from .limbs import body_limbs, lib
 from .char_config import CharConfig
 
 
@@ -63,7 +62,7 @@ class Char(object):
         Cast a new instance of Root limb and assigned it to attribute
         self._root
         """
-        self._root = Root(self)
+        self._root = body_limbs.Root(self)
 
     def set_config(self, char_config):
         if not isinstance(char_config, CharConfig):
