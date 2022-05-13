@@ -418,3 +418,27 @@ class Builder(object):
         LOGGER.debug(
             "Applying scales '{}' to guide '{}'...".format(scales, guide))
         return mc.xform(guide, scales, ws=True, t=True)
+
+
+
+def refresh (object) :
+
+    #unbuild
+    #sortir les children dans un groupe
+    children = mc.listRelatives(object, children=True)
+    children_grp = mc.grp (n = object + '_children_grp', em = 1 )
+    mc.parent (children [0], children_grp)
+
+    #remember infos
+    old_guide = mc.duplicate (object, n= object + '_tmp')
+    old_ctr = mc.duplicate (ctr, n = object + 'ctr_tmp')
+
+    #delete le guide
+    mc.delete (object + '_guide')
+
+    # rebuild_limb
+    guide = Builder(object)
+    #new_ctr = ctr_guide(object)
+    children = mc.listRelatives( object + '_children_grp', children=True)
+    mc.parent (children_grp [0], object)
+    #copyShape (old_ctr, new_ctr)
