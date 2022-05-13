@@ -3,7 +3,7 @@ import re
 import json
 from smks_core.logging import LOGGER
 import maya.cmds as mc
-from . import lib
+from maya_tools.supa.lib.py_tools.features.pymonk.model.limbs import lib
 from smks_core.utils.maya import attributes
 
 

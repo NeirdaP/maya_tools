@@ -1,12 +1,10 @@
 import copy
-import pprint
 from smks_core.logging import LOGGER
-import pprint
 from pprint import pformat
 from smks_core.utils.python import math_tools
 
-from . import limb_builder, parentable_limb
-from . import exceptions
+from maya_tools.supa.lib.py_tools.features.pymonk.model.limbs import limb_builder, parentable_limb
+from maya_tools.supa.lib.py_tools.features.pymonk.model import exceptions
 
 
 class Limb(parentable_limb.ParentableLimb):
