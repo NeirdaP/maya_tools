@@ -223,3 +223,4 @@ class Limb(parentable_limb.ParentableLimb):
         self._skin_joints = self.builder.create_items('skin_joint')
         for child in self.children:
             child.create_skin_joints()
+

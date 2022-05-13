@@ -1,6 +1,6 @@
 from . import lib
-from supa.lib.py_tools.features.pymonk.body_limbs import *
-from supa.lib.py_tools.features.pymonk.facial_limbs import *
+from .body_limbs import *
+from .facial_limbs import *
 
 def register_limb_type(limb_type):
     """Register given limb_type into _LIMB_TYPES gobal variable."""

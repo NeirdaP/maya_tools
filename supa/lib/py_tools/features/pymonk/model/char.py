@@ -3,6 +3,9 @@ from smks_core.logging import LOGGER
 from . import builder
 from .limbs import body_limbs, lib
 from .char_config import CharConfig
+from smks_core.rigging import model_loc
+from . import limb_loc
+import json
 
 
 class Char(object):
@@ -14,6 +17,8 @@ class Char(object):
         self.name = name
         self._root = None
         self.builder = None
+        self._model_loc = None
+        self._dict_test = {}
 
         # hard drive location to save character files
         # limbs file name format
@@ -45,6 +50,10 @@ class Char(object):
     def config(self):
         return {self.name: self.root.config}
 
+    @property
+    def model_loc(self):
+        return self._model_loc
+
     def _initialize(self):
         """
         Initialize by deleting self._root instance and creating a new one
@@ -63,6 +72,23 @@ class Char(object):
         self._root
         """
         self._root = body_limbs.Root(self)
+
+    def create_limb_loc(self):
+
+        self._dict_test[self.root.type] = self.get_root_children_dict(self.root)
+        print "self._dict_test"
+        print self._dict_test
+        self._model_loc = model_loc.create_new_model_loc(self.name)
+        self._model_loc.set_value('child_names', json.dumps(self._dict_test))
+
+    def get_root_children_dict(self, root_children):
+        current_dict ={}
+        if root_children.children == []:
+            return []
+        else:
+            for child in root_children.children:
+                current_dict [child.type] = self.get_root_children_dict(child)
+        return current_dict
 
     def set_config(self, char_config):
         if not isinstance(char_config, CharConfig):
