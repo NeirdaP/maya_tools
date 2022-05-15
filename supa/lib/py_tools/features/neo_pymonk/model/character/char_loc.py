@@ -1,18 +1,29 @@
 from smks_core.rigging.model_loc._main import ModelLoc
-from smks_core.rigging import model_loc
+from smks_core.utils.maya import pymel_tools
 
 
 class CharLoc(ModelLoc):
     _transformClassID = 'char_loc'
 
 
-def list_char_locs(indent=0):
-    model_loc.list_virtual_instances(CharLoc, 'char_loc')
+@pymel_tools.registrer_virtual_class(CharLoc)
+def list_char_locs():
+    """
+    List all existing instances of CharLoc in the scene.
+    This function needs to be decorated with registrer_virtual_class decorator.
+    :return: All instances of CharLoc in the scene.
+    :rtype: list
+    """
+    return pymel_tools.list_virtual_instances(CharLoc)
 
 
-def create_new_char_loc(char_loc_name):
+@pymel_tools.registrer_virtual_class(CharLoc)
+def create_new_char_loc(name):
     """
-    Create a new CharLoc Pymel instance using Pymel's virtualClasses
-    registration methods.
+    Create a new CharLoc Pymel instance using
+    create_new_unique_virtual_instance() function.
+    This function needs to be decorated with registrer_virtual_class decorator.
+    :return: new CharLoc instance
+    :rtype: CharLoc
     """
-    model_loc.create_new_model_loc(char_loc_name, class_type=CharLoc)
+    return pymel_tools.create_new_unique_virtual_instance(name, CharLoc)
