@@ -1,7 +1,8 @@
 import logging
 from types import ModuleType
-from importlib import reload, import_module
-from IPython.core.magic import register_line_magic, register_cell_magic
+# from importlib import reload, import_module
+from importlib import import_module
+# from IPython.core.magic import register_line_magic
 
 """Requires Python 3.1+"""
 
@@ -56,7 +57,7 @@ def reload_recursive(module, reload_external_modules=False):
     _reload(module, reload_external_modules, set())
 
 
-@register_line_magic('reload')
+# @register_line_magic('reload')
 def reload_magic(module):
     """
     Reload module on demand.
