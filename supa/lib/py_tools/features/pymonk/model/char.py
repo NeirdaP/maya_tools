@@ -1,7 +1,8 @@
 import os
 from smks_core.logging import LOGGER
 from . import builder
-from .limbs import body_limbs, lib
+from .limbs import body_limbs
+# from .. import SAVE_DIR
 from .char_config import CharConfig
 from smks_core.rigging import model_loc
 from . import limb_loc
@@ -22,9 +23,8 @@ class Char(object):
 
         # hard drive location to save character files
         # limbs file name format
-        self.limbs_file_location = os.path.join(
-            lib.get('SAVE_DIR'), '_'.join(
-                [self.name, lib.get('LIMBS_FILE_SUFFIX')]))
+        # self.limbs_file_location = os.path.join(
+        #     SAVE_DIR, '_'.join([self.name, lib.get('LIMBS_FILE_SUFFIX')]))
 
         # template file name format
         self.template_file_location = os.path.join(

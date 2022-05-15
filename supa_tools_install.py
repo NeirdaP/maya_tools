@@ -51,7 +51,8 @@ def rreload(module, loaded=None):
     if loaded is None:
         loaded = set()
 
-    if type(module) is not ModuleType:
+    # if type(module) is not ModuleType:
+    if not isinstance(module, ModuleType):
         if module in sys.modules:
             module = sys.modules[module]
         else:

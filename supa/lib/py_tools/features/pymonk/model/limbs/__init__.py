@@ -1,19 +1,52 @@
-from . import lib
+# from . import lib
 from .body_limbs import *
 from .facial_limbs import *
 
+"""pymonk package."""
+print('[package] {}'.format(__name__))
+
+# from smks_core.logging import LOGGER
+# import copy
+
+# LIB_INSTANCE = lib.Lib()
+
+_LIMB_TYPES = {}
+
+
 def register_limb_type(limb_type):
     """Register given limb_type into _LIMB_TYPES gobal variable."""
-    lib.register_limb_type(limb_type._get_type(), limb_type)
+    class_type = limb_type._get_type()
+    _LIMB_TYPES.update({class_type: limb_type})
 
 
 def is_valid_type(limb_type):
     """Return True if provided limb_type is valid and False otherwise."""
-    return limb_type in lib.get('LIMB_TYPES')
+    return limb_type in _LIMB_TYPES
 
 
 def get_limb_types():
-    return lib.get('LIMB_TYPES').keys()
+    return _LIMB_TYPES.keys()
+
+
+# def get(data):
+#     lib_dict = LIB_INSTANCE.__dict__
+#     LOGGER.debug('lib_dict: {}'.format(lib_dict))
+#     lib_data = lib_dict.get(data)
+#     LOGGER.debug('lib_data: {}'.format(lib_data))
+#     return copy.deepcopy(lib_data)
+
+
+# def get_limb_type(limb_type):
+#     return get('LIMB_TYPES').get(limb_type)
+
+
+# def get_item_dict(item_type):
+#     items_dict = get('ITEMS_DICT')
+#     if item_type not in items_dict:
+#         raise RuntimeError(
+#             "There is no definition of item_type '{}' in Lib.ITEMS_DICT"
+#             .format(item_type))
+#     return items_dict.get(item_type)
 
 
 register_limb_type(Root)

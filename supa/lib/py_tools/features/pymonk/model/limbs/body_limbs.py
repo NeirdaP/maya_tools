@@ -1,7 +1,8 @@
 # import pprint
 from smks_core.logging import LOGGER, SPACE
 
-from . import sided_limb, abstract_limb
+from . import sided_limb
+from .. import abstract_limb
 
 
 class Root(abstract_limb.Limb):
