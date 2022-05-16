@@ -13,8 +13,8 @@ SUFFIX_CTR = '_ctr'
 def create_guide(self, limb):
     """Create limb guide."""
     pos = limb.get_2d_position()
-    self._guide = self.builder.create_item('guide', offset = pos)
-    create_items(item_type='controllers', offset = pos)
+    self._guide = self.builder.create_item(item_type = 'guide', offset = pos)
+    self._guide = self.builder.create_items(item_type='controllers', offset = pos)
     add_limb_attr (limb)
     locator_guide(name = limb + suffix_guide, pos = pos)
     mc.parent(loc, guide)
