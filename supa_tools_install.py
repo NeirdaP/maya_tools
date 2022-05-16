@@ -592,23 +592,44 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         self._block_refresh = False
 
     def refresh(self):
-        from supa import tools
-        from supa import lib
-        import smks_core
+        # from supa import tools
+        # from supa import lib
+        # import smks_core
 
-        if self._block_refresh:
-            return
-        self._block_refresh = False
+        # if self._block_refresh:
+        #     return
+        # self._block_refresh = False
 
-        loaded = set()
-        for _ in (smks_core, tools, lib):
-            rreload(_, loaded)
+        # loaded = set()
+        # for _ in (smks_core, tools, lib):
+        #     rreload(_, loaded)
 
-        self.project_toolbox()
+        # self.project_toolbox()
 
-        if self._tools_tabs:
-            self._tools_tabs.rebuild()
-        self._block_refresh = False
+        # if self._tools_tabs:
+        #     self._tools_tabs.rebuild()
+        # self._block_refresh = False
+        import sys
+        logger = logging.getLogger("maya_tools")
+        log_handler = logging.StreamHandler(sys.stdout)
+        log_handler.setFormatter(
+            logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
+        logger.addHandler(log_handler)
+
+        for key in sys.modules.keys():
+            logger.debug('{}: {}'.format(key, sys.modules.get(key)))
+            for module_name in ('smks_core', 'supa.lib', 'supa.tools'):
+                if key.startswith(module_name):
+                    if 'supa_tools_install' not in key:
+                        try:
+                            logger.debug(
+                                'removing key {} from sys.modules...'.format(
+                                    key))
+                            sys.modules.pop(key)
+                        except Exception as e:
+                            logger.warning(e)
+                    else:
+                        logger.info('Ignoring key {}...'.format(key))
 
     def on_current_change(self):
         if self._tool_list.current_item():
