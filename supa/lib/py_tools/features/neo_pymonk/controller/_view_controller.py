@@ -12,6 +12,14 @@ class ViewController(object):
         super(ViewController, self).__init__()
         self.view = View(self)
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #
+    @property
+    def selected_char_name(self):
+        return self.view.selected_char_name
+
     def show_view(self):
         self.view.show()
 
@@ -40,10 +48,3 @@ class ViewController(object):
 
     def update_char_edit_widget_display(self):
         self.view.update_char_edit_widget_display(self.model.chars)
-
-    def draw_char(self):
-        """Order the view to draw the current character limb structure."""
-        LOGGER.debug('self.selected_char_instance: {}'.format(
-            self.selected_char_instance))
-        hierarchy_dict = self.model.config(self.selected_char_instance)
-        self.view.draw_char(hierarchy_dict)
