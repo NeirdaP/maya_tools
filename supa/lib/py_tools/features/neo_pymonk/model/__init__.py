@@ -1,4 +1,4 @@
-from smks_core.rigging import model_loc
+from supa.lib.py_tools.features.neo_pymonk.model.character import char_loc
 
 
 class Model(object):
@@ -8,4 +8,4 @@ class Model(object):
 
     @property
     def chars(self):
-        return model.list_model_locs()
+        return char_loc.list_char_locs()

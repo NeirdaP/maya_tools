@@ -37,3 +37,13 @@ class ViewController(object):
         """
         LOGGER.debug('self.model.chars: {}'.format(self.model.chars))
         self.view.update_chars_combo_box(self.model.chars)
+
+    def update_char_edit_widget_display(self):
+        self.view.update_char_edit_widget_display(self.model.chars)
+
+    def draw_char(self):
+        """Order the view to draw the current character limb structure."""
+        LOGGER.debug('self.selected_char_instance: {}'.format(
+            self.selected_char_instance))
+        hierarchy_dict = self.model.config(self.selected_char_instance)
+        self.view.draw_char(hierarchy_dict)
