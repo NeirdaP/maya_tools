@@ -1,11 +1,11 @@
 from smks_core.logging import LOGGER
 from supa.lib.py_tools import parentable_object
-from . import lib
+# from supa.lib.py_tools.features.pymonk.model import limbs
 
 
-def create_limb(limb_type, parent):
-    LimbType = lib.get_limb_type(limb_type)
-    return LimbType(parent)
+# def create_limb(limb_type, parent):
+#     LimbType = limbs.get_limb_type(limb_type)
+#     return LimbType(parent)
 
 
 class ParentableLimb(parentable_object.ParentableObject):

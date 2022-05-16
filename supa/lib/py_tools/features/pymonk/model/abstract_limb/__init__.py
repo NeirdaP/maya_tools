@@ -3,11 +3,13 @@ from smks_core.logging import LOGGER
 from pprint import pformat
 from smks_core.utils.python import math_tools
 
-from maya_tools.supa.lib.py_tools.features.pymonk.model.limbs import limb_builder, parentable_limb
-from maya_tools.supa.lib.py_tools.features.pymonk.model import exceptions
+# from .. import limb_builder
+from ._parentable_limb import ParentableLimb
+from supa.lib.py_tools.features.pymonk.model.exceptions import \
+    LimbInstanceError
 
 
-class Limb(parentable_limb.ParentableLimb):
+class Limb(ParentableLimb):
     """Class that defines the most basic limb."""
 
     @staticmethod
@@ -41,11 +43,11 @@ class Limb(parentable_limb.ParentableLimb):
         self._limbs_3d_positions = {}
         self._limbs_2d_size = {}
 
-    @property
-    def builder(self):
-        if self._builder is None:
-            self._builder = limb_builder.LimbBuilder(self)
-        return self._builder
+    # @property
+    # def builder(self):
+    #     if self._builder is None:
+    #         self._builder = limb_builder.LimbBuilder(self)
+    #     return self._builder
 
     @property
     def guides(self):
@@ -177,7 +179,7 @@ class Limb(parentable_limb.ParentableLimb):
         _2d_position = self.get_2d_position()
         if not _2d_position:
             LOGGER.warning('limb instance: {}'.format(self))
-            raise exceptions.LimbInstanceError(
+            raise LimbInstanceError(
                 "Limb '{}' has no 2d coordinates.".format(self.name))
         # Add a 0 value on the Z axis
         _2d_position.append(0)
@@ -223,3 +225,4 @@ class Limb(parentable_limb.ParentableLimb):
         self._skin_joints = self.builder.create_items('skin_joint')
         for child in self.children:
             child.create_skin_joints()
+

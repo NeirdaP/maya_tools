@@ -3,7 +3,7 @@ import re
 import json
 from smks_core.logging import LOGGER
 import maya.cmds as mc
-from maya_tools.supa.lib.py_tools.features.pymonk.model.limbs import lib
+# from maya_tools.supa.lib.py_tools.features.pymonk.model.limbs import lib
 from smks_core.utils.maya import attributes
 
 
@@ -37,7 +37,7 @@ class Builder(object):
     def get_dict_from_str(config_str):
         LOGGER.debug('config_str ({}): {}'.format(
             type(config_str), config_str))
-        print 'ast.literal_eval(json.loads({}))'.format(config_str)
+        print('ast.literal_eval(json.loads({}))'.format(config_str))
         safe_config_str = re.sub(r"<[^>]*>", r'None', config_str)
         config_dict = ast.literal_eval(json.loads(safe_config_str))
         LOGGER.debug('config_dict ({}): {}'.format(
@@ -52,58 +52,58 @@ class Builder(object):
     def __init__(self):
         super(Builder, self).__init__()
 
-        self._buffer_item = None
-        self._graph_config_attr = None
-        self._hierarchy_config_attr = None
+        # self._buffer_item = None
+        # self._graph_config_attr = None
+        # self._hierarchy_config_attr = None
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #
-    @property
-    def buffer_item(self):
-        """return buffer_item name after creating it if necessary."""
-        self._buffer_item = lib.BUFFER_ITEM
-        if not mc.objExists(self._buffer_item):
-            LOGGER.debug('Buffer item does not exist yet. Creating it...')
-            self._buffer_item = mc.createNode(
-                'transform', name=lib.BUFFER_ITEM)
-            LOGGER.debug('Created buffer_item: {}'.format(self._buffer_item))
-        LOGGER.debug('self._buffer_item: {}'.format(self._buffer_item))
-        return self._buffer_item
+    # @property
+    # def buffer_item(self):
+    #     """return buffer_item name after creating it if necessary."""
+    #     self._buffer_item = lib.BUFFER_ITEM
+    #     if not mc.objExists(self._buffer_item):
+    #         LOGGER.debug('Buffer item does not exist yet. Creating it...')
+    #         self._buffer_item = mc.createNode(
+    #             'transform', name=lib.BUFFER_ITEM)
+    #         LOGGER.debug('Created buffer_item: {}'.format(self._buffer_item))
+    #     LOGGER.debug('self._buffer_item: {}'.format(self._buffer_item))
+    #     return self._buffer_item
 
-    @property
-    def graph_config_attr(self):
-        """return graph_config_attr name after creating it if necessary."""
-        self._graph_config_attr = '.'.join(
-            [self.buffer_item, lib.GRAPH_CONFIG_ATTR])
-        if not mc.objExists(self._graph_config_attr):
-            LOGGER.debug(
-                'Graph Config Attribute does not exist yet. Creating it...')
-            self._graph_config_attr = attributes.add_attr(
-                self.buffer_item, 'string', lib.GRAPH_CONFIG_ATTR)
-            LOGGER.debug('Added self._graph_config_attr: {}'.format(
-                self._graph_config_attr))
-        LOGGER.debug('self._graph_config_attr: {}'.format(
-            self._graph_config_attr))
-        return self._graph_config_attr
+    # @property
+    # def graph_config_attr(self):
+    #     """return graph_config_attr name after creating it if necessary."""
+    #     self._graph_config_attr = '.'.join(
+    #         [self.buffer_item, lib.GRAPH_CONFIG_ATTR])
+    #     if not mc.objExists(self._graph_config_attr):
+    #         LOGGER.debug(
+    #             'Graph Config Attribute does not exist yet. Creating it...')
+    #         self._graph_config_attr = attributes.add_attr(
+    #             self.buffer_item, 'string', lib.GRAPH_CONFIG_ATTR)
+    #         LOGGER.debug('Added self._graph_config_attr: {}'.format(
+    #             self._graph_config_attr))
+    #     LOGGER.debug('self._graph_config_attr: {}'.format(
+    #         self._graph_config_attr))
+    #     return self._graph_config_attr
 
-    @property
-    def hierarchy_config_attr(self):
-        """return graph_config_attr name after creating it if necessary."""
-        self._hierarchy_config_attr = '.'.join(
-            [self.buffer_item, lib.HIERARCHY_CONFIG_ATTR])
-        if not mc.objExists(self._hierarchy_config_attr):
-            LOGGER.debug(
-                'Hierarchy Config Attribute does not exist yet. Creating it...'
-            )
-            self._hierarchy_config_attr = attributes.add_attr(
-                self.buffer_item, 'string', lib.HIERARCHY_CONFIG_ATTR)
-            LOGGER.debug('Added self._hierarchy_config_attr: {}'.format(
-                self._hierarchy_config_attr))
-        LOGGER.debug('self._hierarchy_config_attr: {}'.format(
-            self._hierarchy_config_attr))
-        return self._hierarchy_config_attr
+    # @property
+    # def hierarchy_config_attr(self):
+    #     """return graph_config_attr name after creating it if necessary."""
+    #     self._hierarchy_config_attr = '.'.join(
+    #         [self.buffer_item, lib.HIERARCHY_CONFIG_ATTR])
+    #     if not mc.objExists(self._hierarchy_config_attr):
+    #         LOGGER.debug(
+    #             'Hierarchy Config Attribute does not exist yet. Creating it...'
+    #         )
+    #         self._hierarchy_config_attr = attributes.add_attr(
+    #             self.buffer_item, 'string', lib.HIERARCHY_CONFIG_ATTR)
+    #         LOGGER.debug('Added self._hierarchy_config_attr: {}'.format(
+    #             self._hierarchy_config_attr))
+    #     LOGGER.debug('self._hierarchy_config_attr: {}'.format(
+    #         self._hierarchy_config_attr))
+    #     return self._hierarchy_config_attr
 
     @property
     def graph_config(self):
