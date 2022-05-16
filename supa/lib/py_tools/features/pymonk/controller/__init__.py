@@ -1,18 +1,18 @@
 # Absolute dependencies
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import SPACE
 import pprint
 import copy
 # from supa.lib.py_tools.qt import decorators
 # from smks_core.pipe import path_tools
 from smks_core.pipe import kabaret_tools as kbt
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER
 
 # Relative dependencies
 from .. import view
 from ..view import dialogs
 from supa.lib.py_tools.features.pymonk.model import exceptions
 from supa.lib.py_tools.features.pymonk.model import presets as model_presets
-from ..char_controller import CharController
+from . import CharController
 from supa.lib.py_tools.features.pymonk.model.char_config import CharConfig
 
 
