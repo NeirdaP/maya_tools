@@ -20,6 +20,7 @@ class Controller(object):
         my_functions.curve_rebuild(self._wire_definition, self._wire_name)
         self.init_msh_transform(selected_edges)
         my_functions.create_wire_bs(self._wire_name, self.msh_transform)
+        my_functions.wire_deformer(self._wire_name, self.msh_transform)
 
     def show_view(self):
         self.view = MyWidget(self)

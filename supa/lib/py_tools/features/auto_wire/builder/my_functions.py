@@ -44,6 +44,12 @@ def create_wire_bs(wire_name, msh_from_edges):
         pass
 
 
+def wire_deformer(wire_name, msh_from_edges):
+    full_wire_name = '{}'.format(wire_name) + "_wire"
+    wire_bs = '{}'.format(msh_from_edges) + '_{}'.format(wire_name) + "_wire_bs"
+    cmds.wire(wire_bs, w=full_wire_name)
+
+
 @property
 def selected_edges():
     return self.selected_edges()
