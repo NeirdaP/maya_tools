@@ -22,6 +22,20 @@ class View(MayaDockableDialog):
         self.layout().addLayout(self.select_layout)
         self.layout().addWidget(self.char_edit_widget)
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #
+    @property
+    def selected_char_name(self):
+        return self.select_layout.selected_char_name
+
     def update_chars_combo_box(self, chars):
         """Update character instances combo box."""
-        self.update_chars_combo_box(chars)
+        self.select_layout.update_chars_combo_box(chars)
+
+    def update_char_edit_widget_display(self, chars):
+        if chars:
+            self.char_edit_widget.setEnabled(True)
+        else:
+            self.char_edit_widget.setEnabled(False)

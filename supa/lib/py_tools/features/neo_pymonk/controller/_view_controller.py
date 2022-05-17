@@ -12,6 +12,14 @@ class ViewController(object):
         super(ViewController, self).__init__()
         self.view = View(self)
 
+    #  __   __   __   __   ___  __  ___    ___  __
+    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
+    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    #
+    @property
+    def selected_char_name(self):
+        return self.view.selected_char_name
+
     def show_view(self):
         self.view.show()
 
@@ -37,3 +45,6 @@ class ViewController(object):
         """
         LOGGER.debug('self.model.chars: {}'.format(self.model.chars))
         self.view.update_chars_combo_box(self.model.chars)
+
+    def update_char_edit_widget_display(self):
+        self.view.update_char_edit_widget_display(self.model.chars)
