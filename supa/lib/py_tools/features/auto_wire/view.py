@@ -82,10 +82,8 @@ class MyWidget(DockableDialog):
     def wire_definition(self):
         return int(self.definition_slider.value())
 
-    def create_wire_system(self, selected_edges):
-        self.controller.generate_curve_from_msh()
-        self.controller.curve_rebuilder()
-        self.controller.msh_from_selected_edges(selected_edges)
+    def create_wire_system(self):
+        self.controller.generate_wire_system()
 
     def create_simple_wire(self):
         self.controller.generate_curve_from_msh()
