@@ -9,3 +9,7 @@ class ModelController(object):
     def __init__(self):
         super(ModelController, self).__init__()
         self.model = Model()
+
+    @property
+    def selected_char_instance(self):
+        return self.model.get_char_instance(self.selected_char_name)

@@ -34,11 +34,20 @@ class Controller(ModelController, ViewController):
         LOGGER.debug('Creating new char nammed: {}...'.format(char_name))
         # self.model.create_char(char_name)
         # Character(char_name)
-        self.model_loc = model_loc.create_new_model_loc(char_name)
+        self.model.create_char(char_name)
+
         self.update_chars_combo_box()
-        self.draw_char()
+        # self.draw_char()
 
     def add_limb(self, limb_name, parent_limb):
         new_limb = model_loc.create_new_model_loc(limb_name)
         self.parent_limb(new_limb, parent_limb)
         self.draw_char()
+
+    def draw_char(self):
+        """Order the view to draw the current character limb structure."""
+        LOGGER.debug('self.selected_char_instance: {}'.format(
+            self.selected_char_instance))
+        # hierarchy_dict = self.model.config(self.selected_char_instance)
+        graph_dict = self.selected_char_instance.get_graph_dict()
+        self.view.draw_char(hierarchy_dict)
