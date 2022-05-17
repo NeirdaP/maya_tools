@@ -4,10 +4,12 @@ import maya.cmds as mc
 import limb
 from smks.core import shape
 from smks_core.rigging import shapes
+from smks_core.rigging import update_item_shape
 
 
 SUFFIX_GUIDE = '_guide'
 SUFFIX_CTR = '_ctr'
+SUFFIX_LOC +
 
 
 def create_guide(self, limb):
@@ -19,6 +21,13 @@ def create_guide(self, limb):
     locator_guide(name = limb + suffix_guide, pos = pos)
     mc.parent(loc, guide)
 
+def build_or_refresh (limb) :
+    limb_loc = limb + SUFFIX_LOC
+    state = my_new_model_loc.get_value('guides')
+    if not guides:
+        create_guide(limb)
+    if guides :
+        refresh(limb)
 
 def refresh (limb) :
 
@@ -37,23 +46,32 @@ def refresh (limb) :
     color = mc.getAttr(shape [0]+ '.overrideColor')
 
     # delete old guide
+    remove_guides_from_LimbLoc (limb)
     mc.delete(guide, ctr)
 
     # rebuild_limb
-    guide = create_guides(limb)
+    new_guide = create_guide(limb)
     ctr_guide(limb)
+    mc.xform (old_guide, new_guide)
+    mc.xform (old_ctr, new_ctr)
     children = mc.listRelatives(limb + '_children_grp', children=True)
     mc.parent(children[0], guide)
 
-    #copy attr shapes and color
-    new_ctr = limb + suffix_ctr
-    new_shape = mc.listRelatives(new_ctr, allDescendents=True)
-    mc.setAttr(new_shape[0] + '.overrideEnabled', 1)
-    mc.setAttr(new_shape[0] + '.overrideColor', color)
+    shape_ref_item = old_ctr
+    items = [new_ctr,]
+    update_item_shape.update_items_shape(items, shape_ref_item)
 
     #delete tmp objects
     mc.delete('*children_grp', '*_tmp')
 
+def add_guide_to_LimbLoc (limb) :
+    loc = limb + '_model_loc'
+    guides = loc.get_value('guides')
+    add_guide = loc.set_value('guides', guides + [limb])
+
+def remove_guides_from_LimbLoc (limb) :
+    loc = limb + '_model_loc'
+    loc.set_value('guides', [])
 
 def limbs_eyes () :
     sides = 'l', 'r'
@@ -71,11 +89,7 @@ def limbs_eyes () :
         create_guides(offset = eye_pos)
 
 
-def add_limb_attr (limb) :
 
-    mc.addAttr (sn = 'Limb_Type', attributeType = 'enum', enumName =
-        'arm:clavicle:eye:eyes:foot:hand:head:jaw:leg:root:shoulders:spine:teethHigh:teethLow:toe:other',
-        dv = limbType, hidden = True )
 
 def ctr_guide (limb,pos) :
 
@@ -141,62 +155,6 @@ def locator_guide (limb,pos) :
 
     #move
     mc.xform (loc, pos)
-
-
-def get_limb_info(limb):
-
-    if limb is 'arm':
-        limbType = 0
-        locs = mc.ls('shoulder_loc', 'elbow_loc', 'wrist_loc')
-        crv = mc.ls ('arm_crv')
-
-    if limb is 'clavicle':
-        limbType = 1
-
-    if limb is 'eye':
-        limbType = 2
-
-    if limb is 'eyes':
-        limbType = 3
-
-    if limb is 'foot':
-        limbType = 4
-
-    if limb is 'hand':
-        limbType = 5
-
-    if limb is 'head':
-        limbType = 6
-
-    if limb is 'jaw':
-        limbType = 7
-
-    if limb is 'leg':
-        limbType = 8
-        locs = mc.ls('knee_loc', 'ankle_loc', 'hip_loc')
-        crv = mc.ls ('leg_crv')
-
-    if limb is 'root':
-        limbType = 9
-
-    if limb is 'shoulders':
-        limbType = 10
-
-    if limb is 'spine':
-        limbType = 11
-
-    if limb is 'teethHigh':
-        limbType = 12
-
-    if limb is 'teethLow':
-        limbType = 13
-
-    if limb is 'toe':
-        limbType = 14
-
-    if limb is 'other':
-        limbType = 15
-
 
 def delete_guide(limb):
     if limb is 'arm':
