@@ -1,5 +1,7 @@
 from smks_core.rigging.model_loc._main import ModelLoc
 from smks_core.utils.maya import pymel_tools
+import maya.cmds as cmds
+from smks_core.logging import LOGGER
 
 
 class LimbLoc(ModelLoc):
@@ -26,4 +28,37 @@ def create_new_limb_loc(name):
     :return: new LimbLoc instance
     :rtype: LimbLoc
     """
-    return pymel_tools.create_new_unique_virtual_instance(name, LimbLoc)
+    new_limb_loc = pymel_tools.create_new_unique_virtual_instance(name, LimbLoc)
+    cmds.addAttr(name, longName='guides', attributeType='bool')
+    cmds.addAttr(name, longName='controllers', attributeType='bool')
+    cmds.addAttr(name, longName='skin_joints', attributeType='bool')
+    cmds.addAttr(name, longName='system_nodes', attributeType='bool')
+    return new_limb_loc
+
+
+def add_and_link_limb_loc_attribute(maya_node_name, limb_loc_name, type):
+    if is_valid_type(type):
+        cmds.addAttr( maya_node_name, longName='limb_loc_boolean', attributeType='bool' )
+        cmds.connectAttr(limb_loc_name + '.' + type, maya_node_name + '.limb_loc_boolean')
+
+
+def get_limb_loc_connections(limb_loc_name, type):
+    if is_valid_type(type):
+        return cmds.listConnections( limb_loc_name + '.' + type, d=True, s=False )
+
+
+def get_all_connections(limb_loc_name):
+    list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes']
+    connections_dict = {}
+    for type in list_type:
+        connections_dict[type] = get_limb_loc_connections(limb_loc_name, type)
+    return connections_dict
+
+
+def is_valid_type(type):
+    list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes']
+    if type not in list_type:
+        LOGGER.info('type : {}, is not a valid type'.format(type))
+        return False
+    else:
+        return True
