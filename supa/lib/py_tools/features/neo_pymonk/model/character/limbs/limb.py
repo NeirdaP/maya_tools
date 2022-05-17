@@ -1,4 +1,4 @@
-from . import LimbLoc
+from . import limb_loc
 from . import limb_builder
 
 
@@ -10,7 +10,7 @@ class Limb(object):
 
     def __init__(self, name, side=None):
         super(Limb, self).__init__()
-        self._limb_loc = LimbLoc(name)
+        self._limb_loc = limb_loc.create_new_limb_loc(name)
         self._name = self.limb_loc.name
         self._side = side
         self._graph_position = (0, 0)
@@ -101,3 +101,9 @@ class Limb(object):
         # char_graph_dict[limb_name] = limb_graph_dict
 
         return {limb_name: limb_graph_dict}
+
+    def create_guides(self):
+        limb_builder.create_guides(limb_loc)
+
+    def build_limb(self):
+        limb_builder.build_limb()
