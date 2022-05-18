@@ -1,58 +1,25 @@
 from . import limb_loc
 from . import limb_builder
+from .graph_limb import GraphLimb
+from .abstract_limb import AbstractLimb
 
 
-class Limb(object):
+class Limb(AbstractLimb, GraphLimb):
     """
     Object that represents a single character limb composed of one or several
     segments.
     """
 
-    def __init__(self, name, side=None):
-        super(Limb, self).__init__()
-        self._limb_loc = limb_loc.create_new_limb_loc(name)
-        self._name = self.limb_loc.name
-        self._side = side
-        self._graph_position = (0, 0)
-        self._graph_direction = (1, 0)
-        self._type = type(self)
+    def __init__(self, character, parent=None):
+        super(Limb, self).__init__(character, parent=parent)
+
         self._color = 'yellow'
         self._segments = 1
 
-    @property
-    def limb_loc(self):
-        """
-        Return stored LimbLoc instance
-        """
-        return self._limb_loc
 
     @property
-    def name(self):
-        """
-        Return Limb name
-        """
-        return self._name
-
-    @property
-    def graph_position(self):
-        """
-        Return stored x, y graph position (default: 0, 0)
-        """
-        return self._graph_position
-
-    @property
-    def graph_direction(self):
-        """
-        Return stored x, y graph direction (default x: 1, 0)
-        """
-        return self._graph_direction
-
-    @property
-    def type(self):
-        """
-        Return Limb type
-        """
-        return self._type
+    def nice_name(self):
+        return '{}{}'.format(self.name, self.increment)
 
     @property
     def color(self):
@@ -71,6 +38,12 @@ class Limb(object):
     @property
     def children(self):
         return limb_builder.get_children(self.limb_loc)
+
+    def get_parent_limb(self):
+        """
+        :return: parent limb instance
+        :rtype: Limb
+        """
 
     def get_graph_dict(self):
 
@@ -107,3 +80,14 @@ class Limb(object):
 
     def build_limb(self):
         limb_builder.build_limb()
+
+
+class SidedLimb(Limb):
+    """
+    Object that represents a single character limb composed of one or several
+    segments.
+    """
+
+    def __init__(self, character):
+        super(Limb, self).__init__()
+        self._side = 'Left'
