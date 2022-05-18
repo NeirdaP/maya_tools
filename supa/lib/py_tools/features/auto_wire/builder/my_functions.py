@@ -1,7 +1,17 @@
 import unicodedata
-
 import maya.cmds as cmds
 import pymel.core as pm
+from maya import mel
+
+
+def check_msh_symetry(msh_transform):
+    mel.eval('source "C:/system/profiles/erenault/Documents/_scripts/maya_tools/supa/tools/mod/abSymMesh.mel";')
+    result = mel.eval('abCheckSym("{}", <<1, 0, 0>>, 0.001, true, true);'.format(msh_transform))
+    print("result: {}".format(result))
+    if result:
+        raise AttributeError('Given mesh is not symmetrical')
+    else:
+        pass
 
 
 def generate_curve_from_msh(wire_name):
@@ -26,10 +36,17 @@ def create_wire_bs(wire_name, msh_from_edges):
     wire_grp = "wire_grp"
     full_wire_name = wire_name + "_wire"
     wire_bs_node = "wire_bs"
+    msh_name = '{}'.format(msh_from_edges, '_'.join(msh_from_edges.split('_')[:-1]))
+    print(msh_name)
 
     cmds.duplicate(msh_from_edges.name(), n='{}'.format(msh_from_edges) + '_{}'.format(wire_name) + "_wire_bs")
     wire_bs = '{}'.format(msh_from_edges) + '_{}'.format(wire_name) + "_wire_bs"
-    cmds.blendShape(wire_bs, msh_from_edges.name(), n=wire_bs_node, w=[0, 1.0])
+    if cmds.objExists('{}'.format(msh_name) + "_RESULT"):
+        cmds.blendShape(wire_bs, '{}'.format(msh_name) + "_RESULT", n=wire_bs_node, w=[0, 1.0])
+    else:
+        cmds.duplicate(msh_from_edges.name(), n='{}'.format(msh_name) + "_RESULT")
+        print('{}'.format(msh_name) + "_RESULT")
+        cmds.blendShape(wire_bs, '{}'.format(msh_name) + "_RESULT", n=wire_bs_node, w=[0, 1.0])
 
     if cmds.objExists(wire_grp):
         cmds.parent(wire_bs, wire_grp)

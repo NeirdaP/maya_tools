@@ -1,5 +1,6 @@
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import DockableDialog
+from supa.lib.py_tools.qt import decorators
 
 
 class MyWidget(DockableDialog):
@@ -82,20 +83,23 @@ class MyWidget(DockableDialog):
     def wire_definition(self):
         return int(self.definition_slider.value())
 
+    @decorators.notify_user
     def create_wire_system(self):
+        self.controller.check_symetry()
         self.controller.generate_wire_system()
 
+    @decorators.notify_user
     def create_simple_wire(self):
         self.controller.generate_curve_from_msh()
         self.controller.curve_rebuilder()
 
+    @decorators.notify_user
     def create_single_wire(self):
         self.controller.generate_curve_from_msh()
         self.controller.curve_rebuilder()
 
     def _my_line_callback(self):
         wire_name = self.wire_name_line_edit.text()
-        #print(wire_name)
 
     def _update_counter_value(self, slider_value):
         value_as_string = "{}".format(slider_value)
