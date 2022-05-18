@@ -63,9 +63,6 @@ def build_limb(limb_loc):
     guides = limb_loc.get_value('guides')
     LOGGER.info('segments: {}'.format(guides))
 
-    pos = mc.xform
-    pos = get_2d_pos ()
-
     build_fk = limb_loc.get_value('build_fk')
     LOGGER.info('build_fk: {}'.format(build_fk))
 

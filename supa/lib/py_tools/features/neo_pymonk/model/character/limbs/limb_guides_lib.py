@@ -1,22 +1,78 @@
+from smks_core.rigging import update_item_shape
 import maya.cmds as mc
+from smks_core.rigging import model_loc
+import traceback
 
-def limb_lib (limb_type) :
-    loc_grp = 'loc_grp'
-    guide_grp = 'guide_group'
-    system_grp = 'system_grp'
+ROOT_GRP = 'bodyTemplate_root_grp'
+SUFFIX_GRP = '_grp'
+SUFFIX_GUIDE = '_guide'
+LOC_GRP = 'loc_grp'
+GUIDES_GRP = 'guide_grp'
+SYSTEM_GRP = 'system_grp'
 
-    if limb_type == 'arm' :
 
-        segments_names = 'shoulder', 'elbow', 'wrist'
-        mc.curve (n= 'arm_crv',d = 1, p = [(0,0,0), (0,1,0)])
-        mc.curve (n= 'arm_crv_bs',d = 1, p = [(0,0,0), (0,1,0)])
+def limb_lib(limb_loc):
+    limb = limb_loc.replace('_model_loc', '')
 
-        axes = 'X', 'Y', 'Z'
-        values = 'xValue', 'yValue', 'zValue
+    if mc.objExists(ROOT_GRP):
+        print
+        'template grp exists'
+    else:
+        print
+        'template grp doesnt exist, creating it'
+        mc.group(n=ROOT_GRP, em=True)
+        mc.group(n=LOC_GRP, em=True)
+        mc.group(n=GUIDES_GRP, em=True)
+        mc.group(n=SYSTEM_GRP, em=True)
+        frame = mc.curve(n='size_frame', d=1, p=[(-1, 0, 0), (1, 0, 0), (1, 2, 0), (-1, 2, 0), (-1, 0, 0)])
+        mc.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, frame, ROOT_GRP)
 
-        for i, axe in enumerate (axes) :
-            mc.connectAttr('shoulder_locShape.worldPosition[0].worldPosition' + side, 'arm_crv_bsShape.controlPoints[0].' + values[i])
-            mc.connectAttr ('elbow_locShape.worldPosition[0].worldPosition' + side, 'arm_crv_bsShape.controlPoints[1].' + values [i])
-            mc.connectAttr('wrist_locShape.worldPosition[0].worldPosition' + side, 'arm_crv_bsShape.controlPoints[2].' + values[i])
+    segments_names = limb_loc.get_value('segments_names')
+    print
+    segments_names
+    first_segment = segments_names[0]
+    last_segment = segments_names[-1]
+    mid_guides = []
 
-        mc.sphere(n=segments_names[i] + SUFFIX_GUIDE)
+    for i, segment in enumerate(segments_names):
+        create_guide(segment)
+        if i > 0:
+            mc.parent(segment + SUFFIX_GUIDE, segments_names[0] + SUFFIX_GUIDE)
+            if segment != last_segment:
+                guide = segment + SUFFIX_GUIDE
+                grp = mc.group(n=guide + SUFFIX_GRP)
+                mid_guides.append(grp)
+
+    for i, grp in enumerate(mid_guides):
+        mc.pointConstraint(first_segment + SUFFIX_GUIDE, last_segment + SUFFIX_GUIDE, grp, mo=True)
+
+    loc_up = mc.spaceLocator(n=limb + '_up_loc')
+    curve = mc.curve(n=limb + '_crv', d=1, p=[(0, 0, 0), (0, 1, 0), (0, 2, 0)])
+    curve_bs = mc.curve(n=limb + '_crv_bs', d=1, p=[(0, 0, 0), (0, 1, 0), (0, 2, 0)])
+    mc.blendShape(curve_bs, curve, n=limb + '_crv_bsNode', at=True, )
+    mc.setAttr('{}_crv_bsNode.{}_crv_bs'.format(limb, limb),1)
+
+    shapes = mc.listRelatives(curve, allDescendents=True)
+    curveShape = shapes[0]
+    mc.rename(curveShape, [limb + '_crvShape'])
+    bs_shapes = mc.listRelatives(curve_bs, allDescendents=True)
+    bs_curveShape = bs_shapes[0]
+    mc.rename(bs_curveShape, [limb + '_crv_bsShape'])
+
+    mc.parent(curve, curve_bs, loc_up, SYSTEM_GRP)
+
+    for axe in 'XYZ':
+        for n, segment in enumerate(segments_names):
+            mc.connectAttr('{}_locShape.worldPosition[0].worldPosition{}'.format(segment, axe),
+                           '{}_crv_bsShape.controlPoints[{}].{}Value'.format(limb, n, axe.lower()))
+
+
+def create_guide(segment):
+    guide = mc.sphere(n=segment + SUFFIX_GUIDE)
+    loc = mc.spaceLocator(n=segment + '_loc')
+
+    mc.parent(loc, LOC_GRP)
+    mc.parent(guide, GUIDES_GRP)
+    mc.parentConstraint(guide, loc)
+
+
