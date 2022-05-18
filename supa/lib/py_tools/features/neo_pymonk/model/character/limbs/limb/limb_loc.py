@@ -1,49 +1,53 @@
-from smks_core.rigging.model_loc._main import ModelLoc
-from smks_core.utils.maya import pymel_tools
 import maya.cmds as cmds
-from smks_core.logging import LOGGER
 import pymel.core as pm
+from smks_core.logging import LOGGER
+from smks_core.utils.maya import pymel_tools
+from smks_core.rigging.model_loc._main import ModelLoc
+from smks_core.rigging.create import shape
 
 
 class LimbLoc(ModelLoc):
     _transformClassID = 'limb_loc'
 
+    # new_limb_loc.set_value('position', [0, 0, 0])
+    # new_limb_loc.set_value('direction', [0, 0, 0])
+    # new_limb_loc.set_value('type', '')
+    # new_limb_loc.set_value('color', '')
+    #
+    # cmds.addAttr(name, longName='guides', attributeType='bool')
+    # cmds.addAttr(name, longName='controllers', attributeType='bool')
+    # cmds.addAttr(name, longName='skin_joints', attributeType='bool')
+    # cmds.addAttr(name, longName='system_nodes', attributeType='bool')
+
+
+@pymel_tools.registrer_virtual_class(LimbLoc)
+def get_limb_loc_from_name(name):
+    return pymel_tools.get_virtual_instance_from_name(name, LimbLoc)
+
 
 @pymel_tools.registrer_virtual_class(LimbLoc)
 def list_limb_locs():
     """
-    List all existing instances of LimbLoc in the scene.
+    List all existing instances of CharLoc in the scene.
     This function needs to be decorated with registrer_virtual_class decorator.
-    :return: All instances of LimbLoc in the scene.
+    :return: All instances of CharLoc in the scene.
     :rtype: list
     """
     return pymel_tools.list_virtual_instances(LimbLoc)
 
 
-@pymel_tools.registrer_virtual_class(LimbLoc)
-def create_new_limb_loc(name):
-    """
-    Create a new LimbLoc Pymel instance using
-    create_new_unique_virtual_instance() function.
-    This function needs to be decorated with registrer_virtual_class decorator.
-    :return: new LimbLoc instance
-    :rtype: LimbLoc
-    """
-    new_limb_loc = pymel_tools.create_new_unique_virtual_instance(name, LimbLoc)
-    new_limb_loc.set_value('position', [0,0,0])
-    new_limb_loc.set_value('direction', [0,0,0])
-    new_limb_loc.set_value('type', '')
-    new_limb_loc.set_value('color', '')
-
-    cmds.addAttr(name, longName='guides', multi=True)
-    cmds.addAttr(name, longName='controllers', multi=True)
-    cmds.addAttr(name, longName='skin_joints', multi=True)
-    cmds.addAttr(name, longName='system_nodes', multi=True)
-
-    return new_limb_loc
-
-
 def add_and_link_limb_loc_attribute(maya_node_name, limb_loc_name, type):
+    """
+
+    :param maya_node_name:
+    :type maya_node_name:
+    :param limb_loc_name:
+    :type limb_loc_name:
+    :param type:
+    :type type:
+    :return:
+    :rtype:
+    """
     if is_valid_type(type):
         index = len(cmds.getAttr(limb_loc_name + '.' + type)[0])
         cmds.addAttr( maya_node_name, longName='limb_loc_boolean', attributeType='bool' )

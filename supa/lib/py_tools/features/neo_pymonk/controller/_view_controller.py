@@ -38,13 +38,3 @@ class ViewController(object):
             return char_name
         else:
             raise NameError('Unable to get character name.')
-
-    def update_chars_combo_box(self):
-        """
-        Ask the view to trigger chars_combo_box update
-        """
-        LOGGER.debug('self.model.chars: {}'.format(self.model.chars))
-        self.view.update_chars_combo_box(self.model.chars)
-
-    def update_char_edit_widget_display(self):
-        self.view.update_char_edit_widget_display(self.model.chars)
