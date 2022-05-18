@@ -1,0 +1,39 @@
+import maya.cmds as cmds
+import pymel.core as pm
+from supa.lib.py_tools.features.auto_wire.builder import my_functions
+from supa.lib.py_tools.features.auto_wire.view import MyWidget
+
+
+class Controller(object):
+
+    def __init__(self):
+        super(Controller, self).__init__()
+
+    def init_msh_transform(self, pm_edge_selection):
+        single_edge = pm_edge_selection[0]
+        shape = single_edge.node()
+        self.msh_transform = shape.getParent()
+
+    def generate_wire_system(self):
+        selected_edges = self._selected_edges
+        my_functions.generate_curve_from_msh(self._wire_name)
+        my_functions.curve_rebuild(self._wire_definition, self._wire_name)
+        self.init_msh_transform(selected_edges)
+        my_functions.create_wire_bs(self._wire_name, self.msh_transform)
+        my_functions.wire_deformer(self._wire_name, self.msh_transform)
+
+    def show_view(self):
+        self.view = MyWidget(self)
+        self.view.show()
+
+    @property
+    def _selected_edges(self):
+        return pm.ls(sl=True)
+
+    @property
+    def _wire_name(self):
+        return self.view.wire_name
+
+    @property
+    def _wire_definition(self):
+        return self.view.wire_definition

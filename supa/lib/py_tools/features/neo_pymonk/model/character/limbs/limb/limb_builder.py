@@ -2,6 +2,11 @@ from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
 
 
+
+def parent(child_item, parent_item):
+    pm.parent(child_item, parent_item)
+
+
 def get_children(item):
     """
     :return: list of item's children transforms

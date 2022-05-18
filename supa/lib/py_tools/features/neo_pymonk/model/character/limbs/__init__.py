@@ -1,11 +1,9 @@
-from .limb import Limb
+from .body_limbs import Root, Spine
+from .facial_limbs import Mouth
 
+REGISTERED_LIMB_TYPES = [
+    Root,
+    Spine,
+    Mouth,
+]
 
-class Root(Limb):
-    def __init__(self, character):
-        super(Root, self).__init__()
-        self._character = character
-
-    @property
-    def character(self):
-        return self._character
