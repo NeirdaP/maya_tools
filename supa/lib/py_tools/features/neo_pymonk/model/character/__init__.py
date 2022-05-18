@@ -13,7 +13,7 @@ class Character(object):
         self._naming_convention = DEFAULT_NAMING_CONVENTION
 
         # Initialize Limbs
-        self._root = Root(self, parent=None)
+        self._root = Root(self)
         self._limb_count = 0
         self._limb_types = []
 

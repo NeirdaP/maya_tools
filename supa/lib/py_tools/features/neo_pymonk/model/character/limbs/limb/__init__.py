@@ -2,6 +2,7 @@ from . import limb_loc
 from . import limb_builder
 from .graph_limb import GraphLimb
 from .abstract_limb import AbstractLimb
+from . import limb_loc
 
 
 class Limb(AbstractLimb, GraphLimb):
