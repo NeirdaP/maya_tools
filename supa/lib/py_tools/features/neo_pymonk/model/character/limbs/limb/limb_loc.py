@@ -85,8 +85,17 @@ def limb_loc_hierarchy_to_dict(limb_loc_name):
     return hierarchy_dict
 
 
+def reset_multiattr(limb_loc_name, type):
+    cmds.deleteAttr(limb_loc_name, at=type)
+    cmds.addAttr(limb_loc_name, longName=type, multi=True)
+
+
 def guide_to_limb(limb_loc_name):
+    reset_multiattr(limb_loc_name, 'skin_joints')
+    reset_multiattr(limb_loc_name, 'controllers')
+
     guide_list = get_limb_loc_connections(limb_loc_name, 'guides')
+
     previousjnt = None
     previousctrl = None
     for guide in guide_list:
@@ -95,20 +104,23 @@ def guide_to_limb(limb_loc_name):
         cmds.joint(n=jnt_name)
         cmds.matchTransform(jnt_name, guide)
         add_and_link_limb_loc_attribute(jnt_name, limb_loc_name, 'skin_joints')
-
-        ctrl_name = guide.replace('_guide', '_anim')
-        cmds.circle(n=ctrl_name)
-        cmds.matchTransform(ctrl_name, guide)
-        add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
-
         if (previousjnt != None):
             cmds.parent(jnt_name, previousjnt)
-            cmds.parent(ctrl_name, previousctrl)
         previousjnt = jnt_name
-        previousctrl = ctrl_name
 
     cmds.joint(get_limb_loc_connections(limb_loc_name, 'skin_joints')[0],
                edit=True, oj='xzy', sao='zup', ch=True, zso=True)
     length = len(cmds.getAttr(limb_loc_name + '.skin_joints')[0])-1
     cmds.setAttr(str(get_limb_loc_connections(limb_loc_name, 'skin_joints')[length]) + '.jo', 0, 0, 0, type="double3")
 
+    joint_list = get_limb_loc_connections(limb_loc_name, 'skin_joints')
+
+    for joint in joint_list:
+        ctrl_name = joint.replace('_skin', '_anim')
+        cmds.circle(n=ctrl_name)
+        cmds.matchTransform(ctrl_name, joint)
+        add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
+        if (previousctrl != None):
+            cmds.parent(ctrl_name, previousctrl)
+        previousctrl = ctrl_name
+        cmds.parentConstraint(ctrl_name, joint)
