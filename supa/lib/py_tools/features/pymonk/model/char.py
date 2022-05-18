@@ -76,8 +76,6 @@ class Char(object):
     def create_limb_loc(self):
 
         self._dict_test[self.root.type] = self.get_root_children_dict(self.root)
-        print "self._dict_test"
-        print self._dict_test
         self._model_loc = model_loc.create_new_model_loc(self.name)
         self._model_loc.set_value('child_names', json.dumps(self._dict_test))
 
