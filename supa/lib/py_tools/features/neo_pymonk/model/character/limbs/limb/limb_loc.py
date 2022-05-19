@@ -152,3 +152,14 @@ def guide_to_limb(limb_loc_name):
             cmds.parent(ctrl_name, previousctrl)
         previousctrl = ctrl_name
         cmds.parentConstraint(ctrl_name, joint)
+
+
+def add_axes_locator_shape(transform):
+    """
+    Create and parent a triple coloured locator shape to given transform
+    :param transform: transform that will be parent of the new shapes
+    :type transform: pymel.core.nt.Transform
+    :return: new shapes
+    :rtype: list
+    """
+    return shape.create_axes_locator_shape(transform)
