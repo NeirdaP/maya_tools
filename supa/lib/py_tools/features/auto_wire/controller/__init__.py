@@ -25,11 +25,28 @@ class Controller(object):
         if not isinstance(selected_edges[0], pm.general.MeshEdge):
             raise TypeError('Expecting edges selection')
 
+        curve_from_msh = my_functions.generate_curve_from_msh(self._wire_name)
+
+        my_functions.curve_rebuild(self._wire_definition, curve_from_msh)
+
+        self.init_msh_transform(selected_edges)
+
+        wire_bs = my_functions.create_wire_bs(self._wire_name, self.msh_transform)
+
+        my_functions.wire_arrangement(curve_from_msh, wire_bs)
+
+        my_functions.wire_deformer(curve_from_msh, wire_bs)
+
+
+    def create_simple_wire(self):
+        selected_edges = self._selected_edges
+        if not isinstance(selected_edges[0], pm.general.MeshEdge):
+            raise TypeError('Expecting edges selection')
+
         my_functions.generate_curve_from_msh(self._wire_name)
         my_functions.curve_rebuild(self._wire_definition, self._wire_name)
         self.init_msh_transform(selected_edges)
-        my_functions.create_wire_bs(self._wire_name, self.msh_transform)
-        my_functions.wire_deformer(self._wire_name, self.msh_transform)
+        my_functions.wire_arrangement(self._wire_name, self.msh_transform)
 
     def show_view(self):
         self.view = MyWidget(self)
