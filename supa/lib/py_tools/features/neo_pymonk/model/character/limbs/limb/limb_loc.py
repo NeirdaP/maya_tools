@@ -26,6 +26,30 @@ def get_limb_loc_from_name(name):
 
 
 @pymel_tools.registrer_virtual_class(LimbLoc)
+def create_new_limb_loc(name):
+    """
+    OBSOLETE, please use get_limb_loc_from_name function from now on.
+    Create a new LimbLoc Pymel instance using
+    create_new_unique_virtual_instance() function.
+    This function needs to be decorated with registrer_virtual_class decorator.
+    :return: new LimbLoc instance
+    :rtype: LimbLoc
+    """
+    new_limb_loc = pymel_tools.create_new_unique_virtual_instance(name, LimbLoc)
+    new_limb_loc.set_value('position', [0,0,0])
+    new_limb_loc.set_value('direction', [0,0,0])
+    new_limb_loc.set_value('type', '')
+    new_limb_loc.set_value('color', '')
+
+    cmds.addAttr(name, longName='guides', multi=True)
+    cmds.addAttr(name, longName='controllers', multi=True)
+    cmds.addAttr(name, longName='skin_joints', multi=True)
+    cmds.addAttr(name, longName='system_nodes', multi=True)
+
+    return new_limb_loc
+
+
+@pymel_tools.registrer_virtual_class(LimbLoc)
 def list_limb_locs():
     """
     List all existing instances of CharLoc in the scene.
