@@ -4,6 +4,7 @@ from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
 from smks_core.rigging.model_loc._main import ModelLoc
 from smks_core.rigging.create import shape
+from smks_core.rigging import rig_tools
 
 
 class LimbLoc(ModelLoc):
@@ -152,3 +153,26 @@ def guide_to_limb(limb_loc_name):
             cmds.parent(ctrl_name, previousctrl)
         previousctrl = ctrl_name
         cmds.parentConstraint(ctrl_name, joint)
+
+def guide_to_facial_limb(limb_loc_name):
+    reset_multiattr(limb_loc_name, 'skin_joints')
+    reset_multiattr(limb_loc_name, 'controllers')
+
+    guide = get_limb_loc_connections(limb_loc_name, 'guides')[0]
+
+    cmds.select(None)
+    jnt_name = guide.replace('_guide', '_skin')
+    cmds.joint(n=jnt_name)
+    jnt = pm.ls(jnt_name)[0]
+    rig_tools.add_null(jnt)
+    jnt_null = cmds.listRelatives( jnt_name, p=True )[0]
+    cmds.matchTransform(jnt_null, guide)
+
+    ctrl_name = jnt_name.replace('_skin', '_anim')
+    cmds.circle(n=ctrl_name)
+    ctrl = pm.ls(ctrl_name)[0]
+    rig_tools.add_cancel_null(ctrl)
+    ctrl_null = cmds.listRelatives(cmds.listRelatives( ctrl_name, p=True )[0], p=True)[0]
+    cmds.matchTransform(ctrl_null, guide)
+
+    rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
