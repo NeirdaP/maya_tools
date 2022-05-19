@@ -5,6 +5,7 @@ from smks_core.utils.maya import pymel_tools
 from smks_core.rigging.model_loc._main import ModelLoc
 from smks_core.rigging.create import shape
 from smks_core.rigging import rig_tools
+from smks_core.rigging import create
 
 
 class LimbLoc(ModelLoc):
@@ -155,6 +156,7 @@ def guide_to_limb(limb_loc_name):
         cmds.parentConstraint(ctrl_name, joint)
 
 def guide_to_facial_limb(limb_loc_name):
+
     reset_multiattr(limb_loc_name, 'skin_joints')
     reset_multiattr(limb_loc_name, 'controllers')
 
@@ -164,15 +166,14 @@ def guide_to_facial_limb(limb_loc_name):
     jnt_name = guide.replace('_guide', '_skin')
     cmds.joint(n=jnt_name)
     jnt = pm.ls(jnt_name)[0]
-    rig_tools.add_null(jnt)
-    jnt_null = cmds.listRelatives( jnt_name, p=True )[0]
-    cmds.matchTransform(jnt_null, guide)
+    cmds.matchTransform(jnt_name, guide)
 
-    ctrl_name = jnt_name.replace('_skin', '_anim')
-    cmds.circle(n=ctrl_name)
+    ctrl_name = jnt_name.replace('_skin', '')
+    create.controller(core_name=ctrl_name,  shape_preset='Square')
+
+    ctrl_name = str(ctrl_name) + '_anim'
+    cmds.matchTransform(ctrl_name, guide)
     ctrl = pm.ls(ctrl_name)[0]
     rig_tools.add_cancel_null(ctrl)
-    ctrl_null = cmds.listRelatives(cmds.listRelatives( ctrl_name, p=True )[0], p=True)[0]
-    cmds.matchTransform(ctrl_null, guide)
 
     rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
