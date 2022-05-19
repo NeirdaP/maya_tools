@@ -41,7 +41,7 @@ def create_guides(limb_loc):
 
     for i in range (0,segments) :
 
-        shape (shape_preset = axes_ctr)
+        sha zpe (shape_preset = axes_ctr)
         mc.xform (translation = pos)
 
 
