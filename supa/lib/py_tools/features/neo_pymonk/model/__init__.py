@@ -1,27 +1,22 @@
-from .character import char_loc
 from .character import Character
+from . import model_builder
 
 
 class Model(object):
     """
-    Le Model contient les Chars crees, ainsi que leur Char Loc dans le dict
-    self._char_instances
+    Le Model regroupe differentes actions operees sur la scene Maya
     """
 
     def __init__(self):
         super(Model, self).__init__()
-        self._char_instances = {}
+
+    @property
+    def existing_root_locs(self):
+        return model_builder.get_root_locs()
 
     @property
     def chars(self):
-        return self._char_instances.keys()
-
-    @property
-    def chars_locs(self):
-        return char_loc.list_char_locs()
+        return [_.name() for _ in self.existing_root_locs]
 
     def create_char(self, name):
-        self._char_instances[name] = Character(name)
-
-    def get_char_instance(self, char_name):
-        return self._char_instances.get(char_name)
+        Character(name)

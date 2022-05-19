@@ -2,6 +2,7 @@ from . import limb_loc
 from . import limb_builder
 from .graph_limb import GraphLimb
 from .abstract_limb import AbstractLimb
+from . import limb_loc
 
 
 class Limb(AbstractLimb, GraphLimb):
@@ -10,8 +11,8 @@ class Limb(AbstractLimb, GraphLimb):
     segments.
     """
 
-    def __init__(self, character, parent=None):
-        super(Limb, self).__init__(character, parent=parent)
+    def __init__(self, parent):
+        super(Limb, self).__init__(parent)
 
         self._color = 'yellow'
         self._segments = 1

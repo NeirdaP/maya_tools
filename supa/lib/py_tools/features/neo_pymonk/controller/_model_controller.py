@@ -13,3 +13,7 @@ class ModelController(object):
     @property
     def selected_char_instance(self):
         return self.model.get_char_instance(self.selected_char_name)
+
+    @property
+    def existing_root_locs(self):
+        return self.model.existing_root_locs
