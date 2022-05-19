@@ -1,9 +1,8 @@
-from smks_core.rigging.model_loc._main import ModelLoc
 from .limb import limb_loc
 from smks_core.utils.maya import pymel_tools
 
 
-class RootLoc(ModelLoc):
+class RootLoc(limb_loc.LimbLoc):
     _transformClassID = 'root_loc'
 
 
