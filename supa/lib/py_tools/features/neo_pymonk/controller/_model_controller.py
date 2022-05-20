@@ -10,10 +10,14 @@ class ModelController(object):
         super(ModelController, self).__init__()
         self.model = Model()
 
-    @property
-    def selected_char_instance(self):
-        return self.model.get_char_instance(self.selected_char_name)
+    # @property
+    # def selected_char_instance(self):
+    #     return self.model.get_char_instance(self.selected_char_name)
+
+    # @property
+    # def selected_root_loc(self):
+    #     return self.model.selected_root_loc(self.selected_char_name)
 
     @property
     def existing_root_locs(self):
-        return self.model.existing_root_locs
+        return self.model.existing_root_locs()

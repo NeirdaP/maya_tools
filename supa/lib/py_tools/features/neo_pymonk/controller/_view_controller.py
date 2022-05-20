@@ -16,9 +16,9 @@ class ViewController(object):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #
-    @property
-    def selected_char_name(self):
-        return self.view.selected_char_name
+    # @property
+    # def selected_char_name(self):
+    #     return self.view.selected_char_name
 
     def show_view(self):
         self.view.show()
