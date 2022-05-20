@@ -42,6 +42,7 @@ def create_new_limb_loc(name):
     new_limb_loc.set_value('direction', [0,0,0])
     new_limb_loc.set_value('type', '')
     new_limb_loc.set_value('color', '')
+    new_limb_loc.set_value('direction', [0, 0, 0])
 
     cmds.addAttr(name, longName='guides', multi=True)
     cmds.addAttr(name, longName='guides_additional_nodes', multi=True)
@@ -197,4 +198,46 @@ def guide_to_facial_limb(limb_loc_name):
     for null_node in pm.ls(base_name + '*_null'):
         add_and_link_limb_loc_attribute(str(null_node), limb_loc_name, 'system_nodes')
 
-#def create_bs_ctrl(limb_loc_name):
+def create_bs_ctrl(limb_loc_name):
+    type = 'test'
+    ctrl_name = 'test_bs_anim'
+    if type == 'mouth':
+        create.controller(core_name=ctrl_name, shape_preset='Arrow4')
+    elif type == 'brow':
+        create.controller(core_name=ctrl_name, shape_preset='Brow')
+    elif type == 'cheek':
+        create.controller(core_name=ctrl_name, shape_preset='Circle')
+    else:
+        create.controller(core_name=ctrl_name, shape_preset='SenzuBean')
+
+def mirror_limb(limb_loc_name):
+    l_joint_name = get_limb_loc_connections(limb_loc_name, 'skin_joints')[0]
+    l_ctrl_name = get_limb_loc_connections(limb_loc_name, 'controllers')[0]
+    r_joint_name = l_joint_name.replace('l_', 'r_')
+    r_ctrl_name = l_ctrl_name.replace('l_', 'r_')
+
+    cmds.duplicate(l_joint_name, n=r_joint_name)
+    cmds.duplicate(l_ctrl_name, n=r_ctrl_name)
+
+    jnt_tmp_grp_name = r_joint_name.replace('_skin', '_skin_tmp_grp')
+    cmds.group(n=jnt_tmp_grp_name, em=True)
+    cmds.parent(r_joint_name, jnt_tmp_grp_name)
+    cmds.setAttr(jnt_tmp_grp_name + '.scaleX', -1)
+
+    ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
+    cmds.group(r_ctrl_name)
+    cmds.group(n=ctrl_tmp_grp_name, em=True)
+    cmds.parent(r_ctrl_name, ctrl_tmp_grp_name)
+    cmds.setAttr(ctrl_tmp_grp_name + '.scaleX', -1)
+
+    ctrl = pm.ls(r_ctrl_name)[0]
+    jnt = pm.ls(r_joint_name)[0]
+    rig_tools.add_cancel_null(ctrl)
+
+    rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
+
+    add_and_link_limb_loc_attribute(r_joint_name, limb_loc_name, 'skin_joints')
+    add_and_link_limb_loc_attribute(r_ctrl_name, limb_loc_name, 'controllers')
+
+
+
