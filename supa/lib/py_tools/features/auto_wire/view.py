@@ -6,7 +6,9 @@ from supa.lib.py_tools.qt import decorators
 class MyWidget(DockableDialog):
     def __init__(self, ctrl):
         super(MyWidget, self).__init__()
+
         print("My Widget instance : {}".format(self))
+        # setting slider max value
         self.slider_max_value = 10
         self.controller = ctrl
 
@@ -88,7 +90,6 @@ class MyWidget(DockableDialog):
     @decorators.notify_user
     def create_simple_wire(self):
         self.controller.create_simple_wire()
-
 
     def _my_line_callback(self):
         wire_name = self.wire_name_line_edit.text()
