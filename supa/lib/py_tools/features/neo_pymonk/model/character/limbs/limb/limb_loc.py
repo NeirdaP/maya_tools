@@ -177,3 +177,13 @@ def guide_to_facial_limb(limb_loc_name):
     rig_tools.add_cancel_null(ctrl)
 
     rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
+
+    add_and_link_limb_loc_attribute(jnt_name, limb_loc_name, 'skin_joints')
+    add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
+
+    base_name = guide.replace('_guide', '')
+    for null_node in pm.ls(base_name + '*_null'):
+        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name, 'system_nodes')
+
+#def create_bs_ctrl(limb_loc_name):
+    
