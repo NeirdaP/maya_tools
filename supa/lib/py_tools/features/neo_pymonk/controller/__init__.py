@@ -3,6 +3,7 @@ from ._view_controller import ViewController
 from smks_core.logging import LOGGER
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.rigging import model_loc
+from smks_core.utils.maya import decorators
 
 
 class Controller(ModelController, ViewController):
@@ -23,6 +24,7 @@ class Controller(ModelController, ViewController):
         return asset_name
         # return path_tools.get_scene_info('asset')
 
+    @decorators.undoable
     def create_char(self):
         """
         Ask user to input a new original character name and order model to
@@ -51,3 +53,13 @@ class Controller(ModelController, ViewController):
         # hierarchy_dict = self.model.config(self.selected_char_instance)
         graph_dict = self.selected_char_instance.get_graph_dict()
         self.view.draw_char(hierarchy_dict)
+
+    def update_chars_combo_box(self):
+        """
+        Ask the view to trigger chars_combo_box update
+        """
+        LOGGER.debug('self.model.chars: {}'.format(self.model.chars))
+        self.view.update_chars_combo_box(self.model.chars)
+
+    def update_char_edit_widget_display(self):
+        self.view.update_char_edit_widget_display(self.model.chars)

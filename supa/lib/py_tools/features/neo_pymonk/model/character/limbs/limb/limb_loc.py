@@ -1,28 +1,36 @@
-from smks_core.rigging.model_loc._main import ModelLoc
-from smks_core.utils.maya import pymel_tools
 import maya.cmds as cmds
-from smks_core.logging import LOGGER
 import pymel.core as pm
+from smks_core.logging import LOGGER
+from smks_core.utils.maya import pymel_tools
+from smks_core.rigging.model_loc._main import ModelLoc
+from smks_core.rigging.create import shape
+from smks_core.rigging import rig_tools
+from smks_core.rigging import create
 
 
 class LimbLoc(ModelLoc):
     _transformClassID = 'limb_loc'
 
+    # new_limb_loc.set_value('position', [0, 0, 0])
+    # new_limb_loc.set_value('direction', [0, 0, 0])
+    # new_limb_loc.set_value('type', '')
+    # new_limb_loc.set_value('color', '')
+    #
+    # cmds.addAttr(name, longName='guides', attributeType='bool')
+    # cmds.addAttr(name, longName='controllers', attributeType='bool')
+    # cmds.addAttr(name, longName='skin_joints', attributeType='bool')
+    # cmds.addAttr(name, longName='system_nodes', attributeType='bool')
+
 
 @pymel_tools.registrer_virtual_class(LimbLoc)
-def list_limb_locs():
-    """
-    List all existing instances of LimbLoc in the scene.
-    This function needs to be decorated with registrer_virtual_class decorator.
-    :return: All instances of LimbLoc in the scene.
-    :rtype: list
-    """
-    return pymel_tools.list_virtual_instances(LimbLoc)
+def get_limb_loc_from_name(name):
+    return pymel_tools.get_virtual_instance_from_name(name, LimbLoc)
 
 
 @pymel_tools.registrer_virtual_class(LimbLoc)
 def create_new_limb_loc(name):
     """
+    OBSOLETE, please use get_limb_loc_from_name function from now on.
     Create a new LimbLoc Pymel instance using
     create_new_unique_virtual_instance() function.
     This function needs to be decorated with registrer_virtual_class decorator.
@@ -43,7 +51,29 @@ def create_new_limb_loc(name):
     return new_limb_loc
 
 
+@pymel_tools.registrer_virtual_class(LimbLoc)
+def list_limb_locs():
+    """
+    List all existing instances of CharLoc in the scene.
+    This function needs to be decorated with registrer_virtual_class decorator.
+    :return: All instances of CharLoc in the scene.
+    :rtype: list
+    """
+    return pymel_tools.list_virtual_instances(LimbLoc)
+
+
 def add_and_link_limb_loc_attribute(maya_node_name, limb_loc_name, type):
+    """
+
+    :param maya_node_name:
+    :type maya_node_name:
+    :param limb_loc_name:
+    :type limb_loc_name:
+    :param type:
+    :type type:
+    :return:
+    :rtype:
+    """
     if is_valid_type(type):
         index = len(cmds.getAttr(limb_loc_name + '.' + type)[0])
         cmds.addAttr( maya_node_name, longName='limb_loc_boolean', attributeType='bool' )
@@ -85,8 +115,17 @@ def limb_loc_hierarchy_to_dict(limb_loc_name):
     return hierarchy_dict
 
 
+def reset_multiattr(limb_loc_name, type):
+    cmds.deleteAttr(limb_loc_name, at=type)
+    cmds.addAttr(limb_loc_name, longName=type, multi=True)
+
+
 def guide_to_limb(limb_loc_name):
+    reset_multiattr(limb_loc_name, 'skin_joints')
+    reset_multiattr(limb_loc_name, 'controllers')
+
     guide_list = get_limb_loc_connections(limb_loc_name, 'guides')
+
     previousjnt = None
     previousctrl = None
     for guide in guide_list:
@@ -95,20 +134,67 @@ def guide_to_limb(limb_loc_name):
         cmds.joint(n=jnt_name)
         cmds.matchTransform(jnt_name, guide)
         add_and_link_limb_loc_attribute(jnt_name, limb_loc_name, 'skin_joints')
-
-        ctrl_name = guide.replace('_guide', '_anim')
-        cmds.circle(n=ctrl_name)
-        cmds.matchTransform(ctrl_name, guide)
-        add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
-
         if (previousjnt != None):
             cmds.parent(jnt_name, previousjnt)
-            cmds.parent(ctrl_name, previousctrl)
         previousjnt = jnt_name
-        previousctrl = ctrl_name
 
     cmds.joint(get_limb_loc_connections(limb_loc_name, 'skin_joints')[0],
                edit=True, oj='xzy', sao='zup', ch=True, zso=True)
     length = len(cmds.getAttr(limb_loc_name + '.skin_joints')[0])-1
     cmds.setAttr(str(get_limb_loc_connections(limb_loc_name, 'skin_joints')[length]) + '.jo', 0, 0, 0, type="double3")
 
+    joint_list = get_limb_loc_connections(limb_loc_name, 'skin_joints')
+
+    for joint in joint_list:
+        ctrl_name = joint.replace('_skin', '_anim')
+        cmds.circle(n=ctrl_name)
+        cmds.matchTransform(ctrl_name, joint)
+        add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
+        if (previousctrl != None):
+            cmds.parent(ctrl_name, previousctrl)
+        previousctrl = ctrl_name
+        cmds.parentConstraint(ctrl_name, joint)
+
+
+def add_axes_locator_shape(transform):
+    """
+    Create and parent a triple coloured locator shape to given transform
+    :param transform: transform that will be parent of the new shapes
+    :type transform: pymel.core.nt.Transform
+    :return: new shapes
+    :rtype: list
+    """
+    return shape.create_axes_locator_shape(transform)
+
+def guide_to_facial_limb(limb_loc_name):
+
+    reset_multiattr(limb_loc_name, 'skin_joints')
+    reset_multiattr(limb_loc_name, 'controllers')
+
+    guide = get_limb_loc_connections(limb_loc_name, 'guides')[0]
+
+    cmds.select(None)
+    jnt_name = guide.replace('_guide', '_skin')
+    cmds.joint(n=jnt_name)
+    jnt = pm.ls(jnt_name)[0]
+    cmds.matchTransform(jnt_name, guide)
+
+    ctrl_name = jnt_name.replace('_skin', '')
+    create.controller(core_name=ctrl_name,  shape_preset='Square')
+
+    ctrl_name = str(ctrl_name) + '_anim'
+    cmds.matchTransform(ctrl_name, guide)
+    ctrl = pm.ls(ctrl_name)[0]
+    rig_tools.add_cancel_null(ctrl)
+
+    rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
+
+    add_and_link_limb_loc_attribute(jnt_name, limb_loc_name, 'skin_joints')
+    add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
+
+    base_name = guide.replace('_guide', '')
+    for null_node in pm.ls(base_name + '*_null'):
+        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name, 'system_nodes')
+
+#def create_bs_ctrl(limb_loc_name):
+    

@@ -197,6 +197,26 @@ def get_limb_info(limb):
     if limb is 'other':
         limbType = 15
 
+def test_guides () :
+    my_new_model_loc.set_value('guides', [])
+
+    my_new_model_loc.set_value('guides', ['eye', 'nose', 'mouth'])
+
+    guides = my_new_model_loc.get_value('guides')
+    if not guides:
+        print
+        'is empty'
+
+    if guides:
+        print
+        'is not empty'
+
+    loc = my_new_model_loc
+    guides = loc.get_value('guides')
+    print
+    guides
+    add_guide = loc.set_value('guides', guides + ['jaw'])
+
 
 def delete_guide(limb):
     if limb is 'arm':
