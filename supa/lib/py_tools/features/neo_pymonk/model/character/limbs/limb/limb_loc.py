@@ -9,17 +9,75 @@ from smks_core.rigging import create
 
 
 class LimbLoc(ModelLoc):
+    """
+    Pymel Virtual Instance that hold every important information concerning
+    the building functions of a limb. Also stores the Graph 2d direction and
+    position of the Limb
+    """
+
+    # LimbLoc specific
     _transformClassID = 'limb_loc'
 
-    # new_limb_loc.set_value('position', [0, 0, 0])
-    # new_limb_loc.set_value('direction', [0, 0, 0])
-    # new_limb_loc.set_value('type', '')
-    # new_limb_loc.set_value('color', '')
-    #
-    # cmds.addAttr(name, longName='guides', attributeType='bool')
-    # cmds.addAttr(name, longName='controllers', attributeType='bool')
-    # cmds.addAttr(name, longName='skin_joints', attributeType='bool')
-    # cmds.addAttr(name, longName='system_nodes', attributeType='bool')
+    # Duplicated from AbstractModelLoc
+    _registered_models = ['_{}_model'.format(_) for _ in ('safe', 'type')]
+
+    _elements = [
+        'guides',
+        'controllers',
+        'skin_joints',
+        'system_nodes'
+    ]
+
+    #  __             __   __            ___ ___       __   __   __
+    # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
+    # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
+    @classmethod
+    def _postCreateVirtual(cls, new_node, **kwargs):
+        """
+        Method the overrides ModelLoc's and add mode attributes thant the
+        original method from AbstractModelLoc
+        :param new_node: New Virtual Instance node
+        :type new_node: LimbLoc
+        :param kwargs: keyword arguments to be passed on to the Pymel creation
+        :type kwargs: dict
+        """
+        # Model Loc ID attribute redefinition
+        new_node.addAttr(cls._transformClassID, at='bool', dv=True)
+        new_node.setAttr(cls._transformClassID, lock=True)
+
+        # Core Limb Loc Attributes
+        new_node.addAttr('type', dataType="string")
+
+        # Model Loc data dict attributes
+        for attr_name in cls._registered_models:
+            new_node.addAttr(attr_name, dataType="string")
+            new_node.attr(attr_name).set('{}')
+
+        # Other Limb Loc Attributes
+        gp = 'graph_position'
+        new_node.addAttr(gp, attributeType='double2')
+        new_node.addAttr('{}_x'.format(gp), attributeType='double', parent=gp)
+        new_node.addAttr('{}_y'.format(gp), attributeType='double', parent=gp)
+
+        gd = 'graph_direction'
+        new_node.addAttr(gd, attributeType='double2')
+        new_node.addAttr('{}_x'.format(gd), attributeType='double', parent=gd)
+        new_node.addAttr('{}_y'.format(gd), attributeType='double', parent=gd)
+
+        for element in cls._elements:
+            new_node.addAttr(element, multi=True)
+
+    def get_guides(self):
+        return pm.listConnections(self.guides, d=True, s=False)
+
+    def get_controllers(self):
+        return pm.listConnections(self.controllers, d=True, s=False)
+
+    def get_skin_joints(self):
+        return pm.listConnections(self.skin_joints, d=True, s=False)
+
+    def get_system_nodes(self):
+        return pm.listConnections(self.system_nodes, d=True, s=False)
 
 
 @pymel_tools.registrer_virtual_class(LimbLoc)
@@ -33,7 +91,7 @@ def create_new_limb_loc(name):
     OBSOLETE, please use get_limb_loc_from_name function from now on.
     Create a new LimbLoc Pymel instance using
     create_new_unique_virtual_instance() function.
-    This function needs to be decorated with registrer_virtual_class decorator.
+    This function needs to be decorated with register_virtual_class decorator.
     :return: new LimbLoc instance
     :rtype: LimbLoc
     """
