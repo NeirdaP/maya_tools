@@ -5,6 +5,11 @@ from smks_core.utils.maya import pymel_tools
 class RootLoc(limb_loc.LimbLoc):
     _transformClassID = 'root_loc'
 
+    @property
+    def char_name(self):
+        return 'Pymonk'
+        # return self.get_value()
+
     def get_graph_dict(self):
         """
         Get a hierarchy dict including data that the graph requires to draw
@@ -14,8 +19,7 @@ class RootLoc(limb_loc.LimbLoc):
         """
         graph_dict = {}
         graph_dict['safe_model'] = str(self._safe_model.get())
-        limb_loc_children = pm.listRelatives(limb_loc_name,
-                                             type=limb_loc.LimbLoc)
+        limb_loc_children = pm.listRelatives(self, type=limb_loc.LimbLoc)
         children_list = []
         if limb_loc_children:
             for child_loc in pm.listRelatives(self):

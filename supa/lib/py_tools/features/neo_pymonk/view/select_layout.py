@@ -35,8 +35,8 @@ class SelectLayout(QtWidgets.QGridLayout):
         """Update current character from selected character in combo box."""
         self.controller.draw_char()
 
-    def update_chars_combo_box(self, chars):
+    def update_chars_combo_box(self, character_names):
         """Update character instances combo box."""
         self.chars_combo_box.clear()
-        self.chars_combo_box.addItems(chars)
+        self.chars_combo_box.addItems(character_names)
         self.controller.update_char_edit_widget_display()

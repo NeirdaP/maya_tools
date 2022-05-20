@@ -1,4 +1,4 @@
-from supa.lib.py_tools.features.neo_pymonk.model import Model
+from supa.lib.py_tools.features.neo_pymonk import model
 
 
 class ModelController(object):
@@ -8,7 +8,6 @@ class ModelController(object):
 
     def __init__(self):
         super(ModelController, self).__init__()
-        self.model = Model()
 
     # @property
     # def selected_char_instance(self):
@@ -20,4 +19,4 @@ class ModelController(object):
 
     @property
     def existing_root_locs(self):
-        return self.model.existing_root_locs()
+        return model.get_existing_root_locs()

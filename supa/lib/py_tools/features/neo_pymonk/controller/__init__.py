@@ -4,6 +4,7 @@ from smks_core.logging import LOGGER
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.rigging import model_loc
 from smks_core.utils.maya import decorators
+from supa.lib.py_tools.features.neo_pymonk import model
 
 
 class Controller(ModelController, ViewController):
@@ -14,7 +15,7 @@ class Controller(ModelController, ViewController):
     def selected_root_loc(self):
         LOGGER.info('self.view.selected_char_name: {}'.format(
             self.view.selected_char_name))
-        return self.model.get_existing_root_loc(self.view.selected_char_name)
+        return model.get_existing_root_loc(self.view.selected_char_name)
 
     @staticmethod
     def get_asset():
@@ -30,24 +31,25 @@ class Controller(ModelController, ViewController):
         return asset_name
         # return path_tools.get_scene_info('asset')
 
-    def draw_char(self):
-        """Order the view to draw the current character limb structure."""
-        # LOGGER.debug('self.selected_char_instance: {}'.format(
-        #     self.selected_char_instance))
-        # hierarchy_dict = self.model.config(self.selected_char_instance)
-        graph_dict = self.selected_root_loc.get_graph_dict()
-        self.view.draw_char(hierarchy_dict)
-
     def update_chars_combo_box(self):
         """
         Ask the view to trigger chars_combo_box update
         """
-        root_locs = self.model.get_existing_root_locs()
-        LOGGER.debug('root_locs: {}'.format(root_locs))
-        # char_names = get_char_names_from_root_locs(root_locs)
-        # LOGGER.debug('char_names: {}'.format(char_names))
+        # root_locs = model.get_existing_root_locs()
+        # LOGGER.info('root_locs: {}'.format(root_locs))
 
-        self.view.update_chars_combo_box(root_locs)
+        char_names = model.get_existing_char_names()
+        LOGGER.debug('char_names: {}'.format(char_names))
+
+        self.view.update_chars_combo_box(char_names)
+
+    def draw_char(self):
+        """Order the view to draw the current character limb structure."""
+        # LOGGER.debug('self.selected_char_instance: {}'.format(
+        #     self.selected_char_instance))
+        # hierarchy_dict = model.config(self.selected_char_instance)
+        graph_dict = self.selected_root_loc.get_graph_dict()
+        self.view.draw_char(hierarchy_dict)
 
     @decorators.undoable
     def create_char(self):
@@ -59,9 +61,9 @@ class Controller(ModelController, ViewController):
         asset = self.get_asset()
         char_name = self.get_char_name(asset)
         LOGGER.debug('Creating new char nammed: {}...'.format(char_name))
-        # self.model.create_char(char_name)
+        # model.create_char(char_name)
         # Character(char_name)
-        self.model.create_char(char_name)
+        model.create_char(char_name)
 
         self.update_chars_combo_box()
         self.draw_char()
@@ -73,5 +75,5 @@ class Controller(ModelController, ViewController):
 
 
     def update_char_edit_widget_display(self):
-        # self.view.update_char_edit_widget_display(self.model.chars)
+        # self.view.update_char_edit_widget_display(model.chars)
         LOGGER.warning('Cannot update_char_edit_widget_display')
