@@ -2,6 +2,7 @@ from smks_core.rigging import model_loc
 import traceback
 import maya.cmds as mc
 from smks_core.rigging import create
+from .limb import limb_loc as lloc
 
 ROOT_GRP = 'bodyTemplate_root_grp'
 SUFFIX_GRP = '_grp'
@@ -117,6 +118,7 @@ def build_guides(limb_loc):
 def create_guide(limb_loc, segment, color):
     limb = limb_loc.replace('_model_loc', '')
     limb_type = limb_loc.get_value('limb_type')
+    limb_loc_name = limb_loc.name()
 
     limbs_facial = ['facial_root', 'jaw_root', 'jaw', 'jaw_retain', 'mouth', 'nose', 'nostril', 'cheek', 'corner',
                     'lid_high', 'lid_low', 'brow', 'eye']
@@ -135,12 +137,15 @@ def create_guide(limb_loc, segment, color):
 
     guide = segment + SUFFIX_GUIDE
     create_obj('sphere', name=guide, radius=RADIUS)
+    lloc.add_and_link_limb_loc_attribute(guide, limb_loc_name, 'guides')
     shape = mc.listRelatives(guide, children=True)
     override_color(shape=shape[0], color=color)
     loc = segment + SUFFIX_LOC
     create_obj('loc', name=loc)
+    lloc.add_and_link_limb_loc_attribute(loc, limb_loc_name, 'guides_additional_nodes')
     axes_loc = segment + '_axes'
     create_obj('axes_loc', name=axes_loc)
+    lloc.add_and_link_limb_loc_attribute(loc, limb_loc_name, 'guides_additional_nodes')
 
     mc.parent(loc, LOC_GRP)
     mc.parent(axes_loc + '_anim', loc)

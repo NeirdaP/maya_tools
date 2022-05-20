@@ -44,6 +44,7 @@ def create_new_limb_loc(name):
     new_limb_loc.set_value('color', '')
 
     cmds.addAttr(name, longName='guides', multi=True)
+    cmds.addAttr(name, longName='guides_additional_nodes', multi=True)
     cmds.addAttr(name, longName='controllers', multi=True)
     cmds.addAttr(name, longName='skin_joints', multi=True)
     cmds.addAttr(name, longName='system_nodes', multi=True)
@@ -94,7 +95,7 @@ def get_all_connections(limb_loc_name):
 
 
 def is_valid_type(type):
-    list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes']
+    list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes', 'guides_additional_nodes']
     if type not in list_type:
         LOGGER.info('type : {}, is not a valid type'.format(type))
         return False
@@ -197,4 +198,3 @@ def guide_to_facial_limb(limb_loc_name):
         add_and_link_limb_loc_attribute(str(null_node), limb_loc_name, 'system_nodes')
 
 #def create_bs_ctrl(limb_loc_name):
-    
