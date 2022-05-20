@@ -10,6 +10,12 @@ class Controller(ModelController, ViewController):
     def __init__(self):
         super(Controller, self).__init__()
 
+    @property
+    def selected_root_loc(self):
+        LOGGER.info('self.view.selected_char_name: {}'.format(
+            self.view.selected_char_name))
+        return self.model.get_existing_root_loc(self.view.selected_char_name)
+
     @staticmethod
     def get_asset():
         """
@@ -23,6 +29,25 @@ class Controller(ModelController, ViewController):
         LOGGER.info('asset_name: {}'.format(asset_name))
         return asset_name
         # return path_tools.get_scene_info('asset')
+
+    def draw_char(self):
+        """Order the view to draw the current character limb structure."""
+        # LOGGER.debug('self.selected_char_instance: {}'.format(
+        #     self.selected_char_instance))
+        # hierarchy_dict = self.model.config(self.selected_char_instance)
+        graph_dict = self.selected_root_loc.get_graph_dict()
+        self.view.draw_char(hierarchy_dict)
+
+    def update_chars_combo_box(self):
+        """
+        Ask the view to trigger chars_combo_box update
+        """
+        root_locs = self.model.get_existing_root_locs()
+        LOGGER.debug('root_locs: {}'.format(root_locs))
+        # char_names = get_char_names_from_root_locs(root_locs)
+        # LOGGER.debug('char_names: {}'.format(char_names))
+
+        self.view.update_chars_combo_box(root_locs)
 
     @decorators.undoable
     def create_char(self):
@@ -39,27 +64,14 @@ class Controller(ModelController, ViewController):
         self.model.create_char(char_name)
 
         self.update_chars_combo_box()
-        # self.draw_char()
+        self.draw_char()
 
     def add_limb(self, limb_name, parent_limb):
         new_limb = model_loc.create_new_model_loc(limb_name)
         self.parent_limb(new_limb, parent_limb)
         self.draw_char()
 
-    def draw_char(self):
-        """Order the view to draw the current character limb structure."""
-        LOGGER.debug('self.selected_char_instance: {}'.format(
-            self.selected_char_instance))
-        # hierarchy_dict = self.model.config(self.selected_char_instance)
-        graph_dict = self.selected_char_instance.get_graph_dict()
-        self.view.draw_char(hierarchy_dict)
-
-    def update_chars_combo_box(self):
-        """
-        Ask the view to trigger chars_combo_box update
-        """
-        LOGGER.debug('self.model.chars: {}'.format(self.model.chars))
-        self.view.update_chars_combo_box(self.model.chars)
 
     def update_char_edit_widget_display(self):
-        self.view.update_char_edit_widget_display(self.model.chars)
+        # self.view.update_char_edit_widget_display(self.model.chars)
+        LOGGER.warning('Cannot update_char_edit_widget_display')

@@ -4,6 +4,8 @@ from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
 from smks_core.rigging.model_loc._main import ModelLoc
 from smks_core.rigging.create import shape
+from smks_core.rigging import rig_tools
+from smks_core.rigging import create
 
 
 class LimbLoc(ModelLoc):
@@ -163,3 +165,36 @@ def add_axes_locator_shape(transform):
     :rtype: list
     """
     return shape.create_axes_locator_shape(transform)
+
+def guide_to_facial_limb(limb_loc_name):
+
+    reset_multiattr(limb_loc_name, 'skin_joints')
+    reset_multiattr(limb_loc_name, 'controllers')
+
+    guide = get_limb_loc_connections(limb_loc_name, 'guides')[0]
+
+    cmds.select(None)
+    jnt_name = guide.replace('_guide', '_skin')
+    cmds.joint(n=jnt_name)
+    jnt = pm.ls(jnt_name)[0]
+    cmds.matchTransform(jnt_name, guide)
+
+    ctrl_name = jnt_name.replace('_skin', '')
+    create.controller(core_name=ctrl_name,  shape_preset='Square')
+
+    ctrl_name = str(ctrl_name) + '_anim'
+    cmds.matchTransform(ctrl_name, guide)
+    ctrl = pm.ls(ctrl_name)[0]
+    rig_tools.add_cancel_null(ctrl)
+
+    rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
+
+    add_and_link_limb_loc_attribute(jnt_name, limb_loc_name, 'skin_joints')
+    add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
+
+    base_name = guide.replace('_guide', '')
+    for null_node in pm.ls(base_name + '*_null'):
+        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name, 'system_nodes')
+
+#def create_bs_ctrl(limb_loc_name):
+    

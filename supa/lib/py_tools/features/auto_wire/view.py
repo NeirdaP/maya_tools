@@ -6,7 +6,9 @@ from supa.lib.py_tools.qt import decorators
 class MyWidget(DockableDialog):
     def __init__(self, ctrl):
         super(MyWidget, self).__init__()
+
         print("My Widget instance : {}".format(self))
+        # setting slider max value
         self.slider_max_value = 10
         self.controller = ctrl
 
@@ -37,8 +39,6 @@ class MyWidget(DockableDialog):
         create_wire_system_btn.clicked.connect(self.create_wire_system)
         create_simple_system_btn = QtWidgets.QPushButton('Create Simple Wire')
         create_simple_system_btn.clicked.connect(self.create_simple_wire)
-        create_single_system_btn = QtWidgets.QPushButton('Create Single Wire')
-        create_single_system_btn.clicked.connect(self.create_single_wire)
 
         first_line_layout = QtWidgets.QHBoxLayout()
         self.layout().addLayout(first_line_layout)
@@ -61,7 +61,6 @@ class MyWidget(DockableDialog):
         third_line_layout.addWidget(self.create_ctrls_cb)
         self.layout().addWidget(create_wire_system_btn)
         self.layout().addWidget(create_simple_system_btn)
-        self.layout().addWidget(create_single_system_btn)
 
     @property
     def create_joints(self):
@@ -90,13 +89,7 @@ class MyWidget(DockableDialog):
 
     @decorators.notify_user
     def create_simple_wire(self):
-        self.controller.generate_curve_from_msh()
-        self.controller.curve_rebuilder()
-
-    @decorators.notify_user
-    def create_single_wire(self):
-        self.controller.generate_curve_from_msh()
-        self.controller.curve_rebuilder()
+        self.controller.create_simple_wire()
 
     def _my_line_callback(self):
         wire_name = self.wire_name_line_edit.text()
