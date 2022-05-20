@@ -1,8 +1,7 @@
-from smks_core.rigging import model_loc
+from supa.lib.py_tools.features.neo_pymonk.model.character.limbs.limb import limb_loc as lloc
 import traceback
 import maya.cmds as mc
 from smks_core.rigging import create
-from .limb import limb_loc as lloc
 
 ROOT_GRP = 'bodyTemplate_root_grp'
 SUFFIX_GRP = '_grp'
@@ -28,7 +27,11 @@ def build_guides(limb_loc):
         mc.group(n=LOC_GRP, em=True)
         mc.group(n=GUIDES_GRP, em=True)
         mc.group(n=SYSTEM_GRP, em=True)
-        frame = mc.curve(n='size_frame', d=1, p=[(-1, 0, 0), (1, 0, 0), (1, 2, 0), (-1, 2, 0), (-1, 0, 0)])
+        frame = create.frame(core_name= 'size')
+        shape = mc.listRelatives(frame, allDescendents=True, size = 18)
+        override_color(shape[0], color=14)
+        create_obj('sphere', name='root', color=19)
+
         mc.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, frame, ROOT_GRP)
 
     segments_names = limb_loc.get_value('segments_names')
@@ -108,26 +111,26 @@ def build_guides(limb_loc):
         override_color(shape=middle_segment + '_poleVectorShape', color=1)
         mc.parent(curve, SYSTEM_GRP)
 
-        control_locs = middle_segment + SUFFIX_LOC, loc_up
+        control_guides = middle_segment, limb + '_up'
         for axe in 'XYZ':
-            for n, segment in enumerate(control_locs):
-                mc.connectAttr('{}Shape.worldPosition[0].worldPosition{}'.format(segment, axe),
+            for n, segment in enumerate(control_guides):
+                mc.connectAttr('{}_locShape.worldPosition[0].worldPosition{}'.format(segment, axe),
                                '{}_poleVectorShape.controlPoints[{}].{}Value'.format(middle_segment, n, axe.lower()))
 
 
 def create_guide(limb_loc, segment, color):
     limb = limb_loc.replace('_model_loc', '')
-    limb_type = limb_loc.get_value('limb_type')
+    type = limb_loc.get_value('type')
     limb_loc_name = limb_loc.name()
 
     limbs_facial = ['facial_root', 'jaw_root', 'jaw', 'jaw_retain', 'mouth', 'nose', 'nostril', 'cheek', 'corner',
                     'lid_high', 'lid_low', 'brow', 'eye']
-    if limb_type in limbs_facial:
+    if type in limbs_facial:
         LIMB_GRP = 'facial'
         RADIUS = '0.2'
 
     limb_body = 'leg', 'arm', 'spine', 'hand', 'foot'
-    if limb_type in limb_body:
+    if type in limb_body:
         LIMB_GRP = 'body'
         RADIUS = '1'
 
@@ -137,20 +140,16 @@ def create_guide(limb_loc, segment, color):
 
     guide = segment + SUFFIX_GUIDE
     create_obj('sphere', name=guide, radius=RADIUS)
-    lloc.add_and_link_limb_loc_attribute(guide, limb_loc_name, 'guides')
+    loc = segment + SUFFIX_LOC
+    create_obj('loc', name = loc)
+    #lloc.add_and_link_limb_loc_attribute(guide, limb_loc_name, 'guides')
     shape = mc.listRelatives(guide, children=True)
     override_color(shape=shape[0], color=color)
-    loc = segment + SUFFIX_LOC
-    create_obj('loc', name=loc)
-    lloc.add_and_link_limb_loc_attribute(loc, limb_loc_name, 'guides_additional_nodes')
-    axes_loc = segment + '_axes'
-    create_obj('axes_loc', name=axes_loc)
-    lloc.add_and_link_limb_loc_attribute(loc, limb_loc_name, 'guides_additional_nodes')
+    #lloc.add_and_link_limb_loc_attribute(loc, limb_loc_name, 'guides_additional_nodes')
 
-    mc.parent(loc, LOC_GRP)
-    mc.parent(axes_loc + '_anim', loc)
+    mc.parentConstraint (guide, loc)
     mc.parent(guide, GUIDES_GRP)
-    mc.parentConstraint(guide, loc)
+
 
 
 def create_obj(obj, name, radius=1, color=23):
@@ -158,10 +157,8 @@ def create_obj(obj, name, radius=1, color=23):
         mc.sphere(n=name, radius=radius)
 
     if obj == 'loc':
-        mc.spaceLocator(n=name)
-
-    if obj == 'axes_loc':
-        create.controller(core_name=name, shape_preset='axes_ctr')
+        create.axes_locator(core_name= name)
+        mc.rename ('*_nu')
 
     if obj == 'loc_up':
         loc_up = mc.spaceLocator(n=name)
@@ -173,7 +170,8 @@ def override_color(shape, color):
     mc.setAttr(shape + '.overrideEnabled', 1)
     mc.setAttr(shape + '.overrideColor', color)
 
-def delete_guides (limb_loc) :
 
+def delete_guides(limb_loc):
+    all = limb_loc.get_all_connections
+    mc.delete (all)
 
-    all = ''
