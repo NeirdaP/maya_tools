@@ -1,4 +1,3 @@
-from .character import Character
 from .character.limbs import root_loc
 from smks_core.logging import LOGGER
 
@@ -24,7 +23,10 @@ def get_chars():
     return [_.name() for _ in self.existing_root_locs]
 
 def create_char(name):
-    Character(name)
+    LOGGER.debug('Creating new char nammed: {}...'.format(name))
+    # Initialize Root Limb
+    new_root_loc = root_loc.get_root_loc(name)
+    LOGGER.info('new_root_loc: {}'.format(new_root_loc))
 
 def get_existing_root_loc(name):
     """

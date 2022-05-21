@@ -60,16 +60,13 @@ class Controller(ModelController, ViewController):
         """
         asset = self.get_asset()
         char_name = self.get_char_name(asset)
-        LOGGER.debug('Creating new char nammed: {}...'.format(char_name))
-        # model.create_char(char_name)
-        # Character(char_name)
         model.create_char(char_name)
 
         self.update_chars_combo_box()
         self.draw_char()
 
     def add_limb(self, limb_name, parent_limb):
-        new_limb = model_loc.create_new_model_loc(limb_name)
+        new_limb = limb_loc.create_new_limb_loc(limb_name)
         self.parent_limb(new_limb, parent_limb)
         self.draw_char()
 
