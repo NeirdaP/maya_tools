@@ -70,7 +70,6 @@ class Controller(ModelController, ViewController):
         self.parent_limb(new_limb, parent_limb)
         self.draw_char()
 
-
     def update_char_edit_widget_display(self):
         # self.view.update_char_edit_widget_display(model.chars)
         LOGGER.warning('Cannot update_char_edit_widget_display')

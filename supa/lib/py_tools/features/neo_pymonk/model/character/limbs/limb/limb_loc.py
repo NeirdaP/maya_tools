@@ -9,7 +9,7 @@ from smks_core.rigging import rig_tools
 from smks_core.rigging import create
 
 
-class LimbLoc(ModelLoc):
+class LimbLoc(pymel_tools.CustomPymelJoint):
     """
     Pymel Virtual Instance that hold every important information concerning
     the building functions of a limb. Also stores the Graph 2d direction and
@@ -17,7 +17,7 @@ class LimbLoc(ModelLoc):
     """
 
     # LimbLoc specific
-    _transformClassID = 'limb_loc'
+    _jointClassID = 'limb_loc'
 
     # Duplicated from AbstractModelLoc
     _registered_models = ['_{}_model'.format(_) for _ in ('safe', 'type')]
@@ -43,11 +43,14 @@ class LimbLoc(ModelLoc):
         :type kwargs: dict
         """
         # Model Loc ID attribute redefinition
-        new_node.addAttr(cls._transformClassID, at='bool', dv=True)
-        new_node.setAttr(cls._transformClassID, lock=True)
+        new_node.addAttr(cls._jointClassID, at='bool', dv=True)
+        new_node.setAttr(cls._jointClassID, lock=True)
 
         # Core Limb Loc Attributes
         new_node.addAttr('type', dataType="string")
+        new_node.addAttr('increment', attributeType='long')
+        new_node.addAttr('segments', attributeType='long',
+                         hasMinValue=True, minValue=1)
 
         # Model Loc data dict attributes
         for attr_name in cls._registered_models:
@@ -68,6 +71,17 @@ class LimbLoc(ModelLoc):
         for element in cls._elements:
             new_node.addAttr(element, multi=True)
 
+    def get_side_name(self):
+        """
+        Return Enum label associated with current side enum index
+        :return: Side Name (Left, Right, Center, None)
+        :rtype: str, unicode or None
+        """
+        enum_dict = self.side.getEnums()
+        current_index = self.side.get()
+        side_name = enum_dict.get(current_index)
+        return side_name if side_name != 'None' else None
+
     def get_guides(self):
         return pm.listConnections(self.guides, d=True, s=False)
 
@@ -80,13 +94,32 @@ class LimbLoc(ModelLoc):
     def get_system_nodes(self):
         return pm.listConnections(self.system_nodes, d=True, s=False)
 
+    def get_graph_info(self):
+        color = self.color.get()
+        label = self.nodeName().capitalize()
+        return color, label
+
 
 virtualClasses.register(LimbLoc, nameRequired=False)
 
 
 # @pymel_tools.register_virtual_class(LimbLoc)
-def get_limb_loc_from_name(name):
+def get_limb_loc(name):
     return pymel_tools.get_virtual_instance_from_name(name, LimbLoc)
+
+
+def get_limb_loc_from_name(name):
+    """
+    Return a root_loc instance if it holds the required name
+    :param name: limb name awaited to be stored in root_loc attribute
+    :type name: str, unicode
+    :return: RootLoc instance associated with character_name
+    :rtype: RootLoc
+    """
+    limb_locs = list_limb_locs()
+    for limb_loc in limb_locs:
+        if limb_loc.name() == name:
+            return limb_loc
 
 
 # @pymel_tools.register_virtual_class(LimbLoc)

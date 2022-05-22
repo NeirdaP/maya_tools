@@ -5,7 +5,7 @@ import pymel.core as pm
 
 
 class RootLoc(limb_loc.LimbLoc):
-    _transformClassID = 'root_loc'
+    _jointClassID = 'root_loc'
 
     #  __             __   __            ___ ___       __   __   __
     # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
@@ -21,17 +21,22 @@ class RootLoc(limb_loc.LimbLoc):
         :type kwargs: dict
         """
         # Model Loc ID attribute redefinition
-        new_node.addAttr(cls._transformClassID, at='bool', dv=True)
-        new_node.setAttr(cls._transformClassID, lock=True)
+        new_node.addAttr(cls._jointClassID, at='bool', dv=True)
+        new_node.setAttr(cls._jointClassID, lock=True)
+
+        new_node.addAttr('global_index', attributeType='long')
 
         # Core Limb Loc Attributes
         new_node.addAttr('limb_type', dataType="string")
         new_node.addAttr('character_name', dataType="string")
+        new_node.addAttr('increment', attributeType='long')
+        new_node.addAttr('segments', attributeType='long',
+                         hasMinValue=True, minValue=1, dv=1)
 
-        # Model Loc data dict attributes
-        for attr_name in cls._registered_models:
-            new_node.addAttr(attr_name, dataType="string")
-            new_node.attr(attr_name).set('{}')
+        # # Model Loc data dict attributes
+        # for attr_name in cls._registered_models:
+        #     new_node.addAttr(attr_name, dataType="string")
+        #     new_node.attr(attr_name).set('{}')
 
         new_node.addAttr('color', dataType="string")
         new_node.attr('color').set('green')
@@ -58,6 +63,9 @@ class RootLoc(limb_loc.LimbLoc):
         return 'Pymonk'
         # return self.get_value()
 
+    def get_children(self):
+        return pm.listRelatives(self, type=limb_loc.LimbLoc)
+
     def get_graph_dict(self):
         """
         Get a hierarchy dict including data that the graph requires to draw
@@ -68,16 +76,16 @@ class RootLoc(limb_loc.LimbLoc):
         graph_dict = {}
 
         # graph_dict['safe_model'] = str(self._safe_model.get())
-        graph_dict['limb_loc'] = self.name()
+        graph_dict['limb_loc'] = self
         graph_dict['label'] = self.name().capitalize()
         graph_dict['position'] = self.graph_position.get()
         graph_dict['direction'] = self.graph_direction.get()
         graph_dict['color'] = self.color.get()
 
-        limb_loc_children = pm.listRelatives(self, type=limb_loc.LimbLoc)
+        limb_loc_children = self.get_children()
         children_list = []
         if limb_loc_children:
-            for child_loc in pm.listRelatives(self):
+            for child_loc in limb_loc_children:
                 children_list.append(child_loc.get_graph_dict())
             graph_dict['children'] = children_list
         return {self.character_name: graph_dict}

@@ -36,3 +36,6 @@ class View(MayaDockableDialog):
 
     def draw_char(self, graph_dict):
         self.char_edit_widget.draw_char(graph_dict)
+
+    def set_current_limbs(self, *args, **kwargs):
+        self.char_edit_widget.set_current_limbs(*args, **kwargs)

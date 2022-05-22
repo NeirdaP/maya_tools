@@ -60,7 +60,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     # Private methods #########################################################
     def _scene_selection_changed(self):
-        self.controller.set_current_limbs(self.get_selected_limb_instances())
+        self.controller.set_current_limbs(self.get_selected_limb_locs())
 
     def _draw_limbs(self, graph_dict, parent_node=None, indent=0):
         """
@@ -80,14 +80,10 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         LOGGER.debug("graph_dict: '{}'".format(graph_dict))
         LOGGER.debug("parent_node: '{}'".format(parent_node))
 
-        limb_loc_name = graph_dict.get('limb_loc')
+        limb_loc = graph_dict.get('limb_loc')
 
         # Get Limb instance
-        node = self.create_node(
-            limb_loc=limb_loc_name,
-            color=graph_dict.get('color'),
-            label=graph_dict.get('label'),
-            parent_node=parent_node)
+        node = self.create_node(limb_loc=limb_loc, parent_node=parent_node)
         LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
 
         position = graph_dict.get('position')
@@ -101,7 +97,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         node.update_edges()
 
         # Register Node (to allow synchronisation from node to instance)
-        self._register_node(node, limb_loc_name)
+        self._register_node(node, limb_loc)
 
         # Get segments
         segments = graph_dict.get('segments', None)
@@ -117,8 +113,12 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
                 LOGGER.debug("{}child: '{}'".format(ind.nt(4), child))
                 self._draw_limbs(child, parent_node=node)
 
-    def _register_node(self, node, limb_instance):
-        self._nodes[node] = limb_instance
+    def _register_node(self, node, limb_loc):
+        """
+        Register a node with an associated limb_loc to allow selection from
+        one th another
+        """
+        self._nodes[node] = limb_loc
 
     # Subclassed methods ######################################################
     def keyPressEvent(self, event):
@@ -172,7 +172,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.scale(scale_factor, scale_factor)
 
     # Public methods ##########################################################
-    def create_node(self, limb_loc, color, label, parent_node=None):
+    def create_node(self, limb_loc, parent_node=None):
+        color, label = limb_loc.get_graph_info()
         # Check parameters
         if not limb_loc:
             raise NameError('Expected a limb_loc, got {}'.format(limb_loc))
@@ -202,8 +203,17 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def clear_nodes(self):
         self._nodes = {}
 
-    def get_instance_from_node(self, node):
-        return self._nodes.get(node)
+    def get_limb_loc_from_node(self, node):
+        """
+        Return a limb loc instance from a name
+        :param node:
+        :type node:
+        :return:
+        :rtype:
+        """
+        limb_loc_name = self._nodes.get(node)
+        limb_loc = self.controller.get_limb_loc_from_name(limb_loc_name)
+        return limb_loc
 
     def get_node_from_instance(self, limb_instance):
         found_node = None
@@ -250,16 +260,18 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
                 LOGGER.info('Drawing char {}...'.format(char))
                 self._draw_limbs(hierarchy_dict)
 
-    def get_selected_limb_instances(self, indent=0):
+    def get_selected_limb_locs(self, indent=0):
         ind = Indent(indent)
-        limb_instances = []
+        limb_locs = []
         for i, item in enumerate(self.sorted_selected_items):
             LOGGER.debug('{} - [{}] {}'.format(ind.nt(1), i, item))
-            limb_instances.append(self.get_instance_from_node(item))
-            LOGGER.debug('{}{}'.format(ind.nt(2), i, limb_instances))
-        LOGGER.info(
-            'returning selected_limb_instances: {}'.format(limb_instances))
-        return limb_instances
+            # limb_locs.append(self.get_limb_loc_from_node(item))
+            limb_locs.append(self._nodes.get(item))
+            LOGGER.debug('{}{}'.format(ind.nt(2), i, limb_locs))
+        LOGGER.info('returning selected_limb_locs: {}'.format(limb_locs))
+        for limb_loc in limb_locs:
+            LOGGER.info('- {}'.format(limb_loc))
+        return limb_locs
 
     def apply_graph_config(self, config_dict, indent=0):
         ind = Indent(indent)
