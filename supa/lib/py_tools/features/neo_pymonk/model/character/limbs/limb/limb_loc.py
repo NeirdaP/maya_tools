@@ -1,5 +1,6 @@
 import maya.cmds as cmds
 import pymel.core as pm
+from pymel.internal.factories import virtualClasses
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
 from smks_core.rigging.model_loc._main import ModelLoc
@@ -80,12 +81,15 @@ class LimbLoc(ModelLoc):
         return pm.listConnections(self.system_nodes, d=True, s=False)
 
 
-@pymel_tools.registrer_virtual_class(LimbLoc)
+virtualClasses.register(LimbLoc, nameRequired=False)
+
+
+# @pymel_tools.register_virtual_class(LimbLoc)
 def get_limb_loc_from_name(name):
     return pymel_tools.get_virtual_instance_from_name(name, LimbLoc)
 
 
-@pymel_tools.registrer_virtual_class(LimbLoc)
+# @pymel_tools.register_virtual_class(LimbLoc)
 def create_new_limb_loc(name):
     """
     OBSOLETE, please use get_limb_loc_from_name function from now on.
@@ -110,7 +114,7 @@ def create_new_limb_loc(name):
     return new_limb_loc
 
 
-@pymel_tools.registrer_virtual_class(LimbLoc)
+# @pymel_tools.register_virtual_class(LimbLoc)
 def list_limb_locs():
     """
     List all existing instances of CharLoc in the scene.
@@ -153,8 +157,9 @@ def get_all_connections(limb_loc_name):
 
 
 def is_valid_type(type):
-    list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes', 'guides_additional_nodes']
-    if type not in list_type:
+    # list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes',
+    # 'guides_additional_nodes']
+    if type not in LimbLoc._elements:
         LOGGER.info('type : {}, is not a valid type'.format(type))
         return False
     else:
@@ -185,17 +190,17 @@ def guide_to_limb(limb_loc_name):
 
     guide_list = get_limb_loc_connections(limb_loc_name, 'guides')
 
-    previousjnt = None
-    previousctrl = None
+    previous_jnt = None
+    previous_ctrl = None
     for guide in guide_list:
         cmds.select(None)
         jnt_name = guide.replace('_guide', '_skin')
         cmds.joint(n=jnt_name)
         cmds.matchTransform(jnt_name, guide)
         add_and_link_limb_loc_attribute(jnt_name, limb_loc_name, 'skin_joints')
-        if (previousjnt != None):
-            cmds.parent(jnt_name, previousjnt)
-        previousjnt = jnt_name
+        if (previous_jnt != None):
+            cmds.parent(jnt_name, previous_jnt)
+        previous_jnt = jnt_name
 
     cmds.joint(get_limb_loc_connections(limb_loc_name, 'skin_joints')[0],
                edit=True, oj='xzy', sao='zup', ch=True, zso=True)
@@ -209,9 +214,9 @@ def guide_to_limb(limb_loc_name):
         cmds.circle(n=ctrl_name)
         cmds.matchTransform(ctrl_name, joint)
         add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
-        if (previousctrl != None):
-            cmds.parent(ctrl_name, previousctrl)
-        previousctrl = ctrl_name
+        if (previous_ctrl != None):
+            cmds.parent(ctrl_name, previous_ctrl)
+        previous_ctrl = ctrl_name
         cmds.parentConstraint(ctrl_name, joint)
 
 
@@ -224,6 +229,7 @@ def add_axes_locator_shape(transform):
     :rtype: list
     """
     return shape.create_axes_locator_shape(transform)
+
 
 def guide_to_facial_limb(limb_loc_name):
 
@@ -253,6 +259,9 @@ def guide_to_facial_limb(limb_loc_name):
 
     base_name = guide.replace('_guide', '')
     for null_node in pm.ls(base_name + '*_null'):
-        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name, 'system_nodes')
+        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name,
+                                        'system_nodes')
 
-#def create_bs_ctrl(limb_loc_name):
+
+def create_bs_ctrl(limb_loc_name):
+    raise NotImplementedError('Please implement function first')

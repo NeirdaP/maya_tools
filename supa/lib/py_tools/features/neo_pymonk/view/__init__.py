@@ -7,7 +7,7 @@ from .char_edit_widget import CharEditWidget
 
 class View(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
-    ui_name = 'PyMonk - Python Supamonks Autorig - by Simon Reynaud'
+    ui_name = 'PyMonk - Supamonks Python Autorigging System'
 
     def __init__(self, controller, *args, **kwargs):
         super(View, self).__init__(*args, **kwargs)
@@ -34,8 +34,5 @@ class View(MayaDockableDialog):
         """Update character instances combo box."""
         self.select_layout.update_chars_combo_box(chars)
 
-    def update_char_edit_widget_display(self, chars):
-        if chars:
-            self.char_edit_widget.setEnabled(True)
-        else:
-            self.char_edit_widget.setEnabled(False)
+    def draw_char(self, graph_dict):
+        self.char_edit_widget.draw_char(graph_dict)

@@ -227,7 +227,6 @@ class SortedGraphicsView(QtWidgets.QGraphicsView):
 
     def __init__(self, *args, **kwargs):
         super(SortedGraphicsView, self).__init__(*args, **kwargs)
-        self._sorted_selected_items = []
 
     @property
     def sorted_selected_items(self):
@@ -251,27 +250,27 @@ class SortedGraphicsView(QtWidgets.QGraphicsView):
                     'and cannot be ordered.'.format(item_type))
 
         last_item = None
-        self._sorted_selected_items = []
+        sorted_selected_items = []
         for time in sorted(sorted_items_dict.keys()):
             item = sorted_items_dict.get(time)
             LOGGER.debug('{}- {}{}'.format(SPACE, time, item))
             if time:
                 LOGGER.debug('{}Appending...'.format(SPACE * 2))
-                self._sorted_selected_items.append(item)
+                sorted_selected_items.append(item)
             else:
                 LOGGER.debug('{}Will be last...'.format(SPACE * 2))
                 last_item = item
         if last_item:
-            self._sorted_selected_items.append(last_item)
+            sorted_selected_items.append(last_item)
 
         LOGGER.debug('sorted_selected_items ({}):'.format(
-            len(self._sorted_selected_items)))
-        for item in self._sorted_selected_items:
+            len(sorted_selected_items)))
+        for item in sorted_selected_items:
             LOGGER.debug('{}- {}'.format(SPACE, item))
 
         LOGGER.debug('\n{}'.format('-' * 80))
 
-        return self._sorted_selected_items
+        return sorted_selected_items
 
 
 class IconWidget(QtWidgets.QPushButton):

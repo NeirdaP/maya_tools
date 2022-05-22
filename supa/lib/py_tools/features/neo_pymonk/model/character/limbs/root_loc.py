@@ -1,5 +1,7 @@
 from .limb import limb_loc
 from smks_core.utils.maya import pymel_tools
+from pymel.internal.factories import virtualClasses
+import pymel.core as pm
 
 
 class RootLoc(limb_loc.LimbLoc):
@@ -31,6 +33,9 @@ class RootLoc(limb_loc.LimbLoc):
             new_node.addAttr(attr_name, dataType="string")
             new_node.attr(attr_name).set('{}')
 
+        new_node.addAttr('color', dataType="string")
+        new_node.attr('color').set('green')
+
         # Other Limb Loc Attributes
         gp = 'graph_position'
         new_node.addAttr(gp, attributeType='double2')
@@ -45,6 +50,9 @@ class RootLoc(limb_loc.LimbLoc):
         for element in cls._elements:
             new_node.addAttr(element, multi=True)
 
+        new_node.addAttr('initialized', at='bool', dv=True)
+        new_node.setAttr('initialized', lock=True)
+
     @property
     def char_name(self):
         return 'Pymonk'
@@ -58,33 +66,77 @@ class RootLoc(limb_loc.LimbLoc):
         :rtype: dict
         """
         graph_dict = {}
-        graph_dict['safe_model'] = str(self._safe_model.get())
+
+        # graph_dict['safe_model'] = str(self._safe_model.get())
+        graph_dict['limb_loc'] = self.name()
+        graph_dict['label'] = self.name().capitalize()
+        graph_dict['position'] = self.graph_position.get()
+        graph_dict['direction'] = self.graph_direction.get()
+        graph_dict['color'] = self.color.get()
+
         limb_loc_children = pm.listRelatives(self, type=limb_loc.LimbLoc)
         children_list = []
         if limb_loc_children:
             for child_loc in pm.listRelatives(self):
                 children_list.append(child_loc.get_graph_dict())
             graph_dict['children'] = children_list
-        return {self.name: graph_dict}
+        return {self.character_name: graph_dict}
 
 
-@pymel_tools.registrer_virtual_class(RootLoc)
+virtualClasses.register(RootLoc, nameRequired=False)
+
+
+def _init_new_root_loc(root_loc, character_name):
+    if root_loc.getShapes():
+        raise RuntimeError('Given transform {} already has shapes and '
+                           'seems to be initialized.'.format(root_loc.name()))
+    if not character_name:
+        raise NameError('Expected a character_name, got {}'.format(
+            character_name))
+    root_loc.limb_type.set('root')
+    root_loc.character_name.set(character_name)
+    limb_loc.add_axes_locator_shape(root_loc)
+    root_loc.setAttr('initialized', lock=False)
+    root_loc.initialized.set(True)
+    root_loc.setAttr('initialized', lock=True)
+
+
+# @pymel_tools.register_virtual_class(RootLoc)
 def get_root_loc(character_name=None):
-    transform = pymel_tools.get_virtual_instance_from_name('root',
-                                                           RootLoc)
+    """
+    Return an already existing or a new RootLoc instance
+    :param character_name:
+    :type character_name:
+    :return: Pymel VirtualClass RootLoc instance
+    :rtype: RootLoc
+    """
+    transform = pymel_tools.get_virtual_instance_from_name('root', RootLoc)
 
     if not transform.getShapes():
-        if not character_name:
-            raise NameError('Expected a character_name, got {}'.format(
-                character_name))
-        transform.limb_type.set('root')
-        transform.character_name.set(character_name)
-        limb_loc.add_axes_locator_shape(transform)
+        # If returned transform has no shapes, then it means the RootLoc has
+        # just been created, so we need to add some shapes to it and set some
+        # attributes.
+        _init_new_root_loc(transform, character_name)
 
     return transform
 
 
-@pymel_tools.registrer_virtual_class(RootLoc)
+# @pymel_tools.register_virtual_class(RootLoc)
+def get_root_loc_from_char_name(char_name):
+    """
+    Return a root_loc instance if it holds the required char_name
+    :param char_name: character name awaited to be stored in root_loc attribute
+    :type char_name: str, unicode
+    :return: RootLoc instance associated with character_name
+    :rtype: RootLoc
+    """
+    root_locs = list_root_locs()
+    for root_loc in root_locs:
+        if root_loc.character_name.get() == char_name:
+            return root_loc
+
+
+# @pymel_tools.register_virtual_class(RootLoc)
 def list_root_locs():
     """
     List all existing instances of CharLoc in the scene.
@@ -94,7 +146,3 @@ def list_root_locs():
     """
     return pymel_tools.list_virtual_instances(RootLoc)
 
-
-@pymel_tools.registrer_virtual_class(RootLoc)
-def get_existing_root_loc(name):
-    return pymel_tools.get_existing_virtual_instance(name, RootLoc)

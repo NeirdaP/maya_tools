@@ -63,36 +63,45 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.controller.set_current_limbs(self.get_selected_limb_instances())
 
     def _draw_limbs(self, graph_dict, parent_node=None, indent=0):
+        """
+        Recursive function that goes through all limbs described in given
+        graph_dict and then runs itself on each child from the children key.
+        :param graph_dict: dict of necessary info to draw each limb node
+        :type graph_dict: dict
+        :param parent_node: parent node, optional
+        :type parent_node: QGraphicsItem
+        :param indent:
+        :type indent:
+        :return:
+        :rtype:
+        """
         ind = Indent(indent)
         LOGGER.debug('drawing limbs...')
         LOGGER.debug("graph_dict: '{}'".format(graph_dict))
         LOGGER.debug("parent_node: '{}'".format(parent_node))
 
+        limb_loc_name = graph_dict.get('limb_loc')
+
         # Get Limb instance
-        limb_instance = graph_dict.get('instance')
-        LOGGER.debug("{}limb_instance: '{}'".format(ind.nt(1), limb_instance))
-
-        limb_name = limb_instance.name
-        LOGGER.debug("{}limb_name: '{}'".format(ind.nt(2), limb_name))
-
-        # Create Graph Node
-        LOGGER.debug("{}Creating node...".format(ind.nt(2)))
         node = self.create_node(
-            limb_instance=limb_instance, label=limb_name,
+            limb_loc=limb_loc_name,
+            color=graph_dict.get('color'),
+            label=graph_dict.get('label'),
             parent_node=parent_node)
         LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
 
-        # Get New node's desired position (from limb_loc.graph_position)
-        position = QtCore.QPointF(*self.get_limb_position(limb_instance))
-        LOGGER.debug("{}position: '{}'".format(ind.nt(3), position))
+        position = graph_dict.get('position')
+        LOGGER.info("{}position: '{}'".format(ind.nt(3), position))
+        direction = graph_dict.get('direction')
+        LOGGER.info("{}direction: '{}'".format(ind.nt(3), direction))
 
         # Set new node's position
         LOGGER.debug("{}Applying node position...".format(ind.nt(2)))
-        node.setPos(position)
+        node.setPos(QtCore.QPointF(*position))
         node.update_edges()
 
         # Register Node (to allow synchronisation from node to instance)
-        self._register_node(node, limb_instance)
+        self._register_node(node, limb_loc_name)
 
         # Get segments
         segments = graph_dict.get('segments', None)
@@ -111,7 +120,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def _register_node(self, node, limb_instance):
         self._nodes[node] = limb_instance
 
-    # Sublcassed methods ######################################################
+    # Subclassed methods ######################################################
     def keyPressEvent(self, event):
         key = event.key()
 
@@ -137,13 +146,13 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     def drawBackground(self, painter, rect):
         LOGGER.debug('drawBackground')
-        # Shadow.
-        sceneRect = self.sceneRect()
 
         # Text.
         textRect = QtCore.QRectF(
-            sceneRect.left() + 4, sceneRect.top() + 4, sceneRect.width() - 4,
-            sceneRect.height() - 4)
+            self.sceneRect().left() + 4,
+            self.sceneRect().top() + 4,
+            self.sceneRect().width() - 4,
+            self.sceneRect().height() - 4)
         message = self.tr(self.char_name)
 
         font = painter.font()
@@ -153,28 +162,38 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         painter.setPen(QtCore.Qt.green)
         painter.drawText(textRect, message)
 
-    def scaleView(self, scaleFactor):
-        factor = self.matrix().scale(
-            scaleFactor, scaleFactor).mapRect(
-                QtCore.QRectF(0, 0, 1, 1)).width()
+    def scaleView(self, scale_factor):
+        factor = self.matrix().scale(scale_factor, scale_factor).mapRect(
+            QtCore.QRectF(0, 0, 1, 1)).width()
 
         if factor < 0.07 or factor > 100:
             return
 
-        self.scale(scaleFactor, scaleFactor)
+        self.scale(scale_factor, scale_factor)
 
     # Public methods ##########################################################
-    def create_node(self, limb_instance, label='New_node#', parent_node=None):
+    def create_node(self, limb_loc, color, label, parent_node=None):
+        # Check parameters
+        if not limb_loc:
+            raise NameError('Expected a limb_loc, got {}'.format(limb_loc))
+        if not color:
+            raise AttributeError('Expected a color, got {}'.format(color))
+        if not label:
+            raise AttributeError('Expected a label, got {}'.format(label))
+        if not parent_node:
+            LOGGER.warning('limb_loc {} has no parent.'.format(limb_loc))
+
+        # Create node
         node = graph_node.Node(self, label=label)
         self.scene().addItem(node)
 
         # color =
         # q_color = self.get_q_color(color)
-        node.set_node_color(limb_instance.color)
+        node.set_node_color(color)
 
         if parent_node:
             self.scene().addItem(graph_edge.Edge(parent_node, node))
-        self._register_node(node, limb_instance)
+        self._register_node(node, limb_loc)
         return node
 
     def get_limb_position(self, limb_instance):
@@ -228,6 +247,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         if hierarchy_dict:
             for char, hierarchy_dict in hierarchy_dict.iteritems():
+                LOGGER.info('Drawing char {}...'.format(char))
                 self._draw_limbs(hierarchy_dict)
 
     def get_selected_limb_instances(self, indent=0):
@@ -237,7 +257,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             LOGGER.debug('{} - [{}] {}'.format(ind.nt(1), i, item))
             limb_instances.append(self.get_instance_from_node(item))
             LOGGER.debug('{}{}'.format(ind.nt(2), i, limb_instances))
-        LOGGER.debug(
+        LOGGER.info(
             'returning selected_limb_instances: {}'.format(limb_instances))
         return limb_instances
 

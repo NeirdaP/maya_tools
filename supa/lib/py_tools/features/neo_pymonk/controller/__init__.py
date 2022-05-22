@@ -15,7 +15,7 @@ class Controller(ModelController, ViewController):
     def selected_root_loc(self):
         LOGGER.info('self.view.selected_char_name: {}'.format(
             self.view.selected_char_name))
-        return model.get_existing_root_loc(self.view.selected_char_name)
+        return model.get_root_loc_from_char_name(self.view.selected_char_name)
 
     @staticmethod
     def get_asset():
@@ -49,7 +49,7 @@ class Controller(ModelController, ViewController):
         #     self.selected_char_instance))
         # hierarchy_dict = model.config(self.selected_char_instance)
         graph_dict = self.selected_root_loc.get_graph_dict()
-        self.view.draw_char(hierarchy_dict)
+        self.view.draw_char(graph_dict)
 
     @decorators.undoable
     def create_char(self):
