@@ -1,5 +1,6 @@
 import maya.cmds as cmds
 import pymel.core as pm
+from pymel.internal.factories import virtualClasses
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
 from smks_core.rigging.model_loc._main import ModelLoc
@@ -8,32 +9,126 @@ from smks_core.rigging import rig_tools
 from smks_core.rigging import create
 
 
-class LimbLoc(ModelLoc):
-    _transformClassID = 'limb_loc'
+class LimbLoc(pymel_tools.CustomPymelJoint):
+    """
+    Pymel Virtual Instance that hold every important information concerning
+    the building functions of a limb. Also stores the Graph 2d direction and
+    position of the Limb
+    """
 
-    # new_limb_loc.set_value('position', [0, 0, 0])
-    # new_limb_loc.set_value('direction', [0, 0, 0])
-    # new_limb_loc.set_value('type', '')
-    # new_limb_loc.set_value('color', '')
-    #
-    # cmds.addAttr(name, longName='guides', attributeType='bool')
-    # cmds.addAttr(name, longName='controllers', attributeType='bool')
-    # cmds.addAttr(name, longName='skin_joints', attributeType='bool')
-    # cmds.addAttr(name, longName='system_nodes', attributeType='bool')
+    # LimbLoc specific
+    _jointClassID = 'limb_loc'
+
+    # Duplicated from AbstractModelLoc
+    _registered_models = ['_{}_model'.format(_) for _ in ('safe', 'type')]
+
+    _elements = [
+        'guides',
+        'controllers',
+        'skin_joints',
+        'system_nodes'
+    ]
+
+    #  __             __   __            ___ ___       __   __   __
+    # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
+    # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
+    @classmethod
+    def _postCreateVirtual(cls, new_node, **kwargs):
+        """
+        Method the overrides ModelLoc's and add mode attributes thant the
+        original method from AbstractModelLoc
+        :param new_node: New Virtual Instance node
+        :type new_node: LimbLoc
+        :param kwargs: keyword arguments to be passed on to the Pymel creation
+        :type kwargs: dict
+        """
+        # Model Loc ID attribute redefinition
+        new_node.addAttr(cls._jointClassID, at='bool', dv=True)
+        new_node.setAttr(cls._jointClassID, lock=True)
+
+        # Core Limb Loc Attributes
+        new_node.addAttr('type', dataType="string")
+        new_node.addAttr('increment', attributeType='long')
+        new_node.addAttr('segments', attributeType='long',
+                         hasMinValue=True, minValue=1)
+
+        # Model Loc data dict attributes
+        for attr_name in cls._registered_models:
+            new_node.addAttr(attr_name, dataType="string")
+            new_node.attr(attr_name).set('{}')
+
+        # Other Limb Loc Attributes
+        gp = 'graph_position'
+        new_node.addAttr(gp, attributeType='double2')
+        new_node.addAttr('{}_x'.format(gp), attributeType='double', parent=gp)
+        new_node.addAttr('{}_y'.format(gp), attributeType='double', parent=gp)
+
+        gd = 'graph_direction'
+        new_node.addAttr(gd, attributeType='double2')
+        new_node.addAttr('{}_x'.format(gd), attributeType='double', parent=gd)
+        new_node.addAttr('{}_y'.format(gd), attributeType='double', parent=gd)
+
+        for element in cls._elements:
+            new_node.addAttr(element, multi=True)
+
+    def get_side_name(self):
+        """
+        Return Enum label associated with current side enum index
+        :return: Side Name (Left, Right, Center, None)
+        :rtype: str, unicode or None
+        """
+        enum_dict = self.side.getEnums()
+        current_index = self.side.get()
+        side_name = enum_dict.get(current_index)
+        return side_name if side_name != 'None' else None
+
+    def get_guides(self):
+        return pm.listConnections(self.guides, d=True, s=False)
+
+    def get_controllers(self):
+        return pm.listConnections(self.controllers, d=True, s=False)
+
+    def get_skin_joints(self):
+        return pm.listConnections(self.skin_joints, d=True, s=False)
+
+    def get_system_nodes(self):
+        return pm.listConnections(self.system_nodes, d=True, s=False)
+
+    def get_graph_info(self):
+        color = self.color.get()
+        label = self.nodeName().capitalize()
+        return color, label
 
 
-@pymel_tools.registrer_virtual_class(LimbLoc)
-def get_limb_loc_from_name(name):
+virtualClasses.register(LimbLoc, nameRequired=False)
+
+
+# @pymel_tools.register_virtual_class(LimbLoc)
+def get_limb_loc(name):
     return pymel_tools.get_virtual_instance_from_name(name, LimbLoc)
 
 
-@pymel_tools.registrer_virtual_class(LimbLoc)
+def get_limb_loc_from_name(name):
+    """
+    Return a root_loc instance if it holds the required name
+    :param name: limb name awaited to be stored in root_loc attribute
+    :type name: str, unicode
+    :return: RootLoc instance associated with character_name
+    :rtype: RootLoc
+    """
+    limb_locs = list_limb_locs()
+    for limb_loc in limb_locs:
+        if limb_loc.name() == name:
+            return limb_loc
+
+
+# @pymel_tools.register_virtual_class(LimbLoc)
 def create_new_limb_loc(name):
     """
     OBSOLETE, please use get_limb_loc_from_name function from now on.
     Create a new LimbLoc Pymel instance using
     create_new_unique_virtual_instance() function.
-    This function needs to be decorated with registrer_virtual_class decorator.
+    This function needs to be decorated with register_virtual_class decorator.
     :return: new LimbLoc instance
     :rtype: LimbLoc
     """
@@ -42,6 +137,7 @@ def create_new_limb_loc(name):
     new_limb_loc.set_value('direction', [0,0,0])
     new_limb_loc.set_value('type', '')
     new_limb_loc.set_value('color', '')
+    new_limb_loc.set_value('direction', [0, 0, 0])
 
     cmds.addAttr(name, longName='guides', multi=True)
     cmds.addAttr(name, longName='guides_additional_nodes', multi=True)
@@ -52,7 +148,7 @@ def create_new_limb_loc(name):
     return new_limb_loc
 
 
-@pymel_tools.registrer_virtual_class(LimbLoc)
+# @pymel_tools.register_virtual_class(LimbLoc)
 def list_limb_locs():
     """
     List all existing instances of CharLoc in the scene.
@@ -95,8 +191,9 @@ def get_all_connections(limb_loc_name):
 
 
 def is_valid_type(type):
-    list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes', 'guides_additional_nodes']
-    if type not in list_type:
+    # list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes',
+    # 'guides_additional_nodes']
+    if type not in LimbLoc._elements:
         LOGGER.info('type : {}, is not a valid type'.format(type))
         return False
     else:
@@ -127,17 +224,17 @@ def guide_to_limb(limb_loc_name):
 
     guide_list = get_limb_loc_connections(limb_loc_name, 'guides')
 
-    previousjnt = None
-    previousctrl = None
+    previous_jnt = None
+    previous_ctrl = None
     for guide in guide_list:
         cmds.select(None)
         jnt_name = guide.replace('_guide', '_skin')
         cmds.joint(n=jnt_name)
         cmds.matchTransform(jnt_name, guide)
         add_and_link_limb_loc_attribute(jnt_name, limb_loc_name, 'skin_joints')
-        if (previousjnt != None):
-            cmds.parent(jnt_name, previousjnt)
-        previousjnt = jnt_name
+        if (previous_jnt != None):
+            cmds.parent(jnt_name, previous_jnt)
+        previous_jnt = jnt_name
 
     cmds.joint(get_limb_loc_connections(limb_loc_name, 'skin_joints')[0],
                edit=True, oj='xzy', sao='zup', ch=True, zso=True)
@@ -151,9 +248,9 @@ def guide_to_limb(limb_loc_name):
         cmds.circle(n=ctrl_name)
         cmds.matchTransform(ctrl_name, joint)
         add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
-        if (previousctrl != None):
-            cmds.parent(ctrl_name, previousctrl)
-        previousctrl = ctrl_name
+        if (previous_ctrl != None):
+            cmds.parent(ctrl_name, previous_ctrl)
+        previous_ctrl = ctrl_name
         cmds.parentConstraint(ctrl_name, joint)
 
 
@@ -166,6 +263,7 @@ def add_axes_locator_shape(transform):
     :rtype: list
     """
     return shape.create_axes_locator_shape(transform)
+
 
 def guide_to_facial_limb(limb_loc_name):
 
@@ -195,6 +293,49 @@ def guide_to_facial_limb(limb_loc_name):
 
     base_name = guide.replace('_guide', '')
     for null_node in pm.ls(base_name + '*_null'):
-        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name, 'system_nodes')
+        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name,
+                                        'system_nodes')
 
-#def create_bs_ctrl(limb_loc_name):
+def create_bs_ctrl(limb_loc_name):
+    type = 'test'
+    ctrl_name = 'test_bs_anim'
+    if type == 'mouth':
+        create.controller(core_name=ctrl_name, shape_preset='Arrow4')
+    elif type == 'brow':
+        create.controller(core_name=ctrl_name, shape_preset='Brow')
+    elif type == 'cheek':
+        create.controller(core_name=ctrl_name, shape_preset='Circle')
+    else:
+        create.controller(core_name=ctrl_name, shape_preset='SenzuBean')
+
+def mirror_limb(limb_loc_name):
+    l_joint_name = get_limb_loc_connections(limb_loc_name, 'skin_joints')[0]
+    l_ctrl_name = get_limb_loc_connections(limb_loc_name, 'controllers')[0]
+    r_joint_name = l_joint_name.replace('l_', 'r_')
+    r_ctrl_name = l_ctrl_name.replace('l_', 'r_')
+
+    cmds.duplicate(l_joint_name, n=r_joint_name)
+    cmds.duplicate(l_ctrl_name, n=r_ctrl_name)
+
+    jnt_tmp_grp_name = r_joint_name.replace('_skin', '_skin_tmp_grp')
+    cmds.group(n=jnt_tmp_grp_name, em=True)
+    cmds.parent(r_joint_name, jnt_tmp_grp_name)
+    cmds.setAttr(jnt_tmp_grp_name + '.scaleX', -1)
+
+    ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
+    cmds.group(r_ctrl_name)
+    cmds.group(n=ctrl_tmp_grp_name, em=True)
+    cmds.parent(r_ctrl_name, ctrl_tmp_grp_name)
+    cmds.setAttr(ctrl_tmp_grp_name + '.scaleX', -1)
+
+    ctrl = pm.ls(r_ctrl_name)[0]
+    jnt = pm.ls(r_joint_name)[0]
+    rig_tools.add_cancel_null(ctrl)
+
+    rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
+
+    add_and_link_limb_loc_attribute(r_joint_name, limb_loc_name, 'skin_joints')
+    add_and_link_limb_loc_attribute(r_ctrl_name, limb_loc_name, 'controllers')
+
+
+

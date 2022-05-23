@@ -46,35 +46,35 @@ class Limb(AbstractLimb, GraphLimb):
         :rtype: Limb
         """
 
-    def get_graph_dict(self):
-
-        limb_graph_dict = {}
-        # Ask the root_limb to return his stored graph_position
-        # (default is 0, 0)
-
-        # Gather all informations
-
-        # Get the key from self.name
-        limb_name = self.name
-
-        limb_graph_dict['position'] = self.graph_position
-        limb_graph_dict['direction'] = self.graph_direction
-        limb_graph_dict['type'] = self.type
-        limb_graph_dict['color'] = self.color
-
-        # Check if Limb has children
-        children = self.children
-        if children:
-            children_list = list()
-            # Get child_graph_dict for each child and append it into a list
-            for child in children:
-                child_graph_dict = child.get_graph_dict()
-                children_list.append(child_graph_dict)
-            limb_graph_dict['children'] = children_list
-
-        # char_graph_dict[limb_name] = limb_graph_dict
-
-        return {limb_name: limb_graph_dict}
+    # def get_graph_dict(self):
+    #
+    #     limb_graph_dict = {}
+    #     # Ask the root_limb to return his stored graph_position
+    #     # (default is 0, 0)
+    #
+    #     # Gather all informations
+    #
+    #     # Get the key from self.name
+    #     limb_name = self.name
+    #
+    #     limb_graph_dict['position'] = self.graph_position
+    #     limb_graph_dict['direction'] = self.graph_direction
+    #     limb_graph_dict['type'] = self.type
+    #     limb_graph_dict['color'] = self.color
+    #
+    #     # Check if Limb has children
+    #     children = self.children
+    #     if children:
+    #         children_list = list()
+    #         # Get child_graph_dict for each child and append it into a list
+    #         for child in children:
+    #             child_graph_dict = child.get_graph_dict()
+    #             children_list.append(child_graph_dict)
+    #         limb_graph_dict['children'] = children_list
+    #
+    #     # char_graph_dict[limb_name] = limb_graph_dict
+    #
+    #     return {limb_name: limb_graph_dict}
 
     def create_guides(self):
         limb_builder.create_guides(limb_loc)

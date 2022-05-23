@@ -41,3 +41,7 @@ class CharEditWidget(QtWidgets.QWidget):
     def set_current_limbs(self, selected_limbs, limbs_dict):
         self.limb_editor.set_current_limbs(selected_limbs, limbs_dict)
         self.selected_limbs_label.set_selected_limbs(selected_limbs)
+
+    def draw_char(self, graph_dict):
+        self.graph.draw_char(graph_dict)
+        self.setEnabled(True if graph_dict else False)
