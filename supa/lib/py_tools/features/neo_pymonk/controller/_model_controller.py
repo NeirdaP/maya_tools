@@ -1,6 +1,4 @@
 from supa.lib.py_tools.features.neo_pymonk import model
-from supa.lib.py_tools.features.neo_pymonk.model.character.limbs.root_loc \
-    import RootLoc
 from supa.lib.py_tools.features.neo_pymonk.model.character.limbs.limb \
     import limb_loc
 
@@ -23,7 +21,7 @@ class ModelController(object):
 
     @property
     def existing_root_locs(self):
-        return model.get_existing_root_locs()
+        return model.list_root_locs()
 
     def get_limb_loc_from_name(self, name):
         """
@@ -36,7 +34,7 @@ class ModelController(object):
         limb_loc.get_limb_loc_from_name(name)
 
     def get_limb_dict(self, limb_loc_instance):
-        if not isinstance(limb_loc_instance, (RootLoc, limb_loc.LimbLoc)):
+        if not isinstance(limb_loc_instance, limb_loc.LimbLoc):
             raise TypeError('Expected instance of RootLoc or LimbLoc, '
                             'got {}'.format(type(limb_loc_instance)))
         limb_dict = {}

@@ -1,9 +1,8 @@
 import maya.cmds as cmds
 import pymel.core as pm
 from pymel.internal.factories import virtualClasses
-from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
-from smks_core.rigging.model_loc._main import ModelLoc
+from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.create import shape
 from smks_core.rigging import rig_tools
 from smks_core.rigging import create
@@ -35,29 +34,26 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     @classmethod
     def _postCreateVirtual(cls, new_node, **kwargs):
         """
-        Method the overrides ModelLoc's and add mode attributes thant the
-        original method from AbstractModelLoc
+        Mimics ModelLoc's _postCreateVirtual and add more attributes
         :param new_node: New Virtual Instance node
         :type new_node: LimbLoc
         :param kwargs: keyword arguments to be passed on to the Pymel creation
         :type kwargs: dict
         """
-        # Model Loc ID attribute redefinition
+        # CustomPymelJoint ID attribute creation
         new_node.addAttr(cls._jointClassID, at='bool', dv=True)
         new_node.setAttr(cls._jointClassID, lock=True)
 
+        # Global index to identify and rename limb_locs if name clashes
+        new_node.addAttr('global_index', attributeType='long')
+
         # Core Limb Loc Attributes
-        new_node.addAttr('type', dataType="string")
+        new_node.addAttr('limb_type', dataType="string")
         new_node.addAttr('increment', attributeType='long')
         new_node.addAttr('segments', attributeType='long',
                          hasMinValue=True, minValue=1)
 
-        # Model Loc data dict attributes
-        for attr_name in cls._registered_models:
-            new_node.addAttr(attr_name, dataType="string")
-            new_node.attr(attr_name).set('{}')
-
-        # Other Limb Loc Attributes
+        # 2D Graph Attributes
         gp = 'graph_position'
         new_node.addAttr(gp, attributeType='double2')
         new_node.addAttr('{}_x'.format(gp), attributeType='double', parent=gp)
@@ -68,8 +64,73 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         new_node.addAttr('{}_x'.format(gd), attributeType='double', parent=gd)
         new_node.addAttr('{}_y'.format(gd), attributeType='double', parent=gd)
 
+        new_node.addAttr('color', dataType="string")
+        new_node.attr('color').set('green')
+
+        # Create attribute to connect created items like Guides, Controllers
+        # et Skin Joints later on
         for element in cls._elements:
             new_node.addAttr(element, multi=True)
+
+        # Model Loc-like data dict attributes to store any value that
+        # would not belong in the previous attributes
+        for attr_name in cls._registered_models:
+            new_node.addAttr(attr_name, dataType="string")
+            new_node.attr(attr_name).set('{}')
+
+    def add_axes_locator_shape(self):
+        """
+        Create and parent a triple coloured locator shape to given transform
+        :param transform: transform that will be parent of the new shapes
+        :type transform: pymel.core.nt.Transform
+        :return: new shapes
+        :rtype: list
+        """
+        return shape.create_axes_locator_shape(self)
+
+    def set_limb_type(self, new_type, character_name=None):
+        self.limb_type.set(new_type)
+        if new_type == 'root':
+            self.add_axes_locator_shape()
+            if not character_name:
+                raise NameError('LimbLoc of type root requires a '
+                                'character_name')
+            self.set_character_name(character_name)
+
+    def set_side(self, side_name):
+        if side_name is None:
+            side_name = 'None'
+        side_index = self.side.getEnums().get(side_name)
+        self.attr('side').set(side_index)
+
+    def set_character_name(self, character_name,
+                           char_name_attr='character_name', indent=0):
+        ind = Indent(indent)
+        LOGGER.info('{}Setting character_name on limb_loc {}...'.format(
+            ind.nt(), self))
+        if self.limb_type.get() != 'root':
+            raise TypeError(
+                'Expected a \'root\', got {}. Character name can only be set on'
+                'LimbLocs of type \'root\''.format(self.limb_type.get()))
+        self.addAttr(char_name_attr, dataType="string")
+        self.attr(char_name_attr).set(character_name)
+        LOGGER.info('{}character_name: {}'.format(
+            ind.nt(1), self.character_name.get()))
+
+    def initialize(self, type, side=None, character_name=None):
+        """
+        Set limb_type and optional side and character_name (in case of a root)
+        :param type: type name
+        :type type: str, unicode
+        :param side: side name
+        :type side: str, unicode
+        :param character_name: name of the character, is type is 'root',
+            optional
+        :type character_name: str, unicode
+        """
+        self.set_limb_type(type, character_name=character_name)
+        self.set_side(side)
+        LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):
         """
@@ -81,6 +142,21 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         current_index = self.side.get()
         side_name = enum_dict.get(current_index)
         return side_name if side_name != 'None' else None
+
+    # def get_type_name(self):
+    #     """
+    #     Return Enum label associated with current type enum index
+    #     :return: Type Name (Root, Hip, Knee, Foot, etc...)
+    #     :rtype: str, unicode or None
+    #     """
+    #     type_name = self.type.getEnums().get(self.type.get())
+    #     if type_name == 'Other':
+    #         return self.otherType.get()
+    #     else:
+    #         return type_name if type_name != 'None' else None
+
+    def get_children(self):
+        return pm.listRelatives(self, type=LimbLoc)
 
     def get_guides(self):
         return pm.listConnections(self.guides, d=True, s=False)
@@ -94,6 +170,30 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     def get_system_nodes(self):
         return pm.listConnections(self.system_nodes, d=True, s=False)
 
+    def get_graph_dict(self):
+        """
+        Get a hierarchy dict including data that the graph requires to draw
+        any character limbs
+        :return: a recursive dict including limb data and children data dict
+        :rtype: dict
+        """
+        graph_dict = {}
+
+        # graph_dict['safe_model'] = str(self._safe_model.get())
+        graph_dict['limb_loc'] = self
+        graph_dict['label'] = self.name().capitalize()
+        graph_dict['position'] = self.graph_position.get()
+        graph_dict['direction'] = self.graph_direction.get()
+        graph_dict['color'] = self.color.get()
+
+        limb_loc_children = self.get_children()
+        children_list = []
+        if limb_loc_children:
+            for child_loc in limb_loc_children:
+                children_list.append(child_loc.get_graph_dict())
+            graph_dict['children'] = children_list
+        return {self.character_name: graph_dict}
+
     def get_graph_info(self):
         color = self.color.get()
         label = self.nodeName().capitalize()
@@ -103,7 +203,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 virtualClasses.register(LimbLoc, nameRequired=False)
 
 
-# @pymel_tools.register_virtual_class(LimbLoc)
 def get_limb_loc(name):
     return pymel_tools.get_virtual_instance_from_name(name, LimbLoc)
 
@@ -253,17 +352,6 @@ def guide_to_limb(limb_loc_name):
             cmds.parent(ctrl_name, previous_ctrl)
         previous_ctrl = ctrl_name
         cmds.parentConstraint(ctrl_name, joint)
-
-
-def add_axes_locator_shape(transform):
-    """
-    Create and parent a triple coloured locator shape to given transform
-    :param transform: transform that will be parent of the new shapes
-    :type transform: pymel.core.nt.Transform
-    :return: new shapes
-    :rtype: list
-    """
-    return shape.create_axes_locator_shape(transform)
 
 
 def guide_to_facial_limb(limb_loc_name):
