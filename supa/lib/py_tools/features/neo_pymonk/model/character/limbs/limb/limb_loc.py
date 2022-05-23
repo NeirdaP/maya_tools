@@ -276,7 +276,6 @@ def guide_to_facial_limb(limb_loc_name):
     cmds.select(None)
     jnt_name = guide.replace('_guide', '_skin')
     cmds.joint(n=jnt_name)
-    jnt = pm.ls(jnt_name)[0]
     cmds.matchTransform(jnt_name, guide)
 
     ctrl_name = jnt_name.replace('_skin', '')
@@ -284,18 +283,11 @@ def guide_to_facial_limb(limb_loc_name):
 
     ctrl_name = str(ctrl_name) + '_anim'
     cmds.matchTransform(ctrl_name, guide)
+
     ctrl = pm.ls(ctrl_name)[0]
-    rig_tools.add_cancel_null(ctrl)
+    jnt = pm.ls(jnt_name)[0]
 
-    rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
-
-    add_and_link_limb_loc_attribute(jnt_name, limb_loc_name, 'skin_joints')
-    add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
-
-    base_name = guide.replace('_guide', '')
-    for null_node in pm.ls(base_name + '*_null'):
-        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name,
-                                        'system_nodes')
+    connect_new_limbs(limb_loc_name, jnt_name, ctrl_name, jnt, ctrl)
 
 def create_bs_ctrl(limb_loc_name):
     type = 'test'
@@ -314,35 +306,36 @@ def mirror_limb(limb_loc_name):
     l_ctrl_name = get_limb_loc_connections(limb_loc_name, 'controllers')[0]
     r_joint_name = l_joint_name.replace('l_', 'r_')
     r_ctrl_name = l_ctrl_name.replace('l_', 'r_')
-
-    cmds.duplicate(l_joint_name, n=r_joint_name)
-    cmds.duplicate(l_ctrl_name, n=r_ctrl_name)
-
     jnt_tmp_grp_name = r_joint_name.replace('_skin', '_skin_tmp_grp')
-    cmds.group(n=jnt_tmp_grp_name, em=True)
-    cmds.parent(r_joint_name, jnt_tmp_grp_name)
-    cmds.setAttr(jnt_tmp_grp_name + '.scaleX', -1)
-
     ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
-    cmds.group(n=ctrl_tmp_grp_name, em=True)
-    cmds.parent(r_ctrl_name, ctrl_tmp_grp_name)
-    cmds.setAttr(ctrl_tmp_grp_name + '.scaleX', -1)
+
+    mirror_element(l_joint_name, r_joint_name, jnt_tmp_grp_name)
+    mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
 
     ctrl = pm.ls(r_ctrl_name)[0]
     jnt = pm.ls(r_joint_name)[0]
-    rig_tools.add_cancel_null(ctrl)
 
-    rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
-
-    add_and_link_limb_loc_attribute(r_joint_name, limb_loc_name, 'skin_joints')
-    add_and_link_limb_loc_attribute(r_ctrl_name, limb_loc_name, 'controllers')
-
-    base_name = ctrl.replace('_anim', '')
-    for null_node in pm.ls(base_name + '*_null'):
-        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name,
-                                        'system_nodes')
+    connect_new_limbs(limb_loc_name, r_joint_name, r_ctrl_name, jnt, ctrl)
 
     cmds.parent(cmds.listRelatives(jnt_tmp_grp_name)[0], w=True)
     cmds.delete(jnt_tmp_grp_name)
     cmds.parent(cmds.listRelatives(ctrl_tmp_grp_name)[0], w=True)
     cmds.delete(ctrl_tmp_grp_name)
+
+def mirror_element(l_name, r_name, tmp_grp_name):
+    cmds.duplicate(l_name, n=r_name)
+    cmds.group(n=tmp_grp_name, em=True)
+    cmds.parent(r_name, tmp_grp_name)
+    cmds.setAttr(tmp_grp_name + '.scaleX', -1)
+
+def connect_new_limbs(limb_loc_name, joint_name, ctrl_name, jnt, ctrl):
+    rig_tools.add_cancel_null(ctrl)
+    rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
+
+    add_and_link_limb_loc_attribute(joint_name, limb_loc_name, 'skin_joints')
+    add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
+
+    base_name = ctrl.replace('_anim', '')
+    for null_node in pm.ls(base_name + '*_null'):
+        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name,
+                                        'system_nodes')
