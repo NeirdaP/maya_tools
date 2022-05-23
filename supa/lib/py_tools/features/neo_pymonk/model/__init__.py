@@ -14,23 +14,23 @@ def get_root_loc(character_name=None):
     LOGGER.info('Getting root_loc...')
     transform = pymel_tools.get_virtual_instance_from_name(
         'root', limb_loc.LimbLoc)
-    transform.initialize('root', side=None, character_name=character_name)
+    # transform.initialize('root', side=None, character_name=character_name)
 
     return transform
 
 
-def list_root_locs():
-    """
-    List all existing instances of CharLoc in the scene.
-    This function needs to be decorated with register_virtual_class decorator.
-    :return: All instances of CharLoc in the scene.
-    :rtype: list
-    """
-    return pymel_tools.list_virtual_instances(RootLoc)
+# def list_root_locs():
+#     """
+#     List all existing instances of CharLoc in the scene.
+#     This function needs to be decorated with register_virtual_class decorator.
+#     :return: All instances of CharLoc in the scene.
+#     :rtype: list
+#     """
+#     return pymel_tools.list_virtual_instances(RootLoc)
 
 
 def get_existing_char_names():
-    root_locs = list_root_locs()
+    root_locs = limb_loc.list_root_locs()
     existing_char_names = [_.character_name.get() for _ in root_locs]
     LOGGER.info('existing_char_names: {}'.format(existing_char_names))
     return existing_char_names
@@ -64,7 +64,7 @@ def get_root_loc_from_char_name(char_name):
     :return: RootLoc instance associated with character_name
     :rtype: RootLoc
     """
-    root_locs = list_root_locs()
+    root_locs = limb_loc.list_root_locs()
     for root_loc in root_locs:
         if root_loc.character_name.get() == char_name:
             return root_loc

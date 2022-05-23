@@ -258,6 +258,14 @@ def list_limb_locs():
     return pymel_tools.list_virtual_instances(LimbLoc)
 
 
+def list_root_locs():
+    root_locs = []
+    for limb_loc in list_limb_locs():
+        if limb_loc.limb_type.get() == 'root':
+            root_locs.append(limb_loc)
+    return root_locs
+
+
 def add_and_link_limb_loc_attribute(maya_node_name, limb_loc_name, type):
     """
 
