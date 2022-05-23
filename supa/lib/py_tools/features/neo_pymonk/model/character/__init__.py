@@ -13,11 +13,11 @@ class Character(object):
         self._name = name
 
         # Initialize Root Limb
-        self._root_loc = root_loc.get_root_loc()
+        self._root_loc = root_loc.get_root_loc(name)
 
         LOGGER.info('self.root_loc: {}'.format(self.root_loc))
 
-        self._root = Root(self)
+        # self._root = Root(self)
 
     @property
     def name(self):

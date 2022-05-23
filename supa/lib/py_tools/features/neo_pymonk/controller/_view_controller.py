@@ -28,7 +28,7 @@ class ViewController(object):
         Run an InputDialog to ask the User to type a name
 
         :param asset: asset_name
-        :type asset: string or unicode, optionnal
+        :type asset: string or unicode, optional
         :return: char name
         :rtype: str
         """
@@ -38,3 +38,7 @@ class ViewController(object):
             return char_name
         else:
             raise NameError('Unable to get character name.')
+
+    def set_current_limbs(self, limb_locs):
+        self.view.set_current_limbs(limb_locs,
+                                    self.get_current_limbs_dict(limb_locs))
