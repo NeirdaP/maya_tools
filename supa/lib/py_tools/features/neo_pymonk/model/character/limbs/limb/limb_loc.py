@@ -173,7 +173,8 @@ def add_and_link_limb_loc_attribute(maya_node_name, limb_loc_name, type):
     """
     if is_valid_type(type):
         index = len(cmds.getAttr(limb_loc_name + '.' + type)[0])
-        cmds.addAttr( maya_node_name, longName='limb_loc_boolean', attributeType='bool' )
+        if cmds.attributeQuery( 'limb_loc_boolean', node=maya_node_name, ex=True ) == False:
+            cmds.addAttr( maya_node_name, longName='limb_loc_boolean', attributeType='bool' )
         cmds.connectAttr(limb_loc_name + '.' + type + '[' + str(index) + ']', maya_node_name + '.limb_loc_boolean')
 
 
@@ -323,7 +324,6 @@ def mirror_limb(limb_loc_name):
     cmds.setAttr(jnt_tmp_grp_name + '.scaleX', -1)
 
     ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
-    cmds.group(r_ctrl_name)
     cmds.group(n=ctrl_tmp_grp_name, em=True)
     cmds.parent(r_ctrl_name, ctrl_tmp_grp_name)
     cmds.setAttr(ctrl_tmp_grp_name + '.scaleX', -1)
@@ -337,5 +337,12 @@ def mirror_limb(limb_loc_name):
     add_and_link_limb_loc_attribute(r_joint_name, limb_loc_name, 'skin_joints')
     add_and_link_limb_loc_attribute(r_ctrl_name, limb_loc_name, 'controllers')
 
+    base_name = ctrl.replace('_anim', '')
+    for null_node in pm.ls(base_name + '*_null'):
+        add_and_link_limb_loc_attribute(str(null_node), limb_loc_name,
+                                        'system_nodes')
 
-
+    cmds.parent(cmds.listRelatives(jnt_tmp_grp_name)[0], w=True)
+    cmds.delete(jnt_tmp_grp_name)
+    cmds.parent(cmds.listRelatives(ctrl_tmp_grp_name)[0], w=True)
+    cmds.delete(ctrl_tmp_grp_name)
