@@ -2,7 +2,7 @@ from supa.lib.py_tools.features.neo_pymonk.model.character.limbs.limb import lim
 import traceback
 import maya.cmds as mc
 from smks_core.rigging import create
-
+from supa.lib.py_tools.features.neo_pymonk.model.character.limbs.limb import limb_loc as lloc
 ROOT_GRP = 'bodyTemplate_root_grp'
 SUFFIX_GRP = '_grp'
 SUFFIX_GUIDE = '_guide'
@@ -71,8 +71,25 @@ def build_guides(limb_loc):
                 grp = mc.group(n=guide + SUFFIX_GRP)
                 mid_guides.append(grp)
 
-    for i, grp in enumerate(mid_guides):
-        mc.pointConstraint(first_segment + SUFFIX_GUIDE, last_segment + SUFFIX_GUIDE, grp, mo=True)
+    for i, segment in enumerate (segments_names) :
+        if  segment!= segments_names [-1] :
+            mc.aimConstraint(segments_names[i+1] + '_loc', segment + '_loc')
+
+    number_of_mid = len(mid_guides)
+    lalalal = 1/(3 +1)
+    for i, grp in enumerate(segments_names):
+        if grp != last_segment and grp != first_segment :
+            value1 = i*lalalal
+            value2 = 1-value1
+            print number_of_mid
+            print lalalal
+            print i
+            print value1
+            print value2
+            print grp
+            mc.pointConstraint(first_segment + SUFFIX_GUIDE, last_segment + SUFFIX_GUIDE, grp + '_guide_grp', mo=True)
+            mc.setAttr ('{}_pointConstraint1.{}W0'.format(grp + SUFFIX_GUIDE + SUFFIX_GRP, first_segment + SUFFIX_GUIDE), value2)
+            mc.setAttr ('{}_pointConstraint1.{}W1'.format(grp +  SUFFIX_GUIDE + SUFFIX_GRP, last_segment + SUFFIX_GUIDE), value1)
 
     if segments > 2:
         loc_up = limb + '_up_loc'
@@ -85,9 +102,7 @@ def build_guides(limb_loc):
         mid_guide = mid_guides[int(len(mid_guides) / 2)]
         mid_loc = segments_names[int(len(segments_names) / 2)] + '_loc'
 
-        mc.aimConstraint(mid_loc, first_segment + SUFFIX_LOC)
         mc.aimConstraint(loc_up, mid_guide)
-        mc.aimConstraint(last_segment + SUFFIX_LOC, mid_loc)
 
         # make lines in between guides
         curve = mc.curve(n=limb + '_crv', d=1, p=[(0, 0, 0), (0, 1, 0), (0, 2, 0)])
@@ -192,3 +207,12 @@ def override_color(shape, color):
 def delete_guides(limb_loc):
     all = limb_loc.get_all_connections
     mc.delete(all)
+
+
+
+
+limb_loc = spine_limb_loc
+build_guides(limb_loc)
+
+
+
