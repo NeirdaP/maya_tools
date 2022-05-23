@@ -284,14 +284,24 @@ def guide_to_facial_limb(limb_loc_name):
     ctrl_name = str(ctrl_name) + '_anim'
     cmds.matchTransform(ctrl_name, guide)
 
+    ctrl_bs_name = jnt_name.replace('_skin', 'bs')
+    create_bs_ctrl(limb_loc_name, ctrl_bs_name)
+    ctrl_bs_name = str(ctrl_bs_name) + '_anim'
+    cmds.matchTransform(ctrl_bs_name, guide)
+    ctrl_bs = pm.ls(ctrl_bs_name)[0]
+    rig_tools.add_cancel_null(ctrl_bs)
+    cmds.transformLimits(ctrl_bs_name, etx=(True, True), ety=(True, True), etz=(True, True))
+
     ctrl = pm.ls(ctrl_name)[0]
     jnt = pm.ls(jnt_name)[0]
 
     connect_new_limbs(limb_loc_name, jnt_name, ctrl_name, jnt, ctrl)
+    add_and_link_limb_loc_attribute(ctrl_bs_name, limb_loc_name, 'controllers')
 
-def create_bs_ctrl(limb_loc_name):
-    type = 'test'
-    ctrl_name = 'test_bs_anim'
+
+def create_bs_ctrl(limb_loc_name, ctrl_name):
+    type = cmds.getAttr(limb_loc_name + '.limb_type')
+
     if type == 'mouth':
         create.controller(core_name=ctrl_name, shape_preset='Arrow4')
     elif type == 'brow':
@@ -301,16 +311,21 @@ def create_bs_ctrl(limb_loc_name):
     else:
         create.controller(core_name=ctrl_name, shape_preset='SenzuBean')
 
+
 def mirror_limb(limb_loc_name):
     l_joint_name = get_limb_loc_connections(limb_loc_name, 'skin_joints')[0]
     l_ctrl_name = get_limb_loc_connections(limb_loc_name, 'controllers')[0]
+    l_ctrl_bs_name = get_limb_loc_connections(limb_loc_name, 'controllers')[1]
     r_joint_name = l_joint_name.replace('l_', 'r_')
     r_ctrl_name = l_ctrl_name.replace('l_', 'r_')
+    r_ctrl_bs_name = l_ctrl_bs_name.replace('l_', 'r_')
     jnt_tmp_grp_name = r_joint_name.replace('_skin', '_skin_tmp_grp')
     ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
+    ctrl_bs_tmp_grp_name = r_ctrl_bs_name.replace('_anim', '_anim_tmp_grp')
 
     mirror_element(l_joint_name, r_joint_name, jnt_tmp_grp_name)
     mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
+    mirror_element(l_ctrl_bs_name, r_ctrl_bs_name, ctrl_bs_tmp_grp_name)
 
     ctrl = pm.ls(r_ctrl_name)[0]
     jnt = pm.ls(r_joint_name)[0]
@@ -322,11 +337,25 @@ def mirror_limb(limb_loc_name):
     cmds.parent(cmds.listRelatives(ctrl_tmp_grp_name)[0], w=True)
     cmds.delete(ctrl_tmp_grp_name)
 
+    ctrlbs = pm.ls(r_ctrl_bs_name)[0]
+    rig_tools.add_cancel_null(ctrlbs)
+
+    base_bs_name = ctrlbs.replace('_anim', '')
+    link_null_nodes(limb_loc_name, base_bs_name)
+
+    cmds.parent(cmds.listRelatives(ctrl_bs_tmp_grp_name)[0], w=True)
+    cmds.delete(ctrl_bs_tmp_grp_name)
+
+    cmds.transformLimits(r_ctrl_bs_name, etx=(True, True), ety=(True, True), etz=(True, True))
+
+
 def mirror_element(l_name, r_name, tmp_grp_name):
     cmds.duplicate(l_name, n=r_name)
+    cmds.transformLimits(r_name, etx=(False, False), ety=(False, False), etz=(False, False))
     cmds.group(n=tmp_grp_name, em=True)
     cmds.parent(r_name, tmp_grp_name)
     cmds.setAttr(tmp_grp_name + '.scaleX', -1)
+
 
 def connect_new_limbs(limb_loc_name, joint_name, ctrl_name, jnt, ctrl):
     rig_tools.add_cancel_null(ctrl)
@@ -336,6 +365,10 @@ def connect_new_limbs(limb_loc_name, joint_name, ctrl_name, jnt, ctrl):
     add_and_link_limb_loc_attribute(ctrl_name, limb_loc_name, 'controllers')
 
     base_name = ctrl.replace('_anim', '')
+    link_null_nodes(limb_loc_name, base_name)
+
+
+def link_null_nodes(limb_loc_name, base_name):
     for null_node in pm.ls(base_name + '*_null'):
         add_and_link_limb_loc_attribute(str(null_node), limb_loc_name,
                                         'system_nodes')
