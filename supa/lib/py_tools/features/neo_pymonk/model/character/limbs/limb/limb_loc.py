@@ -305,6 +305,9 @@ def guide_to_facial_limb(limb_loc_name):
     :param limb_loc_name: string
     :return:
     """
+
+    if len(cmds.getAttr(limb_loc_name + '.guides')[0]) > 1:
+        LOGGER.info('a facial limb should not have more than one guide yet')
     reset_multiattr(limb_loc_name, 'skin_joints')
     reset_multiattr(limb_loc_name, 'controllers')
 
