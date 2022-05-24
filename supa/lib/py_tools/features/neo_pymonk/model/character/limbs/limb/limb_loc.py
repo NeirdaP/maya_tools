@@ -161,13 +161,14 @@ def list_limb_locs():
 
 def add_and_link_limb_loc_attribute(maya_node_name, limb_loc_name, type):
     """
-
+    Create an attribute 'limb_loc_boolean' to the maya node and link it to the right parameter of the limb loc
+    depending on the type.
     :param maya_node_name:
-    :type maya_node_name:
+    :type maya_node_name: string
     :param limb_loc_name:
-    :type limb_loc_name:
+    :type limb_loc_name: string
     :param type:
-    :type type:
+    :type type: string
     :return:
     :rtype:
     """
@@ -179,11 +180,22 @@ def add_and_link_limb_loc_attribute(maya_node_name, limb_loc_name, type):
 
 
 def get_limb_loc_connections(limb_loc_name, type):
+    """
+    Get all the nodes connected to the limb loc on a certain attribute defined by type
+    :param limb_loc_name: string
+    :param type: string
+    :return: list of maya nodes
+    """
     if is_valid_type(type):
         return cmds.listConnections( limb_loc_name + '.' + type, d=True, s=False )
 
 
 def get_all_connections(limb_loc_name):
+    """
+    Get all the nodes connected to the limb loc
+    :param limb_loc_name: string
+    :return: list of maya nodes
+    """
     list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes']
     connections_dict = {}
     for type in list_type:
@@ -192,8 +204,11 @@ def get_all_connections(limb_loc_name):
 
 
 def is_valid_type(type):
-    # list_type = ['guides', 'controllers', 'skin_joints', 'system_nodes',
-    # 'guides_additional_nodes']
+    """
+    Check if the type exist in the list of possible types
+    :param type: string
+    :return: boolean
+    """
     if type not in LimbLoc._elements:
         LOGGER.info('type : {}, is not a valid type'.format(type))
         return False
@@ -202,6 +217,12 @@ def is_valid_type(type):
 
 
 def limb_loc_hierarchy_to_dict(limb_loc_name):
+    """
+    turn the maya hierarchy from the limb_loc into a dict that will include the values in the safe model (obsolete ?)
+    and it's children
+    :param limb_loc_name: string
+    :return: dict
+    """
     hierarchy_dict = {}
     hierarchy_dict['safe_model'] = str(cmds.getAttr(limb_loc_name + '._safe_model'))
     if pm.listRelatives(limb_loc_name, type=pm.nt.Transform) == []:
@@ -215,11 +236,23 @@ def limb_loc_hierarchy_to_dict(limb_loc_name):
 
 
 def reset_multiattr(limb_loc_name, type):
+    """
+    reset an attribute from a limb loc. Deletes all the connections and reset the list
+    :param limb_loc_name: string
+    :param type: string
+    :return:
+    """
     cmds.deleteAttr(limb_loc_name, at=type)
     cmds.addAttr(limb_loc_name, longName=type, multi=True)
 
 
 def guide_to_limb(limb_loc_name):
+    """
+    create a basic limb from one or multiple guides linked to the limb_loc. This uses parent constraints so it's more
+    useful for body limbs.
+    :param limb_loc_name: string
+    :return:
+    """
     reset_multiattr(limb_loc_name, 'skin_joints')
     reset_multiattr(limb_loc_name, 'controllers')
 
@@ -267,7 +300,11 @@ def add_axes_locator_shape(transform):
 
 
 def guide_to_facial_limb(limb_loc_name):
-
+    """
+    Create a default facial limb (joint, skin ctrl, bs ctrl) depending on the first guide of the limb loc
+    :param limb_loc_name: string
+    :return:
+    """
     reset_multiattr(limb_loc_name, 'skin_joints')
     reset_multiattr(limb_loc_name, 'controllers')
 
@@ -300,6 +337,12 @@ def guide_to_facial_limb(limb_loc_name):
 
 
 def create_bs_ctrl(limb_loc_name, ctrl_name):
+    """
+    create a bs ctrl with the shape depending on the typy of limb
+    :param limb_loc_name: string
+    :param ctrl_name: string
+    :return:
+    """
     type = cmds.getAttr(limb_loc_name + '.limb_type')
 
     if type == 'mouth':
@@ -313,6 +356,12 @@ def create_bs_ctrl(limb_loc_name, ctrl_name):
 
 
 def mirror_limb(limb_loc_name):
+    """
+    Mirror a facial limb by getting the left limb, duplicate it, mirror it on the right side, apply
+    the right constraints and link all the new nodes to the limb loc.
+    :param limb_loc_name: string
+    :return:
+    """
     l_joint_name = get_limb_loc_connections(limb_loc_name, 'skin_joints')[0]
     l_ctrl_name = get_limb_loc_connections(limb_loc_name, 'controllers')[0]
     l_ctrl_bs_name = get_limb_loc_connections(limb_loc_name, 'controllers')[1]
@@ -350,6 +399,13 @@ def mirror_limb(limb_loc_name):
 
 
 def mirror_element(l_name, r_name, tmp_grp_name):
+    """
+    Mirror an element by duplicating it and putting it in a group with scale X -1
+    :param l_name: string
+    :param r_name: string
+    :param tmp_grp_name: string
+    :return:
+    """
     cmds.duplicate(l_name, n=r_name)
     cmds.transformLimits(r_name, etx=(False, False), ety=(False, False), etz=(False, False))
     cmds.group(n=tmp_grp_name, em=True)
@@ -358,6 +414,15 @@ def mirror_element(l_name, r_name, tmp_grp_name):
 
 
 def connect_new_limbs(limb_loc_name, joint_name, ctrl_name, jnt, ctrl):
+    """
+    Is used when a new limb is created : apply cancel null and link the new nodes to the limb loc
+    :param limb_loc_name: string
+    :param joint_name: string
+    :param ctrl_name: string
+    :param jnt: pymel instance
+    :param ctrl: pymel instance
+    :return:
+    """
     rig_tools.add_cancel_null(ctrl)
     rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
 
@@ -369,6 +434,12 @@ def connect_new_limbs(limb_loc_name, joint_name, ctrl_name, jnt, ctrl):
 
 
 def link_null_nodes(limb_loc_name, base_name):
+    """
+    link all new null nodes to the limb loc
+    :param limb_loc_name: string
+    :param base_name: string
+    :return:
+    """
     for null_node in pm.ls(base_name + '*_null'):
         add_and_link_limb_loc_attribute(str(null_node), limb_loc_name,
                                         'system_nodes')
