@@ -71,6 +71,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # Create attribute to connect created items like Guides, Controllers
         # et Skin Joints later on
         for element in cls._elements:
+            print 'element'
+            print element
             new_node.addAttr(element, multi=True)
 
         # Model Loc-like data dict attributes to store any value that

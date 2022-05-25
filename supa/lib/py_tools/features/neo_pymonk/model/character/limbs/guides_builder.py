@@ -38,8 +38,9 @@ def build_guides(limb_loc):
         mc.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, 'size_frame', ROOT_GRP)
         mc.parent('root_guide', GUIDES_GRP)
 
-    segments_names = limb_loc.get_value('segments_names')
-    segments = int(limb_loc.get_value('segments'))
+    #segments_names = limb_loc.get_value('segments_names')
+    segments_names = []
+    segments = int(mc.getAttr(limb_loc.name() + '.segments'))
 
     if not segments_names:
         segments_names = []
@@ -103,7 +104,6 @@ def build_guides(limb_loc):
         mid_guide = mid_guides[int(len(mid_guides) / 2)]
         mc.aimConstraint (loc_up, mid_guide + SUFFIX_GRP)
         for i, grp in enumerate (mid_guides) :
-            print grp
             mc.aimConstrain (loc_up, grp)
 
         #make list of as many vertexes as there is guides
@@ -159,9 +159,7 @@ def build_guides(limb_loc):
 
 
 def create_guide(limb_loc, segment, color):
-    limb = limb_loc.replace('_model_loc', '')
-    type = limb_loc.get_value('type')
-    limb_loc_name = limb_loc.name()
+    type = mc.getAttr(limb_loc.name() + '.type')
 
     limbs_facial = ['facial_root', 'jaw_root', 'jaw', 'jaw_retain', 'mouth', 'nose', 'nostril', 'cheek', 'corner',
                     'lid_high', 'lid_low', 'brow', 'eye']
@@ -180,12 +178,12 @@ def create_guide(limb_loc, segment, color):
 
     guide = segment + SUFFIX_GUIDE
     create_obj('sphere', name=guide, radius=RADIUS)
-    # lloc.add_and_link_limb_loc_attribute(guide, limb_loc_name, 'guides')
+    lloc.add_and_link_limb_loc_attribute(guide, limb_loc.name(), 'guides')
     loc = segment + SUFFIX_LOC
     create_obj('loc', name=segment)
     shape = mc.listRelatives(guide, children=True)
     override_color(shape=shape[0], color=color)
-    # lloc.add_and_link_limb_loc_attribute(loc, limb_loc_name, 'guides_additional_nodes')
+    lloc.add_and_link_limb_loc_attribute(loc, limb_loc.name(), 'guide_system_nodes')
     # parent = lloc.get_limb_loc_parent (limb_loc_name)
     # mc.parent (guide, parent)
 
