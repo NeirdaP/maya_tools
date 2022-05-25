@@ -11,8 +11,7 @@ SUFFIX_LOC = '_loc'
 LOC_GRP = 'loc_grp'
 GUIDES_GRP = 'guides_grp'
 SYSTEM_GRP = 'system_grp'
-global RADIUS
-RADIUS = '0.8'
+RADIUS = 0.8
 
 
 def build_guides(limb_loc):
@@ -38,7 +37,7 @@ def build_guides(limb_loc):
         mc.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, 'size_frame', ROOT_GRP)
         mc.parent('root_guide', GUIDES_GRP)
 
-    #segments_names = limb_loc.get_value('segments_names')
+    # segments_names = limb_loc.get_value('segments_names')
     segments_names = []
     segments = int(mc.getAttr(limb_loc.name() + '.segments'))
 
@@ -80,13 +79,13 @@ def build_guides(limb_loc):
             mc.aimConstraint(segments_names[i + 1] + '_loc', segment + SUFFIX_LOC)
 
     # set the different constrain values for the segments
-    number_of_mid = float(len(mid_guides)+1)
-    percentage = (1/number_of_mid)
+    number_of_mid = float(len(mid_guides) + 1)
+    percentage = (1 / number_of_mid)
 
     for i, grp in enumerate(segments_names):
         if grp != last_segment and grp != first_segment:
-            value1 = i*percentage
-            value2  = 1-value1
+            value1 = i * percentage
+            value2 = 1 - value1
             mc.pointConstraint(first_segment + SUFFIX_GUIDE, last_segment + SUFFIX_GUIDE, grp + '_guide_grp', mo=True)
             mc.setAttr('{}_pointConstraint1.{}W0'.format(grp + SUFFIX_GUIDE + SUFFIX_GRP, first_segment + SUFFIX_GUIDE),
                        value2)
@@ -102,14 +101,14 @@ def build_guides(limb_loc):
             mc.xform(loc_up, t=(0, 0, 5))
 
         mid_guide = mid_guides[int(len(mid_guides) / 2)]
-        mc.aimConstraint (loc_up, mid_guide + SUFFIX_GRP)
-        for i, grp in enumerate (mid_guides) :
-            mc.aimConstrain (loc_up, grp)
+        mc.aimConstraint(loc_up, mid_guide + SUFFIX_GRP)
+        for i, grp in enumerate(mid_guides):
+            mc.aimConstrain(loc_up, grp)
 
-        #make list of as many vertexes as there is guides
-        vertexes= []
-        for i in range (segments) :
-            vertex = (0,0,0)
+        # make list of as many vertexes as there is guides
+        vertexes = []
+        for i in range(segments):
+            vertex = (0, 0, 0)
             vertexes.append(vertex)
 
         # make lines in between guides
@@ -135,7 +134,7 @@ def build_guides(limb_loc):
         mc.parent(loc_up, first_segment + SUFFIX_GUIDE)
 
         # connect lines to locs
-        control_guides =  segments_names
+        control_guides = segments_names
 
         for axe in 'XYZ':
             for n, guide in enumerate(control_guides):
@@ -159,28 +158,21 @@ def build_guides(limb_loc):
 
 
 def create_guide(limb_loc, segment, color):
-    type = mc.getAttr(limb_loc.name() + '.type')
+    type = mc.getAttr(limb_loc.name() + '.limb_type')
 
-    limbs_facial = ['facial_root', 'jaw_root', 'jaw', 'jaw_retain', 'mouth', 'nose', 'nostril', 'cheek', 'corner',
-                    'lid_high', 'lid_low', 'brow', 'eye']
+    limbs_facial = 'facial_root', 'jaw_root', 'jaw', 'jaw_retain', 'mouth', 'nose', 'nostril', 'cheek', 'corner', 'lid_high', 'lid_low', 'brow', 'eye'
     if type in limbs_facial:
-        LIMB_GRP = 'facial'
         RADIUS = 0.2
 
     limb_body = 'leg', 'arm', 'spine', 'hand', 'foot'
     if type in limb_body:
-        LIMB_GRP = 'body'
         RADIUS = 1
-
-    else:
-        LIMB_GRP = 'None'
-        RADIUS = 0.8
 
     guide = segment + SUFFIX_GUIDE
     create_obj('sphere', name=guide, radius=RADIUS)
     lloc.add_and_link_limb_loc_attribute(guide, limb_loc.name(), 'guides')
     loc = segment + SUFFIX_LOC
-    create_obj('loc', name=segment)
+    create_obj('loc', name=segment, radius=2 * RADIUS)
     shape = mc.listRelatives(guide, children=True)
     override_color(shape=shape[0], color=color)
     lloc.add_and_link_limb_loc_attribute(loc, limb_loc.name(), 'guide_system_nodes')
@@ -191,13 +183,21 @@ def create_guide(limb_loc, segment, color):
     mc.parent(guide, GUIDES_GRP)
 
 
-def create_obj(obj, name, radius=1, color=23):
+def create_obj(obj, name, radius=1.6, color=23):
     if obj == 'sphere':
         mc.sphere(n=name, radius=radius)
 
     if obj == 'loc':
         create.axes_locator(core_name=name)
-        mc.scale(2, 2, 2)
+        mc.scale(radius, radius, radius)
+        loc = name + SUFFIX_LOC
+
+        for axe in 'xyz':
+            print
+            loc
+            print
+            axe
+            mc.setAttr(loc + '.t{}'.format(axe), keyable=0, channelBox=0, lock=1)
 
     if obj == 'loc_up':
         loc_up = mc.spaceLocator(n=name)
@@ -221,9 +221,6 @@ def delete_guides(limb_loc):
     all = limb_loc.get_all_connections
     mc.delete(all)
 
-
-limb_loc = spine_limb_loc
-build_guides(limb_loc)
 
 
 
