@@ -94,19 +94,7 @@ class RootLoc(limb_loc.LimbLoc):
 virtualClasses.register(RootLoc, nameRequired=False)
 
 
-def _init_new_root_loc(root_loc, character_name):
-    if root_loc.getShapes():
-        raise RuntimeError('Given transform {} already has shapes and '
-                           'seems to be initialized.'.format(root_loc.name()))
-    if not character_name:
-        raise NameError('Expected a character_name, got {}'.format(
-            character_name))
-    root_loc.limb_type.set('root')
-    root_loc.character_name.set(character_name)
-    limb_loc.add_axes_locator_shape(root_loc)
-    root_loc.setAttr('initialized', lock=False)
-    root_loc.initialized.set(True)
-    root_loc.setAttr('initialized', lock=True)
+
 
 
 # @pymel_tools.register_virtual_class(RootLoc)
