@@ -337,6 +337,7 @@ def limb_loc_hierarchy_to_dict(limb_loc_name):
     else:
         children_dict = {}
         for child_loc in pm.listRelatives(limb_loc_name, type=pm.nt.Transform):
+            #recursive function to get all the informations from the children
             children_dict[str(child_loc)] = limb_loc_hierarchy_to_dict(str(child_loc))
         hierarchy_dict['children'] = children_dict
     return hierarchy_dict
@@ -360,13 +361,18 @@ def guide_to_limb(limb_loc_name):
     :param limb_loc_name: string
     :return:
     """
+
+    #reset attributes or else they will keep they length even if they're not connected to nodes anymore
     reset_multiattr(limb_loc_name, 'skin_joints')
     reset_multiattr(limb_loc_name, 'controllers')
 
+    #get the guide nodes
     guide_list = get_limb_loc_connections(limb_loc_name, 'guides')
 
     previous_jnt = None
     previous_ctrl = None
+
+    #create and place the joints on the guides positions and parent them depending on the guide order
     for guide in guide_list:
         cmds.select(None)
         jnt_name = guide.replace('_guide', '_skin')
@@ -377,6 +383,7 @@ def guide_to_limb(limb_loc_name):
             cmds.parent(jnt_name, previous_jnt)
         previous_jnt = jnt_name
 
+    #reorient the joints
     cmds.joint(get_limb_loc_connections(limb_loc_name, 'skin_joints')[0],
                edit=True, oj='xzy', sao='zup', ch=True, zso=True)
     length = len(cmds.getAttr(limb_loc_name + '.skin_joints')[0])-1
@@ -384,6 +391,7 @@ def guide_to_limb(limb_loc_name):
 
     joint_list = get_limb_loc_connections(limb_loc_name, 'skin_joints')
 
+    #create the controllers on the joints positions, parent them the same way and constraint the joints to them
     for joint in joint_list:
         ctrl_name = joint.replace('_skin', '_anim')
         cmds.circle(n=ctrl_name)
@@ -403,23 +411,28 @@ def guide_to_facial_limb(limb_loc_name):
     """
 
     if len(cmds.getAttr(limb_loc_name + '.guides')[0]) > 1:
-        LOGGER.info('a facial limb should not have more than one guide yet')
+        LOGGER.warning('a facial limb should not have more than one guide yet')
+
+    # reset attributes or else they will keep they length even if they're not connected to nodes anymore
     reset_multiattr(limb_loc_name, 'skin_joints')
     reset_multiattr(limb_loc_name, 'controllers')
 
+    # get the guide nodes
     guide = get_limb_loc_connections(limb_loc_name, 'guides')[0]
 
+    #create and place the jointson the guide position
     cmds.select(None)
     jnt_name = guide.replace('_guide', '_skin')
     cmds.joint(n=jnt_name)
     cmds.matchTransform(jnt_name, guide)
 
+    #create the controller on the joint position
     ctrl_name = jnt_name.replace('_skin', '')
     create.controller(core_name=ctrl_name,  shape_preset='Square')
-
     ctrl_name = str(ctrl_name) + '_anim'
     cmds.matchTransform(ctrl_name, guide)
 
+    #create the blendshape controller on the joint position and apply all the parameters and constraints we want
     ctrl_bs_name = jnt_name.replace('_skin', 'bs')
     create_bs_ctrl(limb_loc_name, ctrl_bs_name)
     ctrl_bs_name = str(ctrl_bs_name) + '_anim'
