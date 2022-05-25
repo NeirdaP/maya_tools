@@ -1,10 +1,8 @@
-import unicodedata
 import maya.cmds as cmds
-import pymel.core as pm
 from maya import mel
 
 
-# checking the symmetry of the selected msh usind abSymMesh functions
+# checking the symmetry of the selected msh using abSymMesh functions
 def check_msh_symetry(msh_transform):
     mel.eval('source "C:/system/profiles/erenault/Documents/_scripts/maya_tools/supa/tools/mod/abSymMesh.mel";')
     result = mel.eval('abCheckSym("{}", <<1, 0, 0>>, 0.001, true, true);'.format(msh_transform))

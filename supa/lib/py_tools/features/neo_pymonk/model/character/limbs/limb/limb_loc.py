@@ -252,6 +252,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # reset attributes or else they will keep they length even if they're not connected to nodes anymore
         self.reset_multiattr('skin_joints')
         self.reset_multiattr('controllers')
+        self.reset_multiattr('system_nodes')
 
         # get the guide nodes
         guide_list = self.get_limb_loc_connections( 'guides')
@@ -301,6 +302,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # reset attributes or else they will keep they length even if they're not connected to nodes anymore
         self.reset_multiattr('skin_joints')
         self.reset_multiattr('controllers')
+        self.reset_multiattr('system_nodes')
 
         # get the guide nodes
         guide = self.get_limb_loc_connections('guides')[0]
@@ -354,8 +356,16 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         the right constraints and link all the new nodes to the limb loc.
         """
         l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
+        if not l_joint_name.startswith('l_'):
+            types = ['controllers', 'skin_joints', 'system_nodes']
+            for type in types:
+                for element in self.get_limb_loc_connections(type):
+                    cmds.rename( element, 'l_' + element )
+
+        l_joint_name = 'l_' + l_joint_name
         l_ctrl_name = self.get_limb_loc_connections('controllers')[0]
         l_ctrl_bs_name = self.get_limb_loc_connections('controllers')[1]
+
         r_joint_name = l_joint_name.replace('l_', 'r_')
         r_ctrl_name = l_ctrl_name.replace('l_', 'r_')
         r_ctrl_bs_name = l_ctrl_bs_name.replace('l_', 'r_')

@@ -15,6 +15,14 @@ class MyWidget(DockableDialog):
         self.setWindowTitle('AutoWire')
 
         self.setLayout(QtWidgets.QVBoxLayout())
+        self.resize(200, 100)
+
+        self.check_symmetry_cb = QtWidgets.QCheckBox('Check symmetry')
+
+        self.wire_type_line = QtWidgets.QLabel('Wire Type:')
+        self.wire_type_combo_box = QtWidgets.QComboBox()
+        self.wire_type_combo_box.addItems(['Lip', 'Eyelid', 'Eyebrow', 'Other'])
+        self.wire_type_combo_box.currentIndexChanged[unicode].connect(self._wire_type)
 
         self.wire_name_label = QtWidgets.QLabel('Wire Name:')
 
@@ -42,32 +50,47 @@ class MyWidget(DockableDialog):
 
         first_line_layout = QtWidgets.QHBoxLayout()
         self.layout().addLayout(first_line_layout)
-
-        second_line_layout = QtWidgets.QGridLayout()
+        second_line_layout = QtWidgets.QHBoxLayout()
         self.layout().addLayout(second_line_layout)
-        second_line_layout.setColumnStretch(0, 1)
-        second_line_layout.setColumnStretch(1, 100)
-        second_line_layout.setColumnStretch(2, 1)
-
         third_line_layout = QtWidgets.QHBoxLayout()
         self.layout().addLayout(third_line_layout)
 
-        first_line_layout.addWidget(self.wire_name_label)
-        first_line_layout.addWidget(self.wire_name_line_edit)
-        second_line_layout.addWidget(self.definition_label, 0, 0)
-        second_line_layout.addWidget(self.definition_slider, 0, 1)
-        second_line_layout.addWidget(self.definition_counter, 0, 2)
-        third_line_layout.addWidget(self.create_joints_cb)
-        third_line_layout.addWidget(self.create_ctrls_cb)
+        fourth_line_layout = QtWidgets.QGridLayout()
+        self.layout().addLayout(fourth_line_layout)
+        fourth_line_layout.setColumnStretch(0, 1)
+        fourth_line_layout.setColumnStretch(1, 100)
+        fourth_line_layout.setColumnStretch(2, 1)
+
+        fifth_line_layout = QtWidgets.QHBoxLayout()
+        self.layout().addLayout(fifth_line_layout)
+
+        first_line_layout.addWidget(self.check_symmetry_cb)
+        second_line_layout.addWidget(self.wire_type_line)
+        second_line_layout.addWidget(self.wire_type_combo_box)
+        third_line_layout.addWidget(self.wire_name_label)
+        third_line_layout.addWidget(self.wire_name_line_edit)
+        fourth_line_layout.addWidget(self.definition_label, 0, 0)
+        fourth_line_layout.addWidget(self.definition_slider, 0, 1)
+        fourth_line_layout.addWidget(self.definition_counter, 0, 2)
+        fifth_line_layout.addWidget(self.create_joints_cb)
+        fifth_line_layout.addWidget(self.create_ctrls_cb)
         self.layout().addWidget(create_wire_system_btn)
         self.layout().addWidget(create_simple_system_btn)
 
     @property
-    def create_joints(self):
+    def _check_symmetry(self):
+        return self.check_symmetry_cb.isChecked()
+
+    @property
+    def _wire_type(self):
+        return self.wire_type_combo_box.currentText()
+
+    @property
+    def _create_joints(self):
         return self.create_joints_cb.isChecked()
 
     @property
-    def create_ctrls(self):
+    def _create_ctrls(self):
         return self.create_ctrls_cb.isChecked()
 
     @property
