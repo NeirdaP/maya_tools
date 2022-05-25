@@ -58,7 +58,7 @@ def build_guides(limb_loc):
     # sets colors for the guides
     for i, segment in enumerate(segments_names):
         if segment is first_segment:
-            color = 14
+            color = 19
         elif segment is last_segment:
             color = 22
         else:
@@ -102,6 +102,9 @@ def build_guides(limb_loc):
 
         mid_guide = mid_guides[int(len(mid_guides) / 2)]
         mc.aimConstraint (loc_up, mid_guide + SUFFIX_GRP)
+        for i, grp in enumerate (mid_guides) :
+            print grp
+            mc.aimConstrain (loc_up, grp)
 
         #make list of as many vertexes as there is guides
         vertexes= []
@@ -114,6 +117,8 @@ def build_guides(limb_loc):
         curve_bs = mc.curve(n=limb + '_crv_bs', d=1, p=vertexes)
         mc.blendShape(curve_bs, curve, n=limb + '_crv_bsNode', at=True, )
         mc.setAttr('{}_crv_bsNode.{}_crv_bs'.format(limb, limb), 1)
+        # lloc.add_and_link_limb_loc_attribute(curve, limb_loc_name, 'guides_additional_nodes')
+        # lloc.add_and_link_limb_loc_attribute(curve_bs, limb_loc_name, 'guides_additional_nodes')
 
         shapes = mc.listRelatives(curve, allDescendents=True)
         curveShape = shapes[0]
@@ -139,6 +144,7 @@ def build_guides(limb_loc):
 
         # make lines in between middle guide and loc_up
         curve = mc.curve(n=mid_guide + '_poleVector', d=1, p=[(0, 0, 0), (0, 1, 0)])
+        # lloc.add_and_link_limb_loc_attribute(curve, limb_loc_name, 'guides_additional_nodes')
         shapes = mc.listRelatives(curve, allDescendents=True)
         mc.setAttr('{}.overrideDisplayType'.format(shapes[0]), 2)
         mc.rename(shapes[0], [mid_guide + '_poleVectorShape'])
@@ -174,12 +180,14 @@ def create_guide(limb_loc, segment, color):
 
     guide = segment + SUFFIX_GUIDE
     create_obj('sphere', name=guide, radius=RADIUS)
+    # lloc.add_and_link_limb_loc_attribute(guide, limb_loc_name, 'guides')
     loc = segment + SUFFIX_LOC
     create_obj('loc', name=segment)
-    # lloc.add_and_link_limb_loc_attribute(guide, limb_loc_name, 'guides')
     shape = mc.listRelatives(guide, children=True)
     override_color(shape=shape[0], color=color)
     # lloc.add_and_link_limb_loc_attribute(loc, limb_loc_name, 'guides_additional_nodes')
+    # parent = lloc.get_limb_loc_parent (limb_loc_name)
+    # mc.parent (guide, parent)
 
     mc.parent(loc, guide)
     mc.parent(guide, GUIDES_GRP)
