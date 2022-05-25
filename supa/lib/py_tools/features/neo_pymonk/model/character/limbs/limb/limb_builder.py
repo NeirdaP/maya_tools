@@ -1,10 +1,15 @@
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
+from .limb_loc import LimbLoc
+
+
+class LimbBuilder(LimbLoc):
 
 
 
-def parent(child_item, parent_item):
-    pm.parent(child_item, parent_item)
+    def parent(self, child_item, parent_item):
+        self.get_limb_type()
+        # pm.parent(child_item, parent_item)
 
 
 def get_children(item):

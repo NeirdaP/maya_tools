@@ -23,6 +23,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
     _elements = [
         'guides',
+        'guide_system_nodes',
         'controllers',
         'skin_joints',
         'system_nodes'
@@ -160,6 +161,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
     def get_guides(self):
         return pm.listConnections(self.guides, d=True, s=False)
+
+    def get_guide_system_nodes(self):
+        return pm.listConnections(self.guide_system_nodes, d=True, s=False)
 
     def get_controllers(self):
         return pm.listConnections(self.controllers, d=True, s=False)
