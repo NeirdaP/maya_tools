@@ -170,12 +170,12 @@ def create_guide(limb_loc, segment, color):
 
     guide = segment + SUFFIX_GUIDE
     create_obj('sphere', name=guide, radius=RADIUS)
-    lloc.add_and_link_limb_loc_attribute(guide, limb_loc.name(), 'guides')
+    limb_loc.add_and_link_limb_loc_attribute(guide, 'guides')
     loc = segment + SUFFIX_LOC
     create_obj('loc', name=segment, radius=2 * RADIUS)
     shape = mc.listRelatives(guide, children=True)
     override_color(shape=shape[0], color=color)
-    lloc.add_and_link_limb_loc_attribute(loc, limb_loc.name(), 'guide_system_nodes')
+    limb_loc.add_and_link_limb_loc_attribute(loc, 'guide_system_nodes')
     # parent = lloc.get_limb_loc_parent (limb_loc_name)
     # mc.parent (guide, parent)
 
