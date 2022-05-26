@@ -40,7 +40,8 @@ class CharacterLayout(QtWidgets.QGridLayout):
         character_name_grp.layout().addWidget(self._character_name_label)
 
         create_char_btn = buttons.GreenButton(self._create_char, icon='plus')
-        rename_char_btn = buttons.YellowButton(self._rename_char, icon='set_value')
+        rename_char_btn = buttons.YellowButton(self._rename_char,
+                                               icon='set_value')
 
         # character_layout.addWidget(selected_char_label, 0, 0)
         self.addWidget(create_char_btn)
@@ -75,7 +76,7 @@ class CharacterLayout(QtWidgets.QGridLayout):
         Rename character.
         (Asset name from scene path will be used by default)
         """
-        self.controller.rename_char()
+        self.controller.rename_character()
 
     def _draw_char(self):
         """Update current character from selected character in combo box."""

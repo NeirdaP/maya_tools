@@ -2,36 +2,8 @@ import math
 from smks_core.logging import LOGGER, Indent
 from qtpy import QtGui, QtCore, QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import utils
 from . import graph_node, graph_edge
-
-
-class ContextMenu(QtWidgets.QMenu):
-    def __init__(self, controller, *args, **kwargs):
-        super(ContextMenu, self).__init__(*args, **kwargs)
-        self.controller = controller
-
-        settings = (
-            (self._add_child_limb, 'add'),
-            (self._create_guides, 'add'),
-            (self._build, 'add'),
-            (self._unbuild, 'remove')
-        )
-        for callback, icon_name in settings:
-            icon = sw.SmartIcon(icon_name)
-            self.addAction(icon, utils.get_nice_name(callback), callback)
-
-    def _add_child_limb(self):
-        self.controller.add_child_limb(limb_loc)
-
-    def _create_guides(self):
-        self.controller.greate_guides(limb_loc)
-
-    def _build(self):
-        self.controller.build_limb(limb_loc)
-
-    def _unbuild(self):
-        self.controller.unbuild_limb(limb_loc)
+from .context_menu import CharacterContextMenu, LimbContextMenu
 
 
 class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
@@ -56,8 +28,12 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self._nodes_size = {}
         self.char_name = ''
 
+        self.menu = None
+
+        # Set of graph_node items that are hovered by the mouse.
+        self._hovered_graph_nodes = set()
+
         # Context Menu
-        self.context_menu = ContextMenu(controller)
         self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self._place_context_menu)
 
@@ -93,11 +69,74 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def nodes_size(self):
         return self._nodes_size
 
+    @property
+    def hovered_graph_nodes(self):
+        """
+        Return the private _hovered_items attribute set including every
+        currently hovered graph_node
+        :return:
+        :rtype:
+        """
+        LOGGER.info('self._hovered_graph_nodes: {}'.format(
+            self._hovered_graph_nodes))
+        return self._hovered_graph_nodes
+
+    @property
+    def hovered_limbs(self):
+        """
+        Return a list of LimbLoc instances associated with hovered graph_node
+        from the graphics view
+        :return: list of LimbLoc instances associated with hovered graph nodes
+        :rtype: list
+        """
+        ind = Indent(0)
+        LOGGER.debug('Getting hovered limbs...')
+        hovered_limbs = []
+        LOGGER.debug('self.hovered_graph_nodes: {}'.format(
+            self.hovered_graph_nodes))
+        for graph_node in self.hovered_graph_nodes:
+            LOGGER.debug('{}- {}'.format(ind.nt(1), graph_node))
+            limb_loc = self._nodes.get(graph_node)
+            LOGGER.debug('{}LimbLoc -> {}'.format(ind.nt(2), limb_loc))
+            hovered_limbs.append(limb_loc)
+        return [self._nodes.get(_) for _ in self.hovered_graph_nodes]
+
+    def add_hovered_graph_node(self, item):
+        """
+        Allow graph_nodes to declare themselves everytime they are hovered by
+        the mouse.
+        :param item:
+        :type item:
+        :return:
+        :rtype:
+        """
+        self._hovered_graph_nodes.add(item)
+
+    def remove_hovered_graph_node(self, item):
+        """
+        Allow graph_nodes to declare that they are no longer hovered by the
+        mouse.
+        :param item:
+        :type item:
+        :return:
+        :rtype:
+        """
+        self._hovered_graph_nodes.remove(item)
+
     # Private methods #########################################################
     def _place_context_menu(self):
-        self.context_menu.popup(QtGui.QCursor.pos())
-        position = self.context_menu.pos()
-        self.context_menu.move(position.x() + 1, position.y() + 1)
+        LOGGER.debug('hovered_graph_nodes: {}'.format(self.hovered_graph_nodes))
+        LOGGER.debug('hovered_limbs: {}'.format(self.hovered_limbs))
+        if not self.hovered_graph_nodes:
+            LOGGER.info('character context_menu')
+            self.menu = CharacterContextMenu(self.controller)
+        else:
+            LOGGER.info('limb context_menu')
+            self.menu = LimbContextMenu(hovered_limbs=self.hovered_limbs,
+                                        controller=self.controller)
+        self.menu.popup(QtGui.QCursor.pos())
+        position = self.menu.pos()
+        self.menu.move(position.x() + 1, position.y() + 1)
 
     def _scene_selection_changed(self):
         self.controller.set_current_limbs(self.get_selected_limb_locs())
@@ -156,7 +195,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def _register_node(self, node, limb_loc):
         """
         Register a node with an associated limb_loc to allow selection from
-        one th another
+        one to another
         """
         self._nodes[node] = limb_loc
 

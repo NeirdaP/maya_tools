@@ -33,6 +33,7 @@ class Node(sw.SortableGraphicsItem):
         self.setFlag(QtWidgets.QGraphicsItem.ItemSendsGeometryChanges)
         self.setCacheMode(self.DeviceCoordinateCache)
         self.setZValue(1)
+        self.setAcceptHoverEvents(True)
 
     def update_center(self):
         self.center_x = self.node_width * -.5
@@ -140,3 +141,11 @@ class Node(sw.SortableGraphicsItem):
     def mouseReleaseEvent(self, event):
         self.update()
         QtWidgets.QGraphicsItem.mouseReleaseEvent(self, event)
+
+    def hoverEnterEvent(self, event):
+        QtWidgets.QGraphicsItem.hoverEnterEvent(self, event)
+        self.graph.add_hovered_graph_node(self)
+
+    def hoverLeaveEvent(self, event):
+        QtWidgets.QGraphicsItem.hoverLeaveEvent(self, event)
+        self.graph.remove_hovered_graph_node(self)

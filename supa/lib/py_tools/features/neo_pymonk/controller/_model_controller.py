@@ -23,6 +23,15 @@ class ModelController(object):
     def existing_root_locs(self):
         return model.list_root_locs()
 
+    @property
+    def root_loc(self):
+        if self.existing_root_locs:
+            if len(self.existing_root_locs) > 1:
+                raise RuntimeError('There can be only one single root loc, '
+                                   'got {}'.format(len(self.existing_root_locs)))
+            return self.existing_root_locs[0]
+        return None
+
     def get_limb_loc_from_name(self, name):
         """
         Return an existing limn_loc instance from any given name

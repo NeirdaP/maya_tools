@@ -16,10 +16,15 @@ class Controller(ModelController, ViewController):
             self._update_char_display()
 
     @property
-    def selected_root_loc(self):
+    def root(self):
         LOGGER.info('self.view.selected_char_name: {}'.format(
             self.view.character_name))
-        return model.get_root_loc_from_char_name(self.view.character_name)
+        root_locs = model.list_root_locs()
+        if not root_locs:
+            raise RuntimeError('No \'root\' LimbLoc in the scene.')
+        if len(root_locs) > 1:
+            raise RuntimeError('Only one Root is allowed per scene.')
+        return root_locs[0]
 
     @property
     def current_character(self):
@@ -65,7 +70,7 @@ class Controller(ModelController, ViewController):
         # LOGGER.debug('self.selected_char_instance: {}'.format(
         #     self.selected_char_instance))
         # hierarchy_dict = model.config(self.selected_char_instance)
-        graph_dict = self.selected_root_loc.get_graph_dict()
+        graph_dict = self.root.get_graph_dict()
         self.view.draw_char(graph_dict)
 
     def _update_char_display(self):
@@ -104,7 +109,10 @@ class Controller(ModelController, ViewController):
 
         self._update_char_display()
 
-    def rename_char(self):
+    #  __             __        __  ___  ___  __
+    # /  ` |__|  /\  |__)  /\  /  `  |  |__  |__)
+    # \__, |  | /~~\ |  \ /~~\ \__,  |  |___ |  \
+    def rename_character(self):
         """
         Rename existing character by setting a new name in the
         'character_name' attribute of the 'root' LimbLoc instance in the scene.
@@ -121,10 +129,72 @@ class Controller(ModelController, ViewController):
         root_loc.character_name.set(self._get_user_name_input())
         self._update_char_display()
 
-    def add_limb(self, limb_name, parent_limb):
-        new_limb = limb_loc.create_new_limb_loc(limb_name)
-        self.parent_limb(new_limb, parent_limb)
+    def apply_preset(self):
+        """
+        Apply a character preset to the character like biped, quadruped
+        insect or arachnid.
+        """
+        preset = None
+        if not preset:
+            raise NotImplementedError('Please implement first.')
+        self.root.apply_preset(preset)
+
+    def create_guides(self):
+        """
+        Create guide for evey limb of the character
+        """
+        self.root.create_guides()
+
+    def build_rig(self):
+        """
+        Build the rig for every limb of the character
+        """
+        self.root.build_rig()
+
+    def unbuild_rig(self):
+        """
+        Unbuild the rig for every limb of the character
+        """
+        self.root.unbuild_rig()
+
+    #               __   __
+    # |    |  |\/| |__) /__`
+    # |___ |  |  | |__) .__/
+    def _reparent_limb(self, limb, parent_limb):
+        self.parent_limb(limb, parent_limb)
         self.draw_char()
+
+    def _add_child_limb(self, limb, child_type):
+        new_limb = limb_loc.create_new_limb_loc(child_type)
+        self.parent_limb(new_limb, limb)
+        self.draw_char()
+
+    def create_limb_guide(self, limb):
+        """
+        Create given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        raise NotImplementedError('Please implement first.')
+        limb.create_guide()
+
+    def build_limb(self, limb):
+        """
+        Create given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        raise NotImplementedError('Please implement first.')
+        limb.build()
+
+    def unbuild_limb(self, limb):
+        """
+        Create given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        raise NotImplementedError('Please implement first.')
+        limb.unbuild()
 
     def update_char_edit_widget_display(self):
         # self.view.update_char_edit_widget_display(model.chars)

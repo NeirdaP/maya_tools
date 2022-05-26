@@ -1,0 +1,78 @@
+from qtpy import QtWidgets
+from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.qt import smart_widgets as sw
+from smks_core.logging import LOGGER
+
+
+class ContextMenu(QtWidgets.QMenu):
+    def __init__(self, controller, *args, **kwargs):
+        super(ContextMenu, self).__init__(*args, **kwargs)
+        self.controller = controller
+
+
+class CharacterContextMenu(ContextMenu):
+    def __init__(self, *args, **kwargs):
+        super(CharacterContextMenu, self).__init__(*args, **kwargs)
+
+        settings = (
+            (self.controller.rename_character, 'set_value'),
+            (self.controller.apply_preset, 'add'),
+            (self.controller.create_guides, 'add'),
+            (self.controller.build_rig, 'rig'),
+            (self.controller.unbuild_rig, 'remove'),
+        )
+        for callback, icon_name in settings:
+            icon = sw.SmartIcon(icon_name)
+            self.addAction(icon, utils.get_nice_name(callback), callback)
+
+
+class LimbContextMenu(ContextMenu):
+    def __init__(self, hovered_limbs=[], *args, **kwargs):
+        super(LimbContextMenu, self).__init__(*args, **kwargs)
+        self._hovered_limbs = hovered_limbs
+        settings = (
+            (self._add_child_limb, 'add'),
+            (self._create_limb_guide, 'add'),
+            (self._build_limb, 'rig'),
+            (self._build_limb, 'remove'),
+        )
+        for callback, icon_name in settings:
+            icon = sw.SmartIcon(icon_name)
+            self.addAction(icon, utils.get_nice_name(callback), callback)
+
+    @property
+    def hovered_limbs(self):
+        LOGGER.info('self._hovered_limbs: {}'.format(self._hovered_limbs))
+        return self._hovered_limbs
+
+    @property
+    def hovered_limb(self):
+        if len(self.hovered_limbs) > 1:
+            raise RuntimeError('Expected only one hovered_limb, '
+                               'got {}.'.format(len(self.hovered_limbs)))
+        return self.hovered_limbs[0]
+
+    def _add_child_limb(self):
+        try:
+            self.controller.add_child_limb(self.hovered_limb)
+        except Exception:
+            raise RuntimeError(
+                'A child limb can only be added to one limb at a time. '
+                'Expected one limb, got: {}'.format(self.hovered_limbs))
+
+    def _create_limb_guide(self):
+        if len(self.hovered_limbs) > 1:
+            raise RuntimeError(
+                'A child limb can only be added to one limb at a time. '
+                'Expected one limb, got: {}'.format(self.hovered_limbs))
+        limb_loc = self.hovered_limbs[0]
+        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
+        self.controller.create_limb_guide(limb_loc)
+
+    def _build_limb(self):
+        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
+        self.controller.build_limb(limb_loc)
+
+    def _unbuild_limb(self):
+        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
+        self.controller.unbuild_limb(limb_loc)

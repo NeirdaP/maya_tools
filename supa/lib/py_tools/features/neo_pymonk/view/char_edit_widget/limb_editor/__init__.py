@@ -54,7 +54,7 @@ class LimbEditor(QtWidgets.QWidget):
         layout.addWidget(last_limb_group)
         layout.addStretch()
         # Dev Layout
-        layout.addWidget(dev_panel.DevPanel(self.controller))
+        # layout.addWidget(dev_panel.DevPanel(self.controller))
         self.setLayout(layout)
 
     def init_selected_limb_buttons(self):

@@ -42,3 +42,7 @@ class ViewController(object):
     def set_current_limbs(self, limb_locs):
         self.view.set_current_limbs(limb_locs,
                                     self.get_current_limbs_dict(limb_locs))
+
+    @property
+    def hovered_limbs(self):
+        return self.view.hovered_limbs

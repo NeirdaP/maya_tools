@@ -30,6 +30,16 @@ class View(MayaDockableDialog):
     def character_name(self):
         return self.character_layout.character_name
 
+    @property
+    def hovered_limbs(self):
+        """
+        Return the matching property from self.char_edit_widget
+        :return: list of LimbLoc instances associated with hovered
+        graph nodes
+        :rtype: list
+        """
+        return self.char_edit_widget.hovered_limbs
+
     def update_character_label(self, character_name):
         """Update character instances combo box."""
         self.character_layout.update_character_label(character_name)
