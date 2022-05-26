@@ -1,5 +1,5 @@
 ### NOT A WORKING SCRIPT, JUST PUTING DOWN IDEAS FOR THE FUTURE
-from supa.lib.py_tools.features.neo_pymonk.model.character.limbs.limb import limb_loc as lloc
+from supa.lib.py_tools.features.pymonk.model.character.limbs.limb import limb_loc as lloc
 
 def unbuild (limb_loc) :
 

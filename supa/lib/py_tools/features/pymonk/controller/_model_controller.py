@@ -1,5 +1,5 @@
-from supa.lib.py_tools.features.neo_pymonk import model
-from supa.lib.py_tools.features.neo_pymonk.model.character.limbs.limb \
+from supa.lib.py_tools.features.pymonk import model
+from supa.lib.py_tools.features.pymonk.model.character.limbs.limb \
     import limb_loc
 
 

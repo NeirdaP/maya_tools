@@ -1,5 +1,5 @@
 from ..view import View
-from supa.lib.py_tools.features.neo_pymonk.view import dialogs
+from supa.lib.py_tools.features.pymonk.view import dialogs
 from smks_core.logging import LOGGER
 
 
