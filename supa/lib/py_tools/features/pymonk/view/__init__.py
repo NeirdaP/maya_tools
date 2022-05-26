@@ -33,7 +33,7 @@ class View(MayaDockableDialog):
 
         create_char_btn = buttons.GreenButton(self._create_char, icon='plus')
 
-        # select_layout.addWidget(selected_char_label, 0, 0)
+        # character_layout.addWidget(selected_char_label, 0, 0)
         select_layout.addWidget(self.chars_combo_box, 0, 1)
         select_layout.addWidget(create_char_btn, 0, 2)
         #######################################################################

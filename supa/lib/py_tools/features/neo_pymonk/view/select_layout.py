@@ -16,7 +16,7 @@ class SelectLayout(QtWidgets.QGridLayout):
 
         create_char_btn = buttons.GreenButton(self._create_char, icon='plus')
 
-        # select_layout.addWidget(selected_char_label, 0, 0)
+        # character_layout.addWidget(selected_char_label, 0, 0)
         self.addWidget(self.chars_combo_box, 0, 1)
         self.addWidget(create_char_btn, 0, 2)
 

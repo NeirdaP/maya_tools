@@ -44,4 +44,4 @@ class CharEditWidget(QtWidgets.QWidget):
 
     def draw_char(self, graph_dict):
         self.graph.draw_char(graph_dict)
-        self.setEnabled(True if graph_dict else False)
+        self.setEnabled(bool(graph_dict))

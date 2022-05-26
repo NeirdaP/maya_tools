@@ -2,7 +2,36 @@ import math
 from smks_core.logging import LOGGER, Indent
 from qtpy import QtGui, QtCore, QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import utils
 from . import graph_node, graph_edge
+
+
+class ContextMenu(QtWidgets.QMenu):
+    def __init__(self, controller, *args, **kwargs):
+        super(ContextMenu, self).__init__(*args, **kwargs)
+        self.controller = controller
+
+        settings = (
+            (self._add_child_limb, 'add'),
+            (self._create_guides, 'add'),
+            (self._build, 'add'),
+            (self._unbuild, 'remove')
+        )
+        for callback, icon_name in settings:
+            icon = sw.SmartIcon(icon_name)
+            self.addAction(icon, utils.get_nice_name(callback), callback)
+
+    def _add_child_limb(self):
+        self.controller.add_child_limb(limb_loc)
+
+    def _create_guides(self):
+        self.controller.greate_guides(limb_loc)
+
+    def _build(self):
+        self.controller.build_limb(limb_loc)
+
+    def _unbuild(self):
+        self.controller.unbuild_limb(limb_loc)
 
 
 class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
@@ -27,6 +56,12 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self._nodes_size = {}
         self.char_name = ''
 
+        # Context Menu
+        self.context_menu = ContextMenu(controller)
+        self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._place_context_menu)
+
+        # Scene
         scene = QtWidgets.QGraphicsScene(self)
         scene.setItemIndexMethod(QtWidgets.QGraphicsScene.NoIndex)
         scene.setSceneRect(-200, -200, 400, 400)
@@ -59,6 +94,11 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         return self._nodes_size
 
     # Private methods #########################################################
+    def _place_context_menu(self):
+        self.context_menu.popup(QtGui.QCursor.pos())
+        position = self.context_menu.pos()
+        self.context_menu.move(position.x() + 1, position.y() + 1)
+
     def _scene_selection_changed(self):
         self.controller.set_current_limbs(self.get_selected_limb_locs())
 

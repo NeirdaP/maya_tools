@@ -1,7 +1,7 @@
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from .select_layout import SelectLayout
+from .character_layout import CharacterLayout
 from .char_edit_widget import CharEditWidget
 
 
@@ -13,13 +13,13 @@ class View(MayaDockableDialog):
         super(View, self).__init__(*args, **kwargs)
         self.controller = controller
 
-        self.setWindowIcon(sw.SmartIcon('pymonk'))
+        self.setWindowIcon(sw.SmartIcon('pymonk_yellow'))
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
-        self.select_layout = SelectLayout(self.controller)
+        self.character_layout = CharacterLayout(self.controller)
         self.char_edit_widget = CharEditWidget(self.controller)
-        self.layout().addLayout(self.select_layout)
+        self.layout().addLayout(self.character_layout)
         self.layout().addWidget(self.char_edit_widget)
 
     #  __   __   __   __   ___  __  ___    ___  __
@@ -27,12 +27,12 @@ class View(MayaDockableDialog):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #
     @property
-    def selected_char_name(self):
-        return self.select_layout.selected_char_name
+    def character_name(self):
+        return self.character_layout.character_name
 
-    def update_chars_combo_box(self, chars):
+    def update_character_label(self, character_name):
         """Update character instances combo box."""
-        self.select_layout.update_chars_combo_box(chars)
+        self.character_layout.update_character_label(character_name)
 
     def draw_char(self, graph_dict):
         self.char_edit_widget.draw_char(graph_dict)

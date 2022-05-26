@@ -11,9 +11,7 @@ class Node(sw.SortableGraphicsItem):
         super(Node, self).__init__(*args, **kwargs)
 
         # Label
-        self.label = 'New_node#'
-        if label:
-            self.label = label
+        self.label = label if label else 'New_node#'
 
         # Size
         self.node_width = 60

@@ -19,14 +19,13 @@ def get_root_loc(character_name=None):
     return transform
 
 
-# def list_root_locs():
-#     """
-#     List all existing instances of CharLoc in the scene.
-#     This function needs to be decorated with register_virtual_class decorator.
-#     :return: All instances of CharLoc in the scene.
-#     :rtype: list
-#     """
-#     return pymel_tools.list_virtual_instances(RootLoc)
+def list_root_locs():
+    """
+    List all existing instances of LimbLoc with 'root' limb_type in the scene.
+    :return: a list of LimbLoc instances.
+    :rtype: list
+    """
+    return limb_loc.list_root_locs()
 
 
 def get_existing_char_names():
@@ -37,6 +36,21 @@ def get_existing_char_names():
 
 
 def create_char(name):
+    """
+    Create a new limb_loc and initializes it with limb_type 'root' and given
+    name as character_name. Only one limb_loc of limb_type 'root' can exist
+    in a Scene
+    :param name: the name of the new character
+    :type name: str, unicode
+    :raises RuntimeError: if a root_loc already exists.
+    :return: limb_loc of limb_type 'root'
+    :rtype: LimbLoc
+    """
+    root_locs = limb_loc.list_root_locs()
+    if root_locs:
+        raise RuntimeError('Only one character can be created per Scene. '
+                           'Please rename existing character \'{}\' or delete '
+                           'it before creating a new one.'.format(root_locs))
     LOGGER.debug('Creating new char named: {}...'.format(name))
     # Initialize Root Limb
     new_root_loc = get_root_loc(name)
