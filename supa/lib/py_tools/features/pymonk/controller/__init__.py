@@ -4,6 +4,8 @@ from smks_core.logging import LOGGER
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.utils.maya import decorators
 from supa.lib.py_tools.features.pymonk import model
+from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
+    LimbTypeDialog
 
 
 class Controller(ModelController, ViewController):
@@ -89,6 +91,12 @@ class Controller(ModelController, ViewController):
         pre_filled_name = char_name if char_name else asset_name
         return self.get_char_name(pre_filled_name)
 
+    def _get_user_limb_type(self):
+        self.limb_type_dialog = LimbTypeDialog()
+        self.limb_type_dialog.exec_()
+        limb_type = None
+        return limb_type
+
     @decorators.undoable
     def create_char(self):
         """
@@ -160,11 +168,12 @@ class Controller(ModelController, ViewController):
     #               __   __
     # |    |  |\/| |__) /__`
     # |___ |  |  | |__) .__/
-    def _reparent_limb(self, limb, parent_limb):
+    def reparent_limb(self, limb, parent_limb):
         self.parent_limb(limb, parent_limb)
         self.draw_char()
 
-    def _add_child_limb(self, limb, child_type):
+    def add_child_limb(self, limb):
+        child_type = self._get_user_limb_type()
         new_limb = limb_loc.create_new_limb_loc(child_type)
         self.parent_limb(new_limb, limb)
         self.draw_char()

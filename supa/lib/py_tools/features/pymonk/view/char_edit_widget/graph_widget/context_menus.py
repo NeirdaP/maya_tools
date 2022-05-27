@@ -55,10 +55,11 @@ class LimbContextMenu(ContextMenu):
     def _add_child_limb(self):
         try:
             self.controller.add_child_limb(self.hovered_limb)
-        except Exception:
-            raise RuntimeError(
-                'A child limb can only be added to one limb at a time. '
-                'Expected one limb, got: {}'.format(self.hovered_limbs))
+        except Exception as e:
+            raise e
+            # raise RuntimeError(
+            #     'A child limb can only be added to one limb at a time. '
+            #     'Expected one limb, got: {}'.format(self.hovered_limbs))
 
     def _create_limb_guide(self):
         if len(self.hovered_limbs) > 1:

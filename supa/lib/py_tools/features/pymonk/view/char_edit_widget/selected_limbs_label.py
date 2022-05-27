@@ -10,7 +10,7 @@ class SelectedLimbsLabel(QtWidgets.QLabel):
 
         self.controller = controller
 
-        self = QtWidgets.QLabel()
+        # self = QtWidgets.QLabel()
 
     # Private -----------------------------------------------------------------
     def _update_selection_text(self, amount, selected_limbs_name):

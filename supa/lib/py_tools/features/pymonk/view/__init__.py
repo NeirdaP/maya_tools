@@ -1,7 +1,7 @@
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from .character_layout import CharacterLayout
+from .char_create_layout import CharacterLayout
 from .char_edit_widget import CharEditWidget
 
 

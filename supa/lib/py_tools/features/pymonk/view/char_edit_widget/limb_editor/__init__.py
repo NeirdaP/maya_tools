@@ -112,10 +112,10 @@ class LimbEditor(QtWidgets.QWidget):
             label.setPalette(palette)
 
     def _select_parent(self):
-        pass
+        raise NotImplementedError('Yet to be implemented.')
 
     def _fit_last_selected(self):
-        pass
+        raise NotImplementedError('Yet to be implemented.')
 
     def set_current_limbs(self, selected_limbs, limbs_dict):
         """set current selection and update widgets accordingly."""

@@ -43,7 +43,7 @@ class CharacterLayout(QtWidgets.QGridLayout):
         rename_char_btn = buttons.YellowButton(self._rename_char,
                                                icon='set_value')
 
-        # character_layout.addWidget(selected_char_label, 0, 0)
+        # char_create_layout.addWidget(selected_char_label, 0, 0)
         self.addWidget(create_char_btn)
         self.addWidget(character_name_grp)
         self.addWidget(rename_char_btn)
