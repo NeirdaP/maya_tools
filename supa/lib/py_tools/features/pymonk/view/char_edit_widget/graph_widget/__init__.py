@@ -77,7 +77,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         :return:
         :rtype:
         """
-        LOGGER.info('self._hovered_graph_nodes: {}'.format(
+        LOGGER.debug('self._hovered_graph_nodes: {}'.format(
             self._hovered_graph_nodes))
         return self._hovered_graph_nodes
 

@@ -6,6 +6,7 @@ from smks_core.utils.maya import decorators
 from supa.lib.py_tools.features.pymonk import model
 from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
     LimbTypeDialog
+from supa.lib.py_tools.features.pymonk.model.character.limbs import LIMB_TYPES
 
 
 class Controller(ModelController, ViewController):
@@ -93,8 +94,9 @@ class Controller(ModelController, ViewController):
 
     def _get_user_limb_type(self):
         self.limb_type_dialog = LimbTypeDialog()
-        self.limb_type_dialog.exec_()
-        limb_type = None
+        limb_type_index = self.limb_type_dialog.exec_()
+        limb_type = LIMB_TYPES[limb_type_index]
+        LOGGER.info('user limb_type: {}'.format(limb_type))
         return limb_type
 
     @decorators.undoable
@@ -173,8 +175,11 @@ class Controller(ModelController, ViewController):
         self.draw_char()
 
     def add_child_limb(self, limb):
+        LOGGER.info('Getting user limb type...')
         child_type = self._get_user_limb_type()
-        new_limb = limb_loc.create_new_limb_loc(child_type)
+        LOGGER.info('child type: {}'.format(child_type))
+        new_limb = model.create_new_limb_loc(child_type)
+        LOGGER.info('new_limb type: {}'.format(new_limb))
         self.parent_limb(new_limb, limb)
         self.draw_char()
 

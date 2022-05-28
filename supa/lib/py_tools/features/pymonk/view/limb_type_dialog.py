@@ -1,12 +1,16 @@
 from qtpy import QtWidgets
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.features.pymonk.model.character.limbs import \
     LIMB_TYPES
+from supa.lib.py_tools.qt import smart_widgets as sw
 
 
 class LimbTypeDialog(QtWidgets.QDialog):
 
     def __init__(self, *args, **kwargs):
         super(LimbTypeDialog, self).__init__(*args, **kwargs)
+        self.setWindowTitle('Choose new Limb Type')
+
         self.setLayout(QtWidgets.QVBoxLayout())
 
         # search bar to help looking for a specific limb through filter
@@ -20,9 +24,21 @@ class LimbTypeDialog(QtWidgets.QDialog):
 
         self.limb_types_list.addItems(self.limb_types)
 
+        button = sw.SmartButton(self._add_selected_limb_type)
+        self.layout().addWidget(button)
+
     @property
     def limb_types(self):
         return LIMB_TYPES
+
+    def _add_selected_limb_type(self):
+        # return self.limb_types_list.currentItem()
+        item = self.limb_types_list.currentItem()
+        LOGGER.info('item: {} ({})'.format(item, type(item)))
+        limb_type = item.text()
+        LOGGER.info('limb_type: {} ({})'.format(limb_type, type(limb_type)))
+        self.setResult(LIMB_TYPES.index(limb_type))
+        self.accept()
 
     def _update_filter(self, search):
         self.limb_types_list.clear()

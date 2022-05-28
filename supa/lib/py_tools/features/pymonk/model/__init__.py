@@ -83,3 +83,12 @@ def get_root_loc_from_char_name(char_name):
         if root_loc.character_name.get() == char_name:
             return root_loc
 
+
+def create_new_limb_loc(limb_type):
+    if limb_type == 'root':
+        raise TypeError('Please use create_char function to create root '
+                        'LimbLoc.')
+    new_limb_loc = get_root_loc(name)
+    LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
+    new_limb_loc.initialize(type=limb_type)
+    return new_limb_loc
