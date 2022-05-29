@@ -1,8 +1,5 @@
-from supa.lib.py_tools.features.pymonk.model.character.limbs.limb import limb_loc as lloc
-import traceback
 import maya.cmds as mc
 from smks_core.rigging import create
-from supa.lib.py_tools.features.pymonk.model.character.limbs.limb import limb_loc as lloc
 
 ROOT_GRP = 'bodyTemplate_root_grp'
 SUFFIX_GRP = '_grp'

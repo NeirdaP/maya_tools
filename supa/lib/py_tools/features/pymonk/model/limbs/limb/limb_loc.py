@@ -29,6 +29,37 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'system_nodes'
     ]
 
+    @staticmethod
+    def is_valid_type(type):
+        """
+        Check if the type exist in the list of possible types
+        :param type: string
+        :return: boolean
+        """
+        if type not in LimbLoc._elements:
+            LOGGER.info('type : {}, is not a valid type'.format(type))
+            return False
+        else:
+            return True
+
+    @staticmethod
+    def mirror_element(l_name, r_name, tmp_grp_name):
+        """
+        Mirror an element by duplicating it and putting it in a group with
+        scale X
+        -1
+        :param l_name: string
+        :param r_name: string
+        :param tmp_grp_name: string
+        :return:
+        """
+        cmds.duplicate(l_name, n=r_name)
+        cmds.transformLimits(
+            r_name, etx=(False, False), ety=(False, False), etz=(False, False))
+        cmds.group(n=tmp_grp_name, em=True)
+        cmds.parent(r_name, tmp_grp_name)
+        cmds.setAttr(tmp_grp_name + '.scaleX', -1)
+
     #  __             __   __            ___ ___       __   __   __
     # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
     # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
@@ -82,8 +113,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     def add_axes_locator_shape(self):
         """
         Create and parent a triple coloured locator shape to given transform
-        :param transform: transform that will be parent of the new shapes
-        :type transform: pymel.core.nt.Transform
         :return: new shapes
         :rtype: list
         """
@@ -118,18 +147,18 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         LOGGER.info('{}character_name: {}'.format(
             ind.nt(1), self.character_name.get()))
 
-    def initialize(self, type, side=None, character_name=None):
+    def initialize(self, limb_type, side=None, character_name=None):
         """
         Set limb_type and optional side and character_name (in case of a root)
-        :param type: type name
-        :type type: str, unicode
+        :param limb_type: type name
+        :type limb_type: str, unicode
         :param side: side name
         :type side: str, unicode
         :param character_name: name of the character, is type is 'root',
             optional
         :type character_name: str, unicode
         """
-        self.set_limb_type(type, character_name=character_name)
+        self.set_limb_type(limb_type, character_name=character_name)
         self.set_side(side)
         LOGGER.info('Initialized {}'.format(self))
 
@@ -205,24 +234,30 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
     def add_and_link_limb_loc_attribute(self, maya_node_name, type):
         """
-        Create an attribute 'limb_loc_boolean' to the maya node and link it to the right parameter of the limb loc
+        Create an attribute 'limb_loc_boolean' to the maya node and link it to
+        the right parameter of the limb loc
         depending on the type.
         :type maya_node_name: string
         :type type: string
         """
-        if is_valid_type(type):
+        if self.is_valid_type(type):
             index = len(cmds.getAttr(self.name() + '.' + type)[0])
-            if cmds.attributeQuery('limb_loc_boolean', node=maya_node_name, ex=True) == False:
-                cmds.addAttr(maya_node_name, longName='limb_loc_boolean', attributeType='bool')
-            cmds.connectAttr(self.name() + '.' + type + '[' + str(index) + ']', maya_node_name + '.limb_loc_boolean')
+            if cmds.attributeQuery('limb_loc_boolean', node=maya_node_name,
+                                   ex=True) == False:
+                cmds.addAttr(maya_node_name, longName='limb_loc_boolean',
+                             attributeType='bool')
+            cmds.connectAttr(self.name() + '.' + type + '[' + str(index) + ']',
+                             maya_node_name + '.limb_loc_boolean')
 
     def get_limb_loc_connections(self, type):
         """
-        Get all the nodes connected to the limb loc on a certain attribute defined by type
+        Get all the nodes connected to the limb loc on a certain attribute
+        defined by type
         :return: list of maya nodes
         """
-        if is_valid_type(type):
-            return cmds.listConnections(self.name() + '.' + type, d=True, s=False)
+        if self.is_valid_type(type):
+            return cmds.listConnections(
+                self.name() + '.' + type, d=True, s=False)
 
     def get_all_connections(self):
         """
@@ -237,7 +272,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
     def reset_multiattr(self, type):
         """
-        reset an attribute from a limb loc. Deletes all the connections and reset the list
+        reset an attribute from a limb loc. Deletes all the connections and
+        reset the list
         :param type: string
         """
         cmds.deleteAttr(self.name(), at=type)
@@ -245,22 +281,25 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
     def guide_to_limb(self):
         """
-        create a basic limb from one or multiple guides linked to the limb_loc. This uses parent constraints so it's more
+        create a basic limb from one or multiple guides linked to the limb_loc.
+        This uses parent constraints so it's more
         useful for body limbs.
         """
 
-        # reset attributes or else they will keep they length even if they're not connected to nodes anymore
+        # reset attributes or else they will keep they length even if they're
+        # not connected to nodes anymore
         self.reset_multiattr('skin_joints')
         self.reset_multiattr('controllers')
         self.reset_multiattr('system_nodes')
 
         # get the guide nodes
-        guide_list = self.get_limb_loc_connections( 'guides')
+        guide_list = self.get_limb_loc_connections('guides')
 
         previous_jnt = None
         previous_ctrl = None
 
-        # create and place the joints on the guides positions and parent them depending on the guide order
+        # create and place the joints on the guides positions and parent them
+        # depending on the guide order
         for guide in guide_list:
             cmds.select(None)
             jnt_name = guide.replace('_guide', '_skin')
@@ -275,12 +314,14 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         cmds.joint(self.get_limb_loc_connections('skin_joints')[0],
                    edit=True, oj='xzy', sao='zup', ch=True, zso=True)
         length = len(cmds.getAttr(self.name() + '.skin_joints')[0]) - 1
-        cmds.setAttr(str(self.get_limb_loc_connections('skin_joints')[length]) + '.jo', 0, 0, 0,
+        cmds.setAttr(str(self.get_limb_loc_connections('skin_joints')[length])
+                     + '.jo', 0, 0, 0,
                      type="double3")
 
         joint_list = self.get_limb_loc_connections('skin_joints')
 
-        # create the controllers on the joints positions, parent them the same way and constraint the joints to them
+        # create the controllers on the joints positions, parent them the
+        # same way and constraint the joints to them
         for joint in joint_list:
             ctrl_name = joint.replace('_skin', '_anim')
             cmds.circle(n=ctrl_name)
@@ -293,13 +334,16 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
     def guide_to_facial_limb(self):
         """
-        Create a default facial limb (joint, skin ctrl, bs ctrl) depending on the first guide of the limb loc
+        Create a default facial limb (joint, skin ctrl, bs ctrl) depending
+        on the first guide of the limb loc
         """
 
         if len(cmds.getAttr(self.name() + '.guides')[0]) > 1:
-            LOGGER.warning('a facial limb should not have more than one guide yet')
+            LOGGER.warning('a facial limb should not have more than one guide '
+                           'yet')
 
-        # reset attributes or else they will keep they length even if they're not connected to nodes anymore
+        # reset attributes or else they will keep they length even if
+        # they're not connected to nodes anymore
         self.reset_multiattr('skin_joints')
         self.reset_multiattr('controllers')
         self.reset_multiattr('system_nodes')
@@ -319,14 +363,16 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         ctrl_name = str(ctrl_name) + '_anim'
         cmds.matchTransform(ctrl_name, guide)
 
-        # create the blendshape controller on the joint position and apply all the parameters and constraints we want
+        # create the blendshape controller on the joint position and apply
+        # all the parameters and constraints we want
         ctrl_bs_name = jnt_name.replace('_skin', 'bs')
         self.create_bs_ctrl(ctrl_bs_name)
         ctrl_bs_name = str(ctrl_bs_name) + '_anim'
         cmds.matchTransform(ctrl_bs_name, guide)
         ctrl_bs = pm.ls(ctrl_bs_name)[0]
         rig_tools.add_cancel_null(ctrl_bs)
-        cmds.transformLimits(ctrl_bs_name, etx=(True, True), ety=(True, True), etz=(True, True))
+        cmds.transformLimits(
+            ctrl_bs_name, etx=(True, True), ety=(True, True), etz=(True, True))
 
         ctrl = pm.ls(ctrl_name)[0]
         jnt = pm.ls(jnt_name)[0]
@@ -352,15 +398,16 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
     def mirror_limb(self):
         """
-        Mirror a facial limb by getting the left limb, duplicate it, mirror it on the right side, apply
-        the right constraints and link all the new nodes to the limb loc.
+        Mirror a facial limb by getting the left limb, duplicate it, mirror
+        it on the right side, apply the right constraints and link all the
+        new nodes to the limb loc.
         """
         l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
         if not l_joint_name.startswith('l_'):
             types = ['controllers', 'skin_joints', 'system_nodes']
             for type in types:
                 for element in self.get_limb_loc_connections(type):
-                    cmds.rename( element, 'l_' + element )
+                    cmds.rename(element, 'l_' + element)
 
         l_joint_name = 'l_' + l_joint_name
         l_ctrl_name = self.get_limb_loc_connections('controllers')[0]
@@ -373,9 +420,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
         ctrl_bs_tmp_grp_name = r_ctrl_bs_name.replace('_anim', '_anim_tmp_grp')
 
-        mirror_element(l_joint_name, r_joint_name, jnt_tmp_grp_name)
-        mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
-        mirror_element(l_ctrl_bs_name, r_ctrl_bs_name, ctrl_bs_tmp_grp_name)
+        self.mirror_element(l_joint_name, r_joint_name, jnt_tmp_grp_name)
+        self.mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
+        self.mirror_element(l_ctrl_bs_name, r_ctrl_bs_name,
+                            ctrl_bs_tmp_grp_name)
 
         ctrl = pm.ls(r_ctrl_name)[0]
         jnt = pm.ls(r_joint_name)[0]
@@ -396,11 +444,14 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         cmds.parent(cmds.listRelatives(ctrl_bs_tmp_grp_name)[0], w=True)
         cmds.delete(ctrl_bs_tmp_grp_name)
 
-        cmds.transformLimits(r_ctrl_bs_name, etx=(True, True), ety=(True, True), etz=(True, True))
+        cmds.transformLimits(
+            r_ctrl_bs_name,
+            etx=(True, True), ety=(True, True), etz=(True, True))
 
     def connect_new_limbs(self, joint_name, ctrl_name, jnt, ctrl):
         """
-        Is used when a new limb is created : apply cancel null and link the new nodes to the limb loc
+        Is used when a new limb is created : apply cancel null and link the new
+        nodes to the limb loc
         :param joint_name: string
         :param ctrl_name: string
         :param jnt: pymel instance
@@ -425,114 +476,3 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
 
 virtualClasses.register(LimbLoc, nameRequired=False)
-
-
-def get_limb_loc(name):
-    return pymel_tools.get_virtual_instance_from_name(name, LimbLoc)
-
-
-def get_limb_loc_from_name(name):
-    """
-    Return a root_loc instance if it holds the required name
-    :param name: limb name awaited to be stored in root_loc attribute
-    :type name: str, unicode
-    :return: RootLoc instance associated with character_name
-    :rtype: RootLoc
-    """
-    limb_locs = list_limb_locs()
-    for limb_loc in limb_locs:
-        if limb_loc.name() == name:
-            return limb_loc
-
-
-# # @pymel_tools.register_virtual_class(LimbLoc)
-# def create_new_limb_loc(name):
-#     """
-#     OBSOLETE, please use get_limb_loc_from_name function from now on.
-#     Create a new LimbLoc Pymel instance using
-#     create_new_unique_virtual_instance() function.
-#     This function needs to be decorated with register_virtual_class decorator.
-#     :return: new LimbLoc instance
-#     :rtype: LimbLoc
-#     """
-#     new_limb_loc = pymel_tools.create_new_unique_virtual_instance(name, LimbLoc)
-#     new_limb_loc.set_value('position', [0,0,0])
-#     new_limb_loc.set_value('direction', [0,0,0])
-#     new_limb_loc.set_value('type', '')
-#     new_limb_loc.set_value('color', '')
-#     new_limb_loc.set_value('direction', [0, 0, 0])
-#
-#     cmds.addAttr(name, longName='guides', multi=True)
-#     cmds.addAttr(name, longName='guides_additional_nodes', multi=True)
-#     cmds.addAttr(name, longName='controllers', multi=True)
-#     cmds.addAttr(name, longName='skin_joints', multi=True)
-#     cmds.addAttr(name, longName='system_nodes', multi=True)
-#
-#     return new_limb_loc
-
-
-# @pymel_tools.register_virtual_class(LimbLoc)
-def list_limb_locs():
-    """
-    List all existing instances of CharLoc in the scene.
-    This function needs to be decorated with registrer_virtual_class decorator.
-    :return: All instances of CharLoc in the scene.
-    :rtype: list
-    """
-    return pymel_tools.list_virtual_instances(LimbLoc)
-
-
-def list_root_locs():
-    root_locs = []
-    for limb_loc in list_limb_locs():
-        if limb_loc.limb_type.get() == 'root':
-            root_locs.append(limb_loc)
-    return root_locs
-
-
-def is_valid_type(type):
-    """
-    Check if the type exist in the list of possible types
-    :param type: string
-    :return: boolean
-    """
-    if type not in LimbLoc._elements:
-        LOGGER.info('type : {}, is not a valid type'.format(type))
-        return False
-    else:
-        return True
-
-
-def limb_loc_hierarchy_to_dict(limb_loc_name):
-    """
-    turn the maya hierarchy from the limb_loc into a dict that will include the values in the safe model (obsolete ?)
-    and it's children
-    :param limb_loc_name: string
-    :return: dict
-    """
-    hierarchy_dict = {}
-    hierarchy_dict['safe_model'] = str(cmds.getAttr(limb_loc_name + '._safe_model'))
-    if pm.listRelatives(limb_loc_name, type=pm.nt.Transform) == []:
-        hierarchy_dict['children'] = []
-    else:
-        children_dict = {}
-        for child_loc in pm.listRelatives(limb_loc_name, type=pm.nt.Transform):
-            #recursive function to get all the informations from the children
-            children_dict[str(child_loc)] = limb_loc_hierarchy_to_dict(str(child_loc))
-        hierarchy_dict['children'] = children_dict
-    return hierarchy_dict
-
-
-def mirror_element(l_name, r_name, tmp_grp_name):
-    """
-    Mirror an element by duplicating it and putting it in a group with scale X -1
-    :param l_name: string
-    :param r_name: string
-    :param tmp_grp_name: string
-    :return:
-    """
-    cmds.duplicate(l_name, n=r_name)
-    cmds.transformLimits(r_name, etx=(False, False), ety=(False, False), etz=(False, False))
-    cmds.group(n=tmp_grp_name, em=True)
-    cmds.parent(r_name, tmp_grp_name)
-    cmds.setAttr(tmp_grp_name + '.scaleX', -1)

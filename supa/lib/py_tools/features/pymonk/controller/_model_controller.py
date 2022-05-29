@@ -1,6 +1,6 @@
-from supa.lib.py_tools.features.pymonk import model
-from supa.lib.py_tools.features.pymonk.model.character.limbs.limb \
-    import limb_loc
+from supa.lib.py_tools.features.pymonk.model import limbs
+from supa.lib.py_tools.features.pymonk.model.limbs.limb import limb_loc
+from smks_core.logging import LOGGER
 
 
 class ModelController(object):
@@ -20,27 +20,8 @@ class ModelController(object):
     #     return self.model.selected_root_loc(self.selected_char_name)
 
     @property
-    def existing_root_locs(self):
-        return model.list_root_locs()
-
-    @property
-    def root_loc(self):
-        if self.existing_root_locs:
-            if len(self.existing_root_locs) > 1:
-                raise RuntimeError('There can be only one single root loc, '
-                                   'got {}'.format(len(self.existing_root_locs)))
-            return self.existing_root_locs[0]
-        return None
-
-    def get_limb_loc_from_name(self, name):
-        """
-        Return an existing limn_loc instance from any given name
-        :param name: limb_loc name
-        :type name: str, unicode
-        :return: Any Limb or Root Loc with given name
-        :rtype: LimbLoc, RootLoc
-        """
-        limb_loc.get_limb_loc_from_name(name)
+    def existing_root_loc(self):
+        return self.get_existing_root_loc()
 
     def get_limb_dict(self, limb_loc_instance):
         if not isinstance(limb_loc_instance, limb_loc.LimbLoc):
@@ -66,3 +47,94 @@ class ModelController(object):
         for limb_loc in limb_locs:
             limbs_dict[limb_loc] = self.get_limb_dict(limb_loc)
         return limbs_dict
+
+    @staticmethod
+    def get_root_loc():
+        """
+        Return an already existing or a new RootLoc instance
+        :return: Pymel VirtualClass RootLoc instance
+        :rtype: RootLoc
+        """
+        LOGGER.info('Getting root_loc...')
+        return limbs.get_limb_loc('root')
+
+    @staticmethod
+    def get_existing_root_loc():
+        """
+        List all existing instances of LimbLoc with 'root' limb_type in the
+        scene.
+        :return: LimbLoc instance or None
+        :rtype: LimbLoc, None
+        """
+        root_locs = limbs.list_root_locs()
+        if not root_locs:
+            return None
+        if len(root_locs) > 1:
+            raise RuntimeError('Expected only one LimbLoc of type \'root\', '
+                               'found: {}.'.format(len(root_locs)))
+        return root_locs[0]
+
+    @classmethod
+    def get_character_name(cls):
+        """
+        Return character_name of the root LimbLoc in the scene if any.
+        :return: character_name or None if no root in the scene
+        :rtype: str, unicode, None
+        """
+        root_loc = cls.get_existing_root_loc()
+        if root_loc is None:
+            return None
+        LOGGER.info('root_loc: {}'.format(root_loc))
+        character_name = root_loc.character_name.get()
+        LOGGER.info('existing_char_name: {}'.format(character_name))
+        LOGGER.info('Returning character_name {} from root_loc {}.'.format(
+            character_name, root_loc))
+        return character_name
+
+    @classmethod
+    def create_new_limb_loc(cls, limb_type):
+        if limb_type == 'root':
+            raise TypeError('Please use create_char function to create root '
+                            'LimbLoc.')
+        new_limb_loc = cls.get_root_loc()
+        LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
+        new_limb_loc.initialize(limb_type=limb_type)
+        return new_limb_loc
+
+    @classmethod
+    def _create_character(cls, character_name):
+        """
+        Create a new limb_loc and initializes it with limb_type 'root' and given
+        name as character_name. Only one limb_loc of limb_type 'root' can exist
+        in a Scene
+        :param character_name: the name of the new character
+        :type character_name: str, unicode
+        :raises RuntimeError: if a root_loc already exists.
+        :return: limb_loc of limb_type 'root'
+        :rtype: LimbLoc
+        """
+        root_locs = cls.get_existing_root_loc()
+        if root_locs:
+            raise RuntimeError('Only one character can be created per Scene. '
+                               'Please rename existing character \'{}\' or '
+                               'delete it before creating a new one.'.format(
+                                root_locs))
+        LOGGER.debug('Creating new char named: {}...'.format(character_name))
+        # Initialize Root Limb
+        new_root_loc = cls.get_root_loc()
+        LOGGER.info('new_root_loc: {}'.format(new_root_loc))
+        new_root_loc.initialize(limb_type='root', character_name=character_name)
+
+    @classmethod
+    def get_limb_loc_from_name(cls, name):
+        """
+        Return a root_loc instance if it holds the required name
+        :param name: limb name awaited to be stored in root_loc attribute
+        :type name: str, unicode
+        :return: RootLoc instance associated with character_name
+        :rtype: RootLoc
+        """
+        limb_locs = limbs.list_limb_locs()
+        for limb_loc in limb_locs:
+            if limb_loc.name() == name:
+                return limb_loc

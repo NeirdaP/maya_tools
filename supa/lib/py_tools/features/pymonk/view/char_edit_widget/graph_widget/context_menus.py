@@ -2,6 +2,7 @@ from qtpy import QtWidgets
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.logging import LOGGER
+import traceback
 
 
 class ContextMenu(QtWidgets.QMenu):
@@ -56,6 +57,7 @@ class LimbContextMenu(ContextMenu):
         try:
             self.controller.add_child_limb(self.hovered_limb)
         except Exception as e:
+            traceback.print_exc()
             raise e
             # raise RuntimeError(
             #     'A child limb can only be added to one limb at a time. '

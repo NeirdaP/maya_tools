@@ -68,7 +68,7 @@ class CharacterLayout(QtWidgets.QGridLayout):
         Create a new character.
         (Asset name from scene path will be used by default)
         """
-        self.controller.create_char()
+        self.controller.create_character()
 
     @decorators.notify_user
     def _rename_char(self):

@@ -1,6 +1,5 @@
 from . import limb_loc
 from . import limb_builder
-from .graph_limb import GraphLimb
 from smks_core.logging import LOGGER
 
 

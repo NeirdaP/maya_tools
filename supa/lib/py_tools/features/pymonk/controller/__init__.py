@@ -6,7 +6,7 @@ from smks_core.utils.maya import decorators
 from supa.lib.py_tools.features.pymonk import model
 from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
     LimbTypeDialog
-from supa.lib.py_tools.features.pymonk.model.character.limbs import LIMB_TYPES
+from supa.lib.py_tools.features.pymonk.model.limbs import LIMB_TYPES
 
 
 class Controller(ModelController, ViewController):
@@ -15,19 +15,14 @@ class Controller(ModelController, ViewController):
 
         # If any root_loc exists in the scene, automatically display the
         # character in the view.
-        if self.existing_root_locs:
+        if self.existing_root_loc:
             self._update_char_display()
 
     @property
     def root(self):
         LOGGER.info('self.view.selected_char_name: {}'.format(
             self.view.character_name))
-        root_locs = model.list_root_locs()
-        if not root_locs:
-            raise RuntimeError('No \'root\' LimbLoc in the scene.')
-        if len(root_locs) > 1:
-            raise RuntimeError('Only one Root is allowed per scene.')
-        return root_locs[0]
+        return self.get_existing_root_loc()
 
     @property
     def current_character(self):
@@ -39,14 +34,9 @@ class Controller(ModelController, ViewController):
         :return: character name
         :rtype: str, unicode
         """
-        char_names = model.get_existing_char_names()
-        LOGGER.debug('char_names: {}'.format(char_names))
-        if not char_names:
-            raise NameError('No character could be found in the scene.')
-        if len(char_names) > 1:
-            raise RuntimeError('Expected only one character, got {}'.format(
-                len(char_names)))
-        return char_names[0]
+        character_name = self.get_character_name()
+        LOGGER.debug('character_name: {}'.format(character_name))
+        return character_name
 
     @staticmethod
     def get_asset():
@@ -72,7 +62,6 @@ class Controller(ModelController, ViewController):
         """Order the view to draw the current character limb structure."""
         # LOGGER.debug('self.selected_char_instance: {}'.format(
         #     self.selected_char_instance))
-        # hierarchy_dict = model.config(self.selected_char_instance)
         graph_dict = self.root.get_graph_dict()
         self.view.draw_char(graph_dict)
 
@@ -100,22 +89,22 @@ class Controller(ModelController, ViewController):
         return limb_type
 
     @decorators.undoable
-    def create_char(self):
+    def create_character(self):
         """
         Check if not character root loc already exists in the scene. If not,
         ask user to input a new original character name and order model to
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        root_locs = self.existing_root_locs
-        if root_locs:
-            raise RuntimeError('Only one character can be created per Scene. '
-                               'Please rename existing character \'{}\' or '
-                               'delete '
-                               'it before creating a new one.'.format(
-                root_locs))
+        # root_locs = self.existing_root_locs
+        # if root_locs:
+        #     raise RuntimeError('Only one character can be created per Scene. '
+        #                        'Please rename existing character \'{}\' or '
+        #                        'delete '
+        #                        'it before creating a new one.'.format(
+        #         root_locs))
 
-        model.create_char(self._get_user_name_input())
+        self._create_character(self._get_user_name_input())
 
         self._update_char_display()
 
@@ -129,7 +118,7 @@ class Controller(ModelController, ViewController):
         :return:
         :rtype:
         """
-        root_locs = self.existing_root_locs
+        root_locs = self.existing_root_loc
         if not root_locs:
             raise RuntimeError('No character root loc in the scene.')
         if len(root_locs) > 1:
@@ -178,7 +167,7 @@ class Controller(ModelController, ViewController):
         LOGGER.info('Getting user limb type...')
         child_type = self._get_user_limb_type()
         LOGGER.info('child type: {}'.format(child_type))
-        new_limb = model.create_new_limb_loc(child_type)
+        new_limb = self.create_new_limb_loc(child_type)
         LOGGER.info('new_limb type: {}'.format(new_limb))
         self.parent_limb(new_limb, limb)
         self.draw_char()
@@ -211,5 +200,4 @@ class Controller(ModelController, ViewController):
         limb.unbuild()
 
     def update_char_edit_widget_display(self):
-        # self.view.update_char_edit_widget_display(model.chars)
         LOGGER.warning('Cannot update_char_edit_widget_display')

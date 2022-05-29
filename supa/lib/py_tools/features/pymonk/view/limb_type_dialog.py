@@ -1,6 +1,6 @@
 from qtpy import QtWidgets
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.features.pymonk.model.character.limbs import \
+from supa.lib.py_tools.features.pymonk.model.limbs import \
     LIMB_TYPES
 from supa.lib.py_tools.qt import smart_widgets as sw
 
