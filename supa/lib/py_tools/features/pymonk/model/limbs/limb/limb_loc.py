@@ -110,6 +110,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             new_node.addAttr(attr_name, dataType="string")
             new_node.attr(attr_name).set('{}')
 
+        # Set joint shape to None to clear display
+        new_node.drawStyle.set(2)
+
     def add_axes_locator_shape(self):
         """
         Create and parent a triple coloured locator shape to given transform
@@ -121,7 +124,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     def set_limb_type(self, new_type, character_name=None):
         self.limb_type.set(new_type)
         if new_type == 'root':
-            self.add_axes_locator_shape()
             if not character_name:
                 raise NameError('LimbLoc of type root requires a '
                                 'character_name')
@@ -158,6 +160,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             optional
         :type character_name: str, unicode
         """
+        self.add_axes_locator_shape()
         self.set_limb_type(limb_type, character_name=character_name)
         self.set_side(side)
         LOGGER.info('Initialized {}'.format(self))
@@ -214,7 +217,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # graph_dict['safe_model'] = str(self._safe_model.get())
         graph_dict['limb_loc'] = self
-        graph_dict['label'] = self.name().capitalize()
+        graph_dict['label'] = self.nodeName().capitalize()
         graph_dict['position'] = self.graph_position.get()
         graph_dict['direction'] = self.graph_direction.get()
         graph_dict['color'] = self.color.get()
@@ -225,7 +228,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             for child_loc in limb_loc_children:
                 children_list.append(child_loc.get_graph_dict())
             graph_dict['children'] = children_list
-        return {self.character_name: graph_dict}
+        try:
+            return {self.character_name.get(): graph_dict}
+        except AttributeError:
+            return {self.limb_type.get(): graph_dict}
+        except Exception as e:
+            raise e
 
     def get_graph_info(self):
         color = self.color.get()

@@ -123,7 +123,7 @@ class LimbEditor(QtWidgets.QWidget):
         LOGGER.debug('Getting limb_names...')
         for limb in selected_limbs:
             LOGGER.debug('{}- {}'.format(SPACE, limb))
-            limb_name = self.controller.get_limb_name(limb)
+            limb_name = limb.coreName()
             LOGGER.debug('{}limb_name: {}'.format(SPACE * 2, limb_name))
             limb_names.append(limb_name)
         LOGGER.debug('limb_names: {}'.format(limb_names))

@@ -164,12 +164,14 @@ class Controller(ModelController, ViewController):
         self.draw_char()
 
     def add_child_limb(self, limb):
+        self.check_limb_loc(limb)
         LOGGER.info('Getting user limb type...')
         child_type = self._get_user_limb_type()
         LOGGER.info('child type: {}'.format(child_type))
         new_limb = self.create_new_limb_loc(child_type)
-        LOGGER.info('new_limb type: {}'.format(new_limb))
-        self.parent_limb(new_limb, limb)
+        LOGGER.info('new_limb: {}'.format(new_limb))
+        self.check_limb_loc(new_limb)
+        new_limb.setParent(limb)
         self.draw_char()
 
     def create_limb_guide(self, limb):

@@ -1,5 +1,5 @@
 from supa.lib.py_tools.features.pymonk.model import limbs
-from supa.lib.py_tools.features.pymonk.model.limbs.limb import limb_loc
+from supa.lib.py_tools.features.pymonk.model.limbs.limb.limb_loc import LimbLoc
 from smks_core.logging import LOGGER
 
 
@@ -23,10 +23,14 @@ class ModelController(object):
     def existing_root_loc(self):
         return self.get_existing_root_loc()
 
+    @staticmethod
+    def check_limb_loc(item):
+        if not isinstance(item, LimbLoc):
+            raise TypeError('Expected instance of LimbLoc, got {}'.format(
+                type(item)))
+
     def get_limb_dict(self, limb_loc_instance):
-        if not isinstance(limb_loc_instance, limb_loc.LimbLoc):
-            raise TypeError('Expected instance of RootLoc or LimbLoc, '
-                            'got {}'.format(type(limb_loc_instance)))
+        self.check_limb_loc(limb_loc_instance)
         limb_dict = {}
         limb_dict['side'] = limb_loc_instance.get_side_name()
         limb_dict['increment'] = limb_loc_instance.increment
@@ -96,7 +100,7 @@ class ModelController(object):
         if limb_type == 'root':
             raise TypeError('Please use create_char function to create root '
                             'LimbLoc.')
-        new_limb_loc = cls.get_root_loc()
+        new_limb_loc = limbs.get_limb_loc(limb_type)
         LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
         new_limb_loc.initialize(limb_type=limb_type)
         return new_limb_loc
@@ -138,3 +142,4 @@ class ModelController(object):
         for limb_loc in limb_locs:
             if limb_loc.name() == name:
                 return limb_loc
+
