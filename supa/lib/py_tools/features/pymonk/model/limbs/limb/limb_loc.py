@@ -441,6 +441,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 self.limb_type.get()))
 
     def rebuild(self):
+        to_reset = ['controllers', 'skin_joints', 'system_nodes']
+        for element in to_reset:
+            self.delete_nodes(element)
         self.build()
 
     def delete_nodes(self, node_type):
