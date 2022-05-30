@@ -58,7 +58,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'mouth',
         'corner',
         'nose',
+        'nostril'
         'eyebrow',
+        'jaw',
+        'jaw_retain',
+        'cheek',
+        'lidhigh',
+        'lidlow',
     )
 
     LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES
@@ -433,6 +439,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         else:
             raise TypeError('Unrecognized limb_type {}'.format(
                 self.limb_type.get()))
+
+    def rebuild(self):
+        self.build()
+
+    def delete_nodes(self, node_type):
+        for node in self.get_limb_loc_connections(node_type):
+            cmds.delete(node)
 
     def create_bs_ctrl(self, ctrl_name):
         """
