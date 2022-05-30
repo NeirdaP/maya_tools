@@ -29,6 +29,10 @@ class ModelController(object):
             raise TypeError('Expected instance of LimbLoc, got {}'.format(
                 type(item)))
 
+    @property
+    def limb_types(self):
+        return LimbLoc.LIMB_TYPES
+
     def get_limb_dict(self, limb_loc_instance):
         self.check_limb_loc(limb_loc_instance)
         limb_dict = {}

@@ -6,7 +6,7 @@ from smks_core.utils.maya import decorators
 from supa.lib.py_tools.features.pymonk import model
 from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
     LimbTypeDialog
-from supa.lib.py_tools.features.pymonk.model.limbs import LIMB_TYPES
+
 
 
 class Controller(ModelController, ViewController):
@@ -89,10 +89,10 @@ class Controller(ModelController, ViewController):
         return self.get_char_name(pre_filled_name)
 
     def _get_user_limb_type(self):
-        self.limb_type_dialog = LimbTypeDialog()
+        self.limb_type_dialog = LimbTypeDialog(self.limb_types)
         limb_type_index = self.limb_type_dialog.exec_()
         LOGGER.info('limb_type_index: {}'.format(limb_type_index))
-        limb_type = LIMB_TYPES[limb_type_index]
+        limb_type = self.limb_types[limb_type_index]
         LOGGER.info('user limb_type: {}'.format(limb_type))
         return limb_type
 
@@ -184,7 +184,6 @@ class Controller(ModelController, ViewController):
         :param limb: limb loc
         :type limb: LimbLoc
         """
-        raise NotImplementedError('Please implement first.')
         limb.create_guide()
 
     def build_limb(self, limb):
@@ -193,7 +192,6 @@ class Controller(ModelController, ViewController):
         :param limb: limb loc
         :type limb: LimbLoc
         """
-        raise NotImplementedError('Please implement first.')
         limb.build()
 
     def unbuild_limb(self, limb):
@@ -202,7 +200,6 @@ class Controller(ModelController, ViewController):
         :param limb: limb loc
         :type limb: LimbLoc
         """
-        raise NotImplementedError('Please implement first.')
         limb.unbuild()
 
     def update_char_edit_widget_display(self):

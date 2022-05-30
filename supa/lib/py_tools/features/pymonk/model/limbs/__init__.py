@@ -3,29 +3,6 @@ from .limb.limb_loc import LimbLoc
 from smks_core.logging import LOGGER
 
 
-BODY_LIMB_TYPES = (
-    'root',
-    'cog',
-    'spine',
-    'neck',
-    'head',
-    'clavicle',
-    'arm',
-    'hand',
-    'leg',
-    'foot',
-)
-
-FACIAL_LIMB_TYPES = (
-    'mouth',
-    'corner',
-    'nose',
-    'eyebrow',
-)
-
-LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES
-
-
 def get_limb_loc(name):
     LOGGER.info('Getting LimbLoc instance fron name {} ...'.format(name))
     limb_loc = pymel_tools.get_virtual_instance_from_name(name, LimbLoc)

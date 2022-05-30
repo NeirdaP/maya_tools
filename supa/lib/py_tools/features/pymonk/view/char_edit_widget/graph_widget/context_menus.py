@@ -74,7 +74,8 @@ class LimbContextMenu(ContextMenu):
 
     def _build_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
-        self.controller.build_limb(limb_loc)
+        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
+        self.controller.build_limb(self.hovered_limb)
 
     def _unbuild_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
