@@ -30,6 +30,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     ]
     _graph_positions = {
         'cog': [0, -150],
+        'spine': [0, -300],
     }
 
     @staticmethod

@@ -1,8 +1,27 @@
 from smks_core.utils.maya import pymel_tools
-from .body_limbs import BODY_LIMB_TYPES
-from .facial_limbs import FACIAL_LIMB_TYPES
 from .limb.limb_loc import LimbLoc
 from smks_core.logging import LOGGER
+
+
+BODY_LIMB_TYPES = (
+    'root',
+    'cog',
+    'spine',
+    'neck',
+    'head',
+    'clavicle',
+    'arm',
+    'hand',
+    'leg',
+    'foot',
+)
+
+FACIAL_LIMB_TYPES = (
+    'mouth',
+    'corner',
+    'nose',
+    'eyebrow',
+)
 
 LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES
 
