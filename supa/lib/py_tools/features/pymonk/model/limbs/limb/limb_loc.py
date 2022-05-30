@@ -6,6 +6,8 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.create import shape
 from smks_core.rigging import rig_tools
 from smks_core.rigging import create
+from smks_core.utils.maya import display
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 ROOT_GRP = 'bodyTemplate_root_grp'
 SUFFIX_GRP = '_grp'
@@ -15,6 +17,7 @@ LOC_GRP = 'loc_grp'
 GUIDES_GRP = 'guides_grp'
 SYSTEM_GRP = 'system_grp'
 RADIUS = 0.8
+
 
 class LimbLoc(pymel_tools.CustomPymelJoint):
     """
@@ -55,17 +58,20 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     )
 
     FACIAL_LIMB_TYPES = (
+        'facial_root',
         'mouth',
         'corner',
         'nose',
         'nostril'
-        'eyebrow',
+        'brow',
         'jaw',
         'jaw_retain',
         'cheek',
-        'lidhigh',
-        'lidlow',
+        'lid_high',
+        'lid_low',
     )
+
+    naming_convention = DEFAULT_NAMING_CONVENTION
 
     LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES
 
@@ -152,6 +158,14 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # Set joint shape to None to clear display
         new_node.drawStyle.set(2)
+
+    # @property
+    # def naming_convention(self):
+    #     return self._naming_convention
+    #
+    # @naming_convention.setter
+    # def naming_convention(self, new_naming_convention):
+    #     self._naming_convention = new_naming_convention
 
     def add_axes_locator_shape(self):
         """
@@ -283,21 +297,25 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         label = self.nodeName().capitalize()
         return color, label
 
-    def add_and_link_limb_loc_attribute(self, maya_node_name, type):
+    def add_and_link_limb_loc_attribute(self, maya_node_name, limb_type):
         """
         Create an attribute 'limb_loc_boolean' to the maya node and link it to
         the right parameter of the limb loc
         depending on the type.
         :type maya_node_name: string
-        :type type: string
+        :type limb_type: string
         """
-        if self.is_valid_type(type):
-            index = len(cmds.getAttr(self.name() + '.' + type)[0])
-            if cmds.attributeQuery('limb_loc_boolean', node=maya_node_name,
-                                   ex=True) == False:
+        maya_node_name = str(maya_node_name)
+        LOGGER.info('maya_node_name: {} (type: {})'.format(maya_node_name,
+                                                type(maya_node_name)))
+        if self.is_valid_type(limb_type):
+            index = len(cmds.getAttr(self.name() + '.' + limb_type)[0])
+            # if cmds.attributeQuery('limb_loc_boolean', node=maya_node_name,
+            #                        ex=True) is False:
+            if not cmds.objExists('{}.limb_loc_boolean'.format(maya_node_name)):
                 cmds.addAttr(maya_node_name, longName='limb_loc_boolean',
                              attributeType='bool')
-            cmds.connectAttr(self.name() + '.' + type + '[' + str(index) + ']',
+            cmds.connectAttr(self.name() + '.' + limb_type + '[' + str(index) + ']',
                              maya_node_name + '.limb_loc_boolean')
 
     def get_limb_loc_connections(self, type):
@@ -357,7 +375,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             cmds.joint(n=jnt_name)
             cmds.matchTransform(jnt_name, guide)
             self.add_and_link_limb_loc_attribute(jnt_name, 'skin_joints')
-            if (previous_jnt != None):
+            if (previous_jnt is not None):
                 cmds.parent(jnt_name, previous_jnt)
             previous_jnt = jnt_name
 
@@ -378,7 +396,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             cmds.circle(n=ctrl_name)
             cmds.matchTransform(ctrl_name, joint)
             self.add_and_link_limb_loc_attribute(ctrl_name, 'controllers')
-            if (previous_ctrl != None):
+            if (previous_ctrl is not None):
                 cmds.parent(ctrl_name, previous_ctrl)
             previous_ctrl = ctrl_name
             cmds.parentConstraint(ctrl_name, joint)
@@ -544,7 +562,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         for null_node in pm.ls(base_name + '*_null'):
             self.add_and_link_limb_loc_attribute(str(null_node), 'system_nodes')
 
-
     def build_guides(self):
         limb = self.replace('_limb_loc', '')
 
@@ -559,17 +576,25 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             cmds.group(n=LOC_GRP, em=True)
             cmds.group(n=GUIDES_GRP, em=True)
             cmds.group(n=SYSTEM_GRP, em=True)
-            self.create_obj('size_frame', name='size')
-            shape = cmds.listRelatives('size_frame', allDescendents=True)
-            self.override_color(shape[0], color=14)
-            self.create_obj('sphere', name='root_guide')
-            self.create_obj('loc', name= 'root')
-            cmds.parent('root_loc', 'root_guide')
-            shape = cmds.listRelatives('root_guide', children=True)
-            self.override_color(shape=shape[0], color=14)
 
-            cmds.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, 'size_frame', ROOT_GRP)
-            cmds.parent('root_guide', GUIDES_GRP)
+            size_frame = self.create_item('frame', core_name='size')
+            display.set_color(size_frame, 'green')
+
+            # shape = cmds.listRelatives('size_frame', allDescendents=True)
+            # self.override_color(shape[0], color=14)
+
+            root_guide = self.create_item('guide', core_name='root')
+            display.set_color(root_guide, 'green')
+
+            root_loc = self.create_item('locator', core_name='root')
+            # cmds.parent(root_loc, root_guide)
+            root_loc.setParent(root_guide)
+
+            # shape = cmds.listRelatives('root_guide', children=True)
+            # self.override_color(shape=shape[0], color=14)
+
+            pm.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, size_frame, ROOT_GRP)
+            pm.parent(root_guide, GUIDES_GRP)
 
         # segments_names = limb_loc.get_value('segments_names')
         segments_names = []
@@ -582,7 +607,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 segments_names.append(segment)
 
         if len(segments_names) != segments:
-            raise ValueError('Segments names and number of segments do not match')
+            raise ValueError('Segments names and number of segments do not '
+                             'match')
 
         first_segment = segments_names[0]
         last_segment = segments_names[-1]
@@ -593,15 +619,19 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         for i, segment in enumerate(segments_names):
             if segment is first_segment:
                 color = 19
+                color = 'green'
             elif segment is last_segment:
                 color = 22
+                color = 'yellow'
             else:
                 color = 18
+                color = 'blue'
 
             self.create_guide(segment, color)
 
             if i > 0:
-                cmds.parent(segment + SUFFIX_GUIDE, segments_names[0] + SUFFIX_GUIDE)
+                cmds.parent(segment + SUFFIX_GUIDE, segments_names[0] +
+                            SUFFIX_GUIDE)
                 if segment != last_segment:
                     guide = segment + SUFFIX_GUIDE
                     guide_grp = cmds.group(n=guide + SUFFIX_GRP)
@@ -610,7 +640,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # put a constrain aim so that every guide points to its child
         for i, segment in enumerate(segments_names):
             if segment != segments_names[-1]:
-                cmds.aimConstraint(segments_names[i + 1] + '_loc', segment + SUFFIX_LOC)
+                cmds.aimConstraint(segments_names[i + 1] + '_loc', segment +
+                                   SUFFIX_LOC)
 
         # set the different constrain values for the segments
         number_of_mid = float(len(mid_guides) + 1)
@@ -620,15 +651,21 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             if grp != last_segment and grp != first_segment:
                 value1 = i * percentage
                 value2 = 1 - value1
-                cmds.pointConstraint(first_segment + SUFFIX_GUIDE, last_segment + SUFFIX_GUIDE, grp + '_guide_grp', mo=True)
-                cmds.setAttr('{}_pointConstraint1.{}W0'.format(grp + SUFFIX_GUIDE + SUFFIX_GRP, first_segment + SUFFIX_GUIDE),
-                           value2)
-                cmds.setAttr('{}_pointConstraint1.{}W1'.format(grp + SUFFIX_GUIDE + SUFFIX_GRP, last_segment + SUFFIX_GUIDE),
-                           value1)
+                cmds.pointConstraint(
+                    first_segment + SUFFIX_GUIDE, last_segment + SUFFIX_GUIDE,
+                    grp + '_guide_grp', mo=True)
+                cmds.setAttr(
+                    '{}_pointConstraint1.{}W0'.format(
+                        grp + SUFFIX_GUIDE + SUFFIX_GRP, first_segment +
+                        SUFFIX_GUIDE), value2)
+                cmds.setAttr(
+                    '{}_pointConstraint1.{}W1'.format(
+                        grp + SUFFIX_GUIDE + SUFFIX_GRP, last_segment +
+                        SUFFIX_GUIDE), value1)
 
         if segments > 2:
-            loc_up = limb + '_up_loc'
-            self.create_obj('loc_up', name=loc_up, color=18)
+            # loc_up = limb + '_up_loc'
+            loc_up = self.create_item('loc_up', core_name='locator', color=18)
             if limb == 'arm':
                 cmds.xform(loc_up, t=(0, 0, -5))
             else:
@@ -654,13 +691,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.add_and_link_limb_loc_attribute(curve_bs, 'guide_system_nodes')
 
             shapes = cmds.listRelatives(curve, allDescendents=True)
-            curveShape = shapes[0]
-            cmds.setAttr('{}.overrideDisplayType'.format(curveShape), 2)
-            cmds.rename(curveShape, [limb + '_crvShape'])
+            curve_shape = shapes[0]
+            cmds.setAttr('{}.overrideDisplayType'.format(curve_shape), 2)
+            cmds.rename(curve_shape, [limb + '_crvShape'])
             bs_shapes = cmds.listRelatives(curve_bs, allDescendents=True)
-            bs_curveShape = bs_shapes[0]
-            cmds.setAttr('{}.overrideDisplayType'.format(bs_curveShape), 2)
-            cmds.rename(bs_curveShape, [limb + '_crv_bsShape'])
+            bs_curve_shape = bs_shapes[0]
+            cmds.setAttr('{}.overrideDisplayType'.format(bs_curve_shape), 2)
+            cmds.rename(bs_curve_shape, [limb + '_crv_bsShape'])
             self.override_color(shape=limb + '_crvShape', color=1)
             self.override_color(shape=limb + '_crv_bsShape', color=1)
 
@@ -672,25 +709,37 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
             for axe in 'XYZ':
                 for n, guide in enumerate(control_guides):
-                    cmds.connectAttr('{}_loc_xShape.worldPosition[0].worldPosition{}'.format(guide, axe),
-                                   '{}_crv_bsShape.controlPoints[{}].{}Value'.format(limb, n, axe.lower()))
+                    cmds.connectAttr(
+                        '{}_loc_xShape.worldPosition[0].worldPosition{}'.format(
+                            guide, axe),
+                        '{}_crv_bsShape.controlPoints[{}].{}Value'.format(
+                            limb, n, axe.lower()))
 
             # make lines in between middle guide and loc_up
-            curve = cmds.curve(n=mid_guide + '_poleVector', d=1, p=[(0, 0, 0), (0, 1, 0)])
-            # limb_loc.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
+            curve = cmds.curve(
+                n=mid_guide + '_poleVector', d=1, p=[(0, 0, 0), (0, 1, 0)])
+            # limb_loc.add_and_link_limb_loc_attribute(
+            #     curve, 'guide_system_nodes')
             shapes = cmds.listRelatives(curve, allDescendents=True)
             cmds.setAttr('{}.overrideDisplayType'.format(shapes[0]), 2)
             cmds.rename(shapes[0], [mid_guide + '_poleVectorShape'])
             self.override_color(shape=mid_guide + '_poleVectorShape', color=1)
             cmds.parent(curve, SYSTEM_GRP)
 
-            control_loc = mid_guide.replace('_guide', '_loc_x'), limb + '_up_loc'
+            # list of locators which should act on the elbow/knee curve
+            control_locs = (
+                mid_guide.replace('_guide', '_loc_x'),
+                limb + '_up_loc'
+            )
             for axe in 'XYZ':
-                for n, loc in enumerate(control_loc):
-                    cmds.connectAttr('{}Shape.worldPosition[0].worldPosition{}'.format(loc, axe),
-                                   '{}_poleVectorShape.controlPoints[{}].{}Value'.format(mid_guide, n, axe.lower()))
+                for n, loc in enumerate(control_locs):
+                    cmds.connectAttr(
+                        '{}Shape.worldPosition[0].worldPosition{}'.format(
+                            loc, axe),
+                        '{}_poleVectorShape.controlPoints[{}].{}Value'.format(
+                            mid_guide, n, axe.lower()))
 
-        #rebuild
+        # rebuild
         if cmds.objExists(limb + '*_tmp'):
             old_guides = cmds.ls(limb + '*_guide_tmp')
             new_guides = cmds.ls(limb + '*_guide')
@@ -710,30 +759,34 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             # cmds.parent(children, segments_names[0] + SUFFIX_GUIDE)
 
             # delete tmp objects
-            mc.delete('*children_grp', '*_tmp')
+            cmds.delete('*children_grp', '*_tmp')
 
-
-    def create_guide(self, segment, color):
+    def create_guide(self, core_name, color):
         type = cmds.getAttr(self.name() + '.limb_type')
 
-        limbs_facial = 'facial_root', 'jaw_root', 'jaw', 'jaw_retain', 'mouth', 'nose', 'nostril', 'cheek', 'corner', 'lid_high', 'lid_low', 'brow', 'eye'
-        if type in limbs_facial:
-            RADIUS = 0.5
+        # limbs_facial = (
+        #     'facial_root', 'jaw_root', 'jaw', 'jaw_retain',
+        #                 'mouth', 'nose', 'nostril', 'cheek', 'corner',
+        #     'lid_high', 'lid_low', 'brow', 'eye')
+        if type in self.FACIAL_LIMB_TYPES:
+            radius = 0.5
 
         limb_body = 'leg', 'arm', 'spine', 'hand', 'foot'
         if type in limb_body:
-            RADIUS = 2
+            radius = 2
 
-        if not type :
-            RADIUS = 1.25
+        if not type:
+            radius = 1.25
 
-        guide = segment + SUFFIX_GUIDE
-        self.create_obj('sphere', name=guide, radius=RADIUS)
+        # guide = core_name + SUFFIX_GUIDE
+        guide = self.create_item('guide', core_name=core_name, radius=radius)
         self.add_and_link_limb_loc_attribute(guide, 'guides')
-        loc = segment + SUFFIX_LOC
-        self.create_obj('loc', name=segment, radius=2 * RADIUS)
-        shape = cmds.listRelatives(guide, children=True)
-        self.override_color(shape=shape[0], color=color)
+        # loc = core_name + SUFFIX_LOC
+        loc = self.create_item('locator', core_name=core_name, radius=2 *
+                                                                      radius)
+        # shape = pm.listRelatives(guide, children=True)
+        # self.override_color(shape=shape[0], color=color)
+        display.set_color(guide, color)
         self.add_and_link_limb_loc_attribute(loc, 'guide_system_nodes')
         # parent = lloc.get_limb_loc_parent (limb_loc_name)
         # cmds.parent (guide, parent)
@@ -741,35 +794,63 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         cmds.parent(loc, guide)
         cmds.parent(guide, GUIDES_GRP)
 
-
-    def create_obj(self, obj, name, radius=1.6, color=23):
-        if obj == 'sphere':
-            cmds.sphere(n=name, radius=radius)
-
-        if obj == 'loc':
-            create.axes_locator(core_name=name)
+    def create_item(self, item_type, core_name, radius=1.6, color=23):
+        """
+        Create an item that is sub part of a guide
+        :param item_type: type of item to be created
+        :type item_type: str, unicode
+        :param core_name: limb specific name
+        :type core_name: str, unicode
+        :param radius:
+        :type radius:
+        :param color:
+        :type color:
+        :return:
+        :rtype:
+        """
+        new_item_name = self.naming_convention.get_name(
+            core_name=core_name, item_type=item_type, side=self.get_side_name())
+        new_item = None
+        if item_type == 'guide':
+            new_item, nurbs_sphere_node = pm.sphere(n=new_item_name,
+                                                  radius=radius)
+        elif item_type == 'locator':
+            new_item = create.axes_locator(core_name=core_name)
             cmds.scale(radius, radius, radius)
-            loc = name + SUFFIX_LOC
+            # loc = core_name + SUFFIX_LOC
             for axe in 'xyz':
-                cmds.setAttr(loc + '.t{}'.format(axe), keyable=0, channelBox=0, lock=1)
+                cmds.setAttr(
+                    new_item + '.t{}'.format(axe), keyable=0, channelBox=0,
+                    lock=1)
+        elif item_type == 'loc_up':
+            # loc_up = cmds.spaceLocator(n=new_item_name)
+            new_item = create.locator(core_name, side=self.get_side_name(),
+                                      extra_part='up')
+            # shape = cmds.listRelatives(new_item, children=True)
+            # self.override_color(shape=shape[0], color=color)
+            LOGGER.info('new_item.getShape(): {} (type: {})'.format(
+                new_item.getShape(), type(new_item.getShape())))
+            self.override_color(shape=new_item.getShape(), color=color)
 
-        if obj == 'loc_up':
-            loc_up = cmds.spaceLocator(n=name)
-            shape = cmds.listRelatives(loc_up, children=True)
-            self.override_color(shape=shape[0], color=color)
-
-        if obj == 'size_frame':
-            create.frame(core_name=name)
-            cmds.scale(180, 180, 180, 'size_frame')
-            cmds.xform(obj, t=(-90, 90, 0))
-            cmds.move(0, 0, 0, obj + '.scalePivot', obj + '.rotatePivot')
-            cmds.makeIdentity(obj, apply=True, translate=True, scale=True)
-
+        elif item_type == 'frame':
+            new_item = create.frame(core_name=core_name)
+            # cmds.scale(180, 180, 180, 'size_frame')
+            new_item.s.set(180, 180, 180)
+            # cmds.xform(item_type, t=(-90, 90, 0))
+            new_item.t.set(-90, 90, 0)
+            # cmds.move(0, 0, 0, item_type + '.scalePivot', item_type +
+            #           '.rotatePivot')
+            new_item.scalePivot.set(0, 0, 0)
+            new_item.rotatePivot.set(0, 0, 0)
+            pm.makeIdentity(new_item, apply=True, translate=True, scale=True)
+        return new_item
 
     @staticmethod
     def override_color(shape, color):
-        cmds.setAttr(shape + '.overrideEnabled', 1)
-        cmds.setAttr(shape + '.overrideColor', color)
+        # cmds.setAttr(shape + '.overrideEnabled', 1)
+        # cmds.setAttr(shape + '.overrideColor', color)
+        shape.overrideEnabled.set(1)
+        shape.overrideColor.set(color)
 
 
 virtualClasses.register(LimbLoc, nameRequired=False)
