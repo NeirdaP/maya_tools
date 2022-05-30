@@ -1,4 +1,4 @@
-import maya.cmds as mc
+import maya.cmds as cmds
 from smks_core.rigging import create
 
 ROOT_GRP = 'bodyTemplate_root_grp'
@@ -11,33 +11,33 @@ SYSTEM_GRP = 'system_grp'
 RADIUS = 0.8
 
 
-def build_guides(limb_loc):
-    limb = limb_loc.replace('_limb_loc', '')
+def build_guides(self):
+    limb = self.replace('_limb_loc', '')
 
-    if mc.objExists(ROOT_GRP):
+    if cmds.objExists(ROOT_GRP):
         print
         'template grp exists'
     else:
         print
         'template grp doesnt exist, creating it'
-        mc.group(n=ROOT_GRP, em=True)
-        mc.group(n=LOC_GRP, em=True)
-        mc.group(n=GUIDES_GRP, em=True)
-        mc.group(n=SYSTEM_GRP, em=True)
+        cmds.group(n=ROOT_GRP, em=True)
+        cmds.group(n=LOC_GRP, em=True)
+        cmds.group(n=GUIDES_GRP, em=True)
+        cmds.group(n=SYSTEM_GRP, em=True)
         create_obj('size_frame', name='size')
-        shape = mc.listRelatives('size_frame', allDescendents=True)
+        shape = cmds.listRelatives('size_frame', allDescendents=True)
         override_color(shape[0], color=14)
         create_obj('sphere', name='root_guide')
         create_obj('loc', name= 'root_loc')
-        shape = mc.listRelatives('root_guide', children=True)
+        shape = cmds.listRelatives('root_guide', children=True)
         override_color(shape=shape[0], color=14)
 
-        mc.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, 'size_frame', ROOT_GRP)
-        mc.parent('root_guide', GUIDES_GRP)
+        cmds.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, 'size_frame', ROOT_GRP)
+        cmds.parent('root_guide', GUIDES_GRP)
 
     # segments_names = limb_loc.get_value('segments_names')
     segments_names = []
-    segments = int(mc.getAttr(limb_loc.name() + '.segments'))
+    segments = int(cmds.getAttr(self.name() + '.segments'))
 
     if not segments_names:
         segments_names = []
@@ -62,19 +62,19 @@ def build_guides(limb_loc):
         else:
             color = 18
 
-        create_guide(limb_loc, segment, color)
+        create_guide(self, segment, color)
 
         if i > 0:
-            mc.parent(segment + SUFFIX_GUIDE, segments_names[0] + SUFFIX_GUIDE)
+            cmds.parent(segment + SUFFIX_GUIDE, segments_names[0] + SUFFIX_GUIDE)
             if segment != last_segment:
                 guide = segment + SUFFIX_GUIDE
-                guide_grp = mc.group(n=guide + SUFFIX_GRP)
+                guide_grp = cmds.group(n=guide + SUFFIX_GRP)
                 mid_guides.append(guide)
 
     # put a constrain aim so that every guide points to its child
     for i, segment in enumerate(segments_names):
         if segment != segments_names[-1]:
-            mc.aimConstraint(segments_names[i + 1] + '_loc', segment + SUFFIX_LOC)
+            cmds.aimConstraint(segments_names[i + 1] + '_loc', segment + SUFFIX_LOC)
 
     # set the different constrain values for the segments
     number_of_mid = float(len(mid_guides) + 1)
@@ -84,24 +84,24 @@ def build_guides(limb_loc):
         if grp != last_segment and grp != first_segment:
             value1 = i * percentage
             value2 = 1 - value1
-            mc.pointConstraint(first_segment + SUFFIX_GUIDE, last_segment + SUFFIX_GUIDE, grp + '_guide_grp', mo=True)
-            mc.setAttr('{}_pointConstraint1.{}W0'.format(grp + SUFFIX_GUIDE + SUFFIX_GRP, first_segment + SUFFIX_GUIDE),
+            cmds.pointConstraint(first_segment + SUFFIX_GUIDE, last_segment + SUFFIX_GUIDE, grp + '_guide_grp', mo=True)
+            cmds.setAttr('{}_pointConstraint1.{}W0'.format(grp + SUFFIX_GUIDE + SUFFIX_GRP, first_segment + SUFFIX_GUIDE),
                        value2)
-            mc.setAttr('{}_pointConstraint1.{}W1'.format(grp + SUFFIX_GUIDE + SUFFIX_GRP, last_segment + SUFFIX_GUIDE),
+            cmds.setAttr('{}_pointConstraint1.{}W1'.format(grp + SUFFIX_GUIDE + SUFFIX_GRP, last_segment + SUFFIX_GUIDE),
                        value1)
 
     if segments > 2:
         loc_up = limb + '_up_loc'
         create_obj('loc_up', name=loc_up, color=18)
         if limb == 'arm':
-            mc.xform(loc_up, t=(0, 0, -5))
+            cmds.xform(loc_up, t=(0, 0, -5))
         else:
-            mc.xform(loc_up, t=(0, 0, 5))
+            cmds.xform(loc_up, t=(0, 0, 5))
 
         mid_guide = mid_guides[int(len(mid_guides) / 2)]
-        mc.aimConstraint(loc_up, mid_guide + SUFFIX_GRP)
+        cmds.aimConstraint(loc_up, mid_guide + SUFFIX_GRP)
         for i, grp in enumerate(mid_guides):
-            mc.aimConstraint(loc_up, grp)
+            cmds.aimConstraint(loc_up, grp)
 
         # make list of as many vertexes as there is guides
         vertexes = []
@@ -110,53 +110,53 @@ def build_guides(limb_loc):
             vertexes.append(vertex)
 
         # make lines in between guides
-        curve = mc.curve(n=limb + '_crv', d=1, p=vertexes)
-        curve_bs = mc.curve(n=limb + '_crv_bs', d=1, p=vertexes)
-        mc.blendShape(curve_bs, curve, n=limb + '_crv_bsNode', at=True, )
-        mc.setAttr('{}_crv_bsNode.{}_crv_bs'.format(limb, limb), 1)
-        limb_loc.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
-        limb_loc.add_and_link_limb_loc_attribute(curve_bs, 'guide_system_nodes')
+        curve = cmds.curve(n=limb + '_crv', d=1, p=vertexes)
+        curve_bs = cmds.curve(n=limb + '_crv_bs', d=1, p=vertexes)
+        cmds.blendShape(curve_bs, curve, n=limb + '_crv_bsNode', at=True, )
+        cmds.setAttr('{}_crv_bsNode.{}_crv_bs'.format(limb, limb), 1)
+        self.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
+        self.add_and_link_limb_loc_attribute(curve_bs, 'guide_system_nodes')
 
-        shapes = mc.listRelatives(curve, allDescendents=True)
+        shapes = cmds.listRelatives(curve, allDescendents=True)
         curveShape = shapes[0]
-        mc.setAttr('{}.overrideDisplayType'.format(curveShape), 2)
-        mc.rename(curveShape, [limb + '_crvShape'])
-        bs_shapes = mc.listRelatives(curve_bs, allDescendents=True)
+        cmds.setAttr('{}.overrideDisplayType'.format(curveShape), 2)
+        cmds.rename(curveShape, [limb + '_crvShape'])
+        bs_shapes = cmds.listRelatives(curve_bs, allDescendents=True)
         bs_curveShape = bs_shapes[0]
-        mc.setAttr('{}.overrideDisplayType'.format(bs_curveShape), 2)
-        mc.rename(bs_curveShape, [limb + '_crv_bsShape'])
+        cmds.setAttr('{}.overrideDisplayType'.format(bs_curveShape), 2)
+        cmds.rename(bs_curveShape, [limb + '_crv_bsShape'])
         override_color(shape=limb + '_crvShape', color=1)
         override_color(shape=limb + '_crv_bsShape', color=1)
 
-        mc.parent(curve, curve_bs, SYSTEM_GRP)
-        mc.parent(loc_up, first_segment + SUFFIX_GUIDE)
+        cmds.parent(curve, curve_bs, SYSTEM_GRP)
+        cmds.parent(loc_up, first_segment + SUFFIX_GUIDE)
 
         # connect lines to locs
         control_guides = segments_names
 
         for axe in 'XYZ':
             for n, guide in enumerate(control_guides):
-                mc.connectAttr('{}_loc_xShape.worldPosition[0].worldPosition{}'.format(guide, axe),
+                cmds.connectAttr('{}_loc_xShape.worldPosition[0].worldPosition{}'.format(guide, axe),
                                '{}_crv_bsShape.controlPoints[{}].{}Value'.format(limb, n, axe.lower()))
 
         # make lines in between middle guide and loc_up
-        curve = mc.curve(n=mid_guide + '_poleVector', d=1, p=[(0, 0, 0), (0, 1, 0)])
+        curve = cmds.curve(n=mid_guide + '_poleVector', d=1, p=[(0, 0, 0), (0, 1, 0)])
         # limb_loc.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
-        shapes = mc.listRelatives(curve, allDescendents=True)
-        mc.setAttr('{}.overrideDisplayType'.format(shapes[0]), 2)
-        mc.rename(shapes[0], [mid_guide + '_poleVectorShape'])
+        shapes = cmds.listRelatives(curve, allDescendents=True)
+        cmds.setAttr('{}.overrideDisplayType'.format(shapes[0]), 2)
+        cmds.rename(shapes[0], [mid_guide + '_poleVectorShape'])
         override_color(shape=mid_guide + '_poleVectorShape', color=1)
-        mc.parent(curve, SYSTEM_GRP)
+        cmds.parent(curve, SYSTEM_GRP)
 
         control_loc = mid_guide.replace('_guide', '_loc_x'), limb + '_up_loc'
         for axe in 'XYZ':
             for n, loc in enumerate(control_loc):
-                mc.connectAttr('{}Shape.worldPosition[0].worldPosition{}'.format(loc, axe),
+                cmds.connectAttr('{}Shape.worldPosition[0].worldPosition{}'.format(loc, axe),
                                '{}_poleVectorShape.controlPoints[{}].{}Value'.format(mid_guide, n, axe.lower()))
 
 
-def create_guide(limb_loc, segment, color):
-    type = mc.getAttr(limb_loc.name() + '.limb_type')
+def create_guide(self, segment, color):
+    type = cmds.getAttr(self.name() + '.limb_type')
 
     limbs_facial = 'facial_root', 'jaw_root', 'jaw', 'jaw_retain', 'mouth', 'nose', 'nostril', 'cheek', 'corner', 'lid_high', 'lid_low', 'brow', 'eye'
     if type in limbs_facial:
@@ -171,51 +171,51 @@ def create_guide(limb_loc, segment, color):
 
     guide = segment + SUFFIX_GUIDE
     create_obj('sphere', name=guide, radius=RADIUS)
-    limb_loc.add_and_link_limb_loc_attribute(guide, 'guides')
+    self.add_and_link_limb_loc_attribute(guide, 'guides')
     loc = segment + SUFFIX_LOC
     create_obj('loc', name=segment, radius=2 * RADIUS)
-    shape = mc.listRelatives(guide, children=True)
+    shape = cmds.listRelatives(guide, children=True)
     override_color(shape=shape[0], color=color)
-    limb_loc.add_and_link_limb_loc_attribute(loc, 'guide_system_nodes')
+    self.add_and_link_limb_loc_attribute(loc, 'guide_system_nodes')
     # parent = lloc.get_limb_loc_parent (limb_loc_name)
-    # mc.parent (guide, parent)
+    # cmds.parent (guide, parent)
 
-    mc.parent(loc, guide)
-    mc.parent(guide, GUIDES_GRP)
+    cmds.parent(loc, guide)
+    cmds.parent(guide, GUIDES_GRP)
 
 
 def create_obj(obj, name, radius=1.6, color=23):
     if obj == 'sphere':
-        mc.sphere(n=name, radius=radius)
+        cmds.sphere(n=name, radius=radius)
 
     if obj == 'loc':
         create.axes_locator(core_name=name)
-        mc.scale(radius, radius, radius)
+        cmds.scale(radius, radius, radius)
         loc = name + SUFFIX_LOC
         for axe in 'xyz':
-            mc.setAttr(loc + '.t{}'.format(axe), keyable=0, channelBox=0, lock=1)
+            cmds.setAttr(loc + '.t{}'.format(axe), keyable=0, channelBox=0, lock=1)
 
     if obj == 'loc_up':
-        loc_up = mc.spaceLocator(n=name)
-        shape = mc.listRelatives(loc_up, children=True)
+        loc_up = cmds.spaceLocator(n=name)
+        shape = cmds.listRelatives(loc_up, children=True)
         override_color(shape=shape[0], color=color)
 
     if obj == 'size_frame':
         create.frame(core_name=name)
-        mc.scale(18, 18, 18, obj)
-        mc.xform(obj, t=(-9, 9, 0))
-        mc.move(0, 0, 0, obj + '.scalePivot', obj + '.rotatePivot')
-        mc.makeIdentity(obj, apply=True, translate=True, scale=True)
+        cmds.scale(18, 18, 18, obj)
+        cmds.xform(obj, t=(-9, 9, 0))
+        cmds.move(0, 0, 0, obj + '.scalePivot', obj + '.rotatePivot')
+        cmds.makeIdentity(obj, apply=True, translate=True, scale=True)
 
 
 def override_color(shape, color):
-    mc.setAttr(shape + '.overrideEnabled', 1)
-    mc.setAttr(shape + '.overrideColor', color)
+    cmds.setAttr(shape + '.overrideEnabled', 1)
+    cmds.setAttr(shape + '.overrideColor', color)
 
 
-def delete_guides(limb_loc):
-    all = limb_loc.get_all_connections
-    mc.delete(all)
+def delete_guides(self):
+    all = self.get_all_connections
+    cmds.delete(all)
 
 
 

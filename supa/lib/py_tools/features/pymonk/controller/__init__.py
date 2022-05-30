@@ -4,6 +4,7 @@ from smks_core.logging import LOGGER
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.utils.maya import decorators
 from supa.lib.py_tools.features.pymonk import model
+from supa.lib.py_tools.features.pymonk.model.limbs.limb import limb_builder
 from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
     LimbTypeDialog
 
@@ -184,7 +185,7 @@ class Controller(ModelController, ViewController):
         :param limb: limb loc
         :type limb: LimbLoc
         """
-        limb.create_guide()
+        limb.build_guides()
 
     def build_limb(self, limb):
         """

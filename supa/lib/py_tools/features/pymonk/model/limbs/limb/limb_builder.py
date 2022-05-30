@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
 from .limb_loc import LimbLoc
+import maya.cmds as cmds
 
 
 class LimbBuilder(LimbLoc):
@@ -28,10 +29,12 @@ def create_guides(limb_loc):
     name = limb_loc.name()
     LOGGER.info('name: {}'.format(name))
 
-    limb_type = limb_loc.get_value('limb_type')
+    #limb_type = limb_loc.get_value('limb_type')
+    limb_type = cmds.getAttr(name + '.limb_type')
     LOGGER.info('limb_type: {}'.format(limb_type))
 
-    segments = limb_loc.get_value('segments')
+    #segments = limb_loc.get_value('segments')
+    segments = cmds.getAttr(name + '.segments')
     LOGGER.info('segments: {}'.format(segments))
 
     raise NotImplementedError('Not implemented yet.')
