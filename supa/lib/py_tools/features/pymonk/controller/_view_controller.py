@@ -8,6 +8,12 @@ class ViewController(object):
     Holds every attribute, method and property relative to the view
     """
 
+    COLOR_DICT = {
+        'orange': (230, 100, 0),
+        'green': (0, 230, 100),
+        'blue': (0, 100, 230),
+    }
+
     def __init__(self):
         super(ViewController, self).__init__()
         self.view = View(self)
@@ -46,3 +52,6 @@ class ViewController(object):
     @property
     def hovered_limbs(self):
         return self.view.hovered_limbs
+
+    def get_limb_loc_from_node(self, node):
+        return self.view.get_limb_loc_from_node(node)

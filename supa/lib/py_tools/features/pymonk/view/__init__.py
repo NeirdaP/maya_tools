@@ -49,3 +49,6 @@ class View(MayaDockableDialog):
 
     def set_current_limbs(self, *args, **kwargs):
         self.char_edit_widget.set_current_limbs(*args, **kwargs)
+
+    def get_limb_loc_from_node(self, *args, **kwargs):
+        return self.char_edit_widget.get_limb_loc_from_node(*args, **kwargs)

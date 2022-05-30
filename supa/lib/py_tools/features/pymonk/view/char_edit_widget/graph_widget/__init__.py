@@ -1,4 +1,6 @@
 import math
+import pprint
+from six import string_types
 from smks_core.logging import LOGGER, Indent
 from qtpy import QtGui, QtCore, QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -46,12 +48,12 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.setRenderHint(QtGui.QPainter.Antialiasing)
         self.setTransformationAnchor(QtWidgets.QGraphicsView.AnchorUnderMouse)
         self.setResizeAnchor(QtWidgets.QGraphicsView.AnchorViewCenter)
-        scene.selectionChanged.connect(self._scene_selection_changed)
         self.setDragMode(self.ScrollHandDrag)
+        scene.selectionChanged.connect(self._scene_selection_changed)
 
         self.scale(0.8, 0.8)
         self.setMinimumSize(400, 400)
-        self.setWindowTitle(self.tr("Automonk"))
+        self.setWindowTitle(self.tr("Pymonk"))
 
         self.landmark_items = self.draw_landmarks(
             grid_size=self.grid_size,
@@ -155,19 +157,28 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         :rtype:
         """
         ind = Indent(indent)
-        LOGGER.debug('drawing limbs...')
-        LOGGER.debug("graph_dict: '{}'".format(graph_dict))
-        LOGGER.debug("parent_node: '{}'".format(parent_node))
+        for limb_type, node_dict in graph_dict.iteritems():
+            if not isinstance(limb_type, string_types):
+                raise TypeError('Expected a string, got {} ({})'.format(
+                    limb_type, type(limb_type)))
+            if not isinstance(node_dict, dict):
+                raise TypeError('Expected a dict, got {} ({})'.format(
+                    node_dict, type(node_dict)))
+        LOGGER.info('drawing limbs...')
 
-        limb_loc = graph_dict.get('limb_loc')
+        LOGGER.info("limb_type: '{}'".format(limb_type))
+        LOGGER.info("node_dict: '{}'".format(node_dict))
+        LOGGER.info("parent_node: '{}'".format(parent_node))
 
+        limb_loc = node_dict.get('limb_loc')
+        LOGGER.info("limb_loc: '{}'".format(limb_loc))
         # Get Limb instance
         node = self.create_node(limb_loc=limb_loc, parent_node=parent_node)
         LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
 
-        position = graph_dict.get('position')
+        position = node_dict.get('position')
         LOGGER.info("{}position: '{}'".format(ind.nt(3), position))
-        direction = graph_dict.get('direction')
+        direction = node_dict.get('direction')
         LOGGER.info("{}direction: '{}'".format(ind.nt(3), direction))
 
         # Set new node's position
@@ -179,14 +190,14 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self._register_node(node, limb_loc)
 
         # Get segments
-        segments = graph_dict.get('segments', None)
+        segments = node_dict.get('segments', None)
 
         # Set Segments
         if segments:
             node.set_segments(segments)
 
         # Recursively draw Children (if any)
-        children = graph_dict.get('children', [])
+        children = node_dict.get('children', [])
         if children:
             for child in children:
                 LOGGER.debug("{}child: '{}'".format(ind.nt(4), child))
@@ -198,6 +209,9 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         one to another
         """
         self._nodes[node] = limb_loc
+
+    def get_limb_loc_from_node(self, node):
+        return self._nodes.get(node)
 
     # Subclassed methods ######################################################
     def keyPressEvent(self, event):
@@ -335,9 +349,9 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.parent_node = None
 
         if hierarchy_dict:
-            for char, hierarchy_dict in hierarchy_dict.iteritems():
-                LOGGER.info('Drawing char {}...'.format(char))
-                self._draw_limbs(hierarchy_dict)
+            pprint.pprint(hierarchy_dict)
+            LOGGER.info('Drawing char {}...'.format(hierarchy_dict.keys()))
+            self._draw_limbs(hierarchy_dict)
 
     def get_selected_limb_locs(self, indent=0):
         ind = Indent(indent)
@@ -374,3 +388,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
                 LOGGER.debug('{}Got position: {}'.format(ind.nt(3), position))
                 limb_node.setPos(QtCore.QPointF(*position))
                 limb_node.update_edges()
+
+    def set_limb_graph_position(self, node, graph_position):
+        limb_loc = self.get_limb_loc_from_node(node)
+        self.controller.set_limb_graph_postion(limb_loc, graph_position)

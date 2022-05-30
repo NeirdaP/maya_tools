@@ -15,17 +15,18 @@ class Controller(ModelController, ViewController):
 
         # If any root_loc exists in the scene, automatically display the
         # character in the view.
+        self._character_name = None
         if self.existing_root_loc:
             self._update_char_display()
 
     @property
-    def root(self):
+    def root_loc(self):
         LOGGER.info('self.view.selected_char_name: {}'.format(
             self.view.character_name))
         return self.get_existing_root_loc()
 
     @property
-    def current_character(self):
+    def character_name(self):
         """
         Return the current character from the scene. There can only be one
         only character in the scene.
@@ -34,9 +35,15 @@ class Controller(ModelController, ViewController):
         :return: character name
         :rtype: str, unicode
         """
-        character_name = self.get_character_name()
-        LOGGER.debug('character_name: {}'.format(character_name))
-        return character_name
+        return self._character_name
+        # character_name = self.get_character_name()
+        # LOGGER.debug('character_name: {}'.format(character_name))
+        # return character_name
+
+    def _update_character_name(self, character_name):
+        LOGGER.info('Updating self._character_name for {}...'.format(
+            character_name))
+        self._character_name = character_name
 
     @staticmethod
     def get_asset():
@@ -56,13 +63,13 @@ class Controller(ModelController, ViewController):
         """
         Ask the view to trigger chars_combo_box update
         """
-        self.view.update_character_label(self.current_character)
+        self.view.update_character_label(self.character_name)
 
     def draw_char(self):
         """Order the view to draw the current character limb structure."""
         # LOGGER.debug('self.selected_char_instance: {}'.format(
         #     self.selected_char_instance))
-        graph_dict = self.root.get_graph_dict()
+        graph_dict = self.root_loc.get_graph_dict()
         self.view.draw_char(graph_dict)
 
     def _update_char_display(self):
@@ -73,7 +80,7 @@ class Controller(ModelController, ViewController):
         asset_name = self.get_asset()
 
         try:
-            char_name = self.current_character
+            char_name = self.character_name
         except Exception as e:
             LOGGER.info(str(e))
             char_name = None
@@ -84,6 +91,7 @@ class Controller(ModelController, ViewController):
     def _get_user_limb_type(self):
         self.limb_type_dialog = LimbTypeDialog()
         limb_type_index = self.limb_type_dialog.exec_()
+        LOGGER.info('limb_type_index: {}'.format(limb_type_index))
         limb_type = LIMB_TYPES[limb_type_index]
         LOGGER.info('user limb_type: {}'.format(limb_type))
         return limb_type
@@ -105,8 +113,10 @@ class Controller(ModelController, ViewController):
         #         root_locs))
 
         self._create_character(self._get_user_name_input())
-
+        self._character = self.get_character_name()
+        LOGGER.debug('self._character: {}'.format(self._character))
         self._update_char_display()
+        return self.character_name
 
     #  __             __        __  ___  ___  __
     # /  ` |__|  /\  |__)  /\  /  `  |  |__  |__)
@@ -118,14 +128,8 @@ class Controller(ModelController, ViewController):
         :return:
         :rtype:
         """
-        root_locs = self.existing_root_loc
-        if not root_locs:
-            raise RuntimeError('No character root loc in the scene.')
-        if len(root_locs) > 1:
-            raise RuntimeError('Only one character can be created per Scene. '
-                               'Found {}.'.format(len(root_locs)))
-        root_loc = root_locs[0]
-        root_loc.character_name.set(self._get_user_name_input())
+        self.root_loc.character_name.set(self._get_user_name_input())
+        self._update_character_name(self.get_character_name())
         self._update_char_display()
 
     def apply_preset(self):

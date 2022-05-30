@@ -38,7 +38,8 @@ class LimbTypeDialog(QtWidgets.QDialog):
         limb_type = item.text()
         LOGGER.info('limb_type: {} ({})'.format(limb_type, type(limb_type)))
         self.setResult(LIMB_TYPES.index(limb_type))
-        self.accept()
+        LOGGER.info('self.result(): {}'.format(self.result()))
+        self.done(LIMB_TYPES.index(limb_type))
 
     def _update_filter(self, search):
         self.limb_types_list.clear()

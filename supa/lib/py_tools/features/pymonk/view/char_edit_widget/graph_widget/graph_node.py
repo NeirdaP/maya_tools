@@ -131,6 +131,8 @@ class Node(sw.SortableGraphicsItem):
             LOGGER.debug(
                 'Position value for instance {} is now {}'.format(
                     limb_instance, value))
+            self.graph.set_limb_graph_position(self,
+                                               (value.x(), value.y()))
             self.graph._nodes_size[limb_instance] = self.boundingRect().height()
         return super(Node, self).itemChange(change, value)
 

@@ -28,6 +28,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'skin_joints',
         'system_nodes'
     ]
+    _graph_positions = {
+        'cog': [0, -150],
+    }
 
     @staticmethod
     def is_valid_type(type):
@@ -135,6 +138,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         side_index = self.side.getEnums().get(side_name)
         self.attr('side').set(side_index)
 
+    def set_graph_position(self):
+        graph_position = self._graph_positions.get(
+            self.limb_type.get(), [0, 0])
+        LOGGER.info('graph_position: {}'.format(graph_position))
+        self.graph_position.set(graph_position)
+
     def set_character_name(self, character_name,
                            char_name_attr='character_name', indent=0):
         ind = Indent(indent)
@@ -163,6 +172,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         self.add_axes_locator_shape()
         self.set_limb_type(limb_type, character_name=character_name)
         self.set_side(side)
+        self.set_graph_position()
         LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):
@@ -228,12 +238,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             for child_loc in limb_loc_children:
                 children_list.append(child_loc.get_graph_dict())
             graph_dict['children'] = children_list
-        try:
-            return {self.character_name.get(): graph_dict}
-        except AttributeError:
-            return {self.limb_type.get(): graph_dict}
-        except Exception as e:
-            raise e
+        LOGGER.info('self.limb_type.get(): {}'.format(self.limb_type.get()))
+        return {self.limb_type.get(): graph_dict}
 
     def get_graph_info(self):
         color = self.color.get()

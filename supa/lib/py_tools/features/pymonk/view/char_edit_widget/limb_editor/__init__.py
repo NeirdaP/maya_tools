@@ -94,8 +94,10 @@ class LimbEditor(QtWidgets.QWidget):
         name = ''
         if parent:
             LOGGER.debug("Querying parent '{}' color...".format(parent))
-            color = self.controller.get_limb_color(parent)
-            name = self.controller.get_limb_name(parent)
+            # color = self.controller.get_limb_color(parent)
+            color = parent.color.get()
+            # name = self.controller.get_limb_name(parent)
+            name = parent.nodeName().capitalize()
         self.selected_node_parent_btn.bg_color = color
         self.selected_node_parent_btn.tx_color = QtCore.Qt.black
         self.selected_node_parent_btn.setText(name)
@@ -123,7 +125,7 @@ class LimbEditor(QtWidgets.QWidget):
         LOGGER.debug('Getting limb_names...')
         for limb in selected_limbs:
             LOGGER.debug('{}- {}'.format(SPACE, limb))
-            limb_name = limb.coreName()
+            limb_name = limb.nodeName()
             LOGGER.debug('{}limb_name: {}'.format(SPACE * 2, limb_name))
             limb_names.append(limb_name)
         LOGGER.debug('limb_names: {}'.format(limb_names))
@@ -136,7 +138,7 @@ class LimbEditor(QtWidgets.QWidget):
 
         last_limb_parent = None
         if last_limb:
-            last_limb_parent = self.controller.get_limb_parent(last_limb)
+            last_limb_parent = last_limb.getParent()
 
         self._update_selected_node_parent_btn(last_limb_parent)
         self._update_limb_attributes(last_limb_dict)

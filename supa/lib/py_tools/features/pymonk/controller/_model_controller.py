@@ -143,3 +143,12 @@ class ModelController(object):
             if limb_loc.name() == name:
                 return limb_loc
 
+    @classmethod
+    def get_limb_name(cls, limb_loc):
+        cls.check_limb_loc(limb_loc)
+        return limb_loc.nodeName().capitalize()
+
+    def set_limb_graph_position(self, limb_loc, graph_position):
+        LOGGER.info('Setting graph_position {} to limb_loc {}...'.format(
+            graph_position, limb_loc))
+        limb_loc.graph_position.set(graph_position)

@@ -76,3 +76,6 @@ class CharEditWidget(QtWidgets.QWidget):
     def draw_char(self, graph_dict):
         self.graph.draw_char(graph_dict)
         self.setEnabled(bool(graph_dict))
+
+    def get_limb_loc_from_node(self, *args, **kwargs):
+        return self.graph.get_limb_loc_from_node(*args, **kwargs)
