@@ -546,7 +546,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             shape = cmds.listRelatives('size_frame', allDescendents=True)
             self.override_color(shape[0], color=14)
             self.create_obj('sphere', name='root_guide')
-            self.create_obj('loc', name= 'root_loc')
+            self.create_obj('loc', name= 'root')
             shape = cmds.listRelatives('root_guide', children=True)
             self.override_color(shape=shape[0], color=14)
 
@@ -580,7 +580,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             else:
                 color = 18
 
-            self.create_guide(self, segment, color)
+            self.create_guide(segment, color)
 
             if i > 0:
                 cmds.parent(segment + SUFFIX_GUIDE, segments_names[0] + SUFFIX_GUIDE)
