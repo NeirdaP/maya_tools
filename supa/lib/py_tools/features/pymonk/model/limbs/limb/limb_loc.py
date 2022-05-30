@@ -8,6 +8,7 @@ from smks_core.rigging import rig_tools
 from smks_core.rigging import create
 
 
+
 class LimbLoc(pymel_tools.CustomPymelJoint):
     """
     Pymel Virtual Instance that hold every important information concerning
@@ -32,6 +33,28 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'cog': [0, -150],
         'spine': [0, -300],
     }
+
+    BODY_LIMB_TYPES = (
+        'root',
+        'cog',
+        'spine',
+        'neck',
+        'head',
+        'clavicle',
+        'arm',
+        'hand',
+        'leg',
+        'foot',
+    )
+
+    FACIAL_LIMB_TYPES = (
+        'mouth',
+        'corner',
+        'nose',
+        'eyebrow',
+    )
+
+    LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES
 
     @staticmethod
     def is_valid_type(type):
@@ -294,7 +317,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         cmds.deleteAttr(self.name(), at=type)
         cmds.addAttr(self.name(), longName=type, multi=True)
 
-    def guide_to_limb(self):
+    def body_build(self):
         """
         create a basic limb from one or multiple guides linked to the limb_loc.
         This uses parent constraints so it's more
@@ -347,7 +370,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             previous_ctrl = ctrl_name
             cmds.parentConstraint(ctrl_name, joint)
 
-    def guide_to_facial_limb(self):
+    def facial_build(self):
         """
         Create a default facial limb (joint, skin ctrl, bs ctrl) depending
         on the first guide of the limb loc
@@ -394,6 +417,15 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         self.connect_new_limbs(jnt_name, ctrl_name, jnt, ctrl)
         self.add_and_link_limb_loc_attribute(ctrl_bs_name, 'controllers')
+
+    def build(self):
+        if self.limb_type.get() in self.BODY_LIMB_TYPES:
+            self.body_build()
+        elif self.limb_type.get() in self.FACIAL_LIMB_TYPES:
+            self.facial_build()
+        else:
+            raise TypeError('Unrecognized limb_type {}'.format(
+                self.limb_type.get()))
 
     def create_bs_ctrl(self, ctrl_name):
         """
