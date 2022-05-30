@@ -5,13 +5,13 @@ def unbuild (limb_loc) :
     # unbuild
     # move children to group
     guide = limb_loc + SUFFIX_GUIDE
-    ctr = limb_loc + SUFFIX_CTR
-    children = mc.listRelatives(guide, children=True)
+    limb_guides = limb_loc + '*_guide'
+    children =
     children_grp = mc.group(n=limb_loc + '_children_grp', em=1)
-    mc.parent(children[0], children_grp)
+    mc.parent(children, children_grp)
 
     # remember pos
-    old_guide = mc.duplicate(guide, n=guide + '_tmp')
+    mc.duplicate(guide, n=guide + '_tmp')
 
     # delete old guide
     all_linked = mc.listRelatives(limb_loc, children=True)

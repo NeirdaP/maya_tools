@@ -533,11 +533,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         limb = self.replace('_limb_loc', '')
 
         if cmds.objExists(ROOT_GRP):
-            print
-            'template grp exists'
+            LOGGER.info('template grp exists')
+            if cmds.objExists(limb + '*_tmp'):
+                LOGGER.info('tmp group exists, rebuilding')
+
         else:
-            print
-            'template grp doesnt exist, creating it'
+            LOGGER.info('template grp doesnt exist, creating it')
             cmds.group(n=ROOT_GRP, em=True)
             cmds.group(n=LOC_GRP, em=True)
             cmds.group(n=GUIDES_GRP, em=True)
@@ -547,6 +548,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.override_color(shape[0], color=14)
             self.create_obj('sphere', name='root_guide')
             self.create_obj('loc', name= 'root')
+            cmds.parent('root_loc', 'root_guide')
             shape = cmds.listRelatives('root_guide', children=True)
             self.override_color(shape=shape[0], color=14)
 
@@ -672,20 +674,42 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     cmds.connectAttr('{}Shape.worldPosition[0].worldPosition{}'.format(loc, axe),
                                    '{}_poleVectorShape.controlPoints[{}].{}Value'.format(mid_guide, n, axe.lower()))
 
+        #rebuild
+        if cmds.objExists(limb + '*_tmp'):
+            old_guides = cmds.ls(limb + '*_guide_tmp')
+            new_guides = cmds.ls(limb + '*_guide')
+            print
+            old_guides
+            print
+            new_guides
+            for i, old_guide in enumerate(old_guides):
+                new_guide = new_guides[i]
+                print
+                old_guide
+                print
+                new_guide
+                old_guide_pos = cmds.xform(old_guide, t=True, query=True)
+                cmds.xform(new_guide, t=(old_guide_pos))
+            children = cmds.listRelatives(limb + '_children_grp', children=True)
+            # cmds.parent(children, segments_names[0] + SUFFIX_GUIDE)
+
+            # delete tmp objects
+            mc.delete('*children_grp', '*_tmp')
+
 
     def create_guide(self, segment, color):
         type = cmds.getAttr(self.name() + '.limb_type')
 
         limbs_facial = 'facial_root', 'jaw_root', 'jaw', 'jaw_retain', 'mouth', 'nose', 'nostril', 'cheek', 'corner', 'lid_high', 'lid_low', 'brow', 'eye'
         if type in limbs_facial:
-            RADIUS = 0.2
+            RADIUS = 0.5
 
         limb_body = 'leg', 'arm', 'spine', 'hand', 'foot'
         if type in limb_body:
-            RADIUS = 1
+            RADIUS = 2
 
         if not type :
-            RADIUS = 0.8
+            RADIUS = 1.25
 
         guide = segment + SUFFIX_GUIDE
         self.create_obj('sphere', name=guide, radius=RADIUS)
@@ -720,8 +744,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         if obj == 'size_frame':
             create.frame(core_name=name)
-            cmds.scale(18, 18, 18, obj)
-            cmds.xform(obj, t=(-9, 9, 0))
+            cmds.scale(180, 180, 180, 'size_frame')
+            cmds.xform(obj, t=(-90, 90, 0))
             cmds.move(0, 0, 0, obj + '.scalePivot', obj + '.rotatePivot')
             cmds.makeIdentity(obj, apply=True, translate=True, scale=True)
 
