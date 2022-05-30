@@ -306,8 +306,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :type limb_type: string
         """
         maya_node_name = str(maya_node_name)
-        LOGGER.info('maya_node_name: {} (type: {})'.format(maya_node_name,
-                                                type(maya_node_name)))
+        LOGGER.info(
+            'maya_node_name: {} (type: {})'.format(maya_node_name,
+                                                   type(maya_node_name)))
         if self.is_valid_type(limb_type):
             index = len(cmds.getAttr(self.name() + '.' + limb_type)[0])
             # if cmds.attributeQuery('limb_loc_boolean', node=maya_node_name,
@@ -315,8 +316,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             if not cmds.objExists('{}.limb_loc_boolean'.format(maya_node_name)):
                 cmds.addAttr(maya_node_name, longName='limb_loc_boolean',
                              attributeType='bool')
-            cmds.connectAttr(self.name() + '.' + limb_type + '[' + str(index) + ']',
-                             maya_node_name + '.limb_loc_boolean')
+            cmds.connectAttr(
+                self.name() + '.' + limb_type + '[' + str(index) + ']'
+                , maya_node_name + '.limb_loc_boolean')
 
     def get_limb_loc_connections(self, type):
         """
@@ -782,8 +784,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         guide = self.create_item('guide', core_name=core_name, radius=radius)
         self.add_and_link_limb_loc_attribute(guide, 'guides')
         # loc = core_name + SUFFIX_LOC
-        loc = self.create_item('locator', core_name=core_name, radius=2 *
-                                                                      radius)
+        loc = self.create_item(
+            'locator', core_name=core_name, radius=2 * radius)
         # shape = pm.listRelatives(guide, children=True)
         # self.override_color(shape=shape[0], color=color)
         display.set_color(guide, color)
@@ -791,8 +793,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # parent = lloc.get_limb_loc_parent (limb_loc_name)
         # cmds.parent (guide, parent)
 
-        cmds.parent(loc, guide)
-        cmds.parent(guide, GUIDES_GRP)
+        pm.parent(loc, guide)
+        pm.parent(guide, GUIDES_GRP)
 
     def create_item(self, item_type, core_name, radius=1.6, color=23):
         """
@@ -812,8 +814,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             core_name=core_name, item_type=item_type, side=self.get_side_name())
         new_item = None
         if item_type == 'guide':
-            new_item, nurbs_sphere_node = pm.sphere(n=new_item_name,
-                                                  radius=radius)
+            new_item, nurbs_sphere_node = pm.sphere(
+                n=new_item_name, radius=radius)
         elif item_type == 'locator':
             new_item = create.axes_locator(core_name=core_name)
             cmds.scale(radius, radius, radius)
