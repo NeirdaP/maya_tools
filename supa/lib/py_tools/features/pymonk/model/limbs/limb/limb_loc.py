@@ -703,21 +703,19 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
             self.add_and_link_limb_loc_attribute(curve_bs, 'guide_system_nodes')
 
-            color = 'black'
+            color = 1
             shapes = cmds.listRelatives(curve, allDescendents=True)
             curve_shape = shapes[0]
-            display.set_color(curve_shape, color)
+            self.override_color(curve_shape, color)
             cmds.setAttr('{}.overrideDisplayType'.format(curve_shape), 2)
+            cmds.rename(curve_shape, [limb + '_crvShape'])
 
             bs_shapes = cmds.listRelatives(curve_bs, allDescendents=True)
             bs_curve_shape = bs_shapes[0]
-            display.set_color(bs_curve_shape, color)
+            self.override_color(bs_curve_shape, color)
             cmds.setAttr('{}.overrideDisplayType'.format(bs_curve_shape), 2)
-            cmds.rename(curve_shape, [limb + '_crvShape'])
+            cmds.rename(bs_curve_shape, [limb + '_crv_bsShape'])
 
-
-            #self.override_color(shape=limb + '_crvShape', color=1)
-            #self.override_color(shape=limb + '_crv_bsShape', color=1)
 
             cmds.parent(curve, curve_bs, SYSTEM_GRP)
             cmds.parent(loc_up, first_segment + SUFFIX_GUIDE)
@@ -857,10 +855,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
     @staticmethod
     def override_color(shape, color):
-        # cmds.setAttr(shape + '.overrideEnabled', 1)
-        # cmds.setAttr(shape + '.overrideColor', color)
-        shape.overrideEnabled.set(1)
-        shape.overrideColor.set(color)
+        pm.setAttr(shape + '.overrideEnabled', 1)
+        pm.setAttr(shape + '.overrideColor', color)
+        #shape.overrideEnabled.set(1)
+        #shape.overrideColor.set(color)
 
     def unbuild_guides (self):
         limb = self
