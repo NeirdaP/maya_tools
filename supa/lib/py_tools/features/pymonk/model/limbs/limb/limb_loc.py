@@ -433,7 +433,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # create the controller on the joint position
         ctrl_name = jnt_name.replace('_skin', '')
-        create.controller(core_name=ctrl_name, shape_preset='Square')
+        ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
+        display.set_color(ctrl, 'yellow')
         ctrl_name = str(ctrl_name) + '_anim'
         cmds.matchTransform(ctrl_name, guide)
 
@@ -444,6 +445,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         ctrl_bs_name = str(ctrl_bs_name) + '_anim'
         cmds.matchTransform(ctrl_bs_name, guide)
         ctrl_bs = pm.ls(ctrl_bs_name)[0]
+        display.set_color(ctrl_bs, 'yellow')
         rig_tools.add_cancel_null(ctrl_bs)
         cmds.transformLimits(
             ctrl_bs_name, etx=(True, True), ety=(True, True), etz=(True, True))
@@ -512,6 +514,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         l_ctrl_name = self.get_limb_loc_connections('controllers')[0]
         l_ctrl_bs_name = self.get_limb_loc_connections('controllers')[1]
 
+        l_ctrl = pm.ls(l_ctrl_name)[0]
+        l_ctrlbs = pm.ls(l_ctrl_bs_name)[0]
+
+        display.set_color(l_ctrl, 'blue')
+        display.set_color(l_ctrlbs, 'blue')
+
         r_joint_name = l_joint_name.replace('l_', 'r_')
         r_ctrl_name = l_ctrl_name.replace('l_', 'r_')
         r_ctrl_bs_name = l_ctrl_bs_name.replace('l_', 'r_')
@@ -536,6 +544,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         ctrlbs = pm.ls(r_ctrl_bs_name)[0]
         rig_tools.add_cancel_null(ctrlbs)
+
+        display.set_color(ctrl, 'red')
+        display.set_color(ctrlbs, 'red')
 
         base_bs_name = ctrlbs.replace('_anim', '')
         self.link_null_nodes(base_bs_name)
