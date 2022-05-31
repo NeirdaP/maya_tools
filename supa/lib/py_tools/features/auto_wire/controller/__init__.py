@@ -43,9 +43,12 @@ class Controller(object):
         # launches wire arrangement funtion
         my_functions.wire_arrangement(curve_from_msh, wire_bs)
 
-
         if self.view._create_joints:
             create_joints_and_ctrls.create_joints(curve_from_msh, self._wire_name, self._wire_type)
+        else:
+            pass
+        if self.view._create_ctrls:
+            create_joints_and_ctrls.create_ctrls(curve_from_msh, self._wire_name, self._wire_type)
         else:
             pass
 
@@ -66,7 +69,11 @@ class Controller(object):
         my_functions.wire_arrangement(curve_from_msh, wire_bs)
 
         if self.view._create_joints:
-            create_joints.create_joints(curve_from_msh, self._wire_name, self._wire_type)
+            create_joints_and_ctrls.create_joints(curve_from_msh, self._wire_name, self._wire_type)
+        else:
+            pass
+        if self.view._create_ctrls:
+            create_joints_and_ctrls.create_crtls(curve_from_msh, self._wire_name, self._wire_type)
         else:
             pass
 

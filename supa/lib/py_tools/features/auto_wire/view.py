@@ -1,6 +1,22 @@
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets, QtCore, QtGui
 from supa.lib.py_tools.qt import DockableDialog
 from supa.lib.py_tools.qt import decorators
+
+
+class DefinitionSlider(QtWidgets.QSlider):
+    def __init__(self):
+        super(DefinitionSlider, self).__init__(QtCore.Qt.Horizontal)
+
+        self.max_value = 5
+        self.min_value = 1
+        self.setRange(self.min_value, self.max_value)
+        self.set_default_slider_value()
+
+    def definition_value(self):
+        return self.value() * 2
+
+    def set_default_slider_value(self):
+        self.setSliderPosition(2)
 
 
 class MyWidget(DockableDialog):
@@ -9,7 +25,6 @@ class MyWidget(DockableDialog):
 
         print("My Widget instance : {}".format(self))
         # setting slider max value
-        self.slider_max_value = 10
         self.controller = ctrl
 
         self.setWindowTitle('AutoWire')
@@ -31,13 +46,14 @@ class MyWidget(DockableDialog):
 
         self.definition_label = QtWidgets.QLabel('Definition:')
 
-        self.definition_slider = QtWidgets.QSlider(QtCore.Qt.Horizontal)
-        self.definition_slider.setSliderPosition(4)
+        self.definition_slider = DefinitionSlider()
+        self.counter_max_value = self.definition_slider.max_value * 2
         self.definition_slider.valueChanged.connect(self._update_counter_value)
-        self.definition_slider.setMaximum(self.slider_max_value)
+        self.counter_min_value = self.definition_slider.min_value * 2
 
         self.definition_counter = QtWidgets.QLineEdit()
-        self.definition_counter.setText("{}".format(self.slider_value))
+        self.definition_counter.setValidator(QtGui.QIntValidator(self.counter_min_value, self.counter_max_value))
+        self.definition_counter.setText("{}".format(self.wire_definition))
         self.definition_counter.textChanged.connect(self._update_slider_value)
 
         self.create_joints_cb = QtWidgets.QCheckBox('Create Joints')
@@ -94,16 +110,12 @@ class MyWidget(DockableDialog):
         return self.create_ctrls_cb.isChecked()
 
     @property
-    def slider_value(self):
-        return self.definition_slider.value()
-
-    @property
     def wire_name(self):
         return self.wire_name_line_edit.text()
 
     @property
     def wire_definition(self):
-        return int(self.definition_slider.value())
+        return self.definition_slider.definition_value()
 
     @decorators.notify_user
     def create_wire_system(self):
@@ -118,12 +130,25 @@ class MyWidget(DockableDialog):
         wire_name = self.wire_name_line_edit.text()
 
     def _update_counter_value(self, slider_value):
-        value_as_string = "{}".format(slider_value)
-        self.definition_counter.setText(value_as_string)
+        self.definition_counter.setText(str(2 * slider_value))
+
+    def reset_definition(self):
+        self.definition_slider.set_default_slider_value()
+        self._update_counter_value(self.definition_slider.value())
 
     def _update_slider_value(self, counter_text):
+        if not counter_text:
+            # self.reset_definition()
+            raise ValueError("Only pair numbers are accepted")
         string_as_value = int(counter_text)
-        if string_as_value > self.slider_max_value:
-            from maya import cmds
-            cmds.warning("Definition cannot exceed {}".format(self.slider_max_value))
-        self.definition_slider.setValue(string_as_value)
+        if string_as_value % 2:
+            self.reset_definition()
+            import maya.cmds as cmds
+            cmds.warning("Only pair numbers are accepted")
+            return
+        if string_as_value < self.counter_min_value:
+            self.reset_definition()
+            import maya.cmds as cmds
+            cmds.warning("Value cannot be lower than {}".format(self.counter_min_value))
+            return
+        self.definition_slider.setValue(string_as_value * 0.5)
