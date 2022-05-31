@@ -627,7 +627,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         mid_guides = []
 
-        # sets colors for the guides
+        # set colors for the guides
         for i, segment in enumerate(segments_names):
             if segment is first_segment:
                 color = 19
@@ -823,6 +823,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         if item_type == 'guide':
             new_item, nurbs_sphere_node = pm.sphere(
                 n=new_item_name, radius=radius)
+
         elif item_type == 'locator':
             new_item = create.axes_locator(core_name=core_name)
             cmds.scale(radius, radius, radius)
@@ -831,25 +832,22 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 cmds.setAttr(
                     new_item + '.t{}'.format(axe), keyable=0, channelBox=0,
                     lock=1)
+
         elif item_type == 'loc_up':
-            # loc_up = cmds.spaceLocator(n=new_item_name)
             new_item = create.locator(core_name= core_name + '_up', side=self.get_side_name())
-            # shape = cmds.listRelatives(new_item, children=True)
-            # self.override_color(shape=shape[0], color=color)
+            new_item.s.set(2, 2, 2)
             LOGGER.info('new_item.getShape(): {} (type: {})'.format(
                 new_item.getShape(), type(new_item.getShape())))
             self.override_color(shape=new_item.getShape(), color=color)
 
         elif item_type == 'frame':
             new_item = create.frame(core_name=core_name)
-            # cmds.scale(180, 180, 180, 'size_frame')
             new_item.s.set(180, 180, 180)
-            # cmds.xform(item_type, t=(-90, 90, 0))
             new_item.t.set(-90, 90, 0)
-            # cmds.move(0, 0, 0, item_type + '.scalePivot', item_type +
-            #           '.rotatePivot')
-            new_item.scalePivot.set(0, 0, 0)
-            new_item.rotatePivot.set(0, 0, 0)
+            cmds.move(0, 0, 0, new_item + '.scalePivot',
+                      new_item + '.rotatePivot')
+            #new_item.scalePivot.set(0, 0, 0)
+            #new_item.rotatePivot.set(0, 0, 0)
             pm.makeIdentity(new_item, apply=True, translate=True, scale=True)
         return new_item
 
