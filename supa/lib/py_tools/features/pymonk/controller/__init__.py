@@ -187,6 +187,14 @@ class Controller(ModelController, ViewController):
         """
         limb.build_guides()
 
+    def rebuild_limb_guide(self, limb):
+        """
+        Rebuild given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        limb.unbuild_guides()
+
     def build_limb(self, limb):
         """
         Create given limb's guide
@@ -194,6 +202,14 @@ class Controller(ModelController, ViewController):
         :type limb: LimbLoc
         """
         limb.build()
+
+    def delete_guide(self, limb):
+        """
+        Delete given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        limb.delete_limb_guide()
 
     def unbuild_limb(self, limb):
         """
@@ -210,6 +226,14 @@ class Controller(ModelController, ViewController):
         :type limb: LimbLoc
         """
         limb.rebuild()
+
+    def mirror_limb(self, limb):
+        """
+        Create given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        limb.mirror_limb()
 
     def update_char_edit_widget_display(self):
         LOGGER.warning('Cannot update_char_edit_widget_display')
