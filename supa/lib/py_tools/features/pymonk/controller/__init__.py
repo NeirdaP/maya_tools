@@ -219,5 +219,21 @@ class Controller(ModelController, ViewController):
         """
         limb.unbuild()
 
+    def rebuild_limb(self, limb):
+        """
+        Create given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        limb.rebuild()
+
+    def mirror_limb(self, limb):
+        """
+        Create given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        limb.mirror_limb()
+
     def update_char_edit_widget_display(self):
         LOGGER.warning('Cannot update_char_edit_widget_display')

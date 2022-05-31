@@ -316,9 +316,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             if not cmds.objExists('{}.limb_loc_boolean'.format(maya_node_name)):
                 cmds.addAttr(maya_node_name, longName='limb_loc_boolean',
                              attributeType='bool')
-            cmds.connectAttr(
-                self.name() + '.' + limb_type + '[' + str(index) + ']'
-                , maya_node_name + '.limb_loc_boolean')
+            if cmds.listConnections(
+                    maya_node_name + '.limb_loc_boolean',
+                    d=False, s=True) is None:
+                cmds.connectAttr(
+                    self.name() + '.' + limb_type + '[' + str(index) + ']'
+                    , maya_node_name + '.limb_loc_boolean')
 
     def get_limb_loc_connections(self, type):
         """
@@ -415,9 +418,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # reset attributes or else they will keep they length even if
         # they're not connected to nodes anymore
-        self.reset_multiattr('skin_joints')
-        self.reset_multiattr('controllers')
-        self.reset_multiattr('system_nodes')
+        # self.reset_multiattr('skin_joints')
+        # self.reset_multiattr('controllers')
+        # self.reset_multiattr('system_nodes')
 
         # get the guide nodes
         guide = self.get_limb_loc_connections('guides')[0]
@@ -459,6 +462,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         else:
             raise TypeError('Unrecognized limb_type {}'.format(
                 self.limb_type.get()))
+
+    def unbuild(self):
+        to_reset = ['controllers', 'skin_joints', 'system_nodes']
+        for element in to_reset:
+            self.delete_nodes(element)
+            self.reset_multiattr(element)
 
     def rebuild(self):
         to_reset = ['controllers', 'skin_joints', 'system_nodes']

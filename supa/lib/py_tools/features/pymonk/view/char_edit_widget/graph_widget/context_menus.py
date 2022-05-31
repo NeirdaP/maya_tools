@@ -37,8 +37,14 @@ class LimbContextMenu(ContextMenu):
             (self._create_limb_guide, 'add'),
             (self._rebuild_limb_guide, 'rig'),
             (self._build_limb, 'rig'),
+<<<<<<< HEAD
             (self._delete_guide, 'remove'),
             (self._unbuild_limb, 'remove'),
+=======
+            (self._mirror_limb, 'rig'),
+            (self._unbuild_limb, 'remove'),
+            (self._rebuild_limb, 'remove'),
+>>>>>>> dba29aa33cec35a1e74ba913a62f20c8ac52e49e
         )
         for callback, icon_name in settings:
             icon = sw.SmartIcon(icon_name)
@@ -89,6 +95,7 @@ class LimbContextMenu(ContextMenu):
 
     def _unbuild_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
+<<<<<<< HEAD
         self.controller.unbuild_limb()
 
     def _delete_guide (self):
@@ -99,3 +106,16 @@ class LimbContextMenu(ContextMenu):
             raise RuntimeError ('Guide doesnt exist yet')
 
 
+=======
+        self.controller.unbuild_limb(self.hovered_limb)
+
+    def _rebuild_limb(self):
+        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
+        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
+        self.controller.rebuild_limb(self.hovered_limb)
+
+    def _mirror_limb(self):
+        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
+        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
+        self.controller.mirror_limb(self.hovered_limb)
+>>>>>>> dba29aa33cec35a1e74ba913a62f20c8ac52e49e
