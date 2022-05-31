@@ -565,7 +565,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.add_and_link_limb_loc_attribute(str(null_node), 'system_nodes')
 
     def build_guides(self):
-        limb = self.replace('_limb_loc', '')
+        #limb = self.replace('_limb_loc', '')
+        limb = self
 
         if cmds.objExists(ROOT_GRP):
             LOGGER.info('template grp exists')
@@ -743,25 +744,18 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # rebuild
         if cmds.objExists(limb + '*_tmp'):
-            old_guides = cmds.ls(limb + '*_guide_tmp')
+            old_guides = cmds.ls(limb + '*_tmp')
             new_guides = cmds.ls(limb + '*_guide')
-            print
-            old_guides
-            print
-            new_guides
+
             for i, old_guide in enumerate(old_guides):
                 new_guide = new_guides[i]
-                print
-                old_guide
-                print
-                new_guide
+
                 old_guide_pos = cmds.xform(old_guide, t=True, query=True)
                 cmds.xform(new_guide, t=(old_guide_pos))
-            children = cmds.listRelatives(limb + '_children_grp', children=True)
-            # cmds.parent(children, segments_names[0] + SUFFIX_GUIDE)
 
             # delete tmp objects
-            cmds.delete('*children_grp', '*_tmp')
+            cmds.delete(limb + '*_tmp')
+
 
     def create_guide(self, core_name, color):
         type = cmds.getAttr(self.name() + '.limb_type')
@@ -854,5 +848,25 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         shape.overrideEnabled.set(1)
         shape.overrideColor.set(color)
 
+    def unbuild_guides (self):
+        limb = self
+        system_nodes = pm.listConnections('{}.guide_system_nodes'.format(limb))
+        LOGGER.info('system nodes are : {}'.format(system_nodes))
+        pm.delete (system_nodes)
+        guides = pm.listConnections('{}.guides'.format(limb))
+        LOGGER.info('guides are : {}'.format(guides))
+
+        for i, guide in enumerate(guides):
+            LOGGER.info('i found a guide : {}'.format(guide))
+            pm.rename(guide, guide + '_tmp')
+
+        self.reset_multiattr('guides')
+        self.reset_multiattr('guide_system_nodes')
+
+        self.build_guides()
+
+        # move child limbs to group
+        #children_grp = mc.group(n=limb_loc + '_children_grp', em=1)
+        #mc.parent(children, children_grp)
 
 virtualClasses.register(LimbLoc, nameRequired=False)

@@ -187,6 +187,14 @@ class Controller(ModelController, ViewController):
         """
         limb.build_guides()
 
+    def rebuild_limb_guide(self, limb):
+        """
+        Rebuild given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        limb.unbuild_guides()
+
     def build_limb(self, limb):
         """
         Create given limb's guide

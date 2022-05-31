@@ -2,6 +2,7 @@ from qtpy import QtWidgets
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.logging import LOGGER
+import maya.cmds as cmds
 import traceback
 
 
@@ -34,6 +35,7 @@ class LimbContextMenu(ContextMenu):
         settings = (
             (self._add_child_limb, 'add'),
             (self._create_limb_guide, 'add'),
+            (self._rebuild_limb_guide, 'rig'),
             (self._build_limb, 'rig'),
             (self._build_limb, 'remove'),
         )
@@ -72,6 +74,13 @@ class LimbContextMenu(ContextMenu):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
         self.controller.create_limb_guide(limb_loc)
 
+    def _rebuild_limb_guide(self):
+        limb_loc = self.hovered_limbs[0]
+        if cmds.objExists (limb_loc + '*_guide') :
+            self.controller.rebuild_limb_guide(limb_loc)
+        else :
+            raise RuntimeError ('Guide doesnt exists yet')
+
     def _build_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
         LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
@@ -79,4 +88,4 @@ class LimbContextMenu(ContextMenu):
 
     def _unbuild_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
-        self.controller.unbuild_limb(limb_loc)
+        self.controller.unbuild_limb()
