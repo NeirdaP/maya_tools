@@ -5,7 +5,6 @@ from supa.lib.py_tools.features.auto_wire.view import MyWidget
 from supa.lib.py_tools.features.auto_wire.builder import create_joints_and_ctrls
 
 
-
 class Controller(object):
 
     def __init__(self):
@@ -40,7 +39,7 @@ class Controller(object):
         self.init_msh_transform(selected_edges)
         # launches create wire bs function and gets its result
         wire_bs = my_functions.create_wire_bs(self._wire_name, self.msh_transform)
-        # launches wire arrangement funtion
+        # launches wire arrangement function
         my_functions.wire_arrangement(curve_from_msh, wire_bs)
 
         if self.view._create_joints:
