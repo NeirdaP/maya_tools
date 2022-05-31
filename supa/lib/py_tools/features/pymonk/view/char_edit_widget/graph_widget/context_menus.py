@@ -92,7 +92,8 @@ class LimbContextMenu(ContextMenu):
 
     def _unbuild_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
-        self.controller.unbuild_limb()
+        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
+        self.controller.unbuild_limb(self.hovered_limb)
 
     def _delete_guide (self):
         limb_loc = self.hovered_limbs[0]
