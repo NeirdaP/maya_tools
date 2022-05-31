@@ -36,9 +36,9 @@ class LimbContextMenu(ContextMenu):
             (self._add_child_limb, 'add'),
             (self._create_limb_guide, 'add'),
             (self._rebuild_limb_guide, 'rig'),
-            (self._delete_guide, 'remove'),
             (self._build_limb, 'rig'),
             (self._mirror_limb, 'rig'),
+            (self._delete_guide, 'remove'),
             (self._unbuild_limb, 'remove'),
             (self._rebuild_limb, 'remove'),
 
@@ -76,7 +76,10 @@ class LimbContextMenu(ContextMenu):
                 'Expected one limb, got: {}'.format(self.hovered_limbs))
         limb_loc = self.hovered_limbs[0]
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
-        self.controller.create_limb_guide(limb_loc)
+        if cmds.objExists(limb_loc + '*_guide'):
+            raise RuntimeError ('Guide already exists')
+        else:
+            self.controller.create_limb_guide(limb_loc)
 
     def _rebuild_limb_guide(self):
         limb_loc = self.hovered_limbs[0]
@@ -87,21 +90,18 @@ class LimbContextMenu(ContextMenu):
 
     def _build_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
-        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
         self.controller.build_limb(self.hovered_limb)
 
     def _unbuild_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
-        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
         self.controller.unbuild_limb(self.hovered_limb)
 
     def _delete_guide (self):
-        limb_loc = self.hovered_limbs[0]
-        if cmds.objExists (limb_loc + '*_guide') :
-            self.controller.delete_guide(limb_loc)
+        limb = self.hovered_limbs[0]
+        if cmds.objExists (limb + '*_guide') :
+            self.controller.delete_guide(limb)
         else :
             raise RuntimeError ('Guide doesnt exist yet')
-        self.controller.unbuild_limb(self.hovered_limb)
 
     def _rebuild_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
