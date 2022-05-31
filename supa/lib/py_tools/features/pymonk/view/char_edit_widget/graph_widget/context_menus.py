@@ -35,7 +35,8 @@ class LimbContextMenu(ContextMenu):
             (self._add_child_limb, 'add'),
             (self._create_limb_guide, 'add'),
             (self._build_limb, 'rig'),
-            (self._build_limb, 'remove'),
+            (self._unbuild_limb, 'remove'),
+            (self._rebuild_limb, 'remove'),
         )
         for callback, icon_name in settings:
             icon = sw.SmartIcon(icon_name)
@@ -79,4 +80,9 @@ class LimbContextMenu(ContextMenu):
 
     def _unbuild_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
-        self.controller.unbuild_limb(limb_loc)
+        self.controller.unbuild_limb(self.hovered_limb)
+
+    def _rebuild_limb(self):
+        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
+        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
+        self.controller.rebuild_limb(self.hovered_limb)
