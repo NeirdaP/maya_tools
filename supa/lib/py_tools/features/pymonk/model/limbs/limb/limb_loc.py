@@ -62,7 +62,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'mouth',
         'corner',
         'nose',
-        'nostril'
+        'nostril',
         'brow',
         'jaw',
         'jaw_retain',
@@ -320,8 +320,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     maya_node_name + '.limb_loc_boolean',
                     d=False, s=True) is None:
                 cmds.connectAttr(
-                    self.name() + '.' + limb_type + '[' + str(index) + ']'
-                    , maya_node_name + '.limb_loc_boolean')
+                    self.name() + '.' + limb_type + '[' + str(index) + ']',
+                    maya_node_name + '.limb_loc_boolean')
 
     def get_limb_loc_connections(self, type):
         """
@@ -412,6 +412,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         on the first guide of the limb loc
         """
 
+        limb_type = cmds.getAttr(self.name() + '.limb_type')
+
         if len(cmds.getAttr(self.name() + '.guides')[0]) > 1:
             LOGGER.warning('a facial limb should not have more than one guide '
                            'yet')
@@ -433,7 +435,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # create the controller on the joint position
         ctrl_name = jnt_name.replace('_skin', '')
-        ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
+        if limb_type == 'cheek' or limb_type == 'nostril':
+            ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
+        else:
+            ctrl = create.controller(core_name=ctrl_name, shape_preset='Square',
+                                     shape_direction=(0, 0, 1))
         display.set_color(ctrl, 'yellow')
         ctrl_name = str(ctrl_name) + '_anim'
         cmds.matchTransform(ctrl_name, guide)
@@ -489,7 +495,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         type = cmds.getAttr(self.name() + '.limb_type')
 
         if type == 'mouth':
-            create.controller(core_name=ctrl_name, shape_preset='Arrow4')
+            create.controller(core_name=ctrl_name, shape_preset='Arrow4',
+                              shape_direction=(0, 0, 1))
         elif type == 'brow':
             create.controller(core_name=ctrl_name, shape_preset='Brow')
         elif type == 'cheek':
