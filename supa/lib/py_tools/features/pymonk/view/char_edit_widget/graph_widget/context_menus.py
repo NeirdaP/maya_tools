@@ -76,7 +76,10 @@ class LimbContextMenu(ContextMenu):
                 'Expected one limb, got: {}'.format(self.hovered_limbs))
         limb_loc = self.hovered_limbs[0]
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
-        self.controller.create_limb_guide(limb_loc)
+        if cmds.objExists(limb_loc + '*_guide'):
+            raise RuntimeError ('Guide already exists')
+        else:
+            self.controller.create_limb_guide(limb_loc)
 
     def _rebuild_limb_guide(self):
         limb_loc = self.hovered_limbs[0]
@@ -86,12 +89,8 @@ class LimbContextMenu(ContextMenu):
             raise RuntimeError ('Guide doesnt exist yet')
 
     def _build_limb(self):
-        limb= self.hovered_limbs[0]
-        LOGGER.info('limb is: {}'.format(self.hovered_limbs))
-        if cmds.objExists(limb + '*_guide'):
-            raise RuntimeError ('Guide already exists')
-        else:
-            self.controller.build_limb(self.hovered_limb)
+        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
+        self.controller.build_limb(self.hovered_limb)
 
     def _unbuild_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))

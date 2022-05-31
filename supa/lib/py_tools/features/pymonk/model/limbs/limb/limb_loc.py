@@ -62,7 +62,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'mouth',
         'corner',
         'nose',
-        'nostril'
+        'nostril',
         'brow',
         'jaw',
         'jaw_retain',
@@ -507,7 +507,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         if not l_joint_name.startswith('l_'):
             types = ['controllers', 'skin_joints', 'system_nodes']
             for type in types:
-                for element in self.get_limb_loc_connections(type):
+                for element in self.get_limb_loc_connections (type):
                     cmds.rename(element, 'l_' + element)
 
         l_joint_name = 'l_' + l_joint_name
@@ -641,13 +641,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # set colors for the guides
         for i, segment in enumerate(segments_names):
             if segment is first_segment:
-                color = 19
                 color = 'green'
             elif segment is last_segment:
-                color = 22
                 color = 'yellow'
             else:
-                color = 18
                 color = 'light blue'
 
             self.create_guide(segment, color)
@@ -657,7 +654,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                             SUFFIX_GUIDE)
                 if segment != last_segment:
                     guide = segment + SUFFIX_GUIDE
-                    guide_grp = cmds.group(n=guide + SUFFIX_GRP)
+                    cmds.group(n=guide + SUFFIX_GRP)
                     mid_guides.append(guide)
 
         # put a constrain aim so that every guide points to its child
@@ -688,7 +685,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         if segments > 2:
             # loc_up = limb + '_up_loc'
-            self.create_item('loc_up', core_name=limb, color=18)
+            loc_up = self.create_item('loc_up', core_name=limb, color=18)
+            self.add_and_link_limb_loc_attribute(loc_up, 'guide_system_nodes')
             loc_up = limb + '_up_loc'
             if limb == 'arm':
                 pm.xform(loc_up, t=(0, 0, -5))
@@ -751,6 +749,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             cmds.setAttr('{}.overrideDisplayType'.format(shapes[0]), 2)
             cmds.rename(shapes[0], [mid_guide + '_poleVectorShape'])
             self.override_color(shape=mid_guide + '_poleVectorShape', color=1)
+            self.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
             cmds.parent(curve, SYSTEM_GRP)
 
             # list of locators which should act on the elbow/knee curve
@@ -775,10 +774,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 new_guide = new_guides[i]
 
                 old_guide_pos = cmds.xform(old_guide, t=True, query=True)
-                cmds.xform(new_guide, t=(old_guide_pos))
+                cmds.xform (new_guide, t= (old_guide_pos))
 
             # delete tmp objects
-            cmds.delete(limb + '*_tmp')
+            cmds.delete (limb + '*_tmp')
 
 
     def create_guide(self, core_name, color):
@@ -863,7 +862,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         return new_item
 
     @staticmethod
-    def override_color(shape, color):
+    def override_color (shape, color):
         pm.setAttr(shape + '.overrideEnabled', 1)
         pm.setAttr(shape + '.overrideColor', color)
         #shape.overrideEnabled.set(1)
@@ -875,11 +874,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         LOGGER.info('system nodes are : {}'.format(system_nodes))
         pm.delete (system_nodes)
         guides = pm.listConnections('{}.guides'.format(limb))
-        LOGGER.info('guides are : {}'.format(guides))
+        groups = pm.listRelatives( guide, parent =True )
 
         for i, guide in enumerate(guides):
-            LOGGER.info('i found a guide : {}'.format(guide))
+            group = pm.listRelatives(guide, parent=True)
             pm.rename(guide, guide + '_tmp')
+            pm.rename(group, group + '_tmp')
+
 
         self.reset_multiattr('guides')
         self.reset_multiattr('guide_system_nodes')
