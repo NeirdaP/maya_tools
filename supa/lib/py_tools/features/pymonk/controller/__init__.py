@@ -203,6 +203,14 @@ class Controller(ModelController, ViewController):
         """
         limb.build()
 
+    def delete_guide(self, limb):
+        """
+        Delete given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        limb.delete_limb_guide()
+
     def unbuild_limb(self, limb):
         """
         Create given limb's guide

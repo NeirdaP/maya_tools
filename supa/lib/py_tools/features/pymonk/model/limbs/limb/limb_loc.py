@@ -628,7 +628,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 color = 'yellow'
             else:
                 color = 18
-                color = 'blue'
+                color = 'light blue'
 
             self.create_guide(segment, color)
 
@@ -668,11 +668,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         if segments > 2:
             # loc_up = limb + '_up_loc'
-            loc_up = self.create_item('loc_up', core_name='locator', color=18)
+            self.create_item('loc_up', core_name=limb, color=18)
+            loc_up = limb + '_up_loc'
             if limb == 'arm':
-                cmds.xform(loc_up, t=(0, 0, -5))
+                pm.xform(loc_up, t=(0, 0, -5))
             else:
-                cmds.xform(loc_up, t=(0, 0, 5))
+                pm.xform(loc_up, t=(0, 0, 5))
 
             mid_guide = mid_guides[int(len(mid_guides) / 2)]
             cmds.aimConstraint(loc_up, mid_guide + SUFFIX_GRP)
@@ -693,16 +694,21 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.add_and_link_limb_loc_attribute(curve, 'guide_system_nodes')
             self.add_and_link_limb_loc_attribute(curve_bs, 'guide_system_nodes')
 
+            color = 'black'
             shapes = cmds.listRelatives(curve, allDescendents=True)
             curve_shape = shapes[0]
+            display.set_color(curve_shape, color)
             cmds.setAttr('{}.overrideDisplayType'.format(curve_shape), 2)
-            cmds.rename(curve_shape, [limb + '_crvShape'])
+
             bs_shapes = cmds.listRelatives(curve_bs, allDescendents=True)
             bs_curve_shape = bs_shapes[0]
+            display.set_color(bs_curve_shape, color)
             cmds.setAttr('{}.overrideDisplayType'.format(bs_curve_shape), 2)
-            cmds.rename(bs_curve_shape, [limb + '_crv_bsShape'])
-            self.override_color(shape=limb + '_crvShape', color=1)
-            self.override_color(shape=limb + '_crv_bsShape', color=1)
+            cmds.rename(curve_shape, [limb + '_crvShape'])
+
+
+            #self.override_color(shape=limb + '_crvShape', color=1)
+            #self.override_color(shape=limb + '_crv_bsShape', color=1)
 
             cmds.parent(curve, curve_bs, SYSTEM_GRP)
             cmds.parent(loc_up, first_segment + SUFFIX_GUIDE)
@@ -820,8 +826,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     lock=1)
         elif item_type == 'loc_up':
             # loc_up = cmds.spaceLocator(n=new_item_name)
-            new_item = create.locator(core_name, side=self.get_side_name(),
-                                      extra_part='up')
+            new_item = create.locator(core_name= core_name + '_up', side=self.get_side_name())
             # shape = cmds.listRelatives(new_item, children=True)
             # self.override_color(shape=shape[0], color=color)
             LOGGER.info('new_item.getShape(): {} (type: {})'.format(
@@ -865,8 +870,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         self.build_guides()
 
-        # move child limbs to group
-        #children_grp = mc.group(n=limb_loc + '_children_grp', em=1)
-        #mc.parent(children, children_grp)
+    def delete_limb_guide(self):
+        limb = self
+        system_nodes = pm.listConnections('{}.guide_system_nodes'.format(limb))
+        guides = pm.listConnections('{}.guides'.format(limb))
+        pm.delete(system_nodes, guides)
+        self.reset_multiattr('guides')
+        self.reset_multiattr('guide_system_nodes')
 
 virtualClasses.register(LimbLoc, nameRequired=False)
