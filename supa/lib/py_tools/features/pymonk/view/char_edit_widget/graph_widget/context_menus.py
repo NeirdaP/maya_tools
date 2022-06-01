@@ -77,16 +77,16 @@ class LimbContextMenu(ContextMenu):
         limb_loc = self.hovered_limbs[0]
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
         if cmds.objExists(limb_loc + '*_guide'):
-            raise RuntimeError ('Guide already exists')
+            raise RuntimeError('Guide already exists')
         else:
             self.controller.create_limb_guide(limb_loc)
 
     def _rebuild_limb_guide(self):
         limb_loc = self.hovered_limbs[0]
-        if cmds.objExists (limb_loc + '*_guide') :
+        if cmds.objExists(limb_loc + '*_guide'):
             self.controller.rebuild_limb_guide(limb_loc)
         else :
-            raise RuntimeError ('Guide doesnt exist yet')
+            raise RuntimeError('Guide doesnt exist yet')
 
     def _build_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
@@ -96,12 +96,12 @@ class LimbContextMenu(ContextMenu):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
         self.controller.unbuild_limb(self.hovered_limb)
 
-    def _delete_guide (self):
+    def _delete_guide(self):
         limb = self.hovered_limbs[0]
-        if cmds.objExists (limb + '*_guide') :
+        if cmds.objExists(limb + '*_guide*'):
             self.controller.delete_guide(limb)
         else :
-            raise RuntimeError ('Guide doesnt exist yet')
+            raise RuntimeError('Guide doesnt exist yet')
 
     def _rebuild_limb(self):
         LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
