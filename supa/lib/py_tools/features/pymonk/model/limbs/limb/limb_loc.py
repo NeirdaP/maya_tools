@@ -55,6 +55,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'hand',
         'leg',
         'foot',
+        'other_body',
     )
 
     FACIAL_LIMB_TYPES = (
@@ -69,6 +70,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'cheek',
         'lid_high',
         'lid_low',
+        'other_facial',
     )
 
     naming_convention = DEFAULT_NAMING_CONVENTION
