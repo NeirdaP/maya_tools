@@ -378,7 +378,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # depending on the guide order
         for guide in guide_list:
             cmds.select(None)
-            jnt_name = guide.replace('_guide', '_skin')
+            jnt_name = guide.replace('_loc', '_skin')
             cmds.joint(n=jnt_name)
             cmds.matchTransform(jnt_name, guide)
             self.add_and_link_limb_loc_attribute(jnt_name, 'skin_joints')
@@ -415,8 +415,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         useful for body limbs.
         """
 
-        print 'other_facial_build'
-
         # get the guide nodes
         guide_list = self.get_limb_loc_connections('guides')
 
@@ -427,7 +425,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # depending on the guide order
         for guide in guide_list:
             cmds.select(None)
-            jnt_name = guide.replace('_guide', '_skin')
+            jnt_name = guide.replace('_loc', '_skin')
             cmds.joint(n=jnt_name)
             cmds.matchTransform(jnt_name, guide)
             self.add_and_link_limb_loc_attribute(jnt_name, 'skin_joints')
@@ -448,8 +446,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # create the controllers on the joints positions, parent them the
         # same way and constraint the joints to them
         for joint in joint_list:
-            ctrl_name = joint.replace('_skin', '_anim')
+            ctrl_name = joint.replace('_skin', '')
             ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
+            display.set_color(ctrl, 'yellow')
+            ctrl_name = str(ctrl_name) + '_anim'
             cmds.matchTransform(ctrl_name, joint)
             self.add_and_link_limb_loc_attribute(ctrl_name, 'controllers')
             if (previous_ctrl is not None):
@@ -856,14 +856,14 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # guide = core_name + SUFFIX_GUIDE
         guide = self.create_item('guide', core_name=core_name, radius=radius)
-        self.add_and_link_limb_loc_attribute(guide, 'guides')
+        self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
         # loc = core_name + SUFFIX_LOC
         loc = self.create_item(
             'locator', core_name=core_name, radius=2 * radius)
         # shape = pm.listRelatives(guide, children=True)
         # self.override_color(shape=shape[0], color=color)
         display.set_color(guide, color)
-        self.add_and_link_limb_loc_attribute(loc, 'guide_system_nodes')
+        self.add_and_link_limb_loc_attribute(loc, 'guides')
         # parent = lloc.get_limb_loc_parent (limb_loc_name)
         # cmds.parent (guide, parent)
 
