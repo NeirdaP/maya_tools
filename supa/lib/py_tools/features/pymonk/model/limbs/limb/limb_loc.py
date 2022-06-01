@@ -514,7 +514,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         if not l_joint_name.startswith('l_'):
             types = ['controllers', 'skin_joints', 'system_nodes']
             for type in types:
-                for element in self.get_limb_loc_connections (type):
+                for element in self.get_limb_loc_connections(type):
                     cmds.rename(element, 'l_' + element)
 
         l_joint_name = 'l_' + l_joint_name
@@ -592,39 +592,29 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.add_and_link_limb_loc_attribute(str(null_node), 'system_nodes')
 
     def build_guides(self):
-        #limb = self.replace('_limb_loc', '')
         limb = self
 
-        if cmds.objExists(ROOT_GRP):
-            LOGGER.info('template grp exists')
+        if cmds.objExists('root_guide'):
+            LOGGER.info('root exists')
             if cmds.objExists(limb + '*_tmp'):
                 LOGGER.info('tmp group exists, rebuilding')
 
+        elif limb == 'root':
+            if cmds.objExists(ROOT_GRP):
+                LOGGER.info('Root group exists')
+            else:
+                cmds.group(n=ROOT_GRP, em=True)
+                cmds.group(n=LOC_GRP, em=True)
+                cmds.group(n=GUIDES_GRP, em=True)
+                cmds.group(n=SYSTEM_GRP, em=True)
+
+                size_frame = self.create_item('frame', core_name='size')
+                display.set_color(size_frame, 'green')
+
+                pm.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, size_frame, ROOT_GRP)
+
         else:
-            LOGGER.info('template grp doesnt exist, creating it')
-            cmds.group(n=ROOT_GRP, em=True)
-            cmds.group(n=LOC_GRP, em=True)
-            cmds.group(n=GUIDES_GRP, em=True)
-            cmds.group(n=SYSTEM_GRP, em=True)
-
-            size_frame = self.create_item('frame', core_name='size')
-            display.set_color(size_frame, 'green')
-
-            # shape = cmds.listRelatives('size_frame', allDescendents=True)
-            # self.override_color(shape[0], color=14)
-
-            root_guide = self.create_item('guide', core_name='root')
-            display.set_color(root_guide, 'green')
-
-            root_loc = self.create_item('locator', core_name='root')
-            # cmds.parent(root_loc, root_guide)
-            root_loc.setParent(root_guide)
-
-            # shape = cmds.listRelatives('root_guide', children=True)
-            # self.override_color(shape=shape[0], color=14)
-
-            pm.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, size_frame, ROOT_GRP)
-            pm.parent(root_guide, GUIDES_GRP)
+            raise RuntimeError('Root guide doesnt exist, please build root first')
 
         # segments_names = limb_loc.get_value('segments_names')
         segments_names = []
@@ -632,6 +622,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         if not segments_names:
             segments_names = []
+
+        if segments == 1:
+            segment = limb
+            segments_names.append(segment)
+
+        else:
             for i in range(0, segments):
                 segment = limb + '_0{}'.format(str(i))
                 segments_names.append(segment)
@@ -732,7 +728,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             cmds.setAttr('{}.overrideDisplayType'.format(bs_curve_shape), 2)
             cmds.rename(bs_curve_shape, [limb + '_crv_bsShape'])
 
-
             cmds.parent(curve, curve_bs, SYSTEM_GRP)
             cmds.parent(loc_up, first_segment + SUFFIX_GUIDE)
 
@@ -781,11 +776,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 new_guide = new_guides[i]
 
                 old_guide_pos = cmds.xform(old_guide, t=True, query=True)
-                cmds.xform (new_guide, t= (old_guide_pos))
+                cmds.xform(new_guide, t=(old_guide_pos))
 
             # delete tmp objects
-            cmds.delete (limb + '*_tmp')
-
+            cmds.delete(limb + '*_tmp')
 
     def create_guide(self, core_name, color):
         type = cmds.getAttr(self.name() + '.limb_type')
@@ -797,11 +791,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         if type in self.FACIAL_LIMB_TYPES:
             radius = 0.5
 
-        limb_body = 'leg', 'arm', 'spine', 'hand', 'foot'
-        if type in limb_body:
+        elif type in self.BODY_LIMB_TYPES:
             radius = 2
 
-        if not type:
+        else:
             radius = 1.25
 
         # guide = core_name + SUFFIX_GUIDE
@@ -851,7 +844,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     lock=1)
 
         elif item_type == 'loc_up':
-            new_item = create.locator(core_name= core_name + '_up', side=self.get_side_name())
+            new_item = create.locator(core_name=core_name + '_up', side=self.get_side_name())
             new_item.s.set(2, 2, 2)
             LOGGER.info('new_item.getShape(): {} (type: {})'.format(
                 new_item.getShape(), type(new_item.getShape())))
@@ -863,31 +856,27 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             new_item.t.set(-90, 90, 0)
             cmds.move(0, 0, 0, new_item + '.scalePivot',
                       new_item + '.rotatePivot')
-            #new_item.scalePivot.set(0, 0, 0)
-            #new_item.rotatePivot.set(0, 0, 0)
+
             pm.makeIdentity(new_item, apply=True, translate=True, scale=True)
         return new_item
 
     @staticmethod
-    def override_color (shape, color):
+    def override_color(shape, color):
         pm.setAttr(shape + '.overrideEnabled', 1)
         pm.setAttr(shape + '.overrideColor', color)
-        #shape.overrideEnabled.set(1)
-        #shape.overrideColor.set(color)
 
-    def unbuild_guides (self):
+    def unbuild_guides(self):
         limb = self
         system_nodes = pm.listConnections('{}.guide_system_nodes'.format(limb))
         LOGGER.info('system nodes are : {}'.format(system_nodes))
-        pm.delete (system_nodes)
+        pm.delete(system_nodes)
         guides = pm.listConnections('{}.guides'.format(limb))
-        groups = pm.listRelatives( guide, parent =True )
+        groups = pm.listRelatives(limb, parent=True)
 
         for i, guide in enumerate(guides):
             group = pm.listRelatives(guide, parent=True)
             pm.rename(guide, guide + '_tmp')
             pm.rename(group, group + '_tmp')
-
 
         self.reset_multiattr('guides')
         self.reset_multiattr('guide_system_nodes')
@@ -901,5 +890,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         pm.delete(system_nodes, guides)
         self.reset_multiattr('guides')
         self.reset_multiattr('guide_system_nodes')
+
 
 virtualClasses.register(LimbLoc, nameRequired=False)
