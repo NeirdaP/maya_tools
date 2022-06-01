@@ -408,6 +408,57 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             previous_ctrl = ctrl_name
             cmds.parentConstraint(ctrl_name, joint)
 
+    def other_facial_build(self):
+        """
+        create a basic limb from one or multiple guides linked to the limb_loc.
+        This uses parent constraints so it's more
+        useful for body limbs.
+        """
+
+        print 'other_facial_build'
+
+        # get the guide nodes
+        guide_list = self.get_limb_loc_connections('guides')
+
+        previous_jnt = None
+        previous_ctrl = None
+
+        # create and place the joints on the guides positions and parent them
+        # depending on the guide order
+        for guide in guide_list:
+            cmds.select(None)
+            jnt_name = guide.replace('_guide', '_skin')
+            cmds.joint(n=jnt_name)
+            cmds.matchTransform(jnt_name, guide)
+            self.add_and_link_limb_loc_attribute(jnt_name, 'skin_joints')
+            if (previous_jnt is not None):
+                cmds.parent(jnt_name, previous_jnt)
+            previous_jnt = jnt_name
+
+        # reorient the joints
+        cmds.joint(self.get_limb_loc_connections('skin_joints')[0],
+                   edit=True, oj='xzy', sao='zup', ch=True, zso=True)
+        length = len(cmds.getAttr(self.name() + '.skin_joints')[0]) - 1
+        cmds.setAttr(str(self.get_limb_loc_connections('skin_joints')[length])
+                     + '.jo', 0, 0, 0,
+                     type="double3")
+
+        joint_list = self.get_limb_loc_connections('skin_joints')
+
+        # create the controllers on the joints positions, parent them the
+        # same way and constraint the joints to them
+        for joint in joint_list:
+            ctrl_name = joint.replace('_skin', '_anim')
+            ctrl = create.controller(core_name=ctrl_name, shape_preset='Square')
+            cmds.matchTransform(ctrl_name, joint)
+            self.add_and_link_limb_loc_attribute(ctrl_name, 'controllers')
+            if (previous_ctrl is not None):
+                cmds.parent(ctrl_name, previous_ctrl)
+            previous_ctrl = ctrl_name
+            jnt = pm.ls(joint)[0]
+            self.connect_new_limbs(jnt, ctrl)
+            # cmds.parentConstraint(ctrl_name, joint)
+
     def facial_build(self):
         """
         Create a default facial limb (joint, skin ctrl, bs ctrl) depending
@@ -461,12 +512,14 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         ctrl = pm.ls(ctrl_name)[0]
         jnt = pm.ls(jnt_name)[0]
 
-        self.connect_new_limbs(jnt_name, ctrl_name, jnt, ctrl)
+        self.connect_new_limbs(jnt, ctrl)
         self.add_and_link_limb_loc_attribute(ctrl_bs_name, 'controllers')
 
     def build(self):
         if self.limb_type.get() in self.BODY_LIMB_TYPES:
             self.body_build()
+        elif self.limb_type.get() == 'other_facial':
+            self.other_facial_build()
         elif self.limb_type.get() in self.FACIAL_LIMB_TYPES:
             self.facial_build()
         else:
@@ -545,7 +598,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         ctrl = pm.ls(r_ctrl_name)[0]
         jnt = pm.ls(r_joint_name)[0]
 
-        self.connect_new_limbs(r_joint_name, r_ctrl_name, jnt, ctrl)
+        self.connect_new_limbs(jnt, ctrl)
 
         cmds.parent(cmds.listRelatives(jnt_tmp_grp_name)[0], w=True)
         cmds.delete(jnt_tmp_grp_name)
@@ -568,7 +621,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             r_ctrl_bs_name,
             etx=(True, True), ety=(True, True), etz=(True, True))
 
-    def connect_new_limbs(self, joint_name, ctrl_name, jnt, ctrl):
+    def connect_new_limbs(self, jnt, ctrl):
         """
         Is used when a new limb is created : apply cancel null and link the new
         nodes to the limb loc
@@ -580,8 +633,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         rig_tools.add_cancel_null(ctrl)
         rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
 
-        self.add_and_link_limb_loc_attribute(joint_name, 'skin_joints')
-        self.add_and_link_limb_loc_attribute(ctrl_name, 'controllers')
+        self.add_and_link_limb_loc_attribute(jnt.name(), 'skin_joints')
+        self.add_and_link_limb_loc_attribute(ctrl.name(), 'controllers')
 
         base_name = ctrl.replace('_anim', '')
         self.link_null_nodes(base_name)
@@ -617,7 +670,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 pm.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, size_frame, ROOT_GRP)
 
         else:
-            raise RuntimeError('Root guide doesnt exist, please build root first')
+            raise RuntimeError(
+                'Root guide doesnt exist, please build root first')
 
         # segments_names = limb_loc.get_value('segments_names')
         segments_names = []
@@ -847,7 +901,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     lock=1)
 
         elif item_type == 'loc_up':
-            new_item = create.locator(core_name=core_name + '_up', side=self.get_side_name())
+            new_item = create.locator(core_name=core_name + '_up',
+                                      side=self.get_side_name())
             new_item.s.set(2, 2, 2)
             LOGGER.info('new_item.getShape(): {} (type: {})'.format(
                 new_item.getShape(), type(new_item.getShape())))
