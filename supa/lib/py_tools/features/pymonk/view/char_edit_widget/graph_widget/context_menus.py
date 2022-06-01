@@ -34,11 +34,11 @@ class LimbContextMenu(ContextMenu):
         self._hovered_limbs = hovered_limbs
         settings = (
             (self._add_child_limb, 'add'),
-            (self._create_limb_guide, 'add'),
-            (self._rebuild_limb_guide, 'rig'),
+            (self._create_limb_guide, 'build_guides'),
+            (self._rebuild_limb_guide, 'rebuild_guides'),
+            (self._delete_guide, 'delete_guides'),
             (self._build_limb, 'rig'),
             (self._mirror_limb, 'rig'),
-            (self._delete_guide, 'remove'),
             (self._unbuild_limb, 'remove'),
             (self._rebuild_limb, 'remove'),
 
