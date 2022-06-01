@@ -498,7 +498,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             create.controller(core_name=ctrl_name, shape_preset='Arrow4',
                               shape_direction=(0, 0, 1))
         elif type == 'brow':
-            create.controller(core_name=ctrl_name, shape_preset='Brow')
+            create.controller(core_name=ctrl_name, shape_preset='Brow',
+                              shape_direction=(0, 1, 0))
         elif type == 'cheek':
             create.controller(core_name=ctrl_name, shape_preset='Circle')
         else:
