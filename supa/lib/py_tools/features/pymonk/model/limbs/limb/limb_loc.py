@@ -559,6 +559,78 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             create.controller(core_name=ctrl_name, shape_preset='SenzuBean')
 
     def mirror_limb(self):
+        if self.limb_type.get() in self.BODY_LIMB_TYPES:
+            raise TypeError('Not implemented yet, only facial')
+        elif self.limb_type.get() == 'other_facial':
+            self.mirror_facial_limb()
+        elif self.limb_type.get() in self.FACIAL_LIMB_TYPES:
+            self.mirror_other_facial_limb()
+        else:
+            raise TypeError('Unrecognized limb_type {}'.format(
+                self.limb_type.get()))
+
+    def mirror_facial_limb(self):
+        """
+        Mirror a facial limb by getting the left limb, duplicate it, mirror
+        it on the right side, apply the right constraints and link all the
+        new nodes to the limb loc.
+        """
+        l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
+        if not l_joint_name.startswith('l_'):
+            types = ['controllers', 'skin_joints', 'system_nodes']
+            for type in types:
+                for element in self.get_limb_loc_connections(type):
+                    cmds.rename(element, 'l_' + element)
+
+        l_joint_name = 'l_' + l_joint_name
+        l_ctrl_name = self.get_limb_loc_connections('controllers')[0]
+        l_ctrl_bs_name = self.get_limb_loc_connections('controllers')[1]
+
+        l_ctrl = pm.ls(l_ctrl_name)[0]
+        l_ctrlbs = pm.ls(l_ctrl_bs_name)[0]
+
+        display.set_color(l_ctrl, 'blue')
+        display.set_color(l_ctrlbs, 'blue')
+
+        r_joint_name = l_joint_name.replace('l_', 'r_')
+        r_ctrl_name = l_ctrl_name.replace('l_', 'r_')
+        r_ctrl_bs_name = l_ctrl_bs_name.replace('l_', 'r_')
+        jnt_tmp_grp_name = r_joint_name.replace('_skin', '_skin_tmp_grp')
+        ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
+        ctrl_bs_tmp_grp_name = r_ctrl_bs_name.replace('_anim', '_anim_tmp_grp')
+
+        self.mirror_element(l_joint_name, r_joint_name, jnt_tmp_grp_name)
+        self.mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
+        self.mirror_element(l_ctrl_bs_name, r_ctrl_bs_name,
+                            ctrl_bs_tmp_grp_name)
+
+        ctrl = pm.ls(r_ctrl_name)[0]
+        jnt = pm.ls(r_joint_name)[0]
+
+        self.connect_new_limbs(jnt, ctrl)
+
+        cmds.parent(cmds.listRelatives(jnt_tmp_grp_name)[0], w=True)
+        cmds.delete(jnt_tmp_grp_name)
+        cmds.parent(cmds.listRelatives(ctrl_tmp_grp_name)[0], w=True)
+        cmds.delete(ctrl_tmp_grp_name)
+
+        ctrlbs = pm.ls(r_ctrl_bs_name)[0]
+        rig_tools.add_cancel_null(ctrlbs)
+
+        display.set_color(ctrl, 'red')
+        display.set_color(ctrlbs, 'red')
+
+        base_bs_name = ctrlbs.replace('_anim', '')
+        self.link_null_nodes(base_bs_name)
+
+        cmds.parent(cmds.listRelatives(ctrl_bs_tmp_grp_name)[0], w=True)
+        cmds.delete(ctrl_bs_tmp_grp_name)
+
+        cmds.transformLimits(
+            r_ctrl_bs_name,
+            etx=(True, True), ety=(True, True), etz=(True, True))
+
+    def mirror_other_facial_limb(self):
         """
         Mirror a facial limb by getting the left limb, duplicate it, mirror
         it on the right side, apply the right constraints and link all the
