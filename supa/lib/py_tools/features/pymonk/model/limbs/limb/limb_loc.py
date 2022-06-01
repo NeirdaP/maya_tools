@@ -7,6 +7,7 @@ from smks_core.rigging.create import shape
 from smks_core.rigging import rig_tools
 from smks_core.rigging import create
 from smks_core.utils.maya import display
+from smks_core.utils.maya import xforms
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 ROOT_GRP = 'bodyTemplate_root_grp'
@@ -717,7 +718,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     cmds.group(n=guide + SUFFIX_GRP)
                     mid_guides.append(guide)
 
-        # put a constrain aim so that every guide points to its child
+        # put a constraint aim so that every guide points to its child
         for i, segment in enumerate(segments_names):
             if segment != segments_names[-1]:
                 cmds.aimConstraint(segments_names[i + 1] + '_loc', segment +
@@ -839,6 +840,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             cmds.delete(limb + '*_tmp')
 
     def create_guide(self, core_name, color):
+        limb_loc = self
         type = cmds.getAttr(self.name() + '.limb_type')
 
         # limbs_facial = (
@@ -868,6 +870,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # cmds.parent (guide, parent)
 
         pm.parent(loc, guide)
+        to_pm = loc, guide
+        xforms.matrix_constraint(guide, limb_loc)
         pm.parent(guide, GUIDES_GRP)
 
     def create_item(self, item_type, core_name, radius=1.6, color=23):
