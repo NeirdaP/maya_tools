@@ -457,7 +457,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             previous_ctrl = ctrl_name
             jnt = pm.ls(joint)[0]
             self.connect_new_limbs(jnt, ctrl)
-            # cmds.parentConstraint(ctrl_name, joint)
 
     def facial_build(self):
         """
@@ -533,14 +532,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.reset_multiattr(element)
 
     def rebuild(self):
-        to_reset = ['controllers', 'skin_joints', 'system_nodes']
-        for element in to_reset:
-            self.delete_nodes(element)
+        self.unbuild()
         self.build()
 
     def delete_nodes(self, node_type):
         for node in self.get_limb_loc_connections(node_type):
-            cmds.delete(node)
+            if cmds.objExists(node):
+                cmds.delete(node)
 
     def create_bs_ctrl(self, ctrl_name):
         """
