@@ -787,8 +787,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                         pm.xform(last_segment + SUFFIX_GUIDE,  t=(20, 0, -80))
                     elif limb == 'spine':
                         pm.xform(last_segment + SUFFIX_GUIDE, t=(0, 80, 0))
-                    else:
+                    elif limb == 'leg':
                         pm.xform(last_segment + SUFFIX_GUIDE, t=(0, -80, 0))
+                    else:
+                        pm.xform(last_segment + SUFFIX_GUIDE, t=(1, 0, 0))
 
         # put a constraint aim so that every guide points to its child
         for i, segment in enumerate(segments_names):
