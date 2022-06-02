@@ -37,11 +37,12 @@ class MyWidget(DockableDialog):
         self.wire_type_line = QtWidgets.QLabel('Wire Type:')
         self.wire_type_combo_box = QtWidgets.QComboBox()
         self.wire_type_combo_box.addItems(['Lip', 'Eyelid', 'Eyebrow', 'Other'])
-        self.wire_type_combo_box.currentIndexChanged[unicode].connect(self._wire_type)
+        self.wire_type_combo_box.currentIndexChanged[unicode].connect(self._update_wire_type)
 
         self.wire_name_label = QtWidgets.QLabel('Wire Name:')
 
         self.wire_name_line_edit = QtWidgets.QLineEdit()
+        self.wire_name_line_edit.setText(self._wire_type.lower())
         self.wire_name_line_edit.editingFinished.connect(self._my_line_callback)
 
         self.definition_label = QtWidgets.QLabel('Definition:')
@@ -127,7 +128,12 @@ class MyWidget(DockableDialog):
         self.controller.create_simple_wire()
 
     def _my_line_callback(self):
-        wire_name = self.wire_name_line_edit.text()
+        wire_type = self.wire_name_line_edit.text()
+        return wire_type
+
+    def _update_wire_type(self, wire_type):
+        lower_wire_type = wire_type.lower()
+        self.wire_name_line_edit.setText(lower_wire_type)
 
     def _update_counter_value(self, slider_value):
         self.definition_counter.setText(str(2 * slider_value))
