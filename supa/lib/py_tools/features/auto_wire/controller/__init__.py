@@ -1,5 +1,6 @@
 import maya.cmds as cmds
 import pymel.core as pm
+from smks_core.utils.maya import decorators
 from supa.lib.py_tools.features.auto_wire.builder import my_functions
 from supa.lib.py_tools.features.auto_wire.view import MyWidget
 from supa.lib.py_tools.features.auto_wire.builder import create_joints_and_ctrls
@@ -26,13 +27,14 @@ class Controller(object):
             pass
 
     # launches every steps of wire system creation
+    @decorators.undoable
     def generate_wire_system(self):
         selected_edges = self._selected_edges
         # checks if selected items are edges
         if not isinstance(selected_edges[0], pm.general.MeshEdge):
             raise TypeError('Expecting edges selection')
         # launches generate curve from msh function
-        curve_from_msh = my_functions.generate_curve_from_msh(self._wire_name)
+        curve_from_msh = my_functions.generate_curve_from_msh(self._wire_type, self._selected_edges, self._wire_name)
         # launches curve rebuild function
         my_functions.curve_rebuild(self._wire_definition, curve_from_msh)
 
@@ -41,13 +43,14 @@ class Controller(object):
         wire_bs = my_functions.create_wire_bs(self._wire_name, self.msh_transform)
         # launches wire arrangement function
         my_functions.wire_arrangement(curve_from_msh, wire_bs)
-
+        skin_joints = []
         if self.view._create_joints:
-            create_joints_and_ctrls.create_joints(curve_from_msh, self._wire_name, self._wire_type)
+
+            skin_joints = create_joints_and_ctrls.create_joints(curve_from_msh, self._wire_name, self._wire_type)
         else:
             pass
         if self.view._create_ctrls:
-            create_joints_and_ctrls.create_ctrls(curve_from_msh, self._wire_name, self._wire_type)
+            create_joints_and_ctrls.create_ctrls(curve_from_msh, self._wire_name, self._wire_type, skin_joints)
         else:
             pass
 
@@ -59,7 +62,7 @@ class Controller(object):
         selected_edges = self._selected_edges
         if not isinstance(selected_edges[0], pm.general.MeshEdge):
             raise TypeError('Expecting edges selection')
-        curve_from_msh = my_functions.generate_curve_from_msh(self._wire_name)
+        curve_from_msh = my_functions.generate_curve_from_msh(self._wire_type, self._selected_edges, self._wire_name)
         my_functions.curve_rebuild(self._wire_definition, curve_from_msh)
         self.init_msh_transform(selected_edges)
         # launches create wire bs function and gets its result
@@ -68,7 +71,7 @@ class Controller(object):
         my_functions.wire_arrangement(curve_from_msh, wire_bs)
 
         if self.view._create_joints:
-            create_joints_and_ctrls.create_joints(curve_from_msh, self._wire_name, self._wire_type)
+            create_joints_and_ctrls.create_joints(curve_from_msh, self._wire_name, self._wire_type, skin_joints=[])
         else:
             pass
         if self.view._create_ctrls:
