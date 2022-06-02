@@ -23,7 +23,8 @@ class ReportAttributesWidget(QtWidgets.QWidget):
         sub_layout = QtWidgets.QHBoxLayout()
         self.deformer_holder = holders.SmartHolder(
             icon='export',
-            item_type='nonLinears',
+            item_type='non_linear_handles',
+            multi=False,
             # callback=self._update_deformer
         )
         self.dest_item_holder = holders.SmartHolder(
@@ -92,8 +93,8 @@ class ReportAttributesWidget(QtWidgets.QWidget):
     def _report_deformer_attributes(self):
         """Report Deformer Attributes."""
         deformers.report_deformer_attributes(
-            deformer=self.deformer,
-            dest_item=self.dest_item,
+            handle_transform=self.deformer,
+            dest_transform=self.dest_item,
             explicit_long_name=self.use_explicit_long_names)
 
     def _report_blendshape_attributes(self):
