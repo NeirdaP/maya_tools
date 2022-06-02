@@ -563,23 +563,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         else:
             create.controller(core_name=ctrl_name, shape_preset='SenzuBean')
 
-    def mirror_limb(self):
-        l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
-        if not l_joint_name.startswith('l_'):
-            types = ['controllers', 'skin_joints', 'system_nodes']
-            for type in types:
-                for element in self.get_limb_loc_connections(type):
-                    cmds.rename(element, 'l_' + element)
-        if self.limb_type.get() in self.BODY_LIMB_TYPES:
-            raise TypeError('Not implemented yet, only facial')
-        elif self.limb_type.get() == 'other_facial':
-            self.mirror_other_facial_limb()
-        elif self.limb_type.get() in self.FACIAL_LIMB_TYPES:
-            self.mirror_facial_limb()
-        else:
-            raise TypeError('Unrecognized limb_type {}'.format(
-                self.limb_type.get()))
-
     def mirror_facial_limb(self):
         """
         Mirror a facial limb by getting the left limb, duplicate it, mirror
@@ -675,8 +658,28 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             cmds.delete(jnt_tmp_grp_name)
             cmds.delete(ctrl_tmp_grp_name)
 
+            basename = r_jnt_name.replace('_skin', '')
+            self.link_null_nodes(basename)
+
             previous_jnt = r_jnt_name
             previous_ctrl = r_ctrl_name
+
+    def mirror_limb(self):
+        l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
+        if not l_joint_name.startswith('l_'):
+            types = ['controllers', 'skin_joints', 'system_nodes']
+            for type in types:
+                for element in self.get_limb_loc_connections(type):
+                    cmds.rename(element, 'l_' + element)
+        if self.limb_type.get() in self.BODY_LIMB_TYPES:
+            raise TypeError('Not implemented yet, only facial')
+        elif self.limb_type.get() == 'other_facial':
+            self.mirror_other_facial_limb()
+        elif self.limb_type.get() in self.FACIAL_LIMB_TYPES:
+            self.mirror_facial_limb()
+        else:
+            raise TypeError('Unrecognized limb_type {}'.format(
+                self.limb_type.get()))
 
     def get_r_name(self, name):
         if name.startswith('l_'):
