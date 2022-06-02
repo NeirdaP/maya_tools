@@ -652,6 +652,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             else:
                 cmds.parent(r_jnt_name, w=True)
                 cmds.parent(r_ctrl_name, w=True)
+                trans_node = cmds.listRelatives(r_jnt_name, p=True)[0]
+                self.add_and_link_limb_loc_attribute(trans_node, 'system_nodes')
 
             self.connect_new_limbs(r_jnt, r_ctrl)
 
@@ -988,11 +990,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             radius = 1.25
 
         guide = self.create_item('guide', core_name=core_name, radius=radius)
-        self.add_and_link_limb_loc_attribute(guide, 'guides')
+        self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
         loc = self.create_item(
             'locator', core_name=core_name, radius=2 * radius)
         display.set_color(guide, color)
-        self.add_and_link_limb_loc_attribute(loc, 'guide_system_nodes')
+        self.add_and_link_limb_loc_attribute(loc, 'guides')
 
         pm.parent(loc, guide)
         pm.parent(guide, GUIDES_GRP)
