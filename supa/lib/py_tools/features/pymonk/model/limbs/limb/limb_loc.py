@@ -103,6 +103,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :return:
         """
         cmds.duplicate(l_name, n=r_name)
+        for child in cmds.listRelatives(r_name, f=True):
+            cmds.delete(child)
         cmds.transformLimits(
             r_name, etx=(False, False), ety=(False, False), etz=(False, False))
         cmds.group(n=tmp_grp_name, em=True)
@@ -458,7 +460,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             previous_ctrl = ctrl_name
             jnt = pm.ls(joint)[0]
             self.connect_new_limbs(jnt, ctrl)
-            # cmds.parentConstraint(ctrl_name, joint)
 
     def facial_build(self):
         """
@@ -483,7 +484,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # create and place the jointson the guide position
         cmds.select(None)
-        jnt_name = guide.replace('_guide', '_skin')
+        jnt_name = guide.replace('_loc', '_skin')
         cmds.joint(n=jnt_name)
         cmds.matchTransform(jnt_name, guide)
 
@@ -534,14 +535,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.reset_multiattr(element)
 
     def rebuild(self):
-        to_reset = ['controllers', 'skin_joints', 'system_nodes']
-        for element in to_reset:
-            self.delete_nodes(element)
+        self.unbuild()
         self.build()
 
     def delete_nodes(self, node_type):
         for node in self.get_limb_loc_connections(node_type):
-            cmds.delete(node)
+            if cmds.objExists(node):
+                cmds.delete(node)
 
     def create_bs_ctrl(self, ctrl_name):
         """
@@ -562,19 +562,36 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             create.controller(core_name=ctrl_name, shape_preset='SenzuBean')
 
     def mirror_limb(self):
-        """
-        Mirror a facial limb by getting the left limb, duplicate it, mirror
-        it on the right side, apply the right constraints and link all the
-        new nodes to the limb loc.
-        """
         l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
         if not l_joint_name.startswith('l_'):
             types = ['controllers', 'skin_joints', 'system_nodes']
             for type in types:
                 for element in self.get_limb_loc_connections(type):
                     cmds.rename(element, 'l_' + element)
+        if self.limb_type.get() in self.BODY_LIMB_TYPES:
+            raise TypeError('Not implemented yet, only facial')
+        elif self.limb_type.get() == 'other_facial':
+            self.mirror_other_facial_limb()
+        elif self.limb_type.get() in self.FACIAL_LIMB_TYPES:
+            self.mirror_facial_limb()
+        else:
+            raise TypeError('Unrecognized limb_type {}'.format(
+                self.limb_type.get()))
 
-        l_joint_name = 'l_' + l_joint_name
+    def mirror_facial_limb(self):
+        """
+        Mirror a facial limb by getting the left limb, duplicate it, mirror
+        it on the right side, apply the right constraints and link all the
+        new nodes to the limb loc.
+        """
+        # l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
+        # if not l_joint_name.startswith('l_'):
+        #     types = ['controllers', 'skin_joints', 'system_nodes']
+        #     for type in types:
+        #         for element in self.get_limb_loc_connections(type):
+        #             cmds.rename(element, 'l_' + element)
+
+        l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
         l_ctrl_name = self.get_limb_loc_connections('controllers')[0]
         l_ctrl_bs_name = self.get_limb_loc_connections('controllers')[1]
 
@@ -584,9 +601,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         display.set_color(l_ctrl, 'blue')
         display.set_color(l_ctrlbs, 'blue')
 
-        r_joint_name = l_joint_name.replace('l_', 'r_')
-        r_ctrl_name = l_ctrl_name.replace('l_', 'r_')
-        r_ctrl_bs_name = l_ctrl_bs_name.replace('l_', 'r_')
+        r_joint_name = self.get_r_name(l_joint_name)
+        r_ctrl_name = self.get_r_name(l_ctrl_name)
+        r_ctrl_bs_name = self.get_r_name(l_ctrl_bs_name)
         jnt_tmp_grp_name = r_joint_name.replace('_skin', '_skin_tmp_grp')
         ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
         ctrl_bs_tmp_grp_name = r_ctrl_bs_name.replace('_anim', '_anim_tmp_grp')
@@ -622,6 +639,31 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             r_ctrl_bs_name,
             etx=(True, True), ety=(True, True), etz=(True, True))
 
+    def mirror_other_facial_limb(self):
+        """
+        Mirror a facial limb by getting the left limb, duplicate it, mirror
+        it on the right side, apply the right constraints and link all the
+        new nodes to the limb loc.
+        """
+        nb_segments = self.segments.get()
+        for i in range(0, nb_segments-1):
+            l_jnt = self.get_limb_loc_connections('skin_joints')[i]
+            r_jnt = self.get_r_name(l_jnt)
+            jnt_tmp_grp_name = r_jnt.replace('_skin', '_skin_tmp_grp')
+            l_ctrl = self.get_limb_loc_connections('controllers')[i]
+            r_ctrl = self.get_r_name(l_ctrl)
+            ctrl_tmp_grp_name = r_ctrl.replace('_anim', '_skin_tmp_grp')
+
+            self.mirror_element(l_jnt, r_jnt, jnt_tmp_grp_name)
+            self.mirror_element(l_ctrl, r_ctrl, ctrl_tmp_grp_name)
+
+    def get_r_name(self, name):
+        if name.startswith('l_'):
+            r_name = name[1:]
+            return 'r' + r_name
+        else:
+            return 'r_' + name
+
     def connect_new_limbs(self, jnt, ctrl):
         """
         Is used when a new limb is created : apply cancel null and link the new
@@ -632,7 +674,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :param ctrl: pymel instance
         """
         rig_tools.add_cancel_null(ctrl)
-        rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
+        rig_tools.connect_items(jnt, ctrl)
 
         self.add_and_link_limb_loc_attribute(jnt.name(), 'skin_joints')
         self.add_and_link_limb_loc_attribute(ctrl.name(), 'controllers')
@@ -904,11 +946,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             radius = 1.25
 
         guide = self.create_item('guide', core_name=core_name, radius=radius)
-        self.add_and_link_limb_loc_attribute(guide, 'guides')
+        self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
         loc = self.create_item(
             'locator', core_name=core_name, radius=2 * radius)
         display.set_color(guide, color)
-        self.add_and_link_limb_loc_attribute(loc, 'guide_system_nodes')
+        self.add_and_link_limb_loc_attribute(loc, 'guides')
 
         pm.parent(loc, guide)
         pm.parent(guide, GUIDES_GRP)
