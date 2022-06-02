@@ -103,6 +103,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :return:
         """
         cmds.duplicate(l_name, n=r_name)
+        for child in cmds.listRelatives(r_name, f=True):
+            cmds.delete(child)
         cmds.transformLimits(
             r_name, etx=(False, False), ety=(False, False), etz=(False, False))
         cmds.group(n=tmp_grp_name, em=True)
@@ -599,9 +601,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         display.set_color(l_ctrl, 'blue')
         display.set_color(l_ctrlbs, 'blue')
 
-        r_joint_name = l_joint_name.replace('l_', 'r_')
-        r_ctrl_name = l_ctrl_name.replace('l_', 'r_')
-        r_ctrl_bs_name = l_ctrl_bs_name.replace('l_', 'r_')
+        r_joint_name = self.get_r_name(l_joint_name)
+        r_ctrl_name = self.get_r_name(l_ctrl_name)
+        r_ctrl_bs_name = self.get_r_name(l_ctrl_bs_name)
         jnt_tmp_grp_name = r_joint_name.replace('_skin', '_skin_tmp_grp')
         ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
         ctrl_bs_tmp_grp_name = r_ctrl_bs_name.replace('_anim', '_anim_tmp_grp')
@@ -646,14 +648,21 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         nb_segments = self.segments.get()
         for i in range(0, nb_segments-1):
             l_jnt = self.get_limb_loc_connections('skin_joints')[i]
-            r_jnt = l_jnt.replace('l_', 'r_')
+            r_jnt = self.get_r_name(l_jnt)
             jnt_tmp_grp_name = r_jnt.replace('_skin', '_skin_tmp_grp')
             l_ctrl = self.get_limb_loc_connections('controllers')[i]
-            r_ctrl = l_ctrl.replace('l_', 'r_')
-            ctrl_tmp_grp_name = r_ctrl.replace('_skin', '_skin_tmp_grp')
+            r_ctrl = self.get_r_name(l_ctrl)
+            ctrl_tmp_grp_name = r_ctrl.replace('_anim', '_skin_tmp_grp')
 
             self.mirror_element(l_jnt, r_jnt, jnt_tmp_grp_name)
             self.mirror_element(l_ctrl, r_ctrl, ctrl_tmp_grp_name)
+
+    def get_r_name(self, name):
+        if name.startswith('l_'):
+            r_name = name[1:]
+            return 'r' + r_name
+        else:
+            return 'r_' + name
 
     def connect_new_limbs(self, jnt, ctrl):
         """
@@ -891,11 +900,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             radius = 1.25
 
         guide = self.create_item('guide', core_name=core_name, radius=radius)
-        self.add_and_link_limb_loc_attribute(guide, 'guides')
+        self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
         loc = self.create_item(
             'locator', core_name=core_name, radius=2 * radius)
         display.set_color(guide, color)
-        self.add_and_link_limb_loc_attribute(loc, 'guide_system_nodes')
+        self.add_and_link_limb_loc_attribute(loc, 'guides')
 
         pm.parent(loc, guide)
         pm.parent(guide, GUIDES_GRP)
