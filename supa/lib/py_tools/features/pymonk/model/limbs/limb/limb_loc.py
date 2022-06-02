@@ -674,7 +674,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :param ctrl: pymel instance
         """
         rig_tools.add_cancel_null(ctrl)
-        rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
+        rig_tools.connect_items(jnt, ctrl)
 
         self.add_and_link_limb_loc_attribute(jnt.name(), 'skin_joints')
         self.add_and_link_limb_loc_attribute(ctrl.name(), 'controllers')
