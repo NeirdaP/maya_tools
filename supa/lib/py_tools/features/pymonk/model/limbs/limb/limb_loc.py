@@ -640,18 +640,43 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         it on the right side, apply the right constraints and link all the
         new nodes to the limb loc.
         """
-        print("mirror_other_facial_limb")
         nb_segments = self.segments.get()
-        for i in range(0, nb_segments):
-            l_jnt = self.get_limb_loc_connections('skin_joints')[i]
-            r_jnt = self.get_r_name(l_jnt)
-            jnt_tmp_grp_name = r_jnt.replace('_skin', '_skin_tmp_grp')
-            l_ctrl = self.get_limb_loc_connections('controllers')[i]
-            r_ctrl = self.get_r_name(l_ctrl)
-            ctrl_tmp_grp_name = r_ctrl.replace('_anim', '_anim_tmp_grp')
 
-            self.mirror_element(l_jnt, r_jnt, jnt_tmp_grp_name)
-            self.mirror_element(l_ctrl, r_ctrl, ctrl_tmp_grp_name)
+        previous_jnt = None
+        previous_ctrl = None
+
+        for i in range(0, nb_segments):
+            l_jnt_name = self.get_limb_loc_connections('skin_joints')[i]
+            r_jnt_name = self.get_r_name(l_jnt_name)
+            jnt_tmp_grp_name = r_jnt_name.replace('_skin', '_skin_tmp_grp')
+            l_ctrl_name = self.get_limb_loc_connections('controllers')[i]
+            r_ctrl_name = self.get_r_name(l_ctrl_name)
+            ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
+
+            self.mirror_element(l_jnt_name, r_jnt_name, jnt_tmp_grp_name)
+            self.mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
+
+            l_ctrl = pm.ls(l_ctrl_name)[0]
+            r_ctrl = pm.ls(r_ctrl_name)[0]
+            r_jnt = pm.ls(r_jnt_name)[0]
+
+            display.set_color(l_ctrl, 'blue')
+            display.set_color(r_ctrl, 'red')
+
+            if (previous_jnt is not None) and (previous_ctrl is not None):
+                cmds.parent(r_jnt_name, previous_jnt)
+                cmds.parent(r_ctrl_name, previous_ctrl)
+            else:
+                cmds.parent(r_jnt_name, w=True)
+                cmds.parent(r_ctrl_name, w=True)
+
+            self.connect_new_limbs(r_jnt, r_ctrl)
+
+            cmds.delete(jnt_tmp_grp_name)
+            cmds.delete(ctrl_tmp_grp_name)
+
+            previous_jnt = r_jnt_name
+            previous_ctrl = r_ctrl_name
 
     def get_r_name(self, name):
         if name.startswith('l_'):
