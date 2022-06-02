@@ -7,6 +7,7 @@ from smks_core.rigging.create import shape
 from smks_core.rigging import rig_tools
 from smks_core.rigging import create
 from smks_core.utils.maya import display
+from smks_core.utils.maya import xforms
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 ROOT_GRP = 'bodyTemplate_root_grp'
@@ -740,7 +741,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             else:
                 color = 'light blue'
 
-            self.create_guide(segment, color)
+            guide = self.create_guide(segment, color)
+
+            if i == 0:
+                xforms.matrix_constraint(guide, limb)
 
             if i > 0:
                 cmds.parent(segment + SUFFIX_GUIDE, segments_names[0] +
@@ -750,7 +754,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     cmds.group(n=guide + SUFFIX_GRP)
                     mid_guides.append(guide)
 
-        # put a constrain aim so that every guide points to its child
+        # put a constraint aim so that every guide points to its child
         for i, segment in enumerate(segments_names):
             if segment != segments_names[-1]:
                 cmds.aimConstraint(segments_names[i + 1] + '_loc', segment +
@@ -777,7 +781,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                         SUFFIX_GUIDE), value1)
 
         if segments > 2:
-            # loc_up = limb + '_up_loc'
             loc_up = self.create_item('loc_up', core_name=limb, color=18)
             self.add_and_link_limb_loc_attribute(loc_up, 'guide_system_nodes')
             loc_up = limb + '_up_loc'
@@ -859,14 +862,14 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # rebuild
         if cmds.objExists(limb + '*_tmp'):
-            old_guides = cmds.ls(limb + '*_tmp')
+            old_guides = cmds.ls(limb + '*_guide_tmp')
             new_guides = cmds.ls(limb + '*_guide')
 
             for i, old_guide in enumerate(old_guides):
                 new_guide = new_guides[i]
 
                 old_guide_pos = cmds.xform(old_guide, t=True, query=True)
-                cmds.xform(new_guide, t=(old_guide_pos))
+                cmds.xform(new_guide, t=old_guide_pos)
 
             # delete tmp objects
             cmds.delete(limb + '*_tmp')
@@ -887,21 +890,17 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         else:
             radius = 1.25
 
-        # guide = core_name + SUFFIX_GUIDE
         guide = self.create_item('guide', core_name=core_name, radius=radius)
-        self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
-        # loc = core_name + SUFFIX_LOC
+        self.add_and_link_limb_loc_attribute(guide, 'guides')
         loc = self.create_item(
             'locator', core_name=core_name, radius=2 * radius)
-        # shape = pm.listRelatives(guide, children=True)
-        # self.override_color(shape=shape[0], color=color)
         display.set_color(guide, color)
-        self.add_and_link_limb_loc_attribute(loc, 'guides')
-        # parent = lloc.get_limb_loc_parent (limb_loc_name)
-        # cmds.parent (guide, parent)
+        self.add_and_link_limb_loc_attribute(loc, 'guide_system_nodes')
 
         pm.parent(loc, guide)
         pm.parent(guide, GUIDES_GRP)
+
+        return guide
 
     def create_item(self, item_type, core_name, radius=1.6, color=23):
         """
@@ -965,9 +964,16 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         groups = pm.listRelatives(limb, parent=True)
 
         for i, guide in enumerate(guides):
-            group = pm.listRelatives(guide, parent=True)
-            pm.rename(guide, guide + '_tmp')
-            pm.rename(group, group + '_tmp')
+            if guide != guides[0] and guide != guides[-1]:
+                group = guide + '_grp'
+                point = cmds.listRelatives(group, children=True, type='pointConstraint')
+                aim = cmds.listRelatives(group, children=True, type='aimConstraint')
+                pm.rename(guide, guide + '_tmp')
+                pm.rename(group, group + '_tmp')
+                pm.delete (point,aim)
+
+            else:
+                pm.rename(guide, guide + '_tmp')
 
         self.reset_multiattr('guides')
         self.reset_multiattr('guide_system_nodes')
@@ -978,7 +984,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         limb = self
         system_nodes = pm.listConnections('{}.guide_system_nodes'.format(limb))
         guides = pm.listConnections('{}.guides'.format(limb))
-        pm.delete(system_nodes, guides)
+        tmp = cmds.ls(limb + '*_tmp')
+        pm.delete(system_nodes, guides, tmp)
         self.reset_multiattr('guides')
         self.reset_multiattr('guide_system_nodes')
 
