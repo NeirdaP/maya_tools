@@ -103,8 +103,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :return:
         """
         cmds.duplicate(l_name, n=r_name)
-        for child in cmds.listRelatives(r_name, f=True):
-            cmds.delete(child)
+        if cmds.listRelatives(r_name, f=True, typ='transform') is not None:
+            for child in cmds.listRelatives(r_name, f=True):
+                cmds.delete(child)
         cmds.transformLimits(
             r_name, etx=(False, False), ety=(False, False), etz=(False, False))
         cmds.group(n=tmp_grp_name, em=True)
@@ -609,8 +610,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         ctrl_bs_tmp_grp_name = r_ctrl_bs_name.replace('_anim', '_anim_tmp_grp')
 
         self.mirror_element(l_joint_name, r_joint_name, jnt_tmp_grp_name)
-        self.mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
-        self.mirror_element(l_ctrl_bs_name, r_ctrl_bs_name,
+        self.mirror_element(l_ctrl.name(), r_ctrl_name, ctrl_tmp_grp_name)
+        self.mirror_element(l_ctrlbs.name(), r_ctrl_bs_name,
                             ctrl_bs_tmp_grp_name)
 
         ctrl = pm.ls(r_ctrl_name)[0]
@@ -674,7 +675,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :param ctrl: pymel instance
         """
         rig_tools.add_cancel_null(ctrl)
-        rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
+        rig_tools.connect_items(jnt, ctrl)
 
         self.add_and_link_limb_loc_attribute(jnt.name(), 'skin_joints')
         self.add_and_link_limb_loc_attribute(ctrl.name(), 'controllers')
