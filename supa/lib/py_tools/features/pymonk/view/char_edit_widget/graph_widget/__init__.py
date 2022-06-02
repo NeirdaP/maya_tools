@@ -391,4 +391,4 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     def set_limb_graph_position(self, node, graph_position):
         limb_loc = self.get_limb_loc_from_node(node)
-        self.controller.set_limb_graph_postion(limb_loc, graph_position)
+        self.controller.set_limb_graph_position(limb_loc, graph_position)
