@@ -783,6 +783,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     guide = segment + SUFFIX_GUIDE
                     cmds.group(n=guide + SUFFIX_GRP)
                     mid_guides.append(guide)
+                else:
+                    if limb == 'arm':
+                        pm.xform(last_segment + SUFFIX_GUIDE,  t=(20, 0, -80))
+                    elif limb == 'spine':
+                        pm.xform(last_segment + SUFFIX_GUIDE, t=(0, 80, 0))
+                    else:
+                        pm.xform(last_segment + SUFFIX_GUIDE, t=(0, -80, 0))
 
         # put a constraint aim so that every guide points to its child
         for i, segment in enumerate(segments_names):
@@ -790,7 +797,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 cmds.aimConstraint(segments_names[i + 1] + '_loc', segment +
                                    SUFFIX_LOC)
 
-        # set the different constrain values for the segments
+        # set the different point constraint values for the segments
         number_of_mid = float(len(mid_guides) + 1)
         percentage = (1 / number_of_mid)
 
@@ -798,31 +805,70 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             if grp != last_segment and grp != first_segment:
                 value1 = i * percentage
                 value2 = 1 - value1
-                cmds.pointConstraint(
-                    first_segment + SUFFIX_GUIDE, last_segment + SUFFIX_GUIDE,
-                    grp + '_guide_grp', mo=True)
-                cmds.setAttr(
-                    '{}_pointConstraint1.{}W0'.format(
-                        grp + SUFFIX_GUIDE + SUFFIX_GRP, first_segment +
-                        SUFFIX_GUIDE), value2)
-                cmds.setAttr(
-                    '{}_pointConstraint1.{}W1'.format(
-                        grp + SUFFIX_GUIDE + SUFFIX_GRP, last_segment +
-                        SUFFIX_GUIDE), value1)
+
+                constrain = pm.pointConstraint(first_segment + SUFFIX_GUIDE,
+                                                 last_segment + SUFFIX_GUIDE,
+                                                 grp + '_guide_grp')
+                self.add_and_link_limb_loc_attribute(constrain,
+                                                     'guide_system_nodes')
+
+                # set the offset attribute
+                cmds.addAttr(grp + '_guide', ln='offset', k=True, h=False)
+                multiply = cmds.shadingNode('multiplyDivide', asUtility=True,
+                                            name=grp + '_multiply')
+                cmds.connectAttr(grp + '_guide.offset',
+                                 grp + '_multiply.input1X')
+                cmds.setAttr(grp + '_multiply.input2X', 0.01)
+                add = cmds.shadingNode('plusMinusAverage', asUtility=True,
+                                       name=grp + '_add')
+                substract = cmds.shadingNode('plusMinusAverage', asUtility=True,
+                                             name=grp + '_substract')
+                cmds.setAttr(grp + '_substract.operation', 2)
+                cmds.connectAttr(grp + '_multiply.output.outputX',
+                                 grp + '_add.input3D[1].input3Dx')
+                cmds.setAttr(grp + '_add.input3D[0].input3Dx', value1)
+                cmds.connectAttr(grp + '_add.output3D.output3Dx',
+                                 grp + '_guide_grp_pointConstraint1.{}_guideW0'
+                                 .format(first_segment))
+                cmds.connectAttr(grp + '_add.output3D.output3Dx',
+                                 grp + '_substract.input3D[1].input3Dx')
+                cmds.setAttr(grp + '_substract.input3D[0].input3Dx', 1)
+                cmds.connectAttr(grp + '_substract.output3D.output3Dx',
+                                 grp + '_guide_grp_pointConstraint1.{}_guideW1'
+                                 .format(last_segment))
+
+                self.add_and_link_limb_loc_attribute(add, 'guide_system_nodes')
+                self.add_and_link_limb_loc_attribute(substract,
+                                                     'guide_system_nodes')
+                self.add_and_link_limb_loc_attribute(multiply,
+                                                     'guide_system_nodes')
 
         if segments > 2:
             loc_up = self.create_item('loc_up', core_name=limb, color=18)
             self.add_and_link_limb_loc_attribute(loc_up, 'guide_system_nodes')
             loc_up = limb + '_up_loc'
             if limb == 'arm':
-                pm.xform(loc_up, t=(0, 0, -5))
+                pm.xform(loc_up, t=(0, 0, -20))
             else:
-                pm.xform(loc_up, t=(0, 0, 5))
+                pm.xform(loc_up, t=(0, 0, 20))
 
             mid_guide = mid_guides[int(len(mid_guides) / 2)]
-            cmds.aimConstraint(loc_up, mid_guide + SUFFIX_GRP)
+            constrain = pm.aimConstraint(loc_up, mid_guide + SUFFIX_GRP)
+            self.add_and_link_limb_loc_attribute(constrain,
+                                                 'guide_system_nodes')
+
             for i, grp in enumerate(mid_guides):
                 cmds.aimConstraint(loc_up, grp)
+
+            # make distance tool between first and last
+            first_loc = first_segment + SUFFIX_LOC
+            last_loc = last_segment + SUFFIX_LOC
+            print('first loc is : {}'.format(first_loc))
+            print('last loc is : {}'.format(last_loc))
+            first_pos = pm.xform(first_loc, ws=True, t=True, query=True)
+            last_pos = pm.xform(last_loc, ws=True, t=True, query=True)
+            distance = pm.distanceDimension(sp=(first_pos), ep=(last_pos))
+            pm.parent(distance, SYSTEM_GRP)
 
             # make list of as many vertexes as there is guides
             vertexes = []
@@ -996,11 +1042,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         for i, guide in enumerate(guides):
             if guide != guides[0] and guide != guides[-1]:
                 group = guide + '_grp'
-                point = cmds.listRelatives(group, children=True, type='pointConstraint')
-                aim = cmds.listRelatives(group, children=True, type='aimConstraint')
                 pm.rename(guide, guide + '_tmp')
                 pm.rename(group, group + '_tmp')
-                pm.delete (point,aim)
 
             else:
                 pm.rename(guide, guide + '_tmp')
