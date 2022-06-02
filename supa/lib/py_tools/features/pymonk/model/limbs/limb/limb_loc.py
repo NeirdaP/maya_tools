@@ -786,16 +786,16 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 value2 = 1 - value1
 
                 constrain = pm.pointConstraint(first_segment + SUFFIX_GUIDE,
-                                                 last_segment + SUFFIX_GUIDE,
-                                                 grp + '_guide_grp')
+                                               last_segment + SUFFIX_GUIDE,
+                                               grp + '_guide_grp')
                 self.add_and_link_limb_loc_attribute(constrain,
                                                      'guide_system_nodes')
 
-                # set the offset attribute
-                cmds.addAttr(grp + '_guide', ln='offset', k=True, h=False)
+                # set the slide attribute
+                cmds.addAttr(grp + '_guide', ln='slide', k=True, h=False)
                 multiply = cmds.shadingNode('multiplyDivide', asUtility=True,
                                             name=grp + '_multiply')
-                cmds.connectAttr(grp + '_guide.offset',
+                cmds.connectAttr(grp + '_guide.slide',
                                  grp + '_multiply.input1X')
                 cmds.setAttr(grp + '_multiply.input2X', 0.01)
                 add = cmds.shadingNode('plusMinusAverage', asUtility=True,
@@ -807,14 +807,14 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                                  grp + '_add.input3D[1].input3Dx')
                 cmds.setAttr(grp + '_add.input3D[0].input3Dx', value1)
                 cmds.connectAttr(grp + '_add.output3D.output3Dx',
-                                 grp + '_guide_grp_pointConstraint1.{}_guideW0'
-                                 .format(first_segment))
+                                 grp + '_guide_grp_pointConstraint1.{}_guideW1'
+                                 .format(last_segment))
                 cmds.connectAttr(grp + '_add.output3D.output3Dx',
                                  grp + '_substract.input3D[1].input3Dx')
                 cmds.setAttr(grp + '_substract.input3D[0].input3Dx', 1)
                 cmds.connectAttr(grp + '_substract.output3D.output3Dx',
-                                 grp + '_guide_grp_pointConstraint1.{}_guideW1'
-                                 .format(last_segment))
+                                 grp + '_guide_grp_pointConstraint1.{}_guideW0'
+                                 .format(first_segment))
 
                 self.add_and_link_limb_loc_attribute(add, 'guide_system_nodes')
                 self.add_and_link_limb_loc_attribute(substract,
@@ -922,9 +922,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
             for i, old_guide in enumerate(old_guides):
                 new_guide = new_guides[i]
-
                 old_guide_pos = cmds.xform(old_guide, t=True, query=True)
                 cmds.xform(new_guide, t=old_guide_pos)
+                if old_guide != old_guides[0] and old_guide != old_guides[-1]:
+                    slide = pm.getAttr(old_guide + '.slide')
+                    pm.setAttr(new_guide + '.slide', slide)
 
             # delete tmp objects
             cmds.delete(limb + '*_tmp')
@@ -946,11 +948,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             radius = 1.25
 
         guide = self.create_item('guide', core_name=core_name, radius=radius)
-        self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
+        self.add_and_link_limb_loc_attribute(guide, 'guides')
         loc = self.create_item(
             'locator', core_name=core_name, radius=2 * radius)
         display.set_color(guide, color)
-        self.add_and_link_limb_loc_attribute(loc, 'guides')
+        self.add_and_link_limb_loc_attribute(loc, 'guide_system_nodes')
 
         pm.parent(loc, guide)
         pm.parent(guide, GUIDES_GRP)
