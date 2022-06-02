@@ -40,9 +40,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'skin_joints',
         'system_nodes'
     ]
-    _graph_positions = {
-        'cog': [0, -150],
-        'spine': [0, -300],
+    _graph_offsets = {
+        'root': [0, 0],
+        'cog': [0, -80],
+        'spine': [0, -80],
+        'clavicle': [40, -40],
+        'arm': [40, 0],
+        'leg': [40, 40],
     }
 
     BODY_LIMB_TYPES = (
@@ -139,6 +143,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                          hasMinValue=True, minValue=1)
 
         # 2D Graph Attributes
+        go = 'graph_offset'
+        new_node.addAttr(go, attributeType='double2')
+        new_node.addAttr('{}_x'.format(go), attributeType='double', parent=go)
+        new_node.addAttr('{}_y'.format(go), attributeType='double', parent=go)
+
         gp = 'graph_position'
         new_node.addAttr(gp, attributeType='double2')
         new_node.addAttr('{}_x'.format(gp), attributeType='double', parent=gp)
@@ -196,11 +205,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         side_index = self.side.getEnums().get(side_name)
         self.attr('side').set(side_index)
 
-    def set_graph_position(self):
-        graph_position = self._graph_positions.get(
-            self.limb_type.get(), [0, 0])
-        LOGGER.info('graph_position: {}'.format(graph_position))
-        self.graph_position.set(graph_position)
+    def set_graph_offset(self):
+        graph_offset = self._graph_offsets.get(
+            self.limb_type.get(), [40, -40])
+        LOGGER.info('graph_offset: {}'.format(graph_offset))
+        self.graph_offset.set(graph_offset)
 
     def set_character_name(self, character_name,
                            char_name_attr='character_name', indent=0):
@@ -230,7 +239,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         self.add_axes_locator_shape()
         self.set_limb_type(limb_type, character_name=character_name)
         self.set_side(side)
-        self.set_graph_position()
+        self.set_graph_offset()
         LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):
@@ -286,6 +295,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # graph_dict['safe_model'] = str(self._safe_model.get())
         graph_dict['limb_loc'] = self
         graph_dict['label'] = self.nodeName().capitalize()
+        graph_dict['offset'] = self.graph_offset.get()
         graph_dict['position'] = self.graph_position.get()
         graph_dict['direction'] = self.graph_direction.get()
         graph_dict['color'] = self.color.get()
