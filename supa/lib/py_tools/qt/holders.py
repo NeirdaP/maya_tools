@@ -94,7 +94,7 @@ class SmartHolder(QtWidgets.QWidget):
         if self.multi:
             raise AttributeError(
                 'Single item should not be called from a multi holder')
-        if type(self.instances) in (list, tuple):
+        if isinstance(self.instances, (list, tuple)):
             LOGGER.warning(
                 'self.instances is of type {} but self.multi is {}'.format(
                     type(self.instances), self.multi))
@@ -103,7 +103,6 @@ class SmartHolder(QtWidgets.QWidget):
             except Exception as e:
                 LOGGER.warning('{}. Returning None'.format(str(e)))
                 return None
-
         elif type(self.instances) in lib.PM_TRANSFORM_TYPES:
             return self.instances
         elif type(self.instances) is float:
@@ -168,7 +167,8 @@ class SmartHolder(QtWidgets.QWidget):
             'transform': selection.get_selected_transforms,
             'objectSet': selection.get_selected_sets,
             'mesh': selection.get_selected_meshes,
-            'nonLinears': selection.get_selected_nonlinears,
+            'nonLinear': selection.get_selected_non_linears,
+            'non_linear_handles': selection.get_selected_non_linear_handles,
             'deformable': selection.get_selected_deformables,
             'attribute': selection.get_selected_attributes,
             'edge': selection.get_selected_edges,

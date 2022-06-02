@@ -103,8 +103,10 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :return:
         """
         cmds.duplicate(l_name, n=r_name)
-        for child in cmds.listRelatives(r_name, f=True):
-            cmds.delete(child)
+        if cmds.listRelatives(r_name, f=True, typ='transform') is not None:
+            for i in range(0, len(cmds.listRelatives(r_name))):
+                if r_name not in cmds.listRelatives(r_name)[i]:
+                    cmds.delete(cmds.listRelatives(r_name, f=True)[i])
         cmds.transformLimits(
             r_name, etx=(False, False), ety=(False, False), etz=(False, False))
         cmds.group(n=tmp_grp_name, em=True)
@@ -561,36 +563,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         else:
             create.controller(core_name=ctrl_name, shape_preset='SenzuBean')
 
-    def mirror_limb(self):
-        l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
-        if not l_joint_name.startswith('l_'):
-            types = ['controllers', 'skin_joints', 'system_nodes']
-            for type in types:
-                for element in self.get_limb_loc_connections(type):
-                    cmds.rename(element, 'l_' + element)
-        if self.limb_type.get() in self.BODY_LIMB_TYPES:
-            raise TypeError('Not implemented yet, only facial')
-        elif self.limb_type.get() == 'other_facial':
-            self.mirror_other_facial_limb()
-        elif self.limb_type.get() in self.FACIAL_LIMB_TYPES:
-            self.mirror_facial_limb()
-        else:
-            raise TypeError('Unrecognized limb_type {}'.format(
-                self.limb_type.get()))
-
     def mirror_facial_limb(self):
         """
         Mirror a facial limb by getting the left limb, duplicate it, mirror
         it on the right side, apply the right constraints and link all the
         new nodes to the limb loc.
         """
-        # l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
-        # if not l_joint_name.startswith('l_'):
-        #     types = ['controllers', 'skin_joints', 'system_nodes']
-        #     for type in types:
-        #         for element in self.get_limb_loc_connections(type):
-        #             cmds.rename(element, 'l_' + element)
-
         l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
         l_ctrl_name = self.get_limb_loc_connections('controllers')[0]
         l_ctrl_bs_name = self.get_limb_loc_connections('controllers')[1]
@@ -609,8 +587,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         ctrl_bs_tmp_grp_name = r_ctrl_bs_name.replace('_anim', '_anim_tmp_grp')
 
         self.mirror_element(l_joint_name, r_joint_name, jnt_tmp_grp_name)
-        self.mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
-        self.mirror_element(l_ctrl_bs_name, r_ctrl_bs_name,
+        self.mirror_element(l_ctrl.name(), r_ctrl_name, ctrl_tmp_grp_name)
+        self.mirror_element(l_ctrlbs.name(), r_ctrl_bs_name,
                             ctrl_bs_tmp_grp_name)
 
         ctrl = pm.ls(r_ctrl_name)[0]
@@ -646,16 +624,64 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         new nodes to the limb loc.
         """
         nb_segments = self.segments.get()
-        for i in range(0, nb_segments-1):
-            l_jnt = self.get_limb_loc_connections('skin_joints')[i]
-            r_jnt = self.get_r_name(l_jnt)
-            jnt_tmp_grp_name = r_jnt.replace('_skin', '_skin_tmp_grp')
-            l_ctrl = self.get_limb_loc_connections('controllers')[i]
-            r_ctrl = self.get_r_name(l_ctrl)
-            ctrl_tmp_grp_name = r_ctrl.replace('_anim', '_skin_tmp_grp')
 
-            self.mirror_element(l_jnt, r_jnt, jnt_tmp_grp_name)
-            self.mirror_element(l_ctrl, r_ctrl, ctrl_tmp_grp_name)
+        previous_jnt = None
+        previous_ctrl = None
+
+        for i in range(0, nb_segments):
+            l_jnt_name = self.get_limb_loc_connections('skin_joints')[i]
+            r_jnt_name = self.get_r_name(l_jnt_name)
+            jnt_tmp_grp_name = r_jnt_name.replace('_skin', '_skin_tmp_grp')
+            l_ctrl_name = self.get_limb_loc_connections('controllers')[i]
+            r_ctrl_name = self.get_r_name(l_ctrl_name)
+            ctrl_tmp_grp_name = r_ctrl_name.replace('_anim', '_anim_tmp_grp')
+
+            self.mirror_element(l_jnt_name, r_jnt_name, jnt_tmp_grp_name)
+            self.mirror_element(l_ctrl_name, r_ctrl_name, ctrl_tmp_grp_name)
+
+            l_ctrl = pm.ls(l_ctrl_name)[0]
+            r_ctrl = pm.ls(r_ctrl_name)[0]
+            r_jnt = pm.ls(r_jnt_name)[0]
+
+            display.set_color(l_ctrl, 'blue')
+            display.set_color(r_ctrl, 'red')
+
+            if (previous_jnt is not None) and (previous_ctrl is not None):
+                cmds.parent(r_jnt_name, previous_jnt)
+                cmds.parent(r_ctrl_name, previous_ctrl)
+            else:
+                cmds.parent(r_jnt_name, w=True)
+                cmds.parent(r_ctrl_name, w=True)
+                trans_node = cmds.listRelatives(r_jnt_name, p=True)[0]
+                self.add_and_link_limb_loc_attribute(trans_node, 'system_nodes')
+
+            self.connect_new_limbs(r_jnt, r_ctrl)
+
+            cmds.delete(jnt_tmp_grp_name)
+            cmds.delete(ctrl_tmp_grp_name)
+
+            basename = r_jnt_name.replace('_skin', '')
+            self.link_null_nodes(basename)
+
+            previous_jnt = r_jnt_name
+            previous_ctrl = r_ctrl_name
+
+    def mirror_limb(self):
+        l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
+        if not l_joint_name.startswith('l_'):
+            types = ['controllers', 'skin_joints', 'system_nodes']
+            for type in types:
+                for element in self.get_limb_loc_connections(type):
+                    cmds.rename(element, 'l_' + element)
+        if self.limb_type.get() in self.BODY_LIMB_TYPES:
+            raise TypeError('Not implemented yet, only facial')
+        elif self.limb_type.get() == 'other_facial':
+            self.mirror_other_facial_limb()
+        elif self.limb_type.get() in self.FACIAL_LIMB_TYPES:
+            self.mirror_facial_limb()
+        else:
+            raise TypeError('Unrecognized limb_type {}'.format(
+                self.limb_type.get()))
 
     def get_r_name(self, name):
         if name.startswith('l_'):
@@ -674,7 +700,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         :param ctrl: pymel instance
         """
         rig_tools.add_cancel_null(ctrl)
-        rig_tools.connect_items(jnt, jnt.shortName(), ctrl)
+        rig_tools.connect_items(jnt, ctrl)
 
         self.add_and_link_limb_loc_attribute(jnt.name(), 'skin_joints')
         self.add_and_link_limb_loc_attribute(ctrl.name(), 'controllers')
@@ -716,7 +742,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             raise RuntimeError(
                 'Root guide doesnt exist, please build root first')
 
-        # segments_names = limb_loc.get_value('segments_names')
         segments_names = []
         segments = int(cmds.getAttr(self.name() + '.segments'))
 
@@ -762,6 +787,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     guide = segment + SUFFIX_GUIDE
                     cmds.group(n=guide + SUFFIX_GRP)
                     mid_guides.append(guide)
+                else:
+                    if limb == 'arm':
+                        pm.xform(last_segment + SUFFIX_GUIDE,  t=(20, 0, -80))
+                    elif limb == 'spine':
+                        pm.xform(last_segment + SUFFIX_GUIDE, t=(0, 80, 0))
+                    else:
+                        pm.xform(last_segment + SUFFIX_GUIDE, t=(0, -80, 0))
 
         # put a constraint aim so that every guide points to its child
         for i, segment in enumerate(segments_names):
@@ -769,39 +801,93 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 cmds.aimConstraint(segments_names[i + 1] + '_loc', segment +
                                    SUFFIX_LOC)
 
-        # set the different constrain values for the segments
+        # set the different point constraint values for the segments
         number_of_mid = float(len(mid_guides) + 1)
         percentage = (1 / number_of_mid)
 
-        for i, grp in enumerate(segments_names):
-            if grp != last_segment and grp != first_segment:
+        for i, segment in enumerate(segments_names):
+            if segment != last_segment and segment != first_segment:
                 value1 = i * percentage
                 value2 = 1 - value1
-                cmds.pointConstraint(
-                    first_segment + SUFFIX_GUIDE, last_segment + SUFFIX_GUIDE,
-                    grp + '_guide_grp', mo=True)
-                cmds.setAttr(
-                    '{}_pointConstraint1.{}W0'.format(
-                        grp + SUFFIX_GUIDE + SUFFIX_GRP, first_segment +
-                        SUFFIX_GUIDE), value2)
-                cmds.setAttr(
-                    '{}_pointConstraint1.{}W1'.format(
-                        grp + SUFFIX_GUIDE + SUFFIX_GRP, last_segment +
-                        SUFFIX_GUIDE), value1)
+
+                constrain = pm.pointConstraint(first_segment + SUFFIX_GUIDE,
+                                               last_segment + SUFFIX_GUIDE,
+                                               segment + '_guide_grp')
+                self.add_and_link_limb_loc_attribute(constrain,
+                                                     'guide_system_nodes')
+
+                # set the slide attribute
+                cmds.addAttr(segment + '_guide', ln='slide', k=True, h=False)
+                multiply = cmds.shadingNode('multiplyDivide', asUtility=True,
+                                            name=segment + '_multiply')
+                cmds.connectAttr(segment + '_guide.slide',
+                                 segment + '_multiply.input1X')
+                cmds.setAttr(segment + '_multiply.input2X', 0.01)
+                add = cmds.shadingNode('plusMinusAverage', asUtility=True,
+                                       name=segment + '_add')
+                substract = cmds.shadingNode('plusMinusAverage', asUtility=True,
+                                             name=segment + '_substract')
+                cmds.setAttr(segment + '_substract.operation', 2)
+                cmds.connectAttr(segment + '_multiply.output.outputX',
+                                 segment + '_add.input3D[1].input3Dx')
+                cmds.setAttr(segment + '_add.input3D[0].input3Dx', value1)
+                cmds.connectAttr(segment + '_add.output3D.output3Dx', segment +
+                                 '_guide_grp_pointConstraint1.{}_guideW1'
+                                 .format(last_segment))
+                cmds.connectAttr(segment + '_add.output3D.output3Dx',
+                                 segment + '_substract.input3D[1].input3Dx')
+                cmds.setAttr(segment + '_substract.input3D[0].input3Dx', 1)
+                cmds.connectAttr(segment + '_substract.output3D.output3Dx',
+                                 segment + '_guide_grp_pointConstraint1.{}_guideW0'
+                                 .format(first_segment))
+
+                self.add_and_link_limb_loc_attribute(add, 'guide_system_nodes')
+                self.add_and_link_limb_loc_attribute(substract,
+                                                     'guide_system_nodes')
+                self.add_and_link_limb_loc_attribute(multiply,
+                                                     'guide_system_nodes')
+
+                # set the offset attribute
+                pm.addAttr(segment + '_guide', ln='offset', k=True,
+                                    h=False, dv=5)
+                cmds.connectAttr(segment + '_guide.offset', segment +
+                                 '_guide_grp_pointConstraint1.offsetZ')
+
+                # lock and hide transforms
+                for axe in 'xyz':
+                    cmds.setAttr(
+                        segment + '_guide.t{}'.format(axe), keyable=0,
+                        channelBox=0,
+                        lock=1)
+                    cmds.setAttr(
+                        segment + '_guide.r{}'.format(axe), keyable=0,
+                        channelBox=0,
+                        lock=0)
 
         if segments > 2:
             loc_up = self.create_item('loc_up', core_name=limb, color=18)
             self.add_and_link_limb_loc_attribute(loc_up, 'guide_system_nodes')
             loc_up = limb + '_up_loc'
             if limb == 'arm':
-                pm.xform(loc_up, t=(0, 0, -5))
+                pm.xform(loc_up, t=(0, 0, -20))
             else:
-                pm.xform(loc_up, t=(0, 0, 5))
+                pm.xform(loc_up, t=(0, 0, 20))
 
             mid_guide = mid_guides[int(len(mid_guides) / 2)]
-            cmds.aimConstraint(loc_up, mid_guide + SUFFIX_GRP)
+            constrain = pm.aimConstraint(loc_up, mid_guide + SUFFIX_GRP)
+            self.add_and_link_limb_loc_attribute(constrain,
+                                                 'guide_system_nodes')
+
             for i, grp in enumerate(mid_guides):
                 cmds.aimConstraint(loc_up, grp)
+
+            # make distance tool between first and last
+            first_loc = first_segment + SUFFIX_LOC
+            last_loc = last_segment + SUFFIX_LOC
+            first_pos = pm.xform(first_loc, ws=True, t=True, query=True)
+            last_pos = pm.xform(last_loc, ws=True, t=True, query=True)
+            distance = pm.distanceDimension(sp=(first_pos), ep=(last_pos))
+            pm.parent(distance, SYSTEM_GRP)
 
             # make list of as many vertexes as there is guides
             vertexes = []
@@ -876,9 +962,13 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
             for i, old_guide in enumerate(old_guides):
                 new_guide = new_guides[i]
-
                 old_guide_pos = cmds.xform(old_guide, t=True, query=True)
                 cmds.xform(new_guide, t=old_guide_pos)
+                if old_guide != old_guides[0] and old_guide != old_guides[-1]:
+                    slide = pm.getAttr(old_guide + '.slide')
+                    pm.setAttr(new_guide + '.slide', slide)
+                    offset = pm.getAttr(old_guide + '.offset')
+                    pm.setAttr(new_guide + '.offset', offset)
 
             # delete tmp objects
             cmds.delete(limb + '*_tmp')
@@ -975,11 +1065,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         for i, guide in enumerate(guides):
             if guide != guides[0] and guide != guides[-1]:
                 group = guide + '_grp'
-                point = cmds.listRelatives(group, children=True, type='pointConstraint')
-                aim = cmds.listRelatives(group, children=True, type='aimConstraint')
                 pm.rename(guide, guide + '_tmp')
                 pm.rename(group, group + '_tmp')
-                pm.delete (point,aim)
 
             else:
                 pm.rename(guide, guide + '_tmp')
