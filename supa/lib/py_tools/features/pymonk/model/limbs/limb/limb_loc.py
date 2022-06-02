@@ -104,8 +104,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         """
         cmds.duplicate(l_name, n=r_name)
         if cmds.listRelatives(r_name, f=True, typ='transform') is not None:
-            for child in cmds.listRelatives(r_name, f=True):
-                cmds.delete(child)
+            for i in range(0, len(cmds.listRelatives(r_name))):
+                if r_name not in cmds.listRelatives(r_name)[i]:
+                    cmds.delete(cmds.listRelatives(r_name, f=True)[i])
         cmds.transformLimits(
             r_name, etx=(False, False), ety=(False, False), etz=(False, False))
         cmds.group(n=tmp_grp_name, em=True)
@@ -585,13 +586,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         it on the right side, apply the right constraints and link all the
         new nodes to the limb loc.
         """
-        # l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
-        # if not l_joint_name.startswith('l_'):
-        #     types = ['controllers', 'skin_joints', 'system_nodes']
-        #     for type in types:
-        #         for element in self.get_limb_loc_connections(type):
-        #             cmds.rename(element, 'l_' + element)
-
         l_joint_name = self.get_limb_loc_connections('skin_joints')[0]
         l_ctrl_name = self.get_limb_loc_connections('controllers')[0]
         l_ctrl_bs_name = self.get_limb_loc_connections('controllers')[1]
@@ -646,14 +640,15 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         it on the right side, apply the right constraints and link all the
         new nodes to the limb loc.
         """
+        print("mirror_other_facial_limb")
         nb_segments = self.segments.get()
-        for i in range(0, nb_segments-1):
+        for i in range(0, nb_segments):
             l_jnt = self.get_limb_loc_connections('skin_joints')[i]
             r_jnt = self.get_r_name(l_jnt)
             jnt_tmp_grp_name = r_jnt.replace('_skin', '_skin_tmp_grp')
             l_ctrl = self.get_limb_loc_connections('controllers')[i]
             r_ctrl = self.get_r_name(l_ctrl)
-            ctrl_tmp_grp_name = r_ctrl.replace('_anim', '_skin_tmp_grp')
+            ctrl_tmp_grp_name = r_ctrl.replace('_anim', '_anim_tmp_grp')
 
             self.mirror_element(l_jnt, r_jnt, jnt_tmp_grp_name)
             self.mirror_element(l_ctrl, r_ctrl, ctrl_tmp_grp_name)
