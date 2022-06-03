@@ -360,6 +360,39 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         cmds.deleteAttr(self.name(), at=type)
         cmds.addAttr(self.name(), longName=type, multi=True)
 
+    def get_r_name(self, name):
+        if name.startswith('l_'):
+            r_name = name[1:]
+            return 'r' + r_name
+        else:
+            return 'r_' + name
+
+    def connect_new_limbs(self, jnt, ctrl):
+        """
+        Is used when a new limb is created : apply cancel null and link the new
+        nodes to the limb loc
+        :param joint_name: string
+        :param ctrl_name: string
+        :param jnt: pymel instance
+        :param ctrl: pymel instance
+        """
+        rig_tools.add_cancel_null(ctrl)
+        rig_tools.connect_items(jnt, ctrl)
+
+        self.add_and_link_limb_loc_attribute(jnt.name(), 'skin_joints')
+        self.add_and_link_limb_loc_attribute(ctrl.name(), 'controllers')
+
+        base_name = ctrl.replace('_anim', '')
+        self.link_null_nodes(base_name)
+
+    def link_null_nodes(self, base_name):
+        """
+        link all new null nodes to the limb loc
+        :param base_name: string
+        """
+        for null_node in pm.ls(base_name + '*_null'):
+            self.add_and_link_limb_loc_attribute(str(null_node), 'system_nodes')
+
     def body_build(self):
         """
         create a basic limb from one or multiple guides linked to the limb_loc.
@@ -530,6 +563,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             raise TypeError('Unrecognized limb_type {}'.format(
                 self.limb_type.get()))
 
+    def delete_nodes(self, node_type):
+        for node in self.get_limb_loc_connections(node_type):
+            if cmds.objExists(node):
+                cmds.delete(node)
+
     def unbuild(self):
         to_reset = ['controllers', 'skin_joints', 'system_nodes']
         for element in to_reset:
@@ -539,11 +577,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     def rebuild(self):
         self.unbuild()
         self.build()
-
-    def delete_nodes(self, node_type):
-        for node in self.get_limb_loc_connections(node_type):
-            if cmds.objExists(node):
-                cmds.delete(node)
 
     def create_bs_ctrl(self, ctrl_name):
         """
@@ -682,39 +715,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         else:
             raise TypeError('Unrecognized limb_type {}'.format(
                 self.limb_type.get()))
-
-    def get_r_name(self, name):
-        if name.startswith('l_'):
-            r_name = name[1:]
-            return 'r' + r_name
-        else:
-            return 'r_' + name
-
-    def connect_new_limbs(self, jnt, ctrl):
-        """
-        Is used when a new limb is created : apply cancel null and link the new
-        nodes to the limb loc
-        :param joint_name: string
-        :param ctrl_name: string
-        :param jnt: pymel instance
-        :param ctrl: pymel instance
-        """
-        rig_tools.add_cancel_null(ctrl)
-        rig_tools.connect_items(jnt, ctrl)
-
-        self.add_and_link_limb_loc_attribute(jnt.name(), 'skin_joints')
-        self.add_and_link_limb_loc_attribute(ctrl.name(), 'controllers')
-
-        base_name = ctrl.replace('_anim', '')
-        self.link_null_nodes(base_name)
-
-    def link_null_nodes(self, base_name):
-        """
-        link all new null nodes to the limb loc
-        :param base_name: string
-        """
-        for null_node in pm.ls(base_name + '*_null'):
-            self.add_and_link_limb_loc_attribute(str(null_node), 'system_nodes')
 
     def build_guides(self):
         limb = self
