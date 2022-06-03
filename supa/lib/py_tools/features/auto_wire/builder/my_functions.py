@@ -1,22 +1,52 @@
 import maya.cmds as cmds
 from maya import mel
+import pymel.core as pm
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
 # checking the symmetry of the selected msh using abSymMesh functions
 def check_msh_symetry(msh_transform):
     mel.eval('source "C:/system/profiles/erenault/Documents/_scripts/maya_tools/supa/tools/mod/abSymMesh.mel";')
     result = mel.eval('abCheckSym("{}", <<1, 0, 0>>, 0.001, true, true);'.format(msh_transform))
-    # print("result: {}".format(result))
     if result:  # inform the user if the msh is or ain't symmetrical
         raise AttributeError('Given mesh is not symmetrical')
     else:
         pass
 
 
-def generate_curve_from_msh(wire_name):  # create a simple curve based on the selected edges
+def check_wire_name(wire_name):
 
-    curve_from_msh, curve_node = cmds.polyToCurve(form=3, degree=3, conformToSmoothMeshPreview=0, n=wire_name + "_wire")
-    cmds.delete(wire_name + "_wire", ch=True)
+    for side in 'lrc':
+        side_prefix = '{}_'.format(side)
+        if wire_name.startswith(side_prefix):
+            raise NameError('wire_name should not contain any side prefix.')
+    return side_prefix
+
+
+def get_wire_side(
+        wire_type, selected_edges, wire_name, item_type, extra_part="",
+        naming_convention=DEFAULT_NAMING_CONVENTION, tolerance=0.0001):
+
+    mcv_tx = pm.xform(selected_edges, ws=True, t=True, q=True)[0]
+
+    if mcv_tx >= tolerance:
+        side = "left"
+    elif mcv_tx <= -tolerance:
+        side = "right"
+    else:
+        side = "center"
+
+    extra_part = None if wire_type in ("Lip", ) else extra_part
+    return naming_convention.get_name(wire_name, item_type, side=side,
+                                      extra_part=extra_part)
+
+
+def generate_curve_from_msh(wire_type, selected_edges, wire_name):  # create a simple curve based on the selected edges
+    check_wire_name(wire_name)
+    my_wire_name = get_wire_side(wire_type, selected_edges, wire_name, item_type='nurbsCurve')
+    curve_from_msh, curve_node = cmds.polyToCurve(form=3, degree=3, conformToSmoothMeshPreview=0,
+                                                  n=my_wire_name)
+    cmds.delete(my_wire_name, ch=True)
     return curve_from_msh
 
 
