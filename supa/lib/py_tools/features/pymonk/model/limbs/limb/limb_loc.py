@@ -1008,7 +1008,9 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                     offset = pm.getAttr(old_loc + '.offset')
                     pm.setAttr(new_guide + '.offset', offset)
                 else:
-                    old_loc_pos = pm.xform(old_loc, t=True, query=True)
+                    old_loc_pos = pm.xform(old_loc, t=True, ws= True, query=True)
+                    LOGGER.info('old loc is{}'.format(old_loc))
+                    LOGGER.info('old pos is{}'.format(old_loc_pos))
                     pm.xform(new_guide, t=old_loc_pos)
 
             #old_locup = cmds.ls(limb + '*up_loc_tmp')
@@ -1017,7 +1019,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             #cmds.xform(new_locup, t=old_locup_pos)
 
             # delete tmp objects
-            #cmds.delete(limb + '*_tmp')
+            cmds.delete(limb + '*_tmp')
 
     def create_guide(self, core_name, color):
         type = cmds.getAttr(self.name() + '.limb_type')
