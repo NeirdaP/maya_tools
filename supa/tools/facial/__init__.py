@@ -1,5 +1,6 @@
 import bcs_mirror
 import bcs_window
 import facial_rig_ui
+import auto_wire_dialog
 import stickerface_autorig
 import stickerface_config_nulls
