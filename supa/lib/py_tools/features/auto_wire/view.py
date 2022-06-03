@@ -62,8 +62,6 @@ class MyWidget(DockableDialog):
 
         create_wire_system_btn = QtWidgets.QPushButton('Create Wire System')
         create_wire_system_btn.clicked.connect(self.create_wire_system)
-        create_simple_system_btn = QtWidgets.QPushButton('Create Simple Wire')
-        create_simple_system_btn.clicked.connect(self.create_simple_wire)
 
         first_line_layout = QtWidgets.QHBoxLayout()
         self.layout().addLayout(first_line_layout)
@@ -92,7 +90,6 @@ class MyWidget(DockableDialog):
         fifth_line_layout.addWidget(self.create_joints_cb)
         fifth_line_layout.addWidget(self.create_ctrls_cb)
         self.layout().addWidget(create_wire_system_btn)
-        self.layout().addWidget(create_simple_system_btn)
 
     @property
     def _check_symmetry(self):
@@ -122,10 +119,6 @@ class MyWidget(DockableDialog):
     def create_wire_system(self):
         self.controller.check_symetry()
         self.controller.generate_wire_system()
-
-    @decorators.notify_user
-    def create_simple_wire(self):
-        self.controller.create_simple_wire()
 
     def _my_line_callback(self):
         wire_type = self.wire_name_line_edit.text()

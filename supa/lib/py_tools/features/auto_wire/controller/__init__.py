@@ -31,6 +31,11 @@ class Controller(object):
     def generate_wire_system(self):
         selected_edges = self._selected_edges
         # checks if selected items are edges
+        if pm.objExists('root_skin'):
+            root_skin = pm.PyNode('root_skin')
+        else:
+            raise TypeError('Wire needs a root_skin')
+            return
         if not isinstance(selected_edges[0], pm.general.MeshEdge):
             raise TypeError('Expecting edges selection')
         # launches generate curve from msh function
@@ -56,28 +61,6 @@ class Controller(object):
 
         # launches wire deformer function
         my_functions.wire_deformer(curve_from_msh, wire_bs)
-
-    # launches wire system creation functions except the blendshapes
-    def create_simple_wire(self):
-        selected_edges = self._selected_edges
-        if not isinstance(selected_edges[0], pm.general.MeshEdge):
-            raise TypeError('Expecting edges selection')
-        curve_from_msh = my_functions.generate_curve_from_msh(self._wire_type, self._selected_edges, self._wire_name)
-        my_functions.curve_rebuild(self._wire_definition, curve_from_msh)
-        self.init_msh_transform(selected_edges)
-        # launches create wire bs function and gets its result
-        wire_bs = my_functions.create_wire_bs(self._wire_name, self.msh_transform)
-        self.init_msh_transform(selected_edges)
-        my_functions.wire_arrangement(curve_from_msh, wire_bs)
-
-        if self.view._create_joints:
-            create_joints_and_ctrls.create_joints(curve_from_msh, self._wire_name, self._wire_type, skin_joints=[])
-        else:
-            pass
-        if self.view._create_ctrls:
-            create_joints_and_ctrls.create_crtls(curve_from_msh, self._wire_name, self._wire_type)
-        else:
-            pass
 
     def show_view(self):
         self.view = MyWidget(self)
