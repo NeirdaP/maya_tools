@@ -42,7 +42,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         # Scene
         scene = QtWidgets.QGraphicsScene(self)
         scene.setItemIndexMethod(QtWidgets.QGraphicsScene.NoIndex)
-        scene.setSceneRect(-200, -200, 400, 400)
+        # scene.setSceneRect(-200, -200, 400, 400)
         self.setScene(scene)
         self.setCacheMode(QtWidgets.QGraphicsView.CacheBackground)
         self.setRenderHint(QtGui.QPainter.Antialiasing)
@@ -176,14 +176,22 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         node = self.create_node(limb_loc=limb_loc, parent_node=parent_node)
         LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
 
-        position = node_dict.get('position')
+        relative_offset = node_dict.get('offset')
+        LOGGER.info("{}relative_offset: '{}'".format(
+            ind.nt(3), relative_offset))
+
+        # Get position from parent's position
+        position = QtCore.QPointF(*relative_offset)
+        if parent_node:
+            position += parent_node.pos()
         LOGGER.info("{}position: '{}'".format(ind.nt(3), position))
+
         direction = node_dict.get('direction')
         LOGGER.info("{}direction: '{}'".format(ind.nt(3), direction))
 
         # Set new node's position
         LOGGER.debug("{}Applying node position...".format(ind.nt(2)))
-        node.setPos(QtCore.QPointF(*position))
+        node.setPos(position)
         node.update_edges()
 
         # Register Node (to allow synchronisation from node to instance)
@@ -366,28 +374,28 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             LOGGER.info('- {}'.format(limb_loc))
         return limb_locs
 
-    def apply_graph_config(self, config_dict, indent=0):
-        ind = Indent(indent)
-        for limb_name, position in config_dict.iteritems():
-            LOGGER.debug('{}- limb_name: {}'.format(ind.nt(1), limb_name))
-            LOGGER.debug('{}- position: {}'.format(ind.nt(1), position))
-            limb_node = self.get_limb_node_from_name(limb_name)
-            LOGGER.debug('{}- limb_node: {}'.format(ind.nt(2), limb_node))
-            if limb_node:
-                LOGGER.debug('{}position: {}'.format(ind.nt(3), position))
-                limb_node.setPos(QtCore.QPointF(*position))
-                limb_node.update_edges()
-
-    def apply_limbs_config(self, config_dict, indent=0):
-        ind = Indent(indent)
-        for limb_name, position in config_dict.iteritems():
-            limb_node = self.get_limb_node_from_name(limb_name)
-            if limb_node:
-                LOGGER.debug('{}- limb_node: {}'.format(ind.nt(1), limb_node))
-                LOGGER.debug('{}- position: {}'.format(ind.nt(1), position))
-                LOGGER.debug('{}Got position: {}'.format(ind.nt(3), position))
-                limb_node.setPos(QtCore.QPointF(*position))
-                limb_node.update_edges()
+    # def apply_graph_config(self, config_dict, indent=0):
+    #     ind = Indent(indent)
+    #     for limb_name, position in config_dict.iteritems():
+    #         LOGGER.debug('{}- limb_name: {}'.format(ind.nt(1), limb_name))
+    #         LOGGER.debug('{}- position: {}'.format(ind.nt(1), position))
+    #         limb_node = self.get_limb_node_from_name(limb_name)
+    #         LOGGER.debug('{}- limb_node: {}'.format(ind.nt(2), limb_node))
+    #         if limb_node:
+    #             LOGGER.debug('{}position: {}'.format(ind.nt(3), position))
+    #             limb_node.setPos(QtCore.QPointF(*position))
+    #             limb_node.update_edges()
+    #
+    # def apply_limbs_config(self, config_dict, indent=0):
+    #     ind = Indent(indent)
+    #     for limb_name, position in config_dict.iteritems():
+    #         limb_node = self.get_limb_node_from_name(limb_name)
+    #         if limb_node:
+    #             LOGGER.debug('{}- limb_node: {}'.format(ind.nt(1), limb_node))
+    #             LOGGER.debug('{}- position: {}'.format(ind.nt(1), position))
+    #             LOGGER.debug('{}Got position: {}'.format(ind.nt(3), position))
+    #             limb_node.setPos(QtCore.QPointF(*position))
+    #             limb_node.update_edges()
 
     def set_limb_graph_position(self, node, graph_position):
         limb_loc = self.get_limb_loc_from_node(node)
