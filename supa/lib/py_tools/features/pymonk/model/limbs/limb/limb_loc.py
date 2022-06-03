@@ -830,9 +830,12 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
                 # set the slide attribute
                 cmds.addAttr(segment + '_guide', ln='slide', k=True, h=False)
+                cmds.addAttr(segment + '_loc', ln='slide', k=True, h=False)
+                cmds.connectAttr(segment + '_guide.slide',
+                                 segment + '_loc.slide')
                 multiply = cmds.shadingNode('multiplyDivide', asUtility=True,
                                             name=segment + '_multiply')
-                cmds.connectAttr(segment + '_guide.slide',
+                cmds.connectAttr(segment + '_loc.slide',
                                  segment + '_multiply.input1X')
                 cmds.setAttr(segment + '_multiply.input2X', 0.01)
                 add = cmds.shadingNode('plusMinusAverage', asUtility=True,
@@ -862,24 +865,27 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 # set the offset attribute
                 pm.addAttr(segment + '_guide', ln='offset', k=True,
                            h=False, dv=0)
+                pm.addAttr(segment + '_loc', ln='offset', k=True, h=False)
                 cmds.connectAttr(segment + '_guide.offset', segment +
+                                 '_loc.offset')
+                cmds.connectAttr(segment + '_loc.offset', segment +
                                  '_guide_grp_pointConstraint1.offsetZ')
 
                 # lock and hide transforms
-                if type in self.BODY_LIMB_TYPES:
+                if limb in self.BODY_LIMB_TYPES:
                     for axe in 'xyz':
                         cmds.setAttr(
                             segment + '_guide.t{}'.format(axe), keyable=0,
                             channelBox=0,
                             lock=1)
-                cmds.setAttr(
-                    segment + '_guide.r{}'.format(axe), keyable=0,
-                    channelBox=0,
-                    lock=0)
+                        cmds.setAttr(
+                            segment + '_guide.r{}'.format(axe), keyable=0,
+                            channelBox=0,
+                            lock=0)
 
         if segments > 2:
             loc_up = self.create_item('loc_up', core_name=limb, color=18)
-            self.add_and_link_limb_loc_attribute(loc_up, 'guide_system_nodes')
+            #self.add_and_link_limb_loc_attribute(loc_up, 'guides')
             loc_up = limb + '_up_loc'
             if limb == 'arm':
                 pm.xform(loc_up, t=(0, 0, -20))
@@ -901,6 +907,8 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             last_pos = pm.xform(last_loc, ws=True, t=True, query=True)
             distance = pm.distanceDimension(sp=(first_pos), ep=(last_pos))
             pm.parent(distance, SYSTEM_GRP)
+            self.add_and_link_limb_loc_attribute(distance,
+                                                 'guide_system_nodes')
 
             # make list of as many vertexes as there is guides
             vertexes = []
@@ -971,20 +979,28 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         # rebuild
         if cmds.objExists(limb + '*_tmp'):
             old_locs = cmds.ls(limb + '*_loc_tmp')
+            LOGGER.info('old locs are{}'.format(old_locs))
             new_guides = cmds.ls(limb + '*_guide')
+            LOGGER.info('guides are{}'.format(new_guides))
 
-            for i, old_guide in enumerate(old_locs):
+            for i, old_loc in enumerate(old_locs):
                 new_guide = new_guides[i]
-                old_guide_pos = cmds.xform(old_guide, t=True, query=True)
-                cmds.xform(new_guide, t=old_guide_pos)
-                if old_guide != old_locs[0] and old_guide != old_locs[-1]:
-                    slide = pm.getAttr(old_guide + '.slide')
+                if old_loc != old_locs[0] and old_loc != old_locs[-1] :
+                    slide = pm.getAttr(old_loc + '.slide')
                     pm.setAttr(new_guide + '.slide', slide)
-                    offset = pm.getAttr(old_guide + '.offset')
+                    offset = pm.getAttr(old_loc + '.offset')
                     pm.setAttr(new_guide + '.offset', offset)
+                else:
+                    old_loc_pos = pm.xform(old_loc, t=True, query=True)
+                    pm.xform(new_guide, t=old_loc_pos)
+
+            #old_locup = cmds.ls(limb + '*up_loc_tmp')
+            #new_locup = cmds.ls(limb + '*up_loc')
+            #old_locup_pos = cmds.xform(old_locup, t=True, query=True)
+            #cmds.xform(new_locup, t=old_locup_pos)
 
             # delete tmp objects
-            cmds.delete(limb + '*_tmp')
+            #cmds.delete(limb + '*_tmp')
 
     def create_guide(self, core_name, color):
         type = cmds.getAttr(self.name() + '.limb_type')
@@ -1071,19 +1087,18 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         limb = self
         system_nodes = pm.listConnections('{}.guide_system_nodes'.format(limb))
         LOGGER.info('system nodes are : {}'.format(system_nodes))
-        pm.delete(system_nodes)
-        guides = pm.listConnections('{}.guides'.format(limb))
-        groups = pm.listRelatives(limb, parent=True)
+        guides = cmds.listConnections('{}.guides'.format(limb))
+        LOGGER.info('guides are : {}'.format(guides))
+
+        limb_grp = pm.group(n=limb + '_grp_tmp')
+        pm.parent(limb_grp, GUIDES_GRP)
 
         for i, guide in enumerate(guides):
-            if guide != guides[0] and guide != guides[-1]:
-                group = guide + '_grp'
-                pm.rename(guide, guide + '_tmp')
-                pm.rename(group, group + '_tmp')
+            pm.rename(guide, guide + '_tmp')
+            grp = pm.group(guide + '_tmp', n=guide + '_grp_tmp', em=False)
+            pm.parent(grp, limb_grp)
 
-            else:
-                pm.rename(guide, guide + '_tmp')
-
+        pm.delete(system_nodes)
         self.reset_multiattr('guides')
         self.reset_multiattr('guide_system_nodes')
 
