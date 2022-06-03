@@ -851,20 +851,21 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
                 # set the offset attribute
                 pm.addAttr(segment + '_guide', ln='offset', k=True,
-                                    h=False, dv=5)
+                           h=False, dv=0)
                 cmds.connectAttr(segment + '_guide.offset', segment +
                                  '_guide_grp_pointConstraint1.offsetZ')
 
                 # lock and hide transforms
-                for axe in 'xyz':
-                    cmds.setAttr(
-                        segment + '_guide.t{}'.format(axe), keyable=0,
-                        channelBox=0,
-                        lock=1)
-                    cmds.setAttr(
-                        segment + '_guide.r{}'.format(axe), keyable=0,
-                        channelBox=0,
-                        lock=0)
+                if type in self.BODY_LIMB_TYPES:
+                    for axe in 'xyz':
+                        cmds.setAttr(
+                            segment + '_guide.t{}'.format(axe), keyable=0,
+                            channelBox=0,
+                            lock=1)
+                cmds.setAttr(
+                    segment + '_guide.r{}'.format(axe), keyable=0,
+                    channelBox=0,
+                    lock=0)
 
         if segments > 2:
             loc_up = self.create_item('loc_up', core_name=limb, color=18)
@@ -959,14 +960,14 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         # rebuild
         if cmds.objExists(limb + '*_tmp'):
-            old_guides = cmds.ls(limb + '*_guide_tmp')
+            old_locs = cmds.ls(limb + '*_loc_tmp')
             new_guides = cmds.ls(limb + '*_guide')
 
-            for i, old_guide in enumerate(old_guides):
+            for i, old_guide in enumerate(old_locs):
                 new_guide = new_guides[i]
                 old_guide_pos = cmds.xform(old_guide, t=True, query=True)
                 cmds.xform(new_guide, t=old_guide_pos)
-                if old_guide != old_guides[0] and old_guide != old_guides[-1]:
+                if old_guide != old_locs[0] and old_guide != old_locs[-1]:
                     slide = pm.getAttr(old_guide + '.slide')
                     pm.setAttr(new_guide + '.slide', slide)
                     offset = pm.getAttr(old_guide + '.offset')
