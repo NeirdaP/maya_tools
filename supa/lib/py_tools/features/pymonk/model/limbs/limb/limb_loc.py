@@ -879,26 +879,28 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 self.add_and_link_limb_loc_attribute(multiply,
                                                      'guide_system_nodes')
 
-                # set the offset attribute
-                pm.addAttr(segment + '_guide', ln='offset', k=True,
-                           h=False, dv=0)
-                pm.addAttr(segment + '_loc', ln='offset', k=True, h=False)
-                cmds.connectAttr(segment + '_guide.offset', segment +
-                                 '_loc.offset')
-                cmds.connectAttr(segment + '_loc.offset', segment +
-                                 '_guide_grp_pointConstraint1.offsetZ')
-
-                # lock and hide transforms
                 if limb in self.BODY_LIMB_TYPES:
-                    for axe in 'xyz':
-                        cmds.setAttr(
-                            segment + '_guide.t{}'.format(axe), keyable=0,
-                            channelBox=0,
-                            lock=1)
-                        cmds.setAttr(
-                            segment + '_guide.r{}'.format(axe), keyable=0,
-                            channelBox=0,
-                            lock=0)
+                    # set the offset attribute
+                    pm.addAttr(segment + '_guide', ln='offset', k=True,
+                               h=False, dv=0)
+                    pm.addAttr(segment + '_loc', ln='offset', k=True, h=False)
+                    cmds.connectAttr(segment + '_guide.offset', segment +
+                                     '_loc.offset')
+                    cmds.connectAttr(segment + '_loc.offset', segment +
+                                     '_guide.translateX')
+
+                    # lock and hide transforms
+                    if limb in self.BODY_LIMB_TYPES:
+                        for axe in 'xyz':
+                            cmds.setAttr(
+                                segment + '_guide.t{}'.format(axe), keyable=0,
+                                channelBox=0,
+                                lock=1)
+                        for axe in 'xy':
+                            cmds.setAttr(
+                                segment + '_guide.r{}'.format(axe), keyable=0,
+                                channelBox=0,
+                                lock=0)
 
         if segments > 2:
             loc_up = self.create_item('loc_up', core_name=limb, color=18)
@@ -910,12 +912,11 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
                 pm.xform(loc_up, t=(0, 0, 20))
 
             mid_guide = mid_guides[int(len(mid_guides) / 2)]
-            constrain = pm.aimConstraint(loc_up, mid_guide + SUFFIX_GRP)
-            self.add_and_link_limb_loc_attribute(constrain,
-                                                 'guide_system_nodes')
 
-            for i, grp in enumerate(mid_guides):
-                cmds.aimConstraint(loc_up, grp)
+            for i, guide in enumerate(mid_guides):
+                constrain = pm.aimConstraint(loc_up, guide + SUFFIX_GRP)
+                self.add_and_link_limb_loc_attribute(constrain,
+                                                     'guide_system_nodes')
 
             # make distance tool between first and last
             first_loc = first_segment + SUFFIX_LOC
