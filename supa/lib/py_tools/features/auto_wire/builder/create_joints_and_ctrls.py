@@ -136,15 +136,11 @@ def get_extreme_cvs(curve_from_msh, wire_name):
 def create_joints(curve_from_msh, wire_name, wire_type):
     middle_cvs = get_middle_cvs(curve_from_msh, wire_name)
     extreme_cvs = get_extreme_cvs(curve_from_msh, wire_name)
-    print('EXTREME CVS')
-    print(extreme_cvs)
     sorted_middle_cvs = get_sorted_mcv_list(middle_cvs, wire_type)
     name_list = get_name_from_pos(sorted_middle_cvs, wire_type)
-    extreme_name_list =['corner']
+    extreme_name_list =['corner', 'corner']
     sides = get_side_from_cvs_pos(sorted_middle_cvs)
     extreme_side = get_side_from_cvs_pos(extreme_cvs)
-    print('EXTREME CVS')
-    print(extreme_cvs)
     if pm.objExists('root_skin'):
         root_skin = pm.PyNode('root_skin')
     else:
@@ -157,31 +153,36 @@ def create_joints(curve_from_msh, wire_name, wire_type):
 
     # Creation des skin_joints et des parent nulls
     skin_joints = []
-    if wire_type != 'Lip':
-
-        for i, mcv in enumerate(sorted_middle_cvs):
-            mcv_pos = pm.xform(mcv, query=True, t=True, ws=True)
-            pm.select(cl=True)
-            my_joint = create.joint(wire_name, extra_part=name_list[i], side=sides[i])
-            pm.xform(my_joint, t=mcv_pos, ws=True)
-
-            skin_joints.append(my_joint)
-            pm.parent(my_joint, root_skin)
-    else:
-
+    corner_skin_joints =[]
+    if wire_type == 'Lip':
         for i, ecv in enumerate(extreme_cvs):
-            ecv_pos = pm.xform(ecv, query=True, t=True, ws=True)
-            pm.select(cl=True)
-            my_joint = create.joint(wire_name, extra_part=extreme_name_list, side=extreme_side[i])
-            pm.xform(my_joint, t=ecv_pos, ws=True)
-            skin_joints.append(my_joint)
-            pm.parent(my_joint, root_skin)
+            corner_name = list(extreme_side[i])[0] + '_' + wire_type.lower() + '_corner_skin'
+            if pm.objExists(corner_name):
+                corner_skin_joints.append(corner_name)
+            else:
+
+                ecv_pos = pm.xform(ecv, query=True, t=True, ws=True)
+                pm.select(cl=True)
+                my_joint = create.joint(wire_type.lower(), extra_part=extreme_name_list[i], side=extreme_side[i])
+                pm.xform(my_joint, t=ecv_pos, ws=True)
+                skin_joints.append(my_joint)
+                corner_skin_joints.append(corner_name)
+                # skin_joints.append(corner_skin_joints)
+                pm.parent(my_joint, root_skin)
+
+    for i, mcv in enumerate(sorted_middle_cvs):
+        mcv_pos = pm.xform(mcv, query=True, t=True, ws=True)
+        pm.select(cl=True)
+        my_joint = create.joint(wire_name, extra_part=name_list[i], side=sides[i])
+        pm.xform(my_joint, t=mcv_pos, ws=True)
+
+        skin_joints.append(my_joint)
+        pm.parent(my_joint, root_skin)
 
     skin_joints.append(root_skin)
 
-
-
     # Creation du skinCluster
+    skin_joints.extend(corner_skin_joints)
     pm.select(skin_joints)
     pm.skinCluster(skin_joints, curve_from_msh, tsb=True)
 
@@ -194,39 +195,44 @@ def create_ctrls(curve_from_msh, wire_name, wire_type, skin_joints):
     extreme_cvs = get_extreme_cvs(curve_from_msh, wire_name)
     sorted_middle_cvs = get_sorted_mcv_list(middle_cvs, wire_type)
     name_list = get_name_from_pos(sorted_middle_cvs, wire_type)
-    extreme_name_list = ['corner']
+    extreme_name_list = ['corner', 'corner']
     sides = get_side_from_cvs_pos(sorted_middle_cvs)
     extreme_side = get_side_from_cvs_pos(extreme_cvs)
     ctrls = []
+    corner_ctrls = []
     parent_nulls =[]
-    if wire_type != 'Lip':
 
-        for i, mcv in enumerate(sorted_middle_cvs):
-            mcv_pos = pm.xform(mcv, query=True, t=True, ws=True)
-            pm.select(cl=True)
-            my_ctrl = create.controller(core_name=wire_name, shape_preset='Square',extra_part=name_list[i], side=sides[i],
-                                        scale=(0.1, 0.1, 0.1), shape_direction=(0, 0, 1))
-            my_ctrl.getShape().overrideEnabled.set(1)
-            my_ctrl.getShape().overrideColor.set(get_color_from_pos(mcv))
-
-            parent_null = rig_tools.add_null(my_ctrl)
-            pm.xform(parent_null, t=mcv_pos, ws=True)
-            ctrls.append(my_ctrl)
-            parent_nulls.append(parent_null)
-    else:
+    if wire_type == 'Lip':
         for i, e in enumerate(extreme_cvs):
-            ecv_pos = pm.xform(e, query=True, t=True, ws=True)
-            pm.select(cl=True)
-            my_ctrl = create.controller(core_name=wire_name, shape_preset='Square', extra_part=extreme_name_list,
-                                        side=extreme_side[i],
-                                        scale=(0.1, 0.1, 0.1), shape_direction=(0, 0, 1))
-            my_ctrl.getShape().overrideEnabled.set(1)
-            my_ctrl.getShape().overrideColor.set(get_color_from_pos(e))
+            corner_name = list(extreme_side[i])[0]+'_'+wire_type.lower()+'_corner_anim'
+            if pm.objExists(corner_name):
+                corner_ctrls.append(corner_name)
+            else:
+                ecv_pos = pm.xform(e, query=True, t=True, ws=True)
+                pm.select(cl=True)
+                my_ctrl = create.controller(core_name=wire_type.lower(), shape_preset='Square', extra_part=extreme_name_list[i],
+                                            side=extreme_side[i],
+                                            scale=(0.1, 0.1, 0.1), shape_direction=(0, 0, 1))
+                my_ctrl.getShape().overrideEnabled.set(1)
+                my_ctrl.getShape().overrideColor.set(get_color_from_pos(e))
 
-            parent_null = rig_tools.add_null(my_ctrl)
-            pm.xform(parent_null, t=ecv_pos, ws=True)
-            ctrls.append(my_ctrl)
-            parent_nulls.append(parent_null)
+                parent_null = rig_tools.add_null(my_ctrl)
+                pm.xform(parent_null, t=ecv_pos, ws=True)
+                ctrls.append(my_ctrl)
+                parent_nulls.append(parent_null)
+
+    for i, mcv in enumerate(sorted_middle_cvs):
+        mcv_pos = pm.xform(mcv, query=True, t=True, ws=True)
+        pm.select(cl=True)
+        my_ctrl = create.controller(core_name=wire_name, shape_preset='Square',extra_part=name_list[i], side=sides[i],
+                                    scale=(0.1, 0.1, 0.1), shape_direction=(0, 0, 1))
+        my_ctrl.getShape().overrideEnabled.set(1)
+        my_ctrl.getShape().overrideColor.set(get_color_from_pos(mcv))
+
+        parent_null = rig_tools.add_null(my_ctrl)
+        pm.xform(parent_null, t=mcv_pos, ws=True)
+        ctrls.append(my_ctrl)
+        parent_nulls.append(parent_null)
 
     if pm.objExists('skin_anim_grp'):
         pm.parent(ctrls, pm.PyNode('skin_anim_grp'))

@@ -6,7 +6,11 @@ from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 # checking the symmetry of the selected msh using abSymMesh functions
 def check_msh_symetry(msh_transform):
-    mel.eval('source "C:/system/profiles/erenault/Documents/_scripts/maya_tools/supa/tools/mod/abSymMesh.mel";')
+    module_file_path = os.path.abspath(abSymMesh.__file__)
+    file_path, extention = os.path.splitext(module_file_path)
+    maya_safe_path = file_path.replace('\\', '/')
+    mel.eval('source "{}.mel";'.format(maya_safe_path))
+    # mel.eval('source "C:/system/profiles/erenault/Documents/_scripts/maya_tools/supa/tools/mod/abSymMesh.mel";')
     result = mel.eval('abCheckSym("{}", <<1, 0, 0>>, 0.001, true, true);'.format(msh_transform))
     if result:  # inform the user if the msh is or ain't symmetrical
         raise AttributeError('Given mesh is not symmetrical')

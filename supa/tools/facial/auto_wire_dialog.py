@@ -26,7 +26,7 @@ class AutoWireDialog(AMTool):
 
     def run(self, session, environment, context_oid):
         super(AutoWireDialog, self).run(session, environment, context_oid)
-        
+
         from supa.lib.py_tools.features.auto_wire.controller import Controller
         my_controller_instance = Controller()
         my_controller_instance.show_view()
