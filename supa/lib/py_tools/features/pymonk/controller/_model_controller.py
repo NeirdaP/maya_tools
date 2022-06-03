@@ -43,6 +43,10 @@ class ModelController(object):
         limb_dict['global_index'] = limb_loc_instance.global_index
         return limb_dict
 
+    def get_limb_color(self, limb_instance):
+        # return self.model.get_limb_color(limb_instance)
+        raise NotImplementedError('Please implement first.')
+
     def get_current_limbs_dict(self, limb_locs):
         """
         Get a list of limb_dicts from given limb_locs list
@@ -156,3 +160,6 @@ class ModelController(object):
         LOGGER.info('Setting graph_position {} to limb_loc {}...'.format(
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)
+
+    def set_preset(self):
+        self.add_child_limb(self.get_root_loc())
