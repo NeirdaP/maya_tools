@@ -87,5 +87,7 @@ class CharacterLayout(QtWidgets.QGridLayout):
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def update_character_label(self, character_name):
         """Update character instances combo box."""
+        if not isinstance(character_name, basestring):
+            raise TypeError('Expected a character_name')
         self._character_name_label.setText(character_name)
         self.controller.update_char_edit_widget_display()
