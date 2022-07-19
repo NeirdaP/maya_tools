@@ -209,8 +209,10 @@ global proc renameBodyPartLayout()
 			string $nameFields[] = bodyPartNameLayout("newBodyPartName");
 			string $bodyPartSideField = $nameFields[0];
 			string $bodyPartMemberField = $nameFields[1];
-			string $bodyPartIncrementField = $nameFields[2];
+			//string $bodyPartIncrementField = $nameFields[2];
 
+			print("$bodyPartSideField: " + `textFieldGrp -q -text $bodyPartSideField`);
+			print("$bodyPartMemberField: " + `textFieldGrp -q -text $bodyPartMemberField`);
 			string $renameSelectedGuideCmd = ("amSrc(amPath()+\"amRenameGuide.mel\"); string $sel[] = `ls -sl`; amRenameGuide($sel[0], `textFieldGrp -q -text "+$bodyPartSideField+"`, `textFieldGrp -q -text "+$bodyPartMemberField+"`);");
 			button -label "Rename Selected Guide" -bgc 0 1 1	-command $renameSelectedGuideCmd;
 		setParent ..;
