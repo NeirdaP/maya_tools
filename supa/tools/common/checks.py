@@ -21,9 +21,9 @@ from datetime import datetime as dt  # N1c0
 import sys
 import os
 
-from smks_studio.resources import gui  # Import resources, Do not remove
-from smks_studio.resources import flow
-from smks_studio.resources import status
+# from smks_studio.resources import gui  # Import resources, Do not remove
+# from smks_studio.resources import flow
+# from smks_studio.resources import status
 
 print("Import de smks_core ... ", end='')
 import smks_core
@@ -45,12 +45,14 @@ class Checks(Tool):
 
     def run(self, session, environment, context_oid):
 
-        from kabaret.app import resources
+        # from kabaret.app import resources
 
-        import imp
+        # import imp
+        #
+        # imp.reload(flow)
+        # imp.reload(gui)
 
-        imp.reload(flow)
-        imp.reload(gui)
+        from supa import resources
 
         kabaret_widget = new_widget(QtWidgets.QWidget)
         kabaret_widget.setWindowFlags(kabaret_widget.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
@@ -79,9 +81,9 @@ class Checks(Tool):
         add_check_button("Check objects positions", checks_layout, Check.position)  # N1c0
         add_check_button("Check objects rotations", checks_layout, Check.rotation)  # N1c0
 
-        tabs.addTab(test_tab, QtGui.QIcon(resources.get('icons.flow', 'model')), "Test blocs")  # N1c0
-        tabs.addTab(checks_tab, QtGui.QIcon(resources.get('icons.flow', 'clipboard')), "Checks")  # N1c0
-        tabs.addTab(bg_color_tab, QtGui.QIcon(os.path.dirname("C:\\dossier_pour_nico") + "\\rainbow.png"), "Bg Color")  # N1c0
+        tabs.addTab(test_tab, QtGui.QIcon(resources.get_file_path('icons', 'model')), "Test blocs")  # N1c0
+        tabs.addTab(checks_tab, QtGui.QIcon(resources.get_file_path('icons', 'clipboard')), "Checks")  # N1c0
+        tabs.addTab(bg_color_tab, QtGui.QIcon(resources.get_file_path('icons', 'rainbow')), "Bg Color")  # N1c0
 
         kabaret_widget.layout = my_layout
         kabaret_widget.layout.addWidget(tabs)
@@ -93,7 +95,7 @@ class Checks(Tool):
 
         kabaret_widget.setMinimumWidth(350)
 
-        kabaret_widget.setWindowIcon(QtGui.QIcon(resources.get('icons.gui', 'kabaret_icon_old')))
+        kabaret_widget.setWindowIcon(QtGui.QIcon(resources.get_file_path('icons', 'k_snapshot')))
 
         kabaret_widget.show()
 
