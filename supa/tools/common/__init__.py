@@ -18,3 +18,4 @@ import restore_shaders
 import reset_display_type
 import lists_dialog
 import reference_length_puppet
+import checks
