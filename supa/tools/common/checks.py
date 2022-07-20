@@ -63,11 +63,8 @@ class Checks(Tool):
         # imp.reload(flow)
         # imp.reload(gui)
 
-        from supa.lib.py_tools.features import sanity_check
-        from supa.lib.py_tools.features.sanity_check import view
-        from supa.lib.py_tools.features.sanity_check import controller
-        from supa.lib.py_tools.features.sanity_check.controller import Check
-        self.controller = controller.Controller()
+        from supa.lib.py_tools.features.sanity_check import Controller
+        self.controller = Controller()
         self.view = self.controller.get_view()
         self.view.show()
 

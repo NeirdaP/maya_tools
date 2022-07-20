@@ -1,8 +1,22 @@
 from __future__ import print_function
 from qtpy import QtWidgets, QtCore, QtGui
 from supa.lib.py_tools.qt import DockableDialog
-from supa.lib.py_tools.features.sanity_check import Check
+from supa.lib.py_tools.features.sanity_check.checks import Check, \
+    REGISTERED_CHECKS
+from supa.lib.py_tools.qt import utils
 from supa import resources
+
+
+class Button(QtWidgets.QPushButton):
+    def __init__(
+            self,
+            check,
+            *args,
+            **kwargs):
+        super(Button, self).__init__(check.name, *args, **kwargs)
+        callback = check.run
+        self.clicked.connect(callback)
+        self.setToolTip(utils.get_tool_tip(callback))
 
 
 class View(DockableDialog):
@@ -53,13 +67,13 @@ class View(DockableDialog):
         # checks_layout.addWidget(view.Button("Check objects rotations",
         # Check.rotation))
 
-        settings = (
-            ["Check objects names", Check.name],
-            ["Check objects positions", Check.position],
-            ["Check objects rotations", Check.rotation]
-        )
-        for label, check_name in settings:
-            checks_layout.addWidget(Button(label, check_name, self.controller))
+        # settings = (
+        #     ["Check objects names", Check.name],
+        #     ["Check objects positions", Check.name],
+        #     ["Check objects rotations", Rotation]
+        # )
+        for check in REGISTERED_CHECKS:
+            checks_layout.addWidget(Button(check))
         # checks_layout.addWidget(add_check_button(label, check_name))
         # checks_layout.addWidget(add_check_button(label, check_name))
 
@@ -131,21 +145,6 @@ class TabWidget(QtWidgets.QTabWidget):
         self.setTabBar(TabBar(self))
         self.setTabPosition(QtWidgets.QTabWidget.West)
         self.setTabShape(QtWidgets.QTabWidget.Rounded)
-
-
-class Button(QtWidgets.QPushButton):
-    def __init__(
-            self, title, check_name, controller, text2print='', *args,
-            **kwargs):
-        super(Button, self).__init__(title, *args, **kwargs)
-        self.controller = controller
-        self.check_name = check_name
-        self.text2print = text2print
-        self.clicked.connect(self._button_clicked)
-
-    def _button_clicked(self):
-        # lambda check_name=self.check_name, text=self.text2print: \
-        self.controller.check_all_objects(self.check_name, self.text2print)
 
 
 # def add_check_button(
@@ -261,20 +260,35 @@ class ColorsWindow(QtWidgets.QDialog):
 
 class CheckWindow(QtWidgets.QDialog):
 
-    def __init__(self, controller, check_name, list_checks, *args, **kwargs):
-        # def __init__(
-        # self,
-        # check_name: str):
-        self.controller = controller
+    def __init__(self, controller, check, *args, **kwargs):
+        """
+        :param controller:
+        :type controller:
+        :param check:
+        :type check:
+        :param args:
+        :type args:
+        :param kwargs:
+        :type kwargs:
+        """
         print("CheckWindow __init__", self.controller.get_time_str(precision=6))
+
         super(CheckWindow, self).__init__(*args, **kwargs)
 
-        self.setWindowTitle("Check Window : " + check_name)
-        self.check_name = check_name
-        self.list_checks = list_checks
+        if not isinstance(check, Check):
+            raise TypeError('Expected an object of type Check, '
+                            'got {}'.format(type(check)))
+
+        # self.list_checks = check.list_checks
+        self.check = check
+        self.nb_rows = len(self.check.items)
+        self.nb_columns = len(self.check.column_labels)
+
+        self.setWindowTitle("Check Window : " + self.check.name)
+        self.controller = controller
 
         self.QTable_check = None
-        self.QTable_check_len = 0
+        # self.QTable_check_len = 0
         self.width_column_name = 0
         self.width_columnsXYZ = 60
         self.width_column_warn = 90
@@ -287,35 +301,48 @@ class CheckWindow(QtWidgets.QDialog):
         # main_widget.setLayout(main_layout)
 
         self.sel_buttons(main_layout)
-        self.fillQTable(check_name, main_layout)
+
+        # for label in ('All', 'Selected', 'Warning'):
+        #     Button()
+
+        self.fillQTable(check.name, main_layout)
         main_layout.addWidget(self.ok_button())
         self.resizeCheckColumns()
         self.resizeCheckWindow()
         self.colorCheckWindow()
 
     def handle_selection(self, row=None, column=None):
-        # print(row, column, "selected","\ttext :",self.QTable_check.item(row, column).text())
-        first = True
-        for item in self.QTable_check.selectedItems():
-            if item.column() == 0:
-                if first:
-                    # cmds.select(item.text(), r=True)
-                    self.controller.select_item(item.text(), r=True)
-                    first = False
-                else:
-                    # cmds.select(item.text(), add=True)
-                    self.controller.select_item(item.text(), add=True)
-                print(item.text(), end='  ')
-        print()
+        """
+        Function that allows user to select displayed items
+        :param row: from Qt signal (optionnal)
+        :type row: int
+        :param column: from Qt signal (optionnal)
+        :type column: int
+        :return: None
+        :rtype: None
+        """
+        items = [item.text() for item in self.QTable_check.selectedItems()]
+        self.controller.select_item(items, r=True)
 
-    def fillQTable(self, name_check, layout=None):  # def fillQTable(self, list_checks, name_check, layout: QtWidgets.QLayout = None):
-        # self.list_checks = list_checks
-        self.QTable_check = QtWidgets.QTableWidget(len(self.list_checks) - 1, 5)
+    def fillQTable(
+            self,
+            layout=None):
+        """
+
+        :param layout:
+        :type layout:
+        :return:
+        :rtype:
+        """
+
+        self.QTable_check = QtWidgets.QTableWidget(self.nb_rows,
+                                                   self.nb_columns)
         self.QTable_check.itemSelectionChanged.connect(self.handle_selection)
-        self.QTable_check_len = len(self.list_checks) - 1
-        self.QTable_check.setHorizontalHeaderLabels(["Name", "X", "Y", "Z", "Warning"])
-        if name_check == "name":
-            self.width_columnsXYZ = 0
+        # self.nb_rows = len(self.list_checks) - 1
+        self.QTable_check.setHorizontalHeaderLabels(
+            self.check.get_column_labels)
+        # if name_check == Check.name:
+        #     self.width_columnsXYZ = 0
             # self.width_column_warn = 0
 
         for row in range(len(self.list_checks) - 1):
@@ -378,9 +405,9 @@ class CheckWindow(QtWidgets.QDialog):
                     + (self.width_columnsXYZ*3)
                     + self.width_column_warn
                     + 45
-                    + len(str(self.QTable_check_len))*7.2)
+                    + len(str(self.nb_row))*7.2)
         self.setMinimumWidth(290)
-        height = 113+30+self.QTable_check_len*30
+        height = 113+30+self.nb_row*30
         if height > 600: height = 600
         self.setMinimumHeight(170+30)
         self.resize(width, height)
@@ -392,7 +419,7 @@ class CheckWindow(QtWidgets.QDialog):
             if item != (None,None):
                 self.QTable_check.item(item[0], item[1]).setBackground(warn_color)
             elif self.check_name != "name" or True:  # tout le temps execute
-                for row in range(self.QTable_check_len):
+                for row in range(self.nb_rows):
                     if len(self.list_checks[row]) == 5:  # donc y'a un warn
                         for col in range(5):
                             self.QTable_check.item(row, col).setBackground(warn_color)
@@ -400,11 +427,11 @@ class CheckWindow(QtWidgets.QDialog):
             if item != (None,None):
                 self.QTable_check.item(item[0], item[1]).setBackground(clean_color)
             elif self.check_name != "name"or True:  # tout le temps execute
-                for row in range(self.QTable_check_len):
+                for row in range(self.nb_rows):
                     for col in range(5):
                         self.QTable_check.item(row, col).setBackground(clean_color)
             else:  # pas utile pour l'instant
-                for row in range(self.QTable_check_len):
+                for row in range(self.nb_rows):
                     for col in range(1):
                         self.QTable_check.item(row, col).setBackground(clean_color)
 
