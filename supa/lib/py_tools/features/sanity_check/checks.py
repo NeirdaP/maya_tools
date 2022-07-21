@@ -1,27 +1,56 @@
-from maya import cmds
+import pymel.core as pm
 
 
 class Check(object):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, controller, *args, **kwargs):
         super(Check, self).__init__(*args, **kwargs)
+        self.controller = controller
         self.items = []
         self.items = self.all_items
         self.warnings = {}
         self.errors = {}
-        self.column_labels = ["Name", "X", "Y", "Z", "Warning"]
-        self.width_dict = {}
-        self.update_width_dict()
+        self.column_labels = ["Name", "State", "Message"]
+        self.column_widths = [-1, ] * len(self.column_labels)
+        # self.update_width_dict()
         self.width = 0
 
     def get_column_labels(self):
         return self.column_labels
 
-    def update_width_dict(self):
-        for column_label in self.column_labels:
-            if column_label in ('Name', 'Warning'):
-                self.width_dict[column_label] = -1
+    def get_item_report(self, item):
+        print('Getting item report from: {}'.format(item))
+        item_report = []
+
+        for column_label in self.get_column_labels():
+            if column_label == 'Name':
+                print('item.name(): {}'.format(item.name()))
+                item_report.append(item.name())
+            elif column_label == 'State':
+                if item in self.warnings.keys():
+                    item_report.append('Warning')
+                elif item in self.errors.keys():
+                    item_report.append('Error')
+                else:
+                    item_report.append('')
+            elif column_label == 'Message':
+                if item in self.warnings.keys():
+                    item_report.append(self.warnings.get(item))
+                elif item in self.errors.keys():
+                    item_report.append(self.errors.get(item))
+                else:
+                    item_report.append('')
             else:
-                self.width_dict[column_label] = 5 * 7.2
+                raise TypeError('Unexpected report data {}'.format(
+                    column_label))
+
+        return item_report
+
+    # def update_width_dict(self):
+    #     for column_label in self.column_labels:
+    #         if column_label in ('Name', 'State'):
+    #             self.width_dict[column_label] = -1
+    #         else:
+    #             self.width_dict[column_label] = 5 * 7.2
 
     def get_phrase(self):
         return 'Got {} warning{} from {} tested items:'.format(
@@ -44,19 +73,20 @@ class Check(object):
 
     @property
     def all_items(self):
-        return cmds.ls(sl=False, type="transform")
+        return pm.ls(sl=False, type="transform")
 
     @property
     def selected_items(self):
-        return cmds.ls(sl=True, type='transform')
+        return pm.ls(sl=True, type='transform')
 
-    def get_column_type(self):
-        return -1 if self.width == 0 else self.width
+    def get_column_width_type(self, column_index):
+        return self.column_widths[column_index]
 
     def run(self):
         """Run abstract test"""
         print(self.get_phrase())
         print(self.get_report())
+        self.controller.open_check_window(self)
 
 
 class Name(Check):
@@ -98,7 +128,7 @@ class Bksn(Check):
 
     @property
     def all_bksns(self):
-        return cmds.ls('*_BKSN', r=True)
+        return pm.ls('*_BKSN', r=True)
 
     def run(self):
         """Run BKSN test"""

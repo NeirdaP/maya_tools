@@ -50,6 +50,7 @@ class CheckLauncherDialog(DockableDialog):
     def __init__(self, controller, *args, **kwargs):
         super(CheckLauncherDialog, self).__init__(*args, **kwargs)
         self.controller = controller
+        print('self.controller: {}'.format(self.controller))
 
         kabaret_widget = QtWidgets.QWidget()
         self.check_buttons = {}
@@ -124,12 +125,12 @@ class CheckLauncherDialog(DockableDialog):
         button = Button(label=check.name)
         self.check_buttons[check] = button
         callback = check.run
-        button.clicked.connect(callback)
+        # button.clicked.connect(
+        #     lambda check_inst=check: self._open_check_window(check_inst))
+        button.clicked.connect(check.run)
+
         button.setToolTip(utils.get_tool_tip(callback))
         self.checks_layout.addWidget(button)
-
-    def _open_check_window(self):
-        self.controller.open_check_window()
 
     def _create_cubes(self):
         self.controller.create_cubes()
