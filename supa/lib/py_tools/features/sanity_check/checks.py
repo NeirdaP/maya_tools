@@ -7,7 +7,21 @@ class Check(object):
         self.items = []
         self.items = self.all_items
         self.warnings = {}
+        self.errors = {}
         self.column_labels = ["Name", "X", "Y", "Z", "Warning"]
+        self.width_dict = {}
+        self.update_width_dict()
+        self.width = 0
+
+    def get_column_labels(self):
+        return self.column_labels
+
+    def update_width_dict(self):
+        for column_label in self.column_labels:
+            if column_label in ('Name', 'Warning'):
+                self.width_dict[column_label] = -1
+            else:
+                self.width_dict[column_label] = 5 * 7.2
 
     def get_phrase(self):
         return 'Got {} warning{} from {} tested items:'.format(
@@ -35,6 +49,9 @@ class Check(object):
     @property
     def selected_items(self):
         return cmds.ls(sl=True, type='transform')
+
+    def get_column_type(self):
+        return -1 if self.width == 0 else self.width
 
     def run(self):
         """Run abstract test"""

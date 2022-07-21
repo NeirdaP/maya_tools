@@ -53,19 +53,18 @@ class Controller(object):
         cmds.select(items, *args, **kwargs)
         # print()
 
-    def open_check_window(self, check_name="", list_checks=("coucou", "test")):
+    def open_check_window(self, check):
         # open_check_window(check_name: str, list_checks: List[str])
         """Opens the check window by launching all the functions necessary for its proper functioning.
         Be careful, the "OK" button is used to keep the window open. Do not remove it if you do not have a
         solution to fulfill its function.
 
-        :param check_name: [ParamDescription], defaults to [DefaultParamVal]
-        :type check_name: str
+        :param check: [ParamDescription], defaults to [DefaultParamVal]
+        :type check: Check
         :param list_checks: test description
         :type list_checks: list
         """
-        window = view.CheckWindow(self, check_instance,
-                                  parent=self.view)
+        window = view.CheckWindow(self, check, parent=self.view)
         window.show()
         print("Fenetre check ouverte", self.get_time_str(precision=6))
 

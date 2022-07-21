@@ -64,8 +64,8 @@ class Checks(Tool):
         # imp.reload(gui)
 
         from supa.lib.py_tools.features.sanity_check import Controller
-        self.controller = Controller()
-        self.view = self.controller.get_view()
+        controller = Controller()
+        self.view = controller.get_view()
         self.view.show()
 
 
