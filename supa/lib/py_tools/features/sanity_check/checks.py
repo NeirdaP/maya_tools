@@ -53,7 +53,7 @@ class Check(object):
     #             self.width_dict[column_label] = 5 * 7.2
 
     def get_phrase(self):
-        return 'Got {} warning{} from {} tested items:'.format(
+        return 'Got {} warning{} from {} tested items.'.format(
             len(self.warnings), 's' * (len(self.warnings) > 1), len(self.items))
 
     def get_report(self):
@@ -129,6 +129,13 @@ class Bksn(Check):
     @property
     def all_bksns(self):
         return pm.ls('*_BKSN', r=True)
+
+    def get_report(self):
+        report_dict = dict()
+        report_dict.update(self.warnings)
+        report_dict.update(self.errors)
+        report_list = ['\t{}'.format(value) for value in report_dict.values()]
+        return '\n'.join(report_list)
 
     def run(self):
         """Run BKSN test"""

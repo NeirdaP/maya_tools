@@ -17,61 +17,65 @@ class CheckDialog(QtWidgets.QDialog):
         """
         super(CheckDialog, self).__init__(*args, **kwargs)
 
-        if not isinstance(check, Check):
-            raise TypeError('Expected an object of type Check, '
-                            'got {}'.format(type(check)))
-
-        # self.list_checks = check.list_checks
-        self.check = check
-        self.nb_rows = len(self.check.items)
-        self.nb_columns = len(self.check.column_labels)
-
-        self.setWindowTitle("Check Window : " + self.check.name)
+        # Get Controller
         self.controller = controller
         print("CheckWindow __init__", self.controller.get_time_str(precision=6))
 
-        self.width_column_name = 0
-        self.width_columnsXYZ = 60
-        self.width_column_warn = 90
-
+        # Verify Check
+        if not isinstance(check, Check):
+            raise TypeError('Expected an object of type Check, '
+                            'got {}'.format(type(check)))
+        self.check = check
+        self.setWindowTitle("Check Window : " + self.check.name)
         self.setLayout(QtWidgets.QVBoxLayout())
 
         self.layout().addWidget(QtWidgets.QLabel(self.check.get_phrase()))
 
-        check_box_layout = QtWidgets.QGridLayout()
-        self.all_cb = QtWidgets.QCheckBox('all')
-        self.all_cb.stateChanged.connect(self.all_activated)
-        self.warnings_cb = QtWidgets.QCheckBox('warnings')
-        self.warnings_cb.stateChanged.connect(self.warning_or_error_activated)
-        self.warnings_cb.setChecked(True)
-        self.errors_cb = QtWidgets.QCheckBox('errors')
-        self.errors_cb.stateChanged.connect(self.warning_or_error_activated)
-        self.errors_cb.setChecked(True)
+        if self.check.items:
+            # If check has items
+            self.nb_rows = len(self.check.items)
+            self.nb_columns = len(self.check.column_labels)
 
-        check_box_layout.addWidget(self.all_cb, 0, 0)
-        check_box_layout.addWidget(self.warnings_cb, 0, 1)
-        check_box_layout.addWidget(self.errors_cb, 0, 2)
-        self.layout().addLayout(check_box_layout)
+            self.width_column_name = 0
+            self.width_columnsXYZ = 60
+            self.width_column_warn = 90
 
-        # QTable Widget
-        # self.QTable_check = QtWidgets.QTableWidget(self.nb_rows,
-        #                                            self.nb_columns)
-        self.QTable_check = QtWidgets.QTableWidget()
-        self.QTable_check.setColumnCount(self.nb_columns)
-        self.QTable_check.setHorizontalHeaderLabels(
-            self.check.get_column_labels())
+            check_box_layout = QtWidgets.QGridLayout()
+            self.all_cb = QtWidgets.QCheckBox('all')
+            self.all_cb.stateChanged.connect(self.all_activated)
+            self.warnings_cb = QtWidgets.QCheckBox('warnings')
+            self.warnings_cb.stateChanged.connect(self.warning_or_error_activated)
+            self.warnings_cb.setChecked(True)
+            self.errors_cb = QtWidgets.QCheckBox('errors')
+            self.errors_cb.stateChanged.connect(self.warning_or_error_activated)
+            self.errors_cb.setChecked(True)
 
-        self.QTable_check.itemSelectionChanged.connect(self.handle_selection)
+            check_box_layout.addWidget(self.all_cb, 0, 0)
+            check_box_layout.addWidget(self.warnings_cb, 0, 1)
+            check_box_layout.addWidget(self.errors_cb, 0, 2)
+            self.layout().addLayout(check_box_layout)
 
-        self.layout().addWidget(self.QTable_check)
+            # QTable Widget
+            # self.QTable_check = QtWidgets.QTableWidget(self.nb_rows,
+            #                                            self.nb_columns)
+            self.QTable_check = QtWidgets.QTableWidget()
+            self.QTable_check.setColumnCount(self.nb_columns)
+            self.QTable_check.setHorizontalHeaderLabels(
+                self.check.get_column_labels())
 
-        # Sel Buttons
-        self.sel_buttons()
+            self.QTable_check.itemSelectionChanged.connect(self.handle_selection)
 
-        # for label in ('All', 'Selected', 'Warning'):
-        #     Button()
+            self.layout().addWidget(self.QTable_check)
 
-        self.fillQTable()
+            # Sel Buttons
+            # self.sel_buttons()
+
+            # for label in ('All', 'Selected', 'Warning'):
+            #     Button()
+
+            self.fillQTable()
+        else:
+            self.layout().addWidget(QtWidgets.QLabel(self.check.get_report()))
 
         self.layout().addWidget(self.ok_button())
 
@@ -172,27 +176,27 @@ class CheckDialog(QtWidgets.QDialog):
         else:
             layout.addWidget(ok_button_widget)
 
-    def sel_buttons(self, layout=None):
-        menu_layout = QtWidgets.QHBoxLayout()
-        all_button = QtWidgets.QPushButton("All")
-        selected_button = QtWidgets.QPushButton("Selected")
-        warning_button = QtWidgets.QPushButton("Warning")
-        all_button.clicked.connect(lambda check=self.check.name:
-                                   self.controller.check_all_objects(check, "",
-                                                               False))
-        selected_button.clicked.connect(lambda check=self.check.name:
-                                        self.controller.check_all_objects(
-                                            check, "", True))
-        warning_button.clicked.connect(lambda check=self.check.name:
-                                       self.controller.check_all_objects(
-                                           check, "", False, True))
-        menu_layout.addWidget(all_button)
-        menu_layout.addWidget(selected_button)
-        menu_layout.addWidget(warning_button)
-        if layout is None:
-            return menu_layout
-        else:
-            layout.addLayout(menu_layout)
+    # def sel_buttons(self, layout=None):
+    #     menu_layout = QtWidgets.QHBoxLayout()
+    #     all_button = QtWidgets.QPushButton("All")
+    #     selected_button = QtWidgets.QPushButton("Selected")
+    #     warning_button = QtWidgets.QPushButton("Warning")
+    #     all_button.clicked.connect(lambda check=self.check.name:
+    #                                self.controller.check_all_objects(check, "",
+    #                                                            False))
+    #     selected_button.clicked.connect(lambda check=self.check.name:
+    #                                     self.controller.check_all_objects(
+    #                                         check, "", True))
+    #     warning_button.clicked.connect(lambda check=self.check.name:
+    #                                    self.controller.check_all_objects(
+    #                                        check, "", False, True))
+    #     menu_layout.addWidget(all_button)
+    #     menu_layout.addWidget(selected_button)
+    #     menu_layout.addWidget(warning_button)
+    #     if layout is None:
+    #         return menu_layout
+    #     else:
+    #         layout.addLayout(menu_layout)
 
     def resizeCheckColumns(self):
         for i, column_label in enumerate(self.check.column_labels):
