@@ -111,8 +111,8 @@ class Bksn(Check):
 
 
 REGISTERED_CHECKS = [
-    Name(),
-    Position(),
-    Rotation(),
-    Bksn()
+    Name,
+    Position,
+    Rotation,
+    Bksn
 ]

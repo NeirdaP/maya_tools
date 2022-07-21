@@ -1,7 +1,8 @@
 from qtpy import QtWidgets, QtCore, QtGui
 from supa import resources
 from supa.lib.py_tools.qt import DockableDialog
-from supa.lib.py_tools.features.sanity_check.checks import REGISTERED_CHECKS
+from supa.lib.py_tools.qt import utils
+# from supa.lib.py_tools.features.sanity_check.checks import REGISTERED_CHECKS
 from .buttons import Button
 
 
@@ -51,9 +52,9 @@ class CheckLauncherDialog(DockableDialog):
         self.controller = controller
 
         kabaret_widget = QtWidgets.QWidget()
+        self.check_buttons = {}
 
-        my_layout = QtWidgets.QVBoxLayout()
-        self.setLayout(my_layout)
+        self.setLayout(QtWidgets.QVBoxLayout())
 
         tabs = TabWidget()
 
@@ -70,8 +71,8 @@ class CheckLauncherDialog(DockableDialog):
         bg_color_layout.addWidget(bg_color_button)  # N1c0
 
         checks_tab = QtWidgets.QWidget()  # N1c0
-        checks_layout = QtWidgets.QVBoxLayout(checks_tab)  # N1c0
-        checks_tab.setLayout(checks_layout)  # N1c0
+        self.checks_layout = QtWidgets.QVBoxLayout(checks_tab)  # N1c0
+        checks_tab.setLayout(self.checks_layout)  # N1c0
 
         # add_check_button("Check objects names", checks_layout, Check.name)
         # N1c0
@@ -91,8 +92,7 @@ class CheckLauncherDialog(DockableDialog):
         #     ["Check objects positions", Check.name],
         #     ["Check objects rotations", Rotation]
         # )
-        for check in REGISTERED_CHECKS:
-            checks_layout.addWidget(Button(check))
+
         # checks_layout.addWidget(add_check_button(label, check_name))
         # checks_layout.addWidget(add_check_button(label, check_name))
 
@@ -106,8 +106,7 @@ class CheckLauncherDialog(DockableDialog):
                     QtGui.QIcon(resources.get_file_path('icons', 'rainbow')),
                     "Bg Color")  # N1c0
 
-        self.layout = my_layout
-        self.layout.addWidget(tabs)
+        self.layout().addWidget(tabs)
 
         test_button.clicked.connect(self._create_cubes)  # N1c0
         bg_color_button.clicked.connect(self._open_color_window)  # N1c0
@@ -120,6 +119,17 @@ class CheckLauncherDialog(DockableDialog):
             QtGui.QIcon(resources.get_file_path('icons', 'k_snapshot')))
 
         self.show()
+
+    def add_check_button(self, check):
+        button = Button(label=check.name)
+        self.check_buttons[check] = button
+        callback = check.run
+        button.clicked.connect(callback)
+        button.setToolTip(utils.get_tool_tip(callback))
+        self.checks_layout.addWidget(button)
+
+    def _open_check_window(self):
+        self.controller.open_check_window()
 
     def _create_cubes(self):
         self.controller.create_cubes()

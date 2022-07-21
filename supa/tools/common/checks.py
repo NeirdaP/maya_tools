@@ -65,8 +65,7 @@ class Checks(Tool):
 
         from supa.lib.py_tools.features.sanity_check import Controller
         controller = Controller()
-        self.view = controller.get_view()
-        self.view.show()
+        self.view = controller.show_view()
 
 
 ##################################################################

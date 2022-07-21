@@ -2,12 +2,14 @@ from maya import cmds
 from datetime import datetime as dt
 from supa.lib.py_tools.features.sanity_check import view
 from supa.lib.py_tools.features.sanity_check.checks import Check
+from supa.lib.py_tools.features.sanity_check.checks import REGISTERED_CHECKS
 
 
 class Controller(object):
     def __init__(self, *args, **kwargs):
         super(Controller, self).__init__(*args, **kwargs)
         self.view = None
+        self.checks = []
 
     def get_time_str(self, now=dt.now(), precision=3):
         """
@@ -42,10 +44,6 @@ class Controller(object):
     @staticmethod
     def change_bg_color(r, g, b):
         cmds.displayRGBColor('background', r, g, b)
-
-    def get_view(self):
-        self.view = view.View(self)
-        return self.view
 
     @staticmethod
     def select_item(items, *args, **kwargs):
@@ -169,3 +167,21 @@ class Controller(object):
             list_checks.append([str(warnings) + " warnings out of " + str(cases) + " cases tested in " + str(check_type)])
 
         self.open_check_window(str(check_type), list_checks)
+
+    def add_registered_checks(self):
+        """
+        Store a new check instance in self_checks
+        """
+        print('Adding {} registered checks...'.format(len(REGISTERED_CHECKS)))
+        for check_class in REGISTERED_CHECKS:
+            print('\t- {}'.format(check_class.name))
+            # cast a new check instance
+            check = check_class()
+            self.checks.append(check)
+            self.view.add_check_button(check)
+
+    def show_view(self):
+        self.view = view.View(self)
+        self.add_registered_checks()
+        self.view.show()
+        return self.view
