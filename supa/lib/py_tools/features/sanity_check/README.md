@@ -1,7 +1,7 @@
-#Sanity checks
+# Sanity checks
 _(Pour des raisons de temps, ce readme est en français, mais n'éhisez pas à le traduire)_
 
-##Idée générale
+## Idée générale
 Il y a un fichier checks.py dans `supa/tools/common/` qui va seulement servir à s'insérer dans les maya tools en créant
 une classe Checks héritant de Tool, et en paramettrant le bouton avec couleur, nom et icone.
 
@@ -17,9 +17,9 @@ parties du programme.
 Dans `sanity_check/checks.py`, il y a la classe Check ainsi que toutes ses classes filles.
 Chaque classe fille (par exemple Name) est un type de check.
 
-##Tuto : comment créer un nouveau check
-###Version simple
-####Pour créer un nouveau check, il faut :
+## Tuto : comment créer un nouveau check
+### Version simple
+#### Pour créer un nouveau check, il faut :
 - Ouvrir `sanity_check/checks.py`
 - Créer une classe en dessous de toutes les autres (pour conserver un ordre cohérent)
 - Ajouter `Check` comme classe mère de la nouvelle classe
@@ -29,7 +29,7 @@ Chaque classe fille (par exemple Name) est un type de check.
 - Coder le test en utilisant `self.items` pour avoir tous les objets de la scène
 - Dans le code, ajouter un élément à `self.warnings` ou `self.errors` selon la gravité du problème rencontré
 - Ajouter un `super()` du run
-###Exemple :
+#### Exemple :
 ```python
 class Foo(Check):
     def __init__(self, *args, **kwargs):
@@ -45,5 +45,5 @@ class Foo(Check):
         super(Foo, self).run()
 ```
 
-###Version poussée
-####### WIP
+### Version poussée
+`WIP`
