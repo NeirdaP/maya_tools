@@ -31,13 +31,6 @@ class Checks(Tool):
         :rtype:
         """
 
-        # from kabaret.app import resources
-
-        # import imp
-        #
-        # imp.reload(flow)
-        # imp.reload(gui)
-
         from supa.lib.py_tools.features.sanity_check import Controller
         controller = Controller()
         self.view = controller.show_view()
