@@ -1,14 +1,6 @@
 import pymel.core as pm
 
 
-class GenericItem:
-    def __init__(self, name):
-        self.name = name
-
-    def name(self):
-        return self.name
-
-
 class Check(object):
     def __init__(self, controller, *args, **kwargs):
         super(Check, self).__init__(*args, **kwargs)
@@ -21,10 +13,6 @@ class Check(object):
         self.column_widths = [-1, ] * len(self.column_labels)
         # self.update_width_dict()
         self.width = 0
-
-    @staticmethod
-    def str_to_obj(string_in):
-        return GenericItem(string_in)
 
     def get_column_labels(self):
         return self.column_labels
@@ -112,70 +100,17 @@ class Check(object):
         self.controller.open_check_window(self)
 
 
-class Manu(Check):
-    def __init__(self, *args, **kwargs):
-        super(Manu, self).__init__(*args, **kwargs)
-
-    @property
-    def all_items(self):
-        temp_list = []
-        alphabet = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
-                    'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z']
-        for letter in alphabet:
-            temp_list.append(Check.str_to_obj(letter))
-        print(temp_list)
-        return temp_list
-
-    def get_item_report(self, item):
-        print('Getting item report from: {}'.format(item))
-        item_report = []
-
-        for column_label in self.get_column_labels():
-            if column_label == 'Name':
-                print('item.name: {}'.format(item.name))
-                item_report.append(item.name)
-            elif column_label == 'State':
-                if item in self.warnings.keys():
-                    item_report.append('Warning')
-                elif item in self.errors.keys():
-                    item_report.append('Error')
-                else:
-                    item_report.append('')
-            elif column_label == 'Message':
-                if item in self.warnings.keys():
-                    item_report.append(self.warnings.get(item))
-                elif item in self.errors.keys():
-                    item_report.append(self.errors.get(item))
-                else:
-                    item_report.append('')
-            else:
-                raise TypeError('Unexpected report data {}'.format(
-                    column_label))
-
-        return item_report
-
-    def run(self):
-        """Run Manu test"""
-        print("self.items:", self.items)
-        for item in self.items:
-            if item.name in "qsdfghjklm":
-                self.errors[item] = "Cette lettre est interdite !"
-            if item.name in ['a','e','i','o','u','y']:
-                self.warnings[item] = "Attention c'est une voyelle !!!"
-        super(Manu, self).run()
-
-
 class Name(Check):
     def __init__(self, *args, **kwargs):
         super(Name, self).__init__(*args, **kwargs)
 
     def run(self):
         """Run Name test"""
-        print(self.items)
-        valid_names = ['top', 'persp']
+        self.items = self.all_items
+        # print(self.items)
         for item in self.items:
-            if item not in valid_names:
-                self.warnings[item] = 'Has no valid name.'
+            if '|' in item.name():
+                self.errors[item] = 'Has the same name as another asset !'
         super(Name, self).run()
 
 
@@ -185,6 +120,14 @@ class Position(Check):
 
     def run(self):
         """Run Position test"""
+        # print(self.items)
+        self.items = self.all_items
+        translates = [".tx", ".ty", ".tz"]
+        for item in self.items:
+            for t in translates:
+                if pm.getAttr(item.name() + t) != 0:
+                    self.warnings[item] = "The position is different from 0 0 0."
+                    break
         super(Position, self).run()
 
 
@@ -194,6 +137,14 @@ class Rotation(Check):
 
     def run(self):
         """Run Rotation test"""
+        # print(self.items)
+        self.items = self.all_items
+        rotations = [".rx", ".ry", ".rz"]
+        for item in self.items:
+            for r in rotations:
+                if pm.getAttr(item.name() + r) != 0:
+                    self.warnings[item] = "The rotation is different from 0 0 0."
+                    break
         super(Rotation, self).run()
 
 
@@ -228,7 +179,6 @@ REGISTERED_CHECKS = [
     Position,
     Rotation,
     Bksn,
-    Manu
 ]
 
 

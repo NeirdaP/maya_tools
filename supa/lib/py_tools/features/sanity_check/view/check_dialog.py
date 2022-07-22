@@ -36,10 +36,6 @@ class CheckDialog(QtWidgets.QDialog):
             self.nb_rows = len(self.check.items)
             self.nb_columns = len(self.check.column_labels)
 
-            self.width_column_name = 0
-            self.width_columnsXYZ = 60
-            self.width_column_warn = 90
-
             check_box_layout = QtWidgets.QGridLayout()
             self.all_cb = QtWidgets.QCheckBox('all')
             self.all_cb.stateChanged.connect(self.all_activated)
@@ -56,8 +52,6 @@ class CheckDialog(QtWidgets.QDialog):
             self.layout().addLayout(check_box_layout)
 
             # QTable Widget
-            # self.QTable_check = QtWidgets.QTableWidget(self.nb_rows,
-            #                                            self.nb_columns)
             self.QTable_check = QtWidgets.QTableWidget()
             self.QTable_check.setColumnCount(self.nb_columns)
             self.QTable_check.setHorizontalHeaderLabels(
@@ -66,12 +60,6 @@ class CheckDialog(QtWidgets.QDialog):
             self.QTable_check.itemSelectionChanged.connect(self.handle_selection)
 
             self.layout().addWidget(self.QTable_check)
-
-            # Sel Buttons
-            # self.sel_buttons()
-
-            # for label in ('All', 'Selected', 'Warning'):
-            #     Button()
 
             self.fillQTable()
         else:
@@ -135,9 +123,6 @@ class CheckDialog(QtWidgets.QDialog):
                     QtCore.Qt.AlignVCenter | QtCore.Qt.AlignHCenter)
             self.QTable_check.setItem(row, col, new_item)
 
-        # self.width_column_name = max(
-        #     self.width_column_name, len(row_elements[0]))
-
     def fillQTable(self):
         """
 
@@ -167,7 +152,10 @@ class CheckDialog(QtWidgets.QDialog):
         # Update display
         self.resizeCheckColumns()
         self.resizeCheckWindow()
-        # self.colorCheckWindow()
+        if (self.all_cb.isChecked() or
+                (self.warnings_cb.isChecked() and
+                 self.errors_cb.isChecked())):
+            self.colorCheckWindow()
 
     def ok_button(self, layout=None):
         ok_button_widget = QtWidgets.QPushButton("OK")
@@ -177,90 +165,41 @@ class CheckDialog(QtWidgets.QDialog):
         else:
             layout.addWidget(ok_button_widget)
 
-    # def sel_buttons(self, layout=None):
-    #     menu_layout = QtWidgets.QHBoxLayout()
-    #     all_button = QtWidgets.QPushButton("All")
-    #     selected_button = QtWidgets.QPushButton("Selected")
-    #     warning_button = QtWidgets.QPushButton("Warning")
-    #     all_button.clicked.connect(lambda check=self.check.name:
-    #                                self.controller.check_all_objects(check, "",
-    #                                                            False))
-    #     selected_button.clicked.connect(lambda check=self.check.name:
-    #                                     self.controller.check_all_objects(
-    #                                         check, "", True))
-    #     warning_button.clicked.connect(lambda check=self.check.name:
-    #                                    self.controller.check_all_objects(
-    #                                        check, "", False, True))
-    #     menu_layout.addWidget(all_button)
-    #     menu_layout.addWidget(selected_button)
-    #     menu_layout.addWidget(warning_button)
-    #     if layout is None:
-    #         return menu_layout
-    #     else:
-    #         layout.addLayout(menu_layout)
-
     def resizeCheckColumns(self):
         for i, column_label in enumerate(self.check.column_labels):
             column_width_type = self.check.get_column_width_type(i)
             if column_width_type == -1:
+                # self.QTable_check.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
                 self.QTable_check.resizeColumnToContents(i)
+                self.QTable_check.setColumnWidth(i, self.QTable_check.columnWidth(i) + 6)
             else:
                 self.QTable_check.setColumnWidth(i, column_width_type)
 
-        # Name
-        # self.QTable_check.setColumnWidth(0, int(self.width_column_name * 7.2))
-        # self.QTable_check.setColumnWidth(1, self.width_columnsXYZ)  # X
-        # self.QTable_check.setColumnWidth(2, self.width_columnsXYZ)  # Y
-        # self.QTable_check.setColumnWidth(3, self.width_columnsXYZ)  # Z
-        # self.QTable_check.setColumnWidth(4, self.width_column_warn)  # Warning
-
     def resizeCheckWindow(self):
-        width = int((self.width_column_name * 7.2)
-                    + (self.width_columnsXYZ * 3)
-                    + self.width_column_warn
-                    + 45
-                    + len(str(self.nb_rows)) * 7.2)
+        width = int(len(str(self.nb_rows)) * 7.2)  # numbers
+        width += 45  # window border + elevator
+        for column in range(self.QTable_check.columnCount()):
+            width += self.QTable_check.columnWidth(column)
+            # print("width : ",width)
         self.setMinimumWidth(290)
+
         height = 113 + 30 + self.nb_rows * 30
         if height > 600: height = 600
         self.setMinimumHeight(170+30)
         self.resize(width, height)
 
-    def colorCheckWindow(self, action="warn", item=(None, None)):
-        warn_color = QtGui.QColor(166, 83, 0)  # QtGui.QColor(255, 205, 91)
+    def colorCheckWindow(self, action="auto", item=(None, None)):
+        warn_color = QtGui.QColor(144, 96, 0)
+        error_color = QtGui.QColor(144, 0, 0)
         clean_color = QtGui.QColor(255, 255, 255)
-        if action == "warn":
-            if item != (None, None):
-                self.QTable_check.item(item[0], item[1]).setBackground(
-                    warn_color)
-            elif self.check_name != "name" or True:  # tout le temps execute
-                for row in range(self.nb_rows):
-                    if len(self.list_checks[row]) == 5:  # donc y'a un warn
-                        for col in range(5):
-                            self.QTable_check.item(row, col).setBackground(
-                                warn_color)
-        elif action == "clean":
-            if item != (None,None):
-                self.QTable_check.item(item[0], item[1]).setBackground(
-                    clean_color)
-            elif self.check_name != "name"or True:  # tout le temps execute
-                for row in range(self.nb_rows):
-                    for col in range(5):
+        status_column = 1
+        if action == "auto":
+            for row in range(self.nb_rows):
+                if self.QTable_check.item(row, status_column).text() == "Warning":
+                    for col in range(self.nb_columns):
                         self.QTable_check.item(row, col).setBackground(
-                            clean_color)
-            else:  # pas utile pour l'instant
-                for row in range(self.nb_rows):
-                    for col in range(1):
+                            warn_color)
+                elif self.QTable_check.item(row, status_column).text() == "Error":
+                    for col in range(self.nb_columns):
                         self.QTable_check.item(row, col).setBackground(
-                            clean_color)
-
-    # def __del__(self):
-    #     nbtiret = len("deleting " + str(self))
-    #     print(
-    #         nbtiret*'-', "\ndeleting ", self, " at ",
-    #         self.controller.get_time_str(precision=6), '\n', nbtiret*'-',
-    #         sep='')
-    #
-    # def closeEvent(self, event):
-    #     print(event)
-    #     super(CheckWindow, self).closeEvent(event)
+                            error_color)
