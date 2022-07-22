@@ -44,11 +44,11 @@ class CheckDialog(QtWidgets.QDialog):
             self.all_cb = QtWidgets.QCheckBox('all')
             self.all_cb.stateChanged.connect(self.all_activated)
             self.warnings_cb = QtWidgets.QCheckBox('warnings')
-            self.warnings_cb.stateChanged.connect(self.warning_or_error_activated)
             self.warnings_cb.setChecked(True)
+            self.warnings_cb.stateChanged.connect(self.warning_or_error_activated)
             self.errors_cb = QtWidgets.QCheckBox('errors')
-            self.errors_cb.stateChanged.connect(self.warning_or_error_activated)
             self.errors_cb.setChecked(True)
+            self.errors_cb.stateChanged.connect(self.warning_or_error_activated)
 
             check_box_layout.addWidget(self.all_cb, 0, 0)
             check_box_layout.addWidget(self.warnings_cb, 0, 1)
@@ -158,6 +158,7 @@ class CheckDialog(QtWidgets.QDialog):
         print('{} items_to_display ({})'.format(len(items_to_display),
                                                 items_to_display))
         self.QTable_check.setRowCount(len(items_to_display))
+        self.nb_rows = len(items_to_display)
 
         for row, item in enumerate(items_to_display):
             print("checking item :", item)

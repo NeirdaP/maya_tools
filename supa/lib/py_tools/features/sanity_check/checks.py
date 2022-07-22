@@ -1,6 +1,14 @@
 import pymel.core as pm
 
 
+class GenericItem:
+    def __init__(self, name):
+        self.name = name
+
+    def name(self):
+        return self.name
+
+
 class Check(object):
     def __init__(self, controller, *args, **kwargs):
         super(Check, self).__init__(*args, **kwargs)
@@ -13,6 +21,10 @@ class Check(object):
         self.column_widths = [-1, ] * len(self.column_labels)
         # self.update_width_dict()
         self.width = 0
+
+    @staticmethod
+    def str_to_obj(string_in):
+        return GenericItem(string_in)
 
     def get_column_labels(self):
         return self.column_labels
@@ -53,15 +65,26 @@ class Check(object):
     #             self.width_dict[column_label] = 5 * 7.2
 
     def get_phrase(self):
-        return 'Got {} warning{} from {} tested items.'.format(
-            len(self.warnings), 's' * (len(self.warnings) > 1), len(self.items))
+        return 'Got {} warning{} and {} error{} from {} tested items.'.format(
+            len(self.warnings), 's' * (len(self.warnings) > 1),
+            len(self.errors), 's' * (len(self.errors) > 1),
+            len(self.items))
 
     def get_report(self):
-        report_list = [
-                '- {}: {}'.format(key, value)
-                for key, value in self.warnings.iteritems()
-            ]
-        return '\n'.join(report_list)
+        report_list =[]
+        if len(self.warnings) >= 1:
+            report_list.append("Warning{}".format('s' * (len(self.warnings) > 1)))
+            report_list.extend([
+                    '\t- {}: {}'.format(key, value)
+                    for key, value in self.warnings.iteritems()
+                ])
+        if len(self.errors) >= 1:
+            report_list.append("Error{}".format('s' * (len(self.errors) > 1)))
+            report_list.extend([
+                '\t- {}: {}'.format(key, value)
+                for key, value in self.errors.iteritems()
+            ])
+        return '\n'.join(report_list) + '\n'
 
     @property
     def name(self):
@@ -87,6 +110,59 @@ class Check(object):
         print(self.get_phrase())
         print(self.get_report())
         self.controller.open_check_window(self)
+
+
+class Manu(Check):
+    def __init__(self, *args, **kwargs):
+        super(Manu, self).__init__(*args, **kwargs)
+
+    @property
+    def all_items(self):
+        temp_list = []
+        alphabet = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
+                    'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z']
+        for letter in alphabet:
+            temp_list.append(Check.str_to_obj(letter))
+        print(temp_list)
+        return temp_list
+
+    def get_item_report(self, item):
+        print('Getting item report from: {}'.format(item))
+        item_report = []
+
+        for column_label in self.get_column_labels():
+            if column_label == 'Name':
+                print('item.name: {}'.format(item.name))
+                item_report.append(item.name)
+            elif column_label == 'State':
+                if item in self.warnings.keys():
+                    item_report.append('Warning')
+                elif item in self.errors.keys():
+                    item_report.append('Error')
+                else:
+                    item_report.append('')
+            elif column_label == 'Message':
+                if item in self.warnings.keys():
+                    item_report.append(self.warnings.get(item))
+                elif item in self.errors.keys():
+                    item_report.append(self.errors.get(item))
+                else:
+                    item_report.append('')
+            else:
+                raise TypeError('Unexpected report data {}'.format(
+                    column_label))
+
+        return item_report
+
+    def run(self):
+        """Run Manu test"""
+        print("self.items:", self.items)
+        for item in self.items:
+            if item.name in "qsdfghjklm":
+                self.errors[item] = "Cette lettre est interdite !"
+            if item.name in ['a','e','i','o','u','y']:
+                self.warnings[item] = "Attention c'est une voyelle !!!"
+        super(Manu, self).run()
 
 
 class Name(Check):
@@ -151,5 +227,8 @@ REGISTERED_CHECKS = [
     Name,
     Position,
     Rotation,
-    Bksn
+    Bksn,
+    Manu
 ]
+
+
