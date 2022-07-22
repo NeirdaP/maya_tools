@@ -10,13 +10,13 @@ class ColorsWindow(QtWidgets.QDialog):
         self.list_buttons = []
 
         print("avant button_layout")
-        # button_layout =
+
         self.setLayout(QtWidgets.QVBoxLayout())
 
         self.couleur_widget = QtWidgets.QLabel("La fenetre est de couleur : white")
         self.couleur_widget.setMargin(2)
         self.couleur_widget.setIndent(5)
-        # self.setMenuWidget(self.couleur_widget)
+
         self.layout().addWidget(self.couleur_widget)
 
         # Bloc de boutons ----------------------------------
@@ -24,8 +24,7 @@ class ColorsWindow(QtWidgets.QDialog):
         button_widget.setLayout(QtWidgets.QGridLayout())
         self.layout().addWidget(button_widget)
 
-        # self.setCentralWidget(button_widget)
-        # button_widget.setLayout(button_widget.layout())
+
         print("apres button_layout")
 
         X = 10
@@ -46,7 +45,7 @@ class ColorsWindow(QtWidgets.QDialog):
         # height = 250
         # self.setFixedSize(width, height)
         self.setMinimumWidth(width)
-        self.setMaximumWidth(width * 1.5)
+        self.setMaximumWidth(int(width * 1.5))
         self.setWindowTitle("Color Window")
 
         # coucou_widget = QtWidgets.QLabel("Coucou ! La fenetre est de couleur :")
@@ -57,15 +56,14 @@ class ColorsWindow(QtWidgets.QDialog):
     def _handle_button_clicked(self, button, color, text=""):
         print(text)
         color_rgb = QtGui.QColor(color)
-        # print(color_rgb,end='\t')
-        # color_rgba = (QColor.redF(color_rgb), QColor.greenF(color_rgb), QColor.blueF(color_rgb), 1)
-        # print(color_rgba)
-        # # bpy.data.worlds["World"].node_tree.nodes["Background"].inputs[0].default_value = color_rgba
+        # print(color_rgb)
         self.controller.change_bg_color(
             color_rgb.redF(), color_rgb.greenF(), color_rgb.blueF())
 
         # self.setStyleSheet("background-color: " + color)
         self.couleur_widget.setText("La fenetre est de couleur : " + str(color))
+
+        # # -- adapt text color for readability -- # #
         # if color in (
         #         "black", "blue", "brown", "crimson", "indigo", "blueviolet", "dimgray", "dimgrey", "firebrick",
         #         "maroon",

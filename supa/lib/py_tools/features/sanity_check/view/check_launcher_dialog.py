@@ -75,27 +75,6 @@ class CheckLauncherDialog(DockableDialog):
         self.checks_layout = QtWidgets.QVBoxLayout(checks_tab)  # N1c0
         checks_tab.setLayout(self.checks_layout)  # N1c0
 
-        # add_check_button("Check objects names", checks_layout, Check.name)
-        # N1c0
-        # add_check_button("Check objects positions", checks_layout,
-        # Check.position)  # N1c0
-        # add_check_button("Check objects rotations", checks_layout,
-        # Check.rotation)  # N1c0
-
-        # checks_layout.addWidget(view.Button("Check objects names",
-        # checks_layout.addWidget(view.Button("Check objects positions",
-        # Check.position))
-        # checks_layout.addWidget(view.Button("Check objects rotations",
-        # Check.rotation))
-
-        # settings = (
-        #     ["Check objects names", Check.name],
-        #     ["Check objects positions", Check.name],
-        #     ["Check objects rotations", Rotation]
-        # )
-
-        # checks_layout.addWidget(add_check_button(label, check_name))
-        # checks_layout.addWidget(add_check_button(label, check_name))
 
         tabs.addTab(test_tab,
                     QtGui.QIcon(resources.get_file_path('icons', 'model')),
@@ -112,8 +91,6 @@ class CheckLauncherDialog(DockableDialog):
         test_button.clicked.connect(self._create_cubes)  # N1c0
         bg_color_button.clicked.connect(self._open_color_window)  # N1c0
 
-        # kabaret_widget.setWindowTitle("Kabaret Context")
-
         self.setMinimumWidth(350)
 
         self.setWindowIcon(
@@ -125,8 +102,7 @@ class CheckLauncherDialog(DockableDialog):
         button = Button(label=check.name)
         self.check_buttons[check] = button
         callback = check.run
-        # button.clicked.connect(
-        #     lambda check_inst=check: self._open_check_window(check_inst))
+
         button.clicked.connect(check.run)
 
         button.setToolTip(utils.get_tool_tip(callback))

@@ -6,10 +6,10 @@ class CheckDialog(QtWidgets.QDialog):
 
     def __init__(self, controller, check, *args, **kwargs):
         """
-        :param controller:
-        :type controller:
-        :param check:
-        :type check:
+        :param controller: The controller instance
+        :type controller: Controller
+        :param check: The check instance
+        :type check: Check
         :param args:
         :type args:
         :param kwargs:

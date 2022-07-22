@@ -13,19 +13,18 @@ class Controller(object):
 
     def get_time_str(self, now=dt.now(), precision=3):
         """
-        :param now: dt = dt.now()
-        :type now:
-        :param precision: int = 3
-        :type precision:
-        :return:
-        :rtype:
+        :param now: the time that represents the present moment, default = dt.now()
+        :type now: datetime
+        :param precision: number of decimal places after the second, default = 3
+        :type precision: int
+        :return: time in this format : "JJ/MM/AAAA hh:mm:ss.ms"
+        :rtype: str
         """
         temps = (str(now)).split()  # temps = ['AAAA-MM-JJ','hh:mm:ss.micro secondes']
         temps[1] = temps[1].split('.')  # temps = ['AAAA-MM-JJ',['hh:mm:ss','micro secondes']]
         temps = [temps[0],temps[1][0] + str(round(float("0." + temps[1][1]), precision))[1:]]  #temps = ['AAAA-MM-JJ','hh:mm:ss.ms']
         temps[0] = temps[0].split('-')  # temps = ['AAAA','MM','JJ'],['hh:mm:ss.ms']
         temps = ' ' + ' '.join(('/'.join((temps[0][2], temps[0][1], temps[0][0])), temps[1]))
-        # temps = 'JJ/MM/AAAA hh:mm:ss.ms'
         return temps
 
     @staticmethod
