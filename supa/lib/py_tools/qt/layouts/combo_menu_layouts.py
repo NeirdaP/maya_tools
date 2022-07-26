@@ -128,15 +128,15 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
         self.initialize(0)
 
 
-class ShapeDirectionComboMenuLayout(ComboMenuLayout):
+class AxisComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
     @staticmethod
     def get_icon(_type):
         return sw.SmartIcon(_type.replace('-', 'minus_'))
 
-    def __init__(self, *args, **kwargs):
-        super(ShapeDirectionComboMenuLayout, self).__init__(
-            menu_name='Direction', *args, **kwargs)
+    def __init__(self, menu_name='Axis', *args, **kwargs):
+        super(AxisComboMenuLayout, self).__init__(
+            menu_name, *args, **kwargs)
         self.items = tuple(lib.ALL_AXES)
         self.axes_vec = tuple(lib.ALL_AXES_VEC)
         # self.items.insert(0, 'none')
@@ -156,6 +156,7 @@ class ShapeDirectionComboMenuLayout(ComboMenuLayout):
 
     def get(self):
         return self.get_axis_vec()
+
 
 
 class RigModeComboMenuLayout(ComboMenuLayout):

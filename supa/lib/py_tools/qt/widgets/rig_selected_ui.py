@@ -13,8 +13,7 @@ from supa.lib.py_tools.qt.widgets import create_nulls_ui
 from supa.lib.py_tools.qt.widgets import rivets_ui
 from supa.lib.py_tools.qt.widgets import display_ui
 from supa.lib.py_tools.qt.widgets import squash_ui
-
-
+from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
 
 
 class RigSelectedUiModel(object):
@@ -50,8 +49,11 @@ class RigSelectedUi(QtWidgets.QWidget):
             self._rig_selected_transforms, sw.SmartIcon('rig'))
         self.orient_selected_items_button = sw.SmartButton(
             self._orient_selected_items, sw.SmartIcon('xform'))
+        self.auto_up_axis_layout = cml.AxisComboMenuLayout(
+            menu_name='Auto Up Axis')
         buttons_layout.addWidget(self.rig_selected_transforms_button)
         buttons_layout.addWidget(self.orient_selected_items_button)
+        buttons_layout.addLayout(self.auto_up_axis_layout)
         self.layout().addLayout(buttons_layout)
 
         settings = (
@@ -80,13 +82,16 @@ class RigSelectedUi(QtWidgets.QWidget):
         return self.controller.shape_preset
 
     @property
-    def shape_direction(self):
-        return self.controller.shape_direction
+    def aim_axis(self):
+        return self.controller.aim_axis
 
     @property
     def up_axis(self):
-        # return self.controller.up_axis
-        return (0, 1, 0)
+        return self.controller.up_axis
+
+    @property
+    def auto_up_axis(self):
+        return self.auto_up_axis_layout.get()
 
     @property
     def rig_mode(self):
@@ -116,7 +121,7 @@ class RigSelectedUi(QtWidgets.QWidget):
         base_name = self.base_name
         LOGGER.info('self.shape_preset: {}'.format(self.shape_preset))
         LOGGER.info('base_name: {}'.format(base_name))
-        LOGGER.info('self.shape_direction: {}'.format(self.shape_direction))
+        LOGGER.info('self.aim_axis: {}'.format(self.aim_axis))
         LOGGER.info('self.rig_mode: {}'.format(self.rig_mode))
         LOGGER.info('self.auto_color: {}'.format(self.auto_color))
         LOGGER.info('self: {}'.format(self))
@@ -126,7 +131,7 @@ class RigSelectedUi(QtWidgets.QWidget):
             shape_preset=self.shape_preset,
             add_nulls=True,
             base_name=base_name,
-            direction=self.shape_direction,
+            direction=self.aim_axis,
             scale=None,
             rig_mode=self.rig_mode,
             auto_color=self.auto_color)
@@ -139,10 +144,9 @@ class RigSelectedUi(QtWidgets.QWidget):
         aim first selected item toward second selected item with an optional
         third item as an up object
         """
-        if not self.selected_transforms:
-            raise RuntimeError('Please select transforms first.')
-        # orient.orient_joint(self.selected_transforms)
         orient.reorient_items(
             items=self.selected_transforms,
-            aim_axis=self.shape_direction,
-            up_axis=self.up_axis)
+            aim_axis=self.aim_axis,
+            up_axis=self.up_axis,
+            auto_up_axis=self.auto_up_axis,
+        )

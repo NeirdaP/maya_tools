@@ -33,7 +33,9 @@ class MenusLayout(QtWidgets.QHBoxLayout):
         self.transform_type_layout = cml.TransformTypeComboMenuLayout()
         self.shape_type_layout = cml.ShapeTypeComboMenuLayout()
         self.shape_preset_layout = cml.ShapePresetComboMenuLayout()
-        self.shape_direction_layout = cml.ShapeDirectionComboMenuLayout()
+        self.main_axis_layout = cml.AxisComboMenuLayout(menu_name='Main Axis')
+        self.up_axis_layout = cml.AxisComboMenuLayout(menu_name='Up Axis')
+
         self.shape_scale_layout = shape_scale_layout.ShapeScaleLayout(
             self.controller)
         self.rig_mode_layout = cml.RigModeComboMenuLayout()
@@ -42,7 +44,8 @@ class MenusLayout(QtWidgets.QHBoxLayout):
         self.addLayout(self.transform_type_layout)
         self.addLayout(self.shape_type_layout)
         self.addLayout(self.shape_preset_layout)
-        self.addLayout(self.shape_direction_layout)
+        self.addLayout(self.main_axis_layout)
+        self.addLayout(self.up_axis_layout)
         self.addLayout(self.shape_scale_layout)
         self.addLayout(self.rig_mode_layout)
         self.addLayout(self.naming_convention_layout)
@@ -66,10 +69,14 @@ class MenusLayout(QtWidgets.QHBoxLayout):
         return self.shape_preset_layout.get()
 
     @property
-    def shape_direction(self):
-        LOGGER.debug('shape_direction: {}'.format(
-            self.shape_direction_layout.get()))
-        return self.shape_direction_layout.get()
+    def main_axis(self):
+        LOGGER.debug('main_axis: {}'.format(self.main_axis_layout.get()))
+        return self.main_axis_layout.get()
+
+    @property
+    def up_axis(self):
+        LOGGER.debug('up_axis: {}'.format(self.up_axis_layout.get()))
+        return self.up_axis_layout.get()
 
     @property
     def scale(self):
@@ -89,6 +96,12 @@ class MenusLayout(QtWidgets.QHBoxLayout):
     def subscribe(self, callback):
         for layout in (self.transform_type_layout, self.shape_type_layout):
             layout.subscribe(callback)
+
+    def initialize_main_axis(self, *args, **kwargs):
+        self.main_axis_layout.initialize(*args, **kwargs)
+
+    def initialize_up_axis(self, *args, **kwargs):
+        self.up_axis_layout.initialize(*args, **kwargs)
 
 
 class ButtonsLayout(QtWidgets.QGridLayout):
@@ -181,6 +194,7 @@ class ItemTypeLayout(QtWidgets.QGridLayout):
 class TabsWidget(QtWidgets.QTabWidget):
     def __init__(self, controller, *args, **kwargs):
         super(TabsWidget, self).__init__(*args, **kwargs)
+        self.controller = controller
         feature_settings = (
             (rig_selected_ui.RigSelectedUi, 'rig'),
             (create_from_loops_widget.CreateFromLoopsWidget, 'loops'),
@@ -198,30 +212,40 @@ class TabsWidget(QtWidgets.QTabWidget):
             (shape_tools_dialog.ShapeToolsDialog, 'shape_tools'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
-            container = QtWidgets.QWidget()
-            container_layout = QtWidgets.QHBoxLayout()
-            container.setLayout(container_layout)
-            # LOGGER.info('feature: {}'.format(feature.__name__))
-            widget = feature(controller)
-            # label = utils.get_tool_tip(feature)
-            LOGGER.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
-            icon = sw.SmartIcon(icon_name)
-            LOGGER.debug('{}widget: {}'.format(SPACE * 3, widget))
-            LOGGER.debug('{}icon: {}'.format(SPACE * 3, icon))
-            LOGGER.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
-            container_layout.addWidget(widget)
-            container_layout.addStretch()
-            self.addTab(container, icon, '')
-            self.setTabToolTip(i, utils.get_tool_tip(widget))
+            widget = self.add_widget(feature, icon_name, i)
             if isinstance(widget, sa_view.SmartArcsView):
                 self.smart_arc_view_widget = widget
-            if isinstance(widget, update_shape_ui.UpdateShapeUi):
+            elif isinstance(widget, update_shape_ui.UpdateShapeUi):
                 self.update_shape_ui = widget
+            elif isinstance(widget, rig_selected_ui.RigSelectedUi):
+                self.rig_selected_ui = widget
         LOGGER.info('self.update_shape_ui: {}'.format(self.update_shape_ui))
 
     @property
     def replace_shape(self):
         return self.update_shape_ui.replace_shape
+
+    @property
+    def auto_up_axis(self):
+        return self.rig_selected_ui.auto_up_axis
+
+    def add_widget(self, feature, icon_name, i):
+        container = QtWidgets.QWidget()
+        container_layout = QtWidgets.QHBoxLayout()
+        container.setLayout(container_layout)
+        # LOGGER.info('feature: {}'.format(feature.__name__))
+        widget = feature(self.controller)
+        # label = utils.get_tool_tip(feature)
+        LOGGER.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
+        icon = sw.SmartIcon(icon_name)
+        LOGGER.debug('{}widget: {}'.format(SPACE * 3, widget))
+        LOGGER.debug('{}icon: {}'.format(SPACE * 3, icon))
+        LOGGER.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
+        container_layout.addWidget(widget)
+        container_layout.addStretch()
+        self.addTab(container, icon, '')
+        self.setTabToolTip(i, utils.get_tool_tip(widget))
+        return widget
 
 
 class View(MayaDockableDialog):
@@ -278,9 +302,12 @@ class View(MayaDockableDialog):
         # return self.combo_boxes_layout.shape_preset
 
     @property
-    def shape_direction(self):
-        return self.combo_menu_layout.shape_direction
-        # return self.combo_boxes_layout.shape_direction
+    def main_axis(self):
+        return self.combo_menu_layout.main_axis
+
+    @property
+    def up_axis(self):
+        return self.combo_menu_layout.up_axis
 
     @property
     def naming_convention(self):
@@ -327,6 +354,12 @@ class View(MayaDockableDialog):
     #  __                  __        __        __
     # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
     # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
+    def initialize_main_axis(self, *args, **kwargs):
+        self.combo_menu_layout.initialize_main_axis(*args, **kwargs)
+
+    def initialize_up_axis(self, *args, **kwargs):
+        self.combo_menu_layout.initialize_main_axis(*args, **kwargs)
+
     def _update_model(self):
         extra_models = (
             create_from_loops_widget.GenerateFromLoopsModel,

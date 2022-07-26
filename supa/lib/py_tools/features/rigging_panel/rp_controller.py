@@ -8,6 +8,7 @@ from supa.lib.py_tools.qt.dialogs import color_dialog
 from supa.lib.py_tools.features.rigging_panel import rp_dialogs
 from supa.lib.py_tools.features.rigging_panel import rp_view as view
 from smks_core.utils.maya import decorators
+from smks_core.rigging import DEFAULT_MAIN_AXIS_INDEX, DEFAULT_UP_AXIS_INDEX
 
 
 class Controller(object):
@@ -25,6 +26,8 @@ class Controller(object):
         super(Controller, self).__init__()
         self.model = model
         self.view = view.View(self, self.model)
+        self.view.initialize_main_axis(DEFAULT_MAIN_AXIS_INDEX)
+        self.view.initialize_up_axis(DEFAULT_UP_AXIS_INDEX)
         self.resize_dialog = None
 
     # Selection Properties
@@ -50,8 +53,12 @@ class Controller(object):
         return self.view.shape_preset
 
     @property
-    def shape_direction(self):
-        return self.view.shape_direction
+    def aim_axis(self):
+        return self.view.main_axis
+
+    @property
+    def up_axis(self):
+        return self.view.up_axis
 
     @property
     def naming_convention(self):
@@ -153,7 +160,7 @@ class Controller(object):
             transform_type=self.transform_type,
             shape_type=self.shape_type,
             shape_preset=self.shape_preset,
-            shape_direction=self.shape_direction,
+            shape_direction=self.aim_axis,
             ref_transforms=self.selected_transforms,
             selected_items=self.selected_items,
             mode=mode,
@@ -176,7 +183,7 @@ class Controller(object):
                 transform_type=self.transform_type,
                 shape_type=self.shape_type,
                 shape_preset=self.shape_preset,
-                shape_direction=self.shape_direction,
+                shape_direction=self.aim_axis,
                 ref_transforms=self.selected_transforms,
                 selected_items=[item],
                 mode=mode,
@@ -190,7 +197,7 @@ class Controller(object):
             replace=self.replace_shape,
             naming_convention=self.naming_convention,
             scale=self.scale_vec,
-            shape_direction=self.shape_direction,
+            shape_direction=self.aim_axis,
             shape_preset=self.shape_preset
         )
         selection.select_items(selected_items, replace=True)
@@ -210,7 +217,7 @@ class Controller(object):
         LOGGER.debug('self.transform_type: {}'.format(self.transform_type))
         LOGGER.debug('self.shape_type: {}'.format(self.shape_type))
         LOGGER.debug('self.shape_preset: {}'.format(self.shape_preset))
-        LOGGER.debug('self.shape_direction: {}'.format(self.shape_direction))
+        LOGGER.debug('self.main_axis: {}'.format(self.aim_axis))
         LOGGER.debug('-' * 80)
 
         # matrices, ref_transforms = self.get_matrices_and_ref_transforms()

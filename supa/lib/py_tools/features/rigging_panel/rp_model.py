@@ -11,12 +11,12 @@ class Model(extendable_model.ExtendableModel):
         self.transform_type_index = 0
         self.shape_type_index = 0
         self.shape_preset_index = 0
-        self.shape_direction_index = 0
+        self.main_axis_index = 0
         self.rig_mode_index = 0
 
         self.transform_type = str(DEFAULT_TRANSFORM_TYPE)
         self.shape_type = None
         self.shape_preset = str(DEFAULT_CONTROLLER)
-        self.shape_direction = tuple(DEFAULT_DIRECTION)
+        self.main_axis = tuple(DEFAULT_DIRECTION)
         self.rig_mode = str(DEFAULT_RIG_MODE)
         self.default_scale = 1.0
