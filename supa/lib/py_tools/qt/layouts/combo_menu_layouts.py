@@ -13,11 +13,14 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
     def get_icon(_type):
         return sw.SmartIcon(_type)
 
-    def __init__(self, menu_name, label=False, *args, **kwargs):
+    def __init__(self, menu_name, tooltip='', label=False, *args, **kwargs):
         super(ComboMenuLayout, self).__init__(*args, **kwargs)
+        self.setSpacing(0)
         menu_layout = QtWidgets.QHBoxLayout()
         self.menu_bar = QtWidgets.QMenuBar()
         self.menu = self.menu_bar.addMenu(menu_name)
+        if tooltip:
+            self.menu_bar.setToolTip(tooltip)
         self.menu.triggered.connect(self._update)
         menu_layout.addStretch()
         menu_layout.addWidget(self.menu_bar)
@@ -41,6 +44,9 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
 
         self.addLayout(menu_layout)
         self.addLayout(label_layout)
+        self.addStretch()
+
+        self._disable_widgets = (self.menu, self.label, self.icon_widget)
 
         self.items = []
         self._external_callbacks = []
@@ -84,7 +90,17 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
             return_value, type(return_value)))
         return return_value
 
+    def set_widgets_enabled(self, state):
+        for widget in self._disable_widgets:
+            widget.setEnabled(state)
+
     def subscribe(self, callback):
+        """
+        Observer pattern allowing distant function to be passed through the
+        callback parameter and executed on QMenu.triggered signal.
+        :param callback: callback function to be executed
+        :type callback: function
+        """
         if callback in self._external_callbacks:
             LOGGER.warning('callback {} has already subscribed to {}'.format(
                 callback, self))
@@ -98,7 +114,8 @@ class TransformTypeComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
     def __init__(self, *args, **kwargs):
         super(TransformTypeComboMenuLayout, self).__init__(
-            menu_name='Transform Type', *args, **kwargs)
+            menu_name='Transform', tooltip='Choose transform type', *args,
+            **kwargs)
         self.items = list(lib.TRANSFORM_TYPES)
         self.items.insert(0, 'none')
         self.fill()
@@ -109,7 +126,7 @@ class ShapeTypeComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
     def __init__(self, *args, **kwargs):
         super(ShapeTypeComboMenuLayout, self).__init__(
-            menu_name='Shape Type', *args, **kwargs)
+            menu_name='Shape', tooltip='Choose shape type', *args, **kwargs)
         self.items = list(lib.SHAPE_TYPES)
         self.items.insert(0, 'none')
         self.fill()
@@ -120,7 +137,7 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
     def __init__(self, *args, **kwargs):
         super(ShapePresetComboMenuLayout, self).__init__(
-            menu_name='Shape Preset', *args, **kwargs)
+            menu_name='Preset', tooltip='Choose shape preset', *args, **kwargs)
         self.items = shapes_lib.get_ordered_shapes_list(
             DEFAULT_CONTROLLER)
         # self.items.insert(0, 'none')
@@ -134,9 +151,10 @@ class AxisComboMenuLayout(ComboMenuLayout):
     def get_icon(_type):
         return sw.SmartIcon(_type.replace('-', 'minus_'))
 
-    def __init__(self, menu_name='Axis', *args, **kwargs):
+    def __init__(self, menu_name='Axis', tooltip='Choose axis', *args,
+                 **kwargs):
         super(AxisComboMenuLayout, self).__init__(
-            menu_name, *args, **kwargs)
+            menu_name, tooltip, *args, **kwargs)
         self.items = tuple(lib.ALL_AXES)
         self.axes_vec = tuple(lib.ALL_AXES_VEC)
         # self.items.insert(0, 'none')
@@ -158,12 +176,11 @@ class AxisComboMenuLayout(ComboMenuLayout):
         return self.get_axis_vec()
 
 
-
 class RigModeComboMenuLayout(ComboMenuLayout):
     """Transform Type"""
     def __init__(self, *args, **kwargs):
         super(RigModeComboMenuLayout, self).__init__(
-            menu_name='Rig Modes', *args, **kwargs)
+            menu_name='Mode', tooltip='Choose rig mode', *args, **kwargs)
         self.items = list(RIG_MODES)
         # self.items.insert(0, 'none')
         self.fill()
@@ -180,7 +197,8 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
 
     def __init__(self, *args, **kwargs):
         super(NamingConventionComboMenuLayout, self).__init__(
-            menu_name='Naming Convention', *args, **kwargs)
+            menu_name='Naming', tooltip='Choose naming convention',  *args,
+            **kwargs)
         self.items = naming_conventions.get_convention_names()
         self.fill()
         self.initialize(0)

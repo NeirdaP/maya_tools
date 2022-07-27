@@ -25,7 +25,7 @@ from supa.lib.py_tools.features.smart_arcs import sa_model
 from supa.lib.py_tools.features.smart_arcs import sa_view
 
 
-class MenusLayout(QtWidgets.QHBoxLayout):
+class MenusLayout(QtWidgets.QVBoxLayout):
     def __init__(self, controller, *args, **kwargs):
         super(MenusLayout, self).__init__(*args, **kwargs)
         self.controller = controller
@@ -33,23 +33,33 @@ class MenusLayout(QtWidgets.QHBoxLayout):
         self.transform_type_layout = cml.TransformTypeComboMenuLayout()
         self.shape_type_layout = cml.ShapeTypeComboMenuLayout()
         self.shape_preset_layout = cml.ShapePresetComboMenuLayout()
-        self.main_axis_layout = cml.AxisComboMenuLayout(menu_name='Main Axis')
-        self.up_axis_layout = cml.AxisComboMenuLayout(menu_name='Up Axis')
+        self.main_axis_layout = cml.AxisComboMenuLayout(menu_name='Aim',
+                                                        tooltip='Choose aim '
+                                                                'axis')
+        self.up_axis_layout = cml.AxisComboMenuLayout(menu_name='Up',
+                                                      tooltip='Choose up axis')
+
+        # Make preset_layout subscribe to shape_type_layout to update when
+        # the later is triggered
+        self.shape_type_layout.subscribe(self._update_preset_layout)
 
         self.shape_scale_layout = shape_scale_layout.ShapeScaleLayout(
             self.controller)
         self.rig_mode_layout = cml.RigModeComboMenuLayout()
         self.naming_convention_layout = cml.NamingConventionComboMenuLayout()
 
-        self.addLayout(self.transform_type_layout)
-        self.addLayout(self.shape_type_layout)
-        self.addLayout(self.shape_preset_layout)
-        self.addLayout(self.main_axis_layout)
-        self.addLayout(self.up_axis_layout)
+        menu_layout = QtWidgets.QGridLayout()
+        menu_layout.addLayout(self.transform_type_layout, 0, 0)
+        menu_layout.addLayout(self.shape_type_layout, 0, 1)
+        menu_layout.addLayout(self.shape_preset_layout, 0, 2)
+        menu_layout.addLayout(self.main_axis_layout, 0, 3)
+        menu_layout.addLayout(self.up_axis_layout, 0, 4)
+        menu_layout.addLayout(self.rig_mode_layout, 0, 5)
+        menu_layout.addLayout(self.naming_convention_layout, 0, 6)
+
+        self.addLayout(menu_layout)
         self.addLayout(self.shape_scale_layout)
-        self.addLayout(self.rig_mode_layout)
-        self.addLayout(self.naming_convention_layout)
-        self.addStretch()
+        # self.addStretch()
 
     @property
     def transform_type(self):
@@ -97,11 +107,21 @@ class MenusLayout(QtWidgets.QHBoxLayout):
         for layout in (self.transform_type_layout, self.shape_type_layout):
             layout.subscribe(callback)
 
+    def initialize_shape_type(self, *args, **kwargs):
+        self.shape_type_layout.initialize(*args, **kwargs)
+
     def initialize_main_axis(self, *args, **kwargs):
         self.main_axis_layout.initialize(*args, **kwargs)
 
     def initialize_up_axis(self, *args, **kwargs):
         self.up_axis_layout.initialize(*args, **kwargs)
+
+    def _update_preset_layout(self):
+        LOGGER.info('Updating self.shape_preset_layout')
+        LOGGER.info('Updating self.shape_type: {}'.format(self.shape_type))
+        state = self.shape_type =='nurbsCurve'
+        LOGGER.info('state: {}'.format(state))
+        self.shape_preset_layout.set_widgets_enabled(state)
 
 
 class ButtonsLayout(QtWidgets.QGridLayout):
@@ -354,6 +374,9 @@ class View(MayaDockableDialog):
     #  __                  __        __        __
     # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
     # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
+    def initialize_shape_type(self, *args, **kwargs):
+        self.combo_menu_layout.initialize_shape_type(*args, **kwargs)
+
     def initialize_main_axis(self, *args, **kwargs):
         self.combo_menu_layout.initialize_main_axis(*args, **kwargs)
 

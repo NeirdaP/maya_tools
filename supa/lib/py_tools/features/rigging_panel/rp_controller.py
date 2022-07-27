@@ -9,6 +9,7 @@ from supa.lib.py_tools.features.rigging_panel import rp_dialogs
 from supa.lib.py_tools.features.rigging_panel import rp_view as view
 from smks_core.utils.maya import decorators
 from smks_core.rigging import DEFAULT_MAIN_AXIS_INDEX, DEFAULT_UP_AXIS_INDEX
+from smks_core.rigging import DEFAULT_SHAPE_TYPE_INDEX
 
 
 class Controller(object):
@@ -26,6 +27,7 @@ class Controller(object):
         super(Controller, self).__init__()
         self.model = model
         self.view = view.View(self, self.model)
+        self.view.initialize_shape_type(DEFAULT_SHAPE_TYPE_INDEX)
         self.view.initialize_main_axis(DEFAULT_MAIN_AXIS_INDEX)
         self.view.initialize_up_axis(DEFAULT_UP_AXIS_INDEX)
         self.resize_dialog = None
@@ -270,8 +272,11 @@ class Controller(object):
         LOGGER.info(
             'Looking for item_type {} in naming_convention_item_types...'
             .format(self.get_item_type()))
-        return self.naming_convention.get_item_type_particle(
-            self.get_item_type())
+        try:
+            return self.naming_convention.get_item_type_particle(
+                self.get_item_type())
+        except Exception:
+            return ''
 
     def show(self):
         self.view.show()
