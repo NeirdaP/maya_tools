@@ -2,13 +2,13 @@
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt import decorators
+
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.dialogs import shape_tools_dialog
-from supa.lib.py_tools.qt.widgets import create_from_loops_widget
+from supa.lib.py_tools.qt.widgets import create_widget
 from supa.lib.py_tools.qt.widgets import rig_fk_ui
 from supa.lib.py_tools.qt.widgets import rig_wheel_ui
 from supa.lib.py_tools.qt.widgets import constraint_switch_ui
@@ -124,38 +124,6 @@ class MenusLayout(QtWidgets.QVBoxLayout):
         self.shape_preset_layout.set_widgets_enabled(state)
 
 
-class ButtonsLayout(QtWidgets.QGridLayout):
-    def __init__(self, controller, *args, **kwargs):
-        super(ButtonsLayout, self).__init__(*args, **kwargs)
-        self.controller = controller
-        settings = (
-            (self._create, 5, -1),
-            (self._create_multiple, 5, -1),
-            (self._set_color, 0, False),
-            (self.controller.resize, 0, False),
-        )
-        for column, (callback, stretch_value, label) in enumerate(settings):
-            LOGGER.debug('callback: {}'.format(callback))
-            LOGGER.debug('label: {}'.format(label))
-            button = sw.SmartButton(callback, label=label)
-            self.addWidget(button, 0, column)
-            self.setColumnStretch(column, stretch_value)
-
-    @decorators.notify_user
-    def _set_color(self):
-        self.controller.set_color()
-
-    @decorators.notify_user
-    def _create(self):
-        """Create items."""
-        self.controller.create_items()
-
-    @decorators.notify_user
-    def _create_multiple(self):
-        """Create items."""
-        self.controller.create_multiple_items()
-
-
 class ItemTypeLayout(QtWidgets.QGridLayout):
     def __init__(self, controller, *args, **kwargs):
         super(ItemTypeLayout, self).__init__(*args, **kwargs)
@@ -216,8 +184,8 @@ class TabsWidget(QtWidgets.QTabWidget):
         super(TabsWidget, self).__init__(*args, **kwargs)
         self.controller = controller
         feature_settings = (
+            (create_widget.CreateWidget, 'create'),
             (rig_selected_ui.RigSelectedUi, 'rig'),
-            (create_from_loops_widget.CreateFromLoopsWidget, 'loops'),
             (update_shape_ui.UpdateShapeUi, 'shapes'),
             (curve_tools_ui.CurveToolsUi, 'curve'),
             # (attribute_tools_ui.AttributeToolsUi, 'attributes'),
@@ -273,21 +241,20 @@ class View(MayaDockableDialog):
 
     ui_name = 'Rigging_Panel'
 
-    def __init__(self, controller, model, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(View, self).__init__(parent=parent)
+        super(View, self).__init__(*args, **kwargs)
 
         self.controller = controller
-        self.model = model
 
-        self._update_model()
+        # self._update_model()
 
         self.setWindowIcon(sw.SmartIcon('gears'))
         self.setLayout(QtWidgets.QVBoxLayout())
 
         self.combo_menu_layout = MenusLayout(self.controller)
         create_layout = QtWidgets.QVBoxLayout()
-        create_layout.addLayout(ButtonsLayout(self.controller))
+        # create_layout.addLayout(ButtonsLayout(self.controller))
 
         self.settings_layout = ItemTypeLayout(self.controller)
         create_layout.addLayout(self.settings_layout)
@@ -383,22 +350,22 @@ class View(MayaDockableDialog):
     def initialize_up_axis(self, *args, **kwargs):
         self.combo_menu_layout.initialize_main_axis(*args, **kwargs)
 
-    def _update_model(self):
-        extra_models = (
-            create_from_loops_widget.GenerateFromLoopsModel,
-            rig_wheel_ui.RigWheelModel,
-            constraint_switch_ui.ConstraintSwitchModel,
-            rig_fk_ui.RigFkChainModel,
-            update_shape_ui.UpdateShapeUiModel,
-            rig_selected_ui.RigSelectedUiModel,
-            bend_tools.BendToolsModel,
-            # attribute_tools_ui.AttributeToolsUiModel,
-            xforms_ui.XformsUiModel,
-            visibility_switch_ui.VisibilitySwitchModel,
-            generate_from_ffd_ui.GenerateItemsFromFfdUiModel,
-            # eye_view.RigEyeUiModel,
-            sa_model.SmartArcsModel,
-            curve_script_ui.CurveScriptModel,
-        )
-        for extra_model in extra_models:
-            self.model.extend_model(extra_model())
+    # def _update_model(self):
+    #     extra_models = (
+    #         create_widget.CreateWidgetModel,
+    #         rig_wheel_ui.RigWheelModel,
+    #         constraint_switch_ui.ConstraintSwitchModel,
+    #         rig_fk_ui.RigFkChainModel,
+    #         update_shape_ui.UpdateShapeUiModel,
+    #         rig_selected_ui.RigSelectedUiModel,
+    #         bend_tools.BendToolsModel,
+    #         # attribute_tools_ui.AttributeToolsUiModel,
+    #         xforms_ui.XformsUiModel,
+    #         visibility_switch_ui.VisibilitySwitchModel,
+    #         generate_from_ffd_ui.GenerateItemsFromFfdUiModel,
+    #         # eye_view.RigEyeUiModel,
+    #         sa_model.SmartArcsModel,
+    #         curve_script_ui.CurveScriptModel,
+    #     )
+    #     for extra_model in extra_models:
+    #         self.model.extend_model(extra_model())

@@ -73,31 +73,31 @@ class ItemTypeUi(QtWidgets.QWidget):
     def _base_name_line_text_changed(self, text):
         logger = LOGGER.getLogger('_base_name_line_text_changed')
         logger.setLevel(LOGGER.INFO)
-        self.model.base_name = text
-        logger.debug("base_name is now: '{}'".format(self.model.base_name))
+        self.controller.base_name = text
+        logger.debug("base_name is now: '{}'".format(self.controller.base_name))
 
     def _suffix_line_text_changed(self, text):
         logger = LOGGER.getLogger('_suffix_line_text_changed')
         logger.setLevel(LOGGER.INFO)
-        self.model.suffix = text
-        logger.debug("suffix is now: '{}'".format(self.model.suffix))
+        self.controller.suffix = text
+        logger.debug("suffix is now: '{}'".format(self.controller.suffix))
 
     def _update_base_name_line(self):
-        self._base_name_line.setText(self.model.base_name)
+        self._base_name_line.setText(self.controller.base_name)
 
     def _update_suffix_from_type(self):
-        self.model.suffix = TYPE_SUFFIXES.get(self.model.item_type, '')
-        self._suffix_line.setText(self.model.suffix)
+        self.controller.suffix = TYPE_SUFFIXES.get(self.controller.item_type, '')
+        self._suffix_line.setText(self.controller.suffix)
 
     def _update_item_type_combo_box(self):
-        type_index = ITEM_TYPES.index(self.model.item_type)
+        type_index = ITEM_TYPES.index(self.controller.item_type)
         self.item_type_combo_box.setCurrentIndex(type_index)
 
     def _item_type_changed(self, text):
         logger = LOGGER.getLogger('_item_type_changed')
         logger.setLevel(LOGGER.INFO)
-        self.model.item_type = text
-        logger.debug("item type is now: '{}'".format(self.model.item_type))
+        self.controller.item_type = text
+        logger.debug("item type is now: '{}'".format(self.controller.item_type))
         self._update_suffix_from_type()
         self.dispatch('Item Type Changed', '')
 

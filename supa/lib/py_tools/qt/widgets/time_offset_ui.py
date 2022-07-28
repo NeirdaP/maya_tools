@@ -40,7 +40,7 @@ class TimeOffsetUi(QtWidgets.QWidget):
         offset_label.setDisabled(True)
 
         # QLineEdits
-        if self.model.allow_inter_frames:
+        if self.controller.allow_inter_frames:
             validator = QtGui.QDoubleValidator()
             validator.setDecimals(2)
         else:
@@ -61,7 +61,7 @@ class TimeOffsetUi(QtWidgets.QWidget):
         nice_name = ' '.join([n.capitalize() for n in name_parts])
         update_scene_range_label = QtWidgets.QLabel(nice_name)
         update_scene_range_check_box = QtWidgets.QCheckBox()
-        update_scene_range_check_box.setChecked(self.model.offset_time_range)
+        update_scene_range_check_box.setChecked(self.controller.offset_time_range)
         update_scene_range_check_box.stateChanged.connect(callback)
 
         update_scene_range_layout.addWidget(update_scene_range_check_box)
@@ -96,26 +96,26 @@ class TimeOffsetUi(QtWidgets.QWidget):
         self.initialize()
 
     def initialize(self):
-        self.old_frame_line.setText(str(self.model.old_frame))
-        self.new_frame_line.setText(str(self.model.new_frame))
+        self.old_frame_line.setText(str(self.controller.old_frame))
+        self.new_frame_line.setText(str(self.controller.new_frame))
         self.update_offset()
 
     def old_frame_changed(self, text):
         if text:
-            self.model.old_frame = int(text)
+            self.controller.old_frame = int(text)
         else:
-            self.model.old_frame = 0
+            self.controller.old_frame = 0
         self.update_offset()
 
     def new_frame_changed(self, text):
         if text:
-            self.model.new_frame = int(text)
+            self.controller.new_frame = int(text)
         else:
-            self.model.new_frame = 0
+            self.controller.new_frame = 0
         self.update_offset()
 
     def update_offset(self):
-        offset_value = self.model.new_frame - self.model.old_frame
+        offset_value = self.controller.new_frame - self.controller.old_frame
         plural = False
         if offset_value > 1:
             plural = True
@@ -126,10 +126,10 @@ class TimeOffsetUi(QtWidgets.QWidget):
 
     def offset_time_range(self, state):
         logger = LOGGER.getLogger('maya_tools.py_tools')
-        self.model.offset_time_range = state
+        self.controller.offset_time_range = state
         logger.debug(
-            'self.model.offset_time_range: {}'.format(
-                self.model.offset_time_range))
+            'self.controller.offset_time_range: {}'.format(
+                self.controller.offset_time_range))
 
     def _apply_time_offset(self):
         """Apply a time offset to every animation curve in the scene."""
@@ -154,5 +154,5 @@ class TimeOffsetUi(QtWidgets.QWidget):
                 len(animation_curves),
                 's' * curves_plural))
         animation.offset_anim_curves(animation_curves, offset_value)
-        if self.model.offset_time_range:
+        if self.controller.offset_time_range:
             scene.offset_time_range(offset_value)

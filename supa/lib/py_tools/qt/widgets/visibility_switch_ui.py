@@ -46,13 +46,13 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
                 'Switch Name',
                 'Switch Attribute Name',
                 self._update_switch_name,
-                self.model.switch_name
+                self.controller.switch_name
             ),
             (
                 'Switch Labels',
                 'Enum labels (Optionnal. Separate with ,)',
                 self._update_switch_labels,
-                self.model.switch_labels
+                self.controller.switch_labels
             )
         )
 
@@ -80,27 +80,27 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         self._initialize()
 
     def _initialize(self):
-        self.input_items_holder.set(self.model.input_items)
-        self.switch_holder_holder.set(self.model.switch_holder)
+        self.input_items_holder.set(self.controller.input_items)
+        self.switch_holder_holder.set(self.controller.switch_holder)
 
     def _update_switch_name(self, text):
-        self.model.switch_name = text
+        self.controller.switch_name = text
         LOGGER.debug(
-            'self.model.switch_name: {}'.format(self.model.switch_name))
+            'self.controller.switch_name: {}'.format(self.controller.switch_name))
 
     def _update_switch_labels(self, text):
         """Enter as many labels as input items selected. Separate with ':' ."""
-        self.model.switch_labels = text
+        self.controller.switch_labels = text
 
         LOGGER.debug(
-            'self.model.switch_labels: {}'.format(self.model.switch_labels))
+            'self.controller.switch_labels: {}'.format(self.controller.switch_labels))
 
     def _update_input_items(self):
-        self.model.input_items = self.input_items_holder.get()
-        LOGGER.debug(self.model.input_items)
+        self.controller.input_items = self.input_items_holder.get()
+        LOGGER.debug(self.controller.input_items)
 
     def _update_switch_holder(self):
-        self.model.switch_holder = self.switch_holder_holder.get()
+        self.controller.switch_holder = self.switch_holder_holder.get()
 
     def _create_visibility_switch(self):
         """
@@ -110,19 +110,19 @@ class VisibilitySwitchUi(QtWidgets.QWidget):
         vibility.
         """
         LOGGER.debug(
-            'self.model.input_items: {}'.format(self.model.input_items))
+            'self.controller.input_items: {}'.format(self.controller.input_items))
         LOGGER.debug(
-            'self.model.switch_holder: {}'.format(self.model.switch_holder))
+            'self.controller.switch_holder: {}'.format(self.controller.switch_holder))
         LOGGER.debug(
-            'self.model.switch_name: {}'.format(self.model.switch_name))
+            'self.controller.switch_name: {}'.format(self.controller.switch_name))
         LOGGER.debug(
-            'self.model.switch_labels: {}'.format(self.model.switch_labels))
+            'self.controller.switch_labels: {}'.format(self.controller.switch_labels))
 
-        inputs = ['{}.v'.format(_) for _ in self.model.input_items]
-        labels = self.model.switch_labels.split(',')
+        inputs = ['{}.v'.format(_) for _ in self.controller.input_items]
+        labels = self.controller.switch_labels.split(',')
 
         attribute_switches.create_switch_attribute(
-            master_item=self.model.switch_holder,
-            attr_name=self.model.switch_name,
+            master_item=self.controller.switch_holder,
+            attr_name=self.controller.switch_name,
             inputs=inputs,
             labels=labels)

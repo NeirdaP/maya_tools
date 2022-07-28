@@ -54,16 +54,16 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
         self._initialize()
 
     def _initialize(self):
-        self.wrist_joint_holder.set(self.model.wrist_joint)
-        self.elbow_joint_holder.set(self.model.elbow_joint)
+        self.wrist_joint_holder.set(self.controller.wrist_joint)
+        self.elbow_joint_holder.set(self.controller.elbow_joint)
 
     def _get_inputs(self):
-        self.model.wrist_joint = self.wrist_joint_holder.get()
-        self.model.elbow_joint = self.elbow_joint_holder.get()
+        self.controller.wrist_joint = self.wrist_joint_holder.get()
+        self.controller.elbow_joint = self.elbow_joint_holder.get()
         LOGGER.debug(
-            'self.model.wrist_joint: {}'.format(self.model.wrist_joint))
+            'self.controller.wrist_joint: {}'.format(self.controller.wrist_joint))
         LOGGER.debug(
-            'self.model.elbow_joint: {}'.format(self.model.elbow_joint))
+            'self.controller.elbow_joint: {}'.format(self.controller.elbow_joint))
 
     def _rig_fingers_mel(self):
         '''Rig fingers from wrist joints hierarchy'''
@@ -71,12 +71,12 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
 
         self._get_inputs()
 
-        if all([self.model.wrist_joint, self.model.elbow_joint]):
+        if all([self.controller.wrist_joint, self.controller.elbow_joint]):
             LOGGER.debug('Launching amRigFingers...')
             try:
                 maya.mel.eval(
                     'source "am/amRigFingers.mel"; amRigFingers("{}", "{}");'
-                    .format(self.model.wrist_joint, self.model.elbow_joint))
+                    .format(self.controller.wrist_joint, self.controller.elbow_joint))
             except Exception:
                 MAYA_SCRIPT_PATH = os.environ.get("MAYA_SCRIPT_PATH", "")
                 MAYA_SCRIPT_PATH = MAYA_SCRIPT_PATH.split(';')
@@ -96,7 +96,7 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
         LOGGER.debug('{}\n_rig_fk_mel'.format('-' * 80))
 
         self._get_inputs()
-        item_hierarchy = hierarchy.get_full_hierarchy(self.model.wrist_joint)
+        item_hierarchy = hierarchy.get_full_hierarchy(self.controller.wrist_joint)
         pure_hierarchy = lists.list_items(item_hierarchy, typ='joint')
         item_hierarchy_mel = utils.convertListToMelStringArr(pure_hierarchy)
         maya.mel.eval(

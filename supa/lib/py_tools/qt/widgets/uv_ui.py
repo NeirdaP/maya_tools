@@ -151,8 +151,8 @@ class UvUi(MayaDockableDialog):
 
         self.sample_space_combo_box, self.transfer_uvs_combo_box = combo_boxes
 
-        self.sample_space_combo_box.addItems(self.model.sample_spaces)
-        self.transfer_uvs_combo_box.addItems(self.model.uv_transfert_modes)
+        self.sample_space_combo_box.addItems(self.controller.sample_spaces)
+        self.transfer_uvs_combo_box.addItems(self.controller.uv_transfert_modes)
 
         check_boxes_layout = QtWidgets.QHBoxLayout()
         self.del_history_check_box = QtWidgets.QCheckBox('delete_history')
@@ -188,17 +188,17 @@ class UvUi(MayaDockableDialog):
         self._initialize()
 
     def _initialize(self):
-        self.sample_space_combo_box.setCurrentIndex(self.model.sample_space)
+        self.sample_space_combo_box.setCurrentIndex(self.controller.sample_space)
         self.transfer_uvs_combo_box.setCurrentIndex(
-            self.model.uv_transfert_mode)
-        self.del_history_check_box.setChecked(self.model.delete_history)
-        self.re_lock_check_box.setChecked(self.model.re_lock)
+            self.controller.uv_transfert_mode)
+        self.del_history_check_box.setChecked(self.controller.delete_history)
+        self.re_lock_check_box.setChecked(self.controller.re_lock)
         selection.track_select_order()
 
     @property
     def sample_space(self):
         # return self.sample_space_combo_box.currentIndex()
-        return self.model.sample_space_code.get(
+        return self.controller.sample_space_code.get(
             self.sample_space_combo_box.currentText())
 
     @property

@@ -69,10 +69,10 @@ class MassConstrainUi(QtWidgets.QWidget):
 
         # Constraint Type
         settings = (
-            (self._update_model_parent, self.model.parent_constraint),
-            (self._update_model_orient, self.model.orient_constraint),
-            (self._update_model_point, self.model.point_constraint),
-            (self._update_model_scale, self.model.scale_constraint))
+            (self._update_model_parent, self.controller.parent_constraint),
+            (self._update_model_orient, self.controller.orient_constraint),
+            (self._update_model_point, self.controller.point_constraint),
+            (self._update_model_scale, self.controller.scale_constraint))
         constraint_types_layout = QtWidgets.QHBoxLayout()
         # constraint_types_layout.addWidget(
         #     QtWidgets.QLabel('Constraint Type(s): '))
@@ -98,7 +98,7 @@ class MassConstrainUi(QtWidgets.QWidget):
         maintain_offset_layout = QtWidgets.QHBoxLayout()
         maintain_offset_check_box = QtWidgets.QCheckBox()
 
-        maintain_offset_check_box.setChecked(self.model.maintain_offset)
+        maintain_offset_check_box.setChecked(self.controller.maintain_offset)
         maintain_offset_check_box.stateChanged.connect(
             self._update_maintain_offset)
         maintain_offset_label = QtWidgets.QLabel('Maintain Offset')
@@ -122,22 +122,22 @@ class MassConstrainUi(QtWidgets.QWidget):
         #######################################################################
 
     def _update_model_parent(self, state):
-        self.model.parent_constraint = state
+        self.controller.parent_constraint = state
 
     def _update_model_orient(self, state):
-        self.model.orient_constraint = state
+        self.controller.orient_constraint = state
 
     def _update_model_point(self, state):
-        self.model.point_constraint = state
+        self.controller.point_constraint = state
 
     def _update_model_scale(self, state):
-        self.model.scale_constraint = state
+        self.controller.scale_constraint = state
 
     def _update_maintain_offset(self, state):
-        self.model.maintain_offset = state
+        self.controller.maintain_offset = state
         LOGGER.debug(
-            'self.model.maintain_offset: {}'.format(
-                self.model.maintain_offset))
+            'self.controller.maintain_offset: {}'.format(
+                self.controller.maintain_offset))
 
     def _mass_constrain_items(self):
         """
@@ -146,8 +146,8 @@ class MassConstrainUi(QtWidgets.QWidget):
         Select all follower items you want to constrain and a leader item last.
         """
         constraint.mass_constraint(
-            parentConstraint=self.model.parent_constraint,
-            pointConstraint=self.model.point_constraint,
-            orientConstraint=self.model.orient_constraint,
-            scaleConstraint=self.model.scale_constraint,
-            maintainOffset=self.model.maintain_offset)
+            parentConstraint=self.controller.parent_constraint,
+            pointConstraint=self.controller.point_constraint,
+            orientConstraint=self.controller.orient_constraint,
+            scaleConstraint=self.controller.scale_constraint,
+            maintainOffset=self.controller.maintain_offset)

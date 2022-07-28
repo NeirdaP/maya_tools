@@ -18,7 +18,7 @@ class AttributesVariationsWidget(QtWidgets.QWidget):
         super(AttributesVariationsWidget, self).__init__(*args, **kwargs)
 
         self.model = model
-        self.model.extend_model(AttributesVariationsWidgetModel())
+        self.controller.extend_model(AttributesVariationsWidgetModel())
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -72,16 +72,16 @@ class AttributesVariationsWidget(QtWidgets.QWidget):
 # |  __/| |  | |\ V / (_| | ||  __/ | |  | |  __/ |_| | | | (_) | (_| \__ \
 # |_|   |_|  |_| \_/ \__,_|\__\___| |_|  |_|\___|\__|_| |_|\___/ \__,_|___/
     def _initialize(self):
-        self.source_attr_holder.set(self.model.source_attr)
-        self.dest_attr_holder.set(self.model.dest_attr)
+        self.source_attr_holder.set(self.controller.source_attr)
+        self.dest_attr_holder.set(self.controller.dest_attr)
 
     def update_source_attr(self):
         """Update Source Attribute."""
-        self.model.source_attr = self.source_attr_holder.get()
+        self.controller.source_attr = self.source_attr_holder.get()
 
     def update_dest_attr(self):
         """Update Destination Attribute."""
-        self.model.dest_attr = self.dest_attr_holder.get()
+        self.controller.dest_attr = self.dest_attr_holder.get()
 
 #  ____        _   _                 ____      _ _ _                _
 # | __ ) _   _| |_| |_ ___  _ __    / ___|__ _| | | |__   __ _  ___| | _____

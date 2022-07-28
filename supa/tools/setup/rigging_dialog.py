@@ -29,7 +29,8 @@ class RiggingDialog(AMTool):
 
     @property
     def model(self):
-        if not self._model:
+        reset_model = True
+        if not self._model or reset_model:
             from supa.lib.py_tools.features.rigging_panel import rp_model
             self._model = rp_model.Model()
         return self._model

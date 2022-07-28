@@ -6,9 +6,9 @@ from smks_core.utils.maya import display, lib, selection
 class ColorDialog(QtWidgets.QDialog):
     """Color Picking Dialog."""
 
-    def __init__(self, parent=None):
+    def __init__(self, *args, **kwargs):
         """."""
-        super(ColorDialog, self).__init__(parent=parent)
+        super(ColorDialog, self).__init__(*args, **kwargs)
 
         self.setWindowTitle('Pick a Color')
 

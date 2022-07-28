@@ -67,7 +67,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         reverse_axis_combo_box.currentIndexChanged[str].connect(
             self._reverse_axis_combo_box_current_index_changed)
         reverse_axis_combo_box.setCurrentIndex(0)
-        self.model.shape_scale = (1, 1, 1)
+        self.controller.shape_scale = (1, 1, 1)
         update_from_selected_layout.addWidget(reverse_axis_label, 0, 1)
         update_from_selected_layout.addWidget(reverse_axis_combo_box, 1, 1)
         # ----------------------------------------------------------------------
@@ -155,15 +155,15 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
     @property
     def selected_shape(self):
-        LOGGER.debug('self.model.selected_shape: {}'.format(
-            self.model.selected_shape))
-        return self.model.selected_shape
+        LOGGER.debug('self.controller.selected_shape: {}'.format(
+            self.controller.selected_shape))
+        return self.controller.selected_shape
 
     @property
     def shape_scale(self):
-        LOGGER.debug('self.model.shape_scale: {}'.format(
-            self.model.shape_scale))
-        return self.model.shape_scale
+        LOGGER.debug('self.controller.shape_scale: {}'.format(
+            self.controller.shape_scale))
+        return self.controller.shape_scale
 
     @property
     def naming_convention(self):
@@ -180,7 +180,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         self.replace_shape_check_box.setChecked(self.replace_shape)
 
     def _replace_shape_check_box_state_changed(self, state):
-        self.model.replace_shape = state
+        self.controller.replace_shape = state
         LOGGER.debug("self.replace_shape: {}".format(self.replace_shape))
 
     @decorators.notify_user
@@ -190,13 +190,13 @@ class UpdateShapeUi(QtWidgets.QWidget):
 
     def _reverse_axis_combo_box_current_index_changed(self, axis):
         if axis == 'X':
-            self.model.shape_scale = (-1, 1, 1)
+            self.controller.shape_scale = (-1, 1, 1)
         elif axis == 'Y':
-            self.model.shape_scale = (1, -1, 1)
+            self.controller.shape_scale = (1, -1, 1)
         elif axis == 'Z':
-            self.model.shape_scale = (1, 1, -1)
+            self.controller.shape_scale = (1, 1, -1)
         else:
-            self.model.shape_scale = (1, 1, 1)
+            self.controller.shape_scale = (1, 1, 1)
 
     @decorators.notify_user
     def _from_last_selected_item(self):
@@ -215,7 +215,7 @@ class UpdateShapeUi(QtWidgets.QWidget):
         LOGGER.debug('shape_ref_item: {}'.format(shape_ref_item))
         update_item_shape.update_items_shape(
             items, shape_ref_item, replace_shape=self.replace_shape,
-            scale=self.model.shape_scale)
+            scale=self.controller.shape_scale)
 
     @decorators.notify_user
     def _from_selected_vertices(self):

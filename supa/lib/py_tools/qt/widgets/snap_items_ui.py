@@ -19,11 +19,11 @@ class SnapItemsUiModel(object):
 class SnapItemsUi(QtWidgets.QWidget):
     """Snap Items."""
 
-    def __init__(self, model=None, parent=None):
+    def __init__(self, controller=None, parent=None):
         """Constructor."""
         super(SnapItemsUi, self).__init__(parent=parent)
 
-        self.model = model
+        self.controller = controller
 
         # Qt ------------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
@@ -66,11 +66,11 @@ class SnapItemsUi(QtWidgets.QWidget):
 
     @property
     def snap_targets(self):
-        return self.model.snap_targets
+        return self.controller.snap_targets
 
     # Private methods
     def _set_snap_targets(self):
-        self.model.snap_targets = self.selected_items
+        self.controller.snap_targets = self.selected_items
         LOGGER.debug('self.snap_targets:')
         for target in self.snap_targets:
             LOGGER.debug('{}- {}'.format(SPACE, target))

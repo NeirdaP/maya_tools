@@ -1,33 +1,25 @@
 """Rig wheel Ui."""
 from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
+from smks_core.utils.python.properties import ctrl_property
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import holders as smart_holders
 from smks_core.rigging import rig_wheel
 
 
-class RigWheelModel(object):
-    """Rig Wheel Model."""
-
-    def __init__(self):
-        """Constructor."""
-        super(RigWheelModel, self).__init__()
-        self.wheel_radius = 1.0
-        self.wheel_translate_attr = ''
-        self.wheel_rot_attr = ''
-        self.wheel_blend_ctrl = ''
-        self.wheel_rot_sign = 1
-        self.blend_attr_name = rig_wheel.DEFAULT_BLEND_ATTR
-
-
 class RigWheelUi(QtWidgets.QWidget):
     """Rig Wheel."""
+
+    default_wheel_translate_attr = ctrl_property('default_wheel_translate_attr')
+    default_wheel_rot_attr = ctrl_property('default_wheel_rot_attr')
+    default_wheel_blend_ctrl = ctrl_property('default_wheel_blend_ctrl')
+    default_wheel_radius = ctrl_property('default_wheel_radius')
+    default_blend_attr_name = ctrl_property('default_blend_attr_name')
 
     def __init__(self, controller, *args, **kwargs):
         """Constructor."""
         super(RigWheelUi, self).__init__(*args, **kwargs)
         self.controller = controller
-        self.model = self.controller.model
 
         layout = QtWidgets.QVBoxLayout()
 
@@ -108,11 +100,12 @@ class RigWheelUi(QtWidgets.QWidget):
         self._initialize()
 
     def _initialize(self):
-        self.translate_attribute_line.set(self.model.wheel_translate_attr)
-        self.rotation_attribute_line.set(self.model.wheel_rot_attr)
-        self.blend_controller_line.set(self.model.wheel_blend_ctrl)
-        self.radius_line.setText(str(self.model.wheel_radius))
-        self.blend_attr_line.setText(self.model.blend_attr_name)
+        self.translate_attribute_line.set(
+            self.default_wheel_translate_attr)
+        self.rotation_attribute_line.set(self.default_wheel_rot_attr)
+        self.blend_controller_line.set(self.default_wheel_blend_ctrl)
+        self.radius_line.setText(str(self.default_wheel_radius))
+        self.blend_attr_line.setText(self.default_blend_attr_name)
 
     # Input Settings
     def _set_radius(self, text):
@@ -122,7 +115,7 @@ class RigWheelUi(QtWidgets.QWidget):
         Wheel Radius that is used to calculate the amount of rotation needed to
         simulate the auto roll.
         """
-        self.model.wheel_radius = float(text)
+        self.controller.wheel_radius = float(text)
 
     def _set_blend_attr_name(self, text):
         """
@@ -130,7 +123,7 @@ class RigWheelUi(QtWidgets.QWidget):
 
         .
         """
-        self.model.blend_attr_name = text
+        self.controller.blend_attr_name = text
 
     def _update_translate_attribute(self):
         """
@@ -139,7 +132,7 @@ class RigWheelUi(QtWidgets.QWidget):
         Translate controller that will input its translation value to the auto
         roll system.
         """
-        self.model.wheel_translate_attr = self.translate_attribute_line.get()
+        self.controller.wheel_translate_attr = self.translate_attribute_line.get()
 
     def _update_rotation_attribute(self):
         """
@@ -147,7 +140,7 @@ class RigWheelUi(QtWidgets.QWidget):
 
         Rotation attribute that should become driven by the auto roll system.
         """
-        self.model.wheel_rot_attr = self.rotation_attribute_line.get()
+        self.controller.wheel_rot_attr = self.rotation_attribute_line.get()
 
     def _update_blend_controller(self):
         """
@@ -156,39 +149,39 @@ class RigWheelUi(QtWidgets.QWidget):
         controller Item that should hold the blend attribute to allow disabling
         of the auto roll feature.
         """
-        self.model.wheel_blend_ctrl = self.blend_controller_line.get()
+        self.controller.wheel_blend_ctrl = self.blend_controller_line.get()
 
     def _update_sign(self, index):
         if index:
-            self.model.wheel_rot_sign = -1
+            self.controller.wheel_rot_sign = -1
         else:
-            self.model.wheel_rot_sign = 1
+            self.controller.wheel_rot_sign = 1
         LOGGER.debug(
-            'self.model.wheel_rot_sign: {}'.format(self.model.wheel_rot_sign))
+            'self.controller.wheel_rot_sign: {}'.format(self.controller.wheel_rot_sign))
 
     # Launch Procedure
     def _rig_wheel(self):
         """Rig wheel to add Auto Roll feature to given wheel rig items."""
         LOGGER.debug('Executing _rig_wheel...')
-        LOGGER.debug('self.model.wheel_radius: {}'.format(
-            self.model.wheel_radius))
-        LOGGER.debug('self.model.wheel_translate_attr: {}'.format(
-            self.model.wheel_translate_attr))
-        LOGGER.debug('self.model.wheel_rot_attr: {}'.format(
-            self.model.wheel_rot_attr))
-        LOGGER.debug('self.model.wheel_blend_ctrl: {}'.format(
-            self.model.wheel_blend_ctrl))
-        LOGGER.debug('self.model.wheel_rot_sign: {}'.format(
-            self.model.wheel_rot_sign))
-        LOGGER.debug('self.model.blend_attr_name: {}'.format(
-            self.model.blend_attr_name))
+        LOGGER.debug('self.controller.wheel_radius: {}'.format(
+            self.controller.wheel_radius))
+        LOGGER.debug('self.controller.wheel_translate_attr: {}'.format(
+            self.controller.wheel_translate_attr))
+        LOGGER.debug('self.controller.wheel_rot_attr: {}'.format(
+            self.controller.wheel_rot_attr))
+        LOGGER.debug('self.controller.wheel_blend_ctrl: {}'.format(
+            self.controller.wheel_blend_ctrl))
+        LOGGER.debug('self.controller.wheel_rot_sign: {}'.format(
+            self.controller.wheel_rot_sign))
+        LOGGER.debug('self.controller.blend_attr_name: {}'.format(
+            self.controller.blend_attr_name))
 
-        if self.model.wheel_radius <= 0:
+        if self.controller.wheel_radius <= 0:
             LOGGER.error("Radius cannot be negative")
         rig_wheel.rig_wheel(
-            radius_value=self.model.wheel_radius,
-            translate_input=self.model.wheel_translate_attr,
-            rotation_attr=self.model.wheel_rot_attr,
-            blend_controller=self.model.wheel_blend_ctrl,
-            rotation_sign=self.model.wheel_rot_sign,
-            blend_attr_name=self.model.blend_attr_name)
+            radius_value=self.controller.wheel_radius,
+            translate_input=self.controller.wheel_translate_attr,
+            rotation_attr=self.controller.wheel_rot_attr,
+            blend_controller=self.controller.wheel_blend_ctrl,
+            rotation_sign=self.controller.wheel_rot_sign,
+            blend_attr_name=self.controller.blend_attr_name)

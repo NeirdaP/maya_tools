@@ -1,0 +1,82 @@
+from smks_core.logging import LOGGER, SPACE
+from qtpy import QtWidgets
+from supa.lib.py_tools.qt import extendable_model
+from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.widgets.create_from_loops_widget import \
+    CreateFromLoopsWidget
+from supa.lib.py_tools.qt.widgets.display_ui import DisplayUi
+from supa.lib.py_tools.qt.widgets.rivets_ui import RivetsUi
+# from supa.lib.py_tools.qt.widgets.rivets_ui import RivetsUiModel
+from supa.lib.py_tools.qt.widgets.snap_items_ui import SnapItemsUi
+# from supa.lib.py_tools.qt.widgets.snap_items_ui import SnapItemsUiModel
+
+
+# class CreateWidgetModel(extendable_model.ExtendableModel):
+#     """Attributes holder model."""
+#     def __init__(self):
+#         """Initialize constructor."""
+#         super(CreateWidgetModel, self).__init__()
+
+
+class ButtonsLayout(QtWidgets.QWidget):
+    def __init__(self, controller, *args, **kwargs):
+        super(ButtonsLayout, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.setLayout(QtWidgets.QGridLayout())
+
+        settings = (
+            (self._create, 5, -1),
+            (self._create_multiple, 5, -1),
+            # (self._set_color, 0, False),
+            # (self.controller.resize, 0, False),
+        )
+        for column, (callback, stretch_value, label) in enumerate(settings):
+            LOGGER.debug('callback: {}'.format(callback))
+            LOGGER.debug('label: {}'.format(label))
+            button = sw.SmartButton(callback, label=label)
+            self.layout().addWidget(button, 0, column)
+            self.layout().setColumnStretch(column, stretch_value)
+
+    # @decorators.notify_user
+    # def _set_color(self):
+    #     self.controller.set_color()
+
+    @decorators.notify_user
+    def _create(self):
+        """Create items."""
+        self.controller.create_items()
+
+    @decorators.notify_user
+    def _create_multiple(self):
+        """Create items."""
+        self.controller.create_multiple_items()
+
+
+class CreateWidget(QtWidgets.QWidget):
+    """Create Items."""
+    def __init__(self, controller, *args, **kwargs):
+        """Initialize Constructor."""
+        super(CreateWidget, self).__init__(*args, **kwargs)
+        self.controller = controller
+        self.model = self.controller.model
+
+        # self.controller.extend_model(SnapItemsUiModel())
+        # self.controller.extend_model(RivetsUiModel())
+
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        grid_layout = QtWidgets.QGridLayout()
+        settings = (
+            ('Create', ButtonsLayout),
+            ('Snap', SnapItemsUi),
+            ('Display', DisplayUi),
+            ('Rivet', RivetsUi),
+            ('Loops', CreateFromLoopsWidget),
+        )
+        for i, (group_name, widget) in enumerate(settings):
+            LOGGER.debug('group_name: {}'.format(group_name))
+            label = QtWidgets.QGroupBox(group_name)
+            grid_layout.addWidget(label, i, 0)
+            grid_layout.addWidget(widget(self.controller), i, 1)
+        self.layout().addLayout(grid_layout)

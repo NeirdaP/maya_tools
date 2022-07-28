@@ -1,31 +1,44 @@
 """Rivets Ui."""
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets
+from smks_core.utils.python.properties import ctrl_property
+from smks_core.utils.maya import selection
+from smks_core.rigging import rivet
+from smks_core.rigging import riveted_controllers
 from supa.lib.ressources import ressources_manager
-# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.input_dialogs import bank
-from smks_core.utils.maya import selection
-from smks_core.rigging import rivet
-from smks_core.rigging import riveted_controllers
 
 
-class RivetsUiModel(object):
-    """Rivets Ui Model."""
-
-    def __init__(self):
-        """Constructor."""
-        super(RivetsUiModel, self).__init__()
-        self.edges = []
-        self.item_ref_position = ''
-        self.cancel_null = 0
+# class RivetsUiModel(object):
+#     """Rivets Ui Model."""
+#
+#     def __init__(self):
+#         """Constructor."""
+#         super(RivetsUiModel, self).__init__()
+#         self.edges = []
+#         self.item_ref_position = ''
+#         self.cancel_null = 0
 
 
 class RivetsUi(QtWidgets.QWidget):
     """Rivets Ui."""
+
+    # Read/wright properties
+    # default value is defined in this class.
+    edges = ctrl_property('radius', [])
+    item_ref_position = ctrl_property('item_ref_position', '')
+    cancel_null = ctrl_property('cancel_null', False)
+    check_twist = ctrl_property('check_twist', True)
+    delete_tmp_curves = ctrl_property('delete_tmp_curves', True)
+    # Read only properties
+    rivet_suffix = ctrl_property('rivet_suffix', 'rivet')
+    transform_type = ctrl_property('transform_type')
+    shape_type = ctrl_property('shape_type')
+    shape_preset = ctrl_property('shape_preset')
 
     @staticmethod
     def _get_icon(icon_name):
@@ -33,11 +46,10 @@ class RivetsUi(QtWidgets.QWidget):
         pixmap = QtGui.QPixmap(icon_path)
         return QtGui.QIcon(pixmap)
 
-    def __init__(self, model=None, controller=None, parent=None):
+    def __init__(self, controller, parent=None):
         """Constructor."""
         super(RivetsUi, self).__init__(parent=parent)
 
-        self.model = model
         self.controller = controller
 
         # Qt ------------------------------------------------------------------
@@ -69,7 +81,7 @@ class RivetsUi(QtWidgets.QWidget):
         callback = self._add_cancel_null
         name = utils.get_nice_name(callback)
         self.cancel_null_check_box = QtWidgets.QCheckBox(name)
-        self.cancel_null_check_box.setChecked(self.model.cancel_null)
+        self.cancel_null_check_box.setChecked(self.controller.cancel_null)
         self.cancel_null_check_box.setToolTip(utils.get_tool_tip(callback))
         self.cancel_null_check_box.stateChanged.connect(callback)
 
@@ -99,10 +111,12 @@ class RivetsUi(QtWidgets.QWidget):
         self._initialize()
 
     def _initialize(self):
-        self.ref_item_holder.set(self.model.item_ref_position)
+        self.ref_item_holder.set(self.item_ref_position)
 
     def _update_ref_item_position(self):
-        self.model.item_ref_position = self.ref_item_holder.get()
+        holder_value = self.ref_item_holder.get()
+        LOGGER.info('holder_value: {}'.format(holder_value))
+        self.item_ref_position = holder_value
 
     def _add_ref_pos_item(self):
         """
@@ -113,16 +127,16 @@ class RivetsUi(QtWidgets.QWidget):
         """
         selected_items = selection.get_selected_items()
         if selected_items:
-            self.model.item_ref_position = selected_items[0]
+            self.item_ref_position = selected_items[0]
         else:
-            self.model.item_ref_position = ''
+            self.item_ref_position = ''
         self._update_ref_item_position_line()
 
     def _check_input_edges(self):
-        self.model.edges = selection.get_selected_edges()
+        self.edges = selection.get_selected_edges()
         message = 'Please Select 2 edges.'
-        if self.model.edges:
-            if len(self.model.edges) == 2:
+        if self.edges:
+            if len(self.edges) == 2:
                 return True
 
         LOGGER.error(message)
@@ -133,31 +147,30 @@ class RivetsUi(QtWidgets.QWidget):
         """Create an item that will stick between two given edges."""
         if self._check_input_edges():
             LOGGER.debug(
-                '{}self.model.edges: {}'.format(SPACE, self.model.edges))
+                '{}self.edges: {}'.format(SPACE, self.edges))
             LOGGER.debug(
-                '{}self.model.item_ref_position: {}'
-                .format(SPACE, self.model.item_ref_position))
+                '{}self.item_ref_position: {}'
+                .format(SPACE, self.item_ref_position))
 
-            my_instance = bank.NameInputDialog(parent=self)
-            if my_instance.exec_():
-                name = my_instance.textValue()
-                check_twist = True
-                delete_tmp_curves = True
-                rivet_suffix = 'rivet'
+            name_dialog = bank.NameInputDialog(parent=self)
+            if not name_dialog.exec_():
+                raise RuntimeError('Aborted by user.')
 
-                LOGGER.debug('Creating rivet...')
-                rivet.create_rivet(
-                    edges=self.model.edges,
-                    transform_type=self.model.transform_type,
-                    shape_type=self.model.shape_type,
-                    shape_preset=self.model.shape_preset,
-                    shape_direction=self.model.shape_direction,
-                    item_ref_position=self.model.item_ref_position,
-                    check_twist=check_twist,
-                    name=name,
-                    delete_tmp_curves=delete_tmp_curves,
-                    rivet_suffix=rivet_suffix,
-                )
+            name = name_dialog.textValue()
+
+            LOGGER.debug('Creating rivet...')
+            rivet.create_rivet(
+                edges=self.edges,
+                transform_type=self.transform_type,
+                shape_type=self.shape_type,
+                shape_preset=self.shape_preset,
+                shape_direction=self.shape_direction,
+                item_ref_position=self.item_ref_position,
+                check_twist=self.check_twist,
+                name=name,
+                delete_tmp_curves=self.delete_tmp_curves,
+                rivet_suffix=self.rivet_suffix,
+            )
 
     def _create_riveted_controller(self):
         """
@@ -172,14 +185,14 @@ class RivetsUi(QtWidgets.QWidget):
             if my_instance.exec_():
                 name = my_instance.textValue()
                 riveted_controllers.create_riveted_controllers(
-                    edges=self.model.edges,
-                    transform_type=self.model.transform_type,
-                    shape_type=self.model.shape_type,
-                    shape_preset=self.model.shape_preset,
-                    shape_direction=self.model.shape_direction,
+                    edges=self.edges,
+                    transform_type=self.transform_type,
+                    shape_type=self.shape_type,
+                    shape_preset=self.shape_preset,
+                    shape_direction=self.shape_direction,
                     item_ref_position=self.ref_item_holder.get(),
                     name=name,
-                    cancel_null=self.model.cancel_null,
+                    cancel_null=self.cancel_null,
                 )
 
     def _add_cancel_null(self, state):
@@ -189,13 +202,12 @@ class RivetsUi(QtWidgets.QWidget):
         Check if you want a null with negated translations to be added
         during the riveted controller's creation
         """
-        self.model.cancel_null = state
-        LOGGER.debug(
-            'self.model.cancel_null: {}'.format(self.model.cancel_null))
+        self.cancel_null = state
+        LOGGER.debug('self.cancel_null: {}'.format(self.cancel_null))
 
     def _update_create_riveted_controller_button_label(self):
         new_label = ("Create Riveted '{}' shaped Controller".format(
-            self.model.selected_shape))
+            self.selected_shape))
         LOGGER.debug('new_label: {}'.format(new_label))
 
         icon_path = ressources_manager.get_icon_path('riveted_controller_icon')

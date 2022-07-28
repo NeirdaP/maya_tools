@@ -74,10 +74,10 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
 
         # Constraint Type
         settings = (
-            (self._update_model_parent, self.model.parent_constraint),
-            (self._update_model_orient, self.model.orient_constraint),
-            (self._update_model_point, self.model.point_constraint),
-            (self._update_model_scale, self.model.scale_constraint))
+            (self._update_model_parent, self.controller.parent_constraint),
+            (self._update_model_orient, self.controller.orient_constraint),
+            (self._update_model_point, self.controller.point_constraint),
+            (self._update_model_scale, self.controller.scale_constraint))
         constraint_types_layout = QtWidgets.QHBoxLayout()
         constraint_types_layout.addWidget(
             QtWidgets.QLabel('Constraint Type(s): '))
@@ -103,9 +103,9 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         # Item inputs
         grid_layout = QtWidgets.QGridLayout()
         callbacks = (
-            (self._update_constrained_objects, self.model.constrained_objects),
-            (self._update_control_object, self.model.control_object),
-            (self._update_leader_objects, self.model.leader_objects),
+            (self._update_constrained_objects, self.controller.constrained_objects),
+            (self._update_control_object, self.controller.control_object),
+            (self._update_leader_objects, self.controller.leader_objects),
         )
         lines = []
         row = 0
@@ -134,9 +134,9 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         world_leader_label = QtWidgets.QLabel('Add World Leader')
         self.world_leader_check_box = QtWidgets.QCheckBox()
         LOGGER.debug(
-            'self.model.world_leader_state: {}'.format(
-                self.model.world_leader_state))
-        self.world_leader_check_box.setChecked(self.model.world_leader_state)
+            'self.controller.world_leader_state: {}'.format(
+                self.controller.world_leader_state))
+        self.world_leader_check_box.setChecked(self.controller.world_leader_state)
         self.world_leader_check_box.stateChanged.connect(
             self._update_world_leader)
 
@@ -162,7 +162,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         maintain_offset_layout = QtWidgets.QHBoxLayout()
         maintain_offset_check_box = QtWidgets.QCheckBox()
 
-        maintain_offset_check_box.setChecked(self.model.maintain_offset)
+        maintain_offset_check_box.setChecked(self.controller.maintain_offset)
         maintain_offset_check_box.stateChanged.connect(
             self._update_maintain_offset)
         maintain_offset_label = QtWidgets.QLabel('Maintain Offset')
@@ -192,19 +192,19 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
 
     def _update_default_leader_combo_box(self):
         self.default_leader_combo_box.clear()
-        items = [i.split('|')[-1] for i in self.model.leader_objects]
+        items = [i.split('|')[-1] for i in self.controller.leader_objects]
         self.default_leader_combo_box.addItems(items)
 
     def _update_constrained_objects_line(self):
         self._update_line(
-            self.constrained_objects_line, self.model.constrained_objects)
+            self.constrained_objects_line, self.controller.constrained_objects)
 
     def _update_control_object_line(self):
         self._update_line(
-            self.control_object_line, self.model.control_object)
+            self.control_object_line, self.controller.control_object)
 
     def _update_leader_objects_line(self):
-        self._update_line(self.leader_objects_line, self.model.leader_objects)
+        self._update_line(self.leader_objects_line, self.controller.leader_objects)
         self._update_default_leader_combo_box()
 
     def _initialize(self):
@@ -214,16 +214,16 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         self._update_leader_objects_line()
 
     def _update_model_parent(self, state):
-        self.model.parent_constraint = state
+        self.controller.parent_constraint = state
 
     def _update_model_orient(self, state):
-        self.model.orient_constraint = state
+        self.controller.orient_constraint = state
 
     def _update_model_point(self, state):
-        self.model.point_constraint = state
+        self.controller.point_constraint = state
 
     def _update_model_scale(self, state):
-        self.model.scale_constraint = state
+        self.controller.scale_constraint = state
 
     def _update_control_object(self):
         '''
@@ -236,14 +236,14 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
                     'More than one objects are selected, but only one control '
                     'object at a time can be provided. Only the first selected'
                     ' object will be used.')
-            self.model.control_object = control_objects[0]
+            self.controller.control_object = control_objects[0]
             self._update_control_object_line()
-            # self.control_object_line.setToolTip(self.model.control_object)
+            # self.control_object_line.setToolTip(self.controller.control_object)
 
     def _update_constrained_objects(self):
         constrained_objects = selection.get_selected_transforms()
         if constrained_objects:
-            self.model.constrained_objects = constrained_objects
+            self.controller.constrained_objects = constrained_objects
         self._update_constrained_objects_line()
 
     def _update_leader_objects(self):
@@ -251,14 +251,14 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         if not leader_objects:
             LOGGER.error('Please select some leader objects first.')
             return False
-        for constrained_object in self.model.constrained_objects:
+        for constrained_object in self.controller.constrained_objects:
             if constrained_object in leader_objects:
                 LOGGER.warning(
                     "constrained_object '{}' can not be its own leader."
-                    .format(self.model.constrained_object))
+                    .format(self.controller.constrained_object))
                 leader_objects.remove(constrained_object)
 
-        self.model.leader_objects = leader_objects
+        self.controller.leader_objects = leader_objects
         self._update_world_leader()
         self._update_leader_objects_line()
 
@@ -266,27 +266,27 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         world_leader = 'World'
         if state is None:
             state = self.world_leader_check_box.isChecked()
-        if state and world_leader not in self.model.leader_objects:
+        if state and world_leader not in self.controller.leader_objects:
             LOGGER.debug('Adding World leader...')
-            self.model.leader_objects.insert(0, world_leader)
-        elif not state and world_leader in self.model.leader_objects:
+            self.controller.leader_objects.insert(0, world_leader)
+        elif not state and world_leader in self.controller.leader_objects:
             LOGGER.debug('Removing World leader...')
-            self.model.leader_objects.remove(world_leader)
-        self.model.world_leader_state = state
+            self.controller.leader_objects.remove(world_leader)
+        self.controller.world_leader_state = state
         LOGGER.debug(
-            'self.model.world_leader_state: {}'.format(
-                self.model.world_leader_state))
+            'self.controller.world_leader_state: {}'.format(
+                self.controller.world_leader_state))
         self._update_leader_objects_line()
 
     def _update_default_leader(self, index):
-        self.model.default_leader = index
-        LOGGER.debug('self.model.default_leader is now: {}'.format(index))
+        self.controller.default_leader = index
+        LOGGER.debug('self.controller.default_leader is now: {}'.format(index))
 
     def _update_maintain_offset(self, state):
-        self.model.maintain_offset = state
+        self.controller.maintain_offset = state
         LOGGER.debug(
-            'self.model.maintain_offset: {}'.format(
-                self.model.maintain_offset))
+            'self.controller.maintain_offset: {}'.format(
+                self.controller.maintain_offset))
 
     def _add_constraint_switch(self):
         LOGGER.debug('Adding constraint switch of type(s):')
@@ -294,10 +294,10 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
         # Constraint Type(s)
         constraint_types = []
         variables = (
-            ('parent', self.model.parent_constraint),
-            ('orient', self.model.orient_constraint),
-            ('point', self.model.point_constraint),
-            ('scale', self.model.scale_constraint),
+            ('parent', self.controller.parent_constraint),
+            ('orient', self.controller.orient_constraint),
+            ('point', self.controller.point_constraint),
+            ('scale', self.controller.scale_constraint),
         )
         for label, variable in variables:
             if variable:
@@ -306,36 +306,36 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
 
         # Constrained Objects
         LOGGER.debug(
-            'self.model.constrained_objects:')
-        for constrained_object in self.model.constrained_objects:
+            'self.controller.constrained_objects:')
+        for constrained_object in self.controller.constrained_objects:
             LOGGER.debug('{}- {}'.format(SPACE, constrained_object))
 
         # Control Object
-        LOGGER.debug('self.model.control_object:')
-        LOGGER.debug('{}- {}'.format(SPACE, self.model.control_object))
+        LOGGER.debug('self.controller.control_object:')
+        LOGGER.debug('{}- {}'.format(SPACE, self.controller.control_object))
 
         # Leader Objects
         LOGGER.debug(
-            'self.model.leader_objects:')
-        for leader_object in self.model.leader_objects:
+            'self.controller.leader_objects:')
+        for leader_object in self.controller.leader_objects:
             LOGGER.debug('{}- {}'.format(SPACE, leader_object))
 
         # Default Leader Index
-        LOGGER.debug('self.model.default_leader:')
-        LOGGER.debug('{}- {}'.format(SPACE, self.model.default_leader))
+        LOGGER.debug('self.controller.default_leader:')
+        LOGGER.debug('{}- {}'.format(SPACE, self.controller.default_leader))
 
         LOGGER.debug(
-            'self.model.leader_objects (before):')
-        for leader_object in self.model.leader_objects:
+            'self.controller.leader_objects (before):')
+        for leader_object in self.controller.leader_objects:
             LOGGER.debug('{}- {}'.format(SPACE, leader_object))
         constraint_switch.constraint_switch(
             constraint_types=constraint_types,
-            leader_items=self.model.leader_objects,
-            constrained_items=self.model.constrained_objects,
-            control_object=self.model.control_object,
-            default_leader_index=self.model.default_leader,
-            maintain_offset=self.model.maintain_offset)
+            leader_items=self.controller.leader_objects,
+            constrained_items=self.controller.constrained_objects,
+            control_object=self.controller.control_object,
+            default_leader_index=self.controller.default_leader,
+            maintain_offset=self.controller.maintain_offset)
         LOGGER.debug(
-            'self.model.leader_objects (after):')
-        for leader_object in self.model.leader_objects:
+            'self.controller.leader_objects (after):')
+        for leader_object in self.controller.leader_objects:
             LOGGER.debug('{}- {}'.format(SPACE, leader_object))

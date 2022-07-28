@@ -1,5 +1,6 @@
 """Curve Tools Ui."""
 from qtpy import QtWidgets
+from smks_core.utils.python.properties import ctrl_property
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya import selection
@@ -23,10 +24,10 @@ class CurveToolsUi(QtWidgets.QWidget):
         """Constructor."""
         super(CurveToolsUi, self).__init__(*args, **kwargs)
         self.controller = controller
-        self.model = self.controller.model
+        # self.model = self.controller.model
 
         # Extend Model
-        self.model.extend_model(g_crv_ui.RigIkChainUiModel())
+        # self.controller.extend_model(g_crv_ui.RigIkChainUiModel())
 
         layout = QtWidgets.QVBoxLayout()
 
@@ -46,7 +47,7 @@ class CurveToolsUi(QtWidgets.QWidget):
         h_layout.addWidget(curve_button)
         h_layout.addWidget(joint_button)
 
-        layout.addWidget(g_crv_ui.GenerateFromCurveUi(model=self.model))
+        layout.addWidget(g_crv_ui.GenerateFromCurveUi(self.controller))
 
         layout.addLayout(h_layout)
         layout.addWidget(both_button)
@@ -55,35 +56,24 @@ class CurveToolsUi(QtWidgets.QWidget):
 
         self.setLayout(layout)
 
-    @property
-    def shape_preset(self):
-        return self.controller.shape_preset
+    rig_mode = ctrl_property('rig_mode')
+    shape_preset = ctrl_property('shape_preset')
+    shape_direction = ctrl_property('shape_direction')
+    naming_convention = ctrl_property('naming_convention')
+    auto_color = ctrl_property('auto_color')
 
-    @property
-    def rig_mode(self):
-        return self.controller.rig_mode
-
-    @property
-    def shape_direction(self):
-        return self.controller.shape_direction
-
-    @property
-    def naming_convention(self):
-        return self.controller.naming_convention
-
-    @property
-    def auto_color(self):
-        return self.controller.auto_color
-
-    def create_curve(self):
+    @staticmethod
+    def create_curve():
         """Create Curve."""
         shapes.get_ring_centers(c=1, j=0)
 
-    def create_joints(self):
+    @staticmethod
+    def create_joints():
         """Create Joints."""
         shapes.get_ring_centers(c=0, j=1)
 
-    def create_both(self):
+    @staticmethod
+    def create_both():
         """Create Both."""
         shapes.get_ring_centers(c=1, j=1)
 
@@ -95,12 +85,12 @@ class CurveToolsUi(QtWidgets.QWidget):
                 rig_tools.rig_curve(
                     curve,
                     shape_preset=self.shape_preset,
-                    add_nulls=True,
-                    base_name='',
+                    add_nulls=self.add_nulls,
+                    base_name=self.base_name,
                     direction=self.shape_direction,
-                    scale=None,
+                    scale=self.scale,
                     rig_mode=self.rig_mode,
-                    force_parent=None,
+                    force_parent=self.force_parent,
                     auto_color=self.auto_color,
                     naming_convention=self.naming_convention
                 )

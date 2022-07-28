@@ -16,7 +16,7 @@ class ReportAttributesWidget(QtWidgets.QWidget):
         super(ReportAttributesWidget, self).__init__(*args, **kwargs)
 
         self.model = model
-        self.model.extend_model(ReportAttributesWidgetModel())
+        self.controller.extend_model(ReportAttributesWidgetModel())
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -74,16 +74,16 @@ class ReportAttributesWidget(QtWidgets.QWidget):
 # |  __/| |  | |\ V / (_| | ||  __/ | |  | |  __/ |_| | | | (_) | (_| \__ \
 # |_|   |_|  |_| \_/ \__,_|\__\___| |_|  |_|\___|\__|_| |_|\___/ \__,_|___/
     def _initialize(self):
-        self.deformer_holder.set(self.model.deformer)
-        self.dest_item_holder.set(self.model.dest_item)
+        self.deformer_holder.set(self.controller.deformer)
+        self.dest_item_holder.set(self.controller.dest_item)
 
     def _update_deformer(self):
         """Update Deformer."""
-        self.model.deformer = self.deformer
+        self.controller.deformer = self.deformer
 
     def _update_dest_item(self):
         """Update Destination Item."""
-        self.model.dest_item = self.dest_item
+        self.controller.dest_item = self.dest_item
 
 #  ____        _   _                 ____      _ _ _                _
 # | __ ) _   _| |_| |_ ___  _ __    / ___|__ _| | | |__   __ _  ___| | _____

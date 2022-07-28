@@ -81,7 +81,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
 
     # Private callbacks
     def _update_curve_scripts_line(self):
-        self.curve_scripts_line.setText(str(self.model.curve_scripts))
+        self.curve_scripts_line.setText(str(self.controller.curve_scripts))
 
     def _group_box_clicked(self):
         self.visibility_widget.setVisible(self.isChecked())
@@ -95,14 +95,14 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         selected_items = selection.get_selected_items()
         if selected_items:
             item = selected_items[-1]
-            self.model.curve_scripts = script_curve.get_curve_script(item)
+            self.controller.curve_scripts = script_curve.get_curve_script(item)
             LOGGER.debug(
-                'self.model.curve_scripts: {} (type: {})'
+                'self.controller.curve_scripts: {} (type: {})'
                 .format(
-                    self.model.curve_scripts, type(self.model.curve_scripts)))
+                    self.controller.curve_scripts, type(self.controller.curve_scripts)))
 
-        if self.model.curve_scripts:
-            pprint.pprint(self.model.curve_scripts)
+        if self.controller.curve_scripts:
+            pprint.pprint(self.controller.curve_scripts)
         self._update_curve_scripts_line()
 
     def _curve_script_line_text_changed(self, text):
@@ -125,14 +125,14 @@ class CurveScriptUi(QtWidgets.QGroupBox):
 
             if update:
                 shapes_lib.update_shapes_lib(
-                    shape_name, self.model.curve_scripts)
+                    shape_name, self.controller.curve_scripts)
                 self.dispatch(
                     'New Curve Script Stored', 'A New curve scripts anmmed {}'
                     ' has been added'.format(shape_name))
 
     def _create_curve_from_script_button_clicked(self):
         crv_tools_instance = curve_tools.CurveTools()
-        crv_tools_instance.build_curve(self.model.curve_scripts)
+        crv_tools_instance.build_curve(self.controller.curve_scripts)
 
     def get_subscribers(self, event):
         return self.events[event]

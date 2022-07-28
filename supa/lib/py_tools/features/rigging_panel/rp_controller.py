@@ -1,4 +1,5 @@
 from smks_core.logging import LOGGER
+from smks_core.utils.python.properties import model_property
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import naming
 from smks_core.rigging import smart_create
@@ -10,6 +11,7 @@ from supa.lib.py_tools.features.rigging_panel import rp_view as view
 from smks_core.utils.maya import decorators
 from smks_core.rigging import DEFAULT_MAIN_AXIS_INDEX, DEFAULT_UP_AXIS_INDEX
 from smks_core.rigging import DEFAULT_SHAPE_TYPE_INDEX
+from smks_core.utils.maya.exceptions import SelectionError
 
 
 class Controller(object):
@@ -26,22 +28,102 @@ class Controller(object):
     def __init__(self, model):
         super(Controller, self).__init__()
         self.model = model
-        self.view = view.View(self, self.model)
+        self.view = view.View(self)
         self.view.initialize_shape_type(DEFAULT_SHAPE_TYPE_INDEX)
         self.view.initialize_main_axis(DEFAULT_MAIN_AXIS_INDEX)
         self.view.initialize_up_axis(DEFAULT_UP_AXIS_INDEX)
-        self.resize_dialog = None
+        self.resize_dialog = rp_dialogs.ResizeDialog(self.view)
+        self.color_dialog = color_dialog.ColorDialog(self.view)
 
-    # Selection Properties
+    # Read Only properties
+    default_add_controllers_state = model_property(
+        'default_add_controllers_state')
+    default_add_mult_state = model_property('default_add_mult_state')
+    default_add_nulls_state = model_property('default_add_nulls_state')
+    default_auto_rig_state = model_property('default_auto_rig_state')
+    default_auto_skin_state = model_property('default_auto_skin_state')
+    default_bend_splits = model_property('default_bend_splits')
+    default_blend_attr_name = model_property('default_blend_attr_name')
+    default_center_item = model_property('default_center_item')
+    default_joints_amount = model_property('default_joints_amount')
+    default_joints_radius = model_property('default_joints_radius')
+    default_leader_objects = model_property('default_leader_objects')
+    default_mirror_plane_index = model_property('default_mirror_plane_index')
+    default_orient_items = model_property('default_orient_items')
+    default_parent_items = model_property('default_parent_items')
+    default_ref_frame = model_property('default_ref_frame')
+    default_root_item = model_property('default_root_item')
+    default_scale = model_property('default_scale')
+    default_scaled_frame = model_property('default_scaled_frame')
+    default_show_local_axis = model_property('default_show_local_axis')
+    default_up_object = model_property('default_up_object')
+    default_wheel_blend_ctrl = model_property('default_wheel_blend_ctrl')
+    default_wheel_radius = model_property('default_wheel_radius')
+    default_wheel_rot_attr = model_property('default_wheel_rot_attr')
+    default_wheel_translate_attr = model_property(
+        'default_wheel_translate_attr')
+
+    # Read/Write properties
+    snap_targets = model_property('snap_targets', [])
+    get_value = model_property('get_value', '')
+    cancel_null = model_property('cancel_null', False)
+    item_ref_position = model_property('item_ref_position', '')
+
+    loops_selection_seq = model_property('loops_selection_seq', [])
+    reselect_loop_idx = model_property('reselect_loop_idx', 0)
+    ups_selection_seq = model_property('ups_selection_seq', [])
+    reselect_up_idx = model_property('reselect_up_idx', 0)
+
+    # base_name = ctrl_property('base_name')
+    # transform_type = ctrl_property('transform_type')
+    # shape_type = ctrl_property('shape_type')
+    # shape_preset = ctrl_property('shape_preset')
+    # auto_rig = ctrl_property('auto_rig')
+    # naming_convention = ctrl_property('naming_convention')
+    # item_type = ctrl_property('item_type')
+    # orient = ctrl_property('orient')
+    # show_local_axis = ctrl_property('show_local_axis')
+    # suffix = ctrl_property('suffix')
+
+    #  ____       _           _   _
+    # / ___|  ___| | ___  ___| |_(_) ___  _ __
+    # \___ \ / _ \ |/ _ \/ __| __| |/ _ \| '_ \
+    #  ___) |  __/ |  __/ (__| |_| | (_) | | | |
+    # |____/ \___|_|\___|\___|\__|_|\___/|_| |_|
     @property
     def selected_items(self):
-        return selection.get_selected_items()
+        selected_items = selection.get_selected_items()
+        if not selected_items:
+            raise SelectionError('Please selected at least one item node.')
+        return selected_items
 
     @property
     def selected_transforms(self):
-        return selection.get_selected_transforms()
+        selected_transforms = selection.get_selected_transforms()
+        if not selected_transforms:
+            raise SelectionError('Please selected at least one transform node.')
+        return selected_transforms
 
-    # View Properties
+    @property
+    def selected_joints(self):
+        selected_joints = selection.get_selected_joints()
+        if not selected_joints:
+            raise SelectionError('Please selected at least one joint node.')
+
+        return selected_joints
+
+    @property
+    def selected_vertices(self):
+        selected_vertices = selection.get_selected_vertices()
+        if not selected_vertices:
+            raise SelectionError('Please select at least one vertex component.')
+        return selected_vertices
+
+    # __     ___
+    # \ \   / (_) _____      __
+    #  \ \ / /| |/ _ \ \ /\ / /
+    #   \ V / | |  __/\ V  V /
+    #    \_/  |_|\___| \_/\_/
     @property
     def transform_type(self):
         return self.view.transform_type
@@ -87,16 +169,20 @@ class Controller(object):
         return self.get_item_type()
 
     @property
+    def parent_items(self):
+        return self.view.parent_items
+
+    @property
+    def show_local_axis(self):
+        return self.view.show_local_axis
+
+    @property
     def scale(self):
         return self.view.scale
 
     @property
     def scale_vec(self):
         return (self.view.scale, ) * 3
-
-    @property
-    def default_scale(self):
-        return self.model.default_scale
 
     # @property
     # def add_nulls(self):
@@ -226,15 +312,18 @@ class Controller(object):
 
         raise NotImplementedError('Not Implemented yet')
 
-    def ignore_selection(self):
+    @staticmethod
+    def ignore_selection():
         # get_ignore_selection_matrices take an argument, let's set an empty
         # list since it's not used
         return smart_create.get_ignore_selection_matrices([])
 
-    def create_at_center(self):
+    @staticmethod
+    def create_at_center():
         return smart_create.get_create_at_center_matrices([])
 
-    def create_for_each(self):
+    @staticmethod
+    def create_for_each():
         return smart_create.get_create_for_each_matrices([])
 
     def set_color(self):
@@ -242,12 +331,10 @@ class Controller(object):
         if not self.selected_items:
             raise RuntimeError('Please select items first')
 
-        self.color_dialog = color_dialog.ColorDialog()
         self.color_dialog.exec_()
 
     def resize(self):
         """Resize selected items' shape size."""
-        self.resize_dialog = rp_dialogs.ResizeDialog(self.view)
         self.resize_dialog.show()
 
     def get_item_type(self):
@@ -280,3 +367,13 @@ class Controller(object):
 
     def show(self):
         self.view.show()
+
+    def extend_model(self, model_instance):
+        # self.model.extend_model(model_instance)
+        for key, value in iter(model_instance.__dict__.items()):
+            if key not in iter(self.model.__dict__):
+                self.model.__dict__[key] = value
+                # LOGGER.info('Adding property...')
+                # self.key = lambda a=key, b=value : eye_loc_property(a, b)
+                # self.key = property(lambda self: eye_loc_property)
+                # LOGGER.info('property: {}'.format(property))

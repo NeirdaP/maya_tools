@@ -82,13 +82,13 @@ class SkinProxyUi(QtWidgets.QWidget):
     def _pre_inter(self, text):
         logger = LOGGER.getLogger('maya_tools.py_tools')
         self.controler.pre_inter = float(text)
-        logger.debug('self.model.pre_inter: {}'.format(
+        logger.debug('self.controller.pre_inter: {}'.format(
             self.controller.pre_inter))
 
     def _post_inter(self, text):
         logger = LOGGER.getLogger('maya_tools.py_tools')
         self.controller.post_inter = float(text)
-        logger.debug('self.model.post_inter: {}'.format(
+        logger.debug('self.controller.post_inter: {}'.format(
             self.controller.post_inter))
 
     def _create_skin_proxy(self):
@@ -98,8 +98,8 @@ class SkinProxyUi(QtWidgets.QWidget):
         logger.debug(
             '{} item(s) selected: {}'.format(
                 len(selected_items), selected_items))
-        logger.debug('self.model.pre_inter: {}'.format(self.model.pre_inter))
-        logger.debug('self.model.post_inter: {}'.format(self.model.post_inter))
+        logger.debug('self.controller.pre_inter: {}'.format(self.controller.pre_inter))
+        logger.debug('self.controller.post_inter: {}'.format(self.controller.post_inter))
 
         name = maya_name.get_base_name(selected_items[0])
         my_instance = SkinProxyNameInputDialog(name)
@@ -108,7 +108,7 @@ class SkinProxyUi(QtWidgets.QWidget):
 
             skin_proxy.create_skin_proxy(
                 selected_items,
-                pre_inter=self.model.pre_inter,
-                post_inter=self.model.post_inter,
+                pre_inter=self.controller.pre_inter,
+                post_inter=self.controller.post_inter,
                 name=name,
                 main_axis=self.axis_combo_box.get_axis_vec())

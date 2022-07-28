@@ -10,11 +10,11 @@ from supa.lib.py_tools.qt import utils, smart_widgets as sw
 class DisplayUi(QtWidgets.QWidget):
     """Joints Tools."""
 
-    def __init__(self, model=None, parent=None):
+    def __init__(self, controller=None, parent=None):
         """Constructor."""
         super(DisplayUi, self).__init__(parent=parent)
 
-        self.model = model
+        self.controller = controller
 
         # Qt ------------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()

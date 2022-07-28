@@ -1,17 +1,13 @@
 """Rig Selected Ui Module."""
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-# from smks_core.utils.maya import joints
 from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_DIRECTION
 from smks_core.rigging import DEFAULT_RIG_MODE, DEFAULT_AUTO_COLOR_STATE
 from smks_core.rigging import orient
 from smks_core.rigging import rig_tools
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt.widgets import snap_items_ui
 from supa.lib.py_tools.qt.widgets import create_nulls_ui
-from supa.lib.py_tools.qt.widgets import rivets_ui
-from supa.lib.py_tools.qt.widgets import display_ui
 from supa.lib.py_tools.qt.widgets import squash_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
 
@@ -40,9 +36,6 @@ class RigSelectedUi(QtWidgets.QWidget):
         self.controller = controller
         self.model = self.controller.model
 
-        self.model.extend_model(snap_items_ui.SnapItemsUiModel())
-        self.model.extend_model(rivets_ui.RivetsUiModel())
-
         self.setLayout(QtWidgets.QVBoxLayout())
         buttons_layout = QtWidgets.QHBoxLayout()
         self.rig_selected_transforms_button = sw.SmartButton(
@@ -58,10 +51,10 @@ class RigSelectedUi(QtWidgets.QWidget):
 
         settings = (
             ('Nulls', create_nulls_ui.CreateNullsUi()),
-            ('Snap', snap_items_ui.SnapItemsUi(model=self.model)),
-            ('Display', display_ui.DisplayUi(model=self.model)),
-            ('Rivet', rivets_ui.RivetsUi(
-                controller=self.controller, model=self.model)),
+            # ('Snap', snap_items_ui.SnapItemsUi(model=self.model)),
+            # ('Display', display_ui.DisplayUi(model=self.model)),
+            # ('Rivet', rivets_ui.RivetsUi(
+            #     controller=self.controller, model=self.model)),
             ('Squash', squash_ui.SquashUi(model=self.model)),
         )
         grid_layout = QtWidgets.QGridLayout()

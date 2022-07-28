@@ -32,7 +32,7 @@ class AutomonkMelUi(MayaDockableDialog):
         )
         for widget, icon, tab_name, model in settings:
             if model:
-                self.model.extend_model(model())
+                self.controller.extend_model(model())
             tab.addTab(widget(self.model), sw.SmartIcon(icon), tab_name)
 
         layout.addWidget(tab)

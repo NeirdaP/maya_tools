@@ -1,31 +1,29 @@
 """Generate From Ffd Ui."""
 from smks_core.logging import LOGGER, Indent
-# import traceback
+from smks_core.utils.python.properties import ctrl_property
 from qtpy import QtWidgets
 from smks_core.utils.maya import display, deformers, selection
 from smks_core.rigging import rig_ffd
-from smks_core.rigging import DEFAULT_AUTO_COLOR_STATE, DEFAULT_FFD_RIG_MODE
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt.input_dialogs import bank
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 
-class GenerateItemsFromFfdUiModel(object):
-    """Generate From Ffd Model Class."""
-
-    def __init__(self):
-        """Generate From Ffd Model."""
-        super(GenerateItemsFromFfdUiModel, self).__init__()
-        self.add_nulls = True
-        self.auto_skin = True
-        self.auto_rig = True
-        self.auto_color = DEFAULT_AUTO_COLOR_STATE
-        self.rig_mode = DEFAULT_FFD_RIG_MODE
-
-
 class GenerateItemsFromFfdUi(QtWidgets.QWidget):
     """Rig Ffd."""
+    #  ____                _                   _
+    # |  _ \ ___  __ _  __| |       ___  _ __ | |_   _
+    # | |_) / _ \/ _` |/ _` |_____ / _ \| '_ \| | | | |
+    # |  _ <  __/ (_| | (_| |_____| (_) | | | | | |_| |
+    # |_| \_\___|\__,_|\__,_|      \___/|_| |_|_|\__, |
+    #                                            |___/
+    default_add_nulls_state = ctrl_property('default_add_nulls_state')
+    default_auto_skin_state = ctrl_property('default_auto_skin_state')
+    default_auto_rig_state = ctrl_property('default_auto_rig_state')
+    shape_preset = ctrl_property('shape_preset')
+    auto_color = ctrl_property('auto_color')
+    rig_mode = ctrl_property('rig_mode')
 
     def __init__(self, controller, *args, **kwargs):
         """Generate From Ffd Main Class."""
@@ -54,9 +52,12 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
         options_layout = QtWidgets.QHBoxLayout()
 
         settings = (
-            ('Add Nulls', self._add_nulls_state_changed, self.model.add_nulls),
-            ('Auto Skin', self._auto_skin_state_changed, self.model.auto_skin),
-            ('Auto Rig', self._auto_rig_state_changed, self.model.auto_rig)
+            ('Add Nulls', self._add_nulls_state_changed,
+             self.default_add_nulls_state),
+            ('Auto Skin', self._auto_skin_state_changed,
+             self.default_auto_skin_state),
+            ('Auto Rig', self._auto_rig_state_changed,
+             self.default_auto_rig_state)
         )
         check_boxes = []
         for label, callback, model_var in settings:
@@ -105,10 +106,6 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
             raise RuntimeError('Please select a ffd first.')
 
     @property
-    def shape_preset(self):
-        return self.controller.shape_preset
-
-    @property
     def add_nulls(self):
         return self.add_nulls_check_box.isChecked()
 
@@ -121,28 +118,24 @@ class GenerateItemsFromFfdUi(QtWidgets.QWidget):
         return self.auto_rig_check_box.isChecked()
 
     @property
-    def auto_color(self):
-        return self.controller.auto_color
-
-    @property
     def axis(self):
         return self.axis_combo_box.get_axis_vec()
 
-    @property
-    def rig_mode(self):
-        return self.controller.rig_mode
+    # @property
+    # def rig_mode(self):
+        # return self.controller.rig_mode
 
     def _add_nulls_state_changed(self, state):
-        self.model.add_nulls = state
-        LOGGER.debug('self.model.add_nulls: {}'.format(self.model.add_nulls))
+        self.controller.add_nulls = state
+        LOGGER.debug('self.controller.add_nulls: {}'.format(self.controller.add_nulls))
 
     def _auto_skin_state_changed(self, state):
-        self.model.auto_skin = state
-        LOGGER.debug('self.model.auto_skin: {}'.format(self.model.auto_skin))
+        self.controller.auto_skin = state
+        LOGGER.debug('self.controller.auto_skin: {}'.format(self.controller.auto_skin))
 
     def _auto_rig_state_changed(self, state):
-        self.model.auto_rig = state
-        LOGGER.debug('self.model.auto_rig: {}'.format(self.model.auto_rig))
+        self.controller.auto_rig = state
+        LOGGER.debug('self.controller.auto_rig: {}'.format(self.controller.auto_rig))
 
     # def _get_selected_ffd(self):
     #     selected_ffd = selection.get_selected_items_of_type('lattice')
