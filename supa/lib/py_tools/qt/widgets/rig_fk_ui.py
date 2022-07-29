@@ -98,7 +98,7 @@ class RigFkChainUi(QtWidgets.QWidget):
         example: Drive a chain of 30 joints with only 5 leader controllers
         """
         builder = rig_fk_chain.RigFkChain(
-            masters=self.controller.leader_objects,
+            masters=self.controller.leader_items,
             root_override=self.controller.root_item,
             items_sequence=self.controller.items_sequence,
             add_mult=self.controller.add_mult,

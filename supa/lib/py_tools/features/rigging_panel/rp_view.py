@@ -185,19 +185,19 @@ class TabsWidget(QtWidgets.QTabWidget):
         self.controller = controller
         feature_settings = (
             (create_widget.CreateWidget, 'create'),
-            (rig_selected_ui.RigSelectedUi, 'rig'),
-            (update_shape_ui.UpdateShapeUi, 'shapes'),
-            (curve_tools_ui.CurveToolsUi, 'curve'),
-            # (attribute_tools_ui.AttributeToolsUi, 'attributes'),
-            (xforms_ui.XformsUi, 'local_axes_on'),
-            (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'ffd'),
-            (rig_wheel_ui.RigWheelUi, 'wheel'),
-            (rig_fk_ui.RigFkChainUi, 'fk_chain'),
-            (bend_tools.BendTools, 'bend'),
-            (constraint_switch_ui.ConstraintSwitchUi, 'constraint_switch'),
-            (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),
-            (sa_view.SmartArcsView, 'smart_arc'),
-            (shape_tools_dialog.ShapeToolsDialog, 'shape_tools'),
+            # (rig_selected_ui.RigSelectedUi, 'rig'),
+            # (update_shape_ui.UpdateShapeUi, 'shapes'),
+            # (curve_tools_ui.CurveToolsUi, 'curve'),
+            # # (attribute_tools_ui.AttributeToolsUi, 'attributes'),
+            # (xforms_ui.XformsUi, 'local_axes_on'),
+            # (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'ffd'),
+            # (rig_wheel_ui.RigWheelUi, 'wheel'),
+            # (rig_fk_ui.RigFkChainUi, 'fk_chain'),
+            # (bend_tools.BendTools, 'bend'),
+            # (constraint_switch_ui.ConstraintSwitchUi, 'constraint_switch'),
+            # (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),
+            # (sa_view.SmartArcsView, 'smart_arc'),
+            # (shape_tools_dialog.ShapeToolsDialog, 'shape_tools'),
         )
         for i, (feature, icon_name) in enumerate(feature_settings):
             widget = self.add_widget(feature, icon_name, i)
@@ -207,7 +207,7 @@ class TabsWidget(QtWidgets.QTabWidget):
                 self.update_shape_ui = widget
             elif isinstance(widget, rig_selected_ui.RigSelectedUi):
                 self.rig_selected_ui = widget
-        LOGGER.info('self.update_shape_ui: {}'.format(self.update_shape_ui))
+        # LOGGER.info('self.update_shape_ui: {}'.format(self.update_shape_ui))
 
     @property
     def replace_shape(self):

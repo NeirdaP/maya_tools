@@ -1,5 +1,6 @@
 from smks_core.logging import LOGGER
 from smks_core.utils.python.properties import model_property
+from smks_core.utils.python.properties import view_property
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import naming
 from smks_core.rigging import smart_create
@@ -36,34 +37,48 @@ class Controller(object):
         self.color_dialog = color_dialog.ColorDialog(self.view)
 
     # Read Only properties
-    default_add_controllers_state = model_property(
-        'default_add_controllers_state')
-    default_add_mult_state = model_property('default_add_mult_state')
-    default_add_nulls_state = model_property('default_add_nulls_state')
-    default_auto_rig_state = model_property('default_auto_rig_state')
-    default_auto_skin_state = model_property('default_auto_skin_state')
-    default_bend_splits = model_property('default_bend_splits')
-    default_blend_attr_name = model_property('default_blend_attr_name')
-    default_center_item = model_property('default_center_item')
-    default_joints_amount = model_property('default_joints_amount')
-    default_joints_radius = model_property('default_joints_radius')
-    default_leader_objects = model_property('default_leader_objects')
-    default_mirror_plane_index = model_property('default_mirror_plane_index')
-    default_orient_items = model_property('default_orient_items')
-    default_parent_items = model_property('default_parent_items')
-    default_ref_frame = model_property('default_ref_frame')
-    default_root_item = model_property('default_root_item')
     default_scale = model_property('default_scale')
-    default_scaled_frame = model_property('default_scaled_frame')
-    default_show_local_axis = model_property('default_show_local_axis')
-    default_up_object = model_property('default_up_object')
-    default_wheel_blend_ctrl = model_property('default_wheel_blend_ctrl')
-    default_wheel_radius = model_property('default_wheel_radius')
-    default_wheel_rot_attr = model_property('default_wheel_rot_attr')
-    default_wheel_translate_attr = model_property(
-        'default_wheel_translate_attr')
+    add_controllers_state = model_property(
+        'add_controllers_state')
+    default_show_local_axis_state = model_property(
+        'default_show_local_axis_state', True)
+    add_mult_state = model_property('add_mult_state')
+    add_nulls_state = model_property('add_nulls_state')
+    auto_rig_state = model_property('auto_rig_state')
+    auto_skin_state = model_property('auto_skin_state')
+    bend_splits = model_property('bend_splits')
+    blend_attr_name = model_property('blend_attr_name')
+    center_item = model_property('center_item')
+    joints_amount = model_property('joints_amount')
+    joints_radius = model_property('joints_radius')
+    leader_objects = model_property('leader_objects')
+    orient_items = model_property('orient_items')
+    ref_frame = model_property('ref_frame')
+    root_item = model_property('root_item')
+    scaled_frame = model_property('scaled_frame')
+    up_object = model_property('up_object')
+    wheel_blend_ctrl = model_property('wheel_blend_ctrl')
+    wheel_radius = model_property('wheel_radius')
+    wheel_rot_attr = model_property('wheel_rot_attr')
+    wheel_translate_attr = model_property('wheel_translate_attr')
+    parent_constraint_state = model_property('parent_constraint_state')
+    orient_constraint_state = model_property('orient_constraint_state')
+    point_constraint_state = model_property('point_constraint_state')
+    scale_constraint_state = model_property('scale_constraint_state')
+    world_leader_state = model_property('world_leader_state')
+    maintain_offset_state = model_property('maintain_offset_state')
+    constrained_objects = model_property('constrained_objects')
+    control_object = model_property('control_object')
+    leader_items = model_property('leader_items')
 
     # Read/Write properties
+    default_mirror_plane_index = model_property('mirror_plane_index', 0)
+    default_parent_items_state = model_property(
+        'default_parent_items_state', True)
+    default_orient_items_state = model_property(
+        'default_orient_items_state', True)
+
+
     snap_targets = model_property('snap_targets', [])
     get_value = model_property('get_value', '')
     cancel_null = model_property('cancel_null', False)
@@ -124,17 +139,21 @@ class Controller(object):
     #  \ \ / /| |/ _ \ \ /\ / /
     #   \ V / | |  __/\ V  V /
     #    \_/  |_|\___| \_/\_/
-    @property
-    def transform_type(self):
-        return self.view.transform_type
+    transform_type = view_property('transform_type')
 
-    @property
-    def shape_type(self):
-        return self.view.shape_type
+    # @property
+    # def transform_type(self):
+    #     return self.view.transform_type
 
-    @property
-    def shape_preset(self):
-        return self.view.shape_preset
+    shape_type = view_property('shape_type')
+    # @property
+    # def shape_type(self):
+    #     return self.view.shape_type
+
+    shape_preset = view_property('shape_preset')
+    # @property
+    # def shape_preset(self):
+    #     return self.view.shape_preset
 
     @property
     def aim_axis(self):
@@ -216,48 +235,50 @@ class Controller(object):
 
     def get_pre_filled_base_name(self):
         """Get pre filled base name."""
-        base_name = ''
-        if self.model.base_name:
-            # Get Input base_name by default
-            base_name = self.model.base_name
-        else:
-            # Get base_name from first selected item
-            search_replace = {'_msh': '', '_geo': ''}
-            base_name = 'new_{}'.format(self.transform_type)
+        # Get base_name from first selected item
+        base_name = 'new_{}'.format(self.transform_type)
+        try:
             if self.selected_transforms:
                 base_name = self.selected_transforms[0]
-            base_name = naming.filter_name(
-                base_name,
-                show_namespace=False,
-                search_replace=search_replace)
+        except Exception as e:
+            LOGGER.warning(str(e))
+        base_name = naming.filter_name(
+            base_name,
+            show_namespace=False,
+            search_replace={'_msh': '', '_geo': ''})
         return base_name
 
-    def create_items(
-            self,
-            # transform_type, shape_type, shape_preset, shape_direction
-    ):
+    def create_items(self):
         """
-        Triggers a smart items creation depending on selected paramaters
+        Triggers a smart items creation depending on selected parameters
         and current selection
         """
+        selected_items = []
+        selected_transforms = []
         mode = 0
-        if self.selected_items:
-            mode = self._get_creation_mode(self.selected_items)
-        # ref_transforms = self.selected_transforms
+        try:
+            selected_items = self.selected_items
+            if selected_items:
+                mode = self._get_creation_mode(selected_items)
+        except Exception as e:
+            LOGGER.warning(str(e))
+
+        try:
+            selected_transforms = self.selected_transforms
+        except Exception as e:
+            LOGGER.warning(str(e))
+
         smart_create.smart_create_items(
             transform_type=self.transform_type,
             shape_type=self.shape_type,
             shape_preset=self.shape_preset,
             shape_direction=self.aim_axis,
-            ref_transforms=self.selected_transforms,
-            selected_items=self.selected_items,
+            ref_transforms=selected_transforms,
+            selected_items=selected_items,
             mode=mode,
         )
 
-    def create_multiple_items(
-            self,
-            # transform_type, shape_type, shape_preset, shape_direction
-    ):
+    def create_multiple_items(self):
         """
         Triggers a smart items creation depending on selected paramaters
         and current selection

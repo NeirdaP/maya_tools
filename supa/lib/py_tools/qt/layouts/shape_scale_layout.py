@@ -1,8 +1,12 @@
 from qtpy import QtWidgets
+from smks_core.utils.python.properties import ctrl_property
 from smks_core.logging import LOGGER
 
 
 class ShapeScaleLayout(QtWidgets.QHBoxLayout):
+
+    default_scale = ctrl_property('default_scale')
+
     def __init__(self, controller, label='Scale:', *args, **kwargs):
         super(ShapeScaleLayout, self).__init__(*args, **kwargs)
         self.controller = controller
@@ -23,8 +27,7 @@ class ShapeScaleLayout(QtWidgets.QHBoxLayout):
             QtWidgets.QAbstractSpinBox.NoButtons)
         self.scale_spin_box.setDecimals(5)
         self.addWidget(self.scale_spin_box)
-        if self.controller.default_scale:
-            self.scale_spin_box.setValue(self.controller.default_scale)
+        self.scale_spin_box.setValue(self.default_scale)
 
         # # Test Button
         # test_btn = QtWidgets.QPushButton('Test')

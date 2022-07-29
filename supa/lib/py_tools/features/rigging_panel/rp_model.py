@@ -14,20 +14,26 @@ class Model(extendable_model.ExtendableModel):
 
         # Booleans
         self.cancel_null = False
-        self.default_show_local_axis = True
-        self.default_orient_items = True
-        self.default_auto_color_state = DEFAULT_AUTO_COLOR_STATE
-        self.default_add_nulls_state = True
-        self.default_auto_skin_state = True
-        self.default_auto_rig_state = True
-        self.default_add_mult_state = True
-        self.default_add_controllers_state = True
+        self.auto_color_state = DEFAULT_AUTO_COLOR_STATE
+        self.add_nulls_state = True
+        self.auto_skin_state = True
+        self.auto_rig_state = True
+        self.add_mult_state = True
+        self.add_controllers_state = True
+        self.parent_constraint_state = True
+        self.orient_constraint_state = False
+        self.point_constraint_state = False
+        self.scale_constraint_state = False
+        self.world_leader_state = False
+        self.maintain_offset_state = 2
+        self.default_parent_items_state = True
+        self.default_orient_items_state = True
+        self.default_show_local_axis_state = True
 
         # Integers
-        self.default_mirror_plane_index = 0
-        self.default_parent_items = 2
-        self.default_joints_amount = 100
-        self.default_bend_splits = 5
+        self.mirror_plane_index = 0
+        self.joints_amount = 100
+        self.bend_splits = 5
         self.transform_type_index = 0
         self.shape_type_index = 0
         self.shape_preset_index = 0
@@ -40,10 +46,10 @@ class Model(extendable_model.ExtendableModel):
 
         # Floats
         self.default_scale = 1.0
-        self.default_joints_radius = 1.0
-        self.default_ref_frame = 1.0
-        self.default_scaled_frame = 2.0
-        self.default_wheel_radius = 1.0
+        self.joints_radius = 1.0
+        self.ref_frame = 1.0
+        self.scaled_frame = 2.0
+        self.wheel_radius = 1.0
 
         # Unicodes
         self.transform_type = str(DEFAULT_TRANSFORM_TYPE)
@@ -53,26 +59,32 @@ class Model(extendable_model.ExtendableModel):
         self.rig_mode = str(DEFAULT_RIG_MODE)
         self.base_name = ''
         self.suffix = ''
-        self.default_up_object = ''
-        self.default_center_item = ''
+        self.up_object = ''
+        self.center_item = ''
         self.get_value = ''
         self.item_ref_position = ''
-        self.default_wheel_translate_attr = ''
-        self.default_wheel_rot_attr = ''
-        self.default_wheel_blend_ctrl = ''
-        self.default_blend_attr_name = ''
+        self.wheel_translate_attr = ''
+        self.wheel_rot_attr = ''
+        self.wheel_blend_ctrl = ''
+        self.blend_attr_name = ''
         self.blend_attr_name = DEFAULT_WHEEL_BLEND_ATTR_NAME
         self.wheel_translate_attr = ''
         self.wheel_rot_attr = ''
         self.wheel_blend_ctrl = ''
-        self.default_root_item = ''
+        self.root_item = ''
+        self.control_object = ''
 
         # Lists
         self.loops_selection_seq = []
         self.ups_selection_seq = []
         self.snap_targets = []
-        self.default_leader_objects = []
+        self.leader_objects = []
         self.items_sequence = []
+        self.constrained_objects = []
+        self.leader_objects = []
+
+
+
 
 
 

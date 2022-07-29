@@ -7,9 +7,9 @@ from maya.OpenMayaUI import MQtUtil
 
 
 class _MayaQDialog(QtWidgets.QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, *args, **kwargs):
         super(_MayaQDialog, self).__init__(
-            parent=parent if parent else self.maya_window)
+            parent=kwargs.get('parent', self.maya_window))
         self._maya_window = None
 
     @property
@@ -30,7 +30,7 @@ class MayaDockableDialog(_MayaQDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'smart_dialogs'
 
-    def __init__(self, parent=None):
+    def __init__(self, *args, **kwargs):
         """
         Constructor.
 
@@ -39,8 +39,8 @@ class MayaDockableDialog(_MayaQDialog):
         """
 
         self.delete_instances()
-        super(MayaDockableDialog, self).__init__(parent=parent)
-        # super(DockableDialog, self).__init__(*args, **kwargs)
+        # super(MayaDockableDialog, self).__init__(parent=parent)
+        super(MayaDockableDialog, self).__init__(*args, **kwargs)
 
         # Setup window's properties
         self.setObjectName(self.__class__.ui_name)
