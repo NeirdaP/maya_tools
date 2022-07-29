@@ -9,17 +9,7 @@ from smks_core.rigging import create_placed_item
 from smks_core.rigging import rig_tools
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt import utils
-
-
-class GenerateFromLoopsModel(extendable_model.ExtendableModel):
-    """Attributes holder model."""
-
-    def __init__(self):
-        """Initialize constructor."""
-        super(GenerateFromLoopsModel, self).__init__()
 
 
 class CreateFromLoopsWidget(QtWidgets.QWidget):
@@ -33,9 +23,13 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
     reselect_up_idx = ctrl_property('reselect_up_idx', 0)
     selected_items = ctrl_property('selected_items')
     # Read Only properties
-    default_parent_items = ctrl_property('default_parent_items')
-    default_orient_items = ctrl_property('default_orient_items')
-    default_show_local_axis = ctrl_property('default_show_local_axis')
+
+    default_parent_items_state = ctrl_property(
+        'default_parent_items_state', True)
+    default_orient_items_state = ctrl_property(
+        'default_orient_items_state', True)
+    default_show_local_axis_state = ctrl_property(
+        'default_show_local_axis_state', True)
     default_mirror_plane_index = ctrl_property('default_mirror_plane_index')
     base_name = ctrl_property('base_name')
     transform_type = ctrl_property('transform_type')
@@ -125,16 +119,10 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         # Option check boxes
         options_layout = QtWidgets.QHBoxLayout()
 
-        settings = (
-            ('Parent items', self.default_parent_items),
-            ('Orient items', self.default_orient_items),
-            ('Show local axis', self.default_show_local_axis),
-        )
         check_boxes = []
-        for callback, model_var in settings:
+        for label in ('Parent items', 'Orient items', 'Show local axis'):
             sub_layout = QtWidgets.QHBoxLayout()
             check_box = QtWidgets.QCheckBox()
-            check_box.setChecked(model_var)
             check_boxes.append(check_box)
             label = QtWidgets.QLabel(label)
             sub_layout.addWidget(check_box)
@@ -145,7 +133,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         self.orient_items_cb = check_boxes[1]
         self.show_local_axis_cb = check_boxes[2]
 
-        label = QtWidgets.QLabel('Mirror Plane')
+        # label = QtWidgets.QLabel('Mirror Plane')
         self.mirror_plane_combo_box = combo_boxes.MirrorPlaneComboBox()
         self.mirror_plane_combo_box.currentIndexChanged.connect(
             self._set_mirror_plane)
@@ -190,6 +178,9 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         LOGGER.debug('self.mirror_plane: {}'.format(self.mirror_plane))
 
     def _initialize(self):
+        self.parent_items_cb.setChecked(self.default_parent_items_state)
+        self.orient_items_cb.setChecked(self.default_orient_items_state)
+        self.show_local_axis_cb.setChecked(self.default_show_local_axis_state)
         self.controller.reselect_loop_idx = 0
         self.controller.reselect_up_idx = 0
 
@@ -199,7 +190,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         self._update_ups()
         self._update_reselect_up_line()
 
-    # QCheckBoox stateChanged callbacks
+    # QCheckBox stateChanged callbacks
     def _orient_items(self, state):
         LOGGER.debug('State changed: {}'.format(state))
         self.orient_items = state
