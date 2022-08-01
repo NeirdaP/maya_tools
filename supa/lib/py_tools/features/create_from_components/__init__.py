@@ -1,6 +1,7 @@
 from .model import Model
-from .view import CreateFromComponentsDialog as View
-from .controller import CreateFromComponentsController as Controller
+from .view import CreateFromComponentsDialog
+from .view.widgets import CreateFromComponentsWidget
+from .controller import CreateFromComponentsController
 
 
 if __name__ == "__main__":

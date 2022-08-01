@@ -1,0 +1,75 @@
+from qtpy import QtWidgets
+from supa.lib.py_tools.features.create_from_components.view.widgets import \
+    CreateFromComponentsWidget
+from smks_core.logging import LOGGER, SPACE
+from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt import utils
+from supa.lib.py_tools.features.smart_arcs import sa_view
+from supa.lib.py_tools.qt.widgets import update_shape_ui
+
+
+class TabsWidget(QtWidgets.QTabWidget):
+    def __init__(self, *args, **kwargs):
+        super(TabsWidget, self).__init__(*args, **kwargs)
+        self._controller = None
+        # feature_settings = (
+        #     (CreateFromComponentsWidget, 'create'),
+        #     # (create_widget.CreateWidget, 'create'),
+        #     # (rig_selected_ui.RigSelectedUi, 'rig'),
+        #     # (update_shape_ui.UpdateShapeUi, 'shapes'),
+        #     # (curve_tools_ui.CurveToolsUi, 'curve'),
+        #     # # (attribute_tools_ui.AttributeToolsUi, 'attributes'),
+        #     # (xforms_ui.XformsUi, 'local_axes_on'),
+        #     # (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'ffd'),
+        #     # (rig_wheel_ui.RigWheelUi, 'wheel'),
+        #     # (rig_fk_ui.RigFkChainUi, 'fk_chain'),
+        #     # (bend_tools.BendTools, 'bend'),
+        #     # (constraint_switch_ui.ConstraintSwitchUi, 'constraint_switch'),
+        #     # (visibility_switch_ui.VisibilitySwitchUi, 'visibility_switch'),
+        #     # (sa_view.SmartArcsView, 'smart_arc'),
+        #     # (shape_tools_dialog.ShapeToolsDialog, 'shape_tools'),
+        # )
+        # for i, (feature, icon_name) in enumerate(feature_settings):
+        #     widget = self.add_widget(feature, icon_name, i)
+        #     if isinstance(widget, sa_view.SmartArcsView):
+        #         self.smart_arc_view_widget = widget
+        #     elif isinstance(widget, update_shape_ui.UpdateShapeUi):
+        #         self.update_shape_ui = widget
+        #     elif isinstance(widget, rig_selected_ui.RigSelectedUi):
+        #         self.rig_selected_ui = widget
+        # # LOGGER.info('self.update_shape_ui: {}'.format(self.update_shape_ui))
+
+        self.create_from_components_widget = CreateFromComponentsWidget()
+        self.add_widget(self.create_from_components_widget, 'create', 0)
+
+    def set_controller(self, controller):
+        self._controller = controller
+
+    def set_create_from_components_controller(self, controller):
+        self.create_from_components_widget.set_controller(controller)
+
+    @property
+    def controller(self):
+        return self._controller
+
+    @property
+    def replace_shape(self):
+        return self.update_shape_ui.replace_shape
+
+    @property
+    def auto_up_axis(self):
+        return self.rig_selected_ui.auto_up_axis
+
+    def add_widget(self, widget, icon_name, i):
+        LOGGER.debug('{}widget: {}'.format(SPACE * 3, widget))
+        LOGGER.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
+        container = QtWidgets.QWidget()
+        container.setLayout(QtWidgets.QHBoxLayout())
+        container.layout().addWidget(widget)
+        container.layout().addStretch()
+        self.addTab(container, sw.SmartIcon(icon_name), '')
+        self.setTabToolTip(i, utils.get_tool_tip(widget))
+        return widget
+
+    def get_create_from_components_view(self):
+        return self.create_from_components_widget

@@ -1,24 +1,24 @@
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from smks_core.utils.python.properties import ctrl_property
-from smks_core.logging import LOGGER
 
 
 class ShapeScaleLayout(QtWidgets.QHBoxLayout):
 
     default_scale = ctrl_property('default_scale')
 
-    def __init__(self, controller, label='Scale:', *args, **kwargs):
+    def __init__(self, label='Scale:', *args, **kwargs):
         super(ShapeScaleLayout, self).__init__(*args, **kwargs)
-        self.controller = controller
+        self._controller = None
         self.addWidget(QtWidgets.QLabel(label))
 
-        auto_button = QtWidgets.QRadioButton('Auto')
-        self.addWidget(auto_button)
+        self.auto_button = QtWidgets.QRadioButton('Auto')
+        self.addWidget(self.auto_button)
         manual_button = QtWidgets.QRadioButton('Manual')
         self.addWidget(manual_button)
 
         self.button_grp = QtWidgets.QButtonGroup()
-        self.button_grp.addButton(auto_button, 0)
+        self.button_grp.addButton(self.auto_button, 0)
         self.button_grp.addButton(manual_button, 1)
         manual_button.toggled.connect(self._update_spin_box)
 
@@ -27,7 +27,6 @@ class ShapeScaleLayout(QtWidgets.QHBoxLayout):
             QtWidgets.QAbstractSpinBox.NoButtons)
         self.scale_spin_box.setDecimals(5)
         self.addWidget(self.scale_spin_box)
-        self.scale_spin_box.setValue(self.default_scale)
 
         # # Test Button
         # test_btn = QtWidgets.QPushButton('Test')
@@ -36,9 +35,16 @@ class ShapeScaleLayout(QtWidgets.QHBoxLayout):
 
         self.addStretch()
 
+    def set_controller(self, controller):
+        self._controller = controller
         # Initialize
-        auto_button.setChecked(True)
+        self.scale_spin_box.setValue(self.default_scale)
+        self.auto_button.setChecked(True)
         self._update_spin_box(False)
+
+    @property
+    def controller(self):
+        return self._controller
 
     @property
     def scale(self):

@@ -15,6 +15,8 @@ class CreateFromComponentsController(object):
         self.model = model
         self.view = view
         self.view.set_controller(self)
+
+        self.print_model()
         self.view.show()
 
     center_selection_seq = model_property('center_selection_seq', [])
@@ -23,12 +25,13 @@ class CreateFromComponentsController(object):
     base_name = model_property('base_name', '')
     shape_type = model_property('shape_type', None)
     shape_preset = model_property('shape_preset', '')
-    orient = model_property('orient', True)
+    auto_orient = model_property('auto_orient', True)
     parent_items = model_property('parent_items', True)
     show_local_axis = model_property('show_local_axis', True)
     naming_convention = model_property('naming_convention',
                                        DEFAULT_NAMING_CONVENTION)
-    mirror_plane = model_property('mirror_plane', '')
+    mirror_plane = model_property('mirror_plane', 'YZ')
+    mirror_plane_index = model_property('mirror_plane_index', 0)
     auto_rig = model_property('auto_rig', '')
     add_nulls = model_property('add_nulls', '')
     shape_direction = model_property('shape_direction', '')
@@ -48,6 +51,12 @@ class CreateFromComponentsController(object):
     def get_selected_transforms():
         selected_transforms = selection.get_selected_transforms()
         return selected_transforms
+
+    def print_model(self):
+        LOGGER.info('self.model: {}'.format(self.model))
+        for key, value in self.model.__dict__.iteritems():
+            LOGGER.info('{}: {}'.format(key, value))
+        LOGGER.info('{}- {}: {}'.format(SPACE, key, value))
 
     def get_pre_filled_base_name(self):
         """Get pre filled base name."""
@@ -117,7 +126,7 @@ class CreateFromComponentsController(object):
                 shape_type=self.shape_type,
                 shape_preset=self.shape_preset,
                 ups=self.ups_selection_seq,
-                orient=self.orient,
+                orient=self.auto_orient,
                 aim_axis=self.aim_axis,
                 up_axis=self.up_axis,
                 auto_parent=self.parent_items,

@@ -13,6 +13,8 @@ class RiggingDialog(AMTool):
         """Initialize constructor."""
         super(RiggingDialog, self).__init__(toolbox)
         self._model = None
+        self.view = None
+        self.controller = None
 
     def title(self):
         """Define title."""
@@ -31,17 +33,18 @@ class RiggingDialog(AMTool):
     def model(self):
         reset_model = True
         if not self._model or reset_model:
-            from supa.lib.py_tools.features.rigging_panel import rp_model
-            self._model = rp_model.Model()
+            from supa.lib.py_tools.features.rigging_dialog import Model
+            self._model = Model()
         return self._model
 
     def run(self, session, environment, context_oid):
         """Run tool."""
         super(RiggingDialog, self).run(session, environment, context_oid)
 
-        from supa.lib.py_tools.features.rigging_panel import rp_controller
-        controller = rp_controller.Controller(self.model)
-        controller.show()
+        from supa.lib.py_tools.features.rigging_dialog import View
+        from supa.lib.py_tools.features.rigging_dialog import Controller
+        self.view = View()
+        self.controller = Controller(self.model, self.view)
 
 
 RiggingDialog(get_toolbox_for(__file__))

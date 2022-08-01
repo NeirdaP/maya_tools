@@ -19,18 +19,13 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
     reselect_loop_idx = ctrl_property('reselect_loop_idx', 0)
     ups_selection_seq = ctrl_property('ups_selection_seq', [])
     reselect_up_idx = ctrl_property('reselect_up_idx', 0)
-    selected_items = ctrl_property('selected_items')
-    base_name = ctrl_property('base_name')
+    parent_items = ctrl_property('parent_items', True)
+    auto_orient = ctrl_property('auto_orient', True)
+    show_local_axis = ctrl_property('show_local_axis', True)
+    mirror_plane_index = ctrl_property('mirror_plane_index', 0)
 
     # Read Only properties
-
-    default_parent_items_state = ctrl_property(
-        'default_parent_items_state', True)
-    default_orient_items_state = ctrl_property(
-        'default_orient_items_state', True)
-    default_show_local_axis_state = ctrl_property(
-        'default_show_local_axis_state', True)
-    default_mirror_plane_index = ctrl_property('default_mirror_plane_index')
+    selected_items = ctrl_property('selected_items')
     base_name = ctrl_property('base_name')
     transform_type = ctrl_property('transform_type')
     shape_type = ctrl_property('shape_type')
@@ -38,7 +33,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
     auto_rig = ctrl_property('auto_rig')
     naming_convention = ctrl_property('naming_convention')
     item_type = ctrl_property('item_type')
-    orient = ctrl_property('orient')
+    # orient = ctrl_property('orient')
     suffix = ctrl_property('suffix')
 
     def __init__(self, *args, **kwargs):
@@ -117,7 +112,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
             sub_layout.addStretch()
             options_layout.addLayout(sub_layout)
         self.parent_items_cb = check_boxes[0]
-        self.orient_items_cb = check_boxes[1]
+        self.auto_orient_cb = check_boxes[1]
         self.show_local_axis_cb = check_boxes[2]
 
         # label = QtWidgets.QLabel('Mirror Plane')
@@ -136,30 +131,9 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         self.layout().addWidget(self.generate_items_from_loops_button)
         self.layout().addStretch()
 
-    def set_controller(self, controller):
-        self._controller = controller
-        # self._initialize()
-
     @property
     def controller(self):
         return self._controller
-
-    # Local View Properties
-    # @property
-    # def mirror_plane(self):
-    #     return self.mirror_plane_combo_box.get()
-
-    # @property
-    # def parent_items(self):
-    #     return self.parent_items_cb.isChecked()
-    #
-    # @property
-    # def orient_items(self):
-    #     return self.orient_items_cb.isChecked()
-    #
-    # @property
-    # def show_local_axis(self):
-    #     return self.show_local_axis_cb.isChecked()
 
     # Private Methods
     def _set_mirror_plane(self, index):
@@ -169,11 +143,10 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         LOGGER.debug('self.mirror_plane: {}'.format(self.mirror_plane))
 
     def _initialize(self):
-        self.parent_items_cb.setChecked(self.default_parent_items_state)
-        self.orient_items_cb.setChecked(self.default_orient_items_state)
-        self.show_local_axis_cb.setChecked(self.default_show_local_axis_state)
-        self.mirror_plane_combo_box.setCurrentIndex(
-            self.default_mirror_plane_index)
+        self.parent_items_cb.setChecked(self.parent_items)
+        self.auto_orient_cb.setChecked(self.auto_orient)
+        self.show_local_axis_cb.setChecked(self.show_local_axis)
+        self.mirror_plane_combo_box.setCurrentIndex(self.mirror_plane_index)
         self.reselect_loop_idx = 0
         self.reselect_up_idx = 0
 
@@ -184,11 +157,11 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         self._update_reselect_up_line()
 
     # QCheckBox stateChanged callbacks
-    def _orient_items(self, state):
+    def _auto_orient(self, state):
         LOGGER.debug('State changed: {}'.format(state))
-        self.orient_items = state
-        LOGGER.info('self.controller.orient_items: {}'.format(
-            self.orient_items))
+        self.auto_orient = state
+        LOGGER.info('self.controller.auto_orient: {}'.format(
+            self.auto_orient))
 
     def _parent_items(self, state):
         LOGGER.debug('State changed: {}'.format(state))
@@ -294,6 +267,10 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
     def _create_from_loops(self):
         """Create multiple items at the loop of each provided selection."""
         self.controller.create_from_components()
+
+    def set_controller(self, controller):
+        self._controller = controller
+        self._initialize()
 
     def get_base_name(self, prefilled_name):
         """
