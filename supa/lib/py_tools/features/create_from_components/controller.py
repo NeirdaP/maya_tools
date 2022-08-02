@@ -30,7 +30,7 @@ class CreateFromComponentsController(object):
     show_local_axis = model_property('show_local_axis', True)
     naming_convention = model_property('naming_convention',
                                        DEFAULT_NAMING_CONVENTION)
-    mirror_plane = model_property('mirror_plane', 'YZ')
+    mirror_plane = model_property('mirror_plane', None)
     mirror_plane_index = model_property('mirror_plane_index', 0)
     auto_rig = model_property('auto_rig', '')
     add_nulls = model_property('add_nulls', '')
@@ -120,6 +120,7 @@ class CreateFromComponentsController(object):
                         up = ups[i]
                 LOGGER.debug('Center: {} || Up: {}'.format(loop, up))
 
+            LOGGER.info('self.show_local_axis: {}'.format(self.show_local_axis))
             placed_items = create_placed_item.create_placed_items(
                 items=self.center_selection_seq,
                 transform_type=self.transform_type,
@@ -139,9 +140,8 @@ class CreateFromComponentsController(object):
 
             LOGGER.debug('self.controller.auto_rig: {}'.format(self.auto_rig))
             if self.auto_rig:
-                LOGGER.debug(
-                    "{}Auto_rigging {} placed_items...".format(
-                        SPACE, len(placed_items)))
+                LOGGER.debug("{}Auto_rigging {} placed_items...".format(
+                    SPACE, len(placed_items)))
                 controllers = rig_items(
                     placed_items,
                     shape_preset=self.shape_preset,

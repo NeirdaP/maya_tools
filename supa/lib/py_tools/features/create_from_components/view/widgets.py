@@ -23,6 +23,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
     auto_orient = ctrl_property('auto_orient', True)
     show_local_axis = ctrl_property('show_local_axis', True)
     mirror_plane_index = ctrl_property('mirror_plane_index', 0)
+    mirror_plane = ctrl_property('mirror_plane', None)
 
     # Read Only properties
     selected_items = ctrl_property('selected_items')
@@ -140,6 +141,9 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         self.mirror_plane_index = index
         LOGGER.debug('self.mirror_plane_index: {}'.format(
             self.mirror_plane_index))
+        axis_vec = self.mirror_plane_combo_box.get_axis_vec()
+        LOGGER.info('mirror_plane axis_vec: {}'.format(axis_vec))
+        self.mirror_plane = axis_vec
         LOGGER.debug('self.mirror_plane: {}'.format(self.mirror_plane))
 
     def _initialize(self):
