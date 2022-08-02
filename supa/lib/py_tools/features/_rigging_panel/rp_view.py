@@ -7,21 +7,13 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
-from supa.lib.py_tools.qt.dialogs import shape_tools_dialog
 from supa.lib.py_tools.qt.widgets import create_widget
-from supa.lib.py_tools.qt.widgets import rig_fk_ui
-from supa.lib.py_tools.qt.widgets import rig_wheel_ui
-from supa.lib.py_tools.qt.widgets import constraint_switch_ui
 from supa.lib.py_tools.qt.widgets import update_shape_ui
 from supa.lib.py_tools.qt.widgets import rig_selected_ui
-from supa.lib.py_tools.qt.widgets import curve_tools_ui
-from supa.lib.py_tools.qt.widgets import bend_tools, xforms_ui
-from supa.lib.py_tools.qt.widgets import visibility_switch_ui
-from supa.lib.py_tools.qt.widgets import generate_from_ffd_ui
-from supa.lib.py_tools.qt.widgets import curve_script_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
-from supa.lib.py_tools.qt.layouts import shape_scale_layout
-from supa.lib.py_tools.features.smart_arcs import sa_model
+from supa.lib.py_tools.features.rigging_dialog.view.create_settings_layout\
+    .scale_and_local_axes_layout import \
+    shape_scale_layout
 from supa.lib.py_tools.features.smart_arcs import sa_view
 
 

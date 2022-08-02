@@ -7,7 +7,6 @@ from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
-from .dialogs import CreateFromComponentsNameInputDialog
 
 
 class CreateFromComponentsWidget(QtWidgets.QWidget):
@@ -19,7 +18,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
     reselect_loop_idx = ctrl_property('reselect_loop_idx', 0)
     ups_selection_seq = ctrl_property('ups_selection_seq', [])
     reselect_up_idx = ctrl_property('reselect_up_idx', 0)
-    parent_items = ctrl_property('parent_items', True)
+    auto_parent = ctrl_property('auto_parent', True)
     auto_orient = ctrl_property('auto_orient', True)
     show_local_axis = ctrl_property('show_local_axis', True)
     mirror_plane_index = ctrl_property('mirror_plane_index', 0)
@@ -43,6 +42,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         self._controller = None
 
         self.setLayout(QtWidgets.QVBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
 
         grid_layout = QtWidgets.QGridLayout()
         layout_settings = (
@@ -103,7 +103,7 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         options_layout = QtWidgets.QHBoxLayout()
 
         check_boxes = []
-        for label in ('Parent items', 'Orient items', 'Show local axis'):
+        for label in ('Parent items', 'Orient items'):
             sub_layout = QtWidgets.QHBoxLayout()
             check_box = QtWidgets.QCheckBox()
             check_boxes.append(check_box)
@@ -114,7 +114,6 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
             options_layout.addLayout(sub_layout)
         self.parent_items_cb = check_boxes[0]
         self.auto_orient_cb = check_boxes[1]
-        self.show_local_axis_cb = check_boxes[2]
 
         # label = QtWidgets.QLabel('Mirror Plane')
         self.mirror_plane_combo_box = combo_boxes.MirrorPlaneComboBox()
@@ -147,9 +146,9 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         LOGGER.debug('self.mirror_plane: {}'.format(self.mirror_plane))
 
     def _initialize(self):
-        self.parent_items_cb.setChecked(self.parent_items)
+        self.parent_items_cb.setChecked(self.auto_parent)
         self.auto_orient_cb.setChecked(self.auto_orient)
-        self.show_local_axis_cb.setChecked(self.show_local_axis)
+        # self.show_local_axis_cb.setChecked(self.show_local_axis)
         self.mirror_plane_combo_box.setCurrentIndex(self.mirror_plane_index)
         self.reselect_loop_idx = 0
         self.reselect_up_idx = 0
@@ -172,13 +171,6 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         self.parent_items = state
         LOGGER.info('self.controller.parent_items: {}'.format(
             self.parent_items))
-
-    def _show_local_axis(self, state):
-        LOGGER.debug('State changed: {}'.format(state))
-        self.controller.show_local_axis = state
-        LOGGER.debug(
-            'self.controller.show_local_axis: {}'.format(
-                self.show_local_axis))
 
     # Center Selection
     def _update_loops(self):
@@ -275,17 +267,3 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
     def set_controller(self, controller):
         self._controller = controller
         self._initialize()
-
-    def get_base_name(self, prefilled_name):
-        """
-        Create a NameInputDialog instance to ask user a name input and
-        returns it.
-        :param prefilled_name: prefilled name to put in the text line
-        :type prefilled_name: str, unicode
-        :return: name
-        :rtype: str, unicode
-        """
-        name_dialog = CreateFromComponentsNameInputDialog(prefilled_name, self)
-        if name_dialog.exec_():
-            return name_dialog.textValue()
-        raise RuntimeError('Cancelled by user.')

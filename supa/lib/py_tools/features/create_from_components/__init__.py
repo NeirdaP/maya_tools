@@ -1,6 +1,4 @@
 from .model import Model
-from .view import CreateFromComponentsDialog
-from .view.widgets import CreateFromComponentsWidget
 from .controller import CreateFromComponentsController
 
 

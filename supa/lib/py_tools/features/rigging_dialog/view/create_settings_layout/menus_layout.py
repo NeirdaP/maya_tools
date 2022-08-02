@@ -1,7 +1,6 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
-from supa.lib.py_tools.qt.layouts import shape_scale_layout
 from smks_core.utils.python.properties import ctrl_property
 
 
@@ -19,11 +18,6 @@ class MenusLayout(QtWidgets.QVBoxLayout):
         self.up_axis_layout = cml.AxisComboMenuLayout(menu_name='Up',
                                                       tooltip='Choose up axis')
 
-        # Make preset_layout subscribe to shape_type_layout to update when
-        # the later is triggered
-        self.shape_type_layout.subscribe(self._update_preset_layout)
-
-        self.shape_scale_layout = shape_scale_layout.ShapeScaleLayout()
         self.rig_mode_layout = cml.RigModeComboMenuLayout()
         self.naming_convention_layout = cml.NamingConventionComboMenuLayout()
 
@@ -37,7 +31,7 @@ class MenusLayout(QtWidgets.QVBoxLayout):
         menu_layout.addLayout(self.naming_convention_layout, 0, 6)
 
         self.addLayout(menu_layout)
-        self.addLayout(self.shape_scale_layout)
+
         # self.addStretch()
 
     # transform_type = ctrl_property('transform_type')
@@ -89,7 +83,7 @@ class MenusLayout(QtWidgets.QVBoxLayout):
         LOGGER.info('Setting controller: {} on {}'.format(controller, self))
         self._controller = controller
 
-        self.shape_scale_layout.set_controller(self.controller)
+        # self.shape_scale_layout.set_controller(self.controller)
         self.transform_type_layout.initialize(self.transform_type_index)
         self.shape_type_layout.initialize(self.shape_type_index)
         self.shape_preset_layout.initialize(self.shape_preset_index)
@@ -97,6 +91,10 @@ class MenusLayout(QtWidgets.QVBoxLayout):
         self.up_axis_layout.initialize(self.up_axis_index)
         self.rig_mode_layout.initialize(self.rig_mode_index)
         self.naming_convention_layout.initialize(self.naming_convention_index)
+
+        # Make preset_layout subscribe to shape_type_layout to update when
+        # the later is triggered
+        self.shape_type_layout.subscribe(self._update_preset_layout)
 
     @property
     def controller(self):
