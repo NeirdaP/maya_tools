@@ -1,0 +1,27 @@
+from qtpy import QtWidgets
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+
+
+class AbstractMVCDialog(MayaDockableDialog):
+    ui_name = 'abstract_mvc_dialog'
+
+    def __init__(self, *args, **kwargs):
+        super(AbstractMVCDialog, self).__init__(*args, **kwargs)
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.widget = None
+
+    def set_controller(self, controller):
+        self.widget.set_controller(controller)
+
+
+class AbstractMVCWidget(QtWidgets.QWidget):
+    def __init__(self, *args, **kwargs):
+        super(AbstractMVCWidget, self).__init__(*args, **kwargs)
+        self._controller = None
+
+    @property
+    def controller(self):
+        return self._controller
+
+    def set_controller(self, controller):
+        self._controller = controller
