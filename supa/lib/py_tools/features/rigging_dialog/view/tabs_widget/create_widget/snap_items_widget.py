@@ -5,25 +5,20 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import decorators
 from smks_core.utils.maya import selection
-from smks_core.rigging import snap_items
+from smks_core.rigging import xforms
+from smks_core.utils.python.properties import ctrl_property
 
 
-class SnapItemsUiModel(object):
-    """Snap Items Ui Model."""
-
-    def __init__(self):
-        """Constructor."""
-        self.snap_targets = []
-
-
-class SnapItemsUi(QtWidgets.QWidget):
+class SnapItemsWidget(QtWidgets.QWidget):
     """Snap Items."""
 
-    def __init__(self, controller=None, parent=None):
-        """Constructor."""
-        super(SnapItemsUi, self).__init__(parent=parent)
+    snap_targets = ctrl_property('snap_targets')
 
-        self.controller = controller
+    def __init__(self, *args, **kwargs):
+        """Constructor."""
+        super(SnapItemsWidget, self).__init__(*args, **kwargs)
+
+        self._controller = None
 
         # Qt ------------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
@@ -34,8 +29,7 @@ class SnapItemsUi(QtWidgets.QWidget):
         # target_button = sw.SmartButton(
         #     self._load_snap_targets, icon=sw.SmartIcon('target'), label=False)
         self.targets_holder = holders.SmartHolder(
-            icon='target', label='', multi=True,
-            item_type='Snap target', callback=self._set_snap_targets)
+            icon='target', label='', multi=True, item_type='Snap target')
 
         # self.target_line = QtWidgets.QLineEdit()
         # self.target_line.setSizePolicy(
@@ -55,22 +49,24 @@ class SnapItemsUi(QtWidgets.QWidget):
 
         self.setLayout(layout)
 
-        self._update_snap_items_button()
-
     # Properties
+    @property
+    def controller(self):
+        return self._controller
+
     @property
     def selected_items(self):
         selected_items = selection.get_selected_items()
         LOGGER.debug('selected_items: {}'.format(selected_items))
         return selected_items
 
-    @property
-    def snap_targets(self):
-        return self.controller.snap_targets
+    # @property
+    # def snap_targets(self):
+    #     return self.controller.snap_targets
 
     # Private methods
     def _set_snap_targets(self):
-        self.controller.snap_targets = self.selected_items
+        self.snap_targets = self.selected_items
         LOGGER.debug('self.snap_targets:')
         for target in self.snap_targets:
             LOGGER.debug('{}- {}'.format(SPACE, target))
@@ -100,14 +96,9 @@ class SnapItemsUi(QtWidgets.QWidget):
 
     @decorators.notify_user
     def _snap_items(self):
-        if not self.selected_items:
-            raise RuntimeError(
-                'Please select at least one item that you want to snap')
+        self.controller.snap_items()
 
-        if not self.snap_targets:
-            raise RuntimeError(
-                'Please load at least one snap_target before snaping'.format(
-                    self.snap_targets))
-
-        snap_items.snap_items(
-            items_to_snap=self.selected_items, target_items=self.snap_targets)
+    def set_controller(self, controller):
+        self._controller = controller
+        self.targets_holder.subscribe(self._set_snap_targets)
+        self._update_snap_items_button()

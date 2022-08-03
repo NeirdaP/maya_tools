@@ -102,23 +102,12 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         # Option check boxes
         options_layout = QtWidgets.QHBoxLayout()
 
-        check_boxes = []
-        for label in ('Parent items', 'Orient items'):
-            sub_layout = QtWidgets.QHBoxLayout()
-            check_box = QtWidgets.QCheckBox()
-            check_boxes.append(check_box)
-            label = QtWidgets.QLabel(label)
-            sub_layout.addWidget(check_box)
-            sub_layout.addWidget(label)
-            sub_layout.addStretch()
-            options_layout.addLayout(sub_layout)
-        self.parent_items_cb = check_boxes[0]
-        self.auto_orient_cb = check_boxes[1]
-
-        # label = QtWidgets.QLabel('Mirror Plane')
+        tooltip = 'Auto Mirror accross plane'
+        options_layout.addWidget(QtWidgets.QLabel('Auto Mirror Plane'))
         self.mirror_plane_combo_box = combo_boxes.MirrorPlaneComboBox()
         self.mirror_plane_combo_box.currentIndexChanged.connect(
             self._set_mirror_plane)
+        self.mirror_plane_combo_box.setToolTip(tooltip)
         options_layout.addWidget(self.mirror_plane_combo_box)
 
         # Create Placed Items button ------------------------------------------
@@ -146,8 +135,6 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         LOGGER.debug('self.mirror_plane: {}'.format(self.mirror_plane))
 
     def _initialize(self):
-        self.parent_items_cb.setChecked(self.auto_parent)
-        self.auto_orient_cb.setChecked(self.auto_orient)
         # self.show_local_axis_cb.setChecked(self.show_local_axis)
         self.mirror_plane_combo_box.setCurrentIndex(self.mirror_plane_index)
         self.reselect_loop_idx = 0
@@ -158,19 +145,6 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
 
         self._update_ups()
         self._update_reselect_up_line()
-
-    # QCheckBox stateChanged callbacks
-    def _auto_orient(self, state):
-        LOGGER.debug('State changed: {}'.format(state))
-        self.auto_orient = state
-        LOGGER.info('self.controller.auto_orient: {}'.format(
-            self.auto_orient))
-
-    def _parent_items(self, state):
-        LOGGER.debug('State changed: {}'.format(state))
-        self.parent_items = state
-        LOGGER.info('self.controller.parent_items: {}'.format(
-            self.parent_items))
 
     # Center Selection
     def _update_loops(self):

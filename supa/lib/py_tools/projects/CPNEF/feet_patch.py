@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 import maya.cmds
-from smks_core.rigging import snap_items
+from smks_core.rigging import xforms
 from smks_core.rigging import create_placed_item
 # reload(snap_items)
 # reload(create_placed_item)
@@ -10,7 +10,7 @@ from smks_core.rigging import create_placed_item
 def patch_thumbs():
     if not maya.cmds.ls(sl=True):
         LOGGER.warning('Nothing selected.')
-    snap_items.snap_by_name_pattern(constraint=True, force_unlock=True)
+    xforms.snap_by_name_pattern(constraint=True, force_unlock=True)
 
 
 def patch_foot(unparent_items=[], const_relatives=[], norm_relatives=[]):
@@ -23,11 +23,11 @@ def patch_foot(unparent_items=[], const_relatives=[], norm_relatives=[]):
             maya.cmds.parent(item, world=True)
             stored_parents.append(stored_parent)
     maya.cmds.select(const_relatives, replace=True)
-    snap_items.snap_by_name_pattern(constraint=True, force_unlock=True)
+    xforms.snap_by_name_pattern(constraint=True, force_unlock=True)
 
     LOGGER.debug('norm_relatives: {}'.format(norm_relatives))
     maya.cmds.select(norm_relatives, replace=True)
-    snap_items.snap_by_name_pattern(constraint=False, force_unlock=True)
+    xforms.snap_by_name_pattern(constraint=False, force_unlock=True)
 
     if stored_parents:
         for unparented, stored_parent in zip(
@@ -72,7 +72,7 @@ def run(side='L', patch=False):
             if not maya.cmds.objExists(item):
                 LOGGER.debug('item {} does not exist'.format(item))
                 for step in ['new', 'old']:
-                    matching_item = snap_items.get_matching_item_to_snap(item)
+                    matching_item = xforms.get_matching_item_to_snap(item)
                     maya.cmds.select(matching_item, replace=True)
                     create_placed_item.create_placed_clones(
                         suffix='_{}_loc'.format(step), constraint=True)

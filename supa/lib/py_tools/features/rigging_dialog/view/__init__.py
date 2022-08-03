@@ -6,7 +6,7 @@ from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
     AbstractMVCWidget
 from smks_core.utils.python.properties import ctrl_property
 from supa.lib.py_tools.qt import smart_widgets as sw
-from .create_settings_layout import CreationSettingsLayout
+from .settings_layout import SettingsLayout
 from .tabs_widget import TabsWidget
 from supa.lib.py_tools.features.rigging_dialog.view.name_input_dialog import \
     RiggingNameInputDialog
@@ -55,7 +55,7 @@ class RiggingWidget(AbstractMVCWidget):
         self.setWindowIcon(sw.SmartIcon('gears'))
         self.setLayout(QtWidgets.QVBoxLayout())
 
-        self.creation_settings_layout = CreationSettingsLayout()
+        self.creation_settings_layout = SettingsLayout()
         # self.menus_layout.subscribe(self.item_type_layout.update)
         self.tab_widget = TabsWidget()
 

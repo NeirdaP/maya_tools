@@ -24,7 +24,7 @@ from supa.lib.py_tools.qt.input_dialogs import bank
 #         self.cancel_null = 0
 
 
-class RivetsUi(QtWidgets.QWidget):
+class RivetsWidget(QtWidgets.QWidget):
     """Rivets Ui."""
 
     # Read/wright properties
@@ -46,11 +46,11 @@ class RivetsUi(QtWidgets.QWidget):
         pixmap = QtGui.QPixmap(icon_path)
         return QtGui.QIcon(pixmap)
 
-    def __init__(self, controller, parent=None):
+    def __init__(self, *args, **kwargs):
         """Constructor."""
-        super(RivetsUi, self).__init__(parent=parent)
+        super(RivetsWidget, self).__init__(*args, **kwargs)
 
-        self.controller = controller
+        self._controller = None
 
         # Qt ------------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
@@ -67,7 +67,7 @@ class RivetsUi(QtWidgets.QWidget):
             label=False,
             icon='ref_position',
             item_type='Ref Position Item',
-            callback=self._update_ref_item_position)
+        )
 
         load_ref_item_button = sw.SmartButton(callback, sw.SmartIcon(
             'ref_position'), label=False)
@@ -81,7 +81,6 @@ class RivetsUi(QtWidgets.QWidget):
         callback = self._add_cancel_null
         name = utils.get_nice_name(callback)
         self.cancel_null_check_box = QtWidgets.QCheckBox(name)
-        self.cancel_null_check_box.setChecked(self.controller.cancel_null)
         self.cancel_null_check_box.setToolTip(utils.get_tool_tip(callback))
         self.cancel_null_check_box.stateChanged.connect(callback)
 
@@ -108,10 +107,9 @@ class RivetsUi(QtWidgets.QWidget):
         self.setLayout(layout)
         # ----------------------------------------------------------------------
 
-        self._initialize()
-
-    def _initialize(self):
-        self.ref_item_holder.set(self.item_ref_position)
+    @property
+    def controller(self):
+        return self._controller
 
     def _update_ref_item_position(self):
         holder_value = self.ref_item_holder.get()
@@ -217,3 +215,9 @@ class RivetsUi(QtWidgets.QWidget):
 
         self.create_riveted_controller_button.setText(new_label)
         self.create_riveted_controller_button.setIcon(icon)
+
+    def set_controller(self, controller):
+        self._controller = controller
+        self.ref_item_holder.subscribe(self._update_ref_item_position)
+        self.cancel_null_check_box.setChecked(self.cancel_null)
+        self.ref_item_holder.set(self.item_ref_position)

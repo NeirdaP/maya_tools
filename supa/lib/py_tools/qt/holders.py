@@ -79,7 +79,7 @@ class SmartHolder(QtWidgets.QWidget):
 
         LOGGER.debug("Declaring self._callback: '{}'...".format(callback))
         if callback:
-            self._callback = callback
+            self.subscribe(callback)
 
     @property
     def instances(self):
@@ -227,6 +227,9 @@ class SmartHolder(QtWidgets.QWidget):
     # |  __/ | | | || '_ \ | || | / __|
     # | |    | |_| || |_) || || || (__
     # \_|     \__,_||_.__/ |_||_| \___|
+    def subscribe(self, callback):
+        self._callback = callback
+
     def set(self, instances):
         """Set single long_name data item and then run optionnal callback."""
         LOGGER.debug('set {} ({})'.format(instances, type(instances)))

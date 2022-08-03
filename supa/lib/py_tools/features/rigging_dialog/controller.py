@@ -7,6 +7,10 @@ from smks_core.rigging.display import set_auto_color
 from smks_core.rigging.rig_tools import rig_items
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.utils.maya.exceptions import SelectionError
+from smks_core.utils.maya import attributes, axes, display, joints
+from smks_core.utils.maya.selection import get_selected_transforms
+from smks_core.utils.maya.selection import get_selected_joints
+from smks_core.rigging.xforms import snap_items
 
 
 class RiggingDialogController(object):
@@ -30,6 +34,19 @@ class RiggingDialogController(object):
     auto_color = model_property('auto_color', '')
     aim_axis = model_property('aim_axis', (0, 1, 0))
     up_axis = model_property('up_axis', (0, 0, 1))
+    snap_targets = model_property('snap_targets', [])
+    cancel_null = model_property('cancel_null', False)
+    item_ref_position = model_property('item_ref_position', None)
+    # set_draw_style = model_property('set_draw_style')
+    default_scale = model_property('default_scale', 1.0)
+    transform_type_index = model_property('transform_type_index', 0)
+    shape_type_index = model_property('shape_type_index', 0)
+    shape_preset_index = model_property('shape_preset_index', 0)
+    aim_axis_index = model_property('aim_axis_index', 1)
+    up_axis_index = model_property('up_axis_index', 2)
+    rig_mode_index = model_property('rig_mode_index', 0)
+    naming_convention_index = model_property('naming_convention_index', 0)
+    show_local_axes = model_property('show_local_axes', True)
 
     def __init__(self, model, view):
         super(RiggingDialogController, self).__init__()
@@ -58,17 +75,6 @@ class RiggingDialogController(object):
     def get_selected_transforms():
         selected_transforms = selection.get_selected_transforms()
         return selected_transforms
-
-    default_scale = model_property('default_scale', 1.0)
-
-    transform_type_index = model_property('transform_type_index', 0)
-    shape_type_index = model_property('shape_type_index', 0)
-    shape_preset_index = model_property('shape_preset_index', 0)
-    aim_axis_index = model_property('aim_axis_index', 1)
-    up_axis_index = model_property('up_axis_index', 2)
-    rig_mode_index = model_property('rig_mode_index', 0)
-    naming_convention_index = model_property('naming_convention_index', 0)
-    show_local_axes = model_property('show_local_axes', True)
 
     def print_model(self):
         LOGGER.info('self.model: {}'.format(self.model))
@@ -169,3 +175,70 @@ class RiggingDialogController(object):
                         LOGGER.debug('Applying auto_color ...')
                         set_auto_color(controllers)
                     return True
+
+    def snap_items(self):
+        if not self.selected_items:
+            raise RuntimeError(
+                'Please select at least one item that you want to snap')
+
+        if not self.snap_targets:
+            raise RuntimeError(
+                'Please load at least one snap_target before '
+                'snaping'.format(
+                    self.snap_targets))
+
+        snap_items(
+            items_to_snap=self.selected_items,
+            target_items=self.snap_targets)
+
+    @staticmethod
+    def set_draw_style(index):
+        """Set Selected Joints' Draw Style."""
+        LOGGER.debug('index: {}'.format(index))
+        joints.set_draw_style(get_selected_joints(), index)
+
+    @staticmethod
+    def set_normal_display():
+        """Set normal display."""
+        display.set_items_display_type(get_selected_transforms(), force=True,
+                                       ignore_disabled=False, value=0)
+
+    @staticmethod
+    def set_template_display():
+        """Set template display."""
+        display.set_items_display_type(get_selected_transforms(), force=True,
+                                       ignore_disabled=False, value=1)
+
+    @staticmethod
+    def set_reference_display():
+        """Set reference display."""
+        display.set_items_display_type(get_selected_transforms(), force=True,
+                                       ignore_disabled=False, value=2)
+
+    @staticmethod
+    def show_jo():
+        """Display Joint Orient Attributes."""
+        attributes.show_items_joint_orient(get_selected_joints(), True)
+
+    @staticmethod
+    def hide_jo():
+        """Hide Joint Orient Attributes."""
+        attributes.show_items_joint_orient(get_selected_joints(), False)
+
+    @staticmethod
+    def show_laxis():
+        """Display Selected Items' Local Rotation Axes."""
+        axes.show_items_local_axes(get_selected_transforms())
+
+    @staticmethod
+    def hide_laxis():
+        """Hide Selected Items' Local Rotation Axes."""
+        axes.hide_items_local_axes(get_selected_transforms())
+
+    @staticmethod
+    def show_ro():
+        """
+        Set Selected Items' Rotation Order attribute to Visible in the
+        ChannelBox and Non-Keyable.
+        """
+        attributes.set_items_rotate_order_for_anim(get_selected_transforms())

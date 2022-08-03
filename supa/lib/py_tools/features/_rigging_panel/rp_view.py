@@ -11,7 +11,7 @@ from supa.lib.py_tools.qt.widgets import create_widget
 from supa.lib.py_tools.qt.widgets import update_shape_ui
 from supa.lib.py_tools.qt.widgets import rig_selected_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
-from supa.lib.py_tools.features.rigging_dialog.view.create_settings_layout\
+from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
     .scale_and_local_axes_layout import \
     shape_scale_layout
 from supa.lib.py_tools.features.smart_arcs import sa_view

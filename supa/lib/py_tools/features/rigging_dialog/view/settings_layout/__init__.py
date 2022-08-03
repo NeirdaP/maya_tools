@@ -1,15 +1,15 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.features.rigging_dialog.view.create_settings_layout\
+from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
     .menus_layout import MenusLayout
-from supa.lib.py_tools.features.rigging_dialog.view.create_settings_layout\
+from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
     .item_type_layout import ItemTypeLayout
 from .scale_and_local_axes_layout import ScaleAndLocalAxesLayout
 from .parent_and_orient_layout import ParentAndOrientLayout
 
 
-class CreationSettingsLayout(QtWidgets.QVBoxLayout):
+class SettingsLayout(QtWidgets.QVBoxLayout):
     def __init__(self, *args, **kwargs):
-        super(CreationSettingsLayout, self).__init__(*args, **kwargs)
+        super(SettingsLayout, self).__init__(*args, **kwargs)
 
         self.menus_layout = MenusLayout()
         self.layout().addLayout(self.menus_layout)

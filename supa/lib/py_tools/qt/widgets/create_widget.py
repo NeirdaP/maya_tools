@@ -1,14 +1,16 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets.create_from_loops_widget import \
     CreateFromLoopsWidget
-from supa.lib.py_tools.qt.widgets.display_ui import DisplayUi
-from supa.lib.py_tools.qt.widgets.rivets_ui import RivetsUi
+from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
+    .display_widget import DisplayWidget
+from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
+    .rivets_widget import RivetsWidget
 # from supa.lib.py_tools.qt.widgets.rivets_ui import RivetsUiModel
-from supa.lib.py_tools.qt.widgets.snap_items_ui import SnapItemsUi
+from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
+    .snap_items_ui import SnapItemsWidget
 # from supa.lib.py_tools.qt.widgets.snap_items_ui import SnapItemsUiModel
 
 
@@ -69,9 +71,9 @@ class CreateWidget(QtWidgets.QWidget):
         grid_layout = QtWidgets.QGridLayout()
         settings = (
             ('Create', ButtonsLayout),
-            ('Snap', SnapItemsUi),
-            ('Display', DisplayUi),
-            ('Rivet', RivetsUi),
+            ('Snap', SnapItemsWidget),
+            ('Display', DisplayWidget),
+            ('Rivet', RivetsWidget),
             ('Loops', CreateFromLoopsWidget),
         )
         for i, (group_name, widget) in enumerate(settings):

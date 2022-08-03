@@ -1,8 +1,9 @@
 from qtpy import QtWidgets
-from .create_from_components_widget import CreateFromComponentsWidget
 from smks_core.logging import LOGGER, SPACE
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
+from .create_widget import CreateWidget
+from .create_from_components_widget import CreateFromComponentsWidget
 
 
 class TabsWidget(QtWidgets.QTabWidget):
@@ -36,11 +37,15 @@ class TabsWidget(QtWidgets.QTabWidget):
         #         self.rig_selected_ui = widget
         # # LOGGER.info('self.update_shape_ui: {}'.format(self.update_shape_ui))
 
+        self.create_widget = CreateWidget()
+        self.add_widget(self.create_widget, 'create', 0)
+
         self.create_from_components_widget = CreateFromComponentsWidget()
-        self.add_widget(self.create_from_components_widget, 'create', 0)
+        self.add_widget(self.create_from_components_widget, 'loops', 1)
 
     def set_controller(self, controller):
         self._controller = controller
+        self.create_widget.set_controller(controller)
         self.create_from_components_widget.set_controller(controller)
 
     # def set_create_from_components_controller(self, controller):

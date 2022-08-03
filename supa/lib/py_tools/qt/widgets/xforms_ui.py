@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging import create_placed_item, snap_items
+from smks_core.rigging import create_placed_item, xforms
 from smks_core.rigging import scale_tools
 from supa.lib.py_tools.qt import smart_widgets as sw, holders
 
@@ -99,5 +99,5 @@ class XformsUi(QtWidgets.QWidget):
     def _constrain_matching_items(self):
         if not self.selected_transforms:
             raise RuntimeError('Nothing selected.')
-        snap_items.snap_by_name_pattern(
+        xforms.snap_by_name_pattern(
             constraint=True, force_unlock=True, delete_const=False)
