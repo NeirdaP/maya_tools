@@ -67,7 +67,7 @@ class AbstractAxisComboBox(AbstractComboBox):
         LOGGER.debug(
             '{} -> {}'.format(self.get_axis_str(), self.get_axis_vec()))
 
-    def fill(self):
+    def set_items(self):
         LOGGER.debug('self.axes: {}'.format(self.axes))
         LOGGER.debug('self.axes_vec: {}'.format(self.axes_vec))
         LOGGER.debug('self.colors: {}'.format(self.colors))
@@ -105,7 +105,7 @@ class AxisComboBox(AbstractAxisComboBox):
         self.axes = ALL_AXES
         self.axes_vec = ALL_AXES_VEC
         self.colors = list(RGB_COLORS + RGB_COLORS)
-        self.fill()
+        self.set_items()
 
 
 class OptionnalAxisComboBox(AbstractAxisComboBox):
@@ -119,7 +119,7 @@ class OptionnalAxisComboBox(AbstractAxisComboBox):
         LOGGER.debug('self.axes_vec: {}'.format(self.axes_vec))
         LOGGER.debug('self.colors: {}'.format(self.colors))
 
-        self.fill()
+        self.set_items()
 
 
 class MirrorPlaneComboBox(AbstractAxisComboBox):
@@ -134,7 +134,7 @@ class MirrorPlaneComboBox(AbstractAxisComboBox):
         LOGGER.debug('self.axes_vec: {}'.format(self.axes_vec))
         LOGGER.debug('self.colors: {}'.format(self.colors))
         LOGGER.debug('#' * 80)
-        self.fill()
+        self.set_items()
 
     def get(self):
         return self.get_axis_vec()
@@ -164,7 +164,7 @@ class TypeComboBox(AbstractComboBox):
         super(TypeComboBox, self).__init__(parent=parent)
         self.types = []
 
-    def fill(self):
+    def set_items(self):
         self.items = list(self.types)
         for item in self.items:
             self.addItem(self.get_icon(item), item.capitalize())
@@ -176,7 +176,7 @@ class TransformTypeComboBox(TypeComboBox):
         super(TransformTypeComboBox, self).__init__(parent=parent)
         self.types = list(lib.TRANSFORM_TYPES)
         self.types.insert(0, 'none')
-        self.fill()
+        self.set_items()
 
 
 class ShapeTypeComboBox(TypeComboBox):
@@ -185,7 +185,7 @@ class ShapeTypeComboBox(TypeComboBox):
         super(ShapeTypeComboBox, self).__init__(parent=parent)
         self.types = list(lib.SHAPE_TYPES)
         self.types.insert(0, 'none')
-        self.fill()
+        self.set_items()
 
 
 class ShapePresetComboBox(TypeComboBox):
@@ -198,7 +198,7 @@ class ShapePresetComboBox(TypeComboBox):
         super(ShapePresetComboBox, self).__init__(parent=parent)
         self.types = shapes_lib.get_ordered_shapes_list(
             DEFAULT_CONTROLLER)
-        self.fill()
+        self.set_items()
 
     def get(self):
         LOGGER.debug(self.types)
@@ -213,7 +213,7 @@ class RigModeComboBox(TypeComboBox):
         super(RigModeComboBox, self).__init__(parent=parent)
         self.types = list(RIG_MODES)
         self.types.insert(0, 'none')
-        self.fill()
+        self.set_items()
 
 
 class NamingConventionComboBox(TypeComboBox):
@@ -222,7 +222,7 @@ class NamingConventionComboBox(TypeComboBox):
         super(NamingConventionComboBox, self).__init__(*args, **kwargs)
         self.types = naming_conventions.get_convention_names()
         self.conventions = naming_conventions.get_conventions()
-        self.fill()
+        self.set_items()
         self.setCurrentIndex(0)
 
     @staticmethod
@@ -250,9 +250,9 @@ class SidesComboBox(AbstractComboBox):
         super(SidesComboBox, self).__init__(*args, **kwargs)
         self.sides = naming_conventions.get_sides()
         LOGGER.debug('self.sides: {}'.format(self.sides))
-        self.fill()
+        self.set_items()
 
-    def fill(self):
+    def set_items(self):
         # sides = filter(None, self.sides.keys())
         # sides.insert(0, 'None')
         # LOGGER.info('sides: {}'.format(sides))
@@ -279,7 +279,7 @@ class DisplayTypeComboBox(TypeComboBox):
     def __init__(self, parent=None):
         super(DisplayTypeComboBox, self).__init__(parent=parent)
         self.types = list(lib.DISPLAY_TYPES)
-        self.fill()
+        self.set_items()
 
     def get(self):
         LOGGER.debug(self.types)
