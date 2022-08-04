@@ -14,15 +14,6 @@ class DreamWallPicker(AMTool):
     def __init__(self, toolbox):
         """Initialize constructor."""
         super(DreamWallPicker, self).__init__(toolbox)
-        self._model = None
-
-    @property
-    def model(self):
-        if not self._model:
-            from supa.lib.py_tools.features.mixamo_tools import \
-                mixamo_tools_dialog
-            self._model = mixamo_tools_dialog.MixamoToolsDialogModel()
-        return self._model
 
     def title(self):
         """Define title."""
@@ -35,14 +26,22 @@ class DreamWallPicker(AMTool):
     def color(self):
         """Define color."""
         return self.get_color('orange')
-        # return 240, 220, 0
 
     def run(self, session, environment, context_oid):
         """Run tool."""
         super(DreamWallPicker, self).run(session, environment, context_oid)
 
-        from supa.third_party.dwpicker import dwpicker
-        dwpicker.show()
+        from supa import third_party
+        import sys
+        import os
+        root_path = os.path.dirname(third_party.__file__)
+        dwpicker_path = os.path.join(root_path, 'dwpicker')
+        print(dwpicker_path)
+        if dwpicker_path not in sys.path:
+            sys.path.append(dwpicker_path)
+
+        import dream_wall_picker
+        dream_wall_picker.show()
 
 
 DreamWallPicker(get_toolbox_for(__file__))
