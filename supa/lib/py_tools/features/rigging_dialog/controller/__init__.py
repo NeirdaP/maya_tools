@@ -1,29 +1,41 @@
+import os
+import traceback
 from smks_core.logging import LOGGER, SPACE
+from smks_core.pipe import path_tools
 from smks_core.utils.maya import naming
-from smks_core.rigging import create_placed_item
-from smks_core.rigging.display import set_auto_color
-from smks_core.rigging.rig_tools import rig_items
 from smks_core.utils.maya import attributes, axes, display, joints
-from smks_core.rigging.xforms import snap_items
-from .model_controller import ModelController
 from smks_core.utils.maya.selection import select_items
 from smks_core.utils.maya.selection import track_select_order
 from smks_core.utils.maya import shapes
-from supa.lib.py_tools.qt.decorators import notify_user
 from smks_core.utils.maya.decorators import undoable
+from smks_core.rigging import create_placed_item
 from smks_core.rigging import shapes as rigging_shapes
 from smks_core.rigging import update_item_shape
 from smks_core.rigging import curve_tools
+from smks_core.rigging import smart_create
+from smks_core.rigging.display import set_auto_color
+from smks_core.rigging.rig_tools import rig_items
+from smks_core.rigging.xforms import snap_items
+from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
-from smks_core.pipe import path_tools
-import os
-import traceback
+from .model_controller import ModelController
+from ..view.dialogs import SelectionDialog
 
 
 class RiggingDialogController(ModelController):
     @staticmethod
     def track_select_order():
         track_select_order()
+
+    @staticmethod
+    def _get_creation_mode(selected_items):
+        new_dialog = SelectionDialog(len(selected_items))
+        user_choice = new_dialog.exec_()
+        if not user_choice:
+            LOGGER.warning('Aborted by user')
+            return False
+        else:
+            return user_choice
 
     def __init__(self, model, view):
         super(RiggingDialogController, self).__init__(model)
@@ -74,6 +86,56 @@ class RiggingDialogController(ModelController):
 
     def get_base_name(self):
         return self.view.get_base_name(self.get_pre_filled_base_name())
+
+    def create_items(self):
+        """
+        Triggers a smart items creation depending on selected parameters
+        and current selection
+        """
+        selected_items = []
+        selected_transforms = []
+        mode = 0
+        try:
+            selected_items = self.selected_items
+            if selected_items:
+                mode = self._get_creation_mode(selected_items)
+        except Exception as e:
+            LOGGER.warning(str(e))
+
+        try:
+            selected_transforms = self.selected_transforms
+        except Exception as e:
+            LOGGER.warning(str(e))
+
+        smart_create.smart_create_items(
+            transform_type=self.transform_type,
+            shape_type=self.shape_type,
+            shape_preset=self.shape_preset,
+            shape_direction=self.aim_axis,
+            ref_transforms=selected_transforms,
+            selected_items=selected_items,
+            mode=mode,
+        )
+
+    def create_multiple_items(self):
+        """
+        Triggers a smart items creation depending on selected paramaters
+        and current selection
+        """
+        mode = 0
+        if self.selected_items:
+            mode = self._get_creation_mode(self.selected_items)
+
+        for item in self.selected_items:
+            smart_create.smart_create_items(
+                transform_type=self.transform_type,
+                shape_type=self.shape_type,
+                shape_preset=self.shape_preset,
+                shape_direction=self.aim_axis,
+                ref_transforms=self.selected_transforms,
+                selected_items=[item],
+                mode=mode,
+            )
 
     def create_from_components(self):
         if not self.transform_type:
