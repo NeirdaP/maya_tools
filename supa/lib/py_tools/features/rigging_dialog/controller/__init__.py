@@ -46,9 +46,15 @@ class RiggingDialogController(ModelController):
         """Get pre filled base name."""
         # Get base_name from first selected item
         base_name = 'new_{}'.format(self.transform_type)
-        selected_transforms = self.selected_transforms
-        if selected_transforms:
-            base_name = selected_transforms[0]
+        # selected_transforms = self.selected_transforms
+        try:
+            base_name = self.selected_transforms[0]
+        except Exception:
+            first_selected_item = self.selected_items[0]
+            # Assuming that first_selected_item is a component
+            shape = first_selected_item.node()
+            # Get transform from shape
+            base_name = shape.getParent()
         base_name = naming.filter_name(
             base_name,
             show_namespace=False,
