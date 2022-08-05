@@ -22,8 +22,8 @@ class ModelController(object):
 
     center_selection_seq = model_property('center_selection_seq', [])
     ups_selection_seq = model_property('ups_selection_seq', [])
-    transform_type = model_property('transform_type', 'joint')
     base_name = model_property('base_name', '')
+    transform_type = model_property('_transform_type', None)
     shape_type = model_property('shape_type', None)
     shape_preset = model_property('shape_preset', 'Circle')
     auto_parent = model_property('auto_parent', True)
@@ -114,69 +114,6 @@ class ModelController(object):
     @property
     def scale_vec(self):
         return (self.scale, ) * 3
-
-    def set_center_selection_seq(self, value):
-        self.center_selection_seq = value
-
-    def set_ups_selection_seq(self, value):
-        self.ups_selection_seq = value
-
-    def set_transform_type(self, value):
-        self.transform_type = value
-
-    def set_base_name(self, value):
-        self.base_name = value
-
-    def set_shape_type(self, value):
-        self.shape_type = value
-
-    def set_shape_preset(self, value):
-        self.shape_preset = value
-
-    def set_auto_parent(self, value):
-        self.auto_parent = value
-
-    def set_auto_orient(self, value):
-        self.auto_orient = value
-
-    def set_mirror_plane(self, value):
-        self.mirror_plane = value
-
-    def set_mirror_plane_index(self, value):
-        self.mirror_plane_index = value
-
-    def set_auto_rig(self, value):
-        self.auto_rig = value
-
-    def set_add_nulls(self, value):
-        self.add_nulls = value
-
-    def set_shape_direction(self, value):
-        self.shape_direction = value
-
-    def set_rig_mode(self, value):
-        self.rig_mode = value
-
-    def set_auto_color(self, value):
-        self.auto_color = value
-
-    def set_aim_axis(self, value):
-        self.aim_axis = value
-
-    def set_up_axis(self, value):
-        self.up_axis = value
-
-    def set_snap_targets(self, value):
-        self.snap_targets = value
-
-    def set_cancel_null(self, value):
-        self.cancel_null = value
-
-    def set_item_ref_position(self, value):
-        self.item_ref_position = value
-
-    def set_scale(self, value):
-        self.scale = value
 
     def set_naming_convention_name(self, naming_convention_name):
         if not isinstance(naming_convention_name, string_types):
