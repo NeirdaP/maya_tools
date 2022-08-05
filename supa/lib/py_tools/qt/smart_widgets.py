@@ -87,6 +87,8 @@ class SmartButton(QtWidgets.QPushButton):
         elif self._icon == -1:
             LOGGER.debug('icon is set to auto (-1)')
             callback_name = self.callback.__name__
+            if callback_name[0] == '_':
+                callback_name = callback_name[1:]
             LOGGER.info('Getting icon name from callback_name: {}'.format(
                 callback_name))
             return SmartIcon(callback_name)

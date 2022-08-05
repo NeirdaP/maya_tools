@@ -1,10 +1,13 @@
 from smks_core.utils.python.properties import model_property
+from smks_core import naming_conventions
+from smks_core.logging import LOGGER
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-
+from six import string_types
 from smks_core.utils.maya.exceptions import SelectionError
 from smks_core.utils.maya.selection import get_selected_transforms
 from smks_core.utils.maya.selection import get_selected_joints
 from smks_core.utils.maya.selection import get_selected_items
+from smks_core.utils.maya.selection import get_selected_curves
 
 
 class ModelController(object):
@@ -25,8 +28,8 @@ class ModelController(object):
     shape_preset = model_property('shape_preset', 'Circle')
     auto_parent = model_property('auto_parent', True)
     auto_orient = model_property('auto_orient', True)
-    naming_convention = model_property('naming_convention',
-                                       DEFAULT_NAMING_CONVENTION)
+    naming_convention_name = model_property(
+        'naming_convention_name', 'Supamonks')
     mirror_plane = model_property('mirror_plane', None)
     mirror_plane_index = model_property('mirror_plane_index', 0)
     auto_rig = model_property('auto_rig', '')
@@ -46,8 +49,10 @@ class ModelController(object):
     # aim_axis_index = model_property('aim_axis_index', 1)
     # up_axis_index = model_property('up_axis_index', 2)
     # rig_mode_index = model_property('rig_mode_index', 0)
-    naming_convention_index = model_property('naming_convention_index', 0)
     show_local_axes = model_property('show_local_axes', True)
+    check_twist = model_property('check_twist', True)
+    delete_tmp_curves = model_property('delete_tmp_curves', True)
+    rivet_suffix = model_property('rivet_suffix', 'rivet')
 
     @property
     def selected_items(self):
@@ -64,11 +69,39 @@ class ModelController(object):
         return selected_transforms
 
     @property
+    def naming_convention(self):
+        """
+        Return a naming convention instance based on the current value set in
+        self.naming_convention_name
+        :return: naming convention instance
+        :rtype: NamingConvention
+        """
+        return naming_conventions.get_convention(self.naming_convention_name)
+
+    @property
+    def naming_convention_index(self):
+        """
+        Return a naming convention index based on the current value set in
+        self.naming_convention_name
+        :return: index
+        :rtype: int
+        """
+        return naming_conventions.get_convention_index(self.naming_convention)
+
+    @property
     def selected_joints(self):
         selected_joints = get_selected_joints()
         if not selected_joints:
             raise SelectionError('Please selected at least one joint node.')
         return selected_joints
+
+    @property
+    def selected_curves(self):
+        return get_selected_curves()
+
+    @property
+    def selected_shape(self):
+        return selected_shape()
 
     def set_center_selection_seq(self, value):
         self.center_selection_seq = value
@@ -93,9 +126,6 @@ class ModelController(object):
 
     def set_auto_orient(self, value):
         self.auto_orient = value
-
-    def set_naming_convention(self, value):
-        self.naming_convention = value
 
     def set_mirror_plane(self, value):
         self.mirror_plane = value
@@ -136,8 +166,25 @@ class ModelController(object):
     def set_default_scale(self, value):
         self.default_scale = value
 
-    def set_naming_convention_index(self, value):
-        self.naming_convention_index = value
+    def set_naming_convention_name(self, naming_convention_name):
+        if not isinstance(naming_convention_name, string_types):
+            raise TypeError('Expected a naming_convention_name, '
+                            'got {}'.format(type(naming_convention_name)))
+        self.naming_convention_name = naming_convention_name
 
     def set_show_local_axes(self, value):
         self.show_local_axes = value
+
+    def set_reverse_axis_combo_box(self, axis):
+        if axis == 'X':
+            self.shape_scale = (-1, 1, 1)
+        elif axis == 'Y':
+            self.shape_scale = (1, -1, 1)
+        elif axis == 'Z':
+            self.shape_scale = (1, 1, -1)
+        else:
+            self.shape_scale = (1, 1, 1)
+
+    def set_replace_shape(self, state):
+        self.replace_shape = state
+        LOGGER.debug("self.replace_shape: {}".format(self.replace_shape))

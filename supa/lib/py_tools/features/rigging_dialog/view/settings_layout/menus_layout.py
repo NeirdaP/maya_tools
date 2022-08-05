@@ -134,6 +134,6 @@ class MenusLayout(QtWidgets.QVBoxLayout):
     def _update_preset_layout(self):
         LOGGER.info('Updating self.shape_preset_layout')
         LOGGER.info('Updating self.shape_type: {}'.format(self.shape_type))
-        state = self.shape_type =='nurbsCurve'
+        state = self.shape_type == 'nurbsCurve'
         LOGGER.info('state: {}'.format(state))
         self.shape_preset_layout.set_widgets_enabled(state)

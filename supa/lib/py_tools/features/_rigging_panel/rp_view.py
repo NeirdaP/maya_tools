@@ -8,7 +8,8 @@ from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.widgets import create_widget
-from supa.lib.py_tools.qt.widgets import update_shape_ui
+from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import \
+    update_shape_widget
 from supa.lib.py_tools.qt.widgets import rig_selected_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
@@ -195,7 +196,7 @@ class TabsWidget(QtWidgets.QTabWidget):
             widget = self.add_widget(feature, icon_name, i)
             if isinstance(widget, sa_view.SmartArcsView):
                 self.smart_arc_view_widget = widget
-            elif isinstance(widget, update_shape_ui.UpdateShapeUi):
+            elif isinstance(widget, update_shape_widget.UpdateShapeWidget):
                 self.update_shape_ui = widget
             elif isinstance(widget, rig_selected_ui.RigSelectedUi):
                 self.rig_selected_ui = widget

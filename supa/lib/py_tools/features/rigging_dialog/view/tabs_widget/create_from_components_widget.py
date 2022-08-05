@@ -11,6 +11,12 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 
 class CreateFromComponentsWidget(QtWidgets.QWidget):
     """Create From Loops."""
+    @staticmethod
+    def get_button(callback):
+        return sw.SmartButton(
+            callback,
+            sw.SmartIcon(callback.__name__.split('_')[1]),
+            label=False)
 
     # Read/wright properties
     # default value is defined in this class.
@@ -42,62 +48,99 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
         self._controller = None
 
         self.setLayout(QtWidgets.QVBoxLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
+        # self.layout().setContentsMargins(0, 0, 0, 0)
+
+        self.loops_selection_line = QtWidgets.QLineEdit()
+        self.ups_selection_line = QtWidgets.QLineEdit()
+        self.reselect_loop_line = QtWidgets.QLineEdit()
+        self.reselect_up_line = QtWidgets.QLineEdit()
 
         grid_layout = QtWidgets.QGridLayout()
-        layout_settings = (
-            (
-                'Loop',
-                {
-                    'buttons':
-                    (
-                        self._add_loop_selection,
-                        self._remove_last_loop_selection,
-                        self._reset_loop_selection,
-                        self._reselect_loop_selection,
-                    )
-                }
-            ),
-            (
-                'Up',
-                {
-                    'buttons':
-                    (
-                        self._add_up_selection,
-                        self._remove_last_up_selection,
-                        self._reset_up_selection,
-                        self._reselect_up_selection,
-                    )
-                }
-            )
-        )
-        line_edits = []
-        for row, (label_str, settings) in enumerate(layout_settings):
-            column = 0
-            label = QtWidgets.QLabel(label_str)
-            grid_layout.addWidget(label, row, column)
-            buttons = settings.get('buttons')
-            for callback, column in zip(
-                    buttons, [_ + column for _ in (1, 2, 3, 5)]):
-                icon_name = callback.__name__.split('_')[1]
-                button = sw.SmartButton(
-                    callback, sw.SmartIcon(icon_name), label=False)
-                grid_layout.addWidget(button, row, column)
 
-            for column in (column + 4, column + 6):
-                line_edit = QtWidgets.QLineEdit()
-                line_edit.setEnabled(False)
-                grid_layout.addWidget(line_edit, row, column)
-                line_edits.append(line_edit)
+        grid_layout.addWidget(QtWidgets.QLabel('Loop'), 0, 0)
+        grid_layout.addWidget(self.get_button(self._add_loop_selection),
+                              0, 1)
+        grid_layout.addWidget(self.loops_selection_line, 0, 2)
+        grid_layout.addWidget(self.get_button(self._remove_last_loop_selection),
+                              0, 3)
+        grid_layout.addWidget(self.get_button(self._reset_loop_selection),
+                              0, 4)
+        grid_layout.addWidget(self.reselect_loop_line, 0, 5)
+        grid_layout.addWidget(self.get_button(self._reselect_loop_selection),
+                              0, 6)
 
-        LOGGER.debug(
-            'line_edits: {}'.format(
-                ['{}- {}'.format(SPACE, _) for _ in line_edits]))
+        grid_layout.addWidget(self.get_button(self._add_up_selection),
+                              1, 1)
+        grid_layout.addWidget(self.ups_selection_line, 1, 2)
+        grid_layout.addWidget(self.get_button(self._remove_last_up_selection),
+                              1, 3)
+        grid_layout.addWidget(self.get_button(self._reset_up_selection),
+                              1, 4)
+        grid_layout.addWidget(self.reselect_up_line, 1, 5)
+        grid_layout.addWidget(self.get_button(self._reselect_up_selection),
+                              1, 6)
+        grid_layout.addWidget(QtWidgets.QLabel('Up'), 1, 0)
 
-        self.loops_selection_line = line_edits[0]
-        self.ups_selection_line = line_edits[2]
-        self.reselect_loop_line = line_edits[1]
-        self.reselect_up_line = line_edits[3]
+        for line_edit in (
+                self.loops_selection_line,
+                self.ups_selection_line,
+                self.reselect_loop_line,
+                self.reselect_up_line):
+            line_edit.setEnabled(False)
+
+        # layout_settings = (
+        #     (
+        #         'Loop',
+        #         {
+        #             'buttons':
+        #             (
+        #                 self._add_loop_selection,
+        #                 self._remove_last_loop_selection,
+        #                 self._reset_loop_selection,
+        #                 self._reselect_loop_selection,
+        #             )
+        #         }
+        #     ),
+        #     (
+        #         'Up',
+        #         {
+        #             'buttons':
+        #             (
+        #                 self._add_up_selection,
+        #                 self._remove_last_up_selection,
+        #                 self._reset_up_selection,
+        #                 self._reselect_up_selection,
+        #             )
+        #         }
+        #     )
+        # )
+        # line_edits = []
+        # for row, (label_str, settings) in enumerate(layout_settings):
+        #     column = 0
+        #     label = QtWidgets.QLabel(label_str)
+        #     grid_layout.addWidget(label, row, column)
+        #     buttons = settings.get('buttons')
+        #     for callback, column in zip(
+        #             buttons, [_ + column for _ in (1, 2, 3, 5)]):
+        #         icon_name = callback.__name__.split('_')[1]
+        #         button = sw.SmartButton(
+        #             callback, sw.SmartIcon(icon_name), label=False)
+        #         grid_layout.addWidget(button, row, column)
+        #
+        #     for column in (column + 4, column + 6):
+        #         line_edit = QtWidgets.QLineEdit()
+        #         line_edit.setEnabled(False)
+        #         grid_layout.addWidget(line_edit, row, column)
+        #         line_edits.append(line_edit)
+        #
+        # LOGGER.debug(
+        #     'line_edits: {}'.format(
+        #         ['{}- {}'.format(SPACE, _) for _ in line_edits]))
+        #
+        # self.loops_selection_line = line_edits[0]
+        # self.ups_selection_line = line_edits[2]
+        # self.reselect_loop_line = line_edits[1]
+        # self.reselect_up_line = line_edits[3]
 
         # Option check boxes
         options_layout = QtWidgets.QHBoxLayout()

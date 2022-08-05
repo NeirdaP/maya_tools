@@ -26,7 +26,6 @@ class DisplayWidget(QtWidgets.QWidget):
 
         h_layout.addWidget(self.draw_style_combo_box)
 
-
         self.jo_on_btn = sw.SmartButton(
             icon=sw.SmartIcon('joint_orient_on'), label=False)
         self.jo_off_btn = sw.SmartButton(

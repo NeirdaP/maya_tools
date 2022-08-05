@@ -3,14 +3,20 @@ from smks_core.utils.maya import naming
 from smks_core.rigging import create_placed_item
 from smks_core.rigging.display import set_auto_color
 from smks_core.rigging.rig_tools import rig_items
-
 from smks_core.utils.maya import attributes, axes, display, joints
-
 from smks_core.rigging.xforms import snap_items
 from .model_controller import ModelController
+from smks_core.utils.maya.selection import select_items, track_select_order
+from smks_core.utils.maya import shapes
+from supa.lib.py_tools.qt.decorators import notify_user
+from smks_core.utils.maya.decorators import undoable
+from smks_core.rigging import shapes as rigging_shapes
 
 
 class RiggingDialogController(ModelController):
+    @staticmethod
+    def track_select_order():
+        track_select_order()
 
     def __init__(self, model, view):
         super(RiggingDialogController, self).__init__(model)
@@ -187,3 +193,242 @@ class RiggingDialogController(ModelController):
         ChannelBox and Non-Keyable.
         """
         attributes.set_items_rotate_order_for_anim(self.selected_transforms)
+
+    @notify_user
+    def select_cvs(self):
+        """Select CVs."""
+        selected_items = self.selected_items
+        atomic_components = shapes.get_atomic_components(selected_items)
+        select_items(atomic_components)
+
+    @notify_user
+    @undoable
+    def replace_shapes(self):
+        """Use selected shape preset to update selected transforms' shape."""
+        selected_items = self.selected_items
+        results = rigging_shapes.update_with_nurbs(
+            selected_items,
+            replace=self.replace_shape,
+            naming_convention=self.naming_convention,
+            scale=self.scale_vec,
+            shape_direction=self.aim_axis,
+            shape_preset=self.shape_preset
+        )
+        select_items(selected_items, replace=True)
+        return results
+
+    @notify_user
+    def replace_shape_from_last_selected(self):
+        """Update Selected items' shapes from the last item's shape."""
+        LOGGER.debug('Updating shapes...')
+        selected_items = selection.get_selected_items()
+        if not selected_items:
+            LOGGER.error('Select at least one item first.')
+            return False
+        items = selected_items
+        shape_ref_item = selected_items[-1]
+        if len(selected_items) > 1:
+            items = selected_items[:-1]
+
+        LOGGER.debug('items: {}'.format(items))
+        LOGGER.debug('shape_ref_item: {}'.format(shape_ref_item))
+        update_item_shape.update_items_shape(
+            items, shape_ref_item, replace_shape=self.replace_shape,
+            scale=self.controller.shape_scale)
+
+    @notify_user
+    def replace_shape_from_selected_vertices(self):
+        """Update shape from selected vertices (Selection Order Sensitive)."""
+        raise RuntimeError('Temporarily disabled for stability issue.')
+        vtx = selection.get_selected_items(os=True, fl=True)
+        curve_tools.curve_from_vertices(
+            transform_ref=self.controller_holder.get(),
+            components_selection=vtx,
+            delete_original_shapes=self.replace_shape)
+
+    @notify_user
+    def _with_locator_shape(self):
+        selected_items = selection.get_selected_items()
+
+        raise NotImplementedError(
+            'Please use a different function than deprecated '
+            'smks_core.rigging.create.create_items()')
+        # ref_shape_item = create.create_items(
+        #     transform_type=DEFAULT_TRANSFORM_TYPE,
+        #     shape_type='locator',
+        #     shape_preset=None,
+        #     shape_direction=None,
+        # )
+        ref_shape_item = None
+        LOGGER.debug('Created item: {}'.format(ref_shape_item))
+
+        try:
+            update_item_shape.add_shape_to_items(
+                selected_items, ref_shape_item,
+                replace_shape=self.replace_shape)
+            selection.select_items(selected_items, replace=True)
+        except Exception as e:
+            traceback.print_exc()
+            LOGGER.error(e)
+
+    @notify_user
+    def export_shape_data(self):
+        """Export Shape data from selected items."""
+        items_amount = len(self.selected_curves)
+
+        self.confirm_dialog = smart_dialogs.ConfirmDialog(
+            "{} items selected.\n\nDo you want to export these shapes data?"
+                .format(items_amount))
+        confirm_export = self.confirm_dialog.exec_()
+        if not confirm_export:
+            raise RuntimeError('Export cancelled.')
+
+        if self.check_export_items():
+            destination_file_path = path_tools.get_default_file_path(
+                scene_type='shapes')
+            LOGGER.debug(
+                'destination_file_path: {}'.format(destination_file_path))
+
+            # check if directory exists
+            dir_name = os.path.dirname(destination_file_path)
+            LOGGER.debug('dir_name: {}'.format(dir_name))
+            if not os.path.isdir(dir_name):
+                LOGGER.warning('Directory does not exist! Creating it...')
+                os.mkdir(dir_name)
+
+            # Save animation as a json file
+            save = 1
+            if os.path.isfile(destination_file_path):
+                self.confirm_dialog = smart_dialogs.ConfirmDialog(
+                    "destination_file_path already exists:\n{}\n\nDo  you "
+                    "want to override it?".format(destination_file_path))
+
+                override = self.confirm_dialog.exec_()
+                if not override:
+                    save = 0
+                    LOGGER.debug('Export cancelled by User.')
+
+            if save:
+                progress_dialog = smart_dialogs.ProgressDialog(
+                    'Saving animation data...')
+
+                def progress_callback(
+                        progress=None,
+                        maximum=None,
+                        label_text=None,
+                        query=None
+                ):
+
+                    if query:
+                        LOGGER.debug("querying '{}'...".format(query))
+                        if query == 'progress':
+                            queried_value = progress_dialog.value()
+                        elif query == 'maximum':
+                            queried_value = progress_dialog.maximum()
+                        else:
+                            raise RuntimeError(
+                                'Non-valid query {}.'.format(query))
+
+                        LOGGER.debug(
+                            "Found: '{}'...".format(queried_value))
+
+                        return queried_value
+                    else:
+                        if maximum:
+                            LOGGER.debug('setting maximum...')
+                            progress_dialog.setMaximum(maximum)
+                        if progress:
+                            LOGGER.debug(
+                                'setting progress value...{}'.format(progress))
+                            progress_dialog.setValue(progress)
+                        if label_text:
+                            LOGGER.debug(
+                                'setting label_text value...{}'.format(
+                                    label_text))
+                            progress_dialog.setLabelText(label_text)
+
+                if curve_tools.export_curve_scripts(
+                        items=self.selected_curves,
+                        destination_file_path=destination_file_path,
+                        progress_callback=progress_callback):
+                    LOGGER.debug(
+                        'Successfully written animation file: \n{}...'
+                            .format(destination_file_path))
+
+    @notify_user
+    def import_shape_data(self):
+        """Import shape Data."""
+        # Get Selected Curves
+        if not self.selected_curves:
+            LOGGER.error('Please select at least one nurbs item first')
+            return False
+
+        # Ask User for Action Confirmation
+        items_amount = len(self.selected_curves)
+        plural = False
+        if items_amount > 1:
+            plural = True
+
+        self.confirm_dialog = smart_dialogs.ConfirmDialog(
+            "Do you want to import shape data on {} selected item{}?"
+                .format(items_amount, 's' * plural))
+        confirm_export = self.confirm_dialog.exec_()
+        if not confirm_export:
+            LOGGER.debug('Export cancelled.')
+            return False
+
+        LOGGER.debug(
+            'Importing shape data on {} item{}...'.format(
+                items_amount, 's' * plural))
+
+        source_file_path = path_tools.get_default_file_path(
+            scene_type='shapes')
+        LOGGER.debug('source_file_path: {}'.format(source_file_path))
+
+        progress_dialog = smart_dialogs.ProgressDialog(
+            'Saving animation data...')
+
+        def progress_callback(
+                progress=None,
+                maximum=None,
+                label_text=None,
+                query=None
+        ):
+
+            if query:
+                LOGGER.debug("querying '{}'...".format(query))
+                if query == 'progress':
+                    queried_value = progress_dialog.value()
+                elif query == 'maximum':
+                    queried_value = progress_dialog.maximum()
+                else:
+                    raise RuntimeError(
+                        'Non-valid query {}.'.format(query))
+
+                LOGGER.debug(
+                    "Found: '{}'...".format(queried_value))
+
+                return queried_value
+            else:
+                if maximum:
+                    LOGGER.debug('setting maximum...')
+                    progress_dialog.setMaximum(maximum)
+                if progress:
+                    LOGGER.debug(
+                        'setting progress value...{}'.format(progress))
+                    progress_dialog.setValue(progress)
+                if label_text:
+                    LOGGER.debug(
+                        'setting label_text value...{}'
+                            .format(label_text))
+                    progress_dialog.setLabelText(label_text)
+
+        curve_tools.import_curve_scripts(
+            items=self.selected_curves,
+            source_file_path=source_file_path,
+            progress_callback=progress_callback)
+
+    # Public methods ##########################################################
+    def check_export_items(self):
+        """Check Export Items."""
+        return True

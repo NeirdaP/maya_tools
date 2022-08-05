@@ -357,23 +357,24 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
         self.set_items()
         self.initialize(0)
 
-    def get(self):
-        convention_name = super(NamingConventionComboMenuLayout, self).get()
-        for naming_convention in naming_conventions.get_conventions():
-            if naming_convention.name == convention_name:
-                check = naming_conventions.check_convention(naming_convention)
-                LOGGER.debug('check: {}'.format(check))
-                return naming_convention
+    # def get(self):
+    #     convention_name = super(NamingConventionComboMenuLayout, self).get()
+    #     for naming_convention_name in naming_conventions.get_convention_names():
+    #         if convention_name == naming_convention_name:
+    #             check = naming_conventions.check_convention(naming_convention)
+    #             LOGGER.debug('check: {}'.format(check))
+    #             return convention_name
 
-    naming_convention = ctrl_property('naming_convention',
-                                      DEFAULT_NAMING_CONVENTION)
+    naming_convention_name = ctrl_property('naming_convention_name', 'Supamonks')
 
     def set_controller(self, controller):
         self._controller = controller
-        self.set_value(self.naming_convention.name)
+        self.set_value(self.naming_convention_name)
 
     def _set_action(self, q_action):
         super(NamingConventionComboMenuLayout, self)._set_action(q_action)
-        LOGGER.info('rig_mode: {}'.format(self.naming_convention))
-        self.controller.set_naming_convention(self.get().name)
-        LOGGER.info('rig_mode: {}'.format(self.naming_convention))
+        LOGGER.info('naming_convention_name: {}'.format(
+            self.naming_convention_name))
+        self.controller.set_naming_convention_name(self.get())
+        LOGGER.info('naming_convention_name: {}'.format(
+            self.naming_convention_name))

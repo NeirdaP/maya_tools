@@ -4,12 +4,14 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
 from .create_widget import CreateWidget
 from .create_from_components_widget import CreateFromComponentsWidget
+from .update_shape_widget import UpdateShapeWidget
 
 
 class TabsWidget(QtWidgets.QTabWidget):
     def __init__(self, *args, **kwargs):
         super(TabsWidget, self).__init__(*args, **kwargs)
         self._controller = None
+        self._tabs = []
         # feature_settings = (
         #     (CreateFromComponentsWidget, 'create'),
         #     # (create_widget.CreateWidget, 'create'),
@@ -38,10 +40,13 @@ class TabsWidget(QtWidgets.QTabWidget):
         # # LOGGER.info('self.update_shape_ui: {}'.format(self.update_shape_ui))
 
         self.create_widget = CreateWidget()
-        self.add_widget(self.create_widget, 'create', 0)
+        self.add_widget(self.create_widget, 'create')
 
         self.create_from_components_widget = CreateFromComponentsWidget()
-        self.add_widget(self.create_from_components_widget, 'loops', 1)
+        self.add_widget(self.create_from_components_widget, 'loops')
+
+        self.update_shape_widget = UpdateShapeWidget()
+        self.add_widget(self.update_shape_widget, 'shapes')
 
     def set_controller(self, controller):
         self._controller = controller
@@ -63,16 +68,13 @@ class TabsWidget(QtWidgets.QTabWidget):
     def auto_up_axis(self):
         return self.rig_selected_ui.auto_up_axis
 
-    def add_widget(self, widget, icon_name, i):
-        LOGGER.debug('{}widget: {}'.format(SPACE * 3, widget))
-        LOGGER.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
-        container = QtWidgets.QWidget()
-        container.setLayout(QtWidgets.QHBoxLayout())
-        container.layout().addWidget(widget)
-        container.layout().addStretch()
-        self.addTab(container, sw.SmartIcon(icon_name), '')
-        self.setTabToolTip(i, utils.get_tool_tip(widget))
-        return widget
+    def add_widget(self, widget, icon_name):
+        index = len(self._tabs)
+        LOGGER.debug('{}widget: {}'.format(SPACE, widget))
+        LOGGER.debug('{}icon_name: {}'.format(SPACE, icon_name))
+        self.addTab(widget, sw.SmartIcon(icon_name), '')
+        self._tabs.append(widget)
+        self.setTabToolTip(index, utils.get_tool_tip(widget))
 
     def get_create_from_components_view(self):
         return self.create_from_components_widget

@@ -28,6 +28,10 @@ class ButtonsLayout(QtWidgets.QGridLayout):
             self.addWidget(button, 0, column)
             self.setColumnStretch(column, stretch_value)
 
+    @property
+    def controller(self):
+        return self._controller
+
     # @decorators.notify_user
     # def _set_color(self):
     #     self.controller.set_color()
@@ -57,7 +61,7 @@ class CreateWidget(QtWidgets.QWidget):
         # self.controller.extend_model(RivetsUiModel())
 
         self.setLayout(QtWidgets.QVBoxLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
+        # self.layout().setContentsMargins(0, 0, 0, 0)
 
         # grid_layout = QtWidgets.QGridLayout()
         # group_names = ('Create', 'Snap', 'Display', 'Rivet')
@@ -74,6 +78,7 @@ class CreateWidget(QtWidgets.QWidget):
         self.layout().addWidget(self.snap_items_widget)
         self.layout().addWidget(self.display_widget)
         self.layout().addWidget(self.rivets_widget)
+        self.layout().addStretch()
 
     def set_controller(self, controller):
         self._controller = controller

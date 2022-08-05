@@ -39,6 +39,7 @@ class RivetsWidget(QtWidgets.QWidget):
     transform_type = ctrl_property('transform_type')
     shape_type = ctrl_property('shape_type')
     shape_preset = ctrl_property('shape_preset')
+    aim_axis = ctrl_property('aim_axis')
 
     @staticmethod
     def _get_icon(icon_name):
@@ -162,7 +163,7 @@ class RivetsWidget(QtWidgets.QWidget):
                 transform_type=self.transform_type,
                 shape_type=self.shape_type,
                 shape_preset=self.shape_preset,
-                shape_direction=self.shape_direction,
+                shape_direction=self.aim_axis,
                 item_ref_position=self.item_ref_position,
                 check_twist=self.check_twist,
                 name=name,
@@ -187,7 +188,7 @@ class RivetsWidget(QtWidgets.QWidget):
                     transform_type=self.transform_type,
                     shape_type=self.shape_type,
                     shape_preset=self.shape_preset,
-                    shape_direction=self.shape_direction,
+                    shape_direction=self.aim_axis,
                     item_ref_position=self.ref_item_holder.get(),
                     name=name,
                     cancel_null=self.cancel_null,
