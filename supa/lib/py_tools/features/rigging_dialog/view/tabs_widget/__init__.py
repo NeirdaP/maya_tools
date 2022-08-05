@@ -50,8 +50,8 @@ class TabsWidget(QtWidgets.QTabWidget):
 
     def set_controller(self, controller):
         self._controller = controller
-        self.create_widget.set_controller(controller)
-        self.create_from_components_widget.set_controller(controller)
+        for tab in self.tabs:
+            tab.set_controller(controller)
 
     # def set_create_from_components_controller(self, controller):
     #     self.create_from_components_widget.set_controller(controller)
@@ -59,6 +59,10 @@ class TabsWidget(QtWidgets.QTabWidget):
     @property
     def controller(self):
         return self._controller
+
+    @property
+    def tabs(self):
+        return self._tabs
 
     @property
     def replace_shape(self):

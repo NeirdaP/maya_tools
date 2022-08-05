@@ -6,11 +6,18 @@ from smks_core.rigging.rig_tools import rig_items
 from smks_core.utils.maya import attributes, axes, display, joints
 from smks_core.rigging.xforms import snap_items
 from .model_controller import ModelController
-from smks_core.utils.maya.selection import select_items, track_select_order
+from smks_core.utils.maya.selection import select_items
+from smks_core.utils.maya.selection import track_select_order
 from smks_core.utils.maya import shapes
 from supa.lib.py_tools.qt.decorators import notify_user
 from smks_core.utils.maya.decorators import undoable
 from smks_core.rigging import shapes as rigging_shapes
+from smks_core.rigging import update_item_shape
+from smks_core.rigging import curve_tools
+from supa.lib.py_tools.qt import smart_dialogs
+from smks_core.pipe import path_tools
+import os
+import traceback
 
 
 class RiggingDialogController(ModelController):
@@ -203,7 +210,7 @@ class RiggingDialogController(ModelController):
 
     @notify_user
     @undoable
-    def replace_shapes(self):
+    def update_shape_from_shape_preset(self):
         """Use selected shape preset to update selected transforms' shape."""
         selected_items = self.selected_items
         results = rigging_shapes.update_with_nurbs(
@@ -218,10 +225,10 @@ class RiggingDialogController(ModelController):
         return results
 
     @notify_user
-    def replace_shape_from_last_selected(self):
+    def update_shape_from_last_selected(self):
         """Update Selected items' shapes from the last item's shape."""
         LOGGER.debug('Updating shapes...')
-        selected_items = selection.get_selected_items()
+        selected_items = self.selected_items
         if not selected_items:
             LOGGER.error('Select at least one item first.')
             return False
@@ -233,22 +240,22 @@ class RiggingDialogController(ModelController):
         LOGGER.debug('items: {}'.format(items))
         LOGGER.debug('shape_ref_item: {}'.format(shape_ref_item))
         update_item_shape.update_items_shape(
-            items, shape_ref_item, replace_shape=self.replace_shape,
-            scale=self.controller.shape_scale)
+            items, shape_ref_item,
+            replace_shape=self.replace_shape,
+            scale=self.scale_vec)
 
     @notify_user
-    def replace_shape_from_selected_vertices(self):
+    def update_shape_from_selected_vertices(self):
         """Update shape from selected vertices (Selection Order Sensitive)."""
         raise RuntimeError('Temporarily disabled for stability issue.')
-        vtx = selection.get_selected_items(os=True, fl=True)
         curve_tools.curve_from_vertices(
             transform_ref=self.controller_holder.get(),
-            components_selection=vtx,
+            components_selection=self.ordered_selected_items,
             delete_original_shapes=self.replace_shape)
 
     @notify_user
-    def _with_locator_shape(self):
-        selected_items = selection.get_selected_items()
+    def update_shape_with_locator_shape(self):
+        selected_items = self.selected_items
 
         raise NotImplementedError(
             'Please use a different function than deprecated '
@@ -277,8 +284,8 @@ class RiggingDialogController(ModelController):
         items_amount = len(self.selected_curves)
 
         self.confirm_dialog = smart_dialogs.ConfirmDialog(
-            "{} items selected.\n\nDo you want to export these shapes data?"
-                .format(items_amount))
+            '{} items selected.\n\n'
+            'Do you want to export these shapes data?'.format(items_amount))
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
             raise RuntimeError('Export cancelled.')
@@ -286,8 +293,8 @@ class RiggingDialogController(ModelController):
         if self.check_export_items():
             destination_file_path = path_tools.get_default_file_path(
                 scene_type='shapes')
-            LOGGER.debug(
-                'destination_file_path: {}'.format(destination_file_path))
+            LOGGER.debug('destination_file_path: {}'.format(
+                destination_file_path))
 
             # check if directory exists
             dir_name = os.path.dirname(destination_file_path)
@@ -352,8 +359,8 @@ class RiggingDialogController(ModelController):
                         destination_file_path=destination_file_path,
                         progress_callback=progress_callback):
                     LOGGER.debug(
-                        'Successfully written animation file: \n{}...'
-                            .format(destination_file_path))
+                        'Successfully written animation file: \n{}... '.format(
+                            destination_file_path))
 
     @notify_user
     def import_shape_data(self):
@@ -370,16 +377,15 @@ class RiggingDialogController(ModelController):
             plural = True
 
         self.confirm_dialog = smart_dialogs.ConfirmDialog(
-            "Do you want to import shape data on {} selected item{}?"
-                .format(items_amount, 's' * plural))
+            "Do you want to import shape data on {} selected item{}?".format(
+                items_amount, 's' * plural))
         confirm_export = self.confirm_dialog.exec_()
         if not confirm_export:
             LOGGER.debug('Export cancelled.')
             return False
 
-        LOGGER.debug(
-            'Importing shape data on {} item{}...'.format(
-                items_amount, 's' * plural))
+        LOGGER.debug('Importing shape data on {} item{}...'.format(
+            items_amount, 's' * plural))
 
         source_file_path = path_tools.get_default_file_path(
             scene_type='shapes')
@@ -418,9 +424,8 @@ class RiggingDialogController(ModelController):
                         'setting progress value...{}'.format(progress))
                     progress_dialog.setValue(progress)
                 if label_text:
-                    LOGGER.debug(
-                        'setting label_text value...{}'
-                            .format(label_text))
+                    LOGGER.debug('setting label_text value...{}'.format(
+                        label_text))
                     progress_dialog.setLabelText(label_text)
 
         curve_tools.import_curve_scripts(
@@ -429,6 +434,7 @@ class RiggingDialogController(ModelController):
             progress_callback=progress_callback)
 
     # Public methods ##########################################################
-    def check_export_items(self):
+    @staticmethod
+    def check_export_items():
         """Check Export Items."""
         return True

@@ -42,7 +42,7 @@ class ModelController(object):
     snap_targets = model_property('snap_targets', [])
     cancel_null = model_property('cancel_null', False)
     item_ref_position = model_property('item_ref_position', None)
-    default_scale = model_property('default_scale', 1.0)
+    scale = model_property('scale', 1.0)
     # transform_type_index = model_property('transform_type_index', 0)
     # shape_type_index = model_property('shape_type_index', 0)
     # shape_preset_index = model_property('shape_preset_index', 0)
@@ -53,10 +53,18 @@ class ModelController(object):
     check_twist = model_property('check_twist', True)
     delete_tmp_curves = model_property('delete_tmp_curves', True)
     rivet_suffix = model_property('rivet_suffix', 'rivet')
+    replace_shape = model_property('replace_shape', True)
 
     @property
     def selected_items(self):
         selected_items = get_selected_items()
+        if not selected_items:
+            raise SelectionError('Please selected at least one item node.')
+        return selected_items
+
+    @property
+    def ordered_selected_items(self):
+        selected_items = get_selected_items(os=True, fl=True)
         if not selected_items:
             raise SelectionError('Please selected at least one item node.')
         return selected_items
@@ -102,6 +110,10 @@ class ModelController(object):
     @property
     def selected_shape(self):
         return selected_shape()
+
+    @property
+    def scale_vec(self):
+        return (self.scale, ) * 3
 
     def set_center_selection_seq(self, value):
         self.center_selection_seq = value
@@ -163,8 +175,8 @@ class ModelController(object):
     def set_item_ref_position(self, value):
         self.item_ref_position = value
 
-    def set_default_scale(self, value):
-        self.default_scale = value
+    def set_scale(self, value):
+        self.scale = value
 
     def set_naming_convention_name(self, naming_convention_name):
         if not isinstance(naming_convention_name, string_types):

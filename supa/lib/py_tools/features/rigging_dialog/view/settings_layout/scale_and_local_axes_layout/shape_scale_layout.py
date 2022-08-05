@@ -5,7 +5,7 @@ from smks_core.utils.python.properties import ctrl_property
 
 class ShapeScaleLayout(QtWidgets.QHBoxLayout):
 
-    default_scale = ctrl_property('default_scale')
+    scale = ctrl_property('scale')
 
     def __init__(self, label='Scale:', *args, **kwargs):
         super(ShapeScaleLayout, self).__init__(*args, **kwargs)
@@ -38,7 +38,8 @@ class ShapeScaleLayout(QtWidgets.QHBoxLayout):
     def set_controller(self, controller):
         self._controller = controller
         # Initialize
-        self.scale_spin_box.setValue(self.default_scale)
+        self.scale_spin_box.setValue(self.scale)
+        self.scale_spin_box.valueChanged.connect(self.set_scale)
         self.auto_button.setChecked(True)
         self._update_spin_box(False)
 
@@ -46,12 +47,11 @@ class ShapeScaleLayout(QtWidgets.QHBoxLayout):
     def controller(self):
         return self._controller
 
-    @property
-    def scale(self):
+    def set_scale(self, value):
         if self.button_grp.checkedId() > 0:
-            return self.scale_spin_box.value()
+            self.scale = value
         else:
-            return -1
+            self.scale = -1
 
     def _update_spin_box(self, checked_state):
         self.scale_spin_box.setEnabled(checked_state)

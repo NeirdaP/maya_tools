@@ -4,7 +4,6 @@ from qtpy import QtWidgets
 from smks_core.utils.python.properties import ctrl_property
 from smks_core.utils.maya import maya_qt
 from smks_core.utils.maya import selection
-from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 
@@ -27,10 +26,10 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
     auto_parent = ctrl_property('auto_parent', True)
     auto_orient = ctrl_property('auto_orient', True)
     show_local_axis = ctrl_property('show_local_axis', True)
-    mirror_plane_index = ctrl_property('mirror_plane_index', 0)
-    mirror_plane = ctrl_property('mirror_plane', None)
 
     # Read Only properties
+    mirror_plane_index = ctrl_property('mirror_plane_index')
+    mirror_plane = ctrl_property('mirror_plane')
     selected_items = ctrl_property('selected_items')
     base_name = ctrl_property('base_name')
     transform_type = ctrl_property('transform_type')
@@ -88,75 +87,12 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
                 self.reselect_up_line):
             line_edit.setEnabled(False)
 
-        # layout_settings = (
-        #     (
-        #         'Loop',
-        #         {
-        #             'buttons':
-        #             (
-        #                 self._add_loop_selection,
-        #                 self._remove_last_loop_selection,
-        #                 self._reset_loop_selection,
-        #                 self._reselect_loop_selection,
-        #             )
-        #         }
-        #     ),
-        #     (
-        #         'Up',
-        #         {
-        #             'buttons':
-        #             (
-        #                 self._add_up_selection,
-        #                 self._remove_last_up_selection,
-        #                 self._reset_up_selection,
-        #                 self._reselect_up_selection,
-        #             )
-        #         }
-        #     )
-        # )
-        # line_edits = []
-        # for row, (label_str, settings) in enumerate(layout_settings):
-        #     column = 0
-        #     label = QtWidgets.QLabel(label_str)
-        #     grid_layout.addWidget(label, row, column)
-        #     buttons = settings.get('buttons')
-        #     for callback, column in zip(
-        #             buttons, [_ + column for _ in (1, 2, 3, 5)]):
-        #         icon_name = callback.__name__.split('_')[1]
-        #         button = sw.SmartButton(
-        #             callback, sw.SmartIcon(icon_name), label=False)
-        #         grid_layout.addWidget(button, row, column)
-        #
-        #     for column in (column + 4, column + 6):
-        #         line_edit = QtWidgets.QLineEdit()
-        #         line_edit.setEnabled(False)
-        #         grid_layout.addWidget(line_edit, row, column)
-        #         line_edits.append(line_edit)
-        #
-        # LOGGER.debug(
-        #     'line_edits: {}'.format(
-        #         ['{}- {}'.format(SPACE, _) for _ in line_edits]))
-        #
-        # self.loops_selection_line = line_edits[0]
-        # self.ups_selection_line = line_edits[2]
-        # self.reselect_loop_line = line_edits[1]
-        # self.reselect_up_line = line_edits[3]
-
         # Option check boxes
         options_layout = QtWidgets.QHBoxLayout()
-
-        tooltip = 'Auto Mirror accross plane'
-        options_layout.addWidget(QtWidgets.QLabel('Auto Mirror Plane'))
-        self.mirror_plane_combo_box = combo_boxes.MirrorPlaneComboBox()
-        self.mirror_plane_combo_box.currentIndexChanged.connect(
-            self._set_mirror_plane)
-        self.mirror_plane_combo_box.setToolTip(tooltip)
-        options_layout.addWidget(self.mirror_plane_combo_box)
 
         # Create Placed Items button ------------------------------------------
         self.generate_items_from_loops_button = sw.SmartButton(
             self._create_from_loops, icon=sw.SmartIcon('loops'))
-        # ---------------------------------------------------------------------
 
         self.layout().addLayout(grid_layout)
         self.layout().addLayout(options_layout)
@@ -179,7 +115,6 @@ class CreateFromComponentsWidget(QtWidgets.QWidget):
 
     def _initialize(self):
         # self.show_local_axis_cb.setChecked(self.show_local_axis)
-        self.mirror_plane_combo_box.setCurrentIndex(self.mirror_plane_index)
         self.reselect_loop_idx = 0
         self.reselect_up_idx = 0
 
