@@ -68,6 +68,14 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
         return self._index
 
     def _set_action(self, q_action):
+        """
+        Sets all at once the index, label and label icon based on
+        passed parameter q_action.
+        When subclassing, please make sure to execute _run_external_callbacks
+        method after running this inherited method.
+        :param q_action: q_action passed as a connected signal
+        :type q_action: QAction
+         """
         LOGGER.debug('q_action: {}'.format(q_action))
         self._index = self.menu.actions().index(q_action)
         LOGGER.info('self.index: {}'.format(self.index))
@@ -79,6 +87,8 @@ class ComboMenuLayout(QtWidgets.QVBoxLayout):
             self.icon_widget.setPixmap(q_action.icon().pixmap(24, 24))
         else:
             self.icon_widget.setIcon(q_action.icon())
+
+    def _run_external_callbacks(self):
         if self._external_callbacks:
             LOGGER.info('Running external callback...')
             for callback in self._external_callbacks:
@@ -167,15 +177,41 @@ class TransformTypeComboMenuLayout(ComboMenuLayout):
     transform_type = ctrl_property('transform_type', None)
 
     def set_controller(self, controller):
+        """
+        Define private self._controller attribute with given controller
+        parameter
+        :param controller: controller
+        :type controller: Controller
+        """
         self._controller = controller
         self.set_value(self.transform_type)
-        self.menu.triggered.connect(self.controller.set_transform_type)
+        self.menu.triggered.connect(self._set_action)
+
+    def set_transform_type(self, transform_type):
+        """
+        Set specific controller property's value base on given transform_type
+        parameter.
+        Specifically sets None instead of 'none'
+        :param transform_type: Maya transform type (none, transform, joint)
+        :type transform_type: str
+        """
+        if transform_type == 'none':
+            self.transform_type = None
+        else:
+            self.transform_type = transform_type
 
     def _set_action(self, q_action):
+        """
+         First run mother class's _set_action, then sets the particular
+         controller property holding the setting and then run external callbacks
+         :param q_action: q_action passed as a connected signal
+         :type q_action: QAction
+         """
         super(TransformTypeComboMenuLayout, self)._set_action(q_action)
         LOGGER.info('transform_type: {}'.format(self.transform_type))
-        self.controller.set_transform_type(self.get())
+        self.set_transform_type(q_action.text())
         LOGGER.info('transform_type: {}'.format(self.transform_type))
+        self._run_external_callbacks()
 
 
 class ShapeTypeComboMenuLayout(ComboMenuLayout):
@@ -191,14 +227,40 @@ class ShapeTypeComboMenuLayout(ComboMenuLayout):
     shape_type = ctrl_property('shape_type', None)
 
     def set_controller(self, controller):
+        """
+        Define private self._controller attribute with given controller
+        parameter
+        :param controller: controller
+        :type controller: Controller
+        """
         self._controller = controller
         self.set_value(self.shape_type)
 
+    def set_shape_type(self, shape_type):
+        """
+        Set specific controller property's value base on given shape_type
+        parameter
+        Specifically sets None instead of 'none'
+        :param shape_type: Maya shape type (nurbsCurve, polygon, etc...)
+        :type shape_type: str
+        """
+        if shape_type == 'none':
+            self.shape_type = None
+        else:
+            self.shape_type = shape_type
+
     def _set_action(self, q_action):
+        """
+         First run mother class's _set_action, then sets the particular
+         controller property holding the setting and then run external callbacks
+         :param q_action: q_action passed as a connected signal
+         :type q_action: QAction
+         """
         LOGGER.info('shape_type: {}'.format(self.shape_type))
         super(ShapeTypeComboMenuLayout, self)._set_action(q_action)
-        self.controller.set_shape_type(self.get())
+        self.set_shape_type(q_action.text())
         LOGGER.info('shape_type: {}'.format(self.shape_type))
+        self._run_external_callbacks()
 
 
 class ShapePresetComboMenuLayout(ComboMenuLayout):
@@ -215,14 +277,38 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
     # shape_preset_index = ctrl_property('transform_type_index', None)
 
     def set_controller(self, controller):
+        """
+        Define private self._controller attribute with given controller
+        parameter
+        :param controller: controller
+        :type controller: Controller
+        """
         self._controller = controller
         self.set_value(self.shape_preset)
 
+    def _set_ctrl_property(self, shape_preset):
+        """
+        Set specific controller property's value base on given shape_type
+        parameter
+        Specifically sets None instead of 'none'
+        :param shape_preset: shape_preset name (Circle, Square, etc...)
+        :type shape_preset: str
+        """
+        if shape_preset == 'none':
+            self.shape_preset = None
+        else:
+            self.shape_preset = shape_preset
+
     def _set_action(self, q_action):
+        """
+         First run mother class's _set_action, then sets the particular
+         controller property holding the setting and then run external callbacks
+         :param q_action: q_action passed as a connected signal
+         :type q_action: QAction
+         """
         super(ShapePresetComboMenuLayout, self)._set_action(q_action)
-        LOGGER.info('shape_preset: {}'.format(self.shape_preset))
-        self.controller.set_shape_preset(self.get())
-        LOGGER.info('shape_preset: {}'.format(self.shape_preset))
+        self._set_ctrl_property(q_action.text())
+        self._run_external_callbacks()
 
 
 class AxisComboMenuLayout(ComboMenuLayout):
@@ -288,14 +374,34 @@ class AimAxisComboMenuLayout(AxisComboMenuLayout):
     aim_axis = ctrl_property('aim_axis', (0, 1, 0))
 
     def set_controller(self, controller):
+        """
+        Define private self._controller attribute with given controller
+        parameter
+        :param controller: controller
+        :type controller: Controller
+        """
         self._controller = controller
         self.set_axis_vec(self.aim_axis)
 
+    def _set_ctrl_property(self, aim_axis):
+        """
+        Set specific controller property's value base on given
+        aim_axis parameter
+        :param aim_axis: axis vector
+        :type aim_axis: vector tuple
+        """
+        self.controller.aim_axis = aim_axis
+
     def _set_action(self, q_action):
+        """
+         First run mother class's _set_action, then sets the particular
+         controller property holding the setting and then run external callbacks
+         :param q_action: q_action passed as a connected signal
+         :type q_action: QAction
+         """
         super(AimAxisComboMenuLayout, self)._set_action(q_action)
-        LOGGER.info('aim_axis: {}'.format(self.aim_axis))
-        self.controller.set_aim_axis(self.get_axis_vec())
-        LOGGER.info('aim_axis: {}'.format(self.aim_axis))
+        self._set_ctrl_property(self.get_axis_vec())
+        self._run_external_callbacks()
 
 
 class UpAxisComboMenuLayout(AxisComboMenuLayout):
@@ -311,11 +417,25 @@ class UpAxisComboMenuLayout(AxisComboMenuLayout):
         self._controller = controller
         self.set_axis_vec(self.up_axis)
 
+    def _set_ctrl_property(self, up_axis):
+        """
+        Set specific controller property's value base on given
+        up_axis parameter
+        :param up_axis: axis vector
+        :type up_axis: vector tuple
+        """
+        self.controller.up_axis = up_axis
+
     def _set_action(self, q_action):
+        """
+         First run mother class's _set_action, then sets the particular
+         controller property holding the setting and then run external callbacks
+         :param q_action: q_action passed as a connected signal
+         :type q_action: QAction
+         """
         super(UpAxisComboMenuLayout, self)._set_action(q_action)
-        LOGGER.info('up_axis: {}'.format(self.up_axis))
-        self.controller.set_up_axis(self.get_axis_vec())
-        LOGGER.info('up_axis: {}'.format(self.up_axis))
+        self._set_ctrl_property(self.get_axis_vec())
+        self._run_external_callbacks()
 
 
 class RigModeComboMenuLayout(ComboMenuLayout):
@@ -334,11 +454,25 @@ class RigModeComboMenuLayout(ComboMenuLayout):
         self._controller = controller
         self.set_value(self.rig_mode)
 
+    def _set_ctrl_property(self, rig_mode):
+        """
+        Set specific controller property's value based on given
+        value parameter
+        :param rig_mode: rig mode (hierarchy, connection, etc...)
+        :type rig_mode: str
+        """
+        self.controller.rig_mode = rig_mode
+
     def _set_action(self, q_action):
+        """
+         First run mother class's _set_action, then sets the particular
+         controller property holding the setting and then run external callbacks
+         :param q_action: q_action passed as a connected signal
+         :type q_action: QAction
+         """
         super(RigModeComboMenuLayout, self)._set_action(q_action)
-        LOGGER.info('rig_mode: {}'.format(self.rig_mode))
-        self.controller.set_rig_mode(self.get())
-        LOGGER.info('rig_mode: {}'.format(self.rig_mode))
+        self._set_ctrl_property(q_action.text())
+        self._run_external_callbacks()
 
 
 class NamingConventionComboMenuLayout(ComboMenuLayout):
@@ -357,24 +491,30 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
         self.set_items()
         self.initialize(0)
 
-    # def get(self):
-    #     convention_name = super(NamingConventionComboMenuLayout, self).get()
-    #     for naming_convention_name in naming_conventions.get_convention_names():
-    #         if convention_name == naming_convention_name:
-    #             check = naming_conventions.check_convention(naming_convention)
-    #             LOGGER.debug('check: {}'.format(check))
-    #             return convention_name
-
-    naming_convention_name = ctrl_property('naming_convention_name', 'Supamonks')
+    naming_convention_name = ctrl_property(
+        'naming_convention_name', 'Supamonks')
 
     def set_controller(self, controller):
         self._controller = controller
         self.set_value(self.naming_convention_name)
 
+    def _set_ctrl_property(self, naming_convention_name):
+        """
+        Set specific controller property's value based on given
+        naming_convention_name parameter
+        :param naming_convention_name: naming_convention_name (Supamonks,
+        Rabbids, Karlab, etc...)
+        :type naming_convention_name: str
+        """
+        self.naming_convention_name = naming_convention_name
+
     def _set_action(self, q_action):
+        """
+        First run mother class's _set_action, then sets the particular
+        controller property holding the setting and then run external callbacks
+        :param q_action: q_action passed as a connected signal
+        :type q_action: QAction
+        """
         super(NamingConventionComboMenuLayout, self)._set_action(q_action)
-        LOGGER.info('naming_convention_name: {}'.format(
-            self.naming_convention_name))
-        self.controller.set_naming_convention_name(self.get())
-        LOGGER.info('naming_convention_name: {}'.format(
-            self.naming_convention_name))
+        self._set_ctrl_property(q_action.text())
+        self._run_external_callbacks()
