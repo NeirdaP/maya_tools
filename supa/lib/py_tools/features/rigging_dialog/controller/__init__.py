@@ -146,13 +146,14 @@ class RiggingDialogController(ModelController):
         if not self.transform_type:
             raise TypeError('Expected a transform_type got: {}'.format(
                 self.transform_type))
-        LOGGER.info('self.transform_type: {}'.format(self.transform_type))
-        LOGGER.info('self.shape_type: {}'.format(self.shape_type))
-        LOGGER.info('self.shape_preset: {}'.format(self.shape_preset))
-        LOGGER.info('self.auto_orient: {}'.format(self.auto_orient))
-        LOGGER.info('self.aim_axis: {}'.format(self.aim_axis))
-        LOGGER.info('self.up_axis: {}'.format(self.up_axis))
-        LOGGER.info('self.auto_parent: {}'.format(self.auto_parent))
+        LOGGER.debug('self.transform_type: {}'.format(self.transform_type))
+        LOGGER.debug('self.shape_type: {}'.format(self.shape_type))
+        LOGGER.debug('self.shape_preset: {}'.format(self.shape_preset))
+        LOGGER.debug('self.auto_orient: {}'.format(self.auto_orient))
+        LOGGER.debug('self.aim_axis: {}'.format(self.aim_axis))
+        LOGGER.debug('self.up_axis: {}'.format(self.up_axis))
+        LOGGER.debug('self.auto_parent: {}'.format(self.auto_parent))
+        LOGGER.info('self.add_nulls: {}'.format(self.add_nulls))
 
         base_name = self.get_base_name()
         LOGGER.info('base_name: {}'.format(base_name))
