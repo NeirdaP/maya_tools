@@ -187,19 +187,6 @@ class TransformTypeComboMenuLayout(ComboMenuLayout):
         self.set_value(self.transform_type)
         self.menu.triggered.connect(self._set_action)
 
-    def set_transform_type(self, transform_type):
-        """
-        Set specific controller property's value base on given transform_type
-        parameter.
-        Specifically sets None instead of 'none'
-        :param transform_type: Maya transform type (none, transform, joint)
-        :type transform_type: str
-        """
-        if transform_type == 'none':
-            self.transform_type = None
-        else:
-            self.transform_type = transform_type
-
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
@@ -208,9 +195,10 @@ class TransformTypeComboMenuLayout(ComboMenuLayout):
          :type q_action: QAction
          """
         super(TransformTypeComboMenuLayout, self)._set_action(q_action)
-        LOGGER.info('transform_type: {}'.format(self.transform_type))
-        self.set_transform_type(q_action.text())
-        LOGGER.info('transform_type: {}'.format(self.transform_type))
+        if q_action.text() == 'none':
+            self.transform_type = None
+        else:
+            self.transform_type = q_action.text()
         self._run_external_callbacks()
 
 
@@ -236,19 +224,6 @@ class ShapeTypeComboMenuLayout(ComboMenuLayout):
         self._controller = controller
         self.set_value(self.shape_type)
 
-    def set_shape_type(self, shape_type):
-        """
-        Set specific controller property's value base on given shape_type
-        parameter
-        Specifically sets None instead of 'none'
-        :param shape_type: Maya shape type (nurbsCurve, polygon, etc...)
-        :type shape_type: str
-        """
-        if shape_type == 'none':
-            self.shape_type = None
-        else:
-            self.shape_type = shape_type
-
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
@@ -256,10 +231,11 @@ class ShapeTypeComboMenuLayout(ComboMenuLayout):
          :param q_action: q_action passed as a connected signal
          :type q_action: QAction
          """
-        LOGGER.info('shape_type: {}'.format(self.shape_type))
         super(ShapeTypeComboMenuLayout, self)._set_action(q_action)
-        self.set_shape_type(q_action.text())
-        LOGGER.info('shape_type: {}'.format(self.shape_type))
+        if q_action.text() == 'none':
+            self.shape_type = None
+        else:
+            self.shape_type = q_action.text()
         self._run_external_callbacks()
 
 
@@ -286,19 +262,6 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
         self._controller = controller
         self.set_value(self.shape_preset)
 
-    def _set_ctrl_property(self, shape_preset):
-        """
-        Set specific controller property's value base on given shape_type
-        parameter
-        Specifically sets None instead of 'none'
-        :param shape_preset: shape_preset name (Circle, Square, etc...)
-        :type shape_preset: str
-        """
-        if shape_preset == 'none':
-            self.shape_preset = None
-        else:
-            self.shape_preset = shape_preset
-
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
@@ -307,7 +270,10 @@ class ShapePresetComboMenuLayout(ComboMenuLayout):
          :type q_action: QAction
          """
         super(ShapePresetComboMenuLayout, self)._set_action(q_action)
-        self._set_ctrl_property(q_action.text())
+        if q_action.text() == 'none':
+            self.shape_preset = None
+        else:
+            self.shape_preset = q_action.text()
         self._run_external_callbacks()
 
 
@@ -383,15 +349,6 @@ class AimAxisComboMenuLayout(AxisComboMenuLayout):
         self._controller = controller
         self.set_axis_vec(self.aim_axis)
 
-    def _set_ctrl_property(self, aim_axis):
-        """
-        Set specific controller property's value base on given
-        aim_axis parameter
-        :param aim_axis: axis vector
-        :type aim_axis: vector tuple
-        """
-        self.controller.aim_axis = aim_axis
-
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
@@ -400,7 +357,7 @@ class AimAxisComboMenuLayout(AxisComboMenuLayout):
          :type q_action: QAction
          """
         super(AimAxisComboMenuLayout, self)._set_action(q_action)
-        self._set_ctrl_property(self.get_axis_vec())
+        self.aim_axis = self.get_axis_vec()
         self._run_external_callbacks()
 
 
@@ -454,15 +411,6 @@ class RigModeComboMenuLayout(ComboMenuLayout):
         self._controller = controller
         self.set_value(self.rig_mode)
 
-    def _set_ctrl_property(self, rig_mode):
-        """
-        Set specific controller property's value based on given
-        value parameter
-        :param rig_mode: rig mode (hierarchy, connection, etc...)
-        :type rig_mode: str
-        """
-        self.controller.rig_mode = rig_mode
-
     def _set_action(self, q_action):
         """
          First run mother class's _set_action, then sets the particular
@@ -471,7 +419,7 @@ class RigModeComboMenuLayout(ComboMenuLayout):
          :type q_action: QAction
          """
         super(RigModeComboMenuLayout, self)._set_action(q_action)
-        self._set_ctrl_property(q_action.text())
+        self.rig_mode = q_action.text()
         self._run_external_callbacks()
 
 
@@ -498,16 +446,6 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
         self._controller = controller
         self.set_value(self.naming_convention_name)
 
-    def _set_ctrl_property(self, naming_convention_name):
-        """
-        Set specific controller property's value based on given
-        naming_convention_name parameter
-        :param naming_convention_name: naming_convention_name (Supamonks,
-        Rabbids, Karlab, etc...)
-        :type naming_convention_name: str
-        """
-        self.naming_convention_name = naming_convention_name
-
     def _set_action(self, q_action):
         """
         First run mother class's _set_action, then sets the particular
@@ -516,5 +454,5 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
         :type q_action: QAction
         """
         super(NamingConventionComboMenuLayout, self)._set_action(q_action)
-        self._set_ctrl_property(q_action.text())
+        self.naming_convention_name = q_action.text()
         self._run_external_callbacks()
