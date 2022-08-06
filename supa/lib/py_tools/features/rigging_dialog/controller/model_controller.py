@@ -54,6 +54,7 @@ class ModelController(object):
     delete_tmp_curves = model_property('delete_tmp_curves', True)
     rivet_suffix = model_property('rivet_suffix', 'rivet')
     replace_shape = model_property('replace_shape', True)
+    auto_up_axis = model_property('auto_up_axis', (0, 0, 1))
 
     @property
     def selected_items(self):

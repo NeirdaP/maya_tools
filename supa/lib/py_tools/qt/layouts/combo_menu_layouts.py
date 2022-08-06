@@ -331,7 +331,7 @@ class AxisComboMenuLayout(ComboMenuLayout):
 
 
 class AimAxisComboMenuLayout(AxisComboMenuLayout):
-    """Transform Type"""
+    """Aim Axis"""
     def __init__(self, menu_name='Aim Axis', tooltip='Choose axis', *args,
                  **kwargs):
         super(AimAxisComboMenuLayout, self).__init__(
@@ -362,7 +362,7 @@ class AimAxisComboMenuLayout(AxisComboMenuLayout):
 
 
 class UpAxisComboMenuLayout(AxisComboMenuLayout):
-    """Transform Type"""
+    """Up Axis"""
     def __init__(self, menu_name='Aim Axis', tooltip='Choose axis', *args,
                  **kwargs):
         super(UpAxisComboMenuLayout, self).__init__(
@@ -391,6 +391,45 @@ class UpAxisComboMenuLayout(AxisComboMenuLayout):
          :type q_action: QAction
          """
         super(UpAxisComboMenuLayout, self)._set_action(q_action)
+        self._set_ctrl_property(self.get_axis_vec())
+        self._run_external_callbacks()
+
+
+class AutoUpAxisComboMenuLayout(AxisComboMenuLayout):
+    """Auto Up Axis"""
+    def __init__(self, menu_name='Auto Up Axis',
+                 tooltip=(
+                         'Choose Auto Up Axis that allows to align chosen up '
+                         'axis with any current local axis'
+                 ),
+                 *args,
+                 **kwargs):
+        super(AutoUpAxisComboMenuLayout, self).__init__(
+            menu_name, tooltip, *args, **kwargs)
+
+    auto_up_axis = ctrl_property('auto_up_axis', (0, 0, 1))
+
+    def set_controller(self, controller):
+        self._controller = controller
+        self.set_axis_vec(self.auto_up_axis)
+
+    def _set_ctrl_property(self, auto_up_axis):
+        """
+        Set specific controller property's value base on given
+        up_axis parameter
+        :param auto_up_axis: axis vector
+        :type auto_up_axis: vector tuple
+        """
+        self.controller.auto_up_axis = auto_up_axis
+
+    def _set_action(self, q_action):
+        """
+         First run mother class's _set_action, then sets the particular
+         controller property holding the setting and then run external callbacks
+         :param q_action: q_action passed as a connected signal
+         :type q_action: QAction
+         """
+        super(AutoUpAxisComboMenuLayout, self)._set_action(q_action)
         self._set_ctrl_property(self.get_axis_vec())
         self._run_external_callbacks()
 

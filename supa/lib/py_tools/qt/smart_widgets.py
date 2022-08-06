@@ -3,6 +3,7 @@ from smks_core.logging import LOGGER, SPACE
 from datetime import datetime
 from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
+from six import string_types
 from supa.lib.ressources import ressources_manager
 from smks_core.utils.maya import display
 
@@ -75,6 +76,10 @@ class SmartButton(QtWidgets.QPushButton):
         if self._label == -1:
             LOGGER.debug('label is set to auto (-1)')
             return self.nice_name
+        elif isinstance(self._label, string_types):
+            return self._label
+        else:
+            raise ValueError('Expected a label, got {}'.format(self._label))
 
     @property
     def valid_tooltip(self):
@@ -93,15 +98,14 @@ class SmartButton(QtWidgets.QPushButton):
                 callback_name))
             return SmartIcon(callback_name)
         else:
-            raise ValueError('Expected an icon, got {}'.format(
-                self._icon))
+            raise ValueError('Expected an icon, got {}'.format(self._icon))
 
     def subscribe(self, callback):
         self._callback = callback
 
-        if self.valid_icon:
+        if self._icon:
             self.setIcon(self.valid_icon)
-        if self.valid_text:
+        if self._label:
             self.setText(self.valid_text)
         if self.valid_tooltip:
             self.setToolTip(self.valid_tooltip)

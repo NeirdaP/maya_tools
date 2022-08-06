@@ -9,8 +9,7 @@ from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.widgets import create_widget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget import \
-    update_shape_widget
-from supa.lib.py_tools.qt.widgets import rig_selected_ui
+    update_shape_widget, rig_selected_widget
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
     .scale_and_local_axes_layout import \
@@ -198,7 +197,7 @@ class TabsWidget(QtWidgets.QTabWidget):
                 self.smart_arc_view_widget = widget
             elif isinstance(widget, update_shape_widget.UpdateShapeWidget):
                 self.update_shape_ui = widget
-            elif isinstance(widget, rig_selected_ui.RigSelectedUi):
+            elif isinstance(widget, rig_selected_widget.RigSelectedWidget):
                 self.rig_selected_ui = widget
         # LOGGER.info('self.update_shape_ui: {}'.format(self.update_shape_ui))
 

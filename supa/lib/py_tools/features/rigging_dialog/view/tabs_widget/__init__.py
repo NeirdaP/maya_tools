@@ -5,6 +5,7 @@ from supa.lib.py_tools.qt import utils
 from .create_widget import CreateWidget
 from .create_from_components_widget import CreateFromComponentsWidget
 from .update_shape_widget import UpdateShapeWidget
+from .rig_selected_widget import RigSelectedWidget
 
 
 class TabsWidget(QtWidgets.QTabWidget):
@@ -47,6 +48,9 @@ class TabsWidget(QtWidgets.QTabWidget):
 
         self.update_shape_widget = UpdateShapeWidget()
         self.add_widget(self.update_shape_widget, 'shapes')
+
+        self.rig_selected_widget = RigSelectedWidget()
+        self.add_widget(self.rig_selected_widget, 'rig')
 
     def set_controller(self, controller):
         self._controller = controller

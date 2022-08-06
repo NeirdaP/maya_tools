@@ -97,23 +97,23 @@ class MenusLayout(QtWidgets.QVBoxLayout):
         # the later is triggered
         self.shape_type_layout.subscribe(self._update_preset_layout)
 
-    def set_transform_type(self, transform_type):
-        self.controller.transform_type = transform_type
-
-    def set_shape_type_index(self, shape_type_index):
-        self.controller.shape_type_index = shape_type_index
-
-    def set_shape_preset_index(self, shape_preset_index):
-        self.controller.shape_preset_index = shape_preset_index
-
-    def set_aim_axis_index(self, aim_axis_index):
-        self.controller.aim_axis_index = aim_axis_index
-
-    def set_up_axis_index(self, up_axis_index):
-        self.controller.up_axis_index = up_axis_index
-
-    def set_rig_mode_index(self, rig_mode_index):
-        self.controller.rig_mode_index = rig_mode_index
+    # def set_transform_type(self, transform_type):
+    #     self.controller.transform_type = transform_type
+    #
+    # def set_shape_type_index(self, shape_type_index):
+    #     self.controller.shape_type_index = shape_type_index
+    #
+    # def set_shape_preset_index(self, shape_preset_index):
+    #     self.controller.shape_preset_index = shape_preset_index
+    #
+    # def set_aim_axis_index(self, aim_axis_index):
+    #     self.controller.aim_axis_index = aim_axis_index
+    #
+    # def set_up_axis_index(self, up_axis_index):
+    #     self.controller.up_axis_index = up_axis_index
+    #
+    # def set_rig_mode_index(self, rig_mode_index):
+    #     self.controller.rig_mode_index = rig_mode_index
 
     def set_naming_convention_index(self, naming_convention_index):
         self.controller.naming_convention_index = naming_convention_index

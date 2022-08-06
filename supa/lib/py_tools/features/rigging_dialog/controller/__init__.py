@@ -9,10 +9,11 @@ from smks_core.utils.maya.selection import track_select_order
 from smks_core.utils.maya import shapes
 from smks_core.utils.maya.decorators import undoable
 from smks_core.rigging import create_placed_item
-from smks_core.rigging import shapes as rigging_shapes
-from smks_core.rigging import update_item_shape
 from smks_core.rigging import curve_tools
+from smks_core.rigging import orient
+from smks_core.rigging import shapes as rigging_shapes
 from smks_core.rigging import smart_create
+from smks_core.rigging import update_item_shape
 from smks_core.rigging.display import set_auto_color
 from smks_core.rigging.rig_tools import rig_items
 from smks_core.rigging.xforms import snap_items
@@ -20,6 +21,10 @@ from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
 from .model_controller import ModelController
 from ..view.dialogs import SelectionDialog
+
+from smks_core.utils.python.properties import ctrl_property
+from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS
+from smks_core.rigging import DEFAULT_RIG_MODE, DEFAULT_AUTO_COLOR_STATE
 
 
 class RiggingDialogController(ModelController):
@@ -506,3 +511,45 @@ class RiggingDialogController(ModelController):
     def check_export_items():
         """Check Export Items."""
         return True
+
+    @notify_user
+    def rig_selected_transforms(self):
+        """Rig Select transforms."""
+
+        LOGGER.debug('Rigging {} Selected transforms...'.format(
+            len(self.selected_transforms)))
+
+        LOGGER.debug('self.selected_transforms: {}'.format(
+            self.selected_transforms))
+        base_name = self.base_name
+        LOGGER.info('self.shape_preset: {}'.format(self.shape_preset))
+        LOGGER.info('base_name: {}'.format(base_name))
+        LOGGER.info('self.aim_axis: {}'.format(self.aim_axis))
+        LOGGER.info('self.rig_mode: {}'.format(self.rig_mode))
+        LOGGER.info('self.auto_color: {}'.format(self.auto_color))
+        LOGGER.info('self: {}'.format(self))
+
+        controllers = rig_items(
+            self.selected_transforms,
+            shape_preset=self.shape_preset,
+            add_nulls=True,
+            base_name=base_name,
+            direction=self.aim_axis,
+            scale=None,
+            rig_mode=self.rig_mode,
+            auto_color=self.auto_color)
+        LOGGER.info('controllers: {}'.format(controllers))
+        # LOGGER.info('followers_dict: {}'.format(followers_dict))
+
+    @notify_user
+    def orient_selected_items(self):
+        """
+        aim first selected item toward second selected item with an optional
+        third item as an up object
+        """
+        orient.reorient_items(
+            items=self.selected_transforms,
+            aim_axis=self.aim_axis,
+            up_axis=self.up_axis,
+            auto_up_axis=self.auto_up_axis,
+        )

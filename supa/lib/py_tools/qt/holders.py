@@ -47,7 +47,7 @@ class SmartHolder(QtWidgets.QWidget):
         self.layout().setContentsMargins(0, 0, 0, 3)
 
         # Button
-        button_label = True
+        button_label = -1
         if icon:
             LOGGER.debug('Adding icon {}'.format(icon))
             self._icon = smart_widgets.SmartIcon(icon)
