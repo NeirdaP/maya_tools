@@ -1,9 +1,13 @@
 import os
 import traceback
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.pipe import path_tools
 from smks_core.utils.maya import naming
-from smks_core.utils.maya import attributes, axes, display, joints
+from smks_core.utils.maya import attributes
+from smks_core.utils.maya import axes
+from smks_core.utils.maya import joints
+from smks_core.utils.maya.deformers import MirrorFfd
+from smks_core.utils.maya import display
 from smks_core.utils.maya.selection import select_items
 from smks_core.utils.maya.selection import track_select_order
 from smks_core.utils.maya import shapes
@@ -21,6 +25,8 @@ from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
 from .model_controller import ModelController
 from ..view.dialogs import SelectionDialog
+from smks_core.utils.maya.selection import get_selected_items_of_type
+from smks_core.rigging import rig_ffd
 
 from smks_core.utils.python.properties import ctrl_property
 from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS
@@ -89,8 +95,8 @@ class RiggingDialogController(ModelController):
         else:
             return None
 
-    def get_base_name(self):
-        return self.view.get_base_name(self.get_pre_filled_base_name())
+    def get_base_name(self, pre_filled_base_name=''):
+        return self.view.get_base_name(pre_filled_base_name)
 
     def create_items(self):
         """
@@ -155,7 +161,7 @@ class RiggingDialogController(ModelController):
         LOGGER.debug('self.auto_parent: {}'.format(self.auto_parent))
         LOGGER.info('self.add_nulls: {}'.format(self.add_nulls))
 
-        base_name = self.get_base_name()
+        base_name = self.get_base_name(self.get_pre_filled_base_name())
         LOGGER.info('base_name: {}'.format(base_name))
         if base_name:
             loops = self.center_selection_seq
@@ -554,3 +560,50 @@ class RiggingDialogController(ModelController):
             up_axis=self.up_axis,
             auto_up_axis=self.auto_up_axis,
         )
+
+    @notify_user
+    def generate_items_from_ffd(self, indent=0):
+        """Generate Items From Ffd."""
+        ind = Indent(indent)
+
+        pre_filled_base_name = self.selected_ffd.shortName(stripNamespace=True)
+        base_name = self.get_base_name(pre_filled_base_name)
+
+        LOGGER.debug('{}self.selected_ffd: {}'.format(
+            ind.nt(1), self.selected_ffd))
+        LOGGER.debug('{}self.axis: {}'.format(ind.nt(1), self.axis))
+        LOGGER.debug('{}self.shape_preset: {}'.format(
+            ind.nt(1), self.shape_preset))
+        LOGGER.debug('{}self.add_nulls: {}'.format(ind.nt(1), self.add_nulls))
+        LOGGER.debug('{}self.auto_skin: {}'.format(ind.nt(1), self.auto_skin))
+        LOGGER.debug('{}self.auto_rig: {}'.format(ind.nt(1), self.auto_rig))
+        LOGGER.debug('{}self.auto_color: {}'.format(
+            ind.nt(1), self.auto_color))
+        LOGGER.debug('{}self.rig_mode: {}'.format(ind.nt(1), self.rig_mode))
+        LOGGER.debug('{}base_name: {}'.format(ind.nt(1), base_name))
+
+        created_items = rig_ffd.rig_ffd(
+            self.selected_ffd,
+            axis=self.axis_combo_box.get_axis_vec(),
+            shape_aspect=self.shape_preset,
+            add_nulls=self.add_nulls,
+            auto_skin=self.auto_skin,
+            auto_rig=self.auto_rig,
+            auto_color=self.auto_color,
+            rig_mode=self.rig_mode,
+            base_name=base_name)
+        if not created_items:
+            raise RuntimeError('No items created during rig_ffd!')
+
+    def mirror_ffd(self):
+        lattices = get_selected_items_of_type('lattice')
+        if lattices:
+            if not len(lattices) > 1:
+                LOGGER.error("Please select at least 2 lattices")
+                return False
+
+            source_lattice = lattices[0]
+            for dest_lattice in lattices[1:]:
+                MirrorFfd(
+                    source_lattice, dest_lattice,
+                    mirror_axis=self.axis_combo_box.get_axis_vec())

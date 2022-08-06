@@ -8,6 +8,9 @@ from smks_core.utils.maya.selection import get_selected_transforms
 from smks_core.utils.maya.selection import get_selected_joints
 from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_curves
+from smks_core.utils.maya.selection import get_selected_items_of_shape_type
+# from smks_core.utils.maya.selection import get_selected_shape
+from smks_core.utils.maya import display
 
 
 class ModelController(object):
@@ -55,6 +58,7 @@ class ModelController(object):
     rivet_suffix = model_property('rivet_suffix', 'rivet')
     replace_shape = model_property('replace_shape', True)
     auto_up_axis = model_property('auto_up_axis', (0, 0, 1))
+    auto_skin = model_property('auto_skin', True)
 
     @property
     def selected_items(self):
@@ -108,13 +112,24 @@ class ModelController(object):
     def selected_curves(self):
         return get_selected_curves()
 
-    @property
-    def selected_shape(self):
-        return selected_shape()
+    # @property
+    # def selected_shape(self):
+    #     return get_selected_shape()
 
     @property
     def scale_vec(self):
         return (self.scale, ) * 3
+
+    @property
+    def selected_ffd(self):
+        # selected_ffd = selection.get_selected_items_of_type('lattice')
+        selected_ffd = get_selected_items_of_shape_type('lattice')
+        if selected_ffd:
+            if len(selected_ffd) > 1:
+                display.message('Using only the last selected ffd')
+            return selected_ffd[-1]
+        else:
+            raise RuntimeError('Please select a ffd first.')
 
     def set_naming_convention_name(self, naming_convention_name):
         if not isinstance(naming_convention_name, string_types):
