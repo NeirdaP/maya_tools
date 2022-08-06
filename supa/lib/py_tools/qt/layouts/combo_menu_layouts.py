@@ -6,7 +6,7 @@ from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from smks_core.rigging import shapes_lib
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core import naming_conventions
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.utils.python.properties import ctrl_property
 
 
@@ -479,7 +479,7 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
         self.initialize(0)
 
     naming_convention_name = ctrl_property(
-        'naming_convention_name', 'Supamonks')
+        'naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
 
     def set_controller(self, controller):
         self._controller = controller

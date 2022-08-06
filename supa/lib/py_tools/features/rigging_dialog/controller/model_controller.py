@@ -1,7 +1,7 @@
 from smks_core.utils.python.properties import model_property
 from smks_core import naming_conventions
 from smks_core.logging import LOGGER
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from six import string_types
 from smks_core.utils.maya.exceptions import SelectionError
 from smks_core.utils.maya.selection import get_selected_transforms
@@ -29,14 +29,14 @@ class ModelController(object):
     auto_parent = model_property('auto_parent', True)
     auto_orient = model_property('auto_orient', True)
     naming_convention_name = model_property(
-        'naming_convention_name', 'Supamonks')
+        'naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
     mirror_plane = model_property('mirror_plane', None)
     mirror_plane_index = model_property('mirror_plane_index', 0)
-    auto_rig = model_property('auto_rig', '')
+    auto_rig = model_property('auto_rig', True)
     add_nulls = model_property('add_nulls', '')
     shape_direction = model_property('shape_direction', '')
     rig_mode = model_property('rig_mode', 'hierarchy')
-    auto_color = model_property('auto_color', '')
+    auto_color = model_property('auto_color', True)
     aim_axis = model_property('aim_axis', (0, 1, 0))
     up_axis = model_property('up_axis', (0, 0, 1))
     snap_targets = model_property('snap_targets', [])

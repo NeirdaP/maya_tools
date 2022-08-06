@@ -3,7 +3,7 @@ from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
     .menus_layout import MenusLayout
 from supa.lib.py_tools.features.rigging_dialog.view.settings_layout\
     .item_type_layout import ItemTypeLayout
-from .scale_and_local_axes_layout import ScaleAndLocalAxesLayout
+from .scale_and_mirror_plane_layout import ScaleAndMirrorPlaneLayout
 from .parent_and_orient_layout import ParentAndOrientLayout
 
 
@@ -14,7 +14,7 @@ class SettingsLayout(QtWidgets.QVBoxLayout):
         self.menus_layout = MenusLayout()
         self.layout().addLayout(self.menus_layout)
 
-        self.scale_and_local_axes_layout = ScaleAndLocalAxesLayout()
+        self.scale_and_local_axes_layout = ScaleAndMirrorPlaneLayout()
         self.layout().addLayout(self.scale_and_local_axes_layout)
 
         self.parent_and_orient_layout = ParentAndOrientLayout()
