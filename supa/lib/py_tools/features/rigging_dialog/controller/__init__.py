@@ -571,7 +571,8 @@ class RiggingDialogController(ModelController):
 
         LOGGER.debug('{}self.selected_ffd: {}'.format(
             ind.nt(1), self.selected_ffd))
-        LOGGER.debug('{}self.axis: {}'.format(ind.nt(1), self.axis))
+        LOGGER.debug('{}self.axis: {}'.format(
+            ind.nt(1), self.right_to_left_axis))
         LOGGER.debug('{}self.shape_preset: {}'.format(
             ind.nt(1), self.shape_preset))
         LOGGER.debug('{}self.add_nulls: {}'.format(ind.nt(1), self.add_nulls))
@@ -584,7 +585,7 @@ class RiggingDialogController(ModelController):
 
         created_items = rig_ffd.rig_ffd(
             self.selected_ffd,
-            axis=self.axis_combo_box.get_axis_vec(),
+            axis=self.right_to_left_axis,
             shape_aspect=self.shape_preset,
             add_nulls=self.add_nulls,
             auto_skin=self.auto_skin,

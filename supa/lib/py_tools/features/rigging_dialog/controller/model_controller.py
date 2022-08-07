@@ -59,6 +59,7 @@ class ModelController(object):
     replace_shape = model_property('replace_shape', True)
     auto_up_axis = model_property('auto_up_axis', (0, 0, 1))
     auto_skin = model_property('auto_skin', True)
+    right_to_left_axis = model_property('right_to_left_axis', (1, 0, 0))
 
     @property
     def selected_items(self):
