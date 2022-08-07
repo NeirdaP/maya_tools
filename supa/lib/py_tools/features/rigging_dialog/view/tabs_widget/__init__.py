@@ -17,14 +17,10 @@ class TabsWidget(QtWidgets.QTabWidget):
         self._controller = None
         self._tabs = []
         # feature_settings = (
-        #     (CreateFromComponentsWidget, 'create'),
-        #     # (create_widget.CreateWidget, 'create'),
         #     # (rig_selected_ui.RigSelectedUi, 'rig'),
-        #     # (update_shape_ui.UpdateShapeUi, 'shapes'),
         #     # (curve_tools_ui.CurveToolsUi, 'curve'),
         #     # # (attribute_tools_ui.AttributeToolsUi, 'attributes'),
         #     # (xforms_ui.XformsUi, 'local_axes_on'),
-        #     # (generate_from_ffd_ui.GenerateItemsFromFfdUi, 'ffd'),
         #     # (rig_wheel_ui.RigWheelUi, 'wheel'),
         #     # (rig_fk_ui.RigFkChainUi, 'fk_chain'),
         #     # (bend_tools.BendTools, 'bend'),

@@ -39,3 +39,4 @@ import pymonk_panel
 import ribbon
 # import am_colors
 # import am_reset_attrs
+import rig_wheel_dialog_tool

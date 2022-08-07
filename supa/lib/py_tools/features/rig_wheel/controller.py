@@ -1,0 +1,42 @@
+from smks_core.logging import LOGGER, SPACE
+from smks_core.utils.python.properties import model_property
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+    AbstractMVCController
+from smks_core.rigging import rig_wheel
+
+
+class RigWheelController(AbstractMVCController):
+    def __init__(self, model, view):
+        super(RigWheelController, self).__init__(model, view)
+        self.view.set_controller(self)
+
+        self.print_model()
+        self.view.show()
+
+    default_wheel_translate_attr = model_property('default_wheel_translate_attr')
+    default_wheel_rot_attr = model_property('default_wheel_rot_attr')
+    default_wheel_blend_ctrl = model_property('default_wheel_blend_ctrl')
+    default_wheel_radius = model_property('default_wheel_radius')
+    default_blend_attr_name = model_property('default_blend_attr_name')
+
+    # Launch Procedure
+    def rig_wheel(self):
+        """Rig wheel to add Auto Roll feature to given wheel rig items."""
+        LOGGER.debug('Executing _rig_wheel...')
+        LOGGER.debug('self.wheel_radius: {}'.format(self.wheel_radius))
+        LOGGER.debug('self.wheel_translate_attr: {}'.format(
+            self.wheel_translate_attr))
+        LOGGER.debug('self.wheel_rot_attr: {}'.format(self.wheel_rot_attr))
+        LOGGER.debug('self.wheel_blend_ctrl: {}'.format(self.wheel_blend_ctrl))
+        LOGGER.debug('self.wheel_rot_sign: {}'.format(self.wheel_rot_sign))
+        LOGGER.debug('self.blend_attr_name: {}'.format(self.blend_attr_name))
+
+        if self.wheel_radius <= 0:
+            LOGGER.error("Radius cannot be negative")
+        rig_wheel.rig_wheel(
+            radius_value=self.wheel_radius,
+            translate_input=self.wheel_translate_attr,
+            rotation_attr=self.wheel_rot_attr,
+            blend_controller=self.wheel_blend_ctrl,
+            rotation_sign=self.wheel_rot_sign,
+            blend_attr_name=self.blend_attr_name)

@@ -116,7 +116,7 @@ class SmartButton(QtWidgets.QPushButton):
 class ExpandingButton(SmartButton):
     """Same as Smart Button but with Expanding Icon feature."""
 
-    def __init__(self, callback, icon=None, label=-1, parent=None):
+    def __init__(self, callback=None, icon=None, label=-1, parent=None):
         """Constructor."""
         super(ExpandingButton, self).__init__(
             callback=callback, icon=icon, label=label, parent=parent)
