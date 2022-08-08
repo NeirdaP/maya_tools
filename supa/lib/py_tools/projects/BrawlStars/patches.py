@@ -8,7 +8,7 @@ from smks_core.utils.maya import decorators, deformers as maya_deformers
 from smks_core.utils.maya import display, joints
 
 from smks_core.rigging import deformers as rig_deformers, rig_tools
-from smks_core.rigging import mass_compensation, name, rivet, squash
+from smks_core.rigging import mass_conservation, name, rivet, squash
 
 
 DEFAULT_NAMING_CONVENTION = name.DEFAULT_NAMING_CONVENTION
@@ -167,12 +167,12 @@ def create_facial_squash(
     pm.connectAttr(cfsi.outputCurve, curve_info.inputCurve)
 
     # rest_value = curve_info.arcLength.get()
-    stretch_ratio_attr = mass_compensation.get_stretch_ratio_attr(
+    stretch_ratio_attr = mass_conservation.get_stretch_ratio_attr(
         input_attr=curve_info.arcLength,
         base_name=base_name,
         global_scale_attr=pm.Attribute('superROOT.globalScale'))
 
-    mass_comp_attr = mass_compensation.add_mass_compensation(
+    mass_comp_attr = mass_conservation.add_mass_conservation(
         stretch_ratio_attr=stretch_ratio_attr,
         base_name=base_name)
     LOGGER.info('{}mass_comp_attr: {}'.format(SPACE, mass_comp_attr))
