@@ -1,22 +1,16 @@
 from smks_core.utils.python.properties import model_property
-from smks_core import naming_conventions
 from smks_core.logging import LOGGER
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from six import string_types
-from smks_core.utils.maya.exceptions import SelectionError
-from smks_core.utils.maya.selection import get_selected_transforms
-from smks_core.utils.maya.selection import get_selected_joints
-from smks_core.utils.maya.selection import get_selected_items
-from smks_core.utils.maya.selection import get_selected_curves
-from smks_core.utils.maya.selection import get_selected_items_of_shape_type
 # from smks_core.utils.maya.selection import get_selected_shape
-from smks_core.utils.maya import display
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.maya_controller\
+    import MayaMVCController
 
 
-class ModelController(object):
+class ModelController(MayaMVCController):
 
-    def __init__(self, model):
-        super(ModelController, self).__init__()
+    def __init__(self, model, view):
+        super(ModelController, self).__init__(model, view)
         self._model = model
 
     @property
@@ -61,58 +55,6 @@ class ModelController(object):
     auto_skin = model_property('auto_skin', True)
     right_to_left_axis = model_property('right_to_left_axis', (1, 0, 0))
 
-    @property
-    def selected_items(self):
-        selected_items = get_selected_items()
-        if not selected_items:
-            raise SelectionError('Please selected at least one item node.')
-        return selected_items
-
-    @property
-    def ordered_selected_items(self):
-        selected_items = get_selected_items(os=True, fl=True)
-        if not selected_items:
-            raise SelectionError('Please selected at least one item node.')
-        return selected_items
-
-    @property
-    def selected_transforms(self):
-        selected_transforms = get_selected_transforms()
-        if not selected_transforms:
-            raise SelectionError('Please selected at least one transform node.')
-        return selected_transforms
-
-    @property
-    def naming_convention(self):
-        """
-        Return a naming convention instance based on the current value set in
-        self.naming_convention_name
-        :return: naming convention instance
-        :rtype: NamingConvention
-        """
-        return naming_conventions.get_convention(self.naming_convention_name)
-
-    @property
-    def naming_convention_index(self):
-        """
-        Return a naming convention index based on the current value set in
-        self.naming_convention_name
-        :return: index
-        :rtype: int
-        """
-        return naming_conventions.get_convention_index(self.naming_convention)
-
-    @property
-    def selected_joints(self):
-        selected_joints = get_selected_joints()
-        if not selected_joints:
-            raise SelectionError('Please selected at least one joint node.')
-        return selected_joints
-
-    @property
-    def selected_curves(self):
-        return get_selected_curves()
-
     # @property
     # def selected_shape(self):
     #     return get_selected_shape()
@@ -120,17 +62,6 @@ class ModelController(object):
     @property
     def scale_vec(self):
         return (self.scale, ) * 3
-
-    @property
-    def selected_ffd(self):
-        # selected_ffd = selection.get_selected_items_of_type('lattice')
-        selected_ffd = get_selected_items_of_shape_type('lattice')
-        if selected_ffd:
-            if len(selected_ffd) > 1:
-                display.message('Using only the last selected ffd')
-            return selected_ffd[-1]
-        else:
-            raise RuntimeError('Please select a ffd first.')
 
     def set_naming_convention_name(self, naming_convention_name):
         if not isinstance(naming_convention_name, string_types):

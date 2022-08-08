@@ -40,3 +40,4 @@ import ribbon
 # import am_colors
 # import am_reset_attrs
 import rig_wheel_dialog_tool
+import bend_and_stretch_dialog_tool

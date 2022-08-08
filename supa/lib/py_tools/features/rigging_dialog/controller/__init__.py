@@ -49,7 +49,7 @@ class RiggingDialogController(ModelController):
             return user_choice
 
     def __init__(self, model, view):
-        super(RiggingDialogController, self).__init__(model)
+        super(RiggingDialogController, self).__init__(model, view)
 
         self._view = view
 

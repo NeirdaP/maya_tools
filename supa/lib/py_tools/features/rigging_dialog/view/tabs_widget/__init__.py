@@ -9,6 +9,7 @@ from .rig_selected_widget import RigSelectedWidget
 from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget\
     .generate_from_ffd_widget import \
     GenerateItemsFromFfdWidget
+# from .contraint_switch
 
 
 class TabsWidget(QtWidgets.QTabWidget):
@@ -53,6 +54,8 @@ class TabsWidget(QtWidgets.QTabWidget):
 
         self.generate_items_from_ffd_ui = GenerateItemsFromFfdWidget()
         self.add_widget(self.generate_items_from_ffd_ui, 'ffd')
+
+        # self.constraint_switch_widget = ConstraintSwitchWidget()
 
     def set_controller(self, controller):
         self._controller = controller
