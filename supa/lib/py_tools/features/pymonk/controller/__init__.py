@@ -121,25 +121,25 @@ class Controller(ModelController, ViewController):
         preset = None
         if not preset:
             raise NotImplementedError('Please implement first.')
-        self.root.apply_preset(preset)
+        self.root_loc.apply_preset(preset)
 
     def create_guides(self):
         """
         Create guide for evey limb of the character
         """
-        self.root.create_guides()
+        self.root_loc.create_guides()
 
     def build_rig(self):
         """
         Build the rig for every limb of the character
         """
-        self.root.build_rig()
+        self.root_loc.build_rig()
 
     def unbuild_rig(self):
         """
         Unbuild the rig for every limb of the character
         """
-        self.root.unbuild_rig()
+        self.root_loc.unbuild_rig()
 
     #               __   __
     # |    |  |\/| |__) /__`
