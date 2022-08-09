@@ -8,40 +8,23 @@ from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
 
 
 class Controller(ModelController, ViewController):
-    def __init__(self):
+    def __init__(self, model, view):
         super(Controller, self).__init__()
+        self._model = model
+        self._view = view
+
+        self.view.set_controller(self)
+        self.show_view()
 
         # If any root_loc exists in the scene, automatically display the
         # character in the view.
-        self._character_name = None
-        if self.existing_root_loc:
+        if self.root_loc:
             self._update_char_display()
+
 
     @property
     def root_loc(self):
-        LOGGER.info('self.view.selected_char_name: {}'.format(
-            self.view.character_name))
         return self.get_existing_root_loc()
-
-    @property
-    def character_name(self):
-        """
-        Return the current character from the scene. There can only be one
-        only character in the scene.
-        :raises NameError: if no limb_loc of type root were found.
-        :raises RuntimeError: if more than one character were found.
-        :return: character name
-        :rtype: str, unicode
-        """
-        return self._character_name
-        # character_name = self.get_character_name()
-        # LOGGER.debug('character_name: {}'.format(character_name))
-        # return character_name
-
-    def _update_character_name(self, character_name):
-        LOGGER.info('Updating self._character_name for {}...'.format(
-            character_name))
-        self._character_name = character_name
 
     @staticmethod
     def get_asset():
@@ -61,7 +44,7 @@ class Controller(ModelController, ViewController):
         """
         Ask the view to trigger chars_combo_box update
         """
-        self.view.update_character_label(self.character_name)
+        self.view.update_character_label()
 
     def draw_char(self):
         """Order the view to draw the current character limb structure."""
@@ -111,8 +94,8 @@ class Controller(ModelController, ViewController):
         #         root_locs))
 
         self._create_character(self._get_user_name_input())
-        self._character = self.get_character_name()
-        LOGGER.debug('self._character: {}'.format(self._character))
+        # self._character = self.get_character_name()
+        LOGGER.debug('self.character_name: {}'.format(self.character_name))
         self._update_char_display()
         return self.character_name
 
@@ -127,7 +110,7 @@ class Controller(ModelController, ViewController):
         :rtype:
         """
         self.root_loc.character_name.set(self._get_user_name_input())
-        self._update_character_name(self.get_character_name())
+        # self._update_character_name(self.get_character_name())
         self._update_char_display()
 
     def apply_preset(self):

@@ -1,6 +1,7 @@
 from supa.lib.py_tools.features.pymonk.model import limbs
 from supa.lib.py_tools.features.pymonk.model.limbs.limb.limb_loc import LimbLoc
 from smks_core.logging import LOGGER
+from smks_core.utils.python.properties import model_property
 
 
 class ModelController(object):
@@ -10,6 +11,7 @@ class ModelController(object):
 
     def __init__(self):
         super(ModelController, self).__init__()
+        self._model = None
 
     # @property
     # def selected_char_instance(self):
@@ -20,8 +22,8 @@ class ModelController(object):
     #     return self.model.selected_root_loc(self.selected_char_name)
 
     @property
-    def existing_root_loc(self):
-        return self.get_existing_root_loc()
+    def model(self):
+        return self._model
 
     @staticmethod
     def check_limb_loc(item):
@@ -32,6 +34,8 @@ class ModelController(object):
     @property
     def limb_types(self):
         return LimbLoc.LIMB_TYPES
+
+    character_name = model_property('character_name', None)
 
     def get_limb_dict(self, limb_loc_instance):
         self.check_limb_loc(limb_loc_instance)
@@ -86,14 +90,14 @@ class ModelController(object):
                                'found: {}.'.format(len(root_locs)))
         return root_locs[0]
 
-    @classmethod
-    def get_character_name(cls):
+    @property
+    def character_name(self):
         """
         Return character_name of the root LimbLoc in the scene if any.
         :return: character_name or None if no root in the scene
         :rtype: str, unicode, None
         """
-        root_loc = cls.get_existing_root_loc()
+        root_loc = self.get_existing_root_loc()
         if root_loc is None:
             return None
         LOGGER.info('root_loc: {}'.format(root_loc))

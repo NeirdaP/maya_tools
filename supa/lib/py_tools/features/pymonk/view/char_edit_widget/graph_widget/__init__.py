@@ -18,9 +18,9 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         }
         return color_dict.get(color, QtCore.Qt.darkYellow)
 
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(GraphWidget, self).__init__(*args, **kwargs)
-        self.controller = controller
+        self._controller = None
 
         self.grid_size = 10
         self.grid_step = 10
@@ -58,6 +58,10 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.landmark_items = self.draw_landmarks(
             grid_size=self.grid_size,
             grid_step=self.grid_step)
+
+    @property
+    def controller(self):
+        return self._controller
 
     @property
     def nodes(self):
@@ -400,3 +404,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def set_limb_graph_position(self, node, graph_position):
         limb_loc = self.get_limb_loc_from_node(node)
         self.controller.set_limb_graph_position(limb_loc, graph_position)
+
+    def set_controller(self, controller):
+        self._controller = controller

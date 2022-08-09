@@ -16,15 +16,15 @@ class ViewController(object):
 
     def __init__(self):
         super(ViewController, self).__init__()
-        self.view = View(self)
+        self._view = None
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     #
-    # @property
-    # def selected_char_name(self):
-    #     return self.view.selected_char_name
+    @property
+    def view(self):
+        return self._view
 
     def show_view(self):
         self.view.show()

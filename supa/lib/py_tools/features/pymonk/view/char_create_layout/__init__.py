@@ -1,6 +1,8 @@
 from qtpy import QtWidgets, QtCore
 from .. import buttons
+from six import string_types
 from supa.lib.py_tools.qt import decorators
+from smks_core.utils.python.properties import ctrl_property
 
 
 class CharacterNameLabel(QtWidgets.QLabel):
@@ -25,9 +27,9 @@ class CharacterNameLabel(QtWidgets.QLabel):
 
 
 class CharacterLayout(QtWidgets.QGridLayout):
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(CharacterLayout, self).__init__(*args, **kwargs)
-        self._controller = controller
+        self._controller = None
 
         self.setContentsMargins(0, 0, 0, 0)
         for i, stretch in enumerate([0, 100, 0]):
@@ -55,9 +57,11 @@ class CharacterLayout(QtWidgets.QGridLayout):
     def controller(self):
         return self._controller
 
-    @property
-    def character_name(self):
-        return self._character_name_label.text()
+    # @property
+    # def character_name(self):
+    #     return self._character_name_label.text()
+
+    character_name = ctrl_property('character_name')
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -85,9 +89,13 @@ class CharacterLayout(QtWidgets.QGridLayout):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def update_character_label(self, character_name):
+    def set_controller(self, controller):
+        self._controller = controller
+
+    def update_character_label(self):
         """Update character instances combo box."""
-        if not isinstance(character_name, basestring):
-            raise TypeError('Expected a character_name')
-        self._character_name_label.setText(character_name)
+        if not isinstance(self.character_name, string_types):
+            raise TypeError('Expected a character_name, got {}'.format(type(
+                self.character_name)))
+        self._character_name_label.setText(self.character_name)
         self.controller.update_char_edit_widget_display()

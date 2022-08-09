@@ -8,9 +8,9 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 
 
 class CharEditWidget(QtWidgets.QWidget):
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(CharEditWidget, self).__init__(*args, **kwargs)
-        self.controller = controller
+        self._controller = None
 
         self.setEnabled(False)
 
@@ -25,13 +25,13 @@ class CharEditWidget(QtWidgets.QWidget):
         # Graph Layout --------------------------------------------------------
         graph_layout = QtWidgets.QVBoxLayout()
         graph_layout.setContentsMargins(0, 0, 0, 0)
-        self.graph = GraphWidget(self.controller)
-        self.selected_limbs_label = SelectedLimbsLabel(self.controller)
+        self.graph = GraphWidget()
+        self.selected_limbs_label = SelectedLimbsLabel()
         graph_layout.addWidget(self.graph)
         graph_layout.addWidget(self.selected_limbs_label)
         # ----------------------------------------------------------------------
 
-        self.limb_editor = LimbEditor(self.controller)
+        self.limb_editor = LimbEditor()
 
         # self.layout().addWidget(self.char_editor, 0, 0)
         for column in (40, 20, 40):
@@ -58,6 +58,11 @@ class CharEditWidget(QtWidgets.QWidget):
         self.layout().addWidget(self.limb_editor, 0, 2)
 
     @property
+    def controller(self):
+        return self._controller
+
+
+    @property
     def hovered_limbs(self):
         """
         Return the matching property from self.graph
@@ -79,3 +84,10 @@ class CharEditWidget(QtWidgets.QWidget):
 
     def get_limb_loc_from_node(self, *args, **kwargs):
         return self.graph.get_limb_loc_from_node(*args, **kwargs)
+
+    def set_controller(self, controller):
+        self._controller = controller
+
+        self.graph.set_controller(self.controller)
+        self.selected_limbs_label.set_controller(self.controller)
+        self.limb_editor.set_controller(self.controller)

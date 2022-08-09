@@ -7,10 +7,10 @@ from . import dev_panel
 class LimbEditor(QtWidgets.QWidget):
     """LimbEditor Class."""
 
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(LimbEditor, self).__init__(*args, **kwargs)
 
-        self.controller = controller
+        self._controller = None
 
         # Controls ------------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
@@ -56,6 +56,10 @@ class LimbEditor(QtWidgets.QWidget):
         # Dev Layout
         # layout.addWidget(dev_panel.DevPanel(self.controller))
         self.setLayout(layout)
+
+    @property
+    def controller(self):
+        return self._controller
 
     def init_selected_limb_buttons(self):
         """
@@ -143,3 +147,6 @@ class LimbEditor(QtWidgets.QWidget):
         self._update_selected_node_parent_btn(last_limb_parent)
         self._update_limb_attributes(last_limb_dict)
         self._update_last_selected_btn(last_limb)
+
+    def set_controller(self, controller):
+        self._controller = controller

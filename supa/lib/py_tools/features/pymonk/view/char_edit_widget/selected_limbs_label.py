@@ -5,12 +5,16 @@ from qtpy import QtWidgets, QtGui
 class SelectedLimbsLabel(QtWidgets.QLabel):
     """SelectedLimbsLabel Class."""
 
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(SelectedLimbsLabel, self).__init__(*args, **kwargs)
 
-        self.controller = controller
+        self._controller = None
 
         # self = QtWidgets.QLabel()
+
+    @property
+    def controller(self):
+        return self._controller
 
     # Private -----------------------------------------------------------------
     def _update_selection_text(self, amount, selected_limbs_name):
@@ -41,3 +45,6 @@ class SelectedLimbsLabel(QtWidgets.QLabel):
             limb_names.append(limb_name)
         LOGGER.debug('limb_names: {}'.format(limb_names))
         self._update_selection_text(len(selected_limbs), limb_names)
+
+    def set_controller(self, controller):
+        self._controller = controller
