@@ -5,7 +5,7 @@ from supa.tools.am_tool import AMTool
 class BendAndStretchDialogTool(AMTool):
     """
     <p>
-    <h3>Bend And Stretch Dialog</h3>
+    <h3>Bend & Stretch</h3>
     <br>
     <b><i>
     Add a Bend and Stretch system on selected base and tip joints with any

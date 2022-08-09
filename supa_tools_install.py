@@ -591,7 +591,8 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
             self._tools_tabs.rebuild()
         self._block_refresh = False
 
-    def refresh(self):
+    @staticmethod
+    def refresh():
         # from supa import tools
         # from supa import lib
         # import smks_core
