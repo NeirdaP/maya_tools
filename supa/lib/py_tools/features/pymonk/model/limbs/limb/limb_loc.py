@@ -9,6 +9,7 @@ from smks_core.rigging import create
 from smks_core.utils.maya import display
 from smks_core.utils.maya import xforms
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from .maya_tools import get_joint_type_index
 
 ROOT_GRP = 'bodyTemplate_root_grp'
 SUFFIX_GRP = '_grp'
@@ -173,7 +174,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             new_node.attr(attr_name).set('{}')
 
         # Set joint shape to None to clear display
-        new_node.drawStyle.set(2)
+        # new_node.drawStyle.set(2)
 
     # @property
     # def naming_convention(self):
@@ -223,8 +224,26 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         for null_node in pm.ls(base_name + '*_null'):
             self.add_and_link_limb_loc_attribute(str(null_node), 'system_nodes')
 
+    def set_maya_joint_type_label(self, new_type):
+        """
+        Synchronize maya joint type label built in attribute's value with
+        given new limb_type and update otherType attribute if given new_type
+        does not exist in the built in enum list and get_joint_type_index
+        function returns index 18
+        :param new_type: Pymonk limb type (in lower snake case)
+        :type new_type: str
+        """
+        index = get_joint_type_index(new_type)
+        LOGGER.info('Setting index {} for new_type {}'.format(index, new_type))
+        self.setAttr('type', index)
+        if index == 18:
+            self.otherType.set(new_type)
+        self.drawLabel.set(True)
+
     def set_limb_type(self, new_type, character_name=None):
         self.limb_type.set(new_type)
+        self.set_maya_joint_type_label(new_type)
+
         if new_type == 'root':
             if not character_name:
                 raise NameError('LimbLoc of type root requires a '
@@ -257,7 +276,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         LOGGER.info('{}character_name: {}'.format(
             ind.nt(1), self.character_name.get()))
 
-    def initialize(self, limb_type, side=None, character_name=None):
+    def initialize(self, limb_type, side='Center', character_name=None):
         """
         Set limb_type and optional side and character_name (in case of a root)
         :param limb_type: type name
