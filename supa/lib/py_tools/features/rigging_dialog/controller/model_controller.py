@@ -40,6 +40,7 @@ class ModelController(MayaMVCController):
     cancel_null = model_property('cancel_null', False)
     item_ref_position = model_property('item_ref_position', None)
     scale = model_property('scale', 1.0)
+    auto_scale = model_property('auto_scale', True)
     # transform_type_index = model_property('transform_type_index', 0)
     # shape_type_index = model_property('shape_type_index', 0)
     # shape_preset_index = model_property('shape_preset_index', 0)

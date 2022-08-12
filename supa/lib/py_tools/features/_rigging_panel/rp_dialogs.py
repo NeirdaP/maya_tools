@@ -90,7 +90,7 @@ class ResizeDialog(QtWidgets.QDialog):
         layout = QtWidgets.QVBoxLayout()
 
         layout.addWidget(
-            resize_controller_ui.ResizeControllerUi())
+            resize_controller_ui.ResizeControllerLayout())
         self.setLayout(layout)
 
 

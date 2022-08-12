@@ -22,7 +22,7 @@ class DisplayDialog(MayaDockableDialog):
         self.setLayout(QtWidgets.QVBoxLayout())
 
         # Resize Controller ---------------------------------------------------
-        self.layout().addWidget(resize_ui.ResizeControllerUi())
+        self.layout().addWidget(resize_ui.ResizeControllerLayout())
 
         # Shape Color Display -------------------------------------------------
         # layout.addWidget(shape_color_display_ui.ShapeColorDisplayUi())

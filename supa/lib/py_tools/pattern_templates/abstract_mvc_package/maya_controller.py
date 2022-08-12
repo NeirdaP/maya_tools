@@ -18,21 +18,21 @@ class MayaMVCController(AbstractMVCController):
     def selected_items(self):
         selected_items = get_selected_items()
         if not selected_items:
-            raise SelectionError('Please selected at least one item node.')
+            raise SelectionError('Please select at least one item node.')
         return selected_items
 
     @property
     def ordered_selected_items(self):
         selected_items = get_selected_items(os=True, fl=True)
         if not selected_items:
-            raise SelectionError('Please selected at least one item node.')
+            raise SelectionError('Please select at least one item node.')
         return selected_items
 
     @property
     def selected_transforms(self):
         selected_transforms = get_selected_transforms()
         if not selected_transforms:
-            raise SelectionError('Please selected at least one transform node.')
+            raise SelectionError('Please select at least one transform node.')
         return selected_transforms
 
     @property
@@ -59,7 +59,7 @@ class MayaMVCController(AbstractMVCController):
     def selected_joints(self):
         selected_joints = get_selected_joints()
         if not selected_joints:
-            raise SelectionError('Please selected at least one joint node.')
+            raise SelectionError('Please select at least one joint node.')
         return selected_joints
 
     @property

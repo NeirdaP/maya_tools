@@ -4,7 +4,7 @@ from smks_core.utils.maya import selection
 from smks_core.utils.maya import shapes
 
 
-class ResizeControllerUi(QtWidgets.QWidget):
+class ResizeControllerLayout(QtWidgets.QVBoxLayout):
     @staticmethod
     def _update_button_style(button, checked, color):
         color_style = ''
@@ -12,9 +12,9 @@ class ResizeControllerUi(QtWidgets.QWidget):
             color_style = 'color: {}'.format(color)
         button.setStyleSheet('QPushButton { %s }' % color_style)
 
-    def __init__(self, parent=None):
+    def __init__(self, *args, **kwargs):
 
-        super(ResizeControllerUi, self).__init__(parent=parent)
+        super(ResizeControllerLayout, self).__init__(*args, **kwargs)
 
         self.blue_color = QtGui.QColor(255, 200, 0)
         self.yellow_color = QtGui.QColor(0, 200, 255)
@@ -24,8 +24,6 @@ class ResizeControllerUi(QtWidgets.QWidget):
         self.x_button = None
         self.y_button = None
         self.z_button = None
-
-        layout = QtWidgets.QVBoxLayout()
 
         label = QtWidgets.QLabel('Resize on:')
 
@@ -79,10 +77,8 @@ class ResizeControllerUi(QtWidgets.QWidget):
         resize_layout.addWidget(self.size_slider)
         resize_layout.addWidget(plus_button)
 
-        layout.addLayout(axes_layout)
-        layout.addLayout(resize_layout)
-
-        self.setLayout(layout)
+        self.addLayout(axes_layout)
+        self.addLayout(resize_layout)
 
     def scale_selected_items(self, scale_value):
         selected_items = selection.get_selected_items()

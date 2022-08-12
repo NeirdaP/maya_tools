@@ -28,10 +28,6 @@ from ..view.dialogs import SelectionDialog
 from smks_core.utils.maya.selection import get_selected_items_of_type
 from smks_core.rigging import rig_ffd
 
-from smks_core.utils.python.properties import ctrl_property
-from smks_core.rigging import DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS
-from smks_core.rigging import DEFAULT_RIG_MODE, DEFAULT_AUTO_COLOR_STATE
-
 
 class RiggingDialogController(ModelController):
     @staticmethod
@@ -353,7 +349,7 @@ class RiggingDialogController(ModelController):
             update_item_shape.add_shape_to_items(
                 selected_items, ref_shape_item,
                 replace_shape=self.replace_shape)
-            selection.select_items(selected_items, replace=True)
+            select_items(selected_items, replace=True)
         except Exception as e:
             traceback.print_exc()
             LOGGER.error(e)
@@ -608,3 +604,15 @@ class RiggingDialogController(ModelController):
                 MirrorFfd(
                     source_lattice, dest_lattice,
                     mirror_axis=self.axis_combo_box.get_axis_vec())
+
+    def set_color(self, color_name):
+        selected_items = self.selected_items
+        LOGGER.info('{} items are selected.'.format(len(selected_items)))
+        if selected_items:
+            for item in selected_items:
+                display.set_color(item, color_name)
+            LOGGER.debug(
+                "Succesfully set '{}' color on {} selected items.".format(
+                    color_name, len(selected_items)))
+        # selection.select_items([])
+        select_items([])

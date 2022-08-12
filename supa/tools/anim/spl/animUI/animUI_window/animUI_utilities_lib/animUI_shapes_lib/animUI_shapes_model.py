@@ -35,7 +35,7 @@ class animUI_MyModel:
             pos_y        = parameter['pos_y']
 
             ctrl = parameter['parent'].add_item(type_control, name, {'label': lbl_shape})
-            ctrl.set_scale(size[0]*0.01, size[1]*0.01)
+            ctrl._set_scale(size[0] * 0.01, size[1] * 0.01)
             ctrl.setPos(pos_x, pos_y)
             ctrl.set_show_label(parameter['label_show'])
             ctrl.set_highlight_color('lime')

@@ -3,7 +3,7 @@ from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt.widgets import resize_controller_ui
+from supa.lib.py_tools.qt.widgets.resize_controller_ui import ResizeControllerLayout
 
 
 class RiggingNameInputDialog(NameInputDialog):
@@ -91,19 +91,15 @@ class SelectionDialog(QtWidgets.QDialog):
 class ResizeDialog(QtWidgets.QDialog):
     """Controller Resize."""
 
-    def __init__(self, parent=None):
+    def __init__(self, *args, **kwargs):
         """."""
-        super(ResizeDialog, self).__init__(
-            parent=parent,
-            f=QtCore.Qt.WindowStaysOnTopHint | QtCore.Qt.WindowCloseButtonHint)
+        # super(ResizeDialog, self).__init__(
+        #     parent=parent,
+        #     f=QtCore.Qt.WindowStaysOnTopHint | QtCore.Qt.WindowCloseButtonHint)
+        super(ResizeDialog, self).__init__(*args, **kwargs)
         self.setWindowTitle("Resize shapes")
         self.setModal(False)
-
-        layout = QtWidgets.QVBoxLayout()
-
-        layout.addWidget(
-            resize_controller_ui.ResizeControllerUi())
-        self.setLayout(layout)
+        self.setLayout(ResizeControllerLayout())
 
 
 class MessageDialog(QtWidgets.QDialog):
