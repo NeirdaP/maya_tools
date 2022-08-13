@@ -3,7 +3,7 @@ from ._abstract_model import Model
 from smks_core.logging import LOGGER
 from maya_tools.supa.lib.py_tools.features.pymonk.model import builder
 from . import char
-from .limbs import abstract_limb
+from .limbs import abstract_limbs
 from .limbs import lib
 from . import limbs
 from .char_config import CharConfig

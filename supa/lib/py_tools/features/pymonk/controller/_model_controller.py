@@ -1,7 +1,11 @@
-from supa.lib.py_tools.features.pymonk.model import limbs
-from supa.lib.py_tools.features.pymonk.model.limbs.limb.limb_loc import LimbLoc
+from supa.lib.py_tools.features.pymonk.model.limbs import LIMB_TYPE_NAMES
+# from supa.lib.py_tools.features.pymonk.model import limbs
+from supa.lib.py_tools.features.pymonk.model.limb_loc import LimbLoc
 from smks_core.logging import LOGGER
 from smks_core.utils.python.properties import model_property
+from ..model import get_limb_loc
+from ..model import list_root_locs
+from ..model import list_limb_locs
 
 
 class ModelController(object):
@@ -33,9 +37,9 @@ class ModelController(object):
 
     @property
     def limb_types(self):
-        return LimbLoc.LIMB_TYPES
+        return LIMB_TYPE_NAMES
 
-    character_name = model_property('character_name', None)
+    # character_name = model_property('character_name', None)
 
     def get_limb_dict(self, limb_loc_instance):
         self.check_limb_loc(limb_loc_instance)
@@ -72,7 +76,7 @@ class ModelController(object):
         :rtype: RootLoc
         """
         LOGGER.info('Getting root_loc...')
-        return limbs.get_limb_loc('root')
+        return get_limb_loc('root')
 
     @staticmethod
     def get_existing_root_loc():
@@ -82,7 +86,7 @@ class ModelController(object):
         :return: LimbLoc instance or None
         :rtype: LimbLoc, None
         """
-        root_locs = limbs.list_root_locs()
+        root_locs = list_root_locs()
         if not root_locs:
             return None
         if len(root_locs) > 1:
@@ -112,7 +116,7 @@ class ModelController(object):
         if limb_type == 'root':
             raise TypeError('Please use create_char function to create root '
                             'LimbLoc.')
-        new_limb_loc = limbs.get_limb_loc(limb_type)
+        new_limb_loc = get_limb_loc(limb_type)
         LOGGER.info('new_limb_loc: {}'.format(new_limb_loc))
         new_limb_loc.initialize(limb_type=limb_type)
         return new_limb_loc
@@ -150,7 +154,7 @@ class ModelController(object):
         :return: RootLoc instance associated with character_name
         :rtype: RootLoc
         """
-        limb_locs = limbs.list_limb_locs()
+        limb_locs = list_limb_locs()
         for limb_loc in limb_locs:
             if limb_loc.name() == name:
                 return limb_loc
@@ -160,7 +164,8 @@ class ModelController(object):
         cls.check_limb_loc(limb_loc)
         return limb_loc.nodeName().capitalize()
 
-    def set_limb_graph_position(self, limb_loc, graph_position):
+    @staticmethod
+    def set_limb_graph_position(limb_loc, graph_position):
         LOGGER.info('Setting graph_position {} to limb_loc {}...'.format(
             graph_position, limb_loc))
         limb_loc.graph_position.set(graph_position)

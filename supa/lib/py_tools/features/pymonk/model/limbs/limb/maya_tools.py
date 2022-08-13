@@ -1,16 +1,7 @@
 from smks_core.logging import LOGGER
 
 
-def get_joint_type_index(type_name):
-    """
-    Return the most appropriate index for given type_name based on maya
-    joint type label built in enum attribute
-    :param type_name: Pymonk limb type (in lower snake case)
-    :type type_name: str
-    :return: index within the range(0:29)
-    :rtype: int
-    """
-    limb_types = (
+LIMB_TYPE_LABELS = (
         None,
         'Root',
         'Hip',
@@ -44,16 +35,41 @@ def get_joint_type_index(type_name):
         # 'Extra Toe',
         # 'Other Type'
     )
-    if type_name is None:
-        return 0
-    elif type_name == 'clavicle':
-        return limb_types.index('Collar')
 
-    for index, limb_type in enumerate(limb_types):
-        if type_name == limb_type:
-            return index
-        elif type_name.capitalize() == limb_type:
-            return index
-    LOGGER.warning('Unable to find type_name {} in limb_types'.format(
-        type_name))
-    return limb_types.index('Other')
+
+def get_joint_type_index(type_name):
+    """
+    Return the most appropriate index for given type_name based on maya
+    joint type label built in enum attribute
+    :param type_name: Pymonk limb type (in lower snake case)
+    :type type_name: str
+    :return: index within the range(0:29)
+    :rtype: int
+    """
+    return LIMB_TYPE_LABELS.index('Other')
+
+
+# def _get_joint_type_index(type_name):
+#     """
+#     Return the most appropriate index for given type_name based on maya
+#     joint type label built in enum attribute
+#     :param type_name: Pymonk limb type (in lower snake case)
+#     :type type_name: str
+#     :return: index within the range(0:29)
+#     :rtype: int
+#     """
+#     return LIMB_TYPE_LABELS.index('Other')
+
+#     if type_name is None:
+#         return 0
+#     elif type_name == 'clavicle':
+#         return LIMB_TYPE_LABELS.index('Collar')
+#
+#     for index, limb_type in enumerate(LIMB_TYPE_LABELS):
+#         if type_name == limb_type:
+#             return index
+#         elif type_name.capitalize() == limb_type:
+#             return index
+#     LOGGER.warning('Unable to find type_name {} in limb_types'.format(
+#         type_name))
+#     return LIMB_TYPE_LABELS.index('Other')

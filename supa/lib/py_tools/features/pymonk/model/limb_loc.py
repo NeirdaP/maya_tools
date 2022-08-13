@@ -9,7 +9,8 @@ from smks_core.rigging import create
 from smks_core.utils.maya import display
 from smks_core.utils.maya import xforms
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from .maya_tools import get_joint_type_index
+from supa.lib.py_tools.features.pymonk.model.limbs.limb.maya_tools import get_joint_type_index
+from .limbs import LIMB_INSTANCES
 
 ROOT_GRP = 'bodyTemplate_root_grp'
 SUFFIX_GRP = '_grp'
@@ -42,46 +43,20 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         'system_nodes'
     ]
     _graph_offsets = {
-        'root': [0, 0],
+        # 'root': [0, 0],
         'cog': [0, -80],
-        'spine': [0, -80],
-        'clavicle': [40, -40],
-        'arm': [40, 0],
+        # 'spine': [0, -80],
+        # 'neck': [0, -60],
+        'head': [0, -40],
+        'clavicle': [60, -40],
+        'arm': [60, 0],
+        'hand': [60, 0],
+        'finger': [60, 0],
         'leg': [40, 40],
+        'foot': [0, 40],
     }
 
-    BODY_LIMB_TYPES = (
-        'root',
-        'cog',
-        'spine',
-        'neck',
-        'head',
-        'clavicle',
-        'arm',
-        'hand',
-        'leg',
-        'foot',
-        'other_body',
-    )
-
-    FACIAL_LIMB_TYPES = (
-        'facial_root',
-        'mouth',
-        'corner',
-        'nose',
-        'nostril',
-        'brow',
-        'jaw',
-        'jaw_retain',
-        'cheek',
-        'lid_high',
-        'lid_low',
-        'other_facial',
-    )
-
     naming_convention = DEFAULT_NAMING_CONVENTION
-
-    LIMB_TYPES = BODY_LIMB_TYPES + FACIAL_LIMB_TYPES
 
     @staticmethod
     def is_valid_type(type):
@@ -240,11 +215,20 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             self.otherType.set(new_type)
         self.drawLabel.set(True)
 
-    def set_limb_type(self, new_type, character_name=None):
-        self.limb_type.set(new_type)
-        self.set_maya_joint_type_label(new_type)
+    def set_limb_type(self, type_name, character_name=None):
+        self.limb_type.set(type_name)
+        LOGGER.info('Getting limb_model from type_name {}'.format(type_name))
+        limb_model_type = LIMB_INSTANCES.get(type_name)
+        limb_model = limb_model_type()
+        LOGGER.info('limb_model: {}'.format(limb_model))
+        if not limb_model:
+            raise TypeError('Expected a limb_model, got {}'.format(limb_model))
 
-        if new_type == 'root':
+        self.set_side(limb_model.side)
+        self.graph_offset.set(limb_model.graph_offset)
+        self.set_maya_joint_type_label(type_name)
+
+        if type_name == 'root':
             if not character_name:
                 raise NameError('LimbLoc of type root requires a '
                                 'character_name')
@@ -255,12 +239,6 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
             side_name = 'None'
         side_index = self.side.getEnums().get(side_name)
         self.attr('side').set(side_index)
-
-    def set_graph_offset(self):
-        graph_offset = self._graph_offsets.get(
-            self.limb_type.get(), [40, -40])
-        LOGGER.info('graph_offset: {}'.format(graph_offset))
-        self.graph_offset.set(graph_offset)
 
     def set_character_name(self, character_name,
                            char_name_attr='character_name', indent=0):
@@ -276,21 +254,17 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         LOGGER.info('{}character_name: {}'.format(
             ind.nt(1), self.character_name.get()))
 
-    def initialize(self, limb_type, side='Center', character_name=None):
+    def initialize(self, limb_type, character_name=None):
         """
         Set limb_type and optional side and character_name (in case of a root)
         :param limb_type: type name
         :type limb_type: str, unicode
-        :param side: side name
-        :type side: str, unicode
         :param character_name: name of the character, is type is 'root',
             optional
         :type character_name: str, unicode
         """
         self.add_axes_locator_shape()
         self.set_limb_type(limb_type, character_name=character_name)
-        self.set_side(side)
-        self.set_graph_offset()
         LOGGER.info('Initialized {}'.format(self))
 
     def get_side_name(self):

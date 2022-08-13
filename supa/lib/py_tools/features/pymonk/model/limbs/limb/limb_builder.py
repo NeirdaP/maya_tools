@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import pymel_tools
-from .limb_loc import LimbLoc
+from supa.lib.py_tools.features.pymonk.model.limb_loc import LimbLoc
 import maya.cmds as cmds
 
 
