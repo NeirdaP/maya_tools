@@ -84,7 +84,7 @@ class LimbEditor(QtWidgets.QWidget):
         color = ''
         name = ''
         if last_limb:
-            LOGGER.debug("Querying last_limb '{}' color and name...".format(
+            LOGGER.info("Querying last_limb '{}' color and name...".format(
                 last_limb))
             color = self.controller.get_limb_color(last_limb)
             name = self.controller.get_limb_name(last_limb)

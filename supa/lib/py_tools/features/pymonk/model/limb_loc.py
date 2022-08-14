@@ -135,7 +135,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
         new_node.addAttr('{}_y'.format(gd), attributeType='double', parent=gd)
 
         new_node.addAttr('color', dataType="string")
-        new_node.attr('color').set('green')
+        # new_node.attr('color').set('green')
 
         # Create attribute to connect created items like Guides, Controllers
         # et Skin Joints later on
@@ -226,6 +226,7 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
 
         self.set_side(limb_model.side)
         self.graph_offset.set(limb_model.graph_offset)
+        self.color.set(limb_model.color)
         self.set_maya_joint_type_label(type_name)
 
         if type_name == 'root':

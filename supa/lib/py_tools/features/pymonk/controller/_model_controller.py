@@ -53,7 +53,9 @@ class ModelController(object):
 
     def get_limb_color(self, limb_instance):
         # return self.model.get_limb_color(limb_instance)
-        raise NotImplementedError('Please implement first.')
+        LOGGER.info('limb_instance: {}'.format(limb_instance))
+        return limb_instance.color.get()
+        # raise NotImplementedError('Please implement first.')
 
     def get_current_limbs_dict(self, limb_locs):
         """

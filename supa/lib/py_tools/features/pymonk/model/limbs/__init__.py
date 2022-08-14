@@ -10,6 +10,8 @@ from .head import Head
 # from .foot import Foot
 # from .toe import Toe
 
+DEFAULT_SIDE_COLOR = 'blue'
+
 BODY_LIMB_TYPES = (
     Root,
     Spine,

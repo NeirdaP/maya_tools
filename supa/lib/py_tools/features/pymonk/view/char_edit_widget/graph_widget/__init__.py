@@ -222,9 +222,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         """
         self._nodes[node] = limb_loc
 
-    def get_limb_loc_from_node(self, node):
-        return self._nodes.get(node)
-
     # Subclassed methods ######################################################
     def keyPressEvent(self, event):
         key = event.key()
@@ -253,7 +250,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         LOGGER.debug('drawBackground')
 
         # Text.
-        textRect = QtCore.QRectF(
+        text_rect = QtCore.QRectF(
             self.sceneRect().left() + 4,
             self.sceneRect().top() + 4,
             self.sceneRect().width() - 4,
@@ -265,7 +262,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         font.setPointSize(14)
         painter.setFont(font)
         painter.setPen(QtCore.Qt.green)
-        painter.drawText(textRect, message)
+        painter.drawText(text_rect, message)
 
     def scaleView(self, scale_factor):
         factor = self.matrix().scale(scale_factor, scale_factor).mapRect(

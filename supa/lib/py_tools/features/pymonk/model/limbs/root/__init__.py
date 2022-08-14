@@ -5,6 +5,7 @@ class Root(CenterLimb):
     def __init__(self):
         super(Root, self).__init__()
         self._graph_offset = (0, 0)
+        self.color = 'green'
 
     @property
     def graph_offset(self):
