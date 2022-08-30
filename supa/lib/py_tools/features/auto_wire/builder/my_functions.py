@@ -102,6 +102,7 @@ def create_wire_bs(wire_name, msh_from_edges, result_suffix="_RESULT", bs_suffix
 
 def wire_arrangement(full_wire_name, wire_bs):  # cleaning the scene
     wire_grp = "wire_grp"
+    rig_grp = "rig_grp"
     # checks if wire_grp and wire_bs already exists and parent them
     if cmds.objExists(wire_grp) and cmds.objExists(wire_bs):
         cmds.parent(full_wire_name, wire_grp)
@@ -116,10 +117,10 @@ def wire_arrangement(full_wire_name, wire_bs):  # cleaning the scene
             pass
 
     # checks if rig_grp_already exists
-    if cmds.objExists("rig_grp"):
-        cmds.parent(wire_grp, "rig_grp")
-    else:
-        pass
+    try:
+        cmds.parent(wire_grp, rig_grp)
+    except Exception as e:
+        print('Could not parent wire_grp to rig_grp because: {}'.format(e))
 
 
 def wire_deformer(full_wire_name, wire_bs):  # creates the wire deformer
