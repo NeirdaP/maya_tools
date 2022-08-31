@@ -10,6 +10,7 @@ class FacialRigUi(AMTool):
         """Constructor."""
         super(FacialRigUi, self).__init__(toolbox)
         self._model = None
+        self._dialog = None
 
     @property
     def model(self):
@@ -32,8 +33,8 @@ class FacialRigUi(AMTool):
         super(FacialRigUi, self).run(session, environment, context_oid)
         from supa.lib.py_tools.qt.dialogs import facial_dialog
         print 'Creating FacialRigUi() instance...'
-        new_ui = facial_dialog.FacialDialog(self.model)
-        new_ui.show()
+        self._dialog = facial_dialog.FacialDialog(self.model)
+        self._dialog.show()
 
 
 FacialRigUi(get_toolbox_for(__file__))

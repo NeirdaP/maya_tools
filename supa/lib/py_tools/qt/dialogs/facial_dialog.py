@@ -30,10 +30,10 @@ class FacialDialog(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'facial_dialog'
 
-    def __init__(self, model_instance, parent=None):
+    def __init__(self, model_instance, *args, **kwargs):
         """Constructor."""
 
-        super(FacialDialog, self).__init__(parent=parent)
+        super(FacialDialog, self).__init__(*args, **kwargs)
 
         self.model = model_instance
         self.current_tab = None
