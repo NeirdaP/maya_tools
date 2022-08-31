@@ -15,9 +15,9 @@ class View(MayaDockableDialog):
 
     ui_name = 'Skinning_Panel'
 
-    def __init__(self, controller, parent=None):
+    def __init__(self, controller, *args, **kwargs):
         """Constructor."""
-        super(View, self).__init__(parent=parent)
+        super(View, self).__init__(*args, **kwargs)
 
         self.controller = controller
         # ----------------------------------------------------------------------
