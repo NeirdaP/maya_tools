@@ -5,10 +5,10 @@ from supa.tools.am_tool import AMTool
 class RigWheelDialogTool(AMTool):
     """
     <p>
-    <h3>Colors Ui</h3>
+    <h3>Rig Wheel Dialog</h3>
     <br>
     <b><i>
-    Set auto displayOverrideColor index on selected items' shapes
+    Rig Auto Rool feature for Wheels
     </i></b>
     </p>
     """
@@ -16,10 +16,11 @@ class RigWheelDialogTool(AMTool):
         super(RigWheelDialogTool, self).__init__(toolbox)
 
     def title(self):
-        return self.__class__.__name__
+        return 'Rig Wheel'
 
     def icon(self):
-        return 'wheel'
+        from supa.lib.py_tools.features.rig_wheel import Dialog
+        return Dialog.icon_name
 
     def color(self):
         return self.get_color('yellow')

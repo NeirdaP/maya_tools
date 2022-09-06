@@ -12,6 +12,7 @@ from supa.lib.py_tools.qt import holders as smart_holders
 
 class RigWheelDialog(AbstractMVCDialog):
     ui_name = 'Rig Wheel Dialog'
+    icon_name = 'rig_wheel_dialog'
 
     def __init__(self, *args, **kwargs):
         super(RigWheelDialog, self).__init__(*args, **kwargs)

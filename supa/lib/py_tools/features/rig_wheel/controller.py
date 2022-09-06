@@ -1,11 +1,11 @@
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.python.properties import model_property
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
-    AbstractMVCController
+    MayaMVCController
 from smks_core.rigging import rig_wheel
 
 
-class RigWheelController(AbstractMVCController):
+class RigWheelController(MayaMVCController):
     def __init__(self, model, view):
         super(RigWheelController, self).__init__(model, view)
         self.view.set_controller(self)
