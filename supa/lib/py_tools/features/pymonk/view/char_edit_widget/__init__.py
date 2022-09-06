@@ -3,8 +3,8 @@ from qtpy import QtWidgets, QtGui, QtCore
 from .graph_widget import GraphWidget
 from .selected_limbs_label import SelectedLimbsLabel
 from .limb_editor import LimbEditor
-from supa.lib.ressources import ressources_manager
-from supa.lib.py_tools.qt import smart_widgets as sw
+from supa import resources
+# from supa.lib.py_tools.qt import smart_widgets as sw
 
 
 class CharEditWidget(QtWidgets.QWidget):
@@ -40,7 +40,7 @@ class CharEditWidget(QtWidgets.QWidget):
         # icon
         logo_layout = QtWidgets.QVBoxLayout()
         logo_label = QtWidgets.QLabel()
-        pixmap = QtGui.QPixmap(ressources_manager.get_icon_path(
+        pixmap = QtGui.QPixmap(resources.get_icon_path_from_name(
             'pymonk_yellow'))
 
         # # Try to get a transparent icon
@@ -60,7 +60,6 @@ class CharEditWidget(QtWidgets.QWidget):
     @property
     def controller(self):
         return self._controller
-
 
     @property
     def hovered_limbs(self):

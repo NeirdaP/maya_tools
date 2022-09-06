@@ -54,7 +54,8 @@ class Tool(object):
     def color(self):
         return None
 
-    def get_color(self, color_name):
+    @staticmethod
+    def get_color(color_name):
         color_dict = {
             'yellow': (240, 220, 0),
             'green': (100, 240, 100),

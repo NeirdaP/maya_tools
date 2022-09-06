@@ -1,16 +1,12 @@
 from qtpy import QtWidgets
+from smks_core.logging import LOGGER
+from smks_core.utils.python.properties import ctrl_property
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
     AbstractMVCDialog
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
     AbstractMVCWidget
-
-from smks_core.logging import LOGGER, SPACE
-from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
-from smks_core.utils.python.properties import ctrl_property
-from smks_core.utils.maya import selection
-from smks_core.rigging import constraint_switch
 
 
 class ConstraintSwitchDialog(AbstractMVCDialog):
@@ -33,8 +29,11 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
     control_object = ctrl_property('control_object', '')
     constrained_objects = ctrl_property('constrained_objects', [])
     leader_items = ctrl_property('leader_items', [])
-    leader = ctrl_property('leader', 0)
     world_leader_state = ctrl_property('world_leader_state', False)
+    maintain_offset = ctrl_property('maintain_offset', False)
+    selected_transforms = ctrl_property('selected_transforms', [])
+    default_leader_index = ctrl_property('default_leader_index', 0)
+    # leader = ctrl_property('leader', 0)
 
     @staticmethod
     def get_nice_name_parts(text):
@@ -93,6 +92,7 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         constraint_types_layout = QtWidgets.QHBoxLayout()
         constraint_types_layout.addWidget(
             QtWidgets.QLabel('Constraint Type(s): '))
+        check_boxes = []
         for callback in settings:
             constraint_type_layout = QtWidgets.QHBoxLayout()
             label = QtWidgets.QLabel(
@@ -109,6 +109,13 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
             constraint_type_layout.addWidget(label)
             constraint_type_layout.addStretch()
             constraint_types_layout.addLayout(constraint_type_layout)
+            check_boxes.append(check_box)
+
+        self.parent_cb = check_boxes[0]
+        self.orient_cb = check_boxes[1]
+        self.point_cb = check_boxes[2]
+        self.scale_cb = check_boxes[3]
+
         constraint_types_layout.addStretch()
         self.layout().addLayout(constraint_types_layout)
 
@@ -143,9 +150,7 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         world_leader_layout = QtWidgets.QHBoxLayout()
         world_leader_label = QtWidgets.QLabel('Add World Leader')
         self.world_leader_check_box = QtWidgets.QCheckBox()
-        LOGGER.debug('self.world_leader_state: {}'.format(
-            self.world_leader_state))
-        self.world_leader_check_box.setChecked(self.world_leader_state)
+
         self.world_leader_check_box.stateChanged.connect(
             self._update_world_leader)
 
@@ -165,18 +170,17 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         self.default_leader_combo_box.currentIndexChanged.connect(
             self._update_default_leader)
 
+        row += 1
         grid_layout.addWidget(default_leader_label, row, 0)
         grid_layout.addWidget(self.default_leader_combo_box, row, 1)
 
         maintain_offset_layout = QtWidgets.QHBoxLayout()
-        maintain_offset_check_box = QtWidgets.QCheckBox()
-
-        maintain_offset_check_box.setChecked(self.maintain_offset)
-        maintain_offset_check_box.stateChanged.connect(
+        self.maintain_offset_check_box = QtWidgets.QCheckBox()
+        self.maintain_offset_check_box.stateChanged.connect(
             self._update_maintain_offset)
         maintain_offset_label = QtWidgets.QLabel('Maintain Offset')
 
-        maintain_offset_layout.addWidget(maintain_offset_check_box)
+        maintain_offset_layout.addWidget(self.maintain_offset_check_box)
         maintain_offset_layout.addWidget(maintain_offset_label)
 
         maintain_offset_layout.addStretch()
@@ -194,7 +198,7 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         self.layout().addStretch()
         #######################################################################
 
-        self._initialize()
+        # self._initialize()
 
     # @property
     # def leader_items(self):
@@ -240,21 +244,25 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
 
     def _update_model_parent(self, state):
         self.parent_constraint = state
+        LOGGER.info('self.parent_constraint: {}'.format(self.parent_constraint))
 
     def _update_model_orient(self, state):
         self.orient_constraint = state
+        LOGGER.info('self.orient_constraint: {}'.format(self.orient_constraint))
 
     def _update_model_point(self, state):
         self.point_constraint = state
+        LOGGER.info('self.point_constraint: {}'.format(self.point_constraint))
 
     def _update_model_scale(self, state):
         self.scale_constraint = state
+        LOGGER.info('self.scale_constraint: {}'.format(self.scale_constraint))
 
     def _update_control_object(self):
-        '''
+        """
         Item that will hold the enum attribute that allows the switching
-        '''
-        control_objects = selection.get_selected_transforms()
+        """
+        control_objects = self.selected_transforms
         if control_objects:
             if len(control_objects) > 1:
                 LOGGER.warning(
@@ -266,7 +274,7 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
             # self.control_object_line.setToolTip(self.control_object)
 
     def _update_constrained_objects(self):
-        constrained_objects = selection.get_selected_transforms()
+        constrained_objects = self.selected_transforms
         if constrained_objects:
             self.constrained_objects = constrained_objects
         self._update_constrained_objects_line()
@@ -301,93 +309,45 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         :return:
         :rtype:
         """
-        world_leader = 'World'
         if state is None:
             state = self.world_leader_check_box.isChecked()
-        if state and world_leader not in self.leader_items:
-            LOGGER.debug('Adding World leader...')
-            self.leader_items.insert(0, world_leader)
-        elif not state and world_leader in self.leader_items:
-            LOGGER.debug('Removing World leader...')
-            self.leader_items.remove(world_leader)
-        self.world_leader_state = state
-        LOGGER.debug('self.world_leader_state: {}'.format(
-            self.world_leader_state))
+        self.controller.update_world_leader(state)
         self._update_leader_objects_line()
 
     def _update_default_leader(self, index):
-        self.default_leader = index
-        LOGGER.debug('self.default_leader is now: {}'.format(
-            self.default_leader))
+        self.default_leader_index = index
+        LOGGER.info('self.default_leader is now: {}'.format(
+            self.default_leader_index))
 
     def _update_maintain_offset(self, state):
         self.maintain_offset = state
-        LOGGER.debug('self.maintain_offset: {}'.format(self.maintain_offset))
+        LOGGER.info('self.maintain_offset: {}'.format(self.maintain_offset))
 
     def _add_constraint_switch(self):
-        LOGGER.debug('Adding constraint switch of type(s):')
-
-        # Constraint Type(s)
-        constraint_types = []
-        variables = (
-            ('parent', self.parent_constraint),
-            ('orient', self.orient_constraint),
-            ('point', self.point_constraint),
-            ('scale', self.scale_constraint),
-        )
-        for label, variable in variables:
-            if variable:
-                LOGGER.debug('{}- {}'.format(SPACE, label))
-                constraint_types.append(label)
-
-        # Constrained Objects
-        LOGGER.debug('self.constrained_objects:')
-        for constrained_object in self.constrained_objects:
-            LOGGER.debug('{}- {}'.format(SPACE, constrained_object))
-
-        # Control Object
-        LOGGER.debug('self.control_object:')
-        LOGGER.debug('{}- {}'.format(SPACE, self.control_object))
-
-        # Leader Objects
-        LOGGER.debug('self.leader_objects:')
-        for leader_object in self.leader_items:
-            LOGGER.debug('{}- {}'.format(SPACE, leader_object))
-
-        # Default Leader Index
-        LOGGER.debug('self.default_leader:')
-        LOGGER.debug('{}- {}'.format(SPACE, self.default_leader))
-
-        LOGGER.debug(
-            'self.leader_objects (before):')
-        for leader_object in self.leader_items:
-            LOGGER.debug('{}- {}'.format(SPACE, leader_object))
-        constraint_switch.constraint_switch(
-            constraint_types=constraint_types,
-            leader_items=self.leader_items,
-            constrained_items=self.constrained_objects,
-            control_object=self.control_object,
-            default_leader_index=self.default_leader,
-            maintain_offset=self.maintain_offset)
-        LOGGER.debug('self.leader_objects (after):')
-        for leader_object in self.leader_items:
-            LOGGER.debug('{}- {}'.format(SPACE, leader_object))
+        self.controller.add_constraint_switch()
 
     def set_controller(self, controller):
         self._controller = controller
         settings = (
-            (None, self.parent_constraint_state),
-            (None, self.orient_constraint_state),
-            (None, self.point_constraint_state),
-            (None, self.scale_constraint_state),
+            (self.parent_cb, self.parent_constraint_state),
+            (self.orient_cb, self.orient_constraint_state),
+            (self.point_cb, self.point_constraint_state),
+            (self.scale_cb, self.scale_constraint_state),
         )
         for check_box, model_variable in settings:
             check_box.setChecked(model_variable)
 
         settings = (
-            (None, self._constrained_objects),
-            (None, self.control_object),
-            (None, self.leader_items),
+            (self.constrained_objects_line, self.constrained_objects),
+            (self.control_object_line, self.control_object),
+            (self.leader_objects_line, self.leader_items),
         )
         for line_edit, model_variable in settings:
             self._get_line_text(model_variable)
+
+        LOGGER.debug('self.world_leader_state: {}'.format(
+            self.world_leader_state))
+        self.world_leader_check_box.setChecked(self.world_leader_state)
+        self.maintain_offset_check_box.setChecked(self.maintain_offset)
+
+        self._initialize()

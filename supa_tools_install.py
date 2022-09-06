@@ -19,7 +19,7 @@ except ImportError:
     from shiboken2 import wrapInstance
 
 from supa import resources
-from supa.resources import icons
+from supa.resources import icons, MissingResourceError
 from layout import FlowLayout
 
 
@@ -212,8 +212,9 @@ class ToolItem(QtWidgets.QWidget):
         layout.addWidget(self.label)
 
         try:
-            self.pixmap = resources.get_file_path('icons', tool.icon())
-        except ValueError:
+            # self.pixmap = resources.get_file_path('icons', tool.icon())
+            self.pixmap = resources.get_icon_path_from_name(tool.icon())
+        except MissingResourceError:
             self.pixmap = self.get_missing_pixmap()
         self.thumb.setIcon(QtGui.QIcon(self.pixmap))
 
@@ -241,7 +242,8 @@ class ToolItem(QtWidgets.QWidget):
     @classmethod
     def get_missing_pixmap(cls):
         if not cls.image_missing:
-            image_path = resources.get_file_path('icons', 'tool')
+            # image_path = resources.get_file_path('icons', 'tools')
+            image_path = resources.get_icon_path_from_name('tool')
             cls.image_missing = QtGui.QPixmap(image_path).scaled(
                 256, 256, QtCore.Qt.KeepAspectRatioByExpanding)
             cls.scaled_image_missing = cls.image_missing.scaled(
@@ -511,7 +513,8 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
             self.setMaximumSize(9999, default_size)
         self.setMaximumSize(9999, 9999)
 
-    def project_toolbox(self):
+    @staticmethod
+    def project_toolbox():
         from supa import tools
         import maya.cmds as cmds
 

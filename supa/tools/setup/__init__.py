@@ -19,6 +19,7 @@ import am_wipe_plugins
 import actorize
 import rig_cam
 import select_constraint_leaders
+import constraint_switch_dialog
 # import show_joints
 # import hide_joints
 # import show_local_axes

@@ -2,9 +2,9 @@ from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.ressources import ressources_manager
 from smks_core.utils.maya import selection, hierarchy, skin, files
 from . import mixamo_tools
+from supa import resources
 
 
 class MixamoToolsDialogModel():
@@ -112,9 +112,10 @@ class MixamoToolsDialog(MayaDockableDialog):
         keyframe_layout.addWidget(rest_frame_label, 0, 1)
         keyframe_layout.addWidget(self.rest_frame_line, 1, 1)
 
-        bind_pose_icon_path = ressources_manager.get_icon_path('bind_pose')
-        bind_pose_pixmap = QtGui.QPixmap(bind_pose_icon_path)
-        bind_pose_icon = QtGui.QIcon(bind_pose_pixmap)
+        # bind_pose_icon_path = ressources_manager.get_icon_path('bind_pose')
+        # bind_pose_pixmap = QtGui.QPixmap(bind_pose_icon_path)
+        # bind_pose_icon = QtGui.QIcon(bind_pose_pixmap)
+        bind_pose_icon = sw.SmartIcon('bind_pose')
 
         set_bind_pose_button = QtWidgets.QPushButton(
             bind_pose_icon, "Set Mixamo Skeleton To Bind Pose")
@@ -140,7 +141,7 @@ class MixamoToolsDialog(MayaDockableDialog):
         automonk_layout = QtWidgets.QVBoxLayout()
 
         # Import Automonk Button ----------------------------------------------
-        automonk_icon_path = ressources_manager.get_icon_path(
+        automonk_icon_path = resources.get_icon_path_from_name(
             'supa_green_icon')
         automonk_pixmap = QtGui.QPixmap(automonk_icon_path)
         automonk_icon = QtGui.QIcon(automonk_pixmap)
@@ -173,7 +174,7 @@ class MixamoToolsDialog(MayaDockableDialog):
         # ---------------------------------------------------------------------
 
         # Connect Button ------------------------------------------------------
-        connect_icon_path = ressources_manager.get_icon_path('connect_mixamo')
+        connect_icon_path = resources.get_icon_path_from_name('connect_mixamo')
         connect_pixmap = QtGui.QPixmap(connect_icon_path)
         connect_icon = QtGui.QIcon(connect_pixmap)
         self.connect_button = QtWidgets.QPushButton(connect_icon, 'Connect')

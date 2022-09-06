@@ -1,8 +1,6 @@
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets
-from supa.lib.ressources import ressources_manager
-
-# reload(ressources_manager)
+from supa.lib.py_tools.qt import smart_widgets as sw
 
 
 ITEM_TYPES = ('locator', 'joint', 'transform')
@@ -40,11 +38,12 @@ class ItemTypeUi(QtWidgets.QWidget):
         for item_type in ITEM_TYPES:
             logger.debug('{}item_type: {}'.format(SPACE, item_type))
 
-            icon_path = ressources_manager.get_icon_path(item_type)
-            logger.debug('{}icon_path: {}'.format(SPACE * 2, icon_path))
-
-            pixmap = QtGui.QPixmap(icon_path)
-            icon = QtGui.QIcon(pixmap)
+            # icon_path = ressources_manager.get_icon_path(item_type)
+            # logger.debug('{}icon_path: {}'.format(SPACE * 2, icon_path))
+            #
+            # pixmap = QtGui.QPixmap(icon_path)
+            # icon = QtGui.QIcon(pixmap)
+            icon = sw.SmartIcon(item_type)
             self.item_type_combo_box.addItem(icon, item_type)
             i += 1
         self.item_type_combo_box.currentIndexChanged[str].connect(

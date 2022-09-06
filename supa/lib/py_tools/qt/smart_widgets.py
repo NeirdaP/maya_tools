@@ -4,7 +4,8 @@ from datetime import datetime
 from qtpy import QtCore, QtGui, QtWidgets
 from . import utils
 from six import string_types
-from supa.lib.ressources import ressources_manager
+from supa import resources
+from supa.resources import MissingResourceError
 from smks_core.utils.maya import display
 
 
@@ -18,7 +19,7 @@ class SmartIcon(QtGui.QIcon):
                 'Cannot create a SmartIcon with an empty icon_name.')
         if icon_name[0] == '_':
             icon_name = icon_name[1:]
-        icon_path = ressources_manager.get_icon_path(icon_name)
+        icon_path = resources.get_icon_path_from_name(icon_name)
         return icon_path
 
     def set_color(self, color):
@@ -30,7 +31,12 @@ class SmartIcon(QtGui.QIcon):
 
     def __init__(self, icon_name, color=None, parent=None):
         """Constructor."""
-        self.base_pixmap = QtGui.QPixmap(self.get_icon_path(icon_name))
+        try:
+            self.base_pixmap = QtGui.QPixmap(self.get_icon_path(icon_name))
+        except MissingResourceError:
+            LOGGER.warning('Missing Ressource: {}'.format(icon_name))
+            self.base_pixmap = None
+
         if color:
             painter = QtGui.QPainter(self.base_pixmap)
             painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)

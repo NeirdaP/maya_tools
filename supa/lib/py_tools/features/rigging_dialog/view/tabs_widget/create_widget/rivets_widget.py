@@ -5,12 +5,12 @@ from smks_core.utils.python.properties import ctrl_property
 from smks_core.utils.maya import selection
 from smks_core.rigging import rivet
 from smks_core.rigging import riveted_controllers
-from supa.lib.ressources import ressources_manager
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.input_dialogs import bank
+from supa import resources
 
 
 # class RivetsUiModel(object):
@@ -43,9 +43,10 @@ class RivetsWidget(QtWidgets.QWidget):
 
     @staticmethod
     def _get_icon(icon_name):
-        icon_path = ressources_manager.get_icon_path(icon_name)
-        pixmap = QtGui.QPixmap(icon_path)
-        return QtGui.QIcon(pixmap)
+        # icon_path = ressources_manager.get_icon_path(icon_name)
+        # pixmap = QtGui.QPixmap(icon_path)
+        # return QtGui.QIcon(pixmap)
+        return sw.SmartIcon(icon_name)
 
     def __init__(self, *args, **kwargs):
         """Constructor."""
@@ -209,7 +210,7 @@ class RivetsWidget(QtWidgets.QWidget):
             self.selected_shape))
         LOGGER.debug('new_label: {}'.format(new_label))
 
-        icon_path = ressources_manager.get_icon_path('riveted_controller_icon')
+        icon_path = resources.get_icon_path_from_name('riveted_controller_icon')
         LOGGER.debug('icon_path: {}'.format(icon_path))
         pixmap = QtGui.QPixmap(icon_path)
         icon = QtGui.QIcon(pixmap)

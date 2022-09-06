@@ -2,7 +2,7 @@
 from qtpy import QtGui, QtWidgets
 from supa.lib.py_tools.qt import extendable_model
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
-from supa.lib.ressources import ressources_manager
+from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import tangent_ui, time_offset_ui
 from supa.lib.py_tools.qt.widgets import mass_constrain_ui
 from smks_core.utils.maya import animation, create_items, selection
@@ -56,13 +56,13 @@ class AnimationUi(MayaDockableDialog):
             group_box.setLayout(group_layout)
             for callback in callbacks:
                 name_parts = callback.__name__.split('_')
-                nice_parts = [
-                    p.capitalize() for p in name_parts]
+                nice_parts = [p.capitalize() for p in name_parts]
                 nice_name = ' '.join(nice_parts)
-                icon_path = ressources_manager.get_icon_path(
-                    '_'.join(name_parts[-2:])[:-1])
-                pixmap = QtGui.QPixmap(icon_path)
-                icon = QtGui.QIcon(pixmap)
+                # icon_path = ressources_manager.get_icon_path(
+                #     '_'.join(name_parts[-2:])[:-1])
+                # pixmap = QtGui.QPixmap(icon_path)
+                # icon = QtGui.QIcon(pixmap)
+                sw.SmartIcon('_'.join(name_parts[-2:])[:-1])
                 button = QtWidgets.QPushButton(icon, nice_name)
                 button.clicked.connect(callback)
                 group_layout.addWidget(button)

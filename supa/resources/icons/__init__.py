@@ -1,4 +1,4 @@
-import os
-
-from supa.resources import register
-register('icons', os.path.dirname(__file__))
+from . import generic
+from . import maya
+from . import shape
+from . import third_party

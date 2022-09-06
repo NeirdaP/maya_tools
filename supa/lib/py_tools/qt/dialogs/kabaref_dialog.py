@@ -8,7 +8,7 @@ from smks_core.pipe import tools, path_tools, lib as pipe_lib
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.styles import Style
-from supa.lib.ressources import ressources_manager
+from supa import resources
 
 
 class EditDialog(QtWidgets.QDialog):
@@ -41,7 +41,7 @@ class EditDialog(QtWidgets.QDialog):
 
         warning_label1 = QtWidgets.QLabel()
         warning_label2 = QtWidgets.QLabel()
-        icon_path = ressources_manager.get_icon_path('warning')
+        icon_path = resources.get_icon_path_from_name('warning')
         warning_pixmap = QtGui.QPixmap(icon_path)
         warning_label1.setPixmap(warning_pixmap)
         warning_label1.setAlignment(QtCore.Qt.AlignLeft)
@@ -244,7 +244,7 @@ class KabarefDialog(MayaDockableDialog):
         tools_layout = QtWidgets.QGridLayout()
         tools_label = QtWidgets.QLabel()
         tools_label.setToolTip('Tools')
-        icon_path = ressources_manager.get_icon_path('tool')
+        icon_path = ressources.get_icon_path('tool')
         tools_pixmap = QtGui.QPixmap(icon_path)
         tools_label.setPixmap(tools_pixmap)
         tools_layout.addWidget(tools_label, 0, 0)
