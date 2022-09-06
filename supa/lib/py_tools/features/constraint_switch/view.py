@@ -11,6 +11,7 @@ from supa.lib.py_tools.qt import utils
 
 class ConstraintSwitchDialog(AbstractMVCDialog):
     ui_name = 'Constraint Switch Dialog'
+    icon_name = 'constraint_switch_dialog'
 
     def __init__(self, *args, **kwargs):
         super(ConstraintSwitchDialog, self).__init__(*args, **kwargs)
@@ -26,8 +27,8 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
     orient_constraint_state = ctrl_property('orient_constraint_state')
     point_constraint_state = ctrl_property('point_constraint_state')
     scale_constraint_state = ctrl_property('scale_constraint_state')
-    control_object = ctrl_property('control_object', '')
-    constrained_objects = ctrl_property('constrained_objects', [])
+    control_item = ctrl_property('control_item', '')
+    constrained_items = ctrl_property('constrained_items', [])
     leader_items = ctrl_property('leader_items', [])
     world_leader_state = ctrl_property('world_leader_state', False)
     maintain_offset = ctrl_property('maintain_offset', False)
@@ -122,23 +123,22 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         # Item inputs
         grid_layout = QtWidgets.QGridLayout()
         callbacks = (
-            self._update_constrained_objects,
-            self._update_control_object,
-            self._update_leader_objects,
+            self._update_constrained_items,
+            self._update_control_item,
+            self._update_leader_items,
         )
         lines = []
         for row, callback in enumerate(callbacks):
+            # get nice name from the end of the callbacks' name
             nice_name = ' '.join(
                 self.get_nice_name_parts(callback.__name__)[2:])
             label = QtWidgets.QLabel(nice_name)
-            label.setToolTip(utils.get_tool_tip(callback))
-
             line = QtWidgets.QLineEdit()
-            line.setToolTip(utils.get_tool_tip(callback))
-
             button = QtWidgets.QPushButton('<<')
             button.clicked.connect(callback)
-            button.setToolTip(utils.get_tool_tip(callback))
+
+            for widget in label, line, button:
+                widget.setToolTip(utils.get_tool_tip(callback))
 
             grid_layout.addWidget(label, row, 0)
             grid_layout.addWidget(line, row, 1)
@@ -159,9 +159,9 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
 
         grid_layout.addLayout(world_leader_layout, row - 1, 3)
 
-        self.constrained_objects_line = lines[0]
-        self.control_object_line = lines[1]
-        self.leader_objects_line = lines[2]
+        self.constrained_items_line = lines[0]
+        self.control_item_line = lines[1]
+        self.leader_items_line = lines[2]
 
         # Default Master
         default_leader_label = QtWidgets.QLabel('Default Leader')
@@ -208,11 +208,11 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
     # leader_items
     #
     # @property
-    # def constrained_objects(self):
+    # def constrained_items(self):
     #     return self.
     #
     # @property
-    # def control_object(self):
+    # def control_item(self):
     #     return self.
     #
     # @property
@@ -224,23 +224,23 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         items = [i.split('|')[-1] for i in self.leader_items]
         self.default_leader_combo_box.addItems(items)
 
-    def _update_constrained_objects_line(self):
+    def _update_constrained_items_line(self):
         self._update_line(
-            self.constrained_objects_line, self.constrained_objects)
+            self.constrained_items_line, self.constrained_items)
 
-    def _update_control_object_line(self):
+    def _update_control_item_line(self):
         self._update_line(
-            self.control_object_line, self.control_object)
+            self.control_item_line, self.control_item)
 
-    def _update_leader_objects_line(self):
-        self._update_line(self.leader_objects_line, self.leader_items)
+    def _update_leader_items_line(self):
+        self._update_line(self.leader_items_line, self.leader_items)
         self._update_default_leader_combo_box()
 
     def _initialize(self):
-        self._update_constrained_objects_line()
-        self._update_control_object_line()
+        self._update_constrained_items_line()
+        self._update_control_item_line()
         self._update_world_leader()
-        self._update_leader_objects_line()
+        self._update_leader_items_line()
 
     def _update_model_parent(self, state):
         self.parent_constraint = state
@@ -258,51 +258,52 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         self.scale_constraint = state
         LOGGER.info('self.scale_constraint: {}'.format(self.scale_constraint))
 
-    def _update_control_object(self):
+    def _update_control_item(self):
         """
         Item that will hold the enum attribute that allows the switching
         """
-        control_objects = self.selected_transforms
-        if control_objects:
-            if len(control_objects) > 1:
+        control_items = self.selected_transforms
+        if control_items:
+            if len(control_items) > 1:
                 LOGGER.warning(
-                    'More than one objects are selected, but only one control '
-                    'object at a time can be provided. Only the first selected'
-                    ' object will be used.')
-            self.control_object = control_objects[0]
-            self._update_control_object_line()
-            # self.control_object_line.setToolTip(self.control_object)
+                    'More than one items are selected, but only one control '
+                    'item at a time can be provided. Only the first selected'
+                    ' item will be used.')
+            self.control_item = control_items[0]
+            self._update_control_item_line()
+            # self.control_item_line.setToolTip(self.control_item)
 
-    def _update_constrained_objects(self):
-        constrained_objects = self.selected_transforms
-        if constrained_objects:
-            self.constrained_objects = constrained_objects
-        self._update_constrained_objects_line()
+    def _update_constrained_items(self):
+        constrained_items = self.selected_transforms
+        if constrained_items:
+            self.constrained_items = constrained_items
+        self._update_constrained_items_line()
 
-    def _update_leader_objects(self):
+    def _update_leader_items(self):
         """
-        Update the leader_objects list property
+        Update the leader_items list property
         :return:
         :rtype:
         """
-        leader_objects = self.selected_transforms
-        if not leader_objects:
-            LOGGER.error('Please select some leader objects first.')
+        LOGGER.info('Updating leader_items...')
+        leader_items = self.selected_transforms
+        if not leader_items:
+            LOGGER.error('Please select some leader items first.')
             return False
-        for constrained_object in self.constrained_objects:
-            if constrained_object in leader_objects:
+        for constrained_item in self.constrained_items:
+            if constrained_item in leader_items:
                 LOGGER.warning(
-                    "constrained_object '{}' can not be its own leader."
-                    .format(self.constrained_object))
-                leader_objects.remove(constrained_object)
+                    "constrained_item '{}' can not be its own leader."
+                    .format(self.constrained_item))
+                leader_items.remove(constrained_item)
 
-        self.leader_objects = leader_objects
+        self.leader_items = leader_items
         self._update_world_leader()
-        self._update_leader_objects_line()
+        self._update_leader_items_line()
 
     def _update_world_leader(self, state=None):
         """
-        Update the leader_objects list property considering the given state
+        Update the leader_items list property considering the given state
         of world_leader_check_box
         :param state: state signal passed from self.world_leader_check_box
         :type state: bool
@@ -312,7 +313,7 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
         if state is None:
             state = self.world_leader_check_box.isChecked()
         self.controller.update_world_leader(state)
-        self._update_leader_objects_line()
+        self._update_leader_items_line()
 
     def _update_default_leader(self, index):
         self.default_leader_index = index
@@ -326,21 +327,39 @@ class ConstraintSwitchWidget(AbstractMVCWidget):
     def _add_constraint_switch(self):
         self.controller.add_constraint_switch()
 
+    def _update_parent_constraint_state(self, state):
+        self.parent_constraint_state = state
+
+    def _update_orient_constraint_state(self, state):
+        self.orient_constraint_state = state
+
+    def _update_point_constraint_state(self, state):
+        self.point_constraint_state = state
+
+    def _update_scale_constraint_state(self, state):
+        self.scale_constraint_state = state
+
     def set_controller(self, controller):
         self._controller = controller
-        settings = (
-            (self.parent_cb, self.parent_constraint_state),
-            (self.orient_cb, self.orient_constraint_state),
-            (self.point_cb, self.point_constraint_state),
-            (self.scale_cb, self.scale_constraint_state),
-        )
-        for check_box, model_variable in settings:
-            check_box.setChecked(model_variable)
+
+        self.parent_cb.setChecked(self.parent_constraint_state)
+        self.parent_cb.stateChanged.connect(
+            self._update_parent_constraint_state)
+
+        self.orient_cb.setChecked(self.orient_constraint_state)
+        self.orient_cb.stateChanged.connect(
+            self._update_orient_constraint_state)
+
+        self.point_cb.setChecked(self.point_constraint_state)
+        self.point_cb.stateChanged.connect(self._update_point_constraint_state)
+
+        self.scale_cb.setChecked(self.scale_constraint_state)
+        self.scale_cb.stateChanged.connect(self._update_scale_constraint_state)
 
         settings = (
-            (self.constrained_objects_line, self.constrained_objects),
-            (self.control_object_line, self.control_object),
-            (self.leader_objects_line, self.leader_items),
+            (self.constrained_items_line, self.constrained_items),
+            (self.control_item_line, self.control_item),
+            (self.leader_items_line, self.leader_items),
         )
         for line_edit, model_variable in settings:
             self._get_line_text(model_variable)

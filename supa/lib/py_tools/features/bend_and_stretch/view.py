@@ -9,6 +9,7 @@ from smks_core.utils.python.properties import ctrl_property
 
 class BendAndStretchDialog(AbstractMVCDialog):
     ui_name = 'Bend And Stretch Dialog'
+    icon_name = 'bend_dialog'
 
     def __init__(self, *args, **kwargs):
         super(BendAndStretchDialog, self).__init__(*args, **kwargs)

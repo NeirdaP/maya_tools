@@ -594,8 +594,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
             self._tools_tabs.rebuild()
         self._block_refresh = False
 
-    @staticmethod
-    def refresh():
+    def refresh(self):
         # from supa import tools
         # from supa import lib
         # import smks_core
@@ -634,6 +633,9 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
                             logger.warning(e)
                     else:
                         logger.info('Ignoring key {}...'.format(key))
+
+        if self._tools_tabs:
+            self._tools_tabs.rebuild()
 
     def on_current_change(self):
         if self._tool_list.current_item():

@@ -17,10 +17,11 @@ class BendAndStretchDialogTool(AMTool):
         super(BendAndStretchDialogTool, self).__init__(toolbox)
 
     def title(self):
-        return self.__class__.__name__
+        return 'Bend&Strech'
 
     def icon(self):
-        return 'bend'
+        from supa.lib.py_tools.features.bend_and_stretch import Dialog
+        return Dialog.icon_name
 
     def color(self):
         return self.get_color('yellow')
