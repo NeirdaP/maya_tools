@@ -9,7 +9,7 @@ class minus_coxProxyVis:
         self.inc_arrow, self.inc_hyphen = '>>', '--'
 
     def find_characters(self):
-        print('\n#####     Searching for cox     #####')
+        print '\n#####     Searching for cox     #####'
         all_namespace = []
 
         try :
@@ -49,36 +49,36 @@ class minus_coxProxyVis:
         self.run()
 
     def run(self):
-        print('\n////////////////////////////////////')
-        print('///    SWITCH COXES GEOMETRY     ///')
-        print('///      High def/Low proxy      ///')
-        print('////////////////////////////////////')
+        print '\n////////////////////////////////////'
+        print   '///    SWITCH COXES GEOMETRY     ///'
+        print   '///      High def/Low proxy      ///'
+        print   '////////////////////////////////////'
 
         state_name = {0: 'HIGH DEF', 1: 'LOW PROXY'}
-        print(' Switching to  %s' % (state_name[self.state_vis],))
+        print ' Switching to  %s' % (state_name[self.state_vis],)
 
         all_chars = self.find_characters()
         if not all_chars:
             maya.cmds.warning( '\n%s Found no cox...\nENDING WORK' % (self.inc_arrow,) )
             return
         else:
-            print('Cox found:')
+            print 'Cox found:'
             pprint.pprint(all_chars, indent=4)
 
-        print('\n#####     Searching for switch geometry attribute     #####')
+        print '\n#####     Searching for switch geometry attribute     #####'
 
         for char in all_chars:
-            print(char)
+            print char
             ctrl = self.find_controller(char)
             if not ctrl:
-                print('      No switch geometry for this character. Pass...')
+                print '      No switch geometry for this character. Pass...'
             else:
                 state = maya.cmds.getAttr('%s.globalGeoVis' % (ctrl,))
-                print('      Actual state  :  %s' % (state_name[state],))
+                print '      Actual state  :  %s' % (state_name[state],)
                 if state == self.state_vis:
-                    print('      Character is already in %s. Pass...' % (state_name[self.state_vis], ))
+                    print '      Character is already in %s. Pass...' % (state_name[self.state_vis], )
                 else:
-                    print('      Switching to %s' % (state_name[self.state_vis],))
+                    print '      Switching to %s' % (state_name[self.state_vis],)
                     maya.cmds.setAttr('%s.globalGeoVis' % (ctrl,), self.state_vis)
 
-        print('\n%s SWITCH COXES GEOMETRY   -   DONE' % (self.inc_arrow*2,))
+        print '\n%s SWITCH COXES GEOMETRY   -   DONE' % (self.inc_arrow*2,)

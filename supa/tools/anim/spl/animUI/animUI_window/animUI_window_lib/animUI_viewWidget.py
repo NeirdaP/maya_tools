@@ -110,9 +110,9 @@ class animUI_viewWidget(QtWidgets.QWidget):
         to_uncheck = d_btn[mode]
         to_uncheck[0].setChecked(False)
         to_hide    = c_btn[mode]
-        list(to_hide.keys())[0].setVisible(to_hide[list(to_hide.keys())[0]])
-        list(to_hide.keys())[1].setVisible(to_hide[list(to_hide.keys())[1]])
-        list(to_hide.keys())[2].setVisible(to_hide[list(to_hide.keys())[2]])
+        to_hide.keys()[0].setVisible(to_hide[to_hide.keys()[0]])
+        to_hide.keys()[1].setVisible(to_hide[to_hide.keys()[1]])
+        to_hide.keys()[2].setVisible(to_hide[to_hide.keys()[2]])
 
         if self.wid_main.wid_menuBar.btn_config.isChecked():
             self.canvas0.canvas.scene()._root.start_edit()
@@ -177,7 +177,7 @@ class animUI_viewWidget(QtWidgets.QWidget):
         else:
             change_to    = 'scene_' + asset
             if not scene_actual == change_to:
-                if not change_to in list(self.canvas0.all_scenes.keys()):
+                if not change_to in self.canvas0.all_scenes.keys():
                     self.canvas0.create_scene(asset)
                     if loadFrom is None:
                         self.create_model(asset)
@@ -209,7 +209,7 @@ class animUI_viewWidget(QtWidgets.QWidget):
             if gut().check_fileExists(file_toUse):
                 self.load_modelFromFile(file_toUse)
                 self.canvas0.canvas.scene()._root.start_edit()
-                print('#\n# Loading Model Shapes from  ', file_toUse)
+                print '#\n# Loading Model Shapes from  ', file_toUse
             else:
                 self.myModel.create_asset(scene)
 
@@ -219,7 +219,7 @@ class animUI_viewWidget(QtWidgets.QWidget):
             wut().create_windowError(self, 'Il y a deja un model present dans la scene.\n\nAppelle a l\'aide bisous.')
 
     def load_modelFromFile(self, filepath):
-        print('Loading Model from ', filepath)
+        print 'Loading Model from ', filepath
         self.canvas0.canvas.scene().load_file(filepath)
         self.myModel.create_missing_shapes(self.canvas0.canvas.scene(), self.myModel.get_body_controllers())
 
@@ -257,7 +257,7 @@ class animUI_viewWidget(QtWidgets.QWidget):
 
         if res == dial.Accepted:
             self.canvas0.canvas.scene().dump_to_file(path)
-            print('Saving Model Shapes to  :  {0}'.format(path))
+            print 'Saving Model Shapes to  :  {0}'.format(path)
             dial.deleteLater()
             return True
         else:
@@ -420,7 +420,7 @@ class animUI_modelCreateDial(QtWidgets.QDialog):
             file_toSave = var().path_modelShapesAsset(mut().get_project(), self.asset)
         else:
             file_toSave = var().path_modelShapesAssetUser(mut().get_project(), self.asset, self.user)
-        print('Saving file to', file_toSave)
+        print 'Saving file to', file_toSave
         self.accept()
 
     def change_choice(self, btn, lbl):
@@ -434,7 +434,7 @@ class animUI_modelCreateDial(QtWidgets.QDialog):
             file_toUse = file_asset
         else:
             file_toUse = file_user
-        print('Saving peasant\'s file to', file_toUse)
+        print 'Saving peasant\'s file to', file_toUse
         self.accept()
 
 

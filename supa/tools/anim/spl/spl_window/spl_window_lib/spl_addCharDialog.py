@@ -141,7 +141,7 @@ class spl_addCharDialog(QtWidgets.QDialog):
         to_create = []
         for c in added:
             if c in exist:
-                print('Char "%s" already exists' % (c,))
+                print 'Char "%s" already exists' % (c,)
             else:
                 to_create.append(c)
 
@@ -150,8 +150,8 @@ class spl_addCharDialog(QtWidgets.QDialog):
 
         gut().write_JSONfile(data, filepath)
 
-        print('%s Added characters  :  %s' % (var().balise_spl(), to_create))
-        print('%s File  :  %s' % (var().balise_spl(), filepath))
+        print '%s Added characters  :  %s' % (var().balise_spl(), to_create)
+        print '%s File  :  %s' % (var().balise_spl(), filepath)
 
         cmdSPL().fill_menuChars(self.parent.menu_chars, self.parent.parent)
 

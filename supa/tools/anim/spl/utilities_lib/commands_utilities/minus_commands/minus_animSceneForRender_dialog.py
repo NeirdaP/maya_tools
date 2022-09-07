@@ -11,9 +11,9 @@ import utilities_lib.window_utilities.UI_premade.buttonOnly_dialog as buttonOnly
 import utilities_lib.window_utilities.UI_premade.confirm_dialog as confirm_dialog
 
 
-from . import minus_bindPose_preroll
-from . import minus_coxProxyVis
-from . import minus_fixCameraAnim
+import minus_bindPose_preroll
+import minus_coxProxyVis
+import minus_fixCameraAnim
 
 
 class minus_animSceneForRender_dialog:

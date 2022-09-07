@@ -96,7 +96,7 @@ class buttonCommands:
         mel.eval('source "T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/selectAllAnimButton.mel"; selectAllAnimButton();')
 
     def resetAttributs(self):
-        exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py', 'exec'))
+        execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py')
 
     # GRAPH EDITOR, RADIAL MENU
     def graphEdMenu(self):
@@ -108,15 +108,15 @@ class buttonCommands:
 
     # Supa Pose Lib
     def splDialog(self):
-        exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/SPL/spl_window/supaPoseLib_call.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/SPL/spl_window/supaPoseLib_call.py', 'exec'))
+        execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/SPL/spl_window/supaPoseLib_call.py')
 
     # FACIAL UI
     def fuiDialog(self):
-        exec(compile(open('T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/fui_call.py').read(), 'T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/fui_call.py', 'exec'))
+        execfile('T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/fui_call.py')
 
     # RIGHT CLICK
     def RC_Menu(self):
-        exec(compile(open('T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/rightClic.py').read(), 'T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/rightClic.py', 'exec'))
+        execfile('T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/rightClic.py')
 
     # TANGEANT MODE
     def tangeantMode(self, *args):

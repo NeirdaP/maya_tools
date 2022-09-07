@@ -87,7 +87,7 @@ class animUI_mainWidget(QtWidgets.QWidget):
             gut().create_folder(path_project)
 
         if not gut().check_folderExists(path_spl):
-            print('Creating SPL PREFS folder for {0}'.format(project))
+            print 'Creating SPL PREFS folder for {0}'.format(project)
             gut().create_folder(path_spl)
             gut().create_folder(path_spl + '/Posing')
             gut().create_folder(path_spl + '/ANIM')
@@ -111,7 +111,7 @@ class animUI_mainWidget(QtWidgets.QWidget):
             if len(parts) > 1:
                 act_char = '_'.join(parts[-1])
             filepath = var().path_modelShapesAsset(mut().get_project(), act_char)
-            print('filepath =', filepath)
+            print 'filepath =', filepath
             if not gut().check_fileExists(filepath) and self.wid_view.canvas0.canvas.scene() != self.wid_view.canvas0.scene_Cust:
                 '''
                 On veut sortir du mode config:
@@ -159,7 +159,7 @@ class animUI_mainWidget(QtWidgets.QWidget):
             '''
             wut().set_icon(self.wid_menuBar.btn_config, self.wid_menuBar.icon_ON)
             self.wid_view.wid_tool.setVisible(True)
-            print('go to Edit mode')
+            print 'go to Edit mode'
         else:
             '''
             Si le bouton_config n'est pas checke, on active le mode interactif
@@ -178,7 +178,7 @@ class animUI_mainWidget(QtWidgets.QWidget):
             for wid in wids_toLock:
                 wid.setDisabled(False)
 
-            print('go to Interactive mode')
+            print 'go to Interactive mode'
 
         self.resize_widget()
 

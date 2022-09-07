@@ -4,7 +4,7 @@ import sys
 
 from ...general_utilities import general_utilities
 from ...maya_utilities import maya_utilities
-from . import anim_IE_utilities
+import anim_IE_utilities
 
 
 gut = general_utilities.general_utilities()

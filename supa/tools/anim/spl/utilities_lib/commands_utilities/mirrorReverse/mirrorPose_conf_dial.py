@@ -9,7 +9,7 @@ def import_commands():
 import_commands()
 
 import utilities_lib.window_utilities.UI_premade.buttonOnly_dialog as buttonOnly_dialog
-from . import mirrorReverse_pose
+import mirrorReverse_pose
 
 
 def mirrorPose_conf_dial(command_spec=None):

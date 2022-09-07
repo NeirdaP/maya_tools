@@ -2,7 +2,7 @@ import sys, inspect
 
 from qtpy import QtWidgets, QtGui, QtCore
 
-from .animUI_window.animUI_window_lib.animUI_mainWidget import animUI_mainWidget
+from animUI_window.animUI_window_lib.animUI_mainWidget import animUI_mainWidget
 
 
 class animUI_widget(QtWidgets.QWidget):

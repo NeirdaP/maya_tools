@@ -3,7 +3,7 @@
 import maya.cmds as cmds
 import maya.mel as mel
 
-from . import animSelection as animSelection
+import animSelection as animSelection
 
 class switchIKFK:
     def __init__(self):

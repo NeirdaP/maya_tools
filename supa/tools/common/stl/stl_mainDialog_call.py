@@ -17,12 +17,12 @@ path      = os.path.dirname(os.path.abspath(filePath))
 pathClean = path.replace('\\', '/')
 sys.path.append(os.path.dirname(os.path.abspath(filePath)))
 
-from .stl_window_lib.stl_mainDialog import stl_mainDialog
+from stl_window_lib.stl_mainDialog import stl_mainDialog
 
 
 def maya_win():
 	mayaMainWindowPtr = mui.MQtUtil.mainWindow()
-	mayaMainWindow = wrapInstance(int(mayaMainWindowPtr), QtWidgets.QMainWindow)
+	mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)
 	return mayaMainWindow
 
 
@@ -36,7 +36,7 @@ def clean_Instance(window, toolName):
 			try:
 				if obj.widget().objectName() == window.__class__.toolName:  # Compare object names
 					# If they share the same name then remove it
-					print(('Deleting instance {0}'.format(obj)))
+					print ('Deleting instance {0}'.format(obj))
 					mayaMainWindow.removeDockWidget(obj)  # This will remove from right-click menu, but won't actually delete it! ( still under mainWindow.children() )
 					# Delete it for good
 					obj.setParent(None)

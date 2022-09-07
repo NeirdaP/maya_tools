@@ -8,7 +8,7 @@ try:
 except ImportError:
     from shiboken2 import wrapInstance
 
-from .facialUI_setup import facialUI_setupCam as face
+from facialUI_setup import facialUI_setupCam as face
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
 class facialUI_setupWin(QtWidgets.QDialog):
@@ -46,15 +46,15 @@ class facialUI_setupWin(QtWidgets.QDialog):
 
 
     def doCreateSetup(self):
-        print('\nCreating facial setup for UI')
+        print '\nCreating facial setup for UI'
         face(self.head.text()).createTemp(self.centerHead.text())
-        print('>> Temporary setup DONE\n')
+        print '>> Temporary setup DONE\n'
 
 
     def doConfirmSetup(self):
-        print('\nConfirming facial setup for UI')
+        print '\nConfirming facial setup for UI'
         face(self.head.text()).validateSetup(self.parent1.text(), self.parent2.text())
-        print('>> Facial setup for UI DONE\n')
+        print '>> Facial setup for UI DONE\n'
         self.close()
 
 
@@ -109,7 +109,7 @@ class facialUI_setupWin(QtWidgets.QDialog):
     def deleteInstance(self):
         import maya.app
         mayaMainWindowPtr = mui.MQtUtil.mainWindow()
-        mayaMainWindow = wrapInstance(int(mayaMainWindowPtr), QtWidgets.QMainWindow)  # Important that it's QMainWindow, and not QWidget/QDialog
+        mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)  # Important that it's QMainWindow, and not QWidget/QDialog
 
         # Go through main window's children to find any previous instances
         for obj in mayaMainWindow.children():
@@ -117,7 +117,7 @@ class facialUI_setupWin(QtWidgets.QDialog):
                 # if obj.widget().__class__ == self.__class__: # Alternatively we can check with this, but it will fail if we re-evaluate the class
                 if obj.widget().objectName() == self.__class__.toolName:  # Compare object names
                     # If they share the same name then remove it
-                    print(('Deleting instance {0}'.format(obj)))
+                    print ('Deleting instance {0}'.format(obj))
                     mayaMainWindow.removeDockWidget( obj)  # This will remove from right-click menu, but won't actually delete it! ( still under mainWindow.children() )
                     # Delete it for good
                     obj.setParent(None)
@@ -128,7 +128,7 @@ def show():
     # get a pointer to the maya main window
     ptr = mui.MQtUtil.mainWindow()
     # use shiboken to wrap the pointer into a QObject
-    win = wrapInstance(int(ptr), QtWidgets.QWidget)
+    win = wrapInstance(long(ptr), QtWidgets.QWidget)
     d = facialUI_setupWin(win)
     d.show()
 

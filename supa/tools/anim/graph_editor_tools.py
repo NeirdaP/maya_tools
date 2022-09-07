@@ -41,7 +41,7 @@ class GraphEditorTools(RunMELTool):
         super(GraphEditorTools, self).run(session, environment, context_oid)
         mel_file = self.get_mel_file()
         mel_file = mel_file.replace('\\', '/')
-        print(('mel_file: {}'.format(mel_file)))
+        print('mel_file: {}'.format(mel_file))
         mel.eval('source "{}"'.format(mel_file))
 
 

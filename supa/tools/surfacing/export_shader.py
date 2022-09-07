@@ -63,7 +63,7 @@ def get_shadingEngine(shaderList):
             shadingEngine = cmds.listConnections(shader, source=False, destination=1, type="shadingEngine")
             shadingEngineList.extend(shadingEngine)
         except:
-            raise TypeError("%s is not linked to a surfacing engine" % shader)
+            raise TypeError, "%s is not linked to a surfacing engine" % shader
     shadingEngineList = delete_doubles(shadingEngineList)
     return shadingEngineList
 
@@ -124,7 +124,7 @@ def exportShader(fileName, fileType, force_overwrite=False):
 
     # ______ Close metadata file
     dataFile.close()
-    print("meta data file created at %s" % dataFile)
+    print "meta data file created at %s" % dataFile
     return folder
 
 
@@ -148,11 +148,11 @@ def execute_export(fileName=None):
     global _shadingEngineListExp
     # ___ Get the objects selected by the User
     current_selection = cmds.ls(selection=True)
-    print("\nSelected Objects : \n\t", current_selection, "\n")
+    print "\nSelected Objects : \n\t", current_selection, "\n"
 
     if current_selection == []:  # if nothing is selected
         cmds.confirmDialog(title='Use Error', message='Please select an object or a group of objects.')
-        raise ValueError("Please select an object or a group of objects.")
+        raise ValueError, "Please select an object or a group of objects."
 
     else:
         list_to_add = []
@@ -173,7 +173,7 @@ def execute_export(fileName=None):
         list_to_remove = []
 
         if current_selection == []:  # if nothing is selected
-            raise TypeError("Either groups, meshes or nurbsurfaces must be selected")
+            raise TypeError, "Either groups, meshes or nurbsurfaces must be selected"
 
     # ----------------------------------------------------
     # ___ Detect shaders used by objects in selected group
@@ -184,7 +184,7 @@ def execute_export(fileName=None):
     # Get the selection
     _shaderListExp = cmds.ls(selection=True)
 
-    print("SELECTED SHADERS : ", _shaderListExp)
+    print "SELECTED SHADERS : ", _shaderListExp
     _shadingEngineListExp = get_shadingEngine(_shaderListExp)
     for i in ['initialParticleSE', 'initialShadingGroup']:  # do not export the default shadingEngines
         try:
@@ -192,7 +192,7 @@ def execute_export(fileName=None):
         except:
             pass
 
-    print("SELECTED SHADING ENGINES  : ", _shadingEngineListExp)
+    print "SELECTED SHADING ENGINES  : ", _shadingEngineListExp
 
     cmds.select(_shadingEngineListExp, r=True, noExpand=True)
 
@@ -209,4 +209,4 @@ def execute_export(fileName=None):
     _shadingEngineListExp = []
     cmds.select(cl=True)
 
-    print("------ SHADER EXPORT DONE ------")
+    print "------ SHADER EXPORT DONE ------"

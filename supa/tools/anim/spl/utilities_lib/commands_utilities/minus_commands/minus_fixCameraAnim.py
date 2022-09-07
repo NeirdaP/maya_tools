@@ -26,46 +26,46 @@ class minus_fixCameraAnim:
 
 
     def run(self):
-        print('\n//////////////////////////////')
-        print('///    FIX CAMERA ANIM     ///')
-        print('//////////////////////////////')
+        print '\n//////////////////////////////'
+        print   '///    FIX CAMERA ANIM     ///'
+        print   '//////////////////////////////'
 
         if not maya.cmds.objExists(self.camera):
             maya.cmds.warning('There is no camera named  "%s"  in the scene.\nENDING WORK' % (self.camera,))
             return
 
         timeline = self.get_timeline()
-        print('Timeline :    %s  >  %s' % (timeline[0], timeline[1]))
+        print   'Timeline :    %s  >  %s' % (timeline[0], timeline[1])
 
-        print('\n\nCleaning ANIM on   :    %s' % (self.camera,))
+        print '\n\nCleaning ANIM on   :    %s' % (self.camera,)
         self.delete_anim_keys(timeline, self.camera)
-        print('\n\nCleaning ANIM on   :    %s' % (self.focus_cam,))
+        print '\n\nCleaning ANIM on   :    %s' % (self.focus_cam,)
         self.delete_anim_keys(timeline, self.focus_cam)
 
-        print('\n>> FIX CAMERA ANIM  -  DONE')
-        print('//////////////////////////////')
+        print '\n>> FIX CAMERA ANIM  -  DONE'
+        print   '//////////////////////////////'
 
     def delete_anim_keys(self, timeline, obj):
         keys_bef, keys_aft = self.check_keysOutTimeline(timeline, obj)
 
         if not keys_bef and not keys_aft:
-            print('\nNo unwanted keys on %s.\nENDING WORK.' % (obj))
+            print '\nNo unwanted keys on %s.\nENDING WORK.' % (obj)
             return
 
         if keys_bef:
-            print('\nFound anim keys before frame %s' % (timeline[0],))
+            print '\nFound anim keys before frame %s' % (timeline[0],)
             min_key = keys_bef[0]
             if len(keys_bef) > 1:
                 min_key = min(keys_bef)
-            print('Deleting keys from frames [%s, %s]' % (min_key, timeline[0] - 1.0))
+            print 'Deleting keys from frames [%s, %s]' % (min_key, timeline[0] - 1.0)
 
             maya.cmds.cutKey(obj, t=(min_key, timeline[0] - 1.0), cl=True)
         if keys_aft:
-            print('\nFound anim keys after frame %s' % (timeline[1],))
+            print '\nFound anim keys after frame %s' % (timeline[1],)
             max_key = keys_aft[0]
             if len(keys_aft) > 1:
                 max_key = max(keys_aft)
-            print('Deleting keys from frames [%s, %s]' % (timeline[1] + 1.0, max_key))
+            print 'Deleting keys from frames [%s, %s]' % (timeline[1] + 1.0, max_key)
 
             maya.cmds.cutKey(obj, t=(timeline[1] + 1.0, max_key), cl=True)
 

@@ -4,7 +4,7 @@ import os
 
 
 from qtpy import QtGui, QtCore, QtWidgets
-from . import rigTest_widget
+import rigTest_widget
 from supa.tools.anim.spl.utilities_lib.window_utilities import window_utilities
 
 wut = window_utilities.window_utilities()

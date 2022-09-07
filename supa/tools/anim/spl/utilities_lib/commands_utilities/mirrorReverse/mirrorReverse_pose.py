@@ -1,4 +1,4 @@
-from . import detect_mirror_anim
+import detect_mirror_anim
 
 detect_mirror = detect_mirror_anim.detect_mirror_anim()
 
@@ -21,7 +21,7 @@ class mirrorReverse_pose:
         sel = maya.cmds.ls(sl=True)
         # ----------------------------------------------------
         if not sel:
-            print('%s Nothing is selected' % (self.balise,))
+            print '%s Nothing is selected' % (self.balise,)
             return
         # ----------------------------------------------------
         # Make a new list with controllers only
@@ -29,7 +29,7 @@ class mirrorReverse_pose:
 
         # ----------------------------------------------------
         if not list_anim:
-            print('%s No controllers found in selection' % (self.balise,))
+            print '%s No controllers found in selection' % (self.balise,)
             return
         # ----------------------------------------------------
         # Remove one side in selection
@@ -95,7 +95,7 @@ class mirrorReverse_pose:
         raw_name = detect_mirror.raw_name(obj)
         side     = detect_mirror.mirror_side(raw_name[-1])
 
-        for attr, value in list(data_attr.items()):
+        for attr, value in data_attr.items():
             obj_attr = '%s.%s' % (obj, attr)
 
             if self.ns_facial in raw_name[0]:

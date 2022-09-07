@@ -73,12 +73,12 @@ class animUI_btnMayaCmds:
     def key_anim(self, mode, ns, ctrl=None):
         if mode == 'all':
             self.select_allCharControls(ns=ns)
-            print('Key all controllers on character :  ', ns)
+            print 'Key all controllers on character :  ', ns
         elif mode == 'one':
             cmds.select(ns + ctrl, r=True)
-            print('Key all controllers on  :  ', ns + ctrl)
+            print 'Key all controllers on  :  ', ns + ctrl
         else:
-            print('Key all controllers on  selected')
+            print  'Key all controllers on  selected'
         cmds.setKeyframe()
 
 
@@ -102,7 +102,7 @@ class animUI_btnMayaCmds:
     def select_charAnimCurves(self, char=None, char_ns=None):
         if char_ns:
             ns  = char_ns
-            print('search for', ns)
+            print 'search for', ns
         else:
             ns  = mut().get_NS(char)
 
@@ -120,9 +120,9 @@ class animUI_btnMayaCmds:
         cmds.select(anim_crv)
 
         if ns == '':
-            print('Selected all animation curves')
+            print 'Selected all animation curves'
         else:
-            print('Selected all animation curves for  ' , ns)
+            print 'Selected all animation curves for  ' , ns
 
     # GRAPH EDITOR, RADIAL MENU
     def graphEdMenu(self):
@@ -148,18 +148,18 @@ class animUI_btnMayaCmds:
                 mt_crt.append(obj)
 
         if len(mt_crt) > 0:
-            print('Created Motion Trail on: ')
+            print 'Created Motion Trail on: '
             for obj in mt_crt:
-                print(('     ' + obj))
+                print ('     ' + obj)
         if len(mt_del) > 0:
-            print('Motion deleted on: ')
+            print 'Motion deleted on: '
             for obj in mt_del:
-                print(('     ' + obj))
+                print ('     ' + obj)
 
     # TANGEANT MODE
     def tangeantMode(self, *args):
         mode = args[0]
-        print('MODE TANGEANT ', mode)
+        print 'MODE TANGEANT ', mode
         if mode == 0:
             cmds.keyTangent(itt='auto', ott='auto', an='keysOrObjects')
         elif mode == 1:

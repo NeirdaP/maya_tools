@@ -3,7 +3,7 @@ import maya.mel as mel
 
 
 def rightClicMenu(menu, obj):
-    from .RC_commands import rightClic_commands as rcc
+    from RC_commands import rightClic_commands as rcc
 
     node = obj.split('.')[0]
     # RADIAL MENU

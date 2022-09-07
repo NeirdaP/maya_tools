@@ -1,6 +1,6 @@
 from qtpy import QtGui, QtCore, QtWidgets
 
-from . import basic_forMayaDialog
+import basic_forMayaDialog
 
 class progressBar_dialog(basic_forMayaDialog.basic_forMayaDialog):
     def _build(self):

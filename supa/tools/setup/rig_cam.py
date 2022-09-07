@@ -30,7 +30,7 @@ class RigCam(AMTool):
         super(RigCam, self).run(session, environment, context_oid)
         from supa.lib.py_tools.features.rig_cam import rig_cam_dialog
         # reload(rig_cam_dialog)
-        print('launching rig_cam...')
+        print 'launching rig_cam...'
         self.ui = rig_cam_dialog.RigCamDialog()
         self.ui.show()
         # print "Done"

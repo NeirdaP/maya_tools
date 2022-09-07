@@ -128,7 +128,7 @@ class animUI_mayaUtilities:
         try:
             cmds.setAttr(obj + '.' + attr, state)
         except:
-            print('Cannot set ', obj + '.' + attr, ' to ', state)
+            print 'Cannot set ', obj + '.' + attr, ' to ', state
 
     def set_select(self, obj):
         cmds.select(obj, r=True)

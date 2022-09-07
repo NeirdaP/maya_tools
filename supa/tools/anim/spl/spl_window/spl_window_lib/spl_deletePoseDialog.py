@@ -38,9 +38,9 @@ class spl_deletePoseDialog(QtWidgets.QDialog):
         cancelBtn.connect(cancelBtn, QtCore.SIGNAL("clicked()"), lambda: self.accept())
 
     def deleteFile(self):
-        print('%s Deleted files:' % (var().balise_spl(),))
+        print '%s Deleted files:' % (var().balise_spl(),)
         for extention in ['.json', '.png']:
             file = self.filePath + extention
             gen().delete_file(file)
-            print('%s       %s' % (var().balise_spl(), file))
+            print '%s       %s' % (var().balise_spl(), file)
         self.accept()

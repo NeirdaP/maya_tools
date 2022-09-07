@@ -78,7 +78,7 @@ class VrayUserAttrManager(UITool):
                 title='No String Given', message='You have to enter a String',
                 button=['Ok'], defaultButton='Ok', dismissString='Ok')
             return ''
-        for key, value in list(attributes.items()):
+        for key, value in attributes.items():
             if value:
                 attr_value = attr_value + '%s=%s' % (key.title(), value) + ';'
         if custom:

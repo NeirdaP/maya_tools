@@ -135,7 +135,7 @@ def listCategories():
     if len(listFolders)>0:
         cmds.textScrollList(listCategories_textScrollList,e=True,sii=1)
     
-    print(totalShaders)
+    print totalShaders
     cmds.text(totalShaders_text , e=True , label='total Shaders : ( '+str(totalShaders)+' )')
     listShadersThumbnails()
 
@@ -451,7 +451,7 @@ def resizeImage(size,name):
     #   size=300
     fileCommand = ' imconvert.exe -resize '+str(size)+' \"' +name+ '\" \"' + name + '\"\n'
     #fileCommand = ' imconvert.exe -sample '+str(size)+' \"' +name+ '\" \"' + name + '\"\n'
-    print(fileCommand)
+    print fileCommand
     os.system(fileCommand)
 
 
@@ -536,7 +536,7 @@ def exportShader():
     if cmds.objExists(nameScene+'_set'):
         cmds.delete(nameScene+'_set')
 
-    print("")
+    print ""
     result = cmds.confirmDialog(
         title='export Complet',
         message='Export Complet',
@@ -553,5 +553,5 @@ def getImageSize(file):
     return outSize
 
 
-print(PATH.LIB)
+print PATH.LIB
 vrayShadersBank_V05()

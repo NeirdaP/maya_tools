@@ -41,11 +41,11 @@ class reset_attribut_addApply:
             if cmds.objExists(obj + '.resetAttr'):
                 cmds.setAttr((obj + '.resetAttr'), l=False)
                 cmds.setAttr((obj + '.resetAttr'), rstAt_val, l=True, type='string')
-                print(('Reset value updated on : ' + obj))
+                print ('Reset value updated on : ' + obj)
             else:
                 cmds.addAttr(obj, ln='resetAttr', dt='string')
                 cmds.setAttr((obj + '.resetAttr'), rstAt_val, l=True, type='string')
-                print(('Reset attribut created on : ' + obj))
+                print ('Reset attribut created on : ' + obj)
 
     def apply_resetAttribut(self, listObj=None, setKey=False):
         if not listObj:
@@ -63,7 +63,7 @@ class reset_attribut_addApply:
                 d_attr = eval(toto)
 
                 for i, e in enumerate(d_attr.keys()):
-                    attr      = list(d_attr.keys())[i]
+                    attr      = d_attr.keys()[i]
                     ctrl_attr = '.'.join([anim,attr])
                     value     = d_attr[e]
 

@@ -2,11 +2,11 @@ from qtpy import QtCore, QtGui, QtWidgets
 
 from ...spl_utilities_lib.spl_windowUtilities import spl_windowUt as wut
 
-from .spl_mainMenuBar       import spl_mainMenuBar       as menuBar
-from .spl_charWidget        import spl_charWidget        as proj
-from .spl_widAllPoses       import spl_widAllPoses       as wPoses
-from .spl_researchWidget    import spl_researchWidget    as search
-from .spl_animOptionsWidget import spl_animOptionsWidget as animWid
+from spl_mainMenuBar       import spl_mainMenuBar       as menuBar
+from spl_charWidget        import spl_charWidget        as proj
+from spl_widAllPoses       import spl_widAllPoses       as wPoses
+from spl_researchWidget    import spl_researchWidget    as search
+from spl_animOptionsWidget import spl_animOptionsWidget as animWid
 
 
 class spl_mainWidget(QtWidgets.QWidget):

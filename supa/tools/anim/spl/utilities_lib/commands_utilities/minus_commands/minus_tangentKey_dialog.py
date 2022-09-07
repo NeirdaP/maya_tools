@@ -9,7 +9,7 @@ import_commands()
 
 import window_utilities.UI_premade.basic_forMayaDialog as basic_forMayaDialog
 import window_utilities.comboBox as comboBox
-from . import minus_tangentKey
+import minus_tangentKey
 
 
 from qtpy import QtGui, QtCore, QtWidgets
@@ -53,7 +53,7 @@ class minus_tangentKey_dialog(basic_forMayaDialog.basic_forMayaDialog):
 
     def action_menu(self, cbbox, modeTan):
         name = cbbox.currentText()
-        print('change %s mode to %s' % (modeTan, name))
+        print 'change %s mode to %s' % (modeTan, name)
         self.tanCmds.set_default_tangent(modeTan, name)
 
     def create_menu(self):

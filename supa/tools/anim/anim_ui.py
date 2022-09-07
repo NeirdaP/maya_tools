@@ -18,7 +18,7 @@ class AnimUI(Tool):
 
     def run(self, session, environment, context_oid):
         # import imp
-        from .animUI.animUI_window import animUI_call
+        from animUI.animUI_window import animUI_call
 
         # imp.reload(animUI_call)
         animUI_call.run()

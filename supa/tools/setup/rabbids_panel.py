@@ -49,10 +49,10 @@ class RabbidsPanel(AMTool):
         from supa.third_party import rabbids_autorig
         path = os.path.split(rabbids_autorig.__file__)[0]
         path = os.path.join(path, 'python-libs')
-        print(path)
+        print path
         os.environ['UAS_SCRIPTS_ROOT'] = path
         site.addsitedir(path)
-        print(os.environ['UAS_SCRIPTS_ROOT'])
+        print os.environ['UAS_SCRIPTS_ROOT']
 
         from uas import autorig
         from uas.maya.common import get_maya_main_window

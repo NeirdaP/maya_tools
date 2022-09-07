@@ -33,7 +33,7 @@ class ReferenceLengthPuppet(AMTool):
         try:
             from smks_core.pipe import asset_size_tools
             asset_size_tools.manage_length_puppet()
-            print("Done")
+            print "Done"
         except Exception as e:
             import traceback
             traceback.print_exc()

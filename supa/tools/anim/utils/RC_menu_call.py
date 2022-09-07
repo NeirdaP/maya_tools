@@ -7,8 +7,8 @@ clnName  = filePath.replace('\\', '/')
 rc_Path = clnName.replace('/RC_menu_call.py', '')
 sys.path.append(rc_Path)
 
-from .RC_menu2 import rc_menuChange
-from .RC_commands import rightClic_commands as rcc
+from RC_menu2 import rc_menuChange
+from RC_commands import rightClic_commands as rcc
 
 def rightClicMenu(menu, obj):
     # RADIAL MENU

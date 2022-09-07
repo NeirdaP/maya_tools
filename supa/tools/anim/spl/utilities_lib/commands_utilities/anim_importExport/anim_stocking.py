@@ -106,7 +106,7 @@ class anim_stocking:
 
         for anim in sel:
             anim = self.get_nameAnim(anim, hierarchie)
-            if anim in list(data_animLayers.keys()):
+            if anim in data_animLayers.keys():
                 data_animWLayers = {}
                 for layer in data_animLayers[anim]:
                     cmds.animLayer(layer, e=True, sel=True)
@@ -116,7 +116,7 @@ class anim_stocking:
             else:
                 chanKeys.update({anim : self.get_animData(anim, timeline, cached=cached, static=static)})
 
-        for layer in list(layer_vis.keys()):
+        for layer in layer_vis.keys():
             cmds.animLayer(layer, e=True, m=layer_vis[layer])
 
         return chanKeys
@@ -456,7 +456,7 @@ class anim_stocking:
         data = gut().read_JsonText(self.fileName)
 
         # AnimLayer
-        if 'animLayers' in list(data.keys()):
+        if 'animLayers' in data.keys():
             for layer in data['animLayers']:
                 if not cmds.animLayer(layer, q=True, ex=True):
                     cmds.animLayer(layer)
@@ -486,17 +486,17 @@ class anim_stocking:
         timeline = data['timeline']
         timeline = [timeline[0]+timeOffset, timeline[1]+timeOffset]
         not_applied = []
-        for node in list(data_dag.keys()):
+        for node in data_dag.keys():
             if node in selection:
                 data_anim = data_dag[node]
-                if self.specConstraint in list(data_anim.keys()):
+                if self.specConstraint in data_anim.keys():
                     data_constraint = data_anim[self.specConstraint]
-                    for type_constraint in list(data_constraint.keys()):
+                    for type_constraint in data_constraint.keys():
                         param_cstrt = data_constraint[type_constraint]
                         driver      = param_cstrt['driver']
 
                         offset, offset_T, offset_R, rest_T, rest_R = '','','','', ''
-                        if 'offset' in list(param_cstrt.keys()):
+                        if 'offset' in param_cstrt.keys():
                             offset   = param_cstrt['offset']
                         else:
                             offset_T = param_cstrt['offset_T']
@@ -515,7 +515,7 @@ class anim_stocking:
                                     cstrt_ex = True
                                     break
                         if cstrt_ex:
-                            print('constraint already exists on ', node)
+                            print 'constraint already exists on ', node
                         else:
                             cmds.warning('constraint does not exists or  "' + node + '"  is not constraint by the right driver  "' + driver + '"')
                             cmds.warning('If there was already a constraint, another one is going to be created on top.')
@@ -539,11 +539,11 @@ class anim_stocking:
                                 new_cstrt = cmds.scaleConstraint(driver, node, n=name_cstrt+'#')[0]
                                 cmds.setAttr(new_cstrt + '.offset', offset[0], offset[1], offset[2])
 
-                if self.specAnim in list(data_anim.keys()):
+                if self.specAnim in data_anim.keys():
                     data_chan = data_anim[self.specAnim]
                     obj_tmp = cmds.group(n='read_anim_tmp', em=True)[0]
-                    self.copy_IEattr(node, obj_tmp, list_attr=list(data_chan.keys()))
-                    for attr in list(data_chan.keys()):
+                    self.copy_IEattr(node, obj_tmp, list_attr=data_chan.keys())
+                    for attr in data_chan.keys():
                         # if not cmds.objExists(obj_tmp + '.' + attr):
                         #     type_at = cmds.addAttr(node + '.' + attr, q=True, at=True)
                         #     if type_at == 'enum':
@@ -564,7 +564,7 @@ class anim_stocking:
                             data_frame = data_attrs[self.specKeys]
                             curAttr    = obj_tmp + '.' + attr
 
-                            for frame in list(data_frame.keys()):
+                            for frame in data_frame.keys():
                                 time = float(frame) + timeOffset
                                 data_keys = data_frame[frame]
                                 value     = data_keys['value']
@@ -613,10 +613,10 @@ class anim_stocking:
                     cmds.delete(obj_tmp)
 
 
-                if self.specStatic in list(data_anim.keys()):
+                if self.specStatic in data_anim.keys():
                     attr_values = data_anim[self.specStatic]
                     for i,e in enumerate(attr_values.keys()):
-                        curAttr = node + '.' + list(attr_values.keys())[i]
+                        curAttr = node + '.' + attr_values.keys()[i]
                         val     = attr_values[e]
                         if not cmds.getAttr(curAttr, l=True):
                             cmds.setAttr(curAttr, val)
@@ -625,9 +625,9 @@ class anim_stocking:
 
 
         if not_applied:
-            print('Anim was not apllied on:')
+            print 'Anim was not apllied on:'
             for node in not_applied:
-                print('    ', node)
+                print '    ', node
 
 
-        print('\n>> Read Anim DONE')
+        print '\n>> Read Anim DONE'

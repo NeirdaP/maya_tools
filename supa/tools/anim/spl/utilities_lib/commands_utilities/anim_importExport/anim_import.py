@@ -6,7 +6,7 @@ import sys
 from ...general_utilities import general_utilities
 from ...maya_utilities import maya_utilities
 
-from . import anim_IE_utilities
+import anim_IE_utilities
 
 gut = general_utilities.general_utilities()
 mut = maya_utilities.maya_utilities()
@@ -75,16 +75,16 @@ class anim_import:
         if hierarchie:
             data_dagClean = data
         else:
-            for node in list(data.keys()):
+            for node in data.keys():
                 name = ie_ut.get_nameAnim(node, hierarchie=False, ns=False)
                 data_dagClean[name] = data[node]
         return data_dagClean
 
     def get_dataSNR(self, data, data_SNR):
         data_dagSNR = {}
-        for node in list(data.keys()):
+        for node in data.keys():
             name = ''
-            for search in list(data_SNR.keys()):
+            for search in data_SNR.keys():
                 if search in node:
                     if not name:
                         name = node.replace(search, data_SNR[search])
@@ -128,13 +128,13 @@ class anim_import:
             if replaceAnim:
                 cmds.cutKey(node, t=(timeline[0], timeline[1]), cl=True)
 
-            if item in list(data_toUse.keys()):
+            if item in data_toUse.keys():
                 data_anim = data_toUse[item]
-                if self.specAnim in list(data_anim.keys()):
+                if self.specAnim in data_anim.keys():
                     data_chan = data_anim[self.specAnim]
                     obj_tmp = cmds.group(n='read_anim_tmp', em=True)
-                    mut.copy_IEattr(node, obj_tmp, list_attr=list(data_chan.keys()))
-                    for attr in list(data_chan.keys()):
+                    mut.copy_IEattr(node, obj_tmp, list_attr=data_chan.keys())
+                    for attr in data_chan.keys():
                         if cmds.objExists(node + '.' + attr):
                             data_attrs = data_chan[attr]
                             if self.specStatic in data_attrs:
@@ -149,7 +149,7 @@ class anim_import:
                                 data_frame = data_attrs[self.specKeys]
                                 curAttr    = obj_tmp + '.' + attr
 
-                                for frame in list(data_frame.keys()):
+                                for frame in data_frame.keys():
                                     time = float(frame)
                                     data_keys = data_frame[frame]
                                     value     = data_keys['value']
@@ -196,10 +196,10 @@ class anim_import:
                     cmds.delete(obj_tmp)
 
 
-                if self.specStatic in list(data_anim.keys()):
+                if self.specStatic in data_anim.keys():
                     attr_values = data_anim[self.specStatic]
                     for i,e in enumerate(attr_values.keys()):
-                        curAttr = node + '.' + list(attr_values.keys())[i]
+                        curAttr = node + '.' + attr_values.keys()[i]
                         val     = attr_values[e]
                         try:
                             cmds.setAttr(curAttr, val)
@@ -215,7 +215,7 @@ class anim_import:
         #         print '    ', node
 
 
-        print('\n>> Read Anim DONE')
+        print '\n>> Read Anim DONE'
 
     def read_static(self, hierarchie=True, data_SNR=None):
         data = gut.read_JsonText(self.fileName)
@@ -236,9 +236,9 @@ class anim_import:
                 name = ie_ut.get_nameAnim(node, hierarchie=True)
             if not hierarchie:
                 name = node.split(':')[-1]
-            if name in list(data_toUse.keys()):
+            if name in data_toUse.keys():
                 data_attrs = data_toUse[name]
-                for attr in list(data_attrs.keys()):
+                for attr in data_attrs.keys():
                     curAttr = node + '.' + attr
                     value = data_attrs[attr]
                     try:

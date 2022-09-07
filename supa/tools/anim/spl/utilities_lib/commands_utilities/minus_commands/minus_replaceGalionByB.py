@@ -28,12 +28,12 @@ class minus_replaceGalionByB:
         return data
 
     def do_parentConstraint(self, data_constraint, new_target=''):
-        for target, data in list(data_constraint.items()):
+        for target, data in data_constraint.items():
             if new_target:
                 maya.cmds.delete(maya.cmds.parentConstraint(target, new_target))
                 target = new_target
 
-            print('{0}Constraint  {1}  by  {2}'.format(self.balise, target, data['source']))
+            print '{0}Constraint  {1}  by  {2}'.format(self.balise, target, data['source'])
             cstrt    = maya.cmds.parentConstraint(data['source'], target, mo=True)[0]
             offset_T = data['offset_T']
             offset_R = data['offset_R']
@@ -90,7 +90,7 @@ class minus_replaceGalionByB:
         if cstrt:
             data = self.get_constraint_info(cstrt)
             self.data_galion[self.pos_galion] = data
-            print(self.data_galion)
+            print self.data_galion
 
     def set_galion_b_data(self):
         self.do_parentConstraint(self.data_galion)
@@ -142,11 +142,11 @@ class minus_replaceGalionByB:
         galion_isNotParent = True
         if galion_isNotParent:
             cstrt = maya.cmds.listRelatives(self.pos_galion, c=True, type='parentConstraint')
-            print('GALION', self.pos_galion,  cstrt)
+            print 'GALION', self.pos_galion,  cstrt
             if cstrt:
                 cstrt = cstrt[0]
                 data = self.get_constraint_info(cstrt)
-                print('data', data['source'], data['target'])
+                print 'data', data['source'], data['target']
                 galion_isParented[self.pos_galion_b] = data
                 maya.cmds.delete(cstrt)
 

@@ -27,7 +27,7 @@ class RunVray(Tool):
             cmds.setAttr ('defaultRenderGlobals.currentRenderer', "vray", type="string")
             mel.eval('vrayCreateVRaySettingsNode();')
         except Exception as e:
-            print(e)
+            print e
 
 
 RunVray(get_toolbox_for(__file__))

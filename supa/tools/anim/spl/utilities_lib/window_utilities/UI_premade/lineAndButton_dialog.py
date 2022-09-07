@@ -18,7 +18,7 @@ class lineAndButton_dialog(QtWidgets.QDialog):
         self.title    = title
         self.toolName = toolName
         self.command = command
-        self.maya_win = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QMainWindow)
+        self.maya_win = wrapInstance(long(mui.MQtUtil.mainWindow()), QtWidgets.QMainWindow)
 
         self.clean_before_openning()
 
@@ -49,7 +49,7 @@ class lineAndButton_dialog(QtWidgets.QDialog):
 
     def do_something(self):
         text = self.line.text()
-        print('Text written : %s' % (text,))
+        print 'Text written : %s' % (text,)
 
 
 
@@ -57,7 +57,7 @@ class lineAndButton_dialog(QtWidgets.QDialog):
         for obj in self.maya_win.children():
             try:
                 if obj.objectName() == self.toolName:
-                    print(('Deleting instance {0}'.format(obj)))
+                    print ('Deleting instance {0}'.format(obj))
                     obj.setParent(None)
                     obj.close()
             except:

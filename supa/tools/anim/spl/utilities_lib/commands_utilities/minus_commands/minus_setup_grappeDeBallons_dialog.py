@@ -1,5 +1,5 @@
 import os, sys
-from . import minus_animForLocators
+import minus_animForLocators
 setup = minus_animForLocators.AnimForLoc()
 
 def import_commands():
@@ -9,7 +9,7 @@ def import_commands():
         sys.path.append(path_UI)
 import_commands()
 import basic_forMayaDialog
-from . import minus_setup_grappeDeBallons
+import minus_setup_grappeDeBallons
 
 try:
     from shiboken import wrapInstance
@@ -112,7 +112,7 @@ class setup_grappeDeBallons_dialog(basic_forMayaDialog.basic_forMayaDialog):
         name = self.line_name.text()
         if self.pointsBase and self.pointsEnd and (self.pointsBase != self.pointsEnd):
             if name :
-                print('DO SETUP')
+                print 'DO SETUP'
                 self.setup.setup_oneBalloon(name, {'base':self.pointsBase, 'balloon':self.pointsEnd})
                 self.clear_points()
             else:

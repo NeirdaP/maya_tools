@@ -44,7 +44,7 @@ class snap_to:
         cmds.xform(obj, ws=True, ro=(transform[3], transform[4], transform[5]))
 
     def do_snap_customAttr(self, obj, data_attr):
-        for at in list(data_attr.keys()):
+        for at in data_attr.keys():
             value = data_attr[at]
             curAttr = obj + '.' + at
             if cmds.objExists(curAttr) and not cmds.getAttr(curAttr, l=True):

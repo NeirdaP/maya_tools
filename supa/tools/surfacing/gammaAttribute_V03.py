@@ -25,7 +25,7 @@ def gammaAttribute_V03():
                         listAllHistory = cmds.listHistory(shader , af=True)
                         for element in listAllHistory:        
                             stockShaders.append(element)
-    print(stockShaders)
+    print stockShaders
     ###
     # selection des Nodes a convertir en linear
     shadingNodes=cmds.ls(sl=True)
@@ -33,7 +33,7 @@ def gammaAttribute_V03():
     #   shadingNode = 'Arms_Skin_vrBl_Mtl'
     
     for shadingNode in shadingNodes:
-        print(shadingNode+"\n")
+        print shadingNode+"\n"
         stockShaders.append(shadingNode)
         listAllHistory = cmds.listHistory(shadingNode , af=True)
         for element in listAllHistory:        
@@ -45,7 +45,7 @@ def gammaAttribute_V03():
               s.append(i)
     shadingNodes = s
     
-    print("shadingNodes:", shadingNodes)
+    print "shadingNodes:", shadingNodes
 
     for shadingNode in shadingNodes:
 
@@ -55,7 +55,7 @@ def gammaAttribute_V03():
         #   if the node is a VrayMaterial
         #--------------------------------
         if nodeType=='VRayMtl':
-            print("------>  node is :"+nodeType)
+            print "------>  node is :"+nodeType
             #   input : 'color' , 'reflectionColor' , 'refractionColor'
             #------------------
             
@@ -65,7 +65,7 @@ def gammaAttribute_V03():
             for input in inputs:
                 colorConnection=cmds.listConnections( shadingNode+'.'+input, s=True , p=True )
                 if colorConnection is None:
-                    print('------>  no File Connected to Node Color Input')
+                    print '------>  no File Connected to Node Color Input'
                     #   Detect the Color and put a Gamma Node
                     AddGammaNode(shadingNode , input)
 
@@ -77,7 +77,7 @@ def gammaAttribute_V03():
         #   nodeType = cmds.nodeType(shadingNode)
         
         if nodeType=='VRayFastSSS2':
-            print("------>  node is :"+nodeType)
+            print "------>  node is :"+nodeType
             #   input : ['overallTex' , 'diffuseTex' , 'subsurfaceColor' , 'scatterRadiusColor' , 'reflection']
             #------------------
             
@@ -103,7 +103,7 @@ def gammaAttribute_V03():
             #   detect if it a EXR or HDR , if it is, no need to convert it in Linear
             
             if 'exr' in fileExtension or 'hdr' in fileExtension: # test for hdr and exr
-                print('------>  File is :'+fileExtension+'  No need to convert It')
+                print '------>  File is :'+fileExtension+'  No need to convert It'
             else:
                 mel.eval('vray addAttributesFromGroup ' + shadingNode + ' vray_file_gamma 1') # add the proper vray stuff to the attribs
                 cmds.setAttr (shadingNode + '.vrayFileGammaEnable', 1) # make sure the gamma correction is enabled
@@ -116,7 +116,7 @@ def gammaAttribute_V03():
         #   shadingNode = 'Lila__ramp4'
         #   nodeType = cmds.nodeType(shadingNode)
         if nodeType=='ramp':
-            print("------>  node is :"+nodeType)   
+            print "------>  node is :"+nodeType   
             # 
             #   cmds.nodeType('Lila__ramp4')
             #   nodeType = 'Lila__ramp4'
@@ -128,10 +128,10 @@ def gammaAttribute_V03():
             if len(filteredInputs) != 0:
                 #   input = 'colorEntryList[0].color'
                 for input in filteredInputs:
-                    print(input+"\n")
+                    print input+"\n"
                     colorConnection=cmds.listConnections( shadingNode+'.'+input, s=True , p=True )
                     if colorConnection is None:
-                        print('------>  no File Connected to Node Color Input')
+                        print '------>  no File Connected to Node Color Input'
                         # detect color, if Black or White, don't do anything
                         #cmds.getAttr(shadingNode+'.'+input)
                         AddGammaNode(shadingNode , input)
@@ -143,7 +143,7 @@ def gammaAttribute_V03():
         #   shadingNode = 'Q27_S001_P006_Anim_Cooked:Manon_For_Cooked_id0:Lila__layeredTexture2'
         #   nodeType = cmds.nodeType(shadingNode)
         if nodeType=='layeredTexture':
-            print("------>  node is :"+nodeType)   
+            print "------>  node is :"+nodeType   
             # 
             #   cmds.nodeType('Q27_S001_P006_Anim_Cooked:Manon_For_Cooked_id0:Lila__layeredTexture2')
             #   nodeType = 'layeredTexture'
@@ -155,10 +155,10 @@ def gammaAttribute_V03():
             if len(filteredInputs) != 0:
                 #   input = 'inputs[0].color'
                 for input in filteredInputs:
-                    print(input+"\n")
+                    print input+"\n"
                     colorConnection=cmds.listConnections( shadingNode+'.'+input, s=True , p=True )
                     if colorConnection is None:
-                        print('------>  no File Connected to Node Color Input')
+                        print '------>  no File Connected to Node Color Input'
                         #   Detect the Color and put a Gamma Node
                         AddGammaNode(shadingNode , input)            
 
@@ -169,7 +169,7 @@ def gammaAttribute_V03():
         #   shadingNode = 'Q27_S001_P006_Anim_Cooked:Manon_For_Cooked_id0:Lila__layeredTexture2'
         #   nodeType = cmds.nodeType(shadingNode)
         if nodeType=='surfaceShader':
-            print("------>  node is :"+nodeType)   
+            print "------>  node is :"+nodeType   
             # 
             #   cmds.nodeType('Q27_S001_P006_Anim_Cooked:Manon_For_Cooked_id0:Lila__layeredTexture2')
             #   nodeType = 'layeredTexture'
@@ -177,20 +177,20 @@ def gammaAttribute_V03():
 
             #   input='color'
             for input in inputs:
-                print(shadingNode+'.'+input)
+                print shadingNode+'.'+input
                 colorConnection=cmds.listConnections( shadingNode+'.'+input, c=True , p=True )
                 if len(colorConnection) > 1:
-                    print('------>  no File Connected to Node Color Input')
+                    print '------>  no File Connected to Node Color Input'
                     #   Detect the Color and put a Gamma Node
                     AddGammaNode(shadingNode , input)
                 else:
-                    print('something is connected...')
-                    print(colorConnection)
+                    print 'something is connected...'
+                    print colorConnection
 
 
 def AddGammaNode(shadingNode , input):
                 
-    print('------>  no File Connected to Node Color Input')
+    print '------>  no File Connected to Node Color Input'
     #   Detect the Color and put a Gamma Node
     colorValue = cmds.getAttr(shadingNode+'.'+input)
 
@@ -198,10 +198,10 @@ def AddGammaNode(shadingNode , input):
 
     if (colorR+colorG+colorB)==0:
         # the input is Black, no Need to put a gamma Node
-        print("the "+input+" is Black, no Need to put a gamma Node")
+        print "the "+input+" is Black, no Need to put a gamma Node"
     elif colorR==1 and colorG==1 and colorB==1:
         # the input is white, no Need to put a gamma Node
-        print("the "+input+" is White, no Need to put a gamma Node")
+        print "the "+input+" is White, no Need to put a gamma Node"
     else:
         #   connect Gamma Node
         gammaNode = cmds.shadingNode ('gammaCorrect' , asUtility=1 , n= shadingNode+'_'+input+'_gamma')

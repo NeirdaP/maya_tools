@@ -1,6 +1,6 @@
 from qtpy import QtWidgets, QtGui, QtCore
 
-from . import rigTest_widget
+import rigTest_widget
 
 class rigTest_TDView(QtWidgets):
     def build(self):
@@ -18,9 +18,9 @@ class rigTest_TDView(QtWidgets):
         self.toolbar.addWidget(right_spacer)
         # --------------------------------------------------------
         ## OPEN UI
-        print('Openning RigTest_dial for warning and comment')
+        print 'Openning RigTest_dial for warning and comment'
 
         wid_main    = rigTest_widget.rigTest_widget()
         layout_main.addWidget(wid_main)
 
-        print('#\n#\n#####---- Openning RigTest_Warning/Commentary  >>  DONE ----#####')
+        print '#\n#\n#####---- Openning RigTest_Warning/Commentary  >>  DONE ----#####'

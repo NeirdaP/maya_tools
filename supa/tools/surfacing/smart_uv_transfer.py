@@ -25,7 +25,7 @@ def mesh_hash(mesh):
     # https://stackoverflow.com/questions/5884066/hashing-a-dictionary
     if type(mesh_data) != dict:  # polyEvaluate failed
         return 0
-    return hash(frozenset(list(mesh_data.items())))
+    return hash(frozenset(mesh_data.items()))
 
 
 class UVTransfer(UITool):
@@ -205,7 +205,7 @@ class UVTransfer(UITool):
                     cmds.select(mesh)
                     cmds.DeleteHistory()
         cmds.confirmDialog(title='Success', message='The following transfer have been processed:\n - %s\n' %
-                           '\n - '.join(["%s -> %s" % (key, value) for key, value in self.mapping.items()]),
+                           '\n - '.join(["%s -> %s" % (key, value) for key, value in self.mapping.iteritems()]),
                            button=['Ok'], defaultButton='Ok')
 
     def run(self, session, environment, context_oid):

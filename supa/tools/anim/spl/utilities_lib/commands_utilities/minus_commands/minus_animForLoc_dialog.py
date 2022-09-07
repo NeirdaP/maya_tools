@@ -1,4 +1,4 @@
-from . import minus_animForLocators
+import minus_animForLocators
 setup = minus_animForLocators.AnimForLoc()
 
 from supa.tools.anim.spl.utilities_lib.window_utilities.UI_premade import buttonOnly_dialog

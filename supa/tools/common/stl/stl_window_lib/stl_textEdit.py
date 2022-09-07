@@ -52,7 +52,7 @@ class stl_textEdit(QtWidgets.QWidget):
             if not text:
                 print 'Write something !'
             else:
-                print('Added to ' + emot_asked.upper() + ' quotes :\n', text)
+                print 'Added to ' + emot_asked.upper() + ' quotes :\n', text
             return text
         else:
             return ''

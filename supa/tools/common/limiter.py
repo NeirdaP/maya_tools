@@ -49,7 +49,7 @@ class Limiter(Tool):
         cmds.text('Setup')
         cmds.text(' ')
         cmds.text('Set Limits to selection')
-        cmds.floatFieldGrp('limit', value1=2, int='Limit value', pre=3)
+        cmds.floatFieldGrp('limit', value1=2, long='Limit value', pre=3)
         cmds.button('Set', command=self.set_limits)
         cmds.text('...')
 

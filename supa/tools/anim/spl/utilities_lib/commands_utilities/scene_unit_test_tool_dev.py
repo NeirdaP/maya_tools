@@ -34,14 +34,14 @@ class SceneUnitTest(object):
             parent_test._child_tests.append(self)
 
     def configure(self, **attrs):
-        for k, v in list(attrs.items()):
+        for k, v in attrs.items():
             setattr(self, k, v)
 
     def on_changed(self):
         if self._test_manager is not None:
             self._test_manager.on_test_changed(self)
         else:
-            print('WARNING: Changed Test w/o a manager !!!')
+            print 'WARNING: Changed Test w/o a manager !!!'
 
     def test_group_name(self):
         return self._group_name
@@ -276,22 +276,22 @@ class SceneUnitTestTool(QtWidgets):
     def _on_load_tests_action(self):
         self.clear()
         path = os.path.join(os.path.dirname(__file__), 'scene_unit_tests')
-        print('Listing Scene Unit Tests files in:', path)
+        print 'Listing Scene Unit Tests files in:', path
         files = os.listdir(path)
         test_classes = []
         for file in files:
-            print('--- Loading Scene Unit Test file:', file)
+            print '--- Loading Scene Unit Test file:', file
             namespace = {}
-            exec(compile(open(os.path.join(path, file)).read(), os.path.join(path, file), 'exec'), namespace, namespace)
-            for n, o in list(namespace.items()):
-                if o is not RootSceneUnitTest and isinstance(o, type) and issubclass(o,
+            execfile(os.path.join(path, file), namespace, namespace)
+            for n, o in namespace.items():
+                if o is not RootSceneUnitTest and isinstance(o, (type, types.ClassType)) and issubclass(o,
                                                                                                         RootSceneUnitTest):
                     test_classes.append(o)
 
         test_classes = [i[1] for i in sorted([(T.SORT_INDEX, T) for T in test_classes])]
         tests = []
         for test_class in test_classes:
-            print('--- Creating %s tests' % (test_class,))
+            print '--- Creating %s tests' % (test_class,)
             those_tests = test_class.create_for_current_scene() or []
             [t.set_test_manager(self) for t in those_tests]
             tests.extend(those_tests)
@@ -306,7 +306,7 @@ class SceneUnitTestTool(QtWidgets):
         for test in tests:
             group = test.test_group_name()
             if group != last_group:
-                print('>>> Adding Tests in group %r' % (group,))
+                print '>>> Adding Tests in group %r' % (group,)
                 self.layout().addWidget(QtWidgets.QLabel('<h2>%s</h2>' % (group,), self))
                 last_group = group
             tw = TestWidget(test, self)
@@ -337,11 +337,11 @@ class SceneUnitTestTool(QtWidgets):
                 self.ensure_visible(tw)
                 try:
                     test.start()
-                except Exception as err:
+                except Exception, err:
                     import traceback
-                    print('----------- ERROR in test.start() -------')
+                    print '----------- ERROR in test.start() -------'
                     traceback.print_exc()
-                    print('----------- Setting failed---------------')
+                    print '----------- Setting failed---------------'
                     test.set_failed('GOT TEST ERROR: %s' % (err,))
                 return
             if test is changed_test:
@@ -441,8 +441,8 @@ class show_reportDial(QtWidgets.QDialog):
         path = self.get_fileAssetPath('%i-%02i-%02i'% (time.year, time.month, time.day), '%02ih%02i' % (time.hour, time.minute))
         self.save_file(data, path)
 
-        print('\nREPORT\n\n')
-        print(data)
-        print('\nSaving to ', path)
-        print('\n\n>> Report - DONE')
+        print '\nREPORT\n\n'
+        print data
+        print '\nSaving to ', path
+        print '\n\n>> Report - DONE'
         self.close()

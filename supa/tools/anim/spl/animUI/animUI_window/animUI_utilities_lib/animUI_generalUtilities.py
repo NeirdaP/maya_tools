@@ -43,11 +43,11 @@ class animUI_generalUtilities:
     def write_JsonText(self, data, fileName):
         jsonRoot = json.dumps(data, sort_keys=True, indent=4, separators=(',', ': '))
 
-        print('\nWriting preferences ...')
+        print '\nWriting preferences ...'
         fileJson = open(fileName, 'w')
         fileJson.write(jsonRoot)
         fileJson.close()
-        print('>> Preferences saved to : ', fileName)
+        print '>> Preferences saved to : ', fileName
 
     def write_pyFile(self, text, filePath):
         file_ = open(filePath, 'w')

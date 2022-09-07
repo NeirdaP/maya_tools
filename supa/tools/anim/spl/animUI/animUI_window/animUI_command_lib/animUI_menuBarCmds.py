@@ -67,7 +67,7 @@ class animUI_menuBarCmds:
             if sel:
                 wid_main.wid_view.load_modelFromFile(sel)
             else:
-                print('nothing selected')
+                print 'nothing selected'
         dial.deleteLater()
 
     def rename_btn(self, wid_main, namespace):
@@ -95,7 +95,7 @@ class animUI_menuBarCmds:
         lbl_photo  = wid_main.wid_photo.lbl_photo
         if not btn_char.text() == name_char:
             btn_char.setText(name_char)
-            print('#\n# Lock animUI on [', name_char, ']')
+            print '#\n# Lock animUI on [', name_char, ']'
             # Change photo
             if not asset:
                 asset = var().get_assetFromNS(btn_char.text(), namespace)
@@ -119,12 +119,12 @@ class animUI_menuBarCmds:
             pic = pic_chr
         else:
             pic = pic_def
-        print('#\n# Changing picture to : ', pic, '\n#')
+        print '#\n# Changing picture to : ', pic, '\n#'
         return pic
 
     def load_selected(self, wid_main):
         name_char   = mut().get_selectedAssetId()
         actual_char = wid_main.wid_menuBar.btn_char.text()
         if name_char and not name_char == actual_char:
-            print('Load ', name_char)
+            print 'Load ', name_char
             self.rename_btn(wid_main, name_char)

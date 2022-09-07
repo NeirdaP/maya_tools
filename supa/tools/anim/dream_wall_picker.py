@@ -40,7 +40,7 @@ class DreamWallPicker(AMTool):
         if dwpicker_path not in sys.path:
             sys.path.append(dwpicker_path)
 
-        from . import dream_wall_picker
+        import dream_wall_picker
         dream_wall_picker.show()
 
 

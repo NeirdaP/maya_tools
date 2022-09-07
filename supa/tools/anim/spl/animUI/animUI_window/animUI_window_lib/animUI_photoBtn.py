@@ -62,12 +62,12 @@ class animUI_photoBtn(QtWidgets.QLabel):
         if grp_root:
             if state:
                 mut().set_select(grp_root)
-                print('Select ', char)
+                print 'Select ', char
             else:
                 mut().set_deselect(grp_root)
-                print('Deselect ', char)
+                print 'Deselect ', char
         else:
-            print('No character to select')
+            print 'No character to select'
 
 
     def set_charVis(self):
@@ -87,10 +87,10 @@ class animUI_photoBtn(QtWidgets.QLabel):
                 mut().do_warning('Character "' + char + '" is hidden')
             else:
                 mut().set_attribut(grp_root, 'v', 1)
-                print('Unhide character "' + char + '"')
+                print 'Unhide character "' + char + '"'
             bCmds().check_charVisibility(self.wid_main.actual_namespace, self.wid_parent.lbl_photo)
         else:
-            print('No character to hide')
+            print 'No character to hide'
 
 
     def take_snapshot(self):
@@ -118,7 +118,7 @@ class animUI_photoBtn(QtWidgets.QLabel):
         path_icon = var().path_iconAsset(project, asset)
 
         newPix.save(path_icon)
-        print('Saving picture to', path_icon)
+        print 'Saving picture to', path_icon
 
     def rightClick_menu(self):
         '''
