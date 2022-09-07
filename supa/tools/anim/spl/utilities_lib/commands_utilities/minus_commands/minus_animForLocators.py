@@ -45,14 +45,11 @@ class AnimForLoc(object):
         # Dont do it twice !
 
         if maya.cmds.objExists(name_anim1):
-            print((
-                '#--- The controler for %s:%s already exists, Centered Anim '
-                'Controler creation aborted.' % (
-                    namespace.split(':')[-2], locator_short_name,
-                )
-            ))
+            print '#--- The controler for %s:%s already exists, Centered Anim Controler creation aborted.'%(
+                namespace.split(':')[-2], locator_short_name,
+            )
             return
-        print('#--- Creating Centered Anim Controlers for', locator_short_name)
+        print '#--- Creating Centered Anim Controlers for', locator_short_name
 
         # Find anim loc location
 
@@ -60,8 +57,7 @@ class AnimForLoc(object):
         x = (bbox[0] + bbox[3]) / 2
         y = (bbox[1] + bbox[4]) / 2
         z = (bbox[2] + bbox[5]) / 2
-        transR = maya.cmds.xform(
-            locator, query=True, worldSpace=True, rotation=True)
+        transR = maya.cmds.xform(locator, query=True, worldSpace=True, rotation=True)
 
         # Ensure namespace exists
 
@@ -83,7 +79,7 @@ class AnimForLoc(object):
         maya.cmds.xform(group, worldSpace=True, translation=(x,y,z))
         maya.cmds.xform(group, worldSpace=True, rotation=(transR[0],transR[1],transR[2]))
 
-        print(('>>>>>>>', anim2, locator, parent_constraint_name))
+        print '>>>>>>>', anim2, locator, parent_constraint_name
         pc = maya.cmds.parentConstraint(anim2, locator, name=parent_constraint_name, maintainOffset=True)
         maya.cmds.parent(pc, group)
         sc = maya.cmds.scaleConstraint(anim2, locator, name=scale_constraint_name, maintainOffset=True)
@@ -100,56 +96,39 @@ class AnimForLoc(object):
         maya.cmds.setAttr(n_shp + '.overrideEnabled', 1)
         maya.cmds.setAttr(n_shp + '.overrideColor', 14)
         return anim
-
     # Selection
     def create_animLocForSel(self, size=1):
         sel = self.maya.cmds.ls(sl=True)
         for obj in sel:
             self.create_animForLoc(obj, size)
-
     ### GALION SALLE DES MOTEURS
     def create_animLocFor_galionSalleDesMoteurs(self):
         self.create_animLocFor_pileA()
         #dont do those, they dont need it and I cant restore their anim anyway :/ self.create_animLocFor_fusibles_bol()
         self.create_animLocFor_fusibles_autres()
         self.create_animLocFor_allumettes()
-
     # Pile A
     def create_animLocFor_pileA(self):
-        pile_locs = self.maya.cmds.ls(
-            'CONCAT:galion_salle_des_moteurs:id*:ForAnim:pile_a*:C_pile_a_loc',
-            type='transform')
+        pile_locs = self.maya.cmds.ls('CONCAT:galion_salle_des_moteurs:id*:ForAnim:pile_a*:C_pile_a_loc', type='transform')
         for pile_loc in pile_locs:
             self.create_animForLoc(pile_loc, size=5)
-
     # Fusibles
     def create_animLocFor_allFusibles(self):
         self.create_animLocFor_fusibles_bol()
         self.create_animLocFor_fusibles_autres()
-
     def create_animLocFor_fusibles_bol(self):
-        locs = self.maya.cmds.ls(
-            'CONCAT:galion_salle_des_moteurs:id*:ForAnim:bol_a_fusibles*:C_fusible*_loc',
-            type='transform')
+        locs = self.maya.cmds.ls('CONCAT:galion_salle_des_moteurs:id*:ForAnim:bol_a_fusibles*:C_fusible*_loc', type='transform')
         for loc in locs:
             self.create_animForLoc(loc, size=2)
-
     def create_animLocFor_fusibles_autres(self):
-        locs = self.maya.cmds.ls(
-            'CONCAT:galion_salle_des_moteurs:id*:ForAnim:fusibles*:C_fusibles_loc',
-            type='transform')
+        locs = self.maya.cmds.ls('CONCAT:galion_salle_des_moteurs:id*:ForAnim:fusibles*:C_fusibles_loc', type='transform')
         for loc in locs:
             self.create_animForLoc(loc, size=2)
-        locs = self.maya.cmds.ls(
-            'CONCAT:galion_salle_des_moteurs:id*:ForAnim:fusible_deteriore*:C_fusible_deteriore_loc',
-            type='transform')
+        locs = self.maya.cmds.ls('CONCAT:galion_salle_des_moteurs:id*:ForAnim:fusible_deteriore*:C_fusible_deteriore_loc', type='transform')
         for loc in locs:
             self.create_animForLoc(loc, size=2)
-
     # Allumettes
     def create_animLocFor_allumettes(self):
-        locs = self.maya.cmds.ls(
-            'CONCAT:galion_salle_des_moteurs:id*:ForAnim:allumettes*:C_allumettes_loc',
-            type='transform')
+        locs = self.maya.cmds.ls('CONCAT:galion_salle_des_moteurs:id*:ForAnim:allumettes*:C_allumettes_loc', type='transform')
         for loc in locs:
             self.create_animForLoc(loc, size=2)

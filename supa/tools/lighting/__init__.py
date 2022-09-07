@@ -1,11 +1,11 @@
-from . import stickerface_vray
-from . import stickerFace_attribute_manager
-from . import render_preset
-from . import save_as_vfb_images
-from . import vfb_panel
-from . import run_vray
-from . import open_vrak
-from . import smooth_display_manager
-from . import vray_tools
-from . import ocio_convert
-from . import ocio_settings
+import stickerface_vray
+import stickerFace_attribute_manager
+import render_preset
+import save_as_vfb_images
+import vfb_panel
+import run_vray
+import open_vrak
+import smooth_display_manager
+import vray_tools
+import ocio_convert
+import ocio_settings

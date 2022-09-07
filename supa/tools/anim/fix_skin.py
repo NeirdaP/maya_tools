@@ -32,7 +32,7 @@ class FixSkin(AMTool):
         super(FixSkin, self).run(session, environment, context_oid)
         from smks_core.utils.maya import deformers
         deformers.force_eval()
-        print("Done")
+        print "Done"
 
 
 FixSkin(get_toolbox_for(__file__))

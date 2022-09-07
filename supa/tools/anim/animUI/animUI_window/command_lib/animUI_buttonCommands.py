@@ -29,10 +29,10 @@ class buttonCommands:
         if cmds.dockControl((myWindow + '_dock'), ex=True):
             cmds.deleteUI(myWindow + '_dock')
             mel.eval('python("execfile(\'' + path + '/animUI_window/window_lib/animUI_secondaryLayout.py\')");  python("createWindow().openWin()");')
-            print('>> Setting window to "window" mode')
+            print '>> Setting window to "window" mode'
         else:
             self.dock(myWindow, side)
-            print('>> Setting window to "dock AT" mode')
+            print '>> Setting window to "dock AT" mode'
 
     def dock(self, myWindow, side):
         allowedAreas = ['right', 'left']
@@ -58,7 +58,7 @@ class buttonCommands:
                 cmds.tabLayout('DisplayLayerUITabLayout', e=True, st=tabLayout)
 
                 cmds.deleteUI(myWindow)
-                print('>> Setting window to "dock AT" mode')
+                print '>> Setting window to "dock AT" mode'
 
             elif parentOfLyt == ('MayaWindow|' + baseLyt) or parentOfLyt == ('MayaWindow'):
                 doTabLayout  = cmds.formLayout(tabLayout, p='DisplayLayerUITabLayout')
@@ -68,7 +68,7 @@ class buttonCommands:
                 cmds.tabLayout('DisplayLayerUITabLayout', e=True, st=tabLayout)
 
                 cmds.deleteUI(myWindow + '_dock')
-                print('>> Setting window to "dock AT" mode')
+                print '>> Setting window to "dock AT" mode'
 
             elif parentOfLyt == 'MayaWindow|MainChannelsLayersLayout|ChannelsLayersPaneLayout|LayerEditorForm|DisplayLayerUITabLayout|animUI_tab':
                 if cmds.layout(mainLyt, q=True, ex=True):
@@ -80,7 +80,7 @@ class buttonCommands:
 
                 cmds.deleteUI(tabLayout)
                 cmds.showWindow(myWindow)
-                print('>> Setting window to "window" mode')
+                print '>> Setting window to "window" mode'
 
     # CUSTOM SCRIPTS
     def call_custScript(self, *args):
@@ -277,12 +277,11 @@ class buttonCommands:
     # SET WINDOW STATE
     def setWindowState(self, winState):
         if winState == 'window':
-            print('>> Setting window to "window" mode')
+            print '>> Setting window to "window" mode'
         elif winState == 'dockAT':
             self.dockUI_AT("animUI_Window")
         elif winState == 'dockCB':
             self.dockUI_CB("animUI_Window", "animUI_baseLayout", "animUI_mainLayout")
-
     # SET TWEEN CHECKBOX STATE
     def setTweenCBState(self, tweenCBState):
         cmds.checkBox('animUI_tweenCB', e=True, v=tweenCBState)

@@ -41,14 +41,11 @@ class ExportMesh(UITool):
         cmds.file(rename=file_path)
         cmds.select(object)
         try:
-            print((
-                cmds.file(
-                    file_path, force=True, exportSelected=True,
-                    type="OBJexport", op="groups=0;"
-                )
-            ))
+            print cmds.file(
+                file_path, force=True, exportSelected=True, type="OBJexport",
+                op="groups=0;")
         except RuntimeError as e:
-            print(e)
+            print e
         cmds.file(rename=original_name)
 
     def export_abc(self, object, file_path):
@@ -85,7 +82,7 @@ class ExportMesh(UITool):
             os.makedirs(export_path)
         except OSError:
             pass
-        selobjects = cmds.ls(sl=True, int=True)
+        selobjects = cmds.ls(sl=True, long=True)
 
         export = self.export_obj
         if format == EXPORT_TYPE.ABC:
@@ -161,7 +158,7 @@ class ExportMesh(UITool):
             c=self.open_output_folder, bgc=[0.65, 0.75, 0.8])
 
         bt = shiboken.wrapInstance(
-            int(omUI.MQtUtil.findControl(abc_button)), QtWidgets.QPushButton)
+            long(omUI.MQtUtil.findControl(abc_button)), QtWidgets.QPushButton)
         bt.setStyleSheet('QPushButton {color: #789AB6}')
 
         # Show Windows

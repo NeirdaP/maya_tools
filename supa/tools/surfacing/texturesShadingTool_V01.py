@@ -10,13 +10,13 @@ def create_node(name, type, inputName, outputName, connectMode, defXtra):
     nodes_sel = cmds.ls(sl=True)
 
     # for node in nodes_sel:
-    # print("node ---- > "+node)
+    # print "node ---- > "+node
 
     # create Node
     #   cmds.shadingNode( 'layeredTexture' , asTexture = True )
     cmd = 'cmds.shadingNode( \'' + name + '\' , ' + type + ' = True )'
     nodeCreated = eval(cmd)
-    print(("nodeCreated ----> " + nodeCreated))
+    print "nodeCreated ----> " + nodeCreated
 
     # nodeCreated='gammaCorrect1'
     # defXtra='for_gamma'
@@ -25,7 +25,7 @@ def create_node(name, type, inputName, outputName, connectMode, defXtra):
     if nodes_sel is not None:
         for node in nodes_sel:
             # node = nodes_sel[0]
-            # print("node ---- > "+node)
+            # print "node ---- > "+node
             if connectMode == "on":
                 # detect output name:
                 # ----> if it's a gamma correct, it's "outValue", else, it's outColor
@@ -36,12 +36,12 @@ def create_node(name, type, inputName, outputName, connectMode, defXtra):
                     output = 'output'
                 if cmds.nodeType(node) == 'reverse':
                     output = 'output'
-                print(("output name is  ----> " + output))
+                print "output name is  ----> " + output
 
                 # list output connections to connect later
                 lsConnections = cmds.listConnections(node + "." + output, d=True, p=True)
-                print("lsConnections ----> ")
-                print(lsConnections)
+                print "lsConnections ----> "
+                print lsConnections
 
                 if type == 'asShader':
                     if cmds.nodeType(node) == 'VRayMtl' or cmds.nodeType(node) == 'VRayBlendMtl' or cmds.nodeType(
@@ -61,49 +61,42 @@ def create_node(name, type, inputName, outputName, connectMode, defXtra):
                                          nodeCreated + "." + inputName.replace('uCoord', 'vCoord'), f=True)
                     else:
                         cmds.connectAttr(node + "." + output, nodeCreated + "." + inputName, f=True)
-                    print("input is connected")
+                    print "input is connected"
 
                     # lsConnections = cmds.ls(sl=True)
                     if lsConnections is not None:
-                        print(("promptConnect___" + str(inc)))
-                        promptConnect = cmds.confirmDialog(
-                            title='Confirm',
-                            message='do you want to connect the new created '
-                            'node ?',
-                            button=['Yes', 'No'], defaultButton='Yes',
-                            cancelButton='No',
-                            dismissString='No')
+                        print "promptConnect___" + str(inc)
+                        promptConnect = cmds.confirmDialog(title='Confirm',
+                                                           message='do you want to connect the new created node ?',
+                                                           button=['Yes', 'No'], defaultButton='Yes', cancelButton='No',
+                                                           dismissString='No')
 
                         if promptConnect == 'Yes':
-                            print(("promptConnect = YES___" + str(inc)))
+                            print "promptConnect = YES___" + str(inc)
 
                             if len(lsConnections) > 1:
                                 # display dialog box to choose with shader to connect
                                 str_tps = ''
                                 for lsConn in lsConnections:
                                     str_tps = str_tps + '\'' + lsConn + '\','
-                                print(("str_tps ----> " + str_tps))
+                                print "str_tps ----> " + str_tps
 
                                 str_cmd = 'prompt_node([' + str_tps + '])'
-                                print(("str_cmd ----> " + str_cmd))
+                                print "str_cmd ----> " + str_cmd
 
                                 # prompt_node(['VRayMtl2.color','VRayMtl1.color'])
                                 prompt = cmds.layoutDialog(ui=str_cmd)
 
-                                # print(prompt)
+                                # print prompt
                                 # prompt = 'hfghfhd.color dfghhdfg.color'
                                 decomp_prompt = prompt.split(' ')
-                                # print(decomp_prompt)
+                                # print decomp_prompt
                                 for node in decomp_prompt:
                                     if node is not '':
-                                        cmds.connectAttr(
-                                            nodeCreated + "." + outputName,
-                                            node, f=True)
+                                        cmds.connectAttr(nodeCreated + "." + outputName, node, f=True)
 
                             else:
-                                cmds.connectAttr(
-                                    nodeCreated + "." + outputName,
-                                    lsConnections[0], f=True)
+                                cmds.connectAttr(nodeCreated + "." + outputName, lsConnections[0], f=True)
             inc = inc + 1
 
 
@@ -118,12 +111,12 @@ def texturesShadingTool_V01():
     #---------------
     #---------------
     
-    win = cmds.window(version, titleBarMenu=True, menuBar=True,
-                      title=version, rtf=True)
+    win = cmds.window(version ,titleBarMenu=True , menuBar=True , title=version , rtf=True)
     
     cmds.rowColumnLayout(numberOfColumns=1)
 
-    cmds.text(label='as Texture :', bgc=[0.6, 0.5, 0.5])
+    
+    cmds.text(label='as Texture :',bgc=[0.6,0.5,0.5])
     cmds.iconTextButton( style='iconAndTextHorizontal', image1=iconePath+'levelRamp.jpg', label='ramp\n( for level )',
                          c=lambda *x: create_node("ramp", "asTexture", "uvCoord.uCoord", "outColor", "on", ""))
     cmds.iconTextButton( style='iconAndTextHorizontal', image1=iconePath+'triplanar.jpg', label='VRayTriplanar',
@@ -134,7 +127,7 @@ def texturesShadingTool_V01():
                          label='velvet\n(ramp+sampler Info)', c=create_velvet)
     
     cmds.separator(h=10,vis=0)
-    cmds.text(label='as Utility :', bgc=[0.5, 0.6, 0.5])
+    cmds.text(label='as Utility :',bgc=[0.5,0.6,0.5])
     cmds.iconTextButton( style='iconAndTextHorizontal', image1=iconePath+'layerTexture.jpg', label='layer Texture',
                          c=lambda *x: create_node("layeredTexture","asUtility","inputs[0].color","outColor","on",""))
     cmds.iconTextButton( style='iconAndTextHorizontal', image1=iconePath+'gamma.jpg', label='gamma' ,
@@ -170,57 +163,53 @@ def texturesShadingTool_V01():
 def prompt_node(lsOfConn):
     cmds.columnLayout()
     global selectItem_textScrollList
-    selectItem_textScrollList = cmds.textScrollList(
-        numberOfRows=8, allowMultiSelection=True, append=lsOfConn )
+    selectItem_textScrollList=cmds.textScrollList( numberOfRows=8, allowMultiSelection=True,append=lsOfConn )
     b1 = cmds.button(l='Ok', c=selected_nodes)
-    b2 = cmds.button(l='Close', c=lambda *x: cmds.layoutDialog(dismiss="Close"))
+    b2 = cmds.button(l='Close', c=lambda *x: cmds.layoutDialog( dismiss="Close" ))
 
 
 def selected_nodes():
-    selectedItems = cmds.textScrollList(
-        selectItem_textScrollList, q=True, si=True)
-    str2 = ''
+    selectedItems = cmds.textScrollList(selectItem_textScrollList , q=True , si=True )
+    str2=''
     for item in selectedItems:
-        str2 = item+' '+str2
+        str2=item+' '+str2
         
-    print('str2:')
-    print((str2.rstrip()))
+    print 'str2:'
+    print str2.rstrip()
     cmds.layoutDialog( dismiss=str2.rstrip())
-    # return selectedItem
+    #return selectedItem
 
 
 def create_Vraylight():
-    # create Vraylight Test on vrblend node
-    nodes = cmds.ls(sl=True)
+    #create Vraylight Test on vrblend node
+    nodes=cmds.ls(sl=True)
     for node in nodes:
-        print(node)
+        print node
         if cmds.nodeType(node) == "VRayBlendMtl":
-            createNode = cmds.shadingNode("VRayLightMtl" , asShader=True)
-            # detect the first empty material slot
-            i = 0
-            # slot=node+'.coat_material_'+str(i)
-            while cmds.listConnections(
-                    node+'.coat_material_'+str(i)) is not None:
-                i = i+1
-                print(i)
-            cmds.connectAttr(createNode+".outColor", node+'.coat_material_'
-                             + str(i), f=True)
+            createNode=cmds.shadingNode("VRayLightMtl" , asShader=True)
+            #detect the first empty material slot
+            i=0
+            #slot=node+'.coat_material_'+str(i)
+            while cmds.listConnections(node+'.coat_material_'+str(i)) is not None:
+                i=i+1
+                print i
+            cmds.connectAttr(createNode+".outColor" , node+'.coat_material_'+str(i) , f=True )
         cmds.select(node)
 
 
 def create_velvet():
-    createSplInfo = cmds.shadingNode("samplerInfo", asUtility=True)
-    creatRmp = cmds.shadingNode("ramp", asTexture=True)
-    cmds.connectAttr(createSplInfo+".facingRatio", creatRmp+'.uvCoord.uCoord' , f=True )
-    cmds.connectAttr(createSplInfo+".facingRatio", creatRmp+'.uvCoord.vCoord' , f=True )
+    createSplInfo=cmds.shadingNode("samplerInfo" , asUtility=True)
+    creatRmp=cmds.shadingNode("ramp" , asTexture=True)
+    cmds.connectAttr(createSplInfo+".facingRatio" , creatRmp+'.uvCoord.uCoord' , f=True )
+    cmds.connectAttr(createSplInfo+".facingRatio" , creatRmp+'.uvCoord.vCoord' , f=True )
 
 
 def create_vray_color_correct():
-    inc = 0
-    nodes_sel = cmds.ls(sl=True)
+    inc=0
+    nodes_sel=cmds.ls(sl=True)
 
-    # for node in nodes_sel:
-    #     print("node ---- > "+node)
+    #for node in nodes_sel:
+        #print "node ---- > "+node
         
     # create Node
     #   cmds.shadingNode( 'layeredTexture' , asTexture = True )
@@ -229,10 +218,8 @@ def create_vray_color_correct():
     nodeCreated = eval(cmd)
     '''
 
-    nodeCreated = mel.eval(
-        ' vrayCreateNodeFromDll("my_color_correct", "texture", '
-        '"ColorCorrect", 0); ')
-    print(("nodeCreated ----> "+nodeCreated))
+    nodeCreated = mel.eval(' vrayCreateNodeFromDll("my_color_correct", "texture", "ColorCorrect", 0); ')
+    print "nodeCreated ----> "+nodeCreated
     
     inputName = "texture_map"
     outputName = "outColor"
@@ -248,7 +235,7 @@ def create_vray_color_correct():
     if nodes_sel is not None:
         for node in nodes_sel:
             #node = nodes_sel[0]
-            #print("node ---- > "+node)
+            #print "node ---- > "+node
             
             if connectMode=="on":
                 # detect output name:
@@ -260,69 +247,65 @@ def create_vray_color_correct():
                     output = 'output'
                 if cmds.nodeType(node) == 'reverse':
                     output = 'output'
-                print(("output name is  ----> "+output))
+                print "output name is  ----> "+output
                     
                 # list output connections to connect later
-                lsConnections = cmds.listConnections(node+"."+output, d=True,
-                                                    p=True)
-                print("lsConnections ----> ")
-                print(lsConnections)
+                lsConnections=cmds.listConnections(node+"."+output,d=True,p=True)
+                print "lsConnections ----> "
+                print lsConnections
                 #             elif cmds.nodeType(nodeCreated)=='VRayMtl' or cmds.nodeType(nodeCreated)=='VRayBlendMtl' or cmds.nodeType(nodeCreated)=='VRayBumpMtl':
-
+                
+                
                 if type == 'asShader':
-                    if cmds.nodeType(node) == 'VRayMtl' \
-                            or cmds.nodeType(node) == 'VRayBlendMtl' \
-                            or cmds.nodeType(node) == 'VRayBumpMtl':
-                        connectValue = 1
+                    if cmds.nodeType(node)=='VRayMtl' or cmds.nodeType(node)=='VRayBlendMtl' or cmds.nodeType(node)=='VRayBumpMtl':
+                        connectValue=1
                     else:
-                        connectValue = 0
+                        connectValue=0
                 else:
-                        connectValue = 1
-
-                if connectValue == 1:
+                        connectValue=1
+                
+                
+                if connectValue==1:
                     # connect the node in Inputs
-                    if cmds.nodeType(nodeCreated) == 'ramp':
+                    if cmds.nodeType(nodeCreated)=='ramp':
                         cmds.connectAttr(node+"."+output+"."+output+"R" , nodeCreated+"."+inputName , f=True )
                         cmds.connectAttr(node+"."+output+"."+output+"R" , nodeCreated+"."+inputName.replace('uCoord','vCoord') , f=True )
                     else:
                         cmds.connectAttr(node+"."+output , nodeCreated+"."+inputName , f=True )
-                    print("input is connected")
+                    print "input is connected"
                     
                     # lsConnections = cmds.ls(sl=True)
                     if lsConnections is not None:
-                        print(("promptConnect___"+str(inc)))
+                        print "promptConnect___"+str(inc)
                         promptConnect = cmds.confirmDialog( title='Confirm', message='do you want to connect the new created node ?', button=['Yes','No'], defaultButton='Yes', cancelButton='No', dismissString='No' )
                         
                         if promptConnect=='Yes':
-                            print(("promptConnect = YES___"+str(inc)))
+                            print "promptConnect = YES___"+str(inc)
                         
                             if len(lsConnections) > 1:
                                 # display dialog box to choose with shader to connect
                                 str_tps=''
                                 for lsConn in lsConnections:
                                     str_tps = str_tps+'\''+lsConn+'\','
-                                print(("str_tps ----> " + str_tps))
+                                print "str_tps ----> " + str_tps
                                     
                                 str_cmd = 'prompt_node(['+str_tps+'])'
-                                print(("str_cmd ----> " + str_cmd))
+                                print "str_cmd ----> " + str_cmd
                                 
                                 # prompt_node(['VRayMtl2.color','VRayMtl1.color'])
                                 prompt = cmds.layoutDialog(ui=str_cmd)
                                 
-                                # print(prompt)
+                                #print prompt
                                 # prompt = 'hfghfhd.color dfghhdfg.color'
                                 decomp_prompt = prompt.split(' ')
-                                # print(decomp_prompt)
+                                #print decomp_prompt
                                 for node in decomp_prompt:
                                     if node is not '':
-                                        cmds.connectAttr(
-                                            nodeCreated+"."+outputName, node,
-                                            f=True)
+                                        cmds.connectAttr(nodeCreated+"."+outputName , node , f=True )
 
                             else :
-                                cmds.connectAttr(nodeCreated+"."+outputName,
-                                                 lsConnections[0], f=True)
-            inc = inc+1
+                                cmds.connectAttr(nodeCreated+"."+outputName , lsConnections[0] , f=True )
+            inc=inc+1
 
 
 def for_gamma(nodeCreated):
@@ -333,7 +316,7 @@ def for_gamma(nodeCreated):
 
 def for_file(nodeCreated):
 
-    createNodPlace2d = cmds.shadingNode("place2dTexture" , asUtility=True)
+    createNodPlace2d=cmds.shadingNode("place2dTexture" , asUtility=True)
     
     cmds.connectAttr(createNodPlace2d+'.coverage' , nodeCreated+'.coverage' , f=True )
     cmds.connectAttr(createNodPlace2d+'.rotateFrame' , nodeCreated+'.rotateFrame' , f=True )
@@ -355,9 +338,8 @@ def for_file(nodeCreated):
     cmds.setAttr(nodeCreated+'.filterType' , 0)
     cmds.setAttr(nodeCreated+'.alphaIsLuminance' , 1)
     mel.eval('vray addAttributesFromGroup ' + nodeCreated + ' vray_file_gamma 1') # add the proper vray stuff to the attribs
-    cmds.setAttr(nodeCreated + '.vrayFileGammaEnable', 1) # make sure the gamma correction is enabled
-    cmds.setAttr(nodeCreated + '.vrayFileColorSpace', 2) # set it to sRGB
-
+    cmds.setAttr (nodeCreated + '.vrayFileGammaEnable', 1) # make sure the gamma correction is enabled
+    cmds.setAttr (nodeCreated + '.vrayFileColorSpace', 2) # set it to sRGB
 
 def for_clamp(nodeCreated):
 

@@ -36,7 +36,7 @@ class CleanSceneDialog(AMTool):
         from supa.lib.py_tools.qt.dialogs import scene_dialog
         new_ui = scene_dialog.SceneDialog()
         new_ui.show()
-        print("Done")
+        print "Done"
 
 
 CleanSceneDialog(get_toolbox_for(__file__))

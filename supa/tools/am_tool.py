@@ -7,7 +7,7 @@ SPACE = ' ' * 4
 class PrintHandler(logging.StreamHandler):
 
     def emit(self, record):
-        print((self.format(record)))
+        print self.format(record)
         self.flush()
 
 

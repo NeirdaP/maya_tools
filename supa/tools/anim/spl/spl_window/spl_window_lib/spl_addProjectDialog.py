@@ -67,7 +67,7 @@ class spl_addProjectDialog(QtWidgets.QDialog):
             added.append(it.text())
         return added
 
-    # UPDATE LIST WIDGETS
+    #### UPDATE LIST WIDGETS
     # --- Add Char
     def get_all_projects(self):
         path_base   = var().path_projects_root()
@@ -108,7 +108,6 @@ class spl_addProjectDialog(QtWidgets.QDialog):
             it = self.list_project.item(index)
             added.append(it.text())
         return added
-
     # --- Delete NAME
     def create_menuList(self):
         rightMenu = QtWidgets.QMenu()
@@ -130,11 +129,11 @@ class spl_addProjectDialog(QtWidgets.QDialog):
         exist = self.get_existingChar()
         for char in added:
             if char in exist:
-                print(('%s Char "%s" already exists' % (var().balise_spl(),
-                                                       char)))
+                print '%s Char "%s" already exists' % (var().balise_spl(), char)
             else:
                 self.create_projectFolders(char)
         self.accept()
+
 
     def create_projectFolders(self, project):
         path_base = var().path_base()

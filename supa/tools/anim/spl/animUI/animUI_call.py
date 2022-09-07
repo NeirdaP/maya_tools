@@ -10,7 +10,6 @@ from qtpy import QtGui, QtCore, QtWidgets
 from maya import OpenMayaUI as mui
 import maya.mel as mel
 
-
 def animUI_run():
     # ---------------------------------------------------------
     ## Source filepath
@@ -21,13 +20,12 @@ def animUI_run():
         sys.path.append(aui_Path)
 
     # ---------------------------------------------------------
-    # OPEN UI
-    print('\n#####----------- ANIM UI - pyside -----------#####')
-    print(('#\n# animUI_Path : ', aui_Path))
-    print('# Openning Anim UI window...\n#')
-
+    ## OPEN UI
+    print '\n#####----------- ANIM UI - pyside -----------#####'
+    print '#\n# animUI_Path : ', aui_Path
+    print '# Openning Anim UI window...\n#'
     mayaMainWindowPtr = mui.MQtUtil.mainWindow()
-    mayaMainWindow = wrapInstance(int(mayaMainWindowPtr), QtWidgets.QMainWindow)  # Important that it's QMainWindow, and not QWidget/QDialog
+    mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)  # Important that it's QMainWindow, and not QWidget/QDialog
 
     # Go through main window's children to find any previous instances
     create_window = True
@@ -44,11 +42,10 @@ def animUI_run():
             pass
 
     if create_window:
-        from . import animUI_window.animUI_window_lib.animUI_dialog as animUI_dialog
+        import animUI_window.animUI_window_lib.animUI_dialog as animUI_dialog
         dial = animUI_dialog.animUI_dialog('animUI_pyside_dialog')
         dial.show(dockable=True)
-        mel.eval(
-            'source "T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/SETUP/amSrc.mel";')
+        mel.eval('source "T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/SETUP/amSrc.mel";')
 
-    print('#\n#\n#####---- Openning Anim UI  >>  DONE ----#####')
+    print '#\n#\n#####---- Openning Anim UI  >>  DONE ----#####'
     # ---------------------------------------------------------

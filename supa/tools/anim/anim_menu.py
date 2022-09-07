@@ -3,7 +3,7 @@ from supa.tools.am_tool import AMTool
 
 
 class AnimMenu(AMTool):
-    """<p><h3>Anim Menu</h3></p>"""
+    '''<p><h3>Anim Menu</h3></p>'''
     def __init__(self, toolbox):
         super(AnimMenu, self).__init__(toolbox)
 
@@ -20,7 +20,7 @@ class AnimMenu(AMTool):
     def run(self, session, environment, context_oid):
         super(AnimMenu, self).run(session, environment, context_oid)
         from supa.lib.py_tools.menus import anim
-        print("Done")
+        print "Done"
 
 
 AnimMenu(get_toolbox_for(__file__))

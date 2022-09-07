@@ -33,7 +33,7 @@ class KabarefManager(AMTool):
         from supa.lib.py_tools.qt.dialogs import kabaref_dialog
         my_ui = kabaref_dialog.KabarefDialog()
         my_ui.show()
-        print("Done")
+        print "Done"
 
 
 KabarefManager(get_toolbox_for(__file__))

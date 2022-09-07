@@ -60,8 +60,8 @@ class facialUI_setupCam:
         sceneName = cmds.file(q=True, sn=True)
         parts     = sceneName.split('/')
         root      = parts[-1].split('_')[0]
-        print(null)
-        print(root)
+        print null
+        print root
         cmds.setAttr(null + '.t', 0, 0, 0)
         cmds.setAttr(null + '.r', 0, 0, 0)
         cmds.parent(null, root)

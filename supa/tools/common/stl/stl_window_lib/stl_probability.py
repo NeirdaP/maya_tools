@@ -43,8 +43,8 @@ class stl_probability:
     def get_test(self):
         emot = self.define_emotion()
         typ  = self.define_fileType()
-        print(('emot :', emot, '\ntype :', typ))
+        print 'emot :', emot, '\ntype :', typ
 
         path_text = stl_textEdit().define_pathText()
         data      = stl_textEdit().read_JsonText(path_text)
-        print(data)
+        print data

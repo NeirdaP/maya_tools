@@ -36,7 +36,7 @@ class RestoreShaders(AMTool):
     def restore_shaders(self):
         from smks_core.utils.maya import selection, shaders
         shaders.restore_shaders(selection.get_selected_transforms())
-        print("Done")
+        print "Done"
 
     def run(self, session, environment, context_oid):
         """Run Tool."""

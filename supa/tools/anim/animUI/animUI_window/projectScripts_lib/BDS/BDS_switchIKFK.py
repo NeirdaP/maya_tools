@@ -8,8 +8,7 @@ import maya.mel as mel
 switchPath = path + '/animUI_window/projectScripts_lib/BDS/'
 mel.eval('source "' + switchPath + 'BDS_switchIKFK.mel"')
 mel.eval('source "' + switchPath + 'BDS_scripts.mel"')
-exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/animSelection.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/animSelection.py', 'exec'))
-
+execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/animSelection.py')
 
 class BDS_switchIKFK:
     def switch(self):
@@ -22,7 +21,7 @@ class BDS_switchIKFK:
             member = anim.replace('_switch_anim', '')
             cmds.select(switch, r=True)
             mel.eval('BDS_switchIKFK("' + member + '");')
-            print(('Switch ' + member))
+            print 'Switch ' + member
 
     def getSide(self, anim):
         baseName = animSelection().getBaseName(anim)

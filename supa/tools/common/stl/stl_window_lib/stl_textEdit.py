@@ -43,13 +43,14 @@ class stl_textEdit(QtWidgets.QWidget):
 
         self.btn_confirm.clicked.connect(self.modify_data)
 
+
     def return_text(self, emot_asked):
         text = str(self.text_enter.toPlainText())
         emot = self.get_emot()
 
         if emot == emot_asked:
             if not text:
-                print('Write something !')
+                print 'Write something !'
             else:
                 print('Added to ' + emot_asked.upper() + ' quotes :\n', text)
             return text

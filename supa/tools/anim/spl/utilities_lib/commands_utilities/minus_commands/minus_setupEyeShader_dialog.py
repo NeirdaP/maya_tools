@@ -100,7 +100,7 @@ class minus_setupEyeShader_dialog(basic_forMayaDialog.basic_forMayaDialog):
     def fill_one_line(self, wid):
         sel = self.setup.get_selection()
         if len(sel)>1:
-            print('More than one object selected. Entering first object only.')
+            print 'More than one object selected. Entering first object only.'
         txt = ''
         if sel:
             txt = sel[0]
@@ -134,11 +134,11 @@ class minus_setupEyeShader_dialog(basic_forMayaDialog.basic_forMayaDialog):
         for i in range(len(self.lines)):
             txt = self.lines[i].text()
             if not txt:
-                print('>> Setup for Eye Shader...\n')
-                print('You must fill all the name fields')
+                print '>> Setup for Eye Shader...\n'
+                print 'You must fill all the name fields'
                 err_dial = error_popup_dialog.error_dialog(self, 'You must fill all the name fields')
                 err_dial.show()
-                print('\n>> Error processing data for Setup Eye Shader')
+                print '\n>> Error processing data for Setup Eye Shader'
                 return
             else:
                 lbl_obj = '%s  :  %s' % (self.labels[i], txt)
@@ -147,11 +147,11 @@ class minus_setupEyeShader_dialog(basic_forMayaDialog.basic_forMayaDialog):
         conf_dial = confirm_dialog.confirm_dialog(self, lbl_confirm+lbl_objects)
         res = conf_dial.exec_()
         if res == conf_dial.Accepted:
-            print('>> Creating Setup for Eye Shader...\n')
-            print('Using following objects for setup:')
-            print(lbl_objects)
+            print '>> Creating Setup for Eye Shader...\n'
+            print 'Using following objects for setup:'
+            print lbl_objects
             self.run_setup([self.line_geo.text(), self.line_eye_anim.text(), self.line_eye_aim_anim.text(), self.line_head_anim.text()])
-            print('\n>>  Setup Eye Shader   --   DONE')
+            print '\n>>  Setup Eye Shader   --   DONE'
         conf_dial.deleteLater()
 
     def create_all_setup(self):
@@ -178,12 +178,13 @@ class minus_setupEyeShader_dialog(basic_forMayaDialog.basic_forMayaDialog):
                 self.run_setup(l_objects)
                 self.run_setup(r_objects)
         else:
-            print('Couldn\'t find needed controlers')
+            print 'Couldn\'t find needed controlers'
+
 
     def run_setup(self, list_objects):
-        self.setup.declare_eyes_objects(geo_eye=list_objects[0],
-                                        anim_eye=list_objects[1],
-                                        anim_aim=list_objects[2],
-                                        anim_head=list_objects[3])
+        self.setup.declare_eyes_objects(geo_eye   = list_objects[0],
+                                        anim_eye  = list_objects[1],
+                                        anim_aim  = list_objects[2],
+                                        anim_head = list_objects[3])
         self.setup.run()
         self.fill_lines(replace=['', '', '', ''])

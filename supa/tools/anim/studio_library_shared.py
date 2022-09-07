@@ -35,9 +35,9 @@ class StudioLibraryShared(Tool):
         shared_lib_path = os.path.join('L:', os.path.sep, 'ANIMBANK')
         # if workspace and os.path.isdir(workspace):
         #     project_path = context_oid.split('/', 1)[0]
-        #     print('project_path: {}'.format(project_path))
+        #     print 'project_path: {}'.format(project_path)
         #     shared_lib_path = os.path.join('L:', os.path.sep, 'ANIMBANK')
-        #     print('shared_lib_path: {}'.format(shared_lib_path))
+        #     print 'shared_lib_path: {}'.format(shared_lib_path)
         #     studiolibrary.main(name=shared_lib_path, path=workspace)
         # else:
         #     studiolibrary.main()
