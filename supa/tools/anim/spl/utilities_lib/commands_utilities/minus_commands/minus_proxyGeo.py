@@ -62,7 +62,7 @@ class minus_proxyGeo:
             'r_eye_proxy': controllers['r_eye']
         }
 
-        for proxy, anim in dict_proxy.items():
+        for proxy, anim in list(dict_proxy.items()):
             maya.cmds.parent(proxy, anim)
             if not 'wing' in proxy:
                 self.connect_vis(proxy, 'geo_low_vis_cond', 1, ind='Y')

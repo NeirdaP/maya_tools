@@ -84,7 +84,7 @@ class stl_mainDialog(QtWidgets.QDialog):
         picture   = all_files[choice]
         path_pic  = path + '/' + picture
         size_lbl  = self.label_wid.size()
-        print path_pic
+        print(path_pic)
 
         self.label_wid.setPixmap(QtGui.QPixmap(path_pic).scaled(size_lbl, QtCore.Qt.KeepAspectRatio))
         self.label_wid.setScaledContents(True)
@@ -95,4 +95,4 @@ class stl_mainDialog(QtWidgets.QDialog):
         picture   = all_files[choice]
         path_pic  = path + '/' + picture
         wid_movie = lblM(self.label_wid, path_pic)
-        print path_pic
+        print(path_pic)

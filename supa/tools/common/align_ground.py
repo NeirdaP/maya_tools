@@ -32,7 +32,7 @@ class AlignGround(Tool):
     def select_align_with(self, *args):
         import maya.cmds as cmds
 
-        self.align_with = cmds.ls(long=True, selection=True, type='dagNode')
+        self.align_with = cmds.ls(int=True, selection=True, type='dagNode')
         short_selection = cmds.ls(selection=True, type='dagNode')
         if len(short_selection) > 6:
             short_selection = short_selection[:3] + short_selection[-3:]
@@ -49,7 +49,7 @@ class AlignGround(Tool):
                 label="Please define objects to align with", edit=True)
             return
 
-        curSel = cmds.ls(long=True, selection=True, type='dagNode')
+        curSel = cmds.ls(int=True, selection=True, type='dagNode')
         duplicated = cmds.duplicate(curSel)
 
         if len(curSel) > 1:

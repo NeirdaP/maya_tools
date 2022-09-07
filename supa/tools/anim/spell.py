@@ -18,7 +18,7 @@ class Spell(Tool):
 
     def run(self, session, environment, context_oid):
         # import imp
-        import spl.spl_window.supaPoseLib_call as spl_call
+        from .spl.spl_window import supaPoseLib_call as spl_call
 
         # imp.reload(spl_call)
         spl_call.spl_run()

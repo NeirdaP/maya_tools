@@ -1,4 +1,4 @@
-import detect_mirror_anim
+from . import detect_mirror_anim
 
 detect_mirror = detect_mirror_anim.detect_mirror_anim()
 
@@ -16,4 +16,4 @@ def mirrorReverse_selection(doMirror=False, doReverse=False):
         elif doReverse:
             maya.cmds.select(list_mirror, r=True)
     else:
-        print '[MIRROR/REVERSE SELECTION] Nothing is selected'
+        print('[MIRROR/REVERSE SELECTION] Nothing is selected')

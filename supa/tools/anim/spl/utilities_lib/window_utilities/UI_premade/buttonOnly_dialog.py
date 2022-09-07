@@ -54,7 +54,7 @@ class buttonOnly_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
             l = QtWidgets.QHBoxLayout()
         self.layout_main.addLayout(l)
 
-        for lbl, cmd in dict_btn.items():
+        for lbl, cmd in list(dict_btn.items()):
             btn = self.add_button(lbl, cmd)
             l.addWidget(btn)
 
@@ -62,7 +62,7 @@ class buttonOnly_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
         if not layout and not list_label:
             return
         if not len(list_label) == len(list_cmd):
-            print 'List labels and list commands do not have the same number of arguments'
+            print('List labels and list commands do not have the same number of arguments')
             return
 
         l=None
@@ -110,12 +110,12 @@ class buttonOnly_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
 
     def _clean_beforeOpenning(self):
         mayaMainWindowPtr = mui.MQtUtil.mainWindow()
-        mayaMainWindow    = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)
+        mayaMainWindow    = wrapInstance(int(mayaMainWindowPtr), QtWidgets.QMainWindow)
 
         for obj in mayaMainWindow.children():
             try:
                 if obj.objectName() == self.toolName:
-                    print ('Deleting instance {0}'.format(obj))
+                    print(('Deleting instance {0}'.format(obj)))
                     obj.setParent(None)
                     obj.close()
             except:

@@ -16,7 +16,7 @@ def create_node(name, type, inputName, outputName, connectMode, defXtra):
     #   cmds.shadingNode( 'layeredTexture' , asTexture = True )
     cmd = 'cmds.shadingNode( \'' + name + '\' , ' + type + ' = True )'
     nodeCreated = eval(cmd)
-    print "nodeCreated ----> " + nodeCreated
+    print("nodeCreated ----> " + nodeCreated)
 
     # nodeCreated='gammaCorrect1'
     # defXtra='for_gamma'
@@ -36,12 +36,12 @@ def create_node(name, type, inputName, outputName, connectMode, defXtra):
                     output = 'output'
                 if cmds.nodeType(node) == 'reverse':
                     output = 'output'
-                print "output name is  ----> " + output
+                print("output name is  ----> " + output)
 
                 # list output connections to connect later
                 lsConnections = cmds.listConnections(node + "." + output, d=True, p=True)
-                print "lsConnections ----> "
-                print lsConnections
+                print("lsConnections ----> ")
+                print(lsConnections)
 
                 if type == 'asShader':
                     if cmds.nodeType(node) == 'VRayMtl' or cmds.nodeType(node) == 'VRayBlendMtl' or cmds.nodeType(
@@ -61,28 +61,28 @@ def create_node(name, type, inputName, outputName, connectMode, defXtra):
                                          nodeCreated + "." + inputName.replace('uCoord', 'vCoord'), f=True)
                     else:
                         cmds.connectAttr(node + "." + output, nodeCreated + "." + inputName, f=True)
-                    print "input is connected"
+                    print("input is connected")
 
                     # lsConnections = cmds.ls(sl=True)
                     if lsConnections is not None:
-                        print "promptConnect___" + str(inc)
+                        print("promptConnect___" + str(inc))
                         promptConnect = cmds.confirmDialog(title='Confirm',
                                                            message='do you want to connect the new created node ?',
                                                            button=['Yes', 'No'], defaultButton='Yes', cancelButton='No',
                                                            dismissString='No')
 
                         if promptConnect == 'Yes':
-                            print "promptConnect = YES___" + str(inc)
+                            print("promptConnect = YES___" + str(inc))
 
                             if len(lsConnections) > 1:
                                 # display dialog box to choose with shader to connect
                                 str_tps = ''
                                 for lsConn in lsConnections:
                                     str_tps = str_tps + '\'' + lsConn + '\','
-                                print "str_tps ----> " + str_tps
+                                print("str_tps ----> " + str_tps)
 
                                 str_cmd = 'prompt_node([' + str_tps + '])'
-                                print "str_cmd ----> " + str_cmd
+                                print("str_cmd ----> " + str_cmd)
 
                                 # prompt_node(['VRayMtl2.color','VRayMtl1.color'])
                                 prompt = cmds.layoutDialog(ui=str_cmd)
@@ -174,8 +174,8 @@ def selected_nodes():
     for item in selectedItems:
         str2=item+' '+str2
         
-    print 'str2:'
-    print str2.rstrip()
+    print('str2:')
+    print(str2.rstrip())
     cmds.layoutDialog( dismiss=str2.rstrip())
     #return selectedItem
 
@@ -184,7 +184,7 @@ def create_Vraylight():
     #create Vraylight Test on vrblend node
     nodes=cmds.ls(sl=True)
     for node in nodes:
-        print node
+        print(node)
         if cmds.nodeType(node) == "VRayBlendMtl":
             createNode=cmds.shadingNode("VRayLightMtl" , asShader=True)
             #detect the first empty material slot
@@ -192,7 +192,7 @@ def create_Vraylight():
             #slot=node+'.coat_material_'+str(i)
             while cmds.listConnections(node+'.coat_material_'+str(i)) is not None:
                 i=i+1
-                print i
+                print(i)
             cmds.connectAttr(createNode+".outColor" , node+'.coat_material_'+str(i) , f=True )
         cmds.select(node)
 
@@ -219,7 +219,7 @@ def create_vray_color_correct():
     '''
 
     nodeCreated = mel.eval(' vrayCreateNodeFromDll("my_color_correct", "texture", "ColorCorrect", 0); ')
-    print "nodeCreated ----> "+nodeCreated
+    print("nodeCreated ----> "+nodeCreated)
     
     inputName = "texture_map"
     outputName = "outColor"
@@ -247,12 +247,12 @@ def create_vray_color_correct():
                     output = 'output'
                 if cmds.nodeType(node) == 'reverse':
                     output = 'output'
-                print "output name is  ----> "+output
+                print("output name is  ----> "+output)
                     
                 # list output connections to connect later
                 lsConnections=cmds.listConnections(node+"."+output,d=True,p=True)
-                print "lsConnections ----> "
-                print lsConnections
+                print("lsConnections ----> ")
+                print(lsConnections)
                 #             elif cmds.nodeType(nodeCreated)=='VRayMtl' or cmds.nodeType(nodeCreated)=='VRayBlendMtl' or cmds.nodeType(nodeCreated)=='VRayBumpMtl':
                 
                 
@@ -272,25 +272,25 @@ def create_vray_color_correct():
                         cmds.connectAttr(node+"."+output+"."+output+"R" , nodeCreated+"."+inputName.replace('uCoord','vCoord') , f=True )
                     else:
                         cmds.connectAttr(node+"."+output , nodeCreated+"."+inputName , f=True )
-                    print "input is connected"
+                    print("input is connected")
                     
                     # lsConnections = cmds.ls(sl=True)
                     if lsConnections is not None:
-                        print "promptConnect___"+str(inc)
+                        print("promptConnect___"+str(inc))
                         promptConnect = cmds.confirmDialog( title='Confirm', message='do you want to connect the new created node ?', button=['Yes','No'], defaultButton='Yes', cancelButton='No', dismissString='No' )
                         
                         if promptConnect=='Yes':
-                            print "promptConnect = YES___"+str(inc)
+                            print("promptConnect = YES___"+str(inc))
                         
                             if len(lsConnections) > 1:
                                 # display dialog box to choose with shader to connect
                                 str_tps=''
                                 for lsConn in lsConnections:
                                     str_tps = str_tps+'\''+lsConn+'\','
-                                print "str_tps ----> " + str_tps
+                                print("str_tps ----> " + str_tps)
                                     
                                 str_cmd = 'prompt_node(['+str_tps+'])'
-                                print "str_cmd ----> " + str_cmd
+                                print("str_cmd ----> " + str_cmd)
                                 
                                 # prompt_node(['VRayMtl2.color','VRayMtl1.color'])
                                 prompt = cmds.layoutDialog(ui=str_cmd)

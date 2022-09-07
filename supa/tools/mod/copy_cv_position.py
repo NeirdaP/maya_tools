@@ -39,7 +39,7 @@ class CopyCvPosition(AMTool):
             selection.get_selected_items_of_type(
                 'nurbsCurve', orderedSelection=True))
 
-        print "Done"
+        print("Done")
 
 
 CopyCvPosition(get_toolbox_for(__file__))

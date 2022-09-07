@@ -1,8 +1,8 @@
-import clean_items
-import abSymMesh
-import clean_scene
-import copy_cv_position
-import check_mod
-import get_homonyms
-import eye_mod_dialog
+from . import clean_items
+from . import abSymMesh
+from . import clean_scene
+from . import copy_cv_position
+from . import check_mod
+from . import get_homonyms
+from . import eye_mod_dialog
 # import update_vray_user_attr

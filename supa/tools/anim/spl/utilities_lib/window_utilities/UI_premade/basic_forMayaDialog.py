@@ -15,7 +15,7 @@ class basic_forMayaDialog(QtWidgets.QDialog):
         self.parent   = parent
         self.title    = title
         self.toolName = toolName
-        self.maya_win = wrapInstance(long(mui.MQtUtil.mainWindow()), QtWidgets.QMainWindow)
+        self.maya_win = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QMainWindow)
 
         if not self.parent:
             self.parent = self.maya_win
@@ -47,7 +47,7 @@ class basic_forMayaDialog(QtWidgets.QDialog):
         for obj in self.maya_win.children():
             try:
                 if obj.objectName() == self.toolName:
-                    print ('Deleting instance {0}'.format(obj))
+                    print(('Deleting instance {0}'.format(obj)))
                     obj.setParent(None)
                     obj.close()
             except:

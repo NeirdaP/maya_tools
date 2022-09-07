@@ -9,9 +9,9 @@ def import_commands():
 import_commands()
 
 import window_utilities.UI_premade.buttonOnly_dialog   as buttonOnly_dialog
-import minus_wingsAutoAnim
-import minus_wingsOpenAttribute
-import minus_setupEyeShader_dialog
+from . import minus_wingsAutoAnim
+from . import minus_wingsOpenAttribute
+from . import minus_setupEyeShader_dialog
 
 
 class minus_specialAttributes_dialog():
@@ -43,11 +43,11 @@ class minus_specialAttributes_dialog():
         if self.is_explaining:
             self.btn_info.setText('DO COMMANDS MODE')
             self.is_explaining = False
-            print '\n{0}En mode "COMMAND", cliquer sur un bouton excutera la commande coresspondante'.format(self.balise)
+            print('\n{0}En mode "COMMAND", cliquer sur un bouton excutera la commande coresspondante'.format(self.balise))
         else:
             self.btn_info.setText('INFORMATIONS MODE')
             self.is_explaining = True
-            print '\n{0}En mode "INFORMATIONS", cliquer sur un bouton fera un print explicatif de la commande correspondante'.format(self.balise)
+            print('\n{0}En mode "INFORMATIONS", cliquer sur un bouton fera un print explicatif de la commande correspondante'.format(self.balise))
 
     def add_fly_system(self):
         if self.is_explaining:
@@ -57,7 +57,7 @@ class minus_specialAttributes_dialog():
             message.append('Le setup doit avoir les controleurs : "l/r_wing_1_anim"')
             message.append('ET ces controleurs doivent avoir un attribut float nomme "open", qui va de 0->1')
             message.append('Ces controleurs doivent avoir les valeurs des transformes a zero')
-            print '\n'.join(message)
+            print('\n'.join(message))
         else:
             minus_wingsAutoAnim.minus_wingsAutoAnim().run()
 
@@ -68,7 +68,7 @@ class minus_specialAttributes_dialog():
             message.append('Ajoute les attributs "fly" sur le locator de GEOMETRIE de l\'asset')
             message.append('Le setup doit DEJA avoir le systeme de fly')
             message.append('S\'il y a des controleurs : "l/r_elytra_1_anim", ceux-ci doivent avoir un attribut float nomme "open"')
-            print '\n'.join(message)
+            print('\n'.join(message))
         else:
             setup = minus_wingsOpenAttribute.minus_wingsOpenAttribute()
             setup.set_asset(setup.get_asset())
@@ -87,7 +87,7 @@ class minus_specialAttributes_dialog():
             message.append('Mettre a 1 l\'attribut "c_eye_anim.eyesOffsetDisplay" pour afficher les controleurs du shader')
             message.append('')
             message.append('ENFIN, skinner les geometrie des yeux')
-            print '\n'.join(message)
+            print('\n'.join(message))
         else:
             dial = minus_setupEyeShader_dialog.minus_setupEyeShader_dialog()
             dial.build()

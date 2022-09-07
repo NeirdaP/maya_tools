@@ -16,7 +16,7 @@ class pref:
         return getpass.getuser()
 
     def readJsonText(self, fileName):
-        print fileName
+        print(fileName)
         fileJson = open(self.fileName, 'r')
         textJson = fileJson.read()
         convert = json.loads(textJson)
@@ -47,11 +47,11 @@ class pref:
 
         jsonRoot = json.dumps(pref, sort_keys=True, indent=4, separators=(',', ': '))
 
-        print 'Writing preferences ...'
+        print('Writing preferences ...')
         fileJson = open(self.fileName, 'w')
         fileJson.write(jsonRoot)
         fileJson.close()
-        print '>> Preferences saved'
+        print('>> Preferences saved')
 
     # GET PREFERENCES
     def getWindowState(self):

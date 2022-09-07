@@ -9,8 +9,8 @@ def detect_currentRenderLayer(mode , runDef ):
             cmds.confirmDialog(title='Confirm' , message='You have to be on the \"defaultRenderLayer\"' , button='Close' , defaultButton='Close' , cancelButton='Close' , dismissString='Close')
             cmds.error('You have to be on the \"defaultRenderLayer\"')
         else:
-            print "\n----->   Running Definition : \""+runDef+"\"   <-----\n"
-            exec runDef
+            print("\n----->   Running Definition : \""+runDef+"\"   <-----\n")
+            exec(runDef)
 
     if mode == 1:
         if cmds.editRenderLayerGlobals(q=True , currentRenderLayer=True) == 'defaultRenderLayer':
@@ -18,5 +18,5 @@ def detect_currentRenderLayer(mode , runDef ):
             cmds.error('You have to be on an Other Render Layer than \"master Layer\"')
         else:
             if runDef is not None:
-                print "\n----->   Running Definition : \""+runDef+"\"   <-----\n"
-                exec runDef
+                print("\n----->   Running Definition : \""+runDef+"\"   <-----\n")
+                exec(runDef)

@@ -343,11 +343,11 @@ class spl_poseConfirmDialog(QtWidgets.QDialog):
         pixM        = self.icon.pixmap(150,150)
 
         if self.actionPose == 'Create':
-            print '%s Create Pose  "%s"' % (var().balise_spl(), fullName)
+            print('%s Create Pose  "%s"' % (var().balise_spl(), fullName))
         elif self.actionPose == 'Modify':
-            print '%s Modify Pose  "%s"' % (var().balise_spl(), fullName)
-        print '%s       %s' % (var().balise_spl(), jsonFile)
-        print '%s       %s' % (var().balise_spl(), picFile)
+            print('%s Modify Pose  "%s"' % (var().balise_spl(), fullName))
+        print('%s       %s' % (var().balise_spl(), jsonFile))
+        print('%s       %s' % (var().balise_spl(), picFile))
 
         if modePose == 'Posing':
             spl_anim().export_static(jsonFile)

@@ -1,7 +1,7 @@
 def run():
-	from window_lib.animUI_mainLayout import createWindow
-	from command_lib.animUI_buttonCommands import buttonCommands
-	from command_lib.animUI_prefs import pref
+	from .window_lib.animUI_mainLayout import createWindow
+	from .command_lib.animUI_buttonCommands import buttonCommands
+	from .command_lib.animUI_prefs import pref
 
 	animUI_allParameters = pref().readAllParameters()
 	createWindow().openWin()

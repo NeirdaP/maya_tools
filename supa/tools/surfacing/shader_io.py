@@ -50,7 +50,7 @@ def get_assigned(material_name):
 
     current_selection = cmds.ls(selection=True)
     cmds.hyperShade(objects=material_name)
-    objects = cmds.ls(selection=True, long=True)
+    objects = cmds.ls(selection=True, int=True)
     cmds.select(current_selection)
     return objects or []
 

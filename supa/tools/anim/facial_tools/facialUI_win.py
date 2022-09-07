@@ -20,7 +20,7 @@ class facialUI_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
 
         super(facialUI_dialog, self).__init__(parent= parent)
         mayaMainWindowPtr = mui.MQtUtil.mainWindow()
-        self.mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)
+        self.mayaMainWindow = wrapInstance(int(mayaMainWindowPtr), QtWidgets.QMainWindow)
         self.setObjectName(self.__class__.toolName)  # Make this unique enough if using it to clear previous instance!
 
         self.resize(500, 600)
@@ -87,12 +87,12 @@ class facialUI_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
         viewLayout.setObjectName('viewLayout')
         # First use shiboken to unwrap the layout into a pointer
         # Then get the full path to the UI in maya as a string
-        layout = mui.MQtUtil.fullName(long(getCppPointer(viewLayout)[0]))
+        layout = mui.MQtUtil.fullName(int(getCppPointer(viewLayout)[0]))
         paneLayoutName = cmds.paneLayout()
         # Find a pointer to the paneLayout that we just created
         ptr = mui.MQtUtil.findControl(paneLayoutName)
         # Wrap the pointer into a python QObject
-        paneLayout = wrapInstance(long(ptr), QtWidgets.QWidget)
+        paneLayout = wrapInstance(int(ptr), QtWidgets.QWidget)
 
         modelPanelName = cmds.modelEditor(self.modEdName, cam=self.cameraName)
         cmds.modelEditor(modelPanelName, e=True,  hud=False, gr=False, m=True, dtx=True, dl='default', da='smoothShaded', ha=False, j=False)
@@ -100,7 +100,7 @@ class facialUI_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
         # Find a pointer to the modelPanel that we just created
         ptr = mui.MQtUtil.findControl(modelPanelName)
         # Wrap the pointer into a python QObject
-        self.modelPanel = wrapInstance(long(ptr), QtWidgets.QWidget)
+        self.modelPanel = wrapInstance(int(ptr), QtWidgets.QWidget)
         # add our QObject reference to the paneLayout to our layout
         paneLayout.setMinimumSize(300, 300)
         viewLayout.addWidget(paneLayout)
@@ -187,7 +187,7 @@ class facialUI_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
             cmds.modelEditor(self.modEdName, e=True, vs=True)
             cmds.select(cl=True)
         else:
-            print char, ' FacialUI setup doesn\'t exists'
+            print(char, ' FacialUI setup doesn\'t exists')
 
     def facialSetupScene(self):
         setupScene = cmds.ls('facialUI_center')
@@ -260,7 +260,7 @@ class facialUI_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
         self.cleanForUI()
 
         mayaMainWindowPtr = mui.MQtUtil.mainWindow()
-        mayaMainWindow    = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)  # Important that it's QMainWindow, and not QWidget/QDialog
+        mayaMainWindow    = wrapInstance(int(mayaMainWindowPtr), QtWidgets.QMainWindow)  # Important that it's QMainWindow, and not QWidget/QDialog
 
         # Go through main window's children to find any previous instances
         for obj in mayaMainWindow.children():
@@ -268,7 +268,7 @@ class facialUI_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
                 # if obj.widget().__class__ == self.__class__: # Alternatively we can check with this, but it will fail if we re-evaluate the class
                 if obj.widget().objectName() == self.__class__.toolName:  # Compare object names
                     # If they share the same name then remove it
-                    print ('Deleting instance {0}'.format(obj))
+                    print(('Deleting instance {0}'.format(obj)))
                     mayaMainWindow.removeDockWidget( obj)  # This will remove from right-click menu, but won't actually delete it! ( still under mainWindow.children() )
                     # Delete it for good
                     obj.setParent(None)

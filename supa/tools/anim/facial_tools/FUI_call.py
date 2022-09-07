@@ -7,5 +7,5 @@ clnName  = filePath.replace('\\', '/')
 fui_Path = clnName.replace('/FUI_call.py', '')
 sys.path.append(fui_Path)
 
-from facialUI_win import facialUI_dialog
+from .facialUI_win import facialUI_dialog
 facialUI_dialog().show(dockable = True)

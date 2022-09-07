@@ -109,7 +109,7 @@ class minus_bindPose_preroll:
 
     def add_keyAtFirstFrame(self, controls):
         if self.allow_keyFF:
-            print '%s Setting key at first frame...' % self.inc_hyphen
+            print('%s Setting key at first frame...' % self.inc_hyphen)
             if controls:
                 for ctrl in controls:
                     all_attr = maya.cmds.listAttr(ctrl, k=True, u=True)
@@ -119,7 +119,7 @@ class minus_bindPose_preroll:
                         except:
                             pass
         else:
-            print 'Not setting key at first frame. Pass...'
+            print('Not setting key at first frame. Pass...')
 
     def check_worldPosition(self, char):
         controls = self.ctrl_noTouch[char]
@@ -144,7 +144,7 @@ class minus_bindPose_preroll:
             if not reset_values:
                 return True
             for attr in all_attr:
-                if attr in reset_values.keys():
+                if attr in list(reset_values.keys()):
                     pose_BPF = maya.cmds.getAttr('%s.%s' % (ctrl, attr), t=self.preroll_frame)
                     if not round(pose_BPF,4) == round(reset_values[attr], 4):
                         return True
@@ -173,7 +173,7 @@ class minus_bindPose_preroll:
 
         maya.cmds.currentTime(this_frame)
 
-        print 'Done. Added animation key on controllers at preroll frame.'
+        print('Done. Added animation key on controllers at preroll frame.')
 
     def apply_worldPosition(self, char):
         controls = self.ctrl_noTouch[char]
@@ -187,38 +187,38 @@ class minus_bindPose_preroll:
         self.allow_keyFF = value
 
     def run(self):
-        print '\n//////////////////////////////////////////'
-        print   '///       BIND POSE FOR PREROLL        ///'
-        print   '///       on characters with fur       ///'
-        print   '//////////////////////////////////////////'
+        print('\n//////////////////////////////////////////')
+        print('///       BIND POSE FOR PREROLL        ///')
+        print('///       on characters with fur       ///')
+        print('//////////////////////////////////////////')
         ###################################################################################
-        print '\n First   frame = %s' % self.first_frame
-        print   ' Preroll frame = %s' % self.preroll_frame
+        print('\n First   frame = %s' % self.first_frame)
+        print(' Preroll frame = %s' % self.preroll_frame)
         ###################################################################################
-        print '\n#####    Searching for characters    #####'
+        print('\n#####    Searching for characters    #####')
         all_chars = self.find_characters()
         if all_chars:
-            print 'Characters found:'
+            print('Characters found:')
             for char in all_chars:
                 parts = char.split(':')
-                print '------------------ %s' % ':'.join(parts[1:3])
+                print('------------------ %s' % ':'.join(parts[1:3]))
         else:
             maya.cmds.warning( 'Found no eligible characters. \nENDING WORK' )
             return
         ###################################################################################
-        print '\n#####       Applying bindPose        #####'
+        print('\n#####       Applying bindPose        #####')
         for char in all_chars:
             parts = char.split(':')
-            print '%s CHAR   %s' % (self.inc_arrow*2, ':'.join(parts[1:3]))
-            print '%s Searching for controllers...' % self.inc_hyphen
+            print('%s CHAR   %s' % (self.inc_arrow*2, ':'.join(parts[1:3])))
+            print('%s Searching for controllers...' % self.inc_hyphen)
             controls = self.find_controllers(char)
             if controls:
-                print 'Controllers found. Continue...'
+                print('Controllers found. Continue...')
             else:
-                print 'Controllers NOT found. Pass...'
+                print('Controllers NOT found. Pass...')
 
             if controls:
-                print '\n%s Applying bindPose...' % self.inc_hyphen
+                print('\n%s Applying bindPose...' % self.inc_hyphen)
                 if self.necessary_BP_chars:  # ----------------- si cette liste existe, n'applique la bindpose que sur les persos dont c'est necessaire.
                     if char in self.necessary_BP_chars:
                         self.apply_bindPose(listCtrl=controls)
@@ -226,12 +226,12 @@ class minus_bindPose_preroll:
                     if self.check_bindPoseNecessary(char, controls):
                         self.apply_bindPose(listCtrl=controls)
                     else:
-                        print 'Already in bindpose. Pass...'
+                        print('Already in bindpose. Pass...')
 
-            print '\n\n'
+            print('\n\n')
         ###################################################################################
-        print '%s BIND POSE FOR PREROLL  -  DONE' % (self.inc_arrow*2)
-        print   '//////////////////////////////////////////'
+        print('%s BIND POSE FOR PREROLL  -  DONE' % (self.inc_arrow*2))
+        print('//////////////////////////////////////////')
         ###################################################################################
 
 
@@ -259,7 +259,7 @@ class minus_bindPose_preroll:
         message += '\n\nVERIFIER  cle d\'anim en premiere frame'
         message += '\nVERIFIER  la pose de MOTION BLUR'
 
-        print '\n\n', message
+        print('\n\n', message)
         return message
 
     def print_listSpec(self, message, label, spec):

@@ -32,7 +32,7 @@ class FacialRigUi(AMTool):
     def run(self, session, environment, context_oid):
         super(FacialRigUi, self).run(session, environment, context_oid)
         from supa.lib.py_tools.qt.dialogs import facial_dialog
-        print 'Creating FacialRigUi() instance...'
+        print('Creating FacialRigUi() instance...')
         self._dialog = facial_dialog.FacialDialog(self.model)
         self._dialog.show()
 

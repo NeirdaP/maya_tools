@@ -9,7 +9,7 @@ path      = os.path.dirname(os.path.abspath(filePath))
 pathClean = path.replace('\\', '/')
 sys.path.append(os.path.dirname(os.path.abspath(filePath)))
 
-from stl_window_lib.stl_mainDialog import stl_mainDialog
+from .stl_window_lib.stl_mainDialog import stl_mainDialog
 
 def run():
 	# Create a Qt application

@@ -17,12 +17,12 @@ def infoScene(filter):
             sceneNameExt  = sceneNameExt_split[1]
     sceneName = os.path.splitext(sceneNameExt)[0]
     if "-Setup" in sceneName:
-        print "dept: \"Setup\""
+        print("dept: \"Setup\"")
         sceneName = sceneName.replace("-Setup", "")
     if "-Shad-Anim" in sceneName:
-        print "dept: \"Shad-Anim\""
+        print("dept: \"Shad-Anim\"")
         sceneName = sceneName.replace("-Shad-Anim", "")
     if "-Shad-Render" in sceneName:
-        print "dept: \"Shad-Render\""
+        print("dept: \"Shad-Render\"")
         sceneName = sceneName.replace("-Shad-Render", "")
     return (sceneDirName,dirName,sceneNameExt,sceneName)

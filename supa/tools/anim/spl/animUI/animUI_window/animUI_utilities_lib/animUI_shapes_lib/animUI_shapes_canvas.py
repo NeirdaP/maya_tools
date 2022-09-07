@@ -1,6 +1,6 @@
 from qtpy import QtWidgets, QtCore
-from animUI_shapes_controls import *
-import animUI_shapes_scene
+from .animUI_shapes_controls import *
+from . import animUI_shapes_scene
 
 
 import maya.cmds as cmds
@@ -81,14 +81,14 @@ class animUI_MyCanvasWidget(QtWidgets.QWidget):
         self.sj.set_allow(1)
         self.sj.set_wid(self.canvas)
         self.sj.do_sj()
-        print 'SHOW CanvasView  ', self
+        print('SHOW CanvasView  ', self)
     def hideEvent(self, event):
         self.sj.set_allow(0)
         sel = cmds.ls(sl=True)
         #cmds.select(cl=True)
         if sel:
             cmds.select(sel, r=True)
-        print 'HIDE CanvasView  ', self
+        print('HIDE CanvasView  ', self)
 
 
 class animUI_selection_sj:
@@ -110,7 +110,7 @@ class animUI_selection_sj:
         try:
             self.what_toDo()
             self.set_allow(1)
-        except Exception, err:
+        except Exception as err:
             err_name = str(err)
             if 'Internal C++ object ' in err_name and 'already deleted' in err_name:
                 self.set_allow(0)

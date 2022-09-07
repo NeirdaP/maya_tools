@@ -29,7 +29,7 @@ class detect_mirror_anim:
         elif side == 'c':
             return 'c'
         else:
-            print '%s Did not recognised side for %s' % (self.balise,obj)
+            print('%s Did not recognised side for %s' % (self.balise,obj))
             return
 
     def mirror_anim(self, anim, getSide=False):
@@ -43,7 +43,7 @@ class detect_mirror_anim:
             else:
                 return mirror
         else:
-            print '%s No mirror found for %s' % (self.balise, anim)
+            print('%s No mirror found for %s' % (self.balise, anim))
             return
 
     def isolate_anim(self, list_obj):

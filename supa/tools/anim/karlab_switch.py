@@ -24,7 +24,7 @@ class KarlabSwitch(AMTool):
         # reload(iks)
         ikFkSwitchUi()
 
-        print "Done"
+        print("Done")
 
 
 KarlabSwitch(get_toolbox_for(__file__))

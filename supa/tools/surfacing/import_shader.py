@@ -53,7 +53,7 @@ def get_object_shaders(object):
         # Get the selection
         shaderList = cmds.ls(selection=True)
     except:
-        print "Cannot get shader of %s" % object
+        print("Cannot get shader of %s" % object)
     return shaderList
 
 
@@ -191,7 +191,7 @@ def import_shaders(fileName, fileType):
 
     # ----------------------------------------------------
     # ___ Read the metadata file
-    print "fileName :", fileName
+    print("fileName :", fileName)
     dom1 = parse(fileName.split(".ma")[0] + ".shad")
 
     # visit every node <shad />
@@ -231,7 +231,7 @@ def import_shaders(fileName, fileType):
                     else:
                         continue
             else:  # no corresponding object in the scene
-                print "%s not found in the scene, even by trying every namespace" % metaObj
+                print("%s not found in the scene, even by trying every namespace" % metaObj)
 
         # if the imported shader is not used it must stored to be later deleted from the scene
         if nodeShadUsed == False:
@@ -242,36 +242,36 @@ def import_shaders(fileName, fileType):
     # ----------------------------------------------------
     # ___ Delete the old shaders if they are not used anymore (check their shadingEngine)
 
-    print "\n--- Delete Old Shaders"
+    print("\n--- Delete Old Shaders")
 
     _oldShaderList = delete_doubles(_oldShaderList)
-    print "_oldShaderList", _oldShaderList
+    print("_oldShaderList", _oldShaderList)
     for myShader in _oldShaderList:
         SEList = cmds.listConnections(myShader, source=False, destination=1, type="shadingEngine")
         SEList = delete_doubles(SEList)
-        print "SEList", SEList
+        print("SEList", SEList)
         for SE in SEList:
             if not SE.startswith(DK_SHADER_namespace):  # if the shadingEngine is has not just been imported
                 if cmds.sets(SE, query=True) == None:  # if the shadingEngine is empty
                     try:
                         cmds.delete(SE, myShader)
-                        print "Delete : %s , %s" % (SE, myShader)
+                        print("Delete : %s , %s" % (SE, myShader))
                     except:
-                        print "Cannot delete : %s , %s" % (SE, myShader)
+                        print("Cannot delete : %s , %s" % (SE, myShader))
 
     # ----------------------------------------------------
     # ___ Delete sharders that have been imported but not used
     inputList = []
     seListMEL = ""
     inputListMEL = ""
-    print "\n--- Delete sharders that have been imported but not used "
+    print("\n--- Delete sharders that have been imported but not used ")
 
     for SENode in SENodesToDelete:
         inputList.extend(cmds.listHistory(SENode, levels=1)[1:])  # take history nodes of SENode but not SENode itself
         seListMEL += '"' + SENode + '"' + ','
     seListMEL = seListMEL.rsplit(',', 1)[0]  # get rid of the last ','
-    print "SENodesToDelete: ", SENodesToDelete
-    print "inputList: ", inputList
+    print("SENodesToDelete: ", SENodesToDelete)
+    print("inputList: ", inputList)
     for inp in inputList:
         inputListMEL += '"' + inp + '"' + ','
     inputListMEL = inputListMEL.rsplit(',', 1)[0]
@@ -303,5 +303,5 @@ def execute_import():
     _oldShaderList = []
     _shaderEngineListImp = []
     t1 = time.time()
-    print "Elapsed time : %f seconds" % (t1 - t0)
-    print "------ SHADER IMPORT DONE ------"
+    print("Elapsed time : %f seconds" % (t1 - t0))
+    print("------ SHADER IMPORT DONE ------")

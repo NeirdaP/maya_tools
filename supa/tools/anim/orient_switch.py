@@ -73,7 +73,7 @@ class OrientSwitch(UITool):
             for channel in self.get_channels():
                 transforms[channel] = cmds.xform(control, q=True, ws=True, **{channel: True})
             self.data.append((frame, transforms))
-        print "COPY:", self.data
+        print("COPY:", self.data)
 
     def paste(self, *args):
         import maya.cmds as cmds
@@ -84,7 +84,7 @@ class OrientSwitch(UITool):
             cmds.confirmDialog(title='Fail', message="No keyframes have been copied !", button=['Ok'],
                                defaultButton='Ok', dismissString='Ok')
             return
-        print "PASTE:", self.data
+        print("PASTE:", self.data)
         for frame, transforms in self.data:
             cmds.currentTime(frame)
             for channel in self.get_channels():

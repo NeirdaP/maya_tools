@@ -103,11 +103,11 @@ class spl_btnPose(QtWidgets.QPushButton):
     def do_reversePose(self):
         self.do_posing()
         mirrorReverse_pose.mirrorReverse_pose().mirrorReverse(doReverse=True)
-        print '%s Reverse pose : %s' % (var().balise_spl(), self.fileName)
+        print('%s Reverse pose : %s' % (var().balise_spl(), self.fileName))
 
     def do_mirrorPose(self):
         mirrorPose_conf_dial.mirrorPose_conf_dial(command_spec=self.do_posing)
-        print '%s Mirror pose : %s' % (var().balise_spl(), self.fileName)
+        print('%s Mirror pose : %s' % (var().balise_spl(), self.fileName))
 
     def do_modifyPose(self):
         parts    = self.fileName.split('_')
@@ -115,7 +115,7 @@ class spl_btnPose(QtWidgets.QPushButton):
         dial     = poseDial(self.parent_main, self, 'Modify', modePose, [self.asset], [self.userPose], [parts[2]], self.fileName)
         res      = dial.exec_()
         if res == dial.Accepted:
-            print '%s POSE Modified' % (var().balise_spl(),)
+            print('%s POSE Modified' % (var().balise_spl(),))
         dial.deleteLater()
 
     def do_updatePose(self):
@@ -136,12 +136,12 @@ class spl_btnPose(QtWidgets.QPushButton):
             if res == dial.Accepted:
                 timeline = dial.get_timeline()
                 spl_anim().export_anim(filepath, timeline)
-                print '\nUPDATED file  :  {0}'.format(filepath)
-                print   'TIMELINE  =  [{0}:{1}]'.format(timeline[0], timeline[1])
+                print('\nUPDATED file  :  {0}'.format(filepath))
+                print('TIMELINE  =  [{0}:{1}]'.format(timeline[0], timeline[1]))
             dial.deleteLater()
 
     def do_updatePic(self):
-        print 'Update picture  :  %s' % (self.path_icon,)
+        print('Update picture  :  %s' % (self.path_icon,))
         snap = snap_dial(self)
         result = snap.exec_()
         if result == snap.Accepted:
@@ -168,7 +168,7 @@ class spl_btnPose(QtWidgets.QPushButton):
         dial = copyDial(self, self.filePath, self.parts_file)
         res  = dial.exec_()
         if res == dial.Accepted:
-            print '%s Pease RELOAD poses' % (var().balise_spl(),)
+            print('%s Pease RELOAD poses' % (var().balise_spl(),))
 
     def modify_poseMenu(self):
         wonderUsers = var().name_wonderUsers()

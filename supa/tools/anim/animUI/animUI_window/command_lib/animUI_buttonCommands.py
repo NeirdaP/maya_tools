@@ -29,10 +29,10 @@ class buttonCommands:
         if cmds.dockControl((myWindow + '_dock'), ex=True):
             cmds.deleteUI(myWindow + '_dock')
             mel.eval('python("execfile(\'' + path + '/animUI_window/window_lib/animUI_secondaryLayout.py\')");  python("createWindow().openWin()");')
-            print '>> Setting window to "window" mode'
+            print('>> Setting window to "window" mode')
         else:
             self.dock(myWindow, side)
-            print '>> Setting window to "dock AT" mode'
+            print('>> Setting window to "dock AT" mode')
 
     def dock(self, myWindow, side):
         allowedAreas = ['right', 'left']
@@ -58,7 +58,7 @@ class buttonCommands:
                 cmds.tabLayout('DisplayLayerUITabLayout', e=True, st=tabLayout)
 
                 cmds.deleteUI(myWindow)
-                print '>> Setting window to "dock AT" mode'
+                print('>> Setting window to "dock AT" mode')
 
             elif parentOfLyt == ('MayaWindow|' + baseLyt) or parentOfLyt == ('MayaWindow'):
                 doTabLayout  = cmds.formLayout(tabLayout, p='DisplayLayerUITabLayout')
@@ -68,7 +68,7 @@ class buttonCommands:
                 cmds.tabLayout('DisplayLayerUITabLayout', e=True, st=tabLayout)
 
                 cmds.deleteUI(myWindow + '_dock')
-                print '>> Setting window to "dock AT" mode'
+                print('>> Setting window to "dock AT" mode')
 
             elif parentOfLyt == 'MayaWindow|MainChannelsLayersLayout|ChannelsLayersPaneLayout|LayerEditorForm|DisplayLayerUITabLayout|animUI_tab':
                 if cmds.layout(mainLyt, q=True, ex=True):
@@ -80,7 +80,7 @@ class buttonCommands:
 
                 cmds.deleteUI(tabLayout)
                 cmds.showWindow(myWindow)
-                print '>> Setting window to "window" mode'
+                print('>> Setting window to "window" mode')
 
     # CUSTOM SCRIPTS
     def call_custScript(self, *args):
@@ -96,7 +96,7 @@ class buttonCommands:
         mel.eval('source "T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/selectAllAnimButton.mel"; selectAllAnimButton();')
 
     def resetAttributs(self):
-        execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py')
+        exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py', 'exec'))
 
     # GRAPH EDITOR, RADIAL MENU
     def graphEdMenu(self):
@@ -108,15 +108,15 @@ class buttonCommands:
 
     # Supa Pose Lib
     def splDialog(self):
-        execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/SPL/spl_window/supaPoseLib_call.py')
+        exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/SPL/spl_window/supaPoseLib_call.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/SPL/spl_window/supaPoseLib_call.py', 'exec'))
 
     # FACIAL UI
     def fuiDialog(self):
-        execfile('T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/fui_call.py')
+        exec(compile(open('T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/fui_call.py').read(), 'T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/fui_call.py', 'exec'))
 
     # RIGHT CLICK
     def RC_Menu(self):
-        execfile('T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/rightClic.py')
+        exec(compile(open('T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/rightClic.py').read(), 'T:/TOOLZ/SCRIPT/Maya/MAYA_2015/Scripts/ANIM/rightClic.py', 'exec'))
 
     # TANGEANT MODE
     def tangeantMode(self, *args):
@@ -277,7 +277,7 @@ class buttonCommands:
     # SET WINDOW STATE
     def setWindowState(self, winState):
         if winState == 'window':
-            print '>> Setting window to "window" mode'
+            print('>> Setting window to "window" mode')
         elif winState == 'dockAT':
             self.dockUI_AT("animUI_Window")
         elif winState == 'dockCB':

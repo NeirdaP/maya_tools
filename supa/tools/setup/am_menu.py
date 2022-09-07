@@ -25,7 +25,7 @@ class AMMenu(AMTool):
         import am.amBuildMenu
         # imp.reload(am.amBuildMenu)
         am.amBuildMenu.run()
-        print "Done"
+        print("Done")
 
 
 AMMenu(get_toolbox_for(__file__))

@@ -19,14 +19,14 @@ class minus_tangentKey:
             if tangentType in self.inTangentTypes:
                 self.cmds.keyTangent(g=True, itt=tangentType)
             else:
-                print 'Unrecognized tangentType "' + tangentType + '"'
+                print('Unrecognized tangentType "' + tangentType + '"')
                 return None
         elif tangentMode == self.var_outTan:
             if tangentType in self.outTangentTypes:
                 self.cmds.keyTangent(g=True, ott=tangentType)
             else:
-                print ' UnrecognizedtangentType "' + tangentType + '"'
+                print(' UnrecognizedtangentType "' + tangentType + '"')
                 return None
         else:
-            print 'Unrecognized tangent mode (must be in or out)'
+            print('Unrecognized tangent mode (must be in or out)')
             return None

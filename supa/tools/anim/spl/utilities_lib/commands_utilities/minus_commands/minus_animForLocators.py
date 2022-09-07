@@ -45,11 +45,11 @@ class AnimForLoc(object):
         # Dont do it twice !
 
         if maya.cmds.objExists(name_anim1):
-            print '#--- The controler for %s:%s already exists, Centered Anim Controler creation aborted.'%(
+            print('#--- The controler for %s:%s already exists, Centered Anim Controler creation aborted.'%(
                 namespace.split(':')[-2], locator_short_name,
-            )
+            ))
             return
-        print '#--- Creating Centered Anim Controlers for', locator_short_name
+        print('#--- Creating Centered Anim Controlers for', locator_short_name)
 
         # Find anim loc location
 
@@ -79,7 +79,7 @@ class AnimForLoc(object):
         maya.cmds.xform(group, worldSpace=True, translation=(x,y,z))
         maya.cmds.xform(group, worldSpace=True, rotation=(transR[0],transR[1],transR[2]))
 
-        print '>>>>>>>', anim2, locator, parent_constraint_name
+        print('>>>>>>>', anim2, locator, parent_constraint_name)
         pc = maya.cmds.parentConstraint(anim2, locator, name=parent_constraint_name, maintainOffset=True)
         maya.cmds.parent(pc, group)
         sc = maya.cmds.scaleConstraint(anim2, locator, name=scale_constraint_name, maintainOffset=True)

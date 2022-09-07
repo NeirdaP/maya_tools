@@ -5,7 +5,7 @@
 #   RGB
 #------
 def detectRLforRGB(launchProc):
-    from detect_currentRenderLayer import detect_currentRenderLayer
+    from .detect_currentRenderLayer import detect_currentRenderLayer
     # detect if the user is the "defaultRenderLayer"
     
     #   detect_currentRenderLayer(mode , runDef ):
@@ -76,7 +76,7 @@ def setupREforRGB_V2():
 #   XPASS
 #--------
 def detectRLforXPASS(launchProc):
-    from detect_currentRenderLayer import detect_currentRenderLayer
+    from .detect_currentRenderLayer import detect_currentRenderLayer
     # detect if the user is the "defaultRenderLayer"
     
     #   detect_currentRenderLayer(mode , runDef ):
@@ -150,7 +150,7 @@ def setupREforXPASS():
 #   IDs and COV
 #--------------
 def detectRLforIDs_COV(launchProc):
-    from detect_currentRenderLayer import detect_currentRenderLayer
+    from .detect_currentRenderLayer import detect_currentRenderLayer
     # detect if the user is the "defaultRenderLayer"
     
     #   detect_currentRenderLayer(mode , runDef ):
@@ -163,7 +163,7 @@ def setupREforIDs_COV():
     import maya.cmds as cmds
     import maya.mel as mel
 
-    from IDsProc import setIDsOnMaterials, setIDsOnAssets
+    from .IDsProc import setIDsOnMaterials, setIDsOnAssets
 
     #   creation de la pass de render ID ( un mask par object ) -----> ID_OBJECT
     vrayRE = 'ID_OBJECT'
@@ -205,7 +205,7 @@ def setupREforIDs_COV():
     setIDsOnMaterials()
 
 def detectRLforAO(launchProc):
-    from detect_currentRenderLayer import detect_currentRenderLayer
+    from .detect_currentRenderLayer import detect_currentRenderLayer
     
     # detect if the user is the "defaultRenderLayer"
     #   detect_currentRenderLayer(mode , runDef ):
@@ -214,7 +214,7 @@ def detectRLforAO(launchProc):
     detect_currentRenderLayer( 1, launchProc)
 
 def detectRLforAOLnW(launchProc):
-    from detect_currentRenderLayer import detect_currentRenderLayer
+    from .detect_currentRenderLayer import detect_currentRenderLayer
     # detect if the user is the "defaultRenderLayer"
     #   detect_currentRenderLayer(mode , runDef ):
     #   mode = 0 -----> the current render layer have to be the 'defaultRenderLayer'
