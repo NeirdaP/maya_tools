@@ -3,6 +3,7 @@ import maya.cmds as cmds
 
 from ..utilities_lib.window_utilities import procedural_commands
 
+
 class mt:
     def motionTrail(self):
         sel = cmds.ls(sl=True)
@@ -21,16 +22,17 @@ class mt:
                 mt_crt.append(obj)
 
         if len(mt_crt) > 0:
-            print 'Created Motion Trail on: '
+            print('Created Motion Trail on: ')
             for obj in mt_crt:
-                print ('     ' + obj)
+                print('     ' + obj)
         if len(mt_del) > 0:
-            print 'Motion deleted on: '
+            print('Motion deleted on: ')
             for obj in mt_del:
-                print ('     ' + obj)
-
+                print('     ' + obj)
 
     def motionTrailOptions(self, *args):
         ## Args 0:parentMenu
-        procedural_commands().popUpMenu_creation('animUI_motionTrailOption', args[0])
-        procedural_commands().menuItem_creation('Options', 'cmds.CreateMotionTrailOptions()')
+        procedural_commands().popUpMenu_creation(
+            'animUI_motionTrailOption', args[0])
+        procedural_commands().menuItem_creation(
+            'Options', 'cmds.CreateMotionTrailOptions()')

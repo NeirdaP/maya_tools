@@ -34,7 +34,7 @@ class RefManager(AMTool):
         tmp_model = model.Model()
         tmp_controller = controller.Controller(tmp_model)
         tmp_controller.show()
-        print "Done"
+        print("Done")
 
 
 RefManager(get_toolbox_for(__file__))

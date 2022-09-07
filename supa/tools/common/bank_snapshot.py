@@ -44,7 +44,7 @@ class BankSnapshot(Tool):
                 os.makedirs(os.path.dirname(thumb_dest))
             except OSError:
                 pass
-            print "Copy snapshot to %r" % thumbnail
+            print("Copy snapshot to %r" % thumbnail)
             shutil.copyfile(os.path.join(tempdir, thumbnail[0]), thumb_dest)
         shutil.rmtree(tempdir)
 

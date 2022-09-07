@@ -53,7 +53,7 @@ class general_utilities:
     def write_JsonText(self, lbl, data, fileName):
         jsonRoot = json.dumps(data, sort_keys=True, indent=4, separators=(',', ': '))
 
-        print '\nWriting preferences ...'
+        print('\nWriting preferences ...')
         fileJson = open(fileName, 'w')
         fileJson.write(jsonRoot)
         fileJson.close()

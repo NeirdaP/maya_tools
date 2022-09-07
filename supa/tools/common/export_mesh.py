@@ -41,11 +41,14 @@ class ExportMesh(UITool):
         cmds.file(rename=file_path)
         cmds.select(object)
         try:
-            print cmds.file(
-                file_path, force=True, exportSelected=True, type="OBJexport",
-                op="groups=0;")
+            print(
+                cmds.file(
+                    file_path, force=True, exportSelected=True,
+                    type="OBJexport", op="groups=0;"
+                )
+            )
         except RuntimeError as e:
-            print e
+            print(e)
         cmds.file(rename=original_name)
 
     def export_abc(self, object, file_path):

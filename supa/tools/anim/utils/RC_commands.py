@@ -6,6 +6,7 @@ execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReversePose.
 execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReverseSel.py')
 execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/switchIKFK.py')
 
+
 class rightClic_commands:
     # UTILITIES
     def getSelectNS(self):
@@ -23,7 +24,7 @@ class rightClic_commands:
         parts = sn.split('/')
         return parts[2]
 
-    ## RADIAL MENU
+    # RADIAL MENU
     def mirrorReversePose(self, mode):
         if self.getActualProject() == 'BDS':
             if   mode == 'mirror':
@@ -43,7 +44,7 @@ class rightClic_commands:
         else:
             switchIKFK().switch()
 
-    #LIST MENU
+    # LIST MENU
     def resetAttributs(self):
         execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py')
 
@@ -82,12 +83,12 @@ class rightClic_commands:
         attr = self.getParentSwitchAttr(lastSelect)
 
         actualParent = cmds.getAttr(lastSelect + '.'+ attr)
-        print lastSelect
-        print 'actualParent ' + str(actualParent)
-        print 'choiceVal ' + str(choiceVal)
+        print(lastSelect)
+        print('actualParent ' + str(actualParent))
+        print('choiceVal ' + str(choiceVal))
 
         if actualParent == choiceVal :
-            print "Same parent was chosen for " + lastSelect
+            print("Same parent was chosen for " + lastSelect)
         else:
             for obj in sel:
                 transT = cmds.xform(obj, q=True, ws=True, t=True)

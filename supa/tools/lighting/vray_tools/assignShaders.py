@@ -13,10 +13,10 @@ def detectRLfor_assign(launchProc):
 
 
 def assign(mode , shader):
-    print "----->   def assign(mode , shader):  <-----\n"
-    print "mode = "+str(mode)+"\n"
-    print "shader = "+shader+"\n"
-    print "\n"
+    print("----->   def assign(mode , shader):  <-----\n")
+    print("mode = "+str(mode)+"\n")
+    print("shader = "+shader+"\n")
+    print("\n")
     
     #mode = 0 : list all SG
     #mode = 1 : list selected SG
@@ -28,9 +28,9 @@ def assign(mode , shader):
 
 
 def listSG(mode):
-    print "----->   listSG(mode):  <-----\n"
-    print "mode = "+str(mode)+"\n"
-    print "\n"
+    print("----->   listSG(mode):  <-----\n")
+    print("mode = "+str(mode)+"\n")
+    print("\n")
     
     #mode = 0 : list all SG
     #mode = 1 : list selected SG
@@ -55,19 +55,19 @@ def listSG(mode):
 
 
 def assignToSG(SGs, shader):
-    print "----->   def assignToSG(SGs, shader):  <-----\n"
-    print "SGs = \n"
-    print SGs
-    print "\n"
-    print "shader = "+shader+"\n"
-    print "\n"
+    print("----->   def assignToSG(SGs, shader):  <-----\n")
+    print("SGs = \n")
+    print(SGs)
+    print("\n")
+    print("shader = "+shader+"\n")
+    print("\n")
     
     for SG in SGs:
         mel.eval('editRenderLayerAdjustment '+SG+'.surfaceShader')
         sourceConn = cmds.connectionInfo(SG+'.surfaceShader' , sfd=True )
-        #print sourceConn
+        #print(sourceConn)
         if sourceConn != "":
-            #print SG
+            #print(SG)
             cmds.disconnectAttr(sourceConn , SG+'.surfaceShader')
             cmds.connectAttr(shader+'.outColor' , SG+'.surfaceShader')    
 

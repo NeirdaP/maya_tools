@@ -7,6 +7,7 @@ from ..utilities_lib.window_utilities    import procedural_commands
 import maya.cmds as cmds
 import maya.mel as mel
 
+
 class layoutAddOn:
     # CHARACTER PICTURE
     def changePicture(self, text):
@@ -33,7 +34,7 @@ class layoutAddOn:
     def customScriptLayout_enable(self, shCSLayout, animBarLayout):
         project = self.getProjectScriptsEX()
         if project :
-            print 'PROJECT : ' + str(project)
+            print('PROJECT : ' + str(project))
             button_cs = 'animUI_custScriptButton'
             procedural_commands().iconTextButton_creation(button_cs, '', 'SPEC', 'textOnly', shCSLayout, '', 80, 25, 'layoutAddOn().customScriptLayout_creation("animUI_viewLayout", "animUI_modelEditor", "animUI_custScriptButton")')
 
@@ -119,5 +120,3 @@ class layoutAddOn:
         parameters = [2, itemLabel, itemCmds, itemPos]
         procedural_commands().createMM(menuMM, parentLayout, parameters)
         cmds.popupMenu((menuMM + '_pop'), e=True, sh=True)
-
-

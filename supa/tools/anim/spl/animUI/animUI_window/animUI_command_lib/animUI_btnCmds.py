@@ -11,10 +11,10 @@ from ..animUI_utilities_lib.animUI_windowUtilities import animUI_windowUtilities
 
 
 class animUI_btnCmds:
-    ### PHOTO BAR COMMANDS
+    # PHOTO BAR COMMANDS
     def photoBar_cmds(self, *args):
         if args[0] == 'Select All':
-            print 'CHAR SELECT ALL : ', args[1].text()
+            print('CHAR SELECT ALL : ', args[1].text())
             bmCmds().select_allCharControls(char=args[1].text())
         elif args[0] == 'Reset Attributs':
             self.reset_attributs()
@@ -39,19 +39,21 @@ class animUI_btnCmds:
             else:
                 wut().set_widBKGColor(lbl, [68,68,68])
 
-    ### MIRROR REVERSE POSE
+    # MIRROR REVERSE POSE
     def mirror_reverse_pose(self, doReverse=False):
         ns = mut().get_selectedNS()
 
         if not mut().check_exists('%sanim_set' % (ns,)):
-            print 'Mirror Reverse pose script not available on character : %s' % (ns,)
+            print('Mirror Reverse pose script not available on character : '
+                  '%s' % (ns,))
             return
 
         if doReverse:
             mirrorReverse_pose.mirrorReverse_pose().mirrorReverse(doReverse=True)
         else:
             mirrorPose_conf_dial.mirrorPose_conf_dial()
-    ### SNAP OBJECT
+
+    # SNAP OBJECT
     def fill_menu_snap(self, btn, menu):
         menu.clear()
         wut().define_font(btn, 12)
@@ -71,15 +73,15 @@ class animUI_btnCmds:
         ref = btn.mapToGlobal(btn.pos())
         menu.move(ref.x() + 120, ref.y() - 25)
 
-    ### SWITCH IKFK
+    # SWITCH IKFK
     def switch_IKFK(self):
-        print 'Not Available now'
+        print('Not Available now')
         try:
             switchIKFK.switchIKFK().switch()
         except Exception, err:
-            print '\n', str(err), '\n'
+            print('\n', str(err), '\n')
 
-    ### ANIM BAR COMMANDS
+    # ANIM BAR COMMANDS
     def animBar_cmds(self, *args):
         if args[0] == 0:
             bmCmds().graphEdMenu()

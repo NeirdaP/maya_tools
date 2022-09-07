@@ -1,12 +1,12 @@
-import rename_shader
-import smart_uv_transfer
-import uv_snapshot
-import vray_shader_bank
-import tx_manager
-import shader_io
-import old_shader_import_export
-import gamma_attr
-import texture_shading
-import file_texture_manager
-import uv_ui
-import shader_naming_io
+from . import rename_shader
+from . import smart_uv_transfer
+from . import uv_snapshot
+from . import vray_shader_bank
+from . import tx_manager
+from . import shader_io
+from . import old_shader_import_export
+from . import gamma_attr
+from . import texture_shading
+from . import file_texture_manager
+from . import uv_ui
+from . import shader_naming_io

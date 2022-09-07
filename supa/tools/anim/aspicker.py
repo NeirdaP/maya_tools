@@ -57,7 +57,7 @@ class AnimSchoolPicker(Tool):
             os.environ["MAYA_PLUG_IN_PATH"] = ';'.join(MAYA_PLUG_IN_PATH)
         # print('Updated MAYA_PLUG_IN_PATH:')
         for path in MAYA_PLUG_IN_PATH:
-            print '{}- {}'.format(' ' * 4, path)
+            print('{}- {}'.format(' ' * 4, path))
 
         mll_path = os.path.join(picker_version_path, 'AnimSchoolPicker.mll')
         mll_maya_path = mll_path.replace('\\', '/')

@@ -76,7 +76,7 @@ class CometMenu(RunMELTool):
         third_party_root_path = os.path.join(os.path.dirname(lib.__file__))
         path = os.path.join(
             third_party_root_path, 'cometScripts', 'cometMenu.mel')
-        print 'path: {}'.format(path)
+        print('path: {}'.format(path))
         return path
 
     def title(self):
