@@ -2,9 +2,9 @@ import sys
 import maya.cmds as cmds
 import maya.mel as mel
 
-execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReversePose.py')
-execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReverseSel.py')
-execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/switchIKFK.py')
+exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReversePose.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReversePose.py', 'exec'))
+exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReverseSel.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReverseSel.py', 'exec'))
+exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/switchIKFK.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/switchIKFK.py', 'exec'))
 
 
 class rightClic_commands:
@@ -40,13 +40,13 @@ class rightClic_commands:
     def switchIKFK(self):
         if self.getActualProject() == 'BDS':
             sys.path.append('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/animUI')
-            execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/animUI/animUI_window/projectScripts_lib/BDS/BDS_switchIKFK.py')
+            exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/animUI/animUI_window/projectScripts_lib/BDS/BDS_switchIKFK.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/animUI/animUI_window/projectScripts_lib/BDS/BDS_switchIKFK.py', 'exec'))
         else:
             switchIKFK().switch()
 
     # LIST MENU
     def resetAttributs(self):
-        execfile('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py')
+        exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py', 'exec'))
 
     def selectAll(self):
         charNS = self.getSelectNS()
@@ -84,11 +84,11 @@ class rightClic_commands:
 
         actualParent = cmds.getAttr(lastSelect + '.'+ attr)
         print(lastSelect)
-        print('actualParent ' + str(actualParent))
-        print('choiceVal ' + str(choiceVal))
+        print(('actualParent ' + str(actualParent)))
+        print(('choiceVal ' + str(choiceVal)))
 
         if actualParent == choiceVal :
-            print("Same parent was chosen for " + lastSelect)
+            print(("Same parent was chosen for " + lastSelect))
         else:
             for obj in sel:
                 transT = cmds.xform(obj, q=True, ws=True, t=True)

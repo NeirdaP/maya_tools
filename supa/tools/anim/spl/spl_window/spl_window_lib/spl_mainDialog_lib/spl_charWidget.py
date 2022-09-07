@@ -75,7 +75,7 @@ class spl_charWidget(QtWidgets.QWidget):
         res  = dial.exec_()
         if res == dial.Accepted:
             cmdSPL().fill_menuProject(self.menu_project)
-            print '%s ADDED PROJECT(S)' % (var().balise_spl(),)
+            print('%s ADDED PROJECT(S)' % (var().balise_spl(),))
 
     def add_user(self):
         myself     = gut().get_user()
@@ -90,7 +90,7 @@ class spl_charWidget(QtWidgets.QWidget):
                 list_users.append(myself)
                 data['Users'] = list_users
                 gut().write_JSONfile(data, filepath)
-                print '%s ADDED USER  : %s' % (var().balise_spl(), myself)
+                print('%s ADDED USER  : %s' % (var().balise_spl(), myself))
                 cmdSPL().fill_menuUser(self.menu_users)
         elif myself in list_users:
             wut().createWinError(self.parent, 'User %s is already registered' % (myself,))

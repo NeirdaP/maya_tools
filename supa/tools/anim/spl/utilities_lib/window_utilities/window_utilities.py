@@ -154,7 +154,7 @@ class window_utilities:
 
     def set_font(self, wid, parameters):
         font = QtGui.QFont()
-        prmt = parameters.keys()
+        prmt = list(parameters.keys())
         if 'size' in prmt:
             font.setPixelSize(parameters['size'])
         if 'color' in prmt:
@@ -186,7 +186,7 @@ class window_utilities:
     ### GET ###
     def get_valuesBKG(self, wid):
         color = wid.palette().color(QtGui.QPalette.Background)
-        print 'PHOTO ', color.red(), color.green(), color.blue()
+        print('PHOTO ', color.red(), color.green(), color.blue())
 
     def get_widHeight(self, wid):
         return wid.size().height()

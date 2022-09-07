@@ -44,7 +44,7 @@ class animUI_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
         self.layout_main.addWidget(self.wid_main)
 
     def closeEvent(self, event):
-        print '\n#####     Closing ANIM UI     #####\n'
+        print('\n#####     Closing ANIM UI     #####\n')
 
     def floatingChanged(self, isFloating):
         if self.isFloating():
@@ -70,14 +70,14 @@ class animUI_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
 
     def clean_before_openning(self):
         mayaMainWindowPtr = mui.MQtUtil.mainWindow()
-        mayaMainWindow    = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)  # Important that it's QMainWindow, and not QWidget/QDialog
+        mayaMainWindow    = wrapInstance(int(mayaMainWindowPtr), QtWidgets.QMainWindow)  # Important that it's QMainWindow, and not QWidget/QDialog
 
         # Go through main window's children to find any previous instances
         for obj in mayaMainWindow.children():
             try:
                 if obj.widget().objectName() == self.toolname:
                     # If they share the same name then remove it
-                    print ('# Deleting instance {0}'.format(obj))
+                    print(('# Deleting instance {0}'.format(obj)))
                     mayaMainWindow.removeDockWidget(obj)
                     # Delete it for good
                     obj.setParent(None)

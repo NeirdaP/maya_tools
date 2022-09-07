@@ -12,7 +12,7 @@ def reset_attribut_run():
             d_attr = eval(toto)
             
             for i,e in enumerate (d_attr.keys()):
-                attr = [d_attr.keys()[i]]
+                attr = [list(d_attr.keys())[i]]
                 ctrl_attr = anim + '.' + ''.join(attr)
                 value = d_attr[e]
                 

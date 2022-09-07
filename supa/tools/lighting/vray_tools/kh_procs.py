@@ -1,4 +1,4 @@
-from assignShaders import assign
+from .assignShaders import assign
 
 SS_COLORS = dict()
 

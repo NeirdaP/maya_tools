@@ -312,11 +312,11 @@ def get_toolbox_for(file_path):
 def get_tools():
     """Return a sorted list composed of (name, tools.values) tuples."""
     toolbox_dict = {}
-    for toolbox in _tools.values():
-        toolbox_dict[toolbox.name] = toolbox.tools.values()
-    return [(key, value) for key, value in toolbox_dict.iteritems()]
+    for toolbox in list(_tools.values()):
+        toolbox_dict[toolbox.name] = list(toolbox.tools.values())
+    return [(key, value) for key, value in toolbox_dict.items()]
 
 
 def clear_tools():
-    for toolbox in _tools.values():
+    for toolbox in list(_tools.values()):
         toolbox.clear()

@@ -1,5 +1,5 @@
-import minus_wingsOpenAttribute
-import minus_bruceDeNice
+from . import minus_wingsOpenAttribute
+from . import minus_bruceDeNice
 
 
 class minus_specialAttributes:

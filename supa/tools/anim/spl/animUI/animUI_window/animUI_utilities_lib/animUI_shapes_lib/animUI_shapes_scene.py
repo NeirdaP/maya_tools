@@ -6,7 +6,7 @@ from ...animUI_command_lib.animUI_btnCmds     import animUI_btnCmds     as bCmds
 
 import maya.cmds
 
-print("WARNING: OBSOLETE MODULE %r" % __file__)
+print(("WARNING: OBSOLETE MODULE %r" % __file__))
 
 #
 # class animUI_MyScene(viewGUI.EditableGUIScene):

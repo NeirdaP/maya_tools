@@ -27,11 +27,11 @@ class spl_commands:
 
         path = self.define_folderPathFromWid(wid_parent)
         if path:
-            print('%s RELOAD PROJECT  from  %s' % (var().balise_spl(), path))
+            print(('%s RELOAD PROJECT  from  %s' % (var().balise_spl(), path)))
             self.fill_poses(path, wid_parent)
         else:
             wut().clear_layout(layout)
-            print('%s You must choose a project' % (var().balise_spl(),))
+            print(('%s You must choose a project' % (var().balise_spl(),)))
 
     def fill_poses(self, path, wid_parent):
         menu_users = wid_parent.wid_project.menu_users
@@ -135,7 +135,7 @@ class spl_commands:
 
     def get_existingChars(self):
         list_dir = gut().get_folders(var().path_base())
-        print(var().path_base(), list_dir)
+        print((var().path_base(), list_dir))
         return list_dir
 
     def get_project_path(self, parent):

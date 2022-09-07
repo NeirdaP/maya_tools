@@ -127,7 +127,7 @@ class spl_windowUt:
     def clear_layout(self, layout):
         items = layout.count()
         if items:
-            for i in reversed(range(items)):
+            for i in reversed(list(range(items))):
                 item = layout.takeAt(0)
                 widget = item.widget()
                 try:

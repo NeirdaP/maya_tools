@@ -71,7 +71,7 @@ class minus_setupChenilleUrticante:
         toto = (
             'amConstraintSwitchesOptions( "%s", "%s", {%s}, "%s", {"%s"}, 0);'
             % (null, anim, all_parents, defaultParent, type))
-        print '\nCOMMANDS == ', toto
+        print('\nCOMMANDS == ', toto)
         maya.mel.eval('amSrc(amPath()+"amConstraintSwitch.maya.mel");')
         maya.mel.eval(toto)
         # '$switchNull (string) nom du null qui recupere la contrainte' \
@@ -153,7 +153,7 @@ class minus_setupChenilleUrticante:
         null1 = '%s_paw%s_1_anim_jnt_null' % (side, ind)
         null2 = '%s_paw%s_2_anim_jnt_null' % (side, ind)
         prnt = maya.cmds.listRelatives(null1, p=True)[0]
-        if prnt in self.data_hipsParent.keys():
+        if prnt in list(self.data_hipsParent.keys()):
             self.data_hipsParent[prnt] = self.data_hipsParent[prnt] + [null1]
         else:
             self.data_hipsParent[prnt] = [null1]
@@ -263,7 +263,7 @@ class minus_setupChenilleUrticante:
             self, shape1, shape2, system_grp, spine_crv1, spine_crv3):
         spine_all = maya.cmds.ls('c_spine_*_anim_jnt_null')
         pos_aim = ''
-        for i in reversed(xrange(len(spine_all))):
+        for i in reversed(range(len(spine_all))):
             if self.rotateSpine:
                 children = maya.cmds.listRelatives(spine_all[i], c=True)
                 maya.cmds.parent(children, w=True)

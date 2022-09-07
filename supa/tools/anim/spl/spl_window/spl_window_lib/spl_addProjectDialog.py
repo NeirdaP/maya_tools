@@ -130,8 +130,8 @@ class spl_addProjectDialog(QtWidgets.QDialog):
         exist = self.get_existingChar()
         for char in added:
             if char in exist:
-                print('%s Char "%s" already exists' % (var().balise_spl(),
-                                                       char))
+                print(('%s Char "%s" already exists' % (var().balise_spl(),
+                                                       char)))
             else:
                 self.create_projectFolders(char)
         self.accept()

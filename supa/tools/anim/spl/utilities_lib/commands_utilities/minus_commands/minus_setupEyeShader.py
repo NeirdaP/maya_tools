@@ -34,9 +34,9 @@ class minus_setupEyeShader:
         self.shader    = '%s_cgfxShader' % self.geo_eye
         self.texture   = self.path + '/Eye.cgfx'
 
-        print('\nSetup for {0}'.format(self.geo_eye))
-        print('path folder ', self.path)
-        print('path file  :', self.texture)
+        print(('\nSetup for {0}'.format(self.geo_eye)))
+        print(('path folder ', self.path))
+        print(('path file  :', self.texture))
 
     def get_selection(self):
         return cmds.ls(sl=True)
@@ -60,7 +60,7 @@ class minus_setupEyeShader:
             cmds.sets(self.geo_eye, e=True, fe=shaderSet)
             # On applique la texture
             mel.eval('cgfxShader -e -fx "' + self.texture + '" ' + self.shader + ';')
-            print('Creating shader {0}'.format(self.shader))
+            print(('Creating shader {0}'.format(self.shader)))
         else:
             print('Shader already exists, reconnect it if needed')
             return False

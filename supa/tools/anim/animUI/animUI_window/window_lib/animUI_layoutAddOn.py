@@ -34,7 +34,7 @@ class layoutAddOn:
     def customScriptLayout_enable(self, shCSLayout, animBarLayout):
         project = self.getProjectScriptsEX()
         if project :
-            print('PROJECT : ' + str(project))
+            print(('PROJECT : ' + str(project)))
             button_cs = 'animUI_custScriptButton'
             procedural_commands().iconTextButton_creation(button_cs, '', 'SPEC', 'textOnly', shCSLayout, '', 80, 25, 'layoutAddOn().customScriptLayout_creation("animUI_viewLayout", "animUI_modelEditor", "animUI_custScriptButton")')
 
@@ -94,7 +94,7 @@ class layoutAddOn:
 
     def readProjectFile(self, project):
         fileName  = path + '/animUI_window/projectScripts_lib/' + project + '/' + project + '.py'
-        execfile(fileName)
+        exec(compile(open(fileName).read(), fileName, 'exec'))
         parameters = eval('projectScripts().listParameters()')
         return parameters
 

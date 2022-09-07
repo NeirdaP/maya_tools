@@ -8,7 +8,7 @@ filePath  = inspect.getsourcefile(lambda: 0)
 path      = os.path.dirname(os.path.abspath(filePath))
 sys.path.append(os.path.dirname(os.path.abspath(filePath)))
 
-from stl_window_lib.stl_textEdit import stl_textEdit
+from .stl_window_lib.stl_textEdit import stl_textEdit
 
 def run():
 	# Create a Qt application

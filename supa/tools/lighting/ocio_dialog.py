@@ -62,7 +62,7 @@ class OCIOConvertUi(MayaDockableDialog):
         for texture in textures_to_convert:
             combo_box = QtWidgets.QComboBox()
 
-            for input in self.input_spaces.keys():
+            for input in list(self.input_spaces.keys()):
                 combo_box.addItem(input)
 
             texture_name = ""
@@ -105,7 +105,7 @@ class OCIOConvertUi(MayaDockableDialog):
             form_layout.addRow(label, combo_box)
 
         self.output_field = QtWidgets.QComboBox()
-        for input in self.output_spaces.keys():
+        for input in list(self.output_spaces.keys()):
             self.output_field.addItem(input)
         render_color_space = cmds.colorManagementPrefs(q=True, renderingSpaceName=True)
         for i, value in enumerate(self.output_spaces.values()):
@@ -129,7 +129,7 @@ class OCIOConvertUi(MayaDockableDialog):
         main_layout.addWidget(self.buttons)
 
     def get_textures(self):
-        return self.input_fields.keys()
+        return list(self.input_fields.keys())
 
     def get_input_space(self, texture):
         value = self.input_fields[texture].currentText()
@@ -203,13 +203,13 @@ class OCIOConfigUI(MayaDockableDialog):
                 self.aces_config_combo_box.setCurrentIndex(i)
             i = i + 1
 
-        for render_space in self.rendering_spaces.keys():
+        for render_space in list(self.rendering_spaces.keys()):
             self.rendering_space_combo_box.addItem(render_space)
 
-        for view_space in self.view_spaces.keys():
+        for view_space in list(self.view_spaces.keys()):
             self.view_space_combo_box.addItem(view_space)
 
-        for input_space in self.input_spaces.keys():
+        for input_space in list(self.input_spaces.keys()):
             self.input_space_combo_box.addItem(input_space)
 
         form_layout.addRow("ACES Config", self.aces_config_combo_box)

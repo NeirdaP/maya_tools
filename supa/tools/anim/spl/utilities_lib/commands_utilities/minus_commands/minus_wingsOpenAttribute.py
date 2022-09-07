@@ -123,8 +123,8 @@ class minus_wingsOpenAttribute:
 
 
     def patch_wingsMatrix(self, asset):
-        print '\nDelete matrix attributes because those are not baked.'
-        print 'Replace with locators parentConstrainted to the controllers.'
+        print('\nDelete matrix attributes because those are not baked.')
+        print('Replace with locators parentConstrainted to the controllers.')
         do_continue = self.get_controllersForWingMatrix()
         if do_continue:
             self.set_asset(asset)
@@ -139,7 +139,7 @@ class minus_wingsOpenAttribute:
                 cmds.parentConstraint(self.wing_R_anim, loc_R, mo=False)
                 return True
             else:
-                print 'Locators for wings matrix already exists'
+                print('Locators for wings matrix already exists')
                 return False
 
     def patch_1(self, name):
@@ -179,30 +179,30 @@ class minus_wingsOpenAttribute:
             return
 
         if self.do_addAttributes():
-            print 'ATTRIBUTES ALREADY EXIST ON %s' % self.c_loc
+            print('ATTRIBUTES ALREADY EXIST ON %s' % self.c_loc)
             return
 
         if isElytra:
-            print '\n>> ADD ATTRIBUTE FOR ELYTRA'
+            print('\n>> ADD ATTRIBUTE FOR ELYTRA')
             self.add_attributOnElytra()
-            print '>> ADD ATTRIBUTE FOR ELYTRA   -  DONE'
+            print('>> ADD ATTRIBUTE FOR ELYTRA   -  DONE')
         else:
             addMessage += '>>>> FOUND NO ELYTRA'
 
         if isWings:
-            print '\n>> ADD ATTRIBUTE FOR WINGS'
-            print self.wing_L_anim
-            print self.wing_R_anim
+            print('\n>> ADD ATTRIBUTE FOR WINGS')
+            print(self.wing_L_anim)
+            print(self.wing_R_anim)
             self.add_attributOnWings()
-            print '>> ADD ATTRIBUTE FOR WINGS   -  DONE'
+            print('>> ADD ATTRIBUTE FOR WINGS   -  DONE')
         else:
             addMessage += '\n>>>> FOUND NO WINGS'
 
         isWingMatrix = self.get_controllersForWingMatrix()
         if isWingMatrix:
-            print '\n>> ADD ATTRIBUTE FOR WINGS MATRIX'
+            print('\n>> ADD ATTRIBUTE FOR WINGS MATRIX')
             self.add_wingMatrix()
-            print '>> ADD ATTRIBUTE FOR WINGS MATRIX   -  DONE'
+            print('>> ADD ATTRIBUTE FOR WINGS MATRIX   -  DONE')
         else:
             addMessage += '\n>>>> FOUND NO WINGS FOR MATRIX'
 
@@ -210,4 +210,4 @@ class minus_wingsOpenAttribute:
             self.print_message(addMessage=addMessage)
 
         if not isElytra and not isWings:
-            print 'NO ELYTRA OR WINGS FOUND, WITH THE RIGHT NAMES AT LEAST'
+            print('NO ELYTRA OR WINGS FOUND, WITH THE RIGHT NAMES AT LEAST')

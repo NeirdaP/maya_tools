@@ -21,7 +21,7 @@ class stl_countUse:
     def write_defaultData(self):
         if not os.path.isfile(self.path_user):
             gut().write_JsonText(self.define_defaultData(), self.path_user)
-            print(self.path_user)
+            print((self.path_user))
 
     def read_userData(self):
         file_data = gut().read_JsonText(self.path_user)
@@ -48,7 +48,7 @@ class stl_countUse:
                 gut().write_JsonText(data_new, self.path_user)
 
         except:
-            print('No data for user : ', self.user)
+            print(('No data for user : ', self.user))
             self.write_defaultData()
 
         return state

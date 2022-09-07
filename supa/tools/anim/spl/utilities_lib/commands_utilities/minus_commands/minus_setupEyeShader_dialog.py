@@ -11,7 +11,7 @@ import window_utilities.UI_premade.basic_forMayaDialog as basic_forMayaDialog
 import window_utilities.UI_premade.error_popup_dialog  as error_popup_dialog
 import window_utilities.UI_premade.confirm_dialog      as confirm_dialog
 import window_utilities.button as button
-import minus_setupEyeShader
+from . import minus_setupEyeShader
 
 
 from qtpy import QtGui, QtCore, QtWidgets

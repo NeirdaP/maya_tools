@@ -18,8 +18,8 @@ def export_shader(geometries, export_file):
     from smks_core.utils.maya import naming
 
     result = dict()
-    for shader, assignations in shading.get_shaders_assignations(
-            geometries)[0].items():
+    for shader, assignations in list(shading.get_shaders_assignations(
+            geometries)[0].items()):
         print(shader)
         result[shader] = list()
         for assigned in assignations:
@@ -72,9 +72,9 @@ def import_shaders(file):
     renaming = dict()
     visited = set()
 
-    print(result.items())
+    print((list(result.items())))
 
-    for shader, assignations in result.items():
+    for shader, assignations in list(result.items()):
         assignations = cmds.ls(assignations)
         if assignations:
             print(assignations)
@@ -82,7 +82,7 @@ def import_shaders(file):
             if original_shaders:
                 original = original_shaders[0]
                 if original in visited:
-                    print("Duplicate %s" % original)
+                    print(("Duplicate %s" % original))
                     original = cmds.duplicate(original)[0]
                     shading.assign_shader(original, assignations)
                 renaming[original] = shader
@@ -90,8 +90,8 @@ def import_shaders(file):
 
     if renaming:
         result_info = []
-        for original, new in renaming.items():
-            print("renaming %s -> %s" % (original, new))
+        for original, new in list(renaming.items()):
+            print(("renaming %s -> %s" % (original, new)))
             try:
                 cmds.rename(original, new)
             except RuntimeError as e:

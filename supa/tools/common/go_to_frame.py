@@ -224,7 +224,7 @@ class GoToFrame(UITool):
             os.makedirs(export_path)
         except Exception:
             pass
-        print(mode, export_path)
+        print((mode, export_path))
         if mode == 0:
             confirmDial = cmds.confirmDialog(
                 title='Confirm',
@@ -259,14 +259,14 @@ class GoToFrame(UITool):
 
             file_path = os.path.join(export_path, file_name % increment)
 
-            print(cmds.ls("*goTo*"))
+            print((cmds.ls("*goTo*")))
             if cmds.objExists('goToFrame'):
                 cmds.select('goToFrame')
-                print(
+                print((
                     cmds.file(
                         file_path, force=True, options="v=0;", typ="mayaAscii",
                         pr=True, es=True)
-                )
+                ))
 
         elif mode == 2:
             os.startfile(export_path)

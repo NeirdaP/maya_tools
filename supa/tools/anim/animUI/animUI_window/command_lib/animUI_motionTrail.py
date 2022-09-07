@@ -24,11 +24,11 @@ class mt:
         if len(mt_crt) > 0:
             print('Created Motion Trail on: ')
             for obj in mt_crt:
-                print('     ' + obj)
+                print(('     ' + obj))
         if len(mt_del) > 0:
             print('Motion deleted on: ')
             for obj in mt_del:
-                print('     ' + obj)
+                print(('     ' + obj))
 
     def motionTrailOptions(self, *args):
         ## Args 0:parentMenu

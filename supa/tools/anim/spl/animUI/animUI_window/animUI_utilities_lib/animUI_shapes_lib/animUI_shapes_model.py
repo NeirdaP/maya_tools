@@ -16,7 +16,7 @@ class animUI_MyModel:
 
         parameter['parent'] = parameter['parent_mirror']
         parameter['pos_x']  = parameter['global_width'] - (parameter['pos_x'] + parameter['size'][0])
-        if 'color_bg' in parameter.keys():
+        if 'color_bg' in list(parameter.keys()):
             if parameter['color_bg'] == 'blue':
                 parameter['color_bg'] = 'firebrick'
         self.create_theShape(name, parameter, isFacial=isFacial)
@@ -27,7 +27,7 @@ class animUI_MyModel:
         if isFacial:
             name = ns_facial + name
 
-        if cmds.objExists(self.get_asset() + name) or 'forceCreation' in parameter.keys():
+        if cmds.objExists(self.get_asset() + name) or 'forceCreation' in list(parameter.keys()):
             type_control = parameter['type']
             lbl_shape    = parameter['label']
             size         = parameter['size']
@@ -41,16 +41,16 @@ class animUI_MyModel:
             ctrl.set_highlight_color('lime')
 
 
-            if 'shape' in parameter.keys():
+            if 'shape' in list(parameter.keys()):
                 ctrl.set_shape(parameter['shape'])
 
             if type_control == 'animUI_MyControl_grp':
-                if not 'color_border' in parameter.keys():
+                if not 'color_border' in list(parameter.keys()):
                     ctrl.set_border_color('yellow')
                 else:
                     ctrl.set_border_color(parameter['color_border'])
             else:
-                if not 'color_bg' in parameter.keys():
+                if not 'color_bg' in list(parameter.keys()):
                     if name_control.startswith('l_'):
                         ctrl.set_bg_color('skyblue')
                     elif name_control.startswith('r_'):
@@ -62,7 +62,7 @@ class animUI_MyModel:
                 ctrl.set_border_color('black')
                 ctrl.set_highlight_width(12)
 
-            if 'label_pos' in parameter.keys():
+            if 'label_pos' in list(parameter.keys()):
                 ctrl.set_label_pos(parameter['label_pos'][0], parameter['label_pos'][1])
 
             return ctrl
@@ -736,7 +736,7 @@ class animUI_MyModel:
 
         posY += 50
         posX = posX - posX_add
-        for i in reversed(range(1,5)):
+        for i in reversed(list(range(1,5))):
             name = 'l_brows_micro_news_{0}_anim'.format(i)
             width_wid = 15
             posX_wid  = -45 + (i*posX_add)
@@ -948,7 +948,7 @@ class animUI_MyModel:
     def remove_ifAnimNotExists(self,scene, item):
         ns = self.get_asset()
         if not cmds.objExists(ns + item._control_id):
-            print 'REMOVE OBJECT : ', item._control_id
+            print('REMOVE OBJECT : ', item._control_id)
             scene.removeItem(item)
 
     # --------------------------------------------------------------------------

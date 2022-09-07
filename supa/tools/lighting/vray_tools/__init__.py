@@ -9,13 +9,13 @@ def vrayToolBox_V15():
     import maya.cmds as cmds
     import maya.mel as mel
 
-    from createRenderElements import (
+    from .createRenderElements import (
         detectRLforRGB, setupREforRGB, setupREforRGB_V2, detectRLforXPASS, setupREforXPASS, detectRLforAO,
         setupREforAO, detectRLforIDs_COV, setupREforIDs_COV, detectRLforAOLnW, setupREforAOLnW,
     )
-    from IDsProc import setIDsOnAssets, setIDsOnMaterials
-    from assignShaders import detectRLfor_assign
-    from kh_procs import importKH, assignKH, SS_COLORS
+    from .IDsProc import setIDsOnAssets, setIDsOnMaterials
+    from .assignShaders import detectRLfor_assign
+    from .kh_procs import importKH, assignKH, SS_COLORS
 
     # Declare Globals Variables
     global attr_checkBoxGrp
@@ -520,7 +520,7 @@ def enableMatOverride(*args):
     #   create Base Material , detect if its already exist
 
     if cmds.objExists('_matOverrideVray'):
-        print 'do nothing'
+        print('do nothing')
     else:
         # if not cmds.objExists('_matOverrideVray'):
         cmds.shadingNode('VRayMtl', asShader=True, n='_matOverrideVray')
@@ -627,37 +627,37 @@ def applySavedValues(*args):
     file = ppath_preset
     f = open(file, 'r')
     for line in f:
-        print line,
+        print(line, end=' ')
         if ('imap_minRate' in line) == True:
-            print "imap_minRate"
-            print line
+            print("imap_minRate")
+            print(line)
             # line = 'blendAttr "imap_minRate" -3;'
             result = line.replace(";", '')
             result = result.split(' ')
-            print result
+            print(result)
             if result is not None:
                 cmds.setAttr('vraySettings.imap_minRate', int(result[len(result) - 2]))
         if ('imap_maxRate' in line) == True:
-            print "imap_maxRate"
+            print("imap_maxRate")
             result = line.replace(";", '')
             result = result.split(' ')
             if result is not None:
                 cmds.setAttr('vraySettings.imap_maxRate', int(result[len(result) - 2]))
         if ('"subdivs"' in line) == True:
-            print "subdivs"
+            print("subdivs")
             result = line.replace(";", '')
             result = result.split(' ')
-            print result
+            print(result)
             if result is not None:
                 cmds.setAttr('vraySettings.subdivs', int(result[len(result) - 2]))
         if ('dmcThreshold' in line) == True:
-            print "dmcThreshold"
+            print("dmcThreshold")
             result = line.replace(";", '')
             result = result.split(' ')
             if result is not None:
                 cmds.setAttr('vraySettings.dmcThreshold', float(result[len(result) - 2]))
         if ('dmcs_subdivsMult' in line) == True:
-            print "dmcs_subdivsMult"
+            print("dmcs_subdivsMult")
             result = line.replace(";", '')
             result = result.split(' ')
             if result is not None:
@@ -753,7 +753,7 @@ def bakeIrrMap(mode):
         cmds.setAttr('vraySettings.imap_useCameraPath', 0)
 
     if mode == 0:
-        print "---->    bakeIrrMap : \"detection Mode\""
+        print("---->    bakeIrrMap : \"detection Mode\"")
     if cmds.getAttr('vraySettings.globopt_gi_dontRenderImage') == 1 or cmds.getAttr(
             'vraySettings.imap_useCameraPath') == 1:
         if cmds.getAttr('vraySettings.globopt_gi_dontRenderImage') == 1:
@@ -894,7 +894,7 @@ def set_GI_mode(mode):
 
     # if cmds.optionMenu( optionMenu_GI_mode , q=True , v=True )=='Irradiance map / Light cache':
     if mode == 0:  # LOW MODE
-        print "LOW"
+        print("LOW")
         cmds.setAttr('vraySettings.imap_currentPreset', 2)
         cmds.setAttr('vraySettings.imap_subdivs', 25)
         cmds.setAttr('vraySettings.imap_interpSamples', 10)
@@ -905,7 +905,7 @@ def set_GI_mode(mode):
         cmds.button(GI_high_button, e=True, bgc=[0.5, 0.5, 0.5])
 
     if mode == 1:  # MEDIUM MODE
-        print "MEDIUM"
+        print("MEDIUM")
         cmds.setAttr('vraySettings.imap_currentPreset', 4)
         cmds.setAttr('vraySettings.imap_subdivs', 50)
         cmds.setAttr('vraySettings.imap_interpSamples', 20)
@@ -916,7 +916,7 @@ def set_GI_mode(mode):
         cmds.button(GI_high_button, e=True, bgc=[0.5, 0.5, 0.5])
 
     if mode == 2:  # HIGH MODE
-        print "HIGH"
+        print("HIGH")
         cmds.setAttr('vraySettings.imap_currentPreset', 4)
         cmds.setAttr('vraySettings.imap_subdivs', 100)
         cmds.setAttr('vraySettings.imap_interpSamples', 40)

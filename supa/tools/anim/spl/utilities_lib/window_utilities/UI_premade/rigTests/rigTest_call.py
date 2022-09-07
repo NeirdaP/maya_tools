@@ -19,28 +19,28 @@ except ImportError:
     from shiboken2 import wrapInstance
 
 from qtpy import QtGui, QtCore, QtWidgets
-maya_main_window = wrapInstance(long(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+maya_main_window = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
 
 def rigTest_dial_run():
     # ---------------------------------------------------------
     ## CLEAN modules
-    init_modules = sys.modules.keys()
+    init_modules = list(sys.modules.keys())
     for m in init_modules:
         if 'rigTest' in m:
             del (sys.modules[m])
-            print 'Delete module ', m
+            print('Delete module ', m)
     # ---------------------------------------------------------
-    print 'Openning RigTest_dial for warning and comment'
+    print('Openning RigTest_dial for warning and comment')
     ## Source filepath
     filename   = inspect.getsourcefile(lambda: 0)
     filepath   = os.path.dirname(os.path.abspath(filename))
     folderpath = filepath.replace('\\rigTests', '')
-    print '\npath : ', folderpath
+    print('\npath : ', folderpath)
     sys.path.append(os.path.dirname(os.path.abspath(folderpath)))
 
     closeOnOpenning('rigTest_dial')
 
-    import rigTest_widget
+    from . import rigTest_widget
     dial   = QtWidgets.QDialog(maya_main_window)
     dial.setAttribute(QtCore.Qt.WA_DeleteOnClose)
     dial.setObjectName('rigTest_dial')

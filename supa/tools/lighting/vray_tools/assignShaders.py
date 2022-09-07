@@ -3,7 +3,7 @@ import maya.mel as mel
 
 
 def detectRLfor_assign(launchProc):
-    from detect_currentRenderLayer import detect_currentRenderLayer
+    from .detect_currentRenderLayer import detect_currentRenderLayer
 
     # detect if the user is the "defaultRenderLayer"
     #   detect_currentRenderLayer(mode , runDef ):
@@ -14,8 +14,8 @@ def detectRLfor_assign(launchProc):
 
 def assign(mode , shader):
     print("----->   def assign(mode , shader):  <-----\n")
-    print("mode = "+str(mode)+"\n")
-    print("shader = "+shader+"\n")
+    print(("mode = "+str(mode)+"\n"))
+    print(("shader = "+shader+"\n"))
     print("\n")
     
     #mode = 0 : list all SG
@@ -29,7 +29,7 @@ def assign(mode , shader):
 
 def listSG(mode):
     print("----->   listSG(mode):  <-----\n")
-    print("mode = "+str(mode)+"\n")
+    print(("mode = "+str(mode)+"\n"))
     print("\n")
     
     #mode = 0 : list all SG
@@ -59,7 +59,7 @@ def assignToSG(SGs, shader):
     print("SGs = \n")
     print(SGs)
     print("\n")
-    print("shader = "+shader+"\n")
+    print(("shader = "+shader+"\n"))
     print("\n")
     
     for SG in SGs:

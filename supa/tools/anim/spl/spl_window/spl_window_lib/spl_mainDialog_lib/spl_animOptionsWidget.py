@@ -150,7 +150,7 @@ class spl_animOptionsWidget(QtWidgets.QWidget):
                 snr_string = snr_string + ','
             try:
                 snr_string = snr_string + '"' + p[0] + '":"' + p[1] + '"'
-            except Exception, err:
+            except Exception as err:
                 err_name = str(err)
                 if 'IndexError: list index out of range' in err_name:
                     mut().printWarning('SEARCH:REPLACE  -> SEARCH or REPLACE is missing')

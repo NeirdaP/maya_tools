@@ -51,8 +51,8 @@ class rigTest_widget(QtWidgets.QWidget):
             test_folderpath = 'M:/KABARET_PROJECTS/MINUS/SYSTEM/TOOLS/SETUP/PREF_files/_rig_tests'
         else:
             test_folderpath = filepath.replace('SCRIPTS\\python\\utilities_lib\\window_utilities\\UI_premade\\rigTests', 'PREF_files\\_rig_tests')
-            print '\n\nfilepath   == ', filepath
-            print 'PATH tests == ', test_folderpath, '\n'
+            print('\n\nfilepath   == ', filepath)
+            print('PATH tests == ', test_folderpath, '\n')
         return test_folderpath
 
     def fill_char_menu(self):
@@ -94,12 +94,12 @@ class rigTest_widget(QtWidgets.QWidget):
     def write_file(self, mode='', data='', filepath=''):
         asset    = self.char_menu.currentText()
 
-        print 'Writing data ', mode, '...'
-        print asset
+        print('Writing data ', mode, '...')
+        print(asset)
 
         with open(filepath, 'w') as fileF:
             fileF.write(asset.encode('utf8') + '\n\n')
             fileF.write(mode.encode('utf8') + '\n\n')
             fileF.write(data.encode('utf8') + '\n')
             # fileF.close()
-        print '>> Saved file to ', filepath
+        print('>> Saved file to ', filepath)

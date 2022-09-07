@@ -1,4 +1,4 @@
-import detect_mirror_anim
+from . import detect_mirror_anim
 
 detect_mirror = detect_mirror_anim.detect_mirror_anim()
 

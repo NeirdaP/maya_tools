@@ -149,5 +149,5 @@ class setup_grappeDeBallons:
 
         # color anim shapes
         data_color = {anim_base01:14, anim_base02:14, anim_mid01:20, anim_mid02:20, anim_balloon:17}
-        for anim in data_color.keys():
+        for anim in list(data_color.keys()):
             self.change_shapeColor(anim, data_color[anim])

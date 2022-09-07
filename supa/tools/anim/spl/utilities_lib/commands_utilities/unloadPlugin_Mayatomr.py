@@ -16,7 +16,7 @@ def unload_Mayatomr():
                 for n in nodes:
                     cmds.lockNode(n, l=False)
                     cmds.delete(n)
-                    print('     Deleting node :', n)
+                    print(('     Deleting node :', n))
                     
         cmds.flushUndo()
         print('>> Mayatomr nodes deleted')
