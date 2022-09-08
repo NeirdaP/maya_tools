@@ -186,7 +186,7 @@ class ResetAttributesDialog(MayaDockableDialog):
             LOGGER.info('reset_attrs_data: {}'.format(reset_attrs_data))
             message = ''
             if reset_attrs_data:
-                for key, value in sorted(reset_attrs_data.iteritems()):
+                for key, value in sorted(reset_attrs_data.items()):
                     line = '{}{}: {}'.format(SPACE, key, value)
                     message += '\n{}'.format(line)
                     LOGGER.info(line)

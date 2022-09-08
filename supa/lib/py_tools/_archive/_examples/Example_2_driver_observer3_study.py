@@ -3,7 +3,7 @@ class Subscriber:
         self.name = name
 
     def update(self, message):
-        print('{} got message "{}"'.format(self.name, message))
+        print(('{} got message "{}"'.format(self.name, message)))
 
 
 class Publisher:
@@ -24,7 +24,7 @@ class Publisher:
         del self.get_subscribers(event)[who]
 
     def dispatch(self, event, message):
-        for subscriber, callback in self.get_subscribers(event).items():
+        for subscriber, callback in list(self.get_subscribers(event).items()):
             callback(message)
 
 

@@ -58,7 +58,7 @@ class RiggingDialogController(ModelController):
 
     def print_model(self):
         LOGGER.info('self.model: {}'.format(self.model))
-        for key, value in self.model.__dict__.iteritems():
+        for key, value in self.model.__dict__.items():
             LOGGER.info('{}- {}: {}'.format(SPACE, key, value))
 
     def get_pre_filled_base_name(self):

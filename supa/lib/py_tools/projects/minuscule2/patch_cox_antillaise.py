@@ -13,16 +13,16 @@ def chech_patch_cox_antillaise(traj_controller=None, eye_controller=None):
     maya.cmds.setAttr(traj_controller_scale_attribute, test_value)
 
     scale_value = maya.cmds.xform(eye_controller, q=True, ws=True, s=True)
-    print scale_value
+    print(scale_value)
 
     test_value_list = [test_value, test_value, test_value]
 
     if scale_value != test_value_list:
-        print "Patch Needed!"
+        print("Patch Needed!")
         maya.cmds.setAttr(traj_controller_scale_attribute, default_value)
         return 1
     else:
-        print "No need to Patch!"
+        print("No need to Patch!")
         maya.cmds.setAttr(traj_controller_scale_attribute, default_value)
         return 0
 
@@ -39,8 +39,8 @@ def patch_cox_antillaise():
     if chech_patch_cox_antillaise(
             traj_controller=traj_controller,
             eye_controller=eye_controller):
-        print "Parenting eye_controller {} to traj_controller {}".format(
-            eye_controller, traj_controller)
+        print("Parenting eye_controller {} to traj_controller {}".format(
+            eye_controller, traj_controller))
         maya.cmds.parent(eye_controller, traj_controller)
         if chech_patch_cox_antillaise(
                 traj_controller=traj_controller,

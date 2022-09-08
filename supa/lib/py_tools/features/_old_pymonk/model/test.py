@@ -40,8 +40,8 @@ def test(
         toe = Toe(foot)
         # arm.create_other_side()
 
-        print('index_finger.path: {}'.format(index_finger.path()))
-        print('toe.path: {}'.format(toe.path()))
+        print(('index_finger.path: {}'.format(index_finger.path())))
+        print(('toe.path: {}'.format(toe.path())))
 
     pprint.pprint(supermoine.root.to_dict())
 

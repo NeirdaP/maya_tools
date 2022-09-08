@@ -23,7 +23,7 @@ def patch_ours():
     try:
         mc.parent('mod:ours_grp', 'msh_grp')
     except Exception as e:
-        print e
+        print(e)
 
     # mod eyes
     eyes_meshes = ('mod:eye_lf_msh', 'mod:eye_rt_msh')

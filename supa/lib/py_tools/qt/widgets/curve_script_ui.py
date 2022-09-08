@@ -149,7 +149,7 @@ class CurveScriptUi(QtWidgets.QGroupBox):
         del self.get_subscribers(event)[who]
 
     def dispatch(self, event, message):
-        for subscriber, callback in self.get_subscribers(event).items():
+        for subscriber, callback in list(self.get_subscribers(event).items()):
             LOGGER.debug('event: {}'.format(event))
             LOGGER.debug('subscriber: {}'.format(subscriber))
             LOGGER.debug('callback: {}'.format(callback))

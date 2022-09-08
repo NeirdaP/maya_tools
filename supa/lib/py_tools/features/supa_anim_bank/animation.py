@@ -20,7 +20,7 @@ def get_duration_from_json_file(json_file_path):
 
     min_time = 0
     max_time = 0
-    for key, value in json_dictionnary.iteritems():
+    for key, value in json_dictionnary.items():
         LOGGER.debug('key:{}'.format(key))
         LOGGER.debug('value:{}'.format(value))
 
@@ -105,14 +105,14 @@ def apply_anim_data(
     name_clashing_items = []
     not_animated_items = []
 
-    for general, general_data in anim_data.iteritems():
+    for general, general_data in anim_data.items():
         LOGGER.debug('general: {}'.format(general))
         LOGGER.debug('general_data: {}'.format(general_data))
         if general == 'items':
             # Open a new undo chunk (to allow proper undo on the whole
             # function)
             maya.cmds.undoInfo(openChunk=True)
-            for saved_item_long, data in general_data.iteritems():
+            for saved_item_long, data in general_data.items():
 
                 LOGGER.debug(
                     'saved_item_long: {}'
@@ -348,7 +348,7 @@ def export_items(
             anim_data,
             destination_file_path,
             progress_callback=progress_callback):
-        print 'Succesfully Exported Animation Data.'
+        print('Succesfully Exported Animation Data.')
         scene.mPrint(destination_file_path)
         return True
     else:

@@ -100,7 +100,7 @@ class FilePath(QtWidgets.QWidget):
         path_layout = QtWidgets.QVBoxLayout()
         path_layout.setContentsMargins(0, 0, 0, 0)
         if label:
-            if not isinstance(label, basestring):
+            if not isinstance(label, str):
                 raise TypeError(
                     'Label should either be of type string or unicode, got {}'
                     .format(type(label)))

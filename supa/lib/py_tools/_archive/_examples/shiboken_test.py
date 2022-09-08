@@ -19,7 +19,7 @@ class Window(QDialog):
 
 def getMainWindow():
     ptr = OpenMayaUI.MQtUtil.mainWindow()
-    mainWin = shiboken.wrapInstance(long(ptr), QMainWindow)
+    mainWin = shiboken.wrapInstance(int(ptr), QMainWindow)
     return mainWin
 
 def show():

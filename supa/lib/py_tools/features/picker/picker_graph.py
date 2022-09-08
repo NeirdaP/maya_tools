@@ -129,8 +129,8 @@ class PickerGraph(QtWidgets.QGraphicsView):
         self.landmark_items = []
 
         # Draw Grid
-        grid_range = range(
-            self.grid_step, grid_size + self.grid_step, self.grid_step)
+        grid_range = list(range(
+            self.grid_step, grid_size + self.grid_step, self.grid_step))
         LOGGER.debug("Drawing scene grid...")
         for i in grid_range:
             for axis in [(1, 0), (0, 1)]:
@@ -436,5 +436,5 @@ class PickerGraph(QtWidgets.QGraphicsView):
         '''
         Selects every controller node that's loaded in the picker graph
         '''
-        for node in self.rect_items.iterkeys():
+        for node in self.rect_items.keys():
             node.setSelected(True)

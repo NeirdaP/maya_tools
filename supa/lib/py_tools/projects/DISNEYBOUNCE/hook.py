@@ -8,7 +8,7 @@ import traceback
 #   PRINT VARIABLES
 BALISE = '{0} HOOK {0}'.format('#' * 35)
 
-print BALISE
+print(BALISE)
 
 # LOGGER SETTING ##############################################################
 logger = LOGGER.getLogger()
@@ -80,7 +80,7 @@ try:
     # -------------------------------------------------------------------------
 
     if path_tools.get_scene_info('asset_type') == 'CHARS':
-        print "Asset is a 'CHAR': Patching Twist..."
+        print("Asset is a 'CHAR': Patching Twist...")
         sticker_switch.patch_twist()
 
     # Lock Rig ----------------------------------------------------------------

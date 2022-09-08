@@ -14,9 +14,9 @@ def create_mass_constraint(source_name, destination_pattern):
 
     constraint_nodes = []
     for destination_item in destination_items:
-        print(
+        print((
             "Constraining destination_item '{}' by source item '{}'"
-            .format(destination_item, source_item))
+            .format(destination_item, source_item)))
 
         constraint_node = maya.cmds.parentConstraint(
             source_item, destination_item, mo=True)
@@ -24,4 +24,4 @@ def create_mass_constraint(source_name, destination_pattern):
         if constraint_node:
             constraint_nodes.append(constraint_node)
 
-    print "Created {} constraint nodes.".format(len(constraint_nodes))
+    print("Created {} constraint nodes.".format(len(constraint_nodes)))

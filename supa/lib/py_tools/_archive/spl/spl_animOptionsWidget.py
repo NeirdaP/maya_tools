@@ -101,7 +101,7 @@ class SplAnimOptionsWidget(QtWidgets.QWidget):
         self.unable_timeCust()
 
     def set_mode(self, mode):
-        print 'mode in SplAnimOptionsWidget = %s' % mode
+        print('mode in SplAnimOptionsWidget = %s' % mode)
         self.wid_toHide.setVisible(mode == 'Anim')
 
     def set_btnMergeOption(self):
@@ -165,7 +165,7 @@ class SplAnimOptionsWidget(QtWidgets.QWidget):
                 snr_string = snr_string + ','
             try:
                 snr_string = snr_string + '"' + p[0] + '":"' + p[1] + '"'
-            except Exception, err:
+            except Exception as err:
                 err_name = str(err)
                 if 'IndexError: list index out of range' in err_name:
                     self.mut.printWarning(

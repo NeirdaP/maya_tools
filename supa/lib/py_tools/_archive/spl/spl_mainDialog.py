@@ -19,7 +19,7 @@ import supa.lib.py_tools.debug_lib as dg
 # import spl_windowUt   as wut
 
 
-maya_main_window = wrapInstance(long(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
+maya_main_window = wrapInstance(int(mui.MQtUtil.mainWindow()), QtWidgets.QWidget)
 
 
 class SplMainDialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):

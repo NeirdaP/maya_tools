@@ -286,7 +286,7 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
 
                 row = 0
                 for file_name, anim_datum in \
-                        self.model.filtered_anim_data.iteritems():
+                        self.model.filtered_anim_data.items():
                     logger.debug('file_name: {}'.format(file_name))
                     logger.debug('anim_datum: {}'.format(anim_datum))
 
@@ -322,20 +322,20 @@ class SavedDataTableWidget(QtWidgets.QTableWidget):
                                     icon = QtGui.QIcon(pixmap)
                                     table_widget_item.setIcon(icon)
                                 else:
-                                    table_widget_item.setText(unicode(value))
+                                    table_widget_item.setText(str(value))
                         elif column_label == 'time_range':
                             time_range = (
                                 '{} : {}'.format(min_time, max_time))
                             logger.debug(
                                 'Setting Time Range Text to: {}'
                                 .format(time_range))
-                            table_widget_item.setText(unicode(time_range))
+                            table_widget_item.setText(str(time_range))
                         elif column_label == 'duration':
                             duration = max_time - min_time + 1
                             logger.debug(
                                 'Setting Duration Text to: {}'
                                 .format(duration))
-                            table_widget_item.setText(unicode(duration))
+                            table_widget_item.setText(str(duration))
                         elif column_label == 'privacy':
                             i_wid = self._import_widget
                             table_widget_item.setText('private')

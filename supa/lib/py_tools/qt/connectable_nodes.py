@@ -342,7 +342,7 @@ class GraphWidget(QtWidgets.QGraphicsView):
         elif key == QtCore.Qt.Key_Minus:
             self.scaleView(1 / 1.2)
         elif key == QtCore.Qt.Key_Space or key == QtCore.Qt.Key_Enter:
-            for item in self.scene().items():
+            for item in list(self.scene().items()):
                 if isinstance(item, Node):
                     item.setPos(
                         -150 + QtCore.qrand() % 300,

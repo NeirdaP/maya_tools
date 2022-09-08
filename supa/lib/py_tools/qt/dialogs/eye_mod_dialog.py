@@ -299,6 +299,6 @@ re-inject new UVs back into the main geometries on second click.
         """
         model_list = [
             '{}: {}'.format(a, b) for a, b
-            in self.controller.eye_loc.safe_model.items()
+            in list(self.controller.eye_loc.safe_model.items())
         ]
         self.model_list_widget.addItems(model_list)

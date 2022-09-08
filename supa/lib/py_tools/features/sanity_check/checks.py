@@ -18,24 +18,24 @@ class Check(object):
         return self.column_labels
 
     def get_item_report(self, item):
-        print('Getting item report from: {}'.format(item))
+        print(('Getting item report from: {}'.format(item)))
         item_report = []
 
         for column_label in self.get_column_labels():
             if column_label == 'Name':
-                print('item.name(): {}'.format(item.name()))
+                print(('item.name(): {}'.format(item.name())))
                 item_report.append(item.name())
             elif column_label == 'State':
-                if item in self.warnings.keys():
+                if item in list(self.warnings.keys()):
                     item_report.append('Warning')
-                elif item in self.errors.keys():
+                elif item in list(self.errors.keys()):
                     item_report.append('Error')
                 else:
                     item_report.append('')
             elif column_label == 'Message':
-                if item in self.warnings.keys():
+                if item in list(self.warnings.keys()):
                     item_report.append(self.warnings.get(item))
-                elif item in self.errors.keys():
+                elif item in list(self.errors.keys()):
                     item_report.append(self.errors.get(item))
                 else:
                     item_report.append('')
@@ -64,13 +64,13 @@ class Check(object):
             report_list.append("Warning{}".format('s' * (len(self.warnings) > 1)))
             report_list.extend([
                     '\t- {}: {}'.format(key, value)
-                    for key, value in self.warnings.iteritems()
+                    for key, value in self.warnings.items()
                 ])
         if len(self.errors) >= 1:
             report_list.append("Error{}".format('s' * (len(self.errors) > 1)))
             report_list.extend([
                 '\t- {}: {}'.format(key, value)
-                for key, value in self.errors.iteritems()
+                for key, value in self.errors.items()
             ])
         return '\n'.join(report_list) + '\n'
 
@@ -95,8 +95,8 @@ class Check(object):
 
     def run(self):
         """Run abstract test"""
-        print(self.get_phrase())
-        print(self.get_report())
+        print((self.get_phrase()))
+        print((self.get_report()))
         self.controller.open_check_window(self)
 
 
@@ -161,7 +161,7 @@ class Bksn(Check):
         report_dict = dict()
         report_dict.update(self.warnings)
         report_dict.update(self.errors)
-        report_list = ['\t{}'.format(value) for value in report_dict.values()]
+        report_list = ['\t{}'.format(value) for value in list(report_dict.values())]
         return '\n'.join(report_list)
 
     def run(self):

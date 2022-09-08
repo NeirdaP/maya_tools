@@ -127,7 +127,7 @@ class BodyTemplateLimbSettingsWidget(QtWidgets.QTabWidget):
         # self.setColumnStretch(0, 0)
 
         row = 0
-        for block, limbs in settings.iteritems():
+        for block, limbs in settings.items():
             block_widget = QtWidgets.QWidget()
             self.addTab(block_widget, block)
             block_widget.setLayout(QtWidgets.QVBoxLayout())

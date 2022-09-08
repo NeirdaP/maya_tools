@@ -75,7 +75,7 @@ class SplMainMenuBar(QtWidgets.QWidget):
             'Posing': self.pose_icon,
             'Anim': self.anim_icon
         }
-        for mode_name, icon in modes.iteritems():
+        for mode_name, icon in modes.items():
             action = mode_menu.addAction(icon, mode_name)
             if mode_name == self.default_mode:
                 self.default_mode_action = action
@@ -85,7 +85,7 @@ class SplMainMenuBar(QtWidgets.QWidget):
     def init(self):
         self.mode_button.menu().setActiveAction(self.default_mode_action)
         # self.set_mode(self.default_mode)
-        print 'default action activated'
+        print('default action activated')
 
     def set_mode(self, new_mode):
         debug = self.debug
@@ -111,9 +111,9 @@ class SplMainMenuBar(QtWidgets.QWidget):
             spl_commands.SplCommands().reload_andFilterPoses(self.main_widget)
 
     def update_mode(self, action):
-        print 'action: {}'.format(action)
+        print('action: {}'.format(action))
         new_mode = action.text()
-        print 'new_mode: {}'.format(new_mode)
+        print('new_mode: {}'.format(new_mode))
         self.set_mode(new_mode)
 
     def create_widget(self):

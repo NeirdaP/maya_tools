@@ -1,5 +1,5 @@
 try:
-    print 'Set Logging'
+    print('Set Logging')
     from smks_core.logging import LOGGER
     from smks_core.utils.maya import maya_logging
     def reset():

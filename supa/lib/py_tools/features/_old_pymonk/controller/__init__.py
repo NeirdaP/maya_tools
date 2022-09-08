@@ -79,9 +79,9 @@ class Controller(CharController):
             LOGGER.debug(
                 "Applying 'smart_print' decorator to func: {}...".format(
                     func.__name__))
-            print('{}\nSmart Print:\n{}'.format(hard_balise, soft_balise))
+            print(('{}\nSmart Print:\n{}'.format(hard_balise, soft_balise)))
             pprint.pprint(func(*args, **kwargs))
-            print('\n'.format(hard_balise))
+            print(('\n'.format(hard_balise)))
         inner.__name__ = func.__name__
         inner.__doc__ = func.__doc__
         return inner
@@ -304,7 +304,7 @@ class Controller(CharController):
         """Return a dict containing each limb's 2D position."""
         raw_dict = copy.deepcopy(self.view.nodes_position)
         position_dict = {}
-        for limb_instance, position in raw_dict.iteritems():
+        for limb_instance, position in raw_dict.items():
             LOGGER.info('{}limb_instance: {}'.format(SPACE, limb_instance))
             limb_name = limb_instance.name
             LOGGER.info('{}limb_name: {}'.format(SPACE * 2, limb_name))
@@ -324,7 +324,7 @@ class Controller(CharController):
         """Return a dict containing each limb's 2D size."""
         raw_dict = copy.deepcopy(self.view.nodes_position)
         position_dict = {}
-        for limb_instance, position in raw_dict.iteritems():
+        for limb_instance, position in raw_dict.items():
             LOGGER.info('{}limb_instance: {}'.format(SPACE, limb_instance))
             limb_name = limb_instance.name
             LOGGER.info('{}limb_name: {}'.format(SPACE * 2, limb_name))
@@ -335,9 +335,9 @@ class Controller(CharController):
                     .format(limb_instance.name))
             position_dict[limb_name] = position
 
-        print('{}\nposition_dict:'.format('-' * 80))
+        print(('{}\nposition_dict:'.format('-' * 80)))
         pprint.pprint(position_dict)
-        print('-' * 80)
+        print(('-' * 80))
         return position_dict
 
     def save_graph_config(self):

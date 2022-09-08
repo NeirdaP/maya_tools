@@ -205,7 +205,7 @@ class BlendShapesDialog(MayaDockableDialog):
     @base_item.setter
     def base_item(self, item_name):
         self.model.base_item = item_name
-        print('self.model.base_item: {}'.format(self.model.base_item))
+        print(('self.model.base_item: {}'.format(self.model.base_item)))
         self._update_base_item_line()
 
     @property
@@ -219,7 +219,7 @@ class BlendShapesDialog(MayaDockableDialog):
     @remote_item.setter
     def remote_item(self, item_name):
         self.model.remote_item = item_name
-        print('self.model.remote_item: {}'.format(self.model.remote_item))
+        print(('self.model.remote_item: {}'.format(self.model.remote_item)))
         self._update_remote_item_line()
 
     #  __   __              ___  ___           ___ ___       __   __   __
@@ -258,7 +258,7 @@ class BlendShapesDialog(MayaDockableDialog):
     def _source_item_line_text_changed(self):
         self.model.bs_nodes = blendshapes.get_blendshapes_nodes_from_item(
             self.model.selected_item)
-        print 'bs_nodes: {}'.format(len(self.model.bs_nodes))
+        print('bs_nodes: {}'.format(len(self.model.bs_nodes)))
 
         if self.model.bs_nodes:
             self._update_bs_nodes_amount_line()
@@ -278,8 +278,8 @@ class BlendShapesDialog(MayaDockableDialog):
     def _load_bs_grp(self):
         if self.selected_items:
             self.model.remote_bs_grp = self.selected_item
-            print('self.model.remote_bs_grp: {}'.format(
-                self.model.remote_bs_grp))
+            print(('self.model.remote_bs_grp: {}'.format(
+                self.model.remote_bs_grp)))
             self._update_remote_bs_grp_line()
 
     @decorators.notify_user
@@ -379,7 +379,7 @@ class BlendShapesDialog(MayaDockableDialog):
             blendshape_nodes=source_bs_nodes,
             destination_item=destination_item)
         for related_blendShape_node in related_blendShape_nodes:
-            print related_blendShape_node
+            print(related_blendShape_node)
 
     @decorators.notify_user
     def _get_all_static_blendshapes(self):

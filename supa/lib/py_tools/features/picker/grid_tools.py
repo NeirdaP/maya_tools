@@ -71,7 +71,7 @@ class Grid(object):
         return empty_columns[::-1]
 
     def remove_row(self, row_index):
-        if row_index not in range(self.rows):
+        if row_index not in list(range(self.rows)):
             LOGGER.error(
                 'row_index {} is out of range ({})'.format(
                     row_index, self.rows))
@@ -103,7 +103,7 @@ class Grid(object):
         return True
 
     def remove_column(self, column_index):
-        if column_index not in range(self.columns):
+        if column_index not in list(range(self.columns)):
             LOGGER.error(
                 'column_index {} is out of range ({})'.format(
                     column_index, self.columns))
@@ -163,8 +163,8 @@ class Grid(object):
 
         values = (-1, 1)
 
-        i_range = range(self.width())
-        j_range = range(self.height())
+        i_range = list(range(self.width()))
+        j_range = list(range(self.height()))
 
         # Get i Neighbours
         i_neighbours = []
@@ -206,11 +206,11 @@ class Grid(object):
         return surrounding_cells
 
     def available_for_controller(self, index):
-        grid_range = range(len(self.cells))
+        grid_range = list(range(len(self.cells)))
 
         LOGGER.debug('checking cell index {}'.format(index))
         length = len(self.cells)
-        if index not in range(length):
+        if index not in list(range(length)):
             LOGGER.debug(
                 "Cell {} is not available for controller because it's out of "
                 "range [0:{}]".format(index, length))
@@ -359,7 +359,7 @@ class Grid(object):
         checked_cells = []
         LOGGER.debug('{}grid_length: {}'.format(SPACE * 2, grid_length))
 
-        grid_range = range(grid_length)
+        grid_range = list(range(grid_length))
         LOGGER.debug('{}grid_range: {}'.format(SPACE * 2, grid_range))
 
         n = 0
@@ -427,7 +427,7 @@ class Grid(object):
             LOGGER.debug(test_instance.grid)
             result_dict[test_cell] = test_instance.spiral_search(0)
 
-        for key, value in result_dict.iteritems():
+        for key, value in result_dict.items():
             LOGGER.debug('{}: {}'.format(key, value))
 
     def fill_with_controllers(self, progress_callback=None):

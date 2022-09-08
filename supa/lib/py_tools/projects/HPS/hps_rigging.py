@@ -226,7 +226,7 @@ def connect_foot_roll_bank(
             ('colorIfTrue', out_rf, 'z'), ('colorIfFalse', in_rf, 'z')
         ),
     }
-    for attr, attr_settings in settings.iteritems():
+    for attr, attr_settings in settings.items():
         attr_name = attr.split('.')[-1]
         for src, rf, dest in attr_settings:
             if 'True' in src:

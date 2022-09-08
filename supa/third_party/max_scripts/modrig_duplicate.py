@@ -21,7 +21,7 @@ def for_rig_naming():
         return False
 
     for i in rel:
-        print i
+        print(i)
         if not '_mod_' in i:
             maya.cmds.rename(i, '_'.join(str(i).split('|')[-1].split('_')[:-1])+'_%s_'%(names[0],)+str(i).split('_')[-1])
     for d in names[1:]:

@@ -1,5 +1,5 @@
 try:
-    print 'check_pymel_types'
+    print('check_pymel_types')
     from smks_core.utils.maya import types
     types.check_pymel_types()
 

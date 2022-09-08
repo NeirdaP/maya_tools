@@ -8,7 +8,7 @@ class Controller():
         self.view = View(self)
 
     def my_callback(self):
-        print 'I know Kung Fu'
+        print('I know Kung Fu')
 
 
 class View(QtWidgets.QDialog):

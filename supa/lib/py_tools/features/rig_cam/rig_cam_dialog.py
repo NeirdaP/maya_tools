@@ -113,7 +113,7 @@ class RigCamDialog(MayaDockableDialog):
     def _rig_cams(self):
         cam_dialog = ConfirmDialog(self.selected_cameras)
         if cam_dialog.exec_():
-            print 'rigging cams...'
+            print('rigging cams...')
             cam.rig_cams(
                 asset=kbt.get_asset(), cams=self.selected_cameras,
                 aim_system=self.add_aim)

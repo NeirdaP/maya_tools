@@ -111,7 +111,7 @@ class ReportDialog(AbstractDialog):
                 LOGGER.info('Exception: {}'.format(str(line)))
                 css_style = Style.get_style(
                     q_class='QLabel', text_color='orange', font='bold')
-            elif isinstance(line, basestring):
+            elif isinstance(line, str):
                 LOGGER.info('String: {}'.format(line))
                 css_style = Style.get_style(
                     q_class='QLabel', text_color='green', font='bold')

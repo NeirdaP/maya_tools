@@ -249,9 +249,9 @@ class SplPoseDialog(QtWidgets.QDialog):
             chars = self.gut.read_JSONParameter(
                 project_data_file_path, 'characters')
         except Exception as e:
-            print (
+            print((
                 "Couldn't read json file '{}' because: {}"
-                .format(project_data_file_path, e))
+                .format(project_data_file_path, e)))
 
         return chars
 
@@ -460,13 +460,13 @@ class SplPoseConfirmDialog(QtWidgets.QDialog):
         pixM = self.icon.pixmap(150, 150)
 
         if self.actionPose == 'Create':
-            print '{} Create Pose  "{}"'.format(
-                self.var.balise_spl(), self.save_path)
+            print('{} Create Pose  "{}"'.format(
+                self.var.balise_spl(), self.save_path))
         elif self.actionPose == 'Modify':
-            print '{} Modify Pose  "{}"'.format(
-                self.var.balise_spl(), self.save_path)
-        print '{}       {}'.format(self.var.balise_spl(), json_file_path)
-        print '{}       {}'.format(self.var.balise_spl(), jpg_file_path)
+            print('{} Modify Pose  "{}"'.format(
+                self.var.balise_spl(), self.save_path))
+        print('{}       {}'.format(self.var.balise_spl(), json_file_path))
+        print('{}       {}'.format(self.var.balise_spl(), jpg_file_path))
 
         if self.mode == 'Posing':
             spl_anim.SplAnim().export_static(json_file_path)

@@ -21,7 +21,7 @@ import inspect
 
 import maya.OpenMaya as om
 import maya.cmds as mc
-from resetAttr import reset_attr
+from .resetAttr import reset_attr
 
 
 def match_ikfk(ctrl=None, do_pin=False, do_key=True, pre_key=False, do_soft=True, fromsel=True, kw='ZS_set',
@@ -91,11 +91,11 @@ def match_ikfk(ctrl=None, do_pin=False, do_key=True, pre_key=False, do_soft=True
             # Mute keys before matching to avoid evaluation weirdness
             mc.mute(keyable)
 
-        kwargs.update({key: as_item(value) for (key, value) in zip(kwargs.keys(), kwargs.values()) if key in fltr})
+        kwargs.update({key: as_item(value) for (key, value) in zip(list(kwargs.keys()), list(kwargs.values())) if key in fltr})
 
         if debug:
-            print 'Args: ', kwargs
-            print 'fkIk: ', fkiksw
+            print('Args: ', kwargs)
+            print('fkIk: ', fkiksw)
 
         if not fkiksw or do_pin:
             kwargs = filter_dict(kwargs, ikspecs)
@@ -508,7 +508,7 @@ def restore_match(data):
     do_key = False
     axis = ['x', 'y', 'z']
 
-    for item in data.keys():
+    for item in list(data.keys()):
         if '.' in item:
             if mc.getAttr(item, se=1):
                 if do_key:
@@ -557,7 +557,7 @@ def filter_dict(src, fltr):
     :return: Filtered dictionary
     :rtype: dict
     """
-    return {key: value for (key, value) in zip(src.keys(), src.values()) if key in fltr}
+    return {key: value for (key, value) in zip(list(src.keys()), list(src.values())) if key in fltr}
 
 
 def as_item(obj):
@@ -716,10 +716,10 @@ def bisection(a, b, tol=.00001, maxit=32, func=test_f1, debug=True):
         guess = (a + b) * .5
         value = func(guess)
         if debug:
-            print guess, value
+            print(guess, value)
         if abs(value) <= tol or (b - a) * .5 <= tol:
             if debug:
-                print 'Iterations: {} (success)'.format(i)
+                print('Iterations: {} (success)'.format(i))
             return guess
         i += 1
         if value * func(a) > 0:
@@ -727,7 +727,7 @@ def bisection(a, b, tol=.00001, maxit=32, func=test_f1, debug=True):
         else:
             b = guess
     if debug:
-        print 'Max iterations reached {} (fail)'.format(maxit)
+        print('Max iterations reached {} (fail)'.format(maxit))
     return guess
 
 
@@ -757,18 +757,18 @@ def lerp_find(a, b, tol=.00001, maxit=32, lerpit=5, func=test_f1, debug=True):
             # Otherwise fall back to bisection
             else:
                 if debug:
-                    print 'Linear estimate outside of range.'
+                    print('Linear estimate outside of range.')
                 estimate = None
         if not estimate:
             if debug:
-                print 'Bisection.'
+                print('Bisection.')
             guess = (a + b) * .5
         value = func(guess)
         if debug:
-            print guess, value
+            print(guess, value)
         if abs(value) <= tol or (b - a) * .5 <= tol:
             if debug:
-                print 'Iterations: {} (success)'.format(i)
+                print('Iterations: {} (success)'.format(i))
             return guess
         i += 1
         f0 = func(a)
@@ -778,7 +778,7 @@ def lerp_find(a, b, tol=.00001, maxit=32, lerpit=5, func=test_f1, debug=True):
         else:
             b = guess
     if debug:
-        print 'Max iterations reached {} (fail)'.format(maxit)
+        print('Max iterations reached {} (fail)'.format(maxit))
     return guess
 
 
@@ -1000,7 +1000,7 @@ def mattr_to_dict(obj, ct='args*', nicename=True, fixlist=None, force_eval=False
         value = mc.getAttr(obj + '.' + arg, asString=True)
         if type(value) is list:
             value = value[0]
-        elif type(value) is unicode:
+        elif type(value) is str:
             if force_eval:
                 # Forced eval, typically fails on string without quotes
                 value = eval(value)
@@ -1018,7 +1018,7 @@ def mattr_to_dict(obj, ct='args*', nicename=True, fixlist=None, force_eval=False
     if fixlist:
         arglist = rm_fix(arglist, fixlist)
 
-    rv.update(zip(arglist, argvalues))
+    rv.update(list(zip(arglist, argvalues)))
     return rv
 
 
@@ -1093,7 +1093,7 @@ def mattrmess_to_dict(obj, ct='message*', nicename=True, fixlist=None, suffix=['
     if fixlist:
         arglist = rm_fix(arglist, fixlist)
 
-    rv.update(zip(arglist, argvalues))
+    rv.update(list(zip(arglist, argvalues)))
     return rv
 
 
@@ -1109,11 +1109,11 @@ def fargspecs_to_dict(func):
     specs = inspect.getargspec(func)
     if specs.defaults:
         if len(specs.defaults) < len(specs.args):
-            result = dict(zip(specs.args, [None] + list(specs.defaults)))
+            result = dict(list(zip(specs.args, [None] + list(specs.defaults))))
         else:
-            result = dict(zip(specs.args, specs.defaults))
+            result = dict(list(zip(specs.args, specs.defaults)))
     else:
-        result = dict(zip(specs.args, [None] * len(specs.args)))
+        result = dict(list(zip(specs.args, [None] * len(specs.args))))
     return result
 
 

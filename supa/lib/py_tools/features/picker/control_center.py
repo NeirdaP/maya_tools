@@ -338,7 +338,7 @@ class ControlCenter(object):
         # color = self.get_custom_grid_color()
 
         grid_instance = grid_tools.Grid(width, height)
-        custom_range = range(width * height)
+        custom_range = list(range(width * height))
         grid_instance.cells = custom_range
         grid_instance.controllers = [str(i) for i in custom_range]
         grid_instance.controllers_groups = [[i] for i in custom_range]

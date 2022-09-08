@@ -6,7 +6,7 @@ class ReleaseAutoMonk():
     '''
 
     def __init__(self):
-        print "\nInit."
+        print("\nInit.")
 
     def get_release_time(self):
         from time import gmtime, strftime
@@ -20,10 +20,10 @@ class ReleaseAutoMonk():
     def check_path_exists(self, path):
         import os
         if os.path.exists(path):
-            print "'" + path + "' exists\n"
+            print("'" + path + "' exists\n")
             return 1
         else:
-            print "'" + path + "' doesn't exist\n"
+            print("'" + path + "' doesn't exist\n")
             return 0
 
     def create_release_folder(self):
@@ -32,16 +32,16 @@ class ReleaseAutoMonk():
         release_folder = backup_folder + 'am'
 
         release_time = self.get_release_time()
-        print "release_time: " + release_time
+        print("release_time: " + release_time)
 
         release_file = release_folder + "_" + release_time
-        print "release_file: " + release_file
+        print("release_file: " + release_file)
 
-        print "checking if folders exist..."
+        print("checking if folders exist...")
 
-        print "checking if backup_folder..."
+        print("checking if backup_folder...")
         if self.check_path_exists(backup_folder):
-            print "checking if release_file..."
+            print("checking if release_file...")
             if self.check_path_exists(release_file):
 
-                print "creating"
+                print("creating")

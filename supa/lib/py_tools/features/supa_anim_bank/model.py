@@ -115,5 +115,5 @@ class Model(object):
         del self.get_subscribers(event)[who]
 
     def dispatch(self, event, message):
-        for subscriber, callback in self.get_subscribers(event).iteritems():
+        for subscriber, callback in self.get_subscribers(event).items():
             callback(message)

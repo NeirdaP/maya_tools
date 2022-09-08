@@ -81,8 +81,8 @@ def patch_ik_feet_controllers():
             elif direction in ('Tip', 'Heel'):
                 position = (cv_position[0], cv_position[1], joint_position[2])
 
-            print "Setting cv '{}' to position {}, {}, {}".format(
-                cv, position[0], position[1], position[2])
+            print("Setting cv '{}' to position {}, {}, {}".format(
+                cv, position[0], position[1], position[2]))
             maya.cmds.xform(
                 cv, ws=True,
                 t=(position[0], position[1], position[2]))
@@ -91,7 +91,7 @@ def patch_ik_feet_controllers():
 def patch_hair_controllers():
     maya.mel.eval('amSrc(amPath()+"amReplaceShape.mel");')
     hair_pattern = '?_hair?_?_anim'
-    print "hair_pattern: {}".format(hair_pattern)
+    print("hair_pattern: {}".format(hair_pattern))
 
     items = maya.cmds.ls(hair_pattern)
     for item in items:
@@ -111,7 +111,7 @@ def patch_set_character(character):
     if character == 'Frutti':
         maya.cmds.rename('veggi_set', '{}_set'.format(character))
 
-    print "Setting character '{}'...".format(character)
+    print("Setting character '{}'...".format(character))
 
     # Patch msh_grp
     msh_grp = 'msh_grp'
@@ -135,17 +135,17 @@ def patch_color(character):
     if 'Frutti' in character:
         character = 'Frutti'
     character_low = character.lower()
-    print "Setting colors for character '{}'...".format(character)
+    print("Setting colors for character '{}'...".format(character))
     for part in ('skin', 'eyebrows', 'eyelashes', 'iris', 'pupil', 'tongue'):
         if part != 'tongue' and character != 'Frutti':
             # Get character part Color
             source_shader = '_'.join((character_low, part, 'lambert'))
-            print "source_shader: {}".format(source_shader)
+            print("source_shader: {}".format(source_shader))
             color = maya.cmds.getAttr('{}.color'.format(source_shader))[0]
-            print 'color: {}'.format(color)
+            print('color: {}'.format(color))
             ambient_color = maya.cmds.getAttr(
                 '{}.ambientColor'.format(source_shader))[0]
-            print 'ambient_color: {}'.format(ambient_color)
+            print('ambient_color: {}'.format(ambient_color))
             # Apply character part Color
             destination_shader = '_'.join((part, 'lambert'))
             maya.cmds.setAttr(
@@ -241,7 +241,7 @@ def patch_eye(side, character):
     # Set Iris/Pupil default values
     eye_position = maya.cmds.xform(
         '{}_eye_offset_anim_null'.format(side), q=True, ws=True, t=True)
-    print '{} eye_position: {}'.format(side, eye_position)
+    print('{} eye_position: {}'.format(side, eye_position))
 
 
 def patch_eye_offset(side):
@@ -265,8 +265,8 @@ def patch_eye_offset(side):
     for channel in ('t', 'r', 's'):
         src = 'facial:{}_eye_globalCtrl_anim'.format(side)
         dest = offset_jnt
-        print 'src: {}'.format(src)
-        print 'dest: {}'.format(dest)
+        print('src: {}'.format(src))
+        print('dest: {}'.format(dest))
         connections.connect_attributes(
             ['.'.join((src, channel))], ['.'.join((dest, channel))])
 
@@ -341,7 +341,7 @@ def patch_arms_blendshape(character):
         if blendshapes and maya.cmds.objExists(base_msh):
             bs_node = maya.cmds.blendShape(
                 blendshapes, base_msh, foc=True, n=bs_node_name)[0]
-            print('bs_node: {}'.format(bs_node))
+            print(('bs_node: {}'.format(bs_node)))
 
             # Get weights list from bs_node
             weights = maya.cmds.listAttr(bs_node, m=True, st='weight')
@@ -349,7 +349,7 @@ def patch_arms_blendshape(character):
             for weight in weights:
                 # Get Side
                 side = weight.split('_')[0]
-                print('side: {}'.format(side))
+                print(('side: {}'.format(side)))
 
                 # Add custom attr 'l_arm_switch_anim.ShoulderBS'
                 if weight == 'l_hip_bs':
@@ -361,19 +361,19 @@ def patch_arms_blendshape(character):
 
                 bs_attr_name = '.'.join((switch_anim, attr_name))
                 if not maya.cmds.objExists(bs_attr_name):
-                    print 'Adding attr {} ...'.format(bs_attr_name)
+                    print('Adding attr {} ...'.format(bs_attr_name))
                     bs_attr = attributes.add_attr(
                         switch_anim, 'double', attr_name, min_value=0.0,
                         max_value=2)
                 else:
-                    print('attr {} already exists.'.format(bs_attr_name))
+                    print(('attr {} already exists.'.format(bs_attr_name)))
                     bs_attr = str(bs_attr_name)
-                print('bs_attr: {}'.format(bs_attr))
+                print(('bs_attr: {}'.format(bs_attr)))
 
                 bs_node_attr = '.'.join((bs_node, weight))
-                print('bs_node_attr: {}'.format(bs_node_attr))
+                print(('bs_node_attr: {}'.format(bs_node_attr)))
 
-                print('Connecting {} -> {} ...'.format(bs_attr, bs_node_attr))
+                print(('Connecting {} -> {} ...'.format(bs_attr, bs_node_attr)))
                 maya.cmds.connectAttr(bs_attr, bs_node_attr)
 
     maya.cmds.parent('shoulder_bs_grp', 'setup_grp')
@@ -392,7 +392,7 @@ def patch_restore_skin(character):
             'Users', 'simonreynaud', character, 'skin')
         stored_skin_file_path = os.path.join(stored_skin_path, file_name)
         namespace = 'skin'
-        print 'looking for file at: {}'.format(stored_skin_file_path)
+        print('looking for file at: {}'.format(stored_skin_file_path))
         if os.path.isfile(stored_skin_file_path):
             maya.cmds.file(stored_skin_file_path, i=True, namespace=namespace)
             # geometry = '_'.join((character_low, part, 'msh'))
@@ -417,7 +417,7 @@ def patch_restore_skin(character):
                 proxy_file_name = '{}_{}.ma'.format(part, proxy_namespace)
                 stored_skin_file_path = os.path.join(
                     stored_skin_path, proxy_file_name)
-                print 'looking for file at: {}'.format(stored_skin_file_path)
+                print('looking for file at: {}'.format(stored_skin_file_path))
                 maya.cmds.file(
                     stored_skin_file_path, i=True, namespace=proxy_namespace)
                 namespace_content = maya.cmds.namespaceInfo(
@@ -446,9 +446,9 @@ def patch_restore_skin(character):
                 namespace, listNamespace=True)
             skin_backup = maya.cmds.ls(namespace_content, et='transform')
 
-            print(
+            print((
                 "Restoring skin on geometry '{}' from skin_backup '{}'"
-                .format(geometry, skin_backup))
+                .format(geometry, skin_backup)))
             skinning.restore_skin(geometry, skin_backup)
 
             # Delete imported skin backup
@@ -478,7 +478,7 @@ def patch_rename_body(character):
     # Rename veggi_body_msh into body_msh
     character_low = character.lower()
     body_msh_name = '{}_body_msh'.format(character_low)
-    print 'looking for {}...'.format(body_msh_name)
+    print('looking for {}...'.format(body_msh_name))
     if maya.cmds.objExists(body_msh_name):
         maya.cmds.rename(body_msh_name, 'body_msh')
     else:
@@ -492,7 +492,7 @@ def patch_import_facial(character):
         (
             'P:', 'KABARET_PROJECTS', 'FruttiVeggi', 'WORK', 'banks', 'Bank',
             'CHARS', 'Veggi', 'facial', 'VALID=Veggi_facial.ma'))
-    print 'file_path: {}'.format(file_path)
+    print('file_path: {}'.format(file_path))
     maya.mel.eval('amFacialRigImport("{}", 1)'.format(file_path))
 
     # Clean display
@@ -532,7 +532,7 @@ def patch_teeth():
         for axis in ('X', 'Y', 'Z'):
             maya.cmds.setAttr(
                 '{}Shape.localScale{}'.format(teeth_rivet, axis), 0)
-        print teeth_rivet
+        print(teeth_rivet)
 
         # duplicate = maya.cmds.duplicate(teeth_anim_null, po=True)[0]
         # maya.cmds.parent(teeth_anim_null, teeth_rivet)
@@ -576,7 +576,7 @@ def patch_clean_display():
         'eyes_geo_grp',
     )
     for group in useless_groups:
-        print 'deleting {}...'.format(group)
+        print('deleting {}...'.format(group))
         maya.cmds.delete(group)
 
 
@@ -599,7 +599,7 @@ def patch_veggi():
     logger = LOGGER.getLogger('patch_veggi')
 
     character = get_character()
-    print character
+    print(character)
 
     # Patch Neck
     patch_neck()

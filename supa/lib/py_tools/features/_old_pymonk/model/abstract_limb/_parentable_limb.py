@@ -179,7 +179,7 @@ class ParentableLimb(parentable_object.ParentableObject):
         param_exceptions = ()
         LOGGER.debug('{}config: {}'.format(
             self.d_space(2), config))
-        for param, value in config.iteritems():
+        for param, value in config.items():
             LOGGER.debug('{}param: {}'.format(self.d_space(3), param))
             if param == 'children':
                 LOGGER.debug('{}value: {}'.format(self.d_space(4), value))

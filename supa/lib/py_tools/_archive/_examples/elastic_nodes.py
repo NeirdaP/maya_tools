@@ -168,7 +168,7 @@ class Node(QtWidgets.QGraphicsItem):
         # Sum up all forces pushing this item away.
         xvel = 0.0
         yvel = 0.0
-        for item in self.scene().items():
+        for item in list(self.scene().items()):
             if not isinstance(item, Node):
                 continue
 
@@ -339,7 +339,7 @@ class GraphWidget(QtWidgets.QGraphicsView):
         elif key == QtCore.Qt.Key_Minus:
             self.scaleView(1 / 1.2)
         elif key == QtCore.Qt.Key_Space or key == QtCore.Qt.Key_Enter:
-            for item in self.scene().items():
+            for item in list(self.scene().items()):
                 if isinstance(item, Node):
                     item.setPos(
                         -150 + QtCore.qrand() % 300,
@@ -349,7 +349,7 @@ class GraphWidget(QtWidgets.QGraphicsView):
 
     def timerEvent(self, event):
         nodes = [
-            item for item in self.scene().items() if isinstance(item, Node)]
+            item for item in list(self.scene().items()) if isinstance(item, Node)]
 
         for node in nodes:
             node.calculateForces()

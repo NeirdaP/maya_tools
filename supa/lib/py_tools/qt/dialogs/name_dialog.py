@@ -59,7 +59,7 @@ class NameDialog(MayaDockableDialog):
             self.header.setResizeMode(QtGui.QHeaderView.Stretch)
             self.table_widget.setHorizontalHeader(self.header)
             line = 0
-            for item_name, amount in self.homonyms.iteritems():
+            for item_name, amount in self.homonyms.items():
                 name_table_widget_item = QtWidgets.QTableWidgetItem(item_name)
                 self.table_widget.setItem(line, 0, name_table_widget_item)
                 self.table.append((name_table_widget_item, item_name))
@@ -86,7 +86,7 @@ class NameDialog(MayaDockableDialog):
         for table_item, item_name in self.table:
             if current_item is table_item:
                 self.current_item = item_name
-        print('self.current_item: {}'.format(self.current_item))
+        print(('self.current_item: {}'.format(self.current_item)))
 
     def select_homonyms(self):
         items = maya.cmds.ls(self.current_item, sn=True)

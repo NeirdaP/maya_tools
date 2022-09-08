@@ -52,7 +52,7 @@ class buttonOnly_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
             lyt = QtWidgets.QHBoxLayout()
         self.layout_main.addLayout(lyt)
 
-        for lbl, cmd in dict_btn.items():
+        for lbl, cmd in list(dict_btn.items()):
             btn = self.add_button(lbl, cmd)
             lyt.addWidget(btn)
 
@@ -119,12 +119,12 @@ class buttonOnly_dialog(MayaQWidgetDockableMixin, QtWidgets.QDialog):
     def _clean_beforeOpenning(self):
         mayaMainWindowPtr = mui.MQtUtil.mainWindow()
         mayaMainWindow = shiboken.wrapInstance(
-            long(mayaMainWindowPtr), QtWidgets.QMainWindow)
+            int(mayaMainWindowPtr), QtWidgets.QMainWindow)
 
         for obj in mayaMainWindow.children():
             try:
                 if obj.objectName() == self.toolName:
-                    print ('Deleting instance {0}'.format(obj))
+                    print(('Deleting instance {0}'.format(obj)))
                     obj.setParent(None)
                     obj.close()
             except Exception:

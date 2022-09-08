@@ -120,7 +120,7 @@ def addDestObj():
             try:
                 all_mshes.remove(base_mshes[0])
             except ValueError:
-                print 'pouet'
+                print('pouet')
 
         if cmds.radioButtonGrp(autoMode_radioButtonGrp,q=True,sl=True)==2:
             #all_mshes=cmds.filterExpand(cmds.ls(tr=True,l=True) , sm = 12,fp=True)
@@ -128,7 +128,7 @@ def addDestObj():
             try:
                 all_mshes.remove(base_mshes[0])
             except ValueError:
-                print 'pouet'
+                print('pouet')
 
         treshold_unmatch_vtx_intFieldGrp= cmds.intFieldGrp(l='max num of unmatch vtx' , v1=5)
         pourcent_intFieldGrp= cmds.intFieldGrp(l='%' , v1=10)
@@ -210,10 +210,10 @@ def addDestObj():
                         if stock_num_compar<treshold_unmatch_vtx:
                             cmds.textScrollList(destObj_textScrollList,e=True,a=msh)
                         else:
-                            print '\"'+msh+'\" objects is different from \"'+base_msh+'\"'
+                            print('\"'+msh+'\" objects is different from \"'+base_msh+'\"')
 
                     else:
-                        print '\"'+msh+'\" objects is different from \"'+base_msh+'\"'
+                        print('\"'+msh+'\" objects is different from \"'+base_msh+'\"')
                 cmds.delete(distNode)
 
 
@@ -310,7 +310,7 @@ def transfertUV():
                     detectOrig=1
 
         if detectOrig==0:
-            print 'non Orif Found'
+            print('non Orif Found')
             cmds.transferAttributes(base_mshes[0],mesh, transferPositions = 0 , transferNormals = 0 , transferUVs = 2 , transferColors =  2 , sampleSpace = sampleUVSpace  , sourceUvSpace = 'UVChannel_1' , targetUvSpace = 'UVChannel_1' , searchMethod= 3 , flipUVs = 0 , colorBorders = 1)
             if cmds.radioButtonGrp(his_radioButtonGrp,q=True,sl=True)==2:
                 cmds.select(mesh)

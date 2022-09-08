@@ -105,7 +105,7 @@ for root, folders, files in os.walk(uiPath):
 	folders.sort()
 	for folder in folders:
 		foldersDict[folder] = rootname
-		print 'Adding menuItem(%s, label=%s, parent=%s, sm=True, to=True)...' % (folder, folder, parentMenu)
+		print('Adding menuItem(%s, label=%s, parent=%s, sm=True, to=True)...' % (folder, folder, parentMenu))
 		folderMenuItem = pm.menuItem(folder, label=folder, parent=parentMenu, sm=True, to=True)
 		dg.dPrint(2, debug, 'folderMenuItem: '+folderMenuItem)
 

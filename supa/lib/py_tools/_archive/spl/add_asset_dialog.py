@@ -159,7 +159,7 @@ class addAssetDialog(QtWidgets.QDialog):
         assets_to_add = []
         for c in added:
             if c in existing_assets:
-                print('Char "%s" already exists' % c)
+                print(('Char "%s" already exists' % c))
             else:
                 assets_to_add.append(c)
 

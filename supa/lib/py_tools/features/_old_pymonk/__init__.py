@@ -1,2 +1,2 @@
 """pymonk package."""
-print('[package] {}'.format(__name__))
+print(('[package] {}'.format(__name__)))

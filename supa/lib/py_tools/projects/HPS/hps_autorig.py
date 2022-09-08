@@ -132,7 +132,7 @@ class HpsAutoRig(autorig.AutoRig):
             pm.connectAttr(mult.output, roll_jnt.rx)
 
     def _rig_fk(self, jnt_dict):
-        for jnt, children_dict in jnt_dict.iteritems():
+        for jnt, children_dict in jnt_dict.items():
             jnt = pm.PyNode(jnt)
             if jnt in self.roll_jnts:
                 LOGGER.debug('{}Skipping roll_jnt {}'.format(SPACE, jnt))
@@ -325,10 +325,10 @@ class HpsAutoRig(autorig.AutoRig):
         pelvis_children = pelvis_anim.getChildren(type='transform')
         legs_jnt_nulls = [
             _ for _ in pelvis_children
-            if self.leg in _ and _ in self.anim_input_nulls.values()]
+            if self.leg in _ and _ in list(self.anim_input_nulls.values())]
         hips_children = [_ for _ in pelvis_children if _ not in legs_jnt_nulls]
         LOGGER.debug('self.anim_input_nulls:')
-        for item in self.anim_input_nulls.values():
+        for item in list(self.anim_input_nulls.values()):
             LOGGER.debug('{}{}'.format(SPACE, item))
         for limb in ('Hips', 'Pelvis'):
             LOGGER.debug(
@@ -351,7 +351,7 @@ class HpsAutoRig(autorig.AutoRig):
 
     def _set_display(self):
         for anims in (
-                self.anims.values(), self.ik_anims, self.ik_pvs.values()):
+                list(self.anims.values()), self.ik_anims, list(self.ik_pvs.values())):
             LOGGER.debug('{}anims: {}'.format(SPACE, anims))
             if not anims:
                 continue
@@ -363,7 +363,7 @@ class HpsAutoRig(autorig.AutoRig):
         rig_layer = hps_display.add_to_display_layer(
             [self.anim_grp], 'Rig', 17)
         mocap_layer = hps_display.add_to_display_layer(
-            self.inputs.values(), 'Mocap', 13)
+            list(self.inputs.values()), 'Mocap', 13)
         # mc.setAttr('{}.displayType'.format('Geo'), 2)
         geo_layer = pm.PyNode('Geo')
         geo_layer.displayType.set(2)
@@ -375,7 +375,7 @@ class HpsAutoRig(autorig.AutoRig):
             layer.v.set(v)
 
     def _clean_outliner(self):
-        for grp, items in self.items_to_clean.iteritems():
+        for grp, items in self.items_to_clean.items():
             LOGGER.debug('grp: {}'.format(grp))
             LOGGER.debug('items: {}'.format(items))
             grp = pm.PyNode(grp)
@@ -398,7 +398,7 @@ class HpsAutoRig(autorig.AutoRig):
 
         # Set Joint Draw Style to None
         joints.set_draw_style(
-            self.anim_input_nulls.values() + self.anim_nulls.values(),
+            list(self.anim_input_nulls.values()) + list(self.anim_nulls.values()),
             lib.JOINT_DISPLAY_NONE)
         pm.select(clear=True)
 

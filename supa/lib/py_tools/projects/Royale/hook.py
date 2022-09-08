@@ -26,7 +26,7 @@ SCALE_TABLE = {
     'GoldenKnight': 12.5,
 }
 
-print BALISE
+print(BALISE)
 
 # LOGGER SETTING ##############################################################
 logger = LOGGER.getLogger()
@@ -70,7 +70,7 @@ try:
             'superROOT': 'globalScale',
             'c_position_anim': 'lineupSize',
         }
-        for controller in scale_attrs.keys():
+        for controller in list(scale_attrs.keys()):
             if mc.objExists(controller):
 
                 # Set Global Scale

@@ -41,14 +41,14 @@ class EdgesDialog(MayaDockableDialog):
     def get_closest_edges(self):
         ref_items = self.data.ref_items
         geometry = self.data.geometry
-        print "getting closest edges..."
+        print("getting closest edges...")
         for ref_item in ref_items:
             get_closest_edges.get_closest_edges(ref_item, geometry)
 
     def create_closest_rivets(self):
         ref_items = self.data.ref_items
         geometry = self.data.geometry
-        print "Creating closest rivets..."
+        print("Creating closest rivets...")
         for ref_item in ref_items:
             get_closest_edges.create_closest_rivet(ref_item, geometry)
 

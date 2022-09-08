@@ -186,7 +186,7 @@ class SmartArcsBuilder(object):
 
         LOGGER.debug('Deleting nodes...')
         mc.select(clear=True)
-        if type(nodes) in (str, unicode):
+        if type(nodes) in (str, str):
             LOGGER.debug('{}{}'.format(SPACE, nodes))
             try:
                 mc.delete(nodes)

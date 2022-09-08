@@ -23,7 +23,7 @@ class MyWidget(DockableDialog):
     def __init__(self, ctrl):
         super(MyWidget, self).__init__()
 
-        print("My Widget instance : {}".format(self))
+        print(("My Widget instance : {}".format(self)))
         # setting slider max value
         self.controller = ctrl
 
@@ -37,7 +37,7 @@ class MyWidget(DockableDialog):
         self.wire_type_line = QtWidgets.QLabel('Wire Type:')
         self.wire_type_combo_box = QtWidgets.QComboBox()
         self.wire_type_combo_box.addItems(['Lip', 'Eyelid', 'Eyebrow', 'Other'])
-        self.wire_type_combo_box.currentIndexChanged[unicode].connect(self._update_wire_type)
+        self.wire_type_combo_box.currentIndexChanged[str].connect(self._update_wire_type)
 
         self.wire_name_label = QtWidgets.QLabel('Wire Name:')
 

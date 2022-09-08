@@ -2,7 +2,7 @@
 import traceback
 
 try:
-    print 'Attributes'
+    print('Attributes')
     from supa.lib.py_tools.qt.dialogs import reset_attributes_dialog
     force_init_model = False
     if force_init_model or 'MODEL' not in locals():

@@ -1,6 +1,6 @@
 import os
 import pprint
-import get_asset_name
+from . import get_asset_name
 import toolPrint
 import maya_shader_tools
 import debug_lib as dg

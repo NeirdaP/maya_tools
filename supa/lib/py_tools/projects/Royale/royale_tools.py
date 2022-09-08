@@ -441,7 +441,7 @@ def get_glm_geometry(geometry, use_out_msh=True):
 
 def create_constraints(glm_influences):
     LOGGER.info('Creating_constraints...')
-    for src, dest in glm_influences.iteritems():
+    for src, dest in glm_influences.items():
         pm.parentConstraint(src, dest)
         pm.scaleConstraint(src, dest)
 
@@ -524,7 +524,7 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
             all_glm_influences.update(glm_influences)
 
             # Parent Golaem influences to glm_grp
-            pm.parent(glm_influences.values(), glm_skin_grp)
+            pm.parent(list(glm_influences.values()), glm_skin_grp)
 
             skin_influences = list(glm_influences.values())
             LOGGER.info('skin_influences {}: {}'.format(
@@ -542,7 +542,7 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
             all_glm_geometries[geo] = glm_geo
 
             create_constraints(glm_influences)
-            reparent(glm_influences.values())
+            reparent(list(glm_influences.values()))
 
         except (GmlGeoError, maya_err.NoSkinClusterError) as e:
             LOGGER.info(

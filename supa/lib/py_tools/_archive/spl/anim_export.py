@@ -121,9 +121,9 @@ class anim_export:
         dg.dPrint(2, debug, "all_attrs: '{}'".format(all_attrs))
 
         if not all_attrs:
-            print(
+            print((
                 "listAttr on object '{}' returns: '{}'."
-                .format(anim_controller, all_attrs))
+                .format(anim_controller, all_attrs)))
             return data_anim
 
         valid_attrs = []
@@ -137,7 +137,7 @@ class anim_export:
                 pass
 
         if not valid_attrs:
-            print("listAttr on object '{}' returns: '{}'.".format(all_attrs))
+            print(("listAttr on object '{}' returns: '{}'.".format(all_attrs)))
             return data_anim
 
         # chanKeys = {}

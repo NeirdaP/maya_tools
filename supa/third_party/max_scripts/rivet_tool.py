@@ -258,18 +258,18 @@ class Facial_Tool:
 
         sel=cmds.ls(sl=1)
 
-        if len(sel)==0:
-            sel=[]
-            sel.append (self.use_Ctrl)
-            sel.append (self.locator)
+        if len(sel) == 0:
+            sel = []
+            sel.append(self.use_Ctrl)
+            sel.append(self.locator)
 
-        print sel,len(sel)
-        if len(sel)==2:
+        print(sel, len(sel))
+        if len(sel) == 2:
 
             cmds.select(sel[0])
-            grp=cmds.group(name='%s_grp' % sel[0],w=1)
+            grp = cmds.group(name='%s_grp' % sel[0], w=1)
 
-            pct=cmds.parentConstraint(sel[1],grp,mo=0)
+            pct = cmds.parentConstraint(sel[1], grp, mo=0)
 
             cmds.delete(pct)
 
@@ -307,7 +307,7 @@ class Facial_Tool:
             relSel=cmds.listRelatives(sel[0],c=1)
             if cmds.objectType(relSel)=='nurbsCurve':
                 selCv=cmds.ls(sel[0]+'.cv[:]')
-                #print selCv
+                #print(selCv)
                 #Creation Bounding Box local
                 bbox=cmds.xform(selCv[:],bb=1,ws=1,q=1)
                 xMin=bbox[0]
@@ -316,7 +316,6 @@ class Facial_Tool:
                 xmid=xMax-xMin
                 cmds.select(selCv[0])
                 #cmds.move(0.5*xmid,0,0.5*xmid,r=1)
-
 
         elif len(sel)==1:
 
@@ -332,9 +331,7 @@ class Facial_Tool:
             cmds.connectAttr(multi+'.output',grp+'.translate')
 
         else:
-            print 'error select 1 or 2 obj'
-
-
+            print('error select 1 or 2 obj')
 
     def create_n_rename_ctrl(self,button_state):    # cree le ctrl
         if self.create_ctrl == 'Bs_ctrl':
@@ -347,10 +344,9 @@ class Facial_Tool:
             ctrl_cree=cmds.curve(n='Jnt_ctrl',d=3,p=pJnt[:])
 
         if self.create_ctrl == 'Carre_ctrl':
-            print 'caree'
+            print('caree')
             pCarre=[[-1.0, 0.0, 1.0], [1.0, 0.0, 1.0], [1.0, 0.0, -1.0], [-1.0, 0.0, -1.0], [-1.0, 0.0, 1.0]]
             ctrl_cree=cmds.curve(n='Carre_ctrl',d=1,p=pCarre[:])
-
 
         shape=cmds.listRelatives(ctrl_cree,c=1)
         cmds.rename(shape,ctrl_cree+'_shape')

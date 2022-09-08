@@ -104,15 +104,15 @@ class spl_copyFileDialog(QtWidgets.QDialog):
         parts_dest = dest_json.split('.')
         dest_pic = '.'.join([parts_dest[0], 'jpg'])
 
-        print '%s File to copy %s' % (self.var.balise_spl(), src_json)
-        print '%s Copy to      %s' % (self.var.balise_spl(), dest_json)
+        print('%s File to copy %s' % (self.var.balise_spl(), src_json))
+        print('%s Copy to      %s' % (self.var.balise_spl(), dest_json))
 
-        print '%s File to copy %s' % (self.var.balise_spl(), src_pic)
-        print '%s Copy to      %s' % (self.var.balise_spl(), dest_pic)
+        print('%s File to copy %s' % (self.var.balise_spl(), src_pic))
+        print('%s Copy to      %s' % (self.var.balise_spl(), dest_pic))
         self.gut.copy_file(src_json, dest_json)
         self.gut.copy_file(src_pic, dest_pic)
 
     def print_label_message(self, message, only_label=False):
         self.lbl_warning.setText(message)
         if not only_label:
-            print '%s %s' % (self.var.balise_spl(), message)
+            print('%s %s' % (self.var.balise_spl(), message))

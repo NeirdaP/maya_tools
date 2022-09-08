@@ -93,7 +93,7 @@ class Char(object):
             raise TypeError(
                 "Expected a CharConfig input, got {}".format(
                     type(char_config)))
-        for char_name, limbs_config in char_config.iteritems():
+        for char_name, limbs_config in char_config.items():
             self._initialize()
             self.root.set_config(limbs_config)
 

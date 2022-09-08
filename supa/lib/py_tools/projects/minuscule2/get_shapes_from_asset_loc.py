@@ -1,6 +1,6 @@
 import maya.cmds
 from smks_core.logging import LOGGER
-import get_asset_mod_locator
+from . import get_asset_mod_locator
 
 
 def get_shapes_from_asset_loc():
@@ -16,7 +16,7 @@ def get_shapes_from_asset_loc():
         logger.info("asset_loc: {}".format(asset_loc))
 
         # get all scene shapes
-        shapes = maya.cmds.ls(type='mesh', noIntermediate=True, long=True)
+        shapes = maya.cmds.ls(type='mesh', noIntermediate=True, int=True)
 
         valid_shapes = []
         for shape in shapes:

@@ -56,7 +56,7 @@ def generate_curve_from_msh(wire_type, selected_edges, wire_name):  # create a s
 
 def curve_rebuild(wire_definition, curve_from_msh):  # rebuild the created curve based on the chosen definition
     # checking if the object is a curve
-    if not isinstance(curve_from_msh, (str, unicode)):
+    if not isinstance(curve_from_msh, str):
         raise TypeError(
             'Expected a wire name of type (str, unicode), got {} (type: {})'.format(
                 curve_from_msh, type(curve_from_msh)))
@@ -120,7 +120,7 @@ def wire_arrangement(full_wire_name, wire_bs):  # cleaning the scene
     try:
         cmds.parent(wire_grp, rig_grp)
     except Exception as e:
-        print('Could not parent wire_grp to rig_grp because: {}'.format(e))
+        print(('Could not parent wire_grp to rig_grp because: {}'.format(e)))
 
 
 def wire_deformer(full_wire_name, wire_bs):  # creates the wire deformer

@@ -111,7 +111,7 @@ class SceneDialog(MayaDockableDialog):
 
     def _get_scene_homonyms(self):
         """Get scene homonyms."""
-        print naming.get_scene_homonyms()
+        print(naming.get_scene_homonyms())
 
     def _delete_ref_nodes(self):
         """Delete Reference Nodes."""

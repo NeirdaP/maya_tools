@@ -82,10 +82,10 @@ class SplAddProjectDialog(QtWidgets.QDialog):
         self.update_list(self.get_all_projects())
 
     def update_selected_project(self, project_qaction):
-        print "project_qaction: {}".format(project_qaction)
-        print "project_qaction.text(): {}".format(project_qaction.text())
+        print("project_qaction: {}".format(project_qaction))
+        print("project_qaction.text(): {}".format(project_qaction.text()))
         self.selected_project = project_qaction.text()
-        print 'self.selected_project: {}'.format(self.selected_project)
+        print('self.selected_project: {}'.format(self.selected_project))
 
     def get_existing_projects(self):
         data_path = self.var.get_projects_data_path()
@@ -165,9 +165,9 @@ class SplAddProjectDialog(QtWidgets.QDialog):
         project = self.selected_project
         if project:
             if project in existing_projects:
-                print (
+                print((
                     '{} Char "{}" already exists'
-                    .format(self.var.balise_spl(), project))
+                    .format(self.var.balise_spl(), project)))
             else:
                 self.create_projectFolders(project)
 

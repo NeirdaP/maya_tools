@@ -21,7 +21,7 @@ class CreateFromComponentsController(object):
 
     def print_model(self):
         LOGGER.info('self.model: {}'.format(self.model))
-        for key, value in self.model.__dict__.iteritems():
+        for key, value in self.model.__dict__.items():
             LOGGER.info('{}: {}'.format(key, value))
         LOGGER.info('{}- {}: {}'.format(SPACE, key, value))
 

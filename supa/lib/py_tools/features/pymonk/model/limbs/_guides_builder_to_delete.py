@@ -15,10 +15,10 @@ def build_guides(self):
     limb = self.replace('_limb_loc', '')
 
     if cmds.objExists(ROOT_GRP):
-        print
+        print()
         'template grp exists'
     else:
-        print
+        print()
         'template grp doesnt exist, creating it'
         cmds.group(n=ROOT_GRP, em=True)
         cmds.group(n=LOC_GRP, em=True)

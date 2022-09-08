@@ -48,7 +48,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     @property
     def nodes(self):
-        return self._nodes.keys()
+        return list(self._nodes.keys())
 
     @property
     def nodes_position(self):
@@ -178,7 +178,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     def get_node_from_instance(self, limb_instance):
         found_node = None
-        for node, registered_instance in self._nodes.iteritems():
+        for node, registered_instance in self._nodes.items():
             if registered_instance is limb_instance:
                 found_node = node
         return found_node
@@ -188,7 +188,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         limb_node = None
         LOGGER.debug(
             '{}Looking through {} nodes...'.format(SPACE, len(self._nodes)))
-        for node, registered_instance in self._nodes.iteritems():
+        for node, registered_instance in self._nodes.items():
             LOGGER.debug('{}- {}'.format(SPACE * 2, node))
             LOGGER.debug('{}{}'.format(SPACE * 3, registered_instance))
 
@@ -216,7 +216,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.parent_node = None
 
         if hierarchy_dict:
-            for char, hierarchy_dict in hierarchy_dict.iteritems():
+            for char, hierarchy_dict in hierarchy_dict.items():
                 self._draw_limbs(hierarchy_dict)
 
     def get_selected_limb_instances(self):
@@ -230,7 +230,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         return limb_instances
 
     def apply_graph_config(self, config_dict):
-        for limb_name, position in config_dict.iteritems():
+        for limb_name, position in config_dict.items():
             LOGGER.debug('{}- limb_name: {}'.format(SPACE, limb_name))
             LOGGER.debug('{}- position: {}'.format(SPACE, position))
             limb_node = self.get_limb_node_from_name(limb_name)
@@ -241,7 +241,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
                 limb_node.update_edges()
 
     def apply_limbs_config(self, config_dict):
-        for limb_name, position in config_dict.iteritems():
+        for limb_name, position in config_dict.items():
             limb_node = self.get_limb_node_from_name(limb_name)
             if limb_node:
                 LOGGER.debug('{}- limb_node: {}'.format(SPACE, limb_node))

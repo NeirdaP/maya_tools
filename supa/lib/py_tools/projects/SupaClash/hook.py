@@ -9,7 +9,7 @@ import maya.cmds
 #   PRINT VARIABLES
 BALISE = '{0} HOOK {0}'.format('#' * 35)
 
-print BALISE
+print(BALISE)
 
 # LOGGER SETTING ##############################################################
 logger = LOGGER.getLogger()

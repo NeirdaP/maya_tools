@@ -2,7 +2,7 @@ import traceback
 
 
 try:
-    print 'anim_2d_tools'
+    print('anim_2d_tools')
     from rigging import anim_2d_ui
     # reload(anim_2d_ui)
 

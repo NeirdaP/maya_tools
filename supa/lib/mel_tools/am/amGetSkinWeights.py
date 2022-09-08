@@ -22,7 +22,7 @@ skinFn.influenceObjects(infDags)
 # whose value is the influence list id
 infIds = {}
 infs = []
-for x in xrange(infDags.length()):
+for x in range(infDags.length()):
 	infPath = infDags[x].fullPathName()
 	infId = int(skinFn.indexForInfluenceObject(infDags[x]))
 	infIds[infId] = x
@@ -39,7 +39,7 @@ wInfIds = OpenMaya.MIntArray()
 # the value is another dictionary whose key is the influence id and 
 # value is the weight for that influence
 weights = {}
-for vId in xrange(wlPlug.numElements()):
+for vId in range(wlPlug.numElements()):
 	vWeights = {}
 	# tell the weights attribute which vertex id it represents
 	wPlug.selectAncestorLogicalIndex(vId, wlAttr)
@@ -80,8 +80,8 @@ if skinNorm != 0:
 
 
 
-for vertId, weightData in weights.items():
+for vertId, weightData in list(weights.items()):
 	wlAttr = '%s.weightList[%s]' % (clusterName, vertId)
-	for infId, infValue in weightData.items():
+	for infId, infValue in list(weightData.items()):
 		wAttr = '.weights[%s]' % infId
 		cmds.setAttr(wlAttr + wAttr, infValue)

@@ -391,7 +391,7 @@ class Controller(object):
 
     def extend_model(self, model_instance):
         # self.model.extend_model(model_instance)
-        for key, value in iter(model_instance.__dict__.items()):
+        for key, value in iter(list(model_instance.__dict__.items())):
             if key not in iter(self.model.__dict__):
                 self.model.__dict__[key] = value
                 # LOGGER.info('Adding property...')

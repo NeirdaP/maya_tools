@@ -19,7 +19,7 @@ class CheckDialog(QtWidgets.QDialog):
 
         # Get Controller
         self.controller = controller
-        print("CheckWindow __init__", self.controller.get_time_str(precision=6))
+        print(("CheckWindow __init__", self.controller.get_time_str(precision=6)))
 
         # Verify Check
         if not isinstance(check, Check):
@@ -130,23 +130,23 @@ class CheckDialog(QtWidgets.QDialog):
         self.QTable_check.clearContents()
 
         items_to_display = set()
-        print('self.check.items: {}'.format(self.check.items))
+        print(('self.check.items: {}'.format(self.check.items)))
         if self.all:
             items_to_display = self.check.items
         else:
             if self.warnings:
                 items_to_display = items_to_display.union(
-                    self.check.warnings.keys())
+                    list(self.check.warnings.keys()))
             if self.errors:
                 items_to_display = items_to_display.union(
-                    self.check.errors.keys())
-        print('{} items_to_display ({})'.format(len(items_to_display),
-                                                items_to_display))
+                    list(self.check.errors.keys()))
+        print(('{} items_to_display ({})'.format(len(items_to_display),
+                                                items_to_display)))
         self.QTable_check.setRowCount(len(items_to_display))
         self.nb_rows = len(items_to_display)
 
         for row, item in enumerate(items_to_display):
-            print("checking item :", item)
+            print(("checking item :", item))
             self.setQTableRow(item, row)
 
         # Update display

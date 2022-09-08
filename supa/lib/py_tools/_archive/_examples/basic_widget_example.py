@@ -5,7 +5,7 @@ from shiboken2 import wrapInstance
 
 # Get Maya Main Window
 mayaMainWindowPtr = omui.MQtUtil.mainWindow()
-mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QWidget)
+mayaMainWindow = wrapInstance(int(mayaMainWindowPtr), QtWidgets.QWidget)
 
 
 class MyFirstUI(QtWidgets.QWidget):

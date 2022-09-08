@@ -107,7 +107,7 @@ class LimbEditor(QtWidgets.QWidget):
         self.selected_node_parent_btn.setText(name)
 
     def _update_limb_attributes(self, last_dict):
-        for attribute, label in self.attribute_dict.iteritems():
+        for attribute, label in self.attribute_dict.items():
             text = str(last_dict.get(attribute, None))
             label.setText(text)
             color = QtGui.QColor(*self.controller.COLOR_DICT.get('green'))

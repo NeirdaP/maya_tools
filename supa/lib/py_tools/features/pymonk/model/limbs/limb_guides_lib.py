@@ -15,10 +15,10 @@ def limb_lib(limb_loc):
     limb = limb_loc.replace('_model_loc', '')
 
     if mc.objExists(ROOT_GRP):
-        print
+        print()
         'template grp exists'
     else:
-        print
+        print()
         'template grp doesnt exist, creating it'
         mc.group(n=ROOT_GRP, em=True)
         mc.group(n=LOC_GRP, em=True)
@@ -28,7 +28,7 @@ def limb_lib(limb_loc):
         mc.parent(LOC_GRP, GUIDES_GRP, SYSTEM_GRP, frame, ROOT_GRP)
 
     segments_names = limb_loc.get_value('segments_names')
-    print
+    print()
     segments_names
     first_segment = segments_names[0]
     last_segment = segments_names[-1]

@@ -13,7 +13,7 @@ def get_geometry_deformers(geometry):
 
     debug = 1
     if not maya.cmds.objExists(geometry):
-        print "Geometry doesn't exist."
+        print("Geometry doesn't exist.")
         return []
 
     related_deformers = []
@@ -62,7 +62,7 @@ def disable_skin_clusters(skin_clusters=None):
     debug = 1
 
     if not skin_clusters:
-        print "Please specify some skin_clusters to disable."
+        print("Please specify some skin_clusters to disable.")
 
     for skin_cluster in skin_clusters:
         # Turn on move mode
@@ -80,7 +80,7 @@ def enable_skin_clusters(skin_clusters=None):
     debug = 1
 
     if not skin_clusters:
-        print "Please specify some skin_clusters to enable."
+        print("Please specify some skin_clusters to enable.")
 
     for skin_cluster in skin_clusters:
         # Turn off move mode
@@ -99,7 +99,7 @@ def disable_geometries_skin_clusters(geometries=None):
     debug = 1
 
     if not geometries:
-        print "Please specify some geometries."
+        print("Please specify some geometries.")
 
     skin_clusters = get_geometries_skin_clusters(geometries=geometries)
     dg.dlPrint(1, debug, 'skin_clusters', skin_clusters)

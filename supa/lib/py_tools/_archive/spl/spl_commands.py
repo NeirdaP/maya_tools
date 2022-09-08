@@ -60,8 +60,8 @@ class SplCommands(object):
         # projects_menu = main_widget.char_widget.projects_menu
         project = main_widget.get_selected_project()
         if not project:
-            print (
-                "Could not get selected project: '{}'".format(project))
+            print((
+                "Could not get selected project: '{}'".format(project)))
             return
 
         mode = mode_button.text()
@@ -90,13 +90,13 @@ class SplCommands(object):
         dg.dPrint(2, self.debug, "balise_spl: '{}'".format(balise_spl))
 
         if project_data_file:
-            print "{} RELOAD PROJECT  from  '{}'...".format(
-                balise_spl, project_data_file)
+            print("{} RELOAD PROJECT  from  '{}'...".format(
+                balise_spl, project_data_file))
             if data_path:
                 self.fill_poses(data_path, main_widget)
         else:
             self.wut.clear_layout(layout)
-            print '{} You must choose a project'.format(balise_spl)
+            print('{} You must choose a project'.format(balise_spl))
 
     def fill_poses(self, data_path, main_widget):
         debug = 1
@@ -192,9 +192,9 @@ class SplCommands(object):
         if self.gut.check_fileEx(project_data_file):
             data = self.gut.read_JSONParameter(project_data_file, 'assets')
         else:
-            print(
+            print((
                 "project_data_file '{}' doesn't exist."
-                .format(project_data_file))
+                .format(project_data_file)))
 
         self.wut.fill_comboBox(assets_menu, 'ALL', data, 'ALL')
 

@@ -19,7 +19,7 @@ class WorkThread(QtCore.QThread):
 
     def run(self):
         for i in range(5000):
-            print i
+            print(i)
             self.emit(QtCore.SIGNAL('progress'), i)
 
 

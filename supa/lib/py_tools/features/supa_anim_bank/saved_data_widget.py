@@ -247,7 +247,7 @@ class SavedDataWidget(QtWidgets.QListWidget):
                 self.addItem(list_item)
             else:
                 for file_name, anim_datum in \
-                        self.model.filtered_anim_data.iteritems():
+                        self.model.filtered_anim_data.items():
                     LOGGER.debug('file_name: {}'.format(file_name))
                     LOGGER.debug('anim_datum: {}'.format(anim_datum))
 

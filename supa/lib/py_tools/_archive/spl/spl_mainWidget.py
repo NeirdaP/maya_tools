@@ -44,7 +44,7 @@ class SplMainWidget(QtWidgets.QWidget):
         # Storage
         self.anim_options_widget = spl_animOptionsWidget.SplAnimOptionsWidget(
             self)
-        print 'self.anim_options_widget: {}'.format(self.anim_options_widget)
+        print('self.anim_options_widget: {}'.format(self.anim_options_widget))
 
         self.char_widget = spl_charWidget.SplCharWidget(self)
 
@@ -91,5 +91,5 @@ class SplMainWidget(QtWidgets.QWidget):
         return self.char_widget.get_selected_asset()
 
     def handle_mode_button_menu_triggered(self, action):
-        print 'handle_mode_button_menu_triggered %s' % action.text()
+        print('handle_mode_button_menu_triggered %s' % action.text())
         self.anim_options_widget.set_mode(action.text())

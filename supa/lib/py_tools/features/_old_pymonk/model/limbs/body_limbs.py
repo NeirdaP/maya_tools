@@ -67,13 +67,13 @@ class Root(abstract_limb.Limb):
         LOGGER.debug('limbs_by_type:')
 
         # Update nice_names
-        for typ, limbs in limbs_by_type.iteritems():
+        for typ, limbs in limbs_by_type.items():
             if len(limbs) <= 1:
                 continue
             index_to_limb = {}
             for limb_to_update in limbs:
                 index_to_limb[limb_to_update._global_index] = limb_to_update
-            indices = index_to_limb.keys()
+            indices = list(index_to_limb.keys())
             indices.sort()
             for i, index in enumerate(indices):
                 increment = i + 1

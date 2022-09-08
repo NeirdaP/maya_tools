@@ -97,7 +97,7 @@ class ImportWidget(QtWidgets.QWidget):
             'self.model.selected_file_name: {}'
             .format(self.model.selected_file_name))
 
-        for key, anim_datum in self.model.anim_data.iteritems():
+        for key, anim_datum in self.model.anim_data.items():
             if anim_datum['anim_file'] == self.model.selected_file_name:
                 # self.model.export_name_property = text
                 self.model.author_property = anim_datum.get(
@@ -548,9 +548,9 @@ class ImportWidget(QtWidgets.QWidget):
             selection = []
             if self.model.on_selection_only:
                 selection = scene.get_selection()
-                print 'selection:'
+                print('selection:')
                 for item in selection:
-                    print item
+                    print(item)
 
             import_result = animation.import_from_file(
                 self.model.selected_data_file,

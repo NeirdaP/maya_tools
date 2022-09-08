@@ -65,7 +65,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     @property
     def nodes(self):
-        return self._nodes.keys()
+        return list(self._nodes.keys())
 
     @property
     def nodes_position(self):
@@ -161,7 +161,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         :rtype:
         """
         ind = Indent(indent)
-        for limb_type, node_dict in graph_dict.iteritems():
+        for limb_type, node_dict in graph_dict.items():
             if not isinstance(limb_type, string_types):
                 raise TypeError('Expected a string, got {} ({})'.format(
                     limb_type, type(limb_type)))
@@ -319,7 +319,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     def get_node_from_instance(self, limb_instance):
         found_node = None
-        for node, registered_instance in self._nodes.iteritems():
+        for node, registered_instance in self._nodes.items():
             if registered_instance is limb_instance:
                 found_node = node
         return found_node
@@ -330,7 +330,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         limb_node = None
         LOGGER.debug('{}Looking through {} nodes...'.format(
             ind.nt(1), len(self._nodes)))
-        for node, registered_instance in self._nodes.iteritems():
+        for node, registered_instance in self._nodes.items():
             LOGGER.debug('{}- {}'.format(ind.nt(2), node))
             LOGGER.debug('{}{}'.format(ind.nt(3), registered_instance))
 
@@ -359,7 +359,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         if hierarchy_dict:
             pprint.pprint(hierarchy_dict)
-            LOGGER.info('Drawing char {}...'.format(hierarchy_dict.keys()))
+            LOGGER.info('Drawing char {}...'.format(list(hierarchy_dict.keys())))
             self._draw_limbs(hierarchy_dict)
 
     def get_selected_limb_locs(self, indent=0):

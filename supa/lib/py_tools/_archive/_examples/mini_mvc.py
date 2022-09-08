@@ -27,7 +27,7 @@ class View(object):
         self._data.add_observer(self.handle_node_created)
 
     def handle_node_created(self, event_name, node_name, data_inst):
-        print 'a new node has been created {}'.format(node_name)
+        print('a new node has been created {}'.format(node_name))
 
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@ def _exec_mel(path):
 
 def run():
     import pymel.core as pm
-    import ui
+    from . import ui
 
     MainMayaWindow = pm.language.melGlobals['gMainWindow']
     LOGGER.debug('MainMayaWindow: %s', MainMayaWindow)

@@ -1,7 +1,7 @@
 import traceback
 
 try:
-    print 'Supa Anim Bank'
+    print('Supa Anim Bank')
     from supa.lib.py_tools.supa_anim_bank import ui
     # reload(ui)
     my_ui = ui.Ui()

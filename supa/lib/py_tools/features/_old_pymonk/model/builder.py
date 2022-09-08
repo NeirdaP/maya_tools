@@ -37,12 +37,12 @@ class Builder(object):
     def get_dict_from_str(config_str):
         LOGGER.debug('config_str ({}): {}'.format(
             type(config_str), config_str))
-        print('ast.literal_eval(json.loads({}))'.format(config_str))
+        print(('ast.literal_eval(json.loads({}))'.format(config_str)))
         safe_config_str = re.sub(r"<[^>]*>", r'None', config_str)
         config_dict = ast.literal_eval(json.loads(safe_config_str))
         LOGGER.debug('config_dict ({}): {}'.format(
             type(config_dict), config_dict))
-        print('{}'.format('-' * 80))
+        print(('{}'.format('-' * 80)))
         return config_dict
 
     #          ___

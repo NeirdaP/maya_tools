@@ -78,6 +78,6 @@ class pds:
                             self.set_point(x, y)
             del self.queue[x_idx]
             self.qs -= 1
-        sample = list(filter(None, self.grid))
+        sample = list([_f for _f in self.grid if _f])
         sample = scipy.asfarray(sample)
         return sample

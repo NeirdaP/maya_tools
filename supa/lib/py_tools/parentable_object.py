@@ -182,7 +182,7 @@ class ParentableObject(object):
         param_exceptions = ()
         LOGGER.debug('{}config: {}'.format(
             self.d_space(2), config))
-        for param, value in config.iteritems():
+        for param, value in config.items():
             LOGGER.debug('{}param: {}'.format(self.d_space(3), param))
             if param == 'children':
                 LOGGER.debug('{}value: {}'.format(self.d_space(4), value))
@@ -205,9 +205,9 @@ class ParentableObject(object):
 
     def print_config(self):
         balise = '-' * 80
-        print('{}\n{}: {}\n\nConfig:\n'.format(balise, self.type, self))
+        print(('{}\n{}: {}\n\nConfig:\n'.format(balise, self.type, self)))
         pprint.pprint(self.config)
-        print('{}\n'.format(balise))
+        print(('{}\n'.format(balise)))
 
 
 #             ___    ___  ___  __  ___  __

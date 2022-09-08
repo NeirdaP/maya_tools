@@ -253,7 +253,7 @@ class NoHomonymsTest(Test):
         homonyms_dict = naming.get_scene_homonyms()
         if homonyms_dict:
             homonyms = []
-            for item, amount in homonyms_dict.iteritems():
+            for item, amount in homonyms_dict.items():
                 homonyms.append('{} ({})'.format(item, amount))
 
             if homonyms:
@@ -309,11 +309,11 @@ class AnimSuffixTest(Test):
             self.add_issue('No control_set found', [])
         for control_set in control_sets:
             set_members = maya.cmds.sets('control_set', query=True)
-            set_members = maya.cmds.ls(set_members, long=True)
+            set_members = maya.cmds.ls(set_members, int=True)
             if not set_members:
                 self.add_issue('No members found for {}'.format(control_set))
 
-            anims = maya.cmds.ls('*_anim', long=True)
+            anims = maya.cmds.ls('*_anim', int=True)
 
             not_member_anims = []
             for anim in anims:
@@ -593,8 +593,8 @@ def run_tests():
     if not current_character:
         current_character = "Unknown"
 
-    print('Character: {}'.format(current_character))
+    print(('Character: {}'.format(current_character)))
 
     for test in tests:
         test_instance = test()
-        print test_instance.run_test()
+        print(test_instance.run_test())

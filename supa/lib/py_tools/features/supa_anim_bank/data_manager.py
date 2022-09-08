@@ -194,9 +194,9 @@ def get_saved_data_files(project=None):
 
     anim_data = {}
     if not os.path.isdir(project_anim_data_path):
-        print(
+        print((
             'project_anim_data_path {} does not exist'
-            .format(project_anim_data_path))
+            .format(project_anim_data_path)))
         return anim_data
 
     saved_data_files = os.listdir(project_anim_data_path)
@@ -403,7 +403,7 @@ def filter_saved_data(
             maximum=len(anim_data))
 
     filtered_anim_data = {}
-    for key, item in anim_data.iteritems():
+    for key, item in anim_data.items():
         LOGGER.debug('key: {}'.format(key))
 
         anim_datum = item
@@ -452,7 +452,7 @@ def filter_saved_data(
 
 # Set data
 def set_registered_admins():
-    print 'set_registered_admins'
+    print('set_registered_admins')
 
 
 def get_valid_spaces():
@@ -471,9 +471,9 @@ def get_time_export_modes():
 
 def lock_data(data_file=None, project=None):
     if not data_file:
-        print "Please specify a data_file."
+        print("Please specify a data_file.")
     if not project:
-        print "Please specify a project."
+        print("Please specify a project.")
     LOGGER.debug('data_file: {}'.format(data_file))
     LOGGER.debug('project: {}'.format(project))
 
@@ -481,7 +481,7 @@ def lock_data(data_file=None, project=None):
     locked_data_files = get_locked_data(project)
     if locked_data_files:
         if data_file in locked_data_files:
-            print 'data_file {} is already locked.'.format(data_file)
+            print('data_file {} is already locked.'.format(data_file))
             return False
     else:
         locked_data_files = []
@@ -496,20 +496,20 @@ def lock_data(data_file=None, project=None):
 
 def unlock_data(data_file=None, project=None):
     if not data_file:
-        print "Please specify a data_file."
+        print("Please specify a data_file.")
     if not project:
-        print "Please specify a project."
+        print("Please specify a project.")
     LOGGER.debug('data_file: {}'.format(data_file))
     LOGGER.debug('project: {}'.format(project))
 
     locked_data_file_path = path.get_locked_data_file_path(project)
     locked_data_files = get_locked_data(project)
     if not locked_data_files:
-        print 'data_file {} is not locked.'.format(data_file)
+        print('data_file {} is not locked.'.format(data_file))
         return False
 
     if data_file not in locked_data_files:
-        print 'data_file {} is not locked.'.format(data_file)
+        print('data_file {} is not locked.'.format(data_file))
         return False
 
     locked_data_files.remove(data_file)
@@ -523,9 +523,9 @@ def unlock_data(data_file=None, project=None):
 
 def publish_data(data_file=None, project=None):
     if not data_file:
-        print "Please specify a data_file."
+        print("Please specify a data_file.")
     if not project:
-        print "Please specify a project."
+        print("Please specify a project.")
     LOGGER.debug('data_file: {}'.format(data_file))
     LOGGER.debug('project: {}'.format(project))
 
@@ -548,9 +548,9 @@ def publish_data(data_file=None, project=None):
 
 def unpublish_data(data_file=None, project=None):
     if not data_file:
-        print "Please specify a data_file."
+        print("Please specify a data_file.")
     if not project:
-        print "Please specify a project."
+        print("Please specify a project.")
     LOGGER.debug('data_file: {}'.format(data_file))
     LOGGER.debug('project: {}'.format(project))
 

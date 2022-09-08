@@ -1,7 +1,7 @@
 import traceback
 
 try:
-    print 'BlendShapes'
+    print('BlendShapes')
     from supa.lib.py_tools.qt.dialogs import blendshapes_dialog
     # reload(blendshapes_dialog)
 

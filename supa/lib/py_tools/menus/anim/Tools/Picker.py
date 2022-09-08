@@ -1,11 +1,11 @@
 import traceback
 
 try:
-    print 'Picker'
+    print('Picker')
     from supa.lib.py_tools.features.picker import control_center
     # reload(control_center)
 
-    print 'Creating ControlCenter() instance...'
+    print('Creating ControlCenter() instance...')
     new_control_center = control_center.ControlCenter()
     new_control_center.launch_ui()
 

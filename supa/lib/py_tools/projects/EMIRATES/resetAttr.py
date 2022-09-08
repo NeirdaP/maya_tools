@@ -72,7 +72,7 @@ def reset_attr(objs=(), kw='reset_', kwpos='prefix', fromsel=True, shapes=True, 
 
         # Sort attributes so transformations are set after user attributes
         # This is meaningful for IK/FK switches
-        attrlist = sort_attrlist(atval.keys())
+        attrlist = sort_attrlist(list(atval.keys()))
 
         for attr in attrlist:
             value = atval[attr]

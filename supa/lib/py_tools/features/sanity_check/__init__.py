@@ -46,7 +46,7 @@ class Controller(object):
 
     @staticmethod
     def select_item(items, *args, **kwargs):
-        print('Selecting: {}'.format(items))
+        print(('Selecting: {}'.format(items)))
         cmds.select(items, *args, **kwargs)
 
     def open_check_window(self, check):
@@ -60,7 +60,7 @@ class Controller(object):
         """
         window = view.CheckDialog(self, check, parent=self.view)
         window.show()
-        print("CheckDialog open", self.get_time_str(precision=6))
+        print(("CheckDialog open", self.get_time_str(precision=6)))
 
     @staticmethod
     def test_naming_conventions():
@@ -83,9 +83,9 @@ class Controller(object):
         """
         Store a new check instance in self_checks
         """
-        print('Adding {} registered checks...'.format(len(REGISTERED_CHECKS)))
+        print(('Adding {} registered checks...'.format(len(REGISTERED_CHECKS))))
         for check_class in REGISTERED_CHECKS:
-            print('\t- {}'.format(str(check_class)))
+            print(('\t- {}'.format(str(check_class))))
             # cast a new check instance
             check = check_class(self)
             self.checks.append(check)

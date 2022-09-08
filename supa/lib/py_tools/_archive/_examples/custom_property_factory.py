@@ -29,4 +29,4 @@ class Test(object):
 
 
 a = Test(10, 20, 30)
-print a.x
+print(a.x)

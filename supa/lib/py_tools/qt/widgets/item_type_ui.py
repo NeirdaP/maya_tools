@@ -127,7 +127,7 @@ class ItemTypeUi(QtWidgets.QWidget):
         logger = LOGGER.getLogger('dispatch')
         logger.setLevel(LOGGER.INFO)
 
-        for subscriber, callback in self.get_subscribers(event).items():
+        for subscriber, callback in list(self.get_subscribers(event).items()):
             logger.debug('event: {}'.format(event))
             logger.debug('subscriber: {}'.format(subscriber))
             logger.debug('callback: {}'.format(callback))

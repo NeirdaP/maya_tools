@@ -92,7 +92,7 @@ class SetupUi(MayaQWidgetDockableMixin, QtWidgets.QDialog):
 
         # Important that it's QMainWindow, and not QWidget/QDialog
         mayaMainWindow = wrapInstance(
-            long(mayaMainWindowPtr), QtWidgets.QMainWindow)
+            int(mayaMainWindowPtr), QtWidgets.QMainWindow)
 
         # Go through main window's children to find any previous instances
         for obj in mayaMainWindow.children():
@@ -116,7 +116,7 @@ class SetupUi(MayaQWidgetDockableMixin, QtWidgets.QDialog):
 
     def maya_main_window():
         main_window_ptr = omui.MQtUtil.mainWindow()
-        return wrapInstance(long(main_window_ptr), QtWidgets.QWidget)
+        return wrapInstance(int(main_window_ptr), QtWidgets.QWidget)
 
     # QPushButton clicked callbacks
     def character_tests_button_pushed(self):

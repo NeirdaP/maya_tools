@@ -4,7 +4,7 @@ from maya import OpenMayaUI as mui
 
 mayaMainWindowPtr = mui.MQtUtil.mainWindow()
 mayaMainWindow = shiboken.wrapInstance(
-    long(mayaMainWindowPtr), QtGui.QMainWindow)
+    int(mayaMainWindowPtr), QtGui.QMainWindow)
 
 
 class myDialog(QtGui.QDialog):
@@ -21,7 +21,7 @@ class myDialog(QtGui.QDialog):
         btn.clicked.connect(self.print_toto)
 
     def print_toto(self):
-        print 'TOTO'
+        print('TOTO')
 
 
 myDialog().show()

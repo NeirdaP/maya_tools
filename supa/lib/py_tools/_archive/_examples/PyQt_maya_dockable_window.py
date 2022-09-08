@@ -14,7 +14,7 @@ class MyWindow(MayaQWidgetDockableMixin, QtWidgets.QDialog):
 
         super(self.__class__, self).__init__(parent = parent)
         mayaMainWindowPtr = OpenMayaUI.MQtUtil.mainWindow()
-        self.mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow)
+        self.mayaMainWindow = wrapInstance(int(mayaMainWindowPtr), QtWidgets.QMainWindow)
         self.setObjectName(self.__class__.toolName) # Make this unique enough if using it to clear previous instance!
 
         # Setup window's properties
@@ -36,7 +36,7 @@ class MyWindow(MayaQWidgetDockableMixin, QtWidgets.QDialog):
     # Delete any instances of this class
     def deleteInstances(self):
         mayaMainWindowPtr = OpenMayaUI.MQtUtil.mainWindow()
-        mayaMainWindow = wrapInstance(long(mayaMainWindowPtr), QtWidgets.QMainWindow) # Important that it's QMainWindow, and not QWidget/QDialog
+        mayaMainWindow = wrapInstance(int(mayaMainWindowPtr), QtWidgets.QMainWindow) # Important that it's QMainWindow, and not QWidget/QDialog
 
         # Go through main window's children to find any previous instances
         for obj in mayaMainWindow.children():
@@ -44,7 +44,7 @@ class MyWindow(MayaQWidgetDockableMixin, QtWidgets.QDialog):
                 #if obj.widget().__class__ == self.__class__: # Alternatively we can check with this, but it will fail if we re-evaluate the class
                 if obj.widget().objectName() == self.__class__.toolName: # Compare object names
                     # If they share the same name then remove it
-                    print 'Deleting instance {0}'.format(obj)
+                    print('Deleting instance {0}'.format(obj))
                     mayaMainWindow.removeDockWidget(obj) # This will remove from right-click menu, but won't actually delete it! ( still under mainWindow.children() )
                     # Delete it for good
                     obj.setParent(None)

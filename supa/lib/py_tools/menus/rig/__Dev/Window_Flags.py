@@ -1,5 +1,5 @@
 try:
-    print 'sys.path'
+    print('sys.path')
     from supa.lib.py_tools._examples import window_flags
     # reload(window_flags)
 

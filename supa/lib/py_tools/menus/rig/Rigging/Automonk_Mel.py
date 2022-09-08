@@ -1,6 +1,6 @@
 import traceback
 try:
-    print 'Automonk Mel'
+    print('Automonk Mel')
     from supa.lib.py_tools.qt.widgets import automonk_mel_ui
     # reload(automonk_mel_ui)
 

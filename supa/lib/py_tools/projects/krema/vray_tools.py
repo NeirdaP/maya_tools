@@ -12,16 +12,16 @@ from smks_core.pipe import tools
 #
 # ============================================
 def loadVray(*args):
-    print '-->loadVray'
+    print('-->loadVray')
     try:
         maya.cmds.loadPlugin('vrayformaya.mll', quiet=True)
         maya.cmds.setAttr(
             'defaultRenderGlobals.currentRenderer', "vray", type="string")
         maya.mel.eval('vrayCreateVRaySettingsNode();')
-        print '//-->Done, Vray loaded'
+        print('//-->Done, Vray loaded')
     except Exception:
         traceback.print_exc()
-        print 'Error on vray loading'
+        print('Error on vray loading')
 
 
 # ============================================
@@ -35,9 +35,9 @@ def initialize():
         if maya.cmds.getAttr(
                 'defaultRenderGlobals.currentRenderer') == "vray":
             # vray is the engine
-            print 'Vray is the current renderer'
+            print('Vray is the current renderer')
         else:  # vray is not the engine
-            print 'Vray is not the current renderer, loading vray...'
+            print('Vray is not the current renderer, loading vray...')
             loadVray()
     else:  # vray setting not exist
         if maya.cmds.getAttr('defaultRenderGlobals.currentRenderer') == "vray":
@@ -47,7 +47,7 @@ def initialize():
                 'loading vray...')
             loadVray()
         else:  # we have another engine
-            print 'Vray is not loaded, loading vray...'
+            print('Vray is not loaded, loading vray...')
             loadVray()
 
 
@@ -132,7 +132,7 @@ def connect_shd_attrs(cgfx_shd, vray_plug, transfer_ctrl_name, prefix=False):
             sprite_names.append(m.group(1))
     sprite_names = [n for n in set(sprite_names)]
 
-    print '\n\nsprites = \n%s' % '\n'.join(sprite_names)
+    print('\n\nsprites = \n%s' % '\n'.join(sprite_names))
 
     #  connect cgfx attributes to the VRay attributes
     cube_dict = {
@@ -147,7 +147,7 @@ def connect_shd_attrs(cgfx_shd, vray_plug, transfer_ctrl_name, prefix=False):
         'uFrontWPositionX': 'cubeFrontWPositionX',
         'uFrontWPositionY': 'cubeFrontWPositionY',
         'uFrontWPositionZ': 'cubeFrontWPositionZ'}
-    for k, v in cube_dict.iteritems():
+    for k, v in cube_dict.items():
         src = k
         dst = v
         if src in cgfx_attrs and dst in vray_attrs:
@@ -158,13 +158,13 @@ def connect_shd_attrs(cgfx_shd, vray_plug, transfer_ctrl_name, prefix=False):
                 maya.cmds.connectAttr(
                     '%s.%s' % (cgfx_shd, src), '%s.smks_%s' %
                     (transfer_ctrl_name, dst))
-                print '%s -> smks_%s' % (src, dst)
+                print('%s -> smks_%s' % (src, dst))
             else:
                 src = 'smks_%s' % (dst)
                 maya.cmds.connectAttr(
                     '%s.%s' % (transfer_ctrl_name, src), '%s.%s' %
                     (vray_plug, dst))
-                print '%s -> %s' % (src, dst)
+                print('%s -> %s' % (src, dst))
 
     for sprite in sprite_names:
         src = 'uIndex_%s' % sprite
@@ -177,13 +177,13 @@ def connect_shd_attrs(cgfx_shd, vray_plug, transfer_ctrl_name, prefix=False):
                 maya.cmds.connectAttr(
                     '%s.%s' % (cgfx_shd, src), '%s.smks_%s' %
                     (transfer_ctrl_name, dst))
-                print '%s -> smks_%s' % (src, dst)
+                print('%s -> smks_%s' % (src, dst))
             else:
                 src = 'smks_%s' % (dst)
                 maya.cmds.connectAttr(
                     '%s.%s' % (transfer_ctrl_name, src), '%s.%s' %
                     (vray_plug, dst))
-                print '%s -> %s' % (src, dst)
+                print('%s -> %s' % (src, dst))
 
         for c in ['X', 'Y', 'Z']:
             src = 'uFrontWPosition_%s%s' % (sprite, c)
@@ -196,13 +196,13 @@ def connect_shd_attrs(cgfx_shd, vray_plug, transfer_ctrl_name, prefix=False):
                     maya.cmds.connectAttr(
                         '%s.%s' % (cgfx_shd, src), '%s.smks_%s' %
                         (transfer_ctrl_name, dst))
-                    print '%s -> smks_%s' % (src, dst)
+                    print('%s -> smks_%s' % (src, dst))
                 else:
                     src = 'smks_%s' % (dst)
                     maya.cmds.connectAttr(
                         '%s.%s' % (transfer_ctrl_name, src), '%s.%s' %
                         (vray_plug, dst))
-                    print '%s -> %s' % (src, dst)
+                    print('%s -> %s' % (src, dst))
 
             src = 'uMapping_%s%s' % (sprite, c)
             dst = '%s_mapping%s' % (sprite, c)
@@ -214,13 +214,13 @@ def connect_shd_attrs(cgfx_shd, vray_plug, transfer_ctrl_name, prefix=False):
                     maya.cmds.connectAttr(
                         '%s.%s' % (cgfx_shd, src), '%s.smks_%s' %
                         (transfer_ctrl_name, dst))
-                    print '%s -> smks_%s' % (src, dst)
+                    print('%s -> smks_%s' % (src, dst))
                 else:
                     src = 'smks_%s' % (dst)
                     maya.cmds.connectAttr(
                         '%s.%s' % (transfer_ctrl_name, src),
                         '%s.%s' % (vray_plug, dst))
-                    print '%s -> %s' % (src, dst)
+                    print('%s -> %s' % (src, dst))
 
 
 def setup_shd():

@@ -1,4 +1,4 @@
-import get_asset_mod_locator
+from . import get_asset_mod_locator
 import debug_lib as dg
 import maya.cmds as cmds
 

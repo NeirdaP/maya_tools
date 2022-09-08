@@ -9,7 +9,7 @@ from smks_core.pipe import path_tools, tools
 #   PRINT VARIABLES
 BALISE = '{0} HOOK {0}'.format('#' * 35)
 
-print BALISE
+print(BALISE)
 
 # LOGGER SETTING ##############################################################
 logger = LOGGER.getLogger()
@@ -29,7 +29,7 @@ try:
         'c_position_anim': 'main_ctrl',
         'c_traj_anim': 'walk_ctrl',
     }
-    for old, new in rename_dict.iteritems():
+    for old, new in rename_dict.items():
         if mc.objExists(old):
             renamed = mc.rename(old, new)
             LOGGER.info("{} - renamed '{}' into '{}'".format(
@@ -113,9 +113,9 @@ try:
             'RollToesEnd': 'xzy',
         },
     }
-    print '{0}TEST HOOK{0}'.format('*' * 80)
-    for side, side_items_dict in ro_dict.iteritems():
-        for item_base_name, ro in side_items_dict.iteritems():
+    print('{0}TEST HOOK{0}'.format('*' * 80))
+    for side, side_items_dict in ro_dict.items():
+        for item_base_name, ro in side_items_dict.items():
             items = []
             if side is None:
                 items.append(item_base_name)

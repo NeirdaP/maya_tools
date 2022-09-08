@@ -8,8 +8,8 @@ try:
     force_init_model = False
     if force_init_model or 'MODEL' not in locals():
         MODEL = model.Model()
-    print MODEL
-    print super(type(MODEL), MODEL)
+    print(MODEL)
+    print(super(type(MODEL), MODEL))
     controller = ctrl.Controller(MODEL)
     controller.show()
 

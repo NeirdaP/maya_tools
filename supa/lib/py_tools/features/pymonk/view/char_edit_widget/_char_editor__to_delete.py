@@ -54,7 +54,7 @@ class CharEditor(QtWidgets.QWidget):
         }
         grid_layout = QtWidgets.QGridLayout()
         row = 0
-        for label, callbacks in sorted(blocks.iteritems()):
+        for label, callbacks in sorted(blocks.items()):
             q_label = QtWidgets.QLabel(label)
             grid_layout.addWidget(q_label, row, 0)
             col = 1

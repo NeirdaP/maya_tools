@@ -80,7 +80,7 @@ class SplCharWidget(QtWidgets.QWidget):
         res = dial.exec_()
         if res == dial.Accepted:
             spl_commands.SplCommands().fill_menuProject(self.projects_menu)
-            print '{} ADDED PROJECT(S)'.format(self.var.balise_spl())
+            print('{} ADDED PROJECT(S)'.format(self.var.balise_spl()))
 
     def add_user(self):
         current_user = self.gut.get_user()
@@ -97,9 +97,9 @@ class SplCharWidget(QtWidgets.QWidget):
                 list_users.append(current_user)
                 data['Users'] = list_users
                 self.gut.write_JSONfile(data, filepath)
-                print (
+                print((
                     '{} ADDED USER  : {}'
-                    .format(self.var.balise_spl(), current_user))
+                    .format(self.var.balise_spl(), current_user)))
 
                 spl_commands.SplCommands().fill_menuUser(self.users_menu)
         elif current_user in list_users:
@@ -115,7 +115,7 @@ class SplCharWidget(QtWidgets.QWidget):
         return self.users_menu.currentText()
 
     def get_selected_project(self):
-        print 'get_selected_project()...'
+        print('get_selected_project()...')
         return self.projects_menu.currentText()
 
     def get_selected_asset(self):

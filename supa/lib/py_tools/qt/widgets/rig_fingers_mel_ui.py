@@ -83,7 +83,7 @@ class RigFingersMelUi(QtWidgets.QGroupBox):
 
                 LOGGER.debug('MAYA_SCRIPT_PATH:')
                 for path in MAYA_SCRIPT_PATH:
-                    print '{}- {}'.format(SPACE, path)
+                    print('{}- {}'.format(SPACE, path))
                 traceback.print_exc()
 
         else:

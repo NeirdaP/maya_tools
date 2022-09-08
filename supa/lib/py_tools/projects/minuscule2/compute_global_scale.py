@@ -1,5 +1,5 @@
-import get_asset_name
-import get_asset_mod_locator
+from . import get_asset_name
+from . import get_asset_mod_locator
 import maya.cmds as cmds
 import debug_lib as dg
 
@@ -65,7 +65,7 @@ def compute_global_scale():
     smks_anim_scale_name = "smks_animScale"
     smks_anim_scale_attr = add_attribute(scaleCtrl, smks_anim_scale_name)   # Create a smks_animScale
 
-    print "smks_anim_scale_attr: {}".format(smks_anim_scale_attr)
+    print("smks_anim_scale_attr: {}".format(smks_anim_scale_attr))
 
     if cmds.objExists(smks_anim_scale_attr):
         # Create multDoubleLinear node

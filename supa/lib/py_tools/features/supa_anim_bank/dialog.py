@@ -172,8 +172,8 @@ class ThumbnailDialog(QtWidgets.QDialog):
         self.graphics_view.resize(ideal_width, ideal_height)
 
     def save_button_clicked(self):
-        print "save_button_clicked..."
-        print "Graphics Size: {}".format(self.graphics_view.frameSize())
+        print("save_button_clicked...")
+        print("Graphics Size: {}".format(self.graphics_view.frameSize()))
 
     def get_thumbnail(self):
         thumbnail_pixmap = QtGui.QPixmap.grabWidget(self.graphics_view)

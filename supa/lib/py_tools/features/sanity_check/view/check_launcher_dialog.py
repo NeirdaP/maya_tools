@@ -50,7 +50,7 @@ class CheckLauncherDialog(DockableDialog):
     def __init__(self, controller, *args, **kwargs):
         super(CheckLauncherDialog, self).__init__(*args, **kwargs)
         self.controller = controller
-        print('self.controller: {}'.format(self.controller))
+        print(('self.controller: {}'.format(self.controller)))
 
         kabaret_widget = QtWidgets.QWidget()
         self.check_buttons = {}

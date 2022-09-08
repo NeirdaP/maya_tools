@@ -23,7 +23,7 @@ def create_locators_from_attributes(source_item):
     attributes = ('Center', 'Front', 'Up')
     for attribute in attributes:
         # get position values from attribute
-        print "Getting values from attribute {}...".format(attribute)
+        print("Getting values from attribute {}...".format(attribute))
         pos_values = maya.cmds.getAttr('{}.{}'.format(source_item, attribute))
 
         # Create a locator
@@ -55,27 +55,27 @@ def constrain_locators(locators, eye_anim, head_anim):
             )
 
         if "front" in locator:
-            print (
+            print((
                 "Constraining '{}' by eye_anim '{}'"
                 .format(locator, eye_anim)
-            )
+            ))
             maya.cmds.parentConstraint(eye_anim, locator)
 
         elif "up" in locator or "center" in locator:
-            print (
+            print((
                 "Constraining '{}' by head_anim '{}'"
                 .format(locator, eye_anim)
-            )
+            ))
             maya.cmds.parentConstraint(head_anim, locator, mo=True)
 
         else:
-            print "Error: Unable to identify locator!"
+            print("Error: Unable to identify locator!")
             return False
 
 
 def create_cgfx_shader(shader_name):
 
-    print 'Creating CGFX Shader...'
+    print('Creating CGFX Shader...')
     if not maya.cmds.pluginInfo('cgfxShader', q=True, loaded=True):
         message = 'cgfxShader plugin is not loaded.'
         maya.cmds.confirmDialog(
@@ -106,9 +106,9 @@ def create_cgfx_shader(shader_name):
             '{}.surfaceShader'.format(shader_set),
             f=True
         )
-        print 'shader: {}'.format(shader)
+        print('shader: {}'.format(shader))
 
-        print "\nLooking for shader_scene..."
+        print("\nLooking for shader_scene...")
         shader_path = os.path.join(
             'M:',
             os.path.sep,
@@ -118,23 +118,23 @@ def create_cgfx_shader(shader_name):
             'TOOLS',
             'CGFX'
         )
-        print 'shader_path: {}'.format(shader_path)
+        print('shader_path: {}'.format(shader_path))
 
         shader_scene = os.path.join(shader_path, 'Eye.cgfx')
-        print 'shader_scene: {}'.format(shader_scene)
+        print('shader_scene: {}'.format(shader_scene))
         shader_scene = shader_scene.replace('\\', '/')
-        print 'shader_scene: {}'.format(shader_scene)
+        print('shader_scene: {}'.format(shader_scene))
 
-        print "\nApplying shader_scene to shader '{}' ...".format(shader)
+        print("\nApplying shader_scene to shader '{}' ...".format(shader))
         maya.mel.eval(
             'cgfxShader -e -fx "{}" {};'
             .format(shader_scene, shader)
         )
-        print "Created shader: '{}'.".format(shader)
+        print("Created shader: '{}'.".format(shader))
 
         return shader, shader_set
     else:
-        print 'Shader already exists, reconnect it if needed'
+        print('Shader already exists, reconnect it if needed')
         return False
 
 
@@ -146,10 +146,10 @@ def apply_cgfx_shader(item):
         shader, shader_set = create_cgfx_shader(shader_name)
 
         if maya.cmds.objExists(shader) == 0:
-            print "Error: shader '{}' doesn't exist".format(shader)
+            print("Error: shader '{}' doesn't exist".format(shader))
 
         if maya.cmds.objExists(shader_set) == 0:
-            print "Error: shader_set '{}' doesn't exist".format(shader_set)
+            print("Error: shader_set '{}' doesn't exist".format(shader_set))
 
         maya.cmds.sets(item, e=True, fe=shader_set)
 
@@ -185,10 +185,10 @@ def create_shader_anim(eye_anim):
         if eye_anim_part == 'anim':
             part = 'shader_{}'.format(eye_anim_part)
         shader_anim_parts.append(part)
-    print "shader_anim_parts: '{}'".format(shader_anim_parts)
+    print("shader_anim_parts: '{}'".format(shader_anim_parts))
 
     shader_anim_name = '_'.join(shader_anim_parts)
-    print "shader_anim_name: '{}'".format(shader_anim_name)
+    print("shader_anim_name: '{}'".format(shader_anim_name))
 
     dimensions = bounding_boxes.get_dimensions(eye_anim)
     radius = math_tools.get_higher_val(dimensions) * 0.5

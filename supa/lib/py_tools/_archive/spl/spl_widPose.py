@@ -91,7 +91,7 @@ class DataLabel(QtWidgets.QWidget):
         mode = parts[0]
 
         modes = self.main_widget.modes
-        print modes
+        print(modes)
         mode_icon = modes[mode]
 
         # Widgets
@@ -176,12 +176,12 @@ class SplButtonPose(QtWidgets.QPushButton):
     def do_reversePose(self):
         self.import_saved_data()
         mirrorReverse_pose.mirrorReverse_pose().mirrorReverse(doReverse=True)
-        print '%s Reverse pose : %s' % (self.var.balise_spl(), self.fileName)
+        print('%s Reverse pose : %s' % (self.var.balise_spl(), self.fileName))
 
     def do_mirrorPose(self):
         mirrorPose_conf_dial.mirrorPose_conf_dial(
             command_spec=self.import_saved_data)
-        print '%s Mirror pose : %s' % (self.var.balise_spl(), self.fileName)
+        print('%s Mirror pose : %s' % (self.var.balise_spl(), self.fileName))
 
     def do_modifyPose(self):
         parts = self.fileName.split('_')
@@ -191,7 +191,7 @@ class SplButtonPose(QtWidgets.QPushButton):
             [self.userPose], [parts[2]], self.fileName)
         res = dial.exec_()
         if res == dial.Accepted:
-            print '%s POSE Modified' % (self.var.balise_spl(),)
+            print('%s POSE Modified' % (self.var.balise_spl(),))
         dial.deleteLater()
 
     def do_updatePose(self):
@@ -215,12 +215,12 @@ class SplButtonPose(QtWidgets.QPushButton):
             if res == dial.Accepted:
                 timeline = dial.get_timeline()
                 spl_anim.SplAnim().export_anim(filepath, timeline)
-                print '\nUPDATED file  :  {0}'.format(filepath)
-                print 'TIMELINE  =  [{0}:{1}]'.format(timeline[0], timeline[1])
+                print('\nUPDATED file  :  {0}'.format(filepath))
+                print('TIMELINE  =  [{0}:{1}]'.format(timeline[0], timeline[1]))
             dial.deleteLater()
 
     def do_updatePic(self):
-        print 'Update picture  :  %s' % (self.icon_path,)
+        print('Update picture  :  %s' % (self.icon_path,))
         snap = snap_dial(self)
         result = snap.exec_()
         if result == snap.Accepted:
@@ -251,7 +251,7 @@ class SplButtonPose(QtWidgets.QPushButton):
             self, self.filePath, self.parts_file)
         res = dial.exec_()
         if res == dial.Accepted:
-            print '%s Pease RELOAD poses' % (self.var.balise_spl(),)
+            print('%s Pease RELOAD poses' % (self.var.balise_spl(),))
 
     def modify_poseMenu(self):
         wonderUsers = self.var.get_lead_users()

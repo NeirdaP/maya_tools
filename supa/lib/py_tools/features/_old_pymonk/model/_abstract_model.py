@@ -9,9 +9,9 @@ from .presets import PRESETS
 from .presets import PRESETS_LIST
 
 """pymonk package."""
-print('[package] {}'.format(__name__))
+print(('[package] {}'.format(__name__)))
 
-print('Limb: {}'.format(Limb))
+print(('Limb: {}'.format(Limb)))
 
 
 class Model(object):

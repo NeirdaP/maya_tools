@@ -90,7 +90,7 @@ class Limb(ParentableLimb):
         LOGGER.info('input_dict:')
         LOGGER.info(pformat(input_dict))
         y_dict = {}
-        for key, value in input_dict.iteritems():
+        for key, value in input_dict.items():
             x, y = value
             y_dict[y] = key
 
@@ -110,7 +110,7 @@ class Limb(ParentableLimb):
         LOGGER.info(pformat(self.limbs_2d_positions))
         min_val = self.get_y_min(self.limbs_2d_positions)
         normalized_2d_positions = {}
-        for key, values in self.limbs_2d_positions.iteritems():
+        for key, values in self.limbs_2d_positions.items():
             new_values = []
             for value in values:
                 new_values.append(

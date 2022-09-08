@@ -1,7 +1,7 @@
 import traceback
 
 try:
-    print 'Attributes'
+    print('Attributes')
     from supa.lib.py_tools.qt.dialogs import attributes_dialog
     # reload(attributes_dialog)
     model = attributes_dialog.AttributesDialogModel()

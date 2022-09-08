@@ -1,4 +1,4 @@
-import get_asset_name
+from . import get_asset_name
 import debug_lib as dg
 
 def get_asset_mod_locator():

@@ -22,7 +22,7 @@ def spl_run():
     # import spl_window.spl_window_lib.spl_mainDialog_lib.spl_mainDialog \
     # as spl_mainDialog
 
-    print 'spl_run()...'
+    print('spl_run()...')
     # print '[SPL] path : %s' % (spl_Path,)
 
     spl_Dial = spl_mainDialog.SplMainDialog()

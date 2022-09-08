@@ -5,7 +5,7 @@ def get_scene_name(queried_part):
     debug = 0
 
     scene_full_path = get_scene_full_path.get_scene_full_path()
-    print 'scene_full_path: ' + scene_full_path
+    print('scene_full_path: ' + scene_full_path)
 
     scene_path, scene_name = os.path.split(scene_full_path)
     if queried_part == 'name':
@@ -14,5 +14,5 @@ def get_scene_name(queried_part):
         return scene_path
     else:
         if debug:
-            print 'Unrecognized scene name part queried'
+            print('Unrecognized scene name part queried')
         return None

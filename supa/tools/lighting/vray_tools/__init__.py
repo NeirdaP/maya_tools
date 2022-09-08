@@ -99,8 +99,10 @@ def vrayToolBox_V15():
     cmds.menuItem(label='125%', da=7)
     cmds.menuItem(label='150%', da=8)
 
-    cmds.iconTextButton(style='iconOnly', image1='T:/TOOLZ/SCRIPT/Maya/MAYA_2015/icons/reload_red_01.png',
-                        label='refresh', c=detect_testResolution, annotation='refresh')
+    cmds.iconTextButton(
+        style='iconOnly',
+        image1='T:/TOOLZ/SCRIPT/Maya/MAYA_2015/icons/reload_red_01.png',
+        label='refresh', c=detect_testResolution, annotation='refresh')
 
     cmds.setParent('..')  # rowColumnLayout OUT
 

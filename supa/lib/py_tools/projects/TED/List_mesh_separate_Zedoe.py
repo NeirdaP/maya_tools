@@ -22,5 +22,5 @@ items = [
 
 for item in items:
     name = 'mod:{}'.format(item.split('|')[-2])
-    print name
+    print(name)
     maya.cmds.select(name, add=True)

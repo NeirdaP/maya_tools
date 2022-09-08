@@ -23,7 +23,7 @@ class MyWidget(DockableDialog):
 
         my_first_combo_box = QtWidgets.QComboBox()
         my_first_combo_box.addItems(['Raph', 'Anys', 'Alise', 'Rox', 'Elodie'])
-        my_first_combo_box.currentIndexChanged[unicode].connect(
+        my_first_combo_box.currentIndexChanged[str].connect(
             self._my_combo_box_callback)
 
         self.my_first_line_edit = QtWidgets.QLineEdit()
@@ -38,7 +38,7 @@ class MyWidget(DockableDialog):
 
     def _my_combo_box_callback(self, lolilol):
         print(lolilol)
-        print(self.my_data_dict.get(lolilol))
+        print((self.my_data_dict.get(lolilol)))
 
     def _my_line_callback(self):
         text_from_widget = self.my_first_line_edit.text()

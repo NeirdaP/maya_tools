@@ -91,7 +91,7 @@ class SmartArcsController(object):
             deletables = (
                 'ctrl_lines', 'arcs', 'arc_nodes', 'joints', 'center_loc')
             builder = sa_builder.SmartArcsBuilder(model=self.model)
-            for key, value in config.iteritems():
+            for key, value in config.items():
                 if key in deletables:
                     builder.delete_nodes(value)
         self.view.update()
@@ -116,7 +116,7 @@ class SmartArcsController(object):
 
     def set_config(self, config):
         """Set Configuration dict."""
-        for key, value in config.iteritems():
+        for key, value in config.items():
             LOGGER.debug(
                 'setting self.config[{}] to value {}...'.format(
                     key, value))

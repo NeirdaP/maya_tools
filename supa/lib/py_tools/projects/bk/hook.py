@@ -8,11 +8,11 @@ file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
     '__init__.py')
 
-execfile(file_path)
+exec(compile(open(file_path).read(), file_path, 'exec'))
 
-print 'sys.path:'
+print('sys.path:')
 for path in sys.path:
-    print path
+    print(path)
 
 try:
     logger = LOGGER.getLogger('HOOK')

@@ -9,7 +9,7 @@ from supa.lib.py_tools.qt.dialogs import name_ui
 try:
     def get_main_window():
         ptr = maya.OpenMayaUI.MQtUtil.mainWindow()
-        main_window = shiboken.wrapInstance(long(ptr), QtWidgets.QMainWindow)
+        main_window = shiboken.wrapInstance(int(ptr), QtWidgets.QMainWindow)
         return main_window
 
     def show():

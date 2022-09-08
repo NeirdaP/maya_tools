@@ -53,7 +53,7 @@ SCALE_TABLE = {
 POSITION_ANIM = 'c_position_anim'
 MSH_GRP = 'msh_grp'
 
-print BALISE
+print(BALISE)
 
 # LOGGER SETTING ##############################################################
 logger = LOGGER.getLogger()

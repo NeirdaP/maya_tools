@@ -186,7 +186,7 @@ class SmartHolder(QtWidgets.QWidget):
 
     def _set_tool_tip(self):
         """Set default tooltip."""
-        for widget in filter(None, [self._label, self.line]):
+        for widget in [_f for _f in [self._label, self.line] if _f]:
             widget.setToolTip(self.tooltip)
 
     def _run_callback(self):

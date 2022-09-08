@@ -41,11 +41,11 @@ class ListsDialog(MayaDockableDialog):
 
     def _select_items1(self):
         """Select items listed in the list above."""
-        selection.select_items(self.items1_wid.items())
+        selection.select_items(list(self.items1_wid.items()))
 
     def _select_items2(self):
         """Select items listed in the list above."""
-        selection.select_items(self.items2_wid.items())
+        selection.select_items(list(self.items2_wid.items()))
 
     def _compare_lists(self):
         """

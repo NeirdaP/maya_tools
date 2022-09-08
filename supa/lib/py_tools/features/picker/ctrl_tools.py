@@ -30,7 +30,7 @@ def sort_by_tokens_amount(items):
         tokens_dict[item] = len(tokens)
 
     sorted_dict = sorted(
-        tokens_dict.iteritems(), key=lambda (k, v): (v, k), reverse=True)
+        iter(tokens_dict.items()), key=lambda k_v: (k_v[1], k_v[0]), reverse=True)
     LOGGER.debug('sorted_dict:')
     sorted_list = []
     for key, value in sorted_dict:
@@ -204,7 +204,7 @@ def check_controllers_groups(controllers, controllers_groups):
 
     LOGGER.debug('')
     LOGGER.debug('controllers_occurences:')
-    for controller, occurences in controllers_occurences.iteritems():
+    for controller, occurences in controllers_occurences.items():
         if occurences > 1:
             LOGGER.debug(
                 '{}- {}: {}'.format(SPACE, controller, occurences))

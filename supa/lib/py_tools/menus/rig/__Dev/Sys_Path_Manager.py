@@ -1,5 +1,5 @@
 try:
-    print 'sys.path'
+    print('sys.path')
     from supa.lib.py_tools.qt.dialogs import sys_path_manager
     # reload(sys_path_manager)
 

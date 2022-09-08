@@ -1,1 +1,1 @@
-print 'Empty Hook'
+print('Empty Hook')

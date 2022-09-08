@@ -3,7 +3,7 @@ from .body_limbs import *
 from .facial_limbs import *
 
 """pymonk package."""
-print('[package] {}'.format(__name__))
+print(('[package] {}'.format(__name__)))
 
 # from smks_core.logging import LOGGER
 # import copy
@@ -25,7 +25,7 @@ def is_valid_type(limb_type):
 
 
 def get_limb_types():
-    return _LIMB_TYPES.keys()
+    return list(_LIMB_TYPES.keys())
 
 
 # def get(data):
