@@ -75,7 +75,13 @@ def get_icon_path(folder, icon_name, extensions=EXTS):
 
     for ext in extensions:
         # print('ext: {}'.format(ext))
-        icon_path = os.path.join(folder, '.'.join([icon_name, ext]))
+        final_icon_name = icon_name
+        if folder.endswith('maya'):
+            final_icon_name = MAYA_ICONS.get(icon_name)
+            if not final_icon_name:
+                print('Unable to find specific maya icon: {}'.format(icon_name))
+                final_icon_name = icon_name
+        icon_path = os.path.join(folder, '.'.join([final_icon_name, ext]))
         # print('icon_path: {}'.format(icon_path))
         if os.path.isfile(icon_path):
             # print('Icon exists at path:')

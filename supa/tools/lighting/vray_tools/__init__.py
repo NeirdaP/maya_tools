@@ -631,7 +631,8 @@ def applySavedValues(*args):
     file = ppath_preset
     f = open(file, 'r')
     for line in f:
-        print(line, end=' ')
+        # print(line, end=' ')
+        print(line)
         if ('imap_minRate' in line) == True:
             print("imap_minRate")
             print(line)
