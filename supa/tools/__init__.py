@@ -163,9 +163,9 @@ class RunMELTool(Tool):
 class RunUserMELTool(RunMELTool):
 
     def __init__(self, toolbox, script):
-        from supa.resources import register
-
-        register('icons', os.path.dirname(script))
+        # from supa.resources import register
+        #
+        # register('icons', os.path.dirname(script))
         self.script = script
         super(RunUserMELTool, self).__init__(toolbox)
 
@@ -235,9 +235,10 @@ class RunPythonTool(Tool):
 class RunUserPythonTool(RunPythonTool):
 
     def __init__(self, toolbox, script):
-        from supa.resources import register
+        # from supa.resources import register
+        #
+        # register('icons', os.path.dirname(script))
 
-        register('icons', os.path.dirname(script))
         self.script = script
 
         super(RunUserPythonTool, self).__init__(toolbox)
