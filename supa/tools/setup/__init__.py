@@ -15,14 +15,13 @@ from . import geometries_dialog
 from . import reset_attrs_rig_dialog
 from . import bend_and_stretch_dialog_tool
 from . import rig_wheel_dialog_tool
+from . import rig_cam_dialog_tool
 from . import yzWeightSaveUI
 from . import safe_duplicate
 from . import brSmoothWeights
 from . import copy_skin
 from . import reset_skin
-from . import am_wipe_plugins
 from . import actorize
-from . import rig_cam
 from . import select_constraint_leaders
 from . import b_spirit_corrective_shape
 from . import colors_ui
@@ -34,3 +33,4 @@ from . import create_puppet
 from . import rabbids_panel
 from . import pymonk_panel
 from . import ribbon
+from . import am_wipe_plugins

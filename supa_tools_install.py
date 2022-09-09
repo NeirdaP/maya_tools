@@ -619,20 +619,23 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
             logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
         logger.addHandler(log_handler)
 
+        modules_to_remove = []
         for key in sys.modules.keys():
             logger.debug('{}: {}'.format(key, sys.modules.get(key)))
             for module_name in ('smks_core', 'supa.lib', 'supa.tools'):
                 if key.startswith(module_name):
                     if 'supa_tools_install' not in key:
-                        try:
-                            logger.debug(
-                                'removing key {} from sys.modules...'.format(
-                                    key))
-                            sys.modules.pop(key)
-                        except Exception as e:
-                            logger.warning(e)
+                        modules_to_remove.append(key)
                     else:
                         logger.info('Ignoring key {}...'.format(key))
+
+        for module in modules_to_remove:
+            try:
+                logger.debug(
+                    'removing key {} from sys.modules...'.format(module))
+                sys.modules.pop(module)
+            except Exception as e:
+                logger.warning(e)
 
         if self._tools_tabs:
             self._tools_tabs.rebuild()
