@@ -48,13 +48,13 @@ class MissingResourceError(Exception):
 
 def register_icon_folder(folder):
     global _ICON_FOLDERS
-    print('_ICON_FOLDERS: {}'.format(_ICON_FOLDERS))
-    print('Registering folder {}...'.format(folder))
+    # print('_ICON_FOLDERS: {}'.format(_ICON_FOLDERS))
+    # print('Registering folder {}...'.format(folder))
     if not os.path.isdir(folder):
         raise OSError("folder {} is not valid".format(folder))
     if folder not in _ICON_FOLDERS:
         _ICON_FOLDERS.append(folder)
-    print('_ICON_FOLDERS: {}'.format(_ICON_FOLDERS))
+    # print('_ICON_FOLDERS: {}'.format(_ICON_FOLDERS))
 
 
 def get_icon_path(folder, icon_name, extensions=EXTS):
