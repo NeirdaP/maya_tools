@@ -176,10 +176,10 @@ class RunUserMELTool(RunMELTool):
         return "<h3>%s</h3>" % self.title()
 
     def icon(self):
-        from supa.resources import get_file_path
+        from supa.resources import get_icon_path_from_name
         icon = os.path.splitext(os.path.basename(self.script))[0]
         try:
-            if os.path.exists(get_file_path('icons', icon)):
+            if os.path.exists(get_icon_path_from_name(icon)):
 
                 return icon
         except ValueError:
@@ -251,10 +251,10 @@ class RunUserPythonTool(RunPythonTool):
         return "<h3>%s</h3>" % self.title()
 
     def icon(self):
-        from supa.resources import get_file_path
+        from supa.resources import get_icon_path_from_name
         icon = os.path.splitext(os.path.basename(self.script))[0]
         try:
-            if os.path.exists(get_file_path('icons', icon)):
+            if os.path.exists(get_icon_path_from_name(icon)):
                 return icon
         except ValueError:
             pass
