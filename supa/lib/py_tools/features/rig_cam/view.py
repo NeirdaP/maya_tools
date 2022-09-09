@@ -1,13 +1,17 @@
-from smks_core.logging import LOGGER
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+    AbstractMVCDialog
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+    AbstractMVCWidget
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
-from smks_core.rigging import cam
-from smks_core.pipe import kabaret_tools as kbt
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+
 from supa.lib.py_tools.qt import decorators, smart_widgets as sw
+from smks_core.utils.python.properties import ctrl_property
+from smks_core.logging import LOGGER
 
 
 class ConfirmDialog(QtWidgets.QDialog):
+
     def __init__(self, cams=None, parent=None):
         super(ConfirmDialog, self).__init__(parent=parent)
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
@@ -78,43 +82,44 @@ class ConfirmDialog(QtWidgets.QDialog):
         return self.add_aim_check_box.isChecked()
 
 
-class RigCamDialog(MayaDockableDialog):
-    ui_name = 'Rig Cam'
+class RigCamDialog(AbstractMVCDialog):
+    ui_name = 'Rig Cam Dialog'
+    icon_name = 'rig_cam_dialog'
+
+    def __init__(self, *args, **kwargs):
+        super(RigCamDialog, self).__init__(*args, **kwargs)
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.widget = RigCamWidget()
+        self.layout().addWidget(self.widget)
+
+
+class RigCamWidget(AbstractMVCWidget):
 
     def __init__(self, cams=None, parent=None):
-        super(RigCamDialog, self).__init__(parent=parent)
+        super(RigCamWidget, self).__init__(parent=parent)
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
         # self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
+        # self.icon = sw.SmartIcon('rig_cam')
+        # self.setWindowIcon(self.icon)
 
-        self.icon = sw.SmartIcon('rig_cam')
-        self.setWindowIcon(self.icon)
-
-        layout = QtWidgets.QVBoxLayout()
-
-        # Add Aim Check Box ---------------------------------------------------
         self.add_aim_check_box = QtWidgets.QCheckBox('Add Aim')
-        # ----------------------------------------------------------------------
+        self.button = sw.SmartButton()
 
-        btn = sw.SmartButton(callback=self._rig_cams, icon=self.icon)
+        self.layout().addWidget(self.add_aim_check_box)
+        self.layout().addWidget(self.button)
 
-        layout.addWidget(self.add_aim_check_box)
-        layout.addWidget(btn)
+    add_aim = ctrl_property('add_aim')
 
-        self.setLayout(layout)
-
-    @property
-    def add_aim(self):
-        return self.add_aim_check_box.isChecked()
+    def _set_add_aim_state(self, state):
+        self.controller.add_aim = state
+        LOGGER.info('self.add_aim: {}'.format(self.add_aim))
 
     @property
     def selected_cameras(self):
         return selection.get_selected_items_of_type('camera')
 
-    @decorators.notify_user
-    def _rig_cams(self):
-        cam_dialog = ConfirmDialog(self.selected_cameras)
-        if cam_dialog.exec_():
-            print('rigging cams...')
-            cam.rig_cams(
-                asset=kbt.get_asset(), cams=self.selected_cameras,
-                aim_system=self.add_aim)
-            LOGGER.debug('Succesfully created Cam Rig.')
+    def set_controller(self, controller):
+        super(RigCamWidget, self).set_controller(controller)
+        self.add_aim_check_box.stateChanged.connect(self._set_add_aim_state)
+        self.button.subscribe(self.controller.rig_cams)

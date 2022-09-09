@@ -107,6 +107,11 @@ class SmartButton(QtWidgets.QPushButton):
             raise ValueError('Expected an icon, got {}'.format(self._icon))
 
     def subscribe(self, callback):
+        if not callable(callback):
+            raise ValueError('Expected a callable function, got {}'.format(
+                callback))
+        LOGGER.info('Subscribing to {} with callback {}...'.format(
+            self, callback))
         self._callback = callback
 
         if self._icon:

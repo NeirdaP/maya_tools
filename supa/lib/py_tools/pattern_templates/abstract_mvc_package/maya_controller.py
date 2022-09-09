@@ -5,6 +5,7 @@ from smks_core.utils.maya.selection import get_selected_transforms
 from smks_core.utils.maya.selection import get_selected_joints
 from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_curves
+from smks_core.utils.maya.selection import get_selected_items_of_type
 from smks_core.utils.maya.selection import get_selected_items_of_shape_type
 from smks_core.utils.maya import display
 from smks_core import naming_conventions
@@ -34,6 +35,10 @@ class MayaMVCController(AbstractMVCController):
         if not selected_transforms:
             raise SelectionError('Please select at least one transform node.')
         return selected_transforms
+
+    @property
+    def selected_cameras(self):
+        return get_selected_items_of_type('camera')
 
     @property
     def naming_convention(self):
