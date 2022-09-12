@@ -1,12 +1,10 @@
 import os
-from smks_core.logging import LOGGER, SPACE
 
 RASTER_EXTS = ('png', 'bmp', 'tif', 'tiff', 'gif', 'jpg', 'jpeg')
 VECTOR_EXTS = ('svg', 'eps', 'pdf', 'ai', 'dxf')
 EXTS = VECTOR_EXTS + RASTER_EXTS
 
-DEFAULT_EXT = RASTER_EXTS[0]
-
+# name match dict for maya icons with nice names
 MAYA_ICONS = {
     'objectSet': 'out_objectSet',
     'nurbsCurve': 'out_nurbsCurve',
@@ -47,72 +45,72 @@ class MissingResourceError(Exception):
 
 
 def register_icon_folder(folder):
+    """
+    Add given folder to the registered icon folders list, if not already in.
+    :param folder:
+    :type folder:
+    :return:
+    :rtype:
+    """
     global _ICON_FOLDERS
-    # print('_ICON_FOLDERS: {}'.format(_ICON_FOLDERS))
-    # print('Registering folder {}...'.format(folder))
     if not os.path.isdir(folder):
         raise OSError("folder {} is not valid".format(folder))
     if folder not in _ICON_FOLDERS:
         _ICON_FOLDERS.append(folder)
-    # print('_ICON_FOLDERS: {}'.format(_ICON_FOLDERS))
 
 
 def get_icon_path(folder, icon_name, extensions=EXTS):
     """
-
+    Get an existing icon path from given folder, icon_name and list of
+    possible extensions. If no icon can be found, return None.
     :param folder: root path containing icon files
-    :type folder:
-    :param icon_name: name of the icon file (without extention)
-    :type icon_name:
+    :type folder: str
+    :param icon_name: name of the icon file (without extension)
+    :type icon_name: str
     :param extensions: list of extension strings
-    :type extensions:
+    :type extensions: list
     :return: icon path if a file exists
-    :rtype: os.path
+    :rtype: str
     """
-    # print('Getting icon_path...')
-    # print('icon_folder: {}'.format(folder))
-    # print('icon_name: {}'.format(icon_name))
-
     for ext in extensions:
-        # print('ext: {}'.format(ext))
         final_icon_name = icon_name
         if folder.endswith('maya'):
             final_icon_name = MAYA_ICONS.get(icon_name)
             if not final_icon_name:
-                print('Unable to find specific maya icon: {}'.format(icon_name))
                 final_icon_name = icon_name
         icon_path = os.path.join(folder, '.'.join([final_icon_name, ext]))
-        # print('icon_path: {}'.format(icon_path))
         if os.path.isfile(icon_path):
-            # print('Icon exists at path:')
-            # print('{}{}'.format(SPACE, icon_path))
             return icon_path
-
-    # print('Icon does not exist at path:')
-    # print('{}{}'.format(SPACE, icon_path))
     return None
 
 
 def update_cache(icon_name):
-    # print('Updating icons_cache...')
+    """
+    Look for given icon name in every registered icon folder and updates the
+    icons cache if an actual icon file is found.
+    :param icon_name: icon name (without extension)
+    :type icon_name:
+    :return:
+    :rtype:
+    """
     global _ICON_FOLDERS
     global _ICONS_CACHE
-    # print('_ICON_FOLDERS: {}'.format(_ICON_FOLDERS))
     for folder in _ICON_FOLDERS:
         icon_path = get_icon_path(folder, icon_name)
         if icon_path:
-            # print('{}Found an icon named {} in {} folder'.format(
-            #     SPACE, icon_name, folder))
             _ICONS_CACHE[icon_name] = icon_path
-            # print('{}Updated _ICONS_CACHE[{}]: {}'.format(
-            #     SPACE, icon_name, _ICONS_CACHE.get(icon_name)))
             break
 
 
 def get_icon_path_from_name(icon_name):
+    """
+    Get an existing icon path from given icon name (without extension)
+    :param icon_name: icon name (without extension)
+    :type icon_name: str
+    :return: existing icon file path
+    :rtype: str
+    """
     global _ICON_FOLDERS
-
-    # print('Getting icon_path from name {} ...'.format(icon_name))
     if not _ICON_FOLDERS:
         raise ResourcesRegistrationError('Please register icon folders first.')
 
