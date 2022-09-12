@@ -1,10 +1,10 @@
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.python.properties import model_property
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
-    AbstractMVCController
+    MayaMVCController
 
 
-class MVCController(AbstractMVCController):
+class MVCController(MayaMVCController):
     def __init__(self, model, view):
         super(MVCController, self).__init__(model, view)
         self.view.set_controller(self)
