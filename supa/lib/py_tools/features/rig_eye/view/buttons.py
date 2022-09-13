@@ -1,0 +1,34 @@
+from qtpy import QtWidgets
+from smks_core.logging import LOGGER
+from supa.lib.py_tools.qt import utils
+
+
+class EditUVsButton(QtWidgets.QPushButton):
+    """
+    Custom subclassed QPushButton that is checkable and changes color when
+    checked.
+    """
+    def __init__(self, callback, *args, **kwargs):
+        super(EditUVsButton, self).__init__('Edit UVs', *args, **kwargs)
+        expand_policy = QtWidgets.QSizePolicy.Expanding
+        size_policy = QtWidgets.QSizePolicy(expand_policy, expand_policy)
+        self.setSizePolicy(size_policy)
+        self.setCheckable(True)
+        self.setObjectName('EditUVsButton')
+        self.setStyleSheet("""
+            QPushButton#EditUVsButton:checked{
+                background-color: rgb(0, 224, 0, 255);
+                border: none;
+                color: rgb(0, 0, 0, 255);
+            }
+        """)
+        self.toggled.connect(callback)
+
+        if not isinstance(callback, str):
+            tool_tip = utils.get_tool_tip(callback)
+            LOGGER.debug(
+                'tool_tip: {} (type: {})'.format(tool_tip, type(tool_tip)))
+            LOGGER.debug('self.parent: {}'.format(self.parent()))
+            LOGGER.debug('setting tooltip on : {} ...'.format(self))
+            self.setToolTip(tool_tip)
+            LOGGER.debug('toolTip is now: {} ...'.format(self.toolTip()))

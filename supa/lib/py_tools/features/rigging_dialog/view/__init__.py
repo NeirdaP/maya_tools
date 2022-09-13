@@ -45,7 +45,6 @@ class RiggingDialog(AbstractMVCDialog):
 
 
 class RiggingWidget(AbstractMVCWidget):
-    ui_name = 'rigging_settings_widget'
 
     def __init__(self, *args, **kwargs):
         super(RiggingWidget, self).__init__(*args, **kwargs)

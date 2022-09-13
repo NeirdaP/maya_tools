@@ -1,12 +1,10 @@
 """Animation Ui Module."""
 from qtpy import QtWidgets
-from smks_core.logging import LOGGER
-from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
-from . import eye_rig_dialog
+from supa.lib.py_tools.features.rig_eye.view import rig_view
 
 
-class EyeDevDialog(eye_rig_dialog.EyeRigDialog):
+class EyeDevDialog(rig_view.EyeRigDialog):
     """Animation UI."""
 
     # Make this unique enough if using it to clear previous instance!

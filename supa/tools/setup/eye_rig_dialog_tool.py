@@ -2,7 +2,7 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class EyeRigToolDialog(AMTool):
+class EyeRigToolDialogTool(AMTool):
     """
     <p>
     <h3>Eye Rig Dialog</h3>
@@ -13,7 +13,7 @@ class EyeRigToolDialog(AMTool):
     </p>
     """
     def __init__(self, toolbox):
-        super(EyeRigToolDialog, self).__init__(toolbox)
+        super(EyeRigToolDialogTool, self).__init__(toolbox)
         self._model = None
         self._view = None
         self._controller = None
@@ -22,16 +22,17 @@ class EyeRigToolDialog(AMTool):
         return 'Eye Rig'
 
     def icon(self):
-        return "eye_dialog"
+        from supa.lib.py_tools.features.rig_eye import EyeRigDialog
+        return EyeRigDialog.icon_name
 
     def color(self):
         return self.get_color('yellow')
 
     def run(self, session, environment, context_oid):
-        super(EyeRigToolDialog, self).run(session, environment, context_oid)
-        from smks_core.rigging.eye.eye_controller import Model
-        from smks_core.rigging.eye.eye_controller import View
-        from smks_core.rigging.eye.eye_controller import Controller
+        super(EyeRigToolDialogTool, self).run(session, environment, context_oid)
+        from supa.lib.py_tools.features.rig_eye import Model
+        from supa.lib.py_tools.features.rig_eye import EyeRigDialog as View
+        from supa.lib.py_tools.features.rig_eye import Controller
         if not self._model:
             self._model = Model()
         self._view = View()
@@ -39,4 +40,4 @@ class EyeRigToolDialog(AMTool):
         # self._controller.create_rig_view()
 
 
-EyeRigToolDialog(get_toolbox_for(__file__))
+EyeRigToolDialogTool(get_toolbox_for(__file__))
