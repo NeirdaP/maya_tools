@@ -21,11 +21,6 @@ class Controller(ModelController, ViewController):
         if self.root_loc:
             self._update_char_display()
 
-
-    @property
-    def root_loc(self):
-        return self.get_existing_root_loc()
-
     @staticmethod
     def get_asset():
         """
@@ -40,12 +35,6 @@ class Controller(ModelController, ViewController):
         return asset_name
         # return path_tools.get_scene_info('asset')
 
-    def update_character_label(self):
-        """
-        Ask the view to trigger chars_combo_box update
-        """
-        self.view.update_character_label()
-
     def draw_char(self):
         """Order the view to draw the current character limb structure."""
         # LOGGER.debug('self.selected_char_instance: {}'.format(
@@ -54,22 +43,34 @@ class Controller(ModelController, ViewController):
         self.view.draw_char(graph_dict)
 
     def _update_char_display(self):
+        """
+        Update both the character label and the graph to display the latest
+        state of the character.
+        """
         self.update_character_label()
         self.draw_char()
 
     def _get_user_name_input(self):
-        asset_name = self.get_asset()
-
+        """
+        Get character name from the scene, and query it from user if None
+        :return: existing or character_name
+        :rtype: str
+        """
         try:
             char_name = self.character_name
         except Exception as e:
             LOGGER.info(str(e))
             char_name = None
             pass
-        pre_filled_name = char_name if char_name else asset_name
+        pre_filled_name = char_name if char_name else self.get_asset()
         return self.get_char_name(pre_filled_name)
 
     def _get_user_limb_type(self):
+        """
+        Query a limb type from user
+        :return: limb type name
+        :rtype: str
+        """
         self.limb_type_dialog = LimbTypeDialog(self.limb_types)
         limb_type_index = self.limb_type_dialog.exec_()
         LOGGER.info('limb_type_index: {}'.format(limb_type_index))
@@ -77,6 +78,9 @@ class Controller(ModelController, ViewController):
         LOGGER.info('user limb_type: {}'.format(limb_type))
         return limb_type
 
+    #  __             __        __  ___  ___  __
+    # /  ` |__|  /\  |__)  /\  /  `  |  |__  |__)
+    # \__, |  | /~~\ |  \ /~~\ \__,  |  |___ |  \
     @decorators.undoable
     def create_character(self):
         """
@@ -99,9 +103,6 @@ class Controller(ModelController, ViewController):
         self._update_char_display()
         return self.character_name
 
-    #  __             __        __  ___  ___  __
-    # /  ` |__|  /\  |__)  /\  /  `  |  |__  |__)
-    # \__, |  | /~~\ |  \ /~~\ \__,  |  |___ |  \
     def rename_character(self):
         """
         Rename existing character by setting a new name in the
@@ -159,15 +160,8 @@ class Controller(ModelController, ViewController):
         new_limb.setParent(limb)
         self.draw_char()
 
-    def create_limb_guide(self, limb):
-        """
-        Create given limb's guide
-        :param limb: limb loc
-        :type limb: LimbLoc
-        """
-        limb.build_guides()
-
-    def rebuild_limb_guide(self, limb):
+    @staticmethod
+    def rebuild_limb_guide(limb):
         """
         Rebuild given limb's guide
         :param limb: limb loc
@@ -175,7 +169,8 @@ class Controller(ModelController, ViewController):
         """
         limb.unbuild_guides()
 
-    def build_limb(self, limb):
+    @staticmethod
+    def build_limb(limb):
         """
         Create given limb's guide
         :param limb: limb loc
@@ -183,7 +178,8 @@ class Controller(ModelController, ViewController):
         """
         limb.build()
 
-    def delete_guide(self, limb):
+    @staticmethod
+    def delete_guide(limb):
         """
         Delete given limb's guide
         :param limb: limb loc
@@ -191,7 +187,8 @@ class Controller(ModelController, ViewController):
         """
         limb.delete_limb_guide()
 
-    def unbuild_limb(self, limb):
+    @staticmethod
+    def unbuild_limb(limb):
         """
         Create given limb's guide
         :param limb: limb loc
@@ -199,7 +196,8 @@ class Controller(ModelController, ViewController):
         """
         limb.unbuild()
 
-    def rebuild_limb(self, limb):
+    @staticmethod
+    def rebuild_limb(limb):
         """
         Create given limb's guide
         :param limb: limb loc
@@ -207,7 +205,8 @@ class Controller(ModelController, ViewController):
         """
         limb.rebuild()
 
-    def mirror_limb(self, limb):
+    @staticmethod
+    def mirror_limb(limb):
         """
         Create given limb's guide
         :param limb: limb loc
@@ -215,5 +214,7 @@ class Controller(ModelController, ViewController):
         """
         limb.mirror_limb()
 
-    def update_char_edit_widget_display(self):
+    @staticmethod
+    def update_char_edit_widget_display():
         LOGGER.warning('Cannot update_char_edit_widget_display')
+        raise NotImplementedError('Cannot update_char_edit_widget_display')

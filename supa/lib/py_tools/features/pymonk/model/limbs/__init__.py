@@ -2,6 +2,7 @@ from .root import Root
 from .spine import Spine
 from .neck import Neck
 from .head import Head
+from .eye import Eye
 # from .arm import Arm
 # from .clavicle import Clavicle
 # from .hand import Hand
@@ -10,13 +11,13 @@ from .head import Head
 # from .foot import Foot
 # from .toe import Toe
 
-DEFAULT_SIDE_COLOR = 'blue'
 
 BODY_LIMB_TYPES = (
     Root,
     Spine,
     Neck,
     Head,
+    Eye,
     # Clavicle,
     # Arm,
     # Hand,

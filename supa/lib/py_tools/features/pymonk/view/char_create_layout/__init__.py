@@ -98,4 +98,4 @@ class CharacterLayout(QtWidgets.QGridLayout):
             raise TypeError('Expected a character_name, got {}'.format(type(
                 self.character_name)))
         self._character_name_label.setText(self.character_name)
-        self.controller.update_char_edit_widget_display()
+        # self.controller.update_char_edit_widget_display()

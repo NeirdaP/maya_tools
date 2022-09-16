@@ -1,4 +1,6 @@
 
+DEFAULT_SIDE_COLOR = 'blue'
+
 
 class AbstractLimb(object):
     def __init__(self):

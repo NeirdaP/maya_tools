@@ -1,11 +1,11 @@
 from supa.lib.py_tools.features.pymonk.model.limbs import LIMB_TYPE_NAMES
 # from supa.lib.py_tools.features.pymonk.model import limbs
-from supa.lib.py_tools.features.pymonk.model.limb_loc import LimbLoc
+from supa.lib.py_tools.features.pymonk.model.builder.limb_loc import LimbLoc
 from smks_core.logging import LOGGER
-from smks_core.utils.python.properties import model_property
 from ..model import get_limb_loc
 from ..model import list_root_locs
 from ..model import list_limb_locs
+from ..model.builder import GuideBuilder
 
 
 class ModelController(object):
@@ -34,6 +34,10 @@ class ModelController(object):
         if not isinstance(item, LimbLoc):
             raise TypeError('Expected instance of LimbLoc, got {}'.format(
                 type(item)))
+
+    @property
+    def root_loc(self):
+        return self.get_existing_root_loc()
 
     @property
     def limb_types(self):
@@ -174,3 +178,20 @@ class ModelController(object):
 
     def set_preset(self):
         self.add_child_limb(self.get_root_loc())
+
+    def create_limb_guide(self, limb_loc):
+        """
+        Create given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        # Check if guide already exists for given limb_loc
+        guides = limb_loc.guides.get()
+        LOGGER.info('guides: {}'.format(guides))
+        if limb_loc.guides.get():
+            raise RuntimeError('Guide already exists')
+        else:
+            # limb_loc.build_guides()
+            # Ask the builder the create the guides
+            guide_builder = GuideBuilder(limb_loc)
+            guide_builder.create()

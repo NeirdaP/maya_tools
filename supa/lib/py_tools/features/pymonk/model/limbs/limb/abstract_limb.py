@@ -1,4 +1,4 @@
-from ... import limb_loc
+from ...builder import limb_loc
 from . import limb_builder
 from smks_core.logging import LOGGER
 

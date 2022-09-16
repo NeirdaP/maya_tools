@@ -1,4 +1,4 @@
-from .. import limb_loc
+from ..builder import limb_loc
 from smks_core.utils.maya import pymel_tools
 from pymel.internal.factories import virtualClasses
 import pymel.core as pm

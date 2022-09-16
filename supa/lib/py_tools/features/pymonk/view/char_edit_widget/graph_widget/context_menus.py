@@ -2,7 +2,7 @@ from qtpy import QtWidgets
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.logging import LOGGER
-import maya.cmds as cmds
+# import maya.cmds as cmds
 import traceback
 
 
@@ -35,7 +35,7 @@ class LimbContextMenu(ContextMenu):
         settings = (
             (self._add_child_limb, 'add'),
             (self._create_limb_guide, 'build_guides'),
-            (self._rebuild_limb_guide, 'rebuild_guides'),
+            # (self._rebuild_limb_guide, 'rebuild_guides'),
             (self._delete_guide, 'delete_guides'),
             (self._build_limb, 'rig'),
             (self._mirror_limb, 'rig'),
@@ -49,6 +49,12 @@ class LimbContextMenu(ContextMenu):
 
     @property
     def hovered_limbs(self):
+        """
+        LimbLoc associated with currently hoovered by the mouse in the
+        graph_node
+        :return: hoovered limb_locs
+        :rtype: list
+        """
         LOGGER.info('self._hovered_limbs: {}'.format(self._hovered_limbs))
         return self._hovered_limbs
 
@@ -70,45 +76,32 @@ class LimbContextMenu(ContextMenu):
             #     'Expected one limb, got: {}'.format(self.hovered_limbs))
 
     def _create_limb_guide(self):
-        if len(self.hovered_limbs) > 1:
-            raise RuntimeError(
-                'A child limb can only be added to one limb at a time. '
-                'Expected one limb, got: {}'.format(self.hovered_limbs))
-        limb_loc = self.hovered_limbs[0]
-        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
-        if cmds.objExists(limb_loc + '*_guide'):
-            raise RuntimeError('Guide already exists')
-        else:
-            self.controller.create_limb_guide(limb_loc)
+        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
+        self.controller.create_limb_guide(self.hovered_limb)
 
-    def _rebuild_limb_guide(self):
-        limb_loc = self.hovered_limbs[0]
-        if cmds.objExists(limb_loc + '*_guide'):
-            self.controller.rebuild_limb_guide(limb_loc)
-        else :
-            raise RuntimeError('Guide doesnt exist yet')
+    # def _rebuild_limb_guide(self):
+    #     limb_loc = self.hovered_limbs[0]
+    #     if cmds.objExists(limb_loc + '*_guide'):
+    #         self.controller.rebuild_limb_guide(limb_loc)
+    #     else:
+    #         raise RuntimeError('Guide doesnt exist yet')
 
     def _build_limb(self):
-        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
+        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
         self.controller.build_limb(self.hovered_limb)
 
     def _unbuild_limb(self):
-        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
+        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
         self.controller.unbuild_limb(self.hovered_limb)
 
     def _delete_guide(self):
-        limb = self.hovered_limbs[0]
-        if cmds.objExists(limb + '*_guide*'):
-            self.controller.delete_guide(limb)
-        else :
-            raise RuntimeError('Guide doesnt exist yet')
+        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
+        self.controller.delete_guide(self.hovered_limb)
 
     def _rebuild_limb(self):
-        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
         LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
         self.controller.rebuild_limb(self.hovered_limb)
 
     def _mirror_limb(self):
-        LOGGER.info('self.hovered_limbs: {}'.format(self.hovered_limbs))
         LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
         self.controller.mirror_limb(self.hovered_limb)

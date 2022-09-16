@@ -45,6 +45,12 @@ class ViewController(object):
         else:
             raise NameError('Unable to get character name.')
 
+    def update_character_label(self):
+        """
+        Ask the view to trigger chars_combo_box update
+        """
+        self.view.update_character_label()
+
     def set_current_limbs(self, limb_locs):
         self.view.set_current_limbs(limb_locs,
                                     self.get_current_limbs_dict(limb_locs))
