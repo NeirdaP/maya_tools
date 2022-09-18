@@ -142,6 +142,44 @@ class GuideBuilder(AbstractBuilder):
             # pm.makeIdentity(new_item, apply=True, translate=True, scale=True)
         return new_item
 
+    def _create_guide_node(self, i):
+        """
+        Create a single guide node
+        :return:
+        :rtype:
+        """
+        if i == 0:
+            color = 'green'
+        elif i == self.limb_segments - 1:
+            color = 'yellow'
+        else:
+            color = 'light blue'
+
+        # Create Guide node
+        # guide = self.create_guide(segment, color)
+        guide = create.guide(
+            # matrix=,
+            naming_convention=self.naming_convention,
+            parent=self.guides_grp,
+            side=self.side_name,
+            scale=[1, ] * 3,
+
+        )
+        guide.addAttr('limb_loc', attributeType='bool')
+        # Connect new guide to limb_loc specific attribute
+        # self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
+        self.limb_loc.add_guide(guide.limb_loc)
+        display.set_color(guide, color)
+
+    def _create_guides(self):
+        """
+        Create guides for as many segments as limb has
+        :return:
+        :rtype:
+        """
+        for i in range(self.limb_segments):
+            self._create_guide_node(i)
+
     def create(self, rebuild=False):
         """
         Create one or more guides from limb_loc stored data
@@ -171,7 +209,9 @@ class GuideBuilder(AbstractBuilder):
             self._create_base_groups()
             # Create Size Frame
             self._create_size_frame()
-            return
+
+        self._create_guides()
+        return
 
         segments_names = []
         # self.limb_segments = int(cmds.getAttr(self.name() + '.segments'))
@@ -199,22 +239,7 @@ class GuideBuilder(AbstractBuilder):
 
         # set colors for the guides
         for i, segment in enumerate(segments_names):
-            if segment is first_segment:
-                color = 'green'
-            elif segment is last_segment:
-                color = 'yellow'
-            else:
-                color = 'light blue'
 
-            # Create Guide node
-            # guide = self.create_guide(segment, color)
-            guide = create.guide(
-
-            )
-            display.set_color(guide, color)
-            # Connect new guide to limb_loc specific attribute
-            # self.add_and_link_limb_loc_attribute(guide, 'guide_system_nodes')
-            self.limb_loc.add_guide(guide)
 
             if i == 0:
                 xforms.matrix_constraint(guide, self.limb_loc)

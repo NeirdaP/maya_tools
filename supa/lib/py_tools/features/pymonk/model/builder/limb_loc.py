@@ -300,6 +300,14 @@ class LimbLoc(pymel_tools.CustomPymelJoint):
     def get_children(self):
         return pm.listRelatives(self, type=LimbLoc)
 
+    def add_guide(self, guide_attribute):
+        """
+        Connecting given guide_attribute to an empty index of limb_loc.guides
+        :param guide_attribute: user defined bool attribute
+        :type guide_attribute: pymel.core.general.Attribute
+        """
+        pm.connectAttr(self.guides[len(self.guides.get())], guide_attribute)
+
     def get_guides(self):
         return pm.listConnections(self.guides, d=True, s=False)
 
