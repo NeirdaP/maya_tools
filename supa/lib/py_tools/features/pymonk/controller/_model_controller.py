@@ -1,11 +1,10 @@
-from supa.lib.py_tools.features.pymonk.model.limbs import LIMB_TYPE_NAMES
-# from supa.lib.py_tools.features.pymonk.model import limbs
-from supa.lib.py_tools.features.pymonk.model.builder.limb_loc import LimbLoc
 from smks_core.logging import LOGGER
-from ..model import get_limb_loc
-from ..model import list_root_locs
-from ..model import list_limb_locs
-from ..model.builder import GuideBuilder
+from smks_core.rigging.pymonk import LIMB_TYPE_NAMES
+from smks_core.rigging.pymonk import LimbLoc
+from smks_core.rigging.pymonk import get_limb_loc
+from smks_core.rigging.pymonk import list_root_locs
+from smks_core.rigging.pymonk import list_limb_locs
+from smks_core.rigging.pymonk import GuideBuilder
 
 
 class ModelController(object):

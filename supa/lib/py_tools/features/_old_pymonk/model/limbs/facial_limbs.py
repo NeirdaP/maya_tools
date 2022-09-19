@@ -1,8 +1,8 @@
 # import pprint
-from . import lib
-from maya_tools.supa.lib.py_tools.features.pymonk.model.limbs import abstract_limbs
+from smks_core.rigging.pymonk.limbs import _abstract_limbs
 
-class Jaw(abstract_limbs.Limb):
+
+class Jaw(_abstract_limbs.Limb):
     def __init__(self, parent):
         super(Jaw, self).__init__(parent)
         self._default_segments = 2
@@ -13,7 +13,7 @@ class Jaw(abstract_limbs.Limb):
         self._init_limb()
 
 
-class Mouth(abstract_limbs.Limb):
+class Mouth(_abstract_limbs.Limb):
     def __init__(self, parent):
         super(Mouth, self).__init__(parent)
         self._default_segments = 2
@@ -24,7 +24,7 @@ class Mouth(abstract_limbs.Limb):
         self._init_limb()
 
 
-class Nose(abstract_limbs.Limb):
+class Nose(_abstract_limbs.Limb):
     def __init__(self, parent):
         super(Nose, self).__init__(parent)
         self._default_segments = 2
@@ -35,7 +35,7 @@ class Nose(abstract_limbs.Limb):
         self._init_limb()
 
 
-class Nostril(abstract_limbs.Limb):
+class Nostril(_abstract_limbs.Limb):
     def __init__(self, parent):
         super(Nostril, self).__init__(parent)
         self._default_segments = 2
@@ -46,7 +46,7 @@ class Nostril(abstract_limbs.Limb):
         self._init_limb()
 
 
-class Brow(abstract_limbs.Limb):
+class Brow(_abstract_limbs.Limb):
     def __init__(self, parent):
         super(Brow, self).__init__(parent)
         self._default_segments = 2
@@ -57,7 +57,7 @@ class Brow(abstract_limbs.Limb):
         self._init_limb()
 
 
-class Cheek(abstract_limbs.Limb):
+class Cheek(_abstract_limbs.Limb):
     def __init__(self, parent):
         super(Cheek, self).__init__(parent)
         self._default_segments = 2
@@ -68,7 +68,7 @@ class Cheek(abstract_limbs.Limb):
         self._init_limb()
 
 
-class Corner(abstract_limbs.Limb):
+class Corner(_abstract_limbs.Limb):
     def __init__(self, parent):
         super(Corner, self).__init__(parent)
         self._default_segments = 2
@@ -79,7 +79,7 @@ class Corner(abstract_limbs.Limb):
         self._init_limb()
 
 
-class LidHigh(abstract_limbs.Limb):
+class LidHigh(_abstract_limbs.Limb):
     def __init__(self, parent):
         super(LidHigh, self).__init__(parent)
         self._default_segments = 2
@@ -90,7 +90,7 @@ class LidHigh(abstract_limbs.Limb):
         self._init_limb()
 
 
-class LidLow(abstract_limbs.Limb):
+class LidLow(_abstract_limbs.Limb):
     def __init__(self, parent):
         super(LidLow, self).__init__(parent)
         self._default_segments = 2
