@@ -4,9 +4,10 @@ from ._view_controller import ViewController
 from ._view_controller import ConfirmDialog
 from smks_core.logging import LOGGER
 from smks_core.pipe import kabaret_tools as kbt
-from smks_core.utils.maya import decorators
+from smks_core.utils.maya.decorators import undoable
 from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
     LimbTypeDialog
+from supa.lib.py_tools.qt.decorators import notify_user
 
 
 class Controller(LimbController, ViewController):
@@ -83,7 +84,8 @@ class Controller(LimbController, ViewController):
     #  __             __        __  ___  ___  __
     # /  ` |__|  /\  |__)  /\  /  `  |  |__  |__)
     # \__, |  | /~~\ |  \ /~~\ \__,  |  |___ |  \
-    @decorators.undoable
+    @undoable
+    @notify_user
     def create_character(self):
         """
         Check if not character root loc already exists in the scene. If not,
@@ -132,7 +134,8 @@ class Controller(LimbController, ViewController):
         """
         self.root_loc.create_guides()
 
-    @decorators.undoable
+    @undoable
+    @notify_user
     def create_or_rebuild_limb_guides(self, limb_loc):
         """
         Create given limb's guide
@@ -142,9 +145,10 @@ class Controller(LimbController, ViewController):
         try:
             self.create_limb_guides(limb_loc)
         except ExistingGuidesError as e:
+            print('test')
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
-            dialog = ConfirmDialog('{}.\nWould you like to rebuild '
-                                   'them?'.format(e))
+            dialog = ConfirmDialog(
+                '{}.\nWould you like to rebuild them?'.format(e))
             if dialog.exec_():
                 # If yes, run create function again in rebuild mode
                 self.create_limb_guides(limb_loc, rebuild=True)
@@ -171,6 +175,8 @@ class Controller(LimbController, ViewController):
         self.parent_limb(limb, parent_limb)
         self.draw_char()
 
+    @undoable
+    @notify_user
     def add_child_limb(self, limb):
         self.check_limb_loc(limb)
         LOGGER.info('Getting user limb type...')
