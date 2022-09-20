@@ -19,7 +19,7 @@ class CharacterContextMenu(ContextMenu):
         settings = (
             (self.controller.rename_character, 'set_value'),
             (self.controller.apply_preset, 'add'),
-            (self.controller.create_guides, 'add'),
+            (self.controller.create_or_rebuild_character_guides, 'add'),
             (self.controller.build_rig, 'rig'),
             (self.controller.unbuild_rig, 'remove'),
         )

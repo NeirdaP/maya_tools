@@ -128,12 +128,6 @@ class Controller(LimbController, ViewController):
             raise NotImplementedError('Please implement first.')
         self.root_loc.apply_preset(preset)
 
-    def create_guides(self):
-        """
-        Create guide for evey limb of the character
-        """
-        self.root_loc.create_guides()
-
     @undoable
     @notify_user
     def create_or_rebuild_limb_guides(self, limb_loc):
@@ -152,6 +146,26 @@ class Controller(LimbController, ViewController):
             if dialog.exec_():
                 # If yes, run create function again in rebuild mode
                 self.create_limb_guides(limb_loc, rebuild=True)
+            else:
+                # Otherwise, raise the error
+                raise e
+
+    def create_or_rebuild_character_guides(self):
+        """
+        Create or rebuild character guides
+        :param limb_loc: limb loc
+        :type limb_loc: LimbLoc
+        """
+        try:
+            self.create_character_guides(self.root_loc)
+        except ExistingGuidesError as e:
+            print('test')
+            # If an ExistingGuidesError occurs, ask user if rebuild is wanted
+            dialog = ConfirmDialog(
+                '{}.\nWould you like to rebuild them?'.format(e))
+            if dialog.exec_():
+                # If yes, run create function again in rebuild mode
+                self.create_character_guides(self.root_loc, rebuild=True)
             else:
                 # Otherwise, raise the error
                 raise e
