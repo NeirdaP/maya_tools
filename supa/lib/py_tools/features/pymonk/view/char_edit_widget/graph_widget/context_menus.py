@@ -77,7 +77,7 @@ class LimbContextMenu(ContextMenu):
 
     def _create_limb_guide(self):
         LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
-        self.controller.create_limb_guide(self.hovered_limb)
+        self.controller.create_or_rebuild_limb_guides(self.hovered_limb)
 
     # def _rebuild_limb_guide(self):
     #     limb_loc = self.hovered_limbs[0]

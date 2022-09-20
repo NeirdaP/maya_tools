@@ -1,5 +1,7 @@
-from ._model_controller import ModelController
+from smks_core.rigging.pymonk import LimbController
+from smks_core.rigging.pymonk import ExistingGuidesError
 from ._view_controller import ViewController
+from ._view_controller import ConfirmDialog
 from smks_core.logging import LOGGER
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.utils.maya import decorators
@@ -7,7 +9,7 @@ from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
     LimbTypeDialog
 
 
-class Controller(ModelController, ViewController):
+class Controller(LimbController, ViewController):
     def __init__(self, model, view):
         super(Controller, self).__init__()
         self._model = model
@@ -129,6 +131,26 @@ class Controller(ModelController, ViewController):
         Create guide for evey limb of the character
         """
         self.root_loc.create_guides()
+
+    @decorators.undoable
+    def create_or_rebuild_limb_guides(self, limb_loc):
+        """
+        Create given limb's guide
+        :param limb_loc: limb loc
+        :type limb_loc: LimbLoc
+        """
+        try:
+            self.create_limb_guides(limb_loc)
+        except ExistingGuidesError as e:
+            # If an ExistingGuidesError occurs, ask user if rebuild is wanted
+            dialog = ConfirmDialog('{}.\nWould you like to rebuild '
+                                   'them?'.format(e))
+            if dialog.exec_():
+                # If yes, run create function again in rebuild mode
+                self.create_limb_guides(limb_loc, rebuild=True)
+            else:
+                # Otherwise, raise the error
+                raise e
 
     def build_rig(self):
         """

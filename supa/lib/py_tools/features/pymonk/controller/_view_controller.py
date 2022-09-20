@@ -1,5 +1,6 @@
 from ..view import View
-from supa.lib.py_tools.features.pymonk.view import dialogs
+from supa.lib.py_tools.features.pymonk.view.dialogs import NameInputDialog
+from ..view.dialogs import ConfirmDialog
 from smks_core.logging import LOGGER
 
 
@@ -38,7 +39,7 @@ class ViewController(object):
         :return: char name
         :rtype: str
         """
-        name_dialog = dialogs.NameInputDialog(name=asset, parent=self.view)
+        name_dialog = NameInputDialog(name=asset, parent=self.view)
         if name_dialog.exec_():
             char_name = name_dialog.textValue()
             return char_name

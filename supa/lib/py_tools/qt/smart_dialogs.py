@@ -23,11 +23,11 @@ class ProgressDialog(QtWidgets.QProgressDialog):
 
 class AbstractDialog(QtWidgets.QDialog):
     def __init__(self, *args, **kwargs):
+        super(AbstractDialog, self).__init__(*args, **kwargs)
         LOGGER.debug('AbstractDialog: {}'.format(AbstractDialog))
         LOGGER.debug('QtWidgets.QDialog: {}'.format(QtWidgets.QDialog))
         LOGGER.debug('self: {}'.format(self))
         LOGGER.debug('type(self): {}'.format(type(self)))
-        super(AbstractDialog, self).__init__(*args, **kwargs)
 
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
         self.setModal(True)
