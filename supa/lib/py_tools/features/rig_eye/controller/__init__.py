@@ -10,7 +10,7 @@ from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core import naming_conventions
 from smks_core.rigging.eye.exceptions import ReferencedGeometryError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
@@ -19,7 +19,7 @@ from smks_core.rigging.eye.tools import get_selected_eye_locs
 from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
 from ._view_controller import ViewController
-# from ._model_controller import ModelController
+from smks_core.rigging.eye.eye_controller._model_controller import ModelController
 # from smks_core.rigging.eye.settings import DefaultSettings
 from smks_core.utils.maya.decorators import undoable
 from ._view_controller import notify_user
@@ -27,8 +27,8 @@ from smks_core.rigging.pymonk import LimbController
 
 
 class EyeController(
-        MayaMVCController, LimbController, ViewController,
-        # ModelController, DefaultSettings
+        MayaMVCController, LimbController, ViewController, ModelController,
+        # DefaultSettings
 ):
     def __init__(self, model, view):
         super(EyeController, self).__init__(model, view)
@@ -337,9 +337,12 @@ class EyeController(
         ind = Indent(indent)
         LOGGER.debug('{}Initializing eye_loc model...'.format(ind.nt()))
 
-        self.eye_loc.set_value(
-            'naming_convention', self.naming_convention)
-        self.check_naming_convention()
+        # self.eye_loc.set_value('naming_convention', self.naming_convention)
+        self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
+        LOGGER.info('self.naming_convention_name: {} ({})'.format(
+            self.naming_convention_name, type(self.naming_convention_name)))
+        # self.check_naming_convention()
+        LOGGER.info('self.naming_convention: {}'.format(self.naming_convention))
         self.set_center(self.center_item)
         self.set_tip(self.tip_item)
         self.set_side(self.side)

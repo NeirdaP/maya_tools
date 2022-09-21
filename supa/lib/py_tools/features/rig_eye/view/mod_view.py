@@ -303,7 +303,7 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
         :return:
         :rtype:
         """
-        self.naming_convention_name = naming_convention_name
+        self.controller.set_naming_convention_name(naming_convention_name)
         LOGGER.info('self.naming_convention_name : {}'.format(
             self.naming_convention_name))
         LOGGER.info('self.naming_convention : {}'.format(
@@ -324,6 +324,9 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
     def set_controller(self, controller):
         self._controller = controller
         self.side_cb.setCurrentText(self.side)
+        LOGGER.info('self.naming_convention_name: {}'.format(
+            self.naming_convention_name))
+        LOGGER.info('self.naming_convention: {}'.format(self.naming_convention))
         self.naming_cb.setCurrentText(self.naming_convention_name)
         self.center_tip_group.toggled.connect(self.controller.set_items)
         self.naming_cb.currentIndexChanged[str].connect(
