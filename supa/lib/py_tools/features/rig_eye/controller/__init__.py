@@ -1,11 +1,7 @@
-from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.python.properties import model_property
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
     MayaMVCController
-
-# import pprint
 from smks_core.utils.maya import axes
-from smks_core.utils.maya import decorators
 from smks_core.utils.maya import display
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import references
@@ -13,26 +9,26 @@ from smks_core.utils.maya import selection
 from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
-from smks_core.rigging import naming
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core import naming_conventions
-from smks_core.naming_conventions._abstract_naming_convention import \
-    NamingConvention
 from smks_core.rigging.eye.exceptions import ReferencedGeometryError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 from smks_core.rigging.eye.exceptions import NoEyeMeshesError
 from smks_core.rigging.eye.tools import get_selected_eye_locs
-# from ._view_controller import ViewController
-# from ._model_controller import ModelController
-# from smks_core.rigging.eye.settings import DefaultSettings
 from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
+from ._view_controller import ViewController
+# from ._model_controller import ModelController
+# from smks_core.rigging.eye.settings import DefaultSettings
+from smks_core.utils.maya.decorators import undoable
+from ._view_controller import notify_user
+from smks_core.rigging.pymonk import LimbController
 
 
 class EyeController(
-        MayaMVCController
-        # ViewController, ModelController, DefaultSettings
+        MayaMVCController, LimbController, ViewController,
+        # ModelController, DefaultSettings
 ):
     def __init__(self, model, view):
         super(EyeController, self).__init__(model, view)
@@ -75,8 +71,11 @@ class EyeController(
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    model_property1 = model_property('model_property1', None)
-    model_property2 = model_property('model_property2', None)
+    center_item = model_property('center_item', None)
+    tip_item = model_property('tip_item', None)
+    default_primary_axis = model_property('default_primary_axis', (0, 1, 0))
+    primary_axis = model_property('primary_axis', (0, 1, 0))
+    default_radius = model_property('default_radius', 1.0)
 
     # @property
     # def selected_naming_convention(self):
@@ -272,6 +271,13 @@ class EyeController(
     def set_tip(self, tip_item):
         self.tip_item = tip_item
 
+    @notify_user
+    def set_items(self, checked):
+        if checked:
+            self.center_item = self.selected_transforms[0]
+            self.tip_item = self.selected_transforms[1]
+            self.view.set_items()
+
     def set_side(self, side):
         if self.center_item and self.tip_item:
             LOGGER.info("Using center and tip item's side by default...")
@@ -302,13 +308,11 @@ class EyeController(
         """
         ind = Indent(indent)
         LOGGER.info('Getting eye_loc name...')
-        LOGGER.info('{}self.selected_side: {}'.format(
-            ind.nt(1), self.selected_side))
+        LOGGER.info('{}self.selected_side: {}'.format(ind.nt(1), self.side))
         LOGGER.info('{}self.selected_naming_convention: {}'.format(
-            ind.nt(1), self.selected_naming_convention))
+            ind.nt(1), self.naming_convention))
         eye_loc_name = self._get_name_from_convention(
-            self.selected_naming_convention, 'eye', 'locator',
-            side=self.selected_side)
+            self.naming_convention, 'eye', 'locator', side=self.side)
         LOGGER.info('{}Returning name: {}'.format(ind.nt(2), eye_loc_name))
         return eye_loc_name
 
@@ -334,25 +338,27 @@ class EyeController(
         LOGGER.debug('{}Initializing eye_loc model...'.format(ind.nt()))
 
         self.eye_loc.set_value(
-            'naming_convention', self.selected_naming_convention)
+            'naming_convention', self.naming_convention)
         self.check_naming_convention()
-        self.set_center(self.selected_center_item)
-        self.set_tip(self.selected_tip_item)
-        self.set_side(self.selected_side)
+        self.set_center(self.center_item)
+        self.set_tip(self.tip_item)
+        self.set_side(self.side)
         self._init_primary_axis()
         self._init_abs_primary_axis()
         self._init_secondary_axis()
         self._init_radius()
 
-    @decorators.undoable
+    @undoable
     def create_eye_limb(self, indent=0):
         """
         Create a new EyeModelLoc that holds a new model and initialize it
         """
         ind = Indent(indent)
         LOGGER.info('{}Creating new eye_loc...'.format(ind.nt()))
-        LOGGER.info('{}self.selected_naming_convention {}'.format(
-            ind.nt(1), self.selected_naming_convention))
+        LOGGER.info('{}self.naming_convention_name {}'.format(
+            ind.nt(1), self.naming_convention_name))
+        LOGGER.info('{}self.naming_convention {}'.format(
+            ind.nt(1), self.naming_convention))
 
         self.core.create_eye_loc()
 
@@ -361,7 +367,7 @@ class EyeController(
 
         self._init_limb()
 
-    @decorators.undoable
+    @undoable
     def create_eye_meshes(self, indent=0):
         """
         Run the entire eye setup procedure based on user queried features.
@@ -406,7 +412,7 @@ class EyeController(
             # pprint.pprint(self.model.__dict__)
             LOGGER.info('Done creating msh.')
 
-    @decorators.undoable
+    @undoable
     def create_rig(self):
         """
         Run the entire eye setup procedure based on user queried features.
@@ -446,7 +452,7 @@ class EyeController(
                 'Please always edit UVs from a non referenced scene '
                 '(Mod scene).'.format(self.eye_loc))
 
-    @decorators.undoable
+    @undoable
     def toggle_edit_uvs_button_state(self):
         for eye_loc in self.selected_eye_locs:
             self.eye_loc = eye_loc
@@ -456,7 +462,7 @@ class EyeController(
                 part.edit_uvs()
             self.edit_uvs()
 
-    @decorators.undoable
+    @undoable
     def edit_uvs(self):
         LOGGER.debug('uv_mshs:')
         for _ in self.uv_mshs:
@@ -466,7 +472,7 @@ class EyeController(
         uis.uv_editor()
         selection.select_items(self.uv_mshs)
 
-    @decorators.undoable
+    @undoable
     def update_uvs(self):
         """
         sampleSpace is set to component based by default

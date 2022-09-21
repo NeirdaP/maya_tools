@@ -25,6 +25,9 @@ class EyeModDialog(AbstractMVCDialog):
         self.widget = EyeModWidget()
         self.layout().addWidget(self.widget)
 
+    def set_current_eye_loc(self, *args, **kwargs):
+        self.widget.set_current_eye_loc(*args, **kwargs)
+
 
 class EyeModWidget(AbstractMVCWidget):
     #  __   __        __  ___  __        __  ___  __   __
@@ -184,14 +187,13 @@ re-inject new UVs back into the main geometries on second click.
 
     def set_current_eye_loc(self, eye_loc):
         """
-        Update the current_eye_loc label alongwith its color if not empty
+        Update the current_eye_loc label along with its color if not empty
         """
         LOGGER.info('eye_mod_dialog.')
         text = str(eye_loc) if eye_loc is not None else ''
-
         self.current_eye_loc_label.setText(text)
-        self.current_eye_loc_label.setStyleSheet(Style.get_style(
-            text_color='green', font='bold'))
+        self.current_eye_loc_label.setStyleSheet(
+            Style.get_style(text_color='green', font='bold'))
 
     def update_eye_loc_model(self):
         """
@@ -205,43 +207,17 @@ re-inject new UVs back into the main geometries on second click.
 
     def set_controller(self, controller):
         super(EyeModWidget, self).set_controller(controller)
+        LOGGER.info('Setting controller {} to {}...'.format(controller, self))
 
         self.create_limb_button.subscribe(self.controller.create_eye_limb)
         self.create_meshes_button.subscribe(self.controller.create_eye_meshes)
-
-
+        self.options.set_controller(controller)
 
 
 class OptionsGroupBox(QtWidgets.QGroupBox):
-    @property
-    def center(self):
-        LOGGER.debug('Returning self.tip_field.get(): {}'.format(
-            self.center_field.get()))
-        return self.center_field.get()
-
-    @property
-    def tip(self):
-        LOGGER.debug('Returning self.tip_field.get(): {}'.format(
-            self.tip_field.get()))
-        return self.tip_field.get()
-
-    @property
-    def naming_convention(self):
-        LOGGER.debug('returning self.naming_cb.get(): {}'.format(
-            self.naming_cb.get()))
-        return self.naming_cb.get()
-
-    @property
-    def side(self):
-        return self.side_cb.get()
-
-    @property
-    def selected_transforms(self):
-        return selection.get_selected_transforms()
-
     def __init__(self, *args, **kwargs):
-        super(OptionsGroupBox, self).__init__(
-            'Create options', *args, **kwargs)
+        super(OptionsGroupBox, self).__init__('Create options', *args, **kwargs)
+        self._controller = None
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -261,17 +237,14 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
             grid_layout.addWidget(cb, col, 1)
             cbs.append(cb)
         self.side_cb, self.naming_cb = cbs
-
-        self.layout().addLayout(grid_layout)
         # ---------------------------------------------------------------------
 
         # Center Tip Layout ---------------------------------------------------
-        center_tip_group = QtWidgets.QGroupBox(
+        self.center_tip_group = QtWidgets.QGroupBox(
             'Specify Eye center and tip (optionnal)')
-        center_tip_group.setCheckable(True)
-        center_tip_group.setChecked(False)
-        center_tip_group.setLayout(QtWidgets.QVBoxLayout())
-        center_tip_group.toggled.connect(self._set_items)
+        self.center_tip_group.setCheckable(True)
+        self.center_tip_group.setChecked(False)
+        self.center_tip_group.setLayout(QtWidgets.QVBoxLayout())
 
         h_layout = QtWidgets.QHBoxLayout()
         self.center_field = holders.SmartHolder(
@@ -281,13 +254,82 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
             icon='eye_tip', label=None, item_type='Eye Tip transform')
         h_layout.addWidget(self.center_field)
         h_layout.addWidget(self.tip_field)
-        center_tip_group.layout().addLayout(h_layout)
+        self.center_tip_group.layout().addLayout(h_layout)
 
-        self.layout().addWidget(center_tip_group)
+        self.layout().addLayout(grid_layout)
+        self.layout().addWidget(self.center_tip_group)
         # ---------------------------------------------------------------------
 
-    @decorators.notify_user
-    def _set_items(self, checked):
-        if checked:
-            self.center_field.set(self.selected_transforms[0])
-            self.tip_field.set(self.selected_transforms[1])
+    @property
+    def controller(self):
+        return self._controller
+
+    @property
+    def center(self):
+        LOGGER.debug('Returning self.tip_field.get(): {}'.format(
+            self.center_field.get()))
+        return self.center_field.get()
+
+    @property
+    def tip(self):
+        LOGGER.debug('Returning self.tip_field.get(): {}'.format(
+            self.tip_field.get()))
+        return self.tip_field.get()
+
+    # @property
+    # def naming_convention(self):
+    #     LOGGER.debug('returning self.naming_cb.get(): {}'.format(
+    #         self.naming_cb.get()))
+    #     return self.naming_cb.get()
+    naming_convention = ctrl_property('naming_convention')
+    naming_convention_name = ctrl_property('naming_convention_name')
+
+    # @property
+    # def side(self):
+    #     return self.side_cb.get()
+    side = ctrl_property('side')
+
+    selected_transforms = ctrl_property('selected_transforms')
+
+    # @property
+    # def selected_transforms(self):
+    #     return selection.get_selected_transforms()
+
+    def _update_naming_convention(self, naming_convention_name):
+        """
+        Update controller's naming_convention name
+        :param naming_convention_name: naming convention name
+        :type naming_convention_name: str
+        :return:
+        :rtype:
+        """
+        self.naming_convention_name = naming_convention_name
+        LOGGER.info('self.naming_convention_name : {}'.format(
+            self.naming_convention_name))
+        LOGGER.info('self.naming_convention : {}'.format(
+            self.naming_convention))
+
+    def _update_side(self, side):
+        """
+        Updated controller's side
+        :param side:
+        :type side:
+        :return:
+        :rtype:
+        """
+        LOGGER.info('side : {}'.format(side))
+        self.side = side
+        LOGGER.info('self.side : {}'.format(self.side))
+
+    def set_controller(self, controller):
+        self._controller = controller
+        self.side_cb.setCurrentText(self.side)
+        self.naming_cb.setCurrentText(self.naming_convention_name)
+        self.center_tip_group.toggled.connect(self.controller.set_items)
+        self.naming_cb.currentIndexChanged[str].connect(
+            self._update_naming_convention)
+        self.side_cb.currentIndexChanged[str].connect(self._update_side)
+
+    def set_items(self):
+        self.center_field.set(self.center_item)
+        self.tip_field.set(self.tip_item)

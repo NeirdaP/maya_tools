@@ -1,5 +1,5 @@
-from smks_core.logging import LOGGER, SPACE
-from .controller import AbstractMVCController
+from six import string_types
+from smks_core.utils.python.properties import model_property
 from smks_core.utils.maya.exceptions import SelectionError
 from smks_core.utils.maya.selection import get_selected_transforms
 from smks_core.utils.maya.selection import get_selected_joints
@@ -8,12 +8,19 @@ from smks_core.utils.maya.selection import get_selected_curves
 from smks_core.utils.maya.selection import get_selected_items_of_type
 from smks_core.utils.maya.selection import get_selected_items_of_shape_type
 from smks_core.utils.maya import display
-from smks_core import naming_conventions
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.naming_conventions import get_convention
+from smks_core.naming_conventions import get_convention_index
+from .controller import AbstractMVCController
 
 
 class MayaMVCController(AbstractMVCController):
     def __init__(self, model, view):
         super(MayaMVCController, self).__init__(model, view)
+
+    naming_convention_name = model_property(
+        'naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
+    side = model_property('side', None)
 
     @property
     def selected_items(self):
@@ -40,6 +47,21 @@ class MayaMVCController(AbstractMVCController):
     def selected_cameras(self):
         return get_selected_items_of_type('camera')
 
+    def set_naming_convention_name(self, naming_convention_name):
+        """
+        Set a new naming_convention name, from which naming_convention (
+        instance) and naming_convention_index (int) properties will
+        automatically be updated
+        :param naming_convention_name: Name of a registered naming convention
+        :type naming_convention_name: str
+        :raise TypeError: if given naming_convention_name is not in string_types
+        :rtype:
+        """
+        if not isinstance(naming_convention_name, string_types):
+            raise TypeError('Expected a naming_convention_name, '
+                            'got {}'.format(type(naming_convention_name)))
+        self.naming_convention_name = naming_convention_name
+
     @property
     def naming_convention(self):
         """
@@ -48,7 +70,7 @@ class MayaMVCController(AbstractMVCController):
         :return: naming convention instance
         :rtype: NamingConvention
         """
-        return naming_conventions.get_convention(self.naming_convention_name)
+        return get_convention(self.naming_convention_name)
 
     @property
     def naming_convention_index(self):
@@ -58,7 +80,7 @@ class MayaMVCController(AbstractMVCController):
         :return: index
         :rtype: int
         """
-        return naming_conventions.get_convention_index(self.naming_convention)
+        return get_convention_index(self.naming_convention)
 
     @property
     def selected_joints(self):

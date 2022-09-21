@@ -25,8 +25,6 @@ class ModelController(MayaMVCController):
     shape_preset = model_property('shape_preset', 'Circle')
     auto_parent = model_property('auto_parent', True)
     auto_orient = model_property('auto_orient', True)
-    naming_convention_name = model_property(
-        'naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
     mirror_plane = model_property('mirror_plane', None)
     mirror_plane_index = model_property('mirror_plane_index', 0)
     auto_rig = model_property('auto_rig', True)
@@ -63,12 +61,6 @@ class ModelController(MayaMVCController):
     @property
     def scale_vec(self):
         return (self.scale, ) * 3
-
-    def set_naming_convention_name(self, naming_convention_name):
-        if not isinstance(naming_convention_name, string_types):
-            raise TypeError('Expected a naming_convention_name, '
-                            'got {}'.format(type(naming_convention_name)))
-        self.naming_convention_name = naming_convention_name
 
     def set_show_local_axes(self, value):
         self.show_local_axes = value

@@ -1,20 +1,17 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
-    AbstractMVCDialog
-from .mod_view import EyeModWidget
+from .mod_view import EyeModDialog, EyeModWidget
 
 
-class EyeRigDialog(AbstractMVCDialog):
+class EyeRigDialog(EyeModDialog):
     ui_name = 'Eye Rig Dialog'
     icon_name = 'eye_dialog'
 
     def __init__(self, *args, **kwargs):
         super(EyeRigDialog, self).__init__(*args, **kwargs)
-        self.setLayout(QtWidgets.QVBoxLayout())
-        self.widget = EyeRigWidget()
-        self.layout().addWidget(self.widget)
+        # self.setLayout(QtWidgets.QVBoxLayout())
+        # self.widget = EyeRigWidget()
+        # self.layout().addWidget(self.widget)
 
 
 class EyeRigWidget(EyeModWidget):
