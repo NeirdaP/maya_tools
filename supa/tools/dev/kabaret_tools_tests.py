@@ -35,8 +35,8 @@ class KabaretToolsTest(AMTool):
         """Run tool."""
 
         super(KabaretToolsTest, self).run(session, environment, context_oid)
-        from smks_core.test import test_kabaret_tools
-        test_kabaret_tools.kabaret_tools_tests()
+        from smks_core.test.test_kabaret_tools import run
+        run()
 
 
 KabaretToolsTest(get_toolbox_for(__file__))
