@@ -20,7 +20,7 @@ from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
 from ._view_controller import ViewController
 from smks_core.rigging.eye.eye_controller._model_controller import ModelController
-# from smks_core.rigging.eye.settings import DefaultSettings
+from smks_core.rigging.eye.settings import DefaultSettings
 from smks_core.utils.maya.decorators import undoable
 from ._view_controller import notify_user
 from smks_core.rigging.pymonk import LimbController
@@ -28,7 +28,7 @@ from smks_core.rigging.pymonk import LimbController
 
 class EyeController(
         MayaMVCController, LimbController, ViewController, ModelController,
-        # DefaultSettings
+        DefaultSettings
 ):
     def __init__(self, model, view):
         super(EyeController, self).__init__(model, view)
