@@ -169,7 +169,10 @@ class RigEyeController(MayaMVCController, ViewController):
     @property
     def selected_eye_locs(self):
         # selected_eye_locs = get_selected_eye_locs()
-        selected_eye_loc = get_selected_limb_locs()
+        # selected_eye_loc = get_selected_limb_locs()
+        selected_eye_locs = \
+            self.limb_loc_controller.get_selected_limb_locs_of_type(
+                'eye')
         if not selected_eye_locs:
             raise EyeLocSelectionError('Select at least one Eye Locator first.')
         return selected_eye_locs
