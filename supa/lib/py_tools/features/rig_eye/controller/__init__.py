@@ -15,24 +15,29 @@ from smks_core import naming_conventions
 from smks_core.rigging.eye.exceptions import ReferencedGeometryError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 from smks_core.rigging.eye.exceptions import NoEyeMeshesError
-from smks_core.rigging.eye.tools import get_selected_eye_locs
-from smks_core.rigging.eye.builders import Builder, Core, Cornea, Eyeball
+# from smks_core.rigging.eye.tools import get_selected_eye_locs
+from smks_core.rigging.eye.builders import EyeBuilder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
 from ._view_controller import ViewController
-from smks_core.rigging.eye.eye_controller._model_controller import ModelController
-from smks_core.rigging.eye.settings import DefaultSettings
+# from smks_core.rigging.eye.eye_controller._model_controller import ModelController
+# from smks_core.rigging.pymonk.limbs.body_limbs.eye.settings import DefaultSettings
+# from smks_core.rigging.pymonk import LimbController
+# from supa.lib.py_tools.features.rig_eye.controller._eye_limb_controller \
+#     import EyeLimbController
 from smks_core.utils.maya.decorators import undoable
-from ._view_controller import notify_user
-from smks_core.rigging.pymonk import LimbController
+from supa.lib.py_tools.qt.decorators import notify_user
+from smks_core.rigging.pymonk.limbs.limb_loc_controller import LimbLocController
+from smks_core.rigging.pymonk.limbs.body_limbs.eye import Eye
 
 
-class EyeController(
-        MayaMVCController, LimbController, ViewController, ModelController,
-        DefaultSettings
-):
+class RigEyeController(MayaMVCController, ViewController):
     def __init__(self, model, view):
-        super(EyeController, self).__init__(model, view)
+        super(RigEyeController, self).__init__(model, view)
         self.view.set_controller(self)
+
+        self.limb_loc_controller = LimbLocController()
+        self.limb_loc_controller.naming_convention = self.naming_convention
+        self.limb_loc_controller.side = self.side
 
         self.print_model()
         self.view.show()
@@ -126,7 +131,7 @@ class EyeController(
         :rtype: list
         """
         return [part for part in self.buildable_parts if isinstance(
-            part, Builder)]
+            part, EyeBuilder)]
 
     @property
     def system_mshs(self):
@@ -163,10 +168,10 @@ class EyeController(
 
     @property
     def selected_eye_locs(self):
-        selected_eye_locs = get_selected_eye_locs()
+        # selected_eye_locs = get_selected_eye_locs()
+        selected_eye_loc = get_selected_limb_locs()
         if not selected_eye_locs:
-            raise EyeLocSelectionError(
-                'Select at least one Eye Locator first.')
+            raise EyeLocSelectionError('Select at least one Eye Locator first.')
         return selected_eye_locs
 
     #  __   __              ___  ___           ___ ___       __   __   __
@@ -230,21 +235,6 @@ class EyeController(
 
     # def _push_model(self):
     #     self.update_core_model()
-
-    @staticmethod
-    def _get_name_from_convention(
-            naming_convention, core_name, item_type, side=None):
-        LOGGER.debug('naming_convention: {} ({})'.format(
-            naming_convention, type(naming_convention)))
-        if not naming_convention:
-            raise NameError('Expected a naming convention, got: {}'.format(
-                naming_convention))
-        LOGGER.debug('naming_convention.get_name: {}'.format(
-            naming_convention.get_name))
-        LOGGER.debug('core_name: {}'.format(core_name))
-        LOGGER.debug('item_type: {}'.format(item_type))
-        LOGGER.debug('side: {}'.format(side))
-        return naming_convention.get_name(core_name, item_type, side)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -356,19 +346,10 @@ class EyeController(
         """
         Create a new EyeModelLoc that holds a new model and initialize it
         """
-        ind = Indent(indent)
-        LOGGER.info('{}Creating new eye_loc...'.format(ind.nt()))
-        LOGGER.info('{}self.naming_convention_name {}'.format(
-            ind.nt(1), self.naming_convention_name))
-        LOGGER.info('{}self.naming_convention {}'.format(
-            ind.nt(1), self.naming_convention))
-
-        self.core.create_eye_loc()
-
-        LOGGER.debug('{}Created new self.eye_loc: {}'.format(
-            ind.nt(1), self.eye_loc))
-
-        self._init_limb()
+        eye_limb_loc = self.limb_loc_controller.get_limb_loc(
+            'eye', side=self.side, naming_convention=self.naming_convention)
+        eye_limb = Eye()
+        eye_limb.set_limb_loc(eye_limb_loc)
 
     @undoable
     def create_eye_meshes(self, indent=0):

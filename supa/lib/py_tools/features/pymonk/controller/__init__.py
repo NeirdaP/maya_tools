@@ -1,5 +1,5 @@
-from smks_core.rigging.pymonk import LimbController
-from smks_core.rigging.pymonk import ExistingGuidesError
+from smks_core.rigging.pymonk import LimbLocController
+from smks_core.rigging.pymonk.builder.guide import ExistingGuidesError
 from ._view_controller import ViewController
 from ._view_controller import ConfirmDialog
 from smks_core.logging import LOGGER
@@ -10,7 +10,7 @@ from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
 from supa.lib.py_tools.qt.decorators import notify_user
 
 
-class Controller(LimbController, ViewController):
+class Controller(LimbLocController, ViewController):
     def __init__(self, model, view):
         super(Controller, self).__init__()
         self._model = model
