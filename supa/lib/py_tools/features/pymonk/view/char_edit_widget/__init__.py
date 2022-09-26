@@ -70,8 +70,8 @@ class CharEditWidget(QtWidgets.QWidget):
         """
         return self.graph.hovered_limbs
 
-    def init_selected_limb_buttons(self):
-        self.limb_editor.init_selected_limb_buttons()
+    # def init_selected_limb_buttons(self):
+    #     self.limb_editor.init_selected_limb_buttons()
 
     def set_current_limbs(self, selected_limbs, limbs_dict):
         self.limb_editor.set_current_limbs(selected_limbs, limbs_dict)

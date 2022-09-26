@@ -53,8 +53,13 @@ class ViewController(object):
         self.view.update_character_label()
 
     def set_current_limbs(self, limb_locs):
-        self.view.set_current_limbs(limb_locs,
-                                    self.get_current_limbs_dict(limb_locs))
+        """
+        Ask the view to trigger set_current_limbs
+        :param limb_locs: limb_loc instance
+        :type limb_locs: LimbLoc
+        """
+        self.view.set_current_limbs(
+            limb_locs, self.get_current_limbs_dict(limb_locs))
 
     @property
     def hovered_limbs(self):

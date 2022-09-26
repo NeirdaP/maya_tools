@@ -5,6 +5,10 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 
 
 class Node(sw.SortableGraphicsItem):
+    """
+    Typical Graph Node used in Pymonk Graph view. Can have Edges linking
+    toward children nodes
+    """
     Type = QtWidgets.QGraphicsItem.UserType + 1
 
     def __init__(self, graphWidget, label=None, *args, **kwargs):
@@ -122,6 +126,17 @@ class Node(sw.SortableGraphicsItem):
             edge().adjust()
 
     def itemChange(self, change, value):
+        """
+        Subclassing of built function that watches any change on GRaph items.
+        If an item position change occurs, update the edges linking the nodes
+        together.
+        :param change: type of change
+        :type change:
+        :param value:
+        :type value:
+        :return: inherited return value from mother class.itemChange method
+        :rtype: Unknown
+        """
         if change == QtWidgets.QGraphicsItem.ItemPositionChange:
             self.update_edges()
 
@@ -131,8 +146,7 @@ class Node(sw.SortableGraphicsItem):
             LOGGER.debug(
                 'Position value for instance {} is now {}'.format(
                     limb_instance, value))
-            self.graph.set_limb_graph_position(self,
-                                               (value.x(), value.y()))
+            self.graph.set_limb_graph_position(self, (value.x(), value.y()))
             self.graph._nodes_size[limb_instance] = self.boundingRect().height()
         return super(Node, self).itemChange(change, value)
 

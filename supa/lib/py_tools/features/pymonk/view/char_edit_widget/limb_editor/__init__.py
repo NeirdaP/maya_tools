@@ -61,12 +61,12 @@ class LimbEditor(QtWidgets.QWidget):
     def controller(self):
         return self._controller
 
-    def init_selected_limb_buttons(self):
-        """
-
-        :return:
-        """
-        self.controller.set_current_limbs([])
+    # def init_selected_limb_buttons(self):
+    #     """
+    #
+    #     :return:
+    #     """
+    #     self.controller.set_current_limbs([])
 
     # QPushButton clicked callbacks -------------------------------------------
     def _set_segments(self, value):
