@@ -27,7 +27,8 @@ from ._view_controller import ViewController
 from smks_core.utils.maya.decorators import undoable
 from supa.lib.py_tools.qt.decorators import notify_user
 from smks_core.rigging.pymonk.limbs.limb_loc_controller import LimbLocController
-from smks_core.rigging.pymonk.limbs.body_limbs.eye import Eye
+# from smks_core.rigging.pymonk.limbs.body_limbs.eye import Eye
+from smks_core.rigging.pymonk.limbs import LimbController
 
 
 class RigEyeController(MayaMVCController, ViewController):
@@ -348,10 +349,18 @@ class RigEyeController(MayaMVCController, ViewController):
         """
         Create a new EyeModelLoc that holds a new model and initialize it
         """
-        eye_limb_loc = self.limb_loc_controller.get_limb_loc(
-            'eye', side=self.side, naming_convention=self.naming_convention)
-        eye_limb = Eye()
-        eye_limb.set_limb_loc(eye_limb_loc)
+        limb_controller = LimbController()
+        eye_limb = limb_controller.get_limb(
+            limb_type='eye',
+            limb_side=self.side,
+            naming_convention=self.naming_convention,
+            limb_loc=None,
+        )
+        # eye_limb_loc = self.limb_loc_controller.get_limb_loc(
+        #     'eye', side=self.side, naming_convention=self.naming_convention)
+        # eye_limb = Eye()
+        # eye_limb.set_limb_loc(eye_limb_loc)
+        return eye_limb
 
     @undoable
     def create_eye_meshes(self, indent=0):
