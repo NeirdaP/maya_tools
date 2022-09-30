@@ -191,7 +191,7 @@ class RiggingDialogController(ModelController):
                 auto_parent=self.auto_parent,
                 local_axis=self.show_local_axes,
                 name=base_name,
-                naming_convention=self.naming_convention,
+                naming_convention=self.ui_naming_convention,
                 item_type=self.get_item_type(),
                 # suffix=self.suffix,
                 mirror_plane=self.mirror_plane)
@@ -292,7 +292,7 @@ class RiggingDialogController(ModelController):
         results = rigging_shapes.update_with_nurbs(
             selected_items,
             replace=self.replace_shape,
-            naming_convention=self.naming_convention,
+            naming_convention=self.ui_naming_convention,
             scale=self.scale_vec,
             shape_direction=self.aim_axis,
             shape_preset=self.shape_preset

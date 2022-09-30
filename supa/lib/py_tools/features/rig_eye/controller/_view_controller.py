@@ -81,14 +81,6 @@ class ViewController(object):
     def create_dev_view(self):
         self.create_view('dev')
 
-    def check_naming_convention(self):
-        LOGGER.info('self.selected_naming_convention:')
-        LOGGER.info(self.selected_naming_convention)
-        LOGGER.info('type:')
-        LOGGER.info(type(self.selected_naming_convention))
-        LOGGER.info('check:')
-        naming_conventions.check_convention(self.selected_naming_convention)
-
     def get_source_shape(self, source_msh):
         """
         :return: source shape for UV transfert

@@ -524,14 +524,14 @@ class FilterGuideE(object):
             mot7_a_virer = ['Rootbank']
             mot8_a_virer = ['Parent']
 
-            if self.side != "":
-                les_mots = [self.Prefix, self.name, self.side]
-                les_mots2 = ["cTpl", self.name, self.side]
-                les_mots3 = [self.Prefix, self.name, self.side, "lookAt"]
-                les_mots4 = [self.Prefix, self.name, self.side, "poleVector"]
-                les_mots5 = [self.Prefix, "bank", self.side]
+            if self.ui_side != "":
+                les_mots = [self.Prefix, self.name, self.ui_side]
+                les_mots2 = ["cTpl", self.name, self.ui_side]
+                les_mots3 = [self.Prefix, self.name, self.ui_side, "lookAt"]
+                les_mots4 = [self.Prefix, self.name, self.ui_side, "poleVector"]
+                les_mots5 = [self.Prefix, "bank", self.ui_side]
                 les_mots6 = ["cns", self.name]
-                les_mots7 = [self.Prefix, "main", self.side]
+                les_mots7 = [self.Prefix, "main", self.ui_side]
 
                 mot3_a_virer = ['cTplUV'];
                 mot4_a_virer = ['cs'];

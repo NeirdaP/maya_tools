@@ -32,13 +32,18 @@ from smks_core.rigging.pymonk.limbs import LimbController
 
 
 class RigEyeController(MayaMVCController, ViewController):
+    """
+    Class that deals with User's actions in the view, and updates the UI
+    model and the Maya scene acocrdingly
+     (the model)
+    """
     def __init__(self, model, view):
         super(RigEyeController, self).__init__(model, view)
         self.view.set_controller(self)
 
         self.limb_loc_controller = LimbLocController()
-        self.limb_loc_controller.naming_convention = self.naming_convention
-        self.limb_loc_controller.side = self.side
+        self.limb_loc_controller.naming_convention = self.ui_naming_convention
+        self.limb_loc_controller.side = self.ui_side
 
         self.print_model()
         self.view.show()
@@ -242,6 +247,14 @@ class RigEyeController(MayaMVCController, ViewController):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    # def check_naming_convention(self):
+    #     LOGGER.info('self.selected_naming_convention:')
+    #     LOGGER.info(self.selected_naming_convention)
+    #     LOGGER.info('type:')
+    #     LOGGER.info(type(self.selected_naming_convention))
+    #     LOGGER.info('check:')
+    #     naming_conventions.check_convention(self.selected_naming_convention)
+
     def check_naming_convention(self, convention=None):
         """
         Check if self.naming_convention of optionally given convention is a
@@ -249,7 +262,7 @@ class RigEyeController(MayaMVCController, ViewController):
         :param convention: naming convention instance to check (optionnal)
         """
         if convention is None:
-            convention = self.naming_convention
+            convention = self.ui_naming_convention
         LOGGER.info('Checking convention {} (type: {})'.format(
             convention, type(convention)))
         naming_conventions.check_convention(convention)
@@ -274,17 +287,17 @@ class RigEyeController(MayaMVCController, ViewController):
     def set_side(self, side):
         if self.center_item and self.tip_item:
             LOGGER.info("Using center and tip item's side by default...")
-            LOGGER.debug('self.naming_convention: {}'.format(
-                self.naming_convention))
-            center_side = self.naming_convention.get_side(self.center_item)
-            tip_side = self.naming_convention.get_side(self.tip_item)
+            LOGGER.debug('self.ui_naming_convention: {}'.format(
+                self.ui_naming_convention))
+            center_side = self.ui_naming_convention.get_side(self.center_item)
+            tip_side = self.ui_naming_convention.get_side(self.tip_item)
             if center_side != tip_side:
                 raise RuntimeError(
                     'Center and tip items have different sides ("{}", "{}"").'
                     .format(center_side, tip_side))
-            self.side = center_side
+            self.ui_side = center_side
         else:
-            self.side = side if side else None
+            self.ui_side = side if side else None
 
     def get_name(self, core_name, item_type, side=None):
         """
@@ -292,7 +305,7 @@ class RigEyeController(MayaMVCController, ViewController):
         naming convention.
         """
         return self._get_name_from_convention(
-            self.naming_convention, core_name, item_type, side=side)
+            self.ui_naming_convention, core_name, item_type, side=side)
 
     def get_eye_loc_name(self, indent=0):
         """
@@ -301,11 +314,11 @@ class RigEyeController(MayaMVCController, ViewController):
         """
         ind = Indent(indent)
         LOGGER.info('Getting eye_loc name...')
-        LOGGER.info('{}self.selected_side: {}'.format(ind.nt(1), self.side))
+        LOGGER.info('{}self.selected_side: {}'.format(ind.nt(1), self.ui_side))
         LOGGER.info('{}self.selected_naming_convention: {}'.format(
-            ind.nt(1), self.naming_convention))
+            ind.nt(1), self.ui_naming_convention))
         eye_loc_name = self._get_name_from_convention(
-            self.naming_convention, 'eye', 'locator', side=self.side)
+            self.ui_naming_convention, 'eye', 'locator', side=self.ui_side)
         LOGGER.info('{}Returning name: {}'.format(ind.nt(2), eye_loc_name))
         return eye_loc_name
 
@@ -331,14 +344,16 @@ class RigEyeController(MayaMVCController, ViewController):
         LOGGER.debug('{}Initializing eye_loc model...'.format(ind.nt()))
 
         # self.eye_loc.set_value('naming_convention', self.naming_convention)
-        self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
-        LOGGER.info('self.naming_convention_name: {} ({})'.format(
-            self.naming_convention_name, type(self.naming_convention_name)))
+        self.ui_naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
+        LOGGER.info('self.ui_naming_convention_name: {} ({})'.format(
+            self.ui_naming_convention_name, type(
+                self.ui_naming_convention_name)))
         # self.check_naming_convention()
-        LOGGER.info('self.naming_convention: {}'.format(self.naming_convention))
+        LOGGER.info('self.ui_naming_convention: {}'.format(
+            self.ui_naming_convention))
         self.set_center(self.center_item)
         self.set_tip(self.tip_item)
-        self.set_side(self.side)
+        self.set_side(self.ui_side)
         self._init_primary_axis()
         self._init_abs_primary_axis()
         self._init_secondary_axis()
@@ -352,8 +367,8 @@ class RigEyeController(MayaMVCController, ViewController):
         limb_controller = LimbController()
         eye_limb = limb_controller.get_limb(
             limb_type='eye',
-            limb_side=self.side,
-            naming_convention=self.naming_convention,
+            limb_side=self.ui_side,
+            naming_convention=self.ui_naming_convention,
             limb_loc=None,
         )
         # eye_limb_loc = self.limb_loc_controller.get_limb_loc(

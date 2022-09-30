@@ -18,9 +18,9 @@ class MayaMVCController(AbstractMVCController):
     def __init__(self, model, view):
         super(MayaMVCController, self).__init__(model, view)
 
-    naming_convention_name = model_property(
-        'naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
-    side = model_property('side', None)
+    ui_naming_convention_name = model_property(
+        'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
+    ui_side = model_property('ui_side', None)
 
     @property
     def selected_items(self):
@@ -60,17 +60,17 @@ class MayaMVCController(AbstractMVCController):
         if not isinstance(naming_convention_name, string_types):
             raise TypeError('Expected a naming_convention_name, '
                             'got {}'.format(type(naming_convention_name)))
-        self.naming_convention_name = naming_convention_name
+        self.ui_naming_convention_name = naming_convention_name
 
     @property
-    def naming_convention(self):
+    def ui_naming_convention(self):
         """
         Return a naming convention instance based on the current value set in
         self.naming_convention_name
         :return: naming convention instance
         :rtype: NamingConvention
         """
-        return get_convention(self.naming_convention_name)
+        return get_convention(self.ui_naming_convention_name)
 
     @property
     def naming_convention_index(self):
@@ -80,7 +80,7 @@ class MayaMVCController(AbstractMVCController):
         :return: index
         :rtype: int
         """
-        return get_convention_index(self.naming_convention)
+        return get_convention_index(self.ui_naming_convention)
 
     @property
     def selected_joints(self):

@@ -1,32 +1,14 @@
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtWidgets
-from smks_core.utils.maya import selection
 from supa.lib.py_tools.qt.styles import Style
-from supa.lib.py_tools.qt import combo_boxes
 from supa.lib.py_tools.qt import decorators
-from supa.lib.py_tools.qt import holders
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging.eye.exceptions import EditUvAlreadyActiveError
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
-    AbstractMVCDialog
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
     AbstractMVCWidget
 from smks_core.utils.python.properties import ctrl_property
-from .buttons import EditUVsButton
-
-
-class EyeModDialog(AbstractMVCDialog):
-    ui_name = 'Eye Mod Dialog'
-    icon_name = 'eye_dialog'
-
-    def __init__(self, *args, **kwargs):
-        super(EyeModDialog, self).__init__(*args, **kwargs)
-        self.setLayout(QtWidgets.QVBoxLayout())
-        self.widget = EyeModWidget()
-        self.layout().addWidget(self.widget)
-
-    def set_current_eye_loc(self, *args, **kwargs):
-        self.widget.set_current_eye_loc(*args, **kwargs)
+from ..buttons import EditUVsButton
+from .options_group_box import OptionsGroupBox
 
 
 class EyeModWidget(AbstractMVCWidget):
@@ -95,29 +77,9 @@ class EyeModWidget(AbstractMVCWidget):
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     center = ctrl_property('center')
     tip = ctrl_property('tip')
-    naming_convention = ctrl_property('naming_convention')
-    side = ctrl_property('side')
+    ui_naming_convention = ctrl_property('ui_naming_convention')
+    ui_side = ctrl_property('ui_side')
     edit_uv_duplicates = ctrl_property('edit_uv_duplicates')
-
-    # @property
-    # def center(self):
-    #     return self.options.center
-    #
-    # @property
-    # def tip(self):
-    #     return self.options.tip
-    #
-    # @property
-    # def naming_convention(self):
-    #     return self.options.naming_convention
-    #
-    # @property
-    # def side(self):
-    #     return self.options.side
-    #
-    # @property
-    # def edit_uv_duplicates(self):
-    #     return self.controller.edit_uv_duplicates
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -212,127 +174,3 @@ re-inject new UVs back into the main geometries on second click.
         self.create_limb_button.subscribe(self.controller.create_eye_limb)
         self.create_meshes_button.subscribe(self.controller.create_eye_meshes)
         self.options.set_controller(controller)
-
-
-class OptionsGroupBox(QtWidgets.QGroupBox):
-    def __init__(self, *args, **kwargs):
-        super(OptionsGroupBox, self).__init__('Create options', *args, **kwargs)
-        self._controller = None
-
-        self.setLayout(QtWidgets.QVBoxLayout())
-
-        # Grid Layout ---------------------------------------------------------
-        grid_layout = QtWidgets.QGridLayout()
-
-        settings = (
-            ['Side', combo_boxes.SidesComboBox],
-            ['Naming Convention', combo_boxes.NamingConventionComboBox],
-        )
-        cbs = []
-        for col, (name, cb) in enumerate(settings):
-            label = QtWidgets.QLabel(name)
-            label.setAlignment(QtCore.Qt.AlignCenter)
-            grid_layout.addWidget(label, col, 0)
-            cb = cb()
-            grid_layout.addWidget(cb, col, 1)
-            cbs.append(cb)
-        self.side_cb, self.naming_cb = cbs
-        # ---------------------------------------------------------------------
-
-        # Center Tip Layout ---------------------------------------------------
-        self.center_tip_group = QtWidgets.QGroupBox(
-            'Specify Eye center and tip (optionnal)')
-        self.center_tip_group.setCheckable(True)
-        self.center_tip_group.setChecked(False)
-        self.center_tip_group.setLayout(QtWidgets.QVBoxLayout())
-
-        h_layout = QtWidgets.QHBoxLayout()
-        self.center_field = holders.SmartHolder(
-            icon='eye_center', label=None,
-            item_type='Eye Center transform')
-        self.tip_field = holders.SmartHolder(
-            icon='eye_tip', label=None, item_type='Eye Tip transform')
-        h_layout.addWidget(self.center_field)
-        h_layout.addWidget(self.tip_field)
-        self.center_tip_group.layout().addLayout(h_layout)
-
-        self.layout().addLayout(grid_layout)
-        self.layout().addWidget(self.center_tip_group)
-        # ---------------------------------------------------------------------
-
-    @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def center(self):
-        LOGGER.debug('Returning self.tip_field.get(): {}'.format(
-            self.center_field.get()))
-        return self.center_field.get()
-
-    @property
-    def tip(self):
-        LOGGER.debug('Returning self.tip_field.get(): {}'.format(
-            self.tip_field.get()))
-        return self.tip_field.get()
-
-    # @property
-    # def naming_convention(self):
-    #     LOGGER.debug('returning self.naming_cb.get(): {}'.format(
-    #         self.naming_cb.get()))
-    #     return self.naming_cb.get()
-    naming_convention = ctrl_property('naming_convention')
-    naming_convention_name = ctrl_property('naming_convention_name')
-
-    # @property
-    # def side(self):
-    #     return self.side_cb.get()
-    side = ctrl_property('side')
-
-    selected_transforms = ctrl_property('selected_transforms')
-
-    # @property
-    # def selected_transforms(self):
-    #     return selection.get_selected_transforms()
-
-    def _update_naming_convention(self, naming_convention_name):
-        """
-        Update controller's naming_convention name
-        :param naming_convention_name: naming convention name
-        :type naming_convention_name: str
-        :return:
-        :rtype:
-        """
-        self.controller.set_naming_convention_name(naming_convention_name)
-        LOGGER.info('self.naming_convention_name : {}'.format(
-            self.naming_convention_name))
-        LOGGER.info('self.naming_convention : {}'.format(
-            self.naming_convention))
-
-    def _update_side(self, side):
-        """
-        Updated controller's side
-        :param side:
-        :type side:
-        :return:
-        :rtype:
-        """
-        LOGGER.info('side : {}'.format(side))
-        self.side = side
-        LOGGER.info('self.side : {}'.format(self.side))
-
-    def set_controller(self, controller):
-        self._controller = controller
-        self.side_cb.setCurrentText(self.side)
-        LOGGER.info('self.naming_convention_name: {}'.format(
-            self.naming_convention_name))
-        LOGGER.info('self.naming_convention: {}'.format(self.naming_convention))
-        self.naming_cb.setCurrentText(self.naming_convention_name)
-        self.center_tip_group.toggled.connect(self.controller.set_items)
-        self.naming_cb.currentIndexChanged[str].connect(
-            self._update_naming_convention)
-        self.side_cb.currentIndexChanged[str].connect(self._update_side)
-
-    def set_items(self):
-        self.center_field.set(self.center_item)
-        self.tip_field.set(self.tip_item)
