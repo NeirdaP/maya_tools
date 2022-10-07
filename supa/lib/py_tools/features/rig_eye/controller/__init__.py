@@ -368,7 +368,7 @@ class RigEyeController(MayaMVCController, ViewController):
         eye_limb = limb_controller.get_limb(
             limb_type='eye',
             limb_side=self.ui_side,
-            naming_convention=self.ui_naming_convention,
+            naming_convention_name=self.ui_naming_convention_name,
             limb_loc=None,
         )
         # eye_limb_loc = self.limb_loc_controller.get_limb_loc(
