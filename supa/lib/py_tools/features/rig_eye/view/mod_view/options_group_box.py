@@ -109,7 +109,7 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
         :rtype:
         """
         LOGGER.info('side : {}'.format(side))
-        self.ui_side = side
+        self.ui_side = None if side == 'None' else side
         LOGGER.info('self.side : {}'.format(self.ui_side))
 
     def set_controller(self, controller):

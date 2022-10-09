@@ -365,6 +365,8 @@ class RigEyeController(MayaMVCController, ViewController):
         Create a new EyeModelLoc that holds a new model and initialize it
         """
         limb_controller = LimbController()
+        LOGGER.info('self.ui_side: {} ({})'.format(
+            self.ui_side, type(self.ui_side)))
         eye_limb = limb_controller.get_limb(
             limb_type='eye',
             limb_side=self.ui_side,
