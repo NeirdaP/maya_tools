@@ -491,12 +491,12 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
         self.set_items()
         self.initialize(0)
 
-    naming_convention_name = ctrl_property(
-        'naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
+    ui_naming_convention_name = ctrl_property(
+        'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
 
     def set_controller(self, controller):
         self._controller = controller
-        self.set_value(self.naming_convention_name)
+        self.set_value(self.ui_naming_convention_name)
 
     def _set_action(self, q_action):
         """
@@ -506,5 +506,5 @@ class NamingConventionComboMenuLayout(ComboMenuLayout):
         :type q_action: QAction
         """
         super(NamingConventionComboMenuLayout, self)._set_action(q_action)
-        self.naming_convention_name = q_action.text()
+        self.ui_naming_convention_name = q_action.text()
         self._run_external_callbacks()
