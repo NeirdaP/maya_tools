@@ -3,7 +3,7 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
-class ActorizeDialog(AMTool):
+class ActorizeToolDialog(AMTool):
     """
     <p>
     <h3>Actorize</h3>
@@ -17,7 +17,7 @@ class ActorizeDialog(AMTool):
 
     def __init__(self, toolbox):
         """Initialize constructor."""
-        super(ActorizeDialog, self).__init__(toolbox)
+        super(ActorizeToolDialog, self).__init__(toolbox)
         self._dialog = None
 
     def title(self):
@@ -31,14 +31,13 @@ class ActorizeDialog(AMTool):
     def color(self):
         """Define color."""
         return self.get_color('green')
-        # return 100, 240, 0
 
     def run(self, session, environment, context_oid):
         """Run tool."""
-        super(ActorizeDialog, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.features.actorize import actorize_dialog
-        self._dialog = actorize_dialog.ActorizeDialog()
+        super(ActorizeToolDialog, self).run(session, environment, context_oid)
+        from supa.lib.py_tools.features.actorize import ActorizeDialog
+        self._dialog = ActorizeDialog()
         self._dialog.show()
 
 
-ActorizeDialog(get_toolbox_for(__file__))
+ActorizeToolDialog(get_toolbox_for(__file__))

@@ -1,9 +1,10 @@
 """Actorize tool user interface."""
 from qtpy import QtWidgets
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+    AbstractMVCDialog
 from smks_core.utils.maya import selection
-from smks_core.rigging import actor
+from smks_core.rigging.actor import actorize
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 
@@ -16,24 +17,24 @@ class SelectionError(Exception):
         super(SelectionError, self).__init__(message)
 
 
-class ActorizeDialog(MayaDockableDialog):
+class ActorizeDialog(AbstractMVCDialog):
     """Actorize Interface class."""
     ui_name = 'Actorize_Dialog'
 
-    def __init__(self, parent=None):
-        """Constructor."""
-        super(ActorizeDialog, self).__init__(parent=parent)
+    def __init__(self, *args, **kwargs):
+        super(ActorizeDialog, self).__init__(*args, **kwargs)
+        self.setLayout(QtWidgets.QVBoxLayout())
+        # self.widget = ActorizeWidget()
+        # self.layout().addWidget(self.widget)
 
         self._naming_convention = DEFAULT_NAMING_CONVENTION
-
-        self.setLayout(QtWidgets.QVBoxLayout())
 
         options_group_box = QtWidgets.QGroupBox('Options')
         options_group_box.setLayout(QtWidgets.QGridLayout())
         settings = (
             ('add_fly', True),
             ('add_msh_grp', True),
-            ('add_root_grp', False),
+            ('add_setup_root_grp', True),
             ('add_bksn', True),
             ('add_vray_attr', False),
             ('add_anim_grp', True),
@@ -54,7 +55,7 @@ class ActorizeDialog(MayaDockableDialog):
 
         # Buttons Layout ------------------------------------------------------
         buttons_layout = QtWidgets.QHBoxLayout()
-        buttons_layout.addWidget(sw.SmartButton(self.actorize))
+        buttons_layout.addWidget(sw.SmartButton(self._actorize))
         buttons_layout.addWidget(sw.SmartButton(self.reject, label='Cancel'))
         # ----------------------------------------------------------------------
 
@@ -81,8 +82,8 @@ class ActorizeDialog(MayaDockableDialog):
         return self.check_boxes.get('add_msh_grp').isChecked()
 
     @property
-    def add_root_grp(self):
-        return self.check_boxes.get('add_root_grp').isChecked()
+    def add_setup_root_grp(self):
+        return self.check_boxes.get('add_setup_root_grp').isChecked()
 
     @property
     def add_bksn(self):
@@ -105,15 +106,15 @@ class ActorizeDialog(MayaDockableDialog):
         return self._naming_convention
 
     @decorators.notify_user
-    def actorize(self):
+    def _actorize(self):
         """Run actorize."""
-        actor.actorize(
+        actorize(
             items=self.selected_transforms,
             size=-1,
             asset=None,
             add_fly=self.add_fly,
             add_msh_grp=self.add_msh_grp,
-            add_root_grp=self.add_root_grp,
+            add_setup_root_grp=self.add_setup_root_grp,
             add_bksn=self.add_bksn,
             add_vray_attr=self.add_vray_attr,
             add_anim_grp=self.add_anim_grp,

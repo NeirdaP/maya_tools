@@ -1,1 +1,1 @@
-"""actorize package."""
+from .actorize_dialog import ActorizeDialog
