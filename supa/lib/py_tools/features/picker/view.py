@@ -1,5 +1,7 @@
 from qtpy import QtWidgets, QtCore
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, utils, style
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.utils import get_tool_tip
+from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import smart_widgets as sw
 from . import picker_graph
 
@@ -80,7 +82,7 @@ class View(MayaDockableDialog):
         load_character_controllers_button = sw.SmartButton(
             self.control_center.load_character_controllers)
         load_character_controllers_button.setStyleSheet(
-            style.Style.get_style(
+            Style.get_style(
                 bg_color='green', text_color='dark grey', font='bold'))
         size_policy = QtWidgets.QSizePolicy()
         size_policy.setVerticalPolicy(QtWidgets.QSizePolicy.Preferred)
@@ -145,7 +147,7 @@ class View(MayaDockableDialog):
             button = QtWidgets.QPushButton(nice_name)
             button.clicked.connect(callback)
             if callback.__doc__:
-                button.setToolTip(utils.get_tool_tip(callback))
+                button.setToolTip(get_tool_tip(callback))
             buttons_menu_layout.addWidget(button)
         # ----------------------------------------------------------------------
 

@@ -2,24 +2,32 @@ from smks_core.logging import LOGGER, SPACE
 # import math
 # import numpy
 # from scipy.spatial.distance import cdist
-from smks_core.utils.maya import bounding_boxes, display, name
+from smks_core.utils.maya import bounding_boxes
+from smks_core.utils.maya import display
+from smks_core.utils.maya.naming import get_items_from_name_pattern
 from smks_core.utils.maya import selection, shapes
 
 
 def get_controllers(asset=None, prefix='', suffix='_anim'):
-    '''
-    Method that loads every controller from the selected asset, or from
+    """
+    Loads every controller from the selected asset, or from
     the entire scene if no asset was set
-    '''
+    :param asset: asset name (namespace based)
+    :type asset: str
+    :param prefix:
+    :type prefix: str
+    :param suffix: controller suffix (default is '_anim')
+    :type suffix: str
+    :return: list of controllers
+    :rtype: list
+    """
     LOGGER.debug('asset: {}'.format(asset))
-    controllers = []
     pattern = '{}*{}'.format(prefix, suffix)
     if asset:
         pattern = '{}:{}'.format(asset, pattern)
 
     LOGGER.debug('pattern: {}'.format(pattern))
-    controllers = name.get_items_from_name_pattern(pattern)
-
+    controllers = get_items_from_name_pattern(pattern)
     return controllers
 
 
