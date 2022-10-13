@@ -32,12 +32,12 @@ class ToggleCamera(Tool):
         camera = cmds.modelPanel(model_panel, q=True, camera=True)
         camera = (cmds.listRelatives(
             camera, allDescendents=True, fullPath=True) or []) + [camera]
-        camera = [cmds.ls("%s" % c, cameras=True, int=True) for c in camera]
+        camera = [cmds.ls("%s" % c, cameras=True, long=True) for c in camera]
         camera = [c[0] for c in camera if c]
         if camera:
             camera = camera[0]
         else:
-            camera = cmds.ls("*", cameras=True, int=True)[0]
+            camera = cmds.ls("*", cameras=True, long=True)[0]
         return camera
 
     @classmethod
@@ -48,7 +48,7 @@ class ToggleCamera(Tool):
         camera = cls.get_current_camera()
         if 'persp' not in camera.lower():
             cls.LAST_CAM = camera
-            for existing in cmds.ls(cameras=True, int=True):
+            for existing in cmds.ls(cameras=True, long=True):
                 if 'persp' in existing.lower():
                     cmds.lookThru(model_panel, existing)
                     break
@@ -56,7 +56,7 @@ class ToggleCamera(Tool):
             if cls.LAST_CAM:
                 cmds.lookThru(model_panel, cls.LAST_CAM)
                 return
-            for existing in cmds.ls(cameras=True, int=True):
+            for existing in cmds.ls(cameras=True, long=True):
                 if camera != existing:
                     cmds.lookThru(model_panel, existing)
                     break

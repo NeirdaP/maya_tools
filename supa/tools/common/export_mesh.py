@@ -82,7 +82,7 @@ class ExportMesh(UITool):
             os.makedirs(export_path)
         except OSError:
             pass
-        selobjects = cmds.ls(sl=True, int=True)
+        selobjects = cmds.ls(sl=True, long=True)
 
         export = self.export_obj
         if format == EXPORT_TYPE.ABC:

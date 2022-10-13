@@ -16,7 +16,7 @@ def get_shapes_from_asset_loc():
         logger.info("asset_loc: {}".format(asset_loc))
 
         # get all scene shapes
-        shapes = maya.cmds.ls(type='mesh', noIntermediate=True, int=True)
+        shapes = maya.cmds.ls(type='mesh', noIntermediate=True, long=True)
 
         valid_shapes = []
         for shape in shapes:

@@ -309,11 +309,11 @@ class AnimSuffixTest(Test):
             self.add_issue('No control_set found', [])
         for control_set in control_sets:
             set_members = maya.cmds.sets('control_set', query=True)
-            set_members = maya.cmds.ls(set_members, int=True)
+            set_members = maya.cmds.ls(set_members, long=True)
             if not set_members:
                 self.add_issue('No members found for {}'.format(control_set))
 
-            anims = maya.cmds.ls('*_anim', int=True)
+            anims = maya.cmds.ls('*_anim', long=True)
 
             not_member_anims = []
             for anim in anims:
