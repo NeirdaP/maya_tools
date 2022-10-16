@@ -5,7 +5,7 @@ from qtpy import QtWidgets
 from . import smart_widgets, decorators
 from smks_core.utils.maya import animation
 from smks_core.utils.maya import display
-from smks_core.utils.maya import lib
+from smks_core.utils.maya import PM_TRANSFORM_TYPES
 from smks_core.utils.maya import selection
 
 
@@ -103,7 +103,7 @@ class SmartHolder(QtWidgets.QWidget):
             except Exception as e:
                 LOGGER.warning('{}. Returning None'.format(str(e)))
                 return None
-        elif type(self.instances) in lib.PM_TRANSFORM_TYPES:
+        elif type(self.instances) in PM_TRANSFORM_TYPES:
             return self.instances
         elif type(self.instances) is float:
             return self.instances
@@ -125,8 +125,7 @@ class SmartHolder(QtWidgets.QWidget):
     def tooltip(self):
         LOGGER.debug('self.instances: {} (type: {})'.format(
             self.instances, type(self.instances)))
-        LOGGER.debug('lib.PM_TRANSFORM_TYPES: {}'.format(
-            lib.PM_TRANSFORM_TYPES))
+        LOGGER.debug('PM_TRANSFORM_TYPES: {}'.format(PM_TRANSFORM_TYPES))
         if not self.instances:
             return 'Load selected {}'.format(self.item_type)
         if self.multi:
@@ -146,7 +145,7 @@ class SmartHolder(QtWidgets.QWidget):
         else:
             LOGGER.debug("checking instances' type ({})...".format(
                 type(self.instances)))
-            for transform_type in lib.PM_TRANSFORM_TYPES:
+            for transform_type in PM_TRANSFORM_TYPES:
                 LOGGER.debug('{}- {}'.format(SPACE, transform_type))
                 if isinstance(self.instances, transform_type):
                     LOGGER.debug('{}Type {} detected'.format(

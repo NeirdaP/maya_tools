@@ -1,6 +1,6 @@
 from qtpy import QtWidgets, QtGui
 from smks_core.logging import LOGGER
-from smks_core.utils.maya import display, lib, selection
+from smks_core.utils.maya.display import MAYA_COLORS
 from smks_core.utils.python.properties import ctrl_property
 
 
@@ -38,7 +38,7 @@ class ColorDialog(QtWidgets.QDialog):
         self.setWindowTitle('Pick a Color')
 
         max_row = 3
-        colors = list(lib.MAYA_COLORS)
+        colors = list(MAYA_COLORS)
         max_col = len(colors) / max_row
         LOGGER.debug('max col = {} max row = {}'.format(max_col, max_row))
 
@@ -72,6 +72,6 @@ class ColorDialog(QtWidgets.QDialog):
 
 # class ColorPicker(QtWidgets.QWidget):
 #     def __init__(
-#             self, dialog=None, colors=list(lib.MAYA_COLORS),
+#             self, dialog=None, colors=list(MAYA_COLORS),
 #             max_row=3, parent=None):
 #         super(ColorPicker, self).__init__(parent=parent)

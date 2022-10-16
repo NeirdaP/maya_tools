@@ -1,7 +1,10 @@
 """Combo Menu Layouts."""
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets, QtCore
-from smks_core.utils.maya import lib
+from smks_core.utils.maya import TRANSFORM_TYPES
+from smks_core.utils.maya import SHAPE_TYPES
+from smks_core.utils.maya import ALL_AXES
+from smks_core.utils.maya import ALL_AXES_VEC
 from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from smks_core.rigging import shapes_lib
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -169,7 +172,7 @@ class TransformTypeComboMenuLayout(ComboMenuLayout):
         super(TransformTypeComboMenuLayout, self).__init__(
             menu_name='Transform', tooltip='Choose transform type', *args,
             **kwargs)
-        self._items = list(lib.TRANSFORM_TYPES)
+        self._items = list(TRANSFORM_TYPES)
         self._items.insert(0, 'none')
         self.set_items()
         self.initialize(0)
@@ -207,7 +210,7 @@ class ShapeTypeComboMenuLayout(ComboMenuLayout):
     def __init__(self, *args, **kwargs):
         super(ShapeTypeComboMenuLayout, self).__init__(
             menu_name='Shape', tooltip='Choose shape type', *args, **kwargs)
-        self._items = list(lib.SHAPE_TYPES)
+        self._items = list(SHAPE_TYPES)
         self._items.insert(0, 'none')
         self.set_items()
         self.initialize(0)
@@ -287,8 +290,8 @@ class AxisComboMenuLayout(ComboMenuLayout):
                  **kwargs):
         super(AxisComboMenuLayout, self).__init__(
             menu_name, tooltip, *args, **kwargs)
-        self._items = tuple(lib.ALL_AXES)
-        self._axes_vec = tuple(lib.ALL_AXES_VEC)
+        self._items = tuple(ALL_AXES)
+        self._axes_vec = tuple(ALL_AXES_VEC)
         # self.items.insert(0, 'none')
         self.set_items()
         self.initialize(0)

@@ -1,7 +1,9 @@
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core import naming_conventions
-from smks_core.utils.maya import lib
+from smks_core.utils.maya import ALL_AXES, ALL_AXES_VEC, MIRROR_PLANES
+from smks_core.utils.maya import AXES_VEC, SHAPE_TYPES, TRANSFORM_TYPES
+from smks_core.utils.maya import DISPLAY_TYPES
 from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from smks_core.rigging import shapes_lib
 from . import smart_widgets as sw
@@ -17,10 +19,10 @@ RGB_COLORS = (
     (144, 238, 144),
     (100, 149, 237),
 )
-ALL_AXES = tuple(lib.ALL_AXES)
-AXES_VEC = tuple(lib.AXES_VEC)
-ALL_AXES_VEC = tuple(lib.ALL_AXES_VEC)
-MIRROR_PLANES = tuple(lib.MIRROR_PLANES)
+ALL_AXES = tuple(ALL_AXES)
+AXES_VEC = tuple(AXES_VEC)
+ALL_AXES_VEC = tuple(ALL_AXES_VEC)
+MIRROR_PLANES = tuple(MIRROR_PLANES)
 
 
 class AbstractComboBox(QtWidgets.QComboBox):
@@ -174,7 +176,7 @@ class TransformTypeComboBox(TypeComboBox):
     """Transform Type"""
     def __init__(self, parent=None):
         super(TransformTypeComboBox, self).__init__(parent=parent)
-        self.types = list(lib.TRANSFORM_TYPES)
+        self.types = list(TRANSFORM_TYPES)
         self.types.insert(0, 'none')
         self.set_items()
 
@@ -183,7 +185,7 @@ class ShapeTypeComboBox(TypeComboBox):
     """Shape Type"""
     def __init__(self, parent=None):
         super(ShapeTypeComboBox, self).__init__(parent=parent)
-        self.types = list(lib.SHAPE_TYPES)
+        self.types = list(SHAPE_TYPES)
         self.types.insert(0, 'none')
         self.set_items()
 
@@ -196,7 +198,7 @@ class ShapePresetComboBox(TypeComboBox):
 
     def __init__(self, parent=None):
         super(ShapePresetComboBox, self).__init__(parent=parent)
-        self.types = shapes_lib.get_ordered_shapes_list(
+        self.types = shapes_get_ordered_shapes_list(
             DEFAULT_CONTROLLER)
         self.set_items()
 
@@ -278,7 +280,7 @@ class DisplayTypeComboBox(TypeComboBox):
 
     def __init__(self, parent=None):
         super(DisplayTypeComboBox, self).__init__(parent=parent)
-        self.types = list(lib.DISPLAY_TYPES)
+        self.types = list(DISPLAY_TYPES)
         self.set_items()
 
     def get(self):
