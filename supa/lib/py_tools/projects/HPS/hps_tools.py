@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import connections
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import lib as maya_lib
+from smks_core.utils.maya import JOINTS_XFORM_ATTS_EXTENDED
 from smks_core.utils.maya import references
 from smks_core.utils.maya import scene
 from smks_core.pipe import path_tools
@@ -172,7 +172,6 @@ def parent_like_jnt(item, jnt, callback=None, alt_callback=None):
 def get_all_ancestors(item):
     """Return a list of all ancestors of given item."""
     LOGGER.debug('getting item {} ancestors...'.format(item))
-    ancestors = []
     if not item:
         raise RuntimeError(
             'Expected Maya item, got {} ({})'.format(item, type(item)))
@@ -283,7 +282,7 @@ def place_roll_bones(root):
 
         LOGGER.debug('{}real_children:'.format(SPACE * 2))
         for child in real_children:
-            LOGGER.debug('{}- {}'.format(SPACE * 3, real_children))
+            LOGGER.debug('{}- {}'.format(SPACE * 3, child))
         if len(real_children) > 1:
             raise RuntimeError('More than on real child has been found.')
         real_child = real_children[0]
@@ -298,7 +297,7 @@ def place_roll_bones(root):
 
 
 def break_input_connections(item):
-    for at in maya_lib.JOINTS_XFORM_ATTS_EXTENDED:
+    for at in JOINTS_XFORM_ATTS_EXTENDED:
         attr = '{}.{}'.format(item, at)
         if pm.objExists(attr):
             connections.break_connections(attr, silent=True)

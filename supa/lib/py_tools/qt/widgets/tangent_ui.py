@@ -1,6 +1,8 @@
 from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
-from smks_core.utils.maya import lib, animation
+from smks_core.utils.maya.animation import set_default_tangent
+from smks_core.utils.maya.animation import IN_TAN_TYPES
+from smks_core.utils.maya.animation import OUT_TAN_TYPES
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -18,8 +20,8 @@ class TangentUi(QtWidgets.QGroupBox):
         grid_layout = QtWidgets.QGridLayout()
 
         settings = (
-            (self.set_default_in_trangents, lib.IN_TAN_TYPES),
-            (self.set_default_out_trangents, lib.OUT_TAN_TYPES),
+            (self.set_default_in_trangents, IN_TAN_TYPES),
+            (self.set_default_out_trangents, OUT_TAN_TYPES),
         )
         i = 0
         combo_boxes = []
@@ -46,19 +48,18 @@ class TangentUi(QtWidgets.QGroupBox):
 
         self.setLayout(layout)
 
-    def tangent_combo_box_activated(self, index):
+    @staticmethod
+    def tangent_combo_box_activated(index):
         logger = LOGGER.getLogger('maya_tools.py_tools')
 
         logger.debug('index: {}'.format(index))
 
     def set_default_in_trangents(self):
-        tangent_type = lib.IN_TAN_TYPES[
+        tangent_type = IN_TAN_TYPES[
             self.in_combo_box.currentIndex()]
-        animation.set_default_tangent(
-            tangent_mode='in', tangent_type=tangent_type)
+        set_default_tangent(tangent_mode='in', tangent_type=tangent_type)
 
     def set_default_out_trangents(self):
-        tangent_type = lib.OUT_TAN_TYPES[
+        tangent_type = OUT_TAN_TYPES[
             self.out_combo_box.currentIndex()]
-        animation.set_default_tangent(
-            tangent_mode='out', tangent_type=tangent_type)
+        set_default_tangent(tangent_mode='out', tangent_type=tangent_type)

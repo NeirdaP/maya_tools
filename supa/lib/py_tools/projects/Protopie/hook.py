@@ -2,8 +2,10 @@ from smks_core.logging import LOGGER, SPACE
 import traceback
 import maya.cmds as mc
 import sys
-from smks_core.utils.maya import lib
-from smks_core.pipe import path_tools, tools
+from smks_core.utils.maya import ROTATE_ORDERS
+from smks_core.pipe.path_tools import get_scene_info
+from smks_core.pipe.tools import add_to_BKSN
+from smks_core.pipe.tools import update_vray_attr_from_asset
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -20,8 +22,8 @@ logger.addHandler(handler)
 logger.setLevel(LOGGER.INFO)
 
 try:
-    asset = path_tools.get_scene_info('asset')
-    asset_type = path_tools.get_scene_info('asset_type')
+    asset = get_scene_info('asset')
+    asset_type = get_scene_info('asset_type')
     LOGGER.info('asset_type: {}'.format(asset_type))
     # Rename existing rig controllers to match wanted naming convention.
     LOGGER.info('renamming rig...')
@@ -52,7 +54,7 @@ try:
             # Create BKSN if missing
             LOGGER.info(
                 'No BKSN ({}) could be found in the scene. Creating one')
-            bksns.append(tools.add_to_BKSN('msh_grp'))
+            bksns.append(add_to_BKSN('msh_grp'))
         elif len(bksns) > 1:
             raise RuntimeError(
                 'More than one BKSN ({}) were found in the scene'.format(
@@ -64,8 +66,7 @@ try:
                 SPACE * 2, bksns[0], new_bksn))
 
     # Update VrayUserAttr
-    from smks_core.pipe import tools
-    tools.update_vray_attr_from_asset()
+    update_vray_attr_from_asset()
 
     # Set Rotate Orders
     ro_dict = {
@@ -129,7 +130,7 @@ try:
 
                 attr = '{}.rotateOrder'.format(item)
                 if mc.objExists(attr):
-                    new_rotate_order = lib.ROTATE_ORDERS.index(ro)
+                    new_rotate_order = ROTATE_ORDERS.index(ro)
                     LOGGER.info(
                         "{}changing {}'s rotate order to {} ({})...".format(
                             SPACE, item, ro, new_rotate_order))
@@ -147,5 +148,5 @@ try:
     #             mc.setAttr(obj + side + '.rotateOrder', 0)
 
 
-except Exception:
+except Exception as e:
     traceback.print_exc()
