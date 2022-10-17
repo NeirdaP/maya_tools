@@ -2,7 +2,7 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 from smks_core.utils.maya import attributes
-from smks_core.utils.maya import connections
+from smks_core.utils.maya.attributes import connections
 from smks_core.utils.maya import display
 # from . import sa_system
 
