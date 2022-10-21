@@ -1,8 +1,9 @@
 from qtpy import QtWidgets
+from smks_core.logging import LOGGER
 from .shape_scale_layout import ShapeScaleLayout
 from supa.lib.py_tools.qt.combo_boxes import MirrorPlaneComboBox
 from smks_core.utils.python.properties import ctrl_property
-from supa.lib.py_tools.qt.widgets.resize_controller_ui import ResizeControllerLayout
+# from supa.lib.py_tools.qt.widgets.resize_controller_ui import ResizeControllerLayout
 from supa.lib.py_tools.features.rigging_dialog.view.dialogs import ResizeDialog
 from supa.lib.py_tools.qt.dialogs.color_dialog import ColorDialog
 from supa.lib.py_tools.qt.smart_widgets import SmartButton
@@ -19,7 +20,7 @@ class ScaleAndMirrorPlaneLayout(QtWidgets.QHBoxLayout):
         self.shape_scale_layout = ShapeScaleLayout()
         self.addLayout(self.shape_scale_layout)
 
-        tooltip = 'Auto Mirror accross plane'
+        tooltip = 'Auto Mirror across plane'
         self.mirror_plane_combo_box = MirrorPlaneComboBox()
         self.mirror_plane_combo_box.setToolTip(tooltip)
 
@@ -47,6 +48,8 @@ class ScaleAndMirrorPlaneLayout(QtWidgets.QHBoxLayout):
 
     def _set_mirror_plane_index(self, index):
         self.mirror_plane_index = index
+        LOGGER.info('self.mirror_plane_index: {}'.format(
+            self.mirror_plane_index))
 
     def _show_resize_dialog(self):
         self.resize_dialog.show()

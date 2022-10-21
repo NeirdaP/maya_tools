@@ -25,7 +25,7 @@ class ModelController(MayaMVCController):
     shape_preset = model_property('shape_preset', 'Circle')
     auto_parent = model_property('auto_parent', True)
     auto_orient = model_property('auto_orient', True)
-    mirror_plane = model_property('mirror_plane', None)
+    # mirror_plane = model_property('mirror_plane', None)
     mirror_plane_index = model_property('mirror_plane_index', 0)
     auto_rig = model_property('auto_rig', True)
     add_nulls = model_property('add_nulls', True)
@@ -61,6 +61,10 @@ class ModelController(MayaMVCController):
     @property
     def scale_vec(self):
         return (self.scale, ) * 3
+
+    @property
+    def mirror_plane(self):
+        return mirror_plane_index
 
     def set_show_local_axes(self, value):
         self.show_local_axes = value

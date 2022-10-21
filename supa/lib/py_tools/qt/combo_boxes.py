@@ -30,12 +30,12 @@ class AbstractComboBox(QtWidgets.QComboBox):
         super(AbstractComboBox, self).__init__(*args, **kwargs)
         self.items = []
 
-    def get(self):
-        value = self.items[self.currentIndex()]
-        if value == 'none':
-            return None
-        else:
-            return value
+    # def get(self):
+    #     value = self.items[self.currentIndex()]
+    #     if value == 'none':
+    #         return None
+    #     else:
+    #         return value
 
     def initialize(self, index=None):
         if not self.items:
@@ -93,12 +93,12 @@ class AbstractAxisComboBox(AbstractComboBox):
         self.currentIndexChanged[str].connect(
             self._axis_combo_box_current_index_changed)
 
-    def get_axis_str(self):
-        return self.currentText()
-
-    def get_axis_vec(self):
-        index = self.axes.index(self.currentText().lower())
-        return self.axes_vec[index]
+    # def get_axis_str(self):
+    #     return self.currentText()
+    #
+    # def get_axis_vec(self):
+    #     index = self.axes.index(self.currentText().lower())
+    #     return self.axes_vec[index]
 
 
 class AxisComboBox(AbstractAxisComboBox):
@@ -138,8 +138,8 @@ class MirrorPlaneComboBox(AbstractAxisComboBox):
         LOGGER.debug('#' * 80)
         self.set_items()
 
-    def get(self):
-        return self.get_axis_vec()
+    # def get(self):
+    #     return self.get_axis_vec()
 
 
 class ShapeDirectionComboBox(AxisComboBox):
