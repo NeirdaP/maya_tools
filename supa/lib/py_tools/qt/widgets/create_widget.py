@@ -22,9 +22,9 @@ from supa.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget\
 
 
 class ButtonsLayout(QtWidgets.QWidget):
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(ButtonsLayout, self).__init__(*args, **kwargs)
-        self.controller = controller
+        self._controller = None
         self.setLayout(QtWidgets.QGridLayout())
 
         settings = (
@@ -40,6 +40,10 @@ class ButtonsLayout(QtWidgets.QWidget):
             self.layout().addWidget(button, 0, column)
             self.layout().setColumnStretch(column, stretch_value)
 
+    @property
+    def controller(self):
+        return self._controller
+
     # @decorators.notify_user
     # def _set_color(self):
     #     self.controller.set_color()
@@ -54,14 +58,16 @@ class ButtonsLayout(QtWidgets.QWidget):
         """Create items."""
         self.controller.create_multiple_items()
 
+    def set_controller(self, controller):
+        self._controller = controller
+
 
 class CreateWidget(QtWidgets.QWidget):
     """Create Items."""
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         """Initialize Constructor."""
         super(CreateWidget, self).__init__(*args, **kwargs)
-        self.controller = controller
-        self.model = self.controller.model
+        self._controller = None
 
         # self.controller.extend_model(SnapItemsUiModel())
         # self.controller.extend_model(RivetsUiModel())
@@ -80,5 +86,13 @@ class CreateWidget(QtWidgets.QWidget):
             LOGGER.debug('group_name: {}'.format(group_name))
             label = QtWidgets.QGroupBox(group_name)
             grid_layout.addWidget(label, i, 0)
-            grid_layout.addWidget(widget(self.controller), i, 1)
+            grid_layout.addWidget(widget(), i, 1)
         self.layout().addLayout(grid_layout)
+
+    @property
+    def controller(self):
+        return self._controller
+
+    def set_controller(self, controller):
+        self._controller = controller
+

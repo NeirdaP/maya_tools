@@ -46,11 +46,6 @@ class ScaleAndMirrorPlaneLayout(QtWidgets.QHBoxLayout):
     def controller(self):
         return self._controller
 
-    def _set_mirror_plane_index(self, index):
-        self.mirror_plane_index = index
-        LOGGER.info('self.mirror_plane_index: {}'.format(
-            self.mirror_plane_index))
-
     def _show_resize_dialog(self):
         self.resize_dialog.show()
 
@@ -64,9 +59,9 @@ class ScaleAndMirrorPlaneLayout(QtWidgets.QHBoxLayout):
         self.color_dialog.set_controller(self.controller)
         # self.resize_dialog.set_controller(self.controller)
 
-        self.mirror_plane_combo_box.setCurrentIndex(self.mirror_plane_index)
+        # self.mirror_plane_combo_box.setCurrentIndex(self.mirror_plane_index)
 
-        self.mirror_plane_combo_box.currentIndexChanged.connect(
-            self._set_mirror_plane_index)
         self._set_color_btn.subscribe(self._show_color_dialog)
         self._resize_btn.subscribe(self._show_resize_dialog)
+
+        self.mirror_plane_combo_box.set_controller(controller)

@@ -534,7 +534,7 @@ def create_golaem_rig(skinned_geometries, use_out_msh=True, suffix=GLM_SUFFIX):
                 glm_geo, skin_influences)
             LOGGER.info('skin_cluster: {}'.format(skin_cluster))
 
-            rig_skin.transfert_skin(geo, glm_geo)
+            rig_skin.transfer_skin(geo, glm_geo)
             # raise RuntimeError('transferred skin')
 
             maya_skin.normalize_weights(glm_geo, skin_cluster)

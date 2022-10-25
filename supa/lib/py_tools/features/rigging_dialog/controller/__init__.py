@@ -7,15 +7,15 @@ from smks_core.utils.maya import attributes
 from smks_core.utils.maya import axes
 from smks_core.utils.maya import joints
 from smks_core.utils.maya.deformers import MirrorFfd
-from smks_core.utils.maya import display
 from smks_core.utils.maya.selection import select_items
 from smks_core.utils.maya.selection import track_select_order
-from smks_core.utils.maya import shapes
+from smks_core.utils.maya.shapes import get_atomic_components
 from smks_core.utils.maya.decorators import undoable
-from smks_core.rigging import create_placed_item
+from smks_core.utils.maya.display import set_color
+from smks_core.utils.maya.display import set_items_display_type
 from smks_core.rigging import curve_tools
 from smks_core.rigging import orient
-from smks_core.rigging import shapes as rigging_shapes
+from smks_core.rigging.shapes import update_with_nurbs
 from smks_core.rigging import smart_create
 from smks_core.rigging import update_item_shape
 from smks_core.rigging.display import set_auto_color
@@ -25,8 +25,12 @@ from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
 from .model_controller import ModelController
 from ..view.dialogs import SelectionDialog
+from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_items_of_type
 from smks_core.rigging import rig_ffd
+from smks_core.rigging.create_placed_item import create_placed_items
+from smks_core.rigging import rig_tools
+from smks_core.utils.maya.maya_qt import warn_symmetry
 
 
 class RiggingDialogController(ModelController):
@@ -47,6 +51,7 @@ class RiggingDialogController(ModelController):
     def __init__(self, model, view):
         super(RiggingDialogController, self).__init__(model, view)
 
+        self.confirm_dialog = None
         self._view = view
 
         self.view.set_controller(self)
@@ -155,7 +160,8 @@ class RiggingDialogController(ModelController):
         LOGGER.debug('self.aim_axis: {}'.format(self.aim_axis))
         LOGGER.debug('self.up_axis: {}'.format(self.up_axis))
         LOGGER.debug('self.auto_parent: {}'.format(self.auto_parent))
-        LOGGER.info('self.add_nulls: {}'.format(self.add_nulls))
+        LOGGER.debug('self.add_nulls: {}'.format(self.add_nulls))
+        LOGGER.info('self.mirror_plane: {}'.format(self.mirror_plane))
 
         base_name = self.get_base_name(self.get_pre_filled_base_name())
         LOGGER.info('base_name: {}'.format(base_name))
@@ -179,7 +185,7 @@ class RiggingDialogController(ModelController):
                 LOGGER.debug('Center: {} || Up: {}'.format(loop, up))
 
             LOGGER.info('self.show_local_axes: {}'.format(self.show_local_axes))
-            placed_items = create_placed_item.create_placed_items(
+            placed_items = create_placed_items(
                 items=self.center_selection_seq,
                 transform_type=self.transform_type,
                 shape_type=self.shape_type,
@@ -191,10 +197,11 @@ class RiggingDialogController(ModelController):
                 auto_parent=self.auto_parent,
                 local_axis=self.show_local_axes,
                 name=base_name,
-                naming_convention=self.ui_naming_convention,
                 item_type=self.get_item_type(),
                 # suffix=self.suffix,
-                mirror_plane=self.mirror_plane)
+                mirror_plane=self.mirror_plane,
+                naming_convention=self.ui_naming_convention,
+            )
 
             LOGGER.debug('self.controller.auto_rig: {}'.format(self.auto_rig))
             if self.auto_rig:
@@ -204,10 +211,14 @@ class RiggingDialogController(ModelController):
                     placed_items,
                     shape_preset=self.shape_preset,
                     add_nulls=self.add_nulls,
-                    base_name=base_name,
-                    direction=self.shape_direction,
+                    # base_name=base_name,
+                    direction=self.aim_axis,
                     scale=(1, 1, 1),
-                    rig_mode=self.rig_mode)
+                    rig_mode=self.rig_mode,
+                    auto_color=self.auto_color,
+                    naming_convention=self.ui_naming_convention,
+                    reparent=True
+                )
 
                 LOGGER.debug('controllers:')
                 for controller in controllers:
@@ -241,18 +252,21 @@ class RiggingDialogController(ModelController):
 
     def set_normal_display(self):
         """Set normal display."""
-        display.set_items_display_type(self.selected_transforms, force=True,
-                                       ignore_disabled=False, value=0)
+        set_items_display_type(
+            self.selected_transforms, force=True,
+            ignore_disabled=False, value=0)
 
     def set_template_display(self):
         """Set template display."""
-        display.set_items_display_type(self.selected_transforms, force=True,
-                                       ignore_disabled=False, value=1)
+        set_items_display_type(
+            self.selected_transforms, force=True,
+            ignore_disabled=False, value=1)
 
     def set_reference_display(self):
         """Set reference display."""
-        display.set_items_display_type(self.selected_transforms, force=True,
-                                       ignore_disabled=False, value=2)
+        set_items_display_type(
+            self.selected_transforms, force=True,
+            ignore_disabled=False, value=2)
 
     def show_jo(self):
         """Display Joint Orient Attributes."""
@@ -281,7 +295,7 @@ class RiggingDialogController(ModelController):
     def select_cvs(self):
         """Select CVs."""
         selected_items = self.selected_items
-        atomic_components = shapes.get_atomic_components(selected_items)
+        atomic_components = get_atomic_components(selected_items)
         select_items(atomic_components)
 
     @notify_user
@@ -289,7 +303,7 @@ class RiggingDialogController(ModelController):
     def update_shape_from_shape_preset(self):
         """Use selected shape preset to update selected transforms' shape."""
         selected_items = self.selected_items
-        results = rigging_shapes.update_with_nurbs(
+        results = update_with_nurbs(
             selected_items,
             replace=self.replace_shape,
             naming_convention=self.ui_naming_convention,
@@ -610,9 +624,154 @@ class RiggingDialogController(ModelController):
         LOGGER.info('{} items are selected.'.format(len(selected_items)))
         if selected_items:
             for item in selected_items:
-                display.set_color(item, color_name)
+                set_color(item, color_name)
             LOGGER.debug(
-                "Succesfully set '{}' color on {} selected items.".format(
+                "Successfully set '{}' color on {} selected items.".format(
                     color_name, len(selected_items)))
         # selection.select_items([])
         select_items([])
+
+    def _check_inputs(self):
+        LOGGER.debug('self.transform_type: {}'.format(self.transform_type))
+        if not self.transform_type:
+            raise RuntimeError("Please specify a transform_type first")
+
+        # Center Selection
+        def _update_loops(self):
+            LOGGER.debug(
+                'self.loops_selection_line: {}'.format(
+                    self.loops_selection_line))
+            self.loops_selection_line.setText(
+                str(len(self.controller.loops_selection_seq)))
+
+    @warn_symmetry
+    def _add_loop_selection(self):
+        """
+        Add a new selection group.
+
+        Which center will be the center of the created items.
+        """
+        self.loops_selection_seq.append(self.selected_items)
+        self._update_loops()
+
+    def _reselect_loop_selection(self):
+        """Reselect each loop selection group from the stored selections."""
+        i = self.reselect_loop_idx
+        select_items(self.loops_selection_seq[i])
+        self._update_reselect_loop_line()
+        if i < len(self.loops_selection_seq) - 1:
+            self.reselect_loop_idx += 1
+        else:
+            self.reselect_loop_idx = 0
+
+    def _remove_last_loop_selection(self):
+        """Remove last selection group from the stored selections."""
+        del self.loops_selection_seq[-1]
+        self._update_loops()
+
+    def _reset_loop_selection(self):
+        """Reset all previously made selections."""
+        self.loops_selection_seq = []
+        self._update_loops()
+
+    @notify_user
+    def create_from_loops(self):
+        """Create multiple items at the loop of each provided selection."""
+        self._check_inputs()
+        base_name = self.base_name
+        LOGGER.debug('base_name: {}'.format(base_name))
+        if base_name:
+            loops = self.loops_selection_seq
+            ups = self.ups_selection_seq
+            if len(loops) != len(ups):
+                LOGGER.warning('More Centers than Ups provided.')
+            max_amount = len(loops)
+            if len(ups) > len(loops):
+                max_amount = len(ups)
+
+            for i in range(max_amount):
+                if i in range(len(loops)):
+                    loop = loops[i]
+                up = ''
+                if ups:
+                    if i in range(len(ups)):
+                        up = ups[i]
+                LOGGER.debug('Center: {} || Up: {}'.format(loop, up))
+
+            placed_items = create_placed_items(
+                items=self.loops_selection_seq,
+                transform_type=self.transform_type,
+                shape_type=self.shape_type,
+                shape_preset=self.shape_preset,
+                ups=self.ups_selection_seq,
+                orient=self.orient,
+                auto_parent=self.parent_items,
+                local_axis=self.show_local_axis,
+                name=base_name,
+                naming_convention=self.naming_convention,
+                item_type=self.item_type,
+                # suffix=self.suffix,
+                mirror_plane=self.mirror_plane)
+
+            LOGGER.debug('self.controller.auto_rig: {}'.format(self.auto_rig))
+            if self.auto_rig:
+                LOGGER.debug(
+                    "{}Auto_rigging {} placed_items...".format(
+                        SPACE, len(placed_items)))
+                controllers = rig_tools.rig_items(
+                    placed_items,
+                    shape_preset=self.selected_shape,
+                    add_nulls=self.add_nulls,
+                    base_name=base_name,
+                    direction=self.aim_axis,
+                    scale=(1, 1, 1),
+                    rig_mode=self.rig_mode)
+
+                LOGGER.debug('controllers:')
+                for controller in controllers:
+                    LOGGER.debug('{}- {}'.format(SPACE, controller))
+
+                if controllers:
+                    if self.auto_color:
+                        LOGGER.debug('Applying auto_color ...')
+                        set_auto_color(controllers)
+                    return True
+
+    @warn_symmetry
+    def _add_up_selection(self):
+        """
+        Add a new selection group which center will be the up of the
+        created items.
+        """
+        selected_items = get_selected_items()
+        LOGGER.debug(selected_items)
+        self.ups_selection_seq.append(selected_items)
+        self._update_ups()
+
+    # Up Selection
+    def _update_ups(self):
+        LOGGER.debug(
+            'self.ups_selection_line: {}'.format(self.ups_selection_line))
+        self.ups_selection_line.setText(str(len(self.ups_selection_seq)))
+
+    def _reselect_up_selection(self):
+        """Reselect each up selection group from the stored selections."""
+        i = self.reselect_up_idx
+        select_items(self.ups_selection_seq[i])
+        self._update_reselect_up_line()
+        if i < len(self.ups_selection_seq) - 1:
+            self.reselect_up_idx += 1
+        else:
+            self.reselect_up_idx = 0
+
+    def _remove_last_up_selection(self):
+        """Remove last selection group from the stored selections."""
+        selected_items = get_selected_items()
+        LOGGER.debug('selected_items: {}'.format(selected_items))
+        del self.ups_selection_seq[-1]
+        self._update_ups()
+
+    def _reset_up_selection(self):
+        """Reset all previously made selections."""
+        self.ups_selection_seq = []
+        self._update_ups()

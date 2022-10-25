@@ -7,6 +7,7 @@ from smks_core.utils.maya import DISPLAY_TYPES
 from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from smks_core.rigging import shapes_lib
 from . import smart_widgets as sw
+from smks_core.utils.python.properties import ctrl_property
 
 
 COLORS = (
@@ -28,7 +29,15 @@ MIRROR_PLANES = tuple(MIRROR_PLANES)
 class AbstractComboBox(QtWidgets.QComboBox):
     def __init__(self, *args, **kwargs):
         super(AbstractComboBox, self).__init__(*args, **kwargs)
+        self._controller = None
         self.items = []
+
+    @property
+    def controller(self):
+        return self._controller
+
+    def set_controller(self, controller):
+        self._controller = controller
 
     # def get(self):
     #     value = self.items[self.currentIndex()]
@@ -93,12 +102,12 @@ class AbstractAxisComboBox(AbstractComboBox):
         self.currentIndexChanged[str].connect(
             self._axis_combo_box_current_index_changed)
 
-    # def get_axis_str(self):
-    #     return self.currentText()
-    #
-    # def get_axis_vec(self):
-    #     index = self.axes.index(self.currentText().lower())
-    #     return self.axes_vec[index]
+    def get_axis_str(self):
+        return self.currentText()
+
+    def get_axis_vec(self):
+        index = self.axes.index(self.currentText().lower())
+        return self.axes_vec[index]
 
 
 class AxisComboBox(AbstractAxisComboBox):
@@ -138,8 +147,21 @@ class MirrorPlaneComboBox(AbstractAxisComboBox):
         LOGGER.debug('#' * 80)
         self.set_items()
 
+    mirror_plane_index = ctrl_property('mirror_plane_index')
+    mirror_plane = ctrl_property('mirror_plane')
+
     # def get(self):
     #     return self.get_axis_vec()
+
+    def _set_mirror_plane_index(self, index):
+        self.mirror_plane_index = index
+        LOGGER.info('self.mirror_plane_index: {}'.format(
+            self.mirror_plane_index))
+        self.mirror_plane = self.get_axis_vec()
+
+    def set_controller(self, controller):
+        self._controller = controller
+        self.currentIndexChanged.connect(self._set_mirror_plane_index)
 
 
 class ShapeDirectionComboBox(AxisComboBox):
