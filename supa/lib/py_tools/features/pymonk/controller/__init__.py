@@ -1,4 +1,5 @@
-from smks_core.rigging.pymonk import LimbLocController
+# from smks_core.rigging.pymonk import LimbLocController
+from smks_core.rigging.pymonk import LimbController
 from smks_core.rigging.pymonk.builder.guide import ExistingGuidesError
 from ._view_controller import ViewController
 from ._view_controller import ConfirmDialog
@@ -8,9 +9,11 @@ from smks_core.utils.maya.decorators import undoable
 from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
     LimbTypeDialog
 from supa.lib.py_tools.qt.decorators import notify_user
+from smks_core.utils.python.properties import model_property
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
 
-class Controller(LimbLocController, ViewController):
+class Controller(LimbController, ViewController):
     def __init__(self, model, view):
         super(Controller, self).__init__()
         self._model = model
@@ -24,18 +27,31 @@ class Controller(LimbLocController, ViewController):
         if self.root_loc:
             self._update_char_display()
 
+    ui_side = model_property('ui_side', 'center')
+    ui_naming_convention_name = model_property(
+        'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
+
+    @property
+    def model(self):
+        return self._model
+
     @staticmethod
     def get_asset():
         """
         Get asset name from current Maya Kabaret Scene
         """
-        current_task = kbt.get_current_task()
-        LOGGER.info('current_task: {}'.format(current_task))
-        asset_instance = kbt.get_asset_from_task(current_task)
-        LOGGER.info('asset_instance: {}'.format(asset_instance))
-        asset_name = kbt.get_asset_name(asset_instance)
-        LOGGER.info('asset_name: {}'.format(asset_name))
-        return asset_name
+        try:
+            current_task = kbt.get_current_task()
+            LOGGER.info('current_task: {}'.format(current_task))
+            asset_instance = kbt.get_asset_from_task(current_task)
+            LOGGER.info('asset_instance: {}'.format(asset_instance))
+            asset_name = kbt.get_asset_name(asset_instance)
+            LOGGER.info('asset_name: {}'.format(asset_name))
+            return asset_name
+        except AttributeError as e:
+            LOGGER.warning('Unable to get asset name because: {}'.format(e))
+            LOGGER.warning('Returning empty string.')
+            return ''
         # return path_tools.get_scene_info('asset')
 
     def draw_char(self):
@@ -56,17 +72,17 @@ class Controller(LimbLocController, ViewController):
     def _get_user_name_input(self):
         """
         Get character name from the scene, and query it from user if None
-        :return: existing or character_name
+        :return: existing or asset_name
         :rtype: str
         """
         try:
-            char_name = self.character_name
+            asset_name = self.asset_name
         except Exception as e:
             LOGGER.info(str(e))
-            char_name = None
+            asset_name = None
             pass
-        pre_filled_name = char_name if char_name else self.get_asset()
-        return self.get_char_name(pre_filled_name)
+        pre_filled_name = asset_name if asset_name else self.get_asset()
+        return self.get_asset_name(pre_filled_name)
 
     def _get_user_limb_type(self):
         """
@@ -101,20 +117,32 @@ class Controller(LimbLocController, ViewController):
         #                        'it before creating a new one.'.format(
         #         root_locs))
 
-        self._create_character(self._get_user_name_input())
+        # self._create_character(self._get_user_name_input())
         # self._character = self.get_character_name()
-        LOGGER.debug('self.character_name: {}'.format(self.character_name))
+        LOGGER.info('self.ui_side: {} ({})'.format(
+            self.ui_side, type(self.ui_side)))
+        root_limb = self.get_limb(
+            limb_type='root',
+            limb_side=self.ui_side,
+            limb_loc=None,
+            asset_name=self._get_user_name_input(),
+            naming_convention_name=self.ui_naming_convention_name,
+        )
+
+        LOGGER.debug('root_limb: {}'.format(root_limb))
+        LOGGER.debug('self.asset_name: {}'.format(self.asset_name))
+
         self._update_char_display()
-        return self.character_name
+        return self.asset_name
 
     def rename_character(self):
         """
         Rename existing character by setting a new name in the
-        'character_name' attribute of the 'root' LimbLoc instance in the scene.
+        'asset_name' attribute of the 'root' LimbLoc instance in the scene.
         :return:
         :rtype:
         """
-        self.root_loc.character_name.set(self._get_user_name_input())
+        self.root_loc.asset_name.set(self._get_user_name_input())
         # self._update_character_name(self.get_character_name())
         self._update_char_display()
 

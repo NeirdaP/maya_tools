@@ -34,7 +34,7 @@ class SmartIcon(QtGui.QIcon):
         try:
             self.base_pixmap = QtGui.QPixmap(self.get_icon_path(icon_name))
         except MissingResourceError:
-            LOGGER.warning('Missing Ressource: {}'.format(icon_name))
+            LOGGER.warning('Missing resource: {}'.format(icon_name))
             self.base_pixmap = None
 
         if color:
@@ -100,7 +100,7 @@ class SmartButton(QtWidgets.QPushButton):
             callback_name = self.callback.__name__
             if callback_name[0] == '_':
                 callback_name = callback_name[1:]
-            LOGGER.info('Getting icon name from callback_name: {}'.format(
+            LOGGER.debug('Getting icon name from callback_name: {}'.format(
                 callback_name))
             return SmartIcon(callback_name)
         else:
@@ -110,7 +110,7 @@ class SmartButton(QtWidgets.QPushButton):
         if not callable(callback):
             raise ValueError('Expected a callable function, got {}'.format(
                 callback))
-        LOGGER.info('Subscribing to {} with callback {}...'.format(
+        LOGGER.debug('Subscribing to {} with callback {}...'.format(
             self, callback))
         self._callback = callback
 

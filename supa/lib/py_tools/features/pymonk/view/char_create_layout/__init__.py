@@ -26,28 +26,28 @@ class CharacterNameLabel(QtWidgets.QLabel):
                 self.green))
 
 
-class CharacterLayout(QtWidgets.QGridLayout):
+class AssetLayout(QtWidgets.QGridLayout):
     def __init__(self, *args, **kwargs):
-        super(CharacterLayout, self).__init__(*args, **kwargs)
+        super(AssetLayout, self).__init__(*args, **kwargs)
         self._controller = None
 
         self.setContentsMargins(0, 0, 0, 0)
         for i, stretch in enumerate([0, 100, 0]):
             self.setColumnStretch(i, stretch)
 
-        character_name_grp = QtWidgets.QGroupBox()
-        character_name_grp.setLayout(QtWidgets.QVBoxLayout())
-        character_name_grp.layout().setContentsMargins(0, 0, 0, 0)
-        self._character_name_label = CharacterNameLabel()
-        character_name_grp.layout().addWidget(self._character_name_label)
+        asset_name_grp = QtWidgets.QGroupBox()
+        asset_name_grp.setLayout(QtWidgets.QVBoxLayout())
+        asset_name_grp.layout().setContentsMargins(0, 0, 0, 0)
+        self._asset_name_label = CharacterNameLabel()
+        asset_name_grp.layout().addWidget(self._asset_name_label)
 
-        create_char_btn = buttons.GreenButton(self._create_char, icon='plus')
-        rename_char_btn = buttons.YellowButton(self._rename_char,
+        create_asset_btn = buttons.GreenButton(self._create_asset, icon='plus')
+        rename_char_btn = buttons.YellowButton(self._rename_asset,
                                                icon='set_value')
 
         # char_create_layout.addWidget(selected_char_label, 0, 0)
-        self.addWidget(create_char_btn)
-        self.addWidget(character_name_grp)
+        self.addWidget(create_asset_btn)
+        self.addWidget(asset_name_grp)
         self.addWidget(rename_char_btn)
 
     #  __   __   __   __   ___  __  ___    ___  __
@@ -61,13 +61,13 @@ class CharacterLayout(QtWidgets.QGridLayout):
     # def character_name(self):
     #     return self._character_name_label.text()
 
-    character_name = ctrl_property('character_name')
+    asset_name = ctrl_property('asset_name')
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
     @decorators.notify_user
-    def _create_char(self):
+    def _create_asset(self):
         """
         Create a new character.
         (Asset name from scene path will be used by default)
@@ -75,7 +75,7 @@ class CharacterLayout(QtWidgets.QGridLayout):
         self.controller.create_character()
 
     @decorators.notify_user
-    def _rename_char(self):
+    def _rename_asset(self):
         """
         Rename character.
         (Asset name from scene path will be used by default)
@@ -92,10 +92,10 @@ class CharacterLayout(QtWidgets.QGridLayout):
     def set_controller(self, controller):
         self._controller = controller
 
-    def update_character_label(self):
+    def update_asset_label(self):
         """Update character instances combo box."""
-        if not isinstance(self.character_name, string_types):
-            raise TypeError('Expected a character_name, got {}'.format(type(
-                self.character_name)))
-        self._character_name_label.setText(self.character_name)
+        if not isinstance(self.asset_name, string_types):
+            raise TypeError('Expected an asset_name, got {}'.format(type(
+                self.asset_name)))
+        self._asset_name_label.setText(self.asset_name)
         # self.controller.update_char_edit_widget_display()

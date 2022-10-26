@@ -7,9 +7,9 @@ from supa import resources
 # from supa.lib.py_tools.qt import smart_widgets as sw
 
 
-class CharEditWidget(QtWidgets.QWidget):
+class AssetEditWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
-        super(CharEditWidget, self).__init__(*args, **kwargs)
+        super(AssetEditWidget, self).__init__(*args, **kwargs)
         self._controller = None
 
         self.setEnabled(False)

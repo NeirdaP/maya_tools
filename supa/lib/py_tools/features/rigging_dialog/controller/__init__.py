@@ -550,7 +550,7 @@ class RiggingDialogController(ModelController):
             self.selected_transforms,
             shape_preset=self.shape_preset,
             add_nulls=True,
-            base_name=base_name,
+            # base_name=base_name,
             direction=self.aim_axis,
             scale=None,
             rig_mode=self.rig_mode,
