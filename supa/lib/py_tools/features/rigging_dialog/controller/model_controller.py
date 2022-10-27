@@ -28,7 +28,7 @@ class ModelController(MayaMVCController):
     auto_orient = model_property('auto_orient', True)
     # mirror_plane = model_property('mirror_plane', None)
     mirror_plane_index = model_property('mirror_plane_index', 0)
-    mirror_plane = model_property('mirror_plane', (1, 0, 0))
+    mirror_plane = model_property('mirror_plane', (0, 0, 0))
     auto_rig = model_property('auto_rig', True)
     add_nulls = model_property('add_nulls', True)
     # shape_direction = model_property('shape_direction', '')
