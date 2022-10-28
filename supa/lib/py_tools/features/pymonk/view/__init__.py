@@ -44,7 +44,7 @@ class View(MayaDockableDialog):
         """
         return self.asset_edit_widget.hovered_limbs
 
-    def update_character_label(self):
+    def update_asset_label(self):
         """Update character instances combo box."""
         self.asset_layout.update_asset_label()
 

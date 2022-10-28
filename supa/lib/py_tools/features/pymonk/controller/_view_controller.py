@@ -46,7 +46,7 @@ class ViewController(object):
         else:
             raise NameError('Unable to get character name.')
 
-    def update_character_label(self):
+    def update_asset_label(self):
         """
         Ask the view to trigger chars_combo_box update
         """

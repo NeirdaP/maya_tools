@@ -66,7 +66,7 @@ class Controller(LimbController, ViewController):
         Update both the character label and the graph to display the latest
         state of the character.
         """
-        self.update_character_label()
+        self.update_asset_label()
         self.draw_char()
 
     def _get_user_name_input(self):
@@ -102,23 +102,13 @@ class Controller(LimbController, ViewController):
     # \__, |  | /~~\ |  \ /~~\ \__,  |  |___ |  \
     @undoable
     @notify_user
-    def create_character(self):
+    def create_asset(self):
         """
-        Check if not character root loc already exists in the scene. If not,
+        Check if no asset_root already exists in the scene. If not,
         ask user to input a new original character name and order model to
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        # root_locs = self.existing_root_locs
-        # if root_locs:
-        #     raise RuntimeError('Only one character can be created per Scene. '
-        #                        'Please rename existing character \'{}\' or '
-        #                        'delete '
-        #                        'it before creating a new one.'.format(
-        #         root_locs))
-
-        # self._create_character(self._get_user_name_input())
-        # self._character = self.get_character_name()
         LOGGER.info('self.ui_side: {} ({})'.format(
             self.ui_side, type(self.ui_side)))
         root_limb = self.get_limb(
