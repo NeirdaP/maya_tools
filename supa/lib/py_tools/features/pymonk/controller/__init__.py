@@ -36,7 +36,7 @@ class Controller(LimbController, ViewController):
         return self._model
 
     @staticmethod
-    def get_asset():
+    def get_kabaret_asset_name():
         """
         Get asset name from current Maya Kabaret Scene
         """
@@ -81,7 +81,7 @@ class Controller(LimbController, ViewController):
             LOGGER.info(str(e))
             asset_name = None
             pass
-        pre_filled_name = asset_name if asset_name else self.get_asset()
+        pre_filled_name = asset_name if asset_name else self.get_kabaret_asset_name()
         return self.get_asset_name(pre_filled_name)
 
     def _get_user_limb_type(self):
@@ -109,6 +109,8 @@ class Controller(LimbController, ViewController):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
+        if self.root_loc:
+            raise AssetCreationError('Only one asset can be created per scene.')
         LOGGER.info('self.ui_side: {} ({})'.format(
             self.ui_side, type(self.ui_side)))
         root_limb = self.get_limb(
