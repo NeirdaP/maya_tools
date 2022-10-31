@@ -66,4 +66,4 @@ class ViewController(object):
         return self.view.hovered_limbs
 
     def get_limb_loc_from_node(self, node):
-        return self.view.get_limb_loc_from_node(node)
+        return self.view.get_pymel_limb_from_node(node)

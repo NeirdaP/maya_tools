@@ -43,7 +43,7 @@ class DevPanel(QtWidgets.QGroupBox):
 
     def _draw_char(self):
         """Force re-drawing the character graph nodes."""
-        self.controller.draw_char()
+        self.controller.draw_asset()
 
     def _print_nodes(self):
         """Print the list of all the nodes registered in the graph."""

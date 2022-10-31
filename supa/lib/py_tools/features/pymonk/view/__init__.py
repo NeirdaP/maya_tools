@@ -48,8 +48,8 @@ class View(MayaDockableDialog):
         """Update character instances combo box."""
         self.asset_layout.update_asset_label()
 
-    def draw_char(self, graph_dict):
-        self.asset_edit_widget.draw_char(graph_dict)
+    def draw_asset(self, graph_dict):
+        self.asset_edit_widget.draw_asset(graph_dict)
 
     def set_current_limbs(self, *args, **kwargs):
         self.asset_edit_widget.set_current_limbs(*args, **kwargs)
@@ -62,3 +62,6 @@ class View(MayaDockableDialog):
 
         self.asset_layout.set_controller(self.controller)
         self.asset_edit_widget.set_controller(self.controller)
+
+    def draw_limb(self, *args, **kwargs):
+        self.asset_edit_widget.draw_limb(*args, **kwargs)

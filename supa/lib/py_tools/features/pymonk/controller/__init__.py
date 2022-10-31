@@ -1,9 +1,11 @@
 # from smks_core.rigging.pymonk import LimbLocController
+from six import string_types
 from smks_core.rigging.pymonk import LimbController
 from smks_core.rigging.pymonk.builder.guide import ExistingGuidesError
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from ._view_controller import ViewController
 from ._view_controller import ConfirmDialog
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.utils.maya.decorators import undoable
 from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
@@ -24,8 +26,8 @@ class Controller(LimbController, ViewController):
 
         # If any root_loc exists in the scene, automatically display the
         # character in the view.
-        if self.root_loc:
-            self._update_char_display()
+        if self.root_limb:
+            self._update_asset_display()
 
     ui_side = model_property('ui_side', 'center')
     ui_naming_convention_name = model_property(
@@ -54,20 +56,89 @@ class Controller(LimbController, ViewController):
             return ''
         # return path_tools.get_scene_info('asset')
 
-    def draw_char(self):
-        """Order the view to draw the current character limb structure."""
-        # LOGGER.debug('self.selected_char_instance: {}'.format(
-        #     self.selected_char_instance))
-        graph_dict = self.root_loc.get_graph_dict()
-        self.view.draw_char(graph_dict)
-
-    def _update_char_display(self):
+    def _draw_children_limbs(self, limb, parent_limb=None, indent=0):
         """
-        Update both the character label and the graph to display the latest
-        state of the character.
+        Recursive function that goes through all children limbs in given
+        limb's hierarchy.
+        :param limb: limb instance
+        :type limb: Limb
+        :param parent_limb: parent limb, optional
+        :type parent_limb: Limb
+        :param indent:
+        :type indent:
+        """
+        ind = Indent(indent)
+        LOGGER.info("limb: '{}'".format(limb))
+
+        pymel_limb = limb.pymel_limb
+        LOGGER.info("pymel_limb: '{}'".format(pymel_limb))
+
+        LOGGER.info("parent_limb: '{}'".format(parent_limb))
+        if parent_limb:
+            parent_pymel_limb = parent_limb.pymel_limb
+            LOGGER.info("parent_pymel_limb: '{}'".format(parent_pymel_limb))
+
+        LOGGER.info('drawing limbs...')
+
+        if not pymel_limb:
+            raise ValueError('Expected a pymel_limb, got {}'.format(pymel_limb))
+
+        # Get Limb instance
+        label = limb.label
+        LOGGER.info("label: '{}'".format(label))
+
+        color = limb.color
+        LOGGER.info("color: '{}'".format(color))
+
+        # Get segments
+        segments = limb.segments
+        LOGGER.info("segments: '{}'".format(segments))
+
+        parent_node = self.model.get_registered_node(parent_limb)
+        node = self.view.draw_limb(label, color, parent_node=parent_node)
+        LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
+        self.model.register_node(node, pymel_limb)
+
+        relative_offset = pymel_limb.offset.get()
+        LOGGER.info("{}relative_offset: '{}'".format(
+            ind.nt(3), relative_offset))
+
+        self.view.set_node_position(
+            node, relative_offset, parent_node=parent_node)
+        node.update_edges()
+
+        # Register Node (to allow synchronisation from node to instance)
+        self.model.register_node(node, pymel_limb)
+
+
+
+        # Set Segments
+        if segments:
+            node.set_segments(segments)
+
+        # Recursively draw Children (if any)
+        children = node_dict.get('children', [])
+        if children:
+            for child in children:
+                LOGGER.debug("{}child: '{}'".format(ind.nt(4), child))
+                # self._draw_limbs(child, parent_node=node)
+                self.view.draw_limb(child, parent_node=node)
+
+    def draw_asset(self):
+        """
+        Initiates the drawing of limbs recursively starting from the root
+        """
+        # graph_dict = self.root_limb.get_graph_dict()
+        # self.view.draw_asset(graph_dict)
+        self._draw_children_limbs(self.root_limb, parent_limb=None)
+
+    def _update_asset_display(self):
+        """
+        Update both the asset label and the graph to display the latest
+        state of the asset.
         """
         self.update_asset_label()
-        self.draw_char()
+        self.draw_asset()
 
     def _get_user_name_input(self):
         """
@@ -81,7 +152,11 @@ class Controller(LimbController, ViewController):
             LOGGER.info(str(e))
             asset_name = None
             pass
-        pre_filled_name = asset_name if asset_name else self.get_kabaret_asset_name()
+
+        if asset_name:
+            pre_filled_name = asset_name
+        else:
+            pre_filled_name= self.get_kabaret_asset_name()
         return self.get_asset_name(pre_filled_name)
 
     def _get_user_limb_type(self):
@@ -109,22 +184,20 @@ class Controller(LimbController, ViewController):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        if self.root_loc:
-            raise AssetCreationError('Only one asset can be created per scene.')
         LOGGER.info('self.ui_side: {} ({})'.format(
             self.ui_side, type(self.ui_side)))
         root_limb = self.get_limb(
-            limb_type='root',
+            limb_type=PymonkEnum.ROOT,
             limb_side=self.ui_side,
-            limb_loc=None,
+            pymel_limb=None,
             asset_name=self._get_user_name_input(),
             naming_convention_name=self.ui_naming_convention_name,
         )
+        LOGGER.info('root_limb: {}'.format(root_limb))
+        LOGGER.info('root_limb.pymel_limb: {}'.format(root_limb.pymel_limb))
+        LOGGER.info('self.asset_name: {}'.format(self.asset_name))
 
-        LOGGER.debug('root_limb: {}'.format(root_limb))
-        LOGGER.debug('self.asset_name: {}'.format(self.asset_name))
-
-        self._update_char_display()
+        self._update_asset_display()
         return self.asset_name
 
     def rename_character(self):
@@ -134,9 +207,9 @@ class Controller(LimbController, ViewController):
         :return:
         :rtype:
         """
-        self.root_loc.asset_name.set(self._get_user_name_input())
+        self.root_limb.asset_name.set(self._get_user_name_input())
         # self._update_character_name(self.get_character_name())
-        self._update_char_display()
+        self._update_asset_display()
 
     def apply_preset(self):
         """
@@ -146,7 +219,7 @@ class Controller(LimbController, ViewController):
         preset = None
         if not preset:
             raise NotImplementedError('Please implement first.')
-        self.root_loc.apply_preset(preset)
+        self.root_limb.apply_preset(preset)
 
     @undoable
     @notify_user
@@ -177,7 +250,7 @@ class Controller(LimbController, ViewController):
         :type limb_loc: LimbLoc
         """
         try:
-            self.create_character_guides(self.root_loc)
+            self.create_character_guides(self.root_limb)
         except ExistingGuidesError as e:
             print('test')
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
@@ -185,7 +258,7 @@ class Controller(LimbController, ViewController):
                 '{}.\nWould you like to rebuild them?'.format(e))
             if dialog.exec_():
                 # If yes, run create function again in rebuild mode
-                self.create_character_guides(self.root_loc, rebuild=True)
+                self.create_character_guides(self.root_limb, rebuild=True)
             else:
                 # Otherwise, raise the error
                 raise e
@@ -194,33 +267,35 @@ class Controller(LimbController, ViewController):
         """
         Build the rig for every limb of the character
         """
-        self.root_loc.build_rig()
+        self.root_limb.build_rig()
 
     def unbuild_rig(self):
         """
         Unbuild the rig for every limb of the character
         """
-        self.root_loc.unbuild_rig()
+        self.root_limb.unbuild_rig()
 
     #               __   __
     # |    |  |\/| |__) /__`
     # |___ |  |  | |__) .__/
     def reparent_limb(self, limb, parent_limb):
         self.parent_limb(limb, parent_limb)
-        self.draw_char()
+        self.draw_asset()
 
     @undoable
     @notify_user
-    def add_child_limb(self, limb):
-        self.check_limb_loc(limb)
-        LOGGER.info('Getting user limb type...')
-        child_type = self._get_user_limb_type()
-        LOGGER.info('child type: {}'.format(child_type))
-        new_limb = self.create_new_limb_loc(child_type)
-        LOGGER.info('new_limb: {}'.format(new_limb))
-        self.check_limb_loc(new_limb)
-        new_limb.setParent(limb)
-        self.draw_char()
+    def add_child_limb_and_draw_asset(self, limb):
+        """
+        Create a new limb and add it as a child of given limb
+        :param limb: PymelLimb instance to be parent of the new child_limb
+        :type limb: PymelLimb
+        """
+        LOGGER.info('Asking user for new child\'s limb type...')
+        user_selected_child_type = self._get_user_limb_type()
+        LOGGER.info('child type: {}'.format(user_selected_child_type))
+
+        self.add_child_limb_of_type(limb, user_selected_child_type)
+        self.draw_asset()
 
     @staticmethod
     def rebuild_limb_guide(limb):

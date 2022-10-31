@@ -9,6 +9,11 @@ from .context_menus import CharacterContextMenu, LimbContextMenu
 
 
 class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
+
+    class Settings():
+        GRID_SIZE = 10
+        GRID_STEP = 10
+
     @staticmethod
     def get_q_color(color):
         color_dict = {
@@ -22,13 +27,10 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         super(GraphWidget, self).__init__(*args, **kwargs)
         self._controller = None
 
-        self.grid_size = 10
-        self.grid_step = 10
-
         self._nodes = {}
         self._nodes_position = {}
         self._nodes_size = {}
-        self.char_name = ''
+        self.asset_name = ''
 
         self.menu = None
 
@@ -56,8 +58,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.setWindowTitle(self.tr("Pymonk"))
 
         self.landmark_items = self.draw_landmarks(
-            grid_size=self.grid_size,
-            grid_step=self.grid_step)
+            grid_size=self.Settings.GRID_SIZE,
+            grid_step=self.Settings.GRID_STEP)
 
     @property
     def controller(self):
@@ -118,18 +120,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         """
         self._hovered_graph_nodes.add(item)
 
-    def remove_hovered_graph_node(self, item):
-        """
-        Allow graph_nodes to declare that they are no longer hovered by the
-        mouse.
-        :param item:
-        :type item:
-        :return:
-        :rtype:
-        """
-        self._hovered_graph_nodes.remove(item)
-
-    # Private methods #########################################################
     def _place_context_menu(self):
         LOGGER.debug('hovered_graph_nodes: {}'.format(self.hovered_graph_nodes))
         LOGGER.debug('hovered_limbs: {}'.format(self.hovered_limbs))
@@ -144,83 +134,119 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         position = self.menu.pos()
         self.menu.move(position.x() + 1, position.y() + 1)
 
+    # Private methods #########################################################
     def _scene_selection_changed(self):
-        self.controller.set_current_limbs(self.get_selected_limb_locs())
+        self.controller.set_current_limbs(self.get_selected_pymel_limbs())
 
-    def _draw_limbs(self, graph_dict, parent_node=None, indent=0):
-        """
-        Recursive function that goes through all limbs described in given
-        graph_dict and then runs itself on each child from the children key.
-        :param graph_dict: dict of necessary info to draw each limb node
-        :type graph_dict: dict
-        :param parent_node: parent node, optional
-        :type parent_node: QGraphicsItem
-        :param indent:
-        :type indent:
-        :return:
-        :rtype:
-        """
-        ind = Indent(indent)
-        for limb_type, node_dict in graph_dict.items():
-            if not isinstance(limb_type, string_types):
-                raise TypeError('Expected a string, got {} ({})'.format(
-                    limb_type, type(limb_type)))
-            if not isinstance(node_dict, dict):
-                raise TypeError('Expected a dict, got {} ({})'.format(
-                    node_dict, type(node_dict)))
-        LOGGER.info('drawing limbs...')
+    # def _register_node(self, node, pymel_limb):
+    #     """
+    #     Register a node with an associated pymel_limb to allow selection from
+    #     one to another
+    #     """
+    #     self._nodes[node] = pymel_limb
 
-        LOGGER.info("limb_type: '{}'".format(limb_type))
-        LOGGER.info("node_dict: '{}'".format(node_dict))
-        LOGGER.info("parent_node: '{}'".format(parent_node))
-
-        limb_loc = node_dict.get('limb_loc')
-        LOGGER.info("limb_loc: '{}'".format(limb_loc))
-        # Get Limb instance
-        node = self.create_node(limb_loc=limb_loc, parent_node=parent_node)
-        LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
-
-        relative_offset = node_dict.get('offset')
-        LOGGER.info("{}relative_offset: '{}'".format(
-            ind.nt(3), relative_offset))
-
+    def set_node_position(self, node, relative_offset, parent_node=None):
         # Get position from parent's position
         position = QtCore.QPointF(*relative_offset)
+
         if parent_node:
             position += parent_node.pos()
         LOGGER.info("{}position: '{}'".format(ind.nt(3), position))
 
-        direction = node_dict.get('direction')
-        LOGGER.info("{}direction: '{}'".format(ind.nt(3), direction))
-
         # Set new node's position
         LOGGER.debug("{}Applying node position...".format(ind.nt(2)))
         node.setPos(position)
-        node.update_edges()
 
-        # Register Node (to allow synchronisation from node to instance)
-        self._register_node(node, limb_loc)
+    def draw_limb(self, label, color, parent_node=None):
+        # Check parameters
+        if not label:
+            raise ValueError('Expected a label, got {}'.format(label))
+        if not color:
+            raise ValueError('Expected a color, got {}'.format(color))
+        if not parent_node:
+            LOGGER.warning('Drawing node with no parent_node.')
 
-        # Get segments
-        segments = node_dict.get('segments', None)
+        # Create node
+        node = graph_node.Node(self, label=label)
+        self.scene().addItem(node)
 
-        # Set Segments
-        if segments:
-            node.set_segments(segments)
+        # color =
+        # q_color = self.get_q_color(color)
+        node.set_node_color(color)
 
-        # Recursively draw Children (if any)
-        children = node_dict.get('children', [])
-        if children:
-            for child in children:
-                LOGGER.debug("{}child: '{}'".format(ind.nt(4), child))
-                self._draw_limbs(child, parent_node=node)
+        if parent_node:
+            self.scene().addItem(graph_edge.Edge(parent_node, node))
+        return node
 
-    def _register_node(self, node, limb_loc):
-        """
-        Register a node with an associated limb_loc to allow selection from
-        one to another
-        """
-        self._nodes[node] = limb_loc
+    # def _draw_limbs(self, graph_dict, parent_node=None, indent=0):
+    #     """
+    #     Recursive function that goes through all limbs described in given
+    #     graph_dict and then runs itself on each child from the children key.
+    #     :param graph_dict: dict of necessary info to draw each limb node
+    #     :type graph_dict: dict
+    #     :param parent_node: parent node, optional
+    #     :type parent_node: QGraphicsItem
+    #     :param indent:
+    #     :type indent:
+    #     :return:
+    #     :rtype:
+    #     """
+    #     ind = Indent(indent)
+    #     LOGGER.info("parent_node: '{}'".format(parent_node))
+    #     for limb_type, node_dict in graph_dict.items():
+    #         LOGGER.info("limb_type: '{}'".format(limb_type))
+    #         LOGGER.info("node_dict: '{}'".format(node_dict))
+    #         if not isinstance(limb_type, string_types):
+    #             raise TypeError('Expected a string, got {} ({})'.format(
+    #                 limb_type, type(limb_type)))
+    #         if not isinstance(node_dict, dict):
+    #             raise TypeError('Expected a dict, got {} ({})'.format(
+    #                 node_dict, type(node_dict)))
+    #     LOGGER.info('drawing limbs...')
+    #
+    #     pymel_limb = node_dict.get('pymel_limb')
+    #     LOGGER.info("pymel_limb: '{}'".format(pymel_limb))
+    #     if not pymel_limb:
+    #         raise ValueError('Expected a pymel_limb, got {}'.format(pymel_limb))
+    #     # Get Limb instance
+    #     graph_info = pymel_limb.get_graph_info()
+    #     node = self._draw_limb(graph_info, parent_node=parent_node)
+    #     LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
+    #
+    #     relative_offset = node_dict.get('offset')
+    #     LOGGER.info("{}relative_offset: '{}'".format(
+    #         ind.nt(3), relative_offset))
+    #
+    #     # Get position from parent's position
+    #     position = QtCore.QPointF(*relative_offset)
+    #     if parent_node:
+    #         position += parent_node.pos()
+    #     LOGGER.info("{}position: '{}'".format(ind.nt(3), position))
+    #
+    #     direction = node_dict.get('direction')
+    #     LOGGER.info("{}direction: '{}'".format(ind.nt(3), direction))
+    #
+    #     # Set new node's position
+    #     LOGGER.debug("{}Applying node position...".format(ind.nt(2)))
+    #     node.setPos(position)
+    #     node.update_edges()
+    #
+    #     # Register Node (to allow synchronisation from node to instance)
+    #     self._register_node(node, pymel_limb)
+    #
+    #     # Get segments
+    #     segments = node_dict.get('segments', None)
+    #
+    #     # Set Segments
+    #     if segments:
+    #         node.set_segments(segments)
+    #
+    #     # Recursively draw Children (if any)
+    #     children = node_dict.get('children', [])
+    #     if children:
+    #         for child in children:
+    #             LOGGER.debug("{}child: '{}'".format(ind.nt(4), child))
+    #             self._draw_limbs(child, parent_node=node)
 
     # Subclassed methods ######################################################
     def keyPressEvent(self, event):
@@ -255,7 +281,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             self.sceneRect().top() + 4,
             self.sceneRect().width() - 4,
             self.sceneRect().height() - 4)
-        message = self.tr(self.char_name)
+        message = self.tr(self.asset_name)
 
         font = painter.font()
         font.setBold(True)
@@ -274,38 +300,13 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.scale(scale_factor, scale_factor)
 
     # Public methods ##########################################################
-    def create_node(self, limb_loc, parent_node=None):
-        color, label = limb_loc.get_graph_info()
-        # Check parameters
-        if not limb_loc:
-            raise NameError('Expected a limb_loc, got {}'.format(limb_loc))
-        if not color:
-            raise AttributeError('Expected a color, got {}'.format(color))
-        if not label:
-            raise AttributeError('Expected a label, got {}'.format(label))
-        if not parent_node:
-            LOGGER.warning('limb_loc {} has no parent.'.format(limb_loc))
-
-        # Create node
-        node = graph_node.Node(self, label=label)
-        self.scene().addItem(node)
-
-        # color =
-        # q_color = self.get_q_color(color)
-        node.set_node_color(color)
-
-        if parent_node:
-            self.scene().addItem(graph_edge.Edge(parent_node, node))
-        self._register_node(node, limb_loc)
-        return node
-
     def get_limb_position(self, limb_instance):
         return self.nodes_position.get(limb_instance, [0, 0])
 
     def clear_nodes(self):
         self._nodes = {}
 
-    def get_limb_loc_from_node(self, node):
+    def get_pymel_limb_from_node(self, node):
         """
         Return a limb loc instance from a name
         :param node:
@@ -313,9 +314,9 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         :return:
         :rtype:
         """
-        limb_loc_name = self._nodes.get(node)
-        limb_loc = self.controller.get_limb_loc_from_name(limb_loc_name)
-        return limb_loc
+        pymel_limb_name = self._nodes.get(node)
+        pymel_limb = self.controller.get_pymel_limb_from_name(pymel_limb_name)
+        return pymel_limb
 
     def get_node_from_instance(self, limb_instance):
         found_node = None
@@ -343,7 +344,13 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         LOGGER.debug('limb_node: {}'.format(limb_node))
         return limb_node
 
-    def draw_char(self, hierarchy_dict):
+    def draw_asset(self, hierarchy_dict):
+        """
+        draw the representation of an asset based on given hierarchy_dict
+        :param hierarchy_dict: dict representing hierarchy and useful
+        information such as color for each limb graph node
+        :type hierarchy_dict: dict
+        """
         # separator = '-' * 80
 
         # LOGGER.debug('\n{}\nhierarchy_dict:'.format(separator))
@@ -355,25 +362,36 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.scene().clear()
         self.clear_nodes()
         self.draw_landmarks()
-        self.parent_node = None
+        # self.parent_node = None
 
         if hierarchy_dict:
             pprint.pprint(hierarchy_dict)
-            LOGGER.info('Drawing char {}...'.format(list(hierarchy_dict.keys())))
+            LOGGER.info(
+                'Drawing asset: {}...'.format(list(hierarchy_dict.keys())))
             self._draw_limbs(hierarchy_dict)
 
-    def get_selected_limb_locs(self, indent=0):
+    def get_selected_pymel_limbs(self, indent=0):
+        """
+        Return a list of PymelLimbs associated with selected graph nodes
+        :param indent:
+        :type indent:
+        :return:
+        :rtype:
+        """
         ind = Indent(indent)
-        limb_locs = []
+        pymel_limbs = []
         for i, item in enumerate(self.sorted_selected_items):
             LOGGER.debug('{} - [{}] {}'.format(ind.nt(1), i, item))
-            # limb_locs.append(self.get_limb_loc_from_node(item))
-            limb_locs.append(self._nodes.get(item))
-            LOGGER.debug('{}{}'.format(ind.nt(2), i, limb_locs))
-        LOGGER.info('returning selected_limb_locs: {}'.format(limb_locs))
-        for limb_loc in limb_locs:
-            LOGGER.info('- {}'.format(limb_loc))
-        return limb_locs
+            # pymel_limbs.append(self.get_pymel_limb_from_node(item))
+            pymel_limbs.append(self._nodes.get(item))
+            LOGGER.debug('{}{}'.format(ind.nt(2), i, pymel_limbs))
+        LOGGER.info('returning {} pymel_limbs:'.format(len(pymel_limbs)))
+        [LOGGER.info('- {}'.format(_)) for _ in pymel_limbs]
+        return pymel_limbs
+
+    def set_limb_graph_position(self, node, graph_position):
+        pymel_limb = self.get_pymel_limb_from_node(node)
+        self.controller.set_limb_graph_position(pymel_limb, graph_position)
 
     # def apply_graph_config(self, config_dict, indent=0):
     #     ind = Indent(indent)
@@ -398,9 +416,16 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     #             limb_node.setPos(QtCore.QPointF(*position))
     #             limb_node.update_edges()
 
-    def set_limb_graph_position(self, node, graph_position):
-        limb_loc = self.get_limb_loc_from_node(node)
-        self.controller.set_limb_graph_position(limb_loc, graph_position)
-
     def set_controller(self, controller):
         self._controller = controller
+
+    def remove_hovered_graph_node(self, item):
+        """
+        Allow graph_nodes to declare that they are no longer hovered by the
+        mouse.
+        :param item:
+        :type item:
+        :return:
+        :rtype:
+        """
+        self._hovered_graph_nodes.remove(item)

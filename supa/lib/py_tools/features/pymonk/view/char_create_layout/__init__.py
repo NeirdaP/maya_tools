@@ -84,7 +84,7 @@ class AssetLayout(QtWidgets.QGridLayout):
 
     def _draw_char(self):
         """Update current character from selected character in combo box."""
-        self.controller.draw_char()
+        self.controller.draw_asset()
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

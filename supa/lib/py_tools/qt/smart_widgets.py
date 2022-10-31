@@ -213,8 +213,7 @@ class GridGraphicsView(QtWidgets.QGraphicsView):
         landmark_items = []
 
         # Draw Grid
-        grid_range = list(range(
-            grid_step, grid_size + grid_step, grid_step))
+        grid_range = list(range(grid_step, grid_size + grid_step, grid_step))
         LOGGER.debug("Drawing scene grid...")
         for i in grid_range:
             for axis in [(1, 0), (0, 1)]:
