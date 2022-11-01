@@ -1,5 +1,3 @@
-# from smks_core.rigging.pymonk import LimbLocController
-from six import string_types
 from smks_core.rigging.pymonk import LimbController
 from smks_core.rigging.pymonk.builder.guide import ExistingGuidesError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -110,8 +108,6 @@ class Controller(LimbController, ViewController):
         # Register Node (to allow synchronisation from node to instance)
         self.model.register_node(node, pymel_limb)
 
-
-
         # Set Segments
         if segments:
             node.set_segments(segments)
@@ -200,9 +196,9 @@ class Controller(LimbController, ViewController):
         self._update_asset_display()
         return self.asset_name
 
-    def rename_character(self):
+    def rename_asset(self):
         """
-        Rename existing character by setting a new name in the
+        Rename existing asset by setting a new name in the
         'asset_name' attribute of the 'root' LimbLoc instance in the scene.
         :return:
         :rtype:

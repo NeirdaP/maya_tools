@@ -1,7 +1,6 @@
 from qtpy import QtWidgets, QtCore
 from .. import buttons
 from six import string_types
-from supa.lib.py_tools.qt import decorators
 from smks_core.utils.python.properties import ctrl_property
 
 
@@ -41,14 +40,12 @@ class AssetLayout(QtWidgets.QGridLayout):
         self._asset_name_label = CharacterNameLabel()
         asset_name_grp.layout().addWidget(self._asset_name_label)
 
-        create_asset_btn = buttons.GreenButton(self._create_asset, icon='plus')
-        rename_char_btn = buttons.YellowButton(self._rename_asset,
-                                               icon='set_value')
+        self.create_asset_btn = buttons.GreenButton(icon='plus')
+        self.rename_char_btn = buttons.YellowButton(icon='set_value')
 
-        # char_create_layout.addWidget(selected_char_label, 0, 0)
-        self.addWidget(create_asset_btn)
+        self.addWidget(self.create_asset_btn)
         self.addWidget(asset_name_grp)
-        self.addWidget(rename_char_btn)
+        self.addWidget(self.rename_char_btn)
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -63,34 +60,13 @@ class AssetLayout(QtWidgets.QGridLayout):
 
     asset_name = ctrl_property('asset_name')
 
-    #  __   __              ___  ___           ___ ___       __   __   __
-    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
-    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    @decorators.notify_user
-    def _create_asset(self):
-        """
-        Create a new character.
-        (Asset name from scene path will be used by default)
-        """
-        self.controller.create_asset()
-
-    @decorators.notify_user
-    def _rename_asset(self):
-        """
-        Rename character.
-        (Asset name from scene path will be used by default)
-        """
-        self.controller.rename_character()
-
-    def _draw_char(self):
-        """Update current character from selected character in combo box."""
-        self.controller.draw_asset()
-
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def set_controller(self, controller):
         self._controller = controller
+        self.create_asset_btn.subscribe(self.controller.create_asset)
+        self.rename_char_btn.subscribe(self.controller.rename_asset)
 
     def update_asset_label(self):
         """Update character instances combo box."""
@@ -98,4 +74,3 @@ class AssetLayout(QtWidgets.QGridLayout):
             raise TypeError('Expected an asset_name, got {}'.format(type(
                 self.asset_name)))
         self._asset_name_label.setText(self.asset_name)
-        # self.controller.update_char_edit_widget_display()
