@@ -6,9 +6,14 @@ import os
 DK_SHADER_namespace = "DK_SHADER"
 
 
-def get_shapes(object):
+def get_shapes(obj):
     import maya.cmds as cmds
-    return cmds.filterExpand(object, expand=True, selectionMask=12, fullPath=True) or []  # 12 = Polygon
+    return cmds.filterExpand(obj, expand=True, selectionMask=12, fullPath=True) or []  # 12 = Polygon
+
+
+def get_faces(obj):
+    import maya.cmds as cmds
+    return cmds.filterExpand(obj, expand=False, selectionMask=34, fullPath=True) or []  # 34 = Subdivision Mesh Faces
 
 
 def get_shading_groups(objects):
@@ -23,7 +28,7 @@ def get_shading_groups(objects):
                 raise RuntimeError()
             shading_groups = shading_groups.union(shading_group)
         except Exception as e:
-            LOGGER.getLogger("maya_tools.surfacing").warning("%s is not linked to a surfacing engine (%r)" % (obj, e))
+            LOGGER.warning("%s is not linked to a surfacing engine (%r)" % (obj, e))
     return shading_groups
 
 
@@ -31,12 +36,21 @@ def find_scene_object(node):
     import maya.cmds as cmds
 
     # if importation UP (setup -> rendu)
-    related = cmds.ls("%s*" % node)  # for object faces
-    if not related:  # not found
-        related = cmds.ls("*:%s*" % node)  # for object faces
-        if not related:
+    related = cmds.ls(node)
+    if not related:
+        if "." not in node:
+            related = cmds.ls("*:{}*".format(node))  # for shapeDeformed
+            shapes = get_shapes(related)
+        else:
+            # for object faces
+            node_name = node.split(".")[0]
+            node_attr = node.split(".")[1:]
+            related = cmds.ls("*:{}*.{}".format(node_name, ".".join(node_attr)))
+            shapes = get_faces(related)
+        if not shapes:
             return []
-        return get_shapes(related)
+
+        return shapes
     else:  # found
         return get_shapes(related)
 
@@ -50,8 +64,10 @@ def get_assigned(material_name):
 
     current_selection = cmds.ls(selection=True)
     cmds.hyperShade(objects=material_name)
-    objects = cmds.ls(selection=True, long=True)
+    objects = [obj.split(":")[-1] for obj in cmds.ls(selection=True)]
     cmds.select(current_selection)
+    LOGGER.info("AAAAAAAAAAAAA")
+    LOGGER.info(objects)
     return objects or []
 
 
@@ -145,7 +161,7 @@ def import_shaders(files):
                 shapes = find_scene_object(node)
 
                 if not shapes:
-                    LOGGER.getLogger("maya_tools.surfacing").warning("%s not found in the scene !!" % node)
+                    LOGGER.warning("%s not found in the scene !!" % node)
                     continue
 
                 for shape in shapes:
