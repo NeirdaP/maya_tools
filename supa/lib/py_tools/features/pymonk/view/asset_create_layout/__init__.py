@@ -4,23 +4,23 @@ from six import string_types
 from smks_core.utils.python.properties import ctrl_property
 
 
-class CharacterNameLabel(QtWidgets.QLabel):
+class AssetNameLabel(QtWidgets.QLabel):
     gray = 'silver'
     green = 'lime'
 
     def __init__(self, *args, **kwargs):
-        super(CharacterNameLabel, self).__init__(*args, **kwargs)
+        super(AssetNameLabel, self).__init__(*args, **kwargs)
         self.setText('')
         self.setAlignment(QtCore.Qt.AlignCenter)
 
     def setText(self, text):
         if not text:
-            super(CharacterNameLabel, self).setText(
+            super(AssetNameLabel, self).setText(
                 'No character created yet, please start by creating one.')
             self.setStyleSheet('QLabel {color: %s; font: italic 14px;}' % (
                 self.gray))
         else:
-            super(CharacterNameLabel, self).setText(text)
+            super(AssetNameLabel, self).setText(text)
             self.setStyleSheet('QLabel {color: %s; font: bold 14px;}' % (
                 self.green))
 
@@ -37,7 +37,7 @@ class AssetLayout(QtWidgets.QGridLayout):
         asset_name_grp = QtWidgets.QGroupBox()
         asset_name_grp.setLayout(QtWidgets.QVBoxLayout())
         asset_name_grp.layout().setContentsMargins(0, 0, 0, 0)
-        self._asset_name_label = CharacterNameLabel()
+        self._asset_name_label = AssetNameLabel()
         asset_name_grp.layout().addWidget(self._asset_name_label)
 
         self.create_asset_btn = buttons.GreenButton(icon='plus')

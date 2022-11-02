@@ -70,6 +70,13 @@ class AssetEditWidget(QtWidgets.QWidget):
         """
         return self.graph.hovered_limbs
 
+    def set_controller(self, controller):
+        self._controller = controller
+
+        self.graph.set_controller(self.controller)
+        self.selected_limbs_label.set_controller(self.controller)
+        self.limb_editor.set_controller(self.controller)
+
     # def init_selected_limb_buttons(self):
     #     self.limb_editor.init_selected_limb_buttons()
 
@@ -84,9 +91,5 @@ class AssetEditWidget(QtWidgets.QWidget):
     def get_pymel_limb_from_node(self, *args, **kwargs):
         return self.graph.get_pymel_limb_from_node(*args, **kwargs)
 
-    def set_controller(self, controller):
-        self._controller = controller
-
-        self.graph.set_controller(self.controller)
-        self.selected_limbs_label.set_controller(self.controller)
-        self.limb_editor.set_controller(self.controller)
+    def set_node_position(self, *args, **kwargs):
+        self.graph.set_node_position(*args, **kwargs)

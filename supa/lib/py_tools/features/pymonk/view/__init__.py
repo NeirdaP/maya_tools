@@ -1,8 +1,8 @@
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from .char_create_layout import AssetLayout
-from .char_edit_widget import AssetEditWidget
+from .asset_create_layout import AssetLayout
+from .asset_edit_widget import AssetEditWidget
 
 
 class View(MayaDockableDialog):
@@ -65,3 +65,6 @@ class View(MayaDockableDialog):
 
     def draw_limb(self, *args, **kwargs):
         self.asset_edit_widget.draw_limb(*args, **kwargs)
+
+    def set_node_position(self, *args, **kwargs):
+        self.asset_edit_widget.set_node_position(*args, **kwargs)
