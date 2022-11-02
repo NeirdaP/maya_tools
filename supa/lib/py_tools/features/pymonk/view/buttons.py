@@ -29,7 +29,7 @@ class RoundButton(sw.SmartButton):
 
     def __init__(
             self,
-            callback,
+            callback=None,
             bg_color=None,
             tx_color=None,
             icon_color=None,
@@ -116,7 +116,7 @@ class RoundButton(sw.SmartButton):
 class GreenButton(RoundButton):
     def __init__(
             self,
-            callback,
+            callback=None,
             bg_color=QtGui.QColor(QtCore.Qt.darkGreen),
             icon_color=QtGui.QColor(
                 QtCore.Qt.green).lighter(LIGHT_SHIFT),
@@ -136,7 +136,7 @@ class GreenButton(RoundButton):
 class YellowButton(RoundButton):
     def __init__(
             self,
-            callback,
+            callback=None,
             bg_color=QtGui.QColor(QtCore.Qt.darkYellow),
             icon_color=QtGui.QColor(
                 QtCore.Qt.yellow).lighter(LIGHT_SHIFT),
@@ -156,7 +156,7 @@ class YellowButton(RoundButton):
 class RedButton(RoundButton):
     def __init__(
             self,
-            callback,
+            callback=None,
             bg_color=QtGui.QColor(QtCore.Qt.darkRed),
             icon_color=QtGui.QColor(
                 QtCore.Qt.red).lighter(LIGHT_SHIFT),

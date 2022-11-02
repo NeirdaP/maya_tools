@@ -29,11 +29,11 @@ class SelectLayout(QtWidgets.QGridLayout):
         Create a new character.
         (Asset name from scene path will be used by default)
         """
-        self.controller.create_character()
+        self.controller.create_asset()
 
     def _draw_char(self):
         """Update current character from selected character in combo box."""
-        self.controller.draw_char()
+        self.controller.draw_asset()
 
     def update_chars_combo_box(self, character_names):
         """Update character instances combo box."""

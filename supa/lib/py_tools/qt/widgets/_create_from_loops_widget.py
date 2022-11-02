@@ -2,13 +2,7 @@
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtWidgets
 from smks_core.utils.python.properties import ctrl_property
-from smks_core.utils.maya import display
-from smks_core.utils.maya import maya_qt
-from smks_core.utils.maya import selection
-from smks_core.rigging import create_placed_item
-from smks_core.rigging import rig_tools
 from supa.lib.py_tools.qt import combo_boxes
-from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -21,9 +15,8 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
     reselect_loop_idx = ctrl_property('reselect_loop_idx', 0)
     ups_selection_seq = ctrl_property('ups_selection_seq', [])
     reselect_up_idx = ctrl_property('reselect_up_idx', 0)
-    selected_items = ctrl_property('selected_items')
-    # Read Only properties
 
+    # Read Only properties
     default_parent_items_state = ctrl_property(
         'default_parent_items_state', True)
     default_orient_items_state = ctrl_property(
@@ -31,20 +24,11 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
     default_show_local_axis_state = ctrl_property(
         'default_show_local_axis_state', True)
     default_mirror_plane_index = ctrl_property('default_mirror_plane_index')
-    base_name = ctrl_property('base_name')
-    transform_type = ctrl_property('transform_type')
-    shape_type = ctrl_property('shape_type')
-    shape_preset = ctrl_property('shape_preset')
-    auto_rig = ctrl_property('auto_rig')
-    naming_convention = ctrl_property('naming_convention')
-    item_type = ctrl_property('item_type')
-    orient = ctrl_property('orient')
-    suffix = ctrl_property('suffix')
 
     def __init__(self, controller, *args, **kwargs):
         """Initialize Constructor."""
         super(CreateFromLoopsWidget, self).__init__(*args, **kwargs)
-        self.controller = controller
+        self._controller = controller
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -137,8 +121,6 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         self.mirror_plane_combo_box = combo_boxes.MirrorPlaneComboBox()
         self.mirror_plane_combo_box.currentIndexChanged.connect(
             self._set_mirror_plane)
-        self.mirror_plane_combo_box.setCurrentIndex(
-            self.default_mirror_plane_index)
         options_layout.addWidget(self.mirror_plane_combo_box)
 
         # Create Placed Items button ------------------------------------------
@@ -151,24 +133,11 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         self.layout().addWidget(self.generate_items_from_loops_button)
         self.layout().addStretch()
 
-        self._initialize()
-
-    # Local View Properties
-    @property
-    def mirror_plane(self):
-        return self.mirror_plane_combo_box.get()
+        # self._initialize()
 
     @property
-    def parent_items(self):
-        return self.parent_items_cb.isChecked()
-
-    @property
-    def orient_items(self):
-        return self.orient_items_cb.isChecked()
-
-    @property
-    def show_local_axis(self):
-        return self.show_local_axis_cb.isChecked()
+    def controller(self):
+        return self._controller
 
     # Private Methods
     def _set_mirror_plane(self, index):
@@ -177,12 +146,15 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
             self.mirror_plane_index))
         LOGGER.debug('self.mirror_plane: {}'.format(self.mirror_plane))
 
-    def _initialize(self):
+    def set_controller(self, controller):
+        self._controller = controller
         self.parent_items_cb.setChecked(self.default_parent_items_state)
         self.orient_items_cb.setChecked(self.default_orient_items_state)
         self.show_local_axis_cb.setChecked(self.default_show_local_axis_state)
         self.controller.reselect_loop_idx = 0
         self.controller.reselect_up_idx = 0
+        self.mirror_plane_combo_box.setCurrentIndex(
+            self.default_mirror_plane_index)
 
         self._update_loops()
         self._update_reselect_loop_line()
@@ -210,152 +182,8 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
             'self.controller.show_local_axis: {}'.format(
                 self.controller.show_local_axis))
 
-    # Center Selection
-    def _update_loops(self):
-        LOGGER.debug(
-            'self.loops_selection_line: {}'.format(self.loops_selection_line))
-        self.loops_selection_line.setText(
-            str(len(self.controller.loops_selection_seq)))
-
-    @maya_qt.warn_symmetry
-    def _add_loop_selection(self):
-        """
-        Add a new selection group.
-
-        Which center will be the center of the created items.
-        """
-        self.controller.loops_selection_seq.append(self.selected_items)
-        self._update_loops()
+    def _update_reselect_up_line(self):
+        self.reselect_up_line.setText(str(self.reselect_up_idx + 1))
 
     def _update_reselect_loop_line(self):
-        self.reselect_loop_line.setText(str(self.controller.reselect_loop_idx + 1))
-
-    def _reselect_loop_selection(self):
-        """Reselect each loop selection group from the stored selections."""
-        i = self.controller.reselect_loop_idx
-        selection.select_items(self.controller.loops_selection_seq[i])
-        self._update_reselect_loop_line()
-        if i < len(self.controller.loops_selection_seq) - 1:
-            self.controller.reselect_loop_idx += 1
-        else:
-            self.controller.reselect_loop_idx = 0
-
-    def _remove_last_loop_selection(self):
-        """Remove last selection group from the stored selections."""
-        del self.controller.loops_selection_seq[-1]
-        self._update_loops()
-
-    def _reset_loop_selection(self):
-        """Reset all previously made selections."""
-        self.controller.loops_selection_seq = []
-        self._update_loops()
-
-    # Up Selection
-    def _update_ups(self):
-        LOGGER.debug(
-            'self.ups_selection_line: {}'.format(self.ups_selection_line))
-        self.ups_selection_line.setText(str(len(self.controller.ups_selection_seq)))
-
-    @maya_qt.warn_symmetry
-    def _add_up_selection(self):
-        """
-        Add a new selection group which center will be the up of the
-        created items.
-        """
-        selected_items = selection.get_selected_items()
-        LOGGER.debug(selected_items)
-        self.controller.ups_selection_seq.append(selected_items)
-        self._update_ups()
-
-    def _update_reselect_up_line(self):
-        self.reselect_up_line.setText(str(self.controller.reselect_up_idx + 1))
-
-    def _reselect_up_selection(self):
-        """Reselect each up selection group from the stored selections."""
-        i = self.controller.reselect_up_idx
-        selection.select_items(self.controller.ups_selection_seq[i])
-        self._update_reselect_up_line()
-        if i < len(self.controller.ups_selection_seq) - 1:
-            self.controller.reselect_up_idx += 1
-        else:
-            self.controller.reselect_up_idx = 0
-
-    def _remove_last_up_selection(self):
-        """Remove last selection group from the stored selections."""
-        selected_items = selection.get_selected_items()
-        LOGGER.debug('selected_items: {}'.format(selected_items))
-        del self.controller.ups_selection_seq[-1]
-        self._update_ups()
-
-    def _reset_up_selection(self):
-        """Reset all previously made selections."""
-        self.controller.ups_selection_seq = []
-        self._update_ups()
-
-    def _check_inputs(self):
-        LOGGER.debug('self.transform_type: {}'.format(self.transform_type))
-        if not self.transform_type:
-            raise RuntimeError("Please specify a transform_type first")
-
-    @decorators.notify_user
-    def _create_from_loops(self):
-        """Create multiple items at the loop of each provided selection."""
-        self._check_inputs()
-        base_name = self.base_name
-        LOGGER.debug('base_name: {}'.format(base_name))
-        if base_name:
-            loops = self.loops_selection_seq
-            ups = self.ups_selection_seq
-            if len(loops) != len(ups):
-                LOGGER.warning('More Centers than Ups provided.')
-            max_amount = len(loops)
-            if len(ups) > len(loops):
-                max_amount = len(ups)
-
-            for i in range(max_amount):
-                if i in range(len(loops)):
-                    loop = loops[i]
-                up = ''
-                if ups:
-                    if i in range(len(ups)):
-                        up = ups[i]
-                LOGGER.debug('Center: {} || Up: {}'.format(loop, up))
-
-            placed_items = create_placed_item.create_placed_items(
-                items=self.loops_selection_seq,
-                transform_type=self.transform_type,
-                shape_type=self.shape_type,
-                shape_preset=self.shape_preset,
-                ups=self.ups_selection_seq,
-                orient=self.orient,
-                auto_parent=self.parent_items,
-                local_axis=self.show_local_axis,
-                name=base_name,
-                naming_convention=self.naming_convention,
-                item_type=self.item_type,
-                # suffix=self.suffix,
-                mirror_plane=self.mirror_plane)
-
-            LOGGER.debug('self.controller.auto_rig: {}'.format(self.auto_rig))
-            if self.auto_rig:
-                LOGGER.debug(
-                    "{}Auto_rigging {} placed_items...".format(
-                        SPACE, len(placed_items)))
-                controllers = rig_tools.rig_items(
-                    placed_items,
-                    shape_preset=self.selected_shape,
-                    add_nulls=self.add_nulls,
-                    base_name=base_name,
-                    direction=self.shape_direction,
-                    scale=(1, 1, 1),
-                    rig_mode=self.rig_mode)
-
-                LOGGER.debug('controllers:')
-                for controller in controllers:
-                    LOGGER.debug('{}- {}'.format(SPACE, controller))
-
-                if controllers:
-                    if self.auto_color:
-                        LOGGER.debug('Applying auto_color ...')
-                        display.set_auto_color(controllers)
-                    return True
+        self.reselect_loop_line.setText(str(self.reselect_loop_idx + 1))

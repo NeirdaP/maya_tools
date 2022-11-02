@@ -7,9 +7,9 @@ from supa import resources
 # from supa.lib.py_tools.qt import smart_widgets as sw
 
 
-class CharEditWidget(QtWidgets.QWidget):
+class AssetEditWidget(QtWidgets.QWidget):
     def __init__(self, *args, **kwargs):
-        super(CharEditWidget, self).__init__(*args, **kwargs)
+        super(AssetEditWidget, self).__init__(*args, **kwargs)
         self._controller = None
 
         self.setEnabled(False)
@@ -77,12 +77,12 @@ class CharEditWidget(QtWidgets.QWidget):
         self.limb_editor.set_current_limbs(selected_limbs, limbs_dict)
         self.selected_limbs_label.set_selected_limbs(selected_limbs)
 
-    def draw_char(self, graph_dict):
-        self.graph.draw_char(graph_dict)
-        self.setEnabled(bool(graph_dict))
+    def draw_limb(self, *args, **kwargs):
+        self.graph.draw_limb(*args, **kwargs)
+        self.setEnabled(True)
 
-    def get_limb_loc_from_node(self, *args, **kwargs):
-        return self.graph.get_limb_loc_from_node(*args, **kwargs)
+    def get_pymel_limb_from_node(self, *args, **kwargs):
+        return self.graph.get_pymel_limb_from_node(*args, **kwargs)
 
     def set_controller(self, controller):
         self._controller = controller

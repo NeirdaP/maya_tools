@@ -10,3 +10,6 @@
 [submodule "supa/third_party/dwpicker"]
 	path = supa/third_party/dwpicker
 	url = https://github.com/DreamWall-Animation/dwpicker.git
+[submodule "supa/third_party/cmt"]
+	path = supa/third_party/cmt
+	url = https://github.com/chadmv/cmt.git

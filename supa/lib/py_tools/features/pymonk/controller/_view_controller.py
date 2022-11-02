@@ -30,7 +30,7 @@ class ViewController(object):
     def show_view(self):
         self.view.show()
 
-    def get_char_name(self, asset=''):
+    def get_asset_name(self, asset=''):
         """
         Run an InputDialog to ask the User to type a name
 
@@ -46,11 +46,11 @@ class ViewController(object):
         else:
             raise NameError('Unable to get character name.')
 
-    def update_character_label(self):
+    def update_asset_label(self):
         """
         Ask the view to trigger chars_combo_box update
         """
-        self.view.update_character_label()
+        self.view.update_asset_label()
 
     def set_current_limbs(self, limb_locs):
         """
@@ -66,4 +66,4 @@ class ViewController(object):
         return self.view.hovered_limbs
 
     def get_limb_loc_from_node(self, node):
-        return self.view.get_limb_loc_from_node(node)
+        return self.view.get_pymel_limb_from_node(node)

@@ -7,6 +7,7 @@ from smks_core.utils.maya import DISPLAY_TYPES
 from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from smks_core.rigging import shapes_lib
 from . import smart_widgets as sw
+from smks_core.utils.python.properties import ctrl_property
 
 
 COLORS = (
@@ -28,14 +29,22 @@ MIRROR_PLANES = tuple(MIRROR_PLANES)
 class AbstractComboBox(QtWidgets.QComboBox):
     def __init__(self, *args, **kwargs):
         super(AbstractComboBox, self).__init__(*args, **kwargs)
+        self._controller = None
         self.items = []
 
-    def get(self):
-        value = self.items[self.currentIndex()]
-        if value == 'none':
-            return None
-        else:
-            return value
+    @property
+    def controller(self):
+        return self._controller
+
+    def set_controller(self, controller):
+        self._controller = controller
+
+    # def get(self):
+    #     value = self.items[self.currentIndex()]
+    #     if value == 'none':
+    #         return None
+    #     else:
+    #         return value
 
     def initialize(self, index=None):
         if not self.items:
@@ -138,8 +147,21 @@ class MirrorPlaneComboBox(AbstractAxisComboBox):
         LOGGER.debug('#' * 80)
         self.set_items()
 
-    def get(self):
-        return self.get_axis_vec()
+    mirror_plane_index = ctrl_property('mirror_plane_index')
+    mirror_plane = ctrl_property('mirror_plane')
+
+    # def get(self):
+    #     return self.get_axis_vec()
+
+    def _set_mirror_plane_index(self, index):
+        self.mirror_plane_index = index
+        LOGGER.info('self.mirror_plane_index: {}'.format(
+            self.mirror_plane_index))
+        self.mirror_plane = self.get_axis_vec()
+
+    def set_controller(self, controller):
+        self._controller = controller
+        self.currentIndexChanged.connect(self._set_mirror_plane_index)
 
 
 class ShapeDirectionComboBox(AxisComboBox):

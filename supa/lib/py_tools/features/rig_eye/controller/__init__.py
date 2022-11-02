@@ -26,7 +26,7 @@ from ._view_controller import ViewController
 #     import EyeLimbController
 from smks_core.utils.maya.decorators import undoable
 from supa.lib.py_tools.qt.decorators import notify_user
-from smks_core.rigging.pymonk.limbs.limb_loc_controller import LimbLocController
+# from smks_core.rigging.pymonk.limbs.limb_loc_controller import LimbLocController
 # from smks_core.rigging.pymonk.limbs.body_limbs.eye import Eye
 from smks_core.rigging.pymonk.limbs import LimbController
 
@@ -41,9 +41,9 @@ class RigEyeController(MayaMVCController, ViewController):
         super(RigEyeController, self).__init__(model, view)
         self.view.set_controller(self)
 
-        self.limb_loc_controller = LimbLocController()
-        self.limb_loc_controller.naming_convention = self.ui_naming_convention
-        self.limb_loc_controller.side = self.ui_side
+        self.limb_controller = LimbController()
+        self.limb_controller.naming_convention = self.ui_naming_convention
+        self.limb_controller.side = self.ui_side
 
         self.print_model()
         self.view.show()
@@ -364,14 +364,14 @@ class RigEyeController(MayaMVCController, ViewController):
         """
         Create a new EyeModelLoc that holds a new model and initialize it
         """
-        limb_controller = LimbController()
+        # limb_controller = LimbController()
         LOGGER.info('self.ui_side: {} ({})'.format(
             self.ui_side, type(self.ui_side)))
-        eye_limb = limb_controller.get_limb(
+        eye_limb = self.limb_controller.get_limb(
             limb_type='eye',
             limb_side=self.ui_side,
             naming_convention_name=self.ui_naming_convention_name,
-            limb_loc=None,
+            pymel_limb=None,
         )
         # eye_limb_loc = self.limb_loc_controller.get_limb_loc(
         #     'eye', side=self.side, naming_convention=self.naming_convention)

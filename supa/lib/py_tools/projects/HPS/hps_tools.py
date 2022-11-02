@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import attributes
-from smks_core.utils.maya import connections
+from smks_core.utils.maya.attributes import connections
 from smks_core.utils.maya import decorators
 from smks_core.utils.maya import JOINTS_XFORM_ATTS_EXTENDED
 from smks_core.utils.maya import references
