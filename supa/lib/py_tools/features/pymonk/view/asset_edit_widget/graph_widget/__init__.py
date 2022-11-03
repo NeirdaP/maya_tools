@@ -4,7 +4,8 @@ from six import string_types
 from smks_core.logging import LOGGER, Indent
 from qtpy import QtGui, QtCore, QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
-from . import graph_node, graph_edge
+from .graph_node import Node
+from .graph_edge import Edge
 from .context_menus import CharacterContextMenu, LimbContextMenu
 
 
@@ -145,16 +146,20 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     #     """
     #     self._nodes[node] = pymel_limb
 
-    def set_node_position(self, node, relative_offset, parent_node=None):
+    @staticmethod
+    def set_node_position(node, relative_offset, parent_node=None):
+        if not isinstance(node, Node):
+            raise TypeError(
+                'Expected a node of type {}, got {}'.format(Node, type(node)))
         # Get position from parent's position
         position = QtCore.QPointF(*relative_offset)
 
         if parent_node:
             position += parent_node.pos()
-        LOGGER.info("{}position: '{}'".format(ind.nt(3), position))
+        LOGGER.info("position: '{}'".format(position))
 
         # Set new node's position
-        LOGGER.debug("{}Applying node position...".format(ind.nt(2)))
+        LOGGER.debug("Applying node position...")
         node.setPos(position)
 
     def draw_limb(self, label, color, parent_node=None):
@@ -167,7 +172,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             LOGGER.warning('Drawing node with no parent_node.')
 
         # Create node
-        node = graph_node.Node(self, label=label)
+        node = Node(self, label=label)
         self.scene().addItem(node)
 
         # color =
@@ -175,7 +180,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         node.set_node_color(color)
 
         if parent_node:
-            self.scene().addItem(graph_edge.Edge(parent_node, node))
+            self.scene().addItem(Edge(parent_node, node))
         return node
 
     # def _draw_limbs(self, graph_dict, parent_node=None, indent=0):

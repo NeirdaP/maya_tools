@@ -1,6 +1,8 @@
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
     AbstractMVCModel
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
+from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimb
+from qtpy.QtWidgets import QGraphicsItem
 
 
 class PymonkModel(AbstractMVCModel):
@@ -29,6 +31,11 @@ class PymonkModel(AbstractMVCModel):
         :return: graph node
         :rtype: QGraphicsItem
         """
+        if pymel_limb is None:
+            return None
+        if not isinstance(pymel_limb, PymelLimb):
+            raise TypeError('Expected a pymel_limb of type {}, got {}'.format(
+                PymelLimb, type(pymel_limb)))
         return get_dict_key_from_value(self._nodes, pymel_limb)
 
     def get_pymel_limb_from_node(self, node):
@@ -40,4 +47,9 @@ class PymonkModel(AbstractMVCModel):
         :return: PymelLimb instance
         :rtype: PymelLimb
         """
+        if node is None:
+            return None
+        if not isinstance(node, QGraphicsItem):
+            raise TypeError('Expected a node of type {}, got {}'.format(
+                QGraphicsItem, type(node)))
         return self._nodes.get(node)

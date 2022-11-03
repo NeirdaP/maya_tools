@@ -42,11 +42,11 @@ class Controller(LimbController, ViewController):
         """
         try:
             current_task = kbt.get_current_task()
-            LOGGER.info('current_task: {}'.format(current_task))
+            LOGGER.debug('current_task: {}'.format(current_task))
             asset_instance = kbt.get_asset_from_task(current_task)
-            LOGGER.info('asset_instance: {}'.format(asset_instance))
+            LOGGER.debug('asset_instance: {}'.format(asset_instance))
             asset_name = kbt.get_asset_name(asset_instance)
-            LOGGER.info('asset_name: {}'.format(asset_name))
+            LOGGER.debug('asset_name: {}'.format(asset_name))
             return asset_name
         except AttributeError as e:
             LOGGER.warning('Unable to get asset name because: {}'.format(e))
@@ -67,9 +67,9 @@ class Controller(LimbController, ViewController):
         """
         ind = Indent(indent)
         LOGGER.info("limb: '{}'".format(limb))
-
         pymel_limb = limb.pymel_limb
         LOGGER.info("pymel_limb: '{}'".format(pymel_limb))
+        self.check_pymel_limb(pymel_limb)
 
         LOGGER.info("parent_limb: '{}'".format(parent_limb))
         if parent_limb:
@@ -92,17 +92,19 @@ class Controller(LimbController, ViewController):
         segments = limb.segments
         LOGGER.info("segments: '{}'".format(segments))
 
-        parent_node = self.model.get_registered_node(parent_limb)
+        parent_node = self.model.get_node_from_pymel_limb(parent_limb)
+
         node = self.view.draw_limb(label, color, parent_node=parent_node)
         LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
         self.model.register_node(node, pymel_limb)
 
-        relative_offset = pymel_limb.offset.get()
+        relative_offset = limb.graph_offset
         LOGGER.info("{}relative_offset: '{}'".format(
             ind.nt(3), relative_offset))
 
         self.view.set_node_position(
             node, relative_offset, parent_node=parent_node)
+
         node.update_edges()
 
         # Register Node (to allow synchronisation from node to instance)
@@ -152,7 +154,7 @@ class Controller(LimbController, ViewController):
         if asset_name:
             pre_filled_name = asset_name
         else:
-            pre_filled_name= self.get_kabaret_asset_name()
+            pre_filled_name = self.get_kabaret_asset_name()
         return self.get_asset_name(pre_filled_name)
 
     def _get_user_limb_type(self):
