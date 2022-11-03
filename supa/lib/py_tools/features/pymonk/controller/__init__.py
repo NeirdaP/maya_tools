@@ -92,11 +92,17 @@ class Controller(LimbController, ViewController):
         segments = limb.segments
         LOGGER.info("segments: '{}'".format(segments))
 
+        children = limb.children
+        LOGGER.info("children: '{}'".format(children))
+
         parent_node = self.model.get_node_from_pymel_limb(parent_limb)
 
         node = self.view.draw_limb(label, color, parent_node=parent_node)
-        LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
-        self.model.register_node(node, pymel_limb)
+        LOGGER.info("{}node: '{}'".format(ind.nt(3), node))
+        if not node:
+            raise RuntimeError('Expected a node, got {}'.format(node))
+
+        # self.model.register_node(node, pymel_limb)
 
         relative_offset = limb.graph_offset
         LOGGER.info("{}relative_offset: '{}'".format(
@@ -115,12 +121,10 @@ class Controller(LimbController, ViewController):
             node.set_segments(segments)
 
         # Recursively draw Children (if any)
-        children = node_dict.get('children', [])
-        if children:
-            for child in children:
-                LOGGER.debug("{}child: '{}'".format(ind.nt(4), child))
-                # self._draw_limbs(child, parent_node=node)
-                self.view.draw_limb(child, parent_node=node)
+        for child in children:
+            LOGGER.debug("{}child: '{}'".format(ind.nt(4), child))
+            # self._draw_limbs(child, parent_node=node)
+            self.view.draw_limb(child, parent_node=node)
 
     def draw_asset(self):
         """
@@ -184,6 +188,10 @@ class Controller(LimbController, ViewController):
         """
         LOGGER.info('self.ui_side: {} ({})'.format(
             self.ui_side, type(self.ui_side)))
+        LOGGER.info('self.ui_naming_convention_name: {} ({})'.format(
+            self.ui_naming_convention_name,
+            type(self.ui_naming_convention_name)))
+
         root_limb = self.get_limb(
             limb_type=PymonkEnum.ROOT,
             limb_side=self.ui_side,
