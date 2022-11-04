@@ -10,10 +10,31 @@ class PymonkModel(AbstractMVCModel):
     def __init__(self):
         super(PymonkModel, self).__init__()
         self._nodes = {}
+        # Set of graph_node items that are hovered by the mouse.
+        self._hovered_graph_nodes = set()
+        self._selected_graph_nodes = []
 
     @property
     def nodes(self):
         return self._nodes
+
+    @property
+    def hoovered_graph_nodes(self):
+        """
+        Return the private _hovered_items attribute set including every
+        currently hovered graph_node
+        :return: list of currently hoovered graph nodes (QGraphicsItems)
+        :rtype: list
+        """
+        return self._hovered_graph_nodes
+
+    @property
+    def selected_graph_nodes(self):
+        return self._selected_graph_nodes
+
+    @selected_graph_nodes.setter
+    def selected_graph_nodes(self, graph_nodes):
+        self._selected_graph_nodes = graph_nodes
 
     def register_node(self, node, pymel_limb):
         """
@@ -53,3 +74,31 @@ class PymonkModel(AbstractMVCModel):
             raise TypeError('Expected a node of type {}, got {}'.format(
                 QGraphicsItem, type(node)))
         return self._nodes.get(node)
+
+    def get_pymel_limbs(self, nodes):
+        return [self.get_pymel_limb_from_node(node) for node in nodes]
+
+    def get_nodes(self, pymel_limbs):
+        return [self.get_node_from_pymel_limb(pymel_limb) for pymel_limb in
+                pymel_limbs]
+
+    def add_hovered_graph_node(self, item):
+        """
+        Allow graph_nodes to declare themselves everytime they are hovered by
+        the mouse.
+        :param item:
+        :type item:
+        """
+        self._hovered_graph_nodes.add(item)
+
+    def remove_hovered_graph_node(self, item):
+        """
+        Allow graph_nodes to declare that they are no longer hovered by the
+        mouse.
+        :param item:
+        :type item:
+        """
+        self._hovered_graph_nodes.remove(item)
+
+    def set_selected_graph_nodes(self, selected_graph_nodes):
+        self._selected_graph_nodes = selected_graph_nodes

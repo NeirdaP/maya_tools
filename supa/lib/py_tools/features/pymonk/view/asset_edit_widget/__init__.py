@@ -62,13 +62,17 @@ class AssetEditWidget(QtWidgets.QWidget):
         return self._controller
 
     @property
-    def hovered_limbs(self):
+    def hovered_graph_nodes(self):
         """
         Return the matching property from self.graph
         :return: list of LimbLoc instances associated with hovered graph nodes
         :rtype: list
         """
-        return self.graph.hovered_limbs
+        return self.graph.hovered_graph_nodes
+
+    @property
+    def selected_graph_nodes(self):
+        return self.graph.selected_graph_nodes
 
     def set_controller(self, controller):
         self._controller = controller
@@ -77,19 +81,14 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.selected_limbs_label.set_controller(self.controller)
         self.limb_editor.set_controller(self.controller)
 
+    def update(self):
+        self.setEnabled(True)
+        self.graph.update()
+        self.limb_editor.update()
+
     # def init_selected_limb_buttons(self):
     #     self.limb_editor.init_selected_limb_buttons()
 
     def set_current_limbs(self, selected_limbs, limbs_dict):
         self.limb_editor.set_current_limbs(selected_limbs, limbs_dict)
         self.selected_limbs_label.set_selected_limbs(selected_limbs)
-
-    def draw_limb(self, *args, **kwargs):
-        self.setEnabled(True)
-        return self.graph.draw_limb(*args, **kwargs)
-
-    def get_pymel_limb_from_node(self, *args, **kwargs):
-        return self.graph.get_pymel_limb_from_node(*args, **kwargs)
-
-    def set_node_position(self, *args, **kwargs):
-        self.graph.set_node_position(*args, **kwargs)

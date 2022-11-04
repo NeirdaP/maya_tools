@@ -46,20 +46,28 @@ class ViewController(object):
         else:
             raise NameError('Unable to get character name.')
 
-    def update_asset_label(self):
+    def display_last_limb_info(self):
         """
-        Ask the view to trigger chars_combo_box update
+        Update view info labels with last selected limb's information.
         """
-        self.view.update_asset_label()
+        LOGGER.info('self.selected_limbs: {}'.format(self.selected_limbs))
+        if not self.selected_limbs:
+            LOGGER.info('Nothing selected')
 
-    def set_current_limbs(self, limb_locs):
-        """
-        Ask the view to trigger set_current_limbs
-        :param limb_locs: limb_loc instance
-        :type limb_locs: LimbLoc
-        """
-        self.view.set_current_limbs(
-            limb_locs, self.get_current_limbs_dict(limb_locs))
+        last_selected_limb = self.selected_limbs[-1]
+        LOGGER.info('last_selected_limb: {}'.format(last_selected_limb))
+
+        last_limb_dict = limbs_dict.get(last_limb)
+
+        if last_limb:
+            LOGGER.info("Querying last_limb '{}' color and name...".format(
+                last_limb))
+            color = self.get_limb_color(last_limb)
+            limb_name = self.get_limb_name(last_limb)
+
+        self.view.update_selected_node_parent_btn(limb_parent_name)
+        self.view.update_last_selected_btn(limb_name, color)
+        self.view.update_limb_attributes(last_limb_dict)
 
     @property
     def hovered_limbs(self):

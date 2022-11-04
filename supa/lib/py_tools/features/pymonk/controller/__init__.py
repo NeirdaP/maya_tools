@@ -11,6 +11,9 @@ from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
 from supa.lib.py_tools.qt.decorators import notify_user
 from smks_core.utils.python.properties import model_property
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+from ..view.asset_edit_widget.graph_widget.context_menus import \
+    CharacterContextMenu
+from ..view.asset_edit_widget.graph_widget.context_menus import LimbContextMenu
 
 
 class Controller(LimbController, ViewController):
@@ -34,6 +37,60 @@ class Controller(LimbController, ViewController):
     @property
     def model(self):
         return self._model
+
+    @property
+    def hovered_graph_nodes(self):
+        return self.model.hovered_graph_nodes
+
+    @property
+    def hovered_pymel_limbs(self):
+        """
+        Return a list of LimbLoc instances associated with hovered graph_node
+        from the graphics view
+        :return: list of LimbLoc instances associated with hovered graph nodes
+        :rtype: list
+        """
+        return self.model.get_pymel_limbs(self.view.hovered_nodes)
+
+    @property
+    def selected_pymel_limbs(self):
+        return self.model.get_pymel_limbs(self.view.selected_nodes)
+
+    def set_selected_graph_nodes(self, selected_limbs):
+        self.model.set_selected_graph_nodes(selected_limbs)
+        # self.display_last_limb_info()
+        self.view.update()
+
+    def add_hovered_graph_node(self, item):
+        """
+        Allow graph_nodes to declare themselves everytime they are hovered by
+        the mouse.
+        :param item:
+        :type item:
+        """
+        self.model.add_hovered_graph_node(item)
+
+    def remove_hovered_graph_node(self, item):
+        """
+        Allow graph_nodes to declare that they are no longer hovered by the
+        mouse.
+        :param item:
+        :type item:
+        """
+        self.model.remove_hovered_graph_node(item)
+
+    def get_context_menu(self):
+        """
+        :return: Either a LimbContextMenu instance, or a CharacterContextMenu
+        depending on the fact that some graph nodes are hovered or not.
+        :rtype: LimbContextMenu or CharacterContextMenu (ContextMenu)
+        """
+        if self.hovered_graph_nodes:
+            context_menu = LimbContextMenu()
+        else:
+            context_menu = CharacterContextMenu()
+        context_menu.set_controller(self)
+        return context_menu
 
     @staticmethod
     def get_kabaret_asset_name():
@@ -139,7 +196,7 @@ class Controller(LimbController, ViewController):
         Update both the asset label and the graph to display the latest
         state of the asset.
         """
-        self.update_asset_label()
+        self.view.update()
         self.draw_asset()
 
     def _get_user_name_input(self):
@@ -203,8 +260,7 @@ class Controller(LimbController, ViewController):
         LOGGER.info('root_limb.pymel_limb: {}'.format(root_limb.pymel_limb))
         LOGGER.info('self.asset_name: {}'.format(self.asset_name))
 
-        self._update_asset_display()
-        return self.asset_name
+        self.view.update()
 
     def rename_asset(self):
         """
@@ -215,7 +271,7 @@ class Controller(LimbController, ViewController):
         """
         self.root_limb.asset_name.set(self._get_user_name_input())
         # self._update_character_name(self.get_character_name())
-        self._update_asset_display()
+        self.view.update()
 
     def apply_preset(self):
         """

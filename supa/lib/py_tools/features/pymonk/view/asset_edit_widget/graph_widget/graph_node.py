@@ -11,8 +11,9 @@ class Node(sw.SortableGraphicsItem):
     """
     Type = QtWidgets.QGraphicsItem.UserType + 1
 
-    def __init__(self, graphWidget, label=None, *args, **kwargs):
+    def __init__(self, graph_widget, label=None, *args, **kwargs):
         super(Node, self).__init__(*args, **kwargs)
+        self._controller = None
 
         # Label
         self.label = label if label else 'New_node#'
@@ -29,7 +30,7 @@ class Node(sw.SortableGraphicsItem):
         self.segments = 1
 
         # self.graph = weakref.ref(graphWidget)
-        self.graph = graphWidget
+        self.graph = graph_widget
         self.edgeList = []
         self.newPos = QtCore.QPointF()
         self.setFlag(QtWidgets.QGraphicsItem.ItemIsMovable)
@@ -38,6 +39,13 @@ class Node(sw.SortableGraphicsItem):
         self.setCacheMode(self.DeviceCoordinateCache)
         self.setZValue(1)
         self.setAcceptHoverEvents(True)
+
+    @property
+    def controller(self):
+        return self._controller
+
+    def set_controller(self, controller):
+        self._controller = controller
 
     def update_center(self):
         self.center_x = self.node_width * -.5
@@ -160,8 +168,8 @@ class Node(sw.SortableGraphicsItem):
 
     def hoverEnterEvent(self, event):
         QtWidgets.QGraphicsItem.hoverEnterEvent(self, event)
-        self.graph.add_hovered_graph_node(self)
+        self.controller.add_hovered_graph_node(self)
 
     def hoverLeaveEvent(self, event):
         QtWidgets.QGraphicsItem.hoverLeaveEvent(self, event)
-        self.graph.remove_hovered_graph_node(self)
+        self.controller.remove_hovered_graph_node(self)

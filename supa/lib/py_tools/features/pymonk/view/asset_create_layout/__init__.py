@@ -68,9 +68,6 @@ class AssetLayout(QtWidgets.QGridLayout):
         self.create_asset_btn.subscribe(self.controller.create_asset)
         self.rename_char_btn.subscribe(self.controller.rename_asset)
 
-    def update_asset_label(self):
+    def update(self):
         """Update character instances combo box."""
-        if not isinstance(self.asset_name, string_types):
-            raise TypeError('Expected an asset_name, got {}'.format(type(
-                self.asset_name)))
-        self._asset_name_label.setText(self.asset_name)
+        self._asset_name_label.setText(self.controller.asset_name)

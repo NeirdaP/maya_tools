@@ -30,24 +30,6 @@ class View(MayaDockableDialog):
     def controller(self):
         return self._controller
 
-    @property
-    def asset_name(self):
-        return self.asset_layout.asset_name
-
-    @property
-    def hovered_limbs(self):
-        """
-        Return the matching property from self.char_edit_widget
-        :return: list of LimbLoc instances associated with hovered
-        graph nodes
-        :rtype: list
-        """
-        return self.asset_edit_widget.hovered_limbs
-
-    def update_asset_label(self):
-        """Update character instances combo box."""
-        self.asset_layout.update_asset_label()
-
     def draw_asset(self, graph_dict):
         self.asset_edit_widget.draw_asset(graph_dict)
 
@@ -68,3 +50,8 @@ class View(MayaDockableDialog):
 
     def set_node_position(self, *args, **kwargs):
         self.asset_edit_widget.set_node_position(*args, **kwargs)
+
+    def update(self):
+        """Update character instances combo box."""
+        self.asset_layout.update()
+        self.asset_edit_widget.update()

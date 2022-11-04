@@ -7,15 +7,24 @@ import traceback
 
 
 class ContextMenu(QtWidgets.QMenu):
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(ContextMenu, self).__init__(*args, **kwargs)
-        self.controller = controller
+        self._controller = None
+
+    @property
+    def controller(self):
+        return self._controller
+
+    def set_controller(self, controller):
+        self._controller = controller
 
 
 class CharacterContextMenu(ContextMenu):
     def __init__(self, *args, **kwargs):
         super(CharacterContextMenu, self).__init__(*args, **kwargs)
 
+    def set_controller(self, controller):
+        super(CharacterContextMenu, self).set_controller(controller)
         settings = (
             (self.controller.rename_asset, 'set_value'),
             (self.controller.apply_preset, 'add'),
@@ -29,72 +38,21 @@ class CharacterContextMenu(ContextMenu):
 
 
 class LimbContextMenu(ContextMenu):
-    def __init__(self, hovered_limbs=[], *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(LimbContextMenu, self).__init__(*args, **kwargs)
-        self._hovered_limbs = hovered_limbs
-        settings = (
-            (self._add_child_limb, 'add'),
-            (self._create_limb_guide, 'build_guides'),
-            # (self._rebuild_limb_guide, 'rebuild_guides'),
-            (self._delete_guide, 'delete_guides'),
-            (self._build_limb, 'rig'),
-            (self._mirror_limb, 'rig'),
-            (self._unbuild_limb, 'remove'),
-            (self._rebuild_limb, 'remove'),
 
+    def set_controller(self, controller):
+        super(LimbContextMenu, self).set_controller(controller)
+        settings = (
+            (self.controller.add_child_limb, 'add'),
+            (self.controller.create_limb_guide, 'build_guides'),
+            # (self._rebuild_limb_guide, 'rebuild_guides'),
+            (self.controller.delete_guide, 'delete_guides'),
+            (self.controller.build_limb, 'rig'),
+            (self.controller.mirror_limb, 'rig'),
+            (self.controller.unbuild_limb, 'remove'),
+            (self.controller.rebuild_limb, 'remove'),
         )
         for callback, icon_name in settings:
             icon = sw.SmartIcon(icon_name)
             self.addAction(icon, utils.get_nice_name(callback), callback)
-
-    @property
-    def hovered_limbs(self):
-        """
-        LimbLoc associated with currently hoovered by the mouse in the
-        graph_node
-        :return: hoovered limb_locs
-        :rtype: list
-        """
-        LOGGER.info('self._hovered_limbs: {}'.format(self._hovered_limbs))
-        return self._hovered_limbs
-
-    @property
-    def hovered_limb(self):
-        if len(self.hovered_limbs) > 1:
-            raise RuntimeError('Expected only one hovered_limb, '
-                               'got {}.'.format(len(self.hovered_limbs)))
-        return self.hovered_limbs[0]
-
-    def _add_child_limb(self):
-        self.controller.add_child_limb_and_draw_asset(self.hovered_limb)
-
-    def _create_limb_guide(self):
-        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
-        self.controller.create_or_rebuild_limb_guides(self.hovered_limb)
-
-    # def _rebuild_limb_guide(self):
-    #     limb_loc = self.hovered_limbs[0]
-    #     if cmds.objExists(limb_loc + '*_guide'):
-    #         self.controller.rebuild_limb_guide(limb_loc)
-    #     else:
-    #         raise RuntimeError('Guide doesnt exist yet')
-
-    def _build_limb(self):
-        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
-        self.controller.build_limb(self.hovered_limb)
-
-    def _unbuild_limb(self):
-        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
-        self.controller.unbuild_limb(self.hovered_limb)
-
-    def _delete_guide(self):
-        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
-        self.controller.delete_guide(self.hovered_limb)
-
-    def _rebuild_limb(self):
-        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
-        self.controller.rebuild_limb(self.hovered_limb)
-
-    def _mirror_limb(self):
-        LOGGER.info('self.hovered_limb: {}'.format(self.hovered_limb))
-        self.controller.mirror_limb(self.hovered_limb)
