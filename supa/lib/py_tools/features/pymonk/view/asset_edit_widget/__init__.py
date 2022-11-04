@@ -85,8 +85,8 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.selected_limbs_label.set_selected_limbs(selected_limbs)
 
     def draw_limb(self, *args, **kwargs):
-        self.graph.draw_limb(*args, **kwargs)
         self.setEnabled(True)
+        return self.graph.draw_limb(*args, **kwargs)
 
     def get_pymel_limb_from_node(self, *args, **kwargs):
         return self.graph.get_pymel_limb_from_node(*args, **kwargs)

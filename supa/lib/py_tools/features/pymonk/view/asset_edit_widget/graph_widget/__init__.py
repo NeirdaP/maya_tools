@@ -181,6 +181,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         if parent_node:
             self.scene().addItem(Edge(parent_node, node))
+
+        LOGGER.info('created node: {}'.format(node))
         return node
 
     # def _draw_limbs(self, graph_dict, parent_node=None, indent=0):
