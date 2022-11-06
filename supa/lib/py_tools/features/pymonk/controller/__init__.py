@@ -37,7 +37,9 @@ class Controller(LimbController, ViewController, ModelController):
     @property
     def last_selected_limb(self):
         if self.last_selected_pymel_limb:
-            return self.get_limb(self.last_selected_pymel_limb)
+            limb = self.model.limbs.get(self.last_selected_pymel_limb)
+            if limb is None:
+                return self.get_limb(self.last_selected_pymel_limb)
         else:
             return None
 
@@ -109,16 +111,18 @@ class Controller(LimbController, ViewController, ModelController):
         children = limb.children
         LOGGER.info("{}children: '{}'".format(ind.nt(1), children))
 
-        relative_offset = limb.graph_offset
-        LOGGER.info("{}relative_offset: '{}'".format(
-            ind.nt(1), relative_offset))
+        position = limb.graph_position
+        if position == (0, 0):
+            relative_offset = limb.graph_offset
+            LOGGER.info("{}relative_offset: '{}'".format(
+                ind.nt(1), relative_offset))
 
-        # Get position from parent's position
-        if parent_node:
-            position = parent_node.pos() + relative_offset
-        else:
-            position = relative_offset
-        LOGGER.info("{}position: '{}'".format(ind.nt(1), position))
+            # Get position from parent's position
+            if parent_node:
+                position = parent_node.pos() + relative_offset
+            else:
+                position = relative_offset
+            LOGGER.info("{}position: '{}'".format(ind.nt(1), position))
 
         # Set new node's position
         self.view.set_node_position(node, position)
@@ -159,6 +163,9 @@ class Controller(LimbController, ViewController, ModelController):
         node = self.view.draw_limb(
             label=limb.label, color=limb.color, parent_node=parent_node)
         LOGGER.info("{}node: '{}'".format(ind.nt(3), node))
+        self.model.register_node(node, pymel_limb)
+        LOGGER.info("{}self.model.nodes.get({}): '{}'".format(
+            ind.nt(3), pymel_limb, self.model.nodes.get(pymel_limb)))
 
         if not node:
             raise RuntimeError('Expected a node, got {}'.format(node))
@@ -167,7 +174,7 @@ class Controller(LimbController, ViewController, ModelController):
             node, limb, parent_node=parent_node)
 
         # Register Node (to allow synchronisation from node to instance)
-        self.model.register_node(node, pymel_limb)
+
 
         # Recursively draw Children (if any)
         for child in children:
@@ -190,6 +197,10 @@ class Controller(LimbController, ViewController, ModelController):
 
     def set_graph_position(self, node, position):
         pymel_limb = self.get_pymel_limb_from_node(node)
+        if pymel_limb is None:
+            raise RuntimeError(
+                'Expected a pymel_limb from node {}, got {}'.format(
+                    node, pymel_limb))
         pymel_limb.graph_position.set(position)
 
     def _update_asset_display(self):
@@ -261,6 +272,7 @@ class Controller(LimbController, ViewController, ModelController):
         LOGGER.info('root_limb: {}'.format(root_limb))
         LOGGER.info('root_limb.pymel_limb: {}'.format(root_limb.pymel_limb))
         LOGGER.info('self.asset_name: {}'.format(self.asset_name))
+        self.model.register_limb(root_limb, root_limb.pymel_limb)
 
         self._update_asset_display()
 

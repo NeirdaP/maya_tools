@@ -158,7 +158,7 @@ class Node(sw.SortableGraphicsItem):
                 self.boundingRect().width(),
                 self.boundingRect().height())
 
-            self.controller.set_limb_graph_position(self, position)
+            self.controller.set_graph_position(self, position)
             self.controller.set_node_size(self, node_size)
         return super(Node, self).itemChange(change, value)
 

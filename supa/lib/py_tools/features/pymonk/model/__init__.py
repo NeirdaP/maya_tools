@@ -7,6 +7,7 @@ class PymonkModel(AbstractMVCModel):
 
     def __init__(self):
         super(PymonkModel, self).__init__()
+        self._limbs = {}
         self._nodes = {}
         # Set of graph_node items that are hovered by the mouse.
         self._hovered_graph_nodes = set()
@@ -15,6 +16,10 @@ class PymonkModel(AbstractMVCModel):
     @property
     def nodes(self):
         return self._nodes
+
+    @property
+    def limbs(self):
+        return self._limbs
 
     @property
     def hovered_graph_nodes(self):
@@ -42,6 +47,13 @@ class PymonkModel(AbstractMVCModel):
         one to another
         """
         self._nodes[node] = pymel_limb
+
+    def register_limb(self, limb, pymel_limb):
+        """
+        Register a limb with an associated pymel_limb to allow selection from
+        one to another
+        """
+        self._limbs[limb] = pymel_limb
 
     def add_hovered_graph_node(self, item):
         """

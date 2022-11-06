@@ -85,7 +85,14 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         :type position: list, tuple
         """
         LOGGER.info('Setting node {} position to {}...'.format(node, position))
-        node.setPos(*position)
+
+        q_position = QtCore.QPointF(*position)
+        LOGGER.info('q_position: {}'.format(q_position))
+
+        print(1)
+        node.setPos(q_position)
+        print(2)
+        LOGGER.info('node.pos(): {}'.format(node.pos()))
         node.update_edges()
 
     def draw_limb(self, label, color, parent_node=None):
