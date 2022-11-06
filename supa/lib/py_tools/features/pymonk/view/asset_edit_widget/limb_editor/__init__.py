@@ -64,6 +64,7 @@ class LimbEditor(QtWidgets.QWidget):
     # QPushButton clicked callbacks -------------------------------------------
     def _update_last_selected_btn(self):
         """Update text and color of the last selected limb button."""
+        LOGGER.info('Updating last selected btn...')
         color = self.controller.last_selected_limb_color
         name = self.controller.last_selected_limb_name
         LOGGER.info('color: {}'.format(color))
@@ -75,6 +76,7 @@ class LimbEditor(QtWidgets.QWidget):
 
     def _update_selected_node_parent_btn(self):
         """Update text and color of the last selected limb button."""
+        LOGGER.info('Updating selected node parent btn...')
         color = ''
         name = ''
         if self.controller.last_selected_limb_parent:
@@ -93,20 +95,22 @@ class LimbEditor(QtWidgets.QWidget):
         self.selected_node_parent_btn.setText(name)
 
     def _update_limb_attributes(self):
-        for attribute, label in self.attribute_dict.items():
-            text = str(last_dict.get(attribute, None))
-            label.setText(text)
-            color = QtGui.QColor(*self.controller.COLOR_DICT.get('green'))
-            if text == 'None':
-                color = QtGui.QColor(*self.controller.COLOR_DICT.get('orange'))
-            palette = QtGui.QPalette()
-            palette.setColor(QtGui.QPalette.WindowText, color)
-            label.setPalette(palette)
+        LOGGER.info('Updating limb attributes...')
+        # for attribute, label in self.attribute_dict.items():
+        #     text = str(last_dict.get(attribute, None))
+        #     label.setText(text)
+        #     color = QtGui.QColor(*self.controller.COLOR_DICT.get('green'))
+        #     if text == 'None':
+        #         color = QtGui.QColor(*self.controller.COLOR_DICT.get('orange'))
+        #     palette = QtGui.QPalette()
+        #     palette.setColor(QtGui.QPalette.WindowText, color)
+        #     label.setPalette(palette)
 
     def update(self):
-        self._update_last_selected_btn()
-        self._update_selected_node_parent_btn()
-        self._update_limb_attributes()
+        if self.controller.last_selected_limb:
+            self._update_last_selected_btn()
+            self._update_selected_node_parent_btn()
+            self._update_limb_attributes()
 
     def _select_parent(self):
         raise NotImplementedError('Yet to be implemented.')

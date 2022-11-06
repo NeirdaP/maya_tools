@@ -1,8 +1,6 @@
 from smks_core.rigging.pymonk import LimbController
 from smks_core.rigging.pymonk.builder.guide import ExistingGuidesError
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from ._view_controller import ViewController
-from ._view_controller import ConfirmDialog
 from smks_core.logging import LOGGER, Indent
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.utils.maya.decorators import undoable
@@ -14,14 +12,16 @@ from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from ..view.asset_edit_widget.graph_widget.context_menus import \
     CharacterContextMenu
 from ..view.asset_edit_widget.graph_widget.context_menus import LimbContextMenu
+from ._view_controller import ViewController
+from ._view_controller import ConfirmDialog
+from ._model_controller import ModelController
 
 
-class Controller(LimbController, ViewController):
+class Controller(LimbController, ViewController, ModelController):
     def __init__(self, model, view):
         super(Controller, self).__init__()
         self._model = model
         self._view = view
-
         self.view.set_controller(self)
         self.show_view()
 
@@ -35,49 +35,34 @@ class Controller(LimbController, ViewController):
         'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
 
     @property
-    def model(self):
-        return self._model
+    def last_selected_limb(self):
+        if self.last_selected_pymel_limb:
+            return self.get_limb(self.last_selected_pymel_limb)
+        else:
+            return None
 
     @property
-    def hovered_graph_nodes(self):
-        return self.model.hovered_graph_nodes
+    def last_selected_limb_color(self):
+        return self.last_selected_limb.color
 
     @property
-    def hovered_pymel_limbs(self):
-        """
-        Return a list of LimbLoc instances associated with hovered graph_node
-        from the graphics view
-        :return: list of LimbLoc instances associated with hovered graph nodes
-        :rtype: list
-        """
-        return self.model.get_pymel_limbs(self.view.hovered_nodes)
+    def last_selected_limb_name(self):
+        if self.last_selected_limb:
+            return self.last_selected_limb.name
+        else:
+            return None
 
     @property
-    def selected_pymel_limbs(self):
-        return self.model.get_pymel_limbs(self.view.selected_nodes)
+    def last_selected_limb_parent(self):
+        if self.last_selected_limb:
+            return self.last_selected_limb.parent
+        else:
+            return None
 
     def set_selected_graph_nodes(self, selected_limbs):
         self.model.set_selected_graph_nodes(selected_limbs)
         # self.display_last_limb_info()
-        self.view.update()
-
-    def add_hovered_graph_node(self, item):
-        """
-        Allow graph_nodes to declare themselves everytime they are hovered by
-        the mouse.
-        :param item:
-        :type item:
-        """
-        self.model.add_hovered_graph_node(item)
-
-    def remove_hovered_graph_node(self, item):
-        """
-        Allow graph_nodes to declare that they are no longer hovered by the
-        mouse.
-        :param item:
-        :type item:
-        """
-        self.model.remove_hovered_graph_node(item)
+        self._update_asset_display()
 
     def get_context_menu(self):
         """
@@ -152,7 +137,7 @@ class Controller(LimbController, ViewController):
         children = limb.children
         LOGGER.info("children: '{}'".format(children))
 
-        parent_node = self.model.get_node_from_pymel_limb(parent_limb)
+        parent_node = self.get_node_from_pymel_limb(parent_limb)
 
         node = self.view.draw_limb(label, color, parent_node=parent_node)
         LOGGER.info("{}node: '{}'".format(ind.nt(3), node))
@@ -189,6 +174,7 @@ class Controller(LimbController, ViewController):
         """
         # graph_dict = self.root_limb.get_graph_dict()
         # self.view.draw_asset(graph_dict)
+        LOGGER.info('Drawing asset...')
         self._draw_children_limbs(self.root_limb, parent_limb=None)
 
     def _update_asset_display(self):
@@ -196,6 +182,7 @@ class Controller(LimbController, ViewController):
         Update both the asset label and the graph to display the latest
         state of the asset.
         """
+        LOGGER.info('Updating asset display...')
         self.view.update()
         self.draw_asset()
 
@@ -260,7 +247,7 @@ class Controller(LimbController, ViewController):
         LOGGER.info('root_limb.pymel_limb: {}'.format(root_limb.pymel_limb))
         LOGGER.info('self.asset_name: {}'.format(self.asset_name))
 
-        self.view.update()
+        self._update_asset_display()
 
     def rename_asset(self):
         """
@@ -271,7 +258,7 @@ class Controller(LimbController, ViewController):
         """
         self.root_limb.asset_name.set(self._get_user_name_input())
         # self._update_character_name(self.get_character_name())
-        self.view.update()
+        self._update_asset_display()
 
     def apply_preset(self):
         """
@@ -342,7 +329,8 @@ class Controller(LimbController, ViewController):
     # |___ |  |  | |__) .__/
     def reparent_limb(self, limb, parent_limb):
         self.parent_limb(limb, parent_limb)
-        self.draw_asset()
+        self._update_asset_display()
+        # self.draw_asset()
 
     @undoable
     @notify_user
@@ -357,7 +345,8 @@ class Controller(LimbController, ViewController):
         LOGGER.info('child type: {}'.format(user_selected_child_type))
 
         self.add_child_limb_of_type(limb, user_selected_child_type)
-        self.draw_asset()
+        self._update_asset_display()
+        # self.draw_asset()
 
     @staticmethod
     def rebuild_limb_guide(limb):

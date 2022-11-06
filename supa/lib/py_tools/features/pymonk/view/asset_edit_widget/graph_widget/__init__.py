@@ -226,7 +226,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         LOGGER.debug('limb_node: {}'.format(limb_node))
         return limb_node
 
-    def draw_asset(self, hierarchy_dict):
+    def initialize_graph(self):
         """
         draw the representation of an asset based on given hierarchy_dict
         :param hierarchy_dict: dict representing hierarchy and useful
@@ -246,11 +246,11 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.draw_landmarks()
         # self.parent_node = None
 
-        if hierarchy_dict:
-            pprint.pprint(hierarchy_dict)
-            LOGGER.info(
-                'Drawing asset: {}...'.format(list(hierarchy_dict.keys())))
-            self._draw_limbs(hierarchy_dict)
+        # if hierarchy_dict:
+        #     pprint.pprint(hierarchy_dict)
+        #     LOGGER.info(
+        #         'Drawing asset: {}...'.format(list(hierarchy_dict.keys())))
+        #     self._draw_limbs(hierarchy_dict)
 
     # def apply_graph_config(self, config_dict, indent=0):
 
@@ -297,3 +297,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def set_limb_graph_position(self, node, graph_position):
         pymel_limb = self.get_pymel_limb_from_node(node)
         self.controller.set_limb_graph_position(pymel_limb, graph_position)
+
+    def update(self):
+        self.initialize_graph()

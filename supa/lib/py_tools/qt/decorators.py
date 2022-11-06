@@ -13,7 +13,7 @@ def notify_user(func):
         try:
             func(*args, **kwargs)
         except Exception as e:
-            traceback.print_exc()
+            # traceback.print_exc()
             error_dialog = smart_dialogs.ErrorDialog(e)
             error_dialog.exec_()
             raise e

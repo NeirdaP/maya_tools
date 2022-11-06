@@ -16,7 +16,6 @@ class DevPanel(QtWidgets.QGroupBox):
         dev_settings = (
             (self._print_char_dict, 'print'),
             (self._print_selected_limbs, 'select'),
-            (self._draw_char, 'edit'),
             (self._print_nodes, 'node'),
             (self._apply_default_config, 'none'),
             (self._print_ancestors, 'ancestor'),
@@ -40,10 +39,6 @@ class DevPanel(QtWidgets.QGroupBox):
     def _print_selected_limbs(self):
         """Print the list of selected limbs in the graph."""
         self.controller.print_selected_limbs()
-
-    def _draw_char(self):
-        """Force re-drawing the character graph nodes."""
-        self.controller.draw_asset()
 
     def _print_nodes(self):
         """Print the list of all the nodes registered in the graph."""

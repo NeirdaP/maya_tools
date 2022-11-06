@@ -1,0 +1,99 @@
+from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimb
+from smks_core.utils.python.dict_tools import get_dict_key_from_value
+
+
+class ModelController(object):
+    def __init__(self):
+        super(ModelController, self).__init__()
+        self._model = None
+
+    @property
+    def model(self):
+        return self._model
+
+    @property
+    def selected_graph_nodes(self):
+        return self.model.selected_graph_nodes
+
+    @property
+    def hovered_graph_nodes(self):
+        return self.model.hovered_graph_nodes
+
+    @property
+    def hovered_pymel_limbs(self):
+        """
+        Return a list of LimbLoc instances associated with hovered graph_node
+        from the graphics view
+        :return: list of LimbLoc instances associated with hovered graph nodes
+        :rtype: list
+        """
+        return self.get_pymel_limbs(self.hovered_graph_nodes)
+
+    @property
+    def selected_pymel_limbs(self):
+        return self.get_pymel_limbs(self.selected_graph_nodes)
+
+    @property
+    def last_selected_pymel_limb(self):
+        try:
+            return self.selected_pymel_limbs[-1]
+        except IndexError:
+            return None
+
+    def get_node_from_pymel_limb(self, pymel_limb):
+        """
+        Return the graph node instance associated with given pymel_limb in
+        self._nodes dict.
+        :param pymel_limb: PymelLimb instance
+        :type pymel_limb: PymelLimb
+        :return: graph node
+        :rtype: QGraphicsItem
+        """
+        if pymel_limb is None:
+            return None
+        if not isinstance(pymel_limb, PymelLimb):
+            raise TypeError('Expected a pymel_limb of type {}, got {}'.format(
+                PymelLimb, type(pymel_limb)))
+        return get_dict_key_from_value(self.model.nodes, pymel_limb)
+
+    def get_pymel_limb_from_node(self, node):
+        """
+        Return the PymelLimb associated with given graph node instance in
+        self._nodes dict.
+        :param node: graph node
+        :type node: QGraphicsItem
+        :return: PymelLimb instance
+        :rtype: PymelLimb
+        """
+        if node is None:
+            return None
+        from qtpy.QtWidgets import QGraphicsItem
+        if not isinstance(node, QGraphicsItem):
+            raise TypeError('Expected a node of type {}, got {}'.format(
+                QGraphicsItem, type(node)))
+        return self.model.nodes.get(node)
+
+    def get_pymel_limbs(self, nodes):
+        return [self.get_pymel_limb_from_node(node) for node in nodes]
+
+    def get_nodes(self, pymel_limbs):
+        return [self.get_node_from_pymel_limb(pymel_limb) for pymel_limb in
+                pymel_limbs]
+
+    def add_hovered_graph_node(self, item):
+        """
+        Allow graph_nodes to declare themselves everytime they are hovered by
+        the mouse.
+        :param item:
+        :type item:
+        """
+        self.model.add_hovered_graph_node(item)
+
+    def remove_hovered_graph_node(self, item):
+        """
+        Allow graph_nodes to declare that they are no longer hovered by the
+        mouse.
+        :param item:
+        :type item:
+        """
+        self.model.remove_hovered_graph_node(item)

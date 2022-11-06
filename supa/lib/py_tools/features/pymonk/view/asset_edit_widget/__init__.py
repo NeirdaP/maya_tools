@@ -74,12 +74,18 @@ class AssetEditWidget(QtWidgets.QWidget):
     def selected_graph_nodes(self):
         return self.graph.selected_graph_nodes
 
+    def set_node_position(self, *args, **kwargs):
+        self.graph.set_node_position(*args, **kwargs)
+
     def set_controller(self, controller):
         self._controller = controller
 
         self.graph.set_controller(self.controller)
         self.selected_limbs_label.set_controller(self.controller)
         self.limb_editor.set_controller(self.controller)
+
+    def draw_limb(self, *args, **kwargs):
+        return self.graph.draw_limb(*args, **kwargs)
 
     def update(self):
         self.setEnabled(True)
