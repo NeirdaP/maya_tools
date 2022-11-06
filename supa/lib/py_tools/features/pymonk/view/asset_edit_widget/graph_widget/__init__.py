@@ -76,25 +76,24 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.menu.move(position.x() + 1, position.y() + 1)
 
     @staticmethod
-    def set_node_position(node, relative_offset, parent_node=None):
-        LOGGER.info('Setting node {} position to {}...'.format(node,
-                                                               relative_offset))
-        # if not isinstance(node, Node):
-        #     raise TypeError(
-        #         'Expected a node of type {}, got {}'.format(Node, type(node)))
-        # # Get position from parent's position
-        # position = QtCore.QPointF(*relative_offset)
-        #
-        # if parent_node:
-        #     position += parent_node.pos()
-        # LOGGER.info("position: '{}'".format(position))
-        #
-        # # Set new node's position
-        # LOGGER.debug("Applying node position...")
-        # node.setPos(position)
+    def set_node_position(node, position):
+        """
+        Place the given node at given position and update it's edges
+        :param node: Node (QGraphicsItem)
+        :type node: Node
+        :param position: x, y position
+        :type position: list, tuple
+        """
+        LOGGER.info('Setting node {} position to {}...'.format(node, position))
+        node.setPos(*position)
+        node.update_edges()
 
     def draw_limb(self, label, color, parent_node=None):
         # Check parameters
+        LOGGER.info("label: '{}'".format(label))
+        LOGGER.info("color: '{}'".format(color))
+        LOGGER.info("parent_node: '{}'".format(parent_node))
+
         if not label:
             raise ValueError('Expected a label, got {}'.format(label))
         if not color:
@@ -201,10 +200,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         LOGGER.info('returning {} pymel_limbs:'.format(len(pymel_limbs)))
         [LOGGER.info('- {}'.format(_)) for _ in pymel_limbs]
         return pymel_limbs
-
-    def set_limb_graph_position(self, node, graph_position):
-        pymel_limb = self.get_pymel_limb_from_node(node)
-        self.controller.set_limb_graph_position(pymel_limb, graph_position)
 
     def update(self):
         self._initialize_graph()

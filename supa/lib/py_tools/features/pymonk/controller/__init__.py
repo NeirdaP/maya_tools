@@ -96,6 +96,37 @@ class Controller(LimbController, ViewController, ModelController):
             return ''
         # return path_tools.get_scene_info('asset')
 
+    def initialize_node_settings_from_limb(
+            self, node, limb, parent_node=None, indent=0):
+        ind = Indent(indent)
+
+        LOGGER.info("{}limb: '{}'".format(ind.nt(), limb))
+
+        # Get segments
+        segments = limb.segments
+        LOGGER.info("{}segments: '{}'".format(ind.nt(1), segments))
+
+        children = limb.children
+        LOGGER.info("{}children: '{}'".format(ind.nt(1), children))
+
+        relative_offset = limb.graph_offset
+        LOGGER.info("{}relative_offset: '{}'".format(
+            ind.nt(1), relative_offset))
+
+        # Get position from parent's position
+        if parent_node:
+            position = parent_node.pos() + relative_offset
+        else:
+            position = relative_offset
+        LOGGER.info("{}position: '{}'".format(ind.nt(1), position))
+
+        # Set new node's position
+        self.view.set_node_position(node, position)
+
+        # Set Segments
+        if segments:
+            node.set_segments(segments)
+
     def _draw_children_limbs(self, limb, parent_limb=None, indent=0):
         """
         Recursive function that goes through all children limbs in given
@@ -113,54 +144,30 @@ class Controller(LimbController, ViewController, ModelController):
         LOGGER.info("pymel_limb: '{}'".format(pymel_limb))
         self.check_pymel_limb(pymel_limb)
 
-        LOGGER.info("parent_limb: '{}'".format(parent_limb))
-        if parent_limb:
-            parent_pymel_limb = parent_limb.pymel_limb
-            LOGGER.info("parent_pymel_limb: '{}'".format(parent_pymel_limb))
-
         LOGGER.info('drawing limbs...')
 
         if not pymel_limb:
             raise ValueError('Expected a pymel_limb, got {}'.format(pymel_limb))
 
-        # Get Limb instance
-        label = limb.label
-        LOGGER.info("label: '{}'".format(label))
-
-        color = limb.color
-        LOGGER.info("color: '{}'".format(color))
-
-        # Get segments
-        segments = limb.segments
-        LOGGER.info("segments: '{}'".format(segments))
-
-        children = limb.children
-        LOGGER.info("children: '{}'".format(children))
+        LOGGER.info("parent_limb: '{}'".format(parent_limb))
+        if parent_limb:
+            parent_pymel_limb = parent_limb.pymel_limb
+            LOGGER.info("parent_pymel_limb: '{}'".format(parent_pymel_limb))
 
         parent_node = self.get_node_from_pymel_limb(parent_limb)
 
-        node = self.view.draw_limb(label, color, parent_node=parent_node)
+        node = self.view.draw_limb(
+            label=limb.label, color=limb.color, parent_node=parent_node)
         LOGGER.info("{}node: '{}'".format(ind.nt(3), node))
+
         if not node:
             raise RuntimeError('Expected a node, got {}'.format(node))
 
-        # self.model.register_node(node, pymel_limb)
-
-        relative_offset = limb.graph_offset
-        LOGGER.info("{}relative_offset: '{}'".format(
-            ind.nt(3), relative_offset))
-
-        self.view.set_node_position(
-            node, relative_offset, parent_node=parent_node)
-
-        node.update_edges()
+        self.initialize_node_settings_from_limb(
+            node, limb, parent_node=parent_node)
 
         # Register Node (to allow synchronisation from node to instance)
         self.model.register_node(node, pymel_limb)
-
-        # Set Segments
-        if segments:
-            node.set_segments(segments)
 
         # Recursively draw Children (if any)
         for child in children:
@@ -176,6 +183,14 @@ class Controller(LimbController, ViewController, ModelController):
         # self.view.draw_asset(graph_dict)
         LOGGER.info('Drawing asset...')
         self._draw_children_limbs(self.root_limb, parent_limb=None)
+
+    def set_node_size(self, node, size):
+        pymel_limb = self.get_pymel_limb_from_node(node)
+        pymel_limb.graph_size.set(size)
+
+    def set_graph_position(self, node, position):
+        pymel_limb = self.get_pymel_limb_from_node(node)
+        pymel_limb.graph_position.set(position)
 
     def _update_asset_display(self):
         """

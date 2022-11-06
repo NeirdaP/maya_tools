@@ -21,6 +21,9 @@ class Node(sw.SortableGraphicsItem):
         # Size
         self.node_width = 60
         self.node_height = 30
+        self.center_x = 0
+        self.center_y = 0
+
         self.update_center()
 
         # Color
@@ -51,7 +54,8 @@ class Node(sw.SortableGraphicsItem):
         self.center_x = self.node_width * -.5
         self.center_y = self.node_height * -.5
 
-    def type(self):
+    @staticmethod
+    def type():
         return Node.Type
 
     def addEdge(self, edge):
@@ -135,7 +139,7 @@ class Node(sw.SortableGraphicsItem):
 
     def itemChange(self, change, value):
         """
-        Subclassing of built function that watches any change on GRaph items.
+        Subclassing of built function that watches any change on Graph items.
         If an item position change occurs, update the edges linking the nodes
         together.
         :param change: type of change
@@ -149,13 +153,13 @@ class Node(sw.SortableGraphicsItem):
             self.update_edges()
 
             # store position change
-            limb_instance = self.graph.get_pymel_limb_from_node(self)
-            self.graph._nodes_position[limb_instance] = [value.x(), value.y()]
-            LOGGER.debug(
-                'Position value for instance {} is now {}'.format(
-                    limb_instance, value))
-            self.graph.set_limb_graph_position(self, (value.x(), value.y()))
-            self.graph._nodes_size[limb_instance] = self.boundingRect().height()
+            position = (value.x(), value.y())
+            node_size = (
+                self.boundingRect().width(),
+                self.boundingRect().height())
+
+            self.controller.set_limb_graph_position(self, position)
+            self.controller.set_node_size(self, node_size)
         return super(Node, self).itemChange(change, value)
 
     def mousePressEvent(self, event):
