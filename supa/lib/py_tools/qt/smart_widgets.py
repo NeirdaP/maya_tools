@@ -262,18 +262,18 @@ class SortedGraphicsView(QtWidgets.QGraphicsView):
 
     @property
     def sorted_selected_items(self):
-        LOGGER.info(
+        LOGGER.debug(
             '\n{}\nReturning sorted selected items...'.format('-' * 80))
         selected_items = self.scene().selectedItems()
-        LOGGER.info('{}{} items selected'.format(
+        LOGGER.debug('{}{} items selected'.format(
             SPACE, len(selected_items)))
         sorted_items_dict = {}
-        LOGGER.info('sorted_items_dict:')
+        LOGGER.debug('sorted_items_dict:')
         for item in selected_items:
             item_type = type(item)
             if issubclass(item_type, SortableGraphicsItem):
-                LOGGER.info('{}- {}'.format(SPACE * 2, item))
-                LOGGER.info('{}item.timestamp: {}'.format(
+                LOGGER.debug('{}- {}'.format(SPACE * 2, item))
+                LOGGER.debug('{}item.timestamp: {}'.format(
                     SPACE * 3, item.timestamp))
                 sorted_items_dict[item.timestamp] = item
             else:
@@ -285,22 +285,22 @@ class SortedGraphicsView(QtWidgets.QGraphicsView):
         sorted_selected_items = []
         for time in sorted(sorted_items_dict.keys()):
             item = sorted_items_dict.get(time)
-            LOGGER.info('{}- {}{}'.format(SPACE, time, item))
+            LOGGER.debug('{}- {}{}'.format(SPACE, time, item))
             if time:
-                LOGGER.info('{}Appending...'.format(SPACE * 2))
+                LOGGER.debug('{}Appending...'.format(SPACE * 2))
                 sorted_selected_items.append(item)
             else:
-                LOGGER.info('{}Will be last...'.format(SPACE * 2))
+                LOGGER.debug('{}Will be last...'.format(SPACE * 2))
                 last_item = item
         if last_item:
             sorted_selected_items.append(last_item)
 
-        LOGGER.info('sorted_selected_items ({}):'.format(
+        LOGGER.debug('sorted_selected_items ({}):'.format(
             len(sorted_selected_items)))
         for item in sorted_selected_items:
-            LOGGER.info('{}- {}'.format(SPACE, item))
+            LOGGER.debug('{}- {}'.format(SPACE, item))
 
-        LOGGER.info('\n{}'.format('-' * 80))
+        LOGGER.debug('\n{}'.format('-' * 80))
 
         return sorted_selected_items
 

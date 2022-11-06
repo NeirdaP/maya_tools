@@ -17,11 +17,11 @@ class PymonkModel(AbstractMVCModel):
         return self._nodes
 
     @property
-    def hoovered_graph_nodes(self):
+    def hovered_graph_nodes(self):
         """
         Return the private _hovered_items attribute set including every
         currently hovered graph_node
-        :return: list of currently hoovered graph nodes (QGraphicsItems)
+        :return: list of currently hovered graph nodes (QGraphicsItems)
         :rtype: list
         """
         return self._hovered_graph_nodes
@@ -63,3 +63,5 @@ class PymonkModel(AbstractMVCModel):
 
     def set_selected_graph_nodes(self, selected_graph_nodes):
         self._selected_graph_nodes = selected_graph_nodes
+        LOGGER.info('self.selected_graph_nodes: {}'.format(
+            self.selected_graph_nodes))

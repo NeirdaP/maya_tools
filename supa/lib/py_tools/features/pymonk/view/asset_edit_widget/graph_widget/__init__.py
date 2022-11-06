@@ -26,12 +26,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def __init__(self, asset_name=None, *args, **kwargs):
         super(GraphWidget, self).__init__(*args, **kwargs)
         self._controller = None
-
-        self._nodes = {}
-        self._nodes_position = {}
-        self._nodes_size = {}
         self.asset_name = asset_name
-
         self.menu = None
 
         # Context Menu
@@ -62,27 +57,17 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def controller(self):
         return self._controller
 
-    @property
-    def nodes(self):
-        return list(self._nodes.keys())
-
-    @property
-    def nodes_position(self):
-        return self._nodes_position
-
-    @property
-    def nodes_size(self):
-        return self._nodes_size
-
+    # Private methods #########################################################
     def _selection_changed(self):
-        self.controller.set_selected_graph_nodes(self.scene().selectedItems())
+        selected_items = self.scene().selectedItems()
+        LOGGER.info('selected_items: {}'.format(selected_items))
+
+        sorted_selected_items = self.sorted_selected_items
+        LOGGER.info('sorted_selected_items: {}'.format(sorted_selected_items))
+        # self.controller.set_selected_graph_nodes(selected_items)
 
     def set_controller(self, controller):
         self._controller = controller
-
-    # Private methods #########################################################
-    def _scene_selection_changed(self):
-        self.controller.set_current_limbs(self.get_selected_pymel_limbs())
 
     def open_context_menu(self):
         self.menu = self.controller.get_context_menu()
@@ -92,19 +77,21 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     @staticmethod
     def set_node_position(node, relative_offset, parent_node=None):
-        if not isinstance(node, Node):
-            raise TypeError(
-                'Expected a node of type {}, got {}'.format(Node, type(node)))
-        # Get position from parent's position
-        position = QtCore.QPointF(*relative_offset)
-
-        if parent_node:
-            position += parent_node.pos()
-        LOGGER.info("position: '{}'".format(position))
-
-        # Set new node's position
-        LOGGER.debug("Applying node position...")
-        node.setPos(position)
+        LOGGER.info('Setting node {} position to {}...'.format(node,
+                                                               relative_offset))
+        # if not isinstance(node, Node):
+        #     raise TypeError(
+        #         'Expected a node of type {}, got {}'.format(Node, type(node)))
+        # # Get position from parent's position
+        # position = QtCore.QPointF(*relative_offset)
+        #
+        # if parent_node:
+        #     position += parent_node.pos()
+        # LOGGER.info("position: '{}'".format(position))
+        #
+        # # Set new node's position
+        # LOGGER.debug("Applying node position...")
+        # node.setPos(position)
 
     def draw_limb(self, label, color, parent_node=None):
         # Check parameters
@@ -185,74 +172,16 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def get_limb_position(self, limb_instance):
         return self.nodes_position.get(limb_instance, [0, 0])
 
-    def clear_nodes(self):
-        self._nodes = {}
+    def _clear_nodes(self):
+        self.controller.model._nodes = {}
 
-    def get_pymel_limb_from_node(self, node):
+    def _initialize_graph(self):
         """
-        Return a limb loc instance from a name
-        :param node:
-        :type node:
-        :return:
-        :rtype:
+        Initialize the graph by clearing every displayed node
         """
-        pymel_limb_name = self._nodes.get(node)
-        pymel_limb = self.controller.get_pymel_limb_from_name(pymel_limb_name)
-        return pymel_limb
-
-    def get_node_from_instance(self, limb_instance):
-        found_node = None
-        for node, registered_instance in self._nodes.items():
-            if registered_instance is limb_instance:
-                found_node = node
-        return found_node
-
-    def get_limb_node_from_name(self, name, indent=0):
-        ind = Indent(indent)
-        LOGGER.debug('Getting limb_node from name: {}...'.format(name))
-        limb_node = None
-        LOGGER.debug('{}Looking through {} nodes...'.format(
-            ind.nt(1), len(self._nodes)))
-        for node, registered_instance in self._nodes.items():
-            LOGGER.debug('{}- {}'.format(ind.nt(2), node))
-            LOGGER.debug('{}{}'.format(ind.nt(3), registered_instance))
-
-            LOGGER.debug(
-                "{}Checking if name '{}' is the same as "
-                "registered_instance.name '{}'".format(
-                    ind.nt(3), name, registered_instance.name))
-            if name == registered_instance.name:
-                limb_node = node
-        LOGGER.debug('limb_node: {}'.format(limb_node))
-        return limb_node
-
-    def initialize_graph(self):
-        """
-        draw the representation of an asset based on given hierarchy_dict
-        :param hierarchy_dict: dict representing hierarchy and useful
-        information such as color for each limb graph node
-        :type hierarchy_dict: dict
-        """
-        # separator = '-' * 80
-
-        # LOGGER.debug('\n{}\nhierarchy_dict:'.format(separator))
-        # if LOGGER.level == LOGGER.DEBUG:
-        # pprint.pprint(hierarchy_dict)
-        # LOGGER.debug('{}'.format(separator))
-
-        # Re-init scene
         self.scene().clear()
-        self.clear_nodes()
+        self._clear_nodes()
         self.draw_landmarks()
-        # self.parent_node = None
-
-        # if hierarchy_dict:
-        #     pprint.pprint(hierarchy_dict)
-        #     LOGGER.info(
-        #         'Drawing asset: {}...'.format(list(hierarchy_dict.keys())))
-        #     self._draw_limbs(hierarchy_dict)
-
-    # def apply_graph_config(self, config_dict, indent=0):
 
     def get_selected_pymel_limbs(self, indent=0):
         """
@@ -272,31 +201,10 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         LOGGER.info('returning {} pymel_limbs:'.format(len(pymel_limbs)))
         [LOGGER.info('- {}'.format(_)) for _ in pymel_limbs]
         return pymel_limbs
-    #     ind = Indent(indent)
-    #     for limb_name, position in config_dict.iteritems():
-    #         LOGGER.debug('{}- limb_name: {}'.format(ind.nt(1), limb_name))
-    #         LOGGER.debug('{}- position: {}'.format(ind.nt(1), position))
-    #         limb_node = self.get_limb_node_from_name(limb_name)
-    #         LOGGER.debug('{}- limb_node: {}'.format(ind.nt(2), limb_node))
-    #         if limb_node:
-    #             LOGGER.debug('{}position: {}'.format(ind.nt(3), position))
-    #             limb_node.setPos(QtCore.QPointF(*position))
-    #             limb_node.update_edges()
-    #
-    # def apply_limbs_config(self, config_dict, indent=0):
-    #     ind = Indent(indent)
-    #     for limb_name, position in config_dict.iteritems():
-    #         limb_node = self.get_limb_node_from_name(limb_name)
-    #         if limb_node:
-    #             LOGGER.debug('{}- limb_node: {}'.format(ind.nt(1), limb_node))
-    #             LOGGER.debug('{}- position: {}'.format(ind.nt(1), position))
-    #             LOGGER.debug('{}Got position: {}'.format(ind.nt(3), position))
-    #             limb_node.setPos(QtCore.QPointF(*position))
-    #             limb_node.update_edges()
 
     def set_limb_graph_position(self, node, graph_position):
         pymel_limb = self.get_pymel_limb_from_node(node)
         self.controller.set_limb_graph_position(pymel_limb, graph_position)
 
     def update(self):
-        self.initialize_graph()
+        self._initialize_graph()
