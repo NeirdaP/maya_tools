@@ -1,12 +1,15 @@
-from smks_core.rigging.pymonk import LimbController
-from smks_core.rigging.pymonk.builder.guide import ExistingGuidesError
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.logging import LOGGER, Indent
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.utils.maya.decorators import undoable
+from smks_core.rigging.pymonk.builder.guide import ExistingGuidesError
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limbs.maya_limb.pymel_limb_controller import \
+    PymelLimbController
+
+from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
     LimbTypeDialog
-from supa.lib.py_tools.qt.decorators import notify_user
+
 from ..view.asset_edit_widget.graph_widget.context_menus import \
     CharacterContextMenu
 from ..view.asset_edit_widget.graph_widget.context_menus import LimbContextMenu
@@ -15,9 +18,7 @@ from ._view_controller import ConfirmDialog
 from ._model_controller import ModelController
 
 
-class Controller(
-        # LimbController,
-        ViewController, ModelController):
+class Controller(PymelLimbController, ViewController, ModelController):
     def __init__(self, model, view):
         super(Controller, self).__init__()
         self._model = model
@@ -27,7 +28,7 @@ class Controller(
 
         # If any root_loc exists in the scene, automatically display the
         # character in the view.
-        if self.root_limb:
+        if self.root_pymel_limb:
             self._update_asset_display()
 
     @property
@@ -97,22 +98,22 @@ class Controller(
             return ''
         # return path_tools.get_scene_info('asset')
 
-    def initialize_node_settings_from_limb(
-            self, node, limb, parent_node=None, indent=0):
+    def initialize_node_settings_from_pymel_limb(
+            self, node, pymel_limb, parent_node=None, indent=0):
         ind = Indent(indent)
 
-        LOGGER.info("{}limb: '{}'".format(ind.nt(), limb))
+        LOGGER.info("{}pymel_limb: '{}'".format(ind.nt(), pymel_limb))
 
         # Get segments
-        segments = limb.segments
+        segments = pymel_limb.segments.get()
         LOGGER.info("{}segments: '{}'".format(ind.nt(1), segments))
 
-        children = limb.children
+        children = pymel_limb.children
         LOGGER.info("{}children: '{}'".format(ind.nt(1), children))
 
-        position = limb.graph_position
+        position = pymel_limb.graph_position.get()
         if position == (0, 0):
-            relative_offset = limb.graph_offset
+            relative_offset = pymel_limb.graph_offset.get()
             LOGGER.info("{}relative_offset: '{}'".format(
                 ind.nt(1), relative_offset))
 
@@ -130,59 +131,54 @@ class Controller(
         if segments:
             node.set_segments(segments)
 
-    def _draw_children_limbs(self, limb, parent_limb=None, indent=0):
+    def _draw_children_limbs(
+            self, pymel_limb, parent_pymel_limb=None, indent=0):
         """
         Recursive function that goes through all children limbs in given
         limb's hierarchy.
-        :param limb: limb instance
-        :type limb: Limb
-        :param parent_limb: parent limb, optional
-        :type parent_limb: Limb
-        :param indent:
-        :type indent:
+        :param pymel_limb: PymelLimb instance
+        :type pymel_limb: PymelLimb
+        :param parent_pymel_limb: parent limb, optional
+        :type parent_pymel_limb: PymelLimb or None
+        :param indent: logging only indentation depth
+        :type indent: int
         :raise ValueError: if pymel_limb is False (Empty or None)
         """
         ind = Indent(indent)
-        if not limb:
-            raise ValueError('Expected a limb, got {}'.format(limb))
+        if not pymel_limb:
+            raise ValueError('Expected a pymel_limb, got {}'.format(pymel_limb))
         LOGGER.info('{}drawing children limbs...'.format(ind.nt()))
-        LOGGER.info("{}limb: '{}'".format(ind.nt(1), limb))
-        pymel_limb = limb.pymel_limb
         LOGGER.info("{}pymel_limb: '{}'".format(ind.nt(1), pymel_limb))
 
         self.check_pymel_limb(pymel_limb)
 
-        if not pymel_limb:
-            raise ValueError('Expected a pymel_limb, got {}'.format(pymel_limb))
+        LOGGER.info("{}parent_pymel_limb: '{}'".format(
+            ind.nt(2), parent_pymel_limb))
 
-        LOGGER.info("{}parent_limb: '{}'".format(ind.nt(2), parent_limb))
-        if parent_limb:
-            parent_pymel_limb = parent_limb.pymel_limb
-            LOGGER.info("{}parent_pymel_limb: '{}'".format(
-                ind.nt(3), parent_pymel_limb))
-
-        parent_node = self.get_node_from_pymel_limb(parent_limb)
+        parent_node = self.get_node_from_pymel_limb(parent_pymel_limb)
         LOGGER.info("{}parent_node: '{}'".format(ind.nt(2), parent_node))
 
         node = self.view.draw_limb(
-            label=limb.label, color=limb.color, parent_node=parent_node)
+            label=pymel_limb.label,
+            color=pymel_limb.color.get(),
+            parent_node=parent_node)
         LOGGER.info("{}node: '{}'".format(ind.nt(3), node))
 
         # Register Node (to allow synchronisation from node to instance)
         self.model.register_node(node, pymel_limb)
 
         # Initialize the node settings (size, color, position, etc..)
-        self.initialize_node_settings_from_limb(
-            node, limb, parent_node=parent_node)
+        self.initialize_node_settings_from_pymel_limb(
+            node, pymel_limb, parent_node=parent_node)
 
         # Get limb's children
-        children = limb.children
+        children = pymel_limb.children
         LOGGER.info('children: {}'.format(children))
         for child in children:
             # Recursively draw Children (if any)
             LOGGER.info("{}child: '{}'".format(ind.nt(4), child))
             self._draw_children_limbs(
-                child, parent_limb=parent_limb, indent=indent+1)
+                child, parent_pymel_limb=parent_pymel_limb, indent=indent+1)
 
     def draw_asset(self):
         """
@@ -191,7 +187,7 @@ class Controller(
         # graph_dict = self.root_limb.get_graph_dict()
         # self.view.draw_asset(graph_dict)
         LOGGER.info('Drawing asset...')
-        self._draw_children_limbs(self.root_limb, parent_limb=None)
+        self._draw_children_limbs(self.root_pymel_limb, parent_pymel_limb=None)
 
     def set_node_size(self, node, size):
         pymel_limb = self.get_pymel_limb_from_node(node)
@@ -290,7 +286,7 @@ class Controller(
         :return:
         :rtype:
         """
-        self.root_limb.asset_name.set(self._get_user_name_input())
+        self.root_pymel_limb.asset_name.set(self._get_user_name_input())
         # self._update_character_name(self.get_character_name())
         self._update_asset_display()
 
@@ -302,18 +298,35 @@ class Controller(
         preset = None
         if not preset:
             raise NotImplementedError('Please implement first.')
-        self.root_limb.apply_preset(preset)
+        self.root_pymel_limb.apply_preset(preset)
+
+    @staticmethod
+    def create_limb_guides(pymel_limb, rebuild=False):
+        """
+        Create given pymel_limb's guides
+        :param pymel_limb: PymelLimb instance
+        :type pymel_limb: PymelLimb
+        :param rebuild: rebuild state (True/False)
+        :type rebuild: boolean
+        :return:
+        :rtype:
+        """
+        # Create an instance of GuideBuilder
+        guide_builder = GuideBuilder(pymel_limb)
+
+        # Ask the guide_builder to create the guides
+        guide_builder.create(rebuild=rebuild)
 
     @undoable
     @notify_user
-    def create_or_rebuild_limb_guides(self, limb_loc):
+    def create_or_rebuild_limb_guides(self, pymel_limb):
         """
         Create given limb's guide
-        :param limb_loc: limb loc
-        :type limb_loc: LimbLoc
+        :param pymel_limb: limb loc
+        :type pymel_limb: LimbLoc
         """
         try:
-            self.create_limb_guides(limb_loc)
+            self.create_limb_guides(pymel_limb)
         except ExistingGuidesError as e:
             print('test')
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
@@ -321,7 +334,7 @@ class Controller(
                 '{}.\nWould you like to rebuild them?'.format(e))
             if dialog.exec_():
                 # If yes, run create function again in rebuild mode
-                self.create_limb_guides(limb_loc, rebuild=True)
+                self.create_limb_guides(pymel_limb, rebuild=True)
             else:
                 # Otherwise, raise the error
                 raise e
@@ -350,13 +363,13 @@ class Controller(
         """
         Build the rig for every limb of the character
         """
-        self.root_limb.build_rig()
+        self.root_pymel_limb.build_rig()
 
     def unbuild_rig(self):
         """
         Unbuild the rig for every limb of the character
         """
-        self.root_limb.unbuild_rig()
+        self.root_pymel_limb.unbuild_rig()
 
     #               __   __
     # |    |  |\/| |__) /__`

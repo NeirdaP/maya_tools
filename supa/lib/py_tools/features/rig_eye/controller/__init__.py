@@ -28,7 +28,7 @@ from smks_core.utils.maya.decorators import undoable
 from supa.lib.py_tools.qt.decorators import notify_user
 # from smks_core.rigging.pymonk.limbs.limb_loc_controller import LimbLocController
 # from smks_core.rigging.pymonk.limbs.body_limbs.eye import Eye
-from smks_core.rigging.pymonk.limbs import LimbController
+from smks_core.rigging.pymonk.limbs import PymelLimbController
 
 
 class RigEyeController(MayaMVCController, ViewController):
@@ -41,7 +41,7 @@ class RigEyeController(MayaMVCController, ViewController):
         super(RigEyeController, self).__init__(model, view)
         self.view.set_controller(self)
 
-        self.limb_controller = LimbController()
+        self.limb_controller = PymelLimbController()
         self.limb_controller.naming_convention = self.ui_naming_convention
         self.limb_controller.side = self.ui_side
 

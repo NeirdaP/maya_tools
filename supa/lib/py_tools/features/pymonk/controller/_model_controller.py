@@ -35,17 +35,15 @@ class ModelController(object):
         :return: list of LimbLoc instances associated with hovered graph nodes
         :rtype: list
         """
-        return self.get_pymel_limbs(self.hovered_graph_nodes)
+        return self.get_pymel_limbs_from_nodes(self.hovered_graph_nodes)
 
     @property
     def hovered_limbs(self):
-        return [
-            self.get_limb_from_pymel_limb(_) for _ in self.hovered_pymel_limbs
-        ]
+        return self.get_pymel_limbs_from_nodes(self.hovered_pymel_limbs)
 
     @property
     def selected_pymel_limbs(self):
-        return self.get_pymel_limbs(self.selected_graph_nodes)
+        return self.get_pymel_limbs_from_nodes(self.selected_graph_nodes)
 
     @property
     def last_selected_pymel_limb(self):
@@ -120,10 +118,10 @@ class ModelController(object):
                 BaseLimb, type(limb)))
         return limb.pymel_limb
 
-    def get_pymel_limbs(self, nodes):
+    def get_pymel_limbs_from_nodes(self, nodes):
         return [self.get_pymel_limb_from_node(node) for node in nodes]
 
-    def get_nodes(self, pymel_limbs):
+    def get_nodes_from_pymel_limbs(self, pymel_limbs):
         return [self.get_node_from_pymel_limb(pymel_limb) for pymel_limb in
                 pymel_limbs]
 
