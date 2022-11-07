@@ -1,11 +1,19 @@
-from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimb
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
+from smks_core.utils.python.properties import model_property
+
+from smks_core.rigging.pymonk.limbs.base_limb import BaseLimb
+from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimb
 
 
 class ModelController(object):
     def __init__(self):
         super(ModelController, self).__init__()
         self._model = None
+
+    ui_side = model_property('ui_side', 'center')
+    ui_naming_convention_name = model_property(
+        'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
 
     @property
     def model(self):
@@ -28,6 +36,12 @@ class ModelController(object):
         :rtype: list
         """
         return self.get_pymel_limbs(self.hovered_graph_nodes)
+
+    @property
+    def hovered_limbs(self):
+        return [
+            self.get_limb_from_pymel_limb(_) for _ in self.hovered_pymel_limbs
+        ]
 
     @property
     def selected_pymel_limbs(self):
@@ -54,7 +68,7 @@ class ModelController(object):
         if not isinstance(pymel_limb, PymelLimb):
             raise TypeError('Expected a pymel_limb of type {}, got {}'.format(
                 PymelLimb, type(pymel_limb)))
-        return get_dict_key_from_value(self.model.nodes, pymel_limb)
+        return self.model.nodes.get(pymel_limb)
 
     def get_pymel_limb_from_node(self, node):
         """
@@ -71,7 +85,40 @@ class ModelController(object):
         if not isinstance(node, QGraphicsItem):
             raise TypeError('Expected a node of type {}, got {}'.format(
                 QGraphicsItem, type(node)))
-        return self.model.nodes.get(node)
+        return get_dict_key_from_value(self.model.nodes, node)
+
+    def get_limb_from_pymel_limb(self, pymel_limb):
+        """
+        Return the Limb instance associated with given pymel_limb in
+        self._limbs dict.
+        :param pymel_limb: PymelLimb instance
+        :type pymel_limb: PymelLimb
+        :return: Limb instance
+        :rtype: Limb
+        """
+        if pymel_limb is None:
+            return None
+        if not isinstance(pymel_limb, PymelLimb):
+            raise TypeError('Expected a pymel_limb of type {}, got {}'.format(
+                PymelLimb, type(pymel_limb)))
+        return self.model.limbs.get(pymel_limb)
+
+    @staticmethod
+    def get_pymel_limb_from_limb(limb):
+        """
+        Return the PymelLimb associated with given graph node instance in
+        self._nodes dict.
+        :param limb: Limb instance
+        :type limb: Limb
+        :return: PymelLimb instance
+        :rtype: PymelLimb
+        """
+        if limb is None:
+            return None
+        if not isinstance(limb, BaseLimb):
+            raise TypeError('Expected a limb of type {}, got {}'.format(
+                BaseLimb, type(limb)))
+        return limb.pymel_limb
 
     def get_pymel_limbs(self, nodes):
         return [self.get_pymel_limb_from_node(node) for node in nodes]

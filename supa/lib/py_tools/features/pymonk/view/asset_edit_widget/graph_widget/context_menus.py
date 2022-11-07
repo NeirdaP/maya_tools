@@ -44,8 +44,8 @@ class LimbContextMenu(ContextMenu):
     def set_controller(self, controller):
         super(LimbContextMenu, self).set_controller(controller)
         settings = (
-            (self.controller.add_child_limb, 'add'),
-            (self.controller.create_limb_guide, 'build_guides'),
+            (self.controller.add_child_limb_on_hovered, 'add'),
+            (self.controller.create_or_rebuild_limb_guides, 'build_guides'),
             # (self._rebuild_limb_guide, 'rebuild_guides'),
             (self.controller.delete_guide, 'delete_guides'),
             (self.controller.build_limb, 'rig'),

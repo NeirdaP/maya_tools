@@ -69,9 +69,5 @@ class ViewController(object):
         self.view.update_last_selected_btn(limb_name, color)
         self.view.update_limb_attributes(last_limb_dict)
 
-    @property
-    def hovered_limbs(self):
-        return self.view.hovered_limbs
-
     def get_limb_loc_from_node(self, node):
         return self.view.get_pymel_limb_from_node(node)

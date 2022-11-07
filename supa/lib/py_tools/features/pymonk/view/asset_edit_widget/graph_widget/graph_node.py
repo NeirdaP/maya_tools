@@ -100,12 +100,11 @@ class Node(sw.SortableGraphicsItem):
             corner_radius_x, corner_radius_y)
 
         # Alternative Color when selected -------------------------------------
-        color = QtGui.QColor(self.color)
-        LOGGER.debug('using color: {}'.format(self.color))
         if option.state & QtWidgets.QStyle.State_Selected:
             color = QtGui.QColor(self.color).lighter(200)
         else:
             color = QtGui.QColor(self.color)
+        LOGGER.debug('using color: {}'.format(color))
         painter.setBrush(QtGui.QBrush(color))
 
         # Text ----------------------------------------------------------------

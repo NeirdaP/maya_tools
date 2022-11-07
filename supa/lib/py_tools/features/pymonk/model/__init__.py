@@ -1,6 +1,7 @@
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
     AbstractMVCModel
 from smks_core.logging import LOGGER
+from smks_core.logging import Indent
 
 
 class PymonkModel(AbstractMVCModel):
@@ -41,19 +42,50 @@ class PymonkModel(AbstractMVCModel):
             'Updating selected_graph_nodes ({})'.format(len(graph_nodes)))
         self._selected_graph_nodes = graph_nodes
 
+    def _check_node(self, node, pymel_limb, indent=0):
+        """
+        check that given node is well registered in the model nodes with
+        pymel_lim key
+        :param node: graph_node
+        :type node: Node (QGraphicsItem)
+        :param pymel_limb: pymel_limb instance used for node registration
+        :type pymel_limb: PymelLimb
+        :param indent: logging only indentation level (optional)
+        :type indent: int
+        :raise RuntimeError: if node is False (Empty or None)
+        :raise ValueError: if registered node is not given node
+        """
+        ind = Indent(indent)
+        LOGGER.info(
+            "{}checking node: '{}' from pymel_limb '{}'".format(
+                ind.nt(), node, pymel_limb))
+        if not node:
+            raise RuntimeError('Expected a node, got {}'.format(node))
+        registered_node = self.nodes.get(pymel_limb)
+        LOGGER.info("{}registered_node: '{}'".format(ind.nt(), registered_node))
+        if node != registered_node:
+            raise ValueError('Expected node {}, got {}'.format(
+                node, registered_node))
+
     def register_node(self, node, pymel_limb):
         """
         Register a node with an associated pymel_limb to allow selection from
         one to another
         """
-        self._nodes[node] = pymel_limb
+        LOGGER.info(
+            "Registering node: '{}' from pymel_limb '{}'...".format(
+                node, pymel_limb))
+        self._nodes[pymel_limb] = node
+
+        # Verify that node has been correctly registered
+        self._check_node(node, pymel_limb)
 
     def register_limb(self, limb, pymel_limb):
         """
         Register a limb with an associated pymel_limb to allow selection from
         one to another
         """
-        self._limbs[limb] = pymel_limb
+        self._limbs[pymel_limb] = limb
 
     def add_hovered_graph_node(self, item):
         """

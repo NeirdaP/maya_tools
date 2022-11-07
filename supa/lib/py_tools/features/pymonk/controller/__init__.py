@@ -7,8 +7,6 @@ from smks_core.utils.maya.decorators import undoable
 from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
     LimbTypeDialog
 from supa.lib.py_tools.qt.decorators import notify_user
-from smks_core.utils.python.properties import model_property
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from ..view.asset_edit_widget.graph_widget.context_menus import \
     CharacterContextMenu
 from ..view.asset_edit_widget.graph_widget.context_menus import LimbContextMenu
@@ -17,7 +15,9 @@ from ._view_controller import ConfirmDialog
 from ._model_controller import ModelController
 
 
-class Controller(LimbController, ViewController, ModelController):
+class Controller(
+        # LimbController,
+        ViewController, ModelController):
     def __init__(self, model, view):
         super(Controller, self).__init__()
         self._model = model
@@ -30,16 +30,15 @@ class Controller(LimbController, ViewController, ModelController):
         if self.root_limb:
             self._update_asset_display()
 
-    ui_side = model_property('ui_side', 'center')
-    ui_naming_convention_name = model_property(
-        'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
-
     @property
     def last_selected_limb(self):
-        if self.last_selected_pymel_limb:
-            limb = self.model.limbs.get(self.last_selected_pymel_limb)
+        pymel_limb = self.last_selected_pymel_limb
+        if pymel_limb:
+            limb = self.model.limbs.get(pymel_limb)
             if limb is None:
-                return self.get_limb(self.last_selected_pymel_limb)
+                limb = self.get_limb(pymel_limb)
+                self.model.register_limb(limb, pymel_limb)
+                return limb
         else:
             return None
 
@@ -141,46 +140,49 @@ class Controller(LimbController, ViewController, ModelController):
         :type parent_limb: Limb
         :param indent:
         :type indent:
+        :raise ValueError: if pymel_limb is False (Empty or None)
         """
         ind = Indent(indent)
-        LOGGER.info("limb: '{}'".format(limb))
+        if not limb:
+            raise ValueError('Expected a limb, got {}'.format(limb))
+        LOGGER.info('{}drawing children limbs...'.format(ind.nt()))
+        LOGGER.info("{}limb: '{}'".format(ind.nt(1), limb))
         pymel_limb = limb.pymel_limb
-        LOGGER.info("pymel_limb: '{}'".format(pymel_limb))
-        self.check_pymel_limb(pymel_limb)
+        LOGGER.info("{}pymel_limb: '{}'".format(ind.nt(1), pymel_limb))
 
-        LOGGER.info('drawing limbs...')
+        self.check_pymel_limb(pymel_limb)
 
         if not pymel_limb:
             raise ValueError('Expected a pymel_limb, got {}'.format(pymel_limb))
 
-        LOGGER.info("parent_limb: '{}'".format(parent_limb))
+        LOGGER.info("{}parent_limb: '{}'".format(ind.nt(2), parent_limb))
         if parent_limb:
             parent_pymel_limb = parent_limb.pymel_limb
-            LOGGER.info("parent_pymel_limb: '{}'".format(parent_pymel_limb))
+            LOGGER.info("{}parent_pymel_limb: '{}'".format(
+                ind.nt(3), parent_pymel_limb))
 
         parent_node = self.get_node_from_pymel_limb(parent_limb)
+        LOGGER.info("{}parent_node: '{}'".format(ind.nt(2), parent_node))
 
         node = self.view.draw_limb(
             label=limb.label, color=limb.color, parent_node=parent_node)
         LOGGER.info("{}node: '{}'".format(ind.nt(3), node))
+
+        # Register Node (to allow synchronisation from node to instance)
         self.model.register_node(node, pymel_limb)
-        LOGGER.info("{}self.model.nodes.get({}): '{}'".format(
-            ind.nt(3), pymel_limb, self.model.nodes.get(pymel_limb)))
 
-        if not node:
-            raise RuntimeError('Expected a node, got {}'.format(node))
-
+        # Initialize the node settings (size, color, position, etc..)
         self.initialize_node_settings_from_limb(
             node, limb, parent_node=parent_node)
 
-        # Register Node (to allow synchronisation from node to instance)
-
-
-        # Recursively draw Children (if any)
+        # Get limb's children
+        children = limb.children
+        LOGGER.info('children: {}'.format(children))
         for child in children:
-            LOGGER.debug("{}child: '{}'".format(ind.nt(4), child))
-            # self._draw_limbs(child, parent_node=node)
-            self.view.draw_limb(child, parent_node=node)
+            # Recursively draw Children (if any)
+            LOGGER.info("{}child: '{}'".format(ind.nt(4), child))
+            self._draw_children_limbs(
+                child, parent_limb=parent_limb, indent=indent+1)
 
     def draw_asset(self):
         """
@@ -243,6 +245,11 @@ class Controller(LimbController, ViewController, ModelController):
         limb_type = self.limb_types[limb_type_index]
         LOGGER.info('user limb_type: {}'.format(limb_type))
         return limb_type
+
+    def get_limb(self, *args, **kwargs):
+        limb = super(Controller, self).get_limb(*args, **kwargs)
+        self.model.register_limb(limb, limb.pymel_limb)
+        return limb
 
     #  __             __        __  ___  ___  __
     # /  ` |__|  /\  |__)  /\  /  `  |  |__  |__)
@@ -361,17 +368,18 @@ class Controller(LimbController, ViewController, ModelController):
 
     @undoable
     @notify_user
-    def add_child_limb_and_draw_asset(self, limb):
+    def add_child_limb_on_hovered(self):
         """
-        Create a new limb and add it as a child of given limb
-        :param limb: PymelLimb instance to be parent of the new child_limb
-        :type limb: PymelLimb
+        Create a new limb and add it as a child of hovered limb
         """
         LOGGER.info('Asking user for new child\'s limb type...')
         user_selected_child_type = self._get_user_limb_type()
         LOGGER.info('child type: {}'.format(user_selected_child_type))
 
-        self.add_child_limb_of_type(limb, user_selected_child_type)
+        hovered_limbs = self.hovered_limbs
+        LOGGER.info('hovered_limbs: {}'.format(hovered_limbs))
+        for limb in hovered_limbs:
+            self.add_child_limb_of_type(limb, user_selected_child_type)
         self._update_asset_display()
         # self.draw_asset()
 
