@@ -103,6 +103,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         ind = Indent(indent)
 
         LOGGER.info("{}pymel_limb: '{}'".format(ind.nt(), pymel_limb))
+        LOGGER.info("{}parent_node: '{}'".format(ind.nt(), parent_node))
 
         # Get segments
         segments = pymel_limb.segments.get()
@@ -119,7 +120,11 @@ class Controller(PymelLimbController, ViewController, ModelController):
 
             # Get position from parent's position
             if parent_node:
-                position = parent_node.pos() + relative_offset
+                x_offset, y_offset = relative_offset
+                position = (
+                    parent_node.pos().x() + x_offset,
+                    parent_node.pos().y() + y_offset
+                )
             else:
                 position = relative_offset
             LOGGER.info("{}position: '{}'".format(ind.nt(1), position))
@@ -178,7 +183,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
             # Recursively draw Children (if any)
             LOGGER.info("{}child: '{}'".format(ind.nt(4), child))
             self._draw_children_limbs(
-                child, parent_pymel_limb=parent_pymel_limb, indent=indent+1)
+                child, parent_pymel_limb=pymel_limb, indent=indent+1)
 
     def draw_asset(self):
         """
