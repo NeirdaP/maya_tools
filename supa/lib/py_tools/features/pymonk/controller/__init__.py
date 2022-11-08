@@ -242,11 +242,6 @@ class Controller(PymelLimbController, ViewController, ModelController):
         LOGGER.info('user limb_type: {}'.format(limb_type))
         return limb_type
 
-    def get_limb(self, *args, **kwargs):
-        limb = super(Controller, self).get_limb(*args, **kwargs)
-        self.model.register_limb(limb, limb.pymel_limb)
-        return limb
-
     #  __             __        __  ___  ___  __
     # /  ` |__|  /\  |__)  /\  /  `  |  |__  |__)
     # \__, |  | /~~\ |  \ /~~\ \__,  |  |___ |  \
@@ -275,7 +270,6 @@ class Controller(PymelLimbController, ViewController, ModelController):
         LOGGER.info('root_limb: {}'.format(root_limb))
         LOGGER.info('root_limb.pymel_limb: {}'.format(root_limb.pymel_limb))
         LOGGER.info('self.asset_name: {}'.format(self.asset_name))
-        self.model.register_limb(root_limb, root_limb.pymel_limb)
 
         self._update_asset_display()
 
@@ -389,10 +383,10 @@ class Controller(PymelLimbController, ViewController, ModelController):
         user_selected_child_type = self._get_user_limb_type()
         LOGGER.info('child type: {}'.format(user_selected_child_type))
 
-        hovered_limbs = self.hovered_limbs
-        LOGGER.info('hovered_limbs: {}'.format(hovered_limbs))
-        for limb in hovered_limbs:
-            self.add_child_limb_of_type(limb, user_selected_child_type)
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.info('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            self.add_child_limb_of_type(pymel_limb, user_selected_child_type)
         self._update_asset_display()
         # self.draw_asset()
 

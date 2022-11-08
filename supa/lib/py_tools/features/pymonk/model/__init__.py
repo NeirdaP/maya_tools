@@ -8,19 +8,15 @@ class PymonkModel(AbstractMVCModel):
 
     def __init__(self):
         super(PymonkModel, self).__init__()
-        self._limbs = {}
         self._nodes = {}
         # Set of graph_node items that are hovered by the mouse.
         self._hovered_graph_nodes = set()
         self._selected_graph_nodes = []
+        self._target_pymel_limbs = set()
 
     @property
     def nodes(self):
         return self._nodes
-
-    @property
-    def limbs(self):
-        return self._limbs
 
     @property
     def hovered_graph_nodes(self):
@@ -31,6 +27,10 @@ class PymonkModel(AbstractMVCModel):
         :rtype: list
         """
         return self._hovered_graph_nodes
+
+    @property
+    def target_pymel_limbs(self):
+        return self._target_pymel_limbs
 
     @property
     def selected_graph_nodes(self):
@@ -80,13 +80,6 @@ class PymonkModel(AbstractMVCModel):
         # Verify that node has been correctly registered
         self._check_node(node, pymel_limb)
 
-    def register_limb(self, limb, pymel_limb):
-        """
-        Register a limb with an associated pymel_limb to allow selection from
-        one to another
-        """
-        self._limbs[pymel_limb] = limb
-
     def add_hovered_graph_node(self, item):
         """
         Allow graph_nodes to declare themselves everytime they are hovered by
@@ -94,6 +87,7 @@ class PymonkModel(AbstractMVCModel):
         :param item:
         :type item:
         """
+        LOGGER.info('Adding {} to hovered_graph_nodes...'.format(item))
         self._hovered_graph_nodes.add(item)
 
     def remove_hovered_graph_node(self, item):
@@ -103,9 +97,21 @@ class PymonkModel(AbstractMVCModel):
         :param item:
         :type item:
         """
+        LOGGER.info('Removing {} from hovered_graph_nodes...'.format(item))
         self._hovered_graph_nodes.remove(item)
 
     def set_selected_graph_nodes(self, selected_graph_nodes):
         self._selected_graph_nodes = selected_graph_nodes
         LOGGER.info('self.selected_graph_nodes: {}'.format(
             self.selected_graph_nodes))
+
+    def set_target_pymel_limbs(self, pymel_limbs):
+        LOGGER.info('Setting target_pymel_limbs: {}...'.format(pymel_limbs))
+        self._target_pymel_limbs = set(pymel_limbs)
+        LOGGER.info('target_pymel_limbs: {}...'.format(self.target_pymel_limbs))
+
+    def clear_target_pymel_limbs(self):
+        LOGGER.info('Clearing target_pymel_limbs...')
+        self._target_pymel_limbs = set()
+        LOGGER.info('target_pymel_limbs: {}...'.format(self.target_pymel_limbs))
+

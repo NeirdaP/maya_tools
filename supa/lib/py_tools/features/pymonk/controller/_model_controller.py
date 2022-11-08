@@ -28,6 +28,10 @@ class ModelController(object):
         return self.model.hovered_graph_nodes
 
     @property
+    def target_pymel_limbs(self):
+        return self.model.target_pymel_limbs
+
+    @property
     def hovered_pymel_limbs(self):
         """
         Return a list of LimbLoc instances associated with hovered graph_node
@@ -36,10 +40,6 @@ class ModelController(object):
         :rtype: list
         """
         return self.get_pymel_limbs_from_nodes(self.hovered_graph_nodes)
-
-    @property
-    def hovered_limbs(self):
-        return self.get_pymel_limbs_from_nodes(self.hovered_pymel_limbs)
 
     @property
     def selected_pymel_limbs(self):
@@ -142,3 +142,6 @@ class ModelController(object):
         :type item:
         """
         self.model.remove_hovered_graph_node(item)
+
+    def set_target_pymel_limbs(self, pymel_limbs):
+        self.model.set_target_pymel_limbs(pymel_limbs)
