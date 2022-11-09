@@ -1,10 +1,10 @@
 from smks_core.logging import LOGGER, Indent
 from smks_core.pipe import kabaret_tools as kbt
 from smks_core.utils.maya.decorators import undoable
-from smks_core.rigging.pymonk.builder.guide import ExistingGuidesError
+
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.maya_limb.pymel_limb_controller import \
-    PymelLimbController
+from smks_core.rigging.pymonk.maya_limb import PymelLimbController
+from smks_core.rigging.pymonk.maya_limb.builder.guide import ExistingGuidesError
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
@@ -177,7 +177,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
             node, pymel_limb, parent_node=parent_node)
 
         # Get limb's children
-        children = pymel_limb.children
+        children = pymel_limb.get_children()
         LOGGER.info('children: {}'.format(children))
         for child in children:
             # Recursively draw Children (if any)
@@ -318,25 +318,27 @@ class Controller(PymelLimbController, ViewController, ModelController):
 
     @undoable
     @notify_user
-    def create_or_rebuild_limb_guides(self, pymel_limb):
+    def create_or_rebuild_limb_guides(self):
         """
         Create given limb's guide
-        :param pymel_limb: limb loc
-        :type pymel_limb: LimbLoc
         """
-        try:
-            self.create_limb_guides(pymel_limb)
-        except ExistingGuidesError as e:
-            print('test')
-            # If an ExistingGuidesError occurs, ask user if rebuild is wanted
-            dialog = ConfirmDialog(
-                '{}.\nWould you like to rebuild them?'.format(e))
-            if dialog.exec_():
-                # If yes, run create function again in rebuild mode
-                self.create_limb_guides(pymel_limb, rebuild=True)
-            else:
-                # Otherwise, raise the error
-                raise e
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.info('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            try:
+                pymel_limb.create_guides()
+                # self.create_limb_guides(pymel_limb)
+            except ExistingGuidesError as e:
+                print('test')
+                # If an ExistingGuidesError occurs, ask user if rebuild is wanted
+                dialog = ConfirmDialog(
+                    '{}.\nWould you like to rebuild them?'.format(e))
+                if dialog.exec_():
+                    # If yes, run create function again in rebuild mode
+                    self.create_limb_guides(pymel_limb, rebuild=True)
+                else:
+                    # Otherwise, raise the error
+                    raise e
 
     def create_or_rebuild_character_guides(self):
         """

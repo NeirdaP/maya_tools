@@ -1,10 +1,8 @@
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
-    AbstractMVCModel
 from smks_core.logging import LOGGER
 from smks_core.logging import Indent
 
 
-class PymonkModel(AbstractMVCModel):
+class PymonkModel(object):
 
     def __init__(self):
         super(PymonkModel, self).__init__()
@@ -38,7 +36,7 @@ class PymonkModel(AbstractMVCModel):
 
     @selected_graph_nodes.setter
     def selected_graph_nodes(self, graph_nodes):
-        LOGGER.info(
+        LOGGER.debug(
             'Updating selected_graph_nodes ({})'.format(len(graph_nodes)))
         self._selected_graph_nodes = graph_nodes
 
@@ -87,7 +85,7 @@ class PymonkModel(AbstractMVCModel):
         :param item:
         :type item:
         """
-        LOGGER.info('Adding {} to hovered_graph_nodes...'.format(item))
+        LOGGER.debug('Adding {} to hovered_graph_nodes...'.format(item))
         self._hovered_graph_nodes.add(item)
 
     def remove_hovered_graph_node(self, item):
@@ -97,7 +95,7 @@ class PymonkModel(AbstractMVCModel):
         :param item:
         :type item:
         """
-        LOGGER.info('Removing {} from hovered_graph_nodes...'.format(item))
+        LOGGER.debug('Removing {} from hovered_graph_nodes...'.format(item))
         self._hovered_graph_nodes.remove(item)
 
     def set_selected_graph_nodes(self, selected_graph_nodes):

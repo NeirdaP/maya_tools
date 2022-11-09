@@ -1,6 +1,6 @@
-from smks_core.utils.python.properties import model_property
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
-    MayaMVCController
+from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core import naming_conventions
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.utils.maya import axes
 from smks_core.utils.maya import display
 from smks_core.utils.maya import joints
@@ -9,32 +9,25 @@ from smks_core.utils.maya import selection
 from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
-from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core import naming_conventions
+from smks_core.utils.maya.decorators import undoable
+from smks_core.utils.python.properties import model_property
 from smks_core.rigging.eye.exceptions import ReferencedGeometryError
 from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 from smks_core.rigging.eye.exceptions import NoEyeMeshesError
-# from smks_core.rigging.eye.tools import get_selected_eye_locs
 from smks_core.rigging.eye.builders import EyeBuilder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
-from ._view_controller import ViewController
-# from smks_core.rigging.eye.eye_controller._model_controller import ModelController
-# from smks_core.rigging.pymonk.limbs.body_limbs.eye.settings import DefaultSettings
-# from smks_core.rigging.pymonk import LimbController
-# from supa.lib.py_tools.features.rig_eye.controller._eye_limb_controller \
-#     import EyeLimbController
-from smks_core.utils.maya.decorators import undoable
+from smks_core.rigging.pymonk import PymelLimbController
+
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+    MayaMVCController
 from supa.lib.py_tools.qt.decorators import notify_user
-# from smks_core.rigging.pymonk.limbs.limb_loc_controller import LimbLocController
-# from smks_core.rigging.pymonk.limbs.body_limbs.eye import Eye
-from smks_core.rigging.pymonk.limbs import PymelLimbController
+from ._view_controller import ViewController
 
 
 class RigEyeController(MayaMVCController, ViewController):
     """
     Class that deals with User's actions in the view, and updates the UI
-    model and the Maya scene acocrdingly
+    model and the Maya scene accordingly
      (the model)
     """
     def __init__(self, model, view):

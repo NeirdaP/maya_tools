@@ -2,8 +2,8 @@ from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
 from smks_core.utils.python.properties import model_property
 
-from smks_core.rigging.pymonk.limbs.base_limb import BaseLimb
-from smks_core.rigging.pymonk.limbs.maya_limb import PymelLimb
+from smks_core.rigging.pymonk.limb_settings.base_limb import BaseLimb
+from smks_core.rigging.pymonk.maya_limb import PymelLimb
 
 
 class ModelController(object):
