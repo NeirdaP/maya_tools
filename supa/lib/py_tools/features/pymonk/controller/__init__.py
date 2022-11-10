@@ -299,23 +299,6 @@ class Controller(PymelLimbController, ViewController, ModelController):
             raise NotImplementedError('Please implement first.')
         self.root_pymel_limb.apply_preset(preset)
 
-    @staticmethod
-    def create_limb_guides(pymel_limb, rebuild=False):
-        """
-        Create given pymel_limb's guides
-        :param pymel_limb: PymelLimb instance
-        :type pymel_limb: PymelLimb
-        :param rebuild: rebuild state (True/False)
-        :type rebuild: boolean
-        :return:
-        :rtype:
-        """
-        # Create an instance of GuideBuilder
-        guide_builder = GuideBuilder(pymel_limb)
-
-        # Ask the guide_builder to create the guides
-        guide_builder.create(rebuild=rebuild)
-
     @undoable
     @notify_user
     def create_or_rebuild_limb_guides(self):
@@ -326,7 +309,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         LOGGER.info('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             try:
-                pymel_limb.create_guides()
+                self.create_limb_guides(pymel_limb)
                 # self.create_limb_guides(pymel_limb)
             except ExistingGuidesError as e:
                 print('test')
