@@ -398,14 +398,16 @@ class Controller(PymelLimbController, ViewController, ModelController):
         """
         limb.build()
 
-    @staticmethod
-    def delete_guide(limb):
+    def delete_guide(self):
         """
         Delete given limb's guide
         :param limb: limb loc
         :type limb: LimbLoc
         """
-        limb.delete_limb_guide()
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.info('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            self.delete_limb_guides(pymel_limb)
 
     @staticmethod
     def unbuild_limb(limb):
