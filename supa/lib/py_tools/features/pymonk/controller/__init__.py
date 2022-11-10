@@ -451,6 +451,13 @@ class Controller(PymelLimbController, ViewController, ModelController):
         """
         limb.mirror_limb()
 
+    def delete_limbs(self):
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.info('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            self.delete_limb(pymel_limb)
+        self._update_asset_display()
+
     @staticmethod
     def update_char_edit_widget_display():
         LOGGER.warning('Cannot update_char_edit_widget_display')

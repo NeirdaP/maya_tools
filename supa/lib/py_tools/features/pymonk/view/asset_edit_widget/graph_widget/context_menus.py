@@ -55,6 +55,7 @@ class LimbContextMenu(ContextMenu):
             (self.controller.mirror_limb, 'rig'),
             (self.controller.unbuild_limb, 'remove'),
             (self.controller.rebuild_limb, 'remove'),
+            (self.controller.delete_limbs, 'remove'),
         )
         for callback, icon_name in settings:
             icon = sw.SmartIcon(icon_name)
