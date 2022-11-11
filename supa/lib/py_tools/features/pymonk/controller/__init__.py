@@ -331,7 +331,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         :type limb_loc: LimbLoc
         """
         try:
-            self.create_character_guides(self.root_limb)
+            self.create_character_guides(self.root_pymel_limb)
         except ExistingGuidesError as e:
             print('test')
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
@@ -339,7 +339,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
                 '{}.\nWould you like to rebuild them?'.format(e))
             if dialog.exec_():
                 # If yes, run create function again in rebuild mode
-                self.create_character_guides(self.root_limb, rebuild=True)
+                self.create_character_guides(self.root_pymel_limb)
             else:
                 # Otherwise, raise the error
                 raise e
