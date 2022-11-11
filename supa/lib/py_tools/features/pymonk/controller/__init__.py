@@ -450,5 +450,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         raise NotImplementedError('Cannot update_char_edit_widget_display')
 
     def select_limb_from_graph_node(self):
-        hovered_pymel_limbs = self.hovered_pymel_limbs
-        self.select_limb_in_outliner(hovered_pymel_limbs)
+        """
+        Select pymel_limbs base on currently selected graph_nodes in the view
+        """
+        self.select_limb_in_outliner(self.selected_pymel_limbs)

@@ -64,7 +64,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         sorted_selected_items = self.sorted_selected_items
         LOGGER.info('sorted_selected_items: {}'.format(sorted_selected_items))
-        # self.controller.set_selected_graph_nodes(selected_items)
+        self.controller.model.set_selected_graph_nodes(sorted_selected_items)
+        self._controller.select_limb_from_graph_node()
 
     def set_controller(self, controller):
         self._controller = controller
@@ -188,25 +189,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.scene().clear()
         self._clear_nodes()
         self.draw_landmarks()
-
-    def get_selected_pymel_limbs(self, indent=0):
-        """
-        Return a list of PymelLimbs associated with selected graph nodes
-        :param indent:
-        :type indent:
-        :return:
-        :rtype:
-        """
-        ind = Indent(indent)
-        pymel_limbs = []
-        for i, item in enumerate(self.sorted_selected_items):
-            LOGGER.debug('{} - [{}] {}'.format(ind.nt(1), i, item))
-            # pymel_limbs.append(self.get_pymel_limb_from_node(item))
-            pymel_limbs.append(self._nodes.get(item))
-            LOGGER.debug('{}{}'.format(ind.nt(2), i, pymel_limbs))
-        LOGGER.info('returning {} pymel_limbs:'.format(len(pymel_limbs)))
-        [LOGGER.info('- {}'.format(_)) for _ in pymel_limbs]
-        return pymel_limbs
 
     def update(self):
         self._initialize_graph()
