@@ -16,7 +16,7 @@ class Node(sw.SortableGraphicsItem):
         self._controller = None
 
         # Label
-        self.label = label if label else 'New_node#'
+        self._label = label if label else 'new_node#'
 
         # Size
         self.node_width = 60
@@ -42,6 +42,10 @@ class Node(sw.SortableGraphicsItem):
         self.setCacheMode(self.DeviceCoordinateCache)
         self.setZValue(1)
         self.setAcceptHoverEvents(True)
+
+    @property
+    def label(self):
+        return self._label.capitalize()
 
     @property
     def controller(self):
@@ -117,6 +121,10 @@ class Node(sw.SortableGraphicsItem):
             self.node_width - margin * 2,
             self.node_height * self.segments - margin * 2)
         painter.setPen(QtGui.QPen(QtCore.Qt.black, 0))
+        font = QtGui.QFont()
+        font.setWeight(1000)
+        # font.setBold(True)
+        painter.setFont(font)
         painter.drawRoundedRect(
             self.center_x, self.center_y,
             self.node_width, self.node_height * self.segments,
@@ -124,13 +132,17 @@ class Node(sw.SortableGraphicsItem):
         painter.drawText(label_rect, self.label, text_option)
 
         # Segments ------------------------------------------------------------
-        if self.segments:
-            point1 = QtCore.QPointF(
-                self.node_width * -.5, self.node_height * 3)
-            point2 = QtCore.QPointF(self.node_width * .5, self.node_height * 3)
-            painter.setPen(QtGui.QPen(QtCore.Qt.black, 0))
-            LOGGER.debug('Drawing line at {}, {}'.format(point1, point2))
-            painter.drawLine(point1, point2)
+        for i in range(self.segments):
+            # Draw an horizontal line in the node to represent limb segments
+            if i:
+                # Calculate the height of the new line in the node
+                height = self.node_height * -.5 + (self.node_height * i)
+                point1 = QtCore.QPointF(self.node_width * -.5, height)
+                point2 = QtCore.QPointF(self.node_width * .5, height)
+                line_color = QtGui.QColor(QtCore.Qt.black)
+                line_color.setAlpha(128)
+                painter.setPen(QtGui.QPen(line_color, 0))
+                painter.drawLine(point1, point2)
 
     def update_edges(self):
         for edge in self.edgeList:
