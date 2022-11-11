@@ -18,7 +18,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def get_q_color(color):
         color_dict = {
             'green': QtCore.Qt.darkGreen,
-            'blue': QtCore.Qt.darkBlue,
+            'blue': QtCore.Qt.darkCyan,
             'red': QtCore.Qt.darkRed,
         }
         return color_dict.get(color, QtCore.Qt.darkYellow)
