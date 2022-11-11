@@ -60,10 +60,10 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     # Private methods #########################################################
     def _selection_changed(self):
         selected_items = self.scene().selectedItems()
-        LOGGER.info('selected_items: {}'.format(selected_items))
+        LOGGER.debug('selected_items: {}'.format(selected_items))
 
         sorted_selected_items = self.sorted_selected_items
-        LOGGER.info('sorted_selected_items: {}'.format(sorted_selected_items))
+        LOGGER.debug('sorted_selected_items: {}'.format(sorted_selected_items))
         self.controller.model.set_selected_graph_nodes(sorted_selected_items)
         self._controller.select_limb_from_graph_node()
 
@@ -85,22 +85,20 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         :param position: x, y position
         :type position: list, tuple
         """
-        LOGGER.info('Setting node {} position to {}...'.format(node, position))
+        LOGGER.debug('Setting node {} position to {}...'.format(node, position))
 
         q_position = QtCore.QPointF(*position)
-        LOGGER.info('q_position: {}'.format(q_position))
+        LOGGER.debug('q_position: {}'.format(q_position))
 
-        print(1)
         node.setPos(q_position)
-        print(2)
-        LOGGER.info('node.pos(): {}'.format(node.pos()))
+        LOGGER.debug('node.pos(): {}'.format(node.pos()))
         node.update_edges()
 
     def draw_limb(self, label, color, parent_node=None):
         # Check parameters
-        LOGGER.info("label: '{}'".format(label))
-        LOGGER.info("color: '{}'".format(color))
-        LOGGER.info("parent_node: '{}'".format(parent_node))
+        LOGGER.debug("label: '{}'".format(label))
+        LOGGER.debug("color: '{}'".format(color))
+        LOGGER.debug("parent_node: '{}'".format(parent_node))
 
         if not label:
             raise ValueError('Expected a label, got {}'.format(label))
@@ -121,7 +119,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         if parent_node:
             self.scene().addItem(Edge(parent_node, node))
 
-        LOGGER.info('created node: {}'.format(node))
+        LOGGER.debug('created node: {}'.format(node))
         return node
 
     # Subclassed methods ######################################################

@@ -54,13 +54,13 @@ class PymonkModel(object):
         :raise ValueError: if registered node is not given node
         """
         ind = Indent(indent)
-        LOGGER.info(
-            "{}checking node: '{}' from pymel_limb '{}'".format(
-                ind.nt(), node, pymel_limb))
+        LOGGER.debug("{}checking node: '{}' from pymel_limb '{}'".format(
+            ind.nt(), node, pymel_limb))
         if not node:
             raise RuntimeError('Expected a node, got {}'.format(node))
         registered_node = self.nodes.get(pymel_limb)
-        LOGGER.info("{}registered_node: '{}'".format(ind.nt(), registered_node))
+        LOGGER.debug(
+            "{}registered_node: '{}'".format(ind.nt(), registered_node))
         if node != registered_node:
             raise ValueError('Expected node {}, got {}'.format(
                 node, registered_node))
@@ -70,7 +70,7 @@ class PymonkModel(object):
         Register a node with an associated pymel_limb to allow selection from
         one to another
         """
-        LOGGER.info(
+        LOGGER.debug(
             "Registering node: '{}' from pymel_limb '{}'...".format(
                 node, pymel_limb))
         self._nodes[pymel_limb] = node
@@ -100,16 +100,16 @@ class PymonkModel(object):
 
     def set_selected_graph_nodes(self, selected_graph_nodes):
         self._selected_graph_nodes = selected_graph_nodes
-        LOGGER.info('self.selected_graph_nodes: {}'.format(
+        LOGGER.debug('self.selected_graph_nodes: {}'.format(
             self.selected_graph_nodes))
 
     def set_target_pymel_limbs(self, pymel_limbs):
-        LOGGER.info('Setting target_pymel_limbs: {}...'.format(pymel_limbs))
+        LOGGER.debug('Setting target_pymel_limbs: {}...'.format(pymel_limbs))
         self._target_pymel_limbs = set(pymel_limbs)
-        LOGGER.info('target_pymel_limbs: {}...'.format(self.target_pymel_limbs))
+        LOGGER.debug('target_pymel_limbs: {}...'.format(self.target_pymel_limbs))
 
     def clear_target_pymel_limbs(self):
-        LOGGER.info('Clearing target_pymel_limbs...')
+        LOGGER.debug('Clearing target_pymel_limbs...')
         self._target_pymel_limbs = set()
-        LOGGER.info('target_pymel_limbs: {}...'.format(self.target_pymel_limbs))
+        LOGGER.debug('target_pymel_limbs: {}...'.format(self.target_pymel_limbs))
 

@@ -102,20 +102,20 @@ class Controller(PymelLimbController, ViewController, ModelController):
             self, node, pymel_limb, parent_node=None, indent=0):
         ind = Indent(indent)
 
-        LOGGER.info("{}pymel_limb: '{}'".format(ind.nt(), pymel_limb))
-        LOGGER.info("{}parent_node: '{}'".format(ind.nt(), parent_node))
+        LOGGER.debug("{}pymel_limb: '{}'".format(ind.nt(), pymel_limb))
+        LOGGER.debug("{}parent_node: '{}'".format(ind.nt(), parent_node))
 
         # Get segments
         segments = pymel_limb.segments.get()
-        LOGGER.info("{}segments: '{}'".format(ind.nt(1), segments))
+        LOGGER.debug("{}segments: '{}'".format(ind.nt(1), segments))
 
         children = pymel_limb.children
-        LOGGER.info("{}children: '{}'".format(ind.nt(1), children))
+        LOGGER.debug("{}children: '{}'".format(ind.nt(1), children))
 
         position = pymel_limb.graph_position.get()
         if position == (0, 0):
             relative_offset = pymel_limb.graph_offset.get()
-            LOGGER.info("{}relative_offset: '{}'".format(
+            LOGGER.debug("{}relative_offset: '{}'".format(
                 ind.nt(1), relative_offset))
 
             # Get position from parent's position
@@ -127,7 +127,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
                 )
             else:
                 position = relative_offset
-            LOGGER.info("{}position: '{}'".format(ind.nt(1), position))
+            LOGGER.debug("{}position: '{}'".format(ind.nt(1), position))
 
         # Set new node's position
         self.view.set_node_position(node, position)
@@ -152,22 +152,22 @@ class Controller(PymelLimbController, ViewController, ModelController):
         ind = Indent(indent)
         if not pymel_limb:
             raise ValueError('Expected a pymel_limb, got {}'.format(pymel_limb))
-        LOGGER.info('{}drawing children limbs...'.format(ind.nt()))
-        LOGGER.info("{}pymel_limb: '{}'".format(ind.nt(1), pymel_limb))
+        LOGGER.debug('{}drawing children limbs...'.format(ind.nt()))
+        LOGGER.debug("{}pymel_limb: '{}'".format(ind.nt(1), pymel_limb))
 
         self.check_pymel_limb(pymel_limb)
 
-        LOGGER.info("{}parent_pymel_limb: '{}'".format(
+        LOGGER.debug("{}parent_pymel_limb: '{}'".format(
             ind.nt(2), parent_pymel_limb))
 
         parent_node = self.get_node_from_pymel_limb(parent_pymel_limb)
-        LOGGER.info("{}parent_node: '{}'".format(ind.nt(2), parent_node))
+        LOGGER.debug("{}parent_node: '{}'".format(ind.nt(2), parent_node))
 
         node = self.view.draw_limb(
             label=pymel_limb.label,
             color=pymel_limb.color.get(),
             parent_node=parent_node)
-        LOGGER.info("{}node: '{}'".format(ind.nt(3), node))
+        LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
 
         # Register Node (to allow synchronisation from node to instance)
         self.model.register_node(node, pymel_limb)
@@ -178,10 +178,10 @@ class Controller(PymelLimbController, ViewController, ModelController):
 
         # Get limb's children
         children = pymel_limb.get_children()
-        LOGGER.info('children: {}'.format(children))
+        LOGGER.debug('children: {}'.format(children))
         for child in children:
             # Recursively draw Children (if any)
-            LOGGER.info("{}child: '{}'".format(ind.nt(4), child))
+            LOGGER.debug("{}child: '{}'".format(ind.nt(4), child))
             self._draw_children_limbs(
                 child, parent_pymel_limb=pymel_limb, indent=indent+1)
 
@@ -191,7 +191,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         """
         # graph_dict = self.root_limb.get_graph_dict()
         # self.view.draw_asset(graph_dict)
-        LOGGER.info('Drawing asset...')
+        LOGGER.debug('Drawing asset...')
         self._draw_children_limbs(self.root_pymel_limb, parent_pymel_limb=None)
 
     def set_node_size(self, node, size):
@@ -211,7 +211,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         Update both the asset label and the graph to display the latest
         state of the asset.
         """
-        LOGGER.info('Updating asset display...')
+        LOGGER.debug('Updating asset display...')
         self.view.update()
         self.draw_asset()
 
@@ -224,7 +224,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         try:
             asset_name = self.asset_name
         except Exception as e:
-            LOGGER.info(str(e))
+            LOGGER.warning(str(e))
             asset_name = None
             pass
 
@@ -242,9 +242,9 @@ class Controller(PymelLimbController, ViewController, ModelController):
         """
         self.limb_type_dialog = LimbTypeDialog(self.limb_types)
         limb_type_index = self.limb_type_dialog.exec_()
-        LOGGER.info('limb_type_index: {}'.format(limb_type_index))
+        LOGGER.debug('limb_type_index: {}'.format(limb_type_index))
         limb_type = self.limb_types[limb_type_index]
-        LOGGER.info('user limb_type: {}'.format(limb_type))
+        LOGGER.debug('user limb_type: {}'.format(limb_type))
         return limb_type
 
     #  __             __        __  ___  ___  __
@@ -259,9 +259,9 @@ class Controller(PymelLimbController, ViewController, ModelController):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        LOGGER.info('self.ui_side: {} ({})'.format(
+        LOGGER.debug('self.ui_side: {} ({})'.format(
             self.ui_side, type(self.ui_side)))
-        LOGGER.info('self.ui_naming_convention_name: {} ({})'.format(
+        LOGGER.debug('self.ui_naming_convention_name: {} ({})'.format(
             self.ui_naming_convention_name,
             type(self.ui_naming_convention_name)))
 
@@ -272,9 +272,9 @@ class Controller(PymelLimbController, ViewController, ModelController):
             asset_name=self._get_user_name_input(),
             naming_convention_name=self.ui_naming_convention_name,
         )
-        LOGGER.info('root_limb: {}'.format(root_limb))
-        LOGGER.info('root_limb.pymel_limb: {}'.format(root_limb.pymel_limb))
-        LOGGER.info('self.asset_name: {}'.format(self.asset_name))
+        LOGGER.debug('root_limb: {}'.format(root_limb))
+        LOGGER.debug('root_limb.pymel_limb: {}'.format(root_limb.pymel_limb))
+        LOGGER.debug('self.asset_name: {}'.format(self.asset_name))
 
         self._update_asset_display()
 
@@ -306,7 +306,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         Create given limb's guide
         """
         target_pymel_limbs = self.target_pymel_limbs
-        LOGGER.info('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             try:
                 self.create_limb_guides(pymel_limb)
@@ -371,12 +371,12 @@ class Controller(PymelLimbController, ViewController, ModelController):
         """
         Create a new limb and add it as a child of hovered limb
         """
-        LOGGER.info('Asking user for new child\'s limb type...')
+        LOGGER.debug('Asking user for new child\'s limb type...')
         user_selected_child_type = self._get_user_limb_type()
-        LOGGER.info('child type: {}'.format(user_selected_child_type))
+        LOGGER.debug('child type: {}'.format(user_selected_child_type))
 
         target_pymel_limbs = self.target_pymel_limbs
-        LOGGER.info('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.add_child_limb_of_type(pymel_limb, user_selected_child_type)
         self._update_asset_display()
@@ -398,7 +398,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         :type limb: LimbLoc
         """
         target_pymel_limbs = self.target_pymel_limbs
-        LOGGER.info('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.delete_limb_guides(pymel_limb)
 
@@ -436,7 +436,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         :rtype:
         """
         target_pymel_limbs = self.target_pymel_limbs
-        LOGGER.info('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.delete_limb(pymel_limb)
         self._update_asset_display()
