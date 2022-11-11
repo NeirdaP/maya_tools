@@ -318,7 +318,8 @@ class Controller(PymelLimbController, ViewController, ModelController):
                     '{}.\nWould you like to rebuild them?'.format(e))
                 if dialog.exec_():
                     # If yes, run create function again in rebuild mode
-                    self.create_limb_guides(pymel_limb, rebuild=True)
+                    self.delete_guide()
+                    self.create_limb_guides(pymel_limb)
                 else:
                     # Otherwise, raise the error
                     raise e
