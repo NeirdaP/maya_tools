@@ -448,3 +448,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
     def update_char_edit_widget_display():
         LOGGER.warning('Cannot update_char_edit_widget_display')
         raise NotImplementedError('Cannot update_char_edit_widget_display')
+
+    def select_limb_from_graph_node(self):
+        hovered_pymel_limbs = self.hovered_pymel_limbs
+        self.select_limb_in_outliner(hovered_pymel_limbs)

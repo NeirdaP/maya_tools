@@ -5,6 +5,8 @@ from smks_core.utils.python.properties import model_property
 from smks_core.rigging.pymonk.limb_settings.base_limb import BaseLimb
 from smks_core.rigging.pymonk.maya_limb import PymelLimb
 
+from smks_core.logging import LOGGER
+
 
 class ModelController(object):
     def __init__(self):

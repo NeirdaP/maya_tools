@@ -162,6 +162,8 @@ class Node(sw.SortableGraphicsItem):
         return super(Node, self).itemChange(change, value)
 
     def mousePressEvent(self, event):
+
+        self._controller.select_limb_from_graph_node()
         self.update()
         QtWidgets.QGraphicsItem.mousePressEvent(self, event)
 
