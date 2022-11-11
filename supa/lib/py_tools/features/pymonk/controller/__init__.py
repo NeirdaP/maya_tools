@@ -317,7 +317,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
                 dialog = ConfirmDialog(
                     '{}.\nWould you like to rebuild them?'.format(e))
                 if dialog.exec_():
-                    # If yes, run create function again in rebuild mode
+                    # If yes, delete guides then run create function
                     self.delete_guide()
                     self.create_limb_guides(pymel_limb)
                 else:
@@ -338,7 +338,8 @@ class Controller(PymelLimbController, ViewController, ModelController):
             dialog = ConfirmDialog(
                 '{}.\nWould you like to rebuild them?'.format(e))
             if dialog.exec_():
-                # If yes, run create function again in rebuild mode
+                # If yes, delete guides then run create function
+                self.delete_guide_hierachy(self.root_pymel_limb)
                 self.create_character_guides(self.root_pymel_limb)
             else:
                 # Otherwise, raise the error
@@ -380,15 +381,6 @@ class Controller(PymelLimbController, ViewController, ModelController):
             self.add_child_limb_of_type(pymel_limb, user_selected_child_type)
         self._update_asset_display()
         # self.draw_asset()
-
-    # @staticmethod
-    # def rebuild_limb_guide(limb):
-    #     """
-    #     Rebuild given limb's guide
-    #     :param limb: limb loc
-    #     :type limb: LimbLoc
-    #     """
-    #     limb.unbuild_guides()
 
     @staticmethod
     def build_limb(limb):
@@ -438,6 +430,11 @@ class Controller(PymelLimbController, ViewController, ModelController):
         limb.mirror_limb()
 
     def delete_limbs(self):
+        """
+        Delete a pymel limb
+        :return:
+        :rtype:
+        """
         target_pymel_limbs = self.target_pymel_limbs
         LOGGER.info('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
