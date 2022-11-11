@@ -381,14 +381,14 @@ class Controller(PymelLimbController, ViewController, ModelController):
         self._update_asset_display()
         # self.draw_asset()
 
-    @staticmethod
-    def rebuild_limb_guide(limb):
-        """
-        Rebuild given limb's guide
-        :param limb: limb loc
-        :type limb: LimbLoc
-        """
-        limb.unbuild_guides()
+    # @staticmethod
+    # def rebuild_limb_guide(limb):
+    #     """
+    #     Rebuild given limb's guide
+    #     :param limb: limb loc
+    #     :type limb: LimbLoc
+    #     """
+    #     limb.unbuild_guides()
 
     @staticmethod
     def build_limb(limb):
