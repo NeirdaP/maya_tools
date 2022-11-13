@@ -1,6 +1,7 @@
 from qtpy import QtWidgets
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt import smart_widgets as sw
+from .dialogs import SelectDialog
 
 
 class LimbTypeDialog(QtWidgets.QDialog):

@@ -19,15 +19,15 @@ class ContextMenu(QtWidgets.QMenu):
         self._controller = controller
 
 
-class CharacterContextMenu(ContextMenu):
+class AssetContextMenu(ContextMenu):
     def __init__(self, *args, **kwargs):
-        super(CharacterContextMenu, self).__init__(*args, **kwargs)
+        super(AssetContextMenu, self).__init__(*args, **kwargs)
 
     def set_controller(self, controller):
-        super(CharacterContextMenu, self).set_controller(controller)
+        super(AssetContextMenu, self).set_controller(controller)
         settings = (
             (self.controller.rename_asset, 'set_value'),
-            (self.controller.apply_preset, 'add'),
+            (self.controller.select_and_apply_preset, 'add'),
             (self.controller.create_or_rebuild_character_guides, 'add'),
             (self.controller.build_rig, 'rig'),
             (self.controller.unbuild_rig, 'remove'),

@@ -1,6 +1,4 @@
-from ..view import View
 from supa.lib.py_tools.features.pymonk.view.dialogs import NameInputDialog
-from ..view.dialogs import ConfirmDialog
 from smks_core.logging import LOGGER
 
 

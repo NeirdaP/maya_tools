@@ -2,6 +2,9 @@
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
 from supa.lib.py_tools.qt.smart_dialogs import ErrorDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import InputDialog
+from qtpy import QtWidgets
+from smks_core.logging import LOGGER
+from supa.lib.py_tools.qt import smart_widgets as sw
 
 
 # class Dialog(dialogs.Dialog):
@@ -60,3 +63,65 @@ class NameInputDialog(InputDialog):
             self.setTextValue(name)
         else:
             self.setTextValue('New_Character')
+
+
+class SelectDialog(QtWidgets.QDialog):
+    """
+    Class of a QDialog with builtin widget and methods to display a filterable
+    list of items in a QListWidget, with a QPushButton connectable to a
+    controller.
+    """
+    def __init__(self, items, *args, **kwargs):
+        super(SelectDialog, self).__init__(*args, **kwargs)
+        self._controller = None
+        self._items = items
+
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        # search bar to help looking for a specific limb through filter
+        self.search_bar = QtWidgets.QLineEdit()
+        self.search_bar.textChanged.connect(self._update_list_widget)
+
+        # List widget to display choices in a vertical way
+        self.items_list_widget = QtWidgets.QListWidget()
+        self.items_list_widget.addItems(self.items)
+
+        # choice validation button
+        self.button = sw.SmartButton(self._validate_choice)
+
+        self.layout().addWidget(self.search_bar)
+        self.layout().addWidget(self.items_list_widget)
+        self.layout().addWidget(self.button)
+
+    @property
+    def items(self):
+        return self._items
+
+    def _validate_choice(self):
+        """
+        :return: index of the selected item among self.items (independent of
+        filtering)
+        :rtype: int
+        """
+        LOGGER.info('self.items: {}'.format(self.items))
+        current_item = self.items_list_widget.currentItem()
+        LOGGER.info('current_item: {}'.format(current_item))
+
+        index = self.items_list_widget.currentItem().text()
+        LOGGER.info('index: {}'.format(index))
+        result = self.items.index(index)
+        LOGGER.info('result: {}'.format(result))
+        result += 1
+        LOGGER.info('result +1: {}'.format(result))
+        self.done(result)
+
+    def _update_list_widget(self, search):
+        self.items_list_widget.clear()
+        for item in self.items:
+            if search in item:
+                self.items_list_widget.addItem(item)
+
+    def set_controller(self, controller):
+        self._controller = controller
+        self.items_list_widget.currentTextChanged.connect(
+            self.controller.set_selected_item)

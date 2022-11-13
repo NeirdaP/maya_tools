@@ -5,16 +5,16 @@ from smks_core.utils.maya.decorators import undoable
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb import PymelLimbController
 from smks_core.rigging.pymonk.maya_limb.builder.guide import ExistingGuidesError
+from smks_core.rigging.pymonk.asset_structures import AssetStructures
 
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.features.pymonk.view.limb_type_dialog import \
-    LimbTypeDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs import SelectDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
 
 from ..view.asset_edit_widget.graph_widget.context_menus import \
-    CharacterContextMenu
+    AssetContextMenu
 from ..view.asset_edit_widget.graph_widget.context_menus import LimbContextMenu
 from ._view_controller import ViewController
-from ._view_controller import ConfirmDialog
 from ._model_controller import ModelController
 
 
@@ -75,7 +75,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         if self.hovered_graph_nodes:
             context_menu = LimbContextMenu()
         else:
-            context_menu = CharacterContextMenu()
+            context_menu = AssetContextMenu()
         context_menu.set_controller(self)
         return context_menu
 
@@ -240,12 +240,34 @@ class Controller(PymelLimbController, ViewController, ModelController):
         :return: limb type name
         :rtype: str
         """
-        self.limb_type_dialog = LimbTypeDialog(self.limb_types)
-        limb_type_index = self.limb_type_dialog.exec_()
-        LOGGER.debug('limb_type_index: {}'.format(limb_type_index))
+        self.limb_type_dialog = SelectDialog(self.limb_types)
+        result = self.limb_type_dialog.exec_()
+        if not result:
+            raise RuntimeError('Aborted by user.')
+
+        limb_type_index = result - 1
+        LOGGER.info('limb_type_index: {}'.format(limb_type_index))
         limb_type = self.limb_types[limb_type_index]
         LOGGER.debug('user limb_type: {}'.format(limb_type))
         return limb_type
+
+    @staticmethod
+    def _get_user_asset_structure():
+        """
+        Ask user to select an asset_structure
+        :return: asset_structure
+        :rtype: AssetStructure
+        """
+        asset_structures = AssetStructures()
+        asset_structure_dialog = SelectDialog(asset_structures.names())
+        result = asset_structure_dialog.exec_()
+        LOGGER.info('result: {}'.format(result))
+        if not result:
+            raise RuntimeError('Aborted by user.')
+        asset_structure_index = result - 1
+        LOGGER.debug('asset_structure_index: {}'.format(asset_structure_index))
+        asset_structure = asset_structures.get_from_index(asset_structure_index)
+        return asset_structure
 
     #  __             __        __  ___  ___  __
     # /  ` |__|  /\  |__)  /\  /  `  |  |__  |__)
@@ -289,15 +311,29 @@ class Controller(PymelLimbController, ViewController, ModelController):
         # self._update_character_name(self.get_character_name())
         self._update_asset_display()
 
-    def apply_preset(self):
+    def select_and_apply_preset(self):
         """
-        Apply a character preset to the character like biped, quadruped
-        insect or arachnid.
+        Apply an asset preset like biped, quadruped insect or arachnid to the
+        current asset.
         """
-        preset = None
-        if not preset:
-            raise NotImplementedError('Please implement first.')
-        self.root_pymel_limb.apply_preset(preset)
+        # ask user for a preset type (asset_structure)
+        LOGGER.info('Asking user for asset_structure...')
+        user_selected_asset_structure = self._get_user_asset_structure()
+        LOGGER.debug('user_selected_asset_structure: {}'.format(
+            user_selected_asset_structure))
+
+        # ask user confirmation for altering existing asset structure
+        if self.root_pymel_limb.get_children():
+            raise RuntimeError('Protecting existing asset structure.')
+        dialog = ConfirmDialog(
+            'Root already has attached limbs that may be overwritten by new '
+            'preset.\nDo you want to continue?')
+        if not dialog.exec_():
+            raise RuntimeError('Aborted by user.')
+
+        # apply preset
+        self.apply_preset(user_selected_asset_structure)
+        self._update_asset_display()
 
     @undoable
     @notify_user
