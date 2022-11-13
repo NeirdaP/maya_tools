@@ -85,6 +85,7 @@ class SelectDialog(QtWidgets.QDialog):
         # List widget to display choices in a vertical way
         self.items_list_widget = QtWidgets.QListWidget()
         self.items_list_widget.addItems(self.items)
+        self.items_list_widget.doubleClicked.connect(self._validate_choice)
 
         # choice validation button
         self.button = sw.SmartButton(self._validate_choice)
@@ -97,7 +98,7 @@ class SelectDialog(QtWidgets.QDialog):
     def items(self):
         return self._items
 
-    def _validate_choice(self):
+    def _validate_choice(self, index):
         """
         :return: index of the selected item among self.items (independent of
         filtering)
