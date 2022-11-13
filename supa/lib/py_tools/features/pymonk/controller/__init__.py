@@ -7,6 +7,7 @@ from smks_core.rigging.pymonk.maya_limb import PymelLimbController
 from smks_core.rigging.pymonk.maya_limb.builder.guide import ExistingGuidesError
 from smks_core.rigging.pymonk.asset_structures import AssetStructures
 
+from supa.lib.py_tools.qt.exceptions import UserCancelledError
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.view.dialogs import SelectDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
@@ -243,7 +244,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         self.limb_type_dialog = SelectDialog(self.limb_types)
         result = self.limb_type_dialog.exec_()
         if not result:
-            raise RuntimeError('Aborted by user.')
+            raise UserCancelledError()
 
         limb_type_index = result - 1
         LOGGER.info('limb_type_index: {}'.format(limb_type_index))
@@ -263,7 +264,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         result = asset_structure_dialog.exec_()
         LOGGER.info('result: {}'.format(result))
         if not result:
-            raise RuntimeError('Aborted by user.')
+            raise UserCancelledError()
         asset_structure_index = result - 1
         LOGGER.debug('asset_structure_index: {}'.format(asset_structure_index))
         asset_structure = asset_structures.get_from_index(asset_structure_index)
@@ -311,6 +312,8 @@ class Controller(PymelLimbController, ViewController, ModelController):
         # self._update_character_name(self.get_character_name())
         self._update_asset_display()
 
+    @undoable
+    @notify_user
     def select_and_apply_preset(self):
         """
         Apply an asset preset like biped, quadruped insect or arachnid to the
@@ -329,7 +332,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
             'Root already has attached limbs that may be overwritten by new '
             'preset.\nDo you want to continue?')
         if not dialog.exec_():
-            raise RuntimeError('Aborted by user.')
+            raise UserCancelledError()
 
         # apply preset
         self.apply_preset(user_selected_asset_structure)
