@@ -11,6 +11,7 @@ class PymonkModel(object):
         self._hovered_graph_nodes = set()
         self._selected_graph_nodes = []
         self._target_pymel_limbs = set()
+        self._user_segments = None
 
     @property
     def nodes(self):
@@ -33,6 +34,14 @@ class PymonkModel(object):
     @property
     def selected_graph_nodes(self):
         return self._selected_graph_nodes
+
+    @property
+    def user_segments(self):
+        return self._user_segments
+
+    @user_segments.setter
+    def user_segments(self, segments):
+        self._user_segments = segments
 
     @selected_graph_nodes.setter
     def selected_graph_nodes(self, graph_nodes):

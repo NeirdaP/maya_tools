@@ -11,6 +11,7 @@ from supa.lib.py_tools.qt.exceptions import UserCancelledError
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.view.dialogs import SelectDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs import SetParametersDialog
 
 from ..view.asset_edit_widget.graph_widget.context_menus import \
     AssetContextMenu
@@ -490,3 +491,27 @@ class Controller(PymelLimbController, ViewController, ModelController):
         Select pymel_limbs base on currently selected graph_nodes in the view
         """
         self.select_limb_in_outliner(self.selected_pymel_limbs)
+
+    @undoable
+    @notify_user
+    def set_parameters_to_pymel_limb(self):
+        if len(self.selected_pymel_limbs) > 1:
+            raise IndexError('Expected single pymel limb, got {}'.format(
+                len(self.selected_pymel_limbs)))
+
+        pymel_limb = self.selected_pymel_limbs[0]
+        pymel_limb_name = pymel_limb
+        segments = pymel_limb.segments.get()
+
+        param_dict = {'pymelLimb_name': str(pymel_limb_name),
+                      'segments': segments}
+        limb_type_dialog = SetParametersDialog(param_dict)
+        limb_type_dialog.set_controller(self)
+        if not limb_type_dialog.exec_():
+            raise UserCancelledError()
+        pymel_limb.segments.set(self.model.user_segments)
+        self._update_asset_display()
+
+    def set_user_segments(self, segments):
+        self.model.user_segments = segments
+

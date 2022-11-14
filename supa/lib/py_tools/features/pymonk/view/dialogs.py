@@ -2,7 +2,7 @@
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
 from supa.lib.py_tools.qt.smart_dialogs import ErrorDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import InputDialog
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtGui
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt import smart_widgets as sw
 
@@ -126,3 +126,53 @@ class SelectDialog(QtWidgets.QDialog):
         self._controller = controller
         self.items_list_widget.currentTextChanged.connect(
             self.controller.set_selected_item)
+
+
+class SetParametersDialog(QtWidgets.QDialog):
+    """
+    Class of a QDialog with builtin widget and methods to display a filterable
+    list of items in a QListWidget, with a QPushButton connectable to a
+    controller.
+    """
+    def __init__(self, param_dict, *args, **kwargs):
+        super(SetParametersDialog, self).__init__(*args, **kwargs)
+        self._controller = None
+
+        self.setWindowTitle('{} parameters'.format(
+            param_dict.get('pymelLimb_name')))
+
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+        self.pymelLimb_label = QtWidgets.QLabel(
+            param_dict.get('pymelLimb_name'))
+        self.separator = QtWidgets.QLabel(' ')
+
+        self.segment_label = QtWidgets.QLabel('segments')
+        self.segment_edit = QtWidgets.QLineEdit(str(param_dict.get('segments')))
+        self.segment_edit.setValidator(QtGui.QIntValidator())
+
+        self.validate_button = sw.SmartButton(self._validate_params)
+
+        self.layout().addWidget(self.pymelLimb_label)
+        self.layout().addWidget(self.separator)
+        self.layout().addWidget(self.segment_label)
+        self.layout().addWidget(self.segment_edit)
+        self.layout().addWidget(self.validate_button)
+
+    @property
+    def controller(self):
+        return self._controller
+
+    def _validate_params(self):
+        """
+        :return: index of the selected item among self.items (independent of
+        filtering)
+        :rtype: int
+        """
+        nb_segments = int(self.segment_edit.text())
+        LOGGER.info('nb_segments : {}'.format(nb_segments))
+        self.controller.set_user_segments(nb_segments)
+        self.done(1)
+
+    def set_controller(self, controller):
+        self._controller = controller

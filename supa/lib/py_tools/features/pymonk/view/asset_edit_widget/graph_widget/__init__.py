@@ -143,6 +143,16 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         else:
             QtWidgets.QGraphicsView.keyPressEvent(self, event)
 
+    def mouseDoubleClickEvent(self, event):
+        selected_items = self.scene().selectedItems()
+        LOGGER.debug('selected_items: {}'.format(selected_items))
+
+        sorted_selected_items = self.sorted_selected_items
+        LOGGER.debug('sorted_selected_items: {}'.format(sorted_selected_items))
+        self.controller.model.set_selected_graph_nodes(sorted_selected_items)
+
+        QtWidgets.QGraphicsView.mouseDoubleClickEvent(self, event)
+
     def wheelEvent(self, event):
         self.scaleView(math.pow(2.0, event.delta() / 240.0))
 
