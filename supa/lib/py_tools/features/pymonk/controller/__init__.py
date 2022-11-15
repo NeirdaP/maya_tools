@@ -436,7 +436,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
                     '{}.\nWould you like to rebuild them?'.format(e))
                 if dialog.exec_():
                     # If yes, delete guides then run create function
-                    self.delete_limb_rig()
+                    self.delete_limb_rig(pymel_limb)
                     self.create_limb_rig(pymel_limb)
                 else:
                     # Otherwise, raise the error
