@@ -16,7 +16,7 @@ from smks_core.rigging.eye.exceptions import EyeLocSelectionError
 from smks_core.rigging.eye.exceptions import NoEyeMeshesError
 from smks_core.rigging.eye.builders import EyeBuilder, Core, Cornea, Eyeball
 from smks_core.rigging.eye.builders import Iris, Pupil, Specular
-from smks_core.rigging.pymonk import PymelLimbController
+from smks_core.rigging.pymonk.maya_limb import PymelLimbController
 
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
     MayaMVCController
