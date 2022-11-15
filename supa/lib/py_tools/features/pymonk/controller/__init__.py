@@ -422,14 +422,25 @@ class Controller(PymelLimbController, ViewController, ModelController):
         self._update_asset_display()
         # self.draw_asset()
 
-    @staticmethod
-    def build_limb(limb):
-        """
-        Create given limb's guide
-        :param limb: limb loc
-        :type limb: LimbLoc
-        """
-        limb.build()
+    def build_limb(self):
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            try:
+                self.create_limb_rig(pymel_limb)
+                # self.create_limb_guides(pymel_limb)
+            except ExistingGuidesError as e:
+                print('test')
+                # If an ExistingGuidesError occurs, ask user if rebuild is wanted
+                dialog = ConfirmDialog(
+                    '{}.\nWould you like to rebuild them?'.format(e))
+                if dialog.exec_():
+                    # If yes, delete guides then run create function
+                    self.delete_limb_rig()
+                    self.create_limb_rig(pymel_limb)
+                else:
+                    # Otherwise, raise the error
+                    raise e
 
     def delete_guide(self):
         """
