@@ -39,7 +39,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
         if pymel_limb:
             limb = self.model.limbs.get(pymel_limb)
             if limb is None:
-                limb = self.get_limb(pymel_limb)
+                limb = self.get_initialized_pymel_limb(pymel_limb)
                 self.model.register_limb(limb, pymel_limb)
                 return limb
         else:
@@ -289,7 +289,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
             self.ui_naming_convention_name,
             type(self.ui_naming_convention_name)))
 
-        root_limb = self.get_limb(
+        root_limb = self.get_initialized_pymel_limb(
             limb_type=PymonkEnum.ROOT,
             limb_side=self.ui_side,
             pymel_limb=None,
