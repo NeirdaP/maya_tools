@@ -5,6 +5,7 @@ from smks_core.utils.maya.decorators import undoable
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.maya_limb import PymelLimbController
 from smks_core.rigging.pymonk.maya_limb.builder.guide import ExistingGuidesError
+from smks_core.rigging.pymonk.maya_limb.builder.rig import ExistingRigError
 from smks_core.rigging.pymonk.asset_structures import AssetStructures
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledError
@@ -367,8 +368,6 @@ class Controller(PymelLimbController, ViewController, ModelController):
     def create_or_rebuild_asset_guides(self):
         """
         Create or rebuild character guides
-        :param limb_loc: limb loc
-        :type limb_loc: LimbLoc
         """
         try:
             self.create_asset_guides(self.root_pymel_limb)
@@ -388,7 +387,19 @@ class Controller(PymelLimbController, ViewController, ModelController):
         """
         Build the rig for every limb of the character
         """
-        self.root_pymel_limb.build_rig()
+        try:
+            self.create_asset_rig(self.root_pymel_limb)
+        except ExistingRigError as e:
+            # If an ExistingGuidesError occurs, ask user if rebuild is wanted
+            dialog = ConfirmDialog(
+                '{}.\nWould you like to rebuild them?'.format(e))
+            if dialog.exec_():
+                # If yes, delete guides then run create function
+                self.delete_rig_hierachy(self.root_pymel_limb)
+                self.create_asset_rig(self.root_pymel_limb)
+            else:
+                # Otherwise, raise the error
+                raise e
 
     def unbuild_rig(self):
         """
