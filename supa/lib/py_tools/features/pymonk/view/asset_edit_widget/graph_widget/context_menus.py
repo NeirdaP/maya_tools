@@ -28,7 +28,7 @@ class AssetContextMenu(ContextMenu):
         settings = (
             (self.controller.rename_asset, 'set_value'),
             (self.controller.select_and_apply_preset, 'add'),
-            (self.controller.create_or_rebuild_character_guides, 'add'),
+            (self.controller.create_or_rebuild_asset_guides, 'add'),
             (self.controller.build_rig, 'rig'),
             (self.controller.unbuild_rig, 'remove'),
         )

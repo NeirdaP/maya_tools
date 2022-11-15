@@ -364,23 +364,22 @@ class Controller(PymelLimbController, ViewController, ModelController):
                     # Otherwise, raise the error
                     raise e
 
-    def create_or_rebuild_character_guides(self):
+    def create_or_rebuild_asset_guides(self):
         """
         Create or rebuild character guides
         :param limb_loc: limb loc
         :type limb_loc: LimbLoc
         """
         try:
-            self.create_character_guides(self.root_pymel_limb)
+            self.create_asset_guides(self.root_pymel_limb)
         except ExistingGuidesError as e:
-            print('test')
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
             dialog = ConfirmDialog(
                 '{}.\nWould you like to rebuild them?'.format(e))
             if dialog.exec_():
                 # If yes, delete guides then run create function
                 self.delete_guide_hierachy(self.root_pymel_limb)
-                self.create_character_guides(self.root_pymel_limb)
+                self.create_asset_guides(self.root_pymel_limb)
             else:
                 # Otherwise, raise the error
                 raise e
