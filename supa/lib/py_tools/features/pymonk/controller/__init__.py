@@ -329,12 +329,11 @@ class Controller(PymelLimbController, ViewController, ModelController):
 
         # ask user confirmation for altering existing asset structure
         if self.root_pymel_limb.get_children():
-            raise RuntimeError('Protecting existing asset structure.')
-        dialog = ConfirmDialog(
-            'Root already has attached limbs that may be overwritten by new '
-            'preset.\nDo you want to continue?')
-        if not dialog.exec_():
-            raise UserCancelledError()
+            dialog = ConfirmDialog(
+                'Root already has attached limbs that may be overwritten by new'
+                ' preset.\nDo you want to continue?')
+            if not dialog.exec_():
+                raise UserCancelledError()
 
         # apply preset
         self.apply_preset(user_selected_asset_structure)
