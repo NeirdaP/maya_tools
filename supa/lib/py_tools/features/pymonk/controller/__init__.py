@@ -14,6 +14,8 @@ from supa.lib.py_tools.features.pymonk.view.dialogs import SelectDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs import SetParametersDialog
 
+from smks_core.rigging.pymonk.limb_settings import LimbSettings
+
 from ..view.asset_edit_widget.graph_widget.context_menus import \
     AssetContextMenu
 from ..view.asset_edit_widget.graph_widget.context_menus import LimbContextMenu
@@ -243,14 +245,15 @@ class Controller(PymelLimbController, ViewController, ModelController):
         :return: limb type name
         :rtype: str
         """
-        self.limb_type_dialog = SelectDialog(self.limb_types)
+        self.limb_type_dialog = SelectDialog(LimbSettings.get_names(),
+                                             title='Select limb type')
         result = self.limb_type_dialog.exec_()
         if not result:
             raise UserCancelledError()
 
         limb_type_index = result - 1
         LOGGER.info('limb_type_index: {}'.format(limb_type_index))
-        limb_type = self.limb_types[limb_type_index]
+        limb_type = LimbSettings.get_name_from_index(limb_type_index)
         LOGGER.debug('user limb_type: {}'.format(limb_type))
         return limb_type
 
@@ -262,7 +265,8 @@ class Controller(PymelLimbController, ViewController, ModelController):
         :rtype: AssetStructure
         """
         asset_structures = AssetStructures()
-        asset_structure_dialog = SelectDialog(asset_structures.names())
+        asset_structure_dialog = SelectDialog(asset_structures.names(),
+                                              title='Select Preset')
         result = asset_structure_dialog.exec_()
         LOGGER.info('result: {}'.format(result))
         if not result:
