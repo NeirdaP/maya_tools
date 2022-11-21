@@ -3,7 +3,7 @@ from smks_core.pipe import kabaret_tools as kbt
 from smks_core.utils.maya.decorators import undoable
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.maya_limb import PymelLimbController
+from smks_core.rigging.pymonk.asset_controller import AssetController
 from smks_core.rigging.pymonk.maya_limb.builder.guide import ExistingGuidesError
 from smks_core.rigging.pymonk.maya_limb.builder.rig import ExistingRigError
 from smks_core.rigging.pymonk.asset_structures import AssetStructures
@@ -23,7 +23,7 @@ from ._view_controller import ViewController
 from ._model_controller import ModelController
 
 
-class Controller(PymelLimbController, ViewController, ModelController):
+class Controller(AssetController, ViewController, ModelController):
     def __init__(self, model, view):
         super(Controller, self).__init__()
         self._model = model
@@ -356,8 +356,8 @@ class Controller(PymelLimbController, ViewController, ModelController):
                 self.create_limb_guides(pymel_limb)
                 # self.create_limb_guides(pymel_limb)
             except ExistingGuidesError as e:
-                print('test')
-                # If an ExistingGuidesError occurs, ask user if rebuild is wanted
+                # If an ExistingGuidesError occurs, ask user if rebuild is
+                # wanted
                 dialog = ConfirmDialog(
                     '{}.\nWould you like to rebuild them?'.format(e))
                 if dialog.exec_():
@@ -370,7 +370,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
 
     def create_or_rebuild_asset_guides(self):
         """
-        Create or rebuild character guides
+        Create or rebuild asset guides for every limb of the asset
         """
         try:
             self.create_asset_guides(self.root_pymel_limb)
@@ -380,7 +380,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
                 '{}.\nWould you like to rebuild them?'.format(e))
             if dialog.exec_():
                 # If yes, delete guides then run create function
-                self.delete_guide_hierachy(self.root_pymel_limb)
+                self.delete_asset_guides(self.root_pymel_limb)
                 self.create_asset_guides(self.root_pymel_limb)
             else:
                 # Otherwise, raise the error
@@ -390,7 +390,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
     @notify_user
     def build_rig(self):
         """
-        Build the rig for every limb of the character
+        Build the rig for every limb of the asset
         """
         try:
             self.create_asset_rig(self.root_pymel_limb)
@@ -400,7 +400,7 @@ class Controller(PymelLimbController, ViewController, ModelController):
                 '{}.\nWould you like to rebuild them?'.format(e))
             if dialog.exec_():
                 # If yes, delete guides then run create function
-                self.delete_rig_hierachy(self.root_pymel_limb)
+                self.delete_asset_rig(self.root_pymel_limb)
                 self.create_asset_rig(self.root_pymel_limb)
             else:
                 # Otherwise, raise the error
@@ -542,4 +542,3 @@ class Controller(PymelLimbController, ViewController, ModelController):
 
     def set_user_segments(self, segments):
         self.model.user_segments = segments
-
