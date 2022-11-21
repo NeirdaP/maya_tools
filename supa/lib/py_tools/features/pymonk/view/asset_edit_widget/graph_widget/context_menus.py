@@ -48,7 +48,7 @@ class LimbContextMenu(ContextMenu):
         self.controller.set_target_pymel_limbs(hovered_pymel_limbs)
         settings = (
             (self.controller.add_child_limb_on_hovered, 'add'),
-            (self.controller.create_or_rebuild_limb_guides, 'build_guides'),
+            (self.controller.create_or_rebuild_guides_on_hovered, 'build_guides'),
             # (self._rebuild_limb_guide, 'rebuild_guides'),
             (self.controller.delete_guide, 'delete_guides'),
             (self.controller.build_limb, 'rig'),

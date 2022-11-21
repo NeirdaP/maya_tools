@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.features.pymonk.controller import Controller
+from supa.lib.py_tools.features.pymonk.controller import PymonkController
 
 
 
