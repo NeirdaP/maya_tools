@@ -386,6 +386,8 @@ class Controller(PymelLimbController, ViewController, ModelController):
                 # Otherwise, raise the error
                 raise e
 
+    @undoable
+    @notify_user
     def build_rig(self):
         """
         Build the rig for every limb of the character
@@ -403,6 +405,8 @@ class Controller(PymelLimbController, ViewController, ModelController):
             else:
                 # Otherwise, raise the error
                 raise e
+        except Exception:
+            raise
 
     def unbuild_rig(self):
         """
