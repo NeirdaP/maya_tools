@@ -314,7 +314,8 @@ class PymonkController(AssetController, ViewController, ModelController):
         :return:
         :rtype:
         """
-        self.root_pymel_limb.asset_name.set(self._get_user_name_input())
+        # self.root_pymel_limb.asset_name.set(self._get_user_name_input())
+        self.asset_name = self._get_user_name_input()
         # self._update_character_name(self.get_character_name())
         self._update_asset_display()
 

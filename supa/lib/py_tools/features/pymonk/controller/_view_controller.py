@@ -39,8 +39,8 @@ class ViewController(object):
         """
         name_dialog = NameInputDialog(name=asset, parent=self.view)
         if name_dialog.exec_():
-            char_name = name_dialog.textValue()
-            return char_name
+            asset_name = name_dialog.textValue()
+            return asset_name
         else:
             raise NameError('Unable to get character name.')
 
