@@ -199,6 +199,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         LOGGER.debug('Drawing asset...')
         self._draw_children_limbs(self.root_pymel_limb, parent_pymel_limb=None)
 
+    # Set methods
     def set_node_size(self, node, size):
         pymel_limb = self.get_pymel_limb_from_node(node)
         pymel_limb.graph_size.set(size)
@@ -211,6 +212,7 @@ class PymonkController(AssetController, ViewController, ModelController):
                     node, pymel_limb))
         pymel_limb.graph_position.set(position)
 
+    # update methods
     def _update_asset_display(self):
         """
         Update both the asset label and the graph to display the latest
@@ -220,6 +222,13 @@ class PymonkController(AssetController, ViewController, ModelController):
         self.view.update()
         self.draw_asset()
 
+    def select_limb_from_graph_node(self):
+        """
+        Select pymel_limbs base on currently selected graph_nodes in the view
+        """
+        self.select_maya_limb(self.selected_pymel_limbs)
+
+    # get methods
     def _get_user_name_input(self):
         """
         Get character name from the scene, and query it from user if None
@@ -239,15 +248,16 @@ class PymonkController(AssetController, ViewController, ModelController):
             pre_filled_name = self.get_kabaret_asset_name()
         return self.get_asset_name(pre_filled_name)
 
-    def _get_user_limb_type(self):
+    @staticmethod
+    def _get_user_limb_type():
         """
         Query a limb type from user
         :return: limb type name
         :rtype: str
         """
-        self.limb_type_dialog = SelectDialog(LimbSettings.get_names(),
-                                             title='Select limb type')
-        result = self.limb_type_dialog.exec_()
+        limb_type_dialog = SelectDialog(
+            LimbSettings.get_names(), title='Select limb type')
+        result = limb_type_dialog.exec_()
         if not result:
             raise UserCancelledError()
 
@@ -276,9 +286,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         asset_structure = asset_structures.get_from_index(asset_structure_index)
         return asset_structure
 
-    #  __             __        __  ___  ___  __
-    # /  ` |__|  /\  |__)  /\  /  `  |  |__  |__)
-    # \__, |  | /~~\ |  \ /~~\ \__,  |  |___ |  \
+    # create methods
     @undoable
     @notify_user
     def create_asset(self):
@@ -442,6 +450,8 @@ class PymonkController(AssetController, ViewController, ModelController):
         self._update_asset_display()
         # self.draw_asset()
 
+    @undoable
+    @notify_user
     def build_limb(self):
         target_pymel_limbs = self.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
@@ -462,6 +472,8 @@ class PymonkController(AssetController, ViewController, ModelController):
                     # Otherwise, raise the error
                     raise e
 
+    @undoable
+    @notify_user
     def delete_guide(self):
         """
         Delete given limb's guide
@@ -512,17 +524,6 @@ class PymonkController(AssetController, ViewController, ModelController):
             self.delete_limb(pymel_limb)
         self._update_asset_display()
 
-    @staticmethod
-    def update_char_edit_widget_display():
-        LOGGER.warning('Cannot update_char_edit_widget_display')
-        raise NotImplementedError('Cannot update_char_edit_widget_display')
-
-    def select_limb_from_graph_node(self):
-        """
-        Select pymel_limbs base on currently selected graph_nodes in the view
-        """
-        self.select_limb_in_outliner(self.selected_pymel_limbs)
-
     @undoable
     @notify_user
     def set_parameters_to_pymel_limb(self):
@@ -542,6 +543,3 @@ class PymonkController(AssetController, ViewController, ModelController):
             raise UserCancelledError()
         pymel_limb.segments.set(self.model.user_segments)
         self._update_asset_display()
-
-    def set_user_segments(self, segments):
-        self.model.user_segments = segments

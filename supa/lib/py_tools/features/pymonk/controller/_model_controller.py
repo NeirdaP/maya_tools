@@ -5,8 +5,6 @@ from smks_core.utils.python.properties import model_property
 from smks_core.rigging.pymonk.limb_settings.base_limb import BaseLimb
 from smks_core.rigging.pymonk.maya_limb import PymelLimb
 
-from smks_core.logging import LOGGER
-
 
 class ModelController(object):
     def __init__(self):
@@ -54,6 +52,7 @@ class ModelController(object):
         except IndexError:
             return None
 
+    # get methods
     def get_node_from_pymel_limb(self, pymel_limb):
         """
         Return the graph node instance associated with given pymel_limb in
@@ -87,39 +86,6 @@ class ModelController(object):
                 QGraphicsItem, type(node)))
         return get_dict_key_from_value(self.model.nodes, node)
 
-    def get_limb_from_pymel_limb(self, pymel_limb):
-        """
-        Return the Limb instance associated with given pymel_limb in
-        self._limbs dict.
-        :param pymel_limb: PymelLimb instance
-        :type pymel_limb: PymelLimb
-        :return: Limb instance
-        :rtype: Limb
-        """
-        if pymel_limb is None:
-            return None
-        if not isinstance(pymel_limb, PymelLimb):
-            raise TypeError('Expected a pymel_limb of type {}, got {}'.format(
-                PymelLimb, type(pymel_limb)))
-        return self.model.limbs.get(pymel_limb)
-
-    @staticmethod
-    def get_pymel_limb_from_limb(limb):
-        """
-        Return the PymelLimb associated with given graph node instance in
-        self._nodes dict.
-        :param limb: Limb instance
-        :type limb: Limb
-        :return: PymelLimb instance
-        :rtype: PymelLimb
-        """
-        if limb is None:
-            return None
-        if not isinstance(limb, BaseLimb):
-            raise TypeError('Expected a limb of type {}, got {}'.format(
-                BaseLimb, type(limb)))
-        return limb.pymel_limb
-
     def get_pymel_limbs_from_nodes(self, nodes):
         return [self.get_pymel_limb_from_node(node) for node in nodes]
 
@@ -127,6 +93,14 @@ class ModelController(object):
         return [self.get_node_from_pymel_limb(pymel_limb) for pymel_limb in
                 pymel_limbs]
 
+    # set methods
+    def set_target_pymel_limbs(self, pymel_limbs):
+        self.model.set_target_pymel_limbs(pymel_limbs)
+
+    def set_user_segments(self, segments):
+        self.model.user_segments = segments
+
+    # add/remove methods
     def add_hovered_graph_node(self, item):
         """
         Allow graph_nodes to declare themselves everytime they are hovered by
@@ -144,6 +118,3 @@ class ModelController(object):
         :type item:
         """
         self.model.remove_hovered_graph_node(item)
-
-    def set_target_pymel_limbs(self, pymel_limbs):
-        self.model.set_target_pymel_limbs(pymel_limbs)
