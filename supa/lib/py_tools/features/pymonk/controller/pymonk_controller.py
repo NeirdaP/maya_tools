@@ -4,8 +4,7 @@ from smks_core.utils.maya.decorators import undoable
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.asset_controller import AssetController
-from smks_core.rigging.pymonk.maya_limb.builder.guide import ExistingGuidesError
-from smks_core.rigging.pymonk.maya_limb.builder.rig import ExistingRigError
+from smks_core.rigging.pymonk.maya_limb.builders.builder_exceptions import *
 from smks_core.rigging.pymonk.asset_structures import AssetStructures
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledError
