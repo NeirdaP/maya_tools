@@ -11,6 +11,7 @@ from smks_core.rigging.pymonk.asset_structures import AssetStructures
 from supa.lib.py_tools.qt.exceptions import UserCancelledError
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.view.dialogs import SelectDialog
+from supa.lib.py_tools.features.pymonk.view.asset_edit_widget.graph_widget.context_menus import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs import SetParametersDialog
 
@@ -275,8 +276,10 @@ class PymonkController(AssetController, ViewController, ModelController):
         :rtype: AssetStructure
         """
         asset_structures = AssetStructures()
-        asset_structure_dialog = SelectDialog(asset_structures.names(),
-                                              title='Select Preset')
+        # asset_structure_dialog = SelectDialog(asset_structures.names(),
+        #                                       title='Select Preset')
+        asset_structure_menu = SelectContextMenu(asset_structures.names())
+
         result = asset_structure_dialog.exec_()
         LOGGER.info('result: {}'.format(result))
         if not result:
