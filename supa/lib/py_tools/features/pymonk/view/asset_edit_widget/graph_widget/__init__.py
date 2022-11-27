@@ -1,49 +1,10 @@
 import math
-import pprint
-from six import string_types
-from smks_core.logging import LOGGER, Indent
-from qtpy import QtGui, QtCore, QtWidgets, QtSvg
+from smks_core.logging import LOGGER
+from qtpy import QtGui, QtCore, QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
 from .graph_node import Node
 from .graph_edge import Edge
-from supa import resources
-
-
-class PymonkIcon(QtSvg.QGraphicsSvgItem):
-    def __init__(self):
-        self.file_path = resources.get_icon_path_from_name('pymonk_yellow')
-        super(PymonkIcon, self).__init__(self.file_path)
-        self.icon_width = 100
-        self.icon_height = 100
-
-        self.icon_offset_x = -2 * self.icon_width
-        self.icon_offset_y = self.icon_height
-
-        self.setPos(self.icon_offset_x, self.icon_offset_y)
-        self.setOpacity(.25)
-
-        # self.mypixmap = QtWidgets.QPixmap("exit.png")
-
-        # icon
-        # logo_layout = QtWidgets.QVBoxLayout()
-        # logo_label = QtWidgets.QLabel()
-
-        # Try to get a transparent icon
-        # mask = self.pixmap.createMaskFromColor(
-        #     QtGui.QColor(10, 10, 10, 10), QtCore.Qt.MaskInColor)
-        # # pixmap.fill(QtGui.QColor(150, 150, 150, 126))
-        # self.pixmap.setMask(mask)
-
-    # def paint(self, painter, option, widget):
-    #     painter.setOpacity(0.5)
-    #     painter.drawPixmap(self.icon_offset_x,
-    #                        self.icon_offset_y,
-    #                        self.icon_width,
-    #                        self.icon_height,
-    #                        self.pixmap)
-
-    # def boundingRect(self):
-    #     return QtCore.QRectF(0, 0, self.icon_width, self.icon_height)
+from .pymonk_icon import PymonkIcon
 
 
 class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
@@ -83,9 +44,9 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         self.scale(0.8, 0.8)
         self.setMinimumSize(400, 400)
-        self.setWindowTitle(self.tr("Pymonk"))
+        # self.setWindowTitle(self.tr("Pymonk"))
 
-        self._draw_icon()
+        # self._draw_icon()
         self.landmark_items = self.draw_landmarks(
             grid_size=self.Settings.GRID_SIZE,
             grid_step=self.Settings.GRID_STEP)
@@ -219,20 +180,21 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.scale(scale_factor, scale_factor)
     # Public methods ##########################################################
 
-    def get_limb_position(self, limb_instance):
-        return self.nodes_position.get(limb_instance, [0, 0])
 
     def _clear_nodes(self):
         self.controller.model._nodes = {}
 
     def _initialize_graph(self):
         """
-        Initialize the graph by clearing every displayed node
-        """
+                Initialize the graph by clearing every displayed node
+                """
         self.scene().clear()
         self._clear_nodes()
-        self._draw_icon()
+        # self._draw_icon()
         self.draw_landmarks()
 
     def update(self):
         self._initialize_graph()
+
+    # def get_limb_position(self, limb_instance):
+    #     return self.nodes_position.get(limb_instance, [0, 0])

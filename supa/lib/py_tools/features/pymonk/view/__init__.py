@@ -19,6 +19,7 @@ class View(MayaDockableDialog):
         self.setWindowIcon(sw.SmartIcon('pymonk_yellow'))
 
         self.setLayout(QtWidgets.QVBoxLayout())
+        # self.layout().setContentsMargins(0, 0, 0, 0)
 
         self.asset_layout = AssetLayout()
         self.asset_edit_widget = AssetEditWidget()
