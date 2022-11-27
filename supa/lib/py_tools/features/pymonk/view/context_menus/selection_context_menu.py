@@ -1,28 +1,33 @@
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtCore, QtGui
 
 from ._base_context_menu import BaseContextMenu
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.features.pymonk.view.q_colors import QColors
 
 
 class SelectContextMenu(BaseContextMenu):
     def __init__(self, items, title='Select', *args, **kwargs):
         super(SelectContextMenu, self).__init__(*args, **kwargs)
         self._items = items
-        self.setWindowTitle(title)
-        self.setMinimumWidth(150)
-        self.setLayout(QtWidgets.QVBoxLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
-        self.layout().setSpacing(0)
+        # self.setWindowTitle(title)
+        # self.setMinimumWidth(150)
+        # self.setLayout(QtWidgets.QVBoxLayout())
+        # self.layout().setContentsMargins(0, 0, 0, 0)
+        # self.layout().setSpacing(0)
         # search bar to help looking for a specific limb through filter
-        self.search_bar = QtWidgets.QLineEdit()
-        self.search_bar.textChanged.connect(self._update_list_widget)
+        # self.search_bar = QtWidgets.QLineEdit()
+        # self.search_bar.textChanged.connect(self._update_list_widget)
 
-        self.button_grp = QtWidgets.QButtonGroup(self)
-        self.button_grp.buttonClicked.connect(self._validate_choice)
-        self.add_items(self.items)
+        # self.button_grp = QtWidgets.QButtonGroup(self)
+        # self.button_grp.buttonClicked.connect(self._validate_choice)
+        # self.add_items(self.items)
 
         for item in self.items:
             icon = SmartIcon(item)
+            icon.change_color(q_color=QColors.YELLOW)
+            # color = QtCore.Qt.green
+            # pixmap = QtGui.QPixmap(icon.path)
+
             self.addAction(icon, item)
 
     @property
@@ -50,10 +55,10 @@ class SelectContextMenu(BaseContextMenu):
         for _ in self.button_grp.buttons():
             self.layout().addWidget(_)
 
-    def _validate_choice(self, button):
-        index = self.button_grp.buttons().index(button)
-        print('index: {}'.format(index))
-        self.done(index + 1)
+    # def _validate_choice(self, button):
+    #     index = self.button_grp.buttons().index(button)
+    #     print('index: {}'.format(index))
+    #     self.done(index + 1)
 
     def _update_list_widget(self, search):
         self.items_layout.clear_items()

@@ -29,6 +29,25 @@ class SmartIcon(QtGui.QIcon):
         painter.end()
         self.paint(painter, self.base_pixmap.rect())
 
+    # def set_color(self, color):
+    #     pixmap = QPixmap(self.path)
+    #     mask = pixmap.createMaskFromColor(QColor('transparent'), Qt.MaskInColor)
+    #     pixmap.fill(QColor(color))
+    #     pixmap.setMask(mask)
+    #     self.swap(QIcon(pixmap))
+
+    def change_color(self, q_color=None, color_name=None):
+        pixmap = self.base_pixmap
+        mask = pixmap.createMaskFromColor(
+            QtGui.QColor('transparent'), QtCore.Qt.MaskInColor)
+
+        if q_color is None:
+            q_color = QtGui.QColor(color_name)
+
+        pixmap.fill(q_color)
+        pixmap.setMask(mask)
+        self.swap(QtGui.QIcon(pixmap))
+
     def __init__(self, icon_name, color=None, parent=None):
         """Constructor."""
         try:

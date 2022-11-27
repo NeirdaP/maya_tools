@@ -58,10 +58,10 @@ class View(MayaDockableDialog):
         self.asset_layout.update()
         self.asset_edit_widget.update()
 
-    def open_context_menu(self, menu):
+    def place_and_open_context_menu(self, menu):
         self.menu = menu
         # self.menu.popup(QtGui.QCursor.pos())
         position = self.menu.pos()
         self.menu.move(position.x() + 1, position.y() + 1)
-        self.menu.exec_(QtGui.QCursor.pos())
-
+        selected_q_action = self.menu.exec_(QtGui.QCursor.pos())
+        return selected_q_action.text()

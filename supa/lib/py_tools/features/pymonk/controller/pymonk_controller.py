@@ -90,7 +90,7 @@ class PymonkController(AssetController, ViewController, ModelController):
 
     def get_and_open_context_menu(self):
         menu = self._get_context_menu()
-        self.view.open_context_menu(menu)
+        self.view.place_and_open_context_menu(menu)
 
     def _get_user_asset_structure(self):
         """
@@ -103,7 +103,11 @@ class PymonkController(AssetController, ViewController, ModelController):
         #                                       title='Select Preset')
         asset_structure_menu = SelectContextMenu(asset_structures.names())
         asset_structure_menu.set_controller(self)
-        self.view.open_context_menu(asset_structure_menu)
+        selected_asset_structure_name = self.view.place_and_open_context_menu(
+            asset_structure_menu)
+        asset_structure = AssetStructures.get_from_name(selected_asset_structure_name)
+        LOGGER.info('asset_structure: {} ({})'.format(asset_structure, type(asset_structure)))
+        return asset_structure
 
         # result = None
         # # result = asset_structure_dialog.exec_()
@@ -349,14 +353,17 @@ class PymonkController(AssetController, ViewController, ModelController):
         # ask user for a preset type (asset_structure)
         LOGGER.info('Asking user for asset_structure...')
         user_selected_asset_structure = self._get_user_asset_structure()
+
         LOGGER.debug('user_selected_asset_structure: {}'.format(
             user_selected_asset_structure))
+        if user_selected_asset_structure is None:
+            raise RuntimeError('Unable to get user\'s asset structure choice.')
 
         # ask user confirmation for altering existing asset structure
         if self.root_pymel_limb.get_children():
             dialog = ConfirmDialog(
-                'Root already has attached limbs that may be overwritten by new'
-                ' preset.\nDo you want to continue?')
+                'Root already has attached limbs that may be overwritten by new preset.'
+                '\nDo you want to continue?')
             if not dialog.exec_():
                 raise UserCancelledError()
 
