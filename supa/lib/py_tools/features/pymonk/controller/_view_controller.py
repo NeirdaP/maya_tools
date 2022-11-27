@@ -1,5 +1,6 @@
-from supa.lib.py_tools.features.pymonk.view.dialogs import NameInputDialog
 from smks_core.logging import LOGGER
+
+from supa.lib.py_tools.features.pymonk.view.dialogs import NameInputDialog
 
 
 class ViewController(object):

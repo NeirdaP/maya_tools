@@ -27,11 +27,9 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         super(GraphWidget, self).__init__(*args, **kwargs)
         self._controller = None
         self.asset_name = asset_name
-        self.menu = None
 
         # Context Menu
         self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
-        self.customContextMenuRequested.connect(self.open_context_menu)
 
         # Scene
         self.setScene(QtWidgets.QGraphicsScene())
@@ -69,12 +67,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     def set_controller(self, controller):
         self._controller = controller
-
-    def open_context_menu(self):
-        self.menu = self.controller.get_context_menu()
-        self.menu.popup(QtGui.QCursor.pos())
-        position = self.menu.pos()
-        self.menu.move(position.x() + 1, position.y() + 1)
+        self.customContextMenuRequested.connect(self.controller.get_and_open_context_menu)
 
     @staticmethod
     def set_node_position(node, position):

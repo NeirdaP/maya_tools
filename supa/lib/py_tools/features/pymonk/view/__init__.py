@@ -1,4 +1,5 @@
 from qtpy import QtWidgets
+from qtpy import QtGui
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from .asset_create_layout import AssetLayout
@@ -12,6 +13,7 @@ class View(MayaDockableDialog):
     def __init__(self, *args, **kwargs):
         super(View, self).__init__(*args, **kwargs)
         self._controller = None
+        self.menu = None
 
         self.setWindowIcon(sw.SmartIcon('pymonk_yellow'))
 
@@ -55,3 +57,11 @@ class View(MayaDockableDialog):
         """Update character instances combo box."""
         self.asset_layout.update()
         self.asset_edit_widget.update()
+
+    def open_context_menu(self, menu):
+        self.menu = menu
+        # self.menu.popup(QtGui.QCursor.pos())
+        position = self.menu.pos()
+        self.menu.move(position.x() + 1, position.y() + 1)
+        self.menu.exec_(QtGui.QCursor.pos())
+

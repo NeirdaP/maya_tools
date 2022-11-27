@@ -4,22 +4,25 @@ from smks_core.utils.maya.decorators import undoable
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.asset_controller import AssetController
-from smks_core.rigging.pymonk.maya_limb.builders.guide_builder import ExistingGuidesError
-from smks_core.rigging.pymonk.maya_limb.builders.rig import ExistingRigError
 from smks_core.rigging.pymonk.asset_structures import AssetStructures
+from smks_core.rigging.pymonk.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.maya_limb.builders.guide_builder import \
+    ExistingGuidesError
+from smks_core.rigging.pymonk.maya_limb.builders.rig import ExistingRigError
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledError
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.view.dialogs import SelectDialog
-from supa.lib.py_tools.features.pymonk.view.asset_edit_widget.graph_widget.context_menus import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs import SetParametersDialog
 
-from smks_core.rigging.pymonk.limb_settings import LimbSettings
 
-from ..view.asset_edit_widget.graph_widget.context_menus import \
+from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menu import \
     AssetContextMenu
-from ..view.asset_edit_widget.graph_widget.context_menus import LimbContextMenu
+from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menu import \
+    LimbContextMenu
+from supa.lib.py_tools.features.pymonk.view.context_menus.selection_context_menu \
+    import SelectContextMenu
 from ._view_controller import ViewController
 from ._model_controller import ModelController
 
@@ -72,7 +75,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         # self.display_last_limb_info()
         self._update_asset_display()
 
-    def get_context_menu(self):
+    def _get_context_menu(self):
         """
         :return: Either a LimbContextMenu instance, or a CharacterContextMenu
         depending on the fact that some graph nodes are hovered or not.
@@ -84,6 +87,33 @@ class PymonkController(AssetController, ViewController, ModelController):
             context_menu = AssetContextMenu()
         context_menu.set_controller(self)
         return context_menu
+
+    def get_and_open_context_menu(self):
+        menu = self._get_context_menu()
+        self.view.open_context_menu(menu)
+
+    def _get_user_asset_structure(self):
+        """
+        Ask user to select an asset_structure
+        :return: asset_structure
+        :rtype: AssetStructure
+        """
+        asset_structures = AssetStructures()
+        # asset_structure_dialog = SelectDialog(asset_structures.names(),
+        #                                       title='Select Preset')
+        asset_structure_menu = SelectContextMenu(asset_structures.names())
+        asset_structure_menu.set_controller(self)
+        self.view.open_context_menu(asset_structure_menu)
+
+        # result = None
+        # # result = asset_structure_dialog.exec_()
+        # LOGGER.info('result: {}'.format(result))
+        # if not result:
+        #     raise UserCancelledError()
+        # asset_structure_index = result - 1
+        # LOGGER.debug('asset_structure_index: {}'.format(asset_structure_index))
+        # asset_structure = asset_structures.get_from_index(asset_structure_index)
+        # return asset_structure
 
     @staticmethod
     def get_kabaret_asset_name():
@@ -267,27 +297,6 @@ class PymonkController(AssetController, ViewController, ModelController):
         limb_type = LimbSettings.get_name_from_index(limb_type_index)
         LOGGER.debug('user limb_type: {}'.format(limb_type))
         return limb_type
-
-    @staticmethod
-    def _get_user_asset_structure():
-        """
-        Ask user to select an asset_structure
-        :return: asset_structure
-        :rtype: AssetStructure
-        """
-        asset_structures = AssetStructures()
-        # asset_structure_dialog = SelectDialog(asset_structures.names(),
-        #                                       title='Select Preset')
-        asset_structure_menu = SelectContextMenu(asset_structures.names())
-
-        result = asset_structure_dialog.exec_()
-        LOGGER.info('result: {}'.format(result))
-        if not result:
-            raise UserCancelledError()
-        asset_structure_index = result - 1
-        LOGGER.debug('asset_structure_index: {}'.format(asset_structure_index))
-        asset_structure = asset_structures.get_from_index(asset_structure_index)
-        return asset_structure
 
     # create methods
     @undoable
