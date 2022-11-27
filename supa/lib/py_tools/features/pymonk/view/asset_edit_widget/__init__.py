@@ -17,8 +17,8 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.setLayout(QtWidgets.QGridLayout())
 
         self.layout().setContentsMargins(0, 0, 0, 0)
-        for col, stretch in enumerate([10, 10, 50]):
-            self.layout().setColumnStretch(col, stretch)
+        # for col, stretch in enumerate([10, 10, 50]):
+        #     self.layout().setColumnStretch(col, stretch)
 
         # self.char_editor = CharEditor(self.controller)
 
@@ -26,36 +26,36 @@ class AssetEditWidget(QtWidgets.QWidget):
         graph_layout = QtWidgets.QVBoxLayout()
         graph_layout.setContentsMargins(0, 0, 0, 0)
         self.graph = GraphWidget()
-        self.selected_limbs_label = SelectedLimbsLabel()
+        # self.selected_limbs_label = SelectedLimbsLabel()
         graph_layout.addWidget(self.graph)
-        graph_layout.addWidget(self.selected_limbs_label)
+        # graph_layout.addWidget(self.selected_limbs_label)
         # ----------------------------------------------------------------------
 
-        self.limb_editor = LimbEditor()
+        # self.limb_editor = LimbEditor()
 
         # self.layout().addWidget(self.char_editor, 0, 0)
-        for column in (40, 20, 40):
-            self.layout().setColumnStretch(column, 40)
+        # for column in (40, 20, 40):
+        #     self.layout().setColumnStretch(column, 40)
 
         # icon
-        logo_layout = QtWidgets.QVBoxLayout()
-        logo_label = QtWidgets.QLabel()
-        pixmap = QtGui.QPixmap(resources.get_icon_path_from_name(
-            'pymonk_yellow'))
+        # logo_layout = QtWidgets.QVBoxLayout()
+        # logo_label = QtWidgets.QLabel()
+        # pixmap = QtGui.QPixmap(resources.get_icon_path_from_name(
+        #     'pymonk_yellow'))
+        #
+        # # # Try to get a transparent icon
+        # # mask = pixmap.createMaskFromColor(QtGui.QColor(10, 10, 10, 10),
+        # #                                   QtCore.Qt.MaskInColor)
+        # # # pixmap.fill(QtGui.QColor(150, 150, 150, 126))
+        # # pixmap.setMask(mask)
+        #
+        # logo_layout.addStretch()
+        # logo_label.setPixmap(pixmap)
+        # logo_layout.addWidget(logo_label)
 
-        # # Try to get a transparent icon
-        # mask = pixmap.createMaskFromColor(QtGui.QColor(10, 10, 10, 10),
-        #                                   QtCore.Qt.MaskInColor)
-        # # pixmap.fill(QtGui.QColor(150, 150, 150, 126))
-        # pixmap.setMask(mask)
-
-        logo_layout.addStretch()
-        logo_label.setPixmap(pixmap)
-        logo_layout.addWidget(logo_label)
-
-        self.layout().addLayout(logo_layout, 0, 0)
+        # self.layout().addLayout(logo_layout, 0, 0)
         self.layout().addLayout(graph_layout, 0, 1)
-        self.layout().addWidget(self.limb_editor, 0, 2)
+        # self.layout().addWidget(self.limb_editor, 0, 2)
 
     @property
     def controller(self):
@@ -81,8 +81,8 @@ class AssetEditWidget(QtWidgets.QWidget):
         self._controller = controller
 
         self.graph.set_controller(self.controller)
-        self.selected_limbs_label.set_controller(self.controller)
-        self.limb_editor.set_controller(self.controller)
+        # self.selected_limbs_label.set_controller(self.controller)
+        # self.limb_editor.set_controller(self.controller)
 
     def draw_limb(self, *args, **kwargs):
         return self.graph.draw_limb(*args, **kwargs)
@@ -90,7 +90,7 @@ class AssetEditWidget(QtWidgets.QWidget):
     def update(self):
         self.setEnabled(True)
         self.graph.update()
-        self.limb_editor.update()
+        # self.limb_editor.update()
 
     # def init_selected_limb_buttons(self):
     #     self.limb_editor.init_selected_limb_buttons()

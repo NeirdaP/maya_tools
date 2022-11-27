@@ -1,7 +1,8 @@
 from qtpy import QtWidgets
 from qtpy import QtGui
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt.exceptions import UserCancelledError
 from .asset_create_layout import AssetLayout
 from .asset_edit_widget import AssetEditWidget
 
@@ -35,8 +36,8 @@ class View(MayaDockableDialog):
     def draw_asset(self, graph_dict):
         self.asset_edit_widget.draw_asset(graph_dict)
 
-    def set_current_limbs(self, *args, **kwargs):
-        self.asset_edit_widget.set_current_limbs(*args, **kwargs)
+    # def set_current_limbs(self, *args, **kwargs):
+    #     self.asset_edit_widget.set_current_limbs(*args, **kwargs)
 
     def get_limb_loc_from_node(self, *args, **kwargs):
         return self.asset_edit_widget.get_limb_loc_from_node(*args, **kwargs)
@@ -64,4 +65,6 @@ class View(MayaDockableDialog):
         position = self.menu.pos()
         self.menu.move(position.x() + 1, position.y() + 1)
         selected_q_action = self.menu.exec_(QtGui.QCursor.pos())
+        if not selected_q_action:
+            raise UserCancelledError()
         return selected_q_action.text()

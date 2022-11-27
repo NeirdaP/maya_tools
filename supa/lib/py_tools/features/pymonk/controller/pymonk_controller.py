@@ -12,7 +12,6 @@ from smks_core.rigging.pymonk.maya_limb.builders.rig import ExistingRigError
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledError
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.features.pymonk.view.dialogs import SelectDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs import SetParametersDialog
 
