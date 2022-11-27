@@ -22,12 +22,12 @@ class SmartIcon(QtGui.QIcon):
         icon_path = resources.get_icon_path_from_name(icon_name)
         return icon_path
 
-    def set_color(self, color):
-        painter = QtGui.QPainter(self.base_pixmap)
-        painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
-        painter.fillRect(self.base_pixmap.rect(), color)
-        painter.end()
-        self.paint(painter, self.base_pixmap.rect())
+    # def set_color(self, color):
+    #     painter = QtGui.QPainter(self.base_pixmap)
+    #     painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
+    #     painter.fillRect(self.base_pixmap.rect(), color)
+    #     painter.end()
+    #     self.paint(painter, self.base_pixmap.rect())
 
     # def set_color(self, color):
     #     pixmap = QPixmap(self.path)
@@ -36,7 +36,7 @@ class SmartIcon(QtGui.QIcon):
     #     pixmap.setMask(mask)
     #     self.swap(QIcon(pixmap))
 
-    def change_color(self, q_color=None, color_name=None):
+    def set_color(self, q_color=None, color_name=None):
         pixmap = self.base_pixmap
         mask = pixmap.createMaskFromColor(
             QtGui.QColor('transparent'), QtCore.Qt.MaskInColor)
@@ -56,12 +56,13 @@ class SmartIcon(QtGui.QIcon):
             LOGGER.warning('Missing resource: {}'.format(icon_name))
             self.base_pixmap = None
 
-        if color:
-            painter = QtGui.QPainter(self.base_pixmap)
-            painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
-            painter.fillRect(self.base_pixmap.rect(), color)
-            painter.end()
         super(SmartIcon, self).__init__(self.base_pixmap, parent=parent)
+        if color and self.base_pixmap:
+            # painter = QtGui.QPainter(self.base_pixmap)
+            # painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
+            # painter.fillRect(self.base_pixmap.rect(), color)
+            # painter.end()
+            self.set_color(color_name=color)
         self.pixmap(QtCore.QSize())
 
 

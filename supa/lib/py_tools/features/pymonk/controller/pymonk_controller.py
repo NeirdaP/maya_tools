@@ -95,29 +95,19 @@ class PymonkController(AssetController, ViewController, ModelController):
     def _get_user_asset_structure(self):
         """
         Ask user to select an asset_structure
-        :return: asset_structure
+        :return: selected asset_structure
         :rtype: AssetStructure
         """
         asset_structures = AssetStructures()
-        # asset_structure_dialog = SelectDialog(asset_structures.names(),
-        #                                       title='Select Preset')
-        asset_structure_menu = SelectContextMenu(asset_structures.names())
+        asset_structure_menu = SelectContextMenu(
+            asset_structures.names(), color=PymonkEnum.YELLOW)
         asset_structure_menu.set_controller(self)
         selected_asset_structure_name = self.view.place_and_open_context_menu(
             asset_structure_menu)
         asset_structure = AssetStructures.get_from_name(selected_asset_structure_name)
-        LOGGER.info('asset_structure: {} ({})'.format(asset_structure, type(asset_structure)))
+        LOGGER.info('asset_structure: {} ({})'.format(
+            asset_structure, type(asset_structure)))
         return asset_structure
-
-        # result = None
-        # # result = asset_structure_dialog.exec_()
-        # LOGGER.info('result: {}'.format(result))
-        # if not result:
-        #     raise UserCancelledError()
-        # asset_structure_index = result - 1
-        # LOGGER.debug('asset_structure_index: {}'.format(asset_structure_index))
-        # asset_structure = asset_structures.get_from_index(asset_structure_index)
-        # return asset_structure
 
     @staticmethod
     def get_kabaret_asset_name():
@@ -283,23 +273,15 @@ class PymonkController(AssetController, ViewController, ModelController):
             pre_filled_name = self.get_kabaret_asset_name()
         return self.get_asset_name(pre_filled_name)
 
-    @staticmethod
-    def _get_user_limb_type():
+    def _get_user_limb_type(self):
         """
         Query a limb type from user
         :return: limb type name
         :rtype: str
         """
-        limb_type_dialog = SelectDialog(
-            LimbSettings.get_names(), title='Select limb type')
-        result = limb_type_dialog.exec_()
-        if not result:
-            raise UserCancelledError()
-
-        limb_type_index = result - 1
-        LOGGER.info('limb_type_index: {}'.format(limb_type_index))
-        limb_type = LimbSettings.get_name_from_index(limb_type_index)
-        LOGGER.debug('user limb_type: {}'.format(limb_type))
+        limb_type_menu = SelectContextMenu(LimbSettings.get_names())
+        limb_type = self.view.place_and_open_context_menu(limb_type_menu)
+        LOGGER.info('limb_type: {} ({})'.format(limb_type, type(limb_type)))
         return limb_type
 
     # create methods
