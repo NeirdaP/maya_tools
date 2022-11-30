@@ -22,6 +22,8 @@ from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menu impo
     LimbContextMenu
 from supa.lib.py_tools.features.pymonk.view.context_menus.selection_context_menu \
     import SelectContextMenu
+from supa.lib.py_tools.features.pymonk.view.dialogs import SelectDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs import SelectListDialog
 from ._view_controller import ViewController
 from ._model_controller import ModelController
 
@@ -98,6 +100,8 @@ class PymonkController(AssetController, ViewController, ModelController):
         :rtype: AssetStructure
         """
         asset_structures = AssetStructures()
+        # dialog = SelectListDialog(asset_structures.names())
+        # dialog.exec_()
         asset_structure_menu = SelectContextMenu(
             asset_structures.names(), color=PymonkEnum.YELLOW)
         asset_structure_menu.set_controller(self)

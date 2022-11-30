@@ -3,7 +3,7 @@
 from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
 from supa.lib.py_tools.qt.smart_dialogs import ErrorDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import InputDialog
-from qtpy import QtWidgets, QtGui
+from qtpy import QtWidgets, QtGui, QtCore
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon
@@ -134,7 +134,7 @@ class SelectListDialog(QtWidgets.QDialog):
     controller.
     """
     def __init__(self, items, *args, **kwargs):
-        super(SelectDialog, self).__init__(*args, **kwargs)
+        super(SelectListDialog, self).__init__(*args, **kwargs)
         self._controller = None
         self._items = items
 
@@ -146,19 +146,36 @@ class SelectListDialog(QtWidgets.QDialog):
 
         # List widget to display choices in a vertical way
         self.items_list_widget = QtWidgets.QListWidget()
-        self.items_list_widget.addItems(self.items)
+        self.items_list_widget.setIconSize(QtCore.QSize(256, 256))
+        self.items_list_widget.setSizeAdjustPolicy(
+            QtWidgets.QAbstractScrollArea.AdjustToContents)
+        self.items_list_widget.setSizePolicy(
+            QtWidgets.QSizePolicy.MinimumExpanding,
+            QtWidgets.QSizePolicy.MinimumExpanding)
+        for item in self.items:
+            self._add_item(item)
+        # self.items_list_widget.addItems(self.items)
         self.items_list_widget.doubleClicked.connect(self._validate_choice)
 
         # choice validation button
-        self.button = sw.SmartButton(self._validate_choice)
+        # self.button = sw.SmartButton(self._validate_choice)
 
         self.layout().addWidget(self.search_bar)
         self.layout().addWidget(self.items_list_widget)
-        self.layout().addWidget(self.button)
+        # self.layout().addWidget(self.button)
 
     @property
     def items(self):
         return self._items
+
+    def showEvent(self, arg__1):
+        super(SelectListDialog, self).showEvent(arg__1)
+        self.items_list_widget.adjustSize()
+        self.adjustSize()
+
+    def _add_item(self, item_name):
+        q_item = QtWidgets.QListWidgetItem(SmartIcon(item_name), item_name)
+        self.items_list_widget.addItem(q_item)
 
     def _validate_choice(self, index):
         """
@@ -182,7 +199,7 @@ class SelectListDialog(QtWidgets.QDialog):
         self.items_list_widget.clear()
         for item in self.items:
             if search in item:
-                self.items_list_widget.addItem(item)
+                self._add_item(item)
 
     def set_controller(self, controller):
         self._controller = controller

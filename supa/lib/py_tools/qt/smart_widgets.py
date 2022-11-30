@@ -52,18 +52,21 @@ class SmartIcon(QtGui.QIcon):
         """Constructor."""
         try:
             self.base_pixmap = QtGui.QPixmap(self.get_icon_path(icon_name))
+            # self.base_pixmap = QtGui.QIcon(self.get_icon_path(icon_name))
+            path = self.get_icon_path(icon_name)
         except MissingResourceError:
             LOGGER.warning('Missing resource: {}'.format(icon_name))
             self.base_pixmap = None
+            path = None
 
-        super(SmartIcon, self).__init__(self.base_pixmap, parent=parent)
+        super(SmartIcon, self).__init__(path, parent=parent)
         if color and self.base_pixmap:
             # painter = QtGui.QPainter(self.base_pixmap)
             # painter.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
             # painter.fillRect(self.base_pixmap.rect(), color)
             # painter.end()
             self.set_color(color_name=color)
-        self.pixmap(QtCore.QSize())
+        # self.pixmap(QtCore.QSize())
 
 
 class SmartButton(QtWidgets.QPushButton):
