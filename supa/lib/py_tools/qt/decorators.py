@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 import traceback
 from . import smart_dialogs
-from .exceptions import UserCancelledError
+from .exceptions import UserCancelledWarning
 
 
 def notify_user(func):
@@ -15,7 +15,7 @@ def notify_user(func):
                 func.__name__))
         try:
             func(*args, **kwargs)
-        except UserCancelledError as e:
+        except UserCancelledWarning as e:
             # traceback.print_exc()
             error_dialog = smart_dialogs.InfoDialog(e)
             error_dialog.exec_()

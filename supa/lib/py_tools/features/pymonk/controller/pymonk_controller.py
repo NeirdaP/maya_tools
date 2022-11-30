@@ -10,7 +10,7 @@ from smks_core.rigging.pymonk.maya_limb.builders.guide_builder import \
     ExistingGuidesError
 from smks_core.rigging.pymonk.maya_limb.builders.rig import ExistingRigError
 
-from supa.lib.py_tools.qt.exceptions import UserCancelledError
+from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs import SetParametersDialog
@@ -346,7 +346,7 @@ class PymonkController(AssetController, ViewController, ModelController):
                 'Root already has attached limbs that may be overwritten by new preset.'
                 '\nDo you want to continue?')
             if not dialog.exec_():
-                raise UserCancelledError()
+                raise UserCancelledWarning()
 
         # apply preset
         self.apply_preset(user_selected_asset_structure)
@@ -540,6 +540,6 @@ class PymonkController(AssetController, ViewController, ModelController):
         limb_type_dialog = SetParametersDialog(param_dict)
         limb_type_dialog.set_controller(self)
         if not limb_type_dialog.exec_():
-            raise UserCancelledError()
+            raise UserCancelledWarning()
         pymel_limb.segments.set(self.model.user_segments)
         self._update_asset_display()

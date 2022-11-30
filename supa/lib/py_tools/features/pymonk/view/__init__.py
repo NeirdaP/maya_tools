@@ -2,7 +2,7 @@ from qtpy import QtWidgets
 from qtpy import QtGui
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
-from supa.lib.py_tools.qt.exceptions import UserCancelledError
+from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from .asset_create_layout import AssetLayout
 from .asset_edit_widget import AssetEditWidget
 
@@ -67,5 +67,5 @@ class View(MayaDockableDialog):
         self.menu.move(position.x() + 1, position.y() + 1)
         selected_q_action = self.menu.exec_(QtGui.QCursor.pos())
         if not selected_q_action:
-            raise UserCancelledError()
+            raise UserCancelledWarning()
         return selected_q_action.text()
