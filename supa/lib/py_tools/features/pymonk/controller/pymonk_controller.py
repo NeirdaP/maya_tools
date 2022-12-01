@@ -538,12 +538,18 @@ class PymonkController(AssetController, ViewController, ModelController):
         pymel_limb = self.selected_pymel_limbs[0]
         pymel_limb_name = pymel_limb
         segments = pymel_limb.segments.get()
+        ik_fk = pymel_limb.ik_fk.get()
+        orient_switch = pymel_limb.orient_switch.get()
 
         param_dict = {'pymelLimb_name': str(pymel_limb_name),
-                      'segments': segments}
+                      'segments': segments,
+                      'ik_fk': ik_fk,
+                      'orient_switch': orient_switch}
         limb_type_dialog = SetParametersDialog(param_dict)
         limb_type_dialog.set_controller(self)
         if not limb_type_dialog.exec_():
             raise UserCancelledWarning()
         pymel_limb.segments.set(self.model.user_segments)
+        pymel_limb.ik_fk.set(self.model.user_ik_fk)
+        pymel_limb.orient_switch.set(self.model.user_orient_switch)
         self._update_asset_display()

@@ -1,6 +1,7 @@
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
 from smks_core.utils.python.properties import model_property
+from smks_core.logging import LOGGER
 
 from smks_core.rigging.pymonk.limb_settings.base_limb import BaseLimb
 from smks_core.rigging.pymonk.maya_limb import PymelLimb
@@ -99,6 +100,13 @@ class ModelController(object):
 
     def set_user_segments(self, segments):
         self.model.user_segments = segments
+
+    def set_user_ik_fk(self, ik_fk):
+        LOGGER.info('controller set_user_ik_fk')
+        self.model.user_ik_fk = ik_fk
+
+    def set_user_orient_switch(self, orient_switch):
+        self.model.user_orient_switch = orient_switch
 
     # add/remove methods
     def add_hovered_graph_node(self, item):
