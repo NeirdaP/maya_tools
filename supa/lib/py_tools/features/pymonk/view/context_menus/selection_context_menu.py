@@ -25,11 +25,8 @@ class SelectContextMenu(BaseContextMenu):
         q_color = q_brush.color()
         hex_color = q_color.name()
 
-        # self.setStyleSheet('QMenu {border: solid 1px red;}')
-
         for item in self.items:
             icon = SmartIcon(item, color=None)
-            # icon.pixmap(QtCore.QSize(256, 256))
             self.addAction(icon, item)
         self.setStyleSheet(
             '''
@@ -37,7 +34,6 @@ class SelectContextMenu(BaseContextMenu):
             QMenu:hover {}
             ''' % hex_color
         )
-        print(self.styleSheet())
 
     @property
     def items(self):

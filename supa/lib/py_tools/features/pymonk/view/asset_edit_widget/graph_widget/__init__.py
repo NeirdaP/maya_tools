@@ -60,11 +60,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     # Private methods #########################################################
     def _selection_changed(self):
-        selected_items = self.scene().selectedItems()
-        LOGGER.debug('selected_items: {}'.format(selected_items))
-
         sorted_selected_items = self.sorted_selected_items
-        LOGGER.debug('sorted_selected_items: {}'.format(sorted_selected_items))
         self.controller.model.set_selected_graph_nodes(sorted_selected_items)
         self._controller.select_limb_from_graph_node()
 
@@ -81,41 +77,23 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         :param position: x, y position
         :type position: list, tuple
         """
-        LOGGER.debug('Setting node {} position to {}...'.format(node, position))
-
         q_position = QtCore.QPointF(*position)
-        LOGGER.debug('q_position: {}'.format(q_position))
-
         node.setPos(q_position)
-        LOGGER.debug('node.pos(): {}'.format(node.pos()))
         node.update_edges()
 
     def draw_limb(self, label, color, parent_node=None):
-        # Check parameters
-        LOGGER.debug("label: '{}'".format(label))
-        LOGGER.debug("color: '{}'".format(color))
-        LOGGER.debug("parent_node: '{}'".format(parent_node))
-
         if not label:
             raise ValueError('Expected a label, got {}'.format(label))
         if not color:
             raise ValueError('Expected a color, got {}'.format(color))
-        if not parent_node:
-            LOGGER.warning('Drawing node with no parent_node.')
-
         # Create node
         node = Node(self, label=label)
         node.set_controller(self.controller)
         self.scene().addItem(node)
 
-        # color =
-        # q_color = self.get_q_color(color)
         node.set_node_color(color)
-
         if parent_node:
             self.scene().addItem(Edge(parent_node, node))
-
-        LOGGER.debug('created node: {}'.format(node))
         return node
 
     # Subclassed methods ######################################################

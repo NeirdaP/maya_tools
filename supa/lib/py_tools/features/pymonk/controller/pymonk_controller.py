@@ -107,9 +107,8 @@ class PymonkController(AssetController, ViewController, ModelController):
         asset_structure_menu.set_controller(self)
         selected_asset_structure_name = self.view.place_and_open_context_menu(
             asset_structure_menu)
-        asset_structure = AssetStructures.get_from_name(selected_asset_structure_name)
-        LOGGER.info('asset_structure: {} ({})'.format(
-            asset_structure, type(asset_structure)))
+        asset_structure = AssetStructures.get_from_name(
+            selected_asset_structure_name)
         return asset_structure
 
     @staticmethod
@@ -185,22 +184,13 @@ class PymonkController(AssetController, ViewController, ModelController):
         ind = Indent(indent)
         if not pymel_limb:
             raise ValueError('Expected a pymel_limb, got {}'.format(pymel_limb))
-        LOGGER.debug('{}drawing children limbs...'.format(ind.nt()))
-        LOGGER.debug("{}pymel_limb: '{}'".format(ind.nt(1), pymel_limb))
-
         self.check_pymel_limb(pymel_limb)
-
-        LOGGER.debug("{}parent_pymel_limb: '{}'".format(
-            ind.nt(2), parent_pymel_limb))
-
         parent_node = self.get_node_from_pymel_limb(parent_pymel_limb)
-        LOGGER.debug("{}parent_node: '{}'".format(ind.nt(2), parent_node))
 
         node = self.view.draw_limb(
             label=pymel_limb.label,
             color=pymel_limb.color.get(),
             parent_node=parent_node)
-        LOGGER.debug("{}node: '{}'".format(ind.nt(3), node))
 
         # Register Node (to allow synchronisation from node to instance)
         self.model.register_node(node, pymel_limb)
@@ -211,10 +201,8 @@ class PymonkController(AssetController, ViewController, ModelController):
 
         # Get limb's children
         children = pymel_limb.get_children()
-        LOGGER.debug('children: {}'.format(children))
         for child in children:
             # Recursively draw Children (if any)
-            LOGGER.debug("{}child: '{}'".format(ind.nt(4), child))
             self._draw_children_limbs(
                 child, parent_pymel_limb=pymel_limb, indent=indent+1)
 
@@ -224,7 +212,6 @@ class PymonkController(AssetController, ViewController, ModelController):
         """
         # graph_dict = self.root_limb.get_graph_dict()
         # self.view.draw_asset(graph_dict)
-        LOGGER.debug('Drawing asset...')
         self._draw_children_limbs(self.root_pymel_limb, parent_pymel_limb=None)
 
     # Set methods
@@ -246,7 +233,6 @@ class PymonkController(AssetController, ViewController, ModelController):
         Update both the asset label and the graph to display the latest
         state of the asset.
         """
-        LOGGER.debug('Updating asset display...')
         self.view.update()
         self.draw_asset()
 
@@ -284,7 +270,6 @@ class PymonkController(AssetController, ViewController, ModelController):
         """
         limb_type_menu = SelectContextMenu(LimbSettings.get_names())
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
-        LOGGER.info('limb_type: {} ({})'.format(limb_type, type(limb_type)))
         return limb_type
 
     # create methods
@@ -297,12 +282,6 @@ class PymonkController(AssetController, ViewController, ModelController):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        LOGGER.debug('self.ui_side: {} ({})'.format(
-            self.ui_side, type(self.ui_side)))
-        LOGGER.debug('self.ui_naming_convention_name: {} ({})'.format(
-            self.ui_naming_convention_name,
-            type(self.ui_naming_convention_name)))
-
         root_limb = self.get_initialized_pymel_limb(
             limb_type=PymonkEnum.ROOT,
             limb_side=self.ui_side,
@@ -310,10 +289,6 @@ class PymonkController(AssetController, ViewController, ModelController):
             asset_name=self._get_user_name_input(),
             naming_convention_name=self.ui_naming_convention_name,
         )
-        LOGGER.debug('root_limb: {}'.format(root_limb))
-        LOGGER.debug('root_limb.pymel_limb: {}'.format(root_limb.pymel_limb))
-        LOGGER.debug('self.asset_name: {}'.format(self.asset_name))
-
         self._update_asset_display()
 
     def rename_asset(self):
@@ -336,19 +311,15 @@ class PymonkController(AssetController, ViewController, ModelController):
         current asset.
         """
         # ask user for a preset type (asset_structure)
-        LOGGER.info('Asking user for asset_structure...')
         user_selected_asset_structure = self._get_user_asset_structure()
-
-        LOGGER.debug('user_selected_asset_structure: {}'.format(
-            user_selected_asset_structure))
         if user_selected_asset_structure is None:
             raise RuntimeError('Unable to get user\'s asset structure choice.')
 
         # ask user confirmation for altering existing asset structure
         if self.root_pymel_limb.get_children():
             dialog = ConfirmDialog(
-                'Root already has attached limbs that may be overwritten by new preset.'
-                '\nDo you want to continue?')
+                'Root already has attached limbs that may be overwritten by new'
+                'preset.\nDo you want to continue?')
             if not dialog.exec_():
                 raise UserCancelledWarning()
 
@@ -363,7 +334,6 @@ class PymonkController(AssetController, ViewController, ModelController):
         Create given limb's guide
         """
         target_pymel_limbs = self.target_pymel_limbs
-        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             try:
                 self.create_limb_guides(pymel_limb)
