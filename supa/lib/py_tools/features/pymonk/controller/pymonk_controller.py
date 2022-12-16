@@ -397,7 +397,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         """
         Unbuild the rig for every limb of the character
         """
-        self.root_pymel_limb.unbuild_rig()
+        self.delete_asset_rig(self.root_pymel_limb)
 
     #               __   __
     # |    |  |\/| |__) /__`
