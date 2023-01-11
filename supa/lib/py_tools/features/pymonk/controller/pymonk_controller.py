@@ -8,7 +8,7 @@ from smks_core.rigging.pymonk.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.maya_limb.builders.guide_builder import \
     ExistingGuidesError
-from smks_core.rigging.pymonk.maya_limb.builders.rig import ExistingRigError
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builder import ExistingRigError
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.qt.decorators import notify_user
