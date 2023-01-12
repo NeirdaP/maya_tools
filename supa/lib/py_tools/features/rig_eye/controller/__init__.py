@@ -11,11 +11,25 @@ from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.python.properties import model_property
-from smks_core.rigging.eye.exceptions import ReferencedGeometryError
-from smks_core.rigging.eye.exceptions import EyeLocSelectionError
-from smks_core.rigging.eye.exceptions import NoEyeMeshesError
-from smks_core.rigging.eye.builders import EyeBuilder, Core, Cornea, Eyeball
-from smks_core.rigging.eye.builders import Iris, Pupil, Specular
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_builder_exceptions import ReferencedGeometryError
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_builder_exceptions import EyeLocSelectionError
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_builder_exceptions import NoEyeMeshesError
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_base_builder\
+    import EyeBaseBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.core import Core
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.cornea import \
+    Cornea
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eyeball import \
+    Eyeball
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.iris import \
+    Iris
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.pupil import \
+    Pupil
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.specular import \
+    Specular
 from smks_core.rigging.pymonk.maya_limb import PymelLimbController
 
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
@@ -130,7 +144,7 @@ class RigEyeController(MayaMVCController, ViewController):
         :rtype: list
         """
         return [part for part in self.buildable_parts if isinstance(
-            part, EyeBuilder)]
+            part, EyeBaseBuilder)]
 
     @property
     def system_mshs(self):
