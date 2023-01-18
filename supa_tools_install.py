@@ -30,6 +30,7 @@ existing_tools = [
     'setup',
     'facial',
     'anim',
+    'enviro',
     'surfacing',
     'lighting',
     'render',
