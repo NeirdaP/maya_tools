@@ -306,13 +306,13 @@ class RigEyeController(MayaMVCController, ViewController):
         else:
             self.ui_side = side if side else None
 
-    def get_name(self, core_name, item_type, side=None):
-        """
-        Common method to get any new created item's name according to defined
-        naming convention.
-        """
-        return self._get_name_from_convention(
-            self.ui_naming_convention, core_name, item_type, side=side)
+    # def get_name(self, core_name, item_type, side=None):
+    #     """
+    #     Common method to get any new created item's name according to defined
+    #     naming convention.
+    #     """
+    #     return self._get_name_from_convention(
+    #         self.ui_naming_convention, core_name, item_type, side=side)
 
     def get_eye_loc_name(self, indent=0):
         """

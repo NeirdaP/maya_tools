@@ -3,8 +3,8 @@ from qtpy import QtCore, QtWidgets
 from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_builder_exceptions \
-    import EditUvAlreadyActiveError
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_builder_exceptions import EditUvAlreadyActiveError
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
     AbstractMVCWidget
 from smks_core.utils.python.properties import ctrl_property
@@ -164,7 +164,7 @@ re-inject new UVs back into the main geometries on second click.
         """
         model_list = [
             '{}: {}'.format(a, b) for a, b
-            in list(self.controller.eye_loc.safe_model.items())
+            in list(self.controller.pymel_limb.safe_model.items())
         ]
         self.model_list_widget.addItems(model_list)
 
