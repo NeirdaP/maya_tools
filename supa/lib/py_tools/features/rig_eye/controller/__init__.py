@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core import naming_conventions
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.utils.maya import axes
+
 from smks_core.utils.maya import display
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import references
@@ -116,13 +116,7 @@ class RigEyeController(MayaMVCController, ViewController):
         self._set_current_eye_loc(self._eye_loc)
         self._update_view_model()
 
-    @property
-    def primary_axis_name(self):
-        return axes.get_axis_from_vector(self.primary_axis)
 
-    @property
-    def abs_primary_axis_name(self):
-        return axes.get_axis_from_vector(self.abs_primary_axis)
 
     @property
     def buildable_parts(self):
