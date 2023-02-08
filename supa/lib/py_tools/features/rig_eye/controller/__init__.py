@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core import naming_conventions
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.utils.maya import axes
+
 from smks_core.utils.maya import display
 from smks_core.utils.maya import joints
 from smks_core.utils.maya import references
@@ -11,11 +11,25 @@ from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.python.properties import model_property
-from smks_core.rigging.eye.exceptions import ReferencedGeometryError
-from smks_core.rigging.eye.exceptions import EyeLocSelectionError
-from smks_core.rigging.eye.exceptions import NoEyeMeshesError
-from smks_core.rigging.eye.builders import EyeBuilder, Core, Cornea, Eyeball
-from smks_core.rigging.eye.builders import Iris, Pupil, Specular
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_builder_exceptions import ReferencedGeometryError
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_builder_exceptions import EyeLocSelectionError
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+    .eye_builder_exceptions import NoEyeMeshesError
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eye_base_builder\
+    import EyeBaseBuilder
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.core import Core
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.cornea import \
+    Cornea
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.eyeball import \
+    Eyeball
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.iris import \
+    Iris
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.pupil import \
+    Pupil
+from smks_core.rigging.pymonk.maya_limb.builders.eye_builder.specular import \
+    Specular
 from smks_core.rigging.pymonk.maya_limb import PymelLimbController
 
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
@@ -102,13 +116,7 @@ class RigEyeController(MayaMVCController, ViewController):
         self._set_current_eye_loc(self._eye_loc)
         self._update_view_model()
 
-    @property
-    def primary_axis_name(self):
-        return axes.get_axis_from_vector(self.primary_axis)
 
-    @property
-    def abs_primary_axis_name(self):
-        return axes.get_axis_from_vector(self.abs_primary_axis)
 
     @property
     def buildable_parts(self):
@@ -130,7 +138,7 @@ class RigEyeController(MayaMVCController, ViewController):
         :rtype: list
         """
         return [part for part in self.buildable_parts if isinstance(
-            part, EyeBuilder)]
+            part, EyeBaseBuilder)]
 
     @property
     def system_mshs(self):
@@ -292,13 +300,13 @@ class RigEyeController(MayaMVCController, ViewController):
         else:
             self.ui_side = side if side else None
 
-    def get_name(self, core_name, item_type, side=None):
-        """
-        Common method to get any new created item's name according to defined
-        naming convention.
-        """
-        return self._get_name_from_convention(
-            self.ui_naming_convention, core_name, item_type, side=side)
+    # def get_name(self, core_name, item_type, side=None):
+    #     """
+    #     Common method to get any new created item's name according to defined
+    #     naming convention.
+    #     """
+    #     return self._get_name_from_convention(
+    #         self.ui_naming_convention, core_name, item_type, side=side)
 
     def get_eye_loc_name(self, indent=0):
         """
