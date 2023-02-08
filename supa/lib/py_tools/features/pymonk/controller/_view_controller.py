@@ -1,6 +1,9 @@
 from smks_core.logging import LOGGER
-
+from smks_core.utils.maya.uvs import get_valid_source_shape, \
+    get_valid_dest_shape
+from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.features.pymonk.view.dialogs import NameInputDialog
+from smks_core.utils.maya.exceptions import TooManyShapesError
 
 
 class ViewController(object):
@@ -70,3 +73,48 @@ class ViewController(object):
 
     def get_limb_loc_from_node(self, node):
         return self.view.get_pymel_limb_from_node(node)
+
+    # Eye methods
+    def get_source_shape(self, source_msh):
+        """
+        :return: source shape for UV transfert
+        :rtype: nt.Mesh
+        """
+        try:
+            source_shape = get_valid_source_shape(source_msh)
+        except TooManyShapesError as e:
+            self._choice_dialog = smart_dialogs.ChoiceDialog(
+                message=e.message, items=e.shapes)
+            if self._choice_dialog.exec_():
+                source_shape = self._choice_dialog.user_choice
+                LOGGER.info('source_shape: {}'.format(source_shape))
+        LOGGER.info('Returning source_shape: {} ({})'.format(
+            source_shape, type(source_shape)))
+        if not source_shape:
+            raise RuntimeError(
+                'Unable to get any source_shape from source_msh {}'.format(
+                    source_msh))
+        return source_shape
+
+    def get_destination_shapes(self, dest_meshes):
+        destination_shapes = []
+        for dest_msh in dest_meshes:
+            try:
+                destination_shape = get_valid_dest_shape(dest_msh)
+                destination_shapes.append(destination_shape)
+            except TooManyShapesError as e:
+                self._choice_dialog = smart_dialogs.ChoiceDialog(
+                    message=e.message, items=e.shapes)
+                if self._choice_dialog.exec_():
+                    destination_shape = self._choice_dialog.user_choice
+                    LOGGER.info('destination_shape: {}'.format(
+                        destination_shape))
+                    destination_shapes.append(destination_shape)
+
+        LOGGER.info('Returning destination_shapes: {} ({})'.format(
+            destination_shapes, type(destination_shapes)))
+        if not destination_shapes:
+            raise RuntimeError(
+                'Unable to get any destination_shape from dest_msh {}'.format(
+                    dest_msh))
+        return destination_shapes
