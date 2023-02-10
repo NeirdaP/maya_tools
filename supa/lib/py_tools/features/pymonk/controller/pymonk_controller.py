@@ -378,7 +378,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         Build the rig for every limb of the asset
         """
         try:
-            self.create_asset_rig(self.root_pymel_limb)
+            self.create_full_asset_rig(self.root_pymel_limb)
         except ExistingRigError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
             dialog = ConfirmDialog(
@@ -386,7 +386,7 @@ class PymonkController(AssetController, ViewController, ModelController):
             if dialog.exec_():
                 # If yes, delete guides then run create function
                 self.delete_asset_rig(self.root_pymel_limb)
-                self.create_asset_rig(self.root_pymel_limb)
+                self.create_full_asset_rig(self.root_pymel_limb)
             else:
                 # Otherwise, raise the error
                 raise e
