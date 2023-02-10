@@ -323,17 +323,6 @@ class RigEyeController(MayaMVCController, ViewController):
         LOGGER.info('{}Returning name: {}'.format(ind.nt(2), eye_loc_name))
         return eye_loc_name
 
-    def get_color(self, name):
-        return self.colors.get(name)
-
-    def finish_eyeball_creation(self):
-        """Callback that allows pupil class to trigger iris finish creation."""
-        self.eyeball.finish_creation()
-
-    def finish_iris_creation(self):
-        """Callback that allows pupil class to trigger iris finish creation."""
-        self.iris.finish_creation()
-
     def _init_limb(self, indent=0):
         """
         Set values that only controller can acces (such as view properties)

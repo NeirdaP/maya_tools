@@ -1,12 +1,12 @@
 from smks_core import naming_conventions
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import exceptions as maya_exceptions
-from smks_core.utils.maya import uvs
+
 from supa.lib.py_tools.features.rig_eye.view.mod_view import EyeModDialog
 from supa.lib.py_tools.features.rig_eye.view.rig_view import EyeRigDialog
 from supa.lib.py_tools.features.rig_eye.view.dev_view import EyeDevDialog
-from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt.decorators import notify_user
+
+# from supa.lib.py_tools.qt.decorators import notify_user
 
 
 class ViewController(object):
@@ -80,50 +80,6 @@ class ViewController(object):
 
     def create_dev_view(self):
         self.create_view('dev')
-
-    def get_source_shape(self, source_msh):
-        """
-        :return: source shape for UV transfert
-        :rtype: nt.Mesh
-        """
-        try:
-            source_shape = uvs.get_valid_source_shape(source_msh)
-        except maya_exceptions.TooManyShapesError as e:
-            self._choice_dialog = smart_dialogs.ChoiceDialog(
-                message=e.message, items=e.shapes)
-            if self._choice_dialog.exec_():
-                source_shape = self._choice_dialog.user_choice
-                LOGGER.info('source_shape: {}'.format(source_shape))
-        LOGGER.info('Returning source_shape: {} ({})'.format(
-            source_shape, type(source_shape)))
-        if not source_shape:
-            raise RuntimeError(
-                'Unable to get any source_shape from source_msh {}'.format(
-                    source_msh))
-        return source_shape
-
-    def get_destination_shapes(self, dest_meshes):
-        destination_shapes = []
-        for dest_msh in dest_meshes:
-            try:
-                destination_shape = uvs.get_valid_dest_shape(dest_msh)
-                destination_shapes.append(destination_shape)
-            except maya_exceptions.TooManyShapesError as e:
-                self._choice_dialog = smart_dialogs.ChoiceDialog(
-                    message=e.message, items=e.shapes)
-                if self._choice_dialog.exec_():
-                    destination_shape = self._choice_dialog.user_choice
-                    LOGGER.info('destination_shape: {}'.format(
-                        destination_shape))
-                    destination_shapes.append(destination_shape)
-
-        LOGGER.info('Returning destination_shapes: {} ({})'.format(
-            destination_shapes, type(destination_shapes)))
-        if not destination_shapes:
-            raise RuntimeError(
-                'Unable to get any destination_shape from dest_msh {}'.format(
-                    dest_msh))
-        return destination_shapes
 
     def _set_current_eye_loc(self, eye_loc):
         self.view.set_current_eye_loc(eye_loc)
