@@ -282,9 +282,11 @@ class PymonkController(AssetController, ViewController, ModelController):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
+        limb_type = PymonkEnum.ROOT
+        root_limb_settings = LimbSettings.get_from_name(limb_type=limb_type)
         root_limb = self.get_initialized_pymel_limb(
-            limb_type=PymonkEnum.ROOT,
-            limb_side=self.ui_side,
+            limb_type=limb_type,
+            limb_settings=root_limb_settings,
             pymel_limb=None,
             asset_name=self._get_user_name_input(),
             naming_convention_name=self.ui_naming_convention_name,
@@ -370,6 +372,16 @@ class PymonkController(AssetController, ViewController, ModelController):
             else:
                 # Otherwise, raise the error
                 raise e
+
+    @undoable
+    @notify_user
+    def mirror_limbs(self):
+        """
+        Mirror all sided limbs that should be mirrored
+        :return:
+        :rtype:
+        """
+        self.mirror_asset_limbs(self.root_pymel_limb)
 
     @undoable
     @notify_user

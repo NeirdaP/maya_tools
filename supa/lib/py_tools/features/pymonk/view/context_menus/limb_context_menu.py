@@ -21,7 +21,7 @@ class LimbContextMenu(BaseContextMenu):
             # (self._rebuild_limb_guide, 'rebuild_guides'),
             (self.controller.delete_guide, 'delete_guides'),
             (self.controller.build_limb, 'rig'),
-            # (self.controller.mirror_limb, 'mirror_limb'),
+            (self.controller.mirror_limb, 'mirror_limb'),
             (self.controller.unbuild_limb, 'remove'),
             (self.controller.rebuild_limb, 'remove'),
             (self.controller.delete_limbs, 'remove'),
