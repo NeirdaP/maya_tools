@@ -486,14 +486,14 @@ class PymonkController(AssetController, ViewController, ModelController):
         """
         limb.rebuild()
 
-    @staticmethod
-    def mirror_limb(limb):
-        """
-        Create given limb's guide
-        :param limb: limb loc
-        :type limb: LimbLoc
-        """
-        limb.mirror_limb()
+    # @staticmethod
+    # def mirror_limb(limb):
+    #     """
+    #     Create given limb's guide
+    #     :param limb: limb loc
+    #     :type limb: LimbLoc
+    #     """
+    #     limb.mirror_limb()
 
     def delete_limbs(self):
         """
