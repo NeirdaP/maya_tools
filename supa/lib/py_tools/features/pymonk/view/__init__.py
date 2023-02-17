@@ -23,8 +23,12 @@ class View(MayaDockableDialog):
 
         self.asset_layout = AssetLayout()
         self.asset_edit_widget = AssetEditWidget()
+        self.refresh_button = sw.SmartButton(icon=sw.SmartIcon('refresh'),
+                                             label='Refresh')
         self.layout().addLayout(self.asset_layout)
-        self.layout().addWidget(self.asset_edit_widget)
+
+        for _ in self.asset_edit_widget, self.refresh_button:
+            self.layout().addWidget(_)
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -45,6 +49,7 @@ class View(MayaDockableDialog):
 
     def set_controller(self, controller):
         self._controller = controller
+        self.refresh_button.subscribe(self.controller.update_asset_display)
 
         self.asset_layout.set_controller(self.controller)
         self.asset_edit_widget.set_controller(self.controller)

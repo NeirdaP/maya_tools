@@ -39,7 +39,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         # If any root_loc exists in the scene, automatically display the
         # character in the view.
         if self.root_pymel_limb:
-            self._update_asset_display()
+            self.update_asset_display()
 
     @property
     def last_selected_limb(self):
@@ -74,7 +74,7 @@ class PymonkController(AssetController, ViewController, ModelController):
     def set_selected_graph_nodes(self, selected_limbs):
         self.model.set_selected_graph_nodes(selected_limbs)
         # self.display_last_limb_info()
-        self._update_asset_display()
+        self.update_asset_display()
 
     def _get_context_menu(self):
         """
@@ -228,7 +228,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         pymel_limb.graph_position.set(position)
 
     # update methods
-    def _update_asset_display(self):
+    def update_asset_display(self):
         """
         Update both the asset label and the graph to display the latest
         state of the asset.
@@ -291,7 +291,7 @@ class PymonkController(AssetController, ViewController, ModelController):
             asset_name=self._get_user_name_input(),
             naming_convention_name=self.ui_naming_convention_name,
         )
-        self._update_asset_display()
+        self.update_asset_display()
 
     def rename_asset(self):
         """
@@ -303,7 +303,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         # self.root_pymel_limb.asset_name.set(self._get_user_name_input())
         self.asset_name = self._get_user_name_input()
         # self._update_character_name(self.get_character_name())
-        self._update_asset_display()
+        self.update_asset_display()
 
     @undoable
     @notify_user
@@ -327,7 +327,7 @@ class PymonkController(AssetController, ViewController, ModelController):
 
         # apply preset
         self.apply_preset(user_selected_asset_structure)
-        self._update_asset_display()
+        self.update_asset_display()
 
     @undoable
     @notify_user
@@ -382,6 +382,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         :rtype:
         """
         self.mirror_asset_limbs(self.root_pymel_limb)
+        self.update_asset_display()
 
     @undoable
     @notify_user
@@ -416,7 +417,7 @@ class PymonkController(AssetController, ViewController, ModelController):
     # |___ |  |  | |__) .__/
     def reparent_limb(self, limb, parent_limb):
         self.parent_limb(limb, parent_limb)
-        self._update_asset_display()
+        self.update_asset_display()
         # self.draw_asset()
 
     @undoable
@@ -433,7 +434,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.add_child_limb_of_type(pymel_limb, user_selected_child_type)
-        self._update_asset_display()
+        self.update_asset_display()
         # self.draw_asset()
 
     @undoable
@@ -505,7 +506,7 @@ class PymonkController(AssetController, ViewController, ModelController):
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.delete_limb(pymel_limb)
-        self._update_asset_display()
+        self.update_asset_display()
 
     @undoable
     @notify_user
@@ -531,4 +532,4 @@ class PymonkController(AssetController, ViewController, ModelController):
         pymel_limb.segments.set(self.model.user_segments)
         pymel_limb.ik_fk.set(self.model.user_ik_fk)
         pymel_limb.orient_switch.set(self.model.user_orient_switch)
-        self._update_asset_display()
+        self.update_asset_display()
