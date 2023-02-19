@@ -6,9 +6,10 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.asset_controller import AssetController
 from smks_core.rigging.pymonk.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
-from smks_core.rigging.pymonk.maya_limb.builders.guide_builder import \
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builder import ExistingRigError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    ExistingRigError
 
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.qt.decorators import notify_user

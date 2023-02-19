@@ -13,8 +13,8 @@ class AssetContextMenu(BaseContextMenu):
         settings = (
             (self.controller.rename_asset, 'set_value'),
             (self.controller.select_and_apply_preset, 'preset'),
-            (self.controller.create_or_rebuild_asset_guides, 'add'),
             (self.controller.mirror_limbs, 'mirror'),
+            (self.controller.create_or_rebuild_asset_guides, 'add'),
             (self.controller.build_rig, 'rig'),
             (self.controller.unbuild_rig, 'remove'),
         )
