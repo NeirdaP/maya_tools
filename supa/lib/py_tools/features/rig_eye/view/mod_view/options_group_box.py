@@ -120,7 +120,7 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
         LOGGER.info('self.ui_naming_convention: {}'.format(
             self.ui_naming_convention))
         self.naming_cb.setCurrentText(self.ui_naming_convention_name)
-        self.center_tip_group.toggled.connect(self.controller.set_items)
+        # self.center_tip_group.toggled.connect(self.controller.set_items)
         self.naming_cb.currentIndexChanged[str].connect(
             self._update_naming_convention)
         self.side_cb.currentIndexChanged[str].connect(self._update_side)

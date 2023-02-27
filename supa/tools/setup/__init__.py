@@ -8,7 +8,7 @@ from . import attributes_dialog
 from . import skinning_dialog
 from . import display_dialog
 from . import guides_dialog
-from . import eye_rig_dialog_tool
+# from . import eye_rig_dialog_tool
 from . import object_sets_dialog
 from . import constraint_switch_dialog
 from . import geometries_dialog

@@ -17,9 +17,9 @@ class ViewController(object):
         'blue': (0, 100, 230),
     }
 
-    def __init__(self):
-        super(ViewController, self).__init__()
-        self._view = None
+    def __init__(self, model, view):
+        super(ViewController, self).__init__(model, view)
+        self._view = view
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`

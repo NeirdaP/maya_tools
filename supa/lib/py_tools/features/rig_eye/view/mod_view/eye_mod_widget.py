@@ -172,6 +172,6 @@ re-inject new UVs back into the main geometries on second click.
         super(EyeModWidget, self).set_controller(controller)
         LOGGER.info('Setting controller {} to {}...'.format(controller, self))
 
-        self.create_limb_button.subscribe(self.controller.create_eye_limb)
-        self.create_meshes_button.subscribe(self.controller.create_eye_meshes)
+        self.create_limb_button.subscribe(self.controller.add_child_limb_on_hovered)
+        self.create_meshes_button.subscribe(self.controller.build_limb)
         self.options.set_controller(controller)

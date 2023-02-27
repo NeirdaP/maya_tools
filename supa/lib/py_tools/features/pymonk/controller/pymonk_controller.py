@@ -27,13 +27,16 @@ from supa.lib.py_tools.features.pymonk.view.dialogs import SelectDialog
 from supa.lib.py_tools.features.pymonk.view.dialogs import SelectListDialog
 from ._view_controller import ViewController
 from ._model_controller import ModelController
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.maya_controller\
+    import MayaMVCController
 
 
-class PymonkController(AssetController, ViewController, ModelController):
+class PymonkController(MayaMVCController, AssetController, ViewController,
+                       ModelController):
     def __init__(self, model, view):
-        super(PymonkController, self).__init__()
-        self._model = model
-        self._view = view
+        super(PymonkController, self).__init__(model, view)
+        # self._model = model
+        # self._view = view
         self.view.set_controller(self)
         self.show_view()
 

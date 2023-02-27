@@ -22,7 +22,8 @@ class EyeModDialogTool(AMTool):
         return 'Create Eye'
 
     def icon(self):
-        from supa.lib.py_tools.features.rig_eye import EyeModDialog
+        from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog \
+            import EyeModDialog
         return EyeModDialog.icon_name
 
     def color(self):
@@ -30,13 +31,16 @@ class EyeModDialogTool(AMTool):
 
     def run(self, session, environment, context_oid):
         super(EyeModDialogTool, self).run(session, environment, context_oid)
-        from supa.lib.py_tools.features.rig_eye import Model
-        from supa.lib.py_tools.features.rig_eye import EyeModDialog as View
-        from supa.lib.py_tools.features.rig_eye import Controller
+        from supa.lib.py_tools.features.rig_eye.model import RigEyeModel as \
+            Model
+        from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog \
+            import EyeModDialog as View
+        from supa.lib.py_tools.features.pymonk.controller.pymonk_controller \
+            import PymonkController
         if not self._model:
             self._model = Model()
         self._view = View()
-        self._controller = Controller(self._model, self._view)
+        self._controller = PymonkController(self._model, self._view)
 
 
 EyeModDialogTool(get_toolbox_for(__file__))

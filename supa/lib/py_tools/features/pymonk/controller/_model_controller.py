@@ -7,9 +7,11 @@ from smks_core.rigging.pymonk.maya_limb import PymelLimb
 
 
 class ModelController(object):
-    def __init__(self):
+    def __init__(self, model, view):
+        LOGGER.info('model: {}'.format(model))
+        LOGGER.info('view: {}'.format(view))
         super(ModelController, self).__init__()
-        self._model = None
+        self._model = model
 
     ui_side = model_property('ui_side', 'center')
     ui_naming_convention_name = model_property(
