@@ -48,7 +48,7 @@ class OptionsGroupBox(QtWidgets.QGroupBox):
         self.center_tip_group.layout().addLayout(h_layout)
 
         self.layout().addLayout(grid_layout)
-        self.layout().addWidget(self.center_tip_group)
+        # self.layout().addWidget(self.center_tip_group)
         # ---------------------------------------------------------------------
 
     @property

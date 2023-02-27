@@ -2,7 +2,8 @@ from smks_core import naming_conventions
 from smks_core.logging import LOGGER
 from smks_core.utils.maya import exceptions as maya_exceptions
 
-from supa.lib.py_tools.features.rig_eye.view.mod_view import EyeModDialog
+from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog import \
+    EyeModDialog
 from supa.lib.py_tools.features.rig_eye.view.rig_view import EyeRigDialog
 from supa.lib.py_tools.features.rig_eye.view.dev_view import EyeDevDialog
 
@@ -68,7 +69,11 @@ class ViewController(object):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_view(self, view_type):
-        VIEWS = {'mod': EyeModDialog, 'rig': EyeRigDialog, 'dev': EyeDevDialog}
+        VIEWS = {
+            'mod': EyeModDialog,
+            'rig': EyeRigDialog,
+            'dev': EyeDevDialog
+        }
         self.view = VIEWS.get(view_type)(self)
         self.view.show()
 

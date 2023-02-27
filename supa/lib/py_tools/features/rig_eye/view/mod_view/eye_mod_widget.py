@@ -51,7 +51,7 @@ class EyeModWidget(AbstractMVCWidget):
         self.eye_loc_group_box = QtWidgets.QGroupBox('Current Eye Locator')
 
         model_layout.addWidget(self.options)
-        model_layout.addWidget(self.eye_loc_group_box)
+        # model_layout.addWidget(self.eye_loc_group_box)
 
         # eye_loc_layout ------------------------------------------------------
         eye_loc_layout = QtWidgets.QVBoxLayout()
@@ -172,6 +172,6 @@ re-inject new UVs back into the main geometries on second click.
         super(EyeModWidget, self).set_controller(controller)
         LOGGER.info('Setting controller {} to {}...'.format(controller, self))
 
-        self.create_limb_button.subscribe(self.controller.add_child_limb_on_hovered)
-        self.create_meshes_button.subscribe(self.controller.build_limb)
+        self.create_limb_button.subscribe(self.controller.create_eye)
+        self.create_meshes_button.subscribe(self.controller.create_eye_guide)
         self.options.set_controller(controller)

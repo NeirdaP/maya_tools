@@ -1,16 +1,13 @@
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core import naming_conventions
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
 from smks_core.utils.maya import display
-from smks_core.utils.maya import joints
 from smks_core.utils.maya import references
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya import uvs
 from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.python.properties import model_property
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
     .eye_builder_exceptions import ReferencedGeometryError
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
@@ -36,9 +33,13 @@ from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
     MayaMVCController
 from supa.lib.py_tools.qt.decorators import notify_user
 from ._view_controller import ViewController
+from supa.lib.py_tools.features.pymonk.controller.pymonk_controller import \
+    PymonkController
+from smks_core.rigging.pymonk.limb_settings.body_limbs.eye import Eye
 
 
-class RigEyeController(MayaMVCController, ViewController):
+# class RigEyeController(MayaMVCController, ViewController):
+class RigEyeController(PymonkController):
     """
     Class that deals with User's actions in the view, and updates the UI
     model and the Maya scene accordingly
@@ -82,41 +83,6 @@ class RigEyeController(MayaMVCController, ViewController):
             self.specular: True,
             # self.eyelid: True,
         }
-
-        self._current_eye_loc = None
-        # self._initialize()
-
-    #  __   __   __   __   ___  __  ___    ___  __
-    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    center_item = model_property('center_item', None)
-    tip_item = model_property('tip_item', None)
-    default_primary_axis = model_property('default_primary_axis', (0, 1, 0))
-    primary_axis = model_property('primary_axis', (0, 1, 0))
-    default_radius = model_property('default_radius', 1.0)
-
-    # @property
-    # def selected_naming_convention(self):
-    #     convention = DEFAULT_NAMING_CONVENTION
-    #     check1 = isinstance(convention, NamingConvention)
-    #     LOGGER.debug('check1: {}'.format(check1))
-    #     check2 = naming_conventions.check_convention(convention)
-    #     LOGGER.debug('check2: {}'.format(check2))
-    #     return convention
-
-    @property
-    def eye_loc(self):
-        return self._eye_loc
-
-    @eye_loc.setter
-    def eye_loc(self, eye_loc):
-        self._eye_loc = eye_loc
-        LOGGER.info('self.eye_loc is now: {}'.format(
-            self.eye_loc, type(self.eye_loc)))
-        self._set_current_eye_loc(self._eye_loc)
-        self._update_view_model()
-
-
 
     @property
     def buildable_parts(self):
@@ -199,75 +165,9 @@ class RigEyeController(MayaMVCController, ViewController):
             self.radius = self.default_radius
         LOGGER.debug('{}self.radius: {}'.format(SPACE, self.radius))
 
-    def _init_primary_axis(self):
-        """Return primary axis based on center and tip items' orientation."""
-        if self.center_item and self.tip_item:
-            LOGGER.info("Getting primary axis from center and tip items...")
-            LOGGER.info('{}self.center_item: {}'.format(
-                SPACE, self.center_item))
-            LOGGER.info('{}self.tip_item: {}'.format(
-                SPACE, self.tip_item))
-            self.primary_axis = joints.get_smart_main_axis(
-                self.center_item, self.tip_item)
-        else:
-            LOGGER.info(
-                "No center and tip items provided: using default primary axis."
-            )
-            self.primary_axis = self.default_primary_axis
-        LOGGER.info('{}Primary Axis: {}'.format(
-            SPACE * 2, self.primary_axis))
-
-    def _init_abs_primary_axis(self):
-        LOGGER.info('primary_axis: {}'.format(self.primary_axis))
-        self.abs_primary_axis = [abs(_) for _ in self.primary_axis]
-        LOGGER.info('{}abs_primary_axis: {}'.format(
-            SPACE * 2, self.abs_primary_axis))
-
-    def _init_secondary_axis(self):
-        LOGGER.info('primary_axis: {}'.format(self.primary_axis))
-        self.secondary_axis = [
-            self.primary_axis[2], self.primary_axis[0], self.primary_axis[1]]
-
-    # def _initialize(self):
-    #     # # self.set_naming_convention(self.naming_convention)
-    #     # print self.selected_naming_convention
-    #     # LOGGER.info('self.selected_naming_convention: {}'.format(
-    #     #     self.selected_naming_convention))
-    #     if not self.eye_loc:
-    #         LOGGER.warning('No self.eye_loc yet.')
-    #         return
-    #     LOGGER.info('self.naming_convention (before): {}'.format(
-    #         self.naming_convention))
-    #     self.naming_convention = self.selected_naming_convention
-    #     LOGGER.info('self.naming_convention (after): {}'.format(
-    #         self.naming_convention))
-
-    # def _push_model(self):
-    #     self.update_core_model()
-
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    # def check_naming_convention(self):
-    #     LOGGER.info('self.selected_naming_convention:')
-    #     LOGGER.info(self.selected_naming_convention)
-    #     LOGGER.info('type:')
-    #     LOGGER.info(type(self.selected_naming_convention))
-    #     LOGGER.info('check:')
-    #     naming_conventions.check_convention(self.selected_naming_convention)
-
-    def check_naming_convention(self, convention=None):
-        """
-        Check if self.naming_convention of optionally given convention is a
-        valid naming convention instance.
-        :param convention: naming convention instance to check (optionnal)
-        """
-        if convention is None:
-            convention = self.ui_naming_convention
-        LOGGER.info('Checking convention {} (type: {})'.format(
-            convention, type(convention)))
-        naming_conventions.check_convention(convention)
-
     def set_center(self, center_item):
         LOGGER.info('Setting self.center_item to: {} ({})'.format(
             center_item, type(center_item)))
@@ -323,136 +223,147 @@ class RigEyeController(MayaMVCController, ViewController):
         LOGGER.info('{}Returning name: {}'.format(ind.nt(2), eye_loc_name))
         return eye_loc_name
 
-    def _init_limb(self, indent=0):
-        """
-        Set values that only controller can acces (such as view properties)
-        in newly created eye locator.
-        :return: None
-        :rtype: Nonetype
-        """
-        ind = Indent(indent)
-        LOGGER.debug('{}Initializing eye_loc model...'.format(ind.nt()))
+    # def _init_limb(self, indent=0):
+    #     """
+    #     Set values that only controller can acces (such as view properties)
+    #     in newly created eye locator.
+    #     :return: None
+    #     :rtype: Nonetype
+    #     """
+    #     ind = Indent(indent)
+    #     LOGGER.debug('{}Initializing eye_loc model...'.format(ind.nt()))
+    #
+    #     # self.eye_loc.set_value('naming_convention', self.naming_convention)
+    #     self.ui_naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
+    #     LOGGER.info('self.ui_naming_convention_name: {} ({})'.format(
+    #         self.ui_naming_convention_name, type(
+    #             self.ui_naming_convention_name)))
+    #     # self.check_naming_convention()
+    #     LOGGER.info('self.ui_naming_convention: {}'.format(
+    #         self.ui_naming_convention))
+    #     self.set_center(self.center_item)
+    #     self.set_tip(self.tip_item)
+    #     self.set_side(self.ui_side)
+    #     self._init_primary_axis()
+    #     self._init_abs_primary_axis()
+    #     self._init_secondary_axis()
+    #     self._init_radius()
 
-        # self.eye_loc.set_value('naming_convention', self.naming_convention)
-        self.ui_naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
-        LOGGER.info('self.ui_naming_convention_name: {} ({})'.format(
-            self.ui_naming_convention_name, type(
-                self.ui_naming_convention_name)))
-        # self.check_naming_convention()
-        LOGGER.info('self.ui_naming_convention: {}'.format(
-            self.ui_naming_convention))
-        self.set_center(self.center_item)
-        self.set_tip(self.tip_item)
-        self.set_side(self.ui_side)
-        self._init_primary_axis()
-        self._init_abs_primary_axis()
-        self._init_secondary_axis()
-        self._init_radius()
+    # @undoable
+    # def create_eye_limb(self, indent=0):
+    #     """
+    #     Create a new EyeModelLoc that holds a new model and initialize it
+    #     """
+    #     # limb_controller = LimbController()
+    #     LOGGER.info('self.ui_side: {} ({})'.format(
+    #         self.ui_side, type(self.ui_side)))
+    #     eye_limb = get_limb(
+    #         limb_type='eye',
+    #         limb_side=self.ui_side,
+    #         naming_convention_name=self.ui_naming_convention_name,
+    #         pymel_limb=None,
+    #     )
+    #     # eye_limb_loc = self.limb_loc_controller.get_limb_loc(
+    #     #     'eye', side=self.side, naming_convention=self.naming_convention)
+    #     # eye_limb = Eye()
+    #     # eye_limb.set_limb_loc(eye_limb_loc)
+    #     return eye_limb
+    #
+    # @undoable
+    # def create_eye_meshes(self, indent=0):
+    #     """
+    #     Run the entire eye setup procedure based on user queried features.
+    #     """
+    #     ind = Indent(indent)
+    #     for eye_loc in self.selected_eye_locs:
+    #         LOGGER.info('Using {} as self.eye_loc...'.format(eye_loc))
+    #         self.eye_loc = eye_loc
+    #         LOGGER.info('{}self.eye_loc: {}'.format(ind.nt(1), self.eye_loc))
+    #
+    #         LOGGER.debug(
+    #             '{}Initializing eye_loc_hierarchy...'.format(ind.nt()))
+    #         self.core.initialize_eye_loc_hierarchy()
+    #
+    #         for part in self.buildable_parts:
+    #             part.create_msh()
+    #
+    #         # import logging
+    #         # LOGGER.setLevel(logging.DEBUG)
+    #
+    #         LOGGER.debug('{}Setting UVs...'.format(ind.nt(2)))
+    #         parts_to_map = [
+    #             part.system_msh.faces for part in self.buildable_parts
+    #             if part.system_msh]
+    #         LOGGER.info('{}parts_to_map:'.format(ind.nt(3)))
+    #         for part in parts_to_map:
+    #             LOGGER.info('{}- {}'.format(ind.nt(4), part))
+    #         uvs.layout_uvs(parts_to_map)
+    #         # LOGGER.setLevel(logging.INFO)
+    #
+    #         # self.update_core_model()
+    #
+    #         LOGGER.debug(
+    #             '{}center_item: {}'.format(ind.nt(2), self.center_item))
+    #         if self.center_item:
+    #             LOGGER.debug(
+    #                 '{}Placing eye_loc on Center Item...'.format(ind.nt(3)))
+    #             self.core.place_eye_loc()
+    #
+    #         LOGGER.debug('{}Selecting core...'.format(ind.nt(2)))
+    #         self.core.select()
+    #         # pprint.pprint(self.model.__dict__)
+    #         LOGGER.info('Done creating msh.')
+    #
+    # @undoable
+    # def create_rig(self):
+    #     """
+    #     Run the entire eye setup procedure based on user queried features.
+    #     """
+    #     for eye_loc in self.selected_eye_locs:
+    #         # self._set_current_eye_loc(eye_loc)
+    #         # self.set_current_model_from_loc(eye_loc)
+    #         self.eye_loc = eye_loc
+    #         # self.check_naming_convention()
+    #         for part in self.buildable_parts:
+    #             part.create_rig()
+    #
+    #         for part in self.buildable_parts:
+    #             part.add_ffd()
+    #         LOGGER.info('Done creating rig.')
+    #
+    # def check_mshs(self):
+    #     LOGGER.debug('mshs: {}'.format(self.mshs))
+    #     if not self.mshs:
+    #         raise NoEyeMeshesError(
+    #             'Eye Locator \' {} \' has no geometries yet.\n'
+    #             'Please Create Eye Meshes first.'.format(self.eye_loc))
+    #
+    # def check_referenced_mshs(self):
+    #     LOGGER.debug('mshs:')
+    #     referenced = []
+    #     for _ in self.mshs:
+    #         LOGGER.debug('{}- {}'.format(SPACE, _))
+    #         referenced.append(references.node_is_referenced(_))
+    #         if referenced[-1]:
+    #             LOGGER.warning('msh {} is a referenced node.'.format(_))
+    #
+    #     LOGGER.info('referenced: {}'.format(referenced))
+    #     if any(referenced):
+    #         raise ReferencedGeometryError(
+    #             'The geometries of \' {} \' are referenced in this scene.\n'
+    #             'Please always edit UVs from a non referenced scene '
+    #             '(Mod scene).'.format(self.eye_loc))
 
-    @undoable
-    def create_eye_limb(self, indent=0):
-        """
-        Create a new EyeModelLoc that holds a new model and initialize it
-        """
-        # limb_controller = LimbController()
-        LOGGER.info('self.ui_side: {} ({})'.format(
-            self.ui_side, type(self.ui_side)))
-        eye_limb = get_limb(
-            limb_type='eye',
-            limb_side=self.ui_side,
-            naming_convention_name=self.ui_naming_convention_name,
-            pymel_limb=None,
-        )
-        # eye_limb_loc = self.limb_loc_controller.get_limb_loc(
-        #     'eye', side=self.side, naming_convention=self.naming_convention)
-        # eye_limb = Eye()
-        # eye_limb.set_limb_loc(eye_limb_loc)
-        return eye_limb
+    def create_eye(self):
+        side = self.ui_side
+        LOGGER.info('Creating {} eye...'.format(side))
+        self.add_child_limb_of_type(
+            None, 'eye', position=None,
+            side=side, mirror_vector=None,
+            indent=0)
 
-    @undoable
-    def create_eye_meshes(self, indent=0):
-        """
-        Run the entire eye setup procedure based on user queried features.
-        """
-        ind = Indent(indent)
-        for eye_loc in self.selected_eye_locs:
-            LOGGER.info('Using {} as self.eye_loc...'.format(eye_loc))
-            self.eye_loc = eye_loc
-            LOGGER.info('{}self.eye_loc: {}'.format(ind.nt(1), self.eye_loc))
-
-            LOGGER.debug(
-                '{}Initializing eye_loc_hierarchy...'.format(ind.nt()))
-            self.core.initialize_eye_loc_hierarchy()
-
-            for part in self.buildable_parts:
-                part.create_msh()
-
-            # import logging
-            # LOGGER.setLevel(logging.DEBUG)
-
-            LOGGER.debug('{}Setting UVs...'.format(ind.nt(2)))
-            parts_to_map = [
-                part.system_msh.faces for part in self.buildable_parts
-                if part.system_msh]
-            LOGGER.info('{}parts_to_map:'.format(ind.nt(3)))
-            for part in parts_to_map:
-                LOGGER.info('{}- {}'.format(ind.nt(4), part))
-            uvs.layout_uvs(parts_to_map)
-            # LOGGER.setLevel(logging.INFO)
-
-            # self.update_core_model()
-
-            LOGGER.debug(
-                '{}center_item: {}'.format(ind.nt(2), self.center_item))
-            if self.center_item:
-                LOGGER.debug(
-                    '{}Placing eye_loc on Center Item...'.format(ind.nt(3)))
-                self.core.place_eye_loc()
-
-            LOGGER.debug('{}Selecting core...'.format(ind.nt(2)))
-            self.core.select()
-            # pprint.pprint(self.model.__dict__)
-            LOGGER.info('Done creating msh.')
-
-    @undoable
-    def create_rig(self):
-        """
-        Run the entire eye setup procedure based on user queried features.
-        """
-        for eye_loc in self.selected_eye_locs:
-            # self._set_current_eye_loc(eye_loc)
-            # self.set_current_model_from_loc(eye_loc)
-            self.eye_loc = eye_loc
-            # self.check_naming_convention()
-            for part in self.buildable_parts:
-                part.create_rig()
-
-            for part in self.buildable_parts:
-                part.add_ffd()
-            LOGGER.info('Done creating rig.')
-
-    def check_mshs(self):
-        LOGGER.debug('mshs: {}'.format(self.mshs))
-        if not self.mshs:
-            raise NoEyeMeshesError(
-                'Eye Locator \' {} \' has no geometries yet.\n'
-                'Please Create Eye Meshes first.'.format(self.eye_loc))
-
-    def check_referenced_mshs(self):
-        LOGGER.debug('mshs:')
-        referenced = []
-        for _ in self.mshs:
-            LOGGER.debug('{}- {}'.format(SPACE, _))
-            referenced.append(references.node_is_referenced(_))
-            if referenced[-1]:
-                LOGGER.warning('msh {} is a referenced node.'.format(_))
-
-        LOGGER.info('referenced: {}'.format(referenced))
-        if any(referenced):
-            raise ReferencedGeometryError(
-                'The geometries of \' {} \' are referenced in this scene.\n'
-                'Please always edit UVs from a non referenced scene '
-                '(Mod scene).'.format(self.eye_loc))
+    def create_eye_guide(self):
+        pass
 
     @undoable
     def toggle_edit_uvs_button_state(self):
