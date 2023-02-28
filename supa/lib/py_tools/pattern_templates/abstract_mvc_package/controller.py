@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 class AbstractMVCController(object):
     def __init__(self, model, view):
         LOGGER.info('self: {}'.format(self))
-        super(AbstractMVCController, self).__init__(model, view)
+        object.__init__(self)
         self._model = model
         self._view = view
 

@@ -15,6 +15,11 @@ from .controller import AbstractMVCController
 
 
 class MayaMVCController(AbstractMVCController):
+    """
+    Generic controller with:
+     - basic maya, selection functionalities (by object type, etc...)
+     - naming convention selection
+    """
     def __init__(self, model, view):
         super(MayaMVCController, self).__init__(model, view)
 

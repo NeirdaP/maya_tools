@@ -4,22 +4,22 @@ from smks_core.utils.python.properties import model_property
 from smks_core.logging import LOGGER
 
 from smks_core.rigging.pymonk.maya_limb import PymelLimb
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.maya_controller\
+    import MayaMVCController
 
 
-class ModelController(object):
+class ModelController(MayaMVCController):
+    """
+    Hold every method to deal with the Pymonk view model:
+     - stored graph nodes
+     - pymel limb from hovered graph node
+    """
     def __init__(self, model, view):
-        LOGGER.info('model: {}'.format(model))
-        LOGGER.info('view: {}'.format(view))
-        super(ModelController, self).__init__()
-        self._model = model
+        super(ModelController, self).__init__(model, view)
 
     ui_side = model_property('ui_side', 'center')
     ui_naming_convention_name = model_property(
         'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
-
-    @property
-    def model(self):
-        return self._model
 
     @property
     def selected_graph_nodes(self):

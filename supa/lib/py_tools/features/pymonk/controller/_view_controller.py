@@ -4,11 +4,12 @@ from smks_core.utils.maya.uvs import get_valid_source_shape, \
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.features.pymonk.view.dialogs import NameInputDialog
 from smks_core.utils.maya.exceptions import TooManyShapesError
+from supa.lib.py_tools.features.pymonk.controller._model_controller import ModelController
 
 
-class ViewController(object):
+class ViewController(ModelController):
     """
-    Holds every attribute, method and property relative to the view
+    Holds every attribute, method and property relative to the Pymonk view
     """
 
     COLOR_DICT = {
@@ -19,15 +20,6 @@ class ViewController(object):
 
     def __init__(self, model, view):
         super(ViewController, self).__init__(model, view)
-        self._view = view
-
-    #  __   __   __   __   ___  __  ___    ___  __
-    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    #
-    @property
-    def view(self):
-        return self._view
 
     def show_view(self):
         self.view.show()
