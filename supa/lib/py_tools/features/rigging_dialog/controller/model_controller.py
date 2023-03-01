@@ -1,10 +1,8 @@
 from smks_core.utils.python.properties import model_property
 from smks_core.logging import LOGGER
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from six import string_types
-from smks_core.utils.maya import AXES_VEC
 # from smks_core.utils.maya.selection import get_selected_shape
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.maya_controller\
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
+    .maya_mvc_controller \
     import MayaMVCController
 
 

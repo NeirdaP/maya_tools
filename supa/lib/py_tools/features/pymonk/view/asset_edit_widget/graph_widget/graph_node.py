@@ -190,4 +190,4 @@ class Node(sw.SortableGraphicsItem):
         self.controller.remove_hovered_graph_node(self)
 
     def mouseDoubleClickEvent(self, event):
-        self.controller.set_parameters_to_pymel_limb()
+        self.controller.set_pymel_limb_attributes()

@@ -35,12 +35,14 @@ class EyeModDialogTool(AMTool):
             Model
         from supa.lib.py_tools.features.rig_eye.view.mod_view.eye_mod_dialog \
             import EyeModDialog as View
-        from supa.lib.py_tools.features.rig_eye.controller import \
-            RigEyeController
+        from supa.lib.py_tools.features.rig_eye.controller.rig_eye_controller\
+            import RigEyeController
         if not self._model:
             self._model = Model()
         self._view = View()
         self._controller = RigEyeController(self._model, self._view)
+        self._controller.set_controller()
+        self._controller.show_view()
 
 
 EyeModDialogTool(get_toolbox_for(__file__))

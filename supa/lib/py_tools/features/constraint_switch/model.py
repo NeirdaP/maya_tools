@@ -1,4 +1,4 @@
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.model import \
     AbstractMVCModel
 
 

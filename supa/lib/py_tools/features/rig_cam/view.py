@@ -1,11 +1,11 @@
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
     AbstractMVCDialog
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
     AbstractMVCWidget
 from qtpy import QtCore, QtWidgets
 from smks_core.utils.maya import selection
 
-from supa.lib.py_tools.qt import decorators, smart_widgets as sw
+from supa.lib.py_tools.qt.smart_widgets import SmartButton
 from smks_core.utils.python.properties import ctrl_property
 from smks_core.logging import LOGGER
 
@@ -104,7 +104,7 @@ class RigCamWidget(AbstractMVCWidget):
         # self.setWindowIcon(self.icon)
 
         self.add_aim_check_box = QtWidgets.QCheckBox('Add Aim')
-        self.button = sw.SmartButton()
+        self.button = SmartButton()
 
         self.layout().addWidget(self.add_aim_check_box)
         self.layout().addWidget(self.button)

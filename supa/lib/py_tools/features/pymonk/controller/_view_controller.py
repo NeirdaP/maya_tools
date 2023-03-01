@@ -1,13 +1,17 @@
 from smks_core.logging import LOGGER
-from smks_core.utils.maya.uvs import get_valid_source_shape, \
-    get_valid_dest_shape
+
+from smks_core.utils.maya.uvs import get_valid_source_shape
+from smks_core.utils.maya.uvs import get_valid_dest_shape
+from smks_core.utils.maya.exceptions import TooManyShapesError
+
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.features.pymonk.view.dialogs import NameInputDialog
-from smks_core.utils.maya.exceptions import TooManyShapesError
-from supa.lib.py_tools.features.pymonk.controller._model_controller import ModelController
+
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
+    .maya_mvc_controller import MayaMVCController
 
 
-class ViewController(ModelController):
+class ViewController(MayaMVCController):
     """
     Holds every attribute, method and property relative to the Pymonk view
     """
@@ -18,8 +22,8 @@ class ViewController(ModelController):
         'blue': (0, 100, 230),
     }
 
-    def __init__(self, model, view):
-        super(ViewController, self).__init__(model, view)
+    def __init__(self, view):
+        super(ViewController, self).__init__(view=view)
 
     def show_view(self):
         self.view.show()

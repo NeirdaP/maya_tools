@@ -1,0 +1,272 @@
+from smks_core.logging import LOGGER
+from smks_core.utils.maya.decorators import undoable
+from supa.lib.py_tools.qt.decorators import notify_user
+from smks_core.rigging.pymonk.asset_controller import AssetController
+from smks_core.rigging.pymonk.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from supa.lib.py_tools.features.pymonk.controller._view_controller import \
+    ViewController
+from supa.lib.py_tools.features.pymonk.view.context_menus.selection_context_menu \
+    import SelectContextMenu
+from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    ExistingGuidesError
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    ExistingRigError
+from supa.lib.py_tools.features.pymonk.view.dialogs import SetParametersDialog
+from supa.lib.py_tools.features.pymonk.controller._model_controller import \
+    ModelController
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
+    .pipe_controller import PipeController
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
+    .naming_convention_controller import NamingConventionController
+
+
+class PymonkBaseController(object):
+    def __init__(self, model, view):
+        super(PymonkBaseController, self).__init__()
+        self._naming_convention_controller = NamingConventionController(model)
+        self._asset_controller = AssetController()
+        self._view_controller = ViewController(view)
+        self._model_controller = ModelController(model)
+        self._pipe_controller = PipeController()
+
+    @property
+    def naming_convention_controller(self):
+        return self._naming_convention_controller
+
+    @property
+    def view_controller(self):
+        return self._view_controller
+
+    @property
+    def asset_controller(self):
+        return self._asset_controller
+
+    @property
+    def model_controller(self):
+        return self._model_controller
+
+    @property
+    def ui_naming_convention_name(self):
+        return self.naming_convention_controller.ui_naming_convention_name
+
+    @property
+    def ui_side(self):
+        return self.naming_convention_controller.ui_side
+
+    #  __   __              ___  ___           ___ ___       __   __   __
+    # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
+    # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    def _get_user_name_input(self):
+        """
+        Get character name from the scene, and query it from user if None
+        :return: existing or asset_name
+        :rtype: str
+        """
+        try:
+            asset_name = self.asset_name
+        except Exception as e:
+            LOGGER.warning(str(e))
+            asset_name = None
+            pass
+
+        if asset_name:
+            pre_filled_name = asset_name
+        else:
+            pre_filled_name = self.get_kabaret_asset_name()
+        return self.get_asset_name(pre_filled_name)
+
+    def _get_user_limb_type(self):
+        """
+        Query a limb type from user
+        :return: limb type name
+        :rtype: str
+        """
+        limb_type_menu = SelectContextMenu(LimbSettings.get_names())
+        limb_type = self.view.place_and_open_context_menu(limb_type_menu)
+        return limb_type
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    @undoable
+    @notify_user
+    def create_asset(self):
+        """
+        Check if no asset_root already exists in the scene. If not,
+        ask user to input a new original character name and order model to
+        create a new character instance named accordingly.
+        Triggers character representation in the graph view as well.
+        """
+        limb_type = PymonkEnum.ROOT
+        root_limb_settings = LimbSettings.get_from_name(limb_type=limb_type)
+        root_limb = self.get_initialized_pymel_limb(
+            limb_type=limb_type,
+            limb_settings=root_limb_settings,
+            pymel_limb=None,
+            asset_name=self._get_user_name_input(),
+            naming_convention_name=self.ui_naming_convention_name,
+        )
+        if not self.root_pymel_limb:
+            raise MissingRootError('')
+
+    def rename_asset(self):
+        """
+        Rename existing asset by setting a new name in the
+        'asset_name' attribute of the 'root' LimbLoc instance in the scene.
+        :return:
+        :rtype:
+        """
+        self.asset_name = self._get_user_name_input()
+
+    @undoable
+    @notify_user
+    def add_child_limb_on_hovered(self):
+        """
+        Create a new limb and add it as a child of hovered limb
+        """
+        LOGGER.debug('Asking user for new child\'s limb type...')
+        user_selected_child_type = self._get_user_limb_type()
+        LOGGER.debug('child type: {}'.format(user_selected_child_type))
+
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            self.add_child_limb_of_type(pymel_limb, user_selected_child_type)
+
+    def reparent_limb(self, limb, parent_limb):
+        """
+        parent given limb to new given parent_limb
+        :param limb: limb to parent
+        :type limb: PymelLimb
+        :param parent_limb: new parent of limb
+        :type parent_limb: PymelLimb
+        """
+        self.parent_limb(limb, parent_limb)
+
+    @undoable
+    @notify_user
+    def set_pymel_limb_attributes(self):
+        """
+        Display a window to modify settable PymelLimb attributes
+        """
+        if len(self.selected_pymel_limbs) > 1:
+            raise IndexError('Expected single pymel limb, got {}'.format(
+                len(self.selected_pymel_limbs)))
+
+        pymel_limb = self.selected_pymel_limbs[0]
+        pymel_limb_name = pymel_limb
+        segments = pymel_limb.segments.get()
+        ik_fk = pymel_limb.ik_fk.get()
+        orient_switch = pymel_limb.orient_switch.get()
+
+        param_dict = {'pymelLimb_name': str(pymel_limb_name),
+                      'segments': segments,
+                      'ik_fk': ik_fk,
+                      'orient_switch': orient_switch}
+        limb_type_dialog = SetParametersDialog(param_dict)
+        limb_type_dialog.set_controller(self)
+        if not limb_type_dialog.exec_():
+            raise UserCancelledWarning()
+        pymel_limb.segments.set(self.model.user_segments)
+        pymel_limb.ik_fk.set(self.model.user_ik_fk)
+        pymel_limb.orient_switch.set(self.model.user_orient_switch)
+
+    def set_selected_graph_nodes(self, selected_limbs):
+        self.model.set_selected_graph_nodes(selected_limbs)
+
+    def delete_limbs(self):
+        """
+        Delete all targeted pymel limbs
+        :return:
+        :rtype:
+        """
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            self.delete_limb(pymel_limb)
+
+    @undoable
+    @notify_user
+    def delete_guide(self):
+        """
+        Delete given limb's guide
+        """
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            self.delete_limb_guides(pymel_limb)
+
+    @undoable
+    @notify_user
+    def build_limb(self):
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            try:
+                self.create_limb_rig(pymel_limb)
+                # self.create_limb_guides(pymel_limb)
+            except ExistingGuidesError as e:
+                print('test')
+                # If an ExistingGuidesError occurs, ask user if rebuild is
+                # required
+                dialog = ConfirmDialog(
+                    '{}.\nWould you like to rebuild them?'.format(e))
+                if dialog.exec_():
+                    # If yes, delete guides then run create function
+                    self.delete_limb_rig(pymel_limb)
+                    self.create_limb_rig(pymel_limb)
+                else:
+                    # Otherwise, raise the error
+                    raise e
+
+    def unbuild_limb(self):
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            self.delete_limb_rig(pymel_limb)
+
+    @staticmethod
+    def rebuild_limb(limb):
+        """
+        Create given limb's guide
+        :param limb: limb loc
+        :type limb: LimbLoc
+        """
+        limb.rebuild()
+
+    @undoable
+    @notify_user
+    def build_rig(self):
+        """
+        Build the rig for every limb of the asset
+        """
+        try:
+            self.create_full_asset_rig(self.root_pymel_limb)
+        except ExistingRigError as e:
+            # If an ExistingGuidesError occurs, ask user if rebuild is wanted
+            dialog = ConfirmDialog(
+                '{}.\nWould you like to rebuild them?'.format(e))
+            if dialog.exec_():
+                # If yes, delete guides then run create function
+                self.delete_asset_rig(self.root_pymel_limb)
+                self.create_full_asset_rig(self.root_pymel_limb)
+            else:
+                # Otherwise, raise the error
+                raise e
+        except Exception:
+            raise
+
+    def unbuild_rig(self):
+        """
+        Unbuild the rig for every limb of the character
+        """
+        self.delete_asset_rig(self.root_pymel_limb)
+
+    def set_controller(self):
+        self.view_controller.view.set_controller(self)
+
+    def show_view(self):
+        self.view_controller.show_view()

@@ -1,17 +1,15 @@
-from six import string_types
-from smks_core.utils.python.properties import model_property
-from smks_core.utils.maya.exceptions import SelectionError
+from smks_core.utils.maya import display
+
 from smks_core.utils.maya.selection import get_selected_transforms
 from smks_core.utils.maya.selection import get_selected_joints
 from smks_core.utils.maya.selection import get_selected_items
 from smks_core.utils.maya.selection import get_selected_curves
 from smks_core.utils.maya.selection import get_selected_items_of_type
 from smks_core.utils.maya.selection import get_selected_items_of_shape_type
-from smks_core.utils.maya import display
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.naming_conventions import get_convention
-from smks_core.naming_conventions import get_convention_index
-from .controller import AbstractMVCController
+from smks_core.utils.maya.exceptions import SelectionError
+
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
+    .abstract_mvc_controller import AbstractMVCController
 
 
 class MayaMVCController(AbstractMVCController):
@@ -20,12 +18,8 @@ class MayaMVCController(AbstractMVCController):
      - basic maya, selection functionalities (by object type, etc...)
      - naming convention selection
     """
-    def __init__(self, model, view):
+    def __init__(self, model=None, view=None):
         super(MayaMVCController, self).__init__(model, view)
-
-    ui_naming_convention_name = model_property(
-        'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
-    ui_side = model_property('ui_side', None)
 
     @property
     def selected_items(self):
@@ -51,41 +45,6 @@ class MayaMVCController(AbstractMVCController):
     @property
     def selected_cameras(self):
         return get_selected_items_of_type('camera')
-
-    def set_naming_convention_name(self, naming_convention_name):
-        """
-        Set a new naming_convention name, from which naming_convention (
-        instance) and naming_convention_index (int) properties will
-        automatically be updated
-        :param naming_convention_name: Name of a registered naming convention
-        :type naming_convention_name: str
-        :raise TypeError: if given naming_convention_name is not in string_types
-        :rtype:
-        """
-        if not isinstance(naming_convention_name, string_types):
-            raise TypeError('Expected a naming_convention_name, '
-                            'got {}'.format(type(naming_convention_name)))
-        self.ui_naming_convention_name = naming_convention_name
-
-    @property
-    def ui_naming_convention(self):
-        """
-        Return a naming convention instance based on the current value set in
-        self.naming_convention_name
-        :return: naming convention instance
-        :rtype: NamingConvention
-        """
-        return get_convention(self.ui_naming_convention_name)
-
-    @property
-    def naming_convention_index(self):
-        """
-        Return a naming convention index based on the current value set in
-        self.naming_convention_name
-        :return: index
-        :rtype: int
-        """
-        return get_convention_index(self.ui_naming_convention)
 
     @property
     def selected_joints(self):

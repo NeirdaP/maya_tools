@@ -133,8 +133,7 @@ class SmartButton(QtWidgets.QPushButton):
         if not callable(callback):
             raise ValueError('Expected a callable function, got {}'.format(
                 callback))
-        LOGGER.debug('Subscribing to {} with callback {}...'.format(
-            self, callback))
+        LOGGER.info(f'Subscribing to {self} with callback {callback}...')
         self._callback = callback
 
         if self._icon:

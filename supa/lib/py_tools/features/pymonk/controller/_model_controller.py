@@ -4,8 +4,8 @@ from smks_core.utils.python.properties import model_property
 from smks_core.logging import LOGGER
 
 from smks_core.rigging.pymonk.maya_limb import PymelLimb
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.maya_controller\
-    import MayaMVCController
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
+    .maya_mvc_controller import MayaMVCController
 
 
 class ModelController(MayaMVCController):
@@ -14,8 +14,8 @@ class ModelController(MayaMVCController):
      - stored graph nodes
      - pymel limb from hovered graph node
     """
-    def __init__(self, model, view):
-        super(ModelController, self).__init__(model, view)
+    def __init__(self, model):
+        super(ModelController, self).__init__(model=model)
 
     ui_side = model_property('ui_side', 'center')
     ui_naming_convention_name = model_property(

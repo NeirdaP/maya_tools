@@ -1,8 +1,7 @@
-from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
     AbstractMVCDialog
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
     AbstractMVCWidget
 from smks_core.utils.python.properties import ctrl_property
 from supa.lib.py_tools.qt import smart_widgets as sw

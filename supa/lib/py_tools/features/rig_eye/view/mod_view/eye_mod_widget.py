@@ -5,7 +5,7 @@ from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
     .eye_builder_exceptions import EditUvAlreadyActiveError
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
     AbstractMVCWidget
 from smks_core.utils.python.properties import ctrl_property
 from ..buttons import EditUVsButton
@@ -19,6 +19,9 @@ class EyeModWidget(AbstractMVCWidget):
     def __init__(self, *args, **kwargs):
         super(EyeModWidget, self).__init__(*args, **kwargs)
         self._controller = None
+        self._naming_convention_controller = None
+        self._maya_controller = None
+
         self._active = True
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -73,9 +76,17 @@ class EyeModWidget(AbstractMVCWidget):
 
         self.layout().addLayout(self.grid_layout)
 
-#  __   __   __   __   ___  __  ___    ___  __
+    #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    @property
+    def maya_controller(self):
+        return self.controller.maya_controller
+
+    @property
+    def naming_convention_controller(self):
+        return self.controller.naming_convention_controller
+
     center = ctrl_property('center')
     tip = ctrl_property('tip')
     ui_naming_convention = ctrl_property('ui_naming_convention')
@@ -172,6 +183,12 @@ re-inject new UVs back into the main geometries on second click.
         super(EyeModWidget, self).set_controller(controller)
         LOGGER.info('Setting controller {} to {}...'.format(controller, self))
 
+        LOGGER.info(f'subscribing to self.controller.create_eye...')
         self.create_limb_button.subscribe(self.controller.create_eye)
+        try:
+            raise RuntimeError('TMP')
+        except:
+            import traceback
+            traceback.print_exc()
         self.create_meshes_button.subscribe(self.controller.create_eye_guide)
         self.options.set_controller(controller)

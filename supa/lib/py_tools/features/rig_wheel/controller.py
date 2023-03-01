@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.python.properties import model_property
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package import \
-    MayaMVCController
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers.\
+    maya_mvc_controller import MayaMVCController
 from smks_core.rigging import rig_wheel
 
 
