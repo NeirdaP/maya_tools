@@ -9,7 +9,7 @@ from .pymonk_icon import PymonkIcon
 
 class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
-    class Settings():
+    class Settings:
         GRID_SIZE = 10
         GRID_STEP = 10
 
@@ -66,7 +66,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     def set_controller(self, controller):
         self._controller = controller
-        self.customContextMenuRequested.connect(self.controller.get_and_open_context_menu)
+        self.customContextMenuRequested.connect(
+            self.controller.get_and_open_context_menu)
 
     @staticmethod
     def set_node_position(node, position):
@@ -156,9 +157,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             return
 
         self.scale(scale_factor, scale_factor)
+
     # Public methods ##########################################################
-
-
     def _clear_nodes(self):
         self.controller.model._nodes = {}
 

@@ -18,7 +18,9 @@ class PymonkPanel(AMTool):
     def __init__(self, toolbox):
         """Constructor."""
         super(PymonkPanel, self).__init__(toolbox)
-        self.model = None
+        self._model = None
+        self._view = None
+        self._controller = None
 
     def title(self):
         """Tool Title."""
@@ -48,7 +50,11 @@ class PymonkPanel(AMTool):
         from supa.lib.py_tools.features.pymonk.controller.pymonk_controller \
             import PymonkController
 
-        PymonkController(model=PymonkModel(), view=View()).show_view()
+        self._model = PymonkModel()
+        self._view = View()
+        self._controller = PymonkController(model=self._model, view=self._view)
+        self._controller.set_controller()
+        self._controller.show_view()
 
 
 PymonkPanel(get_toolbox_for(__file__))

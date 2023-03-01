@@ -9,7 +9,7 @@ from .asset_edit_widget import AssetEditWidget
 
 class View(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
-    ui_name = 'PyMonk - Supamonks Python Autorigging System'
+    ui_name = 'PyMonk - Supamonks Python Auto rigging System'
 
     def __init__(self, *args, **kwargs):
         super(View, self).__init__(*args, **kwargs)

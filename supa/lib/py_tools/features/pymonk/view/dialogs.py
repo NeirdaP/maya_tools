@@ -1,7 +1,8 @@
 # from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 # from supa.lib.py_tools.qt.layouts.buttons_list_widget import ButtonsListWidget
-from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog
-from supa.lib.py_tools.qt.smart_dialogs import ErrorDialog
+from supa.lib.py_tools.qt.smart_dialogs import ConfirmDialog as \
+    BaseConfirmDialog
+from supa.lib.py_tools.qt.smart_dialogs import ErrorDialog as BaseErrorDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import InputDialog
 from qtpy import QtWidgets, QtGui, QtCore
 from smks_core.logging import LOGGER
@@ -14,7 +15,7 @@ from supa.lib.py_tools.qt.smart_widgets import SmartIcon
 #         super(Dialog, self).__init__(*args, **kwargs)
 
 
-class ConfirmDialog(ConfirmDialog):
+class ConfirmDialog(BaseConfirmDialog):
     """Confirm Dialog."""
 
     def __init__(self, *args, **kwargs):
@@ -30,7 +31,7 @@ class ConfirmDialog(ConfirmDialog):
 #         super(WarningDialog, self).__init__(*args, **kwargs)
 
 
-class ErrorDialog(ErrorDialog):
+class ErrorDialog(BaseErrorDialog):
     """Error Dialog."""
 
     def __init__(self, *args, **kwargs):
@@ -230,7 +231,8 @@ class SetParametersDialog(QtWidgets.QDialog):
         self.segment_edit = QtWidgets.QLineEdit(str(param_dict.get('segments')))
         self.segment_edit.setValidator(QtGui.QIntValidator())
 
-        LOGGER.info("*** str(param_dict.get('IK_FK')) : {}".format(str(param_dict.get('ik_fk'))))
+        LOGGER.info("*** str(param_dict.get('IK_FK')) : {}".format(
+            str(param_dict.get('ik_fk'))))
         self.ik_fk_check = QtWidgets.QCheckBox("IK_FK")
         if param_dict.get('ik_fk') == 1:
             self.ik_fk_check.setChecked(True)

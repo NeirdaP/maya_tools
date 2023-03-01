@@ -31,6 +31,8 @@ from smks_core.rigging import rig_ffd
 from smks_core.rigging.create_placed_item import create_placed_items
 from smks_core.rigging import rig_tools
 from smks_core.utils.maya.maya_qt import warn_symmetry
+from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
+    .naming_convention_controller import NamingConventionController
 
 
 class RiggingDialogController(ModelController):
@@ -51,11 +53,30 @@ class RiggingDialogController(ModelController):
     def __init__(self, model, view):
         super(RiggingDialogController, self).__init__(model, view)
 
+        self._naming_convention_controller = NamingConventionController(model)
+
         self.confirm_dialog = None
         self._view = view
 
         self.view.set_controller(self)
         self.view.show()
+
+    @property
+    def naming_convention_controller(self):
+        return self._naming_convention_controller
+
+    @property
+    def ui_naming_convention(self):
+        return self.naming_convention_controller.ui_naming_convention
+
+    @property
+    def ui_naming_convention_name(self):
+        return self.naming_convention_controller.ui_naming_convention_name
+
+    @ui_naming_convention_name.setter
+    def ui_naming_convention_name(self, naming_convention_name):
+        self.naming_convention_controller.ui_naming_convention_name = \
+            naming_convention_name
 
     @property
     def view(self):

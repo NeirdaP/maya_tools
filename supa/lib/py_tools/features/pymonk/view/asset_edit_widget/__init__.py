@@ -1,10 +1,7 @@
-from qtpy import QtWidgets, QtGui, QtCore
-# from .char_editor import CharEditor
+from qtpy import QtWidgets
 from .graph_widget import GraphWidget
 from .selected_limbs_label import SelectedLimbsLabel
 from .limb_editor import LimbEditor
-from supa import resources
-# from supa.lib.py_tools.qt import smart_widgets as sw
 
 
 class AssetEditWidget(QtWidgets.QWidget):

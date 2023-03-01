@@ -1,5 +1,5 @@
-from smks_core.logging import LOGGER, SPACE
-from qtpy import QtWidgets, QtGui, QtCore
+from smks_core.logging import LOGGER
+from qtpy import QtWidgets, QtCore
 from supa.lib.py_tools.features.pymonk.view import buttons
 from . import dev_panel
 

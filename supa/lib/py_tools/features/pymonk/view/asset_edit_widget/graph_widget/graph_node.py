@@ -183,11 +183,11 @@ class Node(sw.SortableGraphicsItem):
 
     def hoverEnterEvent(self, event):
         QtWidgets.QGraphicsItem.hoverEnterEvent(self, event)
-        self.controller.add_hovered_graph_node(self)
+        self.controller.model_controller.add_hovered_graph_node(self)
 
     def hoverLeaveEvent(self, event):
         QtWidgets.QGraphicsItem.hoverLeaveEvent(self, event)
-        self.controller.remove_hovered_graph_node(self)
+        self.controller.model_controller.remove_hovered_graph_node(self)
 
     def mouseDoubleClickEvent(self, event):
         self.controller.set_pymel_limb_attributes()

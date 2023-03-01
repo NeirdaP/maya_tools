@@ -1,6 +1,5 @@
 from qtpy import QtWidgets, QtCore
 from .. import buttons
-from six import string_types
 from smks_core.utils.python.properties import ctrl_property
 
 
@@ -70,4 +69,5 @@ class AssetLayout(QtWidgets.QGridLayout):
 
     def update(self):
         """Update character instances combo box."""
-        self._asset_name_label.setText(self.controller.asset_name)
+        self._asset_name_label.setText(
+            self.controller.asset_controller.asset_name)

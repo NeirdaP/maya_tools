@@ -31,22 +31,22 @@ class PymonkController(PymonkBaseController):
             self.update_asset_display()
 
     @property
-    def root_pymel_limb(self):
-        return self.asset_controller.root_pymel_limb
+    def model(self):
+        return self.model_controller.model
 
     @property
-    def view(self):
-        return self.view_controller.view
+    def root_pymel_limb(self):
+        return self.asset_controller.root_pymel_limb
 
     @property
     def last_selected_limb(self):
         pymel_limb = self.asset_controller.last_selected_pymel_limb
         if pymel_limb:
-            limb = self.model_controller.model.limbs.get(pymel_limb)
+            limb = self.model.limbs.get(pymel_limb)
             if limb is None:
                 limb = self.asset_controller.get_initialized_pymel_limb(
                     pymel_limb)
-                self.model_controller.model.register_limb(limb, pymel_limb)
+                self.model.register_limb(limb, pymel_limb)
                 return limb
         else:
             return None
@@ -173,7 +173,7 @@ class PymonkController(PymonkBaseController):
             parent_node=parent_node)
 
         # Register Node (to allow synchronisation from node to instance)
-        self.model_controller.model.register_node(node, pymel_limb)
+        self.model.register_node(node, pymel_limb)
 
         # Initialize the node settings (size, color, position, etc..)
         self.initialize_node_settings_from_pymel_limb(
@@ -196,11 +196,11 @@ class PymonkController(PymonkBaseController):
 
     # Set methods
     def set_node_size(self, node, size):
-        pymel_limb = self.asset_controller.get_pymel_limb_from_node(node)
+        pymel_limb = self.model_controller.get_pymel_limb_from_node(node)
         pymel_limb.graph_size.set(size)
 
     def set_graph_position(self, node, position):
-        pymel_limb = self.asset_controller.get_pymel_limb_from_node(node)
+        pymel_limb = self.model_controller.get_pymel_limb_from_node(node)
         if pymel_limb is None:
             raise RuntimeError(
                 'Expected a pymel_limb from node {}, got {}'.format(

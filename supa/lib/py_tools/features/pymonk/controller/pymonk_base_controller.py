@@ -6,8 +6,8 @@ from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from supa.lib.py_tools.features.pymonk.controller._view_controller import \
     ViewController
-from supa.lib.py_tools.features.pymonk.view.context_menus.selection_context_menu \
-    import SelectContextMenu
+from supa.lib.py_tools.features.pymonk.view.context_menus.\
+    selection_context_menu import SelectContextMenu
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -49,12 +49,36 @@ class PymonkBaseController(object):
         return self._model_controller
 
     @property
+    def pipe_controller(self):
+        return self._pipe_controller
+
+    @property
     def ui_naming_convention_name(self):
         return self.naming_convention_controller.ui_naming_convention_name
 
     @property
     def ui_side(self):
         return self.naming_convention_controller.ui_side
+
+    @property
+    def view(self):
+        return self.view_controller.view
+
+    @property
+    def asset_name(self):
+        return self.asset_controller.asset_name
+
+    @property
+    def root_pymel_limb(self):
+        return self.asset_controller.root_pymel_limb
+
+    @property
+    def selected_pymel_limbs(self):
+        return self.model_controller.selected_pymel_limbs
+
+    @property
+    def target_pymel_limbs(self):
+        return self.model_controller.target_pymel_limbs
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -75,8 +99,8 @@ class PymonkBaseController(object):
         if asset_name:
             pre_filled_name = asset_name
         else:
-            pre_filled_name = self.get_kabaret_asset_name()
-        return self.get_asset_name(pre_filled_name)
+            pre_filled_name = self.pipe_controller.get_kabaret_asset_name()
+        return self.view_controller.get_asset_name(pre_filled_name)
 
     def _get_user_limb_type(self):
         """
@@ -100,17 +124,9 @@ class PymonkBaseController(object):
         create a new character instance named accordingly.
         Triggers character representation in the graph view as well.
         """
-        limb_type = PymonkEnum.ROOT
-        root_limb_settings = LimbSettings.get_from_name(limb_type=limb_type)
-        root_limb = self.get_initialized_pymel_limb(
-            limb_type=limb_type,
-            limb_settings=root_limb_settings,
-            pymel_limb=None,
+        self.asset_controller.create_asset(
             asset_name=self._get_user_name_input(),
-            naming_convention_name=self.ui_naming_convention_name,
-        )
-        if not self.root_pymel_limb:
-            raise MissingRootError('')
+            naming_convention_name=self.ui_naming_convention_name)
 
     def rename_asset(self):
         """
@@ -119,7 +135,7 @@ class PymonkBaseController(object):
         :return:
         :rtype:
         """
-        self.asset_name = self._get_user_name_input()
+        self.asset_controller.asset_name = self._get_user_name_input()
 
     @undoable
     @notify_user
@@ -134,7 +150,8 @@ class PymonkBaseController(object):
         target_pymel_limbs = self.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
-            self.add_child_limb_of_type(pymel_limb, user_selected_child_type)
+            self.asset_controller.add_child_limb_of_type(
+                pymel_limb, user_selected_child_type)
 
     def reparent_limb(self, limb, parent_limb):
         """
@@ -144,7 +161,7 @@ class PymonkBaseController(object):
         :param parent_limb: new parent of limb
         :type parent_limb: PymelLimb
         """
-        self.parent_limb(limb, parent_limb)
+        self.asset_controller.parent_limb(limb, parent_limb)
 
     @undoable
     @notify_user
@@ -170,12 +187,13 @@ class PymonkBaseController(object):
         limb_type_dialog.set_controller(self)
         if not limb_type_dialog.exec_():
             raise UserCancelledWarning()
-        pymel_limb.segments.set(self.model.user_segments)
-        pymel_limb.ik_fk.set(self.model.user_ik_fk)
-        pymel_limb.orient_switch.set(self.model.user_orient_switch)
+        pymel_limb.segments.set(self.model_controller.model.user_segments)
+        pymel_limb.ik_fk.set(self.model_controller.model.user_ik_fk)
+        pymel_limb.orient_switch.set(
+            self.model_controller.model.user_orient_switch)
 
     def set_selected_graph_nodes(self, selected_limbs):
-        self.model.set_selected_graph_nodes(selected_limbs)
+        self.model_controller.model.set_selected_graph_nodes(selected_limbs)
 
     def delete_limbs(self):
         """
@@ -186,7 +204,7 @@ class PymonkBaseController(object):
         target_pymel_limbs = self.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
-            self.delete_limb(pymel_limb)
+            self.asset_controller.delete_limb(pymel_limb)
 
     @undoable
     @notify_user
@@ -197,7 +215,7 @@ class PymonkBaseController(object):
         target_pymel_limbs = self.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
-            self.delete_limb_guides(pymel_limb)
+            self.asset_controller.delete_limb_guides(pymel_limb)
 
     @undoable
     @notify_user
@@ -206,7 +224,7 @@ class PymonkBaseController(object):
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             try:
-                self.create_limb_rig(pymel_limb)
+                self.asset_controller.create_limb_rig(pymel_limb)
                 # self.create_limb_guides(pymel_limb)
             except ExistingGuidesError as e:
                 print('test')
@@ -216,8 +234,8 @@ class PymonkBaseController(object):
                     '{}.\nWould you like to rebuild them?'.format(e))
                 if dialog.exec_():
                     # If yes, delete guides then run create function
-                    self.delete_limb_rig(pymel_limb)
-                    self.create_limb_rig(pymel_limb)
+                    self.asset_controller.delete_limb_rig(pymel_limb)
+                    self.asset_controller.create_limb_rig(pymel_limb)
                 else:
                     # Otherwise, raise the error
                     raise e
@@ -226,7 +244,7 @@ class PymonkBaseController(object):
         target_pymel_limbs = self.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
-            self.delete_limb_rig(pymel_limb)
+            self.asset_controller.delete_limb_rig(pymel_limb)
 
     @staticmethod
     def rebuild_limb(limb):
@@ -244,15 +262,16 @@ class PymonkBaseController(object):
         Build the rig for every limb of the asset
         """
         try:
-            self.create_full_asset_rig(self.root_pymel_limb)
+            self.asset_controller.create_full_asset_rig(self.root_pymel_limb)
         except ExistingRigError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
             dialog = ConfirmDialog(
                 '{}.\nWould you like to rebuild them?'.format(e))
             if dialog.exec_():
                 # If yes, delete guides then run create function
-                self.delete_asset_rig(self.root_pymel_limb)
-                self.create_full_asset_rig(self.root_pymel_limb)
+                self.asset_controller.delete_asset_rig(self.root_pymel_limb)
+                self.asset_controller.create_full_asset_rig(
+                    self.root_pymel_limb)
             else:
                 # Otherwise, raise the error
                 raise e
@@ -263,10 +282,10 @@ class PymonkBaseController(object):
         """
         Unbuild the rig for every limb of the character
         """
-        self.delete_asset_rig(self.root_pymel_limb)
+        self.asset_controller.delete_asset_rig(self.root_pymel_limb)
 
     def set_controller(self):
-        self.view_controller.view.set_controller(self)
+        self.view.set_controller(self)
 
     def show_view(self):
         self.view_controller.show_view()
