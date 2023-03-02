@@ -239,12 +239,26 @@ class RigEyeController(PymonkBaseController):
     #             '(Mod scene).'.format(self.eye_loc))
 
     def create_eye(self):
+        """
+        Function to easily create an eye with minimum technical considerations.
+        This function automatically asks User for an asset_name and creates a
+        root_limb if None already exist in the scene.
+        :return:
+        :rtype:
+        """
         side = self.ui_side
+        if not self.root_pymel_limb:
+            self.create_asset()
+
         LOGGER.info('Creating {} eye...'.format(side))
-        self.asset_controller.add_child_limb_of_type(
-            None, 'eye', position=None,
+        eye_pymel_limb = self.asset_controller.add_child_limb_of_type(
+            self.root_pymel_limb, 'eye', position=None,
             side=side, mirror_vector=None,
             indent=0)
+        self.asset_controller.create_asset_guides(self.root_pymel_limb)
+        self.asset_controller.create_asset_rig(self.root_pymel_limb)
+        LOGGER.info(f'Created new {eye_pymel_limb}')
+        return eye_pymel_limb
 
     def create_eye_guide(self):
         pass

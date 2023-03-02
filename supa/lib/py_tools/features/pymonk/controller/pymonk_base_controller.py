@@ -265,8 +265,8 @@ class PymonkBaseController(object):
             self.asset_controller.create_full_asset_rig(self.root_pymel_limb)
         except ExistingRigError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
-            dialog = ConfirmDialog(
-                '{}.\nWould you like to rebuild them?'.format(e))
+            dialog = ConfirmDialog(f'{str(e)}.\n'
+                                   f'Would you like to rebuild them?')
             if dialog.exec_():
                 # If yes, delete guides then run create function
                 self.asset_controller.delete_asset_rig(self.root_pymel_limb)
