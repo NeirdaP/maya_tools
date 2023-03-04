@@ -1,4 +1,6 @@
 from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    ExistingGuidesError
 
 from smks_core.utils.maya import display
 from smks_core.utils.maya import selection
@@ -255,7 +257,10 @@ class RigEyeController(PymonkBaseController):
             self.root_pymel_limb, 'eye', position=None,
             side=side, mirror_vector=None,
             indent=0)
-        self.asset_controller.create_asset_guides(self.root_pymel_limb)
+        try:
+            self.asset_controller.create_asset_guides(self.root_pymel_limb)
+        except ExistingGuidesError as e:
+            LOGGER.warning(f'{e}')
         self.asset_controller.create_asset_mod(self.root_pymel_limb)
         LOGGER.info(f'Created new {eye_pymel_limb}')
         return eye_pymel_limb

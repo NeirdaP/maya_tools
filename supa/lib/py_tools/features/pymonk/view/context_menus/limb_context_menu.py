@@ -12,16 +12,18 @@ class LimbContextMenu(BaseContextMenu):
 
     def set_controller(self, controller):
         super(LimbContextMenu, self).set_controller(controller)
-        hovered_pymel_limbs = self.controller.hovered_pymel_limbs
+        hovered_pymel_limbs = \
+            self.controller.model_controller.hovered_pymel_limbs
         LOGGER.info('hovered_pymel_limbs: {}'.format(hovered_pymel_limbs))
-        self.controller.set_target_pymel_limbs(hovered_pymel_limbs)
+        self.controller.model_controller.set_target_pymel_limbs(
+            hovered_pymel_limbs)
         settings = (
             (self.controller.add_child_limb_on_hovered, 'add'),
             (self.controller.create_or_rebuild_guides_on_hovered, 'build_guides'),
             # (self._rebuild_limb_guide, 'rebuild_guides'),
             (self.controller.delete_guide, 'delete_guides'),
             (self.controller.build_limb, 'rig'),
-            (self.controller.mirror_limb, 'mirror_limb'),
+            (self.controller.asset_controller.mirror_limb, 'mirror_limb'),
             (self.controller.unbuild_limb, 'remove'),
             (self.controller.rebuild_limb, 'remove'),
             (self.controller.delete_limbs, 'remove'),

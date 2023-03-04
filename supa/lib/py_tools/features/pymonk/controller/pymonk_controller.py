@@ -25,11 +25,6 @@ class PymonkController(PymonkBaseController):
     def __init__(self, model, view):
         super(PymonkController, self).__init__(model, view)
 
-        # If any root_loc exists in the scene, automatically display the
-        # character in the view.
-        if self.root_pymel_limb:
-            self.update_asset_display()
-
     @property
     def model(self):
         return self.model_controller.model
@@ -68,6 +63,10 @@ class PymonkController(PymonkBaseController):
             return self.last_selected_limb.parent
         else:
             return None
+
+    @property
+    def hovered_pymel_limbs(self):
+        return self.model_controller.hovered_pymel_limbs
 
     def set_selected_graph_nodes(self, selected_limbs):
         super(PymonkController, self).set_selected_graph_nodes(selected_limbs)
@@ -221,7 +220,7 @@ class PymonkController(PymonkBaseController):
         Select pymel_limbs base on currently selected graph_nodes in the view
         """
         self.asset_controller.select_maya_limb(
-            self.asset_controller.selected_pymel_limbs)
+            self.model_controller.selected_pymel_limbs)
 
     # create methods
     def create_asset(self):
@@ -367,3 +366,10 @@ class PymonkController(PymonkBaseController):
         """
         super(PymonkController, self).set_pymel_limb_attributes()
         self.update_asset_display()
+
+    def set_controller(self):
+        super(PymonkController, self).set_controller()
+        # If any root_loc exists in the scene, automatically display the
+        # character in the view.
+        if self.root_pymel_limb:
+            self.update_asset_display()

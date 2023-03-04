@@ -15,6 +15,7 @@ class AssetContextMenu(BaseContextMenu):
             (self.controller.select_and_apply_preset, 'preset'),
             (self.controller.mirror_limbs, 'mirror'),
             (self.controller.create_or_rebuild_asset_guides, 'add'),
+            (self.controller.create_asset_mod, 'geo'),
             (self.controller.build_rig, 'rig'),
             (self.controller.unbuild_rig, 'remove'),
         )

@@ -195,6 +195,11 @@ class PymonkBaseController(object):
     def set_selected_graph_nodes(self, selected_limbs):
         self.model_controller.model.set_selected_graph_nodes(selected_limbs)
 
+    @undoable
+    @notify_user
+    def create_asset_mod(self):
+        self.asset_controller.create_asset_mod(self.root_pymel_limb)
+
     def delete_limbs(self):
         """
         Delete all targeted pymel limbs
