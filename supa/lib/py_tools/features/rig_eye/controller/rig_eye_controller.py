@@ -7,7 +7,7 @@ from smks_core.utils.maya import selection
 from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya.decorators import undoable
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.eye\
     .eye_builder_exceptions import EyeLocSelectionError
 
 from supa.lib.py_tools.qt.decorators import notify_user

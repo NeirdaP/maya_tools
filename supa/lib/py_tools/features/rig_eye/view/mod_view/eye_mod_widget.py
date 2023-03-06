@@ -3,7 +3,7 @@ from qtpy import QtCore, QtWidgets
 from supa.lib.py_tools.qt.styles import Style
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.rigging.pymonk.maya_limb.builders.eye_builder\
+from smks_core.rigging.pymonk.maya_limb.builders.eye\
     .eye_builder_exceptions import EditUvAlreadyActiveError
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
     AbstractMVCWidget
@@ -185,10 +185,10 @@ re-inject new UVs back into the main geometries on second click.
 
         LOGGER.info(f'subscribing to self.controller.create_eye...')
         self.create_limb_button.subscribe(self.controller.create_eye)
-        try:
-            raise RuntimeError('TMP')
-        except:
-            import traceback
-            traceback.print_exc()
+        # try:
+        #     raise RuntimeError('TMP')
+        # except:
+        #     import traceback
+        #     traceback.print_exc()
         self.create_meshes_button.subscribe(self.controller.create_eye_guide)
         self.options.set_controller(controller)
