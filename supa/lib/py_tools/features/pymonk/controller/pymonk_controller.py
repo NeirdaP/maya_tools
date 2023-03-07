@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER, Indent, SPACE
 from smks_core.utils.maya.decorators import undoable
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -66,6 +66,11 @@ class PymonkController(PymonkBaseController):
 
     @property
     def hovered_pymel_limbs(self):
+        """pymel_limbs corresponding to the graph nodes currently hovered by
+        user mouse in the graph view.
+        Note: if a contextMenu is cast, this property returns an empty list.
+        To act on hovered_pymel_limbs when a contextMenu is active, please
+        use target_pymel_limbs property instead."""
         return self.model_controller.hovered_pymel_limbs
 
     def set_selected_graph_nodes(self, selected_limbs):
@@ -318,6 +323,15 @@ class PymonkController(PymonkBaseController):
         """
         self.asset_controller.mirror_asset_limbs(self.root_pymel_limb)
         self.update_asset_display()
+
+    @undoable
+    @notify_user
+    def mirror_limb_guides(self):
+        LOGGER.info(f'Mirroring {len(self.target_pymel_limbs)} target limb'
+                    'guides...')
+        for target_limb in self.target_pymel_limbs:
+            LOGGER.info(f'{SPACE}- target_limb guides {target_limb}...')
+            self.asset_controller.mirror_limb_guides(target_limb)
 
     #               __   __
     # |    |  |\/| |__) /__`
