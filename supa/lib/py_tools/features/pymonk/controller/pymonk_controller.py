@@ -277,7 +277,7 @@ class PymonkController(PymonkBaseController):
         """
         Create given limb's guide
         """
-        target_pymel_limbs = self.asset_controller.target_pymel_limbs
+        target_pymel_limbs = self.target_pymel_limbs
         for pymel_limb in target_pymel_limbs:
             try:
                 self.asset_controller.create_limb_guides(pymel_limb)
@@ -315,7 +315,7 @@ class PymonkController(PymonkBaseController):
 
     @undoable
     @notify_user
-    def mirror_limbs(self):
+    def mirror_asset_limbs(self):
         """
         Mirror all sided limbs that should be mirrored
         :return:
@@ -327,11 +327,18 @@ class PymonkController(PymonkBaseController):
     @undoable
     @notify_user
     def mirror_limb_guides(self):
-        LOGGER.info(f'Mirroring {len(self.target_pymel_limbs)} target limb'
+        LOGGER.debug(f'Mirroring {len(self.target_pymel_limbs)} target limb'
                     'guides...')
         for target_limb in self.target_pymel_limbs:
-            LOGGER.info(f'{SPACE}- target_limb guides {target_limb}...')
+            LOGGER.debug(f'{SPACE}- target_limb guides {target_limb}...')
             self.asset_controller.mirror_limb_guides(target_limb)
+
+    @undoable
+    @notify_user
+    def mirror_asset_guides(self):
+        LOGGER.debug(f'Mirroring {len(self.target_pymel_limbs)} target limb'
+                    'guides...')
+        self.asset_controller.mirror_asset_guides(self.root_pymel_limb)
 
     #               __   __
     # |    |  |\/| |__) /__`
