@@ -1,9 +1,13 @@
-from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
-from smks_core.utils.python.dict_tools import get_dict_key_from_value
-from smks_core.utils.python.properties import model_property
 from smks_core.logging import LOGGER
 
-from smks_core.rigging.pymonk.maya_limb import PymelLimb
+from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+
+from smks_core.utils.python.dict_tools import get_dict_key_from_value
+from smks_core.utils.python.properties import model_property
+
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_controller import \
+    PymelLimbController
+
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
     .maya_mvc_controller import MayaMVCController
 
@@ -66,9 +70,8 @@ class ModelController(MayaMVCController):
         """
         if pymel_limb is None:
             return None
-        if not isinstance(pymel_limb, PymelLimb):
-            raise TypeError('Expected a pymel_limb of type {}, got {}'.format(
-                PymelLimb, type(pymel_limb)))
+        pymel_limb_controller = PymelLimbController()
+        pymel_limb_controller.check_pymel_limb(pymel_limb)
         return self.model.nodes.get(pymel_limb)
 
     def get_pymel_limb_from_node(self, node):

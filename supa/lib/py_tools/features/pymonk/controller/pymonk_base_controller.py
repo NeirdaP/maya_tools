@@ -229,7 +229,7 @@ class PymonkBaseController(object):
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             try:
-                self.asset_controller.create_limb_rig(pymel_limb)
+                self.asset_controller.build_limb_rig(pymel_limb)
                 # self.create_limb_guides(pymel_limb)
             except ExistingGuidesError as e:
                 print('test')
@@ -240,7 +240,7 @@ class PymonkBaseController(object):
                 if dialog.exec_():
                     # If yes, delete guides then run create function
                     self.asset_controller.delete_limb_rig(pymel_limb)
-                    self.asset_controller.create_limb_rig(pymel_limb)
+                    self.asset_controller.build_limb_rig(pymel_limb)
                 else:
                     # Otherwise, raise the error
                     raise e

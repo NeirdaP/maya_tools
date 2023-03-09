@@ -280,7 +280,7 @@ class PymonkController(PymonkBaseController):
         target_pymel_limbs = self.target_pymel_limbs
         for pymel_limb in target_pymel_limbs:
             try:
-                self.asset_controller.create_limb_guides(pymel_limb)
+                self.asset_controller.build_limb_guides(pymel_limb)
                 # self.create_limb_guides(pymel_limb)
             except ExistingGuidesError as e:
                 # If an ExistingGuidesError occurs, ask user if rebuild is
@@ -289,10 +289,18 @@ class PymonkController(PymonkBaseController):
                 if dialog.exec_():
                     # If yes, delete guides then run create function
                     self.delete_guide()
-                    self.asset_controller.create_limb_guides(pymel_limb)
+                    self.asset_controller.build_limb_guides(pymel_limb)
                 else:
                     # Otherwise, raise the error
                     raise e
+
+    @undoable
+    @notify_user
+    def delete_asset_guides(self):
+        """
+        Delete all asset guides
+        """
+        self.asset_controller.delete_asset_guides(self.root_pymel_limb)
 
     @undoable
     @notify_user
@@ -328,7 +336,7 @@ class PymonkController(PymonkBaseController):
     @notify_user
     def mirror_limb_guides(self):
         LOGGER.debug(f'Mirroring {len(self.target_pymel_limbs)} target limb'
-                    'guides...')
+                     'guides...')
         for target_limb in self.target_pymel_limbs:
             LOGGER.debug(f'{SPACE}- target_limb guides {target_limb}...')
             self.asset_controller.mirror_limb_guides(target_limb)
@@ -337,7 +345,7 @@ class PymonkController(PymonkBaseController):
     @notify_user
     def mirror_asset_guides(self):
         LOGGER.debug(f'Mirroring {len(self.target_pymel_limbs)} target limb'
-                    'guides...')
+                     'guides...')
         self.asset_controller.mirror_asset_guides(self.root_pymel_limb)
 
     #               __   __
