@@ -304,25 +304,6 @@ class PymonkController(PymonkBaseController):
 
     @undoable
     @notify_user
-    def create_or_rebuild_asset_guides(self):
-        """
-        Create or rebuild asset guides for every limb of the asset
-        """
-        try:
-            self.asset_controller.create_asset_guides(self.root_pymel_limb)
-        except ExistingGuidesError as e:
-            # If an ExistingGuidesError occurs, ask user if rebuild is wanted
-            dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
-            if dialog.exec_():
-                # If yes, delete guides then run create function
-                self.asset_controller.delete_asset_guides(self.root_pymel_limb)
-                self.asset_controller.create_asset_guides(self.root_pymel_limb)
-            else:
-                # Otherwise, raise the error
-                raise e
-
-    @undoable
-    @notify_user
     def mirror_asset_limbs(self):
         """
         Mirror all sided limbs that should be mirrored

@@ -1,19 +1,26 @@
 from smks_core.logging import LOGGER
+
+from smks_core.utils.maya import display
 from smks_core.utils.maya.decorators import undoable
-from supa.lib.py_tools.qt.decorators import notify_user
+from smks_core.utils.maya.progress_window_controller import \
+    ProgressWindowController
+
 from smks_core.rigging.pymonk.asset_controller import AssetController
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.controller._view_controller import \
-    ViewController
-from supa.lib.py_tools.features.pymonk.view.context_menus.\
-    selection_context_menu import SelectContextMenu
-from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
+from supa.lib.py_tools.qt import smart_dialogs
+
+from supa.lib.py_tools.qt.decorators import notify_user
+from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+
+from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
+from supa.lib.py_tools.features.pymonk.controller._view_controller import \
+    ViewController
+from supa.lib.py_tools.features.pymonk.view.context_menus.\
+    selection_context_menu import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.view.dialogs import SetParametersDialog
 from supa.lib.py_tools.features.pymonk.controller._model_controller import \
     ModelController
@@ -31,6 +38,7 @@ class PymonkBaseController(object):
         self._view_controller = ViewController(view)
         self._model_controller = ModelController(model)
         self._pipe_controller = PipeController()
+        self._progress_window_controller = ProgressWindowController()
 
     @property
     def naming_convention_controller(self):
@@ -51,6 +59,10 @@ class PymonkBaseController(object):
     @property
     def pipe_controller(self):
         return self._pipe_controller
+
+    @property
+    def progress_window_controller(self):
+        return self._progress_window_controller
 
     @property
     def ui_naming_convention_name(self):
@@ -83,6 +95,12 @@ class PymonkBaseController(object):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
+    @staticmethod
+    def message(message):
+        LOGGER.info(message)
+        print(message)
+        display.message(message)
+
     def _get_user_name_input(self):
         """
         Get character name from the scene, and query it from user if None
@@ -127,6 +145,10 @@ class PymonkBaseController(object):
         self.asset_controller.create_asset(
             asset_name=self._get_user_name_input(),
             naming_convention_name=self.ui_naming_convention_name)
+
+        # info_dialog = smart_dialogs.InfoDialog(
+        #     'Facial AutoRig performed successfully.')
+        # info_dialog.exec_()
 
     def rename_asset(self):
         """
@@ -194,6 +216,41 @@ class PymonkBaseController(object):
 
     def set_selected_graph_nodes(self, selected_limbs):
         self.model_controller.model.set_selected_graph_nodes(selected_limbs)
+
+    @undoable
+    @notify_user
+    def create_or_rebuild_asset_guides(self):
+        """
+        Create or rebuild asset guides for every limb of the asset
+        """
+        asset_depth = self.asset_controller.get_depth_asset_depth
+        self.progress_window_controller.init_progress()
+        try:
+            self.progress_window_controller.progress = \
+                self.progress_window_controller.start_step(
+                    self.asset_controller.create_asset_guides,
+                    max_progress=asset_depth)
+            self.asset_controller.create_asset_guides(self.root_pymel_limb)
+            self.message('Asset Guides have been successfully built.')
+        except ExistingGuidesError as e:
+            # If an ExistingGuidesError occurs, ask user if rebuild is wanted
+            dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
+            if dialog.exec_():
+                # If yes, delete guides then run create function
+                self.progress_window_controller.start_step(
+                    self.asset_controller.delete_asset_guides,
+                    max_progress=asset_depth)
+                self.asset_controller.delete_asset_guides(self.root_pymel_limb)
+                self.progress_window_controller.start_step(
+                    self.asset_controller.create_asset_guides,
+                    max_progress=asset_depth)
+                self.asset_controller.create_asset_guides(self.root_pymel_limb)
+                self.message('Asset Guides have been successfully re-built.')
+            else:
+                # Otherwise, raise the error
+                raise e
+        finally:
+            self.progress_window_controller.end_progress()
 
     @undoable
     @notify_user
@@ -266,8 +323,10 @@ class PymonkBaseController(object):
         """
         Build the rig for every limb of the asset
         """
+        message = None
         try:
-            self.asset_controller.create_full_asset_rig(self.root_pymel_limb)
+            message = self.asset_controller.create_full_asset_rig(
+                self.root_pymel_limb)
         except ExistingRigError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
             dialog = ConfirmDialog(f'{str(e)}.\n'
@@ -275,13 +334,15 @@ class PymonkBaseController(object):
             if dialog.exec_():
                 # If yes, delete guides then run create function
                 self.asset_controller.delete_asset_rig(self.root_pymel_limb)
-                self.asset_controller.create_full_asset_rig(
+                message = self.asset_controller.create_full_asset_rig(
                     self.root_pymel_limb)
             else:
                 # Otherwise, raise the error
                 raise e
         except Exception:
             raise
+        if message:
+            self.message(message)
 
     def unbuild_rig(self):
         """
