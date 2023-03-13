@@ -94,25 +94,6 @@ class PymonkController(PymonkBaseController):
         menu = self._get_context_menu()
         self.view.place_and_open_context_menu(menu)
 
-    def _get_user_asset_structure(self):
-        """
-        Ask user to select an asset_structure
-        :return: selected asset_structure
-        :rtype: AssetStructure
-        """
-        asset_structures = AssetStructures()
-        # dialog = SelectListDialog(asset_structures.names())
-        # dialog.exec_()
-        asset_structure_menu = SelectContextMenu(
-            asset_structures.names(), color=PymonkEnum.YELLOW)
-        asset_structure_menu.set_controller(self)
-        selected_asset_structure_name = \
-            self.view.place_and_open_context_menu(
-                asset_structure_menu)
-        asset_structure = AssetStructures.get_from_name(
-            selected_asset_structure_name)
-        return asset_structure
-
     def initialize_node_settings_from_pymel_limb(
             self, node, pymel_limb, parent_node=None, indent=0):
         ind = Indent(indent)
@@ -247,28 +228,12 @@ class PymonkController(PymonkBaseController):
         super(PymonkController, self).rename_asset()
         self.update_asset_display()
 
-    @undoable
-    @notify_user
     def select_and_apply_preset(self):
         """
         Apply an asset preset like biped, quadruped insect or arachnid to the
         current asset.
         """
-        # ask user for a preset type (asset_structure)
-        user_selected_asset_structure = self._get_user_asset_structure()
-        if user_selected_asset_structure is None:
-            raise RuntimeError('Unable to get user\'s asset structure choice.')
-
-        # ask user confirmation for altering existing asset structure
-        if self.root_pymel_limb.get_children():
-            dialog = ConfirmDialog(
-                'Root already has attached limbs that may be overwritten by new'
-                'preset.\nDo you want to continue?')
-            if not dialog.exec_():
-                raise UserCancelledWarning()
-
-        # apply preset
-        self.asset_controller.apply_preset(user_selected_asset_structure)
+        super(PymonkController, self).select_and_apply_preset()
         self.update_asset_display()
 
     @undoable
@@ -296,21 +261,13 @@ class PymonkController(PymonkBaseController):
 
     @undoable
     @notify_user
-    def delete_asset_guides(self):
-        """
-        Delete all asset guides
-        """
-        self.asset_controller.delete_asset_guides(self.root_pymel_limb)
-
-    @undoable
-    @notify_user
     def mirror_asset_limbs(self):
         """
         Mirror all sided limbs that should be mirrored
         :return:
         :rtype:
         """
-        self.asset_controller.mirror_asset_limbs(self.root_pymel_limb)
+        super(PymonkController, self).mirror_asset_limbs()
         self.update_asset_display()
 
     @undoable
@@ -364,8 +321,6 @@ class PymonkController(PymonkBaseController):
         super(PymonkController, self).delete_limbs()
         self.update_asset_display()
 
-    @undoable
-    @notify_user
     def set_pymel_limb_attributes(self):
         """
         Display a window to modify settable PymelLimb attributes and update
@@ -376,7 +331,5 @@ class PymonkController(PymonkBaseController):
 
     def set_controller(self):
         super(PymonkController, self).set_controller()
-        # If any root_loc exists in the scene, automatically display the
-        # character in the view.
         if self.root_pymel_limb:
             self.update_asset_display()

@@ -1,4 +1,6 @@
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.asset_structures import AssetStructures
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 from smks_core.utils.maya import display
 from smks_core.utils.maya.decorators import undoable
@@ -175,6 +177,56 @@ class PymonkBaseController(object):
             self.asset_controller.add_child_limb_of_type(
                 pymel_limb, user_selected_child_type)
 
+    def _get_user_asset_structure(self):
+        """
+        Ask user to select an asset_structure
+        :return: selected asset_structure
+        :rtype: AssetStructure
+        """
+        asset_structures = AssetStructures()
+        # dialog = SelectListDialog(asset_structures.names())
+        # dialog.exec_()
+        asset_structure_menu = SelectContextMenu(
+            asset_structures.names(), color=PymonkEnum.YELLOW)
+        asset_structure_menu.set_controller(self)
+        selected_asset_structure_name = \
+            self.view.place_and_open_context_menu(
+                asset_structure_menu)
+        asset_structure = AssetStructures.get_from_name(
+            selected_asset_structure_name)
+        return asset_structure
+
+    @undoable
+    @notify_user
+    def select_and_apply_preset(self):
+        """
+        Apply an asset preset like biped, quadruped insect or arachnid to the
+        current asset.
+        """
+        # ask user for a preset type (asset_structure)
+        user_selected_asset_structure = self._get_user_asset_structure()
+        if user_selected_asset_structure is None:
+            raise RuntimeError('Unable to get user\'s asset structure choice.')
+
+        # ask user confirmation for altering existing asset structure
+        if self.root_pymel_limb.get_children():
+            dialog = ConfirmDialog(
+                'Root already has attached limbs that may be overwritten by new'
+                'preset.\nDo you want to continue?')
+            if not dialog.exec_():
+                raise UserCancelledWarning()
+
+        # apply preset
+        self.asset_controller.apply_preset(user_selected_asset_structure)
+
+    @undoable
+    @notify_user
+    def delete_asset_guides(self):
+        """
+        Delete all asset guides
+        """
+        self.asset_controller.delete_asset_guides(self.root_pymel_limb)
+
     def reparent_limb(self, limb, parent_limb):
         """
         parent given limb to new given parent_limb
@@ -240,7 +292,7 @@ class PymonkBaseController(object):
                 self.progress_window_controller.start_step(
                     self.asset_controller.delete_asset_guides,
                     max_progress=asset_depth)
-                self.asset_controller.delete_asset_guides(self.root_pymel_limb)
+                self.delete_asset_guides()
                 self.progress_window_controller.start_step(
                     self.asset_controller.create_asset_guides,
                     max_progress=asset_depth)
@@ -254,9 +306,29 @@ class PymonkBaseController(object):
 
     @undoable
     @notify_user
+    def mirror_asset_limbs(self):
+        """
+        Mirror all sided limbs that should be mirrored
+        :return:
+        :rtype:
+        """
+        self.asset_controller.mirror_asset_limbs(self.root_pymel_limb)
+
+    @undoable
+    @notify_user
     def create_asset_mod(self):
         self.asset_controller.create_asset_mod(self.root_pymel_limb)
 
+    @undoable
+    @notify_user
+    def create_limb_mod(self):
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            self.asset_controller.build_limb_mod(pymel_limb)
+
+    @undoable
+    @notify_user
     def delete_limbs(self):
         """
         Delete all targeted pymel limbs
@@ -302,20 +374,24 @@ class PymonkBaseController(object):
                     # Otherwise, raise the error
                     raise e
 
+    @undoable
+    @notify_user
     def unbuild_limb(self):
         target_pymel_limbs = self.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.delete_limb_rig(pymel_limb)
 
-    @staticmethod
-    def rebuild_limb(limb):
+    @undoable
+    @notify_user
+    def rebuild_limb(self):
         """
         Create given limb's guide
-        :param limb: limb loc
-        :type limb: LimbLoc
         """
-        limb.rebuild()
+        target_pymel_limbs = self.target_pymel_limbs
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for limb in target_pymel_limbs:
+            limb.rebuild()
 
     @undoable
     @notify_user
