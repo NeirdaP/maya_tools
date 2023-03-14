@@ -71,19 +71,15 @@ class PymonkController(PymonkBaseController):
         Note: if a contextMenu is cast, this property returns an empty list.
         To act on hovered_pymel_limbs when a contextMenu is active, please
         use target_pymel_limbs property instead."""
-        return self.model_controller.hovered_pymel_limbs
-
-    def set_selected_graph_nodes(self, selected_limbs):
-        super(PymonkController, self).set_selected_graph_nodes(selected_limbs)
-        self.update_asset_display()
+        return self.model.limbs.hovered_pymel_limbs
 
     def _get_context_menu(self):
         """
-        :return: Either a LimbContextMenu instance, or a CharacterContextMenu
+        :return: Either a LimbContextMenu instance, or a AssetContextMenu
         depending on the fact that some graph nodes are hovered or not.
         :rtype: LimbContextMenu or CharacterContextMenu (ContextMenu)
         """
-        if self.model_controller.hovered_graph_nodes:
+        if self.model.limbs.hovered_graph_nodes:
             context_menu = LimbContextMenu()
         else:
             context_menu = AssetContextMenu()
@@ -91,6 +87,10 @@ class PymonkController(PymonkBaseController):
         return context_menu
 
     def get_and_open_context_menu(self):
+        """
+        Get the appropriate context menu (Limb of Asset) and then ask the
+        view to place it
+        """
         menu = self._get_context_menu()
         self.view.place_and_open_context_menu(menu)
 
@@ -148,16 +148,16 @@ class PymonkController(PymonkBaseController):
         if not pymel_limb:
             raise ValueError(f'Expected a pymel_limb, got {pymel_limb}')
         self.asset_controller.check_pymel_limb(pymel_limb)
-        parent_node = self.model_controller.get_node_from_pymel_limb(
+        parent_node = self.model.limbs.get_node_from_pymel_limb(
             parent_pymel_limb)
 
-        node = self.view.draw_limb(
+        node = self.view.draw_limb_in_asset_structure_graph(
             label=pymel_limb.label,
             color=pymel_limb.color.get(),
             parent_node=parent_node)
 
         # Register Node (to allow synchronisation from node to instance)
-        self.model.register_node(node, pymel_limb)
+        self.model.limbs.register_node(node, pymel_limb)
 
         # Initialize the node settings (size, color, position, etc..)
         self.initialize_node_settings_from_pymel_limb(
@@ -180,11 +180,15 @@ class PymonkController(PymonkBaseController):
 
     # Set methods
     def set_node_size(self, node, size):
-        pymel_limb = self.model_controller.get_pymel_limb_from_node(node)
+        pymel_limb = self.model.limbs.get_pymel_limb_from_node(node)
         pymel_limb.graph_size.set(size)
 
     def set_graph_position(self, node, position):
-        pymel_limb = self.model_controller.get_pymel_limb_from_node(node)
+        LOGGER.debug('Setting graph_position...')
+        LOGGER.debug(f'node: {node}')
+        LOGGER.debug(f'position: {position}')
+        pymel_limb = self.model.limbs.get_pymel_limb_from_node(node)
+        LOGGER.debug(f'pymel_limb: {pymel_limb}')
         if pymel_limb is None:
             raise RuntimeError(f'Expected a pymel_limb from node {node}, '
                                f'got {pymel_limb}')
@@ -205,7 +209,7 @@ class PymonkController(PymonkBaseController):
         Select pymel_limbs base on currently selected graph_nodes in the view
         """
         self.asset_controller.select_maya_limb(
-            self.model_controller.selected_pymel_limbs)
+            self.model.limbs.selected_pymel_limbs)
 
     # create methods
     def create_asset(self):
@@ -242,7 +246,7 @@ class PymonkController(PymonkBaseController):
         """
         Create given limb's guide
         """
-        target_pymel_limbs = self.target_pymel_limbs
+        target_pymel_limbs = self.model.limbs.target_pymel_limbs
         for pymel_limb in target_pymel_limbs:
             try:
                 self.asset_controller.build_limb_guides(pymel_limb)
@@ -253,7 +257,7 @@ class PymonkController(PymonkBaseController):
                 dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
                 if dialog.exec_():
                     # If yes, delete guides then run create function
-                    self.delete_guide()
+                    self.delete_limb_guides()
                     self.asset_controller.build_limb_guides(pymel_limb)
                 else:
                     # Otherwise, raise the error
@@ -273,16 +277,20 @@ class PymonkController(PymonkBaseController):
     @undoable
     @notify_user
     def mirror_limb_guides(self):
-        LOGGER.debug(f'Mirroring {len(self.target_pymel_limbs)} target limb'
+        LOGGER.debug(f'Mirroring {len(self.model.limbs.target_pymel_limbs)} '
+                     f'target '
+                     f'limb'
                      'guides...')
-        for target_limb in self.target_pymel_limbs:
+        for target_limb in self.model.limbs.target_pymel_limbs:
             LOGGER.debug(f'{SPACE}- target_limb guides {target_limb}...')
             self.asset_controller.mirror_limb_guides(target_limb)
 
     @undoable
     @notify_user
     def mirror_asset_guides(self):
-        LOGGER.debug(f'Mirroring {len(self.target_pymel_limbs)} target limb'
+        LOGGER.debug(f'Mirroring {len(self.model.limbs.target_pymel_limbs)} '
+                     f'target '
+                     f'limb'
                      'guides...')
         self.asset_controller.mirror_asset_guides(self.root_pymel_limb)
 

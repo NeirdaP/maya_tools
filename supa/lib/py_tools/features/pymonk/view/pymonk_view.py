@@ -4,7 +4,7 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from .asset_create_layout import AssetLayout
-from .asset_edit_widget import AssetEditWidget
+from .asset_edit_view.asset_edit_widget import AssetEditWidget
 
 
 class View(MayaDockableDialog):
@@ -54,8 +54,12 @@ class View(MayaDockableDialog):
         self.asset_layout.set_controller(self.controller)
         self.asset_edit_widget.set_controller(self.controller)
 
-    def draw_limb(self, *args, **kwargs):
-        return self.asset_edit_widget.draw_limb(*args, **kwargs)
+    def draw_limb_in_asset_structure_graph(self, *args, **kwargs):
+        return self.asset_edit_widget.draw_limb_in_asset_structure_graph(
+            *args, **kwargs)
+
+    def draw_limb_in_guides_graph(self, *args, **kwargs):
+        return self.asset_edit_widget.draw_limb_in_guides_graph(*args, **kwargs)
 
     def set_node_position(self, *args, **kwargs):
         self.asset_edit_widget.set_node_position(*args, **kwargs)

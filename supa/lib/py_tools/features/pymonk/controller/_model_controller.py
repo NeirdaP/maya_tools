@@ -25,108 +25,35 @@ class ModelController(MayaMVCController):
     ui_naming_convention_name = model_property(
         'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
 
-    @property
-    def selected_graph_nodes(self):
-        return self.model.selected_graph_nodes
+    # # set methods
+    # def set_target_pymel_limbs(self, pymel_limbs):
+    #     self.model.set_target_pymel_limbs(pymel_limbs)
+    #
+    # def set_user_segments(self, segments):
+    #     self.model.user_segments = segments
+    #
+    # def set_user_ik_fk(self, ik_fk):
+    #     LOGGER.info('controller set_user_ik_fk')
+    #     self.model.user_ik_fk = ik_fk
+    #
+    # def set_user_orient_switch(self, orient_switch):
+    #     self.model.user_orient_switch = orient_switch
 
-    @property
-    def hovered_graph_nodes(self):
-        return self.model.hovered_graph_nodes
+    # # add/remove methods
+    # def add_hovered_graph_node(self, item):
+    #     """
+    #     Allow graph_nodes to declare themselves everytime they are hovered by
+    #     the mouse.
+    #     :param item:
+    #     :type item:
+    #     """
+    #     self.model.limbs.add_hovered_graph_node(item)
 
-    @property
-    def target_pymel_limbs(self):
-        return self.model.target_pymel_limbs
-
-    @property
-    def hovered_pymel_limbs(self):
-        """
-        Return a list of LimbLoc instances associated with hovered graph_node
-        from the graphics view
-        :return: list of LimbLoc instances associated with hovered graph nodes
-        :rtype: list
-        """
-        return self.get_pymel_limbs_from_nodes(self.hovered_graph_nodes)
-
-    @property
-    def selected_pymel_limbs(self):
-        return self.get_pymel_limbs_from_nodes(self.selected_graph_nodes)
-
-    @property
-    def last_selected_pymel_limb(self):
-        try:
-            return self.selected_pymel_limbs[-1]
-        except IndexError:
-            return None
-
-    # get methods
-    def get_node_from_pymel_limb(self, pymel_limb):
-        """
-        Return the graph node instance associated with given pymel_limb in
-        self._nodes dict.
-        :param pymel_limb: PymelLimb instance
-        :type pymel_limb: PymelLimb
-        :return: graph node
-        :rtype: QGraphicsItem
-        """
-        if pymel_limb is None:
-            return None
-        pymel_limb_controller = PymelLimbController()
-        pymel_limb_controller.check_pymel_limb(pymel_limb)
-        return self.model.nodes.get(pymel_limb)
-
-    def get_pymel_limb_from_node(self, node):
-        """
-        Return the PymelLimb associated with given graph node instance in
-        self._nodes dict.
-        :param node: graph node
-        :type node: QGraphicsItem
-        :return: PymelLimb instance
-        :rtype: PymelLimb
-        """
-        if node is None:
-            return None
-        from qtpy.QtWidgets import QGraphicsItem
-        if not isinstance(node, QGraphicsItem):
-            raise TypeError('Expected a node of type {}, got {}'.format(
-                QGraphicsItem, type(node)))
-        return get_dict_key_from_value(self.model.nodes, node)
-
-    def get_pymel_limbs_from_nodes(self, nodes):
-        return [self.get_pymel_limb_from_node(node) for node in nodes]
-
-    def get_nodes_from_pymel_limbs(self, pymel_limbs):
-        return [self.get_node_from_pymel_limb(pymel_limb) for pymel_limb in
-                pymel_limbs]
-
-    # set methods
-    def set_target_pymel_limbs(self, pymel_limbs):
-        self.model.set_target_pymel_limbs(pymel_limbs)
-
-    def set_user_segments(self, segments):
-        self.model.user_segments = segments
-
-    def set_user_ik_fk(self, ik_fk):
-        LOGGER.info('controller set_user_ik_fk')
-        self.model.user_ik_fk = ik_fk
-
-    def set_user_orient_switch(self, orient_switch):
-        self.model.user_orient_switch = orient_switch
-
-    # add/remove methods
-    def add_hovered_graph_node(self, item):
-        """
-        Allow graph_nodes to declare themselves everytime they are hovered by
-        the mouse.
-        :param item:
-        :type item:
-        """
-        self.model.add_hovered_graph_node(item)
-
-    def remove_hovered_graph_node(self, item):
-        """
-        Allow graph_nodes to declare that they are no longer hovered by the
-        mouse.
-        :param item:
-        :type item:
-        """
-        self.model.remove_hovered_graph_node(item)
+    # def remove_hovered_graph_node(self, item):
+    #     """
+    #     Allow graph_nodes to declare that they are no longer hovered by the
+    #     mouse.
+    #     :param item:
+    #     :type item:
+    #     """
+    #     self.model.limbs.remove_hovered_graph_node(item)

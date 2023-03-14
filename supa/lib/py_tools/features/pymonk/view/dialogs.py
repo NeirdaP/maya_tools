@@ -217,6 +217,7 @@ class SetParametersDialog(QtWidgets.QDialog):
     def __init__(self, param_dict, *args, **kwargs):
         super(SetParametersDialog, self).__init__(*args, **kwargs)
         self._controller = None
+        self._model = None
 
         self.setWindowTitle('{} parameters'.format(
             param_dict.get('pymelLimb_name')))
@@ -254,6 +255,10 @@ class SetParametersDialog(QtWidgets.QDialog):
     def controller(self):
         return self._controller
 
+    @property
+    def model(self):
+        return self._model
+
     def _validate_params(self):
         """
         :return: index of the selected item among self.items (independent of
@@ -261,14 +266,19 @@ class SetParametersDialog(QtWidgets.QDialog):
         :rtype: int
         """
         nb_segments = int(self.segment_edit.text())
+        LOGGER.info(f'nb_segments : {nb_segments}')
+
         is_ik_fk = int(self.ik_fk_check.isChecked())
+        LOGGER.info(f'is_ik_fk : {is_ik_fk}')
+
         is_orient_switch = int(self.orient_switch_check.isChecked())
-        LOGGER.info('is_ik_fk : {}'.format(is_ik_fk))
-        LOGGER.info('nb_segments : {}'.format(nb_segments))
-        self.controller.set_user_segments(nb_segments)
-        self.controller.set_user_ik_fk(is_ik_fk)
-        self.controller.set_user_orient_switch(is_orient_switch)
+        LOGGER.info(f'is_orient_switch : {is_orient_switch}')
+
+        self.model.user_segments = nb_segments
+        self.model.user_ik_fk = is_ik_fk
+        self.model.orient_switch = is_orient_switch
         self.done(1)
 
     def set_controller(self, controller):
         self._controller = controller
+        self._model = self.controller.model.limbs

@@ -14,6 +14,7 @@ class Node(sw.SortableGraphicsItem):
     def __init__(self, graph_widget, label=None, *args, **kwargs):
         super(Node, self).__init__(*args, **kwargs)
         self._controller = None
+        self._model = None
 
         # Label
         self._label = label if label else 'new_node#'
@@ -51,8 +52,15 @@ class Node(sw.SortableGraphicsItem):
     def controller(self):
         return self._controller
 
+    @property
+    def model(self):
+        return self._model
+
     def set_controller(self, controller):
         self._controller = controller
+
+    def set_model(self, model):
+        self._model = model
 
     def update_center(self):
         self.center_x = self.node_width * -.5
@@ -160,6 +168,8 @@ class Node(sw.SortableGraphicsItem):
         :return: inherited return value from mother class.itemChange method
         :rtype: Unknown
         """
+        LOGGER.debug(f'change: {change}')
+        LOGGER.debug(f'value: {value}')
         if change == QtWidgets.QGraphicsItem.ItemPositionChange:
             self.update_edges()
 
@@ -183,11 +193,11 @@ class Node(sw.SortableGraphicsItem):
 
     def hoverEnterEvent(self, event):
         QtWidgets.QGraphicsItem.hoverEnterEvent(self, event)
-        self.controller.model_controller.add_hovered_graph_node(self)
+        self.model.add_hovered_graph_node(self)
 
     def hoverLeaveEvent(self, event):
         QtWidgets.QGraphicsItem.hoverLeaveEvent(self, event)
-        self.controller.model_controller.remove_hovered_graph_node(self)
+        self.model.remove_hovered_graph_node(self)
 
     def mouseDoubleClickEvent(self, event):
         self.controller.set_pymel_limb_attributes()

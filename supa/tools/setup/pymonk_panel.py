@@ -46,7 +46,7 @@ class PymonkPanel(AMTool):
         # new_controller = Controller(self.model)
         # new_controller.fire_view()
         from supa.lib.py_tools.features.pymonk.model import PymonkModel
-        from supa.lib.py_tools.features.pymonk.view import View
+        from supa.lib.py_tools.features.pymonk.view.pymonk_view import View
         from supa.lib.py_tools.features.pymonk.controller.pymonk_controller \
             import PymonkController
 

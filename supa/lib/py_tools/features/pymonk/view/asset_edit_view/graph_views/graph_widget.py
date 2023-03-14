@@ -25,6 +25,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def __init__(self, asset_name=None, *args, **kwargs):
         super(GraphWidget, self).__init__(*args, **kwargs)
         self._controller = None
+        self._model = None
         self.asset_name = asset_name
 
         # Context Menu
@@ -55,19 +56,26 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     def controller(self):
         return self._controller
 
+    @property
+    def model(self):
+        return self._model
+
     def _draw_icon(self):
         self.scene().addItem(PymonkIcon())
 
     # Private methods #########################################################
     def _selection_changed(self):
         sorted_selected_items = self.sorted_selected_items
-        self.controller.model.set_selected_graph_nodes(sorted_selected_items)
-        self._controller.select_limb_from_graph_node()
+        self.model.set_selected_graph_nodes(sorted_selected_items)
+        self.controller.select_limb_from_graph_node()
 
     def set_controller(self, controller):
         self._controller = controller
         self.customContextMenuRequested.connect(
             self.controller.get_and_open_context_menu)
+
+    def set_model(self, model):
+        self._model = model
 
     @staticmethod
     def set_node_position(node, position):
@@ -78,6 +86,10 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         :param position: x, y position
         :type position: list, tuple
         """
+        if not node:
+            raise ValueError(f'Expected a node, got {node}')
+        if not position:
+            raise ValueError(f'Expected a position, got {position}')
         q_position = QtCore.QPointF(*position)
         node.setPos(q_position)
         node.update_edges()
@@ -90,6 +102,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         # Create node
         node = Node(self, label=label)
         node.set_controller(self.controller)
+        node.set_model(self.model)
         self.scene().addItem(node)
 
         node.set_node_color(color)
@@ -124,7 +137,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         sorted_selected_items = self.sorted_selected_items
         LOGGER.debug('sorted_selected_items: {}'.format(sorted_selected_items))
-        self.controller.model.set_selected_graph_nodes(sorted_selected_items)
+        self.model.set_selected_graph_nodes(sorted_selected_items)
 
         QtWidgets.QGraphicsView.mouseDoubleClickEvent(self, event)
 
@@ -160,7 +173,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     # Public methods ##########################################################
     def _clear_nodes(self):
-        self.controller.model._nodes = {}
+        self.model._nodes = {}
 
     def _initialize_graph(self):
         """

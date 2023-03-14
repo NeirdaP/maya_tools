@@ -63,6 +63,10 @@ class PymonkBaseController(object):
         return self._pipe_controller
 
     @property
+    def model(self):
+        return self.model_controller.model
+
+    @property
     def progress_window_controller(self):
         return self._progress_window_controller
 
@@ -85,14 +89,6 @@ class PymonkBaseController(object):
     @property
     def root_pymel_limb(self):
         return self.asset_controller.root_pymel_limb
-
-    @property
-    def selected_pymel_limbs(self):
-        return self.model_controller.selected_pymel_limbs
-
-    @property
-    def target_pymel_limbs(self):
-        return self.model_controller.target_pymel_limbs
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -171,7 +167,7 @@ class PymonkBaseController(object):
         user_selected_child_type = self._get_user_limb_type()
         LOGGER.debug('child type: {}'.format(user_selected_child_type))
 
-        target_pymel_limbs = self.target_pymel_limbs
+        target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.add_child_limb_of_type(
@@ -243,11 +239,11 @@ class PymonkBaseController(object):
         """
         Display a window to modify settable PymelLimb attributes
         """
-        if len(self.selected_pymel_limbs) > 1:
+        if len(self.model.limbs.selected_pymel_limbs) > 1:
             raise IndexError('Expected single pymel limb, got {}'.format(
-                len(self.selected_pymel_limbs)))
+                len(self.model.limbs.selected_pymel_limbs)))
 
-        pymel_limb = self.selected_pymel_limbs[0]
+        pymel_limb = self.model.limbs.selected_pymel_limbs[0]
         pymel_limb_name = pymel_limb
         segments = pymel_limb.segments.get()
         ik_fk = pymel_limb.ik_fk.get()
@@ -265,9 +261,6 @@ class PymonkBaseController(object):
         pymel_limb.ik_fk.set(self.model_controller.model.user_ik_fk)
         pymel_limb.orient_switch.set(
             self.model_controller.model.user_orient_switch)
-
-    def set_selected_graph_nodes(self, selected_limbs):
-        self.model_controller.model.set_selected_graph_nodes(selected_limbs)
 
     @undoable
     @notify_user
@@ -322,7 +315,7 @@ class PymonkBaseController(object):
     @undoable
     @notify_user
     def create_limb_mod(self):
-        target_pymel_limbs = self.target_pymel_limbs
+        target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.build_limb_mod(pymel_limb)
@@ -335,26 +328,26 @@ class PymonkBaseController(object):
         :return:
         :rtype:
         """
-        target_pymel_limbs = self.target_pymel_limbs
+        target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.delete_limb(pymel_limb)
 
     @undoable
     @notify_user
-    def delete_guide(self):
+    def delete_limb_guides(self):
         """
         Delete given limb's guide
         """
-        target_pymel_limbs = self.target_pymel_limbs
+        target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.delete_limb_guides(pymel_limb)
 
     @undoable
     @notify_user
-    def build_limb(self):
-        target_pymel_limbs = self.target_pymel_limbs
+    def build_limb_rig(self):
+        target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             try:
@@ -376,8 +369,8 @@ class PymonkBaseController(object):
 
     @undoable
     @notify_user
-    def unbuild_limb(self):
-        target_pymel_limbs = self.target_pymel_limbs
+    def delete_limb_rig(self):
+        target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.delete_limb_rig(pymel_limb)
@@ -388,7 +381,7 @@ class PymonkBaseController(object):
         """
         Create given limb's guide
         """
-        target_pymel_limbs = self.target_pymel_limbs
+        target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for limb in target_pymel_limbs:
             limb.rebuild()
