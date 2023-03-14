@@ -97,9 +97,10 @@ class SetParametersDialog(QtWidgets.QDialog):
 
         # update the dialog from pymel_limb's info
         self.pymel_limb_label.setText(str(target_pymel_limb))
-        self.segments_spin_box.setValue(attributes_dict.get('segments'))
-        LOGGER.debug(f"*** str(param_dict.get('IK_FK')) :"
-                     f" {attributes_dict.get('ik_fk')}")
-        self.ik_fk_check.setChecked(attributes_dict.get('ik_fk'))
+        self.segments_spin_box.setValue(attributes_dict.get(
+            AttributesEnum.SEGMENTS))
+        self.ik_fk_check.setChecked(attributes_dict.get(AttributesEnum.IK_FK))
         self.orient_switch_check.setChecked(attributes_dict.get(
-            'orient_switch'))
+            AttributesEnum.ORIENT_SWITCH))
+        self.ribbon_check_box.setChecked(attributes_dict.get(
+            AttributesEnum.RIBBON))

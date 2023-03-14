@@ -1,14 +1,15 @@
+import warnings
+
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.asset_structures import AssetStructures
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
-    AttributesEnum
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 from smks_core.utils.maya import display
+
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.progress_window_controller import \
     ProgressWindowController
 
+from smks_core.rigging.pymonk.asset_structures import AssetStructures
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.asset_controller import AssetController
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -25,14 +26,16 @@ from supa.lib.py_tools.features.pymonk.controller._view_controller import \
     ViewController
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
-from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog import \
-    SetParametersDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
+    import SetParametersDialog
 from supa.lib.py_tools.features.pymonk.controller._model_controller import \
     ModelController
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
     .pipe_controller import PipeController
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
     .naming_convention_controller import NamingConventionController
+
+warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
 class PymonkBaseController(object):

@@ -1,4 +1,7 @@
+import warnings
+
 from smks_core.logging import LOGGER, Indent, SPACE
+
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
 from smks_core.utils.maya.decorators import undoable
@@ -16,6 +19,9 @@ from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menu  \
     import LimbContextMenu
 from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
     import PymonkBaseController
+from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+
+warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
 class PymonkController(PymonkBaseController):

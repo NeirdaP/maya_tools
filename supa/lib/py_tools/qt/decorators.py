@@ -19,7 +19,7 @@ def notify_user(func):
             # traceback.print_exc()
             error_dialog = smart_dialogs.InfoDialog(e)
             error_dialog.exec_()
-            raise e
+            # raise e
         except Exception as e:
             error_dialog = smart_dialogs.ErrorDialog(e)
             error_dialog.exec_()

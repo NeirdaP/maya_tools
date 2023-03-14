@@ -1,10 +1,16 @@
+import warnings
+
 from qtpy import QtWidgets
 from qtpy import QtGui
+
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
+
 from .asset_create_layout import AssetLayout
 from .asset_edit_view.asset_edit_widget import AssetEditWidget
+
+warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
 class View(MayaDockableDialog):
