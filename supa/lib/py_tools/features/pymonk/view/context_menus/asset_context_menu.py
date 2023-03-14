@@ -22,4 +22,3 @@ class AssetContextMenu(BaseContextMenu):
             (self.controller.unbuild_rig, 'remove'),
         )
         self._add_actions(action_settings)
-

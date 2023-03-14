@@ -195,6 +195,12 @@ class PymonkController(PymonkBaseController):
         pymel_limb.graph_position.set(lock=False)
         pymel_limb.graph_position.set(position, lock=True)
 
+        parent_pymel_limb = pymel_limb.get_parent()
+        parent_position = parent_pymel_limb.graph_position.get()
+        offset = [p - pp for p, pp in zip(position, parent_position)]
+        pymel_limb.graph_offset.set(lock=False)
+        pymel_limb.graph_offset.set(offset, lock=True)
+
     # update methods
     def update_asset_display(self):
         """
