@@ -1,22 +1,19 @@
 from smks_core.logging import LOGGER, Indent, SPACE
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
 from smks_core.utils.maya.decorators import undoable
-
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.asset_structures import AssetStructures
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
 
-from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.qt.decorators import notify_user
-from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
+    ConfirmDialog
 
 from supa.lib.py_tools.features.pymonk.view.context_menus.asset_context_menu \
     import AssetContextMenu
 from supa.lib.py_tools.features.pymonk.view.context_menus.limb_context_menu  \
     import LimbContextMenu
-from supa.lib.py_tools.features.pymonk.view.context_menus.\
-    selection_context_menu import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
     import PymonkBaseController
 
@@ -192,8 +189,7 @@ class PymonkController(PymonkBaseController):
         if pymel_limb is None:
             raise RuntimeError(f'Expected a pymel_limb from node {node}, '
                                f'got {pymel_limb}')
-        pymel_limb.graph_position.set(lock=False)
-        pymel_limb.graph_position.set(position, lock=True)
+        pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_POSITION, position)
 
         parent_pymel_limb = pymel_limb.get_parent()
         parent_position = parent_pymel_limb.graph_position.get()

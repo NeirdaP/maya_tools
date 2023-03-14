@@ -1,5 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.asset_structures import AssetStructures
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 from smks_core.utils.maya import display
@@ -13,17 +15,18 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
-from supa.lib.py_tools.qt import smart_dialogs
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
-from supa.lib.py_tools.features.pymonk.view.dialogs import ConfirmDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
+    ConfirmDialog
 from supa.lib.py_tools.features.pymonk.controller._view_controller import \
     ViewController
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
-from supa.lib.py_tools.features.pymonk.view.dialogs import SetParametersDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog import \
+    SetParametersDialog
 from supa.lib.py_tools.features.pymonk.controller._model_controller import \
     ModelController
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
@@ -244,23 +247,17 @@ class PymonkBaseController(object):
                 len(self.model.limbs.selected_pymel_limbs)))
 
         pymel_limb = self.model.limbs.selected_pymel_limbs[0]
-        pymel_limb_name = pymel_limb
-        segments = pymel_limb.segments.get()
-        ik_fk = pymel_limb.ik_fk.get()
-        orient_switch = pymel_limb.orient_switch.get()
 
-        param_dict = {'pymelLimb_name': str(pymel_limb_name),
-                      'segments': segments,
-                      'ik_fk': ik_fk,
-                      'orient_switch': orient_switch}
-        limb_type_dialog = SetParametersDialog(param_dict)
+        limb_type_dialog = SetParametersDialog()
         limb_type_dialog.set_controller(self)
         if not limb_type_dialog.exec_():
             raise UserCancelledWarning()
-        pymel_limb.segments.set(self.model_controller.model.user_segments)
-        pymel_limb.ik_fk.set(self.model_controller.model.user_ik_fk)
-        pymel_limb.orient_switch.set(
-            self.model_controller.model.user_orient_switch)
+        # pymel_limb.segments.set(self.model_controller.model.user_segments)
+        # pymel_limb.ik_fk.set(self.model_controller.model.user_ik_fk)
+        # pymel_limb.orient_switch.set(
+        #     self.model_controller.model.user_orient_switch)
+        pymel_limb.set_attributes_from_dict(
+            self.model.limbs.user_attributes_dict)
 
     @undoable
     @notify_user

@@ -5,7 +5,8 @@ from smks_core.utils.maya.uvs import get_valid_dest_shape
 from smks_core.utils.maya.exceptions import TooManyShapesError
 
 from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.features.pymonk.view.dialogs import NameInputDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.name_input_dialog import \
+    NameInputDialog
 
 from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
     .maya_mvc_controller import MayaMVCController
