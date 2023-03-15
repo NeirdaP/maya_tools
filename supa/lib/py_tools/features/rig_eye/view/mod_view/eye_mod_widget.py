@@ -5,7 +5,7 @@ from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 from smks_core.rigging.pymonk.maya_limb.builders.eye\
     .eye_builder_exceptions import EditUvAlreadyActiveError
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
+from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCWidget
 from smks_core.utils.python.properties import ctrl_property
 from ..buttons import EditUVsButton

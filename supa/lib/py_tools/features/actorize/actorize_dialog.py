@@ -1,6 +1,6 @@
 """Actorize tool user interface."""
 from qtpy import QtWidgets
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
+from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCDialog
 from smks_core.utils.maya import selection
 from smks_core.rigging.actor import actorize

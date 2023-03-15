@@ -1,6 +1,8 @@
 import warnings
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.maya_limb.pymonk_maya_controller import \
+    PymonkMayaController
 
 from smks_core.utils.maya import display
 
@@ -16,10 +18,12 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
+from smks_core.shared_controllers.pipe_controller import PipeController
+from smks_core.shared_controllers.naming_convention_controller import \
+    NamingConventionController
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
-
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
     ConfirmDialog
 from supa.lib.py_tools.features.pymonk.controller._view_controller import \
@@ -28,12 +32,7 @@ from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
     import SetParametersDialog
-from supa.lib.py_tools.features.pymonk.controller._model_controller import \
-    ModelController
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
-    .pipe_controller import PipeController
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
-    .naming_convention_controller import NamingConventionController
+
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
@@ -44,7 +43,7 @@ class PymonkBaseController(object):
         self._naming_convention_controller = NamingConventionController(model)
         self._asset_controller = AssetController()
         self._view_controller = ViewController(view)
-        self._model_controller = ModelController(model)
+        self._maya_controller = PymonkMayaController()
         self._pipe_controller = PipeController()
         self._progress_window_controller = ProgressWindowController()
 
@@ -61,16 +60,16 @@ class PymonkBaseController(object):
         return self._asset_controller
 
     @property
-    def model_controller(self):
-        return self._model_controller
-
-    @property
     def pipe_controller(self):
         return self._pipe_controller
 
     @property
+    def maya_controller(self):
+        return self._maya_controller
+
+    @property
     def model(self):
-        return self.model_controller.model
+        return self.naming_convention_controller.model
 
     @property
     def progress_window_controller(self):
@@ -424,3 +423,25 @@ class PymonkBaseController(object):
 
     def show_view(self):
         self.view_controller.show_view()
+
+    @undoable
+    @notify_user
+    def lock_selected_guides(self):
+        """
+        Lock selected guide nodes
+        """
+        selected_guides = self.maya_controller.selected_guides
+        LOGGER.info(f'Locking {len(selected_guides)} selected guides...')
+        for guide in selected_guides:
+            self.asset_controller.lock_limb_guide(guide)
+
+    @undoable
+    @notify_user
+    def unlock_selected_guides(self):
+        """
+        Unlock selected guide nodes
+        """
+        selected_guides = self.maya_controller.selected_guides
+        LOGGER.info(f'Unlocking {len(selected_guides)} selected guides...')
+        for guide in selected_guides:
+            self.asset_controller.unlock_limb_guide(guide)

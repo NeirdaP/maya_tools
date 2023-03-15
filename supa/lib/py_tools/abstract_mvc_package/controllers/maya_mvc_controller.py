@@ -8,11 +8,10 @@ from smks_core.utils.maya.selection import get_selected_items_of_type
 from smks_core.utils.maya.selection import get_selected_items_of_shape_type
 from smks_core.utils.maya.exceptions import SelectionError
 
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
-    .abstract_mvc_controller import AbstractMVCController
+from supa.lib.py_tools.abstract_mvc_package.controllers.base_mvc_controller import BaseMVCController
 
 
-class MayaMVCController(AbstractMVCController):
+class MayaMVCController(BaseMVCController):
     """
     Generic controller with:
      - basic maya, selection functionalities (by object type, etc...)

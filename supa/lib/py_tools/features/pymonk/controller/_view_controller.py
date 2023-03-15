@@ -8,8 +8,7 @@ from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.features.pymonk.view.dialogs.name_input_dialog import \
     NameInputDialog
 
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
-    .maya_mvc_controller import MayaMVCController
+from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller import MayaMVCController
 
 
 class ViewController(MayaMVCController):
@@ -44,29 +43,6 @@ class ViewController(MayaMVCController):
             return asset_name
         else:
             raise NameError('Unable to get character name.')
-
-    def display_last_limb_info(self):
-        """
-        Update view info labels with last selected limb's information.
-        """
-        LOGGER.info('self.selected_limbs: {}'.format(self.selected_limbs))
-        if not self.selected_limbs:
-            LOGGER.info('Nothing selected')
-
-        last_selected_limb = self.selected_limbs[-1]
-        LOGGER.info('last_selected_limb: {}'.format(last_selected_limb))
-
-        last_limb_dict = limbs_dict.get(last_limb)
-
-        if last_limb:
-            LOGGER.info("Querying last_limb '{}' color and name...".format(
-                last_limb))
-            color = self.get_limb_color(last_limb)
-            limb_name = self.get_limb_name(last_limb)
-
-        self.view.update_selected_node_parent_btn(limb_parent_name)
-        self.view.update_last_selected_btn(limb_name, color)
-        self.view.update_limb_attributes(last_limb_dict)
 
     def get_limb_loc_from_node(self, node):
         return self.view.get_pymel_limb_from_node(node)

@@ -1,7 +1,7 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
+from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCDialog
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
+from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCWidget
 from .limb_layouts import DefaultLimbLayout
 

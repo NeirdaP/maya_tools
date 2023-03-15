@@ -1,18 +1,9 @@
-from smks_core.logging import LOGGER
-
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
-from smks_core.utils.python.dict_tools import get_dict_key_from_value
 from smks_core.utils.python.properties import model_property
 
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_controller import \
-    PymelLimbController
 
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
-    .maya_mvc_controller import MayaMVCController
-
-
-class ModelController(MayaMVCController):
+class ModelController(object):
     """
     Hold every method to deal with the Pymonk view model:
      - stored graph nodes

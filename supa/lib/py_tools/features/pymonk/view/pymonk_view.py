@@ -13,12 +13,12 @@ from .asset_edit_view.asset_edit_widget import AssetEditWidget
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
-class View(MayaDockableDialog):
+class PymonkView(MayaDockableDialog):
     # Make this unique enough if using it to clear previous instance!
-    ui_name = 'PyMonk - Supamonks Python Auto rigging System'
+    ui_name = 'PyMonk - Supamonks Python Auto rigging System (beta)'
 
     def __init__(self, *args, **kwargs):
-        super(View, self).__init__(*args, **kwargs)
+        super(PymonkView, self).__init__(*args, **kwargs)
         self._controller = None
         self.menu = None
 
@@ -29,12 +29,20 @@ class View(MayaDockableDialog):
 
         self.asset_layout = AssetLayout()
         self.asset_edit_widget = AssetEditWidget()
+
+        self.lock_guides_button = sw.SmartButton(icon=sw.SmartIcon('lock'))
+        self.unlock_guides_button = sw.SmartButton(icon=sw.SmartIcon('unlock'))
         self.refresh_button = sw.SmartButton(icon=sw.SmartIcon('refresh'),
                                              label='Refresh')
-        self.layout().addLayout(self.asset_layout)
+        buttons_layout = QtWidgets.QHBoxLayout()
+        for widget in (self.lock_guides_button,
+                       self.unlock_guides_button,
+                       self.refresh_button):
+            buttons_layout.addWidget(widget)
 
-        for _ in self.asset_edit_widget, self.refresh_button:
-            self.layout().addWidget(_)
+        self.layout().addLayout(self.asset_layout)
+        self.layout().addWidget(self.asset_edit_widget)
+        self.layout().addLayout(buttons_layout)
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -55,6 +63,9 @@ class View(MayaDockableDialog):
 
     def set_controller(self, controller):
         self._controller = controller
+        self.lock_guides_button.subscribe(self.controller.lock_selected_guides)
+        self.unlock_guides_button.subscribe(
+            self.controller.unlock_selected_guides)
         self.refresh_button.subscribe(self.controller.update_asset_display)
 
         self.asset_layout.set_controller(self.controller)

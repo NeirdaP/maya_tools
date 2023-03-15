@@ -1,6 +1,5 @@
 from smks_core.utils.python.properties import model_property
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
-    .maya_mvc_controller import MayaMVCController
+from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller import MayaMVCController
 
 
 class MVCController(MayaMVCController):

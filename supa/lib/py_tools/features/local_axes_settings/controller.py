@@ -1,9 +1,8 @@
 from smks_core.utils.python.properties import model_property
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
-    .abstract_mvc_controller import AbstractMVCController
+from supa.lib.py_tools.abstract_mvc_package.controllers.base_mvc_controller import BaseMVCController
 
 
-class LocalAxeSettingsController(AbstractMVCController):
+class LocalAxeSettingsController(BaseMVCController):
     def __init__(self, model, view):
         super(LocalAxeSettingsController, self).__init__(model, view)
         self.view.set_controller(self)

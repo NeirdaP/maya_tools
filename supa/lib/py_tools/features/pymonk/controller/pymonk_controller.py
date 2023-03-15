@@ -29,14 +29,6 @@ class PymonkController(PymonkBaseController):
         super(PymonkController, self).__init__(model, view)
 
     @property
-    def model(self):
-        return self.model_controller.model
-
-    @property
-    def root_pymel_limb(self):
-        return self.asset_controller.root_pymel_limb
-
-    @property
     def last_selected_limb(self):
         pymel_limb = self.asset_controller.last_selected_pymel_limb
         if pymel_limb:

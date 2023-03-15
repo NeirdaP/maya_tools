@@ -1,5 +1,5 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.view import \
+from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCDialog
 from .eye_mod_widget import EyeModWidget
 

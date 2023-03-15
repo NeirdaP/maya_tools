@@ -31,8 +31,7 @@ from smks_core.rigging import rig_ffd
 from smks_core.rigging.create_placed_item import create_placed_items
 from smks_core.rigging import rig_tools
 from smks_core.utils.maya.maya_qt import warn_symmetry
-from supa.lib.py_tools.pattern_templates.abstract_mvc_package.controllers\
-    .naming_convention_controller import NamingConventionController
+from smks_core.shared_controllers.naming_convention_controller import NamingConventionController
 
 
 class RiggingDialogController(ModelController):

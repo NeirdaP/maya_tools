@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 
 
-class AbstractMVCController(object):
+class BaseMVCController(object):
     def __init__(self, model, view):
         object.__init__(self)
         self._model = model

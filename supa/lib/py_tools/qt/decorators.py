@@ -16,9 +16,10 @@ def notify_user(func):
         try:
             func(*args, **kwargs)
         except UserCancelledWarning as e:
+            print(str(e))
             # traceback.print_exc()
-            error_dialog = smart_dialogs.InfoDialog(e)
-            error_dialog.exec_()
+            # error_dialog = smart_dialogs.InfoDialog(e)
+            # error_dialog.exec_()
             # raise e
         except Exception as e:
             error_dialog = smart_dialogs.ErrorDialog(e)
