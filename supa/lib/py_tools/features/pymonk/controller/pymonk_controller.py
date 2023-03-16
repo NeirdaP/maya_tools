@@ -298,11 +298,9 @@ class PymonkController(PymonkBaseController):
     @undoable
     @notify_user
     def mirror_asset_guides(self):
-        LOGGER.debug(f'Mirroring {len(self.model.limbs.target_pymel_limbs)} '
-                     f'target '
-                     f'limb'
-                     'guides...')
-        self.asset_controller.mirror_asset_guides(self.root_pymel_limb)
+        asset_depth = self.asset_controller.get_depth(self.root_pymel_limb)
+        LOGGER.debug(f'Mirroring {asset_depth} limbs...')
+        self.asset_controller.recursive_mirror_limb_guides(self.root_pymel_limb)
 
     #               __   __
     # |    |  |\/| |__) /__`

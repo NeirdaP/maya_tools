@@ -304,7 +304,7 @@ class PymonkBaseController(object):
         :return:
         :rtype:
         """
-        self.asset_controller.mirror_asset_limbs(self.root_pymel_limb)
+        self.asset_controller.recursive_mirror_limbs(self.root_pymel_limb)
 
     @undoable
     @notify_user
