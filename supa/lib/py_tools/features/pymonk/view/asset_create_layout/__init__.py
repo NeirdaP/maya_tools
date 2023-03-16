@@ -67,7 +67,7 @@ class AssetLayout(QtWidgets.QGridLayout):
         self.create_asset_btn.subscribe(self.controller.create_asset)
         self.rename_char_btn.subscribe(self.controller.rename_asset)
 
-    def update(self):
+    def update_asset_name_display(self):
         """Update character instances combo box."""
         self._asset_name_label.setText(
             self.controller.asset_controller.asset_name)

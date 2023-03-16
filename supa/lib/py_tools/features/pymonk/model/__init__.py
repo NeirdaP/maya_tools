@@ -31,3 +31,29 @@ class PymonkModel(object):
     @property
     def controllers(self):
         return self._animation_picker_graph_model
+
+    @property
+    def sub_models(self):
+        return [self.limbs, self.guides, self.controllers]
+
+    @property
+    def positions_to_update(self):
+        _positions_to_update = []
+        for model in self.sub_models:
+            _positions_to_update.extend(model.positions_to_update)
+        return _positions_to_update
+
+    def clear_positions_to_update(self):
+        for model in self.sub_models:
+            model.clear_positions_to_update()
+
+    @property
+    def sizes_to_update(self):
+        _sizes_to_update = []
+        for model in self.sub_models:
+            _sizes_to_update.extend(model.sizes_to_update)
+        return _sizes_to_update
+
+    def clear_sizes_to_update(self):
+        for model in self.sub_models:
+            model.clear_sizes_to_update()

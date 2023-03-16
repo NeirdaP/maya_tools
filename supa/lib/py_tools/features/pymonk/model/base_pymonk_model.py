@@ -12,6 +12,8 @@ class BasePymonkModel(object):
         self._hovered_graph_nodes = set()
         self._selected_graph_nodes = []
         self._target_pymel_limbs = set()
+        self._positions_to_update = []
+        self._sizes_to_update = []
 
     @property
     def nodes(self):
@@ -65,6 +67,14 @@ class BasePymonkModel(object):
         """
         return self.get_pymel_limbs_from_nodes(self.hovered_graph_nodes)
 
+    @property
+    def positions_to_update(self):
+        return self._positions_to_update
+
+    @property
+    def sizes_to_update(self):
+        return self._sizes_to_update
+
     def _check_node(self, node, pymel_limb, indent=0):
         """
         check that given node is well registered in the model nodes with
@@ -94,7 +104,7 @@ class BasePymonkModel(object):
         one to another
         """
         LOGGER.debug(f"Registering node: '{node}' from pymel_limb "
-                    f"'{pymel_limb}'...")
+                     f"'{pymel_limb}'...")
         self._nodes[pymel_limb] = node
 
         # Verify that node has been correctly registered
@@ -120,6 +130,39 @@ class BasePymonkModel(object):
         LOGGER.debug(f'Removing {item} from hovered_graph_nodes...')
         self._hovered_graph_nodes.remove(item)
 
+    def add_position_to_update(self, node, position):
+        """
+        Add a tuple of PymelLimb and position based on given node and position,
+        in self._positions_to_update list attribute.
+        :param node: node instance
+        :type node: Node
+        :param position: 2D position (x, y)
+        :type position: tuple, list
+        """
+        pymel_limb = self.get_pymel_limb_from_node(node)
+        self._positions_to_update.append((pymel_limb, position))
+        LOGGER.debug('self.positions_to_update: {}'.format(
+            self.positions_to_update))
+
+    def clear_positions_to_update(self):
+        self._positions_to_update = []
+
+    def add_size_to_update(self, node, size):
+        """
+        Add a tuple of PymelLimb and size based on given node and size,
+        in self._sizes_to_update list attribute.
+        :param node: node instance
+        :type node: Node
+        :param size: 2D size (width, height)
+        :type size: tuple, list
+        """
+        pymel_limb = self.get_pymel_limb_from_node(node)
+        self._sizes_to_update.append((pymel_limb, size))
+        LOGGER.debug('self.sizes_to_update: {}'.format(self._sizes_to_update))
+
+    def clear_sizes_to_update(self):
+        self._sizes_to_update = []
+
     def set_selected_graph_nodes(self, selected_graph_nodes):
         self._selected_graph_nodes = selected_graph_nodes
         LOGGER.debug(f'self.selected_graph_nodes: {self.selected_graph_nodes}')
@@ -131,7 +174,7 @@ class BasePymonkModel(object):
         """
         # pymel_limbs = self.hovered_pymel_limbs
         LOGGER.debug(f'Setting ({len(pymel_limbs)}) self.hovered_pymel_limbs '
-                    f'{pymel_limbs} as target_pymel_limbs...')
+                     f'{pymel_limbs} as target_pymel_limbs...')
         self._target_pymel_limbs = set(pymel_limbs)
         LOGGER.debug(f'target_pymel_limbs: {self.target_pymel_limbs}.')
         for pymel_limb in self.target_pymel_limbs:
@@ -182,7 +225,14 @@ class BasePymonkModel(object):
         if not isinstance(node, QGraphicsItem):
             raise TypeError('Expected a node of type {}, got {}'.format(
                 QGraphicsItem, type(node)))
-        return get_dict_key_from_value(self.nodes, node)
+        pymel_limb = get_dict_key_from_value(self.nodes, node)
+        if pymel_limb is None:
+            raise RuntimeError(
+                f'Expected a pymel_limb from node {node}, got {pymel_limb}.')
+        return pymel_limb
 
     def get_pymel_limbs_from_nodes(self, nodes):
         return [self.get_pymel_limb_from_node(node) for node in nodes]
+
+    def clear_nodes(self):
+        self._nodes = {}

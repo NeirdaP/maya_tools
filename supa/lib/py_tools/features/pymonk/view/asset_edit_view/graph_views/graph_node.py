@@ -179,8 +179,11 @@ class Node(sw.SortableGraphicsItem):
                 self.boundingRect().width(),
                 self.boundingRect().height())
 
-            self.controller.set_graph_position(self, position)
-            self.controller.set_node_size(self, node_size)
+            self.model.add_position_to_update(self, position)
+            self.controller.set_pymel_limb_graph_position()
+
+            self.model.add_size_to_update(self, node_size)
+            self.controller.set_pymel_graph_size()
         return super(Node, self).itemChange(change, value)
 
     def mousePressEvent(self, event):

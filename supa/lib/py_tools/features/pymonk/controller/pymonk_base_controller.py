@@ -428,7 +428,7 @@ class PymonkBaseController(object):
     @notify_user
     def lock_selected_guides(self):
         """
-        Lock selected guide nodes
+        Lock selected guides
         """
         selected_guides = self.maya_controller.selected_guides
         LOGGER.info(f'Locking {len(selected_guides)} selected guides...')
@@ -439,7 +439,7 @@ class PymonkBaseController(object):
     @notify_user
     def unlock_selected_guides(self):
         """
-        Unlock selected guide nodes
+        Unlock selected guides
         """
         selected_guides = self.maya_controller.selected_guides
         LOGGER.info(f'Unlocking {len(selected_guides)} selected guides...')

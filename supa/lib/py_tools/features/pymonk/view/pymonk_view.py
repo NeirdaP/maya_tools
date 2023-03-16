@@ -30,15 +30,23 @@ class PymonkView(MayaDockableDialog):
         self.asset_layout = AssetLayout()
         self.asset_edit_widget = AssetEditWidget()
 
-        self.lock_guides_button = sw.SmartButton(icon=sw.SmartIcon('lock'))
-        self.unlock_guides_button = sw.SmartButton(icon=sw.SmartIcon('unlock'))
-        self.refresh_button = sw.SmartButton(icon=sw.SmartIcon('refresh'),
-                                             label='Refresh')
+        self.lock_guides_button = sw.SmartButton(
+            icon=sw.SmartIcon('lock', color='orange'),
+            label=None)
+        self.unlock_guides_button = sw.SmartButton(
+            icon=sw.SmartIcon('unlock', color='light green'),
+            label=None)
+        self.refresh_button = sw.SmartButton(
+            icon=sw.SmartIcon('refresh'), label=None)
         buttons_layout = QtWidgets.QHBoxLayout()
         for widget in (self.lock_guides_button,
                        self.unlock_guides_button,
+                       None,
                        self.refresh_button):
-            buttons_layout.addWidget(widget)
+            if widget is None:
+                buttons_layout.addStretch(1)
+            else:
+                buttons_layout.addWidget(widget)
 
         self.layout().addLayout(self.asset_layout)
         self.layout().addWidget(self.asset_edit_widget)
@@ -81,10 +89,12 @@ class PymonkView(MayaDockableDialog):
     def set_node_position(self, *args, **kwargs):
         self.asset_edit_widget.set_node_position(*args, **kwargs)
 
-    def update(self):
+    def update_asset_name_display(self):
+        self.asset_layout.update_asset_name_display()
+
+    def initialize(self):
         """Update character instances combo box."""
-        self.asset_layout.update()
-        self.asset_edit_widget.update()
+        self.asset_edit_widget.initialize()
 
     def place_and_open_context_menu(self, menu):
         self.menu = menu

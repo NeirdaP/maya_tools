@@ -143,20 +143,22 @@ class PymonkController(PymonkBaseController):
         if not pymel_limb:
             raise ValueError(f'Expected a pymel_limb, got {pymel_limb}')
         self.asset_controller.check_pymel_limb(pymel_limb)
-        parent_node = self.model.limbs.get_node_from_pymel_limb(
-            parent_pymel_limb)
+        settings = (
+            (self.model.limbs, self.view.draw_limb_in_asset_structure_graph),
+            (self.model.guides, self.view.draw_limb_in_guides_graph)
+        )
+        for model, draw_method in settings:
+            parent_node = model.get_node_from_pymel_limb(parent_pymel_limb)
+            node = draw_method(label=pymel_limb.label,
+                               color=pymel_limb.color.get(),
+                               parent_node=parent_node)
 
-        node = self.view.draw_limb_in_asset_structure_graph(
-            label=pymel_limb.label,
-            color=pymel_limb.color.get(),
-            parent_node=parent_node)
+            # Register Node (to allow synchronisation from node to instance)
+            model.register_node(node, pymel_limb)
 
-        # Register Node (to allow synchronisation from node to instance)
-        self.model.limbs.register_node(node, pymel_limb)
-
-        # Initialize the node settings (size, color, position, etc..)
-        self.initialize_node_settings_from_pymel_limb(
-            node, pymel_limb, parent_node=parent_node)
+            # Initialize the node settings (size, color, position, etc..)
+            self.initialize_node_settings_from_pymel_limb(
+                node, pymel_limb, parent_node=parent_node)
 
         # Get limb's children
         children = pymel_limb.get_children()
@@ -174,26 +176,33 @@ class PymonkController(PymonkBaseController):
         self._draw_children_limbs(self.root_pymel_limb, parent_pymel_limb=None)
 
     # Set methods
-    def set_node_size(self, node, size):
-        pymel_limb = self.model.limbs.get_pymel_limb_from_node(node)
-        pymel_limb.graph_size.set(size)
+    def set_pymel_graph_size(self):
+        sizes_to_update = self.model.sizes_to_update
+        LOGGER.debug(f'sizes_to_update: {sizes_to_update}')
+        for pymel_limb, size in sizes_to_update:
+            LOGGER.debug('Setting graph_size...')
+            LOGGER.debug(f'pymel_limb: {pymel_limb}')
+            LOGGER.debug(f'size: {size}')
+            pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_SIZE, size)
+        self.model.clear_sizes_to_update()
 
-    def set_graph_position(self, node, position):
-        LOGGER.debug('Setting graph_position...')
-        LOGGER.debug(f'node: {node}')
-        LOGGER.debug(f'position: {position}')
-        pymel_limb = self.model.limbs.get_pymel_limb_from_node(node)
-        LOGGER.debug(f'pymel_limb: {pymel_limb}')
-        if pymel_limb is None:
-            raise RuntimeError(f'Expected a pymel_limb from node {node}, '
-                               f'got {pymel_limb}')
-        pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_POSITION, position)
+    def set_pymel_limb_graph_position(self):
+        positions_to_update = self.model.positions_to_update
+        LOGGER.debug(f'positions_to_update: {positions_to_update}')
+        for pymel_limb, position in positions_to_update:
+            LOGGER.debug('Setting graph_position...')
+            LOGGER.debug(f'pymel_limb: {pymel_limb}')
+            LOGGER.debug(f'position: {position}')
 
-        parent_pymel_limb = pymel_limb.get_parent()
-        parent_position = parent_pymel_limb.graph_position.get()
-        offset = [p - pp for p, pp in zip(position, parent_position)]
-        pymel_limb.graph_offset.set(lock=False)
-        pymel_limb.graph_offset.set(offset, lock=True)
+            pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_POSITION,
+                                            position)
+
+            parent_pymel_limb = pymel_limb.get_parent()
+            parent_position = parent_pymel_limb.graph_position.get()
+            offset = [p - pp for p, pp in zip(position, parent_position)]
+            pymel_limb.graph_offset.set(lock=False)
+            pymel_limb.graph_offset.set(offset, lock=True)
+        self.model.clear_positions_to_update()
 
     # update methods
     def update_asset_display(self):
@@ -201,7 +210,8 @@ class PymonkController(PymonkBaseController):
         Update both the asset label and the graph to display the latest
         state of the asset.
         """
-        self.view.update()
+        self.view.initialize()
+        self.view.update_asset_name_display()
         self.draw_asset()
 
     def select_limb_from_graph_node(self):
