@@ -226,7 +226,10 @@ class PymonkBaseController(object):
         """
         Delete all asset guides
         """
-        self.asset_controller.delete_asset_guides(self.root_pymel_limb)
+        self.asset_controller.recursive_delete_limb_guides(self.root_pymel_limb)
+        message = 'Delete asset guides complete'
+        LOGGER.info(message)
+        return message
 
     def reparent_limb(self, limb, parent_limb):
         """
@@ -267,14 +270,15 @@ class PymonkBaseController(object):
         """
         Create or rebuild asset guides for every limb of the asset
         """
-        asset_depth = self.asset_controller.get_depth_asset_depth
+        asset_depth = self.asset_controller.get_asset_depth
         self.progress_window_controller.init_progress()
         try:
             self.progress_window_controller.progress = \
                 self.progress_window_controller.start_step(
-                    self.asset_controller.create_asset_guides,
+                    self.asset_controller.recursive_build_limb_guides,
                     max_progress=asset_depth)
-            self.asset_controller.create_asset_guides(self.root_pymel_limb)
+            self.asset_controller.recursive_build_limb_guides(
+                self.root_pymel_limb)
             self.message('Asset Guides have been successfully built.')
         except ExistingGuidesError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
@@ -282,13 +286,14 @@ class PymonkBaseController(object):
             if dialog.exec_():
                 # If yes, delete guides then run create function
                 self.progress_window_controller.start_step(
-                    self.asset_controller.delete_asset_guides,
+                    self.asset_controller.recursive_delete_limb_guides,
                     max_progress=asset_depth)
                 self.delete_asset_guides()
                 self.progress_window_controller.start_step(
-                    self.asset_controller.create_asset_guides,
+                    self.asset_controller.recursive_build_limb_guides,
                     max_progress=asset_depth)
-                self.asset_controller.create_asset_guides(self.root_pymel_limb)
+                self.asset_controller.recursive_build_limb_guides(
+                    self.root_pymel_limb)
                 self.message('Asset Guides have been successfully re-built.')
             else:
                 # Otherwise, raise the error
@@ -387,13 +392,13 @@ class PymonkBaseController(object):
 
     @undoable
     @notify_user
-    def build_rig(self):
+    def build_asset_rig(self):
         """
         Build the rig for every limb of the asset
         """
         message = None
         try:
-            message = self.asset_controller.create_full_asset_rig(
+            message = self.asset_controller.mirror_and_build_asset_rig(
                 self.root_pymel_limb)
         except ExistingRigError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
@@ -401,8 +406,9 @@ class PymonkBaseController(object):
                                    f'Would you like to rebuild them?')
             if dialog.exec_():
                 # If yes, delete guides then run create function
-                self.asset_controller.delete_asset_rig(self.root_pymel_limb)
-                message = self.asset_controller.create_full_asset_rig(
+                self.asset_controller.recursive_delete_limb_rig(
+                    self.root_pymel_limb)
+                message = self.asset_controller.mirror_and_build_asset_rig(
                     self.root_pymel_limb)
             else:
                 # Otherwise, raise the error
@@ -412,11 +418,13 @@ class PymonkBaseController(object):
         if message:
             self.message(message)
 
-    def unbuild_rig(self):
+    def delete_asset_rig(self):
         """
-        Unbuild the rig for every limb of the character
+        Delete the rig for every limb of the asset
         """
-        self.asset_controller.delete_asset_rig(self.root_pymel_limb)
+        self.asset_controller.recursive_delete_limb_rig(self.root_pymel_limb)
+        message = 'Delete asset rig complete'
+        return message
 
     def set_controller(self):
         self.view.set_controller(self)

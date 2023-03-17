@@ -18,7 +18,7 @@ class AssetContextMenu(BaseContextMenu):
             ('Mod', 'eye'),
             (self.controller.create_asset_mod, 'eye'),
             ('Rig', 'rig'),
-            (self.controller.build_rig, 'rig'),
-            (self.controller.unbuild_rig, 'remove'),
+            (self.controller.build_asset_rig, 'rig'),
+            (self.controller.delete_asset_rig, 'remove'),
         )
         self._add_actions(action_settings)
