@@ -14,6 +14,7 @@ class SmartIcon(QtGui.QIcon):
     @staticmethod
     def get_icon_path(icon_name):
         """Get Icon File Path from given Name."""
+        LOGGER.info(f'icon_name: {icon_name} (type: {type(icon_name)})')
         if not icon_name:
             raise RuntimeError(
                 'Cannot create a SmartIcon with an empty icon_name.')

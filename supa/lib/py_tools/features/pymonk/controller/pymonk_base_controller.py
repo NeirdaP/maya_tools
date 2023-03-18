@@ -129,7 +129,10 @@ class PymonkBaseController(object):
         :return: limb type name
         :rtype: str
         """
-        limb_type_menu = SelectContextMenu(LimbSettings.get_names())
+        limb_names = LimbSettings.get_names()
+        for name in limb_names:
+            LOGGER.info(f'name: {name}')
+        limb_type_menu = SelectContextMenu(limb_names)
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
         return limb_type
 
