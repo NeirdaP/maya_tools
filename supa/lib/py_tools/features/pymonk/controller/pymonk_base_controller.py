@@ -266,7 +266,7 @@ class PymonkBaseController(object):
 
     @undoable
     @notify_user
-    def create_or_rebuild_asset_guides(self):
+    def build_asset_guides(self):
         """
         Create or rebuild asset guides for every limb of the asset
         """
@@ -313,8 +313,8 @@ class PymonkBaseController(object):
 
     @undoable
     @notify_user
-    def create_asset_mod(self):
-        self.asset_controller.create_asset_mod(self.root_pymel_limb)
+    def build_asset_mod(self):
+        self.asset_controller.recursive_build_limb_mod(self.root_pymel_limb)
 
     @undoable
     @notify_user
@@ -398,7 +398,7 @@ class PymonkBaseController(object):
         """
         message = None
         try:
-            message = self.asset_controller.mirror_and_build_asset_rig(
+            message = self.asset_controller.recursive_build_limb_rig(
                 self.root_pymel_limb)
         except ExistingRigError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
@@ -408,7 +408,7 @@ class PymonkBaseController(object):
                 # If yes, delete guides then run create function
                 self.asset_controller.recursive_delete_limb_rig(
                     self.root_pymel_limb)
-                message = self.asset_controller.mirror_and_build_asset_rig(
+                message = self.asset_controller.recursive_build_limb_rig(
                     self.root_pymel_limb)
             else:
                 # Otherwise, raise the error
