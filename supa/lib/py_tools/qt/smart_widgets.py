@@ -14,7 +14,7 @@ class SmartIcon(QtGui.QIcon):
     @staticmethod
     def get_icon_path(icon_name):
         """Get Icon File Path from given Name."""
-        LOGGER.info(f'icon_name: {icon_name} (type: {type(icon_name)})')
+        LOGGER.debug(f'icon_name: {icon_name} (type: {type(icon_name)})')
         if not icon_name:
             raise RuntimeError(
                 'Cannot create a SmartIcon with an empty icon_name.')
@@ -53,7 +53,9 @@ class SmartIcon(QtGui.QIcon):
         """Constructor."""
         try:
             self.base_pixmap = QtGui.QPixmap(self.get_icon_path(icon_name))
-            # self.base_pixmap = QtGui.QIcon(self.get_icon_path(icon_name))
+            if not isinstance(icon_name, str):
+                raise TypeError(f'Expected an icon_name of type str, '
+                                f'got {type(icon_name)}.')
             path = self.get_icon_path(icon_name)
         except MissingResourceError:
             LOGGER.warning('Missing resource: {}'.format(icon_name))
