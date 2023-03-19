@@ -21,20 +21,24 @@ class DevPanel(QtWidgets.QGroupBox):
                                                       label=False)
         self.print_selected_limbs_button = SmartButton(icon=SmartIcon('select'),
                                                        label=False)
-        self.print_nodes_button = SmartButton(icon=SmartIcon('node'),
-                                              label=False)
-        self.apply_default_config_button = SmartButton(icon=SmartIcon('none'),
+        self.export_guides_matrix_button = SmartButton(icon=SmartIcon('export'),
                                                        label=False)
-        self.print_ancestors_button = SmartButton(icon=SmartIcon('ancestor'),
-                                                  label=False)
+        # self.print_nodes_button = SmartButton(icon=SmartIcon('node'),
+        #                                       label=False)
+        # self.apply_default_config_button = SmartButton(icon=SmartIcon('none'),
+        #                                                label=False)
+        # self.print_ancestors_button = SmartButton(icon=SmartIcon('ancestor'),
+        #                                           label=False)
 
         dev_settings = (
             self.print_asset_structure_button,
             self.print_guides_matrix_button,
             self.print_selected_limbs_button,
-            self.print_nodes_button,
-            self.apply_default_config_button,
-            self.print_ancestors_button)
+            self.export_guides_matrix_button,
+            # self.print_nodes_button,
+            # self.apply_default_config_button,
+            # self.print_ancestors_button
+        )
         row = 0
         col = 0
         for widget in dev_settings:
@@ -53,9 +57,11 @@ class DevPanel(QtWidgets.QGroupBox):
         self._controller = controller
         self.print_asset_structure_button.subscribe(
             self.controller.asset_controller.print_asset_structure)
-
         self.print_guides_matrix_button.subscribe(
             self.controller.asset_controller.print_guides_matrix_dict)
+        self.export_guides_matrix_button.subscribe(
+            self.controller.asset_controller.export_guides_matrix)
+
         # self.print_selected_limbs_button.subscribe(
         #     self.controller.asset_controller.)
         # self.print_nodes_button.subscribe(
