@@ -221,7 +221,7 @@ class PymonkBaseController(object):
                 raise UserCancelledWarning()
 
         # apply preset
-        self.asset_controller.apply_preset(user_selected_asset_structure)
+        self.asset_controller.apply_preset(user_selected_asset_structure.dict)
 
     @undoable
     @notify_user
@@ -278,9 +278,9 @@ class PymonkBaseController(object):
         try:
             self.progress_window_controller.progress = \
                 self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_build_limb_guides,
+                    self.asset_controller._recursive_build_limb_guides,
                     max_progress=asset_depth)
-            self.asset_controller.recursive_build_limb_guides(
+            self.asset_controller._recursive_build_limb_guides(
                 self.root_pymel_limb)
             self.message('Asset Guides have been successfully built.')
         except ExistingGuidesError as e:
@@ -293,9 +293,9 @@ class PymonkBaseController(object):
                     max_progress=asset_depth)
                 self.delete_asset_guides()
                 self.progress_window_controller.start_step(
-                    self.asset_controller.recursive_build_limb_guides,
+                    self.asset_controller._recursive_build_limb_guides,
                     max_progress=asset_depth)
-                self.asset_controller.recursive_build_limb_guides(
+                self.asset_controller._recursive_build_limb_guides(
                     self.root_pymel_limb)
                 self.message('Asset Guides have been successfully re-built.')
             else:
@@ -312,12 +312,12 @@ class PymonkBaseController(object):
         :return:
         :rtype:
         """
-        self.asset_controller.recursive_mirror_limbs(self.root_pymel_limb)
+        self.asset_controller._recursive_mirror_limbs(self.root_pymel_limb)
 
     @undoable
     @notify_user
     def build_asset_mod(self):
-        self.asset_controller.recursive_build_limb_mod(self.root_pymel_limb)
+        self.asset_controller._recursive_build_limb_mod(self.root_pymel_limb)
 
     @undoable
     @notify_user
@@ -401,7 +401,7 @@ class PymonkBaseController(object):
         """
         message = None
         try:
-            message = self.asset_controller.recursive_build_limb_rig(
+            message = self.asset_controller._recursive_build_limb_rig(
                 self.root_pymel_limb)
         except ExistingRigError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
@@ -411,7 +411,7 @@ class PymonkBaseController(object):
                 # If yes, delete guides then run create function
                 self.asset_controller.recursive_delete_limb_rig(
                     self.root_pymel_limb)
-                message = self.asset_controller.recursive_build_limb_rig(
+                message = self.asset_controller._recursive_build_limb_rig(
                     self.root_pymel_limb)
             else:
                 # Otherwise, raise the error

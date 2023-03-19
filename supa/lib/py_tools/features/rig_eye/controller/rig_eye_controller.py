@@ -258,10 +258,10 @@ class RigEyeController(PymonkBaseController):
             side=side, mirror_vector=None,
             indent=0)
         try:
-            self.asset_controller.recursive_build_limb_guides(self.root_pymel_limb)
+            self.asset_controller._recursive_build_limb_guides(self.root_pymel_limb)
         except ExistingGuidesError as e:
             LOGGER.warning(f'{e}')
-        self.asset_controller.recursive_build_limb_mod(self.root_pymel_limb)
+        self.asset_controller._recursive_build_limb_mod(self.root_pymel_limb)
         LOGGER.info(f'Created new {eye_pymel_limb}')
         return eye_pymel_limb
 

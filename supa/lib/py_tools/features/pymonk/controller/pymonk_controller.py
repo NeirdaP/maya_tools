@@ -300,7 +300,7 @@ class PymonkController(PymonkBaseController):
     def mirror_asset_guides(self):
         asset_depth = self.asset_controller.recursive_get_depth(self.root_pymel_limb)
         LOGGER.debug(f'Mirroring {asset_depth} limbs...')
-        self.asset_controller.recursive_mirror_limb_guides(self.root_pymel_limb)
+        self.asset_controller._recursive_mirror_limb_guides(self.root_pymel_limb)
 
     #               __   __
     # |    |  |\/| |__) /__`
