@@ -1,40 +1,69 @@
 from qtpy import QtWidgets
-from . import buttons
+from supa.lib.py_tools.features.pymonk.view.buttons import YellowButton
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 
 class DevPanel(QtWidgets.QGroupBox):
     """Edit Panel Class."""
 
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(DevPanel, self).__init__('Dev', *args, **kwargs)
 
-        self.controller = controller
+        self._controller = None
 
         self.setCheckable(True)
         self.setChecked(True)
-        layout = QtWidgets.QGridLayout()
+        self.setLayout(QtWidgets.QGridLayout())
+
+        self.print_asset_structure_button = SmartButton(icon=SmartIcon('print'),
+                                                        label=False)
+        self.print_guides_matrix_button = SmartButton(icon=SmartIcon('print'),
+                                                      label=False)
+        self.print_selected_limbs_button = SmartButton(icon=SmartIcon('select'),
+                                                       label=False)
+        self.print_nodes_button = SmartButton(icon=SmartIcon('node'),
+                                              label=False)
+        self.apply_default_config_button = SmartButton(icon=SmartIcon('none'),
+                                                       label=False)
+        self.print_ancestors_button = SmartButton(icon=SmartIcon('ancestor'),
+                                                  label=False)
+
         dev_settings = (
-            (self._print_char_dict, 'print'),
-            (self._print_selected_limbs, 'select'),
-            (self._print_nodes, 'node'),
-            (self._apply_default_config, 'none'),
-            (self._print_ancestors, 'ancestor'),
-        )
+            self.print_asset_structure_button,
+            self.print_guides_matrix_button,
+            self.print_selected_limbs_button,
+            self.print_nodes_button,
+            self.apply_default_config_button,
+            self.print_ancestors_button)
         row = 0
         col = 0
-        for callback, icon in dev_settings:
-            layout.addWidget(buttons.YellowButton(
-                callback, icon=icon, label=False), row, col)
+        for widget in dev_settings:
+            self.layout().addWidget(widget, row, col)
             if col < 2:
                 col += 1
             else:
                 row += 1
                 col = 0
-        self.setLayout(layout)
 
-    def _print_char_dict(self):
-        """Print Character's config Dict"""
-        self.controller.print_char_dict()
+    @property
+    def controller(self):
+        return self._controller
+
+    def set_controller(self, controller):
+        self._controller = controller
+        self.print_asset_structure_button.subscribe(
+            self.controller.asset_controller.print_asset_structure)
+
+        self.print_guides_matrix_button.subscribe(
+            self.controller.asset_controller.print_guides_matrix_dict)
+        # self.print_selected_limbs_button.subscribe(
+        #     self.controller.asset_controller.)
+        # self.print_nodes_button.subscribe(
+        #     self.controller.asset_controller.)
+        # self.apply_default_config_button.subscribe(
+        #     self.controller.asset_controller.)
+        # self.print_ancestors_button.subscribe(
+        #     self.controller.asset_controller.)
 
     def _print_selected_limbs(self):
         """Print the list of selected limbs in the graph."""

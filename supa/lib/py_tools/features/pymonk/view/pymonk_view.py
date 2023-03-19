@@ -9,6 +9,7 @@ from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 
 from .asset_create_layout import AssetLayout
 from .asset_edit_view.asset_edit_widget import AssetEditWidget
+from .asset_edit_view.limb_editor.dev_panel import DevPanel
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
@@ -48,9 +49,12 @@ class PymonkView(MayaDockableDialog):
             else:
                 buttons_layout.addWidget(widget)
 
+        self.dev_panel = DevPanel()
+
         self.layout().addLayout(self.asset_layout)
         self.layout().addWidget(self.asset_edit_widget)
         self.layout().addLayout(buttons_layout)
+        self.layout().addWidget(self.dev_panel)
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -78,6 +82,7 @@ class PymonkView(MayaDockableDialog):
 
         self.asset_layout.set_controller(self.controller)
         self.asset_edit_widget.set_controller(self.controller)
+        self.dev_panel.set_controller(self.controller)
 
     def draw_limb_in_asset_structure_graph(self, *args, **kwargs):
         return self.asset_edit_widget.draw_limb_in_asset_structure_graph(
