@@ -20,7 +20,7 @@ class LimbContextMenu(BaseContextMenu):
 
         action_settings = (
             (self.controller.add_child_limb_on_hovered, 'add'),
-            (self.controller.asset_controller.mirror_limb, 'mirror_limb'),
+            (self.controller.mirror_limb, 'mirror_limb'),
             (self.controller.delete_limbs, 'remove'),
             ('Guides', 'asset_guides'),
             (self.controller.create_or_rebuild_guides_on_hovered,

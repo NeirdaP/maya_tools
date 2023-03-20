@@ -1,6 +1,10 @@
 import warnings
+import pprint
 
 from smks_core.logging import LOGGER
+
+from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
+    prepare_directory, get_task_guides_file_path
 from smks_core.rigging.pymonk.maya_limb.pymonk_maya_controller import \
     PymonkMayaController
 
@@ -9,6 +13,7 @@ from smks_core.utils.maya import display
 from smks_core.utils.maya.decorators import undoable
 from smks_core.utils.maya.progress_window_controller import \
     ProgressWindowController
+from smks_core.utils.maya.xforms import set_world_matrix
 
 from smks_core.rigging.pymonk.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
@@ -21,6 +26,9 @@ from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
 from smks_core.shared_controllers.pipe_controller import PipeController
 from smks_core.shared_controllers.naming_convention_controller import \
     NamingConventionController
+
+from smks_core.utils.python.json_tools import write_file, \
+    get_ordered_dict_from_file
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
@@ -136,6 +144,55 @@ class PymonkBaseController(object):
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
         return limb_type
 
+    def _get_asset_structure_export_file_path(self, load=False):
+        default_path = get_task_asset_structure_file_path()
+        prepare_directory(default_path)
+        return self.maya_controller.get_json_file_path(load, default_path)
+
+    def _get_guides_export_file_path(self, load=False):
+        default_path = get_task_guides_file_path()
+        prepare_directory(default_path)
+        return self.maya_controller.get_json_file_path(load, default_path)
+
+    def export_asset_structure(self):
+        """
+        Export asset structure
+        """
+        user_file_path = self._get_asset_structure_export_file_path(load=False)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        write_file(self.asset_controller.get_asset_structure(), user_file_path)
+
+    def export_guides_matrix(self):
+        """
+        Export guides position
+        """
+        user_file_path = self._get_guides_export_file_path(load=False)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        write_file(self.asset_controller.get_guides_matrix(), user_file_path)
+
+    def import_guides_matrix(self):
+        """
+        Import guides position
+        """
+        user_file_path = self._get_guides_export_file_path(load=True)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        # write_file(self.get_guides_matrix(), user_file_path)
+        guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
+        for guide, matrix in guides_matrix_dict.items():
+            set_world_matrix(guide, matrix)
+
+    def print_asset_structure(self):
+        """
+        Print asset structure dict
+        """
+        pprint.pprint(self.asset_controller.get_asset_structure())
+
+    def print_guides_matrix_dict(self):
+        """
+        Print guides matrix dict
+        """
+        pprint.pprint(self.asset_controller.get_guides_matrix())
+
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -172,14 +229,25 @@ class PymonkBaseController(object):
         Create a new limb and add it as a child of hovered limb
         """
         LOGGER.debug('Asking user for new child\'s limb type...')
-        user_selected_child_type = self._get_user_limb_type()
-        LOGGER.debug('child type: {}'.format(user_selected_child_type))
+        user_limb_type = self._get_user_limb_type()
+        LOGGER.debug('child type: {}'.format(user_limb_type))
+
+        child_limb_settings = LimbSettings.get_from_name(user_limb_type)
 
         target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.add_child_limb_of_type(
-                pymel_limb, user_selected_child_type)
+                pymel_limb, user_limb_type, child_limb_settings)
+
+    @undoable
+    @notify_user
+    def mirror_limb(self):
+        target_pymel_limbs = self.model.limbs.target_pymel_limbs
+        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        for pymel_limb in target_pymel_limbs:
+            self.asset_controller.add_child_mirror_limb_from_pymel_limb(
+                pymel_limb)
 
     def _get_user_asset_structure(self):
         """
@@ -278,9 +346,9 @@ class PymonkBaseController(object):
         try:
             self.progress_window_controller.progress = \
                 self.progress_window_controller.start_step(
-                    self.asset_controller._recursive_build_limb_guides,
+                    self.asset_controller.recursive_build_limb_guides,
                     max_progress=asset_depth)
-            self.asset_controller._recursive_build_limb_guides(
+            self.asset_controller.recursive_build_limb_guides(
                 self.root_pymel_limb)
             self.message('Asset Guides have been successfully built.')
         except ExistingGuidesError as e:
@@ -293,9 +361,9 @@ class PymonkBaseController(object):
                     max_progress=asset_depth)
                 self.delete_asset_guides()
                 self.progress_window_controller.start_step(
-                    self.asset_controller._recursive_build_limb_guides,
+                    self.asset_controller.recursive_build_limb_guides,
                     max_progress=asset_depth)
-                self.asset_controller._recursive_build_limb_guides(
+                self.asset_controller.recursive_build_limb_guides(
                     self.root_pymel_limb)
                 self.message('Asset Guides have been successfully re-built.')
             else:
@@ -312,12 +380,12 @@ class PymonkBaseController(object):
         :return:
         :rtype:
         """
-        self.asset_controller._recursive_mirror_limbs(self.root_pymel_limb)
+        self.asset_controller.recursive_mirror_limbs(self.root_pymel_limb)
 
     @undoable
     @notify_user
     def build_asset_mod(self):
-        self.asset_controller._recursive_build_limb_mod(self.root_pymel_limb)
+        self.asset_controller.recursive_build_limb_mod(self.root_pymel_limb)
 
     @undoable
     @notify_user
@@ -401,7 +469,7 @@ class PymonkBaseController(object):
         """
         message = None
         try:
-            message = self.asset_controller._recursive_build_limb_rig(
+            message = self.asset_controller.recursive_build_limb_rig(
                 self.root_pymel_limb)
         except ExistingRigError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
@@ -411,7 +479,7 @@ class PymonkBaseController(object):
                 # If yes, delete guides then run create function
                 self.asset_controller.recursive_delete_limb_rig(
                     self.root_pymel_limb)
-                message = self.asset_controller._recursive_build_limb_rig(
+                message = self.asset_controller.recursive_build_limb_rig(
                     self.root_pymel_limb)
             else:
                 # Otherwise, raise the error

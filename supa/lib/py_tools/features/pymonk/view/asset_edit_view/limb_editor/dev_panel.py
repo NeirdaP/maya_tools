@@ -65,17 +65,17 @@ class DevPanel(QtWidgets.QGroupBox):
     def set_controller(self, controller):
         self._controller = controller
         self.print_asset_structure_button.subscribe(
-            self.controller.asset_controller.print_asset_structure)
+            self.controller.print_asset_structure)
         self.print_guides_matrix_button.subscribe(
-            self.controller.asset_controller.print_guides_matrix_dict)
+            self.controller.print_guides_matrix_dict)
         self.export_asset_structure_button.subscribe(
-            self.controller.asset_controller.export_asset_structure)
+            self.controller.export_asset_structure)
         self.import_asset_structure_button.subscribe(
-            self.controller.asset_controller.import_asset_structure)
+            self.controller.import_asset_structure)
         self.export_guides_matrix_button.subscribe(
-            self.controller.asset_controller.export_guides_matrix)
+            self.controller.export_guides_matrix)
         self.import_guides_matrix_button.subscribe(
-            self.controller.asset_controller.import_guides_matrix)
+            self.controller.import_guides_matrix)
 
         # self.print_selected_limbs_button.subscribe(
         #     self.controller.asset_controller.)

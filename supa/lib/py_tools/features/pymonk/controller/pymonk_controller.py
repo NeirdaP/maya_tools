@@ -8,6 +8,7 @@ from smks_core.utils.maya.decorators import undoable
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
+from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
@@ -275,6 +276,12 @@ class PymonkController(PymonkBaseController):
 
     @undoable
     @notify_user
+    def mirror_limb(self):
+        super(PymonkController, self).mirror_limb()
+        self.update_asset_display()
+
+    @undoable
+    @notify_user
     def mirror_asset_limbs(self):
         """
         Mirror all sided limbs that should be mirrored
@@ -300,7 +307,21 @@ class PymonkController(PymonkBaseController):
     def mirror_asset_guides(self):
         asset_depth = self.asset_controller.recursive_get_depth(self.root_pymel_limb)
         LOGGER.debug(f'Mirroring {asset_depth} limbs...')
-        self.asset_controller._recursive_mirror_limb_guides(self.root_pymel_limb)
+        self.asset_controller.recursive_mirror_limb_guides(self.root_pymel_limb)
+
+    @undoable
+    @notify_user
+    def import_asset_structure(self):
+        """
+        Import Asset Structure from a json file that will replace current
+        limbs configuration.
+        """
+        user_file_path = self._get_asset_structure_export_file_path(load=True)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        # write_file(self.get_guides_matrix(), user_file_path)
+        asset_structure_dict = get_ordered_dict_from_file(user_file_path)
+        self.asset_controller.apply_preset(asset_structure_dict)
+        self.update_asset_display()
 
     #               __   __
     # |    |  |\/| |__) /__`
