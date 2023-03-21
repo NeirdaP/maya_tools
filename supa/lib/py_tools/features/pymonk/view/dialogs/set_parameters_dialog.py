@@ -149,7 +149,7 @@ class SetParametersDialog(QtWidgets.QDialog):
         self.pymel_limb_label.setText(str(target_pymel_limb))
 
         self.side_combo_box.setCurrentText(attributes_dict.get(
-            AttributesEnum.SIDE))
+            AttributesEnum.SIDE).capitalize())
         self.segments_spin_box.setValue(attributes_dict.get(
             AttributesEnum.SEGMENTS))
         self.ik_fk_check.setChecked(attributes_dict.get(AttributesEnum.IK_FK))

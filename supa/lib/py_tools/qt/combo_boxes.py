@@ -116,7 +116,10 @@ class AbstractAxisComboBox(AbstractComboBox):
         :param axis_vector: 3D vector
         :type axis_vector: tuple, list
         """
-        self.setCurrentText(get_axis_from_vector(axis_vector))
+        LOGGER.info(f'axis_vector: {axis_vector}')
+        axis_from_vector = get_axis_from_vector(axis_vector)
+        LOGGER.info(f'axis_from_vector: {axis_from_vector}')
+        self.setCurrentText(axis_from_vector.upper())
 
 
 class AxisComboBox(AbstractAxisComboBox):
