@@ -106,12 +106,6 @@ class PymonkBaseController(object):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    @staticmethod
-    def message(message):
-        LOGGER.info(message)
-        print(message)
-        display.message(message)
-
     def _get_user_name_input(self):
         """
         Get character name from the scene, and query it from user if None
@@ -144,6 +138,25 @@ class PymonkBaseController(object):
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
         return limb_type
 
+    def _get_user_asset_structure(self):
+        """
+        Ask user to select an asset_structure
+        :return: selected asset_structure
+        :rtype: AssetStructure
+        """
+        asset_structures = AssetStructures()
+        # dialog = SelectListDialog(asset_structures.names())
+        # dialog.exec_()
+        asset_structure_menu = SelectContextMenu(
+            asset_structures.names(), color=PymonkEnum.YELLOW)
+        asset_structure_menu.set_controller(self)
+        selected_asset_structure_name = \
+            self.view.place_and_open_context_menu(
+                asset_structure_menu)
+        asset_structure = AssetStructures.get_from_name(
+            selected_asset_structure_name)
+        return asset_structure
+
     def _get_asset_structure_export_file_path(self, load=False):
         default_path = get_task_asset_structure_file_path()
         prepare_directory(default_path)
@@ -153,6 +166,15 @@ class PymonkBaseController(object):
         default_path = get_task_guides_file_path()
         prepare_directory(default_path)
         return self.maya_controller.get_json_file_path(load, default_path)
+
+    #  __        __          __            ___ ___       __   __   __
+    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
+    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    @staticmethod
+    def message(message):
+        LOGGER.info(message)
+        print(message)
+        display.message(message)
 
     def export_asset_structure(self):
         """
@@ -170,17 +192,6 @@ class PymonkBaseController(object):
         LOGGER.info(f'user_file_path: {user_file_path}')
         write_file(self.asset_controller.get_guides_matrix(), user_file_path)
 
-    def import_guides_matrix(self):
-        """
-        Import guides position
-        """
-        user_file_path = self._get_guides_export_file_path(load=True)
-        LOGGER.info(f'user_file_path: {user_file_path}')
-        # write_file(self.get_guides_matrix(), user_file_path)
-        guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
-        for guide, matrix in guides_matrix_dict.items():
-            set_world_matrix(guide, matrix)
-
     def print_asset_structure(self):
         """
         Print asset structure dict
@@ -193,9 +204,19 @@ class PymonkBaseController(object):
         """
         pprint.pprint(self.asset_controller.get_guides_matrix())
 
-    #  __        __          __            ___ ___       __   __   __
-    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    @undoable
+    @notify_user
+    def import_guides_matrix(self):
+        """
+        Import guides position
+        """
+        user_file_path = self._get_guides_export_file_path(load=True)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
+
+        self.asset_controller.recursive_set_guides_matrix(
+            self.root_pymel_limb, guides_matrix_dict)
+
     @undoable
     @notify_user
     def create_asset(self):
@@ -213,6 +234,8 @@ class PymonkBaseController(object):
         #     'Facial AutoRig performed successfully.')
         # info_dialog.exec_()
 
+    @undoable
+    @notify_user
     def rename_asset(self):
         """
         Rename existing asset by setting a new name in the
@@ -249,25 +272,6 @@ class PymonkBaseController(object):
             self.asset_controller.add_child_mirror_limb_from_pymel_limb(
                 pymel_limb)
 
-    def _get_user_asset_structure(self):
-        """
-        Ask user to select an asset_structure
-        :return: selected asset_structure
-        :rtype: AssetStructure
-        """
-        asset_structures = AssetStructures()
-        # dialog = SelectListDialog(asset_structures.names())
-        # dialog.exec_()
-        asset_structure_menu = SelectContextMenu(
-            asset_structures.names(), color=PymonkEnum.YELLOW)
-        asset_structure_menu.set_controller(self)
-        selected_asset_structure_name = \
-            self.view.place_and_open_context_menu(
-                asset_structure_menu)
-        asset_structure = AssetStructures.get_from_name(
-            selected_asset_structure_name)
-        return asset_structure
-
     @undoable
     @notify_user
     def select_and_apply_preset(self):
@@ -302,6 +306,8 @@ class PymonkBaseController(object):
         LOGGER.info(message)
         return message
 
+    @undoable
+    @notify_user
     def reparent_limb(self, limb, parent_limb):
         """
         parent given limb to new given parent_limb
