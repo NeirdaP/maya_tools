@@ -6,6 +6,7 @@ from smks_core.utils.maya import AXES_VEC, SHAPE_TYPES, TRANSFORM_TYPES
 from smks_core.utils.maya import DISPLAY_TYPES
 from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from smks_core.rigging import shapes_lib
+from smks_core.utils.maya.axes import get_axis_from_vector
 from . import smart_widgets as sw
 from smks_core.utils.python.properties import ctrl_property
 
@@ -109,6 +110,14 @@ class AbstractAxisComboBox(AbstractComboBox):
         index = self.axes.index(self.currentText().lower())
         return self.axes_vec[index]
 
+    def set_current_axis(self, axis_vector):
+        """
+        Set self.currentText from given vector axis ([1, 0, 0] -> 'x')
+        :param axis_vector: 3D vector
+        :type axis_vector: tuple, list
+        """
+        self.setCurrentText(get_axis_from_vector(axis_vector))
+
 
 class AxisComboBox(AbstractAxisComboBox):
     def __init__(self, *args, **kwargs):
@@ -119,9 +128,9 @@ class AxisComboBox(AbstractAxisComboBox):
         self.set_items()
 
 
-class OptionnalAxisComboBox(AbstractAxisComboBox):
+class OptionalAxisComboBox(AbstractAxisComboBox):
     def __init__(self, *args, **kwargs):
-        super(OptionnalAxisComboBox, self).__init__(*args, **kwargs)
+        super(OptionalAxisComboBox, self).__init__(*args, **kwargs)
         self.axes = ['none'] + list(ALL_AXES)
         self.axes_vec = [()] + list(ALL_AXES_VEC)
         self.colors = list(((0, 0, 0),) + RGB_COLORS + RGB_COLORS)

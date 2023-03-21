@@ -56,7 +56,7 @@ class SkinProxyUi(QtWidgets.QWidget):
         # ----------------------------------------------------------------------
         chain_axis_label = QtWidgets.QLabel('Chain Axis')
         chain_axis_label.setAlignment(QtCore.Qt.AlignCenter)
-        self.axis_combo_box = combo_boxes.OptionnalAxisComboBox()
+        self.axis_combo_box = combo_boxes.OptionalAxisComboBox()
         options_layout.addWidget(chain_axis_label, 0, 2)
         options_layout.addWidget(self.axis_combo_box, 1, 2)
 
