@@ -125,6 +125,14 @@ class PymonkBaseController(object):
             pre_filled_name = self.pipe_controller.get_kabaret_asset_name()
         return self.view_controller.get_asset_name(pre_filled_name)
 
+    def _get_user_limb_type_input(self):
+        """
+        Query a custom limb type from user
+        :return: any custom limb name
+        :rtype: str
+        """
+        return self.view_controller.get_custom_limb_type()
+
     def _get_user_limb_type(self):
         """
         Query a limb type from user
@@ -255,7 +263,12 @@ class PymonkBaseController(object):
         user_limb_type = self._get_user_limb_type()
         LOGGER.debug('child type: {}'.format(user_limb_type))
 
-        child_limb_settings = LimbSettings.get_from_name(user_limb_type)
+        if user_limb_type == PymonkEnum.CUSTOM:
+            user_custom_limb_type = self._get_user_limb_type_input()
+            child_limb_settings = LimbSettings.get_from_name(
+                user_custom_limb_type)
+        else:
+            child_limb_settings = LimbSettings.get_from_name(user_limb_type)
 
         target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))

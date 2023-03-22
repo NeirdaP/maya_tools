@@ -44,6 +44,21 @@ class ViewController(MayaMVCController):
         else:
             raise NameError('Unable to get character name.')
 
+    def get_custom_limb_type(self, prefilled=''):
+        """
+        Run an InputDialog to ask the User to type a custom limb type
+        :param prefilled: optional prefilled type name
+        :type prefilled: str
+        :return: custom limb type
+        :rtype: str
+        """
+        name_dialog = NameInputDialog(name=prefilled, parent=self.view)
+        if name_dialog.exec_():
+            custom_limb_type = name_dialog.textValue()
+            return custom_limb_type
+        else:
+            raise NameError('Unable to get custom limb type.')
+
     def get_limb_loc_from_node(self, node):
         return self.view.get_pymel_limb_from_node(node)
 
