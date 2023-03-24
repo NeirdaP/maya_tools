@@ -1,6 +1,9 @@
 from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingGuidesError
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 from smks_core.utils.maya import display
 from smks_core.utils.maya import selection
@@ -23,7 +26,7 @@ class RigEyeController(PymonkBaseController):
     """
     def __init__(self, model, view):
         super(RigEyeController, self).__init__(model, view)
-        self.model_controller.print_model()
+        # self.model.print_model()
 
     @property
     def selected_eye_locs(self):
@@ -67,17 +70,26 @@ class RigEyeController(PymonkBaseController):
     @notify_user
     def set_items(self, checked):
         if checked:
-            self.center_item = self.selected_transforms[0]
-            self.tip_item = self.selected_transforms[1]
+            self.center_item = self.maya_controller.selected_transforms[0]
+            self.tip_item = self.maya_controller.selected_transforms[1]
             self.view.set_items()
+
+    def set_controller(self):
+        self.view_controller.view.set_controller(self)
+
+    def show_view(self):
+        self.view_controller.show_view()
 
     def set_side(self, side):
         if self.center_item and self.tip_item:
             LOGGER.info("Using center and tip item's side by default...")
             LOGGER.debug('self.ui_naming_convention: {}'.format(
-                self.ui_naming_convention))
-            center_side = self.ui_naming_convention.get_side(self.center_item)
-            tip_side = self.ui_naming_convention.get_side(self.tip_item)
+                self.naming_convention_controller.ui_naming_convention))
+            center_side = \
+                self.naming_convention_controller.ui_naming_convention.get_side(
+                    self.center_item)
+            tip_side = self.naming_convention_controller.ui_naming_convention\
+                .get_side(self.tip_item)
             if center_side != tip_side:
                 raise RuntimeError(
                     'Center and tip items have different sides ("{}", "{}"").'
@@ -103,9 +115,11 @@ class RigEyeController(PymonkBaseController):
         LOGGER.info('Getting eye_loc name...')
         LOGGER.info('{}self.selected_side: {}'.format(ind.nt(1), self.ui_side))
         LOGGER.info('{}self.selected_naming_convention: {}'.format(
-            ind.nt(1), self.ui_naming_convention))
-        eye_loc_name = self._get_name_from_convention(
-            self.ui_naming_convention, 'eye', 'locator', side=self.ui_side)
+            ind.nt(1), self.naming_convention_controller.ui_naming_convention))
+        eye_loc_name = \
+            self.naming_convention_controller._get_name_from_convention(
+                self.naming_convention_controller.ui_naming_convention, 'eye',
+                'locator', side=self.ui_side)
         LOGGER.info('{}Returning name: {}'.format(ind.nt(2), eye_loc_name))
         return eye_loc_name
 
@@ -240,6 +254,8 @@ class RigEyeController(PymonkBaseController):
     #             'Please always edit UVs from a non referenced scene '
     #             '(Mod scene).'.format(self.eye_loc))
 
+    @undoable
+    @notify_user
     def create_eye(self):
         """
         Function to easily create an eye with minimum technical considerations.
@@ -253,15 +269,31 @@ class RigEyeController(PymonkBaseController):
             self.create_asset()
 
         LOGGER.info('Creating {} eye...'.format(side))
+        child_limb_type = PymonkEnum.EYE
+        child_limb_settings = self.asset_controller.get_limb_settings(
+            child_limb_type)
         eye_pymel_limb = self.asset_controller.add_child_limb_of_type(
-            self.root_pymel_limb, 'eye', position=None,
-            side=side, mirror_vector=None,
-            indent=0)
+            self.root_pymel_limb,
+            child_limb_type=child_limb_type,
+            child_limb_settings=child_limb_settings,
+            position=None)
         try:
-            self.asset_controller.recursive_build_limb_guides(self.root_pymel_limb)
+            self.build_asset_guides()
         except ExistingGuidesError as e:
             LOGGER.warning(f'{e}')
-        self.asset_controller.recursive_build_limb_mod(self.root_pymel_limb)
+        self.build_asset_mod()
+
+        visibility_settings = ((AttributesEnum.SYSTEM_GRP, True),
+                               (AttributesEnum.GUIDE_HELPERS_GRP, False),
+                               (AttributesEnum.GUIDE_JOINTS_GRP, False))
+        for attr_name, visibility_value in visibility_settings:
+            group = self.root_pymel_limb.get_connected_element(attr_name)
+            group.visibility.set(visibility_value)
+
+        frame_guide = self.root_pymel_limb.get_connected_elements(
+            AttributesEnum.GUIDES)[0]
+        frame_guide.getShape().visibility.set(False)
+
         LOGGER.info(f'Created new {eye_pymel_limb}')
         return eye_pymel_limb
 
@@ -269,6 +301,7 @@ class RigEyeController(PymonkBaseController):
         pass
 
     @undoable
+    @notify_user
     def toggle_edit_uvs_button_state(self):
         for eye_loc in self.selected_eye_locs:
             self.eye_loc = eye_loc
@@ -279,6 +312,7 @@ class RigEyeController(PymonkBaseController):
             self.edit_uvs()
 
     @undoable
+    @notify_user
     def edit_uvs(self):
         LOGGER.debug('uv_mshs:')
         for _ in self.uv_mshs:
@@ -289,6 +323,7 @@ class RigEyeController(PymonkBaseController):
         selection.select_items(self.uv_mshs)
 
     @undoable
+    @notify_user
     def update_uvs(self):
         """
         sampleSpace is set to component based by default
@@ -310,9 +345,3 @@ class RigEyeController(PymonkBaseController):
         display.focus(self.mshs)
         uis.uv_editor()
         selection.select_items(self.mshs)
-
-    def set_controller(self):
-        self.view_controller.view.set_controller(self)
-
-    def show_view(self):
-        self.view_controller.show_view()
