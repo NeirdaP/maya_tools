@@ -32,5 +32,5 @@ class BaseContextMenu(QtWidgets.QMenu):
                 tooltip = callback.__doc__
                 if tooltip:
                     tooltip.strip()
-                LOGGER.info(f'Setting tooltip {tooltip} to QAction {action}')
+                LOGGER.debug(f'Setting tooltip {tooltip} to QAction {action}')
                 action.setToolTip(tooltip)
