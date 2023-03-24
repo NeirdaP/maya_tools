@@ -396,36 +396,55 @@ class PymonkBaseController(object):
     def mirror_asset_limbs(self):
         """
         Mirror all sided limbs that should be mirrored
-        :return:
-        :rtype:
         """
         self.asset_controller.recursive_mirror_limbs(self.root_pymel_limb)
 
     @undoable
     @notify_user
+    def delete_asset_limbs(self):
+        """
+        Delete all children limbs of the root
+        """
+        self.asset_controller.recursive_delete_limbs(self.root_pymel_limb)
+
+    @undoable
+    @notify_user
     def build_asset_mod(self):
+        """
+        Build the mod of every limb in the asset starting from the root.
+        """
         self.asset_controller.recursive_build_limb_mod(self.root_pymel_limb)
 
     @undoable
     @notify_user
     def create_limb_mod(self):
-        target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
-        for pymel_limb in target_pymel_limbs:
-            self.asset_controller.build_limb_mod(pymel_limb)
+        """
+        Build the mod of target PymelLimb
+        """
+        target_pymel_limb = self.model.limbs.target_pymel_limb
+        LOGGER.debug('target_pymel_limb: {}'.format(target_pymel_limb))
+        self.asset_controller.build_limb_mod(target_pymel_limb)
 
     @undoable
     @notify_user
     def delete_limbs(self):
         """
         Delete all targeted pymel limbs
-        :return:
-        :rtype:
         """
         target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        LOGGER.debug(f'target_pymel_limbs: {target_pymel_limbs}')
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.delete_limb(pymel_limb)
+
+    @undoable
+    @notify_user
+    def delete_limb(self):
+        """
+        Delete all targeted pymel limbs
+        """
+        target_pymel_limb = self.model.limbs.target_pymel_limb
+        LOGGER.debug(f'target_pymel_limb: {target_pymel_limb}')
+        self.asset_controller.delete_limb(target_pymel_limb)
 
     @undoable
     @notify_user
@@ -434,7 +453,7 @@ class PymonkBaseController(object):
         Delete given limb's guide
         """
         target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        LOGGER.debug(f'target_pymel_limbs: {target_pymel_limbs}')
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.delete_limb_guides(pymel_limb)
 

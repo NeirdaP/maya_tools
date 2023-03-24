@@ -195,14 +195,14 @@ class PymonkController(PymonkBaseController):
             LOGGER.debug(f'pymel_limb: {pymel_limb}')
             LOGGER.debug(f'position: {position}')
 
-            pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_POSITION,
-                                            position)
-
             parent_pymel_limb = pymel_limb.get_parent()
             parent_position = parent_pymel_limb.graph_position.get()
             offset = [p - pp for p, pp in zip(position, parent_position)]
-            pymel_limb.graph_offset.set(lock=False)
-            pymel_limb.graph_offset.set(offset, lock=True)
+
+            pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_POSITION,
+                                            position)
+            pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_OFFSET, offset)
+
         self.model.clear_positions_to_update()
 
     # update methods
@@ -289,6 +289,12 @@ class PymonkController(PymonkBaseController):
         :rtype:
         """
         super(PymonkController, self).mirror_asset_limbs()
+        self.update_asset_display()
+
+    @undoable
+    @notify_user
+    def delete_asset_limbs(self):
+        super(PymonkController, self).delete_asset_limbs()
         self.update_asset_display()
 
     @undoable

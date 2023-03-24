@@ -1,21 +1,24 @@
 from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
-    AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingGuidesError
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
 from smks_core.utils.maya import display
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya.decorators import undoable
-from smks_core.rigging.pymonk.maya_limb.builders.eye\
-    .eye_builder_exceptions import EyeLocSelectionError
+
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+    ExistingGuidesError, ExistingModError
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.maya_limb.builders.eye.eye_builder_exceptions \
+    import EyeLocSelectionError
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.controller.pymonk_base_controller \
     import PymonkBaseController
+from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
+    ConfirmDialog
 
 
 class RigEyeController(PymonkBaseController):
@@ -272,6 +275,7 @@ class RigEyeController(PymonkBaseController):
         child_limb_type = PymonkEnum.EYE
         child_limb_settings = self.asset_controller.get_limb_settings(
             child_limb_type)
+        child_limb_settings.set_side(side)
         eye_pymel_limb = self.asset_controller.add_child_limb_of_type(
             self.root_pymel_limb,
             child_limb_type=child_limb_type,
@@ -280,8 +284,27 @@ class RigEyeController(PymonkBaseController):
         try:
             self.build_asset_guides()
         except ExistingGuidesError as e:
-            LOGGER.warning(f'{e}')
-        self.build_asset_mod()
+            # If an ExistingModError occurs, ask user if rebuild is wanted
+            dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
+            if dialog.exec_():
+                # If yes, delete guides then run create function
+                self.delete_limb_guides()
+                self.build_asset_guides()
+            else:
+                # Otherwise, raise the error
+                raise e
+        try:
+            self.build_asset_mod()
+        except ExistingModError as e:
+            # If an ExistingModError occurs, ask user if rebuild is wanted
+            dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
+            if dialog.exec_():
+                # If yes, delete guides then run create function
+                self.delete_limb_mod()
+                self.build_asset_mod()
+            else:
+                # Otherwise, raise the error
+                raise e
 
         visibility_settings = ((AttributesEnum.SYSTEM_GRP, True),
                                (AttributesEnum.GUIDE_HELPERS_GRP, False),
