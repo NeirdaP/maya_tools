@@ -20,7 +20,7 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.asset_controller import AssetController
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingGuidesError
+    ExistingGuidesError, ExistingModError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
 from smks_core.shared_controllers.pipe_controller import PipeController
@@ -178,6 +178,11 @@ class PymonkBaseController(object):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    @staticmethod
+    def _get_user_confirm(message):
+        dialog = ConfirmDialog(message)
+        return dialog.exec_()
+
     @staticmethod
     def message(message):
         LOGGER.info(message)
@@ -372,8 +377,7 @@ class PymonkBaseController(object):
             self.message('Asset Guides have been successfully built.')
         except ExistingGuidesError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
-            dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
-            if dialog.exec_():
+            if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
                 # If yes, delete guides then run create function
                 self.progress_window_controller.start_step(
                     self.asset_controller.recursive_delete_limb_guides,
@@ -413,7 +417,36 @@ class PymonkBaseController(object):
         """
         Build the mod of every limb in the asset starting from the root.
         """
-        self.asset_controller.recursive_build_limb_mod(self.root_pymel_limb)
+
+        asset_depth = self.asset_controller.get_asset_depth
+        self.progress_window_controller.init_progress()
+        root = self.root_pymel_limb
+        message = 'Asset Mods have been successfully'
+        try:
+            self.progress_window_controller.progress = \
+                self.progress_window_controller.start_step(
+                    self.asset_controller.recursive_build_limb_mod,
+                    max_progress=asset_depth)
+            self.asset_controller.recursive_build_limb_mod(root)
+            self.message(f'{message} built.')
+        except ExistingModError as e:
+            # If an ExistingModError occurs, ask user if rebuild is wanted
+            if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
+                # If yes, delete guides then run create function
+                self.progress_window_controller.start_step(
+                    self.delete_asset_rig, max_progress=asset_depth)
+                self.delete_asset_rig()
+
+                self.progress_window_controller.start_step(
+                    self.asset_controller.recursive_build_limb_mod,
+                    max_progress=asset_depth)
+                self.asset_controller.recursive_build_limb_mod(root)
+                self.message(f'{message} re-built.')
+            else:
+                # Otherwise, raise the error
+                raise e
+        finally:
+            self.progress_window_controller.end_progress()
 
     @undoable
     @notify_user
