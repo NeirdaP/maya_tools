@@ -404,10 +404,10 @@ def create_glm_influences(all_influences):
                     attrs.append('{}.{}{}'.format(
                         glm_influence, channel, axis))
             attributes.lock_attributes(
-                attrs, lock=False, keyable=True, channelBox=True)
+                attrs, lock=False, keyable=True, channel_box=True)
             attributes.lock_attributes(
                 [glm_influence.radius], lock=False, keyable=False,
-                channelBox=True)
+                channel_box=True)
         else:
             glm_influence = pm.PyNode(glm_influence_name)
         joints.set_draw_style([glm_influence], 0)

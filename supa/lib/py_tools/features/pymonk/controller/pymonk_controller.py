@@ -243,6 +243,8 @@ class PymonkController(PymonkBaseController):
         super(PymonkController, self).rename_asset()
         self.update_asset_display()
 
+    @undoable
+    @notify_user
     def select_and_apply_preset(self):
         """
         Apply an asset preset like biped, quadruped insect or arachnid to the
