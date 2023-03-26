@@ -20,7 +20,7 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.asset_controller import AssetController
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingGuidesError, ExistingModError
+    ExistingGuidesError, ExistingModError, NoGuidesError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
 from smks_core.shared_controllers.pipe_controller import PipeController
@@ -227,8 +227,12 @@ class PymonkBaseController(object):
         LOGGER.info(f'user_file_path: {user_file_path}')
         guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
 
-        self.asset_controller.recursive_set_guides_matrix(
-            self.root_pymel_limb, guides_matrix_dict)
+        try:
+            self.asset_controller.recursive_set_guides_matrix(
+                self.root_pymel_limb, guides_matrix_dict)
+        except NoGuidesError as e:
+            raise NoGuidesError(f'{str(e)}.\nPlease build guides before '
+                                f'importing a guides placement.')
         self.message('Guides placements have been successfully imported.')
 
     @undoable
