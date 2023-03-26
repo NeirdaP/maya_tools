@@ -72,4 +72,4 @@ class DevLayout(QtWidgets.QGridLayout):
         self.export_guides_matrix_button.subscribe(
             self.controller.export_guides_matrix)
         self.import_guides_matrix_button.subscribe(
-            self.controller.import_guides_matrix)
+            self.controller.import_guides_placement)

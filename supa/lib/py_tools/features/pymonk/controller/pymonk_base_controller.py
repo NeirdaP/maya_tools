@@ -219,9 +219,9 @@ class PymonkBaseController(object):
 
     @undoable
     @notify_user
-    def import_guides_matrix(self):
+    def import_guides_placement(self):
         """
-        Import guides position
+        Import guides placement
         """
         user_file_path = self._get_guides_export_file_path(load=True)
         LOGGER.info(f'user_file_path: {user_file_path}')
@@ -229,6 +229,7 @@ class PymonkBaseController(object):
 
         self.asset_controller.recursive_set_guides_matrix(
             self.root_pymel_limb, guides_matrix_dict)
+        self.message('Guides placements have been successfully imported.')
 
     @undoable
     @notify_user
