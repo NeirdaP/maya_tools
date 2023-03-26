@@ -374,6 +374,7 @@ class PymonkBaseController(object):
                     max_progress=asset_depth)
             self.asset_controller.recursive_build_limb_guides(
                 self.root_pymel_limb)
+            self.maya_controller.set_maya_to_guide_mode()
             self.message('Asset Guides have been successfully built.')
         except ExistingGuidesError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
@@ -542,6 +543,7 @@ class PymonkBaseController(object):
         try:
             message = self.asset_controller.recursive_build_limb_rig(
                 self.root_pymel_limb)
+            self.maya_controller.set_maya_to_anim_mode()
         except ExistingRigError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
             dialog = ConfirmDialog(f'{str(e)}.\n'
