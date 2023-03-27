@@ -41,7 +41,8 @@ class SetParametersDialog(QtWidgets.QDialog):
         widgets = {
             AttributesEnum.SIDE: self.side_combo_box,
             AttributesEnum.SEGMENTS: self.segments_spin_box,
-            AttributesEnum.IK_FK: self.ik_fk_check,
+            AttributesEnum.FK: self.fk_check,
+            AttributesEnum.IK: self.ik_check,
             AttributesEnum.ORIENT_SWITCH: self.orient_switch_check,
             AttributesEnum.RIBBON: self.ribbon_check_box,
             AttributesEnum.AIM_VECTOR: self.aim_vector_combo_box,
@@ -107,7 +108,8 @@ class SetParametersDialog(QtWidgets.QDialog):
         self.model.user_attributes_dict = {
             AttributesEnum.SIDE: self.side,
             AttributesEnum.SEGMENTS: self.segments,
-            AttributesEnum.IK_FK: self.ik_fk,
+            AttributesEnum.FK: self.fk,
+            AttributesEnum.IK: self.ik,
             AttributesEnum.ORIENT_SWITCH: self.orient_switch,
             AttributesEnum.RIBBON: self.ribbon,
             AttributesEnum.AIM_VECTOR: self.aim_vector,
@@ -152,7 +154,8 @@ class SetParametersDialog(QtWidgets.QDialog):
             AttributesEnum.SIDE).capitalize())
         self.segments_spin_box.setValue(attributes_dict.get(
             AttributesEnum.SEGMENTS))
-        self.ik_fk_check.setChecked(attributes_dict.get(AttributesEnum.IK_FK))
+        self.fk_check.setChecked(attributes_dict.get(AttributesEnum.FK))
+        self.ik_check.setChecked(attributes_dict.get(AttributesEnum.IK))
         self.orient_switch_check.setChecked(attributes_dict.get(
             AttributesEnum.ORIENT_SWITCH))
         self.ribbon_check_box.setChecked(attributes_dict.get(
