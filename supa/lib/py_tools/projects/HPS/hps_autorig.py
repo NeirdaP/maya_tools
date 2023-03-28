@@ -5,7 +5,7 @@ import pymel.core as pm
 from . import hps_tools, hps_rigging, hps_display, hps_lib
 from smks_core.utils.maya import axes, decorators, joints, lib, xforms
 from smks_core.rigging import autorig, axes as rig_axes, create
-from smks_core.rigging import constraint_switch, rig_tools, update_item_shape
+from smks_core.rigging import constraint_switches, rig_tools, update_item_shape
 
 LINE = '-' * 80
 
@@ -261,7 +261,7 @@ class HpsAutoRig(autorig.AutoRig):
                     for item in leader_items:
                         LOGGER.debug('{}- {} ({})'.format(
                             SPACE * 3, item, type(item)))
-                    constraint_switch.constraint_switch(
+                    constraint_switches.add_constraint_switch(
                         constraint_types=['orient', 'scale'],
                         leader_items=leader_items,
                         constrained_items=[anim_null, ],

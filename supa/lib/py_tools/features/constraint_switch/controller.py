@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 from smks_core.utils.python.properties import model_property
 from supa.lib.py_tools.abstract_mvc_package.controllers.maya_mvc_controller import MayaMVCController
-from smks_core.rigging import constraint_switch
+from smks_core.rigging import constraint_switches
 
 
 class ConstraintSwitchController(MayaMVCController):
@@ -82,7 +82,7 @@ class ConstraintSwitchController(MayaMVCController):
         LOGGER.info('self.leader_items (before):')
         for leader_item in self.leader_items:
             LOGGER.info('{}- {}'.format(SPACE, leader_item))
-        constraint_switch.constraint_switch(
+        constraint_switches.add_constraint_switch(
             constraint_types=constraint_types,
             leader_items=self.leader_items,
             constrained_items=self.constrained_items,

@@ -4,7 +4,7 @@ from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import utils
 from smks_core.utils.python.properties import ctrl_property
 from smks_core.utils.maya import selection
-from smks_core.rigging import constraint_switch
+from smks_core.rigging import constraint_switches
 
 
 class ConstraintSwitchUi(QtWidgets.QGroupBox):
@@ -346,7 +346,7 @@ class ConstraintSwitchUi(QtWidgets.QGroupBox):
             'self.leader_objects (before):')
         for leader_object in self.leader_items:
             LOGGER.debug('{}- {}'.format(SPACE, leader_object))
-        constraint_switch.constraint_switch(
+        constraint_switches.add_constraint_switch(
             constraint_types=constraint_types,
             leader_items=self.leader_items,
             constrained_items=self.constrained_objects,
