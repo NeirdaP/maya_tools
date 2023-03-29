@@ -11,5 +11,5 @@ class NameInputDialog(InputDialog):
         if name:
             self.setTextValue(name)
         else:
-            self.setTextValue('New_Character')
+            self.setTextValue('New_Name')
             

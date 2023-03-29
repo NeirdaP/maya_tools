@@ -38,8 +38,8 @@ class SetParametersDialog(QDialog):
         self.widgets = {
             AttributesEnum.SIDE: SidesComboBox,
             AttributesEnum.SEGMENTS: QSpinBox,
-            AttributesEnum.FK: QCheckBox,
-            AttributesEnum.IK: QCheckBox,
+            AttributesEnum.ADD_FK: QCheckBox,
+            AttributesEnum.ADD_IK: QCheckBox,
             AttributesEnum.ORIENT_SWITCH: QCheckBox,
             AttributesEnum.RIBBON: QCheckBox,
             AttributesEnum.AIM_VECTOR: AxisComboBox,
@@ -185,21 +185,6 @@ class SetParametersDialog(QDialog):
 
         # update the dialog from pymel_limb's info
         self.pymel_limb_label.setText(str(target_pymel_limb))
-
-        # self.side_combo_box.setCurrentText(attributes_dict.get(
-        #     AttributesEnum.SIDE).capitalize())
-        # self.segments_spin_box.setValue(attributes_dict.get(
-        #     AttributesEnum.SEGMENTS))
-        # self.fk_check.setChecked(attributes_dict.get(AttributesEnum.FK))
-        # self.ik_check.setChecked(attributes_dict.get(AttributesEnum.IK))
-        # self.orient_switch_check.setChecked(attributes_dict.get(
-        #     AttributesEnum.ORIENT_SWITCH))
-        # self.ribbon_check_box.setChecked(attributes_dict.get(
-        #     AttributesEnum.RIBBON))
-        # self.aim_vector_combo_box.set_current_axis(attributes_dict.get(
-        #     AttributesEnum.AIM_VECTOR))
-        # self.up_vector_combo_box.set_current_axis(attributes_dict.get(
-        #     AttributesEnum.UP_VECTOR))
         for attribute, value in attributes_dict.items():
             self._set_widget_value(self.widgets.get(attribute), value)
 

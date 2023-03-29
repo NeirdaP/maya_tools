@@ -119,10 +119,14 @@ class PymonkBaseController(object):
             asset_name = None
             pass
 
+        pre_filled_name = ''
         if asset_name:
             pre_filled_name = asset_name
         else:
-            pre_filled_name = self.pipe_controller.get_kabaret_asset_name()
+            try:
+                pre_filled_name = self.pipe_controller.get_kabaret_asset_name()
+            except Exception as e:
+                LOGGER.warning(str(e))
         return self.view_controller.get_asset_name(pre_filled_name)
 
     def _get_user_limb_type_input(self):
@@ -602,6 +606,11 @@ class PymonkBaseController(object):
         Unlock selected guides
         """
         selected_guides = self.maya_controller.selected_guides
+        selected_guide_locks = self.maya_controller.selected_guide_locks
+        selected_guides.extend(self.maya_controller.get_guides_from_locks(
+            selected_guide_locks))
+        selected_guides = set(selected_guides)
         LOGGER.info(f'Unlocking {len(selected_guides)} selected guides...')
         for guide in selected_guides:
             self.asset_controller.unlock_limb_guide(guide)
+
