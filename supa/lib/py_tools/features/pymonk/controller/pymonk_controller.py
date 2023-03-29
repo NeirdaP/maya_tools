@@ -4,6 +4,7 @@ from smks_core.logging import LOGGER, Indent, SPACE
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
+from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.decorators import undoable
 
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
@@ -314,7 +315,8 @@ class PymonkController(PymonkBaseController):
         root = self.root_pymel_limb
         asset_depth = self.asset_controller.recursive_get_depth(root)
         LOGGER.debug(f'Mirroring {asset_depth} limbs...')
-        self.asset_controller.recursive_mirror_limb_guides(root)
+        self.asset_controller.recursive_mirror_limb_guides(
+            root, from_side=PymonkEnum.LEFT)
 
     @undoable
     @notify_user
