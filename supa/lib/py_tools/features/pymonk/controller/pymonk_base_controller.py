@@ -296,8 +296,7 @@ class PymonkBaseController(object):
         target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
-            self.asset_controller.add_child_mirror_limb_from_pymel_limb(
-                pymel_limb)
+            self.asset_controller.mirror_limb(pymel_limb)
 
     @undoable
     @notify_user
