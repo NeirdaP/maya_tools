@@ -197,6 +197,7 @@ class PymonkController(PymonkBaseController):
             LOGGER.debug(f'position: {position}')
 
             parent_pymel_limb = pymel_limb.get_parent()
+            LOGGER.debug(f'parent_pymel_limb: {parent_pymel_limb}')
             parent_position = parent_pymel_limb.graph_position.get()
             offset = [p - pp for p, pp in zip(position, parent_position)]
 

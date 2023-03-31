@@ -5,6 +5,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
     prepare_directory, get_task_guides_file_path
+from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+    AttributesEnum
 from smks_core.rigging.pymonk.maya_limb.pymonk_maya_controller import \
     PymonkMayaController
 
@@ -366,6 +368,13 @@ class PymonkBaseController(object):
         #     self.model_controller.model.user_orient_switch)
         pymel_limb.set_attributes_from_dict(
             self.model.limbs.user_attributes_dict)
+        global_index = pymel_limb.get_attribute(
+            AttributesEnum.GLOBAL_INDEX).get()
+        LOGGER.info(f'pymel_limb (t1): {pymel_limb}')
+        self.asset_controller.rename_existing_pymel_limbs_of_same_type(
+            limb_type=pymel_limb.otherType.get(),
+            side=pymel_limb.get_side_name())
+        LOGGER.info(f'pymel_limb (t2): {pymel_limb}')
 
     @undoable
     @notify_user
