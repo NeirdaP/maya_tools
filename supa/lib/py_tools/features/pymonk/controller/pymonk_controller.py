@@ -358,13 +358,13 @@ class PymonkController(PymonkBaseController):
         super(PymonkController, self).add_child_limb_on_hovered()
         self.update_asset_display()
 
-    def delete_limbs(self):
+    def delete_hovered_limb(self):
         """
         Delete all targeted pymel limbs and update graph view display
         :return:
         :rtype:
         """
-        super(PymonkController, self).delete_limbs()
+        super(PymonkController, self).delete_target_pymel_limb()
         self.update_asset_display()
 
     def set_pymel_limb_attributes(self):

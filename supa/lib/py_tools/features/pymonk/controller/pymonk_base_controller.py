@@ -470,7 +470,7 @@ class PymonkBaseController(object):
 
     @undoable
     @notify_user
-    def delete_limbs(self):
+    def delete_target_pymel_limb(self):
         """
         Delete all targeted pymel limbs
         """
@@ -478,16 +478,6 @@ class PymonkBaseController(object):
         LOGGER.debug(f'target_pymel_limbs: {target_pymel_limbs}')
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.delete_limb(pymel_limb)
-
-    @undoable
-    @notify_user
-    def delete_limb(self):
-        """
-        Delete all targeted pymel limbs
-        """
-        target_pymel_limb = self.model.limbs.target_pymel_limb
-        LOGGER.debug(f'target_pymel_limb: {target_pymel_limb}')
-        self.asset_controller.delete_limb(target_pymel_limb)
 
     @undoable
     @notify_user

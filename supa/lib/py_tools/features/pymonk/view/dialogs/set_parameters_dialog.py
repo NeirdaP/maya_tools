@@ -9,6 +9,7 @@ from qtpy.QtWidgets import QGridLayout
 from qtpy.QtWidgets import QLabel
 from qtpy.QtWidgets import QCheckBox
 from qtpy.QtWidgets import QSpinBox
+from qtpy import QtCore
 from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt.combo_boxes import AxisComboBox, SidesComboBox
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
@@ -31,10 +32,6 @@ class SetParametersDialog(QDialog):
 
         grid_layout = QGridLayout()
 
-        self.pymel_limb_label = QLabel()
-
-        self.separator = QLabel(' ')
-
         self.widgets = {
             AttributesEnum.SIDE: SidesComboBox,
             AttributesEnum.SEGMENTS: QSpinBox,
@@ -46,7 +43,7 @@ class SetParametersDialog(QDialog):
             AttributesEnum.UP_VECTOR: AxisComboBox,
             AttributesEnum.AUTO_FOLLOW: QCheckBox,
         }
-        LOGGER.info(
+        LOGGER.debug(
             f'AttributesEnum.USER_SETTINGS: {AttributesEnum.USER_SETTINGS}')
         for i, attribute in enumerate(AttributesEnum.USER_SETTINGS):
             widget_type = self.widgets.get(attribute)
@@ -61,8 +58,6 @@ class SetParametersDialog(QDialog):
         self.validate_button = SmartButton(self._validate_params,
                                            icon=SmartIcon('check'))
 
-        self.layout().addWidget(self.pymel_limb_label)
-        self.layout().addWidget(self.separator)
         self.layout().addLayout(grid_layout)
         self.layout().addWidget(self.validate_button)
 
@@ -121,7 +116,7 @@ class SetParametersDialog(QDialog):
 
     @staticmethod
     def _set_widget_value(widget, value):
-        LOGGER.info(f'Setting widget {widget} ({type(widget)}) value '
+        LOGGER.debug(f'Setting widget {widget} ({type(widget)}) value '
                     f'{value}...')
         # if hasattr(widget, 'set_current_axis'):
         if isinstance(widget, AxisComboBox):
@@ -180,11 +175,13 @@ class SetParametersDialog(QDialog):
         attributes_dict = self.controller.asset_controller\
             .get_limb_user_setting_attributes_dict(target_pymel_limb)
 
-        LOGGER.info('attributes_dict:')
-        pprint.pprint(attributes_dict)
+        LOGGER.debug('attributes_dict:')
+        # pprint.pprint(attributes_dict)
 
         # update the dialog from pymel_limb's info
-        self.pymel_limb_label.setText(str(target_pymel_limb))
+        # self.pymel_limb_label.setText(str(target_pymel_limb))
+        self.setWindowTitle(target_pymel_limb.name())
+
         for attribute, value in attributes_dict.items():
             self._set_widget_value(self.widgets.get(attribute), value)
 
