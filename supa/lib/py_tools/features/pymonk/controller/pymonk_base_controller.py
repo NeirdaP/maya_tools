@@ -285,20 +285,24 @@ class PymonkBaseController(object):
         """
         LOGGER.debug('Asking user for new child\'s limb type...')
         user_limb_type = self._get_user_limb_type()
-        LOGGER.debug('child type: {}'.format(user_limb_type))
+        LOGGER.debug(f'child type: {user_limb_type}')
 
         if user_limb_type == PymonkEnum.CUSTOM:
             user_custom_limb_type = self._get_user_limb_type_input()
+            LOGGER.info(f'user_custom_limb_type: {user_custom_limb_type}')
             child_limb_settings = LimbSettings.get_from_name(
                 user_custom_limb_type)
         else:
             child_limb_settings = LimbSettings.get_from_name(user_limb_type)
+        LOGGER.info(f'child_limb_settings: {child_limb_settings}')
+        LOGGER.info(f'child_limb_settings.limb_type:'
+                    f' {child_limb_settings.limb_type}')
 
         target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
-        for pymel_limb in target_pymel_limbs:
+        LOGGER.debug(f'target_pymel_limbs: {target_pymel_limbs}')
+        for parent_pymel_limb in target_pymel_limbs:
             self.asset_controller.add_child_limb_of_type(
-                pymel_limb, user_limb_type, child_limb_settings)
+                parent_pymel_limb, child_limb_settings)
 
     def parent_selected_limbs(self):
         """
@@ -315,7 +319,7 @@ class PymonkBaseController(object):
 
     def mirror_limb(self):
         target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
+        LOGGER.debug(f'target_pymel_limbs: {target_pymel_limbs}')
         for pymel_limb in target_pymel_limbs:
             self.asset_controller.mirror_limb(pymel_limb)
 

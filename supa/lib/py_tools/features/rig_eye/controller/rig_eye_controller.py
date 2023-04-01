@@ -278,7 +278,6 @@ class RigEyeController(PymonkBaseController):
         child_limb_settings.set_side(side)
         eye_pymel_limb = self.asset_controller.add_child_limb_of_type(
             self.root_pymel_limb,
-            child_limb_type=child_limb_type,
             child_limb_settings=child_limb_settings,
             position=None)
         try:
