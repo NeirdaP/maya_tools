@@ -340,6 +340,7 @@ class PymonkBaseController(object):
                 raise UserCancelledWarning()
 
         # apply preset
+        self.delete_asset_limbs()
         self.asset_controller.apply_preset(user_selected_asset_structure.dict)
 
     @undoable
@@ -446,7 +447,8 @@ class PymonkBaseController(object):
         """
         Delete all children limbs of the root
         """
-        self.asset_controller.recursive_delete_limbs(self.root_pymel_limb)
+        for child in self.root_pymel_limb.get_children():
+            self.asset_controller.recursive_delete_limbs(child)
 
     @undoable
     @notify_user
