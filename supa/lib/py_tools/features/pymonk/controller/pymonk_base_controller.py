@@ -22,7 +22,7 @@ from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.asset_controller import AssetController
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
-    ExistingGuidesError, ExistingModError, NoGuidesError
+    ExistingGuidesError, ExistingModError, NoGuidesError, ParentingError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
     ExistingRigError
 from smks_core.shared_controllers.pipe_controller import PipeController
@@ -201,7 +201,17 @@ class PymonkBaseController(object):
         """
         user_file_path = self._get_asset_structure_export_file_path(load=False)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        write_file(self.asset_controller.get_asset_structure(), user_file_path)
+        write_file(self.asset_controller.get_asset_structure(extended=True),
+                   user_file_path)
+
+    def export_preset_from_asset_structure(self):
+        """
+        Export a new preset from current asset structure.
+        """
+        user_file_path = self._get_asset_structure_export_file_path(load=False)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        write_file(self.asset_controller.get_asset_structure(extended=False),
+                   user_file_path)
 
     def export_guides_matrix(self):
         """
@@ -269,8 +279,6 @@ class PymonkBaseController(object):
         """
         self.asset_controller.asset_name = self._get_user_name_input()
 
-    @undoable
-    @notify_user
     def add_child_limb_on_hovered(self):
         """
         Create a new limb and add it as a child of hovered limb
@@ -292,8 +300,19 @@ class PymonkBaseController(object):
             self.asset_controller.add_child_limb_of_type(
                 pymel_limb, user_limb_type, child_limb_settings)
 
-    @undoable
-    @notify_user
+    def parent_selected_limbs(self):
+        """
+        Parent every selected limb to the last limb selected.
+        """
+        selected_pymel_limbs = self.model.limbs.selected_pymel_limbs
+        if len(selected_pymel_limbs) < 2:
+            raise ParentingError('Expected at least two limbs selected to '
+                                 'perform parenting, got {target_pymel_limbs}.')
+        new_parent = selected_pymel_limbs[-1]
+        children = selected_pymel_limbs[:-1]
+        for child in children:
+            child.set_parent(new_parent)
+
     def mirror_limb(self):
         target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))

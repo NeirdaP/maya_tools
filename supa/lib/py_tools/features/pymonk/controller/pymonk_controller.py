@@ -370,6 +370,15 @@ class PymonkController(PymonkBaseController):
         super(PymonkController, self).add_child_limb_on_hovered()
         self.update_asset_display()
 
+    @undoable
+    @notify_user
+    def parent_selected_limbs(self):
+        """
+        Parent every selected limb to the last limb selected.
+        """
+        super(PymonkController, self).parent_selected_limbs()
+        self.update_asset_display()
+
     def delete_hovered_limb(self):
         """
         Delete all targeted pymel limbs and update graph view display

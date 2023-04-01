@@ -19,6 +19,8 @@ class DevLayout(QtWidgets.QGridLayout):
             icon=SmartIcon('select'), label=False)
         self.export_asset_structure_button = SmartButton(
             icon=SmartIcon('export'), label=False)
+        self.export_preset_button = SmartButton(
+            icon=SmartIcon('export'), label=False)
         self.import_asset_structure_button = SmartButton(
             icon=SmartIcon('import'), label=False)
         self.export_guides_matrix_button = SmartButton(
@@ -28,6 +30,7 @@ class DevLayout(QtWidgets.QGridLayout):
 
         widgets = (
             self.export_asset_structure_button,
+            self.export_preset_button,
             self.import_asset_structure_button,
             self.print_asset_structure_button,
             self.export_guides_matrix_button,
@@ -38,6 +41,7 @@ class DevLayout(QtWidgets.QGridLayout):
 
         settings = (
             ('Asset Structure', (self.export_asset_structure_button,
+                                 self.export_preset_button,
                                  self.import_asset_structure_button,
                                  self.print_asset_structure_button
                                  )
@@ -67,6 +71,8 @@ class DevLayout(QtWidgets.QGridLayout):
             self.controller.print_guides_matrix_dict)
         self.export_asset_structure_button.subscribe(
             self.controller.export_asset_structure)
+        self.export_preset_button.subscribe(
+            self.controller.export_preset_from_asset_structure)
         self.import_asset_structure_button.subscribe(
             self.controller.import_asset_structure)
         self.export_guides_matrix_button.subscribe(
