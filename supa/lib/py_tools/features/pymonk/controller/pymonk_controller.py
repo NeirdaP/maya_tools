@@ -189,6 +189,10 @@ class PymonkController(PymonkBaseController):
         self.model.clear_sizes_to_update()
 
     def set_pymel_limb_graph_position(self):
+        """
+        Set the graph_position attribute of any pymel_limb that is declared
+        in the positions_to_update list of the model.
+        """
         positions_to_update = self.model.positions_to_update
         LOGGER.debug(f'positions_to_update: {positions_to_update}')
         for pymel_limb, position in positions_to_update:
@@ -198,12 +202,19 @@ class PymonkController(PymonkBaseController):
 
             parent_pymel_limb = pymel_limb.get_parent()
             LOGGER.debug(f'parent_pymel_limb: {parent_pymel_limb}')
-            parent_position = parent_pymel_limb.graph_position.get()
+            if parent_pymel_limb is None:
+                # LOGGER.warning(f'pymel_limb {pymel_limb} has no parent. '
+                #                f'Calculating it\'s new position from the '
+                #                f'origin.')
+                parent_position = (0, 0)
+            else:
+                parent_position = parent_pymel_limb.graph_position.get()
             offset = [p - pp for p, pp in zip(position, parent_position)]
 
             pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_POSITION,
                                             position)
-            pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_OFFSET, offset)
+            pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_OFFSET,
+                                            offset)
 
         self.model.clear_positions_to_update()
 
