@@ -31,6 +31,8 @@ from smks_core.shared_controllers.naming_convention_controller import \
 
 from smks_core.utils.python.json_tools import write_file, \
     get_ordered_dict_from_file
+from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import \
+    MirrorLimbsDialog
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
@@ -151,6 +153,20 @@ class PymonkBaseController(object):
         limb_type_menu = SelectContextMenu(limb_names)
         limb_type = self.view.place_and_open_context_menu(limb_type_menu)
         return limb_type
+
+    @staticmethod
+    def _get_user_custom_shapes():
+        """
+        Ask user if he want to mirror custom shapes
+        :return:
+        :rtype:
+        """
+        dialog = MirrorLimbsDialog('Would you like to mirror custom shapes or '
+                                   'keep circle with radius attribute instead?')
+        result = dialog.exec_()
+        LOGGER.info(f'result: {result}')
+        if result:
+            return result
 
     def _get_user_asset_structure(self):
         """

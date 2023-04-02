@@ -42,6 +42,7 @@ class SetParametersDialog(QDialog):
             AttributesEnum.AIM_VECTOR: AxisComboBox,
             AttributesEnum.UP_VECTOR: AxisComboBox,
             AttributesEnum.AUTO_FOLLOW: QCheckBox,
+            AttributesEnum.AUTO_MIRROR: QCheckBox,
         }
         LOGGER.debug(
             f'AttributesEnum.USER_SETTINGS: {AttributesEnum.USER_SETTINGS}')
