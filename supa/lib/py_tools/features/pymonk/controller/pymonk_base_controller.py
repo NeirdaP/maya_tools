@@ -326,12 +326,27 @@ class PymonkBaseController(object):
         """
         selected_pymel_limbs = self.model.limbs.selected_pymel_limbs
         if len(selected_pymel_limbs) < 2:
-            raise ParentingError('Expected at least two limbs selected to '
-                                 'perform parenting, got {target_pymel_limbs}.')
+            raise ParentingError(f'Expected at least two limbs selected to '
+                                 f'perform parenting, got '
+                                 f'{selected_pymel_limbs}.')
         new_parent = selected_pymel_limbs[-1]
         children = selected_pymel_limbs[:-1]
         for child in children:
             child.set_parent(new_parent)
+
+    def set_follower_limbs(self):
+        """
+        Set each selected limb as a follower of the last limb selected.
+        """
+        selected_pymel_limbs = self.model.limbs.selected_pymel_limbs
+        if len(selected_pymel_limbs) < 2:
+            raise ParentingError(f'Expected at least two limbs selected to '
+                                 f'perform set_follower, '
+                                 f'got {selected_pymel_limbs}.')
+        leader = selected_pymel_limbs[-1]
+        followers = selected_pymel_limbs[:-1]
+        for follower in followers:
+            leader.add_follower(follower)
 
     def mirror_limb(self):
         target_pymel_limbs = self.model.limbs.target_pymel_limbs
