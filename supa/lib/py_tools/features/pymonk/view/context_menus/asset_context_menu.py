@@ -15,6 +15,8 @@ class AssetContextMenu(BaseContextMenu):
             ('Guides', 'asset_guides'),
             (self.controller.build_asset_guides, 'asset_guides'),
             (self.controller.mirror_asset_guides, 'mirror_asset_guides'),
+            (self.controller.mirror_asset_guides_with_custom_shapes,
+             'mirror_asset_guides_with_custom_shapes'),
             (self.controller.delete_asset_guides, 'delete'),
             ('Mod', 'eye'),
             (self.controller.build_asset_mod, 'eye'),

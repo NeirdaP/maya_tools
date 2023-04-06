@@ -28,6 +28,8 @@ class LimbContextMenu(BaseContextMenu):
             (self.controller.create_or_rebuild_guides_on_hovered,
              'add'),
             (self.controller.mirror_limb_guides, 'mirror_limb_guides'),
+            (self.controller.mirror_limb_guides_with_custom_shapes,
+             'mirror_limb_guides_with_custom_shapes'),
             (self.controller.delete_limb_guides, 'delete'),
             ('Mod', 'eye'),
             (self.controller.create_limb_mod, 'eye'),

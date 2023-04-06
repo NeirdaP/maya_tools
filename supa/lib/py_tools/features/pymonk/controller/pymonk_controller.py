@@ -317,7 +317,21 @@ class PymonkController(PymonkBaseController):
     def mirror_limb_guides(self):
         LOGGER.debug(f'Mirroring {len(self.model.limbs.target_pymel_limbs)} '
                      f'target limb guides...')
-        custom_shapes = self._get_user_custom_shapes()
+        # custom_shapes = self._get_user_custom_shapes()
+        custom_shapes = False
+        LOGGER.info(f'custom_shapes: {custom_shapes}')
+        for target_limb in self.model.limbs.target_pymel_limbs:
+            LOGGER.debug(f'{SPACE}- target_limb guides {target_limb}...')
+            self.asset_controller.mirror_limb_guides(
+                target_limb, custom_shapes=custom_shapes)
+
+    @undoable
+    @notify_user
+    def mirror_limb_guides_with_custom_shapes(self):
+        LOGGER.debug(f'Mirroring {len(self.model.limbs.target_pymel_limbs)} '
+                     f'target limb guides...')
+        # custom_shapes = self._get_user_custom_shapes()
+        custom_shapes = True
         LOGGER.info(f'custom_shapes: {custom_shapes}')
         for target_limb in self.model.limbs.target_pymel_limbs:
             LOGGER.debug(f'{SPACE}- target_limb guides {target_limb}...')
@@ -331,7 +345,18 @@ class PymonkController(PymonkBaseController):
         asset_depth = self.asset_controller.recursive_get_depth(root)
         LOGGER.debug(f'Mirroring {asset_depth} limbs...')
         self.asset_controller.recursive_mirror_limb_guides(
-            root, from_side=PymonkEnum.LEFT)
+            root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
+            custom_shapes=False)
+
+    @undoable
+    @notify_user
+    def mirror_asset_guides_with_custom_shapes(self):
+        root = self.root_pymel_limb
+        asset_depth = self.asset_controller.recursive_get_depth(root)
+        LOGGER.debug(f'Mirroring {asset_depth} limbs...')
+        self.asset_controller.recursive_mirror_limb_guides(
+            root, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
+            custom_shapes=True)
 
     @undoable
     @notify_user
