@@ -603,30 +603,37 @@ class PymonkBaseController(object):
         """
         Build the rig for every limb of the asset
         """
-        message = None
+        asset_depth = self.asset_controller.get_asset_depth
+        self.progress_window_controller.init_progress()
+        root = self.root_pymel_limb
+        message = 'Asset Rig has been successfully'
+
         try:
-            message = self.asset_controller.recursive_build_limb_rig(
-                self.root_pymel_limb)
+            self.progress_window_controller.progress = \
+                self.progress_window_controller.start_step(
+                    self.asset_controller.recursive_build_limb_rig,
+                    max_progress=asset_depth)
+            self.asset_controller.recursive_build_limb_rig(root)
             self.maya_controller.set_maya_to_anim_mode()
+            self.message(f'{message} built.')
         except ExistingRigError as e:
-            # If an ExistingGuidesError occurs, ask user if rebuild is wanted
-            dialog = ConfirmDialog(f'{str(e)}.\n'
-                                   f'Would you like to rebuild them?')
-            if dialog.exec_():
+            # If an ExistingRigError occurs, ask user if rebuild is wanted
+            if self._get_user_confirm(f'{e}.\nWould you like to rebuild them?'):
                 # If yes, delete guides then run create function
-                self.asset_controller.recursive_delete_limb_rig(
-                    self.root_pymel_limb)
-                message = self.asset_controller.recursive_build_limb_rig(
-                    self.root_pymel_limb)
+                self.progress_window_controller.start_step(
+                    self.delete_asset_rig, max_progress=asset_depth)
+                self.delete_asset_rig()
+                self.progress_window_controller.start_step(
+                    self.asset_controller.recursive_build_limb_rig,
+                    max_progress=asset_depth)
+                self.asset_controller.recursive_build_limb_rig(root)
+                self.message(f'{message} re-built.')
             else:
                 # Otherwise, raise the error
                 raise e
-        except Exception:
-            raise
         finally:
+            self.progress_window_controller.end_progress()
             self.maya_controller.set_maya_to_anim_mode()
-            if message:
-                self.message(message)
 
     def delete_asset_rig(self):
         """
