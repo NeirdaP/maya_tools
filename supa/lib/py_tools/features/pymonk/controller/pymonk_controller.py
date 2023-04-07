@@ -128,7 +128,7 @@ class PymonkController(PymonkBaseController):
         if segments:
             node.set_segments(segments)
 
-    def _draw_children_limbs(
+    def _recursive_draw_limb(
             self, pymel_limb, parent_pymel_limb=None, indent=0):
         """
         Recursive function that goes through all children limbs in given
@@ -153,6 +153,8 @@ class PymonkController(PymonkBaseController):
             parent_node = model.get_node_from_pymel_limb(parent_pymel_limb)
             node = draw_method(label=pymel_limb.label,
                                color=pymel_limb.color.get(),
+                               edge_color=pymel_limb.get_edge_color(
+                                   parent_pymel_limb),
                                parent_node=parent_node)
 
             # Register Node (to allow synchronisation from node to instance)
@@ -166,7 +168,7 @@ class PymonkController(PymonkBaseController):
         children = pymel_limb.get_children()
         for child in children:
             # Recursively draw Children (if any)
-            self._draw_children_limbs(
+            self._recursive_draw_limb(
                 child, parent_pymel_limb=pymel_limb, indent=indent+1)
 
     def draw_asset(self):
@@ -175,7 +177,7 @@ class PymonkController(PymonkBaseController):
         """
         # graph_dict = self.root_limb.get_graph_dict()
         # self.view.draw_asset(graph_dict)
-        self._draw_children_limbs(self.root_pymel_limb, parent_pymel_limb=None)
+        self._recursive_draw_limb(self.root_pymel_limb, parent_pymel_limb=None)
 
     # Set methods
     def set_pymel_graph_size(self):
@@ -310,6 +312,12 @@ class PymonkController(PymonkBaseController):
     @notify_user
     def delete_asset_limbs(self):
         super(PymonkController, self).delete_asset_limbs()
+        self.update_asset_display()
+
+    @undoable
+    @notify_user
+    def set_follower_limbs(self):
+        super(PymonkController, self).set_follower_limbs()
         self.update_asset_display()
 
     @undoable

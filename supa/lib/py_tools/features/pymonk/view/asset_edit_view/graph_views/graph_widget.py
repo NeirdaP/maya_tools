@@ -167,7 +167,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         node.setPos(q_position)
         node.update_edges()
 
-    def draw_limb(self, label, color, parent_node=None):
+    def draw_limb(self, label, color, edge_color, parent_node=None):
         if not label:
             raise ValueError('Expected a label, got {}'.format(label))
         if not color:
@@ -180,7 +180,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         node.set_node_color(color)
         if parent_node:
-            self.scene().addItem(Edge(parent_node, node))
+            self.scene().addItem(Edge(parent_node, node, edge_color))
         return node
 
     # def get_limb_position(self, limb_instance):
