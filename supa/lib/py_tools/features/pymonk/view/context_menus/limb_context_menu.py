@@ -35,6 +35,6 @@ class LimbContextMenu(BaseContextMenu):
             (self.controller.create_limb_mod, 'eye'),
             ('Rig', 'rig'),
             (self.controller.build_limb_rig, 'add'),
-            (self.controller.delete_limb_rig, 'delete'),
+            (self.controller.delete_hovered_limb_rig, 'delete'),
         )
         self._add_actions(action_settings)

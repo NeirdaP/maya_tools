@@ -580,7 +580,10 @@ class PymonkBaseController(object):
 
     @undoable
     @notify_user
-    def delete_limb_rig(self):
+    def delete_hovered_limb_rig(self):
+        """
+        Delete hovered limb's rig
+        """
         target_pymel_limbs = self.model.limbs.target_pymel_limbs
         LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
         for pymel_limb in target_pymel_limbs:
