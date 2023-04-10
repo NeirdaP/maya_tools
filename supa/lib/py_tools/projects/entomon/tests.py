@@ -460,7 +460,7 @@ class PoleVectorTest(Test):
                             logger.debug(
                                 '{}{} (new)'
                                 .format(SPACE * 4, nt))
-                        similar_trans = s_math.compare_float_lists(
+                        similar_trans = s_math.similar_float_lists(
                             n_tr, default_translates)
                         logger.debug(
                             '{}> similar_trans: {}'
@@ -476,7 +476,7 @@ class PoleVectorTest(Test):
                             logger.debug(
                                 '{}{} (new)'
                                 .format(SPACE * 4, nr))
-                        similar_rot = s_math.compare_float_lists(
+                        similar_rot = s_math.similar_float_lists(
                             n_ro, default_rotates)
                         logger.debug(
                             '{}> similar_rot: {}'.format(
@@ -522,7 +522,7 @@ class PoleVectorTest(Test):
                             logger.debug(
                                 '{}{} (new)'
                                 .format(SPACE * 4, nt))
-                        similar_trans = s_math.compare_float_lists(
+                        similar_trans = s_math.similar_float_lists(
                             n_tr, default_translates)
                         logger.debug(
                             '{}> similar_trans: {}'
@@ -538,7 +538,7 @@ class PoleVectorTest(Test):
                             logger.debug(
                                 '{}{} (new)'
                                 .format(SPACE * 4, nr))
-                        similar_rot = s_math.compare_float_lists(
+                        similar_rot = s_math.similar_float_lists(
                             n_ro, default_rotates)
                         logger.debug(
                             '{}similar_rot: {}'.format(SPACE * 4, similar_rot))

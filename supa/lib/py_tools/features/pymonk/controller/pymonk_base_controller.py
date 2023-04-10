@@ -1,7 +1,9 @@
+import os
 import warnings
 import pprint
 
 from smks_core.logging import LOGGER
+from smks_core.pipe.kabaret_tools import PipeTaskTypeError
 
 from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
     prepare_directory, get_task_guides_file_path
@@ -189,6 +191,9 @@ class PymonkBaseController(object):
 
     def _get_asset_structure_export_file_path(self, load=False):
         default_path = get_task_asset_structure_file_path()
+        if default_path is None:
+            raise UserCancelledWarning('No path selected.')
+        LOGGER.info(f'default_path: {default_path}')
         prepare_directory(default_path)
         return self.maya_controller.get_json_file_path(load, default_path)
 
