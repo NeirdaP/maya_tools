@@ -177,14 +177,21 @@ class RunUserMELTool(RunMELTool):
 
     def icon(self):
         from supa.resources import get_icon_path_from_name
+
+        icon = os.path.splitext(self.script)[0]
+        for ext in (".png", ".jpeg", ".jpg"):
+            print(icon + ext)
+            if os.path.exists(icon + ext):
+                return icon
+
         icon = os.path.splitext(os.path.basename(self.script))[0]
+        print("Finding icon {}".format(icon))
+
         try:
             if os.path.exists(get_icon_path_from_name(icon)):
-
                 return icon
         except ValueError:
             pass
-        return super(RunUserMELTool, self).icon()
 
     def get_mel_file(self):
         return self.script
@@ -252,12 +259,23 @@ class RunUserPythonTool(RunPythonTool):
 
     def icon(self):
         from supa.resources import get_icon_path_from_name
+
+        icon = os.path.splitext(self.script)[0]
+        for ext in (".png", ".jpeg", ".jpg"):
+            print(icon + ext)
+            if os.path.exists(icon + ext):
+                return icon
+
         icon = os.path.splitext(os.path.basename(self.script))[0]
+        print("Finding icon {}".format(icon))
+
         try:
             if os.path.exists(get_icon_path_from_name(icon)):
                 return icon
         except ValueError:
             pass
+
+        print("DEBUG: icon for {} does not exists".format(icon))
         return super(RunUserPythonTool, self).icon()
 
     def get_python_file(self):
