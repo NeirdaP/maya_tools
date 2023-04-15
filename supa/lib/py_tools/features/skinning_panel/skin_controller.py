@@ -1,4 +1,7 @@
 from smks_core.logging import LOGGER
+from smks_core.shared_controllers.maya_scene_controller import \
+    MayaSceneController
+from smks_core.utils.python.properties import model_property
 
 from . import skin_view as view
 from . import skin_dialogs as dialogs
@@ -23,7 +26,7 @@ class SkinExportModel():
         self.deformable_items = []
 
 
-class Controller(object):
+class SkinningPanelController(object):
     @staticmethod
     def _get_creation_mode(selected_items):
         new_dialog = dialogs.SelectionDialog(len(selected_items))
@@ -35,28 +38,31 @@ class Controller(object):
             return user_choice
 
     def __init__(self, model):
-        super(Controller, self).__init__()
+        super(SkinningPanelController, self).__init__()
         self.model = model
 
         # Update Model --------------------------------------------------------
-        extra_models = (
-            skinning_widget.SkinToolsModel,
-        )
+        extra_models = (skinning_widget.SkinToolsModel, )
         for extra_model in extra_models:
             self.model.extend_model(extra_model())
-        self.view = view.View(self)
+        self.maya_controller = MayaSceneController()
+
+        self.view = view.View()
+        self.view.set_controller(self)
         self.resize_dialog = None
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
+    deformable_items = model_property('deformable_items', None)
+
     @property
     def selected_items(self):
-        return selection.get_selected_items()
+        return self.maya_controller.selected_items
 
     @property
     def selected_transforms(self):
-        return selection.get_selected_transforms()
+        return self.maya_controller.selected_transforms
 
     @property
     def scene_type(self):
@@ -66,9 +72,9 @@ class Controller(object):
     def version(self):
         return 'last'
 
-        #       __   __   ___
-        # |\/| /  \ |  \ |__  |
-        # |  | \__/ |__/ |___ |___
+    #       __   __   ___
+    # |\/| /  \ |  \ |__  |
+    # |  | \__/ |__/ |___ |___
     @property
     def pre_inter(self):
         return self.model.pre_inter
@@ -77,13 +83,13 @@ class Controller(object):
     def post_inter(self):
         return self.model.post_inter
 
-    @property
-    def deformable_items(self):
-        return self.model.deformable_items
+    # @property
+    # def deformable_items(self):
+    #     return self.model.deformable_items
 
-    @deformable_items.setter
-    def deformable_items(self, items_list):
-        self.model.deformable_items = items_list
+    # @deformable_items.setter
+    # def deformable_items(self, items_list):
+    #     self.model.deformable_items = items_list
 
     @property
     def deformable_item(self):
@@ -95,7 +101,7 @@ class Controller(object):
 
     @property
     def selected_deformable_items(self):
-        return selection.get_selected_deformables()
+        return self.maya_controller.selected_deformables
 
     @property
     def selected_skinned_items(self):
@@ -306,21 +312,21 @@ Note: Shapeless transforms such as groups will be Automatically ignored.
         LOGGER.info('Successfully exported skin.')
 
     @decorators.notify_user
-    def mass_import_skin(self):
+    def mass_import_skin(self, **kwargs):
         """
-Import skin weights from associated Json files corresponding to all the
-selected deformable items.
-Note: Shapeless transforms such as groups will be Automatically ignored.
-"""
-        pipe_skin.mass_skin_restore(self.selected_deformable_items)
+        Import skin weights from associated Json files corresponding to all the
+        selected deformable items.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        pipe_skin.mass_skin_restore(self.selected_deformable_items, **kwargs)
 
     @decorators.notify_user
     def mass_export_skin(self):
         """
-Export skin weights from all the selected deformable items into a correponding
-Json file.
-Note: Shapeless transforms such as groups will be Automatically ignored.
-"""
+        Export skin weights from all the selected deformable items into a
+        corresponding Json file.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
         pipe_skin.mass_skin_export(self.selected_skinned_items)
-        self.select_items([self.selected_deformable_items])
+        self.select_items(self.selected_deformable_items)
         LOGGER.info('Successfully exported skin.')

@@ -2,7 +2,7 @@
 from smks_core.logging import LOGGER
 import maya.cmds
 from qtpy import QtWidgets
-from . import skin_proxy_ui
+from .skin_proxy_ui import SkinProxyUi
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import holders
@@ -38,10 +38,10 @@ class SkinTools(QtWidgets.QWidget):
 
     ui_name = 'SkinTools'
 
-    def __init__(self, controller, parent=None):
+    def __init__(self, parent=None):
         """Constructor."""
         super(SkinTools, self).__init__(parent=parent)
-        self.controller = controller
+        self._controller = None
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -86,6 +86,8 @@ class SkinTools(QtWidgets.QWidget):
         self.dest_item_line = QtWidgets.QLineEdit()
         self.dest_item_line.setReadOnly(True)
 
+        self.skin_proxy_ui = SkinProxyUi()
+
         copy_skin_vertices_layout.addWidget(self.source_item_holder)
         copy_skin_vertices_layout.addWidget(self.dest_items_holder)
         copy_skin_vertices_layout.addWidget(copy_skin_vertices_btn)
@@ -97,8 +99,7 @@ class SkinTools(QtWidgets.QWidget):
         tools_layout.addWidget(QtWidgets.QGroupBox('Copy Skin'), 0, 0)
         tools_layout.addWidget(QtWidgets.QGroupBox('Skin Proxy'), 1, 0)
         tools_layout.addLayout(copy_skin_layout, 0, 1)
-        tools_layout.addWidget(
-            skin_proxy_ui.SkinProxyUi(controller=self.controller), 1, 1)
+        tools_layout.addWidget(self.skin_proxy_ui, 1, 1)
 
         #######################################################################
 
@@ -108,6 +109,20 @@ class SkinTools(QtWidgets.QWidget):
         #######################################################################
 
         self._progress_dialog = None
+
+    @property
+    def controller(self):
+        return self._controller
+
+    def set_controller(self, controller):
+        """
+        Set self._controller with given controller and transmit it to any
+        attribute that requires it to function.
+        :param controller: controller instance
+        :type controller: object
+        """
+        self._controller = controller
+        self.skin_proxy_ui.set_controller(self.controller)
 
     @property
     def progress_dialog(self):
