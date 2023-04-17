@@ -275,21 +275,21 @@ class SkinningPanelController(object):
     @decorators.notify_user
     def import_skin(self):
         """
-Import skin weights from Json file located at "Import / Export file path" onto
-selected "Single Item" defomer history. A skinCluster node will be created for
-it if none deforms it yet.
-Note: Shapeless transforms such as groups will be Automatically ignored.
-"""
-        rig_skin.restore_skin(
-            item=self.deformable_item, file_path=self.file_path)
+        Import skin weights from Json file located at "Import / Export file
+        path" onto selected "Single Item" deformer history. A skinCluster node
+        will be created for it if none deforms it yet.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        rig_skin.restore_skin(item=self.deformable_item,
+                              file_path=self.file_path)
 
     @decorators.notify_user
     def export_skin(self):
         """
-Export skin Weights into a Json file at given Import / Export file path
-file path may be incremented if "Incremental Export" is checked.
-Note: Shapeless transforms such as groups will be Automatically ignored.
-"""
+        Export skin Weights into a Json file at given Import / Export file path
+        file path may be incremented if "Incremental Export" is checked.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
         LOGGER.debug('Checking if file already exists at path: {}'.format(
             self.file_export_path))
         if path_tools.check_file_exists(self.file_export_path):
