@@ -637,6 +637,7 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
                 sys.modules.pop(module)
             except Exception as e:
                 logger.warning(e)
+        self.project_toolbox()
 
         if self._tools_tabs:
             self._tools_tabs.rebuild()
