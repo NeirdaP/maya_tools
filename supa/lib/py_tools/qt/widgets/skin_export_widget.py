@@ -20,10 +20,10 @@ class SkinExportWidget(QtWidgets.QWidget):
 
     ui_name = 'SkinExportWidget'
 
-    def __init__(self, controller, parent=None):
+    def __init__(self, parent=None):
         """Constructor."""
         super(SkinExportWidget, self).__init__(parent=parent)
-        self.controller = controller
+        self._controller = None
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
@@ -33,16 +33,11 @@ class SkinExportWidget(QtWidgets.QWidget):
         import_export_layout = QtWidgets.QVBoxLayout()
 
         self.deformable_item_holder = holders.SmartHolder(
-            icon='select', item_type='deformable',
-            callback=self.controller.update_deformable_item)
+            icon='select', item_type='deformable')
 
         # File path module
-        LOGGER.debug('self.controller: {}'.format(self.controller))
-
-        LOGGER.debug('self.controller.scene_type: {}'.format(self.scene_type))
         self.xport_path_controller = path_manager.XportPathController(
             label='Import/Export file path')
-        self.xport_path_controller.set_scene_type(self.scene_type)
 
         import_export_layout.addWidget(self.deformable_item_holder)
         import_export_layout.addWidget(self.xport_path_controller.view)
@@ -53,34 +48,44 @@ class SkinExportWidget(QtWidgets.QWidget):
         ie_group_box.setLayout(import_export_layout)
         # ---------------------------------------------------------------------
 
-        # Mass Import Export --------------------------------------------------
         mass_ie_btns_layout = QtWidgets.QHBoxLayout()
-
-        settings = (
-            (self.controller.import_skin, 'import', ie_btns_layout),
-            (self.controller.export_skin, 'export', ie_btns_layout),
-            (self.controller.mass_import_skin, 'import', mass_ie_btns_layout),
-            (self.controller.mass_export_skin, 'export', mass_ie_btns_layout),
-        )
-        for callback, icon, sub_layout in settings:
-            button = sw.SmartButton(callback, sw.SmartIcon(icon))
-            sub_layout.addWidget(button)
-        # ---------------------------------------------------------------------
+        self.import_skin_button = sw.SmartButton(icon=sw.SmartIcon('import'))
+        self.export_skin_button = sw.SmartButton(icon=sw.SmartIcon('export'))
+        self.mass_import_skin_button = sw.SmartButton(icon=sw.SmartIcon(
+            'import'))
+        self.mass_export_skin_button = sw.SmartButton(icon=sw.SmartIcon(
+            'export'))
 
         increment_layout = QtWidgets.QGridLayout()
         increment_layout.setColumnStretch(0, 50)
         increment_layout.setColumnStretch(1, 50)
+        self.ignore_missing_check_box = QtWidgets.QCheckBox('Ignore Missing '
+                                                            'Influences')
+        self.ignore_missing_check_box.setToolTip(
+            'Automatically ignore missing influences when creating '
+            'skinClusters. May result in inaccurate deformations after '
+            'importing '
+            'skin weights.')
+
         self.increment_check_box = QtWidgets.QCheckBox('Incremental Export')
         self.increment_check_box.setToolTip(
             'Automatically increment version when exporting skin Data to avoid'
             ' data loss.')
         self.increment_check_box.setChecked(True)
-        increment_layout.addWidget(QtWidgets.QLabel(''), 0, 0)
+        self.ignore_missing_check_box.setChecked(False)
+
+        ie_btns_layout.addWidget(self.import_skin_button)
+        ie_btns_layout.addWidget(self.export_skin_button)
+
+        mass_ie_btns_layout.addWidget(self.mass_import_skin_button)
+        mass_ie_btns_layout.addWidget(self.mass_export_skin_button)
+
+        increment_layout.addWidget(self.ignore_missing_check_box, 0, 0)
         increment_layout.addWidget(self.increment_check_box, 0, 1)
 
         self.layout().addWidget(ie_group_box)
-        self.layout().addLayout(mass_ie_btns_layout)
         self.layout().addLayout(increment_layout)
+        self.layout().addLayout(mass_ie_btns_layout)
         self.layout().addStretch()
 
         # self._initialize()
@@ -92,12 +97,20 @@ class SkinExportWidget(QtWidgets.QWidget):
         # |    /  \ /  `  /\  |
         # |___ \__/ \__, /~~\ |___
     @property
+    def controller(self):
+        return self._controller
+
+    @property
     def file_path(self):
         return self.xport_path_controller.file_path
 
     @property
     def increment(self):
         return self.increment_check_box.isChecked()
+
+    @property
+    def ignore_missing_influences(self):
+        return self.ignore_missing_check_box.isChecked()
 
         #  __     __  ___           ___
         # |  \ | /__`  |   /\  |\ |  |
@@ -129,3 +142,28 @@ class SkinExportWidget(QtWidgets.QWidget):
 
     def set_item(self, item):
         self.xport_path_controller.set_item(item=item)
+
+    def _mass_import_skin(self):
+        self.controller.mass_import_skin(
+            ignore_missing=self.ignore_missing_influences)
+
+    def set_controller(self, controller):
+        self._controller = controller
+        LOGGER.debug(f'self.controller: {self.controller}')
+
+        LOGGER.debug(f'self.controller.scene_type: {self.scene_type}')
+
+        settings = (
+            (self.import_skin_button, self.controller.import_skin),
+            (self.export_skin_button, self.controller.export_skin),
+            (self.mass_import_skin_button, self._mass_import_skin),
+            (self.mass_export_skin_button, self.controller.mass_export_skin),
+        )
+        for widget, callback in settings:
+            widget.subscribe(callback)
+
+        self.deformable_item_holder.subscribe(
+            self.controller.update_deformable_item)
+        self.xport_path_controller.set_scene_type(self.scene_type)
+
+

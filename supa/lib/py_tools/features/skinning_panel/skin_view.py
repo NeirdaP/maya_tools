@@ -5,8 +5,8 @@ from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import utils
-from supa.lib.py_tools.qt.widgets import skinning_widget
-from supa.lib.py_tools.qt.widgets import skin_export_widget
+from supa.lib.py_tools.qt.widgets.skinning_widget import SkinTools
+from supa.lib.py_tools.qt.widgets.skin_export_widget import SkinExportWidget
 from smks_core.utils.maya import skinning
 
 
@@ -15,14 +15,10 @@ class View(MayaDockableDialog):
 
     ui_name = 'Skinning_Panel'
 
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         """Constructor."""
         super(View, self).__init__(*args, **kwargs)
-
-        self.controller = controller
-        # ----------------------------------------------------------------------
-
-        # Qt ##################################################################
+        self._controller = None
 
         self.setWindowIcon(sw.SmartIcon('skin'))
         self.setLayout(QtWidgets.QVBoxLayout())
@@ -31,43 +27,27 @@ class View(MayaDockableDialog):
 
         # Features ------------------------------------------------------------
         create_tab = QtWidgets.QTabWidget()
-        feature_settings = (
-            (skinning_widget.SkinTools, 'copy'),
-            (skin_export_widget.SkinExportWidget, 'export'),
-        )
-        for i, (feature, icon_name) in enumerate(feature_settings):
+        self.skin_tools_widget = SkinTools()
+        self.skin_export_widget = SkinExportWidget()
+        feature_settings = ((self.skin_tools_widget, 'copy'),
+                            (self.skin_export_widget, 'export'))
+        for i, (widget, icon_name) in enumerate(feature_settings):
             container = QtWidgets.QWidget()
             container_layout = QtWidgets.QHBoxLayout()
             container.setLayout(container_layout)
-
-            widget = feature(controller=self.controller)
-            # label = utils.get_tool_tip(feature)
-            LOGGER.debug('{}icon_name: {}'.format(SPACE * 2, icon_name))
             icon = sw.SmartIcon(icon_name)
-            LOGGER.debug('{}widget: {}'.format(SPACE * 3, widget))
-            LOGGER.debug('{}icon: {}'.format(SPACE * 3, icon))
-            LOGGER.debug('{}icon_name: {}'.format(SPACE * 3, icon_name))
             container_layout.addWidget(widget)
-            # container_layout.addStretch()
             create_tab.addTab(container, icon, '')
             create_tab.setTabToolTip(i, utils.get_tool_tip(widget))
-            if i:
-                self.skin_export_widget = widget
-            else:
-                self.skin_tools_widget = widget
-        # ----------------------------------------------------------------------
 
         create_layout.addWidget(create_tab)
         create_layout.addStretch(100)
-        #######################################################################
 
         self.layout().addLayout(create_layout)
         self.layout().addStretch(100)
 
-        #######################################################################
-
         # self._initialize()
-        LOGGER.debug('Skinning Panel Succesfully Loaded.')
+        LOGGER.debug('Skinning Panel Successfully Loaded.')
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -75,6 +55,10 @@ class View(MayaDockableDialog):
         #       __   __
         # |    /  \ /  `  /\  |
         # |___ \__/ \__, /~~\ |___
+
+    @property
+    def controller(self):
+        return self._controller
 
     @property
     def transform_type(self):
@@ -134,3 +118,8 @@ class View(MayaDockableDialog):
 
     def initialize(self):
         self.skin_export_widget.initialize()
+
+    def set_controller(self, controller):
+        self._controller = controller
+        self.skin_tools_widget.set_controller(self.controller)
+        self.skin_export_widget.set_controller(self.controller)

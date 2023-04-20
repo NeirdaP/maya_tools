@@ -19,7 +19,7 @@ class Ui(MayaDockableDialog):
     ui_name = 'Supa_Anim_Bank'
 
     def __init__(self, parent=None):
-        self.controller = controller.Controller(ui=self)
+        self.controller = controller.SkinningPanelController(ui=self)
         self.model = self.controller.model
         if not self.model.current_project:
             warning_dialog = dialog.WarningDialog(

@@ -40,7 +40,7 @@ class SkinningDialog(AMTool):
         super(SkinningDialog, self).run(session, environment, context_oid)
 
         from supa.lib.py_tools.features.skinning_panel import skin_controller
-        controller = skin_controller.Controller(self.model)
+        controller = skin_controller.SkinningPanelController(self.model)
         controller.show()
 
 

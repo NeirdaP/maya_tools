@@ -10,7 +10,7 @@ try:
         MODEL = model.Model()
     print(MODEL)
     print(super(type(MODEL), MODEL))
-    controller = ctrl.Controller(MODEL)
+    controller = ctrl.SkinningPanelController(MODEL)
     controller.show()
 
 except Exception:

@@ -232,8 +232,11 @@ class FileDialog(MayaDockableDialog):
                             'hide_items was not complete ({})'.format(str(e))))
 
             elif self.import_mode == 'reference':
+                # files.reference_file(
+                #     file_path=self.file_path_module.get(), namespace=namespace)
                 files.reference_file(
-                    file_path=self.file_path_module.get(), namespace=namespace)
+                    file_path=self.file_path_controller.file_path,
+                    namespace=namespace)
             else:
                 raise RuntimeError('Unrecognized import mode: {}'.format(
                     self.import_mode))

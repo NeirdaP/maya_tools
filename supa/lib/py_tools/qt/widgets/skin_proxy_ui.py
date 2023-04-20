@@ -1,5 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
+
+from smks_core.utils.python.properties import model_property
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import combo_boxes
@@ -23,34 +25,33 @@ class SkinProxyNameInputDialog(QtWidgets.QInputDialog):
 class SkinProxyUi(QtWidgets.QWidget):
     """Skin Proxy Ui."""
 
-    def __init__(self, controller=None, parent=None):
+    def __init__(self, parent=None):
         """Constructor."""
         super(SkinProxyUi, self).__init__(parent=parent)
 
-        self.controller = controller
+        self._controller = None
 
         # Skin Proxy ----------------------------------------------------------
         layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
 
         options_layout = QtWidgets.QGridLayout()
-
         validator = QtGui.QDoubleValidator()
+
+        self.pre_inter_label = QtWidgets.QLabel()
+        self.post_inter_label = QtWidgets.QLabel()
+        self.pre_inter_line_edit = QtWidgets.QLineEdit()
+        self.post_inter_line_edit = QtWidgets.QLineEdit()
+
         settings = (
-            (self._pre_inter, self.pre_inter),
-            (self._post_inter, self.post_inter))
-        for column, (callback, model_var) in enumerate(settings):
-            label_text = utils.get_nice_name(callback)
-            label = QtWidgets.QLabel(label_text)
+            (self.pre_inter_label, self.pre_inter_line_edit),
+            (self.post_inter_label, self.post_inter_line_edit))
+        for column, widgets in enumerate(settings):
+            label, line_edit = widgets
             label.setAlignment(QtCore.Qt.AlignCenter)
-
-            line_edit = QtWidgets.QLineEdit()
-            line_edit.setText(str(model_var))
-            line_edit.textChanged.connect(callback)
             line_edit.setValidator(validator)
-
-            options_layout.addWidget(label, 0, column)
-            options_layout.addWidget(line_edit, 1, column)
+            for row, widget in enumerate(widgets):
+                options_layout.addWidget(widget, row, column)
 
         # Axis Combo Box ------------------------------------------------------
         # ----------------------------------------------------------------------
@@ -72,33 +73,24 @@ class SkinProxyUi(QtWidgets.QWidget):
         self.setLayout(layout)
 
     @property
-    def pre_inter(self):
-        return self.controller.pre_inter
+    def controller(self):
+        return self._controller
 
     @property
-    def post_inter(self):
-        return self.controller.post_inter
+    def model(self):
+        return self.controller.model
 
-    def _pre_inter(self, text):
-        self.controler.pre_inter = float(text)
-        LOGGER.debug('self.controller.pre_inter: {}'.format(
-            self.controller.pre_inter))
-
-    def _post_inter(self, text):
-        self.controller.post_inter = float(text)
-        LOGGER.debug('self.controller.post_inter: {}'.format(
-            self.controller.post_inter))
+    pre_inter = model_property('pre_inter', None)
+    post_inter = model_property('post_inter', None)
 
     def _create_skin_proxy(self):
         """Create a skin proxy from the selected joints."""
         selected_items = selection.get_selected_items()
-        LOGGER.debug(
-            '{} item(s) selected: {}'.format(
-                len(selected_items), selected_items))
-        LOGGER.debug('self.controller.pre_inter: {}'.format(
-            self.controller.pre_inter))
-        LOGGER.debug('self.controller.post_inter: {}'.format(
-            self.controller.post_inter))
+        plural = 's' * (len(selected_items) > 1)
+        LOGGER.debug(f'{len(selected_items)} item{plural} selected: '
+                     f'{selected_items}')
+        LOGGER.debug(f'self.pre_inter: {self.pre_inter}')
+        LOGGER.debug(f'self.post_inter: {self.post_inter}')
 
         name = maya_name.get_base_name(selected_items[0])
         my_instance = SkinProxyNameInputDialog(name)
@@ -107,7 +99,35 @@ class SkinProxyUi(QtWidgets.QWidget):
 
             skin_proxy.create_skin_proxy(
                 selected_items,
-                pre_inter=self.controller.pre_inter,
-                post_inter=self.controller.post_inter,
+                pre_inter=self.pre_inter,
+                post_inter=self.post_inter,
                 name=name,
                 main_axis=self.axis_combo_box.get_axis_vec())
+
+    def _set_pre_inter(self, text):
+        """
+        Set model attr to text value
+        :param text: new pre_inter text
+        :type text: str
+        """
+        self.model.pre_inter = text
+
+    def _set_post_inter(self, text):
+        """
+        Set model attr to text value
+        :param text: new pre_inter text
+        :type text: str
+        """
+        self.model.post_inter = text
+
+    def set_controller(self, controller):
+        self._controller = controller
+        settings = (
+            (self.pre_inter_label, self.pre_inter_line_edit, self.pre_inter,
+             self._set_pre_inter),
+            (self.post_inter_label, self.post_inter_line_edit, self.post_inter,
+             self._set_post_inter))
+        for label, line_edit, model_var, callback in settings:
+            line_edit.setText(str(model_var))
+            label.setText(utils.get_nice_name(callback))
+            line_edit.textChanged.connect(callback)
