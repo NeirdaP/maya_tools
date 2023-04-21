@@ -24,7 +24,7 @@ class PymonkPanel(AMTool):
 
     def title(self):
         """Tool Title."""
-        return 'Pymonk Pl'
+        return 'Pymonk'
 
     def icon(self):
         """Tool Icon."""
@@ -32,7 +32,7 @@ class PymonkPanel(AMTool):
 
     def color(self):
         """Label Color."""
-        return self.get_color('gray')
+        return self.get_color('yellow')
         # return 240, 220, 0
 
     def run(self, session, environment, context_oid):

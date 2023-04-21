@@ -27,7 +27,7 @@ tool_view = None
 existing_tools = [
     'common',
     'mod',
-    'setup',
+    'rig',
     'facial',
     'anim',
     'enviro',
