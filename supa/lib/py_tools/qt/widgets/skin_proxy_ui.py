@@ -5,7 +5,8 @@ from smks_core.utils.python.properties import model_property
 from supa.lib.py_tools.qt import utils
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import combo_boxes
-from smks_core.rigging import skin_proxy
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders import \
+    skin_proxy_builder
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import naming as maya_name
 
@@ -97,7 +98,7 @@ class SkinProxyUi(QtWidgets.QWidget):
         if my_instance.exec_():
             name = my_instance.textValue()
 
-            skin_proxy.create_skin_proxy(
+            skin_proxy_builder.create_skin_proxy(
                 selected_items,
                 pre_inter=self.pre_inter,
                 post_inter=self.post_inter,
