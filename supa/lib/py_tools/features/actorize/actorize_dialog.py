@@ -5,7 +5,7 @@ from smks_core.shared_controllers.maya_scene_controller import \
     MayaSceneController
 from supa.lib.py_tools.abstract_mvc_package.view import \
     AbstractMVCDialog
-from smks_core.utils.maya import selection
+from smks_core.rigging.attributes import add_scale_attributes
 from smks_core.rigging.actor import actorize
 from smks_core.naming_conventions import DEFAULT_NAMING_CONVENTION
 from supa.lib.py_tools.qt import decorators
@@ -94,6 +94,8 @@ class ActorizeDialog(AbstractMVCDialog):
         # Buttons Layout ------------------------------------------------------
         buttons_layout = QtWidgets.QHBoxLayout()
         buttons_layout.addWidget(sw.SmartButton(self._actorize))
+        buttons_layout.addWidget(sw.SmartButton(
+            self._add_scale_attributes_on_selected))
         buttons_layout.addWidget(sw.SmartButton(self.reject, label='Cancel'))
         # ----------------------------------------------------------------------
 
@@ -152,3 +154,10 @@ class ActorizeDialog(AbstractMVCDialog):
                  add_anim_grp=self.add_anim_grp,
                  raise_error=self.raise_error,
                  naming_convention=self.naming_convention)
+
+    def _add_scale_attributes_on_selected(self):
+        for item in self.selected_transforms:
+            try:
+                add_scale_attributes(item, use_existing_attributes=True)
+            except Exception as e:
+                print(str(e))
