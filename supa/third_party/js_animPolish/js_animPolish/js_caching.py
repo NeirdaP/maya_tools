@@ -91,7 +91,7 @@ def imp_cams (path):
 
 	if os.path.isfile ('{}/cameras.ma'.format (path)):
 		cmd = 'file -import -type "mayaAscii" -ignoreVersion -mergeNamespacesOnClash false -rpr "cameras" -options "v=0;" "{}/cameras.ma";'.format (path)
-		print cmd
+		print(cmd)
 		mel.eval (cmd)
 
 
@@ -271,7 +271,7 @@ def attach2 (chars):
 			char1 = char.split ('|')[-1]
 		else:
 			char1 = char
-		print "Attached '{}'.".format (char1)
+		print("Attached '{}'.".format (char1))
 	
 	cmds.select (chars)
 	sys.stdout.write ("Attached geo to blend shapes controlled by envelope on respective '_ABC_CTRL' nodes in the outliner. See script editor for full list.")
