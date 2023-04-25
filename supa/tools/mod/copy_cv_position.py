@@ -37,7 +37,7 @@ class CopyCvPosition(AMTool):
 
         curve_tools.copy_cv_position(
             selection.get_selected_items_of_type(
-                'nurbsCurve', orderedSelection=True))
+                'nurbsCurve'))#, orderedSelection=True))
 
         print("Done")
 

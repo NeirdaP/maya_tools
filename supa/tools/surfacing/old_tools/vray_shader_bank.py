@@ -22,7 +22,7 @@ class VrayShaderBank(RunPythonTool):
 
     def get_python_file(self):
         import os
-        return os.path.join(os.path.dirname(__file__), "vrayShadersBank_V05.py")
+        return os.path.join(os.path.dirname(__file__), "../vrayShadersBank_V05.py")
 
     def title(self):
         return "Vray Bank"
