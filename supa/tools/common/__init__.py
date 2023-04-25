@@ -5,7 +5,6 @@ from . import align_ground
 from . import spread_the_love
 from . import rename_shape
 from . import mFollicle
-from . import go_to_frame
 from . import export_mesh
 from . import toggle_camera
 from . import toggle_verbose
