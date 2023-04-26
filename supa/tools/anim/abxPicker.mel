@@ -890,9 +890,6 @@ global proc abxPickerReadNode (string $node) {
 	tokenize $node ":" $tokenBufferNS;
 	if (size($tokenBufferNS)<2){
 		tokenize $node "_" $tokenBuffer;
-		print("if\n");
-        print($tokenBuffer);
-        print("\n");
 		if (size($tokenBuffer) >= 3){
 			$charName = ($tokenBuffer[0]);
 			$charName2 = ($tokenBuffer[0]+"_");
@@ -912,15 +909,10 @@ global proc abxPickerReadNode (string $node) {
 		    for ($i=1;$i<size($tokenBufferNS)-1;$i++){
 			    $charName = $charName + ":" + $tokenBufferNS[$i];
 			}
-		    print("else\n");
-		    print($charName);
-		    print("\n");
 
 			$charName2 = ($charName+"_");
 			tokenize $tokenBufferNS[1] "_" $tokenBuffer2;
 			$subName = $tokenBuffer2[size($tokenBuffer2)-2];
-			print($subName);
-		    print("\n");
 	}
 	
 	tokenize $bgColor ":" $bgColorBuffer;
@@ -969,9 +961,6 @@ global proc abxPickerReadNode (string $node) {
 		($charName2+$subName+"PkrLyt");
 	
 	// if namespaces are used prefix with colon else use underscore
-	print("loul");
-	print($charName + "\n");
-	print($charName2 + "\n");
 	if (size($tokenBufferNS)>1)
 		$pickrPrefix = ($charName+":");
 	else
