@@ -782,7 +782,9 @@ global proc abxPickerRefresh (int $force) {
 				}	
 			}
 			else{
-				$charName = $tokenBuffer[size($tokenBuffer)-2];
+				$charName = $tokenBuffer[0];
+				for ($i=1;$i<size($tokenBuffer)-1;$i++)
+						$charName = ($charName + ":" + $tokenBuffer[$i]);
 			}
 			if (!`tabLayout -q -ex ($charName+"PkrLyt")`){
 				tabLayout -parent abxPickerCharTabs ($charName+"PkrLyt");
@@ -888,6 +890,9 @@ global proc abxPickerReadNode (string $node) {
 	tokenize $node ":" $tokenBufferNS;
 	if (size($tokenBufferNS)<2){
 		tokenize $node "_" $tokenBuffer;
+		print("if\n");
+        print($tokenBuffer);
+        print("\n");
 		if (size($tokenBuffer) >= 3){
 			$charName = ($tokenBuffer[0]);
 			$charName2 = ($tokenBuffer[0]+"_");
@@ -903,10 +908,19 @@ global proc abxPickerReadNode (string $node) {
 		}	
 	}
 	else{
-			$charName = $tokenBufferNS[0];
-			$charName2 = ($tokenBufferNS[0]+"_");
+		    $charName = $tokenBufferNS[0];
+		    for ($i=1;$i<size($tokenBufferNS)-1;$i++){
+			    $charName = $charName + ":" + $tokenBufferNS[$i];
+			}
+		    print("else\n");
+		    print($charName);
+		    print("\n");
+
+			$charName2 = ($charName+"_");
 			tokenize $tokenBufferNS[1] "_" $tokenBuffer2;
 			$subName = $tokenBuffer2[size($tokenBuffer2)-2];
+			print($subName);
+		    print("\n");
 	}
 	
 	tokenize $bgColor ":" $bgColorBuffer;
@@ -955,6 +969,9 @@ global proc abxPickerReadNode (string $node) {
 		($charName2+$subName+"PkrLyt");
 	
 	// if namespaces are used prefix with colon else use underscore
+	print("loul");
+	print($charName + "\n");
+	print($charName2 + "\n");
 	if (size($tokenBufferNS)>1)
 		$pickrPrefix = ($charName+":");
 	else
@@ -1586,7 +1603,8 @@ global proc abxPickerMenuCmd (string $character){
 	string $pickerNodesAlt[];
 	if ($character != ""){
 		$pickerNodes = `ls ($character+"_*_PIKR")`;
-		$pickerNodes = stringArrayCatenate($pickerNodes,`ls ("*::"+$character+":*_PIKR")`);
+		print("*::"+$character+":*_PIKR\n");
+		$pickerNodes = stringArrayCatenate($pickerNodes,`ls ("::"+$character+":*_PIKR")`);
 	}
 	else{ 
 		// if a charname prefix is used, find only nameless nodes
@@ -1626,8 +1644,12 @@ global proc abxPickerMenuCmd (string $character){
 		}
 		// if there is a namespace
 		else{
-			$charName = $tokenBuffer[0];
-			$charName2 = ($tokenBuffer[0]+"_");
+		    $charName = $tokenBuffer[0];
+		    for ($i=1;$i<size($tokenBuffer)-1;$i++){
+			    $charName = $charName + ":" + $tokenBuffer[$i];
+			}
+
+			$charName2 = ($charName+"_");
 			tokenize $tokenBuffer[1] "_" $tokenBuffer2;
 			$subName = $tokenBuffer2[size($tokenBuffer2)-2];
 		}
