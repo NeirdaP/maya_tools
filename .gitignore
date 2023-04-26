@@ -3,3 +3,4 @@
 *.db
 supa/tools/common/stl/stl_user_lib/*.json
 supa/tools/common/stl/stl_files_lib/text/*.json
+supa/tools/anim/animUI/animUI_prefs/*.json
