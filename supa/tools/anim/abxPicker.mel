@@ -16,7 +16,7 @@
 // assign to shelf or hotkey as preferred
 
 
-// ©2012 J. Adam Burke 
+// Â©2012 J. Adam Burke 
 // http://www.adamburke.net
 
 // modding for zoom bugs its fixed but hardcoded for namespaces so i need to address this at some point
@@ -736,7 +736,7 @@ global proc abxPickerRefresh (int $force) {
 	string $tokenBuffer[];
 
 
-	$pickerNodes = stringArrayCatenate($pickerNodes,`ls "*:*_PIKR"`);
+	$pickerNodes = stringArrayCatenate($pickerNodes,`ls "*::*_PIKR"`);
 
 	string $loseUnsaved = "Refresh without Save";
 	if (`iconTextButton -q -vis abxPickerSave` == 1 && $force == 0){
@@ -782,7 +782,7 @@ global proc abxPickerRefresh (int $force) {
 				}	
 			}
 			else{
-				$charName = $tokenBuffer[0];
+				$charName = $tokenBuffer[size($tokenBuffer)-2];
 			}
 			if (!`tabLayout -q -ex ($charName+"PkrLyt")`){
 				tabLayout -parent abxPickerCharTabs ($charName+"PkrLyt");
@@ -1586,7 +1586,7 @@ global proc abxPickerMenuCmd (string $character){
 	string $pickerNodesAlt[];
 	if ($character != ""){
 		$pickerNodes = `ls ($character+"_*_PIKR")`;
-		$pickerNodes = stringArrayCatenate($pickerNodes,`ls ($character+":*_PIKR")`);
+		$pickerNodes = stringArrayCatenate($pickerNodes,`ls ("*::"+$character+":*_PIKR")`);
 	}
 	else{ 
 		// if a charname prefix is used, find only nameless nodes
@@ -1738,7 +1738,7 @@ global proc abxPickerHelp() {
 			setParent..;
 			setParent..;
 			rowLayout -nc 2 -cw2 300 200;
-				text -label "       abxPicker.mel ©2012 J. Adam Burke\n       http://www.adamburke.net\n       Version 2.5 (2012)";
+				text -label "       abxPicker.mel Â©2012 J. Adam Burke\n       http://www.adamburke.net\n       Version 2.5 (2012)";
 				button -w 60 -label "OK" -c "deleteUI -window abxPickerHelpWin";
 			scrollLayout -e -h 270 abxPickerHelpScrl;
 			showWindow abxPickerHelpWin;
