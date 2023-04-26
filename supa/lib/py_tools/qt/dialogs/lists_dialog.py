@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog, holders, smart_widgets as sw
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import holders, smart_widgets as sw
 from smks_core.utils.maya import selection
 from smks_core.utils.python import list_tools
 
