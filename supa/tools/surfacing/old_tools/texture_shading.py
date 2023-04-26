@@ -1,7 +1,7 @@
 from supa.tools import RunPythonTool, get_toolbox_for
 
 
-class GammaAttribute(RunPythonTool):
+class TextureShadingUI(RunPythonTool):
     """
     <h3>Gamma Attribute</h3>
     <h5>DESCRIPTION</h5>
@@ -22,16 +22,16 @@ class GammaAttribute(RunPythonTool):
 
     def get_python_file(self):
         import os
-        return os.path.join(os.path.dirname(__file__), "gammaAttribute_V03.py")
+        return os.path.join(os.path.dirname(__file__), "../texturesShadingTool_V01.py")
 
     def title(self):
-        return "Gamma Attr"
+        return "Shading UI"
 
     def color(self):
-        return 78, 158, 200
+        return 66, 44, 66
 
     def icon(self):
-        return "curve"
+        return "shader_ui"
 
 
-GammaAttribute(get_toolbox_for(__file__))
+TextureShadingUI(get_toolbox_for(__file__))

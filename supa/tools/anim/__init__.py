@@ -28,3 +28,4 @@ from . import create_showroom
 from . import graph_editor_tools
 from . import karlab_switch
 from . import dream_wall_picker
+from . import go_to_frame

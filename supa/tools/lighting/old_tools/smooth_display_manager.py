@@ -32,7 +32,7 @@ class SmoothDisplayManager(RunMELTool):
 
     def get_mel_file(self):
         import os
-        return os.path.join(os.path.dirname(__file__), "smoothDisplayManager_V03.mel")
+        return os.path.join(os.path.dirname(__file__), "../smoothDisplayManager_V03.mel")
 
     def title(self):
         return "Smooth Display"
