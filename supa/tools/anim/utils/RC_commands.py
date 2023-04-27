@@ -2,9 +2,12 @@ import sys
 import maya.cmds as cmds
 import maya.mel as mel
 
-exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReversePose.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReversePose.py', 'exec'))
-exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReverseSel.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReverseSel.py', 'exec'))
-exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/switchIKFK.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/switchIKFK.py', 'exec'))
+# exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReversePose.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReversePose.py', 'exec'))
+# exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReverseSel.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/mirrorReverseSel.py', 'exec'))
+# exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/switchIKFK.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/setupUtilities/switchIKFK.py', 'exec'))
+from supa.lib.py_tools._archive.cgirard_utilities.mirrorReverse_pose import mirrorReverse_pose
+from supa.tools.anim.spl.utilities_lib.commands_utilities.switchIKFK import switchIKFK
+from supa.tools.anim.spl.utilities_lib.commands_utilities.mirrorReverse.mirrorReverse_selection import mirrorReverse_selection
 
 class rightClic_commands:
     # UTILITIES
@@ -31,10 +34,12 @@ class rightClic_commands:
             elif mode == 'flip':
                 mel.eval("reverseSel()")
         else:
-            mirrorReversePose(mode)
+            #OLD: mirrorReversePose(mode)
+            mirrorReverse_pose()
 
     def mirrorReverseSel(self, mode):
-        mirrorReverseSel(mode)
+        # OLD: mirrorReverseSel(mode)
+        mirrorReverse_selection()
 
     def switchIKFK(self):
         if self.getActualProject() == 'BDS':
@@ -45,7 +50,9 @@ class rightClic_commands:
 
     #LIST MENU
     def resetAttributs(self):
-        exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py', 'exec'))
+        #exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py', 'exec'))
+        from supa.lib.py_tools.projects.EMIRATES import resetAttr
+        print("resetAttr - TO IMPLEMENT")
 
     def selectAll(self):
         charNS = self.getSelectNS()
