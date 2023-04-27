@@ -119,6 +119,7 @@ class UvUi(MayaDockableDialog):
         super(UvUi, self).__init__()
         self.setWindowIcon(sw.SmartIcon('uv'))
         self.model = model
+        self.controller = UvUiModel()
 
         layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(4, 4, 4, 4)
@@ -211,7 +212,7 @@ class UvUi(MayaDockableDialog):
 
     @property
     def selected_items(self):
-        return selection.get_selected_deformables(orderedSelection=True)
+        return selection.get_selected_deformables(ordered_selection=True)
 
     @property
     def source_geometry(self):
@@ -268,7 +269,7 @@ class UvUi(MayaDockableDialog):
         # uvs.check_source_shapes(self.source_geometry)
         # Get Source Shape
         try:
-            source_shape = uvs.get_source_shape(self.source_geometry)
+            source_shape = uvs.get_valid_source_shape(self.source_geometry)
         except exceptions.TooManyShapesError as e:
             self._choice_dialog = smart_dialogs.ChoiceDialog(
                 message=e.message, items=e.shapes)
@@ -280,7 +281,7 @@ class UvUi(MayaDockableDialog):
         destination_shapes = []
         for dest_msh in self.destination_geometries:
             try:
-                destination_shape = uvs.get_destination_shape(dest_msh)
+                destination_shape = uvs.get_valid_dest_shape(dest_msh)
                 destination_shapes.append(destination_shape)
             except exceptions.TooManyShapesError as e:
                 self._choice_dialog = smart_dialogs.ChoiceDialog(
