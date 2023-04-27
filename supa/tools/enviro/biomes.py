@@ -1,6 +1,4 @@
 from supa.tools import Tool, get_toolbox_for
-from supa.third_party import Biomes
-
 
 class BiomesTool(Tool):
 
@@ -15,7 +13,7 @@ class BiomesTool(Tool):
 
     def run(self, session, environment, context_oid):
         from importlib import reload
-        from Biomes.biomes import biomes_for_maya
+        from supa.third_party.Biomes.biomes import biomes_for_maya
         reload(biomes_for_maya)
         biomes_for_maya.setup_environment()
         biomes_for_maya.reload_modules()
