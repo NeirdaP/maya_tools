@@ -268,13 +268,13 @@ class UI(pm.uitypes.Window):
         # create index dictionary with tab-dictionary
         dic = {}
         for each in self.sets:
-            if dic.has_key(each.tabIndex):
+            if dic.__contains__(each.tabIndex):
                 dic[each.tabIndex][each.referencePrefix + each.tabName + each.shortName()] = each
             else:
                 dic[each.tabIndex] = {each.referencePrefix + each.tabName + each.shortName(): each}
         ordered = []
-        for eachIndexKey in sorted(dic.iterkeys()):
-            for eachTabKey in sorted(dic[eachIndexKey].iterkeys()):
+        for eachIndexKey in sorted(dic.keys()):
+            for eachTabKey in sorted(dic[eachIndexKey].keys()):
                 ordered.append(dic[eachIndexKey][eachTabKey])
         self.sets = ordered
 
@@ -550,8 +550,11 @@ class Set(pm.uitypes.FormLayout):  # scroll layout?
         newSet = pm.sets(empty=1, name=self._SET_PREFIX + self.tabName + self._SET_SUFFIX)
 
         # add attributes
+        newSet.addAttr(self._ATTR_TABNAME, dt='string')
         newSet.setAttr(self._ATTR_TABNAME, self.tabName, force=1)
-        newSet.setAttr(self._ATTR_INDEX, 1, force=1)
+
+        newSet.addAttr(self._ATTR_INDEX, attributeType='long')
+        newSet.setAttr(self._ATTR_INDEX, 1, force = 1)
 
         # store set
         self.set = newSet
@@ -885,7 +888,7 @@ class Pose(SetElement):
         for each in self.set.attr(self._ATTR_POSEVALUES).get():
             eachNode = each[:each.find('.')]
             eachNode = self.object_getSceneName(eachNode)
-            if not self.poseValues.has_key(eachNode):
+            if not self.poseValues.__contains__(eachNode):
                 self.poseValues[eachNode] = []
             self.poseValues[eachNode].append(each)
 
@@ -973,7 +976,7 @@ class Pose(SetElement):
         sel = pm.ls(sl=1)
         for each in sel:
             each = str(each)
-            if self.poseValues.has_key(each):
+            if self.poseValues.__contains__(each):
                 for eachAttr in self.poseValues[each]:
                     self.setGivenPose(eachAttr, percent)
 
@@ -1560,4 +1563,4 @@ class MemberWindow(pm.uitypes.Window):
 
 #
 # remove comment from next line, to call the script by executing all the code in this file
-# UI()
+UI()
