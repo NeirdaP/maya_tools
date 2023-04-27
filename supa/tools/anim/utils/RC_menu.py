@@ -3,12 +3,13 @@ import maya.mel as mel
 
 
 def rightClicMenu(menu, obj):
-    from .RC_commands import rightClic_commands as rcc
+    from supa.tools.anim.utils.RC_commands import rightClic_commands as rcc
+
 
     node = obj.split('.')[0]
     # RADIAL MENU
     itemLabel = ['Mirror Pose', 'Reverse Pose', 'switchIKFK', 'Reverse Sel', 'Mirror Sel']
-    itemCmds  = ['rcc().mirrorReversePose("mirror")', 'rcc().mirrorReversePose("flip")', 'rcc().switchIKFK()', 'rcc().mirrorReverseSel("flip")', 'rcc().mirrorReverseSel("mirror")']
+    itemCmds  = ['from supa.tools.anim.utils.RC_commands import rightClic_commands as rcc; rcc().mirrorReversePose("mirror")', 'from supa.tools.anim.utils.RC_commands import rightClic_commands as rcc; rcc().mirrorReversePose("flip")', 'from supa.tools.anim.utils.RC_commands import rightClic_commands as rcc; rcc().switchIKFK()', 'from supa.tools.anim.utils.RC_commands import rightClic_commands as rcc; rcc().mirrorReverseSel("flip")', 'from supa.tools.anim.utils.RC_commands import rightClic_commands as rcc; rcc().mirrorReverseSel("mirror")']
     itemPos   = ['NE', 'E', 'S', 'W', 'NW']
 
     for i in range(len(itemLabel)):
@@ -68,7 +69,7 @@ def run():
     cmd = """
     if ((`gmatch $object "*_anim"`) || (`gmatch $object "*:*_anim"`)  ||  (`objExists ($object + ".isAnim")`) )
     {
-        python("rightClicMenu('" + $parent + "', '" + $object + "')");
+        python("from supa.tools.anim.utils.RC_menu import rightClicMenu; rightClicMenu('" + $parent + "', '" + $object + "')");
     } else {
     """
     lines.insert(i + 2, cmd)
