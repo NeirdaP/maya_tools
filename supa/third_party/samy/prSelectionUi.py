@@ -190,7 +190,9 @@ class UI(pm.uitypes.Window):
             # The next line makes little sense, but is required for shortcuts to work in the panel below
             pm.setFocus(self)
             # set focus on panel under prSelectionUi
-            pm.setFocus(pm.getPanel(up=1))
+
+            # raise an error since python 3 ; see https://github.com/LumaPictures/pymel/issues/447 to fix the issue
+            # pm.setFocus(pm.getPanel(up=1))
 
     def ui_toggleTitleBar(self):
         """ toggle the UI title bar on/off, to reduce size of UI """
