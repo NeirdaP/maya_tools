@@ -1,6 +1,3 @@
-[submodule "supa/third_party/tweenMachine"]
-	path = supa/third_party/tweenMachine
-	url = https://github.com/boredstiff/tweenMachine
 [submodule "supa/third_party/studiolibrary"]
 	path = supa/third_party/studiolibrary
 	url = https://github.com/krathjen/studiolibrary.git
@@ -16,3 +13,10 @@
 [submodule "supa/third_party/maya_script_editor_highlighter"]
 	path = supa/third_party/maya_script_editor_highlighter
 	url = https://github.com/martinlanton/maya_script_editor_highlighter.git
+[submodule "supa/third_party/tweenMachine"]
+	url = https://github.com/The-Maize/tweenMachine
+	path = supa/third_party/tweenMachine
+
+[submodule "supa/third_party/Biomes"]
+	path = supa/third_party/Biomes
+	url = http://supa-git.supamonks.local/smks/Biomes.git

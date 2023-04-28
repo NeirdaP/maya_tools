@@ -23,7 +23,7 @@ shows how this would be accomplished both with and without tweenMachine.
 
     def get_python_file(self):
         import os
-        return os.path.join(os.path.dirname(__file__), "tween_machine.py")
+        return os.path.join(os.path.dirname(__file__), "tweenMachine.py")
 
     def title(self):
         return "Tween Mach."

@@ -97,8 +97,8 @@ def run (geo, verts = [], cb = '', hideData = 1, smooth = 3, its = 3):
 	# Get isolated verts
 	isoVerts = []
 	for v in verts:
-		print v
-		print geo
+		print(v)
+		print(geo)
 		if (v.split ('|')[-1]).startswith (geo.split ('|')[-1]):
 			isoVerts.append (v)
 
