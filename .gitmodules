@@ -17,3 +17,6 @@
 	url = https://github.com/The-Maize/tweenMachine
 	path = supa/third_party/tweenMachine
 
+[submodule "supa/third_party/Biomes"]
+	path = supa/third_party/Biomes
+	url = http://supa-git.supamonks.local/smks/Biomes.git
