@@ -112,4 +112,4 @@ def printColor (mat):
 	get = str(get).replace ('[', '')
 	get = get.replace (']', '')
 	exec ('getList = {}'.format (get))
-	print '[{}, {}, {}]'.format (getList[0],getList[1],getList[2])
+	print('[{}, {}, {}]'.format (getList[0],getList[1],getList[2]))
