@@ -7,14 +7,6 @@ from supa.lib.py_tools.qt import qt_tools as qtl
 from supa.lib.py_tools.qt import holders
 
 
-class SkinExportModel():
-    """Copy Skin Model."""
-
-    def __init__(self):
-        """Constructor."""
-        self.deformable_items = []
-
-
 class SkinExportWidget(QtWidgets.QWidget):
     """Copy Skin."""
 
