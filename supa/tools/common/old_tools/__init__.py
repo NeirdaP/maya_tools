@@ -5,3 +5,5 @@ from . import import_ref
 from . import kabaref_manager
 from . import ref_manager
 from . import reference_length_puppet
+from . import bank_snapshot
+from . import lists_dialog
