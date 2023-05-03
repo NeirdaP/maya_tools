@@ -57,8 +57,8 @@ class rightClic_commands:
     #LIST MENU
     def resetAttributs(self):
         #exec(compile(open('L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py').read(), 'L:/SCRIPTBANK/Maya/SetupLIB/_Scripts/reset_attribut/resetAttr.py', 'exec'))
-        from supa.lib.py_tools.projects.EMIRATES import resetAttr
-        print("resetAttr - TO IMPLEMENT")
+        from supa.lib.py_tools.projects.EMIRATES.resetAttr import reset_attr
+        reset_attr()
 
     def selectAll(self):
         charNS = self.getSelectNS()
