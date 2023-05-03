@@ -1,6 +1,3 @@
-//source "L:/SCRIPTBANK/Maya/SetupLIB/Simonk/amSrc.mel";
-source "E:/system/profiles/simonk/Documents/_scripts/maya_tools/supa/lib/mel_tools/am/amSrc.mel";
-//E:\system\profiles\simonk\Documents\_scripts\maya_tools\supa\lib\mel_tools\__amSrc.mel
 amSrc(amPath()+"librairies/amAnim_lib.mel");
 amSrc(amPath()+"external/trdprty_tungsethTangent.mel");
 
