@@ -38,6 +38,8 @@ class GraphEditorTools(RunMELTool):
 
     def run(self, session, environment, context_oid):
         import maya.mel as mel
+        from supa.tools.am_tool import setup
+        setup()
         super(GraphEditorTools, self).run(session, environment, context_oid)
         mel_file = self.get_mel_file()
         mel_file = mel_file.replace('\\', '/')
