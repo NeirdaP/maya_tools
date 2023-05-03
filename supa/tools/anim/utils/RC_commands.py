@@ -35,11 +35,17 @@ class rightClic_commands:
                 mel.eval("reverseSel()")
         else:
             #OLD: mirrorReversePose(mode)
-            mirrorReverse_pose()
+            if   mode == 'mirror':
+                mirrorReverse_pose().mirrorReverse(False, True, False)
+            elif mode == 'flip':
+                mirrorReverse_pose().mirrorReverse(True, False, False)
 
     def mirrorReverseSel(self, mode):
         # OLD: mirrorReverseSel(mode)
-        mirrorReverse_selection()
+        if(mode=='flip'):
+            mirrorReverse_selection(False, True)
+        elif(mode=='mirror'):
+            mirrorReverse_selection(True, False)
 
     def switchIKFK(self):
         if self.getActualProject() == 'BDS':
