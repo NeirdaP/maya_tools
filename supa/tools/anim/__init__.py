@@ -12,6 +12,7 @@ from . import tween_anim
 from . import zoom_pan_cam
 from . import studio_library
 from . import studio_library_shared
+from . import bhGhost
 from . import js_anim_polish
 from . import fix_skin
 from . import select_anim_curves
