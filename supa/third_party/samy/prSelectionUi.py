@@ -118,9 +118,11 @@ class UI(pm.uitypes.Window):
             pm.popupMenu(parent=form, button=3)
             pm.menuItem('Create Set', c=pm.Callback(self.set_new))
             pm.menuItem('Delete Set', c=pm.Callback(self.set_deleteActive))
+            pm.menuItem('Duplicate Set', c=pm.Callback(self.set_duplicate))
             pm.menuItem(divider=1)
             pm.menuItem('Edit Set Name', c=pm.Callback(self.set_editName))
             pm.menuItem('Edit Set Index', c=pm.Callback(self.set_editIndex))
+            pm.menuItem('Edit Set Members Namespace', c=pm.Callback(self.set_editNamespace))
             pm.menuItem(divider=1)
             pm.menuItem('Reload Sets', c=pm.Callback(self.set_load))
             pm.menuItem(divider=1)
@@ -306,6 +308,16 @@ class UI(pm.uitypes.Window):
         with self.setsTabLayout:
             # create tab: instance / UI element
             newSet = Set(tabName, self, fromSet)
+            return newSet
+
+    def set_duplicate(self):
+        ''' duplicate active tab '''
+        fromSet = self.set_getActive('Can\'t duplicate referenced tab!')
+        new_set = self.set_new()
+        if not new_set:
+            return
+
+        fromSet.duplicate_to(new_set)
 
     def set_deleteActive(self):
         """ delete active tab """
@@ -314,6 +326,10 @@ class UI(pm.uitypes.Window):
     def set_editName(self):
         """ rename the currently active tab """
         self.set_getActive('Can\'t rename referenced tab!').rename()
+
+    def set_editNamespace(self):
+        ''' change namespaces to members to easily switch refs '''
+        self.set_getActive().changeMembersNamespaces()
 
     def set_editIndex(self):
         """ change index/position of active tab """
@@ -546,6 +562,49 @@ class Set(pm.uitypes.FormLayout):  # scroll layout?
         # set name
         self.parentUi.setsTabLayout.setTabLabel([self, self.getUiName()])
 
+    def changeMembersNamespaces(self):
+        '''
+        get new namespace from given value or user input
+        '''
+        def _changeMembersNamespace():
+            new_namespace = pm.textScrollList(ns_list, q=1, si=1)
+            pm.deleteUI(win, window=True)
+            if not new_namespace:
+                return
+            new_namespace = new_namespace[0]
+            new_members=[]
+            for element in self.elements:
+                each = element.set
+                with self:
+                    if (each.hasAttr(Selection._ATTR_TYPE)):
+                        # new_members = [[
+                        #     new_namespace + ":" + "".join(m.split(":")[1:])
+                        #     if len(m.split(":")) != 1 else new_namespace + ":" + m, s]
+                        #     for m, s in element.members]
+                        for m, s in element.members:
+                            if len(m.split(":")) != 1 and new_namespace != "None":
+                                new_members.append([new_namespace + ":" + "".join(m.split(":")[1:]),s])
+                            elif len(m.split(":")) != 1 and new_namespace == "None":
+                                new_members.append(["".join(m.split(":")[1:]), s])
+                            elif len(m.split(":")) == 1 and new_namespace == "None":
+                                new_members.append([m, s])
+                            else:
+                                new_members.append([new_namespace + ":" + m, s])
+                        print(new_members)
+                        element.members = new_members
+                        element.memberAttr_set()
+
+        # get new namespace
+        all_namespaces = pm.namespaceInfo(
+            listOnlyNamespaces=True, recurse=True)
+        all_namespaces.append("None")
+        win = pm.window(title="Select new namespace")
+        pm.paneLayout()
+        ns_list = pm.textScrollList(
+            allowMultiSelection=False, append=all_namespaces,
+            doubleClickCommand=_changeMembersNamespace)
+        pm.showWindow()
+
     def createSet(self):
         """ create set of this tab """
         # create set
@@ -632,6 +691,21 @@ class Set(pm.uitypes.FormLayout):  # scroll layout?
             elif elementType == Pose._TYPE:
                 Pose(elementName, self, fromSet)
 
+    def duplicate_to(self, new_set):
+        for element in self.elements:
+            each = element.set
+            elementName = each.attr(SetElement._ATTR_NAME).get()
+            with new_set:
+                if (each.hasAttr(Selection._ATTR_TYPE)):
+                    new_element = Selection(elementName, new_set)
+                    new_element.members = element.members
+                    new_element.memberAttr_set()
+                elif (each.hasAttr(Pose._ATTR_TYPE)):
+                    new_element = Pose(elementName, new_set)
+                # set color
+                new_element.color = element.color
+                new_element.setColor()
+        new_set.changeMembersNamespaces()
 
 class SetElement(pm.uitypes.FormLayout):
     """ base class for tab elements: selections and poses """
