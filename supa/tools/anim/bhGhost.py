@@ -12,7 +12,7 @@ class bhGhost(Tool):
     </p>
     <p>
     <h5>AUTHORS</h5>
-    bhGhost - http://www.graphite9.com/MayaDownloads.html
+    Brian Horgan - http://www.graphite9.com/MayaDownloads.html
     </p>
     <p><h5>VERSION</h5>1.55</p>
     <p></p>

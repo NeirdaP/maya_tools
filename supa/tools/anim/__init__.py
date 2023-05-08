@@ -3,7 +3,6 @@ from . import validation
 from . import fui
 from . import mixamo_dialog
 from . import right_click
-from . import stickerface_picker
 from . import world_space_tool_v2
 from . import screen_space_tool
 from . import dkAnim
