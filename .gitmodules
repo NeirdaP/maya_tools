@@ -14,7 +14,7 @@
 	path = supa/third_party/maya_script_editor_highlighter
 	url = https://github.com/martinlanton/maya_script_editor_highlighter.git
 [submodule "supa/third_party/tweenMachine"]
-	url = https://github.com/The-Maize/tweenMachine
+	url = https://github.com/The-Maize/tweenMachine.git
 	path = supa/third_party/tweenMachine
 
 [submodule "supa/third_party/Biomes"]
