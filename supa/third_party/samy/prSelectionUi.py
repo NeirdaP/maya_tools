@@ -577,19 +577,17 @@ class Set(pm.uitypes.FormLayout):  # scroll layout?
                 each = element.set
                 with self:
                     if (each.hasAttr(Selection._ATTR_TYPE)):
-                        # new_members = [[
-                        #     new_namespace + ":" + "".join(m.split(":")[1:])
-                        #     if len(m.split(":")) != 1 else new_namespace + ":" + m, s]
-                        #     for m, s in element.members]
                         for m, s in element.members:
-                            if len(m.split(":")) != 1 and new_namespace != "None":
-                                new_members.append([new_namespace + ":" + "".join(m.split(":")[1:]),s])
-                            elif len(m.split(":")) != 1 and new_namespace == "None":
-                                new_members.append(["".join(m.split(":")[1:]), s])
-                            elif len(m.split(":")) == 1 and new_namespace == "None":
-                                new_members.append([m, s])
+                            if len(m.split(":")) != 1:
+                                if (new_namespace != "None"):
+                                    new_members.append([new_namespace + ":" + "".join(m.split(":")[-1]), s])
+                                else:
+                                    new_members.append(["".join(m.split(":")[-1]), s])
                             else:
-                                new_members.append([new_namespace + ":" + m, s])
+                                if (new_namespace != "None"):
+                                    new_members.append([new_namespace + ":" + m, s])
+                                else:
+                                    new_members.append([m, s])
                         print(new_members)
                         element.members = new_members
                         element.memberAttr_set()
