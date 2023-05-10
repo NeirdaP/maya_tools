@@ -45,3 +45,4 @@ from . import yzWeightSaveUI
 
 from . import automonk_dialog
 from . import lock_monk
+from . import shape_tools_dialog

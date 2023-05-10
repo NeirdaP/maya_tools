@@ -1,36 +1,45 @@
-from smks_core.logging import LOGGER
 from qtpy import QtWidgets
-from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
-from supa.lib.py_tools.qt import smart_widgets as sw
+
+from smks_core.logging import LOGGER
+
 from smks_core.utils.maya import selection
 from smks_core.utils.maya import shapes
+
+from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
+from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.widgets import curve_script_ui
 
 
 class ShapeToolsDialog(MayaDockableDialog):
     ui_name = 'Shape_Tools_Dialog'
 
-    def __init__(self, controller, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(ShapeToolsDialog, self).__init__(*args, **kwargs)
-        self.controller = controller
-        self.model = self.controller.model
+        self._controller = None
 
         layout = QtWidgets.QVBoxLayout()
 
-        # Curve Script --------------------------------------------------------
-        self.model.curve_script_ui = curve_script_ui.CurveScriptUi(
-            model=self.model)
-        # ---------------------------------------------------------------------
+        self.curve_script_ui = curve_script_ui.CurveScriptUi()
 
-        # Select Ghost Shapes Button ------------------------------------------
         select_ghost_shapes_button = sw.SmartButton(
             callback=self._select_ghost_shapes, icon=sw.SmartIcon('ghost'))
-        # ----------------------------------------------------------------------
-        layout.addWidget(self.model.curve_script_ui)
+        layout.addWidget(self.curve_script_ui)
         layout.addWidget(select_ghost_shapes_button)
         layout.addStretch(1)
 
         self.setLayout(layout)
+
+    @property
+    def controller(self):
+        return self._controller
+
+    @property
+    def model(self):
+        return self.controller.model
+
+    def set_controller(self, controller):
+        self._controller = controller
+        self.curve_script_ui.set_controller(self.controller)
 
     @property
     def selected_items(self):
