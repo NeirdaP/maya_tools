@@ -3,6 +3,7 @@ from . import validation
 from . import fui
 from . import mixamo_dialog
 from . import right_click
+from . import animpolish_window
 from . import world_space_tool_v2
 from . import screen_space_tool
 from . import dkAnim
