@@ -1,5 +1,8 @@
 from qtpy import QtWidgets
 from .graph_views.graph_widget import GraphWidget
+from .graph_views.guides_graph_widget import GuidesGraphWidget
+from .graph_views.limbs_graph_widget import LimbsGraphWidget
+from .graph_views.picker_graph_widget import PickerGraphWidget
 
 
 class AssetEditWidget(QtWidgets.QWidget):
@@ -16,18 +19,15 @@ class AssetEditWidget(QtWidgets.QWidget):
         # Graph Layout --------------------------------------------------------
         graph_layout = QtWidgets.QVBoxLayout()
         graph_layout.setContentsMargins(0, 0, 0, 0)
-        self.limbs_graph = GraphWidget()
-        self.guides_graph = GraphWidget()
-        self.anim_picker_graph = GraphWidget()
+        self.limbs_graph = LimbsGraphWidget()
+        self.guides_graph = GuidesGraphWidget()
+        self.anim_picker_graph = PickerGraphWidget()
 
-        settings = (
-            (self.limbs_graph, 'Limbs'),
-            (self.guides_graph, 'Guides'),
-            (self.anim_picker_graph, 'Picker')
-        )
         tab_widget = QtWidgets.QTabWidget()
-        for widget, label in settings:
-            tab_widget.addTab(widget, label)
+        tab_widget.addTab(self.limbs_graph, 'Limbs')
+        # tab_widget.addTab(self.guides_graph, 'Guides')
+        # tab_widget.addTab(self.anim_picker_graph, 'Picker')
+
         graph_layout.addWidget(tab_widget)
 
         self.layout().addLayout(graph_layout, 0, 1)
@@ -72,6 +72,9 @@ class AssetEditWidget(QtWidgets.QWidget):
 
     def draw_limb_in_guides_graph(self, *args, **kwargs):
         return self.guides_graph.draw_limb(*args, **kwargs)
+
+    def draw_limb_in_picker_graph(self, *args, **kwargs):
+        return self.anim_picker_graph.draw_limb(*args, **kwargs)
 
     def initialize(self):
         self.setEnabled(True)

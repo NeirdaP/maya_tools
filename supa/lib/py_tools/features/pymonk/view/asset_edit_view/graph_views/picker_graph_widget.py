@@ -1,0 +1,26 @@
+from .graph_widget import GraphWidget
+from .graph_node import Node
+from .graph_edge import Edge
+from .pymonk_icon import PymonkIcon
+
+
+class PickerGraphWidget(GraphWidget):
+
+    def __init__(self, asset_name=None, *args, **kwargs):
+        super(PickerGraphWidget, self).__init__(asset_name, *args, **kwargs)
+
+    def draw_limb(self, label, color, edge_color, parent_node=None):
+        if not label:
+            raise ValueError('Expected a label, got {}'.format(label))
+        if not color:
+            raise ValueError('Expected a color, got {}'.format(color))
+        # Create node
+        node = Node(self, label=label)
+        node.set_controller(self.controller)
+        node.set_model(self.model)
+        self.scene().addItem(node)
+
+        node.set_node_color(color)
+        if parent_node:
+            self.scene().addItem(Edge(parent_node, node, edge_color))
+        return node

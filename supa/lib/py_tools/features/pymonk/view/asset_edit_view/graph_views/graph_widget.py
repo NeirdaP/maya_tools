@@ -1,7 +1,12 @@
 import math
-from smks_core.logging import LOGGER
+from abc import abstractmethod
+
 from qtpy import QtGui, QtCore, QtWidgets
+
+from smks_core.logging import LOGGER
+
 from supa.lib.py_tools.qt import smart_widgets as sw
+
 from .graph_node import Node
 from .graph_edge import Edge
 from .pymonk_icon import PymonkIcon
@@ -15,11 +20,9 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     @staticmethod
     def get_q_color(color):
-        color_dict = {
-            'green': QtCore.Qt.darkGreen,
-            'blue': QtCore.Qt.darkCyan,
-            'red': '#a14107',
-        }
+        color_dict = {'green': QtCore.Qt.darkGreen,
+                      'blue': QtCore.Qt.darkCyan,
+                      'red': '#a14107'}
         return color_dict.get(color, QtCore.Qt.darkYellow)
 
     def __init__(self, asset_name=None, *args, **kwargs):
@@ -78,6 +81,8 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         self.scale(scale_factor, scale_factor)
 
+    # Public methods ##########################################################
+    # Subclassed methods ######################################################
     def keyPressEvent(self, event):
         key = event.key()
 
@@ -98,7 +103,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         else:
             QtWidgets.QGraphicsView.keyPressEvent(self, event)
 
-    # Subclassed methods ######################################################
     def mouseDoubleClickEvent(self, event):
         selected_items = self.scene().selectedItems()
         LOGGER.debug('selected_items: {}'.format(selected_items))
@@ -149,7 +153,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         # self._draw_icon()
         self.draw_landmarks()
 
-    # Public methods ##########################################################
     @staticmethod
     def set_node_position(node, position):
         """
@@ -167,21 +170,6 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         node.setPos(q_position)
         node.update_edges()
 
+    @abstractmethod
     def draw_limb(self, label, color, edge_color, parent_node=None):
-        if not label:
-            raise ValueError('Expected a label, got {}'.format(label))
-        if not color:
-            raise ValueError('Expected a color, got {}'.format(color))
-        # Create node
-        node = Node(self, label=label)
-        node.set_controller(self.controller)
-        node.set_model(self.model)
-        self.scene().addItem(node)
-
-        node.set_node_color(color)
-        if parent_node:
-            self.scene().addItem(Edge(parent_node, node, edge_color))
-        return node
-
-    # def get_limb_position(self, limb_instance):
-    #     return self.nodes_position.get(limb_instance, [0, 0])
+        pass

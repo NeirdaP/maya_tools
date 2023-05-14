@@ -83,6 +83,51 @@ class PymonkController(PymonkBaseController):
         context_menu.set_controller(self)
         return context_menu
 
+    def _recursive_draw_limb(self, pymel_limb, parent_pymel_limb=None,
+                             indent=0):
+        """
+        Recursive function that goes through all children limbs in given
+        limb's hierarchy.
+        :param pymel_limb: PymelLimb instance
+        :type pymel_limb: PymelLimb
+        :param parent_pymel_limb: parent limb, optional
+        :type parent_pymel_limb: PymelLimb or None
+        :param indent: logging only indentation depth
+        :type indent: int
+        :raise ValueError: if pymel_limb is False (Empty or None)
+        """
+        ind = Indent(indent)
+        if not pymel_limb:
+            raise ValueError(f'Expected a pymel_limb, got {pymel_limb}')
+        self.asset_controller.check_pymel_limb(pymel_limb)
+        settings = ((self.model.limbs,
+                     self.view.draw_limb_in_asset_structure_graph),
+                    (self.model.guides,
+                     self.view.draw_limb_in_guides_graph),
+                    (self.model.controllers,
+                     self.view.draw_limb_in_picker_graph))
+        for model, draw_method in settings:
+            parent_node = model.get_node_from_pymel_limb(parent_pymel_limb)
+            node = draw_method(label=pymel_limb.label,
+                               color=pymel_limb.color.get(),
+                               edge_color=pymel_limb.get_edge_color(
+                                   parent_pymel_limb),
+                               parent_node=parent_node)
+
+            # Register Node (to allow synchronisation from node to instance)
+            model.register_node(node, pymel_limb)
+
+            # Initialize the node settings (size, color, position, etc..)
+            self.initialize_node_settings_from_pymel_limb(
+                node, pymel_limb, parent_node=parent_node)
+
+        # Get limb's children
+        children = pymel_limb.get_children()
+        for child in children:
+            # Recursively draw children (if any)
+            self._recursive_draw_limb(child, parent_pymel_limb=pymel_limb,
+                                      indent=indent+1)
+
     def get_and_open_context_menu(self):
         """
         Get the appropriate context menu (Limb of Asset) and then ask the
@@ -128,55 +173,10 @@ class PymonkController(PymonkBaseController):
         if segments:
             node.set_segments(segments)
 
-    def _recursive_draw_limb(
-            self, pymel_limb, parent_pymel_limb=None, indent=0):
-        """
-        Recursive function that goes through all children limbs in given
-        limb's hierarchy.
-        :param pymel_limb: PymelLimb instance
-        :type pymel_limb: PymelLimb
-        :param parent_pymel_limb: parent limb, optional
-        :type parent_pymel_limb: PymelLimb or None
-        :param indent: logging only indentation depth
-        :type indent: int
-        :raise ValueError: if pymel_limb is False (Empty or None)
-        """
-        ind = Indent(indent)
-        if not pymel_limb:
-            raise ValueError(f'Expected a pymel_limb, got {pymel_limb}')
-        self.asset_controller.check_pymel_limb(pymel_limb)
-        settings = (
-            (self.model.limbs, self.view.draw_limb_in_asset_structure_graph),
-            (self.model.guides, self.view.draw_limb_in_guides_graph)
-        )
-        for model, draw_method in settings:
-            parent_node = model.get_node_from_pymel_limb(parent_pymel_limb)
-            node = draw_method(label=pymel_limb.label,
-                               color=pymel_limb.color.get(),
-                               edge_color=pymel_limb.get_edge_color(
-                                   parent_pymel_limb),
-                               parent_node=parent_node)
-
-            # Register Node (to allow synchronisation from node to instance)
-            model.register_node(node, pymel_limb)
-
-            # Initialize the node settings (size, color, position, etc..)
-            self.initialize_node_settings_from_pymel_limb(
-                node, pymel_limb, parent_node=parent_node)
-
-        # Get limb's children
-        children = pymel_limb.get_children()
-        for child in children:
-            # Recursively draw Children (if any)
-            self._recursive_draw_limb(
-                child, parent_pymel_limb=pymel_limb, indent=indent+1)
-
     def draw_asset(self):
         """
         Initiates the drawing of limbs recursively starting from the root
         """
-        # graph_dict = self.root_limb.get_graph_dict()
-        # self.view.draw_asset(graph_dict)
         self._recursive_draw_limb(self.root_pymel_limb, parent_pymel_limb=None)
 
     # Set methods
