@@ -100,16 +100,17 @@ class PymonkController(PymonkBaseController):
         if not pymel_limb:
             raise ValueError(f'Expected a pymel_limb, got {pymel_limb}')
         self.asset_controller.check_pymel_limb(pymel_limb)
-        settings = ((self.model.limbs,
+        settings = (('limbs', self.model.limbs,
                      self.view.draw_limb_in_asset_structure_graph),
-                    (self.model.guides,
+                    ('guides', self.model.guides,
                      self.view.draw_limb_in_guides_graph),
-                    (self.model.controllers,
+                    ('controllers', self.model.controllers,
                      self.view.draw_limb_in_picker_graph))
-        for model, draw_method in settings:
+        for mode, model, draw_method in settings:
             parent_node = model.get_node_from_pymel_limb(parent_pymel_limb)
+            limb_color = pymel_limb.color.get()
             node = draw_method(label=pymel_limb.label,
-                               color=pymel_limb.color.get(),
+                               color=limb_color,
                                edge_color=pymel_limb.get_edge_color(
                                    parent_pymel_limb),
                                parent_node=parent_node)
@@ -120,6 +121,22 @@ class PymonkController(PymonkBaseController):
             # Initialize the node settings (size, color, position, etc..)
             self.initialize_node_settings_from_pymel_limb(
                 node, pymel_limb, parent_node=parent_node)
+
+            if mode == 'guides':
+                guides = pymel_limb.get_guides()
+                for guide in guides:
+                    self.view.draw_guides_in_guides_graph(
+                        # guide_color =
+                        label=guide.nodeName(), color=limb_color,
+                        parent_node=node)
+            elif mode == 'controllers':
+                anims = pymel_limb.get_anims()
+                for anim in anims:
+                    self.view.draw_controllers_in_picker_graph(
+                        label=anim.nodeName(), color=limb_color,
+                        parent_node=node)
+            else:
+                pass
 
         # Get limb's children
         children = pymel_limb.get_children()

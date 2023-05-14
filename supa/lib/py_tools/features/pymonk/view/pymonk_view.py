@@ -94,6 +94,14 @@ class PymonkView(MayaDockableDialog):
     def draw_limb_in_picker_graph(self, *args, **kwargs):
         return self.asset_edit_widget.draw_limb_in_picker_graph(*args, **kwargs)
 
+    def draw_guides_in_guides_graph(self, *args, **kwargs):
+        return self.asset_edit_widget.draw_guides_in_guides_graph(
+            *args, **kwargs)
+
+    def draw_controllers_in_picker_graph(self, *args, **kwargs):
+        return self.asset_edit_widget.draw_controllers_in_picker_graph(
+            *args, **kwargs)
+
     def set_node_position(self, *args, **kwargs):
         self.asset_edit_widget.set_node_position(*args, **kwargs)
 

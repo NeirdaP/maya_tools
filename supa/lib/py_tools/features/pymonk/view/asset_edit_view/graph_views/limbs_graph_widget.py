@@ -1,7 +1,6 @@
 from .graph_widget import GraphWidget
 from .graph_node import Node
 from .graph_edge import Edge
-from .pymonk_icon import PymonkIcon
 
 
 class LimbsGraphWidget(GraphWidget):

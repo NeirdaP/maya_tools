@@ -24,3 +24,19 @@ class GuidesGraphWidget(GraphWidget):
         if parent_node:
             self.scene().addItem(Edge(parent_node, node, edge_color))
         return node
+
+    def draw_guides(self, label, color, parent_node=None):
+        if not label:
+            raise ValueError('Expected a label, got {}'.format(label))
+        if not color:
+            raise ValueError('Expected a color, got {}'.format(color))
+        # Create node
+        node = Node(self, label=label)
+        node.set_controller(self.controller)
+        node.set_model(self.model)
+        self.scene().addItem(node)
+
+        node.set_node_color(color)
+        if parent_node:
+            node.setParentItem(parent_node)
+        return node
