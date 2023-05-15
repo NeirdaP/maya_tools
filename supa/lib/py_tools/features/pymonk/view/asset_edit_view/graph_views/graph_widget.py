@@ -2,13 +2,14 @@ import math
 from abc import abstractmethod
 
 from qtpy import QtGui, QtCore, QtWidgets
+from qtpy.QtWidgets import QGraphicsView
+from qtpy.QtGui import QKeyEvent
 
 from smks_core.logging import LOGGER
 
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 from .graph_node import Node
-from .graph_edge import Edge
 from .pymonk_icon import PymonkIcon
 
 
@@ -31,6 +32,10 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self._model = None
         self.asset_name = asset_name
 
+        self.setDragMode(QGraphicsView.NoDrag)
+        self.alt_middle_pressed = False
+        self.last_mouse_pos = QtCore.QPointF()
+
         # Context Menu
         self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
 
@@ -44,7 +49,7 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
         self.setRenderHint(QtGui.QPainter.Antialiasing)
         self.setTransformationAnchor(QtWidgets.QGraphicsView.AnchorUnderMouse)
         self.setResizeAnchor(QtWidgets.QGraphicsView.AnchorViewCenter)
-        self.setDragMode(self.ScrollHandDrag)
+        # self.setDragMode(self.ScrollHandDrag)
 
         self.scale(0.8, 0.8)
         self.setMinimumSize(400, 400)
@@ -83,6 +88,14 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
     # Public methods ##########################################################
     # Subclassed methods ######################################################
+    # def keyReleaseEvent(self, event: QKeyEvent):
+    #     if event.key() == QtCore.Qt.Key_Alt:
+    #         self.alt_pressed = False
+    #         # print("Alt Key is not pressed anymore")
+    #         self.setDragMode(QGraphicsView.NoDrag)
+    #     else:
+    #         super().keyReleaseEvent(event)
+
     def keyPressEvent(self, event):
         key = event.key()
 
@@ -100,8 +113,50 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
             self._scale_view(1 / 1.2)
         elif key == QtCore.Qt.Key_Space:
             pass
+        # elif key == QtCore.Qt.Key_Alt:
+        #     print("Alt Key is pressed")
+        #     self.alt_pressed = True
         else:
             QtWidgets.QGraphicsView.keyPressEvent(self, event)
+
+    # def mousePressEvent(self, event):
+    #     if event.button() == QtCore.Qt.MiddleButton and self.alt_pressed:
+    #         print("Alt + Middle mouse button pressed")
+    #         self.setDragMode(QGraphicsView.ScrollHandDrag)
+    #     else:
+    #         super().mousePressEvent(event)
+
+    def mousePressEvent(self, event):
+        if event.button() == QtCore.Qt.MiddleButton \
+                and event.modifiers() & QtCore.Qt.AltModifier:
+            self.alt_middle_pressed = True
+            self.last_mouse_pos = self.mapToScene(event.pos())
+        else:
+            super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == QtCore.Qt.MiddleButton \
+                and event.modifiers() & QtCore.Qt.AltModifier:
+            self.alt_middle_pressed = False
+        else:
+            super().mouseReleaseEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self.alt_middle_pressed:
+            new_pos = self.mapToScene(event.pos())
+            delta = self.last_mouse_pos - new_pos
+            self.horizontalScrollBar().setValue(
+                self.horizontalScrollBar().value() + delta.x())
+            self.verticalScrollBar().setValue(
+                self.verticalScrollBar().value() + delta.y())
+            self.ensureVisible(
+                self.mapRectFromScene(self.sceneRect()).boundingRect())
+            # viewport_rect = self.viewport().rect()
+            # self.ensureVisible(viewport_rect.x(), viewport_rect.y(),
+            #                    viewport_rect.width(), viewport_rect.height())
+            self.last_mouse_pos = new_pos
+        else:
+            super().mouseMoveEvent(event)
 
     def mouseDoubleClickEvent(self, event):
         selected_items = self.scene().selectedItems()
@@ -115,8 +170,16 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
 
         QtWidgets.QGraphicsView.mouseDoubleClickEvent(self, event)
 
+    # def wheelEvent(self, event):
+    #     self._scale_view(math.pow(2.0, event.delta() / 240.0))
+
     def wheelEvent(self, event):
-        self._scale_view(math.pow(2.0, event.delta() / 240.0))
+        if self.alt_pressed:
+            delta = event.angleDelta().y() / 120
+            factor = 1.1 ** delta
+            self.scale(factor, factor)
+        else:
+            super().wheelEvent(event)
 
     def drawBackground(self, painter, rect):
         LOGGER.debug('drawBackground')

@@ -1,0 +1,7 @@
+from .graph_node import Node
+
+
+class GuideNode(Node):
+    def __init__(self, graph_widget, label=None, *args, **kwargs):
+        super(GuideNode, self).__init__(graph_widget, label=label,
+                                        *args, **kwargs)

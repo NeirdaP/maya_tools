@@ -1,6 +1,7 @@
 from .graph_widget import GraphWidget
-from .graph_node import Node
+from .controller_graph_node import ControllerNode
 from .graph_edge import Edge
+from .limb_graph_node import LimbNode
 from .pymonk_icon import PymonkIcon
 
 
@@ -15,7 +16,7 @@ class PickerGraphWidget(GraphWidget):
         if not color:
             raise ValueError('Expected a color, got {}'.format(color))
         # Create node
-        node = Node(self, label=label)
+        node = LimbNode(self, label=label)
         node.set_controller(self.controller)
         node.set_model(self.model)
         self.scene().addItem(node)
@@ -31,7 +32,7 @@ class PickerGraphWidget(GraphWidget):
         if not color:
             raise ValueError('Expected a color, got {}'.format(color))
         # Create node
-        node = Node(self, label=label)
+        node = ControllerNode(self, label=label)
         node.set_controller(self.controller)
         node.set_model(self.model)
         self.scene().addItem(node)
