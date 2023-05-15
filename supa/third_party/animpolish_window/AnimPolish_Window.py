@@ -7,42 +7,48 @@ BLUISH = (0.44,0.75,0.87)
 WHEIGHT = 30
 
 class Window():
-    def __init__(s):
+    def __init__(self):
         name = "DrawCurve"
         if cmds.window(name, q = True, ex = True): cmds.deleteUI(name)
         cmds.window(name, t = "Draw Curves", mb = True, rtf = True)
         cmds.columnLayout(adj = True)
-        Window.Buffer = cmds.checkBox(l = "Create Buffer Curve", v = True, onc = lambda _: s.display_curves(True),
-                                 ofc = lambda _: s.display_curves(False))
+        Window.Buffer = cmds.checkBox(l = "Create Buffer Curve", v = True, onc = lambda _: self.display_curves(True),
+                                 ofc = lambda _: self.display_curves(False))
         Window.Break = cmds.checkBox(l = "Break Tangent", v = True)
-        cmds.button(l = "Copy Keys", h = WHEIGHT, bgc = GREEN, c = 'from supa.third_party.animpolish_window.AnimPolish_Window import Window; Window.copyKeys()')
-        cmds.button(l = "Paste Keys", h = WHEIGHT, bgc = YELLOW, c = 'from supa.third_party.animpolish_window.AnimPolish_Window import Window; Window.pasteKeys()')
-        cmds.button(l = "Assign hotkey", h = WHEIGHT, bgc = BLUISH, c = 'from supa.third_party.animpolish_window.AnimPolish_Window import Window; Window.assignHotkeys()', ann = "Copy keys: CTRL+SHIFT+C ; Paste keys: CTRL+SHIFT+V")
+        cmds.button(l = "Copy Keys", h = WHEIGHT, bgc = GREEN, c =self.copyKeys)
+        cmds.button(l = "Paste Keys", h = WHEIGHT, bgc = YELLOW, c =self.pasteKeys)
+        cmds.button(
+            l = "Assign hotkey", h = WHEIGHT, bgc = BLUISH, c =self.assignHotkeys,
+            ann = "Copy keys: CTRL+SHIFT+C ; Paste keys: CTRL+SHIFT+V"
+        )
         cmds.showWindow(name)
 
-    def display_curves(s, enable):
+    def display_curves(self, enable):
         editors = (a for a in cmds.lsUI(ed = True) if cmds.animCurveEditor(a, q = True, ex = True))
         for editor in editors: cmds.animCurveEditor(editor, e = True, showBufferCurves = "on" if enable else "off")
 
     #assign hotkeys
-    @staticmethod
-    def assignHotkeys():
+    @classmethod
+    def assignHotkeys(cls, *args):
         if not cmds.hotkeySet('Maya_Default_Duplicate', exists = True):
             cmds.hotkeySet('Maya_Default_Duplicate', current = True, source = 'Maya_Default')
-        print(cmds.hotkeySet(current = True, query = True))
 
-        # if cmds.runTimeCommand('animPolish_copy', ann = 'Copy animation keys.', q = True, exists = True):
-        #     cmds.runTimeCommand('animPolish_copy', e = True, delete = True)
-        #  cmds.runTimeCommand('animPolish_copy', ann = 'Copy animation keys.',category = 'User',command = 'testy()',commandLanguage = 'python')
-        cmds.nameCommand('animPolish_copy', ann = 'Copy animation keys.', command = 'python("from supa.third_party.animpolish_window.AnimPolish_Window import Window; Window.copyKeys()")')
+        import_command = "from supa.third_party.animpolish_window.AnimPolish_Window import Window"
+        cmds.nameCommand(
+            'animPolish_copy', ann = 'Copy animation keys.',
+            command = 'python("{}; Window.copyKeys()")'.format(import_command)
+        )
         cmds.hotkey(k = 'c', sht = True, ctl = True, name = 'animPolish_copy')
 
-        cmds.nameCommand('animPolish_paste', ann = 'Paste animation keys.', command = 'python("from supa.third_party.animpolish_window.AnimPolish_Window import Window; Window.pasteKeys()")')
+        cmds.nameCommand(
+            'animPolish_paste', ann = 'Paste animation keys.',
+            command = 'python("{}; Window.pasteKeys()")'.format(import_command)
+        )
         cmds.hotkey(k = 'v', sht = True, ctl = True, name = 'animPolish_paste')
 
     # copy keys
-    @staticmethod
-    def copyKeys():
+    @classmethod
+    def copyKeys(cls, *args):
         Window.CURVE = cmds.keyframe(query = True, sl = True, name = True)
         print(Window.CURVE)
 
@@ -113,8 +119,8 @@ class Window():
 
             # paste keys
 
-    @staticmethod
-    def pasteKeys():
+    @classmethod
+    def pasteKeys(cls, *args):
         try:
             if Window.CURVE == None:
                 cmds.error("You had to copy keys first", n=True)
@@ -122,9 +128,7 @@ class Window():
             cmds.error("You had to copy keys first", n=True)
 
         for C in Window.CURVE:
-            print("ici")
             for x in Window.myKey[C]:
-                print("la")
                 cmds.setKeyframe(C, insert = True, time = x)
 
             # set weigted tangent back to normal
