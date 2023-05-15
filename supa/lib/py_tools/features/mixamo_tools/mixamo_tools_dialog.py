@@ -2,7 +2,8 @@ from smks_core.logging import LOGGER
 from qtpy import QtGui, QtWidgets
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
-from smks_core.utils.maya import selection, hierarchy, skin, files
+from smks_core.utils.maya import selection, hierarchy, files
+from smks_core.utils.maya.skinning import get
 from . import mixamo_tools
 from supa import resources
 
@@ -142,7 +143,7 @@ class MixamoToolsDialog(MayaDockableDialog):
 
         # Import Automonk Button ----------------------------------------------
         automonk_icon_path = resources.get_icon_path_from_name(
-            'supa_green_icon')
+            'checks')
         automonk_pixmap = QtGui.QPixmap(automonk_icon_path)
         automonk_icon = QtGui.QIcon(automonk_pixmap)
         import_automonk_scene_button = QtWidgets.QPushButton(
@@ -246,7 +247,7 @@ class MixamoToolsDialog(MayaDockableDialog):
                 warning_dialog.exec_()
             self.model.mesh = selected_meshes[-1]
             for mesh in selected_meshes:
-                if not skin.get_skin_cluster(mesh):
+                if not get.get_skin_cluster(mesh):
                     LOGGER.warning(
                         "mesh '{}' is not deformed by a skinCluster".format(
                             mesh))

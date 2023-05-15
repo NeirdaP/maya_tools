@@ -6,6 +6,7 @@ class WorldSpaceToolV2(Tool):
     """
     <p><h3>World Space 2</h3>
     <br>
+    NOT WORKING FOR MAYA 2022
     <b><i>Advanced animation tools for manipulating animation and switching
     between local, world space, and other parent spaces.</b>
     <br>

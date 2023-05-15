@@ -5,6 +5,7 @@ from smks_core.utils.maya import scene
 
 class AnimSchoolPicker(Tool):
     """
+    NOT WORKING FOR MAYA 2022
     <p><h3>AnimSchool Picker</h3></p>
 
     AnimSchool Picker can be used with most 3D characters.<br>

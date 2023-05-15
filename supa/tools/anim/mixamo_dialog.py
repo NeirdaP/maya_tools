@@ -16,6 +16,7 @@ class MixamoDialog(AMTool):
         """Initialize constructor."""
         super(MixamoDialog, self).__init__(toolbox)
         self._model = None
+        self.controller = None
 
     @property
     def model(self):
@@ -42,8 +43,8 @@ class MixamoDialog(AMTool):
         """Run tool."""
         super(MixamoDialog, self).run(session, environment, context_oid)
         from supa.lib.py_tools.features.mixamo_tools import mixamo_tools_dialog
-        controller = mixamo_tools_dialog.MixamoToolsDialog(self.model)
-        controller.show()
+        self.controller = mixamo_tools_dialog.MixamoToolsDialog(self.model)
+        self.controller.show()
 
 
 MixamoDialog(get_toolbox_for(__file__))
