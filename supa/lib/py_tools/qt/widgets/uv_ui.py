@@ -294,8 +294,8 @@ class UvUi(MayaDockableDialog):
                     # uvs.check_destination_shapes(dest_msh)
 
         uvs.transferUV(
-            source_shape=source_shape,
-            dest_shapes=destination_shapes,
+            source_transform=source_shape,
+            dest_transforms=destination_shapes,
             transferUVs=self.transfer_uvs,
             sample_space=self.sample_space,
             delete_history=self.delete_history,
