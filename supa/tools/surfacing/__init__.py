@@ -8,5 +8,5 @@ from . import old_shader_import_export
 from . import gamma_attr
 from . import texture_shading
 from . import file_texture_manager
-from . import uv_ui
+from . import uv_tool
 from . import shader_naming_io

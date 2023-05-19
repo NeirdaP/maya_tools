@@ -132,8 +132,8 @@ class RunMELTool(Tool):
 
     def __init__(self, toolbox):
         logger = logging.getLogger('maya_tools')
-        logger.debug('Initialisating RunMELTool self: {} ...'.format(self))
-        logger.debug('    toolbox: {}'.format(toolbox))
+        logger.debug(f'Initializing RunMELTool: {self} ...')
+        logger.debug(f'    toolbox: {toolbox}')
         super(RunMELTool, self).__init__(toolbox)
         self.mel_commands = ''
 
@@ -148,15 +148,13 @@ class RunMELTool(Tool):
             mel_file = self.get_mel_file()
             with open(mel_file) as fp:
                 self.mel_commands = fp.read()
-            logging.getLogger('maya_tools').debug("Running %r" % mel_file)
+            LOGGER.info(f'Running mel_command: {mel_file}...')
         return self.mel_commands
 
     def run(self, session, environment, context_oid):
         import maya.mel
         mel_command = self.get_mel_commands()
-        logging.getLogger('maya_tools').debug(
-            'Running mel_command: {}...'.format(mel_command))
-        LOGGER.info('Running mel_command: {}...'.format(mel_command))
+        LOGGER.info(f'Running mel_command: {mel_command}...')
         maya.mel.eval(mel_command)
 
 
