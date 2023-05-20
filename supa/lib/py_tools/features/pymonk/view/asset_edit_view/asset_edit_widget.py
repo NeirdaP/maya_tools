@@ -23,12 +23,12 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.guides_graph = GuidesGraphWidget()
         self.anim_picker_graph = PickerGraphWidget()
 
-        tab_widget = QtWidgets.QTabWidget()
-        tab_widget.addTab(self.limbs_graph, 'Limbs')
-        tab_widget.addTab(self.guides_graph, 'Guides')
-        tab_widget.addTab(self.anim_picker_graph, 'Picker')
+        self.tab_widget = QtWidgets.QTabWidget()
+        self.tab_widget.addTab(self.limbs_graph, 'Limbs')
+        self.tab_widget.addTab(self.guides_graph, 'Guides')
+        self.tab_widget.addTab(self.anim_picker_graph, 'Picker')
 
-        graph_layout.addWidget(tab_widget)
+        graph_layout.addWidget(self.tab_widget)
 
         self.layout().addLayout(graph_layout, 0, 1)
 
@@ -53,6 +53,9 @@ class AssetEditWidget(QtWidgets.QWidget):
     def selected_graph_nodes(self):
         return self.limbs_graph.selected_graph_nodes
 
+    def set_mode(self, index):
+        self.controller.set_mode(index)
+
     def set_node_position(self, *args, **kwargs):
         self.limbs_graph.set_node_position(*args, **kwargs)
 
@@ -66,6 +69,8 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.limbs_graph.set_model(self.model.limbs)
         self.guides_graph.set_model(self.model.guides)
         self.anim_picker_graph.set_model(self.model.controllers)
+
+        self.tab_widget.currentChanged.connect(self.set_mode)
 
     def draw_limb_in_asset_structure_graph(self, *args, **kwargs):
         return self.limbs_graph.draw_limb(*args, **kwargs)

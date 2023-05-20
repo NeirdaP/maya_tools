@@ -27,8 +27,20 @@ warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
 class PymonkController(PymonkBaseController):
+    class ModesEnum:
+        LIMBS = 'Limbs'
+        GUIDES = 'Guides'
+        ANIMS = 'Anims'
+
     def __init__(self, model, view):
         super(PymonkController, self).__init__(model, view)
+
+        self.modes = (self.ModesEnum.LIMBS, self.ModesEnum.GUIDES,
+                      self.ModesEnum.ANIMS)
+
+        self.mode_callbacks = {self.ModesEnum.LIMBS: self.set_limbs_mode,
+                               self.ModesEnum.GUIDES: self.set_guides_mode,
+                               self.ModesEnum.ANIMS: self.set_animation_mode}
 
     @property
     def last_selected_limb(self):
@@ -69,6 +81,17 @@ class PymonkController(PymonkBaseController):
         To act on hovered_pymel_limbs when a contextMenu is active, please
         use target_pymel_limbs property instead."""
         return self.model.limbs.hovered_pymel_limbs
+
+    @property
+    def guides_root_grp(self):
+        return self.root_pymel_limb.get_connected_element('guides_root_grp')
+    @property
+    def anim_grp(self):
+        return self.root_pymel_limb.get_connected_element('anim_grp')
+
+    @property
+    def system_grp(self):
+        return self.root_pymel_limb.get_connected_element('system_grp')
 
     def _get_context_menu(self):
         """
@@ -449,7 +472,36 @@ class PymonkController(PymonkBaseController):
         super(PymonkController, self).set_pymel_limb_attributes()
         self.update_asset_display()
 
+    def set_mode(self, index):
+        mode_label = self.modes[index]
+        LOGGER.info(f'Getting {mode_label} mode callback...')
+        callback = self.mode_callbacks.get(mode_label)
+        LOGGER.info(f'callback: {callback}')
+        callback()
+
     def set_controller(self):
         super(PymonkController, self).set_controller()
         if self.root_pymel_limb:
             self.update_asset_display()
+
+    def set_limbs_mode(self):
+        self.message('Limbs mode')
+        LOGGER.info(f'self.root_pymel_limb: {self.root_pymel_limb}')
+        self.maya_controller.set_maya_to_limbs_mode()
+        self.maya_controller.hide(self.guides_root_grp)
+        self.maya_controller.hide(self.anim_grp)
+        self.maya_controller.show_hidden(self.root_pymel_limb, a=True)
+
+    def set_guides_mode(self):
+        self.message('Guides mode')
+        self.maya_controller.set_maya_to_guides_mode()
+        self.maya_controller.hide(self.system_grp)
+        self.maya_controller.hide(self.root_pymel_limb)
+        self.maya_controller.show_hidden(self.guides_root_grp, a=True)
+
+    def set_animation_mode(self):
+        self.message('Animation mode')
+        self.maya_controller.set_maya_to_animation_mode()
+        self.maya_controller.hide(self.guides_root_grp)
+        self.maya_controller.hide(self.system_grp)
+        self.maya_controller.show_hidden(self.anim_grp, a=True)

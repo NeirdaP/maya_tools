@@ -468,7 +468,7 @@ class PymonkBaseController(object):
                 raise e
         finally:
             self.progress_window_controller.end_progress()
-            self.maya_controller.set_maya_to_guide_mode()
+            self.maya_controller.set_maya_to_guides_mode()
 
     @undoable
     @notify_user
@@ -578,7 +578,7 @@ class PymonkBaseController(object):
                     # Otherwise, raise the error
                     raise e
             finally:
-                self.maya_controller.set_maya_to_anim_mode()
+                self.maya_controller.set_maya_to_animation_mode()
 
     @undoable
     @notify_user
@@ -619,7 +619,7 @@ class PymonkBaseController(object):
                     self.asset_controller.recursive_build_limb_rig,
                     max_progress=asset_depth)
             self.asset_controller.recursive_build_limb_rig(root)
-            self.maya_controller.set_maya_to_anim_mode()
+            self.maya_controller.set_maya_to_animation_mode()
             self.message(f'{message} built.')
         except ExistingRigError as e:
             # If an ExistingRigError occurs, ask user if rebuild is wanted
@@ -638,7 +638,7 @@ class PymonkBaseController(object):
                 raise e
         finally:
             self.progress_window_controller.end_progress()
-            self.maya_controller.set_maya_to_anim_mode()
+            self.maya_controller.set_maya_to_animation_mode()
 
     def delete_asset_rig(self):
         """
