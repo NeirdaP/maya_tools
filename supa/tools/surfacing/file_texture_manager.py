@@ -43,7 +43,7 @@ class FileTextureManager(RunMELTool):
         return os.path.join(os.path.dirname(__file__), "FileTextureManager.mel")
 
     def title(self):
-        return "File TX"
+        return "TXT Mng"
 
     def color(self):
         return 255, 157, 165
