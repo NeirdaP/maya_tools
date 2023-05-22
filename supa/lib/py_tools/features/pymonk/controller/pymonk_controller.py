@@ -484,24 +484,37 @@ class PymonkController(PymonkBaseController):
         if self.root_pymel_limb:
             self.update_asset_display()
 
+    def hide_item(self, *args, **kwargs):
+        try:
+            self.maya_controller.hide(*args, **kwargs)
+        except Exception as e:
+            self.message(str(e))
+
+    def hide_items(self, items, *args, **kwargs):
+        for item in items:
+            self.hide_item(item, *args, **kwargs)
+
+    def show_item(self, *args, a=True, **kwargs):
+        try:
+            self.maya_controller.show_hidden(*args, a=a, **kwargs)
+        except Exception as e:
+            self.message(str(e))
+
     def set_limbs_mode(self):
         self.message('Limbs mode')
         LOGGER.info(f'self.root_pymel_limb: {self.root_pymel_limb}')
+        self.hide_items(self.guides_root_grp, self.system_grp)
+        self.show_item(self.root_pymel_limb)
         self.maya_controller.set_maya_to_limbs_mode()
-        self.maya_controller.hide(self.guides_root_grp)
-        self.maya_controller.hide(self.anim_grp)
-        self.maya_controller.show_hidden(self.root_pymel_limb, a=True)
 
     def set_guides_mode(self):
         self.message('Guides mode')
+        self.hide_items(self.root_pymel_limb, self.system_grp)
+        self.show_item(self.guides_root_grp)
         self.maya_controller.set_maya_to_guides_mode()
-        self.maya_controller.hide(self.system_grp)
-        self.maya_controller.hide(self.root_pymel_limb)
-        self.maya_controller.show_hidden(self.guides_root_grp, a=True)
 
     def set_animation_mode(self):
         self.message('Animation mode')
+        self.hide_items(self.guides_root_grp, self.system_grp)
+        self.show_item(self.anim_grp)
         self.maya_controller.set_maya_to_animation_mode()
-        self.maya_controller.hide(self.guides_root_grp)
-        self.maya_controller.hide(self.system_grp)
-        self.maya_controller.show_hidden(self.anim_grp, a=True)
