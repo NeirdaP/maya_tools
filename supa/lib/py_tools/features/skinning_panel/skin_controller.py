@@ -7,6 +7,7 @@ from smks_core.rigging.pymonk.maya_limb.pymonk_maya_controller \
     import PymonkMayaController
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.\
     skin_proxy_builder import SkinProxyBuilder
+from smks_core.rigging.skinning import INFLUENCE_ASSOCIATIONS, copy_skin
 
 from smks_core.utils.maya import exceptions
 from smks_core.utils.maya.skinning.get import get_skin_cluster
@@ -38,7 +39,7 @@ class SkinningPanelController(PymonkMayaController):
 
     def __init__(self, model):
         super(SkinningPanelController, self).__init__()
-        self.model = model
+        self._model = model
 
         self.confirm_dialog = None
 
@@ -54,6 +55,14 @@ class SkinningPanelController(PymonkMayaController):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     deformable_items = model_property('deformable_items', None)
+    influence_association1 = model_property('influence_association1', None)
+    influence_association2 = model_property('influence_association2', None)
+    influence_association3 = model_property('influence_association3', None)
+    surface_association = model_property('surface_association', None)
+
+    @property
+    def model(self):
+        return self._model
 
     @property
     def scene_type(self):
@@ -105,12 +114,10 @@ class SkinningPanelController(PymonkMayaController):
             return self.file_path
 
     @property
-    def surface_association(self):
-        return self.model.surface_association
-
-    @property
     def influence_association(self):
-        return self.model.influence_association
+        return [_ for _ in (self.influence_association1,
+                            self.influence_association2,
+                            self.influence_association3) if _]
 
     #  __  ___      ___    __            ___ ___       __   __   __
     # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
@@ -163,12 +170,34 @@ class SkinningPanelController(PymonkMayaController):
 
         return skinned_items
 
+    def set_surface_association(self, text):
+        self.surface_association = text
+        LOGGER.info(f'self.surface_association: {self.surface_association}')
+
     #         ___
     # \  / | |__  |  |
     #  \/  | |___ |/\|
     def show(self):
         self.view.show()
         self.view.initialize()
+
+    def set_influence_association1(self, index):
+        self.influence_association1 = INFLUENCE_ASSOCIATIONS[index]
+        LOGGER.info(f'self.influence_association1: '
+                    f'{self.influence_association1}')
+        LOGGER.info(f'self.influence_association: {self.influence_association}')
+
+    def set_influence_association2(self, index):
+        self.influence_association2 = INFLUENCE_ASSOCIATIONS[index]
+        LOGGER.info(f'self.influence_association2: '
+                    f'{self.influence_association2}')
+        LOGGER.info(f'self.influence_association: {self.influence_association}')
+
+    def set_influence_association3(self, index):
+        self.influence_association3 = INFLUENCE_ASSOCIATIONS[index]
+        LOGGER.info(f'self.influence_association3: '
+                    f'{self.influence_association3}')
+        LOGGER.info(f'self.influence_association: {self.influence_association}')
 
     @notify_user
     def create_skin_proxy(self):
@@ -194,6 +223,37 @@ class SkinningPanelController(PymonkMayaController):
                 skin_proxy_builder.name = my_instance.textValue()
 
                 skin_proxy_builder.build()
+
+    def _skin_action(self, mirror):
+        selected_deformables = self.selected_deformables
+        destination_geometries = selected_deformables[:-1]
+        source_geo = selected_deformables[-1]
+        LOGGER.debug(f'destination_geometries ({len(destination_geometries)}): '
+                     f'{destination_geometries}')
+        LOGGER.debug(f'source_geo: {source_geo}')
+
+        for destination_geo in destination_geometries:
+            LOGGER.debug(f'destination_geo: {destination_geo}')
+            copy_skin(source_geo=source_geo, destination_geo=destination_geo,
+                      mirror=mirror,
+                      surface_association=self.surface_association,
+                      influence_association=self.influence_association)
+
+    def copy_skin(self):
+        """
+        Copy Skin.
+
+        Select destination items and a source item last.
+        """
+        self._skin_action(mirror=None)
+
+    def _mirror_skin(self):
+        """
+        Mirror Skin.
+
+        Select destination items and a source item last.
+        """
+        self._skin_action(mirror=self._get_mirror())
 
     @notify_user
     def update_deformable_item(self):

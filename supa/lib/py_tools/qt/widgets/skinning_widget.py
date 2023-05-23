@@ -1,10 +1,10 @@
 """Skin Tools Module."""
 from smks_core.logging import LOGGER
 import maya.cmds
-from qtpy import QtWidgets
+from qtpy import QtWidgets, QtCore
 
 from smks_core.rigging.skinning import SURFACE_ASSOCIATIONS, \
-    INFLUENCE_ASSOCIATIONS
+    INFLUENCE_ASSOCIATIONS, SurfaceAssociationsEnum
 from .skin_proxy_ui import SkinProxyUi
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -40,6 +40,7 @@ class SkinTools(QtWidgets.QWidget):
     """Skin Tools."""
 
     ui_name = 'SkinTools'
+    surface_association_text_signal = QtCore.Signal(str)
 
     def __init__(self, parent=None):
         """Constructor."""
@@ -58,30 +59,44 @@ class SkinTools(QtWidgets.QWidget):
         # Copy Skin vertices Layout -------------------------------------------
         copy_skin_vertices_layout = QtWidgets.QVBoxLayout()
 
-        grid_layout = QtWidgets.QGridLayout()
+        # grid_layout = QtWidgets.QGridLayout()
+
+        options_grid_layout = QtWidgets.QGridLayout()
+        surface_association_layout = QtWidgets.QVBoxLayout()
+        influence_association_layout = QtWidgets.QGridLayout()
+        options_grid_layout.addLayout(surface_association_layout, 0, 0)
+        options_grid_layout.addLayout(influence_association_layout, 0, 1)
+
+        self.closest_point_rb = QtWidgets.QRadioButton(
+            SurfaceAssociationsEnum.CLOSEST_POINT)
+        self.ray_cast_rb = QtWidgets.QRadioButton(
+            SurfaceAssociationsEnum.RAY_CAST)
+        self.closest_component_rb = QtWidgets.QRadioButton(
+            SurfaceAssociationsEnum.CLOSEST_COMPONENT)
+        surface_association_layout.addWidget(self.closest_point_rb)
+        surface_association_layout.addWidget(self.ray_cast_rb)
+        surface_association_layout.addWidget(self.closest_component_rb)
 
         self.inf_ass1_cb_box = QtWidgets.QComboBox()
         self.inf_ass2_cb_box = QtWidgets.QComboBox()
         self.inf_ass3_cb_box = QtWidgets.QComboBox()
 
-        label = 'Influence association '
+        label = 'Influence Association '
         for i, widget in enumerate((self.inf_ass1_cb_box,
                                     self.inf_ass2_cb_box,
                                     self.inf_ass3_cb_box)):
-            grid_layout.addWidget(QtWidgets.QLabel(f'{label}{i + 1}'), i, 0)
-            grid_layout.addWidget(widget, i, 1)
+            influence_association_layout.addWidget(
+                QtWidgets.QLabel(f'{label}{i + 1}:'), i, 0)
+            influence_association_layout.addWidget(widget, i, 1)
 
         # Buttons ----------------------------------------------------
-        copy_skin_btn = sw.ExpandingButton(
-            self._copy_skin, sw.SmartIcon('copy'), label=False)
-        copy_skin_btn.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
-                                    QtWidgets.QSizePolicy.Expanding)
+        self.copy_skin_btn = sw.SmartButton(icon=sw.SmartIcon('copy'))
+        # self.copy_skin_btn.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+        #                                  QtWidgets.QSizePolicy.Expanding)
 
-        mirror_skin_btn = sw.ExpandingButton(self._mirror_skin,
-                                             sw.SmartIcon('mirror'),
-                                             label=False)
-        mirror_skin_btn.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
-                                      QtWidgets.QSizePolicy.Expanding)
+        self.mirror_skin_btn = sw.SmartButton(icon=sw.SmartIcon('mirror'))
+        # self.mirror_skin_btn.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+        #                                    QtWidgets.QSizePolicy.Expanding)
 
         copy_skin_vertices_btn = sw.SmartButton(
             self._copy_skin_vertices, sw.SmartIcon('copy_vertices'))
@@ -104,18 +119,20 @@ class SkinTools(QtWidgets.QWidget):
         copy_skin_vertices_layout.addWidget(self.dest_items_holder)
         copy_skin_vertices_layout.addWidget(copy_skin_vertices_btn)
 
-        copy_skin_layout.addLayout(grid_layout, 0, 0)
-        copy_skin_layout.addWidget(copy_skin_btn, 0, 1)
-        copy_skin_layout.addWidget(mirror_skin_btn, 0, 3)
+        # copy_skin_layout.addLayout(grid_layout, 0, 0)
+        copy_skin_layout.addWidget(self.copy_skin_btn, 0, 1)
+        copy_skin_layout.addWidget(self.mirror_skin_btn, 0, 3)
         copy_skin_layout.addLayout(copy_skin_vertices_layout, 0, 4)
 
-        tools_layout.addWidget(QtWidgets.QGroupBox('Copy Skin'), 0, 0)
-        tools_layout.addWidget(QtWidgets.QGroupBox('Skin Proxy'), 1, 0)
-        tools_layout.addLayout(copy_skin_layout, 0, 1)
-        tools_layout.addWidget(self.skin_proxy_ui, 1, 1)
+        tools_layout.addWidget(QtWidgets.QGroupBox('Options'), 0, 0)
+        tools_layout.addWidget(QtWidgets.QGroupBox('Copy Skin'), 1, 0)
+        tools_layout.addWidget(QtWidgets.QGroupBox('Skin Proxy'), 2, 0)
+
+        tools_layout.addLayout(options_grid_layout, 0, 1)
+        tools_layout.addLayout(copy_skin_layout, 1, 1)
+        tools_layout.addWidget(self.skin_proxy_ui, 2, 1)
 
         #######################################################################
-
         self.layout().addLayout(tools_layout)
         self.layout().addStretch()
 
@@ -136,6 +153,32 @@ class SkinTools(QtWidgets.QWidget):
         """
         self._controller = controller
         self.skin_proxy_ui.set_controller(self.controller)
+
+        self.closest_point_rb.clicked.connect(self._set_surface_association)
+        self.ray_cast_rb.clicked.connect(self._set_surface_association)
+        self.closest_component_rb.clicked.connect(self._set_surface_association)
+        for cb in (self.inf_ass1_cb_box,
+                   self.inf_ass2_cb_box,
+                   self.inf_ass3_cb_box):
+            cb.addItems(INFLUENCE_ASSOCIATIONS)
+        self.inf_ass1_cb_box.currentIndexChanged.connect(
+            self.controller.set_influence_association1)
+        self.inf_ass2_cb_box.currentIndexChanged.connect(
+            self.controller.set_influence_association2)
+        self.inf_ass3_cb_box.currentIndexChanged.connect(
+            self.controller.set_influence_association3)
+        self.copy_skin_btn.clicked.connect(self.controller.copy_skin)
+        # self.mirror_skin_btn.clicked.connect(self.controller.mirror_skin)
+
+        self.surface_association_text_signal.connect(
+            self.controller.set_surface_association)
+
+    def _set_surface_association(self):
+        # Get the selected radio button's text
+        selected_option = self.sender().text()
+
+        # Emit the custom textSignal with the selected option's text
+        self.surface_association_text_signal.emit(selected_option)
 
     @property
     def progress_dialog(self):
@@ -196,38 +239,6 @@ class SkinTools(QtWidgets.QWidget):
         return self.controller.search, self.controller.replace
 
     # QPushButton pushed callbacks ############################################
-    def _skin_action(self, mirror):
-        selected_items = selection.get_selected_items()
-        destination_geometries = selected_items[:-1]
-        source_geo = selected_items[-1]
-        LOGGER.debug('destination_geometries ({}): {}'.format(
-            len(destination_geometries), destination_geometries))
-        LOGGER.debug('source_geo: {}'.format(source_geo))
-
-        for destination_geo in destination_geometries:
-            LOGGER.debug('destination_geo: {}'.format(destination_geo))
-            skinning.copy_skin(
-                source_geo=source_geo,
-                destination_geo=destination_geo,
-                mirror=mirror,
-                surface_association=self.surface_association,
-                influence_association=self.influence_association)
-
-    def _copy_skin(self):
-        """
-        Copy Skin.
-
-        Select destination items and a source item last.
-        """
-        self._skin_action(mirror=None)
-
-    def _mirror_skin(self):
-        """
-        Mirror Skin.
-
-        Select destination items and a source item last.
-        """
-        self._skin_action(mirror=self._get_mirror())
 
     @decorators.notify_user
     def _copy_skin_vertices(self):
