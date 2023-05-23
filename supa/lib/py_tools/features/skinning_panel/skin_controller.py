@@ -3,24 +3,29 @@ from smks_core.logging import LOGGER
 from smks_core.pipe import path_tools
 from smks_core.pipe import skinning as pipe_skin
 from smks_core.pipe import versioning
+from smks_core.rigging.pymonk.maya_limb.pymonk_maya_controller \
+    import PymonkMayaController
+from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.\
+    skin_proxy_builder import SkinProxyBuilder
 
 from smks_core.utils.maya import exceptions
 from smks_core.utils.maya.skinning.get import get_skin_cluster
 from smks_core.utils.python.properties import model_property
 
 from smks_core.rigging import skinning as rig_skin
-from smks_core.shared_controllers.maya_scene_controller import \
-    MayaSceneController
 
-from supa.lib.py_tools.qt import decorators
+from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt.widgets import skinning_widget
 
 from . import skin_view as view
 from . import skin_dialogs as dialogs
 
+from smks_core.utils.maya import naming as maya_name
+from ...qt.widgets.skin_proxy_ui import SkinProxyNameInputDialog
 
-class SkinningPanelController(MayaSceneController):
+
+class SkinningPanelController(PymonkMayaController):
     @staticmethod
     def _get_creation_mode(selected_items):
         new_dialog = dialogs.SelectionDialog(len(selected_items))
@@ -34,6 +39,7 @@ class SkinningPanelController(MayaSceneController):
     def __init__(self, model):
         super(SkinningPanelController, self).__init__()
         self.model = model
+
         self.confirm_dialog = None
 
         # Update Model --------------------------------------------------------
@@ -98,6 +104,14 @@ class SkinningPanelController(MayaSceneController):
         else:
             return self.file_path
 
+    @property
+    def surface_association(self):
+        return self.model.surface_association
+
+    @property
+    def influence_association(self):
+        return self.model.influence_association
+
     #  __  ___      ___    __            ___ ___       __   __   __
     # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -156,14 +170,39 @@ class SkinningPanelController(MayaSceneController):
         self.view.show()
         self.view.initialize()
 
-    @decorators.notify_user
+    @notify_user
+    def create_skin_proxy(self):
+        """Create a skin proxy from the selected joints."""
+        selected_items = self.selected_items
+        plural = 's' * (len(selected_items) > 1)
+        LOGGER.debug(f'{len(selected_items)} item{plural} selected: '
+                     f'{selected_items}')
+        LOGGER.debug(f'self.pre_inter: {self.pre_inter}')
+        LOGGER.debug(f'self.post_inter: {self.post_inter}')
+
+        name = maya_name.get_base_name(selected_items[0])
+        my_instance = SkinProxyNameInputDialog(name)
+        if my_instance.exec_():
+            for pymel_limb in self.selected_pymel_limbs:
+                limb_settings = self.get_limb_settings_from_pymel_limb(
+                    pymel_limb)
+                skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)
+                skin_proxy_builder.items = pymel_limb.get_connected_elements(
+                    'skin_joints')
+                skin_proxy_builder.pre_inter = self.pre_inter
+                skin_proxy_builder.post_inter = self.post_inter
+                skin_proxy_builder.name = my_instance.textValue()
+
+                skin_proxy_builder.build()
+
+    @notify_user
     def update_deformable_item(self):
         """Get skin file path for export."""
         self.deformable_item = self.view.get_deformable_item()
         LOGGER.info(f'self.deformable_item: {self.deformable_item}')
         self.view.set_item(self.deformable_item)
 
-    @decorators.notify_user
+    @notify_user
     def import_skin(self):
         """
         Import skin weights from Json file located at "Import / Export file
@@ -174,7 +213,7 @@ class SkinningPanelController(MayaSceneController):
         rig_skin.restore_skin(item=self.deformable_item,
                               file_path=self.file_path)
 
-    @decorators.notify_user
+    @notify_user
     def export_skin(self):
         """
         Export skin Weights into a Json file at given Import / Export file path
@@ -202,7 +241,7 @@ class SkinningPanelController(MayaSceneController):
         self.update_deformable_item()
         LOGGER.info('Successfully exported skin.')
 
-    @decorators.notify_user
+    @notify_user
     def mass_import_skin(self, **kwargs):
         """
         Import skin weights from associated Json files corresponding to all the
@@ -211,7 +250,7 @@ class SkinningPanelController(MayaSceneController):
         """
         pipe_skin.mass_skin_restore(self.selected_deformables, **kwargs)
 
-    @decorators.notify_user
+    @notify_user
     def mass_export_skin(self):
         """
         Export skin weights from all the selected deformable items into a

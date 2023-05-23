@@ -2,6 +2,9 @@
 from smks_core.logging import LOGGER
 import maya.cmds
 from qtpy import QtWidgets
+
+from smks_core.rigging.skinning import SURFACE_ASSOCIATIONS, \
+    INFLUENCE_ASSOCIATIONS
 from .skin_proxy_ui import SkinProxyUi
 from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -55,32 +58,41 @@ class SkinTools(QtWidgets.QWidget):
         # Copy Skin vertices Layout -------------------------------------------
         copy_skin_vertices_layout = QtWidgets.QVBoxLayout()
 
+        grid_layout = QtWidgets.QGridLayout()
+
+        self.inf_ass1_cb_box = QtWidgets.QComboBox()
+        self.inf_ass2_cb_box = QtWidgets.QComboBox()
+        self.inf_ass3_cb_box = QtWidgets.QComboBox()
+
+        label = 'Influence association '
+        for i, widget in enumerate((self.inf_ass1_cb_box,
+                                    self.inf_ass2_cb_box,
+                                    self.inf_ass3_cb_box)):
+            grid_layout.addWidget(QtWidgets.QLabel(f'{label}{i + 1}'), i, 0)
+            grid_layout.addWidget(widget, i, 1)
+
         # Buttons ----------------------------------------------------
         copy_skin_btn = sw.ExpandingButton(
             self._copy_skin, sw.SmartIcon('copy'), label=False)
-        copy_skin_btn.setSizePolicy(
-            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        copy_skin_btn.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+                                    QtWidgets.QSizePolicy.Expanding)
 
-        mirror_skin_btn = sw.ExpandingButton(
-            self._mirror_skin, sw.SmartIcon('mirror'), label=False)
-        mirror_skin_btn.setSizePolicy(
-            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        mirror_skin_btn = sw.ExpandingButton(self._mirror_skin,
+                                             sw.SmartIcon('mirror'),
+                                             label=False)
+        mirror_skin_btn.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+                                      QtWidgets.QSizePolicy.Expanding)
 
         copy_skin_vertices_btn = sw.SmartButton(
             self._copy_skin_vertices, sw.SmartIcon('copy_vertices'))
 
         # Source Item layout --------------------------------------------------
-        self.source_item_holder = holders.SmartHolder(
-            label='source_item',
-            item_type='deformable',
-            multi=False,
-        )
-
-        self.dest_items_holder = holders.SmartHolder(
-            label='dest_items',
-            item_type='components',
-            multi=True,
-        )
+        self.source_item_holder = holders.SmartHolder(label='source_item',
+                                                      item_type='deformable',
+                                                      multi=False)
+        self.dest_items_holder = holders.SmartHolder(label='dest_items',
+                                                     item_type='components',
+                                                     multi=True)
 
         # Dest Item Line
         self.dest_item_line = QtWidgets.QLineEdit()
@@ -92,9 +104,10 @@ class SkinTools(QtWidgets.QWidget):
         copy_skin_vertices_layout.addWidget(self.dest_items_holder)
         copy_skin_vertices_layout.addWidget(copy_skin_vertices_btn)
 
-        copy_skin_layout.addWidget(copy_skin_btn, 0, 0)
-        copy_skin_layout.addWidget(mirror_skin_btn, 0, 1)
-        copy_skin_layout.addLayout(copy_skin_vertices_layout, 0, 2)
+        copy_skin_layout.addLayout(grid_layout, 0, 0)
+        copy_skin_layout.addWidget(copy_skin_btn, 0, 1)
+        copy_skin_layout.addWidget(mirror_skin_btn, 0, 3)
+        copy_skin_layout.addLayout(copy_skin_vertices_layout, 0, 4)
 
         tools_layout.addWidget(QtWidgets.QGroupBox('Copy Skin'), 0, 0)
         tools_layout.addWidget(QtWidgets.QGroupBox('Skin Proxy'), 1, 0)
@@ -171,8 +184,16 @@ class SkinTools(QtWidgets.QWidget):
             file_path = self.overriding_file_path
         return file_path
 
+    @property
+    def surface_association(self):
+        return self.controller.surface_association
+
+    @property
+    def influence_association(self):
+        return self.controller.influence_association
+
     def _get_mirror(self):
-        return (self.controller.search, self.controller.replace)
+        return self.controller.search, self.controller.replace
 
     # QPushButton pushed callbacks ############################################
     def _skin_action(self, mirror):
@@ -188,7 +209,9 @@ class SkinTools(QtWidgets.QWidget):
             skinning.copy_skin(
                 source_geo=source_geo,
                 destination_geo=destination_geo,
-                mirror=mirror)
+                mirror=mirror,
+                surface_association=self.surface_association,
+                influence_association=self.influence_association)
 
     def _copy_skin(self):
         """
