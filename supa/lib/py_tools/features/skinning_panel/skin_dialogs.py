@@ -127,11 +127,11 @@ class WarningDialog(MessageDialog):
         """."""
         super(WarningDialog, self).__init__(message=message, parent=parent)
 
-        self.setStyleSheet(
-            "QDialog {background-color: #fff176}"
-            "QLabel {color: black; font: bold}"
-            "QPushButton "
-            "{background-color: springGreen; color: black; font: bold}")
+        self.setStyleSheet("QDialog {background-color: #fff176}"
+                           "QLabel {color: black; font: bold}"
+                           "QPushButton {"
+                           "background-color: springGreen; color: black; "
+                           "font: bold}")
         LOGGER.warning(message)
 
 
@@ -142,9 +142,9 @@ class ErrorDialog(MessageDialog):
         """."""
         super(ErrorDialog, self).__init__(message=message, parent=parent)
 
-        self.setStyleSheet(
-            "QDialog {background-color: #ff6f00}"
-            "QLabel {color: black; font: bold}"
-            "QPushButton "
-            "{background-color: springGreen; color: black; font: bold}")
+        self.setStyleSheet("QDialog {background-color: #ff6f00}"
+                           "QLabel {color: black; font: bold}"
+                           "QPushButton {"
+                           "background-color: springGreen; color: black; "
+                           "font: bold}")
         LOGGER.error(message)

@@ -16,17 +16,14 @@ class SmartHolder(QtWidgets.QWidget):
     Defines a set of QT Widgets that allows user to hold a specific object.
     """
 
-    def __init__(
-            self,
-            icon='',
-            label='',
-            item_type='',
-            button_left=False,
-            multi=False,
-            callback=None,
-            parent=None):
+    def __init__(self, icon='', label='', item_type='', button_left=False,
+                 multi=False, callback=None, parent=None):
         """Constructor."""
         super(SmartHolder, self).__init__(parent=parent)
+        self._icon = None
+        self._label = None
+        self._callback = None
+        self._instances = None
 
         # Set item_type
         LOGGER.debug(f'item_type: {item_type}')
@@ -38,11 +35,6 @@ class SmartHolder(QtWidgets.QWidget):
 
         self.multi = multi
 
-        self._icon = None
-        self._label = None
-        self._callback = None
-        self._instances = None
-
         self.setLayout(QtWidgets.QGridLayout())
         self.layout().setContentsMargins(0, 0, 0, 3)
 
@@ -52,16 +44,17 @@ class SmartHolder(QtWidgets.QWidget):
             LOGGER.debug(f'Adding icon {icon}')
             self._icon = smart_widgets.SmartIcon(icon)
             button_label = False
-        self.button = smart_widgets.SmartButton(
-            self._clicked, icon=self._icon, label=button_label)
-        plural = 's' * self.multi
+        self.button = smart_widgets.SmartButton(self._clicked,
+                                                icon=self._icon,
+                                                label=button_label)
+        plural = 's' * (self.multi is True)
         self.button.setToolTip(f'Get selected item{plural} of {self.item_type} '
                                f'type')
         # Line
         self.line = QtWidgets.QLineEdit()
         self.line.setMinimumWidth(100)
-        self.line.setSizePolicy(
-            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        self.line.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+                                QtWidgets.QSizePolicy.Expanding)
 
         btn_col = 0 if button_left else 2
         label_col = 2 if button_left else 0
@@ -113,8 +106,7 @@ class SmartHolder(QtWidgets.QWidget):
     def text(self):
         if self.multi:
             plural = 'es' if self.item_type in ('meshes') else 's'
-            return str(f'{len(self.instances)} {self.item_type}{plural} '
-                       f'selected')
+            return str(f'{len(self.instances)} {self.item_type}{plural}')
         else:
             LOGGER.debug(f'self.multi: {self.multi}')
             LOGGER.debug(f'self.text: {self.instance}')
@@ -152,6 +144,10 @@ class SmartHolder(QtWidgets.QWidget):
                     return str(self.instances)
             raise TypeError('Unable to determine type properly')
 
+    @property
+    def callback(self):
+        return self._callback
+
     # ______        _                _
     # | ___ \      (_)              | |
     # | |_/ / _ __  _ __   __  __ _ | |_   ___
@@ -171,7 +167,7 @@ class SmartHolder(QtWidgets.QWidget):
             'attribute': selection.get_selected_attributes,
             'edge': selection.get_selected_edges,
             'frame': animation.get_selected_time_range,
-            'components': selection.get_selected_components,
+            'component': selection.get_selected_components,
         }
         LOGGER.info(f'item_type: {self.item_type}')
         callback = callback_dict.get(
@@ -187,23 +183,17 @@ class SmartHolder(QtWidgets.QWidget):
         for widget in [_f for _f in [self._label, self.line] if _f]:
             widget.setToolTip(self.tooltip)
 
-    def _run_callback(self):
-        if self._callback:
-            LOGGER.debug(f"Running self._callback '{self._callback}'...")
-            self._callback()
-
-    def _finalize(self):
+    def _update_display(self):
         self.line.setText(self.text)
         self._set_tool_tip()
-        self._run_callback()
 
     @decorators.notify_user
     def _clicked(self):
         """Load selected item."""
         LOGGER.debug('_clicked')
         try:
-
-            self.set(self._get_items_of_type())
+            items = self._get_items_of_type()
+            self.set(items)
 
             # selected_items = selection.get_selected_items()
             if not self.instances:
@@ -213,8 +203,12 @@ class SmartHolder(QtWidgets.QWidget):
                 LOGGER.debug('self.instances:')
                 for instance in self.instances:
                     LOGGER.debug(f'{SPACE}-{str(instance)} ({type(instance)})')
-        except Exception:
-            raise
+
+            if self.callback:
+                LOGGER.debug(f"Running self._callback '{self.callback}'...")
+                self.callback(items)
+        except Exception as e:
+            raise e
 
     # ______         _      _  _
     # | ___ \       | |    | |(_)
@@ -223,38 +217,33 @@ class SmartHolder(QtWidgets.QWidget):
     # | |    | |_| || |_) || || || (__
     # \_|     \__,_||_.__/ |_||_| \___|
     def subscribe(self, callback):
+        """
+        Define a callback to be executed when the button is clicked.
+        The callback will not be executed when using set method.
+        :param callback: function to execute when button is clicked.
+        :type callback: def
+        """
         self._callback = callback
 
     def set(self, instances):
         """Set single long_name data item and then run optional callback."""
-        LOGGER.debug('set {} ({})'.format(instances, type(instances)))
+        LOGGER.debug(f'set {instances} ({type(instances)})')
         self.instances = instances
-        if self.item_type in ('frame'):
-            LOGGER.debug('self.instances: {}...'.format(self.instances))
+        if self.item_type in ('frame', ):
+            LOGGER.debug(f'self.instances: {self.instances}...')
         else:
             if self.instances:
                 if type(self.instances) in (tuple, list):
-                    LOGGER.debug('self.instances ({}): {}...'.format(
-                        len(self.instances), self.instances))
+                    LOGGER.debug(f'self.instances ({len(self.instances)}): '
+                                 f'{self.instances}...')
                 else:
-                    LOGGER.debug('self.instances: {}...'.format(
-                        self.instances))
-        # LOGGER.debug('self.instance: {}...'.format(self.instance))
-        self._finalize()
+                    LOGGER.debug(f'self.instances: {self.instances}...')
 
-    # def set_multi(self, _list):
-    #     """
-    #     Set multiple long_name data items and then run optional callback.
-    #     """
-    #     LOGGER.debug('Setting long_name_multi to: {}...'.format(_list))
-    #     self._set_long_name_multi(_list)
-    #     self.line.setToolTip(str('\n'.join(str(str(self.instance)))))
-    #     self.line.setText(self.short_name)
-    #     self._run_callback()
+        self._update_display()
 
     def get(self):
         """Return long_name version of held data."""
-        if self.item_type in ('frame'):
+        if self.item_type in ('frame', ):
             if type(self.instances) not in (float, int):
                 raise TypeError(f'Frame should be of type float or int, got '
                                 f'{type(self.instances)}')

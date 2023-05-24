@@ -1,39 +1,12 @@
 """Skin Tools Module."""
 from smks_core.logging import LOGGER
-import maya.cmds
 from qtpy import QtWidgets, QtCore
 
-from smks_core.rigging.skinning import SURFACE_ASSOCIATIONS, \
-    INFLUENCE_ASSOCIATIONS, SurfaceAssociationsEnum
+from smks_core.rigging.skinning import INFLUENCE_ASSOCIATIONS
+from smks_core.rigging.skinning import SurfaceAssociationsEnum
 from .skin_proxy_ui import SkinProxyUi
-from supa.lib.py_tools.qt import decorators
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt import holders
-from supa.lib.py_tools.qt import smart_dialogs
-# from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
-from smks_core.pipe import tools
-from smks_core.utils.maya import selection
-from smks_core.rigging import skinning
-
-
-class SkinToolsModel():
-    """Skin Tools Model."""
-
-    def __init__(self):
-        """Constructor."""
-        self.deformable_items = []
-        self.scene_type = 'skin'
-        self.version = 'last'
-        self.default_file_path = ''
-        self.overriding_file_path = ''
-        self.override_file_path = False
-
-        self.source_item = ''
-        self.dest_items = ''
-        self.pre_inter = 0
-        self.post_inter = 0
-        self.search = 'l'
-        self.replace = 'r'
 
 
 class SkinTools(QtWidgets.QWidget):
@@ -98,15 +71,15 @@ class SkinTools(QtWidgets.QWidget):
         # self.mirror_skin_btn.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
         #                                    QtWidgets.QSizePolicy.Expanding)
 
-        copy_skin_vertices_btn = sw.SmartButton(
-            self._copy_skin_vertices, sw.SmartIcon('copy_vertices'))
+        self.copy_skin_vertices_btn = sw.SmartButton(
+            icon=sw.SmartIcon('copy_vertices'))
 
         # Source Item layout --------------------------------------------------
         self.source_item_holder = holders.SmartHolder(label='source_item',
                                                       item_type='deformable',
                                                       multi=False)
         self.dest_items_holder = holders.SmartHolder(label='dest_items',
-                                                     item_type='components',
+                                                     item_type='component',
                                                      multi=True)
 
         # Dest Item Line
@@ -117,9 +90,8 @@ class SkinTools(QtWidgets.QWidget):
 
         copy_skin_vertices_layout.addWidget(self.source_item_holder)
         copy_skin_vertices_layout.addWidget(self.dest_items_holder)
-        copy_skin_vertices_layout.addWidget(copy_skin_vertices_btn)
+        copy_skin_vertices_layout.addWidget(self.copy_skin_vertices_btn)
 
-        # copy_skin_layout.addLayout(grid_layout, 0, 0)
         copy_skin_layout.addWidget(self.copy_skin_btn, 0, 1)
         copy_skin_layout.addWidget(self.mirror_skin_btn, 0, 3)
         copy_skin_layout.addLayout(copy_skin_vertices_layout, 0, 4)
@@ -132,13 +104,8 @@ class SkinTools(QtWidgets.QWidget):
         tools_layout.addLayout(copy_skin_layout, 1, 1)
         tools_layout.addWidget(self.skin_proxy_ui, 2, 1)
 
-        #######################################################################
         self.layout().addLayout(tools_layout)
         self.layout().addStretch()
-
-        #######################################################################
-
-        self._progress_dialog = None
 
     @property
     def controller(self):
@@ -169,9 +136,26 @@ class SkinTools(QtWidgets.QWidget):
             self.controller.set_influence_association3)
         self.copy_skin_btn.clicked.connect(self.controller.copy_skin)
         # self.mirror_skin_btn.clicked.connect(self.controller.mirror_skin)
-
         self.surface_association_text_signal.connect(
             self.controller.set_surface_association)
+        self.copy_skin_vertices_btn.subscribe(
+            self.controller.copy_skin_vertices)
+        self.source_item_holder.subscribe(self.controller.set_source_item)
+        self.dest_items_holder.subscribe(self.controller.set_destination_items)
+
+        self.closest_component_rb.setChecked(True)
+        LOGGER.info(f'Setting currentText on {self.inf_ass1_cb_box}: '
+                    f'{self.controller.influence_association1}')
+        self.inf_ass1_cb_box.setCurrentText(
+            self.controller.influence_association1)
+        LOGGER.info(f'Setting currentText on {self.inf_ass2_cb_box}: '
+                    f'{self.controller.influence_association2}')
+        self.inf_ass2_cb_box.setCurrentText(
+            self.controller.influence_association2)
+        LOGGER.info(f'Setting currentText on {self.inf_ass3_cb_box}: '
+                    f'{self.controller.influence_association3}')
+        self.inf_ass3_cb_box.setCurrentText(
+            self.controller.influence_association3)
 
     def _set_surface_association(self):
         # Get the selected radio button's text
@@ -180,104 +164,3 @@ class SkinTools(QtWidgets.QWidget):
         # Emit the custom textSignal with the selected option's text
         self.surface_association_text_signal.emit(selected_option)
 
-    @property
-    def progress_dialog(self):
-        if not self._progress_dialog:
-            self._progress_dialog = QtWidgets.QProgressDialog(parent=self)
-        return self._progress_dialog
-
-    @property
-    def source_item(self):
-        LOGGER.info('Returning self.source_item_holder.get(): {}'.format(
-            self.source_item_holder.get()))
-        return self.source_item_holder.get()
-
-    @property
-    def dest_items(self):
-        LOGGER.info('Returning self.dest_items_holder.get(): {}'.format(
-            self.dest_items_holder.get()))
-        return self.dest_items_holder.get()
-        # return self.controller.dest_items
-
-    # @dest_items.setter
-    # def dest_items(self, items):
-    #     self.controller.dest_items = items
-
-    @property
-    def deformable_item(self):
-        return self.source_item_holder.get()
-        # return self.controller.deformable_item
-
-    @property
-    def default_file_path(self):
-        return self.controller.default_file_path
-
-    @property
-    def override_file_path(self):
-        return self.controller.override_file_path
-
-    @property
-    def overriding_file_path(self):
-        return self.controller.overriding_file_path
-
-    @property
-    def file_path(self):
-        file_path = self.default_file_path
-        if self.override_file_path:
-            file_path = self.overriding_file_path
-        return file_path
-
-    @property
-    def surface_association(self):
-        return self.controller.surface_association
-
-    @property
-    def influence_association(self):
-        return self.controller.influence_association
-
-    def _get_mirror(self):
-        return self.controller.search, self.controller.replace
-
-    # QPushButton pushed callbacks ############################################
-
-    @decorators.notify_user
-    def _copy_skin_vertices(self):
-        """Load source items and destination items to copy skin."""
-        skinning.copy_skin_vertices(self.deformable_item, self.dest_items)
-
-    def _export_skin(self):
-        LOGGER.debug('_export_skin...')
-
-        skinning.export_skin(
-            self.deformable_item,
-            self._get_file_path(), progress_dialog=self.progress_dialog)
-        LOGGER.debug('Export Done.')
-        return True
-
-    def _run_export_skin(self):
-        """Export skin weights."""
-        # file_path = self._get_file_path()
-        LOGGER.debug(
-            'Exporting Skin to self.file_path: {}'.format(self.file_path))
-
-        if tools.check_file_exists(self.file_path):
-            message = "File Already Exists.\nDo you want to override it?"
-            LOGGER.warning(message)
-            self.confirm_dialog = smart_dialogs.ConfirmDialog(message)
-            confirm_export = self.confirm_dialog.exec_()
-            if not confirm_export:
-                LOGGER.warning('Export cancelled.')
-                return False
-
-        maya.cmds.evalDeferred(self._export_skin)
-
-    def _import_skin(self):
-        """Import Skin Weights."""
-        skinning.import_skin(self.deformable_item, self.file_path)
-
-    def _restore_skin(self):
-        """Apply skin data from selected skin backup null item."""
-        selected_transforms = selection.get_selected_transforms()
-        skinning.restore_skin(
-            geometry=self.deformable_item,
-            skin_backup=selected_transforms[0])

@@ -1,3 +1,5 @@
+from maya import cmds as mc
+
 from smks_core.logging import LOGGER
 
 from smks_core.pipe import path_tools
@@ -7,7 +9,8 @@ from smks_core.rigging.pymonk.maya_limb.pymonk_maya_controller \
     import PymonkMayaController
 from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.\
     skin_proxy_builder import SkinProxyBuilder
-from smks_core.rigging.skinning import INFLUENCE_ASSOCIATIONS, copy_skin
+from smks_core.rigging.skinning import INFLUENCE_ASSOCIATIONS, copy_skin, \
+    InfluenceAssociationsEnum, SurfaceAssociationsEnum
 
 from smks_core.utils.maya import exceptions
 from smks_core.utils.maya.skinning.get import get_skin_cluster
@@ -21,6 +24,10 @@ from supa.lib.py_tools.qt.widgets import skinning_widget
 
 from . import skin_view as view
 from . import skin_dialogs as dialogs
+
+from smks_core.pipe import tools
+from smks_core.utils.maya import selection
+from smks_core.rigging import skinning
 
 from smks_core.utils.maya import naming as maya_name
 from ...qt.widgets.skin_proxy_ui import SkinProxyNameInputDialog
@@ -40,13 +47,14 @@ class SkinningPanelController(PymonkMayaController):
     def __init__(self, model):
         super(SkinningPanelController, self).__init__()
         self._model = model
+        self.influence_association1 = InfluenceAssociationsEnum.LABEL
+        self.influence_association2 = InfluenceAssociationsEnum.NAME
+        self.influence_association3 = InfluenceAssociationsEnum.ONE_TO_ONE
+        self.surface_association = SurfaceAssociationsEnum.CLOSEST_COMPONENT
+        self.pre_inter = 0
+        self.post_inter = 0
 
         self.confirm_dialog = None
-
-        # Update Model --------------------------------------------------------
-        extra_models = (skinning_widget.SkinToolsModel, )
-        for extra_model in extra_models:
-            self.model.extend_model(extra_model())
 
         self.view = view.View()
         self.view.set_controller(self)
@@ -55,10 +63,14 @@ class SkinningPanelController(PymonkMayaController):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     deformable_items = model_property('deformable_items', None)
+    source_item = model_property('source_item', None)
+    destination_items = model_property('destination_items', None)
     influence_association1 = model_property('influence_association1', None)
     influence_association2 = model_property('influence_association2', None)
     influence_association3 = model_property('influence_association3', None)
     surface_association = model_property('surface_association', None)
+    pre_inter = model_property('pre_inter', None)
+    post_inter = model_property('post_inter', None)
 
     @property
     def model(self):
@@ -75,13 +87,6 @@ class SkinningPanelController(PymonkMayaController):
     #       __   __   ___
     # |\/| /  \ |  \ |__  |
     # |  | \__/ |__/ |___ |___
-    @property
-    def pre_inter(self):
-        return self.model.pre_inter
-
-    @property
-    def post_inter(self):
-        return self.model.post_inter
 
     @property
     def deformable_item(self):
@@ -300,6 +305,57 @@ class SkinningPanelController(PymonkMayaController):
         self.select_items([self.deformable_item])
         self.update_deformable_item()
         LOGGER.info('Successfully exported skin.')
+
+    @notify_user
+    def copy_skin_vertices(self):
+        """Load source items and destination items to copy skin."""
+        skinning.copy_skin_vertices(self.source_item, self.destination_items)
+
+    def _export_skin(self):
+        LOGGER.debug('_export_skin...')
+
+        skinning.export_skin(
+            self.deformable_item,
+            self._get_file_path(), progress_dialog=self.progress_dialog)
+        LOGGER.debug('Export Done.')
+        return True
+
+    def _run_export_skin(self):
+        """Export skin weights."""
+        # file_path = self._get_file_path()
+        LOGGER.debug(
+            'Exporting Skin to self.file_path: {}'.format(self.file_path))
+
+        if tools.check_file_exists(self.file_path):
+            message = "File Already Exists.\nDo you want to override it?"
+            LOGGER.warning(message)
+            self.confirm_dialog = smart_dialogs.ConfirmDialog(message)
+            confirm_export = self.confirm_dialog.exec_()
+            if not confirm_export:
+                LOGGER.warning('Export cancelled.')
+                return False
+
+        mc.evalDeferred(self._export_skin)
+
+    def _import_skin(self):
+        """Import Skin Weights."""
+        skinning.import_skin(self.deformable_item, self.file_path)
+
+    def _restore_skin(self):
+        """Apply skin data from selected skin backup null item."""
+        selected_transforms = selection.get_selected_transforms()
+        skinning.restore_skin(geometry=self.deformable_item,
+                              skin_backup=selected_transforms[0])
+
+    def set_source_item(self, items):
+        amounts = len(items)
+        if amounts > 1:
+            raise IndexError(f'Expected a single item, got {amounts}')
+        self.source_item = items[0]
+        LOGGER.info(f'self.source_item: {self.source_item}')
+
+    def set_destination_items(self, items):
+        self.destination_items = items
 
     @notify_user
     def mass_import_skin(self, **kwargs):

@@ -75,12 +75,7 @@ class SmartIcon(QtGui.QIcon):
 class SmartButton(QtWidgets.QPushButton):
     """Smart Button."""
 
-    def __init__(
-            self,
-            callback=None,
-            icon=-1,
-            label=-1,
-            *args, **kwargs):
+    def __init__(self, callback=None, icon=-1, label=-1, *args, **kwargs):
         """Constructor."""
         self._callback = None
         self._icon = icon
@@ -134,8 +129,7 @@ class SmartButton(QtWidgets.QPushButton):
 
     def subscribe(self, callback):
         if not callable(callback):
-            raise ValueError('Expected a callable function, got {}'.format(
-                callback))
+            raise ValueError(f'Expected a callable function, got {callback}')
         LOGGER.debug(f'Subscribing to {self} with callback {callback}...')
         self._callback = callback
 
