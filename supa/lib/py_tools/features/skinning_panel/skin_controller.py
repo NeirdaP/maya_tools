@@ -92,10 +92,6 @@ class SkinningPanelController(PymonkMayaController):
     def deformable_item(self):
         return self.deformable_items[0] if self.deformable_items else ''
 
-    @deformable_item.setter
-    def deformable_item(self, item_name):
-        self.deformable_items = [item_name, ]
-
     @property
     def selected_skinned_items(self):
         return self.get_only_skinned_items(self.selected_deformables)
@@ -261,9 +257,9 @@ class SkinningPanelController(PymonkMayaController):
         self._skin_action(mirror=self._get_mirror())
 
     @notify_user
-    def update_deformable_item(self):
+    def update_deformable_item(self, items):
         """Get skin file path for export."""
-        self.deformable_item = self.view.get_deformable_item()
+        self.deformable_items = items
         LOGGER.info(f'self.deformable_item: {self.deformable_item}')
         self.view.set_item(self.deformable_item)
 
@@ -303,7 +299,7 @@ class SkinningPanelController(PymonkMayaController):
             raise RuntimeError('Export Failed: No Skin Backup created.')
 
         self.select_items([self.deformable_item])
-        self.update_deformable_item()
+        self.update_deformable_item([self.deformable_item, ])
         LOGGER.info('Successfully exported skin.')
 
     @notify_user

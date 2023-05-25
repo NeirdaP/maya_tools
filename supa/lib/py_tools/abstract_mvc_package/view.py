@@ -1,4 +1,7 @@
+from abc import abstractmethod
+
 from qtpy import QtWidgets
+
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt import smart_widgets as sw
 
@@ -30,5 +33,6 @@ class AbstractMVCWidget(QtWidgets.QWidget):
     def model(self):
         return self.controller.model
 
+    @abstractmethod
     def set_controller(self, controller):
         self._controller = controller

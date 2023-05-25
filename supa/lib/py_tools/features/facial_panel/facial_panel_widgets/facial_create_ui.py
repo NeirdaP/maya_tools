@@ -1,6 +1,6 @@
 """Facial Create Ui Module."""
 from qtpy import QtWidgets
-from .create_nulls_ui import CreateNullsUi
+from supa.lib.py_tools.qt.widgets.create_nulls_ui import CreateNullsUi
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.third_party.max_scripts import rivet_tool, modrig_duplicate
 from smks_core.rigging.facial import create
@@ -17,13 +17,11 @@ class FacialCreateUi(QtWidgets.QWidget):
 
         self.setLayout(QtWidgets.QVBoxLayout())
 
-        settings = (
-            (self._create_base_rig, 'controller'),
-            (self._create_shape_network, 'shape'),
-        )
+        settings = ((self._create_base_rig, 'controller'),
+                    (self._create_shape_network, 'shape'))
         for callback, icon in settings:
-            self.layout().addWidget(
-                sw.SmartButton(callback=callback, icon=sw.SmartIcon(icon)))
+            self.layout().addWidget(sw.SmartButton(callback=callback,
+                                                   icon=sw.SmartIcon(icon)))
 
         self.layout().addWidget(CreateNullsUi())
 
