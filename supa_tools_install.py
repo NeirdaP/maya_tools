@@ -6,6 +6,9 @@ import sys
 import importlib
 import functools
 
+from module_tools import remove_modules_from_packages
+from smks_core.logging import LOGGER
+
 from six.moves import reload_module
 from six import exec_
 
@@ -614,29 +617,31 @@ class ToolsView(MayaQWidgetDockableMixin, QtWidgets.QWidget):
         #     self._tools_tabs.rebuild()
         # self._block_refresh = False
         import sys
-        logger = logging.getLogger("maya_tools")
-        log_handler = logging.StreamHandler(sys.stdout)
-        log_handler.setFormatter(
-            logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
-        logger.addHandler(log_handler)
+        # logger = logging.getLogger("maya_tools")
+        # log_handler = logging.StreamHandler(sys.stdout)
+        # log_handler.setFormatter(
+        #     logging.Formatter("%(levelname)s: %(funcName)s -- %(message)s"))
+        # logger.addHandler(log_handler)
 
-        modules_to_remove = []
-        for key in sys.modules.keys():
-            logger.debug('{}: {}'.format(key, sys.modules.get(key)))
-            for module_name in ('smks_core', 'supa.lib', 'supa.tools'):
-                if key.startswith(module_name):
-                    if 'supa_tools_install' not in key:
-                        modules_to_remove.append(key)
-                    else:
-                        logger.info('Ignoring key {}...'.format(key))
+        remove_modules_from_packages(module_exceptions='supa_tools_install')
 
-        for module in modules_to_remove:
-            try:
-                logger.debug(
-                    'removing key {} from sys.modules...'.format(module))
-                sys.modules.pop(module)
-            except Exception as e:
-                logger.warning(e)
+        # for key in sys.modules.keys():
+        #     LOGGER.debug(f'{key}: {sys.modules.get(key)}')
+        #     for module_name in ('smks_core', 'supa.lib', 'supa.tools'):
+        #         if key.startswith(module_name):
+        #             LOGGER.debug(f'key {key} start with module_name '
+        #                         f'{module_name}')
+        #             if 'supa_tools_install' not in key:
+        #                 modules_to_remove.append(key)
+        #             else:
+        #                 LOGGER.info(f'Ignoring key {key}...')
+        #
+        # for module in modules_to_remove:
+        #     try:
+        #         LOGGER.info(f'removing key {module} from sys.modules...')
+        #         sys.modules.pop(module)
+        #     except Exception as e:
+        #         LOGGER.warning(e)
         self.project_toolbox()
 
         if self._tools_tabs:

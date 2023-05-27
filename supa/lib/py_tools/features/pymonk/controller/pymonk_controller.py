@@ -85,6 +85,7 @@ class PymonkController(PymonkBaseController):
     @property
     def guides_root_grp(self):
         return self.root_pymel_limb.get_connected_element('guides_root_grp')
+
     @property
     def anim_grp(self):
         return self.root_pymel_limb.get_connected_element('anim_grp')
@@ -503,18 +504,20 @@ class PymonkController(PymonkBaseController):
     def set_limbs_mode(self):
         self.message('Limbs mode')
         LOGGER.info(f'self.root_pymel_limb: {self.root_pymel_limb}')
-        self.hide_items(self.guides_root_grp, self.system_grp)
+        LOGGER.info(f'self.guides_root_grp: {self.guides_root_grp}')
+        LOGGER.info(f'self.system_grp: {self.system_grp}')
+        self.hide_items((self.guides_root_grp, self.system_grp))
         self.show_item(self.root_pymel_limb)
         self.maya_controller.set_maya_to_limbs_mode()
 
     def set_guides_mode(self):
         self.message('Guides mode')
-        self.hide_items(self.root_pymel_limb, self.system_grp)
+        self.hide_items((self.root_pymel_limb, self.system_grp))
         self.show_item(self.guides_root_grp)
         self.maya_controller.set_maya_to_guides_mode()
 
     def set_animation_mode(self):
         self.message('Animation mode')
-        self.hide_items(self.guides_root_grp, self.system_grp)
+        self.hide_items((self.guides_root_grp, self.system_grp))
         self.show_item(self.anim_grp)
         self.maya_controller.set_maya_to_animation_mode()

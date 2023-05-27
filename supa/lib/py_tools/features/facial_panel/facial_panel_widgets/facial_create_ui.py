@@ -1,52 +1,54 @@
 """Facial Create Ui Module."""
-from qtpy import QtWidgets
-from supa.lib.py_tools.qt.widgets.create_nulls_ui import CreateNullsUi
+from qtpy.QtWidgets import QWidget
+from qtpy.QtWidgets import QVBoxLayout
+
+from supa.lib.py_tools.qt.smart_widgets import SmartIcon
+from supa.lib.py_tools.qt.widgets.create_nulls_widget import CreateNullsWidget
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.third_party.max_scripts import rivet_tool, modrig_duplicate
-from smks_core.rigging.facial import create
 
 
-class FacialCreateUi(QtWidgets.QWidget):
+class FacialCreateWidget(QWidget):
     """Facial Create Ui Class."""
 
-    def __init__(self, model=None, parent=None):
+    def __init__(self, parent=None):
         """Constructor."""
-        super(FacialCreateUi, self).__init__(parent=parent)
+        super(FacialCreateWidget, self).__init__(parent=parent)
+        self._controller = None
 
-        self.model = model
+        self.setLayout(QVBoxLayout())
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self._create_base_rig_btn = sw.SmartButton(icon=SmartIcon('controller'))
+        self._create_shape_network_btn = sw.SmartButton(icon=SmartIcon('shape'))
 
-        settings = ((self._create_base_rig, 'controller'),
-                    (self._create_shape_network, 'shape'))
-        for callback, icon in settings:
-            self.layout().addWidget(sw.SmartButton(callback=callback,
-                                                   icon=sw.SmartIcon(icon)))
+        for widget in (self._create_base_rig_btn,
+                       self._create_shape_network_btn):
+            self.layout().addWidget(widget)
 
-        self.layout().addWidget(CreateNullsUi())
+        self._create_nulls_widget = CreateNullsWidget()
+        self.layout().addWidget(self._create_nulls_widget)
 
-        for callback in (self._modrig_duplicate, self._rivet_tool):
-            self.layout().addWidget(sw.SmartButton(callback=callback))
+        self._modrig_duplicate_btn = sw.SmartButton(icon=SmartIcon('duplicate'))
+        self._rivet_tool_btn = sw.SmartButton(icon=SmartIcon('rivet'))
 
         self.layout().addStretch()
 
     @property
-    def geometry(self):
-        import pymel.core as pm
-        return pm.ls(sl=True, type='transform')[0]
+    def controller(self):
+        return self._controller
 
-    @staticmethod
-    def _create_base_rig():
-        create.base_rig()
+    @property
+    def model(self):
+        return self.controller.model
 
-    def _create_shape_network(self):
-        create.shape_network(self.geometry)
+    def set_controller(self, controller):
+        self._controller = controller
 
-    @staticmethod
-    def _modrig_duplicate():
-        modrig_duplicate.for_rig_naming()
+        self._create_nulls_widget.set_controller(self.controller)
 
-    @staticmethod
-    def _rivet_tool():
-        facial_t = rivet_tool.Facial_Tool()
-        facial_t.Facial_tool_w()
+        for button, callback in (
+                (self._create_base_rig_btn, self.controller.create_base_rig),
+                (self._create_shape_network_btn,
+                 self.controller.create_shape_network),
+                (self._modrig_duplicate_btn, self.controller.modrig_duplicate),
+                (self._rivet_tool_btn, self.controller.rivet_tool)):
+            button.subscribe(callback)

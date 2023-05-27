@@ -31,7 +31,7 @@ class FacialDialog(MayaDockableDialog):
         self.layout().addWidget(tabs)
 
         # Create Widget ----------------------------------------------------
-        tabs.addTab(facial_create_ui.FacialCreateUi(), 'Create')
+        tabs.addTab(facial_create_ui.FacialCreateWidget(), 'Create')
         tabs.addTab(CheckWidget(), 'Check')
         tabs.addTab(CleanTab(), 'Clean')
 
