@@ -40,6 +40,7 @@ class SetParametersDialog(QDialog):
             AttributesEnum.SPACE_SWITCH: QCheckBox,
             AttributesEnum.RIBBON: QCheckBox,
             AttributesEnum.RIBBON_SECTIONS: QSpinBox,
+            AttributesEnum.ADD_MID_ANIMS: QCheckBox,
             AttributesEnum.AIM_VECTOR: AxisComboBox,
             AttributesEnum.UP_VECTOR: AxisComboBox,
             AttributesEnum.AUTO_FOLLOW: QCheckBox,
