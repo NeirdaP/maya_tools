@@ -2,9 +2,9 @@
 from smks_core.logging import LOGGER
 from qtpy import QtWidgets
 from supa.lib.py_tools.qt import smart_widgets as sw
-from supa.lib.py_tools.qt.widgets import create_nulls_widget
 from supa.lib.py_tools.qt.widgets import squash_ui
 from supa.lib.py_tools.qt.layouts import combo_menu_layouts as cml
+from supa.lib.py_tools.qt.widgets.create_nulls_widget import CreateNullsWidget
 
 
 class RigSelectedWidget(QtWidgets.QWidget):
@@ -28,7 +28,7 @@ class RigSelectedWidget(QtWidgets.QWidget):
         self.layout().addLayout(buttons_layout)
 
         settings = (
-            ('Nulls', create_nulls_ui.CreateNullsWidget()),
+            ('Nulls', CreateNullsWidget()),
             # ('Snap', snap_items_ui.SnapItemsUi(model=self.model)),
             # ('Display', display_ui.DisplayUi(model=self.model)),
             # ('Rivet', rivets_ui.RivetsUi(
