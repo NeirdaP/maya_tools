@@ -326,7 +326,7 @@ class PymonkController(PymonkBaseController):
                 dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
                 if dialog.exec_():
                     # If yes, delete guides then run create function
-                    self.delete_limb_guides()
+                    self.delete_target_limbs_guides()
                     self.asset_controller.build_limb_guides(pymel_limb)
                 else:
                     # Otherwise, raise the error

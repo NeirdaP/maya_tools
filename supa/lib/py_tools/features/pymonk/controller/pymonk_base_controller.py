@@ -547,7 +547,7 @@ class PymonkBaseController(object):
 
     @undoable
     @notify_user
-    def delete_limb_guides(self):
+    def delete_target_limbs_guides(self):
         """
         Delete given limb's guide
         """

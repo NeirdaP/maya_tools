@@ -2,6 +2,7 @@ from supa.tools import get_toolbox_for
 from supa.tools.am_tool import AMTool
 
 
+
 class Ribbon(AMTool):
     """
     <p>
@@ -19,18 +20,30 @@ class Ribbon(AMTool):
         return self.__class__.__name__
 
     def icon(self):
-        return "ribbon"
+        return 'ribbon'
 
     def color(self):
-        # return 0, 220, 240
         return self.get_color('gray')
-        # return 128, 128, 128
 
     def run(self, session, environment, context_oid):
         super(Ribbon, self).run(session, environment, context_oid)
-        from smks_core.rigging import ribbon
-        new_ribbon = ribbon.Ribbon()
-        new_ribbon.create()
+        from smks_core.rigging.pymonk.maya_limb.pymonk_maya_controller import \
+            PymonkMayaController
+        from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.\
+            ribbon_rig_builder import RibbonRigBuilder
+        from smks_core.utils.maya.exceptions import SelectionError
+
+        pymonk_controller = PymonkMayaController()
+        selected_pymel_limbs = pymonk_controller.selected_pymel_limbs
+        if len(selected_pymel_limbs) > 1:
+            raise SelectionError(f'Expected only 1 PymelLimb, got '
+                                 f'{len(selected_pymel_limbs)}')
+        pymel_limb = selected_pymel_limbs[0]
+        limb_settings = pymonk_controller.get_limb_settings_from_pymel_limb(
+            pymel_limb)
+        builder = RibbonRigBuilder(pymel_limb=pymel_limb,
+                                   limb_settings=limb_settings)
+        builder.build()
 
 
 Ribbon(get_toolbox_for(__file__))

@@ -287,7 +287,7 @@ class RigEyeController(PymonkBaseController):
             dialog = ConfirmDialog(f'{e}.\nWould you like to rebuild them?')
             if dialog.exec_():
                 # If yes, delete guides then run create function
-                self.delete_limb_guides()
+                self.delete_target_limbs_guides()
                 self.build_asset_guides()
             else:
                 # Otherwise, raise the error

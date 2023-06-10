@@ -30,7 +30,7 @@ class LimbContextMenu(BaseContextMenu):
             (self.controller.mirror_limb_guides, 'mirror_limb_guides'),
             (self.controller.mirror_limb_guides_with_custom_shapes,
              'mirror_limb_guides_with_custom_shapes'),
-            (self.controller.delete_limb_guides, 'delete'),
+            (self.controller.delete_target_limbs_guides, 'delete'),
             ('Mod', 'eye'),
             (self.controller.create_limb_mod, 'eye'),
             ('Rig', 'rig'),
