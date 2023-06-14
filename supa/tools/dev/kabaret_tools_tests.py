@@ -9,7 +9,7 @@ class KabaretToolsTest(AMTool):
     <h3>Kabaret Tools Tests</h3>
     <br>
     <b><i>
-    Run unit tests on smks_core.pipe.kabaret_tools package to test current
+    Run unit tests on smks_core.pipe.kabaret_tools package to tests current
     Kabaret Flow.
     </b></i>
     </p>
@@ -35,7 +35,7 @@ class KabaretToolsTest(AMTool):
         """Run tool."""
 
         super(KabaretToolsTest, self).run(session, environment, context_oid)
-        from smks_core.test.test_kabaret_tools import run
+        from smks_core.tests.test_kabaret_tools import run
         run()
 
 

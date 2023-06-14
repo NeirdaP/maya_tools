@@ -5,8 +5,8 @@ from smks_core.rigging.facial.create import shape_network, base_rig
 from smks_core.rigging.pymonk.maya_limb.pymonk_maya_controller import \
     PymonkMayaController
 from smks_core.rigging.selection_sets import create_set
-from smks_core.test import test_facial_scene
-from smks_core.utils.maya.blendshapes import add_input_blendshape
+from smks_core.tests import test_facial_scene
+from smks_core.rigging.blendshape_tools import add_input_blendshape
 from smks_core.utils.python.properties import model_property
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.smart_dialogs import InfoDialog
