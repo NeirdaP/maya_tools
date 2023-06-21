@@ -22,5 +22,5 @@ def remove_modules_from_packages(root_packages=ROOT_PACKAGES,
 
     # Remove modules from sys.modules
     for module_name in modules_to_remove:
-        print(f'Removing module {module_name}...')
+        # print(f'Removing module {module_name}...')
         del sys.modules[module_name]
