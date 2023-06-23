@@ -1,4 +1,4 @@
-from .graph_node import Node
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import Node
 
 
 class GuideNode(Node):

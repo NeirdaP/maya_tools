@@ -1,6 +1,9 @@
 import weakref
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
+
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_settings import \
+    GraphSettings
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -20,8 +23,8 @@ class Node(sw.SortableGraphicsItem):
         self._label = label if label else 'new_node#'
 
         # Size
-        self.node_width = 60
-        self.node_height = 30
+        self.node_width = GraphSettings.GRID_UNIT
+        self.node_height = GraphSettings.GRID_UNIT
         self.center_x = 0
         self.center_y = 0
 
@@ -55,6 +58,18 @@ class Node(sw.SortableGraphicsItem):
     @property
     def model(self):
         return self._model
+
+    def get_draw_x_position(self):
+        return self.node_width * -.5
+
+    def get_draw_y_position(self):
+        return self.node_height * -.5
+
+    def get_draw_label_x_position(self):
+        return self.node_width * -.5 + GraphSettings.MARGIN
+
+    def get_draw_label_y_position(self):
+        return self.node_height * -.5 + GraphSettings.MARGIN
 
     def set_controller(self, controller):
         self._controller = controller
@@ -91,43 +106,41 @@ class Node(sw.SortableGraphicsItem):
 
     def set_node_color(self, color):
         self.color = self.graph.get_q_color(color)
-        LOGGER.debug('self.color: {}'.format(self.color))
+        LOGGER.debug(f'self.color: {self.color}')
 
     def set_segments(self, segments):
         self.segments = segments
-        LOGGER.debug('segments are now: {}'.format(self.segments))
+        LOGGER.debug(f'segments are now: {self.segments}')
         self.update_center()
 
     def paint(self, painter, option, widget):
         LOGGER.debug('painting...')
 
-        corner_radius_x = 10
-        corner_radius_y = 10
-
         painter.setPen(QtCore.Qt.NoPen)
         painter.setBrush(QtCore.Qt.darkGray)
-        painter.drawRoundedRect(
-            self.node_width * -.5, self.node_height * -.5,
-            self.node_width, self.node_height,
-            corner_radius_x, corner_radius_y)
+        painter.drawRoundedRect(self.get_draw_x_position(),
+                                self.get_draw_y_position(),
+                                self.node_width, self.node_height,
+                                GraphSettings.CORNER_RADIUS,
+                                GraphSettings.CORNER_RADIUS)
 
         # Alternative Color when selected -------------------------------------
         if option.state & QtWidgets.QStyle.State_Selected:
             color = QtGui.QColor(self.color).lighter(200)
         else:
             color = QtGui.QColor(self.color)
-        LOGGER.debug('using color: {}'.format(color))
+        LOGGER.debug(f'using color: {color}')
         painter.setBrush(QtGui.QBrush(color))
 
         # Text ----------------------------------------------------------------
-        margin = 10
+        margin = GraphSettings.MARGIN
         text_option = QtGui.QTextOption()
         text_option.setAlignment(QtCore.Qt.AlignCenter)
         text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)
-        label_rect = QtCore.QRectF(
-            self.node_width * -.5 + margin, self.node_height * -.5 + margin,
-            self.node_width - margin * 2,
-            self.node_height * self.segments - margin * 2)
+        label_rect = QtCore.QRectF(self.get_draw_label_x_position(),
+                                   self.get_draw_label_y_position(),
+                                   self.node_width - margin * 2,
+                                   self.node_height * self.segments - margin * 2)
         painter.setPen(QtGui.QPen(QtCore.Qt.black, 0))
         font = QtGui.QFont()
         font.setWeight(1000)
@@ -136,7 +149,7 @@ class Node(sw.SortableGraphicsItem):
         painter.drawRoundedRect(
             self.center_x, self.center_y,
             self.node_width, self.node_height * self.segments,
-            corner_radius_x, corner_radius_y)
+            GraphSettings.CORNER_RADIUS, GraphSettings.CORNER_RADIUS)
         painter.drawText(label_rect, self.label, text_option)
 
         # Segments ------------------------------------------------------------

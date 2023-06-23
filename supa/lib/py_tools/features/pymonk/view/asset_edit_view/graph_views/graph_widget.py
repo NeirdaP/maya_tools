@@ -1,15 +1,13 @@
-import math
 from abc import abstractmethod
 
 from qtpy import QtGui, QtCore, QtWidgets
 from qtpy.QtWidgets import QGraphicsView
-from qtpy.QtGui import QKeyEvent
 
 from smks_core.logging import LOGGER
 
 from supa.lib.py_tools.qt import smart_widgets as sw
 
-from .graph_node import Node
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import Node
 from .pymonk_icon import PymonkIcon
 
 

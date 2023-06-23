@@ -6,7 +6,8 @@ from smks_core.utils.maya import AXES_VEC, SHAPE_TYPES, TRANSFORM_TYPES
 from smks_core.utils.maya import DISPLAY_TYPES
 from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from smks_core.rigging import shapes_lib
-from smks_core.utils.maya.axes import get_axis_from_vector
+from smks_core.utils.maya.axes import get_axis_from_vector, ALL_AXES_2D, \
+    ALL_AXES_VEC_2D, get_axis_from_vector_2d
 from . import smart_widgets as sw
 from smks_core.utils.python.properties import ctrl_property
 
@@ -129,6 +130,26 @@ class AxisComboBox(AbstractAxisComboBox):
         self.axes_vec = ALL_AXES_VEC
         self.colors = list(RGB_COLORS + RGB_COLORS)
         self.set_items()
+
+
+class Axis2DComboBox(AbstractAxisComboBox):
+    def __init__(self, *args, **kwargs):
+        super(Axis2DComboBox, self).__init__(*args, **kwargs)
+        self.axes = ALL_AXES_2D
+        self.axes_vec = ALL_AXES_VEC_2D
+        self.colors = list(RGB_COLORS + RGB_COLORS)
+        self.set_items()
+
+    def set_current_axis(self, axis_vector):
+        """
+        Set self.currentText from given vector axis ([1, 0, 0] -> 'x')
+        :param axis_vector: 3D vector
+        :type axis_vector: tuple, list
+        """
+        LOGGER.debug(f'axis_vector: {axis_vector}')
+        axis_from_vector = get_axis_from_vector_2d(axis_vector)
+        LOGGER.debug(f'axis_from_vector: {axis_from_vector}')
+        self.setCurrentText(axis_from_vector.upper())
 
 
 class OptionalAxisComboBox(AbstractAxisComboBox):

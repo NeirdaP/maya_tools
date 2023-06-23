@@ -11,7 +11,8 @@ from qtpy.QtWidgets import QCheckBox
 from qtpy.QtWidgets import QSpinBox
 from qtpy import QtCore
 from smks_core.logging import LOGGER
-from supa.lib.py_tools.qt.combo_boxes import AxisComboBox, SidesComboBox
+from supa.lib.py_tools.qt.combo_boxes import AxisComboBox, SidesComboBox, \
+    Axis2DComboBox
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 
@@ -47,6 +48,7 @@ class SetParametersDialog(QDialog):
             AttributesEnum.UP_VECTOR: AxisComboBox,
             AttributesEnum.AUTO_FOLLOW: QCheckBox,
             AttributesEnum.AUTO_MIRROR: QCheckBox,
+            AttributesEnum.GRAPH_DIRECTION: Axis2DComboBox,
         }
         LOGGER.debug(
             f'AttributesEnum.USER_SETTINGS: {AttributesEnum.USER_SETTINGS}')
@@ -124,7 +126,7 @@ class SetParametersDialog(QDialog):
         LOGGER.debug(f'Setting widget {widget} ({type(widget)}) value '
                     f'{value}...')
         # if hasattr(widget, 'set_current_axis'):
-        if isinstance(widget, AxisComboBox):
+        if isinstance(widget, (AxisComboBox, Axis2DComboBox)):
             return widget.set_current_axis(value)
         # elif hasattr(widget, 'setCurrentText'):
         elif isinstance(widget, SidesComboBox):

@@ -1,6 +1,6 @@
 from .graph_widget import GraphWidget
-from .graph_node import Node
-from .graph_edge import Edge
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import Node
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_edge import Edge
 
 
 class LimbsGraphWidget(GraphWidget):
