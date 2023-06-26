@@ -7,11 +7,12 @@ from smks_core.logging import LOGGER
 
 from supa.lib.py_tools.qt import smart_widgets as sw
 
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import Node
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items.graph_node import Node
 from .pymonk_icon import PymonkIcon
 
 
-class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
+class GraphWidget(sw.GridGraphicsView):
 
     class Settings:
         GRID_SIZE = 10
@@ -147,11 +148,11 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
                 self.horizontalScrollBar().value() + delta.x())
             self.verticalScrollBar().setValue(
                 self.verticalScrollBar().value() + delta.y())
+
+            # self.ensureVisible(
+            #     self.scene().mapRectFromScene(self.sceneRect()).boundingRect())
             self.ensureVisible(
-                self.mapRectFromScene(self.sceneRect()).boundingRect())
-            # viewport_rect = self.viewport().rect()
-            # self.ensureVisible(viewport_rect.x(), viewport_rect.y(),
-            #                    viewport_rect.width(), viewport_rect.height())
+                self.mapRectFromScene(self.scene().sceneRect()).boundingRect())
             self.last_mouse_pos = new_pos
         else:
             super().mouseMoveEvent(event)
@@ -172,12 +173,15 @@ class GraphWidget(sw.SortedGraphicsView, sw.GridGraphicsView):
     #     self._scale_view(math.pow(2.0, event.delta() / 240.0))
 
     def wheelEvent(self, event):
-        if self.alt_pressed:
-            delta = event.angleDelta().y() / 120
-            factor = 1.1 ** delta
-            self.scale(factor, factor)
-        else:
-            super().wheelEvent(event)
+        delta = event.angleDelta().y() / 120
+        factor = 1.1 ** delta
+        self.scale(factor, factor)
+        # if self.alt_pressed:
+        #     delta = event.angleDelta().y() / 120
+        #     factor = 1.1 ** delta
+        #     self.scale(factor, factor)
+        # else:
+        #     super().wheelEvent(event)
 
     def drawBackground(self, painter, rect):
         LOGGER.debug('drawBackground')

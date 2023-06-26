@@ -8,6 +8,10 @@ class LimbsGraphWidget(GraphWidget):
     def __init__(self, asset_name=None, *args, **kwargs):
         super(LimbsGraphWidget, self).__init__(asset_name, *args, **kwargs)
 
+    def mapRectFromScene(self, *args, **kwargs):
+        pass
+        # return super(LimbsGraphWidget, self).mapRectFromScene(*args, **kwargs)
+
     def draw_limb(self, label, color, edge_color, parent_node=None):
         if not label:
             raise ValueError('Expected a label, got {}'.format(label))

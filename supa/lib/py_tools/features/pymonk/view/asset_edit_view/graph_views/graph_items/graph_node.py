@@ -2,8 +2,8 @@ import weakref
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_settings import \
-    GraphSettings
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_settings import GraphSettings
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -18,27 +18,27 @@ class Node(sw.SortableGraphicsItem):
         super(Node, self).__init__(*args, **kwargs)
         self._controller = None
         self._model = None
+        self._edges = []  # should it be stored in the model instead?
+        self._dimensions = (GraphSettings.GRID_UNIT, GraphSettings.GRID_UNIT)
 
         # Label
         self._label = label if label else 'new_node#'
 
-        # Size
-        self.node_width = GraphSettings.GRID_UNIT
-        self.node_height = GraphSettings.GRID_UNIT
-        self.center_x = 0
-        self.center_y = 0
+        # Segments
+        self.segments = 1
 
-        self.update_center()
+        # Size
+        self.direction_x, self.direction_y = 1, 0
+
+        # self.update_center()
 
         # Color
         self.color = QtCore.Qt.yellow
 
-        # Segments
-        self.segments = 1
-
-        # self.graph = weakref.ref(graphWidget)
         self.graph = graph_widget
-        self.edgeList = []
+
+        self.setToolTip(self.label)
+
         self.newPos = QtCore.QPointF()
         self.setFlag(QtWidgets.QGraphicsItem.ItemIsMovable)
         self.setFlag(QtWidgets.QGraphicsItem.ItemIsSelectable)
@@ -59,17 +59,115 @@ class Node(sw.SortableGraphicsItem):
     def model(self):
         return self._model
 
-    def get_draw_x_position(self):
-        return self.node_width * -.5
+    def get_center(self):
+        width, height = self.get_dimensions()
+        return width * -.5, height * -.5
+        # return self.x(), self.y()
 
-    def get_draw_y_position(self):
-        return self.node_height * -.5
+    @property
+    def x_units(self):
+        return max(self.segments * self.direction_x, 1)
 
-    def get_draw_label_x_position(self):
-        return self.node_width * -.5 + GraphSettings.MARGIN
+    @property
+    def y_units(self):
+        return max(self.segments * self.direction_y, 1)
 
-    def get_draw_label_y_position(self):
-        return self.node_height * -.5 + GraphSettings.MARGIN
+    def get_width(self):
+        return GraphSettings.GRID_UNIT * self.x_units
+
+    def get_height(self):
+        return GraphSettings.GRID_UNIT * self.y_units
+
+    def get_label_center(self):
+        return [_ + GraphSettings.MARGIN for _ in self.get_center()]
+
+    def get_label_width(self):
+        label_width = self.get_width() - (GraphSettings.MARGIN * 2)
+        LOGGER.info(f'label_width: {label_width}')
+        return label_width
+
+    def get_label_height(self):
+        label_height = self.get_height() - (GraphSettings.MARGIN * 2)
+        LOGGER.info(f'label_height: {label_height}')
+        return label_height
+
+    def get_dimensions(self):
+        width = self.get_width()
+        height = self.get_height()
+        LOGGER.debug(f'Returning dimensions: {width}, {height}')
+        return width, height
+
+    def get_label_dimensions(self):
+        label_width = self.get_label_width()
+        label_height = self.get_label_height()
+        LOGGER.debug(f'Returning label dimensions: {label_width}, '
+                     f'{label_height}')
+        return label_width, label_height
+
+    @property
+    def dimensions(self):
+        return self._dimensions
+
+    @dimensions.setter
+    def dimensions(self, dimensions):
+        self._dimensions = dimensions
+
+    def get_splits(self):
+        """
+
+        :return: list of tuples, each representing 2 point coordinates (x1, y1),
+        (x2, y2)
+        :rtype: [(tuple, tuple), (tuple, tuple), ...]
+        """
+        splits = []
+        LOGGER.debug(f'label: {self.label}')
+        LOGGER.debug(f'self.segments: {self.segments}')
+        if self.segments < 2:
+            LOGGER.debug('Returning empty list...')
+            return []
+        center_x, center_y = self.get_center()
+        width, height = self.get_dimensions()
+
+        LOGGER.debug(f'center: {center_x}, {center_y}')
+        LOGGER.debug(f'dimensions: {width}, {height}')
+
+        min_x = width * -.5
+        max_x = width * .5
+        min_y = height * -.5
+        max_y = height * .5
+        LOGGER.debug(f'min_x: {min_x}')
+        LOGGER.debug(f'max_x: {max_x}')
+        LOGGER.debug(f'min_y: {min_y}')
+        LOGGER.debug(f'max_y: {max_y}')
+        for i in range(self.segments):
+            if i:
+                split_points = []
+                LOGGER.debug(f'self.direction_x: {self.direction_x}')
+                LOGGER.debug(f'self.direction_y: {self.direction_y}')
+                LOGGER.debug(f'self.x_units: {self.x_units}')
+                LOGGER.debug(f'self.y_units: {self.y_units}')
+                if self.direction_x:
+                    for y in (min_y, max_y):
+                        x = min_x + (GraphSettings.GRID_UNIT * i)
+                        if x > width:
+                            raise ValueError('x cannot be superior to width.')
+                        split_points.append((x, y))
+                elif self.direction_y:
+                    for x in (min_x, max_x):
+                        y = min_y + (GraphSettings.GRID_UNIT * i)
+                        if y > height:
+                            raise ValueError('y cannot be superior to height.')
+                        split_points.append((x, y))
+                else:
+                    raise ValueError(
+                        f'Expected a direction, got: {self.direction_x},'
+                        f'{self.direction_y}')
+                LOGGER.debug(f'appending: {split_points}')
+                splits.append(split_points)
+        return splits
+
+    def get_label_dimensions(self):
+        return self.get_label_width(), self.get_label_height()
 
     def set_controller(self, controller):
         self._controller = controller
@@ -77,27 +175,28 @@ class Node(sw.SortableGraphicsItem):
     def set_model(self, model):
         self._model = model
 
-    def update_center(self):
-        self.center_x = self.node_width * -.5
-        self.center_y = self.node_height * -.5
+    def set_direction(self, direction):
+        self.direction_x, self.direction_y = direction
+        self.dimensions = self.get_dimensions()
+
+    # def update_center(self):
+    #     # self.center_x = self.node_width * -.5
+    #     # self.center_y = self.node_height * -.5
+    #     pass
 
     @staticmethod
     def type():
         return Node.Type
 
-    def addEdge(self, edge):
-        self.edgeList.append(weakref.ref(edge))
+    def add_edge(self, edge):
+        self._edges.append(weakref.ref(edge))
         edge.adjust()
 
     def edges(self):
-        return self.edgeList
+        return self._edges
 
     def boundingRect(self):
-        return QtCore.QRectF(
-            self.center_x,
-            self.center_y,
-            self.node_width,
-            self.node_height * self.segments)
+        return QtCore.QRectF(*self.get_center(), *self.get_dimensions())
 
     # def shape(self):
     #     path = QtGui.QPainterPath()
@@ -111,18 +210,20 @@ class Node(sw.SortableGraphicsItem):
     def set_segments(self, segments):
         self.segments = segments
         LOGGER.debug(f'segments are now: {self.segments}')
-        self.update_center()
+        # self.update_center()
+
+    @staticmethod
+    def get_corners_radius():
+        return GraphSettings.CORNER_RADIUS, GraphSettings.CORNER_RADIUS
 
     def paint(self, painter, option, widget):
         LOGGER.debug('painting...')
+        LOGGER.debug(f'self.segments: {self.segments}')
 
         painter.setPen(QtCore.Qt.NoPen)
         painter.setBrush(QtCore.Qt.darkGray)
-        painter.drawRoundedRect(self.get_draw_x_position(),
-                                self.get_draw_y_position(),
-                                self.node_width, self.node_height,
-                                GraphSettings.CORNER_RADIUS,
-                                GraphSettings.CORNER_RADIUS)
+        # painter.drawRoundedRect(*self.get_center(), *self.get_dimensions(),
+        #                         *self.get_corners_radius())
 
         # Alternative Color when selected -------------------------------------
         if option.state & QtWidgets.QStyle.State_Selected:
@@ -133,40 +234,36 @@ class Node(sw.SortableGraphicsItem):
         painter.setBrush(QtGui.QBrush(color))
 
         # Text ----------------------------------------------------------------
-        margin = GraphSettings.MARGIN
-        text_option = QtGui.QTextOption()
-        text_option.setAlignment(QtCore.Qt.AlignCenter)
-        text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)
-        label_rect = QtCore.QRectF(self.get_draw_label_x_position(),
-                                   self.get_draw_label_y_position(),
-                                   self.node_width - margin * 2,
-                                   self.node_height * self.segments - margin * 2)
         painter.setPen(QtGui.QPen(QtCore.Qt.black, 0))
         font = QtGui.QFont()
         font.setWeight(1000)
         # font.setBold(True)
         painter.setFont(font)
-        painter.drawRoundedRect(
-            self.center_x, self.center_y,
-            self.node_width, self.node_height * self.segments,
-            GraphSettings.CORNER_RADIUS, GraphSettings.CORNER_RADIUS)
+        painter.drawRoundedRect(*self.get_center(), *self.get_dimensions(),
+                                *self.get_corners_radius())
+
+        label_rect = QtCore.QRectF(*self.get_label_center(),
+                                   *self.get_label_dimensions())
+        text_option = QtGui.QTextOption()
+        text_option.setAlignment(QtCore.Qt.AlignCenter)
+        text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)
         painter.drawText(label_rect, self.label, text_option)
 
         # Segments ------------------------------------------------------------
-        for i in range(self.segments):
-            # Draw an horizontal line in the node to represent limb segments
-            if i:
-                # Calculate the height of the new line in the node
-                height = self.node_height * -.5 + (self.node_height * i)
-                point1 = QtCore.QPointF(self.node_width * -.5, height)
-                point2 = QtCore.QPointF(self.node_width * .5, height)
-                line_color = QtGui.QColor(QtCore.Qt.black)
-                line_color.setAlpha(128)
-                painter.setPen(QtGui.QPen(line_color, 0))
-                painter.drawLine(point1, point2)
+        for p1, p2 in self.get_splits():
+            # Draw a horizontal line in the node to represent limb segments
+            point1 = QtCore.QPointF(*p1)
+            point2 = QtCore.QPointF(*p2)
+            line_color = QtGui.QColor(QtCore.Qt.black)
+            line_color.setAlpha(128)
+            painter.setPen(QtGui.QPen(line_color, 0))
+            LOGGER.debug('Drawing line:')
+            LOGGER.debug(f'point1: {point1}')
+            LOGGER.debug(f'point2: {point2}')
+            painter.drawLine(point1, point2)
 
     def update_edges(self):
-        for edge in self.edgeList:
+        for edge in self._edges:
             edge().adjust()
 
     def itemChange(self, change, value):

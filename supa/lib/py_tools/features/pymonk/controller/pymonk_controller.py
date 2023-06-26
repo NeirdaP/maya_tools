@@ -188,6 +188,9 @@ class PymonkController(PymonkBaseController):
         segments = pymel_limb.segments.get()
         LOGGER.debug(f"{ind.nt(1)}segments: '{segments}'")
 
+        direction = pymel_limb.graph_direction.get()
+        LOGGER.debug(f"{ind.nt(1)}direction: '{direction}'")
+
         children = pymel_limb.children
         LOGGER.debug(f"{ind.nt(1)}children: '{children}'")
 
@@ -199,10 +202,8 @@ class PymonkController(PymonkBaseController):
             # Get position from parent's position
             if parent_node:
                 x_offset, y_offset = relative_offset
-                position = (
-                    parent_node.pos().x() + x_offset,
-                    parent_node.pos().y() + y_offset
-                )
+                position = (parent_node.pos().x() + x_offset,
+                            parent_node.pos().y() + y_offset)
             else:
                 position = relative_offset
             LOGGER.debug(f"{ind.nt(1)}position: '{position}'")
@@ -213,6 +214,8 @@ class PymonkController(PymonkBaseController):
         # Set Segments
         if segments:
             node.set_segments(segments)
+
+        node.set_direction(direction)
 
     def draw_asset(self):
         """

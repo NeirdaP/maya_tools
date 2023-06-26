@@ -217,7 +217,61 @@ class SortableGraphicsItem(QtWidgets.QGraphicsItem):
         return QtWidgets.QGraphicsItem.itemChange(self, change, value)
 
 
-class GridGraphicsView(QtWidgets.QGraphicsView):
+
+
+
+class SortedGraphicsView(QtWidgets.QGraphicsView):
+    """Custom graphics View with draw_landmarks method included."""
+
+    def __init__(self, *args, **kwargs):
+        super(SortedGraphicsView, self).__init__(*args, **kwargs)
+
+    @property
+    def sorted_selected_items(self):
+        LOGGER.debug(
+            '\n{}\nReturning sorted selected items...'.format('-' * 80))
+        selected_items = self.scene().selectedItems()
+        LOGGER.debug('{}{} items selected'.format(
+            SPACE, len(selected_items)))
+        sorted_items_dict = {}
+        LOGGER.debug('sorted_items_dict:')
+        for item in selected_items:
+            item_type = type(item)
+            if issubclass(item_type, SortableGraphicsItem):
+                LOGGER.debug('{}- {}'.format(SPACE * 2, item))
+                LOGGER.debug('{}item.timestamp: {}'.format(
+                    SPACE * 3, item.timestamp))
+                sorted_items_dict[item.timestamp] = item
+            else:
+                raise TypeError(
+                    'type(item) {} is not a sub type of SortableGraphicsItem '
+                    'and cannot be ordered.'.format(item_type))
+
+        last_item = None
+        sorted_selected_items = []
+        for time in sorted(sorted_items_dict.keys()):
+            item = sorted_items_dict.get(time)
+            LOGGER.debug('{}- {}{}'.format(SPACE, time, item))
+            if time:
+                LOGGER.debug('{}Appending...'.format(SPACE * 2))
+                sorted_selected_items.append(item)
+            else:
+                LOGGER.debug('{}Will be last...'.format(SPACE * 2))
+                last_item = item
+        if last_item:
+            sorted_selected_items.append(last_item)
+
+        LOGGER.debug('sorted_selected_items ({}):'.format(
+            len(sorted_selected_items)))
+        for item in sorted_selected_items:
+            LOGGER.debug('{}- {}'.format(SPACE, item))
+
+        LOGGER.debug('\n{}'.format('-' * 80))
+
+        return sorted_selected_items
+
+
+class GridGraphicsView(SortedGraphicsView):
     """Custom graphics View with draw_landmarks method included."""
 
     def __init__(self, *args, **kwargs):
@@ -271,57 +325,6 @@ class GridGraphicsView(QtWidgets.QGraphicsView):
         landmark_items.append(line_y)
 
         return landmark_items
-
-
-class SortedGraphicsView(QtWidgets.QGraphicsView):
-    """Custom graphics View with draw_landmarks method included."""
-
-    def __init__(self, *args, **kwargs):
-        super(SortedGraphicsView, self).__init__(*args, **kwargs)
-
-    @property
-    def sorted_selected_items(self):
-        LOGGER.debug(
-            '\n{}\nReturning sorted selected items...'.format('-' * 80))
-        selected_items = self.scene().selectedItems()
-        LOGGER.debug('{}{} items selected'.format(
-            SPACE, len(selected_items)))
-        sorted_items_dict = {}
-        LOGGER.debug('sorted_items_dict:')
-        for item in selected_items:
-            item_type = type(item)
-            if issubclass(item_type, SortableGraphicsItem):
-                LOGGER.debug('{}- {}'.format(SPACE * 2, item))
-                LOGGER.debug('{}item.timestamp: {}'.format(
-                    SPACE * 3, item.timestamp))
-                sorted_items_dict[item.timestamp] = item
-            else:
-                raise TypeError(
-                    'type(item) {} is not a sub type of SortableGraphicsItem '
-                    'and cannot be ordered.'.format(item_type))
-
-        last_item = None
-        sorted_selected_items = []
-        for time in sorted(sorted_items_dict.keys()):
-            item = sorted_items_dict.get(time)
-            LOGGER.debug('{}- {}{}'.format(SPACE, time, item))
-            if time:
-                LOGGER.debug('{}Appending...'.format(SPACE * 2))
-                sorted_selected_items.append(item)
-            else:
-                LOGGER.debug('{}Will be last...'.format(SPACE * 2))
-                last_item = item
-        if last_item:
-            sorted_selected_items.append(last_item)
-
-        LOGGER.debug('sorted_selected_items ({}):'.format(
-            len(sorted_selected_items)))
-        for item in sorted_selected_items:
-            LOGGER.debug('{}- {}'.format(SPACE, item))
-
-        LOGGER.debug('\n{}'.format('-' * 80))
-
-        return sorted_selected_items
 
 
 class IconWidget(QtWidgets.QPushButton):

@@ -33,25 +33,23 @@ class SetParametersDialog(QDialog):
 
         grid_layout = QGridLayout()
 
-        self.widgets = {
-            AttributesEnum.SIDE: SidesComboBox,
-            AttributesEnum.SEGMENTS: QSpinBox,
-            AttributesEnum.ADD_FK: QCheckBox,
-            AttributesEnum.ADD_IK: QCheckBox,
-            AttributesEnum.FK_ORIENT_SWITCH: QCheckBox,
-            AttributesEnum.FK_PARENT_SWITCH: QCheckBox,
-            AttributesEnum.IK_PARENT_SWITCH: QCheckBox,
-            AttributesEnum.RIBBON: QCheckBox,
-            AttributesEnum.RIBBON_SECTIONS: QSpinBox,
-            AttributesEnum.ADD_MID_ANIMS: QCheckBox,
-            AttributesEnum.AIM_VECTOR: AxisComboBox,
-            AttributesEnum.UP_VECTOR: AxisComboBox,
-            AttributesEnum.AUTO_FOLLOW: QCheckBox,
-            AttributesEnum.AUTO_MIRROR: QCheckBox,
-            AttributesEnum.GRAPH_DIRECTION: Axis2DComboBox,
-        }
-        LOGGER.debug(
-            f'AttributesEnum.USER_SETTINGS: {AttributesEnum.USER_SETTINGS}')
+        self.widgets = {AttributesEnum.SIDE: SidesComboBox,
+                        AttributesEnum.SEGMENTS: QSpinBox,
+                        AttributesEnum.ADD_FK: QCheckBox,
+                        AttributesEnum.ADD_IK: QCheckBox,
+                        AttributesEnum.FK_ORIENT_SWITCH: QCheckBox,
+                        AttributesEnum.FK_PARENT_SWITCH: QCheckBox,
+                        AttributesEnum.IK_PARENT_SWITCH: QCheckBox,
+                        AttributesEnum.RIBBON: QCheckBox,
+                        AttributesEnum.RIBBON_SECTIONS: QSpinBox,
+                        AttributesEnum.ADD_MID_ANIMS: QCheckBox,
+                        AttributesEnum.AIM_VECTOR: AxisComboBox,
+                        AttributesEnum.UP_VECTOR: AxisComboBox,
+                        AttributesEnum.AUTO_FOLLOW: QCheckBox,
+                        AttributesEnum.AUTO_MIRROR: QCheckBox,
+                        AttributesEnum.GRAPH_DIRECTION: Axis2DComboBox}
+        LOGGER.debug(f'AttributesEnum.USER_SETTINGS: '
+                     f'{AttributesEnum.USER_SETTINGS}')
         for i, attribute in enumerate(AttributesEnum.USER_SETTINGS):
             widget_type = self.widgets.get(attribute)
             if not widget_type:
@@ -112,7 +110,7 @@ class SetParametersDialog(QDialog):
     def _get_widget_value(widget):
         if isinstance(widget, SidesComboBox):
             return widget.get()
-        elif isinstance(widget, AxisComboBox):
+        elif isinstance(widget, (AxisComboBox, Axis2DComboBox)):
             return widget.get_axis_vec()
         elif isinstance(widget, QSpinBox):
             return widget.value()

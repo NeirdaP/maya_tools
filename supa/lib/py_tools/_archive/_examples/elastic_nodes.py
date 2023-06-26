@@ -185,7 +185,7 @@ class Node(QtWidgets.QGraphicsItem):
         weight = (len(self.edgeList) + 1) * 10.0
         for edge in self.edgeList:
             if edge().sourceNode() is self:
-                pos = self.mapFromItem(edge().destNode(), 0, 0)
+                pos = self.mapFromItem(edge().dest_node(), 0, 0)
             else:
                 pos = self.mapFromItem(edge().sourceNode(), 0, 0)
             xvel += pos.x() / weight

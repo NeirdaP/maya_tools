@@ -5,11 +5,10 @@ from qtpy import QtCore, QtGui, QtWidgets
 
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
 
+from smks_core.utils.python.math_tools import PI
+
 
 class Edge(QtWidgets.QGraphicsItem):
-    Pi = math.pi
-    TwoPi = 2.0 * Pi
-
     Type = QtWidgets.QGraphicsItem.UserType + 2
 
     def __init__(self, source_node, destination_node, color, *args, **kwargs):
@@ -35,8 +34,8 @@ class Edge(QtWidgets.QGraphicsItem):
         self.source = weakref.ref(source_node)
         self.destination = weakref.ref(destination_node)
         self._color_name = color
-        self.source().addEdge(self)
-        self.destination().addEdge(self)
+        self.source().add_edge(self)
+        self.destination().add_edge(self)
         self.adjust()
 
     @property
@@ -57,14 +56,14 @@ class Edge(QtWidgets.QGraphicsItem):
     def sourceNode(self):
         return self.source()
 
-    def setSourceNode(self, node):
+    def set_source_node(self, node):
         self.source = weakref.ref(node)
         self.adjust()
 
-    def destNode(self):
+    def dest_node(self):
         return self.destination()
 
-    def setDestNode(self, node):
+    def set_destination_node(self, node):
         self.destination = weakref.ref(node)
         self.adjust()
 
@@ -114,7 +113,7 @@ class Edge(QtWidgets.QGraphicsItem):
         if not self.source() or not self.destination():
             return
 
-        add_source_arrow = False
+        # add_source_arrow = False
         add_dest_arrow = True
         # Draw the line itself.
         line = QtCore.QLineF(self.sourcePoint, self.destination_point)
@@ -122,35 +121,35 @@ class Edge(QtWidgets.QGraphicsItem):
         if line.length() == 0.0:
             return
 
-        penWidth = 1
+        pen_width = 1
         painter.setPen(
             QtGui.QPen(
-                self.pen_color, penWidth, QtCore.Qt.SolidLine,
+                self.pen_color, pen_width, QtCore.Qt.SolidLine,
                 QtCore.Qt.RoundCap, QtCore.Qt.RoundJoin))
         painter.drawLine(line)
 
         # Draw the arrows if there's enough room.
         angle = math.acos(line.dx() / line.length())
         if line.dy() >= 0:
-            angle = Edge.TwoPi - angle
+            angle = (2 * PI) - angle
 
         painter.setBrush(self.brush_color)
-        if add_source_arrow:
-            sourceArrowP1 = self.sourcePoint + QtCore.QPointF(
-                math.sin(angle + Edge.Pi / 3) * self.arrowSize,
-                math.cos(angle + Edge.Pi / 3) * self.arrowSize)
-            sourceArrowP2 = self.sourcePoint + QtCore.QPointF(
-                math.sin(angle + Edge.Pi - Edge.Pi / 3) * self.arrowSize,
-                math.cos(angle + Edge.Pi - Edge.Pi / 3) * self.arrowSize)
-            painter.drawPolygon(
-                QtGui.QPolygonF([line.p1(), sourceArrowP1, sourceArrowP2]))
+        # if add_source_arrow:
+        #     sourceArrowP1 = self.sourcePoint + QtCore.QPointF(
+        #         math.sin(angle + PI / 3) * self.arrowSize,
+        #         math.cos(angle + PI / 3) * self.arrowSize)
+        #     sourceArrowP2 = self.sourcePoint + QtCore.QPointF(
+        #         math.sin(angle + PI - PI / 3) * self.arrowSize,
+        #         math.cos(angle + PI - PI / 3) * self.arrowSize)
+        #     painter.drawPolygon(
+        #         QtGui.QPolygonF([line.p1(), sourceArrowP1, sourceArrowP2]))
 
+        size = self.arrowSize
         if add_dest_arrow:
-            destArrowP1 = self.sourcePoint + QtCore.QPointF(
-                math.sin(angle - Edge.Pi / 3) * self.arrowSize,
-                math.cos(angle - Edge.Pi / 3) * self.arrowSize)
-            destArrowP2 = self.sourcePoint + QtCore.QPointF(
-                math.sin(angle - Edge.Pi + Edge.Pi / 3) * self.arrowSize,
-                math.cos(angle - Edge.Pi + Edge.Pi / 3) * self.arrowSize)
-            painter.drawPolygon(
-                QtGui.QPolygonF([line.p2(), destArrowP1, destArrowP2]))
+            point1 = self.sourcePoint + QtCore.QPointF(
+                math.sin(angle - PI / 3) * size,
+                math.cos(angle - PI / 3) * size)
+            point2 = self.sourcePoint + QtCore.QPointF(
+                math.sin(angle - PI + PI / 3) * size,
+                math.cos(angle - PI + PI / 3) * size)
+            painter.drawPolygon(QtGui.QPolygonF([line.p2(), point1, point2]))
