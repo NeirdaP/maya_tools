@@ -141,7 +141,7 @@ class Axis2DComboBox(AbstractAxisComboBox):
         super(Axis2DComboBox, self).__init__(*args, **kwargs)
         self.axes = ALL_AXES_2D
         self.axes_vec = ALL_AXES_VEC_2D
-        self.colors = list(RGB_COLORS + RGB_COLORS)
+        self.colors = RG_COLORS * 2
         self.set_items()
 
     def set_current_axis(self, axis_vector):
