@@ -1,5 +1,7 @@
 # from smks_core.logging import LOGGER
 from qtpy import QtWidgets
+
+import smks_core.utils.maya.attributes.add
 # from supa.lib.py_tools.qt import smart_dialogs
 from supa.lib.py_tools.qt.dialogs import MayaDockableDialog
 from supa.lib.py_tools.qt.input_dialogs.bank import NameInputDialog
@@ -89,7 +91,7 @@ class AttributesDialog(MayaDockableDialog):
         if self.selected_transforms:
             name = self._query_name()
             for item in self.selected_transforms:
-                attributes.add_attr(item, 'separator', name)
+                smks_core.utils.maya.attributes.add.add_attr(item, 'separator', name)
 
     @decorators.notify_user
     def _update_vray_user_attribute(self):

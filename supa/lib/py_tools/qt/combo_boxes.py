@@ -1,9 +1,9 @@
 from smks_core.logging import LOGGER, SPACE
 from qtpy import QtGui, QtWidgets, QtCore
 from smks_core import naming_conventions
-from smks_core.utils.maya import ALL_AXES, ALL_AXES_VEC, MIRROR_PLANES
+from smks_core.utils.maya import ALL_AXES, ALL_AXES_VEC, MIRROR_PLANES, \
+    DISPLAY_TYPES
 from smks_core.utils.maya import AXES_VEC, SHAPE_TYPES, TRANSFORM_TYPES
-from smks_core.utils.maya import DISPLAY_TYPES
 from smks_core.rigging import DEFAULT_CONTROLLER, RIG_MODES
 from smks_core.rigging import shapes_lib
 from smks_core.utils.maya.axes import get_axis_from_vector, ALL_AXES_2D, \
@@ -17,11 +17,15 @@ COLORS = (
     QtCore.Qt.green,
     QtCore.Qt.blue,
 )
-RGB_COLORS = (
+
+RG_COLORS = (
     (250, 128, 114),
     (144, 238, 144),
-    (100, 149, 237),
 )
+RGB_COLORS = list(RG_COLORS)
+RGB_COLORS.append((100, 149, 237))
+RGB_COLORS = tuple(RGB_COLORS)
+
 ALL_AXES = tuple(ALL_AXES)
 AXES_VEC = tuple(AXES_VEC)
 ALL_AXES_VEC = tuple(ALL_AXES_VEC)

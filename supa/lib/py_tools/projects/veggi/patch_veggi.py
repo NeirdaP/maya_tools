@@ -1,4 +1,6 @@
 import os
+
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER
 import maya.cmds
 import maya.mel
@@ -362,7 +364,7 @@ def patch_arms_blendshape(character):
                 bs_attr_name = '.'.join((switch_anim, attr_name))
                 if not maya.cmds.objExists(bs_attr_name):
                     print('Adding attr {} ...'.format(bs_attr_name))
-                    bs_attr = attributes.add_attr(
+                    bs_attr = smks_core.utils.maya.attributes.add.add_attr(
                         switch_anim, 'double', attr_name, min_value=0.0,
                         max_value=2)
                 else:

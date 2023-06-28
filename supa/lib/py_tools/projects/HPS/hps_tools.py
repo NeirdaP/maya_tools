@@ -1,9 +1,9 @@
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.utils.maya import attributes
+from smks_core.utils.maya import attributes, JOINTS_XFORM_ATTS_EXTENDED
 from smks_core.utils.maya.attributes import connections
 from smks_core.utils.maya import decorators
-from smks_core.utils.maya import JOINTS_XFORM_ATTS_EXTENDED
 from smks_core.utils.maya import references
 from smks_core.utils.maya import scene
 from smks_core.pipe import path_tools
@@ -314,7 +314,7 @@ def connect_items(input_jnt, anim_null, anim_output, jnt):
 
 
 def store_text_data(item, data_name, text):
-    attributes.add_attr(item, 'string', data_name, nn=None, dv=text)
+    smks_core.utils.maya.attributes.add.add_attr(item, 'string', data_name, nn=None, dv=text)
 
 
 #  __   __   ___      ___    __

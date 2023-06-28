@@ -1,3 +1,4 @@
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.utils.maya import attributes
@@ -91,7 +92,7 @@ def create_ik_switch(side, parent_anim, jnt_switches):
     attr_name = 'fk_ik_{}'.format(side)
     if side in parent_anim:
         attr_name = 'fk_ik'
-    switch_attr = attributes.add_attr(
+    switch_attr = smks_core.utils.maya.attributes.add.add_attr(
         parent_anim,
         attr_type='double',
         ln=attr_name,
@@ -339,7 +340,7 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
     # end_rf = mc.parent(end_rf, anim, absolute=True)[0]
 
     # Create Reverse Foot Attributes
-    attributes.add_separator(anim, 'foot_ctrls')
+    smks_core.utils.maya.attributes.add.add_separator(anim, 'foot_ctrls')
     attrs = []
     connections = (
         ('foot_roll', None, 'rz'),
@@ -352,7 +353,7 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
 
     )
     for attr_name, rf, dest_attr in connections:
-        attr = attributes.add_attr(
+        attr = smks_core.utils.maya.attributes.add.add_attr(
             anim,
             attr_type='double',
             ln=attr_name,
@@ -384,9 +385,9 @@ def rig_ik_foot(foot_ik_jnts, ik_handle, anim):
         ['out_offset', out_rf, out_inv_rf, 'x'])
     # anim_null = mc.listRelatives(anim, p=True)[0]
     anim_null = anim.getParent()
-    attributes.add_separator(anim_null, 'reverse_foot_settings')
+    smks_core.utils.maya.attributes.add.add_separator(anim_null, 'reverse_foot_settings')
     for attr_name, rf, inv_rf, axis in settings:
-        attr = attributes.add_attr(anim_null, attr_type='double', ln=attr_name)
+        attr = smks_core.utils.maya.attributes.add.add_attr(anim_null, attr_type='double', ln=attr_name)
         pm.connectAttr(attr, '{}.t{}'.format(rf, axis))
         mult = pm.createNode('multDoubleLinear', n='{}_mult'.format(inv_rf))
         pm.connectAttr(attr, mult.input1)

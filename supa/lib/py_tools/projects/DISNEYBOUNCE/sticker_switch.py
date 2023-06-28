@@ -1,5 +1,7 @@
 """sticker face patch module."""
 import os
+
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 
@@ -63,5 +65,5 @@ def patch_twist():
         LOGGER.info('{}Connecting {} -> {}...'.format(
             SPACE * 2, anim, get_rotate_node))
 
-        twist_attr = attributes.add_attr(anim, 'double', 'twist')
+        twist_attr = smks_core.utils.maya.attributes.add.add_attr(anim, 'double', 'twist')
         mc.connectAttr(twist_attr, '{}.rotate_z'.format(get_rotate_node))

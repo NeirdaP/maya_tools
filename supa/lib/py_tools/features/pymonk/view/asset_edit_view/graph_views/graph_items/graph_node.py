@@ -2,8 +2,7 @@ import weakref
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_settings import GraphSettings
+from smks_core.rigging.pymonk.graph_settings import GraphSettings
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -59,11 +58,6 @@ class Node(sw.SortableGraphicsItem):
     def model(self):
         return self._model
 
-    def get_center(self):
-        width, height = self.get_dimensions()
-        return width * -.5, height * -.5
-        # return self.x(), self.y()
-
     @property
     def x_units(self):
         return max(self.segments * self.direction_x, 1)
@@ -71,6 +65,19 @@ class Node(sw.SortableGraphicsItem):
     @property
     def y_units(self):
         return max(self.segments * self.direction_y, 1)
+
+    @property
+    def dimensions(self):
+        return self._dimensions
+
+    @dimensions.setter
+    def dimensions(self, dimensions):
+        self._dimensions = dimensions
+
+    def get_center(self):
+        width, height = self.get_dimensions()
+        return width * -.5, height * -.5
+        # return self.x(), self.y()
 
     def get_width(self):
         return GraphSettings.GRID_UNIT * self.x_units
@@ -97,20 +104,12 @@ class Node(sw.SortableGraphicsItem):
         LOGGER.debug(f'Returning dimensions: {width}, {height}')
         return width, height
 
-    def get_label_dimensions(self):
-        label_width = self.get_label_width()
-        label_height = self.get_label_height()
-        LOGGER.debug(f'Returning label dimensions: {label_width}, '
-                     f'{label_height}')
-        return label_width, label_height
-
-    @property
-    def dimensions(self):
-        return self._dimensions
-
-    @dimensions.setter
-    def dimensions(self, dimensions):
-        self._dimensions = dimensions
+    # def get_label_dimensions(self):
+    #     label_width = self.get_label_width()
+    #     label_height = self.get_label_height()
+    #     LOGGER.debug(f'Returning label dimensions: {label_width}, '
+    #                  f'{label_height}')
+    #     return label_width, label_height
 
     def get_splits(self):
         """
@@ -176,7 +175,8 @@ class Node(sw.SortableGraphicsItem):
         self._model = model
 
     def set_direction(self, direction):
-        self.direction_x, self.direction_y = direction
+        abs_direction = [abs(_) for _ in direction]
+        self.direction_x, self.direction_y = abs_direction
         self.dimensions = self.get_dimensions()
 
     # def update_center(self):

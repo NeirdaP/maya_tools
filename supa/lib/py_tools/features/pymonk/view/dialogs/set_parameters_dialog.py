@@ -22,6 +22,22 @@ class SetParametersDialog(QDialog):
     list of items in a QListWidget, with a QPushButton connectable to a
     controller.
     """
+    widget_types = {AttributesEnum.SIDE: SidesComboBox,
+                    AttributesEnum.SEGMENTS: QSpinBox,
+                    AttributesEnum.ADD_FK: QCheckBox,
+                    AttributesEnum.ADD_IK: QCheckBox,
+                    AttributesEnum.FK_ORIENT_SWITCH: QCheckBox,
+                    AttributesEnum.FK_PARENT_SWITCH: QCheckBox,
+                    AttributesEnum.IK_PARENT_SWITCH: QCheckBox,
+                    AttributesEnum.RIBBON: QCheckBox,
+                    AttributesEnum.RIBBON_SECTIONS: QSpinBox,
+                    AttributesEnum.ADD_MID_ANIMS: QCheckBox,
+                    AttributesEnum.AIM_VECTOR: AxisComboBox,
+                    AttributesEnum.UP_VECTOR: AxisComboBox,
+                    AttributesEnum.AUTO_FOLLOW: QCheckBox,
+                    AttributesEnum.AUTO_MIRROR: QCheckBox,
+                    AttributesEnum.GRAPH_DIRECTION: Axis2DComboBox}
+
     def __init__(self, *args, **kwargs):
         super(SetParametersDialog, self).__init__(*args, **kwargs)
         self._controller = None
@@ -33,36 +49,24 @@ class SetParametersDialog(QDialog):
 
         grid_layout = QGridLayout()
 
-        self.widgets = {AttributesEnum.SIDE: SidesComboBox,
-                        AttributesEnum.SEGMENTS: QSpinBox,
-                        AttributesEnum.ADD_FK: QCheckBox,
-                        AttributesEnum.ADD_IK: QCheckBox,
-                        AttributesEnum.FK_ORIENT_SWITCH: QCheckBox,
-                        AttributesEnum.FK_PARENT_SWITCH: QCheckBox,
-                        AttributesEnum.IK_PARENT_SWITCH: QCheckBox,
-                        AttributesEnum.RIBBON: QCheckBox,
-                        AttributesEnum.RIBBON_SECTIONS: QSpinBox,
-                        AttributesEnum.ADD_MID_ANIMS: QCheckBox,
-                        AttributesEnum.AIM_VECTOR: AxisComboBox,
-                        AttributesEnum.UP_VECTOR: AxisComboBox,
-                        AttributesEnum.AUTO_FOLLOW: QCheckBox,
-                        AttributesEnum.AUTO_MIRROR: QCheckBox,
-                        AttributesEnum.GRAPH_DIRECTION: Axis2DComboBox}
+        self.widgets = {}
         LOGGER.debug(f'AttributesEnum.USER_SETTINGS: '
                      f'{AttributesEnum.USER_SETTINGS}')
         for i, attribute in enumerate(AttributesEnum.USER_SETTINGS):
-            widget_type = self.widgets.get(attribute)
+            widget_type = self.widget_types.get(attribute)
             if not widget_type:
                 raise RuntimeError(f'Expected a widget_type from attribute '
                                    f'{attribute}, got: {widget_type}.')
             widget = widget_type()
-            grid_layout.addWidget(QLabel(attribute), i, 0)
+            label = QLabel(attribute)
+            grid_layout.addWidget(label, i, 0)
             grid_layout.addWidget(widget, i, 1)
+            for each in (widget, label):
+                each.setToolTip(attribute.tooltip)
             self.widgets[attribute] = widget
 
         self.validate_button = SmartButton(self._validate_params,
                                            icon=SmartIcon('check'))
-
         self.layout().addLayout(grid_layout)
         self.layout().addWidget(self.validate_button)
 
@@ -108,6 +112,14 @@ class SetParametersDialog(QDialog):
 
     @staticmethod
     def _get_widget_value(widget):
+        """
+        Return the appropriate method to get desired output from given widget
+        based on its type.
+        :param widget: PySide widget instance
+        :type widget: QWidget
+        :return: value
+        :rtype: tuple, float, int
+        """
         if isinstance(widget, SidesComboBox):
             return widget.get()
         elif isinstance(widget, (AxisComboBox, Axis2DComboBox)):
@@ -121,6 +133,18 @@ class SetParametersDialog(QDialog):
 
     @staticmethod
     def _set_widget_value(widget, value):
+        """
+        Uses the appropriate method from given widget, based on its type, to
+        set it's new current value from value argument.
+        :param widget: PySide widget instance
+        :type widget: QWidget
+        :param value: new value to set for the given widget
+        :type value: tuple, float, int
+        :return:
+        :rtype:
+        :raises
+            ValueError: if widget is of an unexpected type.
+        """
         LOGGER.debug(f'Setting widget {widget} ({type(widget)}) value '
                     f'{value}...')
         # if hasattr(widget, 'set_current_axis'):
@@ -175,18 +199,10 @@ class SetParametersDialog(QDialog):
         """
         Set widget's starting values base on target_pymel_limb
         """
-
         target_pymel_limb = self.target_pymel_limb
         attributes_dict = self.controller.asset_controller\
             .get_limb_user_setting_attributes_dict(target_pymel_limb)
-
-        LOGGER.debug('attributes_dict:')
-        # pprint.pprint(attributes_dict)
-
-        # update the dialog from pymel_limb's info
-        # self.pymel_limb_label.setText(str(target_pymel_limb))
         self.setWindowTitle(target_pymel_limb.name())
-
         for attribute, value in attributes_dict.items():
             self._set_widget_value(self.widgets.get(attribute), value)
 

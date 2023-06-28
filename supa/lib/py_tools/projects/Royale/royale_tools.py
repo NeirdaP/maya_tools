@@ -1,4 +1,6 @@
 import os
+
+import smks_core.utils.maya.attributes.add
 from smks_core.logging import LOGGER, SPACE
 from maya import cmds as mc
 from maya import mel
@@ -40,7 +42,7 @@ class GmlGeoError(Exception):
 
 def add_color_attr(controller):
     alpha_switch_attr = pm.Attribute(SWITCH_ATTR)
-    color_attr = attributes.add_attr(
+    color_attr = smks_core.utils.maya.attributes.add.add_attr(
         controller, 'enum', ln=COLOR_ATTR_NAME, en=ENUM_LIST)
     pm.connectAttr(color_attr, alpha_switch_attr)
     return color_attr
