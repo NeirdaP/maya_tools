@@ -87,6 +87,36 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         for edge in self._edges:
             edge().adjust()
 
+    def itemChange(self, change, value):
+        """
+        Subclassing of built function that watches any change on Graph items.
+        If an item position change occurs, update the edges linking the nodes
+        together.
+        :param change: type of change
+        :type change:
+        :param value:
+        :type value:
+        :return: inherited return value from mother class.itemChange method
+        :rtype: Unknown
+        """
+        LOGGER.debug(f'change: {change}')
+        LOGGER.debug(f'value: {value}')
+        if change == QtWidgets.QGraphicsItem.ItemPositionChange:
+            self.update_edges()
+
+            # store position change
+            position = (value.x(), value.y())
+            node_size = (
+                self.boundingRect().width(),
+                self.boundingRect().height())
+
+            self.model.add_position_to_update(self, position)
+            self.controller.set_pymel_limb_graph_position()
+
+            self.model.add_size_to_update(self, node_size)
+            self.controller.set_pymel_graph_size()
+        return super(AbstractGraphNode, self).itemChange(change, value)
+
     def mousePressEvent(self, event):
         self.update()
         QtWidgets.QGraphicsItem.mousePressEvent(self, event)

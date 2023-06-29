@@ -29,7 +29,7 @@ class SetParametersDialog(QDialog):
                     AttributesEnum.FK_ORIENT_SWITCH: QCheckBox,
                     AttributesEnum.FK_PARENT_SWITCH: QCheckBox,
                     AttributesEnum.IK_PARENT_SWITCH: QCheckBox,
-                    AttributesEnum.RIBBON: QCheckBox,
+                    AttributesEnum.ADD_RIBBON: QCheckBox,
                     AttributesEnum.RIBBON_SECTIONS: QSpinBox,
                     AttributesEnum.ADD_MID_ANIMS: QCheckBox,
                     AttributesEnum.AIM_VECTOR: AxisComboBox,

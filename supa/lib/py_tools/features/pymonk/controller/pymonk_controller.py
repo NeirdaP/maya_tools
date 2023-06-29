@@ -191,6 +191,15 @@ class PymonkController(PymonkBaseController):
         direction = pymel_limb.graph_direction.get()
         LOGGER.debug(f"{ind.nt(1)}direction: '{direction}'")
 
+        add_fk = pymel_limb.add_fk.get()
+        LOGGER.debug(f"{ind.nt(1)}add_fk: '{add_fk}'")
+
+        add_ik = pymel_limb.add_ik.get()
+        LOGGER.debug(f"{ind.nt(1)}add_ik: '{add_ik}'")
+
+        add_ribbon = pymel_limb.add_ribbon.get()
+        LOGGER.debug(f"{ind.nt(1)}add_ribbon: '{add_ribbon}'")
+
         children = pymel_limb.children
         LOGGER.debug(f"{ind.nt(1)}children: '{children}'")
 
@@ -216,6 +225,9 @@ class PymonkController(PymonkBaseController):
             node.set_segments(segments)
 
         node.set_direction(direction)
+        node.set_add_fk(add_fk)
+        node.set_add_ik(add_ik)
+        node.set_add_ribbon(add_ribbon)
 
     def draw_asset(self):
         """
