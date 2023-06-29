@@ -217,9 +217,6 @@ class SortableGraphicsItem(QtWidgets.QGraphicsItem):
         return QtWidgets.QGraphicsItem.itemChange(self, change, value)
 
 
-
-
-
 class SortedGraphicsView(QtWidgets.QGraphicsView):
     """Custom graphics View with draw_landmarks method included."""
 
