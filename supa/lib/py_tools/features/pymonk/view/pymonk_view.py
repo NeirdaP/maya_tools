@@ -31,18 +31,20 @@ class PymonkView(MayaDockableDialog):
         self.asset_layout = AssetLayout()
         self.asset_edit_widget = AssetEditWidget()
 
-        self.lock_guides_button = sw.SmartButton(
-            icon=sw.SmartIcon('lock', color='orange'),
-            label=None)
-        self.unlock_guides_button = sw.SmartButton(
-            icon=sw.SmartIcon('unlock', color='light green'),
-            label=None)
-        self.refresh_button = sw.SmartButton(
-            icon=sw.SmartIcon('refresh'), label=None)
+        lock_icon = sw.SmartIcon('lock', color='orange')
+        unlock_icon = sw.SmartIcon('unlock', color='light green')
+        refresh_icon = sw.SmartIcon('refresh')
+        fit_icon = sw.SmartIcon('fit_view', color='yellow')
+
+        self.lock_guides_button = sw.SmartButton(icon=lock_icon, label=None)
+        self.unlock_guides_button = sw.SmartButton(icon=unlock_icon, label=None)
+        self.refresh_button = sw.SmartButton(icon=refresh_icon, label=None)
+        self.fit_view_button = sw.SmartButton(icon=fit_icon, label=None)
         buttons_layout = QtWidgets.QHBoxLayout()
         for widget in (self.lock_guides_button,
                        self.unlock_guides_button,
                        None,
+                       self.fit_view_button,
                        self.refresh_button):
             if widget is None:
                 buttons_layout.addStretch(1)
@@ -79,6 +81,7 @@ class PymonkView(MayaDockableDialog):
         self.unlock_guides_button.subscribe(
             self.controller.unlock_selected_guides)
         self.refresh_button.subscribe(self.controller.update_asset_display)
+        self.fit_view_button.subscribe(self.controller.fit_view)
 
         self.asset_layout.set_controller(self.controller)
         self.asset_edit_widget.set_controller(self.controller)
@@ -107,6 +110,9 @@ class PymonkView(MayaDockableDialog):
 
     def update_asset_name_display(self):
         self.asset_layout.update_asset_name_display()
+
+    def fit_view(self):
+        self.asset_edit_widget.fit_view()
 
     def initialize(self):
         """Update character instances combo box."""

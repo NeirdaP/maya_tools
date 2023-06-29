@@ -22,7 +22,8 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.limbs_graph = LimbsGraphWidget()
         self.guides_graph = GuidesGraphWidget()
         self.anim_picker_graph = PickerGraphWidget()
-
+        self.graphs = (self.limbs_graph, self.guides_graph,
+                       self.anim_picker_graph)
         self.tab_widget = QtWidgets.QTabWidget()
         self.tab_widget.addTab(self.limbs_graph, 'Limbs')
         self.tab_widget.addTab(self.guides_graph, 'Guides')
@@ -91,6 +92,13 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.setEnabled(True)
         self.limbs_graph.initialize()
         self.guides_graph.initialize()
+
+    def fit_view(self):
+        """
+        Fit all graph widgets from self.graphs.
+        """
+        for graph in self.graphs:
+            graph.fit_view()
 
     def set_current_limbs(self, selected_limbs, limbs_dict):
         self.limb_editor.set_current_limbs(selected_limbs, limbs_dict)

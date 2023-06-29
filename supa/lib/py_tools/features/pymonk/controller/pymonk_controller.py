@@ -274,6 +274,12 @@ class PymonkController(PymonkBaseController):
         self.view.update_asset_name_display()
         self.draw_asset()
 
+    def fit_view(self):
+        """
+        Fit the view so that the entire graph is visible.
+        """
+        self.view.fit_view()
+
     def select_limb_from_graph_node(self):
         """
         Select pymel_limbs base on currently selected graph_nodes in the view

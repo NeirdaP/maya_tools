@@ -46,38 +46,6 @@ class MayaLikeGraphWidget(AbstractGraphWidget):
             grid_size=self.Settings.GRID_SIZE,
             grid_step=self.Settings.GRID_STEP)
 
-    def _scale_view(self, scale_factor):
-        factor = self.matrix().scale(scale_factor, scale_factor).mapRect(
-            QtCore.QRectF(0, 0, 1, 1)).width()
-
-        if factor < 0.07 or factor > 100:
-            return
-
-        self.scale(scale_factor, scale_factor)
-
-    def keyPressEvent(self, event):
-        key = event.key()
-
-        if key == QtCore.Qt.Key_Up:
-            self.centerNode.moveBy(0, -20)
-        elif key == QtCore.Qt.Key_Down:
-            self.centerNode.moveBy(0, 20)
-        elif key == QtCore.Qt.Key_Left:
-            self.centerNode.moveBy(-20, 0)
-        elif key == QtCore.Qt.Key_Right:
-            self.centerNode.moveBy(20, 0)
-        elif key == QtCore.Qt.Key_Plus:
-            self._scale_view(1.2)
-        elif key == QtCore.Qt.Key_Minus:
-            self._scale_view(1 / 1.2)
-        elif key == QtCore.Qt.Key_Space:
-            pass
-        # elif key == QtCore.Qt.Key_Alt:
-        #     print("Alt Key is pressed")
-        #     self.alt_pressed = True
-        else:
-            QtWidgets.QGraphicsView.keyPressEvent(self, event)
-
     def mousePressEvent(self, event):
         if event.button() == QtCore.Qt.MiddleButton \
                 and event.modifiers() & QtCore.Qt.AltModifier:
@@ -124,14 +92,3 @@ class MayaLikeGraphWidget(AbstractGraphWidget):
 
     # def wheelEvent(self, event):
     #     self._scale_view(math.pow(2.0, event.delta() / 240.0))
-
-    def wheelEvent(self, event):
-        delta = event.angleDelta().y() / 120
-        factor = 1.1 ** delta
-        self.scale(factor, factor)
-        # if self.alt_pressed:
-        #     delta = event.angleDelta().y() / 120
-        #     factor = 1.1 ** delta
-        #     self.scale(factor, factor)
-        # else:
-        #     super().wheelEvent(event)

@@ -5,19 +5,14 @@ from qtpy.QtWidgets import QGraphicsView
 
 from supa.lib.py_tools.qt import smart_widgets as sw
 
+from .pymonk_icon import PymonkIcon
+
 
 class AbstractGraphWidget(sw.GridGraphicsView):
 
     class Settings:
         GRID_SIZE = 10
         GRID_STEP = 10
-
-    @staticmethod
-    def get_q_color(color):
-        color_dict = {'green': QtCore.Qt.darkGreen,
-                      'blue': QtCore.Qt.darkCyan,
-                      'red': '#a14107'}
-        return color_dict.get(color, QtCore.Qt.darkYellow)
 
     def __init__(self, asset_name=None, *args, **kwargs):
         super(AbstractGraphWidget, self).__init__(*args, **kwargs)
@@ -65,6 +60,80 @@ class AbstractGraphWidget(sw.GridGraphicsView):
     def set_model(self, model):
         self._model = model
 
+    def _selection_changed(self):
+        sorted_selected_items = self.sorted_selected_items
+        self.model.set_selected_graph_nodes(sorted_selected_items)
+        self.controller.select_limb_from_graph_node()
+
+    def _draw_icon(self):
+        self.scene().addItem(PymonkIcon())
+
+    def _scale_view(self, scale_factor):
+        factor = self.matrix().scale(scale_factor, scale_factor).mapRect(
+            QtCore.QRectF(0, 0, 1, 1)).width()
+
+        if factor < 0.07 or factor > 100:
+            return
+
+        self.scale(scale_factor, scale_factor)
+
+    def wheelEvent(self, event):
+        delta = event.angleDelta().y() / 120
+        factor = 1.1 ** delta
+        self.scale(factor, factor)
+
+    def keyPressEvent(self, event):
+        key = event.key()
+
+        if key == QtCore.Qt.Key_Up:
+            # self.move(0, -20)
+            self.verticalScrollBar().setValue(
+                self.verticalScrollBar().value() - 10)
+        elif key == QtCore.Qt.Key_Down:
+            self.verticalScrollBar().setValue(
+                self.verticalScrollBar().value() + 10)
+        elif key == QtCore.Qt.Key_Left:
+            self.horizontalScrollBar().setValue(
+                self.horizontalScrollBar().value() - 10)
+        elif key == QtCore.Qt.Key_Right:
+            self.horizontalScrollBar().setValue(
+                self.horizontalScrollBar().value() + 10)
+        elif key == QtCore.Qt.Key_Plus:
+            self._scale_view(1.2)
+        elif key == QtCore.Qt.Key_Minus:
+            self._scale_view(1 / 1.2)
+        elif key == QtCore.Qt.Key_Space:
+            pass
+        # elif key == QtCore.Qt.Key_Alt:
+        #     print("Alt Key is pressed")
+        #     self.alt_pressed = True
+        else:
+            QtWidgets.QGraphicsView.keyPressEvent(self, event)
+
+    @staticmethod
+    def set_node_position(node, position):
+        """
+        Place the given node at given position and update it's edges
+        :param node: Node (QGraphicsItem)
+        :type node: Node
+        :param position: x, y position
+        :type position: list, tuple
+        """
+        if not node:
+            raise ValueError(f'Expected a node, got {node}')
+        if not position:
+            raise ValueError(f'Expected a position, got {position}')
+        q_position = QtCore.QPointF(*position)
+        node.setPos(q_position)
+        node.update_edges()
+
+    @staticmethod
+    def get_q_color(color):
+        color_dict = {'green': QtCore.Qt.darkGreen,
+                      'blue': QtCore.Qt.darkCyan,
+                      'red': '#a14107'}
+        return color_dict.get(color, QtCore.Qt.darkYellow)
+
     def initialize(self):
         """
         Initialize the graph by clearing every displayed node
@@ -74,10 +143,9 @@ class AbstractGraphWidget(sw.GridGraphicsView):
         # self._draw_icon()
         self.draw_landmarks()
 
-    def _selection_changed(self):
-        sorted_selected_items = self.sorted_selected_items
-        self.model.set_selected_graph_nodes(sorted_selected_items)
-        self.controller.select_limb_from_graph_node()
+    def fit_view(self):
+        self.fitInView(self.sceneRect(),
+                       QtCore.Qt.AspectRatioMode.KeepAspectRatio)
 
     @abstractmethod
     def draw_limb(self, label, color, edge_color, parent_node=None):
