@@ -440,8 +440,6 @@ class PymonkController(PymonkBaseController):
         :type args:
         :param kwargs:
         :type kwargs:
-        :return:
-        :rtype:
         """
         super(PymonkController, self).reparent_limb(*args, **kwargs)
         self.update_asset_display()

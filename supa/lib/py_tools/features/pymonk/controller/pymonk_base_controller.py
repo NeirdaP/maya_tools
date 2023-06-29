@@ -7,28 +7,20 @@ from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
     prepare_directory, get_task_guides_file_path
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
     AttributesEnum
-from smks_core.rigging.pymonk.maya_limb.pymonk_maya_controller import \
-    PymonkMayaController
-
-from smks_core.utils.maya import display
 
 from smks_core.utils.maya.decorators import undoable
-from smks_core.utils.maya.progress_window_controller \
-    import ProgressWindowController
 
 from smks_core.rigging.pymonk.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.asset_controller import AssetController
 from smks_core.rigging.pymonk.limb_settings import LimbSettings
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
     import ExistingGuidesError, ExistingModError, NoGuidesError, ParentingError
 from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
     import ExistingRigError
-from smks_core.shared_controllers.pipe_controller import PipeController
-from smks_core.shared_controllers.naming_convention_controller \
-    import NamingConventionController
 from smks_core.utils.python.json_tools import write_file
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
+from supa.lib.py_tools.features.pymonk.controller._abstract_pymonk_controller \
+    import AbstractPymonkController
 
 from supa.lib.py_tools.features.pymonk.view.dialogs.mirror_limbs_dialog import \
     MirrorLimbsDialog
@@ -37,8 +29,6 @@ from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog \
     import ConfirmDialog
-from supa.lib.py_tools.features.pymonk.controller._view_controller \
-    import ViewController
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
 from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
@@ -48,63 +38,12 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
 
-class PymonkBaseController(object):
+class PymonkBaseController(AbstractPymonkController):
+    """
+    Class that
+    """
     def __init__(self, model, view):
-        super(PymonkBaseController, self).__init__()
-        self._naming_convention_controller = NamingConventionController(model)
-        self._asset_controller = AssetController()
-        self._view_controller = ViewController(view)
-        self._maya_controller = PymonkMayaController()
-        self._pipe_controller = PipeController()
-        self._progress_window_controller = ProgressWindowController()
-
-    @property
-    def naming_convention_controller(self):
-        return self._naming_convention_controller
-
-    @property
-    def view_controller(self):
-        return self._view_controller
-
-    @property
-    def asset_controller(self):
-        return self._asset_controller
-
-    @property
-    def pipe_controller(self):
-        return self._pipe_controller
-
-    @property
-    def maya_controller(self):
-        return self._maya_controller
-
-    @property
-    def model(self):
-        return self.naming_convention_controller.model
-
-    @property
-    def progress_window_controller(self):
-        return self._progress_window_controller
-
-    @property
-    def ui_naming_convention_name(self):
-        return self.naming_convention_controller.ui_naming_convention_name
-
-    @property
-    def ui_side(self):
-        return self.naming_convention_controller.ui_side
-
-    @property
-    def view(self):
-        return self.view_controller.view
-
-    @property
-    def asset_name(self):
-        return self.asset_controller.asset_name
-
-    @property
-    def root_pymel_limb(self):
-        return self.asset_controller.root_pymel_limb
+        super(PymonkBaseController, self).__init__(model, view)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -156,7 +95,7 @@ class PymonkBaseController(object):
     @staticmethod
     def _get_user_custom_shapes():
         """
-        Ask user if he want to mirror custom shapes
+        Ask user to choose if custom shapes should be mirrored
         :return:
         :rtype:
         """
@@ -196,6 +135,9 @@ class PymonkBaseController(object):
 
     def _get_guides_export_file_path(self, load=False):
         default_path = get_task_guides_file_path()
+        if default_path is None:
+            raise UserCancelledWarning('No path selected.')
+        LOGGER.info(f'default_path: {default_path}')
         prepare_directory(default_path)
         return self.maya_controller.get_json_file_path(load, default_path)
 
@@ -204,14 +146,25 @@ class PymonkBaseController(object):
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     @staticmethod
     def _get_user_confirm(message):
+        """
+        Display a confirm dialog including the given text message.
+        :param message:
+        :type message:
+        :return: user choice
+        :rtype: int
+        """
+        assert isinstance(message, str), f'Expected a message of type str, ' \
+                                         f'got: {type(message)}'
         dialog = ConfirmDialog(message)
         return dialog.exec_()
 
-    @staticmethod
-    def message(message):
-        LOGGER.info(message)
-        print(message)
-        display.message(message)
+    def message(self, message):
+        """
+        Display given message in the Maya viewport
+        :param message: text message to display
+        :type message: str
+        """
+        self.maya_controller.message(message)
 
     def export_asset_structure(self):
         """
@@ -292,14 +245,13 @@ class PymonkBaseController(object):
         """
         Rename existing asset by setting a new name in the
         'asset_name' attribute of the 'root' LimbLoc instance in the scene.
-        :return:
-        :rtype:
         """
         self.asset_controller.asset_name = self._get_user_name_input()
 
     def add_child_limb_on_hovered(self):
         """
-        Create a new limb and add it as a child of hovered limb
+        Ask user for a limb type, create a new limb of this type and add it as
+        a child of hovered limb.
         """
         LOGGER.debug('Asking user for new child\'s limb type...')
         user_limb_type = self._get_user_limb_type()
@@ -679,4 +631,3 @@ class PymonkBaseController(object):
         LOGGER.info(f'Unlocking {len(selected_guides)} selected guides...')
         for guide in selected_guides:
             self.asset_controller.unlock_limb_guide(guide)
-
