@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 
-from smks_core.rigging.pymonk.graph_settings import GraphSettings
+from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items._abstract_graph_node import AbstractGraphNode
 
@@ -223,7 +223,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
         text_option.setAlignment(QtCore.Qt.AlignCenter)
         text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)
         painter.drawText(label_rect, self.label, text_option)
-
         splits = self.get_splits()
         if not splits:
             return
@@ -234,14 +233,14 @@ class CustomPaintGraphNode(AbstractGraphNode):
             painter.setPen(QtGui.QPen(splits_line_color, 0))
             painter.drawLine(QtCore.QPointF(*p1), QtCore.QPointF(*p2))
 
-        # badges = self.get_badges()
-        badge_label = 'Fk1'
-        badge_rect = QtCore.QRect(*self.get_center(),
-                                  *self._get_badge_dimensions())
-        badge_label_rect = QtCore.QRect(*self.get_center(),
-                                        *[(_ // 2) - (2 * GraphSettings.MARGIN)
-                                          for _ in self._get_dimensions()])
-
-        painter.drawRoundedRect(badge_rect,
-                                *[_ // 2 for _ in self.corner_radii])
-        painter.drawText(badge_label_rect, badge_label, text_option)
+        # # badges = self.get_badges()
+        # badge_label = 'Fk1'
+        # badge_rect = QtCore.QRect(*self.get_center(),
+        #                           *self._get_badge_dimensions())
+        # badge_label_rect = QtCore.QRect(*self.get_center(),
+        #                                 *[(_ // 2) - (2 * GraphSettings.MARGIN)
+        #                                   for _ in self._get_dimensions()])
+        #
+        # painter.drawRoundedRect(badge_rect,
+        #                         *[_ // 2 for _ in self.corner_radii])
+        # painter.drawText(badge_label_rect, badge_label, text_option)

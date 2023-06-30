@@ -3,7 +3,7 @@ import math
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
 
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.utils.python.math_tools import PI
 

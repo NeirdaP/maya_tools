@@ -5,17 +5,19 @@ from smks_core.logging import LOGGER
 
 from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
     prepare_directory, get_task_guides_file_path
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_converter import \
+    PymelLimbConverter
+from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
     AttributesEnum
 
 from smks_core.utils.maya.decorators import undoable
 
-from smks_core.rigging.pymonk.asset_structures import AssetStructures
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limb_settings import LimbSettings
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
+from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions \
     import ExistingGuidesError, ExistingModError, NoGuidesError, ParentingError
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions \
+from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions \
     import ExistingRigError
 from smks_core.utils.python.json_tools import write_file
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
@@ -631,3 +633,10 @@ class PymonkBaseController(AbstractPymonkController):
         LOGGER.info(f'Unlocking {len(selected_guides)} selected guides...')
         for guide in selected_guides:
             self.asset_controller.unlock_limb_guide(guide)
+
+    def convert_pymel_limbs(self):
+        """Run a check and a convert action on every pymel limbs in the scene"""
+        for pymel_limb in self.asset_controller.get_pymel_limbs():
+            converter = PymelLimbConverter(pymel_limb)
+            converter.check()
+            converter.convert()

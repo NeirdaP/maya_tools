@@ -2,12 +2,12 @@ import warnings
 
 from smks_core.logging import LOGGER, Indent, SPACE
 
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
+from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
     AttributesEnum
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.utils.maya.decorators import undoable
 
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_exceptions import \
+from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
     ExistingGuidesError
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
 

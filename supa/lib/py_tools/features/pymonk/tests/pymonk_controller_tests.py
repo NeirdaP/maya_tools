@@ -1,7 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.rigging.pymonk.pymonk_enum import PymonkEnum
-from supa.lib.py_tools.features.pymonk.controller.pymonk_controller import \
-    PymonkController
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 
 def create_asset_test():

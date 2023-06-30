@@ -5,10 +5,9 @@ from smks_core.logging import LOGGER
 from smks_core.pipe import path_tools
 from smks_core.pipe import skinning as pipe_skin
 from smks_core.pipe import versioning
-from smks_core.rigging.pymonk.maya_limb.pymonk_maya_controller \
+from smks_core.rigging.pymonk.limbs.pymel_limbs.pymonk_maya_controller \
     import PymonkMayaController
-from smks_core.rigging.pymonk.maya_limb.builders.rig_builders.\
-    skin_proxy_builder import SkinProxyBuilder
+from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import SkinProxyBuilder
 from smks_core.rigging.skinning import INFLUENCE_ASSOCIATIONS, copy_skin, \
     InfluenceAssociationsEnum, SurfaceAssociationsEnum
 
@@ -20,7 +19,6 @@ from smks_core.rigging import skinning as rig_skin
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.qt import smart_dialogs
-from supa.lib.py_tools.qt.widgets import skinning_widget
 
 from . import skin_view as view
 from . import skin_dialogs as dialogs

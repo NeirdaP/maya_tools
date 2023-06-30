@@ -1,16 +1,15 @@
-import pprint
-
-from smks_core.rigging.pymonk.maya_limb.pymel_limb_attributes import \
-    AttributesEnum
-
 from qtpy.QtWidgets import QDialog
 from qtpy.QtWidgets import QVBoxLayout
 from qtpy.QtWidgets import QGridLayout
 from qtpy.QtWidgets import QLabel
 from qtpy.QtWidgets import QCheckBox
 from qtpy.QtWidgets import QSpinBox
-from qtpy import QtCore
+
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes \
+    import AttributesEnum
+from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
+
 from supa.lib.py_tools.qt.combo_boxes import AxisComboBox, SidesComboBox, \
     Axis2DComboBox
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
@@ -22,21 +21,27 @@ class SetParametersDialog(QDialog):
     list of items in a QListWidget, with a QPushButton connectable to a
     controller.
     """
-    widget_types = {AttributesEnum.SIDE: SidesComboBox,
-                    AttributesEnum.SEGMENTS: QSpinBox,
-                    AttributesEnum.ADD_FK: QCheckBox,
-                    AttributesEnum.ADD_IK: QCheckBox,
-                    AttributesEnum.FK_ORIENT_SWITCH: QCheckBox,
-                    AttributesEnum.FK_PARENT_SWITCH: QCheckBox,
-                    AttributesEnum.IK_PARENT_SWITCH: QCheckBox,
-                    AttributesEnum.ADD_RIBBON: QCheckBox,
-                    AttributesEnum.RIBBON_SECTIONS: QSpinBox,
-                    AttributesEnum.ADD_MID_ANIMS: QCheckBox,
-                    AttributesEnum.AIM_VECTOR: AxisComboBox,
-                    AttributesEnum.UP_VECTOR: AxisComboBox,
-                    AttributesEnum.AUTO_FOLLOW: QCheckBox,
-                    AttributesEnum.AUTO_MIRROR: QCheckBox,
-                    AttributesEnum.GRAPH_DIRECTION: Axis2DComboBox}
+    # widget_types = {AttributesEnum.SIDE: SidesComboBox,
+    #                 AttributesEnum.SEGMENTS: QSpinBox,
+    #                 AttributesEnum.ADD_FK: QCheckBox,
+    #                 AttributesEnum.ADD_IK: QCheckBox,
+    #                 AttributesEnum.FK_ORIENT_SWITCH: QCheckBox,
+    #                 AttributesEnum.FK_PARENT_SWITCH: QCheckBox,
+    #                 AttributesEnum.IK_PARENT_SWITCH: QCheckBox,
+    #                 AttributesEnum.ADD_RIBBON: QCheckBox,
+    #                 AttributesEnum.RIBBON_SECTIONS: QSpinBox,
+    #                 AttributesEnum.ADD_MID_ANIMS: QCheckBox,
+    #                 AttributesEnum.AIM_VECTOR: AxisComboBox,
+    #                 AttributesEnum.UP_VECTOR: AxisComboBox,
+    #                 AttributesEnum.AUTO_FOLLOW: QCheckBox,
+    #                 AttributesEnum.AUTO_MIRROR: QCheckBox,
+    #                 AttributesEnum.GRAPH_DIRECTION: Axis2DComboBox}
+
+    widget_types = {MayaAttributeTypes.BOOL: QCheckBox,
+                    MayaAttributeTypes.SHORT: QSpinBox,
+                    MayaAttributeTypes.SHORT2: Axis2DComboBox,
+                    MayaAttributeTypes.SHORT3: AxisComboBox,
+                    MayaAttributeTypes.STRING: SidesComboBox}
 
     def __init__(self, *args, **kwargs):
         super(SetParametersDialog, self).__init__(*args, **kwargs)
@@ -53,7 +58,7 @@ class SetParametersDialog(QDialog):
         LOGGER.debug(f'AttributesEnum.USER_SETTINGS: '
                      f'{AttributesEnum.USER_SETTINGS}')
         for i, attribute in enumerate(AttributesEnum.USER_SETTINGS):
-            widget_type = self.widget_types.get(attribute)
+            widget_type = self.widget_types.get(attribute.attribute_type)
             if not widget_type:
                 raise RuntimeError(f'Expected a widget_type from attribute '
                                    f'{attribute}, got: {widget_type}.')
