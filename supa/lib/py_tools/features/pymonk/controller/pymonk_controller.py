@@ -1,6 +1,7 @@
 import warnings
 
 from smks_core.logging import LOGGER, Indent, SPACE
+from smks_core.rigging.pymonk.limbs.limb import Limb
 
 from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes import \
     AttributesEnum
@@ -184,20 +185,28 @@ class PymonkController(PymonkBaseController):
         LOGGER.debug(f"{ind.nt()}pymel_limb: '{pymel_limb}'")
         LOGGER.debug(f"{ind.nt()}parent_node: '{parent_node}'")
 
+        limb = Limb(pymel_limb)
+        LOGGER.info(f"{ind.nt()}limb: '{limb}'")
+
         # Get segments
-        segments = pymel_limb.segments.get()
+        # segments = pymel_limb.segments.get()
+        segments = limb.get_attribute_value(AttributesEnum.SEGMENTS)
         LOGGER.debug(f"{ind.nt(1)}segments: '{segments}'")
 
-        direction = pymel_limb.graph_direction.get()
+        # direction = pymel_limb.graph_direction.get()
+        direction = limb.get_attribute_value(AttributesEnum.GRAPH_DIRECTION)
         LOGGER.debug(f"{ind.nt(1)}direction: '{direction}'")
 
-        add_fk = pymel_limb.add_fk.get()
+        # add_fk = pymel_limb.add_fk.get()
+        add_fk = limb.get_attribute_value(AttributesEnum.ADD_FK)
         LOGGER.debug(f"{ind.nt(1)}add_fk: '{add_fk}'")
 
-        add_ik = pymel_limb.add_ik.get()
+        # add_ik = pymel_limb.add_ik.get()
+        add_ik = limb.get_attribute_value(AttributesEnum.ADD_IK)
         LOGGER.debug(f"{ind.nt(1)}add_ik: '{add_ik}'")
 
-        add_ribbon = pymel_limb.add_ribbon.get()
+        # add_ribbon = pymel_limb.add_ribbon.get()
+        add_ribbon = limb.get_attribute_value(AttributesEnum.ADD_RIBBON)
         LOGGER.debug(f"{ind.nt(1)}add_ribbon: '{add_ribbon}'")
 
         children = pymel_limb.children

@@ -19,9 +19,11 @@ class Node(CustomPaintGraphNode):
     def set_direction(self, direction):
         assert len(direction) == 2, f'Expected a 2 components direction for x '\
                                     f'and y, got: {len(direction)}'
-        assert all([isinstance(_, int) for _ in direction]), \
-            f'expected integer for direction components, got: ' \
-            f'{[type(_) for _ in direction]}.'
+        int_direction = [int(_) for _ in direction]
+        assert all([int_d == d for int_d, d in zip(int_direction, direction)])
+        # assert all([isinstance(_, int) for _ in direction]), \
+        #     f'expected integer for direction components, got: ' \
+        #     f'{[type(_) for _ in direction]}.'
         abs_direction = [abs(_) for _ in direction]
         self.direction_x, self.direction_y = abs_direction
         self.dimensions = self._get_dimensions()
