@@ -178,43 +178,24 @@ class PymonkController(PymonkBaseController):
         menu = self._get_context_menu()
         self.view.place_and_open_context_menu(menu)
 
-    def initialize_node_settings_from_pymel_limb(self, node, pymel_limb,
-                                                 parent_node=None, indent=0):
-        ind = Indent(indent)
-
-        LOGGER.debug(f"{ind.nt()}pymel_limb: '{pymel_limb}'")
-        LOGGER.debug(f"{ind.nt()}parent_node: '{parent_node}'")
-
-        limb = Limb(pymel_limb)
-        LOGGER.info(f"{ind.nt()}limb: '{limb}'")
-
-        # Get segments
-        # segments = pymel_limb.segments.get()
-        segments = limb.get_attribute_value(AttributesEnum.SEGMENTS)
-        LOGGER.debug(f"{ind.nt(1)}segments: '{segments}'")
-
-        # direction = pymel_limb.graph_direction.get()
-        direction = limb.get_attribute_value(AttributesEnum.GRAPH_DIRECTION)
-        LOGGER.debug(f"{ind.nt(1)}direction: '{direction}'")
-
-        # add_fk = pymel_limb.add_fk.get()
-        add_fk = limb.get_attribute_value(AttributesEnum.ADD_FK)
-        LOGGER.debug(f"{ind.nt(1)}add_fk: '{add_fk}'")
-
-        # add_ik = pymel_limb.add_ik.get()
-        add_ik = limb.get_attribute_value(AttributesEnum.ADD_IK)
-        LOGGER.debug(f"{ind.nt(1)}add_ik: '{add_ik}'")
-
-        # add_ribbon = pymel_limb.add_ribbon.get()
-        add_ribbon = limb.get_attribute_value(AttributesEnum.ADD_RIBBON)
-        LOGGER.debug(f"{ind.nt(1)}add_ribbon: '{add_ribbon}'")
-
-        children = pymel_limb.children
-        LOGGER.debug(f"{ind.nt(1)}children: '{children}'")
-
-        position = pymel_limb.graph_position.get()
+    @staticmethod
+    def _get_valid_position(limb, parent_node):
+        """
+        Return a valid_position relative position in case position is (0, 0)
+        :param limb:
+        :type limb: Limb
+        :param parent_node:
+        :type parent_node: QGraphicsItem
+        :return: 2D coordinates
+        :rtype: (int, int)
+        """
+        ind = Indent(0)
+        position = limb.get_attribute_or_default_value(
+            AttributesEnum.GRAPH_POSITION)
         if position == (0, 0):
-            relative_offset = pymel_limb.graph_offset.get()
+            # relative_offset = pymel_limb.graph_offset.get()
+            relative_offset = limb.get_attribute_or_default_value(
+                AttributesEnum.GRAPH_OFFSET)
             LOGGER.debug(f"{ind.nt(1)}relative_offset: '{relative_offset}'")
 
             # Get position from parent's position
@@ -225,18 +206,40 @@ class PymonkController(PymonkBaseController):
             else:
                 position = relative_offset
             LOGGER.debug(f"{ind.nt(1)}position: '{position}'")
+        return position
+
+    def initialize_node_settings_from_pymel_limb(self, node, pymel_limb,
+                                                 parent_node=None, indent=0):
+        ind = Indent(indent)
+
+        LOGGER.debug(f"{ind.nt()}pymel_limb: '{pymel_limb}'")
+        LOGGER.debug(f"{ind.nt()}parent_node: '{parent_node}'")
+
+        # Get Limb from PymelLimb
+        limb = Limb(pymel_limb)
+        LOGGER.info(f"{ind.nt()}limb: '{limb}'")
 
         # Set new node's position
+        position = self._get_valid_position(limb, parent_node)
         self.view.set_node_position(node, position)
 
-        # Set Segments
-        if segments:
-            node.set_segments(segments)
-
-        node.set_direction(direction)
-        node.set_add_fk(add_fk)
-        node.set_add_ik(add_ik)
-        node.set_add_ribbon(add_ribbon)
+        # Apply other node settings
+        settings = ((AttributesEnum.SEGMENTS, node.set_segments),
+                    (AttributesEnum.GRAPH_DIRECTION, node.set_direction),
+                    (AttributesEnum.ADD_FK, node.set_add_fk),
+                    (AttributesEnum.ADD_IK, node.set_add_ik),
+                    (AttributesEnum.ADD_RIBBON, node.set_add_ribbon))
+        missing_attributes = []
+        for attr_name, set_callback in settings:
+            value = limb.get_attribute_or_default_value(attr_name)
+            LOGGER.debug(f"{ind.nt(1)}{attr_name} value: {value}")
+            try:
+                set_callback(value)
+            except Exception as e:
+                LOGGER.warning(str(e))
+                missing_attributes.append(attr_name)
+        if missing_attributes:
+            node.set_missing_attributes(missing_attributes)
 
     def draw_asset(self):
         """

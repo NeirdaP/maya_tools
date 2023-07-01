@@ -17,6 +17,7 @@ class CustomPaintGraphNode(AbstractGraphNode):
         super(CustomPaintGraphNode, self).__init__(graph_widget, label=label,
                                                    *args, **kwargs)
         self._dimensions = (GraphSettings.GRID_UNIT, GraphSettings.GRID_UNIT)
+        self._missing_attributes = []
         self.segments = 1
         self.add_fk = 0
         self.add_ik = 0
@@ -25,6 +26,10 @@ class CustomPaintGraphNode(AbstractGraphNode):
 
         self.corner_radii = (GraphSettings.CORNER_RADIUS,
                              GraphSettings.CORNER_RADIUS)
+
+    @property
+    def missing_attributes(self):
+        return self._missing_attributes
 
     @property
     def options(self):

@@ -46,3 +46,7 @@ class Node(CustomPaintGraphNode):
     def set_segments(self, segments):
         self.segments = segments
         LOGGER.debug(f'segments are now: {self.segments}')
+
+    def set_missing_attributes(self, missing_attribute_names):
+        assert all([isinstance(_, str) for _ in missing_attribute_names])
+        self._missing_attributes = missing_attribute_names
