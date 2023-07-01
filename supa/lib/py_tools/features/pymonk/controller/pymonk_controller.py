@@ -177,8 +177,8 @@ class PymonkController(PymonkBaseController):
         menu = self._get_context_menu()
         self.view.place_and_open_context_menu(menu)
 
-    def initialize_node_settings_from_pymel_limb(
-            self, node, pymel_limb, parent_node=None, indent=0):
+    def initialize_node_settings_from_pymel_limb(self, node, pymel_limb,
+                                                 parent_node=None, indent=0):
         ind = Indent(indent)
 
         LOGGER.debug(f"{ind.nt()}pymel_limb: '{pymel_limb}'")
