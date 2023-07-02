@@ -6,10 +6,10 @@ from smks_core.utils.maya import uis
 from smks_core.utils.maya import xforms
 from smks_core.utils.maya.decorators import undoable
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs import \
-    AttributesEnum
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_exceptions import \
-    ExistingGuidesError, ExistingModError
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import ExistingGuidesError, ExistingModError
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 from smks_core.rigging.pymonk.builders.eye.eye_builder_exceptions \
     import EyeLocSelectionError

@@ -1,7 +1,7 @@
 import warnings
 
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymonk_maya_controller import \
-    PymonkMayaController
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymonk_maya_controller import PymonkMayaController
 
 from smks_core.utils.maya.progress_window_controller \
     import ProgressWindowController

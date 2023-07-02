@@ -35,19 +35,19 @@ class PymonkView(MayaDockableDialog):
         unlock_icon = sw.SmartIcon('unlock', color='light green')
         refresh_icon = sw.SmartIcon('refresh')
         fit_icon = sw.SmartIcon('fit_view', color='yellow')
-        convert_icon = sw.SmartIcon('convert', color='yellow')
+        update_pymel_limbs_icon = sw.SmartIcon('update2', color='yellow')
 
         self.lock_guides_button = sw.SmartButton(icon=lock_icon, label=None)
         self.unlock_guides_button = sw.SmartButton(icon=unlock_icon, label=None)
         self.refresh_button = sw.SmartButton(icon=refresh_icon, label=None)
         self.fit_view_button = sw.SmartButton(icon=fit_icon, label=None)
-        self.convert_pymel_limbs_button = sw.SmartButton(icon=convert_icon,
-                                                         label=None)
+        self.update_pymel_limbs_button = sw.SmartButton(
+            icon=update_pymel_limbs_icon, label=None)
         buttons_layout = QtWidgets.QHBoxLayout()
         for widget in (self.lock_guides_button,
                        self.unlock_guides_button,
                        None,
-                       self.convert_pymel_limbs_button,
+                       self.update_pymel_limbs_button,
                        self.fit_view_button,
                        self.refresh_button):
             if widget is None:
@@ -87,8 +87,8 @@ class PymonkView(MayaDockableDialog):
         self.refresh_button.subscribe(self.controller.update_asset_display)
         self.fit_view_button.subscribe(self.controller.fit_view)
 
-        self.convert_pymel_limbs_button.subscribe(
-            self.controller.convert_pymel_limbs)
+        self.update_pymel_limbs_button.subscribe(
+            self.controller.update_pymel_limbs)
 
         self.asset_layout.set_controller(self.controller)
         self.asset_edit_widget.set_controller(self.controller)

@@ -7,8 +7,8 @@ from qtpy.QtWidgets import QSpinBox
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.limb import Limb
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes \
-    import AttributesEnum
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_attributes import AttributesEnum
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
 
 from supa.lib.py_tools.qt.combo_boxes import AxisComboBox, SidesComboBox, \

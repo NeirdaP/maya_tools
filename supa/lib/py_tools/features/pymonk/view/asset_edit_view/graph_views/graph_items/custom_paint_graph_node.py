@@ -18,14 +18,53 @@ class CustomPaintGraphNode(AbstractGraphNode):
                                                    *args, **kwargs)
         self._dimensions = (GraphSettings.GRID_UNIT, GraphSettings.GRID_UNIT)
         self._missing_attributes = []
-        self.segments = 1
-        self.add_fk = 0
-        self.add_ik = 0
-        self.add_ribbon = 0
-        self.direction_x, self.direction_y = 1, 0
+        self._segments = 1
+        self._add_fk = 0
+        self._add_ik = 0
+        self._add_ribbon = 0
+        self._direction_x = 1
+        self._direction_y = 0
 
         self.corner_radii = (GraphSettings.CORNER_RADIUS,
                              GraphSettings.CORNER_RADIUS)
+
+    @property
+    def segments(self):
+        return self._segments
+
+    @property
+    def direction_x(self):
+        return self._direction_x
+
+    @direction_x.setter
+    def direction_x(self, direction_x):
+        integer_direction_x = int(direction_x)
+        assert direction_x == integer_direction_x, f'Expected an integer ' \
+                                                   f'value, got: {direction_x}.'
+        self._direction_x = integer_direction_x
+
+    @property
+    def direction_y(self):
+        return self._direction_y
+
+    @direction_y.setter
+    def direction_y(self, direction_y):
+        integer_direction_y = int(direction_y)
+        assert direction_y == integer_direction_y, f'Expected an integer ' \
+                                                   f'value, got: {direction_y}.'
+        self._direction_y = integer_direction_y
+
+    @property
+    def add_fk(self):
+        return self._add_fk
+
+    @property
+    def add_ik(self):
+        return self._add_ik
+
+    @property
+    def add_ribbon(self):
+        return self._add_ribbon
 
     @property
     def missing_attributes(self):
@@ -33,7 +72,7 @@ class CustomPaintGraphNode(AbstractGraphNode):
 
     @property
     def options(self):
-        return self.add_fk, self.add_ik, self.add_ribbon
+        return self._add_fk, self._add_ik, self._add_ribbon
 
     @property
     def x_units(self):
@@ -66,7 +105,8 @@ class CustomPaintGraphNode(AbstractGraphNode):
         unit = GraphSettings.GRID_UNIT
         x_units = self.x_units
         assert isinstance(unit, int), f'Expected int, got {type(unit)}.'
-        assert isinstance(x_units, int), f'Expected int, got {type(x_units)}.'
+        # assert isinstance(x_units, int), f'Expected int, got {type(x_units)}.'
+        assert(int(x_units) == x_units), f'Expected int, got {type(x_units)}.'
         return unit * x_units
 
     def get_height(self):
@@ -78,7 +118,8 @@ class CustomPaintGraphNode(AbstractGraphNode):
         unit = GraphSettings.GRID_UNIT
         y_units = self.y_units
         assert isinstance(unit, int), f'Expected int, got {type(unit)}.'
-        assert isinstance(y_units, int), f'Expected int, got {type(y_units)}.'
+        # assert isinstance(y_units, int), f'Expected int, got {type(y_units)}.'
+        assert (int(y_units) == y_units), f'Expected int, got {type(y_units)}.'
         return unit * y_units
 
     def _get_label_center(self):
@@ -200,9 +241,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
         return QtCore.QRectF(*self.get_center(), *self._get_dimensions())
 
     def paint(self, painter, option, widget):
-        LOGGER.debug('painting...')
-        LOGGER.debug(f'self.segments: {self.segments}')
-
         painter.setPen(QtCore.Qt.NoPen)
         painter.setBrush(QtCore.Qt.darkGray)
 

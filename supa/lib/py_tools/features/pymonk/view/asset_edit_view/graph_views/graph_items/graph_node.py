@@ -31,20 +31,24 @@ class Node(CustomPaintGraphNode):
     def set_add_fk(self, state):
         assert isinstance(state, bool), f'Expected a state of type bool, got: '\
                                         f'{type(state)}'
-        self.add_fk = state
+        self._add_fk = state
 
     def set_add_ik(self, state):
         assert isinstance(state, bool), f'Expected a state of type bool, got: '\
                                         f'{type(state)}'
-        self.add_ik = state
+        self._add_ik = state
 
     def set_add_ribbon(self, state):
         assert isinstance(state, bool), f'Expected a state of type bool, got: '\
                                         f'{type(state)}'
-        self.add_ribbon = state
+        self._add_ribbon = state
 
     def set_segments(self, segments):
-        self.segments = segments
+        integer_segments = int(segments)
+        if not integer_segments == segments:
+            raise ValueError(f'integer value {integer_segments} does not match '
+                             f'segments: {segments}')
+        self._segments = segments
         LOGGER.debug(f'segments are now: {self.segments}')
 
     def set_missing_attributes(self, missing_attribute_names):

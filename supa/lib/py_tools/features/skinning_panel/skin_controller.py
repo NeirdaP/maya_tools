@@ -5,9 +5,10 @@ from smks_core.logging import LOGGER
 from smks_core.pipe import path_tools
 from smks_core.pipe import skinning as pipe_skin
 from smks_core.pipe import versioning
-from smks_core.rigging.pymonk.limbs.pymel_limbs.pymonk_maya_controller \
-    import PymonkMayaController
-from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder import SkinProxyBuilder
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymonk_maya_controller import PymonkMayaController
+from smks_core.rigging.pymonk.builders.rig_builders.skin_proxy_builder \
+    import SkinProxyBuilder
 from smks_core.rigging.skinning import INFLUENCE_ASSOCIATIONS, copy_skin, \
     InfluenceAssociationsEnum, SurfaceAssociationsEnum
 

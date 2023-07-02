@@ -27,9 +27,10 @@ class Ribbon(AMTool):
 
     def run(self, session, environment, context_oid):
         super(Ribbon, self).run(session, environment, context_oid)
-        from smks_core.rigging.pymonk.limbs.pymel_limbs.pymonk_maya_controller import \
-            PymonkMayaController
-        from smks_core.rigging.pymonk.builders.rig_builders.ribbon_rig_builder import RibbonRigBuilder
+        from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+            pymonk_maya_controller import PymonkMayaController
+        from smks_core.rigging.pymonk.builders.rig_builders.ribbon_rig_builder \
+            import RibbonRigBuilder
         from smks_core.utils.maya.exceptions import SelectionError
 
         pymonk_controller = PymonkMayaController()
