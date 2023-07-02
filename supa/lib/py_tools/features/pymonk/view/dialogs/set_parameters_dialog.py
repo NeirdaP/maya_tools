@@ -6,6 +6,7 @@ from qtpy.QtWidgets import QCheckBox
 from qtpy.QtWidgets import QSpinBox
 
 from smks_core.logging import LOGGER
+from smks_core.rigging.pymonk.limbs.limb import Limb
 from smks_core.rigging.pymonk.limbs.pymel_limbs.pymel_limb_attributes \
     import AttributesEnum
 from smks_core.utils.maya.attributes.attribute_types import MayaAttributeTypes
@@ -202,13 +203,13 @@ class SetParametersDialog(QDialog):
 
     def _set_default_values(self):
         """
-        Set widget's starting values base on target_pymel_limb
+        Set widget's starting values based on target_pymel_limb
         """
         target_pymel_limb = self.target_pymel_limb
-        attributes_dict = self.controller.asset_controller\
-            .get_limb_user_setting_attributes_dict(target_pymel_limb)
+        target_limb = Limb(target_pymel_limb)
+        user_settings_dict = target_limb.get_user_settings_attributes_dict()
         self.setWindowTitle(target_pymel_limb.name())
-        for attribute, value in attributes_dict.items():
+        for attribute, value in user_settings_dict.items():
             self._set_widget_value(self.widgets.get(attribute), value)
 
     def set_controller(self, controller):

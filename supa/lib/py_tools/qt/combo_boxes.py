@@ -146,13 +146,15 @@ class Axis2DComboBox(AbstractAxisComboBox):
 
     def set_current_axis(self, axis_vector):
         """
-        Set self.currentText from given vector axis ([1, 0, 0] -> 'x')
+        Set self.currentText from given vector axis ([1, 0] -> 'x')
         :param axis_vector: 3D vector
         :type axis_vector: tuple, list
         """
         LOGGER.debug(f'axis_vector: {axis_vector}')
         axis_from_vector = get_axis_from_vector_2d(axis_vector)
         LOGGER.debug(f'axis_from_vector: {axis_from_vector}')
+        if axis_from_vector is None:
+            axis_from_vector = 'x'
         self.setCurrentText(axis_from_vector.upper())
 
 
