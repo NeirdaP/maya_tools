@@ -1,35 +1,31 @@
 """Squash Ui Module."""
-from qtpy import QtWidgets
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 from smks_core.utils.maya import selection
-from smks_core.rigging import squash
-from supa.lib.py_tools.qt import decorators, smart_widgets as sw
+from supa.lib.py_tools.qt import smart_widgets as sw
 
 
-
-class SquashUi(QtWidgets.QWidget):
+class SquashUi(QWidget):
     """Create Squash."""
 
     def __init__(self, model=None, parent=None):
         """Constructor."""
         super(SquashUi, self).__init__(parent=parent)
+        self._controller = None
 
         # Qt ------------------------------------------------------------------
-        main_layout = QtWidgets.QVBoxLayout()
-        main_layout.setContentsMargins(0, 0, 0, 0)
+        self.setLayout(QVBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
 
-        h_layout = QtWidgets.QHBoxLayout()
+        h_layout = QHBoxLayout()
         h_layout.setContentsMargins(0, 0, 0, 0)
 
-        settings = (
-            (self._add_squash, 'squash'),
-        )
-        for callback, icon_name in settings:
-            button = sw.SmartButton(callback, sw.SmartIcon(icon_name))
-            h_layout.addWidget(button)
+        self.add_squash_button = sw.SmartButton(icon=sw.SmartIcon('squash'))
+        h_layout.addWidget(self.add_squash_button)
+        self.layout().addLayout(h_layout)
 
-        main_layout.addLayout(h_layout)
-
-        self.setLayout(main_layout)
+    @property
+    def controller(self):
+        return self._controller
 
     @property
     def selected_transforms(self):
@@ -37,8 +33,6 @@ class SquashUi(QtWidgets.QWidget):
             raise RuntimeError('Please select transforms first.')
         return selection.get_selected_transforms()
 
-    @decorators.notify_user
-    def _add_squash(self):
-        """Add Squash controller above selected item."""
-        for transform in self.selected_transforms:
-            squash.create_squash(transform)
+    def set_controller(self, controller):
+        self._controller = controller
+        self.add_squash_button.subscribe(self.controller.add_squash)

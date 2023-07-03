@@ -27,8 +27,11 @@ class RigSelectedWidget(QtWidgets.QWidget):
         buttons_layout.addLayout(self.auto_up_axis_layout)
         self.layout().addLayout(buttons_layout)
 
+        self.create_nulls_widget = CreateNullsWidget()
+        self.squash_ui = squash_ui.SquashUi()
+
         settings = (
-            ('Nulls', CreateNullsWidget()),
+            ('Nulls', self.create_nulls_widget),
             # ('Snap', snap_items_ui.SnapItemsUi(model=self.model)),
             # ('Display', display_ui.DisplayUi(model=self.model)),
             # ('Rivet', rivets_ui.RivetsUi(
@@ -56,3 +59,6 @@ class RigSelectedWidget(QtWidgets.QWidget):
         self.orient_selected_items_btn.subscribe(
             self.controller.orient_selected_items)
         self.auto_up_axis_layout.set_controller(self.controller)
+
+        self.create_nulls_widget.set_controller(self.controller)
+        self.squash_ui.set_controller(self.controller)

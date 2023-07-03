@@ -2,6 +2,8 @@ import os
 import traceback
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.pipe import path_tools
+from smks_core.shared_controllers.maya_rigging_controller import \
+    MayaRiggingController
 from smks_core.utils.maya import naming
 from smks_core.utils.maya import attributes
 from smks_core.utils.maya import axes
@@ -56,6 +58,7 @@ class RiggingDialogController(ModelController):
 
         self.confirm_dialog = None
         self._view = view
+        self.rigging_controller = MayaRiggingController()
 
         self.view.set_controller(self)
         self.view.show()
@@ -795,3 +798,12 @@ class RiggingDialogController(ModelController):
         """Reset all previously made selections."""
         self.ups_selection_seq = []
         self._update_ups()
+
+    def create_nulls(self):
+        return self.rigging_controller.create_nulls()
+
+    def create_cancel_nulls(self):
+        return self.rigging_controller.create_cancel_nulls()
+
+    def add_squash(self):
+        return self.rigging_controller.add_squash()
