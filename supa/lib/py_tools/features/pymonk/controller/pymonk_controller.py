@@ -2,6 +2,7 @@ import warnings
 
 from smks_core.logging import LOGGER, Indent, SPACE
 from smks_core.rigging.pymonk.limbs.limb import Limb
+from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
@@ -216,7 +217,7 @@ class PymonkController(PymonkBaseController):
         LOGGER.debug(f"{ind.nt()}parent_node: '{parent_node}'")
 
         # Get Limb from PymelLimb
-        limb = Limb(pymel_limb)
+        limb = MayaLimb(pymel_limb)
         LOGGER.info(f"{ind.nt()}limb: '{limb}'")
 
         # Set new node's position
