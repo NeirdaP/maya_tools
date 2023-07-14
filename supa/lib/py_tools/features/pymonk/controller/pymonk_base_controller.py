@@ -14,7 +14,7 @@ from smks_core.utils.maya.decorators import undoable
 
 from smks_core.rigging.pymonk.assets.asset_structures import AssetStructures
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
-from smks_core.rigging.pymonk.limbs.limb_settings import LimbSettings
+from smks_core.rigging.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingGuidesError, ExistingModError, \
     NoGuidesError, ParentingError, ExistingRigError
@@ -86,7 +86,7 @@ class PymonkBaseController(AbstractPymonkController):
         :return: limb type name
         :rtype: str
         """
-        limb_names = LimbSettings.get_names()
+        limb_names = LimbSettingsManager.get_names()
         for name in limb_names:
             LOGGER.debug(f'name: {name}')
         limb_type_menu = SelectContextMenu(limb_names)
@@ -261,10 +261,10 @@ class PymonkBaseController(AbstractPymonkController):
         if user_limb_type == PymonkEnum.CUSTOM:
             user_custom_limb_type = self._get_user_limb_type_input()
             LOGGER.info(f'user_custom_limb_type: {user_custom_limb_type}')
-            child_limb_settings = LimbSettings.get_from_name(
+            child_limb_settings = LimbSettingsManager.get_from_name(
                 user_custom_limb_type)
         else:
-            child_limb_settings = LimbSettings.get_from_name(user_limb_type)
+            child_limb_settings = LimbSettingsManager.get_from_name(user_limb_type)
         LOGGER.info(f'child_limb_settings: {child_limb_settings}')
         LOGGER.info(f'child_limb_settings.limb_type:'
                     f' {child_limb_settings.limb_type}')
