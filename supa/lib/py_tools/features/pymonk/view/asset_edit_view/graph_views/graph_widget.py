@@ -34,5 +34,5 @@ class GraphWidget(AbstractGraphWidget):
         painter.drawText(text_rect, message)
 
     @abstractmethod
-    def draw_limb(self, label, color, edge_color, parent_node=None):
+    def draw_limb(self, limb, parent_node=None):
         pass

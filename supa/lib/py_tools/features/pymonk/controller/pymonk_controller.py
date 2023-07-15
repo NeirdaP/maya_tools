@@ -2,6 +2,8 @@ import warnings
 
 from smks_core.logging import LOGGER, Indent, SPACE
 from smks_core.rigging.pymonk.limbs.limb import Limb
+from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
+    MayaLimbModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
@@ -109,66 +111,67 @@ class PymonkController(PymonkBaseController):
         context_menu.set_controller(self)
         return context_menu
 
-    def _recursive_draw_limb(self, pymel_limb, parent_pymel_limb=None,
+    def _recursive_draw_limb(self, limb_model, parent_limb_model=None,
                              indent=0):
         """
         Recursive function that goes through all children limbs in given
         limb's hierarchy.
-        :param pymel_limb: PymelLimb instance
-        :type pymel_limb: PymelLimb
-        :param parent_pymel_limb: parent limb, optional
-        :type parent_pymel_limb: PymelLimb or None
+        :param limb_model: PymelLimb instance
+        :type limb_model: PymelLimb
+        :param parent_limb_model: parent limb, optional
+        :type parent_limb_model: PymelLimb or None
         :param indent: logging only indentation depth
         :type indent: int
         :raise ValueError: if pymel_limb is False (Empty or None)
         """
         ind = Indent(indent)
-        if not pymel_limb:
-            raise ValueError(f'Expected a pymel_limb, got {pymel_limb}')
-        self.asset_controller.check_pymel_limb(pymel_limb)
-        settings = (('limbs', self.model.limbs,
-                     self.view.draw_limb_in_asset_structure_graph),
-                    ('guides', self.model.guides,
-                     self.view.draw_limb_in_guides_graph),
+        if not isinstance(limb_model, MayaLimbModel):
+            raise ValueError(f'Expected a limb_model, got {limb_model}')
+        self.asset_controller.check_pymel_limb(limb_model)
+        settings = (('limbs', self.model.limbs, self.view.limbs_graph),
+                    ('guides', self.model.guides, self.view.guides_graph),
                     ('controllers', self.model.controllers,
-                     self.view.draw_limb_in_picker_graph))
-        for mode, model, draw_method in settings:
-            parent_node = model.get_node_from_pymel_limb(parent_pymel_limb)
-            limb_color = pymel_limb.color.get()
-            node = draw_method(label=pymel_limb.label,
-                               color=limb_color,
-                               edge_color=pymel_limb.get_edge_color(
-                                   parent_pymel_limb),
-                               parent_node=parent_node)
+                     self.view.anim_picker_graph))
+        for mode, model, graph in settings:
+            # Set new node's position
+            parent_node = model.get_node_from_pymel_limb(parent_limb_model)
+
+            limb = MayaLimb(limb_model)
+            LOGGER.info(f"{ind.nt()}limb: '{limb}'")
+
+            position = self._get_valid_position(limb, parent_node)
+
+            # Get node settings (size, color, position, etc..)
+            # do not remove without dealing with missing attributes !
+            node_settings = self.get_node_settings_from_limb(limb)
+
+            node = graph.draw_limb(limb, parent_node=parent_node)
+            self.view.set_node_position(node, position)  # WIP
 
             # Register Node (to allow synchronisation from node to instance)
-            model.register_node(node, pymel_limb)
-
-            # Initialize the node settings (size, color, position, etc..)
-            self.initialize_node_settings_from_pymel_limb(
-                node, pymel_limb, parent_node=parent_node)
+            model.register_node(node, limb_model)
 
             if mode == 'guides':
-                guides = pymel_limb.get_guides()
+                guides = limb_model.get_guides()
                 for guide in guides:
                     self.view.draw_guides_in_guides_graph(
                         # guide_color =
-                        label=guide.nodeName(), color=limb_color,
+                        label=guide.nodeName(), color=limb.color,
                         parent_node=node)
             elif mode == 'controllers':
-                anims = pymel_limb.get_anims()
+                anims = limb_model.get_anims()
                 for anim in anims:
                     self.view.draw_controllers_in_picker_graph(
-                        label=anim.nodeName(), color=limb_color,
+                        label=anim.nodeName(), color=limb.color,
                         parent_node=node)
             else:
                 pass
 
         # Get limb's children
-        children = pymel_limb.get_children()
+        children = limb_model.get_children()
         for child in children:
             # Recursively draw children (if any)
-            self._recursive_draw_limb(child, parent_pymel_limb=pymel_limb,
+            self._recursive_draw_limb(child, parent_limb_model=limb_model,
                                       indent=indent+1)
 
     def get_and_open_context_menu(self):
@@ -209,44 +212,47 @@ class PymonkController(PymonkBaseController):
             LOGGER.debug(f"{ind.nt(1)}position: '{position}'")
         return position
 
-    def initialize_node_settings_from_pymel_limb(self, node, pymel_limb,
-                                                 parent_node=None, indent=0):
+    @staticmethod
+    def get_node_settings_from_limb(limb, indent=0):
+
+        """
+        Get a dict of keyword arguments for node settings based on limb's
+        attributes.
+        :param limb: limb_model associated with node
+        :type limb: MayaLimb
+        :param indent:
+        :type indent: int
+        :return: node setting as a keyword arguments dict.
+        :rtype: dict
+        """
         ind = Indent(indent)
-
-        LOGGER.debug(f"{ind.nt()}pymel_limb: '{pymel_limb}'")
-        LOGGER.debug(f"{ind.nt()}parent_node: '{parent_node}'")
-
-        # Get Limb from PymelLimb
-        limb = MayaLimb(pymel_limb)
-        LOGGER.info(f"{ind.nt()}limb: '{limb}'")
-
-        # Set new node's position
-        position = self._get_valid_position(limb, parent_node)
-        self.view.set_node_position(node, position)
-
+        kwargs = {'label': limb.label, 'limb_color': limb.color,
+                  'edge_color': limb.edge_color}
         # Apply other node settings
-        settings = ((AttributesEnum.SEGMENTS, node.set_segments),
-                    (AttributesEnum.GRAPH_DIRECTION, node.set_direction),
-                    (AttributesEnum.ADD_FK, node.set_add_fk),
-                    (AttributesEnum.ADD_IK, node.set_add_ik),
-                    (AttributesEnum.ADD_RIBBON, node.set_add_ribbon))
-        missing_attributes = []
-        for attr_name, set_callback in settings:
+        settings = (AttributesEnum.SEGMENTS,
+                    AttributesEnum.GRAPH_DIRECTION,
+                    AttributesEnum.ADD_FK,
+                    AttributesEnum.ADD_IK,
+                    AttributesEnum.ADD_RIBBON,
+                    AttributesEnum.ADD_IK_SPLINE)
+        # missing_attributes = []
+        for attr_name in settings:
+            LOGGER.info(f"{ind.nt(1)}Getting {limb}.{attr_name}...")
             value = limb.get_attribute_or_default_value(attr_name)
-            LOGGER.debug(f"{ind.nt(1)}{attr_name} value: {value}")
-            try:
-                set_callback(value)
-            except Exception as e:
-                LOGGER.warning(str(e))
-                missing_attributes.append(attr_name)
-        if missing_attributes:
-            node.set_missing_attributes(missing_attributes)
+            LOGGER.info(f"{ind.nt(1)}{attr_name} value: {value}")
+            kwargs[attr_name] = value
+        # if missing_attributes:
+        #     node.set_missing_attributes(missing_attributes)
+        LOGGER.info(f'Returning kwargs:')
+        for k, v in kwargs.items():
+            LOGGER.info(f'{k}: {v}')
+        return kwargs
 
     def draw_asset(self):
         """
         Initiates the drawing of limbs recursively starting from the root
         """
-        self._recursive_draw_limb(self.root_pymel_limb, parent_pymel_limb=None)
+        self._recursive_draw_limb(self.root_pymel_limb, parent_limb_model=None)
 
     # Set methods
     def set_pymel_graph_size(self):

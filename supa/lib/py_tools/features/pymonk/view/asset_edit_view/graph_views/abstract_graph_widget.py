@@ -148,5 +148,5 @@ class AbstractGraphWidget(sw.GridGraphicsView):
                        QtCore.Qt.AspectRatioMode.KeepAspectRatio)
 
     @abstractmethod
-    def draw_limb(self, label, color, edge_color, parent_node=None):
+    def draw_limb(self, limb, parent_node=None):
         pass

@@ -31,17 +31,26 @@ class Node(CustomPaintGraphNode):
     def set_add_fk(self, state):
         assert isinstance(state, bool), f'Expected a state of type bool, got: '\
                                         f'{type(state)}'
+        LOGGER.info(f'Setting self._add_fk to state: {state}')
         self._add_fk = state
 
     def set_add_ik(self, state):
         assert isinstance(state, bool), f'Expected a state of type bool, got: '\
                                         f'{type(state)}'
+        LOGGER.info(f'Setting self._add_ik to state: {state}')
         self._add_ik = state
 
     def set_add_ribbon(self, state):
         assert isinstance(state, bool), f'Expected a state of type bool, got: '\
                                         f'{type(state)}'
+        LOGGER.info(f'Setting self._add_ribbon to state: {state}')
         self._add_ribbon = state
+
+    def set_add_ik_spline(self, state):
+        assert isinstance(state, bool), f'Expected a state of type bool, got: '\
+                                        f'{type(state)}'
+        LOGGER.info(f'Setting self._add_ik_spline to state: {state}')
+        self._add_ik_spline = state
 
     def set_segments(self, segments):
         integer_segments = int(segments)

@@ -1,0 +1,74 @@
+from qtpy.QtWidgets import QGraphicsItem, QStyle
+from qtpy.QtGui import QColor, QBrush, QPen, QFont, QTextOption
+from qtpy.QtCore import QRectF, Qt, QPointF
+
+from smks_core.logging import LOGGER
+
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items._abstract_graph_node import \
+    AbstractGraphNode
+
+
+class _AbstractBadge(AbstractGraphNode):
+
+    def __init__(self, graph_widget, label=None, *args, **kwargs):
+        super(_AbstractBadge, self).__init__(graph_widget, label=label,
+                                             *args, **kwargs)
+
+    def boundingRect(self):
+        return QRectF(*self.get_center(), *self._get_dimensions())
+
+    def paint(self, painter, option, widget):
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(Qt.darkGray)
+
+        # Alternative Color when selected -------------------------------------
+        if option.state & QStyle.State_Selected:
+            color = QColor(self.color).lighter(200)
+        else:
+            color = QColor(self.color)
+        LOGGER.debug(f'using color: {color}')
+        painter.setBrush(QBrush(color))
+
+        # Text ----------------------------------------------------------------
+        painter.setPen(QPen(Qt.black, 0))
+        font = QFont()
+        font.setWeight(1000)
+        painter.setFont(font)
+        painter.drawRoundedRect(*self.get_center(), *self._get_dimensions(),
+                                *self.corner_radii)
+
+        label_rect = QRectF(*self._get_label_center(),
+                                   *self._get_label_dimensions())
+        text_option = QTextOption()
+        text_option.setAlignment(Qt.AlignCenter)
+        text_option.setWrapMode(QTextOption.WrapAnywhere)
+        painter.drawText(label_rect, self.label, text_option)
+        splits = self.get_splits()
+        if not splits:
+            return
+        # Draw split lines across the node to represent the limb's segments.
+        splits_line_color = QColor(Qt.black)
+        splits_line_color.setAlpha(128)
+        for p1, p2 in splits:
+            painter.setPen(QPen(splits_line_color, 0))
+            painter.drawLine(QPointF(*p1), QPointF(*p2))
+
+
+class FkBadge(_AbstractBadge):
+    def __init__(self, *args, **kwargs):
+        super(FkBadge, self).__init__(*args, **kwargs)
+
+
+class IkBadge(_AbstractBadge):
+    def __init__(self, *args, **kwargs):
+        super(IkBadge, self).__init__(*args, **kwargs)
+
+
+class RibbonBadge(_AbstractBadge):
+    def __init__(self, *args, **kwargs):
+        super(RibbonBadge, self).__init__(*args, **kwargs)
+
+
+class IkSplineBadge(_AbstractBadge):
+    def __init__(self, *args, **kwargs):
+        super(IkSplineBadge, self).__init__(*args, **kwargs)

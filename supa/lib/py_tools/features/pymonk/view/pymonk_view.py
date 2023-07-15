@@ -70,6 +70,18 @@ class PymonkView(MayaDockableDialog):
     def controller(self):
         return self._controller
 
+    @property
+    def limbs_graph(self):
+        return self.asset_edit_widget.limbs_graph
+
+    @property
+    def guides_graph(self):
+        return self.asset_edit_widget.guides_graph
+
+    @property
+    def anim_picker_graph(self):
+        return self.asset_edit_widget.anim_picker_graph
+
     def draw_asset(self, graph_dict):
         self.asset_edit_widget.draw_asset(graph_dict)
 
@@ -94,15 +106,15 @@ class PymonkView(MayaDockableDialog):
         self.asset_edit_widget.set_controller(self.controller)
         self.dev_layout.set_controller(self.controller)
 
-    def draw_limb_in_asset_structure_graph(self, *args, **kwargs):
-        return self.asset_edit_widget.draw_limb_in_asset_structure_graph(
-            *args, **kwargs)
-
-    def draw_limb_in_guides_graph(self, *args, **kwargs):
-        return self.asset_edit_widget.draw_limb_in_guides_graph(*args, **kwargs)
-
-    def draw_limb_in_picker_graph(self, *args, **kwargs):
-        return self.asset_edit_widget.draw_limb_in_picker_graph(*args, **kwargs)
+    # def draw_limb_in_asset_structure_graph(self, *args, **kwargs):
+    #     return self.asset_edit_widget.draw_limb_in_asset_structure_graph(
+    #         *args, **kwargs)
+    #
+    # def draw_limb_in_guides_graph(self, *args, **kwargs):
+    #     return self.asset_edit_widget.draw_limb_in_guides_graph(*args, **kwargs)
+    #
+    # def draw_limb_in_picker_graph(self, *args, **kwargs):
+    #     return self.asset_edit_widget.draw_limb_in_picker_graph(*args, **kwargs)
 
     def draw_guides_in_guides_graph(self, *args, **kwargs):
         return self.asset_edit_widget.draw_guides_in_guides_graph(

@@ -1,5 +1,6 @@
 from smks_core.logging import LOGGER
 from qtpy import QtCore, QtGui, QtWidgets
+from qtpy.QtCore import QPointF
 
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
@@ -8,10 +9,15 @@ from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
 
 class CustomPaintGraphNode(AbstractGraphNode):
     """
-    Typical Graph Node used in Pymonk Graph view. Can have Edges linking
-    toward children nodes
+    Extended AbstractGraphNode that have variable width an height based on it's
+    attribute's value.
+    for each attribute in add_fk, add_ik, add_ribbon, add_ik_spline
     """
     Type = QtWidgets.QGraphicsItem.UserType + 1
+
+    @staticmethod
+    def type():
+        return CustomPaintGraphNode.Type
 
     def __init__(self, graph_widget, label=None, *args, **kwargs):
         super(CustomPaintGraphNode, self).__init__(graph_widget, label=label,
@@ -22,6 +28,7 @@ class CustomPaintGraphNode(AbstractGraphNode):
         self._add_fk = 0
         self._add_ik = 0
         self._add_ribbon = 0
+        self._add_ik_spline = 0
         self._direction_x = 1
         self._direction_y = 0
 
@@ -67,12 +74,16 @@ class CustomPaintGraphNode(AbstractGraphNode):
         return self._add_ribbon
 
     @property
+    def add_ik_spline(self):
+        return self._add_ik_spline
+
+    @property
     def missing_attributes(self):
         return self._missing_attributes
 
     @property
     def options(self):
-        return self._add_fk, self._add_ik, self._add_ribbon
+        return self._add_fk, self._add_ik, self._add_ribbon, self._add_ik_spline
 
     @property
     def x_units(self):
@@ -180,6 +191,30 @@ class CustomPaintGraphNode(AbstractGraphNode):
         width, height = self._get_dimensions()
         return width * -.5, height * -.5
 
+    @property
+    def min_x(self):
+        min_x = self.get_width() * -.5
+        LOGGER.debug(f'min_x: {min_x}')
+        return min_x
+
+    @property
+    def max_x(self):
+        max_x = self.get_width() * .5
+        LOGGER.debug(f'max_x: {max_x}')
+        return max_x
+
+    @property
+    def min_y(self):
+        min_y = self.get_height() * -.5
+        LOGGER.debug(f'min_y: {min_y}')
+        return min_y
+
+    @property
+    def max_y(self):
+        max_y = self.get_height() * .5
+        LOGGER.debug(f'max_y: {max_y}')
+        return max_y
+
     def get_splits(self):
         """
         :return: list of tuples, each representing 2 point coordinates (x1, y1),
@@ -198,14 +233,10 @@ class CustomPaintGraphNode(AbstractGraphNode):
         LOGGER.debug(f'center: {center_x}, {center_y}')
         LOGGER.debug(f'dimensions: {width}, {height}')
 
-        min_x = width * -.5
-        max_x = width * .5
-        min_y = height * -.5
-        max_y = height * .5
-        LOGGER.debug(f'min_x: {min_x}')
-        LOGGER.debug(f'max_x: {max_x}')
-        LOGGER.debug(f'min_y: {min_y}')
-        LOGGER.debug(f'max_y: {max_y}')
+        min_x = self.min_x
+        max_x = self.max_x
+        min_y = self.min_y
+        max_y = self.max_y
 
         LOGGER.debug(f'self.direction_x: {self.direction_x}')
         LOGGER.debug(f'self.direction_y: {self.direction_y}')
@@ -233,9 +264,89 @@ class CustomPaintGraphNode(AbstractGraphNode):
                 splits.append(y_split_points)
         return splits
 
-    @staticmethod
-    def type():
-        return CustomPaintGraphNode.Type
+    def get_x_centers(self):
+        grid_unit = GraphSettings.GRID_UNIT
+        step = grid_unit * .5
+        x_centers = []
+        for unit in range(self.x_units):
+            x_centers.append(self.min_x + step)
+            step = grid_unit
+        return x_centers
+
+    def get_y_centers(self):
+        grid_unit = GraphSettings.GRID_UNIT
+        step = grid_unit * .5
+        y_centers = []
+        for unit in range(self.y_units):
+            y_centers.append(self.min_y + step)
+            step = grid_unit
+        return y_centers
+
+    def get_slots(self):
+        """
+        Return a list of slots centers in node's direction order
+        :return: slot centers
+        :rtype: [QpointF, QPointF, etc...]
+        """
+        x_centers = self.get_x_centers()
+        y_centers = self.get_y_centers()
+        if self.direction_x:
+            slots = [QPointF(x, y) for x in x_centers for y in y_centers]
+        else:
+            slots = [QPointF(x, y) for y in y_centers for x in x_centers]
+        return slots
+
+    def get_fk_slots(self):
+        LOGGER.info(f'self.add_fk: {self.add_fk}')
+        if not self.add_fk:
+            return []
+        slots = self.get_slots()
+        # weight = sum(self.options[:self.options.index(self.add_ribbon)])
+        weight = 1 - self.options.count(False)  # TO FIX LATER - MAKE IT DYNAMIC
+        start_index = self.segments * weight
+        end_index = self.segments * (weight + 1)
+        fk_slots = slots[start_index:end_index]
+        LOGGER.info('fk_slots')
+        return fk_slots
+
+    def get_ik_slots(self):
+        LOGGER.info(f'self.add_ik: {self.add_ik}')
+        if not self.add_ik:
+            return []
+        slots = self.get_slots()
+        # weight = sum(self.options[:self.options.index(self.add_ribbon)])
+        weight = 2 - self.options.count(False)  # TO FIX LATER - MAKE IT DYNAMIC
+        start_index = self.segments * weight
+        end_index = self.segments * (weight + 1)
+        ik_slots = slots[start_index:end_index]
+        LOGGER.info('ik_slots')
+        return ik_slots
+
+    def get_ribbon_slots(self):
+        LOGGER.info(f'self.add_ribbon: {self.add_ribbon}')
+        if not self.add_ribbon:
+            return []
+        slots = self.get_slots()
+        # weight = sum(self.options[:self.options.index(self.add_ribbon)])
+        weight = 3 - self.options.count(False)  # TO FIX LATER - MAKE IT DYNAMIC
+        start_index = self.segments * weight
+        end_index = self.segments * (weight + 1)
+        ribbon_slots = slots[start_index:end_index]
+        LOGGER.info('ribbon_slots')
+        return ribbon_slots
+
+    def get_ik_spline_slots(self):
+        LOGGER.info(f'self.add_ik_spline: {self.add_ik_spline}')
+        if not self.add_ik_spline:
+            return []
+        slots = self.get_slots()
+        # weight = sum(self.options[:self.options.index(self.add_ribbon)])
+        weight = 4 - self.options.count(False)  # TO FIX LATER - MAKE IT DYNAMIC
+        start_index = self.segments * weight
+        end_index = self.segments * (weight + 1)
+        ik_spline_slots = slots[start_index:end_index]
+        LOGGER.info('ik_spline_slots')
+        return ik_spline_slots
 
     def boundingRect(self):
         return QtCore.QRectF(*self.get_center(), *self._get_dimensions())
@@ -274,7 +385,7 @@ class CustomPaintGraphNode(AbstractGraphNode):
         splits_line_color.setAlpha(128)
         for p1, p2 in splits:
             painter.setPen(QtGui.QPen(splits_line_color, 0))
-            painter.drawLine(QtCore.QPointF(*p1), QtCore.QPointF(*p2))
+            painter.drawLine(QPointF(*p1), QPointF(*p2))
 
         # # badges = self.get_badges()
         # badge_label = 'Fk1'
