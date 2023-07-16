@@ -57,9 +57,6 @@ class AssetEditWidget(QtWidgets.QWidget):
     def set_mode(self, index):
         self.controller.set_mode(index)
 
-    def set_node_position(self, *args, **kwargs):
-        self.limbs_graph.set_node_position(*args, **kwargs)
-
     def set_controller(self, controller):
         self._controller = controller
 

@@ -52,6 +52,10 @@ class LimbsGraphWidget(GraphWidget):
             raise ValueError(f'Expected a color, got {limb.color}')
         # Create node
         node = Node(self, label=limb.label)
+        # position = self._get_valid_position(limb, parent_node)
+        # LOGGER.info(f'position: {position}')
+        node.set_position(limb.graph_position, limb.graph_offset,
+                          parent_node=parent_node)
         node.set_controller(self.controller)
 
         node.set_add_fk(limb.add_fk)

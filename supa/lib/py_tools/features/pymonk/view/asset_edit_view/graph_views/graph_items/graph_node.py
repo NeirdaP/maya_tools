@@ -1,7 +1,9 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.custom_paint_graph_node import CustomPaintGraphNode
+
+from qtpy.QtCore import QPointF
 
 
 class Node(CustomPaintGraphNode):
@@ -15,6 +17,39 @@ class Node(CustomPaintGraphNode):
     """
     def __init__(self, graph_widget, label=None, *args, **kwargs):
         super(Node, self).__init__(graph_widget, label=label, *args, **kwargs)
+
+    def set_position(self, position, offset, parent_node=None):
+        """
+        Place the given node at given position and update it's edges
+        :param position: x, y position
+        :type position:  (int, int), [int, int]
+        :param offset: x, y offset
+        :type offset: (int, int), [int, int]
+        :param parent_node: optional parent node, if any.
+        :type parent_node: QGraphicsItem
+        :return:
+        :rtype:
+        """
+        if not position:
+            raise ValueError(f'Expected a position, got {position}')
+        ind = Indent(0)
+        if position == (0, 0):
+            LOGGER.debug(f"{ind.nt(1)}offset: '{offset}'")
+
+            # Get absolute position
+            if parent_node:
+                # parent_position = parent_node.pos()
+                # abs_position = [p + o for p, o in zip(parent_position, offset)]
+                x_offset, y_offset = offset
+                abs_position = (parent_node.pos().x() + x_offset,
+                                parent_node.pos().y() + y_offset)
+            else:
+                abs_position = offset
+            LOGGER.debug(f"{ind.nt(1)}position: '{position}'")
+        else:
+            abs_position = position
+        self.setPos(QPointF(*abs_position))
+        self.update_edges()
 
     def set_direction(self, direction):
         assert len(direction) == 2, f'Expected a 2 components direction for x '\

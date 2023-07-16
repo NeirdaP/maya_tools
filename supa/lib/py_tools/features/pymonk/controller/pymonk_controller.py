@@ -139,14 +139,13 @@ class PymonkController(PymonkBaseController):
             limb = MayaLimb(limb_model)
             LOGGER.info(f"{ind.nt()}limb: '{limb}'")
 
-            position = self._get_valid_position(limb, parent_node)
+            # position = self._get_valid_position(limb, parent_node)
 
             # Get node settings (size, color, position, etc..)
             # do not remove without dealing with missing attributes !
             node_settings = self.get_node_settings_from_limb(limb)
 
             node = graph.draw_limb(limb, parent_node=parent_node)
-            self.view.set_node_position(node, position)  # WIP
 
             # Register Node (to allow synchronisation from node to instance)
             model.register_node(node, limb_model)
@@ -182,35 +181,7 @@ class PymonkController(PymonkBaseController):
         menu = self._get_context_menu()
         self.view.place_and_open_context_menu(menu)
 
-    @staticmethod
-    def _get_valid_position(limb, parent_node):
-        """
-        Return a valid_position relative position in case position is (0, 0)
-        :param limb:
-        :type limb: Limb
-        :param parent_node:
-        :type parent_node: QGraphicsItem
-        :return: 2D coordinates
-        :rtype: (int, int)
-        """
-        ind = Indent(0)
-        position = limb.get_attribute_or_default_value(
-            AttributesEnum.GRAPH_POSITION)
-        if position == (0, 0):
-            # relative_offset = pymel_limb.graph_offset.get()
-            relative_offset = limb.get_attribute_or_default_value(
-                AttributesEnum.GRAPH_OFFSET)
-            LOGGER.debug(f"{ind.nt(1)}relative_offset: '{relative_offset}'")
 
-            # Get position from parent's position
-            if parent_node:
-                x_offset, y_offset = relative_offset
-                position = (parent_node.pos().x() + x_offset,
-                            parent_node.pos().y() + y_offset)
-            else:
-                position = relative_offset
-            LOGGER.debug(f"{ind.nt(1)}position: '{position}'")
-        return position
 
     @staticmethod
     def get_node_settings_from_limb(limb, indent=0):

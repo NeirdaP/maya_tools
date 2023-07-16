@@ -4,18 +4,15 @@ from qtpy.QtCore import QRectF, Qt, QPointF
 
 from smks_core.logging import LOGGER
 
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items._abstract_graph_node import \
-    AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items.custom_paint_graph_node import CustomPaintGraphNode
 
 
-class _AbstractBadge(AbstractGraphNode):
+class _AbstractBadge(CustomPaintGraphNode):
 
     def __init__(self, graph_widget, label=None, *args, **kwargs):
         super(_AbstractBadge, self).__init__(graph_widget, label=label,
                                              *args, **kwargs)
-
-    def boundingRect(self):
-        return QRectF(*self.get_center(), *self._get_dimensions())
 
     def paint(self, painter, option, widget):
         painter.setPen(Qt.NoPen)

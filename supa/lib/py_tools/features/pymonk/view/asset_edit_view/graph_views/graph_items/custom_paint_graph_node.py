@@ -133,6 +133,29 @@ class CustomPaintGraphNode(AbstractGraphNode):
         assert (int(y_units) == y_units), f'Expected int, got {type(y_units)}.'
         return unit * y_units
 
+    def _get_dimensions(self):
+        """
+        Return a couple of pixel values for both width and height.
+        :return: return a tuple with (width, height)
+        :rtype: (int, int)
+        """
+        width = self.get_width()
+        height = self.get_height()
+        LOGGER.debug(f'Returning dimensions: {width}, {height}')
+        return width, height
+
+    def get_center(self):
+        """
+        Get node's center coordinates based on it's width and height.
+        :return: tuple of x and y coordinates of the node's center.
+        :rtype: (int, int)
+        """
+        width, height = self._get_dimensions()
+        return width * -.5, height * -.5
+
+    def boundingRect(self):
+        return QtCore.QRectF(*self.get_center(), *self._get_dimensions())
+
     def _get_label_center(self):
         return [_ + GraphSettings.MARGIN for _ in self.get_center()]
 
@@ -156,17 +179,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
         LOGGER.debug(f'label_height: {label_height}')
         return label_height
 
-    def _get_dimensions(self):
-        """
-        Return a couple of pixel values for both width and height.
-        :return: return a tuple with (width, height)
-        :rtype: (int, int)
-        """
-        width = self.get_width()
-        height = self.get_height()
-        LOGGER.debug(f'Returning dimensions: {width}, {height}')
-        return width, height
-
     @staticmethod
     def _get_badge_dimensions():
         """
@@ -181,15 +193,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
 
     def _get_label_dimensions(self):
         return self._get_label_width(), self._get_label_height()
-
-    def get_center(self):
-        """
-        Get node's center coordinates based on it's width and height.
-        :return: tuple of x and y coordinates of the node's center.
-        :rtype: (int, int)
-        """
-        width, height = self._get_dimensions()
-        return width * -.5, height * -.5
 
     @property
     def min_x(self):
@@ -347,9 +350,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
         ik_spline_slots = slots[start_index:end_index]
         LOGGER.info('ik_spline_slots')
         return ik_spline_slots
-
-    def boundingRect(self):
-        return QtCore.QRectF(*self.get_center(), *self._get_dimensions())
 
     def paint(self, painter, option, widget):
         painter.setPen(QtCore.Qt.NoPen)

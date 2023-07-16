@@ -124,9 +124,6 @@ class PymonkView(MayaDockableDialog):
         return self.asset_edit_widget.draw_controllers_in_picker_graph(
             *args, **kwargs)
 
-    def set_node_position(self, *args, **kwargs):
-        self.asset_edit_widget.set_node_position(*args, **kwargs)
-
     def update_asset_name_display(self):
         self.asset_layout.update_asset_name_display()
 

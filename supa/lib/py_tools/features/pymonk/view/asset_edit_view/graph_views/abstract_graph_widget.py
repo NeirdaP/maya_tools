@@ -3,6 +3,8 @@ from abc import abstractmethod
 from qtpy import QtGui, QtCore, QtWidgets
 from qtpy.QtWidgets import QGraphicsView
 
+from smks_core.logging import LOGGER
+
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 from .pymonk_icon import PymonkIcon
@@ -109,23 +111,6 @@ class AbstractGraphWidget(sw.GridGraphicsView):
         #     self.alt_pressed = True
         else:
             QtWidgets.QGraphicsView.keyPressEvent(self, event)
-
-    @staticmethod
-    def set_node_position(node, position):
-        """
-        Place the given node at given position and update it's edges
-        :param node: Node (QGraphicsItem)
-        :type node: Node
-        :param position: x, y position
-        :type position: list, tuple
-        """
-        if not node:
-            raise ValueError(f'Expected a node, got {node}')
-        if not position:
-            raise ValueError(f'Expected a position, got {position}')
-        q_position = QtCore.QPointF(*position)
-        node.setPos(q_position)
-        node.update_edges()
 
     @staticmethod
     def get_q_color(color):

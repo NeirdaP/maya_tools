@@ -2,7 +2,7 @@ from abc import abstractmethod
 
 from qtpy import QtGui, QtCore, QtWidgets
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.graph_node import Node
@@ -32,6 +32,34 @@ class GraphWidget(AbstractGraphWidget):
         painter.setFont(font)
         painter.setPen(QtCore.Qt.green)
         painter.drawText(text_rect, message)
+
+    # @staticmethod
+    # def _get_valid_position(limb, parent_node):
+    #     """
+    # DEPRECATED
+    #     Return a valid_position relative position in case position is (0, 0)
+    #     :param limb:
+    #     :type limb: MayaLimb
+    #     :param parent_node:
+    #     :type parent_node: QGraphicsItem
+    #     :return: 2D coordinates
+    #     :rtype: (int, int)
+    #     """
+    #     ind = Indent(0)
+    #     position = limb.graph_position
+    #     if position == (0, 0):
+    #         relative_offset = limb.graph_offset
+    #         LOGGER.debug(f"{ind.nt(1)}relative_offset: '{relative_offset}'")
+    #
+    #         # Get absolute position
+    #         if parent_node:
+    #             x_offset, y_offset = relative_offset
+    #             position = (parent_node.pos().x() + x_offset,
+    #                         parent_node.pos().y() + y_offset)
+    #         else:
+    #             position = relative_offset
+    #         LOGGER.debug(f"{ind.nt(1)}position: '{position}'")
+    #     return position
 
     @abstractmethod
     def draw_limb(self, limb, parent_node=None):
