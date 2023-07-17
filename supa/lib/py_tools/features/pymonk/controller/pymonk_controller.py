@@ -143,12 +143,12 @@ class PymonkController(PymonkBaseController):
 
             # Get node settings (size, color, position, etc..)
             # do not remove without dealing with missing attributes !
-            node_settings = self.get_node_settings_from_limb(limb)
+            # node_settings = self.get_node_settings_from_limb(limb)
 
-            node = graph.draw_limb(limb, parent_node=parent_node)
+            node = graph.draw_limb(limb_model, limb, parent_node=parent_node)
 
             # Register Node (to allow synchronisation from node to instance)
-            model.register_node(node, limb_model)
+            # model.register_node(node, limb_model)
 
             if mode == 'guides':
                 guides = limb_model.get_guides()
@@ -181,43 +181,41 @@ class PymonkController(PymonkBaseController):
         menu = self._get_context_menu()
         self.view.place_and_open_context_menu(menu)
 
-
-
-    @staticmethod
-    def get_node_settings_from_limb(limb, indent=0):
-
-        """
-        Get a dict of keyword arguments for node settings based on limb's
-        attributes.
-        :param limb: limb_model associated with node
-        :type limb: MayaLimb
-        :param indent:
-        :type indent: int
-        :return: node setting as a keyword arguments dict.
-        :rtype: dict
-        """
-        ind = Indent(indent)
-        kwargs = {'label': limb.label, 'limb_color': limb.color,
-                  'edge_color': limb.edge_color}
-        # Apply other node settings
-        settings = (AttributesEnum.SEGMENTS,
-                    AttributesEnum.GRAPH_DIRECTION,
-                    AttributesEnum.ADD_FK,
-                    AttributesEnum.ADD_IK,
-                    AttributesEnum.ADD_RIBBON,
-                    AttributesEnum.ADD_IK_SPLINE)
-        # missing_attributes = []
-        for attr_name in settings:
-            LOGGER.info(f"{ind.nt(1)}Getting {limb}.{attr_name}...")
-            value = limb.get_attribute_or_default_value(attr_name)
-            LOGGER.info(f"{ind.nt(1)}{attr_name} value: {value}")
-            kwargs[attr_name] = value
-        # if missing_attributes:
-        #     node.set_missing_attributes(missing_attributes)
-        LOGGER.info(f'Returning kwargs:')
-        for k, v in kwargs.items():
-            LOGGER.info(f'{k}: {v}')
-        return kwargs
+    # @staticmethod
+    # def get_node_settings_from_limb(limb, indent=0):
+    #
+    #     """
+    #     Get a dict of keyword arguments for node settings based on limb's
+    #     attributes.
+    #     :param limb: limb_model associated with node
+    #     :type limb: MayaLimb
+    #     :param indent:
+    #     :type indent: int
+    #     :return: node setting as a keyword arguments dict.
+    #     :rtype: dict
+    #     """
+    #     ind = Indent(indent)
+    #     kwargs = {'label': limb.label, 'limb_color': limb.color,
+    #               'edge_color': limb.edge_color}
+    #     # Apply other node settings
+    #     settings = (AttributesEnum.SEGMENTS,
+    #                 AttributesEnum.GRAPH_DIRECTION,
+    #                 AttributesEnum.ADD_FK,
+    #                 AttributesEnum.ADD_IK,
+    #                 AttributesEnum.ADD_RIBBON,
+    #                 AttributesEnum.ADD_IK_SPLINE)
+    #     # missing_attributes = []
+    #     for attr_name in settings:
+    #         LOGGER.info(f"{ind.nt(1)}Getting {limb}.{attr_name}...")
+    #         value = limb.get_attribute_or_default_value(attr_name)
+    #         LOGGER.info(f"{ind.nt(1)}{attr_name} value: {value}")
+    #         kwargs[attr_name] = value
+    #     # if missing_attributes:
+    #     #     node.set_missing_attributes(missing_attributes)
+    #     LOGGER.info(f'Returning kwargs:')
+    #     for k, v in kwargs.items():
+    #         LOGGER.info(f'{k}: {v}')
+    #     return kwargs
 
     def draw_asset(self):
         """

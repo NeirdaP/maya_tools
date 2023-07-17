@@ -33,8 +33,12 @@ class Node(CustomPaintGraphNode):
         if not position:
             raise ValueError(f'Expected a position, got {position}')
         ind = Indent(0)
+        LOGGER.info(f'Setting position for Node: {self.label}...')
+        LOGGER.info(f'{ind.nt(1)}position: {position}')
+        LOGGER.info(f'{ind.nt(1)}offset: {offset}')
+        LOGGER.info(f'{ind.nt(1)}parent_node: {parent_node}')
         if position == (0, 0):
-            LOGGER.debug(f"{ind.nt(1)}offset: '{offset}'")
+            LOGGER.debug(f"{ind.nt(2)}offset: '{offset}'")
 
             # Get absolute position
             if parent_node:
@@ -45,10 +49,14 @@ class Node(CustomPaintGraphNode):
                                 parent_node.pos().y() + y_offset)
             else:
                 abs_position = offset
-            LOGGER.debug(f"{ind.nt(1)}position: '{position}'")
+            LOGGER.debug(f"{ind.nt(2)}position: '{position}'")
         else:
             abs_position = position
-        self.setPos(QPointF(*abs_position))
+        LOGGER.info(f'{ind.nt(1)}abs_position: {abs_position}')
+        q_pos = QPointF(*abs_position)
+        LOGGER.info(f'{ind.nt(1)}q_pos: {q_pos}')
+        self.setPos(q_pos)
+        LOGGER.info(f'{ind.nt(1)}self.pos(): {self.pos()}')
         self.update_edges()
 
     def set_direction(self, direction):

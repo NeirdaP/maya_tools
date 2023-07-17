@@ -62,5 +62,5 @@ class GraphWidget(AbstractGraphWidget):
     #     return position
 
     @abstractmethod
-    def draw_limb(self, limb, parent_node=None):
+    def draw_limb(self, limb_model, limb, parent_node=None):
         pass

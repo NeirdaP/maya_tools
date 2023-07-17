@@ -45,24 +45,39 @@ class LimbsGraphWidget(GraphWidget):
                 LOGGER.info(f'adding {i} badge on slot: {slot}...')
                 add_badges_method(slot)
 
-    def draw_limb(self, limb, parent_node=None):
+    def draw_limb(self, limb_model, limb, parent_node=None):
+        """
+
+        :param limb_model:
+        :type limb_model: MayaLimbModel
+        :param limb:
+        :type limb: MayaLimb
+        :param parent_node:
+        :type parent_node: Node
+        :return:
+        :rtype: Node
+        """
         if not limb:
             raise ValueError(f'Expected a limb, got {limb}')
         if not limb.color:
             raise ValueError(f'Expected a color, got {limb.color}')
         # Create node
         node = Node(self, label=limb.label)
+        node.set_controller(self.controller)
+        node.set_model(self.model)
+        self.model.register_node(node, limb_model)
+
         # position = self._get_valid_position(limb, parent_node)
         # LOGGER.info(f'position: {position}')
         node.set_position(limb.graph_position, limb.graph_offset,
                           parent_node=parent_node)
+        node.set_direction(limb.graph_direction)
         node.set_controller(self.controller)
-
+        node.set_segments(limb.segments)
         node.set_add_fk(limb.add_fk)
         node.set_add_ik(limb.add_ik)
         node.set_add_ik_spline(limb.add_ik_spline)
         node.set_add_ribbon(limb.add_ribbon)
-        node.set_model(self.model)
 
         LOGGER.info(f'Adding badges for node with label: {limb.label}...')
         self.add_badges(node)
