@@ -57,6 +57,11 @@ class LimbsGraphWidget(GraphWidget):
         :return:
         :rtype: Node
         """
+        assert self.controller, f'Expected self.controller, got: ' \
+                                f'{self.controller}. Please set_controller ' \
+                                f'first.'
+        assert self.model, f'Expected self.model, got: {self.model}. Please ' \
+                           f'set_model first.'
         if not limb:
             raise ValueError(f'Expected a limb, got {limb}')
         if not limb.color:
@@ -67,8 +72,6 @@ class LimbsGraphWidget(GraphWidget):
         node.set_model(self.model)
         self.model.register_node(node, limb_model)
 
-        # position = self._get_valid_position(limb, parent_node)
-        # LOGGER.info(f'position: {position}')
         node.set_position(limb.graph_position, limb.graph_offset,
                           parent_node=parent_node)
         node.set_direction(limb.graph_direction)
