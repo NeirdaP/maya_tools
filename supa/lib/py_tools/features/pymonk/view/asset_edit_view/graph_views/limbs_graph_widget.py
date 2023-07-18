@@ -1,6 +1,6 @@
 from qtpy.QtCore import QPointF
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 from .graph_items.badges import FkBadge, IkBadge, RibbonBadge, IkSplineBadge
 from .graph_widget import GraphWidget
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
@@ -23,6 +23,20 @@ class LimbsGraphWidget(GraphWidget):
         # return super(LimbsGraphWidget, self).mapRectFromScene(*args, **kwargs)
 
     def add_badge(self, badge_class, label, point, parent=None):
+        """
+        Cast a badge instance of given badge_class type, with given label, and
+        point coordinates, with optional parent
+        :param badge_class: class type for new badge instance.
+        :type badge_class: FkBadge, IkBadge, RibbonBadge, IkSplineBadge
+        :param label: badge label.
+        :type label: str
+        :param point: badge's position.
+        :type point: (int, int), [int, int]
+        :param parent: optional parent node.
+        :type parent: Node
+        :return: new badge instance of specified type
+        :rtype: FkBadge, IkBadge, RibbonBadge, IkSplineBadge
+        """
         LOGGER.info(f'Adding badge using badge class: {badge_class}...')
         LOGGER.info(f'point: {point}')
         badge = badge_class(self, label, parent=parent)
@@ -31,31 +45,23 @@ class LimbsGraphWidget(GraphWidget):
         badge.set_position(point, offset=(0, 0), parent_node=parent)
         return badge
 
-    def add_fk_badge(self, label, point, parent=None):
-        return self.add_badge(FkBadge, label, point, parent=parent)
-
-    def add_ik_badge(self, label, point, parent=None):
-        return self.add_badge(IkBadge, label, point, parent=parent)
-
-    def add_ribbon_badge(self, label, point, parent=None):
-        return self.add_badge(RibbonBadge, label, point, parent=parent)
-
-    def add_ik_spline_badge(self, label, point, parent=None):
-        return self.add_badge(IkSplineBadge, label, point, parent=parent)
-
     def add_badges(self, node, controller, model):
-        label = node.label
-        settings = ((node.get_fk_slots, self.add_fk_badge),
-                    (node.get_ik_slots, self.add_ik_badge),
-                    (node.get_ribbon_slots, self.add_ribbon_badge),
-                    (node.get_ik_spline_slots, self.add_ik_spline_badge))
-        for get_slots_method, add_badge_method in settings:
-            LOGGER.info(f'using method: {get_slots_method}...')
-            slots = get_slots_method()
-            LOGGER.info(f'slots: {slots}...')
+        ind = Indent(0)
+        badge_classes = {'fk': FkBadge,
+                         'ik': IkBadge,
+                         'ribbon': RibbonBadge,
+                         'ik_spline': IkSplineBadge}
+        for sub_type, slots in node.slots.items():
+            LOGGER.info(f'{ind.nt(1)}sub_type: {sub_type}')
+            LOGGER.info(f'{ind.nt(2)}slots: {slots}...')
             for i, slot in enumerate(slots):
-                LOGGER.info(f'adding {i} badge on slot: {slot}...')
-                badge = add_badge_method(label, slot, node)
+                LOGGER.info(f'{ind.nt(1)}- {i}')
+                LOGGER.info(f'{ind.nt(2)}sub_type: {sub_type}')
+                LOGGER.info(f'{ind.nt(2)}slot: {slot}')
+                badge_class = badge_classes.get(sub_type)
+                LOGGER.info(f'{ind.nt(2)}badge_class: {badge_class}')
+                badge = self.add_badge(badge_class, label=sub_type,
+                                       point=slot, parent=node)
                 badge.set_controller(controller)
                 badge.set_model(model)
 

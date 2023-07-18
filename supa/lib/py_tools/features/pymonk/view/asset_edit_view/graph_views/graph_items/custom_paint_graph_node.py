@@ -1,7 +1,7 @@
 from collections import OrderedDict
 
 from qtpy import QtCore, QtGui, QtWidgets
-from qtpy.QtCore import QPointF
+from qtpy.QtCore import QPointF, Qt
 
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
@@ -218,20 +218,22 @@ class CustomPaintGraphNode(AbstractGraphNode):
         LOGGER.debug(f'self.x_units: {self.x_units}')
         LOGGER.debug(f'self.y_units: {self.y_units}')
         if self.x_units > 1:
-            for i in range(self.x_units):
+            first_split = min_x + self.unit
+            for i in range(self.x_units - 1):
                 x_split_points = []
                 for y in (min_y, max_y):
-                    x = min_x + (GraphSettings.GRID_UNIT * i + 1)
+                    x = first_split + (GraphSettings.GRID_UNIT * i)
                     if x > width:
                         raise ValueError('x cannot be superior to width.')
                     x_split_points.append((x, y))
                 LOGGER.debug(f'appending x_split_points: {x_split_points}')
                 splits.append(x_split_points)
         if self.y_units > 1:
-            for i in range(self.y_units):
+            first_split = min_y + self.unit
+            for i in range(self.y_units - 1):
                 y_split_points = []
                 for x in (min_x, max_x):
-                    y = min_y + (GraphSettings.GRID_UNIT * i + 1)
+                    y = first_split + (GraphSettings.GRID_UNIT * i)
                     if y > height:
                         raise ValueError('y cannot be superior to height.')
                     y_split_points.append((x, y))
@@ -404,15 +406,21 @@ class CustomPaintGraphNode(AbstractGraphNode):
         # Text ----------------------------------------------------------------
         painter.setPen(QtGui.QPen(QtCore.Qt.black, 0))
         font = QtGui.QFont()
-        font.setWeight(1000)
+        font.setWeight(400)
+        font.setPointSize(5)
+        font.setBold(True)
         painter.setFont(font)
         painter.drawRoundedRect(*self.get_center(), *self._get_dimensions(),
                                 *self.corner_radii)
 
         label_rect = QtCore.QRectF(*self._get_label_center(),
                                    *self._get_label_dimensions())
+        # label_rect = QtCore.QRectF(*self.get_center(),
+        #                            *self._get_dimensions())
         text_option = QtGui.QTextOption()
-        text_option.setAlignment(QtCore.Qt.AlignCenter)
+        # text_option.setAlignment(QtCore.Qt.AlignCenter)
+        text_option.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+
         text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)
         painter.drawText(label_rect, self.label, text_option)
         splits = self.get_splits()

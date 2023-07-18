@@ -1,9 +1,12 @@
 import weakref
-from smks_core.logging import LOGGER, Indent
+from abc import abstractmethod
+
 from qtpy import QtCore, QtGui, QtWidgets
 from qtpy.QtCore import QPointF
 
+from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
+
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -76,9 +79,13 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         """
         return self.unit
 
+    @abstractmethod
+    def _get_dimensions(self):
+        pass
+
     def get_center(self):
         """
-        Get node's center coordinates based on it's width and height.
+        Get node's center coordinates based on its width and height.
         :return: tuple of x and y coordinates of the node's center.
         :rtype: (int, int)
         """
@@ -91,28 +98,31 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         :return: width subtracted by twice the margin value
         :rtype: int
         """
-        LOGGER.info(f'Using self.margin: {self.margin}')
+        LOGGER.debug(f'Using self.margin: {self.margin}')
         label_width = self.get_width() - (self.margin * 2)
         LOGGER.debug(f'label_width: {label_width}')
         return label_width
 
-    def _get_label_height(self):
-        """
-        Return a smaller width equal to: height - (2 * margin)
-        :return: height subtracted by twice the margin value
-        :rtype: int
-        """
-        LOGGER.info(f'Using self.margin: {self.margin}')
-        label_height = self.get_height() - (self.margin * 2)
-        LOGGER.debug(f'label_height: {label_height}')
-        return label_height
+    # def _get_label_height(self):
+    #     """
+    #     Return a smaller width equal to: height - (2 * margin)
+    #     :return: height subtracted by twice the margin value
+    #     :rtype: int
+    #     """
+    #     LOGGER.debug(f'Using self.margin: {self.margin}')
+    #     # label_height = self.get_height() - (self.margin * 2)
+    #     label_height = self.get_height()
+    #     LOGGER.debug(f'label_height: {label_height}')
+    #     return label_height
 
     def _get_label_dimensions(self):
-        return self._get_label_width(), self._get_label_height()
+        return self._get_label_width(), self.get_height()
 
     def _get_label_center(self):
-        LOGGER.info(f'Using self.margin: {self.margin}')
-        return [_ + self.margin for _ in self.get_center()]
+        # LOGGER.debug(f'Using self.margin: {self.margin}')
+        # return [_ + self.margin for _ in self.get_center()]
+        width, height = self._get_label_dimensions()
+        return width * -.5, height * -.5
 
     @property
     def controller(self):
@@ -162,10 +172,10 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         if not position:
             raise ValueError(f'Expected a position, got {position}')
         ind = Indent(0)
-        LOGGER.info(f'Setting position for Node: {self.label}...')
-        LOGGER.info(f'{ind.nt(1)}position: {position}')
-        LOGGER.info(f'{ind.nt(1)}offset: {offset}')
-        LOGGER.info(f'{ind.nt(1)}parent_node: {parent_node}')
+        LOGGER.debug(f'Setting position for Node: {self.label}...')
+        LOGGER.debug(f'{ind.nt(1)}position: {position}')
+        LOGGER.debug(f'{ind.nt(1)}offset: {offset}')
+        LOGGER.debug(f'{ind.nt(1)}parent_node: {parent_node}')
         if position == (0, 0):
             LOGGER.debug(f"{ind.nt(2)}offset: '{offset}'")
 
@@ -181,11 +191,11 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
             LOGGER.debug(f"{ind.nt(2)}position: '{position}'")
         else:
             abs_position = position
-        LOGGER.info(f'{ind.nt(1)}abs_position: {abs_position}')
+        LOGGER.debug(f'{ind.nt(1)}abs_position: {abs_position}')
         q_pos = QPointF(*abs_position)
-        LOGGER.info(f'{ind.nt(1)}q_pos: {q_pos}')
+        LOGGER.debug(f'{ind.nt(1)}q_pos: {q_pos}')
         self.setPos(q_pos)
-        LOGGER.info(f'{ind.nt(1)}self.pos(): {self.pos()}')
+        LOGGER.debug(f'{ind.nt(1)}self.pos(): {self.pos()}')
         self.update_edges()
 
     def mousePressEvent(self, event):
