@@ -1,7 +1,9 @@
 import weakref
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, Indent
 from qtpy import QtCore, QtGui, QtWidgets
+from qtpy.QtCore import QPointF
 
+from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 
@@ -43,6 +45,10 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         # Color
         self.color = QtCore.Qt.yellow
         self.graph = graph_widget
+        self.corner_radii = (GraphSettings.CORNER_RADIUS,
+                             GraphSettings.CORNER_RADIUS)
+        self.margin = GraphSettings.MARGIN
+        self.unit = GraphSettings.GRID_UNIT
 
         self.setToolTip(self.label)
 
@@ -53,6 +59,60 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         self.setCacheMode(self.DeviceCoordinateCache)
         self.setZValue(1)
         self.setAcceptHoverEvents(True)
+
+    def get_width(self):
+        """
+        Return node width in pixel base on GRID_UNIT and the amount of x_units.
+        :return: self.unit * self.x_units
+        :rtype: int
+        """
+        return self.unit
+
+    def get_height(self):
+        """
+        Return node height in pixel base on GRID_UNIT and the amount of y_units.
+        :return: self.unit * self.x_units
+        :rtype: int
+        """
+        return self.unit
+
+    def get_center(self):
+        """
+        Get node's center coordinates based on it's width and height.
+        :return: tuple of x and y coordinates of the node's center.
+        :rtype: (int, int)
+        """
+        width, height = self._get_dimensions()
+        return width * -.5, height * -.5
+
+    def _get_label_width(self):
+        """
+        Return a smaller width equal to: width - (2 * margin)
+        :return: width subtracted by twice the margin value
+        :rtype: int
+        """
+        LOGGER.info(f'Using self.margin: {self.margin}')
+        label_width = self.get_width() - (self.margin * 2)
+        LOGGER.debug(f'label_width: {label_width}')
+        return label_width
+
+    def _get_label_height(self):
+        """
+        Return a smaller width equal to: height - (2 * margin)
+        :return: height subtracted by twice the margin value
+        :rtype: int
+        """
+        LOGGER.info(f'Using self.margin: {self.margin}')
+        label_height = self.get_height() - (self.margin * 2)
+        LOGGER.debug(f'label_height: {label_height}')
+        return label_height
+
+    def _get_label_dimensions(self):
+        return self._get_label_width(), self._get_label_height()
+
+    def _get_label_center(self):
+        LOGGER.info(f'Using self.margin: {self.margin}')
+        return [_ + self.margin for _ in self.get_center()]
 
     @property
     def controller(self):
@@ -87,35 +147,46 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         for edge in self._edges:
             edge().adjust()
 
-    def itemChange(self, change, value):
+    def set_position(self, position, offset=(0, 0), parent_node=None):
         """
-        Subclassing of built function that watches any change on Graph items.
-        If an item position change occurs, update the edges linking the nodes
-        together.
-        :param change: type of change
-        :type change:
-        :param value:
-        :type value:
-        :return: inherited return value from mother class.itemChange method
-        :rtype: Unknown
+        Place the given node at given position and update it's edges
+        :param position: x, y position
+        :type position:  (int, int), [int, int]
+        :param offset: x, y offset
+        :type offset: (int, int), [int, int]
+        :param parent_node: optional parent node, if any.
+        :type parent_node: QGraphicsItem
+        :return:
+        :rtype:
         """
-        LOGGER.debug(f'change: {change}')
-        LOGGER.debug(f'value: {value}')
-        if change == QtWidgets.QGraphicsItem.ItemPositionChange:
-            self.update_edges()
+        if not position:
+            raise ValueError(f'Expected a position, got {position}')
+        ind = Indent(0)
+        LOGGER.info(f'Setting position for Node: {self.label}...')
+        LOGGER.info(f'{ind.nt(1)}position: {position}')
+        LOGGER.info(f'{ind.nt(1)}offset: {offset}')
+        LOGGER.info(f'{ind.nt(1)}parent_node: {parent_node}')
+        if position == (0, 0):
+            LOGGER.debug(f"{ind.nt(2)}offset: '{offset}'")
 
-            # store position change
-            position = (value.x(), value.y())
-            node_size = (
-                self.boundingRect().width(),
-                self.boundingRect().height())
-
-            self.model.add_position_to_update(self, position)
-            self.controller.set_pymel_limb_graph_position()
-
-            self.model.add_size_to_update(self, node_size)
-            self.controller.set_pymel_graph_size()
-        return super(AbstractGraphNode, self).itemChange(change, value)
+            # Get absolute position
+            if parent_node:
+                # parent_position = parent_node.pos()
+                # abs_position = [p + o for p, o in zip(parent_position, offset)]
+                x_offset, y_offset = offset
+                abs_position = (parent_node.pos().x() + x_offset,
+                                parent_node.pos().y() + y_offset)
+            else:
+                abs_position = offset
+            LOGGER.debug(f"{ind.nt(2)}position: '{position}'")
+        else:
+            abs_position = position
+        LOGGER.info(f'{ind.nt(1)}abs_position: {abs_position}')
+        q_pos = QPointF(*abs_position)
+        LOGGER.info(f'{ind.nt(1)}q_pos: {q_pos}')
+        self.setPos(q_pos)
+        LOGGER.info(f'{ind.nt(1)}self.pos(): {self.pos()}')
+        self.update_edges()
 
     def mousePressEvent(self, event):
         self.update()

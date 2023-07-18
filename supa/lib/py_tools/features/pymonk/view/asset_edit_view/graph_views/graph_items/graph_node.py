@@ -18,47 +18,6 @@ class Node(CustomPaintGraphNode):
     def __init__(self, graph_widget, label=None, *args, **kwargs):
         super(Node, self).__init__(graph_widget, label=label, *args, **kwargs)
 
-    def set_position(self, position, offset, parent_node=None):
-        """
-        Place the given node at given position and update it's edges
-        :param position: x, y position
-        :type position:  (int, int), [int, int]
-        :param offset: x, y offset
-        :type offset: (int, int), [int, int]
-        :param parent_node: optional parent node, if any.
-        :type parent_node: QGraphicsItem
-        :return:
-        :rtype:
-        """
-        if not position:
-            raise ValueError(f'Expected a position, got {position}')
-        ind = Indent(0)
-        LOGGER.info(f'Setting position for Node: {self.label}...')
-        LOGGER.info(f'{ind.nt(1)}position: {position}')
-        LOGGER.info(f'{ind.nt(1)}offset: {offset}')
-        LOGGER.info(f'{ind.nt(1)}parent_node: {parent_node}')
-        if position == (0, 0):
-            LOGGER.debug(f"{ind.nt(2)}offset: '{offset}'")
-
-            # Get absolute position
-            if parent_node:
-                # parent_position = parent_node.pos()
-                # abs_position = [p + o for p, o in zip(parent_position, offset)]
-                x_offset, y_offset = offset
-                abs_position = (parent_node.pos().x() + x_offset,
-                                parent_node.pos().y() + y_offset)
-            else:
-                abs_position = offset
-            LOGGER.debug(f"{ind.nt(2)}position: '{position}'")
-        else:
-            abs_position = position
-        LOGGER.info(f'{ind.nt(1)}abs_position: {abs_position}')
-        q_pos = QPointF(*abs_position)
-        LOGGER.info(f'{ind.nt(1)}q_pos: {q_pos}')
-        self.setPos(q_pos)
-        LOGGER.info(f'{ind.nt(1)}self.pos(): {self.pos()}')
-        self.update_edges()
-
     def set_direction(self, direction):
         assert len(direction) == 2, f'Expected a 2 components direction for x '\
                                     f'and y, got: {len(direction)}'

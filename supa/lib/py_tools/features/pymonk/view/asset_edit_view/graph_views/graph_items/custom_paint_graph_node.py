@@ -1,8 +1,11 @@
-from smks_core.logging import LOGGER
+from collections import OrderedDict
+
 from qtpy import QtCore, QtGui, QtWidgets
 from qtpy.QtCore import QPointF
 
+from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
+
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items._abstract_graph_node import AbstractGraphNode
 
@@ -31,9 +34,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
         self._add_ik_spline = 0
         self._direction_x = 1
         self._direction_y = 0
-
-        self.corner_radii = (GraphSettings.CORNER_RADIUS,
-                             GraphSettings.CORNER_RADIUS)
 
     @property
     def segments(self):
@@ -82,8 +82,15 @@ class CustomPaintGraphNode(AbstractGraphNode):
         return self._missing_attributes
 
     @property
+    def options_table(self):
+        return OrderedDict([('fk', self.add_fk),
+                            ('ik', self.add_ik),
+                            ('ribbon', self.add_ribbon),
+                            ('ik_spline', self.add_ik_spline)])
+
+    @property
     def options(self):
-        return self._add_fk, self._add_ik, self._add_ribbon, self._add_ik_spline
+        return self.options_table.values()
 
     @property
     def x_units(self):
@@ -144,40 +151,8 @@ class CustomPaintGraphNode(AbstractGraphNode):
         LOGGER.debug(f'Returning dimensions: {width}, {height}')
         return width, height
 
-    def get_center(self):
-        """
-        Get node's center coordinates based on it's width and height.
-        :return: tuple of x and y coordinates of the node's center.
-        :rtype: (int, int)
-        """
-        width, height = self._get_dimensions()
-        return width * -.5, height * -.5
-
     def boundingRect(self):
         return QtCore.QRectF(*self.get_center(), *self._get_dimensions())
-
-    def _get_label_center(self):
-        return [_ + GraphSettings.MARGIN for _ in self.get_center()]
-
-    def _get_label_width(self):
-        """
-        Return a smaller width equal to: width - (2 * margin)
-        :return: width subtracted by twice the margin value
-        :rtype: int
-        """
-        label_width = self.get_width() - (GraphSettings.MARGIN * 2)
-        LOGGER.debug(f'label_width: {label_width}')
-        return label_width
-
-    def _get_label_height(self):
-        """
-        Return a smaller width equal to: height - (2 * margin)
-        :return: height subtracted by twice the margin value
-        :rtype: int
-        """
-        label_height = self.get_height() - (GraphSettings.MARGIN * 2)
-        LOGGER.debug(f'label_height: {label_height}')
-        return label_height
 
     @staticmethod
     def _get_badge_dimensions():
@@ -190,9 +165,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
         height = GraphSettings.GRID_UNIT
         LOGGER.debug(f'Returning badge dimensions: {width}, {height}')
         return width, height
-
-    def _get_label_dimensions(self):
-        return self._get_label_width(), self._get_label_height()
 
     @property
     def min_x(self):
@@ -269,87 +241,153 @@ class CustomPaintGraphNode(AbstractGraphNode):
 
     def get_x_centers(self):
         grid_unit = GraphSettings.GRID_UNIT
-        step = grid_unit * .5
+        step = grid_unit
+        first_center = self.min_x + (step // 2)
         x_centers = []
-        for unit in range(self.x_units):
-            x_centers.append(self.min_x + step)
-            step = grid_unit
+        for i in range(self.x_units):
+            x_centers.append(first_center + (step * i))
         return x_centers
 
     def get_y_centers(self):
         grid_unit = GraphSettings.GRID_UNIT
-        step = grid_unit * .5
+        step = grid_unit
+        first_center = self.min_y + (step // 2)
         y_centers = []
-        for unit in range(self.y_units):
-            y_centers.append(self.min_y + step)
-            step = grid_unit
+        for i in range(self.y_units):
+            y_centers.append(first_center + (step * i))
         return y_centers
 
-    def get_slots(self):
+    @property
+    def slots(self):
         """
         Return a list of slots centers in node's direction order
         :return: slot centers
         :rtype: [QpointF, QPointF, etc...]
         """
+        ind = Indent(0)
         x_centers = self.get_x_centers()
+        LOGGER.info(f'{self.label} x_centers: {x_centers}')
         y_centers = self.get_y_centers()
+        LOGGER.info(f'{self.label} y_centers: {y_centers}')
+        true_options = self.true_options.keys()
+
+        x_centers_amount = len(x_centers)
+        y_centers_amount = len(y_centers)
+        true_options_amount = len(true_options)
+
+        slots = OrderedDict()
         if self.direction_x:
-            slots = [QPointF(x, y) for x in x_centers for y in y_centers]
+            # iterate on secondary axis (Y) first
+            assert y_centers_amount == true_options_amount, \
+                f'Expected same amount of y_centers as true_options, got: ' \
+                f'{y_centers_amount}, {true_options_amount}.'
+            assert x_centers_amount == self.segments, \
+                f'Expected same amount of x_centers as self.segments, got: ' \
+                f'{x_centers_amount}, {self.segments}.'
+            for y, sub_type in zip(y_centers, true_options):
+                slots[sub_type] = [(x, y) for x in x_centers]
         else:
-            slots = [QPointF(x, y) for y in y_centers for x in x_centers]
+            # iterate on secondary axis (X) first
+            assert x_centers_amount == true_options_amount, \
+                f'Expected same amount of x_centers as true_options, got: ' \
+                f'{x_centers_amount}, {true_options_amount}.'
+            assert y_centers_amount == self.segments, \
+                f'Expected same amount of y_centers as self.segments, got: ' \
+                f'{y_centers_amount}, {self.segments}.'
+            for x, sub_type in zip(x_centers, true_options):
+                slots[sub_type] = [(x, y) for y in y_centers]
+
+        # print slots
+        LOGGER.info(f'{self.label} slots ({len(slots)}):')
+        for sub_type, slot_centers in slots.items():
+            LOGGER.info(f'{ind.nt(1)}- {sub_type} {len(slot_centers)}:')
+            for center in slot_centers:
+                LOGGER.info(f'{ind.nt(2)}- {center}')
         return slots
 
+    # def get_slots_slice(self, weight, sub_type='fk'):
+    #     """
+    #
+    #     :param weight:
+    #     :type weight: int
+    #     :param sub_type:
+    #     :type sub_type: str
+    #     :return:
+    #     :rtype: list
+    #     """
+    #     if not self.add_fk:
+    #         return []
+    #     segments = self.segments
+    #     LOGGER.info(f'segments: {segments}')
+    #     start_index = segments * weight
+    #     LOGGER.info(f'start_index: {start_index}')
+    #     end_index = segments * (weight + 1)
+    #     LOGGER.info(f'end_index: {end_index}')
+    #     if start_index < 0:
+    #         raise ValueError('start_index cannot be inferior to 0.')
+    #     if end_index < 1:
+    #         raise ValueError('end_index cannot be inferior to 1.')
+    #     LOGGER.info(f'{self.label} {sub_type} slice: '
+    #                 f'[{start_index}:{end_index}]')
+    #
+    #     slots = self.get_slots()
+    #     slots_slice = slots[start_index:end_index]
+    #     LOGGER.info(f'{self.label} {sub_type}_slots ({len(slots_slice)}):')
+    #     for slot in slots_slice:
+    #         LOGGER.info(f'{SPACE}- {slot}')
+    #     return slots_slice
+
+    @property
+    def true_options(self):
+        true_options = {key: value for key, value in self.options_table.items()
+                        if value is True}
+        LOGGER.info(f'true_options: {true_options}')
+        return true_options
+
     def get_fk_slots(self):
-        LOGGER.info(f'self.add_fk: {self.add_fk}')
-        if not self.add_fk:
-            return []
-        slots = self.get_slots()
-        # weight = sum(self.options[:self.options.index(self.add_ribbon)])
-        weight = 1 - self.options.count(False)  # TO FIX LATER - MAKE IT DYNAMIC
-        start_index = self.segments * weight
-        end_index = self.segments * (weight + 1)
-        fk_slots = slots[start_index:end_index]
-        LOGGER.info('fk_slots')
-        return fk_slots
+        LOGGER.info(f'{self.label} self.add_fk: {self.add_fk}')
+        return self.slots.get('fk', tuple())
 
     def get_ik_slots(self):
-        LOGGER.info(f'self.add_ik: {self.add_ik}')
-        if not self.add_ik:
-            return []
-        slots = self.get_slots()
-        # weight = sum(self.options[:self.options.index(self.add_ribbon)])
-        weight = 2 - self.options.count(False)  # TO FIX LATER - MAKE IT DYNAMIC
-        start_index = self.segments * weight
-        end_index = self.segments * (weight + 1)
-        ik_slots = slots[start_index:end_index]
-        LOGGER.info('ik_slots')
-        return ik_slots
+        LOGGER.info(f'{self.label} self.add_ik: {self.add_ik}')
+        return self.slots.get('ik', tuple())
 
     def get_ribbon_slots(self):
-        LOGGER.info(f'self.add_ribbon: {self.add_ribbon}')
-        if not self.add_ribbon:
-            return []
-        slots = self.get_slots()
-        # weight = sum(self.options[:self.options.index(self.add_ribbon)])
-        weight = 3 - self.options.count(False)  # TO FIX LATER - MAKE IT DYNAMIC
-        start_index = self.segments * weight
-        end_index = self.segments * (weight + 1)
-        ribbon_slots = slots[start_index:end_index]
-        LOGGER.info('ribbon_slots')
-        return ribbon_slots
+        LOGGER.info(f'{self.label} self.add_ribbon: {self.add_ribbon}')
+        return self.slots.get('ribbon', tuple())
 
     def get_ik_spline_slots(self):
-        LOGGER.info(f'self.add_ik_spline: {self.add_ik_spline}')
-        if not self.add_ik_spline:
-            return []
-        slots = self.get_slots()
-        # weight = sum(self.options[:self.options.index(self.add_ribbon)])
-        weight = 4 - self.options.count(False)  # TO FIX LATER - MAKE IT DYNAMIC
-        start_index = self.segments * weight
-        end_index = self.segments * (weight + 1)
-        ik_spline_slots = slots[start_index:end_index]
-        LOGGER.info('ik_spline_slots')
-        return ik_spline_slots
+        LOGGER.info(f'{self.label} self.add_ik_spline: {self.add_ik_spline}')
+        return self.slots.get('ik_spline', tuple())
+
+    def itemChange(self, change, value):
+        """
+        Subclassing of built function that watches any change on Graph items.
+        If an item position change occurs, update the edges linking the nodes
+        together.
+        :param change: type of change
+        :type change:
+        :param value:
+        :type value:
+        :return: inherited return value from mother class.itemChange method
+        :rtype: Unknown
+        """
+        LOGGER.debug(f'change: {change}')
+        LOGGER.debug(f'value: {value}')
+        if change == QtWidgets.QGraphicsItem.ItemPositionChange:
+            self.update_edges()
+
+            # store position change
+            position = (value.x(), value.y())
+            node_size = (self.boundingRect().width(),
+                         self.boundingRect().height())
+
+            self.model.add_position_to_update(self, position)
+            self.controller.set_pymel_limb_graph_position()
+
+            self.model.add_size_to_update(self, node_size)
+            self.controller.set_pymel_graph_size()
+        return super(AbstractGraphNode, self).itemChange(change, value)
 
     def paint(self, painter, option, widget):
         painter.setPen(QtCore.Qt.NoPen)
