@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QGraphicsItem, QStyle
-from qtpy.QtGui import QColor, QBrush, QPen, QFont, QTextOption
-from qtpy.QtCore import QRectF, Qt, QPointF
+from qtpy.QtGui import QColor, QBrush, QPen, QFont, QTextOption, QPainter
+from qtpy.QtCore import QRectF, QRect, Qt, QPointF
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
@@ -14,12 +14,12 @@ class _AbstractBadge(AbstractGraphNode):
         super(_AbstractBadge, self).__init__(graph_widget, label=label,
                                              *args, **kwargs)
         self.margin = 1
+        self.pen = QPen()
         # self.unit = GraphSettings.GRID_UNIT
         self.setFlag(self.ItemIsMovable, False)
         self.color = Qt.green
         self.corner_radii = (GraphSettings.CORNER_RADIUS // 2,
                              GraphSettings.CORNER_RADIUS // 2)
-        self.outline_width = 2
         self.unit = GraphSettings.GRID_UNIT // 2
 
     def _get_dimensions(self):
@@ -29,16 +29,35 @@ class _AbstractBadge(AbstractGraphNode):
         :rtype: (int, int)
         """
         unit = self.unit
-        outline_twice = self.outline_width * 2
-        LOGGER.debug(f'outline_twice: {outline_twice}')
         LOGGER.debug(f'unit: {unit}')
-        width = unit + outline_twice
-        height = unit + outline_twice
+        width = unit
+        height = unit
         LOGGER.debug(f'Returning dimensions: {width}, {height}')
         return width, height
 
+    def _get_bounding_dimensions(self):
+        """
+        Return a couple of pixel values for both width and height.
+        :return: return a tuple with (width, height)
+        :rtype: (int, int)
+        """
+        width, height = self._get_dimensions()
+        twice_pen = 2 * self.pen.width()
+        return width + twice_pen, height + twice_pen
+
+    def _get_bounding_center(self):
+        """
+        Get node's center coordinates based on its width and height.
+        :return: tuple of x and y coordinates of the node's center.
+        :rtype: (int, int)
+        """
+        width, height = self._get_bounding_dimensions()
+        return width * -.5, height * -.5
+
     def boundingRect(self):
-        return QRectF(*self.get_center(), *self._get_dimensions())
+        # return QRectF(*self.get_center(), *self._get_dimensions())
+        return QRect(*self._get_bounding_center(),
+                     *self._get_bounding_dimensions())
 
     def itemChange(self, change, value):
         """
@@ -79,16 +98,19 @@ class _AbstractBadge(AbstractGraphNode):
         return label_height
 
     def _get_label_center(self):
-        LOGGER.debug(f'Using self.margin: {self.margin}')
-        return [_ + self.margin for _ in self.get_center()]
+        width, height = self._get_label_dimensions()
+        return width * -.5, height * -.5
 
     def _get_label_dimensions(self):
         return self._get_label_width(), self._get_label_height()
 
     def paint(self, painter, option, widget):
         LOGGER.debug(f'Painting {self.label}...')
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(Qt.darkGray)
+        # self.pen = Qt.NoPen
+
+        painter.setPen(self.pen)
+        # painter.setBrush(Qt.darkGray)
+        painter.setRenderHint(QPainter.Antialiasing)
 
         # Alternative Color when selected -------------------------------------
         if option.state & QStyle.State_Selected:
@@ -99,9 +121,12 @@ class _AbstractBadge(AbstractGraphNode):
         painter.setBrush(QBrush(color))
 
         # Text ----------------------------------------------------------------
-        painter.setPen(QPen(Qt.black, 0))
+        # painter.setPen(QPen(Qt.black, 0))
+        # painter.setPen(self.pen)
         font = QFont()
-        font.setWeight(1000)
+        font.setWeight(400)
+        font.setPointSize(5)
+        font.setBold(True)
         painter.setFont(font)
 
         # Paint main rounded rectangle
@@ -124,16 +149,6 @@ class _AbstractBadge(AbstractGraphNode):
         text_option.setAlignment(Qt.AlignCenter)
         text_option.setWrapMode(QTextOption.WrapAnywhere)
         painter.drawText(label_rect, self.label, text_option)
-
-        # splits = self.get_splits()
-        # if not splits:
-        #     return
-        # # Draw split lines across the node to represent the limb's segments.
-        # splits_line_color = QColor(Qt.black)
-        # splits_line_color.setAlpha(128)
-        # for p1, p2 in splits:
-        #     painter.setPen(QPen(splits_line_color, 0))
-        #     painter.drawLine(QPointF(*p1), QPointF(*p2))
 
 
 class FkBadge(_AbstractBadge):

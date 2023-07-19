@@ -46,6 +46,17 @@ class LimbsGraphWidget(GraphWidget):
         return badge
 
     def add_badges(self, node, controller, model):
+        """
+        Add badges on every slot of given node.
+        :param node:
+        :type node:
+        :param controller:
+        :type controller:
+        :param model:
+        :type model:
+        :return:
+        :rtype:
+        """
         ind = Indent(0)
         badge_classes = {'fk': FkBadge,
                          'ik': IkBadge,
@@ -60,18 +71,20 @@ class LimbsGraphWidget(GraphWidget):
                 LOGGER.info(f'{ind.nt(2)}slot: {slot}')
                 badge_class = badge_classes.get(sub_type)
                 LOGGER.info(f'{ind.nt(2)}badge_class: {badge_class}')
-                badge = self.add_badge(badge_class, label=sub_type,
-                                       point=slot, parent=node)
+                badge = self.add_badge(badge_class, label=sub_type, point=slot,
+                                       parent=node)
                 badge.set_controller(controller)
                 badge.set_model(model)
 
-    def draw_limb(self, limb_model, limb, parent_node=None):
+    def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
         """
 
         :param limb_model:
         :type limb_model: MayaLimbModel
         :param limb:
         :type limb: MayaLimb
+        :param edge_color:
+        :type edge_color:
         :param parent_node:
         :type parent_node: Node
         :return:
@@ -92,7 +105,6 @@ class LimbsGraphWidget(GraphWidget):
         node.set_model(self.model)
         self.model.register_node(node, limb_model)
 
-
         node.set_direction(limb.graph_direction)
         node.set_controller(self.controller)
         node.set_segments(limb.segments)
@@ -109,5 +121,5 @@ class LimbsGraphWidget(GraphWidget):
 
         node.set_node_color(limb.color)
         if parent_node:
-            self.scene().addItem(Edge(parent_node, node, limb.edge_color))
+            self.scene().addItem(Edge(parent_node, node, edge_color))
         return node

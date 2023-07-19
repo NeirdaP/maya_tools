@@ -111,6 +111,14 @@ class PymonkController(PymonkBaseController):
         context_menu.set_controller(self)
         return context_menu
 
+    @staticmethod
+    def get_edge_color(limb):
+        edge_color = PymonkEnum.GREY
+        if limb.is_followed:
+            edge_color = PymonkEnum.YELLOW
+        LOGGER.debug(f'Returning {edge_color}')
+        return edge_color
+
     def _recursive_draw_limb(self, limb_model, parent_limb_model=None,
                              indent=0):
         """
@@ -145,7 +153,9 @@ class PymonkController(PymonkBaseController):
             # do not remove without dealing with missing attributes !
             # node_settings = self.get_node_settings_from_limb(limb)
 
-            node = graph.draw_limb(limb_model, limb, parent_node=parent_node)
+            edge_color = self.get_edge_color(limb)
+            node = graph.draw_limb(limb_model, limb, edge_color,
+                                   parent_node=parent_node)
 
             # Register Node (to allow synchronisation from node to instance)
             # model.register_node(node, limb_model)

@@ -9,10 +9,9 @@ class GuidesGraphWidget(GraphWidget):
     def __init__(self, asset_name=None, *args, **kwargs):
         super(GuidesGraphWidget, self).__init__(asset_name, *args, **kwargs)
 
-    def draw_limb(self, limb_model, limb, parent_node=None):
+    def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
         label = limb.label
         color = limb.color
-        edge_color = limb.edge_color
         if not label:
             raise ValueError('Expected a label, got {}'.format(label))
         if not color:

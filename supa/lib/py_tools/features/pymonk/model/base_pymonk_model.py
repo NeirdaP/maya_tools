@@ -103,8 +103,8 @@ class BasePymonkModel(object):
         Register a node with an associated pymel_limb to allow selection from
         one to another
         """
-        LOGGER.debug(f"Registering node: '{node}' from pymel_limb "
-                     f"'{pymel_limb}'...")
+        LOGGER.debug(f"Registering node: '{node}' from pymel_limb {pymel_limb}'"
+                     "...")
         self._nodes[pymel_limb] = node
 
         # Verify that node has been correctly registered

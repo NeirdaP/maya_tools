@@ -150,6 +150,7 @@ class CustomPaintGraphNode(AbstractGraphNode):
         height = self.get_height()
         LOGGER.debug(f'Returning dimensions: {width}, {height}')
         return width, height
+        # return self.rect().size()
 
     def boundingRect(self):
         return QtCore.QRectF(*self.get_center(), *self._get_dimensions())

@@ -81,7 +81,7 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
 
     @abstractmethod
     def _get_dimensions(self):
-        pass
+        return self.rect().size()
 
     def get_center(self):
         """
@@ -91,6 +91,7 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         """
         width, height = self._get_dimensions()
         return width * -.5, height * -.5
+        # return self.rect().center()
 
     def _get_label_width(self):
         """
@@ -103,20 +104,20 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         LOGGER.debug(f'label_width: {label_width}')
         return label_width
 
-    # def _get_label_height(self):
-    #     """
-    #     Return a smaller width equal to: height - (2 * margin)
-    #     :return: height subtracted by twice the margin value
-    #     :rtype: int
-    #     """
-    #     LOGGER.debug(f'Using self.margin: {self.margin}')
-    #     # label_height = self.get_height() - (self.margin * 2)
-    #     label_height = self.get_height()
-    #     LOGGER.debug(f'label_height: {label_height}')
-    #     return label_height
+    def _get_label_height(self):
+        """
+        Return a smaller width equal to: height - (2 * margin)
+        :return: height subtracted by twice the margin value
+        :rtype: int
+        """
+        # LOGGER.debug(f'Using self.margin: {self.margin}')
+        # label_height = self.get_height() - (self.margin * 2)
+        label_height = self.get_height()
+        LOGGER.debug(f'label_height: {label_height}')
+        return label_height
 
     def _get_label_dimensions(self):
-        return self._get_label_width(), self.get_height()
+        return self._get_label_width(), self._get_label_height()
 
     def _get_label_center(self):
         # LOGGER.debug(f'Using self.margin: {self.margin}')
