@@ -160,21 +160,21 @@ class PymonkController(PymonkBaseController):
             # Register Node (to allow synchronisation from node to instance)
             # model.register_node(node, limb_model)
 
-            if mode == 'guides':
-                guides = limb_model.get_guides()
-                for guide in guides:
-                    self.view.draw_guides_in_guides_graph(
-                        # guide_color =
-                        label=guide.nodeName(), color=limb.color,
-                        parent_node=node)
-            elif mode == 'controllers':
-                anims = limb_model.get_anims()
-                for anim in anims:
-                    self.view.draw_controllers_in_picker_graph(
-                        label=anim.nodeName(), color=limb.color,
-                        parent_node=node)
-            else:
-                pass
+            # if mode == 'guides':
+            #     guides = limb_model.get_guides()
+            #     for guide in guides:
+            #         self.view.draw_guides_in_guides_graph(
+            #             # guide_color =
+            #             label=guide.nodeName(), color=limb.color,
+            #             parent_node=node)
+            # elif mode == 'controllers':
+            #     anims = limb_model.get_anims()
+            #     for anim in anims:
+            #         self.view.draw_controllers_in_picker_graph(
+            #             label=anim.nodeName(), color=limb.color,
+            #             parent_node=node)
+            # else:
+            #     pass
 
         # Get limb's children
         children = limb_model.get_children()

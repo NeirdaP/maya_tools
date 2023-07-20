@@ -98,17 +98,17 @@ class BasePymonkModel(object):
         if node != registered_node:
             raise ValueError(f'Expected node {node}, got {registered_node}')
 
-    def register_node(self, node, pymel_limb):
+    def register_node(self, node, limb_model):
         """
         Register a node with an associated pymel_limb to allow selection from
         one to another
         """
-        LOGGER.debug(f"Registering node: '{node}' from pymel_limb {pymel_limb}'"
+        LOGGER.debug(f"Registering node: '{node}' from pymel_limb {limb_model}'"
                      "...")
-        self._nodes[pymel_limb] = node
+        self._nodes[limb_model] = node
 
         # Verify that node has been correctly registered
-        self._check_node(node, pymel_limb)
+        self._check_node(node, limb_model)
 
     def add_hovered_graph_node(self, item):
         """

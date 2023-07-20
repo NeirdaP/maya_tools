@@ -79,11 +79,11 @@ class AssetEditWidget(QtWidgets.QWidget):
     # def draw_limb_in_picker_graph(self, *args, **kwargs):
     #     return self.anim_picker_graph.draw_limb(*args, **kwargs)
 
-    def draw_guides_in_guides_graph(self, *args, **kwargs):
-        return self.guides_graph.draw_guides(*args, **kwargs)
-
-    def draw_controllers_in_picker_graph(self, *args, **kwargs):
-        return self.anim_picker_graph.draw_controllers(*args, **kwargs)
+    # def draw_guides_in_guides_graph(self, *args, **kwargs):
+    #     return self.guides_graph.draw_guides(*args, **kwargs)
+    #
+    # def draw_controllers_in_picker_graph(self, *args, **kwargs):
+    #     return self.anim_picker_graph.draw_controllers(*args, **kwargs)
 
     def initialize(self):
         self.setEnabled(True)

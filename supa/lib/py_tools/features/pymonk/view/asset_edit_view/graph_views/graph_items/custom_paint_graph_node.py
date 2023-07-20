@@ -153,7 +153,7 @@ class CustomPaintGraphNode(AbstractGraphNode):
         # return self.rect().size()
 
     def boundingRect(self):
-        return QtCore.QRectF(*self.get_center(), *self._get_dimensions())
+        return QtCore.QRectF(*self._get_center(), *self._get_dimensions())
 
     @staticmethod
     def _get_badge_dimensions():
@@ -203,7 +203,7 @@ class CustomPaintGraphNode(AbstractGraphNode):
         if all([self.x_units == 1, self.y_units == 1]):
             LOGGER.debug('Returning empty list...')
             return []
-        center_x, center_y = self.get_center()
+        center_x, center_y = self._get_center()
         width, height = self._get_dimensions()
 
         LOGGER.debug(f'center: {center_x}, {center_y}')
@@ -411,7 +411,7 @@ class CustomPaintGraphNode(AbstractGraphNode):
         font.setPointSize(5)
         font.setBold(True)
         painter.setFont(font)
-        painter.drawRoundedRect(*self.get_center(), *self._get_dimensions(),
+        painter.drawRoundedRect(*self._get_center(), *self._get_dimensions(),
                                 *self.corner_radii)
 
         label_rect = QtCore.QRectF(*self._get_label_center(),

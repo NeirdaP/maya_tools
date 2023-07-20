@@ -1,8 +1,9 @@
 import weakref
 from abc import abstractmethod
 
-from qtpy import QtCore, QtGui, QtWidgets
-from qtpy.QtCore import QPointF
+from qtpy.QtWidgets import QGraphicsItem
+from qtpy.QtGui import QPen
+from qtpy.QtCore import Qt, QPointF, QRect
 
 from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
@@ -35,30 +36,34 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         - hoverLeaveEvent
         - mouseDoubleClickEvent
     """
-    Type = QtWidgets.QGraphicsItem.UserType + 1
+    Type = QGraphicsItem.UserType + 1
 
-    def __init__(self, graph_widget, label=None, *args, **kwargs):
+    def __init__(self, graph_widget, label=None, color=Qt.yellow, *args,
+                 **kwargs):
         super(AbstractGraphNode, self).__init__(*args, **kwargs)
         self._controller = None
         self._model = None
-        self._edges = []  # should it be stored in the model instead?
+
+        self.pen = QPen()
+        self.graph = graph_widget
         # Label
         self._label = label if label else 'new_node#'
-
         # Color
-        self.color = QtCore.Qt.yellow
-        self.graph = graph_widget
+        self.color = color
+
         self.corner_radii = (GraphSettings.CORNER_RADIUS,
                              GraphSettings.CORNER_RADIUS)
         self.margin = GraphSettings.MARGIN
         self.unit = GraphSettings.GRID_UNIT
 
+        self._edges = []  # should it be stored in the model instead?
+
         self.setToolTip(self.label)
 
-        self.newPos = QtCore.QPointF()
-        self.setFlag(QtWidgets.QGraphicsItem.ItemIsMovable)
-        self.setFlag(QtWidgets.QGraphicsItem.ItemIsSelectable)
-        self.setFlag(QtWidgets.QGraphicsItem.ItemSendsGeometryChanges)
+        self.newPos = QPointF()
+        self.setFlag(QGraphicsItem.ItemIsMovable)
+        self.setFlag(QGraphicsItem.ItemIsSelectable)
+        self.setFlag(QGraphicsItem.ItemSendsGeometryChanges)
         self.setCacheMode(self.DeviceCoordinateCache)
         self.setZValue(1)
         self.setAcceptHoverEvents(True)
@@ -79,20 +84,6 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         """
         return self.unit
 
-    @abstractmethod
-    def _get_dimensions(self):
-        return self.rect().size()
-
-    def get_center(self):
-        """
-        Get node's center coordinates based on its width and height.
-        :return: tuple of x and y coordinates of the node's center.
-        :rtype: (int, int)
-        """
-        width, height = self._get_dimensions()
-        return width * -.5, height * -.5
-        # return self.rect().center()
-
     def _get_label_width(self):
         """
         Return a smaller width equal to: width - (2 * margin)
@@ -110,20 +101,55 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         :return: height subtracted by twice the margin value
         :rtype: int
         """
-        # LOGGER.debug(f'Using self.margin: {self.margin}')
-        # label_height = self.get_height() - (self.margin * 2)
         label_height = self.get_height()
         LOGGER.debug(f'label_height: {label_height}')
         return label_height
 
+    @abstractmethod
+    def _get_dimensions(self):
+        """
+        Return a couple of pixel values for both width and height.
+        :return: return a tuple with (width, height)
+        :rtype: (int, int)
+        """
+        unit = self.unit
+        LOGGER.debug(f'unit: {unit}')
+        width = unit
+        height = unit
+        LOGGER.debug(f'Returning dimensions: {width}, {height}')
+        return width, height
+
     def _get_label_dimensions(self):
         return self._get_label_width(), self._get_label_height()
 
+    def _get_bounding_dimensions(self):
+        """
+        Return a couple of pixel values for both width and height, including
+        twice the pen width.
+        :return: return a tuple with (width, height)
+        :rtype: (int, int)
+        """
+        return [_ + 2 * self.pen.width() for _ in self._get_dimensions()]
+
+    def _get_center(self):
+        """
+        Get node's center coordinates based on its width and height.
+        :return: tuple of x and y coordinates of the node's center.
+        :rtype: (int, int)
+        """
+        return [_ * -.5 for _ in self._get_dimensions()]
+
     def _get_label_center(self):
-        # LOGGER.debug(f'Using self.margin: {self.margin}')
-        # return [_ + self.margin for _ in self.get_center()]
-        width, height = self._get_label_dimensions()
-        return width * -.5, height * -.5
+        return [_ * -.5 for _ in self._get_label_dimensions()]
+
+    def _get_bounding_center(self):
+        """
+        Get node's center coordinates based on its width and height (including
+        pen width).
+        :return: tuple of x and y coordinates of the node's center.
+        :rtype: (int, int)
+        """
+        return [_ * -.5 for _ in self._get_bounding_dimensions()]
 
     @property
     def controller(self):
@@ -199,20 +225,25 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         LOGGER.debug(f'{ind.nt(1)}self.pos(): {self.pos()}')
         self.update_edges()
 
+    def boundingRect(self):
+        x, y = self._get_bounding_center()
+        width, height = self._get_bounding_dimensions()
+        return QRect(x, y, width, height)
+
     def mousePressEvent(self, event):
         self.update()
-        QtWidgets.QGraphicsItem.mousePressEvent(self, event)
+        QGraphicsItem.mousePressEvent(self, event)
 
     def mouseReleaseEvent(self, event):
         self.update()
-        QtWidgets.QGraphicsItem.mouseReleaseEvent(self, event)
+        QGraphicsItem.mouseReleaseEvent(self, event)
 
     def hoverEnterEvent(self, event):
-        QtWidgets.QGraphicsItem.hoverEnterEvent(self, event)
+        QGraphicsItem.hoverEnterEvent(self, event)
         self.model.add_hovered_graph_node(self)
 
     def hoverLeaveEvent(self, event):
-        QtWidgets.QGraphicsItem.hoverLeaveEvent(self, event)
+        QGraphicsItem.hoverLeaveEvent(self, event)
         self.model.remove_hovered_graph_node(self)
 
     def mouseDoubleClickEvent(self, event):

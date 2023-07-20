@@ -10,23 +10,32 @@ class GuidesGraphWidget(GraphWidget):
         super(GuidesGraphWidget, self).__init__(asset_name, *args, **kwargs)
 
     def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
-        label = limb.label
-        color = limb.color
-        if not label:
-            raise ValueError('Expected a label, got {}'.format(label))
-        if not color:
-            raise ValueError('Expected a color, got {}'.format(color))
-        # Create node
-        node = LimbNode(self, label=label)
-        node.set_controller(self.controller)
-        node.set_model(self.model)
-        self.scene().addItem(node)
+        node = super(GuidesGraphWidget, self).draw_limb(limb_model, limb,
+                                                        edge_color,
+                                                        parent_node=parent_node)
+        guides = limb_model.get_guides()
+        for guide in guides:
+            self.draw_guides(label=guide.nodeName(), color=limb.color,
+                             parent_node=node)
 
-        node.set_node_color(color)
-        if parent_node:
-            self.scene().addItem(Edge(parent_node, node, edge_color))
-        return node
-
+    # def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
+    #     label = limb.label
+    #     color = limb.color
+    #     if not label:
+    #         raise ValueError('Expected a label, got {}'.format(label))
+    #     if not color:
+    #         raise ValueError('Expected a color, got {}'.format(color))
+    #     # Create node
+    #     node = LimbNode(self, label=label)
+    #     node.set_controller(self.controller)
+    #     node.set_model(self.model)
+    #     self.scene().addItem(node)
+    #
+    #     node.set_node_color(color)
+    #     if parent_node:
+    #         self.scene().addItem(Edge(parent_node, node, edge_color))
+    #     return node
+    #
     def draw_guides(self, label, color, parent_node=None):
         if not label:
             raise ValueError('Expected a label, got {}'.format(label))

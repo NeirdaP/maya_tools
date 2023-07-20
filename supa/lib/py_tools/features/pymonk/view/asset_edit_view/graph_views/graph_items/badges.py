@@ -4,60 +4,23 @@ from qtpy.QtCore import QRectF, QRect, Qt, QPointF
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items._abstract_graph_node import \
-    AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items._abstract_graph_node import AbstractGraphNode
 
 
 class _AbstractBadge(AbstractGraphNode):
 
-    def __init__(self, graph_widget, label=None, *args, **kwargs):
+    def __init__(self, graph_widget, label=None, color=Qt.green, *args, **kwargs):
         super(_AbstractBadge, self).__init__(graph_widget, label=label,
                                              *args, **kwargs)
         self.margin = 1
-        self.pen = QPen()
-        # self.unit = GraphSettings.GRID_UNIT
-        self.setFlag(self.ItemIsMovable, False)
-        self.color = Qt.green
+        self.color = color
+
         self.corner_radii = (GraphSettings.CORNER_RADIUS // 2,
                              GraphSettings.CORNER_RADIUS // 2)
         self.unit = GraphSettings.GRID_UNIT // 2
 
-    def _get_dimensions(self):
-        """
-        Return a couple of pixel values for both width and height.
-        :return: return a tuple with (width, height)
-        :rtype: (int, int)
-        """
-        unit = self.unit
-        LOGGER.debug(f'unit: {unit}')
-        width = unit
-        height = unit
-        LOGGER.debug(f'Returning dimensions: {width}, {height}')
-        return width, height
-
-    def _get_bounding_dimensions(self):
-        """
-        Return a couple of pixel values for both width and height.
-        :return: return a tuple with (width, height)
-        :rtype: (int, int)
-        """
-        width, height = self._get_dimensions()
-        twice_pen = 2 * self.pen.width()
-        return width + twice_pen, height + twice_pen
-
-    def _get_bounding_center(self):
-        """
-        Get node's center coordinates based on its width and height.
-        :return: tuple of x and y coordinates of the node's center.
-        :rtype: (int, int)
-        """
-        width, height = self._get_bounding_dimensions()
-        return width * -.5, height * -.5
-
-    def boundingRect(self):
-        # return QRectF(*self.get_center(), *self._get_dimensions())
-        return QRect(*self._get_bounding_center(),
-                     *self._get_bounding_dimensions())
+        self.setFlag(self.ItemIsMovable, False)
 
     def itemChange(self, change, value):
         """
@@ -130,7 +93,7 @@ class _AbstractBadge(AbstractGraphNode):
         painter.setFont(font)
 
         # Paint main rounded rectangle
-        center = self.get_center()
+        center = self._get_center()
         LOGGER.debug(f'center: {center}')
         dimensions = self._get_dimensions()
         LOGGER.debug(f'dimensions: {dimensions}')
