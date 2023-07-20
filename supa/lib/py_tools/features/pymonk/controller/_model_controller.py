@@ -17,8 +17,8 @@ class ModelController(object):
         'ui_naming_convention_name', DEFAULT_NAMING_CONVENTION_NAME)
 
     # # set methods
-    # def set_target_pymel_limbs(self, pymel_limbs):
-    #     self.model.set_target_pymel_limbs(pymel_limbs)
+    # def set_target_limb_models(self, pymel_limbs):
+    #     self.model.set_target_limb_models(pymel_limbs)
     #
     # def set_user_segments(self, segments):
     #     self.model.user_segments = segments

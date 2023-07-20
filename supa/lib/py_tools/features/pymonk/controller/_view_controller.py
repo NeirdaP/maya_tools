@@ -60,7 +60,7 @@ class ViewController(MayaMVCController):
             raise NameError('Unable to get custom limb type.')
 
     def get_limb_loc_from_node(self, node):
-        return self.view.get_pymel_limb_from_node(node)
+        return self.view.get_limb_model_from_node(node)
 
     # Eye methods
     def get_source_shape(self, source_msh):

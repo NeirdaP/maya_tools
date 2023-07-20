@@ -2,7 +2,7 @@ import weakref
 from abc import abstractmethod
 
 from qtpy.QtWidgets import QGraphicsItem
-from qtpy.QtGui import QPen
+from qtpy.QtGui import QPen, QBrush
 from qtpy.QtCore import Qt, QPointF, QRect
 
 from smks_core.logging import LOGGER, Indent
@@ -45,11 +45,14 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         self._model = None
 
         self.pen = QPen()
+
         self.graph = graph_widget
         # Label
         self._label = label if label else 'new_node#'
         # Color
         self.color = color
+
+        self.brush = QBrush(self.color)
 
         self.corner_radii = (GraphSettings.CORNER_RADIUS,
                              GraphSettings.CORNER_RADIUS)
@@ -184,45 +187,16 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         for edge in self._edges:
             edge().adjust()
 
-    def set_position(self, position, offset=(0, 0), parent_node=None):
+    def set_position(self, position):
         """
         Place the given node at given position and update it's edges
         :param position: x, y position
         :type position:  (int, int), [int, int]
-        :param offset: x, y offset
-        :type offset: (int, int), [int, int]
-        :param parent_node: optional parent node, if any.
-        :type parent_node: QGraphicsItem
-        :return:
-        :rtype:
         """
         if not position:
             raise ValueError(f'Expected a position, got {position}')
-        ind = Indent(0)
-        LOGGER.debug(f'Setting position for Node: {self.label}...')
-        LOGGER.debug(f'{ind.nt(1)}position: {position}')
-        LOGGER.debug(f'{ind.nt(1)}offset: {offset}')
-        LOGGER.debug(f'{ind.nt(1)}parent_node: {parent_node}')
-        if position == (0, 0):
-            LOGGER.debug(f"{ind.nt(2)}offset: '{offset}'")
-
-            # Get absolute position
-            if parent_node:
-                # parent_position = parent_node.pos()
-                # abs_position = [p + o for p, o in zip(parent_position, offset)]
-                x_offset, y_offset = offset
-                abs_position = (parent_node.pos().x() + x_offset,
-                                parent_node.pos().y() + y_offset)
-            else:
-                abs_position = offset
-            LOGGER.debug(f"{ind.nt(2)}position: '{position}'")
-        else:
-            abs_position = position
-        LOGGER.debug(f'{ind.nt(1)}abs_position: {abs_position}')
-        q_pos = QPointF(*abs_position)
-        LOGGER.debug(f'{ind.nt(1)}q_pos: {q_pos}')
+        q_pos = QPointF(*position)
         self.setPos(q_pos)
-        LOGGER.debug(f'{ind.nt(1)}self.pos(): {self.pos()}')
         self.update_edges()
 
     def boundingRect(self):
@@ -240,11 +214,11 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
 
     def hoverEnterEvent(self, event):
         QGraphicsItem.hoverEnterEvent(self, event)
-        self.model.add_hovered_graph_node(self)
+        self.model.hovered_graph_nodes.add(self)
 
     def hoverLeaveEvent(self, event):
         QGraphicsItem.hoverLeaveEvent(self, event)
-        self.model.remove_hovered_graph_node(self)
+        self.model.hovered_graph_nodes.remove(self)
 
     def mouseDoubleClickEvent(self, event):
         self.controller.set_pymel_limb_attributes()

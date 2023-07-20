@@ -3,8 +3,6 @@ from abc import abstractmethod
 from qtpy import QtGui, QtCore, QtWidgets
 from qtpy.QtWidgets import QGraphicsView
 
-from smks_core.logging import LOGGER
-
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 from .pymonk_icon import PymonkIcon

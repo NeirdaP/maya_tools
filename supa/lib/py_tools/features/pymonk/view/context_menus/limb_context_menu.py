@@ -14,9 +14,9 @@ class LimbContextMenu(BaseContextMenu):
     def set_controller(self, controller):
         super(LimbContextMenu, self).set_controller(controller)
 
-        hovered_pymel_limbs = self.model.hovered_pymel_limbs
-        LOGGER.debug(f'hovered_pymel_limbs: {hovered_pymel_limbs}')
-        self.model.set_target_pymel_limbs(hovered_pymel_limbs)
+        hovered_limb_models = self.model.get_hovered_limb_models()
+        LOGGER.debug(f'hovered_limb_models: {hovered_limb_models}')
+        self.model.set_target_limb_models(hovered_limb_models)
 
         action_settings = (
             (self.controller.add_child_limb_on_hovered, 'add'),

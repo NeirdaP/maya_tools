@@ -264,14 +264,15 @@ class PymonkBaseController(AbstractPymonkController):
             child_limb_settings = LimbSettingsManager.get_from_name(
                 user_custom_limb_type)
         else:
-            child_limb_settings = LimbSettingsManager.get_from_name(user_limb_type)
+            child_limb_settings = LimbSettingsManager.get_from_name(
+                user_limb_type)
         LOGGER.info(f'child_limb_settings: {child_limb_settings}')
         LOGGER.info(f'child_limb_settings.limb_type:'
                     f' {child_limb_settings.limb_type}')
 
-        target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug(f'target_pymel_limbs: {target_pymel_limbs}')
-        for parent_pymel_limb in target_pymel_limbs:
+        target_limb_models = self.model.limbs.target_limb_models
+        LOGGER.debug(f'target_limb_models: {target_limb_models}')
+        for parent_pymel_limb in target_limb_models:
             self.asset_controller.add_child_limb_of_type(
                 parent_pymel_limb, child_limb_settings)
 
@@ -279,13 +280,13 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Parent every selected limb to the last limb selected.
         """
-        selected_pymel_limbs = self.model.limbs.selected_pymel_limbs
-        if len(selected_pymel_limbs) < 2:
+        selected_limb_models = self.model.limbs.get_selected_limb_models()
+        if len(selected_limb_models) < 2:
             raise ParentingError(f'Expected at least two limbs selected to '
                                  f'perform parenting, got '
-                                 f'{selected_pymel_limbs}.')
-        new_parent = selected_pymel_limbs[-1]
-        children = selected_pymel_limbs[:-1]
+                                 f'{selected_limb_models}.')
+        new_parent = selected_limb_models[-1]
+        children = selected_limb_models[:-1]
         for child in children:
             child.set_parent(new_parent)
 
@@ -293,20 +294,20 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Set each selected limb as a follower of the last limb selected.
         """
-        selected_pymel_limbs = self.model.limbs.selected_pymel_limbs
-        if len(selected_pymel_limbs) < 2:
+        selected_limb_models = self.model.limbs.get_selected_limb_models()
+        if len(selected_limb_models) < 2:
             raise ParentingError(f'Expected at least two limbs selected to '
                                  f'perform set_follower, '
-                                 f'got {selected_pymel_limbs}.')
-        leader = selected_pymel_limbs[-1]
-        followers = selected_pymel_limbs[:-1]
+                                 f'got {selected_limb_models}.')
+        leader = selected_limb_models[-1]
+        followers = selected_limb_models[:-1]
         for follower in followers:
             leader.add_follower(follower)
 
     def mirror_limb(self):
-        target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug(f'target_pymel_limbs: {target_pymel_limbs}')
-        for pymel_limb in target_pymel_limbs:
+        target_limb_models = self.model.limbs.target_limb_models
+        LOGGER.debug(f'target_limb_models: {target_limb_models}')
+        for pymel_limb in target_limb_models:
             self.asset_controller.mirror_limb(pymel_limb)
 
     @undoable
@@ -362,11 +363,11 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Display a window to modify settable PymelLimb attributes
         """
-        if len(self.model.limbs.selected_pymel_limbs) > 1:
+        if len(self.model.limbs.get_selected_limb_models()) > 1:
             raise IndexError('Expected single pymel limb, got {}'.format(
-                len(self.model.limbs.selected_pymel_limbs)))
+                len(self.model.limbs.get_selected_limb_models())))
 
-        pymel_limb = self.model.limbs.selected_pymel_limbs[0]
+        pymel_limb = self.model.limbs.get_selected_limb_models()[0]
 
         limb_type_dialog = SetParametersDialog()
         limb_type_dialog.set_controller(self)
@@ -483,19 +484,19 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Build the mod of target PymelLimb
         """
-        target_pymel_limb = self.model.limbs.target_pymel_limb
-        LOGGER.debug('target_pymel_limb: {}'.format(target_pymel_limb))
-        self.asset_controller.build_limb_mod(target_pymel_limb)
+        target_limb_model = self.model.limbs.target_limb_model
+        LOGGER.debug('target_limb_model: {}'.format(target_limb_model))
+        self.asset_controller.build_limb_mod(target_limb_model)
 
     @undoable
     @notify_user
-    def delete_target_pymel_limb(self):
+    def delete_target_limb_model(self):
         """
         Delete all targeted pymel limbs
         """
-        target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug(f'target_pymel_limbs: {target_pymel_limbs}')
-        for pymel_limb in target_pymel_limbs:
+        target_limb_models = self.model.limbs.target_limb_models
+        LOGGER.debug(f'target_limb_models: {target_limb_models}')
+        for pymel_limb in target_limb_models:
             self.asset_controller.delete_limb(pymel_limb)
 
     @undoable
@@ -504,17 +505,17 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Delete given limb's guide
         """
-        target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug(f'target_pymel_limbs: {target_pymel_limbs}')
-        for pymel_limb in target_pymel_limbs:
+        target_limb_models = self.model.limbs.target_limb_models
+        LOGGER.debug(f'target_limb_models: {target_limb_models}')
+        for pymel_limb in target_limb_models:
             self.asset_controller.delete_limb_guides(pymel_limb)
 
     @undoable
     @notify_user
     def build_limb_rig(self):
-        target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
-        for pymel_limb in target_pymel_limbs:
+        target_limb_models = self.model.limbs.target_limb_models
+        LOGGER.debug('target_limb_models: {}'.format(target_limb_models))
+        for pymel_limb in target_limb_models:
             try:
                 self.asset_controller.build_limb_rig(pymel_limb)
                 # self.create_limb_guides(pymel_limb)
@@ -539,9 +540,9 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Delete hovered limb's rig
         """
-        target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
-        for pymel_limb in target_pymel_limbs:
+        target_limb_models = self.model.limbs.target_limb_models
+        LOGGER.debug('target_limb_models: {}'.format(target_limb_models))
+        for pymel_limb in target_limb_models:
             self.asset_controller.delete_limb_rig(pymel_limb)
 
     @undoable
@@ -550,9 +551,9 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Create given limb's guide
         """
-        target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        LOGGER.debug('target_pymel_limbs: {}'.format(target_pymel_limbs))
-        for limb in target_pymel_limbs:
+        target_limb_models = self.model.limbs.target_limb_models
+        LOGGER.debug('target_limb_models: {}'.format(target_limb_models))
+        for limb in target_limb_models:
             limb.rebuild()
 
     @undoable

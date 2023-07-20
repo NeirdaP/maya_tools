@@ -19,7 +19,7 @@ class GraphWidget(AbstractGraphWidget):
         self.add_ribbon = kwargs.get('add_ribbon')
         self.add_ik_spline = kwargs.get('add_ik_spline')
 
-    def add_badge(self, badge_class, label, point, parent=None):
+    def add_badge(self, badge_class, label, position, parent=None):
         """
         Cast a badge instance of given badge_class type, with given label, and
         point coordinates, with optional parent
@@ -27,33 +27,35 @@ class GraphWidget(AbstractGraphWidget):
         :type badge_class: FkBadge, IkBadge, RibbonBadge, IkSplineBadge
         :param label: badge label.
         :type label: str
-        :param point: badge's position.
-        :type point: (int, int), [int, int]
+        :param position: badge's position.
+        :type position: (int, int), [int, int]
         :param parent: optional parent node.
         :type parent: Node
         :return: new badge instance of specified type
         :rtype: FkBadge, IkBadge, RibbonBadge, IkSplineBadge
         """
         LOGGER.info(f'Adding badge using badge class: {badge_class}...')
-        LOGGER.info(f'point: {point}')
+        LOGGER.info(f'position: {position}')
         badge = badge_class(self, label, parent=parent)
 
         self.scene().addItem(badge)
-        badge.set_position(point, offset=(0, 0), parent_node=parent)
+        badge.set_position(position)
         return badge
 
-    def add_badges(self, node, controller, model):
+    def add_badges(self, node):
         """
         Add badges on every slot of given node.
         :param node:
         :type node:
-        :param controller:
-        :type controller:
-        :param model:
-        :type model:
         :return: new badges
         :rtype: list
         """
+        assert self.controller, f'Expected a controller, got: ' \
+                                f'{self.controller}.'
+        assert self.model, f'Expected a model, got: {self.model}.'
+        controller = self.controller
+        model = self.model
+
         ind = Indent(0)
         badge_classes = {'fk': FkBadge,
                          'ik': IkBadge,
@@ -69,12 +71,37 @@ class GraphWidget(AbstractGraphWidget):
                 LOGGER.info(f'{ind.nt(2)}slot: {slot}')
                 badge_class = badge_classes.get(sub_type)
                 LOGGER.info(f'{ind.nt(2)}badge_class: {badge_class}')
-                badge = self.add_badge(badge_class, label=sub_type, point=slot,
-                                       parent=node)
+                badge = self.add_badge(badge_class, label=sub_type,
+                                       position=slot, parent=node)
                 badge.set_controller(controller)
                 badge.set_model(model)
                 badges.append(badge)
         return badges
+
+    @staticmethod
+    def get_abs_position(relative_position, offset=(0, 0), parent_node=None):
+        """
+        Get absolute position from relative position the given node at given position and update it's edges
+        :param relative_position: x, y position
+        :type relative_position:  (int, int), [int, int]
+        :param offset: x, y offset
+        :type offset: (int, int), [int, int]
+        :param parent_node: optional parent node, if any.
+        :type parent_node: QGraphicsItem
+        :return: absolute position
+        :rtype: (int, int), [int, int]
+        """
+        if relative_position == (0, 0):
+            # Get absolute position
+            if parent_node:
+                x_offset, y_offset = offset
+                abs_position = (parent_node.pos().x() + x_offset,
+                                parent_node.pos().y() + y_offset)
+            else:
+                abs_position = offset
+        else:
+            abs_position = relative_position
+        return abs_position
 
     def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
         """
@@ -115,11 +142,11 @@ class GraphWidget(AbstractGraphWidget):
 
         LOGGER.info(f'Adding badges for node with label: {limb.label}...')
         self.scene().addItem(node)
-        badges = self.add_badges(node, self.controller, self.model)
-        # for badge in badges:
-        #     self.model.register_node(badge, limb_model)
-        node.set_position(limb.graph_position, limb.graph_offset,
-                          parent_node=parent_node)
+        relative_position = limb.graph_position
+        abs_position = self.get_abs_position(relative_position,
+                                             offset=limb.graph_offset,
+                                             parent_node=parent_node)
+        node.set_position(abs_position)
 
         node.set_node_color(limb.color)
         if parent_node:

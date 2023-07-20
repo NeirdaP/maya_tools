@@ -15,6 +15,8 @@ class _AbstractBadge(AbstractGraphNode):
                                              *args, **kwargs)
         self.margin = 1
         self.color = color
+        self.pen.setStyle(Qt.DotLine)
+        self.brush = QBrush(Qt.NoBrush)
 
         self.corner_radii = (GraphSettings.CORNER_RADIUS // 2,
                              GraphSettings.CORNER_RADIUS // 2)
@@ -81,7 +83,7 @@ class _AbstractBadge(AbstractGraphNode):
         else:
             color = QColor(self.color)
         LOGGER.debug(f'using color: {color}')
-        painter.setBrush(QBrush(color))
+        painter.setBrush(self.brush)
 
         # Text ----------------------------------------------------------------
         # painter.setPen(QPen(Qt.black, 0))

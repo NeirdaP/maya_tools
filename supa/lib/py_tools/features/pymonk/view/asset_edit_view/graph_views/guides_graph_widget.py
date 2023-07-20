@@ -1,7 +1,6 @@
 from .graph_widget import GraphWidget
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_edge import Edge
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.guide_graph_node import GuideNode
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.limb_graph_node import LimbNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items.guide_graph_node import GuideNode
 
 
 class GuidesGraphWidget(GraphWidget):

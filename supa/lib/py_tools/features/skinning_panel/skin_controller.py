@@ -216,7 +216,7 @@ class SkinningPanelController(PymonkMayaController):
         name = maya_name.get_base_name(selected_items[0])
         my_instance = SkinProxyNameInputDialog(name)
         if my_instance.exec_():
-            for pymel_limb in self.selected_pymel_limbs:
+            for pymel_limb in self.selected_limb_models:
                 limb_settings = self.get_limb_settings_from_pymel_limb(
                     pymel_limb)
                 skin_proxy_builder = SkinProxyBuilder(pymel_limb, limb_settings)

@@ -4,8 +4,9 @@ from qtpy.QtWidgets import QGridLayout
 from qtpy.QtWidgets import QLabel
 from qtpy.QtWidgets import QCheckBox
 from qtpy.QtWidgets import QSpinBox
+from qtpy.QtCore import Qt
 
-from smks_core.logging import LOGGER
+# from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
@@ -56,8 +57,6 @@ class SetParametersDialog(QDialog):
         grid_layout = QGridLayout()
 
         self.widgets = {}
-        LOGGER.debug(f'AttributesEnum.USER_SETTINGS: '
-                     f'{AttributesEnum.USER_SETTINGS}')
         for i, attribute in enumerate(AttributesEnum.USER_SETTINGS):
             widget_type = self.widget_types.get(attribute.attribute_type)
             if not widget_type:
@@ -151,8 +150,6 @@ class SetParametersDialog(QDialog):
         :raises
             ValueError: if widget is of an unexpected type.
         """
-        LOGGER.debug(f'Setting widget {widget} ({type(widget)}) value '
-                    f'{value}...')
         # if hasattr(widget, 'set_current_axis'):
         if isinstance(widget, (AxisComboBox, Axis2DComboBox)):
             return widget.set_current_axis(value)
@@ -185,38 +182,33 @@ class SetParametersDialog(QDialog):
         self.done(1)
 
     @property
-    def target_pymel_limb(self):
+    def target_limb_model(self):
         """
-        Get target_pymel_limb from model
-        :return: target PymelLimb
-        :rtype: PymelLimb
+        Get target_limb_model from model
+        :return: target LimbModel.
+        :rtype: LimbModel
         """
-        LOGGER.debug('Getting self.model.target_pymel_limbs...')
-        target_pymel_limbs = list(self.model.target_pymel_limbs)
-        if not target_pymel_limbs:
-            raise IndexError(f'Expected a list with 1 target_pymel_limb, '
-                             f'got {target_pymel_limbs}')
-        if len(target_pymel_limbs) > 1:
-            raise RuntimeError(f'Expected a single target_pymel_limb, '
-                               f'got {len(target_pymel_limbs)}')
-        return target_pymel_limbs[0]
+        target_limb_models = list(self.model.target_limb_models)
+        assert target_limb_models, f'Expected a list with 1 target_limb_model' \
+                                   f', got {target_limb_models}.'
+        amount = len(target_limb_models)
+        assert amount == 1, f'Expected a single target_limb_model, got: ' \
+                            f'{amount}.'
+        return target_limb_models[0]
 
     def _set_default_values(self):
         """
-        Set widget's starting values based on target_pymel_limb
+        Set widget's starting values based on target_limb_model
         """
-        target_pymel_limb = self.target_pymel_limb
-        target_limb = MayaLimb(model=target_pymel_limb)
+        target_limb_model = self.target_limb_model
+        target_limb = MayaLimb(model=target_limb_model)
         user_settings_dict = target_limb.get_user_settings_attributes_dict()
-        self.setWindowTitle(target_pymel_limb.name())
+        self.setWindowTitle(target_limb_model.name())
         for attribute, value in user_settings_dict.items():
             self._set_widget_value(self.widgets.get(attribute), value)
 
     def set_controller(self, controller):
         self._controller = controller
         self._model = self.controller.model.limbs
-
-        hovered_pymel_limbs = self.model.hovered_pymel_limbs
-        LOGGER.debug(f'hovered_pymel_limbs: {hovered_pymel_limbs}')
-        self.model.set_target_pymel_limbs(hovered_pymel_limbs)
+        self.model.target_limb_models = self.model.get_hovered_limb_models()
         self._set_default_values()

@@ -48,16 +48,15 @@ class PymonkController(PymonkBaseController):
 
     @property
     def last_selected_limb(self):
-        pymel_limb = self.asset_controller.last_selected_pymel_limb
-        if pymel_limb:
-            limb = self.model.limbs.get(pymel_limb)
-            if limb is None:
-                limb = self.asset_controller.get_initialized_pymel_limb(
-                    pymel_limb)
-                self.model.register_limb(limb, pymel_limb)
-                return limb
-        else:
+        limb_model = self.asset_controller.get_last_selected_limb_model()
+        if not limb_model:
             return None
+        limb = self.model.limbs.get(limb_model)
+        if limb is None:
+            limb = self.asset_controller.get_initialized_pymel_limb(
+                limb_model)
+            self.model.register_limb(limb, limb_model)
+            return limb
 
     @property
     def last_selected_limb_color(self):
@@ -78,13 +77,13 @@ class PymonkController(PymonkBaseController):
             return None
 
     @property
-    def hovered_pymel_limbs(self):
+    def hovered_limb_models(self):
         """pymel_limbs corresponding to the graph nodes currently hovered by
         user mouse in the graph view.
         Note: if a contextMenu is cast, this property returns an empty list.
-        To act on hovered_pymel_limbs when a contextMenu is active, please
-        use target_pymel_limbs property instead."""
-        return self.model.limbs.hovered_pymel_limbs
+        To act on hovered_limb_models when a contextMenu is active, please
+        use target_limb_models property instead."""
+        return self.model.limbs.get_hovered_limb_models()
 
     @property
     def guides_root_grp(self):
@@ -142,7 +141,7 @@ class PymonkController(PymonkBaseController):
                      self.view.anim_picker_graph))
         for mode, model, graph in settings:
             # Set new node's position
-            parent_node = model.get_node_from_pymel_limb(parent_limb_model)
+            parent_node = model.get_node_from_limb_model(parent_limb_model)
 
             limb = MayaLimb(limb_model)
             LOGGER.info(f"{ind.nt()}limb: '{limb}'")
@@ -294,8 +293,8 @@ class PymonkController(PymonkBaseController):
         """
         Select pymel_limbs base on currently selected graph_nodes in the view
         """
-        self.asset_controller.select_maya_limb(
-            self.model.limbs.selected_pymel_limbs)
+        self.asset_controller.select_limb_model(
+            self.model.limbs.get_selected_limb_models())
 
     # create methods
     def create_asset(self):
@@ -334,8 +333,8 @@ class PymonkController(PymonkBaseController):
         """
         Create given limb's guide
         """
-        target_pymel_limbs = self.model.limbs.target_pymel_limbs
-        for pymel_limb in target_pymel_limbs:
+        target_limb_models = self.model.limbs.target_limb_models
+        for pymel_limb in target_limb_models:
             try:
                 self.asset_controller.build_limb_guides(pymel_limb)
                 # self.create_limb_guides(pymel_limb)
@@ -383,12 +382,12 @@ class PymonkController(PymonkBaseController):
     @undoable
     @notify_user
     def mirror_limb_guides(self):
-        LOGGER.debug(f'Mirroring {len(self.model.limbs.target_pymel_limbs)} '
+        LOGGER.debug(f'Mirroring {len(self.model.limbs.target_limb_models)} '
                      f'target limb guides...')
         # custom_shapes = self._get_user_custom_shapes()
         custom_shapes = False
         LOGGER.info(f'custom_shapes: {custom_shapes}')
-        for target_limb in self.model.limbs.target_pymel_limbs:
+        for target_limb in self.model.limbs.target_limb_models:
             LOGGER.debug(f'{SPACE}- target_limb guides {target_limb}...')
             self.asset_controller.mirror_limb_guides(
                 target_limb, custom_shapes=custom_shapes)
@@ -396,12 +395,12 @@ class PymonkController(PymonkBaseController):
     @undoable
     @notify_user
     def mirror_limb_guides_with_custom_shapes(self):
-        LOGGER.debug(f'Mirroring {len(self.model.limbs.target_pymel_limbs)} '
+        LOGGER.debug(f'Mirroring {len(self.model.limbs.target_limb_models)} '
                      f'target limb guides...')
         # custom_shapes = self._get_user_custom_shapes()
         custom_shapes = True
         LOGGER.info(f'custom_shapes: {custom_shapes}')
-        for target_limb in self.model.limbs.target_pymel_limbs:
+        for target_limb in self.model.limbs.target_limb_models:
             LOGGER.debug(f'{SPACE}- target_limb guides {target_limb}...')
             self.asset_controller.mirror_limb_guides(
                 target_limb, custom_shapes=custom_shapes)
@@ -479,7 +478,7 @@ class PymonkController(PymonkBaseController):
         :return:
         :rtype:
         """
-        super(PymonkController, self).delete_target_pymel_limb()
+        super(PymonkController, self).delete_target_limb_model()
         self.update_asset_display()
 
     def set_pymel_limb_attributes(self):

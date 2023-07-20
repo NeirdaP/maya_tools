@@ -1,7 +1,15 @@
 """Smart Widgets."""
 from smks_core.logging import LOGGER, SPACE
 from datetime import datetime
-from qtpy import QtCore, QtGui, QtWidgets
+from qtpy import QtCore, QtGui
+from qtpy.QtWidgets import \
+    QGraphicsItem, \
+    QPushButton, \
+    QSizePolicy, \
+    QStyleOptionButton, \
+    QStyle, \
+    QGraphicsView, \
+    QGraphicsLineItem
 from . import utils
 from six import string_types
 from supa import resources
@@ -72,7 +80,7 @@ class SmartIcon(QtGui.QIcon):
         # self.pixmap(QtCore.QSize())
 
 
-class SmartButton(QtWidgets.QPushButton):
+class SmartButton(QPushButton):
     """Smart Button."""
 
     def __init__(self, callback=None, icon=-1, label=-1, *args, **kwargs):
@@ -154,8 +162,8 @@ class ExpandingButton(SmartButton):
         self.pad = 4     # padding between the icon and the button frame
         self.minSize = 8  # minimum size of the icon
 
-        expand_policy = QtWidgets.QSizePolicy.Expanding
-        size_policy = QtWidgets.QSizePolicy(expand_policy, expand_policy)
+        expand_policy = QSizePolicy.Expanding
+        size_policy = QSizePolicy(expand_policy, expand_policy)
         self.setSizePolicy(size_policy)
 
     def paintEvent(self, event):
@@ -164,7 +172,7 @@ class ExpandingButton(SmartButton):
         painter.begin(self)
 
         # ---- get default style ----
-        opt = QtWidgets.QStyleOptionButton()
+        opt = QStyleOptionButton()
         self.initStyleOption(opt)
 
         # ---- scale icon to button size ----
@@ -177,14 +185,17 @@ class ExpandingButton(SmartButton):
         opt.iconSize = QtCore.QSize(iconSize, iconSize)
 
         # ---- draw button ----
-        self.style().drawControl(
-            QtWidgets.QStyle.CE_PushButton, opt, painter, self)
+        self.style().drawControl(QStyle.CE_PushButton, opt, painter, self)
 
         painter.end()
 
 
-class SortableGraphicsItem(QtWidgets.QGraphicsItem):
-    Type = QtWidgets.QGraphicsItem.UserType + 1
+class SortableGraphicsItem(QGraphicsItem):
+    """
+    Subclassed QGraphicsItem with additional time stamp to help sorting a
+    collection of them more conveniently.
+    """
+    Type = QGraphicsItem.UserType + 1
 
     def __init__(self, *args, **kwargs):
         super(SortableGraphicsItem, self).__init__(*args, **kwargs)
@@ -202,7 +213,7 @@ class SortableGraphicsItem(QtWidgets.QGraphicsItem):
         year-month-day-hour-minute-second-millisecond
         """
         LOGGER.debug("change '{}' value: {}".format(change, value))
-        if change == QtWidgets.QGraphicsItem.ItemSelectedHasChanged:
+        if change == QGraphicsItem.ItemSelectedHasChanged:
             LOGGER.debug("self '{}' has been selected {}".format(self, value))
             if value:
                 now = datetime.now()
@@ -214,10 +225,10 @@ class SortableGraphicsItem(QtWidgets.QGraphicsItem):
                         self._timestamp))
             else:
                 self._timestamp = 0
-        return QtWidgets.QGraphicsItem.itemChange(self, change, value)
+        return QGraphicsItem.itemChange(self, change, value)
 
 
-class SortedGraphicsView(QtWidgets.QGraphicsView):
+class SortedGraphicsView(QGraphicsView):
     """Custom graphics View with draw_landmarks method included."""
 
     def __init__(self, *args, **kwargs):
@@ -303,7 +314,7 @@ class GridGraphicsView(SortedGraphicsView):
                         line_p2 = QtCore.QPoint(
                             x_coordinate + limit * y_factor,
                             y_coordinate + limit * x_factor)
-                        line = QtWidgets.QGraphicsLineItem(
+                        line = QGraphicsLineItem(
                             line_p1.x(), line_p1.y(), line_p2.x(), line_p2.y())
                         line.setPen(QtGui.QColor(color))
                         self.scene().addItem(line)
@@ -312,8 +323,8 @@ class GridGraphicsView(SortedGraphicsView):
         # Draw Landmark
         LOGGER.debug("Drawing scene landmark...")
         # pen = QtGui.QPen(QtGui.QColor('black'))
-        line_x = QtWidgets.QGraphicsLineItem(-1 * grid_size, 0, grid_size, 0)
-        line_y = QtWidgets.QGraphicsLineItem(0, -1 * grid_size, 0, grid_size)
+        line_x = QGraphicsLineItem(-1 * grid_size, 0, grid_size, 0)
+        line_y = QGraphicsLineItem(0, -1 * grid_size, 0, grid_size)
 
         self.scene().addItem(line_x)
         self.scene().addItem(line_y)
@@ -324,7 +335,7 @@ class GridGraphicsView(SortedGraphicsView):
         return landmark_items
 
 
-class IconWidget(QtWidgets.QPushButton):
+class IconWidget(QPushButton):
     def __init__(self, *args, **kwargs):
         super(IconWidget, self).__init__(*args, **kwargs)
         LOGGER.debug('New IconWidget {}'.format(self))
