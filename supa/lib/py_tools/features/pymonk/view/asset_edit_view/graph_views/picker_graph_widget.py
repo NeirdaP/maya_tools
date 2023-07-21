@@ -1,7 +1,6 @@
 from .graph_widget import GraphWidget
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.controller_graph_node import ControllerNode
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_edge import Edge
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.limb_graph_node import LimbNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items.controller_graph_node import ControllerNode
 
 
 class PickerGraphWidget(GraphWidget):
@@ -13,10 +12,16 @@ class PickerGraphWidget(GraphWidget):
         node = super(PickerGraphWidget, self).draw_limb(limb_model, limb,
                                                         edge_color,
                                                         parent_node=parent_node)
-        guides = limb_model.get_guides()
-        for guide in guides:
-            self.draw_controllers(label=guide.nodeName(), color=limb.color,
-                             parent_node=node)
+        settings = (('fk', limb.fk_anims),
+                    ('ik', limb.ik_anims),
+                    ('leaders', limb.leader_anims),
+                    ('follower', limb.follower_anims))
+        for sub_type, anims in settings:
+            for i, anim in enumerate(anims):
+                label = f'{sub_type}{i + 1}'
+                tooltip = anim.nodeName()
+                self.draw_controllers(label=label, color=limb.color,
+                                      parent_node=node)
 
     # def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
     #     label = limb.label

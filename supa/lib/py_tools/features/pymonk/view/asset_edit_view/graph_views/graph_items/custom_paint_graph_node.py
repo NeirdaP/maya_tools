@@ -22,89 +22,22 @@ class CustomPaintGraphNode(AbstractGraphNode):
     def type():
         return CustomPaintGraphNode.Type
 
-    def __init__(self, graph_widget, label=None, *args, **kwargs):
-        super(CustomPaintGraphNode, self).__init__(graph_widget, label=label,
-                                                   *args, **kwargs)
+    def __init__(self, graph_widget, limb, *args, **kwargs):
+        super(CustomPaintGraphNode, self).__init__(graph_widget, limb, *args,
+                                                   **kwargs)
         self._dimensions = (GraphSettings.GRID_UNIT, GraphSettings.GRID_UNIT)
-        self._missing_attributes = []
-        self._segments = 1
-        self._add_fk = 0
-        self._add_ik = 0
-        self._add_ribbon = 0
-        self._add_ik_spline = 0
-        self._direction_x = 1
-        self._direction_y = 0
+        self._limb = limb
+        self.direction_x = self.limb.graph_direction[0]
+        self.direction_y = self.limb.graph_direction[1]
+        self.segments = self.limb.segments
+        self.x_units = self.limb.get_x_units()
+        self.y_units = self.limb.get_y_units()
+        self.label = self.limb.label
+        self.segments = self.limb.segments
 
     @property
-    def segments(self):
-        return self._segments
-
-    @property
-    def direction_x(self):
-        return self._direction_x
-
-    @direction_x.setter
-    def direction_x(self, direction_x):
-        integer_direction_x = int(direction_x)
-        assert direction_x == integer_direction_x, f'Expected an integer ' \
-                                                   f'value, got: {direction_x}.'
-        self._direction_x = integer_direction_x
-
-    @property
-    def direction_y(self):
-        return self._direction_y
-
-    @direction_y.setter
-    def direction_y(self, direction_y):
-        integer_direction_y = int(direction_y)
-        assert direction_y == integer_direction_y, f'Expected an integer ' \
-                                                   f'value, got: {direction_y}.'
-        self._direction_y = integer_direction_y
-
-    @property
-    def add_fk(self):
-        return self._add_fk
-
-    @property
-    def add_ik(self):
-        return self._add_ik
-
-    @property
-    def add_ribbon(self):
-        return self._add_ribbon
-
-    @property
-    def add_ik_spline(self):
-        return self._add_ik_spline
-
-    @property
-    def missing_attributes(self):
-        return self._missing_attributes
-
-    @property
-    def options_table(self):
-        return OrderedDict([('fk', self.add_fk),
-                            ('ik', self.add_ik),
-                            ('ribbon', self.add_ribbon),
-                            ('ik_spline', self.add_ik_spline)])
-
-    @property
-    def options(self):
-        return self.options_table.values()
-
-    @property
-    def x_units(self):
-        if self.direction_x:
-            return self.segments * self.direction_x
-        else:
-            return max(sum(self.options), 1)
-
-    @property
-    def y_units(self):
-        if self.direction_y:
-            return self.segments * self.direction_y
-        else:
-            return max(sum(self.options), 1)
+    def limb(self):
+        return self._limb
 
     @property
     def dimensions(self):
@@ -116,11 +49,11 @@ class CustomPaintGraphNode(AbstractGraphNode):
 
     def get_width(self):
         """
-        Return node width in pixel base on GRID_UNIT and the amount of x_units.
+        Return node width in pixel based on GRID_UNIT and the amount of x_units.
         :return: GraphSettings.GRID_UNIT * self.x_units
         :rtype: int
         """
-        unit = GraphSettings.GRID_UNIT
+        unit = self.unit
         x_units = self.x_units
         assert isinstance(unit, int), f'Expected int, got {type(unit)}.'
         # assert isinstance(x_units, int), f'Expected int, got {type(x_units)}.'
@@ -198,29 +131,26 @@ class CustomPaintGraphNode(AbstractGraphNode):
         :rtype: [(tuple, tuple), (tuple, tuple), ...]
         """
         splits = []
-        LOGGER.debug(f'label: {self.label}')
-        LOGGER.debug(f'self.segments: {self.segments}')
-        if all([self.x_units == 1, self.y_units == 1]):
-            LOGGER.debug('Returning empty list...')
-            return []
-        center_x, center_y = self._get_center()
-        width, height = self._get_dimensions()
-
-        LOGGER.debug(f'center: {center_x}, {center_y}')
-        LOGGER.debug(f'dimensions: {width}, {height}')
-
+        unit = self.unit
+        label = self.label
+        segments = self.segments
+        x_units = self.x_units
+        y_units = self.y_units
+        direction_x = self.direction_x
+        direction_y = self.direction_y
         min_x = self.min_x
         max_x = self.max_x
         min_y = self.min_y
         max_y = self.max_y
 
-        LOGGER.debug(f'self.direction_x: {self.direction_x}')
-        LOGGER.debug(f'self.direction_y: {self.direction_y}')
-        LOGGER.debug(f'self.x_units: {self.x_units}')
-        LOGGER.debug(f'self.y_units: {self.y_units}')
-        if self.x_units > 1:
-            first_split = min_x + self.unit
-            for i in range(self.x_units - 1):
+        if all([x_units == 1, y_units == 1]):
+            return []
+        center_x, center_y = self._get_center()
+        width, height = self._get_dimensions()
+
+        if x_units > 1:
+            first_split = min_x + unit
+            for i in range(x_units - 1):
                 x_split_points = []
                 for y in (min_y, max_y):
                     x = first_split + (GraphSettings.GRID_UNIT * i)
@@ -242,23 +172,31 @@ class CustomPaintGraphNode(AbstractGraphNode):
                 splits.append(y_split_points)
         return splits
 
-    def get_x_centers(self):
-        grid_unit = GraphSettings.GRID_UNIT
+    def get_axis_centers(self, axis):
+        """
+        Get a list of center on specified axis based on the same axis units.
+        :param axis: axis index (0 for x, 1 for y)
+        :type axis: int
+        :return:
+        :rtype:
+        """
+        axis_name = 'xy'[axis]
+        axis_min = (self.min_x, self.min_y)[axis]
+        axis_units = (self.x_units, self.y_units)[axis]
+        LOGGER.info(f'{axis_name} min: {axis_min}')
+        LOGGER.info(f'{axis_name} units: {axis_units}')
+        grid_unit = self.unit
         step = grid_unit
-        first_center = self.min_x + (step // 2)
-        x_centers = []
-        for i in range(self.x_units):
-            x_centers.append(first_center + (step * i))
-        return x_centers
+        first_center = axis_min + (step // 2)
+        centers = [first_center + (step * i) for i in range(axis_units)]
+        LOGGER.info(f'Returning {len(centers)} {axis_name} centers: {centers}.')
+        return centers
+
+    def get_x_centers(self):
+        return self.get_axis_centers(0)
 
     def get_y_centers(self):
-        grid_unit = GraphSettings.GRID_UNIT
-        step = grid_unit
-        first_center = self.min_y + (step // 2)
-        y_centers = []
-        for i in range(self.y_units):
-            y_centers.append(first_center + (step * i))
-        return y_centers
+        return self.get_axis_centers(1)
 
     @property
     def slots(self):
@@ -272,21 +210,24 @@ class CustomPaintGraphNode(AbstractGraphNode):
         LOGGER.info(f'{self.label} x_centers: {x_centers}')
         y_centers = self.get_y_centers()
         LOGGER.info(f'{self.label} y_centers: {y_centers}')
-        true_options = self.true_options.keys()
+        true_options = self.limb.true_options.keys()
+        segments = self.segments
+        direction_x = self.direction_x
+        label = self.label
 
         x_centers_amount = len(x_centers)
         y_centers_amount = len(y_centers)
         true_options_amount = len(true_options)
 
         slots = OrderedDict()
-        if self.direction_x:
+        if direction_x:
             # iterate on secondary axis (Y) first
             assert y_centers_amount == true_options_amount, \
                 f'Expected same amount of y_centers as true_options, got: ' \
                 f'{y_centers_amount}, {true_options_amount}.'
-            assert x_centers_amount == self.segments, \
-                f'Expected same amount of x_centers as self.segments, got: ' \
-                f'{x_centers_amount}, {self.segments}.'
+            assert x_centers_amount == segments, \
+                f'Expected same amount of x_centers as segments, got: ' \
+                f'{x_centers_amount}, {segments}.'
             for y, sub_type in zip(y_centers, true_options):
                 slots[sub_type] = [(x, y) for x in x_centers]
         else:
@@ -294,14 +235,14 @@ class CustomPaintGraphNode(AbstractGraphNode):
             assert x_centers_amount == true_options_amount, \
                 f'Expected same amount of x_centers as true_options, got: ' \
                 f'{x_centers_amount}, {true_options_amount}.'
-            assert y_centers_amount == self.segments, \
-                f'Expected same amount of y_centers as self.segments, got: ' \
-                f'{y_centers_amount}, {self.segments}.'
+            assert y_centers_amount == segments, \
+                f'Expected same amount of y_centers as segments, got: ' \
+                f'{y_centers_amount}, {segments}.'
             for x, sub_type in zip(x_centers, true_options):
                 slots[sub_type] = [(x, y) for y in y_centers]
 
         # print slots
-        LOGGER.info(f'{self.label} slots ({len(slots)}):')
+        LOGGER.info(f'{label} slots ({len(slots)}):')
         for sub_type, slot_centers in slots.items():
             LOGGER.info(f'{ind.nt(1)}- {sub_type} {len(slot_centers)}:')
             for center in slot_centers:
@@ -339,13 +280,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
     #     for slot in slots_slice:
     #         LOGGER.info(f'{SPACE}- {slot}')
     #     return slots_slice
-
-    @property
-    def true_options(self):
-        true_options = {key: value for key, value in self.options_table.items()
-                        if value is True}
-        LOGGER.info(f'true_options: {true_options}')
-        return true_options
 
     def get_fk_slots(self):
         LOGGER.info(f'{self.label} self.add_fk: {self.add_fk}')
@@ -393,16 +327,16 @@ class CustomPaintGraphNode(AbstractGraphNode):
         return super(AbstractGraphNode, self).itemChange(change, value)
 
     def paint(self, painter, option, widget):
+        ind = Indent(0)
         painter.setPen(QtCore.Qt.NoPen)
         painter.setBrush(QtCore.Qt.darkGray)
 
         # Alternative Color when selected -------------------------------------
+        q_color = QtGui.QColor(self.color)
         if option.state & QtWidgets.QStyle.State_Selected:
-            color = QtGui.QColor(self.color).lighter(200)
-        else:
-            color = QtGui.QColor(self.color)
-        LOGGER.debug(f'using color: {color}')
-        painter.setBrush(QtGui.QBrush(color))
+            q_color = q_color.lighter(200)
+
+        painter.setBrush(QtGui.QBrush(q_color))
 
         # Text ----------------------------------------------------------------
         painter.setPen(QtGui.QPen(QtCore.Qt.black, 0))
@@ -416,14 +350,13 @@ class CustomPaintGraphNode(AbstractGraphNode):
 
         label_rect = QtCore.QRectF(*self._get_label_center(),
                                    *self._get_label_dimensions())
-        # label_rect = QtCore.QRectF(*self.get_center(),
-        #                            *self._get_dimensions())
         text_option = QtGui.QTextOption()
-        # text_option.setAlignment(QtCore.Qt.AlignCenter)
         text_option.setAlignment(Qt.AlignTop | Qt.AlignLeft)
 
         text_option.setWrapMode(QtGui.QTextOption.WrapAnywhere)
         painter.drawText(label_rect, self.label, text_option)
+
+        # Splits --------------------------------------------------------------
         splits = self.get_splits()
         if not splits:
             return
@@ -433,15 +366,3 @@ class CustomPaintGraphNode(AbstractGraphNode):
         for p1, p2 in splits:
             painter.setPen(QtGui.QPen(splits_line_color, 0))
             painter.drawLine(QPointF(*p1), QPointF(*p2))
-
-        # # badges = self.get_badges()
-        # badge_label = 'Fk1'
-        # badge_rect = QtCore.QRect(*self.get_center(),
-        #                           *self._get_badge_dimensions())
-        # badge_label_rect = QtCore.QRect(*self.get_center(),
-        #                                 *[(_ // 2) - (2 * GraphSettings.MARGIN)
-        #                                   for _ in self._get_dimensions()])
-        #
-        # painter.drawRoundedRect(badge_rect,
-        #                         *[_ // 2 for _ in self.corner_radii])
-        # painter.drawText(badge_label_rect, badge_label, text_option)

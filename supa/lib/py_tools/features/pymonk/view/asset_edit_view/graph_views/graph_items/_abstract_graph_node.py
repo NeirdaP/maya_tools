@@ -38,17 +38,17 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
     """
     Type = QGraphicsItem.UserType + 1
 
-    def __init__(self, graph_widget, label=None, color=Qt.yellow, *args,
+    def __init__(self, graph_widget, limb, color=Qt.yellow, *args,
                  **kwargs):
         super(AbstractGraphNode, self).__init__(*args, **kwargs)
         self._controller = None
         self._model = None
 
+        self.graph = graph_widget
+        self.label = limb.label.capitalize()
+
         self.pen = QPen()
 
-        self.graph = graph_widget
-        # Label
-        self._label = label if label else 'new_node#'
         # Color
         self.color = color
 
@@ -108,7 +108,6 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
         LOGGER.debug(f'label_height: {label_height}')
         return label_height
 
-    @abstractmethod
     def _get_dimensions(self):
         """
         Return a couple of pixel values for both width and height.
@@ -161,10 +160,6 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
     @property
     def model(self):
         return self._model
-
-    @property
-    def label(self):
-        return self._label.capitalize()
 
     def set_controller(self, controller):
         self._controller = controller

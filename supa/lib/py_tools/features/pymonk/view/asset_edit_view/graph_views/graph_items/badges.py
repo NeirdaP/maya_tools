@@ -10,11 +10,10 @@ from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
 
 class _AbstractBadge(AbstractGraphNode):
 
-    def __init__(self, graph_widget, label=None, color=Qt.green, *args, **kwargs):
-        super(_AbstractBadge, self).__init__(graph_widget, label=label,
-                                             *args, **kwargs)
+    def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
+        super(_AbstractBadge, self).__init__(graph_widget, limb, color, *args,
+                                             **kwargs)
         self.margin = 1
-        self.color = color
         self.pen.setStyle(Qt.DotLine)
         self.brush = QBrush(Qt.NoBrush)
 

@@ -1,4 +1,4 @@
-from .graph_widget import GraphWidget, Indent
+from .graph_widget import GraphWidget
 
 
 class LimbsGraphWidget(GraphWidget):
@@ -10,12 +10,5 @@ class LimbsGraphWidget(GraphWidget):
         node = super(LimbsGraphWidget, self).draw_limb(limb_model, limb,
                                                        edge_color,
                                                        parent_node=parent_node)
-        badges = self.add_badges(node)
-        # for badge in badges:
-        #     self.model.register_node(badge, limb_model)
 
-        # guides = limb_model.get_guides()
-        # for guide in guides:
-        #     self.draw_guides(label=guide.nodeName(), color=limb.color,
-        #                      parent_node=node)
-
+        badges = self.add_badges(node, limb)

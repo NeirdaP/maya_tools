@@ -8,6 +8,7 @@ from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.graph_node import Node
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.graph_edge import Edge
+from .graph_items.limb_graph_node import LimbNode
 
 
 class GraphWidget(AbstractGraphWidget):
@@ -19,34 +20,40 @@ class GraphWidget(AbstractGraphWidget):
         self.add_ribbon = kwargs.get('add_ribbon')
         self.add_ik_spline = kwargs.get('add_ik_spline')
 
-    def add_badge(self, badge_class, label, position, parent=None):
+    def add_badge(self, badge_class, limb, position, parent=None,
+                  override_label=''):
         """
         Cast a badge instance of given badge_class type, with given label, and
         point coordinates, with optional parent
         :param badge_class: class type for new badge instance.
         :type badge_class: FkBadge, IkBadge, RibbonBadge, IkSplineBadge
-        :param label: badge label.
-        :type label: str
+        :param limb: Limb instance.
+        :type limb: Limb
         :param position: badge's position.
         :type position: (int, int), [int, int]
         :param parent: optional parent node.
         :type parent: Node
+        :param override_label:
+        :type override_label: str
         :return: new badge instance of specified type
         :rtype: FkBadge, IkBadge, RibbonBadge, IkSplineBadge
         """
         LOGGER.info(f'Adding badge using badge class: {badge_class}...')
         LOGGER.info(f'position: {position}')
-        badge = badge_class(self, label, parent=parent)
+        badge = badge_class(self, limb, parent=parent)
+        badge.label = override_label
 
         self.scene().addItem(badge)
         badge.set_position(position)
         return badge
 
-    def add_badges(self, node):
+    def add_badges(self, node, limb):
         """
         Add badges on every slot of given node.
         :param node:
-        :type node:
+        :type node: Node
+        :param limb:
+        :type limb: Limb
         :return: new badges
         :rtype: list
         """
@@ -71,8 +78,8 @@ class GraphWidget(AbstractGraphWidget):
                 LOGGER.info(f'{ind.nt(2)}slot: {slot}')
                 badge_class = badge_classes.get(sub_type)
                 LOGGER.info(f'{ind.nt(2)}badge_class: {badge_class}')
-                badge = self.add_badge(badge_class, label=sub_type,
-                                       position=slot, parent=node)
+                badge = self.add_badge(badge_class, limb, position=slot,
+                                       parent=node, override_label=sub_type)
                 badge.set_controller(controller)
                 badge.set_model(model)
                 badges.append(badge)
@@ -103,9 +110,9 @@ class GraphWidget(AbstractGraphWidget):
             abs_position = relative_position
         return abs_position
 
-    def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
+    def draw_limb(self, limb_model, limb, edge_color,
+                           parent_node=None):
         """
-
         :param limb_model:
         :type limb_model: MayaLimbModel
         :param limb:
@@ -127,20 +134,13 @@ class GraphWidget(AbstractGraphWidget):
         if not limb.color:
             raise ValueError(f'Expected a color, got {limb.color}')
         # Create node
-        node = Node(self, label=limb.label)
+        node = LimbNode(self, limb)
         node.set_controller(self.controller)
         node.set_model(self.model)
         self.model.register_node(node, limb_model)
 
-        node.set_direction(limb.graph_direction)
         node.set_controller(self.controller)
-        node.set_segments(limb.segments)
-        node.set_add_fk(limb.add_fk)
-        node.set_add_ik(limb.add_ik)
-        node.set_add_ik_spline(limb.add_ik_spline)
-        node.set_add_ribbon(limb.add_ribbon)
 
-        LOGGER.info(f'Adding badges for node with label: {limb.label}...')
         self.scene().addItem(node)
         relative_position = limb.graph_position
         abs_position = self.get_abs_position(relative_position,
