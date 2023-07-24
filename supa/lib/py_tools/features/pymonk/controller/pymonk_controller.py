@@ -132,7 +132,6 @@ class PymonkController(PymonkBaseController):
         :type indent: int
         :raise ValueError: if pymel_limb is False (Empty or None)
         """
-        ind = Indent(indent)
         if not isinstance(limb_model, MayaLimbModel):
             raise ValueError(f'Expected a limb_model, got {limb_model}')
         self.asset_controller.check_pymel_limb(limb_model)
@@ -141,7 +140,6 @@ class PymonkController(PymonkBaseController):
         parent_node = graph.model.get_node_from_limb_model(parent_limb_model)
 
         limb = MayaLimb(limb_model)
-        LOGGER.info(f"{ind.nt()}limb: '{limb}'")
 
         edge_color = self.get_edge_color(limb)
         node = graph.draw_limb(limb_model, limb, edge_color,
@@ -203,10 +201,10 @@ class PymonkController(PymonkBaseController):
         """
         Initiates the drawing of limbs recursively starting from the root
         """
-        for graph in self.view.graphs:
-            graph.initialize()
-            self._recursive_draw_limb(graph, self.root_pymel_limb,
-                                      parent_limb_model=None)
+        graph = self.view.current_graph
+        graph.initialize()
+        self._recursive_draw_limb(graph, self.root_pymel_limb,
+                                  parent_limb_model=None)
 
     # Set methods
     def set_pymel_graph_size(self):
@@ -260,7 +258,8 @@ class PymonkController(PymonkBaseController):
         """
         Fit the view so that the entire graph is visible.
         """
-        self.view.fit_view()
+        self.view.current_graph.fit_view()
+        # self.view.fit_view()
 
     def select_limb_from_graph_node(self):
         """

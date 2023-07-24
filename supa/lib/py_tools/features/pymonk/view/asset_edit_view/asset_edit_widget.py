@@ -29,6 +29,10 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.graphs = (self.limbs_graph, self.guides_graph,
                        self.anim_picker_graph)
 
+        # Set to False in order to disable Auto Refresh when changing tab
+        # (need to implement the self._refresh state update manually if so).
+        self._refresh = True
+
         # Tabs ----------------------------------------------------------------
         self.tab_widget = QtWidgets.QTabWidget()
         for graph in self.graphs:
@@ -41,6 +45,15 @@ class AssetEditWidget(QtWidgets.QWidget):
     @property
     def controller(self):
         return self._controller
+
+    @property
+    def refresh(self):
+        """
+        Set to True to force the self.current_graph to re draw itself.
+        :return: refresh desired state for the QGraphicsScene.
+        :rtype: bool
+        """
+        return self._refresh
 
     @property
     def model(self):
@@ -67,15 +80,12 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.controller.set_mode(index)
 
     def tab_changed(self, index):
-        LOGGER.info(f'tab changed for index: {index}.')
         graph = self.graphs[index]
-        LOGGER.info(f'graph at index: {graph}.')
-        label = graph.tab_label
-        LOGGER.info(f'graph label: {label}.')
-        graph.initialize()
-        self._current_graph = graph
-        self.controller.draw_asset()
-        # self.set_mode(index)  # TO FIX
+        if self.refresh:
+            graph.initialize()
+            self._current_graph = graph
+            self.controller.draw_asset()
+            # self.set_mode(index)  # TO FIX
 
     def set_controller(self, controller):
         self._controller = controller
@@ -89,6 +99,10 @@ class AssetEditWidget(QtWidgets.QWidget):
 
         # self.tab_widget.currentChanged.connect(self.set_mode)
         self.tab_widget.currentChanged.connect(self.tab_changed)
+
+        # make sure to specify the tab index manually to trigger the update of
+        # the self.current_tab attribute.
+        self.tab_changed(0)
 
     def initialize(self):
         self.setEnabled(True)

@@ -177,13 +177,10 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         axis_name = 'xy'[axis]
         axis_min = (self.min_x, self.min_y)[axis]
         axis_units = (self.x_units, self.y_units)[axis]
-        LOGGER.info(f'{axis_name} min: {axis_min}')
-        LOGGER.info(f'{axis_name} units: {axis_units}')
         grid_unit = self.unit
         step = grid_unit
         first_center = axis_min + (step // 2)
         centers = [first_center + (step * i) for i in range(axis_units)]
-        LOGGER.info(f'Returning {len(centers)} {axis_name} centers: {centers}.')
         return centers
 
     def get_x_centers(self):
@@ -199,29 +196,22 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         :return: slot centers
         :rtype: [QpointF, QPointF, etc...]
         """
-        ind = Indent(0)
         x_centers = self.get_x_centers()
-        LOGGER.info(f'{self.label} x_centers: {x_centers}')
         y_centers = self.get_y_centers()
-        LOGGER.info(f'{self.label} y_centers: {y_centers}')
         true_options = self.limb.true_options.keys()
         direction_x = self.direction_x
-        label = self.label
+        direction_y = self.direction_y
 
         slots = OrderedDict()
-        if direction_x:
+        if direction_x and not direction_y:
             for y, sub_type in zip(y_centers, true_options):
                 slots[sub_type] = [(x, y) for x in x_centers]
-        else:
+        elif direction_y and not direction_x:
             for x, sub_type in zip(x_centers, true_options):
                 slots[sub_type] = [(x, y) for y in y_centers]
-
-        # print slots
-        LOGGER.info(f'{label} slots ({len(slots)}):')
-        for sub_type, slot_centers in slots.items():
-            LOGGER.info(f'{ind.nt(1)}- {sub_type} {len(slot_centers)}:')
-            for center in slot_centers:
-                LOGGER.info(f'{ind.nt(2)}- {center}')
+        else:
+            NodeDirectionError(f'Expected one direction x or y, got: '
+                               f'{direction_x}, {direction_y}.')
         return slots
 
     def itemChange(self, change, value):

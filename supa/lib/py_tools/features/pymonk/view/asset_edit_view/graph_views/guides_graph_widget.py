@@ -19,7 +19,6 @@ class GuidesGraphWidget(GraphWidget):
         for sub_type, guides in node.slots.items():
             for i, guide in enumerate(guides):
                 label = f'{sub_type}{i}'
-                LOGGER.info(f'guide: {guide}')
                 # tooltip = guide.nodeName()
                 self.draw_guides(limb, color, parent_node=node)
 
@@ -49,7 +48,6 @@ class GuidesGraphWidget(GraphWidget):
         # Create node
 
         node = GuideNode(self, limb)
-        LOGGER.info(f'{node} (type: {type(node)})')
         node.set_controller(self.controller)
         node.set_model(self.model)
         self.scene().addItem(node)

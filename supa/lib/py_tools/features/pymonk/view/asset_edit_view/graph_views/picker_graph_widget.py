@@ -25,7 +25,6 @@ class PickerGraphWidget(GraphWidget):
         :return: new badges
         :rtype: list
         """
-        ind = Indent(0)
         assert self.controller, f'Expected a controller, got: ' \
                                 f'{self.controller}.'
         assert self.model, f'Expected a model, got: {self.model}.'
@@ -40,24 +39,16 @@ class PickerGraphWidget(GraphWidget):
                          Ae.FOLLOWER: FollowerAnim}
         badges = {}
         for sub_type, slots in node.slots.items():
-            LOGGER.info(f'{ind.nt(2)}slots: {slots}')
-            LOGGER.info(f'{ind.nt(1)}Getting anims from sub_type: {sub_type}...')
             anims = settings.get(sub_type)
-            LOGGER.info(f'anims: {anims}')
             if not anims:
                 continue
-            LOGGER.info(f'{ind.nt(2)}{limb.label} {sub_type} anims '
-                        f'({len(anims)}): {anims}')
             i = 0
             for anim, slot in zip(anims, slots):
                 label = f'{sub_type}{i + 1}'
-                LOGGER.info(f'{ind.nt(3)}label: {label}')
                 tooltip = anim.nodeName()
-                LOGGER.info(f'{ind.nt(3)}tooltip: {tooltip}')
                 # self.draw_controllers(label=label, color=limb.color,
                 #                       parent_node=node)
                 badge_class = badge_classes.get(sub_type)
-                LOGGER.info(f'{ind.nt(3)}badge_class: {badge_class}')
                 badge = self.add_badge(badge_class, limb, position=slot,
                                        parent=node, override_label=sub_type)
                 badge.set_controller(controller)

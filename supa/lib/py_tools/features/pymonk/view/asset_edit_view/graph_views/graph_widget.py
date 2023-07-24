@@ -1,7 +1,6 @@
 from qtpy import QtGui, QtCore, QtWidgets
 from qtpy.QtCore import QRectF, QPointF
 
-from smks_core.logging import LOGGER, Indent
 from .graph_items.graph_node_sub_parts import FkBadge, IkBadge, RibbonBadge, \
     IkSplineBadge
 from .abstract_graph_widget import AbstractGraphWidget
@@ -39,8 +38,6 @@ class GraphWidget(AbstractGraphWidget):
         :return: new badge instance of specified type
         :rtype: FkBadge, IkBadge, RibbonBadge, IkSplineBadge
         """
-        LOGGER.info(f'Adding badge using badge class: {badge_class}...')
-        LOGGER.info(f'position: {position}')
         badge = badge_class(self, limb, parent=parent)
         badge.label = override_label
 
@@ -64,21 +61,14 @@ class GraphWidget(AbstractGraphWidget):
         controller = self.controller
         model = self.model
 
-        ind = Indent(0)
         badge_classes = {'fk': FkBadge,
                          'ik': IkBadge,
                          'ribbon': RibbonBadge,
                          'ik_spline': IkSplineBadge}
         badges = []
         for sub_type, slots in node.slots.items():
-            LOGGER.info(f'{ind.nt(1)}sub_type: {sub_type}')
-            LOGGER.info(f'{ind.nt(2)}slots: {slots}...')
             for i, slot in enumerate(slots):
-                LOGGER.info(f'{ind.nt(1)}- {i}')
-                LOGGER.info(f'{ind.nt(2)}sub_type: {sub_type}')
-                LOGGER.info(f'{ind.nt(2)}slot: {slot}')
                 badge_class = badge_classes.get(sub_type)
-                LOGGER.info(f'{ind.nt(2)}badge_class: {badge_class}')
                 badge = self.add_badge(badge_class, limb, position=slot,
                                        parent=node, override_label=sub_type)
                 badge.set_controller(controller)
@@ -190,8 +180,6 @@ class GraphWidget(AbstractGraphWidget):
         return node
 
     def drawBackground(self, painter, rect):
-        LOGGER.debug('drawBackground')
-
         # Text.
         text_rect = QRectF(self.sceneRect().left() + 4,
                            self.sceneRect().top() + 4,
