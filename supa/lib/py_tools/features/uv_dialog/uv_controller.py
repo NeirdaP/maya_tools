@@ -76,8 +76,9 @@ class UvController(MayaSceneController):
 
     @decorators.notify_user
     def get_ghost_shapes(self):
-        ghost_shapes = shapes.get_ghost_shapes(
-            selection.get_selected_deformables())
+        ghost_shapes = []
+        for shape in self.selected_deformables:
+            ghost_shapes += shapes.get_ghost_shapes(shape)
         selection.select_items(ghost_shapes)
 
     @decorators.notify_user
