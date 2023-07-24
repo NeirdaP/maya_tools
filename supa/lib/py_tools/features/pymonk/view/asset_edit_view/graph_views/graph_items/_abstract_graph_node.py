@@ -11,7 +11,7 @@ from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 
-class AbstractGraphNode(sw.SortableGraphicsItem):
+class _AbstractGraphNode(sw.SortableGraphicsItem):
     """
     Abstract Graph Node used in Pymonk Graph view. Can have Edges linking
     toward children nodes and updates some model attributes when selected by
@@ -40,7 +40,7 @@ class AbstractGraphNode(sw.SortableGraphicsItem):
 
     def __init__(self, graph_widget, limb, color=Qt.yellow, *args,
                  **kwargs):
-        super(AbstractGraphNode, self).__init__(*args, **kwargs)
+        super(_AbstractGraphNode, self).__init__(*args, **kwargs)
         self._controller = None
         self._model = None
 

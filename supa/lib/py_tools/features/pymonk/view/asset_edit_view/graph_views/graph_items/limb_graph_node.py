@@ -1,6 +1,6 @@
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import Node
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.graph_node import GraphNode
 
 
-class LimbNode(Node):
+class LimbNode(GraphNode):
     def __init__(self, graph_widget, limb, *args, **kwargs):
         super(LimbNode, self).__init__(graph_widget, limb, *args, **kwargs)

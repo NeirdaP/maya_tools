@@ -6,6 +6,7 @@ from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
 
 
 class GuidesGraphWidget(GraphWidget):
+    tab_label = 'Guides'
 
     def __init__(self, asset_name=None, *args, **kwargs):
         super(GuidesGraphWidget, self).__init__(asset_name, *args, **kwargs)

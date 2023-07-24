@@ -2,10 +2,11 @@ from qtpy import QtGui, QtCore, QtWidgets
 from qtpy.QtCore import QRectF, QPointF
 
 from smks_core.logging import LOGGER, Indent
-from .graph_items.badges import FkBadge, IkBadge, RibbonBadge, IkSplineBadge
+from .graph_items.graph_node_sub_parts import FkBadge, IkBadge, RibbonBadge, \
+    IkSplineBadge
 from .abstract_graph_widget import AbstractGraphWidget
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items.graph_node import Node
+    graph_items.graph_node import GraphNode
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.graph_edge import Edge
 from .graph_items.limb_graph_node import LimbNode
@@ -32,7 +33,7 @@ class GraphWidget(AbstractGraphWidget):
         :param position: badge's position.
         :type position: (int, int), [int, int]
         :param parent: optional parent node.
-        :type parent: Node
+        :type parent: GraphNode
         :param override_label:
         :type override_label: str
         :return: new badge instance of specified type
@@ -51,7 +52,7 @@ class GraphWidget(AbstractGraphWidget):
         """
         Add badges on every slot of given node.
         :param node:
-        :type node: Node
+        :type node: GraphNode
         :param limb:
         :type limb: Limb
         :return: new badges
@@ -88,7 +89,8 @@ class GraphWidget(AbstractGraphWidget):
     @staticmethod
     def get_abs_position(relative_position, offset=(0, 0), parent_node=None):
         """
-        Get absolute position from relative position the given node at given position and update it's edges
+        Get absolute position from relative position the given node at given
+        position and update its edges.
         :param relative_position: x, y position
         :type relative_position:  (int, int), [int, int]
         :param offset: x, y offset
@@ -110,8 +112,34 @@ class GraphWidget(AbstractGraphWidget):
             abs_position = relative_position
         return abs_position
 
-    def draw_limb(self, limb_model, limb, edge_color,
-                           parent_node=None):
+    @staticmethod
+    def get_relative_position(absolute_position, offset=(0, 0),
+                              parent_node=None):
+        """
+        Get relative position from given absolute position.
+        :param absolute_position: x, y position
+        :type absolute_position:  (int, int), [int, int]
+        :param offset: x, y offset
+        :type offset: (int, int), [int, int]
+        :param parent_node: optional parent node, if any.
+        :type parent_node: QGraphicsItem
+        :return: absolute position
+        :rtype: (int, int), [int, int]
+        """
+        if absolute_position == (0, 0):
+            # Get relative position
+            if parent_node:
+                x_offset, y_offset = offset
+                relative_position = (
+                    absolute_position[0] - parent_node.pos().x() + x_offset,
+                    absolute_position[1] - parent_node.pos().y() + y_offset)
+            else:
+                relative_position = offset
+        else:
+            relative_position = absolute_position
+        return relative_position
+
+    def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
         """
         :param limb_model:
         :type limb_model: MayaLimbModel
@@ -120,9 +148,9 @@ class GraphWidget(AbstractGraphWidget):
         :param edge_color:
         :type edge_color:
         :param parent_node:
-        :type parent_node: Node
+        :type parent_node: GraphNode
         :return:
-        :rtype: Node
+        :rtype: GraphNode
         """
         assert self.controller, f'Expected self.controller, got: ' \
                                 f'{self.controller}. Please set_controller ' \
@@ -134,7 +162,7 @@ class GraphWidget(AbstractGraphWidget):
         if not limb.color:
             raise ValueError(f'Expected a color, got {limb.color}')
         # Create node
-        node = LimbNode(self, limb)
+        node = LimbNode(self, limb, parent=parent_node)
         node.set_controller(self.controller)
         node.set_model(self.model)
         self.model.register_node(node, limb_model)
@@ -143,14 +171,22 @@ class GraphWidget(AbstractGraphWidget):
 
         self.scene().addItem(node)
         relative_position = limb.graph_position
-        abs_position = self.get_abs_position(relative_position,
-                                             offset=limb.graph_offset,
-                                             parent_node=parent_node)
-        node.set_position(abs_position)
+        # abs_position = self.get_abs_position(relative_position,
+        #                                      offset=limb.graph_offset,
+        #                                      parent_node=parent_node)
+        # node.set_position(abs_position)
+        relative_position = self.get_relative_position(
+            relative_position, offset=limb.graph_offset,
+            parent_node=parent_node)
+        node.set_position(limb.graph_offset)
 
         node.set_node_color(limb.color)
         if parent_node:
-            self.scene().addItem(Edge(parent_node, node, edge_color))
+            # self.scene().addItem(Edge(parent_node, node, edge_color,
+            #                           parent=parent_node))
+            edge = Edge(parent_node, node, edge_color, parent=parent_node)
+            parent_z_value = node.zValue()
+            edge.setZValue(-1)
         return node
 
     def drawBackground(self, painter, rect):

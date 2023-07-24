@@ -1,18 +1,19 @@
 from qtpy.QtWidgets import QGraphicsItem, QStyle
-from qtpy.QtGui import QColor, QBrush, QPen, QFont, QTextOption, QPainter
-from qtpy.QtCore import QRectF, QRect, Qt, QPointF
+from qtpy.QtGui import QColor, QBrush, QFont, QTextOption, QPainter
+from qtpy.QtCore import QRectF, Qt
 
 from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
+
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items._abstract_graph_node import AbstractGraphNode
+    graph_items._abstract_graph_node import _AbstractGraphNode
 
 
-class _AbstractBadge(AbstractGraphNode):
+class _AbstractGraphNodeSubPart(_AbstractGraphNode):
 
     def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
-        super(_AbstractBadge, self).__init__(graph_widget, limb, color, *args,
-                                             **kwargs)
+        super(_AbstractGraphNodeSubPart, self).__init__(graph_widget, limb,
+                                                        color, *args, **kwargs)
         self.margin = 1
         self.pen.setStyle(Qt.DotLine)
         self.brush = QBrush(Qt.NoBrush)
@@ -22,6 +23,11 @@ class _AbstractBadge(AbstractGraphNode):
         self.unit = GraphSettings.GRID_UNIT // 2
 
         self.setFlag(self.ItemIsMovable, False)
+        # self.setFocusPolicy(Qt.NoFocus)
+        self.setAcceptedMouseButtons(Qt.NoButton)
+        self.setFlag(QGraphicsItem.ItemIsSelectable, False)
+        self.setFlag(QGraphicsItem.ItemIsFocusable, False)
+        # item->setFlag(QGraphicsItem::ItemFlag::NoMousePropagation);
 
     def itemChange(self, change, value):
         """
@@ -37,7 +43,7 @@ class _AbstractBadge(AbstractGraphNode):
         """
         LOGGER.debug(f'change: {change}')
         LOGGER.debug(f'value: {value}')
-        return super(_AbstractBadge, self).itemChange(change, value)
+        return super(_AbstractGraphNodeSubPart, self).itemChange(change, value)
 
     def _get_label_width(self):
         """
@@ -115,25 +121,3 @@ class _AbstractBadge(AbstractGraphNode):
         painter.drawText(label_rect, self.label, text_option)
 
 
-class FkBadge(_AbstractBadge):
-    def __init__(self, *args, **kwargs):
-        super(FkBadge, self).__init__(*args, **kwargs)
-        self.color = Qt.blue
-
-
-class IkBadge(_AbstractBadge):
-    def __init__(self, *args, **kwargs):
-        super(IkBadge, self).__init__(*args, **kwargs)
-        self.color = Qt.cyan
-
-
-class RibbonBadge(_AbstractBadge):
-    def __init__(self, *args, **kwargs):
-        super(RibbonBadge, self).__init__(*args, **kwargs)
-        self.color = Qt.magenta
-
-
-class IkSplineBadge(_AbstractBadge):
-    def __init__(self, *args, **kwargs):
-        super(IkSplineBadge, self).__init__(*args, **kwargs)
-        self.color = Qt.darkCyan

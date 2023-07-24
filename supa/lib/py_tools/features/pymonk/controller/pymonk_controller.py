@@ -1,7 +1,8 @@
 import warnings
 
+from collections import OrderedDict
+
 from smks_core.logging import LOGGER, Indent, SPACE
-from smks_core.rigging.pymonk.limbs.limb import Limb
 from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
     MayaLimbModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
@@ -118,7 +119,7 @@ class PymonkController(PymonkBaseController):
         LOGGER.debug(f'Returning {edge_color}')
         return edge_color
 
-    def _recursive_draw_limb(self, limb_model, parent_limb_model=None,
+    def _recursive_draw_limb(self, graph, limb_model, parent_limb_model=None,
                              indent=0):
         """
         Recursive function that goes through all children limbs in given
@@ -135,51 +136,23 @@ class PymonkController(PymonkBaseController):
         if not isinstance(limb_model, MayaLimbModel):
             raise ValueError(f'Expected a limb_model, got {limb_model}')
         self.asset_controller.check_pymel_limb(limb_model)
-        settings = (('limbs', self.model.limbs, self.view.limbs_graph),
-                    ('guides', self.model.guides, self.view.guides_graph),
-                    ('controllers', self.model.controllers,
-                     self.view.anim_picker_graph))
-        for mode, model, graph in settings:
-            # Set new node's position
-            parent_node = model.get_node_from_limb_model(parent_limb_model)
 
-            limb = MayaLimb(limb_model)
-            LOGGER.info(f"{ind.nt()}limb: '{limb}'")
+        # Set new node's position
+        parent_node = graph.model.get_node_from_limb_model(parent_limb_model)
 
-            # position = self._get_valid_position(limb, parent_node)
+        limb = MayaLimb(limb_model)
+        LOGGER.info(f"{ind.nt()}limb: '{limb}'")
 
-            # Get node settings (size, color, position, etc..)
-            # do not remove without dealing with missing attributes !
-            # node_settings = self.get_node_settings_from_limb(limb)
-
-            edge_color = self.get_edge_color(limb)
-            node = graph.draw_limb(limb_model, limb, edge_color,
-                                   parent_node=parent_node)
-
-            # Register Node (to allow synchronisation from node to instance)
-            # model.register_node(node, limb_model)
-
-            # if mode == 'guides':
-            #     guides = limb_model.get_guides()
-            #     for guide in guides:
-            #         self.view.draw_guides_in_guides_graph(
-            #             # guide_color =
-            #             label=guide.nodeName(), color=limb.color,
-            #             parent_node=node)
-            # elif mode == 'controllers':
-            #     anims = limb_model.get_anims()
-            #     for anim in anims:
-            #         self.view.draw_controllers_in_picker_graph(
-            #             label=anim.nodeName(), color=limb.color,
-            #             parent_node=node)
-            # else:
-            #     pass
+        edge_color = self.get_edge_color(limb)
+        node = graph.draw_limb(limb_model, limb, edge_color,
+                               parent_node=parent_node)
 
         # Get limb's children
         children = limb_model.get_children()
         for child in children:
             # Recursively draw children (if any)
-            self._recursive_draw_limb(child, parent_limb_model=limb_model,
+            self._recursive_draw_limb(graph, child,
+                                      parent_limb_model=limb_model,
                                       indent=indent+1)
 
     def get_and_open_context_menu(self):
@@ -230,7 +203,10 @@ class PymonkController(PymonkBaseController):
         """
         Initiates the drawing of limbs recursively starting from the root
         """
-        self._recursive_draw_limb(self.root_pymel_limb, parent_limb_model=None)
+        for graph in self.view.graphs:
+            graph.initialize()
+            self._recursive_draw_limb(graph, self.root_pymel_limb,
+                                      parent_limb_model=None)
 
     # Set methods
     def set_pymel_graph_size(self):
@@ -243,32 +219,29 @@ class PymonkController(PymonkBaseController):
             pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_SIZE, size)
         self.model.clear_sizes_to_update()
 
-    def set_pymel_limb_graph_position(self):
+    def store_graph_position(self):
         """
         Set the graph_position attribute of any pymel_limb that is declared
         in the positions_to_update list of the model.
         """
         positions_to_update = self.model.positions_to_update
         LOGGER.debug(f'positions_to_update: {positions_to_update}')
-        for pymel_limb, position in positions_to_update:
+        for limb_model, position in positions_to_update:
             LOGGER.debug('Setting graph_position...')
-            LOGGER.debug(f'pymel_limb: {pymel_limb}')
+            LOGGER.debug(f'limb_model: {limb_model}')
             LOGGER.debug(f'position: {position}')
 
-            parent_pymel_limb = pymel_limb.get_parent()
-            LOGGER.debug(f'parent_pymel_limb: {parent_pymel_limb}')
-            if parent_pymel_limb is None:
-                # LOGGER.warning(f'pymel_limb {pymel_limb} has no parent. '
-                #                f'Calculating it\'s new position from the '
-                #                f'origin.')
+            parent_limb_model = limb_model.get_parent()
+            LOGGER.debug(f'parent_pymel_limb: {parent_limb_model}')
+            if parent_limb_model is None:
                 parent_position = (0, 0)
             else:
-                parent_position = parent_pymel_limb.graph_position.get()
+                parent_position = parent_limb_model.graph_position.get()
             offset = [p - pp for p, pp in zip(position, parent_position)]
 
-            pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_POSITION,
-                                            position)
-            pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_OFFSET,
+            limb_model.set_locked_attribute(AttributesEnum.GRAPH_POSITION,
+                                            (0, 0))
+            limb_model.set_locked_attribute(AttributesEnum.GRAPH_OFFSET,
                                             offset)
 
         self.model.clear_positions_to_update()

@@ -82,6 +82,10 @@ class PymonkView(MayaDockableDialog):
     def anim_picker_graph(self):
         return self.asset_edit_widget.anim_picker_graph
 
+    @property
+    def graphs(self):
+        return self.asset_edit_widget.graphs
+
     def draw_asset(self, graph_dict):
         self.asset_edit_widget.draw_asset(graph_dict)
 

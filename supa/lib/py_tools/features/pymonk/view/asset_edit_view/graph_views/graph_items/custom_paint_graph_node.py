@@ -7,10 +7,10 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items._abstract_graph_node import AbstractGraphNode
+    graph_items._abstract_graph_node import _AbstractGraphNode
 
 
-class CustomPaintGraphNode(AbstractGraphNode):
+class CustomPaintGraphNode(_AbstractGraphNode):
     """
     Extended AbstractGraphNode that have variable width an height based on it's
     attribute's value.
@@ -83,7 +83,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
         height = self.get_height()
         LOGGER.debug(f'Returning dimensions: {width}, {height}')
         return width, height
-        # return self.rect().size()
 
     def boundingRect(self):
         return QtCore.QRectF(*self._get_center(), *self._get_dimensions())
@@ -131,22 +130,19 @@ class CustomPaintGraphNode(AbstractGraphNode):
         :rtype: [(tuple, tuple), (tuple, tuple), ...]
         """
         splits = []
-        unit = self.unit
-        label = self.label
-        segments = self.segments
         x_units = self.x_units
         y_units = self.y_units
-        direction_x = self.direction_x
-        direction_y = self.direction_y
+        if all([x_units == 1, y_units == 1]):
+            return splits
+
+        unit = self.unit
         min_x = self.min_x
         max_x = self.max_x
         min_y = self.min_y
         max_y = self.max_y
 
-        if all([x_units == 1, y_units == 1]):
-            return []
-        center_x, center_y = self._get_center()
-        width, height = self._get_dimensions()
+        width = self.get_width()
+        height = self.get_height()
 
         if x_units > 1:
             first_split = min_x + unit
@@ -157,7 +153,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
                     if x > width:
                         raise ValueError('x cannot be superior to width.')
                     x_split_points.append((x, y))
-                LOGGER.debug(f'appending x_split_points: {x_split_points}')
                 splits.append(x_split_points)
         if self.y_units > 1:
             first_split = min_y + self.unit
@@ -168,7 +163,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
                     if y > height:
                         raise ValueError('y cannot be superior to height.')
                     y_split_points.append((x, y))
-                LOGGER.debug(f'appending y_split_points: {y_split_points}')
                 splits.append(y_split_points)
         return splits
 
@@ -211,33 +205,14 @@ class CustomPaintGraphNode(AbstractGraphNode):
         y_centers = self.get_y_centers()
         LOGGER.info(f'{self.label} y_centers: {y_centers}')
         true_options = self.limb.true_options.keys()
-        segments = self.segments
         direction_x = self.direction_x
         label = self.label
 
-        x_centers_amount = len(x_centers)
-        y_centers_amount = len(y_centers)
-        true_options_amount = len(true_options)
-
         slots = OrderedDict()
         if direction_x:
-            # iterate on secondary axis (Y) first
-            assert y_centers_amount == true_options_amount, \
-                f'Expected same amount of y_centers as true_options, got: ' \
-                f'{y_centers_amount}, {true_options_amount}.'
-            assert x_centers_amount == segments, \
-                f'Expected same amount of x_centers as segments, got: ' \
-                f'{x_centers_amount}, {segments}.'
             for y, sub_type in zip(y_centers, true_options):
                 slots[sub_type] = [(x, y) for x in x_centers]
         else:
-            # iterate on secondary axis (X) first
-            assert x_centers_amount == true_options_amount, \
-                f'Expected same amount of x_centers as true_options, got: ' \
-                f'{x_centers_amount}, {true_options_amount}.'
-            assert y_centers_amount == segments, \
-                f'Expected same amount of y_centers as segments, got: ' \
-                f'{y_centers_amount}, {segments}.'
             for x, sub_type in zip(x_centers, true_options):
                 slots[sub_type] = [(x, y) for y in y_centers]
 
@@ -248,54 +223,6 @@ class CustomPaintGraphNode(AbstractGraphNode):
             for center in slot_centers:
                 LOGGER.info(f'{ind.nt(2)}- {center}')
         return slots
-
-    # def get_slots_slice(self, weight, sub_type='fk'):
-    #     """
-    #
-    #     :param weight:
-    #     :type weight: int
-    #     :param sub_type:
-    #     :type sub_type: str
-    #     :return:
-    #     :rtype: list
-    #     """
-    #     if not self.add_fk:
-    #         return []
-    #     segments = self.segments
-    #     LOGGER.info(f'segments: {segments}')
-    #     start_index = segments * weight
-    #     LOGGER.info(f'start_index: {start_index}')
-    #     end_index = segments * (weight + 1)
-    #     LOGGER.info(f'end_index: {end_index}')
-    #     if start_index < 0:
-    #         raise ValueError('start_index cannot be inferior to 0.')
-    #     if end_index < 1:
-    #         raise ValueError('end_index cannot be inferior to 1.')
-    #     LOGGER.info(f'{self.label} {sub_type} slice: '
-    #                 f'[{start_index}:{end_index}]')
-    #
-    #     slots = self.get_slots()
-    #     slots_slice = slots[start_index:end_index]
-    #     LOGGER.info(f'{self.label} {sub_type}_slots ({len(slots_slice)}):')
-    #     for slot in slots_slice:
-    #         LOGGER.info(f'{SPACE}- {slot}')
-    #     return slots_slice
-
-    def get_fk_slots(self):
-        LOGGER.info(f'{self.label} self.add_fk: {self.add_fk}')
-        return self.slots.get('fk', tuple())
-
-    def get_ik_slots(self):
-        LOGGER.info(f'{self.label} self.add_ik: {self.add_ik}')
-        return self.slots.get('ik', tuple())
-
-    def get_ribbon_slots(self):
-        LOGGER.info(f'{self.label} self.add_ribbon: {self.add_ribbon}')
-        return self.slots.get('ribbon', tuple())
-
-    def get_ik_spline_slots(self):
-        LOGGER.info(f'{self.label} self.add_ik_spline: {self.add_ik_spline}')
-        return self.slots.get('ik_spline', tuple())
 
     def itemChange(self, change, value):
         """
@@ -320,11 +247,11 @@ class CustomPaintGraphNode(AbstractGraphNode):
                          self.boundingRect().height())
 
             self.model.add_position_to_update(self, position)
-            self.controller.set_pymel_limb_graph_position()
+            self.controller.store_graph_position()
 
             self.model.add_size_to_update(self, node_size)
             self.controller.set_pymel_graph_size()
-        return super(AbstractGraphNode, self).itemChange(change, value)
+        return super(_AbstractGraphNode, self).itemChange(change, value)
 
     def paint(self, painter, option, widget):
         ind = Indent(0)

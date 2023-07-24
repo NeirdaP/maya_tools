@@ -4,9 +4,8 @@ from qtpy.QtWidgets import QGridLayout
 from qtpy.QtWidgets import QLabel
 from qtpy.QtWidgets import QCheckBox
 from qtpy.QtWidgets import QSpinBox
-from qtpy.QtCore import Qt
 
-# from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_attributes import AttributesEnum
@@ -191,6 +190,10 @@ class SetParametersDialog(QDialog):
         target_limb_models = list(self.model.target_limb_models)
         assert target_limb_models, f'Expected a list with 1 target_limb_model' \
                                    f', got {target_limb_models}.'
+
+        LOGGER.info('target_limb_models:')
+        for model in target_limb_models:
+            LOGGER.info(f'    - {model}')
         amount = len(target_limb_models)
         assert amount == 1, f'Expected a single target_limb_model, got: ' \
                             f'{amount}.'
