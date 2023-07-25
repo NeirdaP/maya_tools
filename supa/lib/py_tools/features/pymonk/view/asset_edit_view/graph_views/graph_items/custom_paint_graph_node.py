@@ -8,6 +8,8 @@ from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items._abstract_graph_node import _AbstractGraphNode
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
+    graph_items.exceptions import NodeDirectionError
 
 
 class CustomPaintGraphNode(_AbstractGraphNode):
@@ -198,16 +200,17 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         """
         x_centers = self.get_x_centers()
         y_centers = self.get_y_centers()
-        true_options = self.limb.true_options.keys()
+        # true_options = self.limb.true_options.keys()
+        sub_parts = self.limb.sub_parts.keys()
         direction_x = self.direction_x
         direction_y = self.direction_y
 
         slots = OrderedDict()
         if direction_x and not direction_y:
-            for y, sub_type in zip(y_centers, true_options):
+            for y, sub_type in zip(y_centers, sub_parts):
                 slots[sub_type] = [(x, y) for x in x_centers]
         elif direction_y and not direction_x:
-            for x, sub_type in zip(x_centers, true_options):
+            for x, sub_type in zip(x_centers, sub_parts):
                 slots[sub_type] = [(x, y) for y in y_centers]
         else:
             NodeDirectionError(f'Expected one direction x or y, got: '

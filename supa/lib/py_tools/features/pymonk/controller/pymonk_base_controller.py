@@ -359,36 +359,6 @@ class PymonkBaseController(AbstractPymonkController):
 
     @undoable
     @notify_user
-    def set_pymel_limb_attributes(self):
-        """
-        Display a window to modify settable PymelLimb attributes
-        """
-        if len(self.model.limbs.get_selected_limb_models()) > 1:
-            raise IndexError('Expected single pymel limb, got {}'.format(
-                len(self.model.limbs.get_selected_limb_models())))
-
-        pymel_limb = self.model.limbs.get_selected_limb_models()[0]
-
-        limb_type_dialog = SetParametersDialog()
-        limb_type_dialog.set_controller(self)
-        if not limb_type_dialog.exec_():
-            raise UserCancelledWarning()
-        # pymel_limb.segments.set(self.model_controller.model.user_segments)
-        # pymel_limb.ik_fk.set(self.model_controller.model.user_ik_fk)
-        # pymel_limb.orient_switch.set(
-        #     self.model_controller.model.user_orient_switch)
-        pymel_limb.set_attributes_from_dict(
-            self.model.limbs.user_attributes_dict)
-        global_index = pymel_limb.get_attribute(
-            AttributesEnum.GLOBAL_INDEX).get()
-        LOGGER.info(f'pymel_limb (t1): {pymel_limb}')
-        self.asset_controller.rename_existing_pymel_limbs_of_same_type(
-            limb_type=pymel_limb.otherType.get(),
-            side=pymel_limb.get_side_name())
-        LOGGER.info(f'pymel_limb (t2): {pymel_limb}')
-
-    @undoable
-    @notify_user
     def build_asset_guides(self):
         """
         Create or rebuild asset guides for every limb of the asset

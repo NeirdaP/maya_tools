@@ -44,15 +44,17 @@ class PickerGraphWidget(GraphWidget):
                 continue
             i = 0
             for anim, slot in zip(anims, slots):
-                label = f'{sub_type}{i + 1}'
-                tooltip = anim.nodeName()
+                # label = f'{sub_type}{i + 1}'
+                label = str(i + 1)
                 # self.draw_controllers(label=label, color=limb.color,
                 #                       parent_node=node)
                 badge_class = badge_classes.get(sub_type)
                 badge = self.add_badge(badge_class, limb, position=slot,
-                                       parent=node, override_label=sub_type)
+                                       parent=node, override_label=label)
                 badge.set_controller(controller)
                 badge.set_model(model)
+                badge.setToolTip(anim.nodeName())
+                model.register_node(badge, anim)
                 badges[sub_type] = badge
                 i += 1
 

@@ -1,11 +1,10 @@
 import weakref
-from abc import abstractmethod
 
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtGui import QPen, QBrush
 from qtpy.QtCore import Qt, QPointF, QRect
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER
 from smks_core.rigging.pymonk.settings.graph_settings import GraphSettings
 
 from supa.lib.py_tools.qt import smart_widgets as sw
@@ -184,7 +183,7 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
 
     def set_position(self, position):
         """
-        Place the given node at given position and update it's edges
+        Place the given node at given position and update its edges
         :param position: x, y position
         :type position:  (int, int), [int, int]
         """
@@ -214,6 +213,3 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
     def hoverLeaveEvent(self, event):
         QGraphicsItem.hoverLeaveEvent(self, event)
         self.model.hovered_graph_nodes.remove(self)
-
-    def mouseDoubleClickEvent(self, event):
-        self.controller.set_pymel_limb_attributes()

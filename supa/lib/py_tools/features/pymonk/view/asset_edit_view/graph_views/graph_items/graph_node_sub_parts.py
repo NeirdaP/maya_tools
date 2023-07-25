@@ -1,40 +1,46 @@
 from qtpy.QtGui import QColor, QBrush, QFont, QTextOption, QPainter
+from qtpy.QtWidgets import QGraphicsItem, QStyle
 from qtpy.QtCore import QRectF, Qt
 
-from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
-    graph_items._abstract_graph_node_sub_part import _AbstractGraphNodeSubPart
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views. \
+    graph_items._abstract_graph_node_sub_part import _AbstractGraphNodeSubPart, \
+    _AbstractBadge, _AbstractAnim
 
 
-class FkBadge(_AbstractGraphNodeSubPart):
+class FkBadge(_AbstractBadge):
     def __init__(self, *args, **kwargs):
         super(FkBadge, self).__init__(*args, **kwargs)
         self.color = Qt.blue
 
 
-class IkBadge(_AbstractGraphNodeSubPart):
+class IkBadge(_AbstractBadge):
     def __init__(self, *args, **kwargs):
         super(IkBadge, self).__init__(*args, **kwargs)
         self.color = Qt.cyan
 
 
-class RibbonBadge(_AbstractGraphNodeSubPart):
+class LeaderBadge(_AbstractBadge):
+    def __init__(self, *args, **kwargs):
+        super(LeaderBadge, self).__init__(*args, **kwargs)
+        self.color = Qt.cyan
+
+
+class FollowerBadge(_AbstractBadge):
+    def __init__(self, *args, **kwargs):
+        super(FollowerBadge, self).__init__(*args, **kwargs)
+        self.color = Qt.cyan
+
+
+class RibbonBadge(_AbstractBadge):
     def __init__(self, *args, **kwargs):
         super(RibbonBadge, self).__init__(*args, **kwargs)
         self.color = Qt.magenta
 
 
-class IkSplineBadge(_AbstractGraphNodeSubPart):
+class IkSplineBadge(_AbstractBadge):
     def __init__(self, *args, **kwargs):
         super(IkSplineBadge, self).__init__(*args, **kwargs)
         self.color = Qt.darkCyan
-
-
-class _AbstractAnim(_AbstractGraphNodeSubPart):
-    def __init__(self, *args, **kwargs):
-        super(_AbstractAnim, self).__init__(*args, **kwargs)
-        self.color = Qt.gray
-        self.brush = QBrush(self.color)
-        self.pen.setStyle(Qt.SolidLine)
 
 
 class FkAnim(_AbstractAnim):
@@ -42,6 +48,54 @@ class FkAnim(_AbstractAnim):
         super(FkAnim, self).__init__(*args, **kwargs)
         self.color = Qt.blue
         self.brush = QBrush(self.color)
+
+    def paint(self, painter, option, widget):
+        """
+        QRectF rectangle(10.0, 20.0, 80.0, 60.0);
+        int startAngle = 30 * 16;
+        int spanAngle = 120 * 16;
+
+        QPainter painter(this);
+        painter.drawArc(rectangle, startAngle, spanAngle);
+        """
+
+        # Alternative Color when selected -------------------------------------
+        if option.state & QStyle.State_Selected:
+            color = QColor(self.color).lighter(200)
+        else:
+            color = QColor(self.color)
+        self.brush.setColor(color)
+
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setPen(self.pen)
+        painter.setBrush(self.brush)
+
+        # Text ----------------------------------------------------------------
+        # painter.setPen(QPen(Qt.black, 0))
+        # painter.setPen(self.pen)
+        font = QFont()
+        font.setWeight(400)
+        font.setPointSize(5)
+        font.setBold(True)
+        painter.setFont(font)
+
+        # Paint main rounded rectangle
+        center = self._get_center()
+        dimensions = self._get_dimensions()
+        corner_radii = self.corner_radii
+        # painter.drawRoundedRect(*center, *dimensions, *corner_radii)
+        # painter.drawArc(*center, *dimensions, )
+        painter.drawEllipse(*center, *dimensions)
+
+        # Paint Label Text
+        label_rect = QRectF(*self._get_label_center(),
+                            *self._get_label_dimensions())
+        # label_rect = QRectF(*self._get_center(),
+        #                     *self._get_dimensions())
+        text_option = QTextOption()
+        text_option.setAlignment(Qt.AlignCenter)
+        text_option.setWrapMode(QTextOption.WrapAnywhere)
+        painter.drawText(label_rect, self.label, text_option)
 
 
 class IkAnim(_AbstractAnim):

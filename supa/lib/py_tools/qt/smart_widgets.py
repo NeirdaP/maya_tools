@@ -236,19 +236,11 @@ class SortedGraphicsView(QGraphicsView):
 
     @property
     def sorted_selected_items(self):
-        LOGGER.debug(
-            '\n{}\nReturning sorted selected items...'.format('-' * 80))
         selected_items = self.scene().selectedItems()
-        LOGGER.debug('{}{} items selected'.format(
-            SPACE, len(selected_items)))
         sorted_items_dict = {}
-        LOGGER.debug('sorted_items_dict:')
         for item in selected_items:
             item_type = type(item)
             if issubclass(item_type, SortableGraphicsItem):
-                LOGGER.debug('{}- {}'.format(SPACE * 2, item))
-                LOGGER.debug('{}item.timestamp: {}'.format(
-                    SPACE * 3, item.timestamp))
                 sorted_items_dict[item.timestamp] = item
             else:
                 raise TypeError(
@@ -259,22 +251,12 @@ class SortedGraphicsView(QGraphicsView):
         sorted_selected_items = []
         for time in sorted(sorted_items_dict.keys()):
             item = sorted_items_dict.get(time)
-            LOGGER.debug('{}- {}{}'.format(SPACE, time, item))
             if time:
-                LOGGER.debug('{}Appending...'.format(SPACE * 2))
                 sorted_selected_items.append(item)
             else:
-                LOGGER.debug('{}Will be last...'.format(SPACE * 2))
                 last_item = item
         if last_item:
             sorted_selected_items.append(last_item)
-
-        LOGGER.debug('sorted_selected_items ({}):'.format(
-            len(sorted_selected_items)))
-        for item in sorted_selected_items:
-            LOGGER.debug('{}- {}'.format(SPACE, item))
-
-        LOGGER.debug('\n{}'.format('-' * 80))
 
         return sorted_selected_items
 
@@ -288,14 +270,10 @@ class GridGraphicsView(SortedGraphicsView):
     def draw_landmarks(self, grid_size=10, grid_step=10):
         grid_size = grid_size * grid_step
 
-        LOGGER.debug("Grid Step is set to: {}".format(grid_step))
-        LOGGER.debug("Grid Size is set to: {}".format(grid_size))
-
         landmark_items = []
 
         # Draw Grid
         grid_range = list(range(grid_step, grid_size + grid_step, grid_step))
-        LOGGER.debug("Drawing scene grid...")
         for i in grid_range:
             for axis in [(1, 0), (0, 1)]:
                 for direction in (1, -1):
@@ -321,7 +299,6 @@ class GridGraphicsView(SortedGraphicsView):
                         landmark_items.append(line)
 
         # Draw Landmark
-        LOGGER.debug("Drawing scene landmark...")
         # pen = QtGui.QPen(QtGui.QColor('black'))
         line_x = QGraphicsLineItem(-1 * grid_size, 0, grid_size, 0)
         line_y = QGraphicsLineItem(0, -1 * grid_size, 0, grid_size)
@@ -338,15 +315,9 @@ class GridGraphicsView(SortedGraphicsView):
 class IconWidget(QPushButton):
     def __init__(self, *args, **kwargs):
         super(IconWidget, self).__init__(*args, **kwargs)
-        LOGGER.debug('New IconWidget {}'.format(self))
 
     def mousePressEvent(self, event):
-        LOGGER.debug('event.type(): {}'.format(event.type()))
         display.message(str(self.toolTip()), time=1.0)
 
     def enterEvent(self, event):
-        LOGGER.debug('event.type(): {}'.format(event.type()))
         self.setAttribute(QtCore.Qt.WA_UnderMouse, False)
-
-    def leaveEvent(self, event):
-        LOGGER.debug('event.type(): {}'.format(event.type()))

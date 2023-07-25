@@ -1,8 +1,10 @@
 from abc import abstractmethod
 
+
 from qtpy import QtGui, QtCore, QtWidgets
 from qtpy.QtWidgets import QGraphicsView
 
+from smks_core.logging import LOGGER
 from supa.lib.py_tools.qt import smart_widgets as sw
 
 from .pymonk_icon import PymonkIcon
@@ -61,8 +63,7 @@ class AbstractGraphWidget(sw.GridGraphicsView):
         self._model = model
 
     def _selection_changed(self):
-        sorted_selected_items = self.sorted_selected_items
-        self.model.set_selected_graph_nodes(sorted_selected_items)
+        self.model.set_selected_graph_nodes(self.sorted_selected_items)
         self.controller.select_limb_from_graph_node()
 
     def _draw_icon(self):

@@ -15,6 +15,8 @@ from smks_core.utils.maya.decorators import undoable
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingGuidesError
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
+from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog import \
+    SetParametersDialog
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
@@ -272,8 +274,9 @@ class PymonkController(PymonkBaseController):
         """
         Select pymel_limbs base on currently selected graph_nodes in the view
         """
-        self.asset_controller.select_limb_model(
-            self.model.limbs.get_selected_limb_models())
+        model = self.view.current_graph.model
+        selected_limb_models = model.get_selected_limb_models()
+        self.asset_controller.select_maya_nodes(selected_limb_models)
 
     # create methods
     def create_asset(self):
@@ -460,12 +463,38 @@ class PymonkController(PymonkBaseController):
         super(PymonkController, self).delete_target_limb_model()
         self.update_asset_display()
 
-    def set_pymel_limb_attributes(self):
+    @undoable
+    @notify_user
+    def set_limb_model_attributes(self):
         """
         Display a window to modify settable PymelLimb attributes and update
         graph view asset display.
         """
-        super(PymonkController, self).set_pymel_limb_attributes()
+        model = self.view.current_graph.model
+        selected_limb_models = model.get_selected_limb_models()
+        amount = len(selected_limb_models)
+        if amount > 1:
+            raise IndexError(f'Expected single pymel limb, got {amount}')
+
+        limb_model = selected_limb_models[0]
+
+        limb_type_dialog = SetParametersDialog()
+        limb_type_dialog.set_controller(self)
+        if not limb_type_dialog.exec_():
+            raise UserCancelledWarning()
+        # pymel_limb.segments.set(self.model_controller.model.user_segments)
+        # pymel_limb.ik_fk.set(self.model_controller.model.user_ik_fk)
+        # pymel_limb.orient_switch.set(
+        #     self.model_controller.model.user_orient_switch)
+        limb_model.set_attributes_from_dict(
+            self.model.limbs.user_attributes_dict)
+        global_index = limb_model.get_attribute(
+            AttributesEnum.GLOBAL_INDEX).get()
+        LOGGER.info(f'pymel_limb (t1): {limb_model}')
+        self.asset_controller.rename_existing_pymel_limbs_of_same_type(
+            limb_type=limb_model.otherType.get(),
+            side=limb_model.get_side_name())
+        LOGGER.info(f'pymel_limb (t2): {limb_model}')
         self.update_asset_display()
 
     def set_mode(self, index):

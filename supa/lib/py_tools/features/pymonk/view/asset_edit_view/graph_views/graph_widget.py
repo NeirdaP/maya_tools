@@ -2,7 +2,7 @@ from qtpy import QtGui, QtCore, QtWidgets
 from qtpy.QtCore import QRectF, QPointF
 
 from .graph_items.graph_node_sub_parts import FkBadge, IkBadge, RibbonBadge, \
-    IkSplineBadge
+    IkSplineBadge, LeaderBadge, FollowerBadge
 from .abstract_graph_widget import AbstractGraphWidget
 from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.\
     graph_items.graph_node import GraphNode
@@ -15,10 +15,10 @@ class GraphWidget(AbstractGraphWidget):
 
     def __init__(self, asset_name=None, *args, **kwargs):
         super(GraphWidget, self).__init__(asset_name, *args, **kwargs)
-        self.add_fk = kwargs.get('add_fk')
-        self.add_ik = kwargs.get('add_ik')
-        self.add_ribbon = kwargs.get('add_ribbon')
-        self.add_ik_spline = kwargs.get('add_ik_spline')
+        # self.add_fk = kwargs.get('add_fk')
+        # self.add_ik = kwargs.get('add_ik')
+        # self.add_ribbon = kwargs.get('add_ribbon')
+        # self.add_ik_spline = kwargs.get('add_ik_spline')
 
     def add_badge(self, badge_class, limb, position, parent=None,
                   override_label=''):
@@ -38,6 +38,7 @@ class GraphWidget(AbstractGraphWidget):
         :return: new badge instance of specified type
         :rtype: FkBadge, IkBadge, RibbonBadge, IkSplineBadge
         """
+        assert badge_class, f'Expected a badge_class, got: {badge_class}'
         badge = badge_class(self, limb, parent=parent)
         badge.label = override_label
 
@@ -63,6 +64,8 @@ class GraphWidget(AbstractGraphWidget):
 
         badge_classes = {'fk': FkBadge,
                          'ik': IkBadge,
+                         'leader': LeaderBadge,
+                         'follower': FollowerBadge,
                          'ribbon': RibbonBadge,
                          'ik_spline': IkSplineBadge}
         badges = []

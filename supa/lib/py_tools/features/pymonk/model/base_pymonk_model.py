@@ -1,6 +1,8 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 from smks_core.logging import Indent
 from smks_core.utils.python.dict_tools import get_dict_key_from_value
+from supa.lib.py_tools.features.pymonk.view.asset_edit_view.graph_views.graph_items.exceptions import \
+    UnregisteredNode
 
 
 class BasePymonkModel(object):
@@ -185,7 +187,12 @@ class BasePymonkModel(object):
         """
         if node is None:
             return None
-        limb_model = get_dict_key_from_value(self.nodes, node)
+        try:
+            limb_model = get_dict_key_from_value(self.nodes, node)
+        except StopIteration as e:
+            raise UnregisteredNode(f'Unable to get limb_model from node {node}.'
+                                   f' Please register.'
+                  f'node with the register_node() method.')
         if limb_model is None:
             raise RuntimeError(f'Expected a limb_model from node {node}, got '
                                f'{limb_model}.')

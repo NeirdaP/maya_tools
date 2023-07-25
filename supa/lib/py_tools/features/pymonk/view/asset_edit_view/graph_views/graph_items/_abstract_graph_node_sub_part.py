@@ -15,19 +15,12 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         super(_AbstractGraphNodeSubPart, self).__init__(graph_widget, limb,
                                                         color, *args, **kwargs)
         self.margin = 1
-        self.pen.setStyle(Qt.DotLine)
         self.brush = QBrush(Qt.NoBrush)
-
+        self.setFlag(QGraphicsItem.ItemIsMovable, False)
+        self.setFlag(QGraphicsItem.ItemSendsGeometryChanges, False)
         self.corner_radii = (GraphSettings.CORNER_RADIUS // 2,
                              GraphSettings.CORNER_RADIUS // 2)
         self.unit = GraphSettings.GRID_UNIT // 2
-
-        self.setFlag(self.ItemIsMovable, False)
-        # self.setFocusPolicy(Qt.NoFocus)
-        self.setAcceptedMouseButtons(Qt.NoButton)
-        self.setFlag(QGraphicsItem.ItemIsSelectable, False)
-        self.setFlag(QGraphicsItem.ItemIsFocusable, False)
-        # item->setFlag(QGraphicsItem::ItemFlag::NoMousePropagation);
 
     def itemChange(self, change, value):
         """
@@ -75,19 +68,16 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         return self._get_label_width(), self._get_label_height()
 
     def paint(self, painter, option, widget):
-        LOGGER.debug(f'Painting {self.label}...')
-        # self.pen = Qt.NoPen
-
-        painter.setPen(self.pen)
-        # painter.setBrush(Qt.darkGray)
-        painter.setRenderHint(QPainter.Antialiasing)
 
         # Alternative Color when selected -------------------------------------
         if option.state & QStyle.State_Selected:
             color = QColor(self.color).lighter(200)
         else:
             color = QColor(self.color)
-        LOGGER.debug(f'using color: {color}')
+        self.brush.setColor(color)
+
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setPen(self.pen)
         painter.setBrush(self.brush)
 
         # Text ----------------------------------------------------------------
@@ -121,3 +111,24 @@ class _AbstractGraphNodeSubPart(_AbstractGraphNode):
         painter.drawText(label_rect, self.label, text_option)
 
 
+class _AbstractBadge(_AbstractGraphNodeSubPart):
+
+    def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
+        super(_AbstractBadge, self).__init__(graph_widget, limb, color, *args,
+                                             **kwargs)
+        self.pen.setStyle(Qt.DotLine)
+
+        # self.setFocusPolicy(Qt.NoFocus)
+        self.setAcceptedMouseButtons(Qt.NoButton)
+        self.setFlag(QGraphicsItem.ItemIsSelectable, False)
+        self.setFlag(QGraphicsItem.ItemIsFocusable, False)
+        # item->setFlag(QGraphicsItem::ItemFlag::NoMousePropagation);
+
+
+class _AbstractAnim(_AbstractGraphNodeSubPart):
+
+    def __init__(self, graph_widget, limb, color=Qt.green, *args, **kwargs):
+        super(_AbstractAnim, self).__init__(graph_widget, limb, color, *args,
+                                            **kwargs)
+        self.pen.setStyle(Qt.SolidLine)
+        self.color = Qt.darkGray
