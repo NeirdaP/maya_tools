@@ -109,9 +109,10 @@ class PymonkController(PymonkBaseController):
 
         if model.hovered_graph_nodes:
             context_menu = LimbContextMenu()
+            context_menu.set_model(model)
         else:
             context_menu = AssetContextMenu()
-        context_menu.set_model(model)
+
         context_menu.set_controller(self)
         return context_menu
 
@@ -136,6 +137,8 @@ class PymonkController(PymonkBaseController):
         :type indent: int
         :raise ValueError: if pymel_limb is False (Empty or None)
         """
+        assert graph, f'Expected a graph, got: {graph}'
+
         if not isinstance(limb_model, MayaLimbModel):
             raise ValueError(f'Expected a limb_model, got {limb_model}')
         self.asset_controller.check_pymel_limb(limb_model)

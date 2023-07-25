@@ -10,7 +10,7 @@ class AssetEditWidget(QtWidgets.QWidget):
         super(AssetEditWidget, self).__init__(*args, **kwargs)
         self._controller = None
 
-        self._current_graph = 0
+        self._current_graph_index = 0
 
         self.setEnabled(False)
 
@@ -59,7 +59,7 @@ class AssetEditWidget(QtWidgets.QWidget):
 
     @property
     def current_graph(self):
-        return self.graphs[self._current_graph]
+        return self.graphs[self._current_graph_index]
 
     @property
     def hovered_graph_nodes(self):
@@ -78,7 +78,7 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.controller.set_mode(index)
 
     def tab_changed(self, index):
-        self._current_graph = index
+        self._current_graph_index = index
         if self.refresh:
             self.controller.draw_asset()
             # self.set_mode(index)  # TO FIX
@@ -98,7 +98,7 @@ class AssetEditWidget(QtWidgets.QWidget):
 
         # make sure to specify the tab index manually to trigger the update of
         # the self.current_tab attribute.
-        self.tab_changed(0)
+        # self.tab_changed(0)
 
     def initialize(self):
         self.setEnabled(True)

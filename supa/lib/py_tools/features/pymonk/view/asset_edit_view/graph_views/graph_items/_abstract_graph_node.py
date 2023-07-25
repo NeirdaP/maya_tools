@@ -209,19 +209,11 @@ class _AbstractGraphNode(sw.SortableGraphicsItem):
 
     def hoverEnterEvent(self, event):
         QGraphicsItem.hoverEnterEvent(self, event)
-        LOGGER.info(f'Adding {self} to hovered_graph_nodes in {self.model}')
         self.model.hovered_graph_nodes.add(self)
-        LOGGER.info('hovered_graph_nodes:')
-        for node in self.model.hovered_graph_nodes:
-            LOGGER.info(f'node: {node}')
 
     def hoverLeaveEvent(self, event):
         QGraphicsItem.hoverLeaveEvent(self, event)
-        LOGGER.info(f'Removing {self} from hovered_graph_nodes in {self.model}')
         self.model.hovered_graph_nodes.remove(self)
-        LOGGER.info('hovered_graph_nodes:')
-        for node in self.model.hovered_graph_nodes:
-            LOGGER.info(f'node: {node}')
 
     def mouseDoubleClickEvent(self, event):
         self.controller.set_pymel_limb_attributes()
