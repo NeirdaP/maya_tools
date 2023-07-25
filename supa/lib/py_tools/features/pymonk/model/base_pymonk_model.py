@@ -12,11 +12,13 @@ class BasePymonkModel(object):
     def __init__(self):
         super(BasePymonkModel, self).__init__()
         self._nodes = {}
-        self.hovered_graph_nodes = set()
+
         self._selected_graph_nodes = []
-        self.target_limb_models = set()
         self._positions_to_update = []
         self._sizes_to_update = []
+
+        self.hovered_graph_nodes = set()
+        self.target_limb_models = set()
 
     @property
     def nodes(self):
@@ -28,7 +30,6 @@ class BasePymonkModel(object):
 
     @selected_graph_nodes.setter
     def selected_graph_nodes(self, graph_nodes):
-        LOGGER.debug(f'Updating selected_graph_nodes ({len(graph_nodes)})')
         self._selected_graph_nodes = graph_nodes
 
     @property
@@ -77,12 +78,9 @@ class BasePymonkModel(object):
         :raise ValueError: if registered node is not given node
         """
         ind = Indent(indent)
-        LOGGER.debug(f"{ind.nt()}checking node: '{node}' from limb_model "
-                     f"'{limb_model}'")
         if not node:
             raise RuntimeError(f'Expected a node, got {node}')
         registered_node = self.nodes.get(limb_model)
-        LOGGER.debug(f"{ind.nt()}registered_node: '{registered_node}'")
         if node != registered_node:
             raise ValueError(f'Expected node {node}, got {registered_node}')
 
@@ -91,8 +89,6 @@ class BasePymonkModel(object):
         Register a node with an associated limb_model to allow selection from
         one to another
         """
-        LOGGER.debug(f"Registering node: '{node}' from limb_model {limb_model}'"
-                     "...")
         self._nodes[limb_model] = node
 
         # Verify that node has been correctly registered
@@ -109,8 +105,6 @@ class BasePymonkModel(object):
         """
         limb_model = self.get_limb_model_from_node(node)
         self._positions_to_update.append((limb_model, position))
-        LOGGER.debug('self.positions_to_update: {}'.format(
-            self.positions_to_update))
 
     def clear_positions_to_update(self):
         self._positions_to_update = []
@@ -126,23 +120,31 @@ class BasePymonkModel(object):
         """
         limb_model = self.get_limb_model_from_node(node)
         self._sizes_to_update.append((limb_model, size))
-        LOGGER.debug('self.sizes_to_update: {}'.format(self._sizes_to_update))
 
     def clear_sizes_to_update(self):
         self._sizes_to_update = []
 
     def set_selected_graph_nodes(self, selected_graph_nodes):
         self._selected_graph_nodes = selected_graph_nodes
-        LOGGER.debug(f'self.selected_graph_nodes: {self.selected_graph_nodes}')
 
-    def set_target_limb_models(self, limb_models):
-        """
-        Store the current hovered_limb_models in the self.target_limb_models
-        attribute
-        """
-        # limb_models = self.hovered_limb_models
-        self.target_limb_models = set(limb_models)
+    # def set_target_limb_models(self, limb_models):
+    #     """
+    #     Store the current hovered_limb_models in the self.target_limb_models
+    #     attribute
+    #     """
+    #     # limb_models = self.hovered_limb_models
+    #     self.target_limb_models = set(limb_models)
 
+    def set_hovered_as_target(self):
+        """
+        Set currently hovered limb_models as target_limb_models
+        :return:
+        :rtype:
+        """
+        hovered_limb_models = self.get_hovered_limb_models()
+        LOGGER.info(f'hovered_limb_models ({len(hovered_limb_models)}): '
+                    f'{hovered_limb_models}')
+        self.target_limb_models = set(hovered_limb_models)
 
     def clear_target_limb_models(self):
         """
@@ -150,9 +152,7 @@ class BasePymonkModel(object):
         :return:
         :rtype:
         """
-        LOGGER.debug('Clearing target_limb_models...')
-        self._target_limb_models = set()
-        LOGGER.debug(f'target_limb_models: {self.target_limb_models}...')
+        self.target_limb_models = set()
 
     # get methods
     def get_node_from_limb_model(self, limb_model):

@@ -90,9 +90,6 @@ class PymonkView(MayaDockableDialog):
     def current_graph(self):
         return self.asset_edit_widget.current_graph
 
-    def draw_asset(self, graph_dict):
-        self.asset_edit_widget.draw_asset(graph_dict)
-
     # def set_current_limbs(self, *args, **kwargs):
     #     self.asset_edit_widget.set_current_limbs(*args, **kwargs)
 

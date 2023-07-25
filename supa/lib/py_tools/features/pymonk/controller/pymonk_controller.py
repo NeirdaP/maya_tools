@@ -104,10 +104,14 @@ class PymonkController(PymonkBaseController):
         depending on the fact that some graph nodes are hovered or not.
         :rtype: LimbContextMenu or CharacterContextMenu (ContextMenu)
         """
-        if self.model.limbs.hovered_graph_nodes:
+        graph = self.view.current_graph
+        model = graph.model
+
+        if model.hovered_graph_nodes:
             context_menu = LimbContextMenu()
         else:
             context_menu = AssetContextMenu()
+        context_menu.set_model(model)
         context_menu.set_controller(self)
         return context_menu
 
@@ -259,7 +263,7 @@ class PymonkController(PymonkBaseController):
         Fit the view so that the entire graph is visible.
         """
         self.view.current_graph.fit_view()
-        # self.view.fit_view()
+        self.set_mode(index)
 
     def select_limb_from_graph_node(self):
         """

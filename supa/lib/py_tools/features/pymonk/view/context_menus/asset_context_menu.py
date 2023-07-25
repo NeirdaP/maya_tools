@@ -25,3 +25,6 @@ class AssetContextMenu(BaseContextMenu):
             (self.controller.delete_asset_rig, 'delete'),
         )
         self._add_actions(action_settings)
+
+    def set_model(self):
+        pass

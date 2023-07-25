@@ -6,17 +6,24 @@ from ._base_context_menu import BaseContextMenu
 class LimbContextMenu(BaseContextMenu):
     def __init__(self, *args, **kwargs):
         super(LimbContextMenu, self).__init__(*args, **kwargs)
+        self._model = None
 
     @property
     def model(self):
-        return self.controller.model.limbs
+        return self._model
+
+    def set_model(self, model):
+        self._model = model
 
     def set_controller(self, controller):
         super(LimbContextMenu, self).set_controller(controller)
+        assert self.model, 'Please set a model using set_model() method first.'
 
-        hovered_limb_models = self.model.get_hovered_limb_models()
-        LOGGER.debug(f'hovered_limb_models: {hovered_limb_models}')
-        self.model.set_target_limb_models(hovered_limb_models)
+        # hovered_limb_models = self.model.get_hovered_limb_models()
+        # LOGGER.debug(f'hovered_limb_models: {hovered_limb_models}')
+        # self.model.set_target_limb_models(hovered_limb_models)
+
+        self.model.set_hovered_as_target()
 
         action_settings = (
             (self.controller.add_child_limb_on_hovered, 'add'),

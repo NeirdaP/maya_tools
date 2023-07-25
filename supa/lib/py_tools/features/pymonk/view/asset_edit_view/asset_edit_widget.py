@@ -1,7 +1,5 @@
 from qtpy import QtWidgets
 
-from smks_core.logging import LOGGER
-
 from .graph_views.guides_graph_widget import GuidesGraphWidget
 from .graph_views.limbs_graph_widget import LimbsGraphWidget
 from .graph_views.picker_graph_widget import PickerGraphWidget
@@ -12,7 +10,7 @@ class AssetEditWidget(QtWidgets.QWidget):
         super(AssetEditWidget, self).__init__(*args, **kwargs)
         self._controller = None
 
-        self._current_graph = None
+        self._current_graph = 0
 
         self.setEnabled(False)
 
@@ -61,7 +59,7 @@ class AssetEditWidget(QtWidgets.QWidget):
 
     @property
     def current_graph(self):
-        return self._current_graph
+        return self.graphs[self._current_graph]
 
     @property
     def hovered_graph_nodes(self):
@@ -80,10 +78,8 @@ class AssetEditWidget(QtWidgets.QWidget):
         self.controller.set_mode(index)
 
     def tab_changed(self, index):
-        graph = self.graphs[index]
+        self._current_graph = index
         if self.refresh:
-            graph.initialize()
-            self._current_graph = graph
             self.controller.draw_asset()
             # self.set_mode(index)  # TO FIX
 
