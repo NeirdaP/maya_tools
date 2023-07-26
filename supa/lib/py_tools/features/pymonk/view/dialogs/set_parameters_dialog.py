@@ -188,30 +188,34 @@ class SetParametersDialog(QDialog):
         :rtype: LimbModel
         """
         target_limb_models = list(self.model.target_limb_models)
+
+        LOGGER.info(f'target_limb_models ({len(target_limb_models)})')
+        for limb_model in target_limb_models:
+            LOGGER.info(f'    - {limb_model}')
+
         assert target_limb_models, f'Expected a list with 1 target_limb_model' \
                                    f', got {target_limb_models}.'
 
-        LOGGER.info('target_limb_models:')
-        for model in target_limb_models:
-            LOGGER.info(f'    - {model}')
         amount = len(target_limb_models)
         assert amount == 1, f'Expected a single target_limb_model, got: ' \
                             f'{amount}.'
         return target_limb_models[0]
 
-    def _set_default_values(self):
+    def set_default_values_from_limb_model(self, limb_model):
         """
         Set widget's starting values based on target_limb_model
+        :param limb_model:
+        :type limb_model: LimbModel
         """
-        target_limb_model = self.target_limb_model
-        target_limb = MayaLimb(model=target_limb_model)
-        user_settings_dict = target_limb.get_user_settings_attributes_dict()
-        self.setWindowTitle(target_limb_model.name())
+        self.setWindowTitle(limb_model.name())
+
+        limb = MayaLimb(model=limb_model)
+        user_settings_dict = limb.get_user_settings_attributes_dict()
         for attribute, value in user_settings_dict.items():
             self._set_widget_value(self.widgets.get(attribute), value)
 
+    def set_model(self, model):
+        self._model = model
+
     def set_controller(self, controller):
         self._controller = controller
-        self._model = self.controller.model.limbs
-        self.model.target_limb_models = self.model.get_hovered_limb_models()
-        self._set_default_values()

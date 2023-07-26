@@ -36,6 +36,7 @@ def find_scene_object(node):
     import maya.cmds as cmds
 
     # if importation UP (setup -> rendu)
+    LOGGER.info(f'finding scene object from node: {node}...')
     related = cmds.ls(node)
     if not related:
         if "." not in node:

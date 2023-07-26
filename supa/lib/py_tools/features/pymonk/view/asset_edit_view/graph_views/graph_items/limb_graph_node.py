@@ -6,4 +6,4 @@ class LimbNode(GraphNode):
         super(LimbNode, self).__init__(graph_widget, limb, *args, **kwargs)
 
     def mouseDoubleClickEvent(self, event):
-        self.controller.set_limb_model_attributes()
+        self.controller.set_limb_model_attributes(self)

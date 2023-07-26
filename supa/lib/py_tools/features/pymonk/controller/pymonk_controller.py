@@ -465,36 +465,35 @@ class PymonkController(PymonkBaseController):
 
     @undoable
     @notify_user
-    def set_limb_model_attributes(self):
+    def set_limb_model_attributes(self, node):
         """
         Display a window to modify settable PymelLimb attributes and update
         graph view asset display.
         """
         model = self.view.current_graph.model
-        selected_limb_models = model.get_selected_limb_models()
-        amount = len(selected_limb_models)
-        if amount > 1:
-            raise IndexError(f'Expected single pymel limb, got {amount}')
-
-        limb_model = selected_limb_models[0]
+        limb_model = model.get_limb_model_from_node(node)
 
         limb_type_dialog = SetParametersDialog()
+        limb_type_dialog.set_model(model)
         limb_type_dialog.set_controller(self)
+        limb_type_dialog.set_default_values_from_limb_model(limb_model)
         if not limb_type_dialog.exec_():
             raise UserCancelledWarning()
+
         # pymel_limb.segments.set(self.model_controller.model.user_segments)
         # pymel_limb.ik_fk.set(self.model_controller.model.user_ik_fk)
         # pymel_limb.orient_switch.set(
         #     self.model_controller.model.user_orient_switch)
-        limb_model.set_attributes_from_dict(
-            self.model.limbs.user_attributes_dict)
+
+
+        limb_model.set_attributes_from_dict(model.user_attributes_dict)
         global_index = limb_model.get_attribute(
             AttributesEnum.GLOBAL_INDEX).get()
-        LOGGER.info(f'pymel_limb (t1): {limb_model}')
+
         self.asset_controller.rename_existing_pymel_limbs_of_same_type(
             limb_type=limb_model.otherType.get(),
             side=limb_model.get_side_name())
-        LOGGER.info(f'pymel_limb (t2): {limb_model}')
+
         self.update_asset_display()
 
     def set_mode(self, index):

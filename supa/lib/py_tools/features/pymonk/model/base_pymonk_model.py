@@ -28,7 +28,13 @@ class BasePymonkModel(object):
 
     @property
     def selected_graph_nodes(self):
-        return self._selected_graph_nodes
+        selected_graph_nodes = self._selected_graph_nodes
+
+        LOGGER.info(f'selected_graph_nodes ({len(selected_graph_nodes)})')
+        for limb_model in selected_graph_nodes:
+            LOGGER.info(f'    - {limb_model}')
+
+        return selected_graph_nodes
 
     @selected_graph_nodes.setter
     def selected_graph_nodes(self, graph_nodes):
@@ -64,7 +70,13 @@ class BasePymonkModel(object):
         :return: list of LimbLoc instances associated with hovered graph nodes
         :rtype: list
         """
-        return self.get_limb_models_from_nodes(self.hovered_graph_nodes)
+        hovered_graph_nodes = self.hovered_graph_nodes
+
+        LOGGER.info(f'hovered_graph_nodes ({len(hovered_graph_nodes)})')
+        for graph_node in hovered_graph_nodes:
+            LOGGER.info(f'    - {graph_node}')
+
+        return self.get_limb_models_from_nodes(hovered_graph_nodes)
 
     def _check_node(self, node, limb_model, indent=0):
         """
@@ -147,6 +159,9 @@ class BasePymonkModel(object):
         LOGGER.info(f'hovered_limb_models ({len(hovered_limb_models)}): '
                     f'{hovered_limb_models}')
         self.target_limb_models = set(hovered_limb_models)
+        LOGGER.info(f'self.target_limb_models ({len(self.target_limb_models)})')
+        for limb_model in self.target_limb_models:
+            LOGGER.info(f'    - {limb_model}')
 
     def clear_target_limb_models(self):
         """
@@ -155,6 +170,9 @@ class BasePymonkModel(object):
         :rtype:
         """
         self.target_limb_models = set()
+        LOGGER.info(f'target_limb_models ({len(self.target_limb_models)})')
+        for limb_model in self.target_limb_models:
+            LOGGER.info(f'    - {limb_model}')
 
     # get methods
     def get_node_from_limb_model(self, limb_model):
