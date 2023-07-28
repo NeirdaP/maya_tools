@@ -27,7 +27,7 @@ class PycoeurPanel(AMTool):
 
     def icon(self):
         """Tool Icon."""
-        return "pycoeur_panel"
+        return "pycoeur"
 
     def color(self):
         """Label Color."""

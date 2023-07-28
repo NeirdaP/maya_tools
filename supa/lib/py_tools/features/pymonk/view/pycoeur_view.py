@@ -23,7 +23,7 @@ class PycoeurView(MayaDockableDialog):
         self._controller = None
         self.menu = None
 
-        self.setWindowIcon(sw.SmartIcon('pycoeur_panel'))
+        self.setWindowIcon(sw.SmartIcon('pycoeur'))
 
         self.setLayout(QtWidgets.QVBoxLayout())
         # self.layout().setContentsMargins(0, 0, 0, 0)
