@@ -269,7 +269,7 @@ class PymonkController(PymonkBaseController):
         """
         self.view.initialize()
         asset = self.current_asset
-        self.view.set_asset_name(asset.name)
+        # self.view.set_asset_name(asset.name)
         self.draw_asset(asset)
 
     def fit_view(self):

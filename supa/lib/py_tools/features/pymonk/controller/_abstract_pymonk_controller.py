@@ -1,9 +1,11 @@
 import warnings
 
-from smks_core.rigging.pymonk.assets.asset import Asset
+from smks_core.logging import LOGGER
+
 from smks_core.rigging.pymonk.assets.asset_properties import AssetProperties
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
-    MultipleRootsError
+from smks_core.rigging.pymonk.assets.maya_asset import MayaAsset
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
+    pymel_limb_exceptions import MultipleRootsError
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymonk_maya_controller import PymonkMayaController
 from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
@@ -99,7 +101,11 @@ class AbstractPymonkController(object):
         :return: list of Asset instances for each root LimbModel in the scene.
         :rtype: list
         """
-        return list(map(Asset, self.root_limb_models))
+        _assets = list(map(MayaAsset, self.root_limb_models))
+        LOGGER.info('_assets:')
+        for name in _assets:
+            LOGGER.info(f'    - {name}')
+        return _assets
 
     @property
     def asset_names(self):
@@ -107,7 +113,24 @@ class AbstractPymonkController(object):
         :return: list of every asset name.
         :rtype: list
         """
-        return [asset.name for asset in self.root_limb_models]
+        _asset_names = [asset.name for asset in self.assets]
+        LOGGER.info('_asset_names:')
+        for name in _asset_names:
+            LOGGER.info(f'    - {name}')
+        return _asset_names
+
+    @property
+    def asset_namespaces(self):
+        """
+        :return: list of every asset name.
+        :rtype: list
+        """
+        _asset_namespaces = [limb_model.namespace()
+                             for limb_model in self.root_limb_models]
+        LOGGER.info('_asset_namespaces:')
+        for namespace in _asset_namespaces:
+            LOGGER.info(f'    - {namespace}')
+        return _asset_namespaces
 
     #  __          __        ___          __   __   ___ ___
     # /__` | |\ | / _` |    |__      /\  /__` /__` |__   |
