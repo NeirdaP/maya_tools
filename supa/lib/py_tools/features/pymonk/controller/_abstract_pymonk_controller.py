@@ -1,7 +1,12 @@
 import warnings
 
+from smks_core.rigging.pymonk.assets.asset import Asset
+from smks_core.rigging.pymonk.assets.asset_properties import AssetProperties
+from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_exceptions import \
+    MultipleRootsError
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymonk_maya_controller import PymonkMayaController
+from smks_core.rigging.pymonk.settings.pymonk_enum import PymonkEnum
 
 from smks_core.utils.maya.progress_window_controller \
     import ProgressWindowController
@@ -32,6 +37,7 @@ class AbstractPymonkController(object):
     def __init__(self, model, view):
         super(AbstractPymonkController, self).__init__()
         self._naming_convention_controller = NamingConventionController(model)
+        self._asset_properties = AssetProperties()
         self._asset_controller = AssetController()
         self._view_controller = ViewController(view)
         self._maya_controller = PymonkMayaController()
@@ -45,6 +51,10 @@ class AbstractPymonkController(object):
     @property
     def view_controller(self):
         return self._view_controller
+
+    @property
+    def asset_properties(self):
+        return self._asset_properties
 
     @property
     def asset_controller(self):
@@ -79,9 +89,51 @@ class AbstractPymonkController(object):
         return self.view_controller.view
 
     @property
+    def root_limb_models(self):
+        return self.asset_properties.get_pymel_limbs_of_type(PymonkEnum.ROOT)
+
+    @property
+    def assets(self):
+        """
+        Return all the scenes assets, based on existing LimbModels of type root.
+        :return: list of Asset instances for each root LimbModel in the scene.
+        :rtype: list
+        """
+        return list(map(Asset, self.root_limb_models))
+
+    @property
+    def asset_names(self):
+        """
+        :return: list of every asset name.
+        :rtype: list
+        """
+        return [asset.name for asset in self.root_limb_models]
+
+    #  __          __        ___          __   __   ___ ___
+    # /__` | |\ | / _` |    |__      /\  /__` /__` |__   |
+    # .__/ | | \| \__> |___ |___    /~~\ .__/ .__/ |___  |
+    #
+    @property
     def asset_name(self):
         return self.asset_controller.asset_name
 
     @property
-    def root_pymel_limb(self):
-        return self.asset_controller.root_pymel_limb
+    def asset(self):
+        """
+        Return the only asset in the scene if any, otherwise return None.
+        :return:
+        :rtype:
+        :raises:
+            MultipleRootsError: if more than one asset
+        """
+        assets = self.assets
+        if not assets:
+            return None
+        amount = len(assets)
+        if amount > 1:
+            raise MultipleRootsError(f'Expected only one root, got: {amount}.')
+        return assets[0]
+
+    @property
+    def root_limb_model(self):
+        return self.asset.model

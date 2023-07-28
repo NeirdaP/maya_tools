@@ -123,17 +123,17 @@ class BasePymonkModel(object):
     def clear_positions_to_update(self):
         self._positions_to_update = []
 
-    def add_size_to_update(self, node, size):
-        """
-        Add a tuple of PymelLimb and size based on given node and size,
-        in self._sizes_to_update list attribute.
-        :param node: node instance
-        :type node: Node
-        :param size: 2D size (width, height)
-        :type size: tuple, list
-        """
-        limb_model = self.get_limb_model_from_node(node)
-        self._sizes_to_update.append((limb_model, size))
+    # def add_size_to_update(self, node, size):
+    #     """
+    #     Add a tuple of PymelLimb and size based on given node and size,
+    #     in self._sizes_to_update list attribute.
+    #     :param node: node instance
+    #     :type node: Node
+    #     :param size: 2D size (width, height)
+    #     :type size: tuple, list
+    #     """
+    #     limb_model = self.get_limb_model_from_node(node)
+    #     self._sizes_to_update.append((limb_model, size))
 
     def clear_sizes_to_update(self):
         self._sizes_to_update = []

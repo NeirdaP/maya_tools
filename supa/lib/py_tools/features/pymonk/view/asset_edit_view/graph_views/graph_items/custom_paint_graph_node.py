@@ -28,6 +28,7 @@ class CustomPaintGraphNode(_AbstractGraphNode):
         super(CustomPaintGraphNode, self).__init__(graph_widget, limb, *args,
                                                    **kwargs)
         self._dimensions = (GraphSettings.GRID_UNIT, GraphSettings.GRID_UNIT)
+        self._position_callback = None
         self._limb = limb
         self.direction_x = self.limb.graph_direction[0]
         self.direction_y = self.limb.graph_direction[1]
@@ -48,6 +49,24 @@ class CustomPaintGraphNode(_AbstractGraphNode):
     @dimensions.setter
     def dimensions(self, dimensions):
         self._dimensions = dimensions
+
+    @property
+    def position_callback(self):
+        """
+        :return: stored position_callback.
+        :rtype: function, None.
+        """
+        return self._position_callback
+
+    def set_position_callback(self, callback):
+        """
+        Set a position callback that will be executed every time the item's
+        position changes.
+        :param callback: optional callback to be executed when item's position
+        changes.
+        :type callback: function
+        """
+        self._position_callback = callback
 
     def get_width(self):
         """
@@ -239,11 +258,12 @@ class CustomPaintGraphNode(_AbstractGraphNode):
             node_size = (self.boundingRect().width(),
                          self.boundingRect().height())
 
-            self.model.add_position_to_update(self, position)
-            self.controller.store_graph_position()
+            if self.position_callback:
+                self.model.add_position_to_update(self, position)
+                self.position_callback()
 
-            self.model.add_size_to_update(self, node_size)
-            self.controller.set_pymel_graph_size()
+            # self.model.add_size_to_update(self, node_size)
+            # self.controller.set_pymel_graph_size()
         return super(_AbstractGraphNode, self).itemChange(change, value)
 
     def paint(self, painter, option, widget):

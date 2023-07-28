@@ -1,8 +1,7 @@
 import warnings
 
-from collections import OrderedDict
-
-from smks_core.logging import LOGGER, Indent, SPACE
+from smks_core.logging import LOGGER, SPACE
+from smks_core.rigging.pymonk.assets.asset import Asset
 from smks_core.rigging.pymonk.limbs.limb_models.maya_limb_model import \
     MayaLimbModel
 from smks_core.rigging.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
@@ -15,8 +14,8 @@ from smks_core.utils.maya.decorators import undoable
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
     pymel_limb_exceptions import ExistingGuidesError
 from smks_core.utils.python.json_tools import get_ordered_dict_from_file
-from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog import \
-    SetParametersDialog
+from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
+    import SetParametersDialog
 
 from supa.lib.py_tools.qt.decorators import notify_user
 from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog import \
@@ -90,15 +89,24 @@ class PymonkController(PymonkBaseController):
 
     @property
     def guides_root_grp(self):
-        return self.root_pymel_limb.get_connected_element('guides_root_grp')
+        return self.root_limb_model.get_connected_element('guides_root_grp')
 
     @property
     def anim_grp(self):
-        return self.root_pymel_limb.get_connected_element('anim_grp')
+        return self.root_limb_model.get_connected_element('anim_grp')
 
     @property
     def system_grp(self):
-        return self.root_pymel_limb.get_connected_element('system_grp')
+        return self.root_limb_model.get_connected_element('system_grp')
+
+    @property
+    def current_root_limb_model(self):
+        current_index = self.model.current_root_limb_model_index
+        return self.root_limb_models[current_index]
+
+    @property
+    def current_asset(self):
+        return Asset(self.current_root_limb_model)
 
     def _get_context_menu(self):
         """
@@ -206,25 +214,25 @@ class PymonkController(PymonkBaseController):
     #         LOGGER.info(f'{k}: {v}')
     #     return kwargs
 
-    def draw_asset(self):
+    def draw_asset(self, asset):
         """
-        Initiates the drawing of limbs recursively starting from the root
+        Initiates the drawing of given asset limbs starting from its
+        root_limb_model.
         """
         graph = self.view.current_graph
         graph.initialize()
-        self._recursive_draw_limb(graph, self.root_pymel_limb,
-                                  parent_limb_model=None)
+        self._recursive_draw_limb(graph, asset.model, parent_limb_model=None)
 
     # Set methods
-    def set_pymel_graph_size(self):
-        sizes_to_update = self.model.sizes_to_update
-        LOGGER.debug(f'sizes_to_update: {sizes_to_update}')
-        for pymel_limb, size in sizes_to_update:
-            LOGGER.debug('Setting graph_size...')
-            LOGGER.debug(f'pymel_limb: {pymel_limb}')
-            LOGGER.debug(f'size: {size}')
-            pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_SIZE, size)
-        self.model.clear_sizes_to_update()
+    # def set_pymel_graph_size(self):
+    #     sizes_to_update = self.model.sizes_to_update
+    #     LOGGER.debug(f'sizes_to_update: {sizes_to_update}')
+    #     for pymel_limb, size in sizes_to_update:
+    #         LOGGER.debug('Setting graph_size...')
+    #         LOGGER.debug(f'pymel_limb: {pymel_limb}')
+    #         LOGGER.debug(f'size: {size}')
+    #         pymel_limb.set_locked_attribute(AttributesEnum.GRAPH_SIZE, size)
+    #     self.model.clear_sizes_to_update()
 
     def store_graph_position(self):
         """
@@ -254,14 +262,15 @@ class PymonkController(PymonkBaseController):
         self.model.clear_positions_to_update()
 
     # update methods
-    def update_asset_display(self):
+    def update_current_asset_display(self):
         """
         Update both the asset label and the graph to display the latest
         state of the asset.
         """
         self.view.initialize()
-        self.view.update_asset_name_display()
-        self.draw_asset()
+        asset = self.current_asset
+        self.view.set_asset_name(asset.name)
+        self.draw_asset(asset)
 
     def fit_view(self):
         """
@@ -287,7 +296,7 @@ class PymonkController(PymonkBaseController):
         Triggers character representation in the graph view as well.
         """
         super(PymonkController, self).create_asset()
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     def rename_asset(self):
         """
@@ -297,7 +306,7 @@ class PymonkController(PymonkBaseController):
         :rtype:
         """
         super(PymonkController, self).rename_asset()
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -307,7 +316,7 @@ class PymonkController(PymonkBaseController):
         current asset.
         """
         super(PymonkController, self).select_and_apply_preset()
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -336,7 +345,7 @@ class PymonkController(PymonkBaseController):
     @notify_user
     def mirror_limb(self):
         super(PymonkController, self).mirror_limb()
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -347,19 +356,19 @@ class PymonkController(PymonkBaseController):
         :rtype:
         """
         super(PymonkController, self).mirror_asset_limbs()
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     @undoable
     @notify_user
     def delete_asset_limbs(self):
         super(PymonkController, self).delete_asset_limbs()
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     @undoable
     @notify_user
     def set_follower_limbs(self):
         super(PymonkController, self).set_follower_limbs()
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -390,7 +399,7 @@ class PymonkController(PymonkBaseController):
     @undoable
     @notify_user
     def mirror_asset_guides(self):
-        root = self.root_pymel_limb
+        root = self.root_limb_model
         asset_depth = self.asset_controller.recursive_get_depth(root)
         LOGGER.debug(f'Mirroring {asset_depth} limbs...')
         self.asset_controller.recursive_mirror_limb_guides(
@@ -400,7 +409,7 @@ class PymonkController(PymonkBaseController):
     @undoable
     @notify_user
     def mirror_asset_guides_with_custom_shapes(self):
-        root = self.root_pymel_limb
+        root = self.root_limb_model
         asset_depth = self.asset_controller.recursive_get_depth(root)
         LOGGER.debug(f'Mirroring {asset_depth} limbs...')
         self.asset_controller.recursive_mirror_limb_guides(
@@ -419,7 +428,7 @@ class PymonkController(PymonkBaseController):
         # write_file(self.get_guides_matrix(), user_file_path)
         asset_structure_dict = get_ordered_dict_from_file(user_file_path)
         self.asset_controller.apply_preset(asset_structure_dict)
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     #               __   __
     # |    |  |\/| |__) /__`
@@ -433,7 +442,7 @@ class PymonkController(PymonkBaseController):
         :type kwargs:
         """
         super(PymonkController, self).reparent_limb(*args, **kwargs)
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -443,7 +452,7 @@ class PymonkController(PymonkBaseController):
         graph view asset display.
         """
         super(PymonkController, self).add_child_limb_on_hovered()
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -452,7 +461,7 @@ class PymonkController(PymonkBaseController):
         Parent every selected limb to the last limb selected.
         """
         super(PymonkController, self).parent_selected_limbs()
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     def delete_hovered_limb(self):
         """
@@ -461,7 +470,7 @@ class PymonkController(PymonkBaseController):
         :rtype:
         """
         super(PymonkController, self).delete_target_limb_model()
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     @undoable
     @notify_user
@@ -485,7 +494,6 @@ class PymonkController(PymonkBaseController):
         # pymel_limb.orient_switch.set(
         #     self.model_controller.model.user_orient_switch)
 
-
         limb_model.set_attributes_from_dict(model.user_attributes_dict)
         global_index = limb_model.get_attribute(
             AttributesEnum.GLOBAL_INDEX).get()
@@ -494,7 +502,7 @@ class PymonkController(PymonkBaseController):
             limb_type=limb_model.otherType.get(),
             side=limb_model.get_side_name())
 
-        self.update_asset_display()
+        self.update_current_asset_display()
 
     def set_mode(self, index):
         mode_label = self.modes[index]
@@ -505,8 +513,8 @@ class PymonkController(PymonkBaseController):
 
     def set_controller(self):
         super(PymonkController, self).set_controller()
-        if self.root_pymel_limb:
-            self.update_asset_display()
+        if self.assets:
+            self.update_current_asset_display()
 
     def hide_item(self, *args, **kwargs):
         try:
@@ -526,16 +534,16 @@ class PymonkController(PymonkBaseController):
 
     def set_limbs_mode(self):
         self.message('Limbs mode')
-        LOGGER.info(f'self.root_pymel_limb: {self.root_pymel_limb}')
+        LOGGER.info(f'self.root_limb_model: {self.root_limb_model}')
         LOGGER.info(f'self.guides_root_grp: {self.guides_root_grp}')
         LOGGER.info(f'self.system_grp: {self.system_grp}')
         self.hide_items((self.guides_root_grp, self.system_grp))
-        self.show_item(self.root_pymel_limb)
+        self.show_item(self.root_limb_model)
         self.maya_controller.set_maya_to_limbs_mode()
 
     def set_guides_mode(self):
         self.message('Guides mode')
-        self.hide_items((self.root_pymel_limb, self.system_grp))
+        self.hide_items((self.root_limb_model, self.system_grp))
         self.show_item(self.guides_root_grp)
         self.maya_controller.set_maya_to_guides_mode()
 

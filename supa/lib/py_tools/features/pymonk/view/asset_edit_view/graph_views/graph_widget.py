@@ -132,7 +132,8 @@ class GraphWidget(AbstractGraphWidget):
             relative_position = absolute_position
         return relative_position
 
-    def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
+    def draw_limb(self, limb_model, limb, edge_color, parent_node=None,
+                  read_only=False):
         """
         :param limb_model:
         :type limb_model: MayaLimbModel
@@ -157,6 +158,8 @@ class GraphWidget(AbstractGraphWidget):
         # Create node
         node = LimbNode(self, limb, parent=parent_node)
         node.set_controller(self.controller)
+        if not read_only:
+            node.set_position_callback(self.controller.store_graph_position)
         node.set_model(self.model)
         self.model.register_node(node, limb_model)
 

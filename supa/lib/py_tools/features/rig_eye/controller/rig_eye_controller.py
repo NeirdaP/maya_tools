@@ -268,7 +268,7 @@ class RigEyeController(PymonkBaseController):
         :rtype:
         """
         side = self.ui_side
-        if not self.root_pymel_limb:
+        if not self.root_limb_model:
             self.create_asset()
 
         LOGGER.info('Creating {} eye...'.format(side))
@@ -277,7 +277,7 @@ class RigEyeController(PymonkBaseController):
             child_limb_type)
         child_limb_settings.set_side(side)
         eye_pymel_limb = self.asset_controller.add_child_limb_of_type(
-            self.root_pymel_limb,
+            self.root_limb_model,
             child_limb_settings=child_limb_settings,
             position=None)
         try:
@@ -309,10 +309,10 @@ class RigEyeController(PymonkBaseController):
                                (AttributesEnum.GUIDE_HELPERS_GRP, False),
                                (AttributesEnum.GUIDE_JOINTS_GRP, False))
         for attr_name, visibility_value in visibility_settings:
-            group = self.root_pymel_limb.get_connected_element(attr_name)
+            group = self.root_limb_model.get_connected_element(attr_name)
             group.visibility.set(visibility_value)
 
-        frame_guide = self.root_pymel_limb.get_connected_elements(
+        frame_guide = self.root_limb_model.get_connected_elements(
             AttributesEnum.GUIDES)[0]
         frame_guide.getShape().visibility.set(False)
 

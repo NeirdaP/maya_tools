@@ -16,6 +16,7 @@ class PymonkModel(object):
 
     def __init__(self):
         super(PymonkModel, self).__init__()
+        self._current_root_limb_model_index = 0
         self._limbs_graph_model = LimbsGraphModel()
         self._guides_graph_model = GuidesGraphModel()
         self._animation_picker_graph_model = PickerGraphModel()
@@ -57,3 +58,10 @@ class PymonkModel(object):
     def clear_sizes_to_update(self):
         for model in self.sub_models:
             model.clear_sizes_to_update()
+
+    @property
+    def current_root_limb_model_index(self):
+        return self._current_root_limb_model_index
+
+    def set_root_limb_model_index(self, index):
+        self._current_root_limb_model_index = index

@@ -1,4 +1,5 @@
 from . import anim_menu
+from . import pycoeur_panel
 from . import validation
 from . import fui
 from . import mixamo_dialog

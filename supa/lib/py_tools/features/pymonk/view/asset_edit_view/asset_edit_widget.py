@@ -80,7 +80,7 @@ class AssetEditWidget(QtWidgets.QWidget):
     def tab_changed(self, index):
         self._current_graph_index = index
         if self.refresh:
-            self.controller.draw_asset()
+            self.controller.update_current_asset_display()
             # self.set_mode(index)  # TO FIX
 
     def set_controller(self, controller):

@@ -101,7 +101,7 @@ class PymonkView(MayaDockableDialog):
         self.lock_guides_button.subscribe(self.controller.lock_selected_guides)
         self.unlock_guides_button.subscribe(
             self.controller.unlock_selected_guides)
-        self.refresh_button.subscribe(self.controller.update_asset_display)
+        self.refresh_button.subscribe(self.controller.update_current_asset_display)
         self.fit_view_button.subscribe(self.controller.fit_view)
 
         self.update_pymel_limbs_button.subscribe(
@@ -129,8 +129,8 @@ class PymonkView(MayaDockableDialog):
     #     return self.asset_edit_widget.draw_controllers_in_picker_graph(
     #         *args, **kwargs)
 
-    def update_asset_name_display(self):
-        self.asset_layout.update_asset_name_display()
+    def set_asset_name(self, asset_name):
+        self.asset_layout.set_asset_name(asset_name)
 
     def fit_view(self):
         self.asset_edit_widget.fit_view()

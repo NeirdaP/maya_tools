@@ -217,7 +217,7 @@ class PymonkBaseController(AbstractPymonkController):
 
         try:
             self.asset_controller.recursive_set_guides_matrix(
-                self.root_pymel_limb, guides_matrix_dict)
+                self.root_limb_model, guides_matrix_dict)
         except NoGuidesError as e:
             raise NoGuidesError(f'{str(e)}.\nPlease build guides before '
                                 f'importing a guides placement.')
@@ -323,7 +323,7 @@ class PymonkBaseController(AbstractPymonkController):
             raise RuntimeError('Unable to get user\'s asset structure choice.')
 
         # ask user confirmation for altering existing asset structure
-        if self.root_pymel_limb.get_children():
+        if self.root_limb_model.get_children():
             dialog = ConfirmDialog(
                 'Root already has attached limbs that may be overwritten by new'
                 'preset.\nDo you want to continue?')
@@ -340,7 +340,7 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Delete all asset guides
         """
-        self.asset_controller.recursive_delete_limb_guides(self.root_pymel_limb)
+        self.asset_controller.recursive_delete_limb_guides(self.root_limb_model)
         message = 'Delete asset guides complete'
         LOGGER.info(message)
         return message
@@ -371,7 +371,7 @@ class PymonkBaseController(AbstractPymonkController):
                     self.asset_controller.recursive_build_limb_guides,
                     max_progress=asset_depth)
             self.asset_controller.recursive_build_limb_guides(
-                self.root_pymel_limb)
+                self.root_limb_model)
             self.message('Asset Guides have been successfully built.')
         except ExistingGuidesError as e:
             # If an ExistingGuidesError occurs, ask user if rebuild is wanted
@@ -385,7 +385,7 @@ class PymonkBaseController(AbstractPymonkController):
                     self.asset_controller.recursive_build_limb_guides,
                     max_progress=asset_depth)
                 self.asset_controller.recursive_build_limb_guides(
-                    self.root_pymel_limb)
+                    self.root_limb_model)
                 self.message('Asset Guides have been successfully re-built.')
             else:
                 # Otherwise, raise the error
@@ -400,7 +400,7 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Mirror all sided limbs that should be mirrored
         """
-        self.asset_controller.recursive_mirror_limbs(self.root_pymel_limb)
+        self.asset_controller.recursive_mirror_limbs(self.root_limb_model)
 
     @undoable
     @notify_user
@@ -408,7 +408,7 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Delete all children limbs of the root
         """
-        for child in self.root_pymel_limb.get_children():
+        for child in self.root_limb_model.get_children():
             self.asset_controller.recursive_delete_limbs(child)
 
     @undoable
@@ -420,7 +420,7 @@ class PymonkBaseController(AbstractPymonkController):
 
         asset_depth = self.asset_controller.get_asset_depth
         self.progress_window_controller.init_progress()
-        root = self.root_pymel_limb
+        root = self.root_limb_model
         message = 'Asset Mods have been successfully'
         try:
             self.progress_window_controller.progress = \
@@ -534,7 +534,7 @@ class PymonkBaseController(AbstractPymonkController):
         """
         asset_depth = self.asset_controller.get_asset_depth
         self.progress_window_controller.init_progress()
-        root = self.root_pymel_limb
+        root = self.root_limb_model
         message = 'Asset Rig has been successfully'
 
         try:
@@ -568,7 +568,7 @@ class PymonkBaseController(AbstractPymonkController):
         """
         Delete the rig for every limb of the asset
         """
-        self.asset_controller.recursive_delete_limb_rig(self.root_pymel_limb)
+        self.asset_controller.recursive_delete_limb_rig(self.root_limb_model)
         message = 'Delete asset rig complete'
         return message
 
