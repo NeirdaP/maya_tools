@@ -7,8 +7,6 @@ from smks_core.pipe.path_tools import get_task_asset_structure_file_path, \
     prepare_directory, get_task_guides_file_path
 from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_updater \
     import PymelLimbUpdater
-from smks_core.rigging.pymonk.limbs.maya_limbs.pymel_limbs.\
-    pymel_limb_attributes import AttributesEnum
 
 from smks_core.utils.maya.decorators import undoable
 
@@ -32,8 +30,6 @@ from supa.lib.py_tools.features.pymonk.view.dialogs.confirm_dialog \
     import ConfirmDialog
 from supa.lib.py_tools.features.pymonk.view.context_menus.\
     selection_context_menu import SelectContextMenu
-from supa.lib.py_tools.features.pymonk.view.dialogs.set_parameters_dialog \
-    import SetParametersDialog
 
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
