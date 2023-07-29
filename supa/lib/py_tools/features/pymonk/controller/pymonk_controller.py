@@ -269,6 +269,7 @@ class PymonkController(PymonkBaseController):
         """
         self.view.initialize()
         asset = self.current_asset
+        LOGGER.info(f'Current asset is now: {asset.name}')
         # self.view.set_asset_name(asset.name)
         self.draw_asset(asset)
 
@@ -552,3 +553,7 @@ class PymonkController(PymonkBaseController):
         self.hide_items((self.guides_root_grp, self.system_grp))
         self.show_item(self.anim_grp)
         self.maya_controller.set_maya_to_animation_mode()
+
+    def set_root_limb_model_index(self, index):
+        self.model.set_root_limb_model_index(index)
+        self.update_current_asset_display()

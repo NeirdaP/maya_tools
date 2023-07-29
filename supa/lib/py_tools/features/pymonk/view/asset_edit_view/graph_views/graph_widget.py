@@ -15,10 +15,18 @@ class GraphWidget(AbstractGraphWidget):
 
     def __init__(self, asset_name=None, *args, **kwargs):
         super(GraphWidget, self).__init__(asset_name, *args, **kwargs)
+        self._read_only = False
         # self.add_fk = kwargs.get('add_fk')
         # self.add_ik = kwargs.get('add_ik')
         # self.add_ribbon = kwargs.get('add_ribbon')
         # self.add_ik_spline = kwargs.get('add_ik_spline')
+
+    @property
+    def read_only(self):
+        return self._read_only
+
+    def set_read_only(self, state):
+        self._read_only = state
 
     def add_badge(self, badge_class, limb, position, parent=None,
                   override_label=''):
@@ -132,8 +140,7 @@ class GraphWidget(AbstractGraphWidget):
             relative_position = absolute_position
         return relative_position
 
-    def draw_limb(self, limb_model, limb, edge_color, parent_node=None,
-                  read_only=False):
+    def draw_limb(self, limb_model, limb, edge_color, parent_node=None):
         """
         :param limb_model:
         :type limb_model: MayaLimbModel
@@ -158,7 +165,7 @@ class GraphWidget(AbstractGraphWidget):
         # Create node
         node = LimbNode(self, limb, parent=parent_node)
         node.set_controller(self.controller)
-        if not read_only:
+        if not self.read_only:
             node.set_position_callback(self.controller.store_graph_position)
         node.set_model(self.model)
         self.model.register_node(node, limb_model)

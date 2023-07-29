@@ -54,7 +54,7 @@ class _AbstractAssetLayout(QtWidgets.QGridLayout):
 
         self.asset_name_combo_box.addItems(self.controller.asset_namespaces)
         self.asset_name_combo_box.currentIndexChanged.connect(
-            self.model.set_root_limb_model_index)
+            self.controller.set_root_limb_model_index)
 
 
 class PymonkAssetLayout(_AbstractAssetLayout):

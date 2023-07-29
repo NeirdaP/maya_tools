@@ -1,3 +1,5 @@
+from smks_core.logging import LOGGER
+
 from supa.lib.py_tools.features.pymonk.model.base_pymonk_model import \
     BasePymonkModel
 from supa.lib.py_tools.features.pymonk.model.limbs_graph_model import \
@@ -65,3 +67,4 @@ class PymonkModel(object):
 
     def set_root_limb_model_index(self, index):
         self._current_root_limb_model_index = index
+        LOGGER.info(f'self.current_root_limb_index: {index}')
