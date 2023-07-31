@@ -1,14 +1,12 @@
 import warnings
 
-from qtpy import QtWidgets
-from qtpy import QtGui
-
 from supa.lib.py_tools.qt import smart_widgets as sw
 from supa.lib.py_tools.qt.exceptions import UserCancelledWarning
 from ._abstract_view_dialog import _AbstractViewDialog
 
-from .asset_create_layout.asset_layout import PymonkAssetLayout
+from supa.lib.py_tools.features.pymonk.view.headers import PymonkHeader
 from .asset_edit_view.asset_edit_widget import AssetEditWidget
+from .asset_edit_view.limb_editor.dev_layout import DevLayout
 
 warnings.filterwarnings("ignore", category=UserCancelledWarning)
 
@@ -19,15 +17,39 @@ class PymonkView(_AbstractViewDialog):
 
     def __init__(self, *args, **kwargs):
         super(PymonkView, self).__init__(*args, **kwargs)
-        self._controller = None
-        self.menu = None
 
         self.setWindowIcon(sw.SmartIcon('pymonk_yellow'))
 
-        self.asset_layout = PymonkAssetLayout()
+        self.header = PymonkHeader()
         self.asset_edit_widget = AssetEditWidget()
 
-        self.layout().addLayout(self.asset_layout)
+        # Buttons
+        lock_icon = sw.SmartIcon('lock', color='orange')
+        unlock_icon = sw.SmartIcon('unlock', color='light green')
+        self.lock_guides_button = sw.SmartButton(icon=lock_icon, label=None)
+        self.unlock_guides_button = sw.SmartButton(icon=unlock_icon, label=None)
+
+        for widget in (self.lock_guides_button,
+                       self.unlock_guides_button,
+                       None,
+                       self.update_pymel_limbs_button,
+                       self.fit_view_button,
+                       self.refresh_button):
+            if widget is None:
+                self.buttons_layout.addStretch(1)
+            else:
+                self.buttons_layout.addWidget(widget)
+
+        self.dev_layout = DevLayout()
+
+        self.layout().addWidget(self.header)
         self.layout().addWidget(self.asset_edit_widget)
         self.layout().addLayout(self.buttons_layout)
         self.layout().addLayout(self.dev_layout)
+
+    def set_controller(self, controller):
+        super(PymonkView, self).set_controller(controller)
+        self.lock_guides_button.subscribe(self.controller.lock_selected_guides)
+        self.unlock_guides_button.subscribe(
+            self.controller.unlock_selected_guides)
+        self.dev_layout.set_controller(self.controller)

@@ -1,5 +1,4 @@
 from qtpy import QtWidgets
-from supa.lib.py_tools.features.pymonk.view.buttons import YellowButton
 from supa.lib.py_tools.qt.smart_widgets import SmartIcon, SmartButton
 
 
